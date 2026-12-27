@@ -866,6 +866,7 @@ Op dezelfde manier heeft hij `/assists`, `/kaarten` en, als doelman of verdedige
 De kaartenpagina toont ook de kaarten van 2010/11 tot en met 2013/14 uit de seizoenspagina's op Wikipedia (`match_unreported_cards`, #2729), van wedstrijden zonder verslag, en noemt die pagina's in de bronvermelding.
 Geen ander cijfer telt ze.
 Met genoeg cijfers van fans heeft hij ook `/cijfers` (#2647, `app/spelers/player-ratings-page.tsx`): elke wedstrijd met vijf cijfers of meer, per seizoen en de nieuwste eerst.
+De kaart Cijfers van de fans toont er vijf: voor een speler in de selectie van het lopende seizoen "De laatste wedstrijden", en voor elke andere speler "De beste wedstrijden", op gemiddelde, dan op aantal cijfers, dan de nieuwste (#2728).
 De kaart Cijfers van de fans linkt ernaar als er meer dan vijf zulke wedstrijden zijn, en de link terug gaat naar die kaart.
 De pagina is er alleen voor spelers bij wie de kaart ernaar linkt (`hasRatingList`), ook in de sitemap.
 De vier andere lijsten staan in `app/spelers/player-list-page.tsx`; `src/player-lists.ts` rekent de laatste drie uit, en onder Per seizoen en in de sitemap staat elke pagina die er is.

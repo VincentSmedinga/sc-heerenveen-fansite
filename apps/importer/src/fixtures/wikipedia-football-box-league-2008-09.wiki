@@ -1,0 +1,1659 @@
+== Ranglijst ==
+
+=== Eindstand ===
+{| class="wikitable sortable" cellspacing="0" cellpadding="3" style="background-color: #f9f9f9; font-size: 90%; text-align: center; border:1px solid #aaa;"
+!width=36|{{afkorting|pos|positie}}
+!align=left width=130|club
+!width=31|{{afkorting|gs|aantal gespeelde wedstrijden}}
+!width=26|{{afkorting|w|aantal gewonnen wedstrijden}}
+!width=26|{{afkorting|g|aantal gelijk gespeelde wedstrijden}}
+!width=26|{{afkorting|v|aantal verloren wedstrijden}}
+!width=34|{{afkorting|pnt|totaal punten}}
+!width=31|{{afkorting|dv|aantal gemaakte doelpunten}}
+!width=31|{{afkorting|dt|aantal doelpunten tegen}}
+!width=31|{{afkorting|ds|doelsaldo}}
+|- style="background:#ACE1AF;"
+| 1. ||align=left| [[AZ (voetbalclub)|AZ]] || 34 || 25 || 5 || 4 || '''80''' || 66 || 22 || 44
+|- style="background:#C0F0D0;"
+| 2. ||align=left| [[FC Twente]] || 34 || 20 || 9 || 5 || '''69''' || 62 || 31 || 31
+|- style="background:#81BEF7;"
+| 3. ||align=left| [[AFC Ajax|Ajax]] || 34 || 21 || 5 || 8 || '''68''' || 74 || 41 || 33
+|- style="background:#66DEFF;"
+| 4. ||align=left| [[PSV (voetbalclub)|PSV]] || 34 || 19 || 8 || 7 || '''65''' || 71 || 33 || 38
+|- style="background:#EEE8AA;"
+| 5. ||align=left| [[sc Heerenveen]] || 34 || 17 || 9 || 8 || '''60''' || 66 || 57 || 9
+|- style="background:#B0E0E6;"
+| 6. ||align=left| [[FC Groningen]] || 34 || 17 || 5 || 12 || '''56''' || 53 || 36 || 17
+|- style="background:#B0E0E6;"
+| 7. ||align=left| [[Feyenoord]] || 34 || 12 || 9 || 13 || '''45''' || 54 || 46 || 8
+|- style="background:#B0E0E6;"
+| 8. ||align=left| [[NAC Breda]] || 34 || 13 || 6 || 15 || '''45''' || 44 || 54 || −10
+|- style="background:#B0E0E6;"
+| 9. ||align=left| [[FC Utrecht]] || 34 || 11 || 11 || 12 || '''44''' || 41 || 44 || −3
+|-
+| 10. ||align=left| [[SBV Vitesse|Vitesse]] || 34 || 11 || 10 || 13 || '''43''' || 41 || 48 || −7
+|-
+| 11. ||align=left| [[N.E.C.]] || 34 || 9 || 15 || 10 || '''42''' || 41 || 40 || 1
+|-
+| 12. ||align=left| [[Willem II (voetbalclub)|Willem II]] || 34 || 10 || 7 || 17 || '''37''' || 35 || 58 || −23
+|-
+| 13. ||align=left| [[Sparta Rotterdam]] || 34 || 9 || 8 || 17 || '''35''' || 46 || 66 || −20
+|-
+| 14. ||align=left| [[ADO Den Haag]] || 34 || 8 || 8 || 18 || '''32''' || 41 || 58 || −17
+|-
+| 15. ||align=left| [[Heracles Almelo]] || 34 || 7 || 11 || 16 || '''32''' || 35 || 53 || −18
+|- style="background:#FFCCCC;"
+| 16. ||align=left| [[Roda JC Kerkrade|Roda JC]] || 34 || 7 || 9 || 18 || '''30''' || 38 || 58 || −20
+|- style="background:#FFCCCC;"
+| 17. ||align=left| [[BV De Graafschap|De Graafschap]] || 34 || 7 || 9 || 18 || '''30''' || 24 || 58 || −34
+|- style="background:#FF8888;"
+| 18. ||align=left| [[FC Volendam]] || 34 || 7 || 8 || 19 || '''29''' || 38 || 67 || −29
+|}
+
+{{NieuweKolom}}
+
+== Programma ==
+{|cellspacing=3 style="margin-top:1em; width:400 px; clear:both;" class="toccolours"
+|colspan=4 | '''Eredivisie 2008/09 Ronde 1'''
+|-
+|width=100|[[29 augustus]]
+|width=250|[[SBV Vitesse|Vitesse]] - [[FC Groningen]]
+|width=200|[[GelreDome]]
+|0-4
+|-
+|[[30 augustus]]
+|[[Willem II (voetbalclub)|Willem II]] - [[AFC Ajax|Ajax]]
+|[[Willem II Stadion]]
+|2-1
+|-
+|[[30 augustus]]
+|[[N.E.C.]] - [[BV De Graafschap|De Graafschap]]
+|[[McDOS Goffertstadion]]
+|2-0
+|-
+|[[30 augustus]]
+|[[FC Utrecht]] - [[PSV (voetbalclub)|PSV]]
+|[[Stadion Galgenwaard]]
+|1-5
+|-
+|[[30 augustus]]
+|[[Roda JC Kerkrade|Roda JC]] - [[FC Twente]]
+|[[Parkstad Limburg Stadion]]
+|1-1
+|-
+|[[31 augustus]]
+|[[Heracles Almelo]] - [[Feyenoord]]
+|[[Polman Stadion]]
+|3-1
+|-
+|[[31 augustus]]
+|[[AZ (voetbalclub)|AZ]] - [[NAC Breda]]
+|[[DSB Stadion]]
+|1-2
+|-
+|[[31 augustus]]
+|[[FC Volendam]] - [[sc Heerenveen]]
+|[[Kras Stadion]]
+|2-3
+|-
+|[[31 augustus]]
+|[[Sparta Rotterdam]] - [[ADO Den Haag]]
+|[[Sparta-Stadion Het Kasteel]]
+|2-5
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 2'''
+|-
+|width=100|[[12 september]]
+|width=250|[[Sc Heerenveen]] - [[Heracles Almelo]]
+|width=200|[[Abe Lenstra Stadion]]
+|2-2
+|-
+|[[13 september]]
+|[[PSV (voetbalclub)|PSV]] - [[Sparta Rotterdam]]
+|[[Philips Stadion]]
+|1-0
+|-
+|[[13 september]]
+|[[FC Twente]] - [[N.E.C.]]
+|[[De Grolsch Veste]]
+|1-1
+|-
+|[[13 september]]
+|[[Feyenoord]] - [[FC Volendam]]
+|[[Stadion Feijenoord]]
+|5-0
+|-
+|[[13 september]]
+|[[ADO Den Haag]] - [[AZ (voetbalclub)|AZ]]
+|[[ADO Den Haag Stadion]]
+|3-0
+|-
+|[[14 september]]
+|[[AFC Ajax|Ajax]] - [[Roda JC Kerkrade|Roda JC]]
+|[[Amsterdam ArenA]]
+|1-0
+|-
+|[[14 september]]
+|[[BV De Graafschap|De Graafschap]] - [[SBV Vitesse|Vitesse]]
+|[[De Vijverberg]]
+|1-0
+|-
+|[[14 september]]
+|[[FC Groningen]] - [[FC Utrecht]]
+|[[Euroborg]]
+|2-0
+|-
+|[[14 september]]
+|[[NAC Breda]] - [[Willem II (voetbalclub)|Willem II]]
+|[[Rat Verlegh Stadion]]
+|1-3
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 3'''
+|-
+|width=100|[[19 september]]
+|width=250|[[FC Utrecht]] - [[Willem II (voetbalclub)|Willem II]]
+|width=200|[[Stadion Galgenwaard]]
+|1-0
+|-
+|[[20 september]]
+|[[Heracles Almelo]] - [[FC Groningen]]
+|[[Polman Stadion]]
+|1-1
+|-
+|[[20 september]]
+|[[AZ (voetbalclub)|AZ]] - [[PSV (voetbalclub)|PSV]]
+|[[DSB Stadion]]
+|1-0
+|-
+|[[20 september]]
+|[[SBV Vitesse|Vitesse]] - [[Sparta Rotterdam]]
+|[[GelreDome]]
+|1-1
+|-
+|[[21 september]]
+|[[FC Volendam]] - [[FC Twente]]
+|[[Kras Stadion]]
+|1-2
+|-
+|[[21 september]]
+|[[Roda JC Kerkrade|Roda JC]] - [[NAC Breda]]
+|[[Parkstad Limburg Stadion]]
+|0-3
+|-
+|[[21 september]]
+|[[Feyenoord]] - [[AFC Ajax|Ajax]]
+|[[Stadion Feijenoord]]
+|2-2
+|-
+|[[21 september]]
+|[[sc Heerenveen]] - [[N.E.C.]]
+|[[Abe Lenstra Stadion]]
+|2-1
+|-
+|[[21 september]]
+|[[BV De Graafschap|De Graafschap]] - [[ADO Den Haag]]
+|[[De Vijverberg]]
+|2-0
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 4'''
+|-
+|width=100|[[27 september]]
+|width=250|[[NAC Breda]] - [[sc Heerenveen]]
+|width=200|[[Rat Verlegh Stadion]]
+|4-2
+|-
+|[[27 september]]
+|[[PSV (voetbalclub)|PSV]] - [[FC Volendam]]
+|[[Philips Stadion]]
+|1-0
+|-
+|[[27 september]]
+|[[FC Twente]] - [[BV De Graafschap|De Graafschap]]
+|[[De Grolsch Veste]]
+|3-0
+|-
+|[[27 september]]
+|[[Willem II (voetbalclub)|Willem II]] - [[AZ (voetbalclub)|AZ]]
+|[[Willem II Stadion]]
+|2-5
+|-
+|[[28 september]]
+|[[ADO Den Haag]] - [[FC Utrecht]]
+|[[ADO Den Haag Stadion]]
+|0-0
+|-
+|[[28 september]]
+|[[AFC Ajax|Ajax]] - [[SBV Vitesse|Vitesse]]
+|[[Amsterdam ArenA]]
+|3-0
+|-
+|[[28 september]]
+|[[FC Groningen]] - [[Feyenoord]]
+|[[Euroborg]]
+|3-1
+|-
+|[[28 september]]
+|[[N.E.C.]] - [[Heracles Almelo]]
+|[[McDOS Goffertstadion]]
+|1-1
+|-
+|[[28 september]]
+|[[Sparta Rotterdam]] - [[Roda JC Kerkrade|Roda JC]]
+|[[Sparta-Stadion Het Kasteel]]
+|2-2
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 5'''
+|-
+|width=100|[[3 oktober]]
+|width=250|[[AZ (voetbalclub)|AZ]] - [[Sparta Rotterdam]]
+|width=200|[[DSB Stadion]]
+|6-0
+|-
+|[[4 oktober]]
+|[[PSV (voetbalclub)|PSV]] - [[BV De Graafschap|De Graafschap]]
+|[[Philips Stadion]]
+|3-0
+|-
+|[[4 oktober]]
+|[[Heracles Almelo]] - [[Roda JC Kerkrade|Roda JC]]
+|[[Polman Stadion]]
+|2-0
+|-
+|[[4 oktober]]
+|[[SBV Vitesse|Vitesse]] - [[Willem II (voetbalclub)|Willem II]]
+|[[GelreDome]]
+|2-2
+|-
+|[[5 oktober]]
+|[[FC Volendam]] - [[NAC Breda]]
+|[[Kras Stadion]]
+|2-4
+|-
+|[[5 oktober]]
+|[[Feyenoord]] - [[N.E.C.]]
+|[[Stadion Feijenoord]]
+|0-2
+|-
+|[[5 oktober]]
+|[[sc Heerenveen]] - [[AFC Ajax|Ajax]]
+|[[Abe Lenstra Stadion]]
+|5-2
+|-
+|[[5 oktober]]
+|[[FC Utrecht]] - [[FC Twente]]
+|[[Stadion Galgenwaard]]
+|3-0
+|-
+|[[5 oktober]]
+|[[FC Groningen]] - [[ADO Den Haag]]
+|[[Euroborg]]
+|3-0
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 6'''
+|-
+|width=100|[[17 oktober]]
+|width=250|[[ADO Den Haag]] - [[FC Volendam]]
+|width=200|[[ADO Den Haag Stadion]]
+|2-0
+|-
+|[[18 oktober]]
+|[[FC Twente]] - [[Heracles Almelo]]
+|[[De Grolsch Veste]]
+|2-0
+|-
+|[[18 oktober]]
+|[[NAC Breda]] - [[PSV (voetbalclub)|PSV]]
+|[[Rat Verlegh Stadion]]
+|2-1
+|-
+|[[18 oktober]]
+|[[Roda JC Kerkrade|Roda JC]] - [[sc Heerenveen]]
+|[[Parkstad Limburg Stadion]]
+|2-2
+|-
+|[[18 oktober]]
+|[[AFC Ajax|Ajax]] - [[FC Groningen]]
+|[[Amsterdam ArenA]]
+|1-0
+|-
+|[[19 oktober]]
+|[[N.E.C.]] - [[SBV Vitesse|Vitesse]]
+|[[McDOS Goffertstadion]]
+|3-1
+|-
+|[[19 oktober]]
+|[[Sparta Rotterdam]] - [[FC Utrecht]]
+|[[Sparta-Stadion Het Kasteel]]
+|1-0
+|-
+|[[19 oktober]]
+|[[Willem II (voetbalclub)|Willem II]] - [[Feyenoord]]
+|[[Willem II Stadion]]
+|1-0
+|-
+|[[19 oktober]]
+|[[BV De Graafschap|De Graafschap]] - [[AZ (voetbalclub)|AZ]]
+|[[De Vijverberg]]
+|0-2
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 7'''
+|-
+|width=100|[[24 oktober]]
+|width=250|[[Heracles Almelo]] - [[ADO Den Haag]]
+|width=200|[[Polman Stadion]]
+|3-1
+|-
+|[[25 oktober]]
+|[[AZ (voetbalclub)|AZ]] - [[FC Volendam]]
+|[[DSB Stadion]]
+|3-0
+|-
+|[[25 oktober]]
+|[[Willem II (voetbalclub)|Willem II]] - [[BV De Graafschap|De Graafschap]]
+|[[Willem II Stadion]]
+|1-1
+|-
+|[[25 oktober]]
+|[[FC Groningen]] - [[Sparta Rotterdam]]
+|[[Euroborg]]
+|3-0
+|-
+|[[25 oktober]]
+|[[PSV (voetbalclub)|PSV]] - [[Roda JC Kerkrade|Roda JC]]
+|[[Philips Stadion]]
+|2-3
+|-
+|[[26 oktober]]
+|[[SBV Vitesse|Vitesse]] - [[FC Twente]]
+|[[GelreDome]]
+|0-2
+|-
+|[[26 oktober]]
+|[[FC Utrecht]] - [[NAC Breda]]
+|[[Stadion Galgenwaard]]
+|0-0
+|-
+|[[26 oktober]]
+|[[AFC Ajax|Ajax]] - [[N.E.C.]]
+|[[Amsterdam ArenA]]
+|2-0
+|-
+|[[26 oktober]]
+|[[Feyenoord]] - [[SC Heerenveen]]
+|[[De Kuip]]
+|2-2
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 8'''
+|-
+|width=100|[[28 oktober]]
+|width=250|[[ADO Den Haag]] - [[PSV (voetbalclub)|PSV]]
+|width=200|[[ADO Den Haag Stadion]]
+|0-2
+|-
+|[[28 oktober]]
+|[[Roda JC Kerkrade|Roda JC]] - [[AZ (voetbalclub)|AZ]]
+|[[Parkstad Limburg Stadion]]
+|0-2
+|-
+|[[28 oktober]]
+|[[FC Volendam]] - [[Willem II (voetbalclub)|Willem II]]
+|[[Kras Stadion]]
+|2-2
+|-
+|[[29 oktober]]
+|[[N.E.C.]] - [[FC Groningen]]
+|[[McDOS Goffertstadion]]
+|2-2
+|-
+|[[29 oktober]]
+|[[NAC Breda]] - [[FC Twente]]
+|[[Rat Verlegh Stadion]]
+|0-1
+|-
+|[[29 oktober]]
+|[[sc Heerenveen]] - [[SBV Vitesse|Vitesse]]
+|[[Abe Lenstra Stadion]]
+|0-2
+|-
+|[[29 oktober]]
+|[[Heracles Almelo]] - [[AFC Ajax|Ajax]]
+|[[Polman Stadion]]
+|1-3
+|-
+|[[29 oktober]]
+|[[Sparta Rotterdam]] - [[Feyenoord]]
+|[[Sparta-Stadion Het Kasteel]]
+|2-1
+|-
+|[[30 oktober]]
+|[[BV De Graafschap|De Graafschap]] - [[FC Utrecht]]
+|[[De Vijverberg]]
+|0-2
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 9'''
+|-
+|width=100|[[1 november]]
+|width=250|[[FC Twente]] - [[AFC Ajax|Ajax]]
+|width=200|[[De Grolsch Veste]]
+|0-2
+|-
+|[[1 november]]
+|[[PSV (voetbalclub)|PSV]] - [[Willem II (voetbalclub)|Willem II]]
+|[[Philips Stadion]]
+|2-0
+|-
+|[[1 november]]
+|[[NAC Breda]] - [[FC Groningen]]
+|[[Rat Verlegh Stadion]]
+|1-0
+|-
+|[[1 november]]
+|[[sc Heerenveen]] - [[AZ (voetbalclub)|AZ]]
+|[[Abe Lenstra Stadion]]
+|3-3
+|-
+|[[2 november]]
+|[[Roda JC Kerkrade|Roda JC]] - [[Feyenoord]]
+|[[Parkstad Limburg Stadion]]
+|0-4
+|-
+|[[2 november]]
+|[[SBV Vitesse|Vitesse]] - [[ADO Den Haag]]
+|[[GelreDome]]
+|3-1
+|-
+|[[2 november]]
+|[[FC Utrecht]] - [[Heracles Almelo]]
+|[[Stadion Galgenwaard]]
+|2-0
+|-
+|[[2 november]]
+|[[FC Volendam]] - [[BV De Graafschap|De Graafschap]]
+|[[Kras Stadion]]
+|3-1
+|-
+|[[2 november]]
+|[[Sparta Rotterdam]] - [[N.E.C.]]
+|[[Sparta-Stadion Het Kasteel]]
+|0-2
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 10'''
+|-
+|[[7 november]]
+|[[BV De Graafschap|De Graafschap]] - [[NAC Breda]]
+|[[De Vijverberg]]
+|0-2
+|-
+|[[8 november]]
+|[[N.E.C.]] - [[PSV (voetbalclub)|PSV]]
+|[[McDOS Goffertstadion]]
+|1-0
+|-
+|[[8 november]]
+|[[Willem II (voetbalclub)|Willem II]] - [[Roda JC Kerkrade|Roda JC]]
+|[[Willem II Stadion]]
+|2-1
+|-
+|[[8 november]]
+|[[Heracles Almelo]] - [[SBV Vitesse|Vitesse]]
+|[[Polman Stadion]]
+|0-0
+|-
+|[[9 november]]
+|[[ADO Den Haag]] - [[sc Heerenveen]]
+|[[ADO Den Haag Stadion]]
+|0-1
+|-
+|[[9 november]]
+|[[Feyenoord]] - [[FC Utrecht]]
+|[[De Kuip]]
+|5-2
+|-
+|width=100|[[9 november]]
+|width=250|[[AZ (voetbalclub)|AZ]] - [[FC Twente]]
+|width=200|[[DSB Stadion]]
+|3-0
+|-
+|[[9 november]]
+|[[AFC Ajax|Ajax]] - [[Sparta Rotterdam]]
+|[[Amsterdam ArenA]]
+|5-2
+|-
+|[[9 november]]
+|[[FC Groningen]] - [[FC Volendam]]
+|[[Euroborg]]
+|5-0
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 11'''
+|-
+|[[14 november]]
+|[[NAC Breda]] - [[Heracles Almelo]]
+|[[Rat Verlegh Stadion]]
+|3-0
+|-
+|[[15 november]]
+|[[ADO Den Haag]] - [[Willem II (voetbalclub)|Willem II]]
+|[[ADO Den Haag Stadion]]
+|0-1
+|-
+|[[15 november]]
+|[[sc Heerenveen]] - [[FC Utrecht]]
+|[[Abe Lenstra Stadion]]
+|3-2
+|-
+|[[15 november]]
+|[[Sparta Rotterdam]] - [[FC Volendam]]
+|[[Sparta-Stadion Het Kasteel]]
+|4-0
+|-
+|[[15 november]]
+|[[Roda JC Kerkrade|Roda JC]] - [[N.E.C.]]
+|[[Parkstad Limburg Stadion]]
+|3-0
+|-
+|[[16 november]]
+|[[AFC Ajax|Ajax]] - [[PSV (voetbalclub)|PSV]]
+|[[Amsterdam ArenA]]
+|4-1
+|-
+|[[16 november]]
+|[[FC Groningen]] - [[BV De Graafschap|De Graafschap]]
+|[[Euroborg]]
+|3-0
+|-
+|[[16 november]]
+|[[FC Twente]] - [[Feyenoord]]
+|[[De Grolsch Veste]]
+|1-1
+|-
+|[[16 november]]
+|[[SBV Vitesse|Vitesse]] - [[AZ (voetbalclub)|AZ]]
+|[[GelreDome]]
+|1-1
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 12'''
+|-
+|[[21 november]]
+|[[FC Volendam]] - [[Roda JC Kerkrade|Roda JC]]
+|[[Kras Stadion]]
+|3-1
+|-
+|[[22 november]]
+|[[PSV (voetbalclub)|PSV]] - [[Heracles Almelo]]
+|[[Philips Stadion]]
+|4-0
+|-
+|[[22 november]]
+|[[FC Twente]] - [[sc Heerenveen]]
+|[[De Grolsch Veste]]
+|6-0
+|-
+|[[22 november]]
+|[[BV De Graafschap|De Graafschap]] - [[Sparta Rotterdam]]
+|[[De Vijverberg]]
+|3-3
+|-
+|[[22 november]]
+|[[NAC Breda]] - [[N.E.C.]]
+|[[Rat Verlegh Stadion]]
+|1-1
+|-
+|[[23 november]]
+|[[Willem II (voetbalclub)|Willem II]] - [[FC Groningen]]
+|[[Willem II Stadion]]
+|3-0
+|-
+|[[23 november]]
+|[[FC Utrecht]] - [[SBV Vitesse|Vitesse]]
+|[[Stadion Galgenwaard]]
+|4-0
+|-
+|[[23 november]]
+|[[AZ (voetbalclub)|AZ]] - [[AFC Ajax|Ajax]]
+|[[DSB Stadion]]
+|2-0
+|-
+|[[23 november]]
+|[[Feyenoord]] - [[ADO Den Haag]]
+|[[Stadion Feijenoord]]
+|3-1
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 13'''
+|-
+|[[28 november]]
+|[[FC Groningen]] - [[AZ (voetbalclub)|AZ]]
+|[[Euroborg]]
+|0-2
+|-
+|[[29 november]]
+|[[sc Heerenveen]] - [[PSV (voetbalclub)|PSV]]
+|[[Abe Lenstra Stadion]]
+|2-2
+|-
+|[[29 november]]
+|[[BV De Graafschap|De Graafschap]] - [[Roda JC Kerkrade|Roda JC]]
+|[[De Vijverberg]]
+|1-1
+|-
+|[[29 november]]
+|[[ADO Den Haag]] - [[FC Twente]]
+|[[ADO Den Haag Stadion]]
+|1-2
+|-
+|[[29 november]]
+|[[Heracles Almelo]] - [[Willem II (voetbalclub)|Willem II]]
+|[[Polman Stadion]]
+|1-0
+|-
+|[[30 november]]
+|[[SBV Vitesse|Vitesse]] - [[Feyenoord]]
+|[[GelreDome]]
+|1-1
+|-
+|[[30 november]]
+|[[AFC Ajax|Ajax]] - [[FC Utrecht]]
+|[[Amsterdam ArenA]]
+|1-1
+|-
+|[[30 november]]
+|[[Sparta Rotterdam]] - [[NAC Breda]]
+|[[Sparta-Stadion Het Kasteel]]
+|4-0
+|-
+|[[30 november]]
+|[[N.E.C.]] - [[FC Volendam]]
+|[[McDOS Goffertstadion]]
+|6-1
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 14'''
+|-
+|[[5 december]]
+|[[AZ (voetbalclub)|AZ]] - [[Heracles Almelo]]
+|[[DSB Stadion]]
+|2-0
+|-
+|[[6 december]]
+|[[FC Twente]] - [[Sparta Rotterdam]]
+|[[De Grolsch Veste]]
+|6-2
+|-
+|[[6 december]]
+|[[Roda JC Kerkrade|Roda JC]] - [[SBV Vitesse|Vitesse]]
+|[[Parkstad Limburg Stadion]]
+|3-0
+|-
+|[[6 december]]
+|[[PSV (voetbalclub)|PSV]] - [[FC Groningen]]
+|[[Philips Stadion]]
+|4-2
+|-
+|[[7 december]]
+|[[N.E.C.]] - [[FC Utrecht]]
+|[[McDOS Goffertstadion]]
+|1-2
+|-
+|[[7 december]]
+|[[NAC Breda]] - [[ADO Den Haag]]
+|[[Rat Verlegh Stadion]]
+|0-4
+|-
+|[[7 december]]
+|[[FC Volendam]] - [[AFC Ajax|Ajax]]
+|[[Kras Stadion]]
+|1-2
+|-
+|[[7 december]]
+|[[Feyenoord]] - [[BV De Graafschap|De Graafschap]]
+|[[Stadion Feijenoord]]
+|1-3
+|-
+|[[7 december]]
+|[[Willem II (voetbalclub)|Willem II]] - [[sc Heerenveen]]
+|[[Willem II Stadion]]
+|1-3
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 15'''
+|-
+|[[12 december]]
+|[[AFC Ajax|Ajax]] - [[NAC Breda]]
+|[[Amsterdam ArenA]]
+|3-0
+|-
+|[[13 december]]
+|[[ADO Den Haag]] - [[Roda JC Kerkrade|Roda JC]]
+|[[ADO Den Haag Stadion]]
+|1-1
+|-
+|[[13 december]]
+|[[SC Heerenveen]] - [[BV De Graafschap|De Graafschap]]
+|[[Abe Lenstra Stadion]]
+|2-0
+|-
+|[[13 december]]
+|[[Willem II (voetbalclub)|Willem II]] - [[N.E.C.]]
+|[[Willem II Stadion]]
+|1-2
+|-
+|[[13 december]]
+|[[Feyenoord]] - [[AZ (voetbalclub)|AZ]]
+|[[Stadion Feijenoord]]
+|0-1
+|-
+|[[14 december]]
+|[[SBV Vitesse|Vitesse]] - [[PSV (voetbalclub)|PSV]]
+|[[GelreDome]]
+|1-1
+|-
+|[[14 december]]
+|[[Heracles Almelo]] - [[Sparta Rotterdam]]
+|[[Polman Stadion]]
+|2-1
+|-
+|[[14 december]]
+|[[FC Utrecht]] - [[FC Volendam]]
+|[[Stadion Galgenwaard]]
+|0-0
+|-
+|[[14 december]]
+|[[FC Groningen]] - [[FC Twente]]
+|[[Euroborg]]
+|1-4
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 16'''
+|-
+|[[19 december]]
+|[[AZ (voetbalclub)|AZ]] - [[FC Utrecht]]
+|[[DSB Stadion]]
+|2-0
+|-
+|[[20 december]]
+|[[Sparta Rotterdam]] - [[SC Heerenveen]]
+|[[Sparta-Stadion Het Kasteel]]
+|4-1
+|-
+|[[20 december]]
+|[[NAC Breda]] - [[SBV Vitesse|Vitesse]]
+|[[Rat Verlegh Stadion]]
+|2-0
+|-
+|[[20 december]]
+|[[Roda JC Kerkrade|Roda JC]] - [[FC Groningen]]
+|[[Parkstad Limburg Stadion]]
+|2-5
+|-
+|[[21 december]]
+|[[N.E.C.]] - [[ADO Den Haag]]
+|[[McDOS Goffertstadion]]
+|0-0
+|-
+|[[21 december]]
+|[[BV De Graafschap|De Graafschap]] - [[AFC Ajax|Ajax]]
+|[[De Vijverberg]]
+|0-6
+|-
+|[[21 december]]
+|[[FC Volendam]] - [[Heracles Almelo]]
+|[[Kras Stadion]]
+|3-1
+|-
+|[[21 december]]
+|[[FC Twente]] - [[Willem II (voetbalclub)|Willem II]]
+|[[De Grolsch Veste]]
+|2-0
+|-
+|[[21 december]]
+|[[PSV (voetbalclub)|PSV]] - [[Feyenoord]]
+|[[Philips Stadion]]
+|1-0
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 17'''
+|-
+|[[26 december]]
+|[[Feyenoord]] - [[NAC Breda]]
+|[[Stadion Feijenoord]]
+|3-1
+|-
+|[[27 december]]
+|[[PSV (voetbalclub)|PSV]] - [[FC Twente]]
+|[[Philips Stadion]]
+|0-0
+|-
+|[[27 december]]
+|[[Willem II (voetbalclub)|Willem II]] - [[Sparta Rotterdam]]
+|[[Willem II Stadion]]
+|3-2
+|-
+|[[27 december]]
+|[[Heracles Almelo]] - [[BV De Graafschap|De Graafschap]]
+|[[Polman Stadion]]
+|0-0
+|-
+|[[27 december]]
+|[[SBV Vitesse|Vitesse]] - [[FC Volendam]]
+|[[GelreDome]]
+|3-1
+|-
+|[[28 december]]
+|[[AFC Ajax|Ajax]] - [[ADO Den Haag]]
+|[[Amsterdam ArenA]]
+|3-0
+|-
+|[[28 december]]
+|[[AZ (voetbalclub)|AZ]] - [[N.E.C.]]
+|[[DSB Stadion]]
+|1-0
+|-
+|[[28 december]]
+|[[FC Utrecht]] - [[Roda JC Kerkrade|Roda JC]]
+|[[Stadion Galgenwaard]]
+|3-1
+|-
+|[[28 december]]
+|[[FC Groningen]] - [[sc Heerenveen]]
+|[[Euroborg]]
+|2-3
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 18'''
+|-
+|[[16 januari]]
+|[[SC Heerenveen]] - [[Feyenoord]]
+|[[Abe Lenstra Stadion]]
+|3-1
+|-
+|[[17 januari]]
+|[[BV De Graafschap|De Graafschap]] - [[Willem II (voetbalclub)|Willem II]]
+|[[De Vijverberg]]
+|1-0
+|-
+|[[17 januari]]
+|[[FC Twente]] - [[SBV Vitesse|Vitesse]]
+|[[De Grolsch Veste]]
+|2-1
+|-
+|[[17 januari]]
+|[[ADO Den Haag]] - [[Heracles Almelo]]
+|[[ADO Den Haag Stadion]]
+|2-2
+|-
+|[[17 januari]]
+|[[NAC Breda]] - [[FC Utrecht]]
+|[[Rat Verlegh Stadion]]
+|1-1
+|-
+|[[18 januari]]
+|[[Roda JC Kerkrade|Roda JC]] - [[PSV (voetbalclub)|PSV]]
+|[[Parkstad Limburg Stadion]]
+|1-1
+|-
+|[[18 januari]]
+|[[N.E.C.]] - [[AFC Ajax|Ajax]]
+|[[McDOS Goffertstadion]]
+|2-4
+|-
+|[[18 januari]]
+|[[FC Volendam]] - [[AZ (voetbalclub)|AZ]]
+|[[Kras Stadion]]
+|0-2
+|-
+|[[18 januari]]
+|[[Sparta Rotterdam]] - [[FC Groningen]]
+|[[Sparta-Stadion Het Kasteel]]
+|1-1
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 19'''
+|-
+|[[24 januari]]
+|[[SC Heerenveen]] - [[Roda JC Kerkrade|Roda JC]]
+|[[Abe Lenstra Stadion]]
+|2-0
+|-
+|[[24 januari]]
+|[[PSV (voetbalclub)|PSV]] - [[NAC Breda]]
+|[[Philips Stadion]]
+|2-2
+|-
+|[[24 januari]]
+|[[AZ (voetbalclub)|AZ]] - [[BV De Graafschap|De Graafschap]]
+|[[DSB Stadion]]
+|2-0
+|-
+|[[24 januari]]
+|[[Feyenoord]] - [[Willem II (voetbalclub)|Willem II]]
+|[[Stadion Feijenoord]]
+|1-1
+|-
+|[[25 januari]]
+|[[SBV Vitesse|Vitesse]] - [[N.E.C.]]
+|[[Rat Verlegh Stadion]]
+|0-0
+|-
+|[[25 januari]]
+|[[FC Utrecht]] - [[Sparta Rotterdam]]
+|[[Stadion Galgenwaard]]
+|3-3
+|-
+|[[25 januari]]
+|[[FC Groningen]] - [[AFC Ajax|Ajax]]
+|[[Euroborg]]
+|1-0
+|-
+|[[25 januari]]
+|[[Heracles Almelo]] - [[FC Twente]]
+|[[Polman Stadion]]
+|1-2
+|-
+|[[25 januari]]
+|[[FC Volendam]] - [[ADO Den Haag]]
+|[[Kras Stadion]]
+|0-1
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 20'''
+|-
+|[[30 januari]]
+|[[Roda JC Kerkrade|Roda JC]] - [[Heracles Almelo]]
+|[[Parkstad Limburg Stadion]]
+|3-1
+|-
+|[[31 januari]]
+|[[ADO Den Haag]] - [[FC Groningen]]
+|[[ADO Den Haag Stadion]]
+|0-1
+|-
+|[[31 januari]]
+|[[NAC Breda]] - [[FC Volendam]]
+|[[Rat Verlegh Stadion]]
+|1-1
+|-
+|[[31 januari]]
+|[[Willem II (voetbalclub)|Willem II]] - [[SBV Vitesse|Vitesse]]
+|[[Willem II Stadion]]
+|0-2
+|-
+|[[31 januari]]
+|[[AFC Ajax|Ajax]] - [[SC Heerenveen]]
+|[[Amsterdam ArenA]]
+|0-1
+|-
+|[[1 februari]]
+|[[FC Twente]] - [[FC Utrecht]]
+|[[De Grolsch Veste]]
+|0-0
+|-
+|[[1 februari]]
+|[[BV De Graafschap|De Graafschap]] - [[PSV (voetbalclub)|PSV]]
+|[[De Vijverberg]]
+|0-3
+|-
+|[[1 februari]]
+|[[N.E.C.]] - [[Feyenoord]]
+|[[McDOS Goffertstadion]]
+|1-0
+|-
+|[[1 februari]]
+|[[Sparta Rotterdam]] - [[AZ (voetbalclub)|AZ]]
+|[[Sparta-Stadion Het Kasteel]]
+|0-2
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 21'''
+|-
+|[[3 februari]]
+|[[Willem II (voetbalclub)|Willem II]] - [[FC Volendam]]
+|[[Willem II Stadion]]
+|1-2
+|-
+|[[3 februari]]
+|[[SBV Vitesse|Vitesse]] - [[SC Heerenveen]]
+|[[GelreDome]]
+|1-0
+|-
+|[[3 februari]]
+|[[AFC Ajax|Ajax]] - [[Heracles Almelo]]
+|[[Amsterdam ArenA]]
+|2-2
+|-
+|[[4 februari]]
+|[[AZ (voetbalclub)|AZ]] - [[Roda JC Kerkrade|Roda JC]]
+|[[DSB Stadion]]
+|1-0
+|-
+|[[4 februari]]
+|[[Feyenoord]] - [[Sparta Rotterdam]]
+|[[Stadion Feijenoord]]
+|1-0
+|-
+|[[4 februari]]
+|[[FC Utrecht]] - [[BV De Graafschap|De Graafschap]]
+|[[Stadion Galgenwaard]]
+|3-0
+|-
+|[[4 februari]]
+|[[FC Groningen]] - [[N.E.C.]]
+|[[Euroborg]]
+|2-0
+|-
+|[[4 februari]]
+|[[FC Twente]] - [[NAC Breda]]
+|[[De Grolsch Veste]]
+|4-1
+|-
+|[[5 februari]]
+|[[PSV (voetbalclub)|PSV]] - [[ADO Den Haag]]
+|[[Philips Stadion]]
+|6-0
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 22'''
+|-
+|[[7 februari]]
+|[[Roda JC Kerkrade|Roda JC]] - [[Sparta Rotterdam]]
+|[[Parkstad Limburg Stadion]]
+|0-1
+|-
+|[[7 februari]]
+|[[Heracles Almelo]] - [[N.E.C.]]
+|[[Polman Stadion]]
+|1-1
+|-
+|[[7 februari]]
+|[[SC Heerenveen]] - [[NAC Breda]]
+|[[Abe Lenstra Stadion]]
+|3-1
+|-
+|[[7 februari]]
+|[[AZ (voetbalclub)|AZ]] - [[Willem II (voetbalclub)|Willem II]]
+|[[DSB Stadion]]
+|3-1
+|-
+|[[8 februari]]
+|[[Feyenoord]] - [[FC Groningen]]
+|[[Stadion Feijenoord]]
+|0-0
+|-
+|[[8 februari]]
+|[[SBV Vitesse|Vitesse]] - [[AFC Ajax|Ajax]]
+|[[GelreDome]]
+|4-1
+|-
+|[[8 februari]]
+|[[FC Volendam]] - [[PSV (voetbalclub)|PSV]]
+|[[Kras Stadion]]
+|3-5
+|-
+|[[8 februari]]
+|[[FC Utrecht]] - [[ADO Den Haag]]
+|[[Stadion Galgenwaard]]
+|3-1
+|-
+|[[8 februari]]
+|[[BV De Graafschap|De Graafschap]] - [[FC Twente]]
+|[[De Vijverberg]]
+|2-2
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 23'''
+|-
+|[[13 februari]]
+|[[Willem II (voetbalclub)|Willem II]] - [[FC Utrecht]]
+|[[Willem II Stadion]]
+|0-2
+|-
+|[[14 februari]]
+|[[ADO Den Haag]] - [[BV De Graafschap|De Graafschap]]
+|[[ADO Den Haag Stadion]]
+|1-0
+|-
+|[[14 februari]]
+|[[PSV (voetbalclub)|PSV]] - [[AZ (voetbalclub)|AZ]]
+|[[Philips Stadion]]
+|2-2
+|-
+|[[14 februari]]
+|[[FC Twente]] - [[FC Volendam]]
+|[[De Grolsch Veste]]
+|2-1
+|-
+|[[14 februari]]
+|[[NAC Breda]] - [[Roda JC Kerkrade|Roda JC]]
+|[[Rat Verlegh Stadion]]
+|1-0
+|-
+|[[15 februari]]
+|[[AFC Ajax|Ajax]] - [[Feyenoord]]
+|[[Amsterdam ArenA]]
+|2-0
+|-
+|[[15 februari]]
+|[[FC Groningen]] - [[Heracles Almelo]]
+|[[Euroborg]]
+|2-0
+|-
+|-
+|[[15 februari]]
+|[[N.E.C.]] - [[sc Heerenveen]]
+|[[McDOS Goffertstadion]]
+|1-1
+|-
+|[[15 februari]]
+|[[Sparta Rotterdam]] - [[SBV Vitesse|Vitesse]]
+|[[Sparta-Stadion Het Kasteel]]
+|0-0
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 24'''
+|-
+|[[20 februari]]
+|[[SBV Vitesse|Vitesse]] - [[Roda JC Kerkrade|Roda JC]]
+|[[GelreDome]]
+|3-0
+|-
+|[[21 februari]]
+|width=250|[[Sc Heerenveen]] - [[Willem II (voetbalclub)|Willem II]]
+|width=200|[[Abe Lenstra Stadion]]
+|3-1
+|-
+|[[21 februari]]
+|[[Heracles Almelo]] - [[AZ (voetbalclub)|AZ]]
+|[[Polman Stadion]]
+|0-2
+|-
+|[[21 februari]]
+|[[ADO Den Haag]] - [[NAC Breda]]
+|[[ADO Den Haag Stadion]]
+|1-1
+|-
+|[[21 februari]]
+|[[FC Groningen]] - [[PSV (voetbalclub)|PSV]]
+|[[Euroborg]]
+|0-1
+|-
+|[[22 februari]]
+|[[Sparta Rotterdam]] - [[FC Twente]]
+|[[Sparta-Stadion Het Kasteel]]
+|1-2
+|-
+|[[22 februari]]
+|[[FC Utrecht]] - [[N.E.C.]]
+|[[Stadion Galgenwaard]]
+|0-2
+|-
+|[[22 februari]]
+|[[BV De Graafschap|De Graafschap]] - [[Feyenoord]]
+|[[De Vijverberg]]
+|0-2
+|-
+|[[22 februari]]
+|[[AFC Ajax|Ajax]] - [[FC Volendam]]
+|[[Amsterdam ArenA]]
+|2-1
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 25'''
+|-
+|-
+|[[27 februari]]
+|[[PSV (voetbalclub)|PSV]] - [[Sc Heerenveen]]
+|[[Philips Stadion]]
+|2-3
+|-
+|[[28 februari]]
+|[[Willem II (voetbalclub)|Willem II]] - [[Heracles Almelo]]
+|[[Willem II Stadion]]
+|0-3
+|-
+|[[28 februari]]
+|[[NAC Breda]] - [[Sparta Rotterdam]]
+|[[Rat Verlegh Stadion]]
+|3-1
+|-
+|[[28 februari]]
+|[[Roda JC Kerkrade|Roda JC]] - [[BV De Graafschap|De Graafschap]]
+|[[Parkstad Limburg Stadion]]
+|3-1
+|-
+|[[28 februari]]
+|[[AZ (voetbalclub)|AZ]] - [[FC Groningen]]
+|[[DSB Stadion]]
+|3-0
+|-
+|[[1 maart]]
+|[[FC Utrecht]] - [[AFC Ajax|Ajax]]
+|[[Stadion Galgenwaard]]
+|0-2
+|-
+|[[1 maart]]
+|[[FC Volendam]] - [[N.E.C.]]
+|[[Kras Stadion]]
+|1-1
+|-
+|[[1 maart]]
+|[[FC Twente]] - [[ADO Den Haag]]
+|[[De Grolsch Veste]]
+|1-0
+|-
+|[[1 maart]]
+|[[Feyenoord]] - [[SBV Vitesse|Vitesse]]
+|[[De Kuip]]
+|2-2
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 26'''
+|-
+|[[6 maart]]
+|[[Sparta Rotterdam]] - [[Willem II (voetbalclub)|Willem II]]
+|[[Sparta-Stadion Het Kasteel]]
+|0-1
+|-
+|[[7 maart]]
+|[[Sc Heerenveen]] - [[FC Groningen]]
+|[[Abe Lenstra Stadion]]
+|2-1
+|-
+|[[7 maart]]
+|[[BV De Graafschap|De Graafschap]] - [[Heracles Almelo]]
+|[[De Vijverberg]]
+|1-0
+|-
+|[[8 maart]]
+|[[ADO Den Haag]] - [[AFC Ajax|Ajax]]
+|[[ADO Den Haag Stadion]]
+|1-1
+|-
+|[[8 maart]]
+|[[NAC Breda]] - [[Feyenoord]]
+|[[Rat Verlegh Stadion]]
+|1-2
+|-
+|[[8 maart]]
+|[[N.E.C.]] - [[AZ (voetbalclub)|AZ]]
+|[[McDOS Goffertstadion]]
+|0-1
+|-
+|[[8 maart]]
+|[[Roda JC Kerkrade|Roda JC]] - [[FC Utrecht]]
+|[[Parkstad Limburg Stadion]]
+|0-0
+|-
+|[[8 maart]]
+|[[FC Volendam]] - [[SBV Vitesse|Vitesse]]
+|[[Kras Stadion]]
+|1-0
+|-
+|[[8 maart]]
+|[[FC Twente]] - [[PSV (voetbalclub)|PSV]]
+|[[De Grolsch Veste]]
+|1-1
+|-
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 27'''
+|-
+|[[13 maart]]
+|[[FC Groningen]] - [[Roda JC Kerkrade|Roda JC]]
+|[[Euroborg]]
+|2-0
+|-
+|[[14 maart]]
+|[[SBV Vitesse|Vitesse]] - [[NAC Breda]]
+|[[GelreDome]]
+|0-3
+|-
+|[[14 maart]]
+|width=250|[[sc Heerenveen]] - [[Sparta Rotterdam]]
+|width=200|[[Abe Lenstra Stadion]]
+|5-1
+|-
+|[[14 maart]]
+|[[Willem II (voetbalclub)|Willem II]] - [[FC Twente]]
+|[[Willem II Stadion]]
+|0-2
+|-
+|[[14 maart]]
+|[[Heracles Almelo]] - [[FC Volendam]]
+|[[Polman Stadion]]
+|1-1
+|-
+|[[15 maart]]
+|[[Feyenoord]] - [[PSV (voetbalclub)|PSV]]
+|[[De Kuip]]
+|1-0
+|-
+|[[15 maart]]
+|[[AFC Ajax|Ajax]] - [[BV De Graafschap|De Graafschap]]
+|[[Amsterdam ArenA]]
+|3-0
+|-
+|[[15 maart]]
+|[[FC Utrecht]] - [[AZ (voetbalclub)|AZ]]
+|[[Stadion Galgenwaard]]
+|0-1
+|-
+|[[15 maart]]
+|[[ADO Den Haag]] - [[N.E.C.]]
+|[[ADO Den Haag Stadion]]
+|3-0
+|-
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 28'''
+|-
+|[[20 maart]]
+|[[BV De Graafschap|De Graafschap]] - [[sc Heerenveen]]
+|[[De Vijverberg]]
+|2-0
+|-
+|[[21 maart]]
+|[[N.E.C.]] - [[Willem II (voetbalclub)|Willem II]]
+|[[McDOS Goffertstadion]]
+|0-0
+|-
+|[[21 maart]]
+|[[PSV (voetbalclub)|PSV]] - [[SBV Vitesse|Vitesse]]
+|[[Philips Stadion]]
+|2-0
+|-
+|[[21 maart]]
+|[[Sparta Rotterdam]] - [[Heracles Almelo]]
+|[[Sparta-Stadion Het Kasteel]]
+|1-0
+|-
+|[[22 maart]]
+|[[Roda JC Kerkrade|Roda JC]] - [[ADO Den Haag]]
+|[[Parkstad Limburg Stadion]]
+|2-0
+|-
+|[[22 maart]]
+|[[NAC Breda]] - [[AFC Ajax|Ajax]]
+|[[Rat Verlegh Stadion]]
+|0-3
+|-
+|[[22 maart]]
+|[[FC Twente]] - [[FC Groningen]]
+|[[De Grolsch Veste]]
+|2-1
+|-
+|[[22 maart]]
+|[[FC Volendam]] - [[FC Utrecht]]
+|[[Kras Stadion]]
+|0-0
+|-
+|[[22 maart]]
+|[[AZ (voetbalclub)|AZ]] - [[Feyenoord]]
+|[[DSB Stadion]]
+|0-0
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 29'''
+|-
+|[[3 april]]
+|[[N.E.C.]] - [[FC Twente]]
+|[[McDOS Goffertstadion]]
+|1-1
+|-
+|[[4 april]]
+|[[FC Utrecht]] - [[FC Groningen]]
+|[[Stadion Galgenwaard]]
+|0-1
+|-
+|[[4 april]]
+|[[Heracles Almelo]] - [[sc Heerenveen]]
+|[[Polman Stadion]]
+|1-1
+|-
+|[[4 april]]
+|[[AZ (voetbalclub)|AZ]] - [[ADO Den Haag]]
+|[[DSB Stadion]]
+|4-1
+|-
+|[[4 april]]
+|[[Sparta Rotterdam]] - [[PSV (voetbalclub)|PSV]]
+|[[Sparta-Stadion Het Kasteel]]
+|0-2
+|-
+|[[5 april]]
+|[[Roda JC Kerkrade|Roda JC]] - [[AFC Ajax|Ajax]]
+|[[Parkstad Limburg Stadion]]
+|1-2
+|-
+|[[5 april]]
+|[[FC Volendam]] - [[Feyenoord]]
+|[[Kras Stadion]]
+|2-1
+|-
+|[[5 april]]
+|[[Willem II (voetbalclub)|Willem II]] - [[NAC Breda]]
+|[[Willem II Stadion]]
+|2-0
+|-
+|[[5 april]]
+|width=250|[[SBV Vitesse|Vitesse]] - [[BV De Graafschap|De Graafschap]]
+|width=200|[[GelreDome]]
+|0-0
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 30'''
+|-
+|[[10 april]]
+|[[NAC Breda]] - [[AZ (voetbalclub)|AZ]]
+|[[Rat Verlegh Stadion]]
+|0-1
+|-
+|[[11 april]]
+|[[BV De Graafschap|De Graafschap]] - [[N.E.C.]]
+|[[De Vijverberg]]
+|2-2
+|-
+|[[11 april]]
+|[[PSV (voetbalclub)|PSV]] - [[FC Utrecht]]
+|[[Philips Stadion]]
+|2-0
+|-
+|[[11 april]]
+|[[ADO Den Haag]] - [[Sparta Rotterdam]]
+|[[ADO Den Haag Stadion]]
+|1-2
+|-
+|[[11 april]]
+|[[FC Twente]] - [[Roda JC Kerkrade|Roda JC]]
+|[[De Grolsch Veste]]
+|4-2
+|-
+|[[12 april]]
+|[[Feyenoord]] - [[Heracles Almelo]]
+|[[De Kuip]]
+|5-1
+|-
+|[[12 april]]
+|[[FC Groningen]] - [[SBV Vitesse|Vitesse]]
+|[[Euroborg]]
+|2-3
+|-
+|[[12 april]]
+|[[sc Heerenveen]] - [[FC Volendam]]
+|[[Abe Lenstra Stadion]]
+|1-0
+|-
+|[[12 april]]
+|[[AFC Ajax|Ajax]] - [[Willem II (voetbalclub)|Willem II]]
+|[[Amsterdam ArenA]]
+|7-0
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 31'''
+|-
+|[[17 april]]
+|[[Heracles Almelo]] - [[NAC Breda]]
+|[[Polman Stadion]]
+|4-0
+|-
+|[[18 april]]
+|[[N.E.C.]] - [[Roda JC Kerkrade|Roda JC]]
+|[[McDOS Goffertstadion]]
+|1-1
+|-
+|[[18 april]]
+|[[BV De Graafschap|De Graafschap]] - [[FC Groningen]]
+|[[De Vijverberg]]
+|0-1
+|-
+|[[18 april]]
+|[[Feyenoord]] - [[FC Twente]]
+|[[Stadion Feijenoord]]
+|1-0
+|-
+|[[18 april]]
+|[[AZ (voetbalclub)|AZ]] - [[SBV Vitesse|Vitesse]]
+|[[DSB Stadion]]
+|1-2
+|-
+|[[19 april]]
+|[[FC Utrecht]] - [[SC Heerenveen]]
+|[[Stadion Galgenwaard]]
+|2-1
+|-
+|[[19 april]]
+|[[FC Volendam]] - [[Sparta Rotterdam]]
+|[[Kras Stadion]]
+|3-0
+|-
+|[[19 april]]
+|[[Willem II (voetbalclub)|Willem II]] - [[ADO Den Haag]]
+|[[Willem II Stadion]]
+|3-3
+|-
+|[[19 april]]
+|[[PSV (voetbalclub)|PSV]] - [[AFC Ajax|Ajax]]
+|[[Philips Stadion]]
+|6-2
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 32'''
+|-
+|[[24 april]]
+|[[Sparta Rotterdam]] - [[BV De Graafschap|De Graafschap]]
+|[[Sparta-Stadion Het Kasteel]]
+|0-0
+|-
+|[[25 april]]
+|[[Roda JC Kerkrade|Roda JC]] - [[FC Volendam]]
+|[[Parkstad Limburg Stadion]]
+|1-1
+|-
+|[[25 april]]
+|width=250|[[Sc Heerenveen]] - [[FC Twente]]
+|width=200|[[Abe Lenstra Stadion]]
+|1-1
+|-
+|[[25 april]]
+|[[N.E.C.]] - [[NAC Breda]]
+|[[McDOS Goffertstadion]]
+|2-3
+|-
+|[[25 april]]
+|[[Heracles Almelo]] - [[PSV (voetbalclub)|PSV]]
+|[[Polman Stadion]]
+|0-2
+|-
+|[[26 april]]
+|[[ADO Den Haag]] - [[Feyenoord]]
+|[[ADO Den Haag Stadion]]
+|2-3
+|-
+|[[26 april]]
+|[[SBV Vitesse|Vitesse]] - [[FC Utrecht]]
+|[[GelreDome]]
+|6-1
+|-
+|[[26 april]]
+|[[AFC Ajax|Ajax]] - [[AZ (voetbalclub)|AZ]]
+|[[Amsterdam ArenA]]
+|1-1
+|-
+|[[26 april]]
+|[[FC Groningen]] - [[Willem II (voetbalclub)|Willem II]]
+|[[Euroborg]]
+|0-0
+|-
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 33'''
+|-
+|[[3 mei]]
+|[[FC Volendam]] - [[FC Groningen]]
+|[[Kras Stadion]]
+|0-1
+|-
+|[[3 mei]]
+|[[FC Utrecht]] - [[Feyenoord]]
+|[[Stadion Galgenwaard]]
+|2-2
+|-
+|[[3 mei]]
+|[[NAC Breda]] - [[BV De Graafschap|De Graafschap]]
+|[[Rat Verlegh Stadion]]
+|0-1
+|-
+|[[3 mei]]
+|[[Sparta Rotterdam]] - [[AFC Ajax|Ajax]]
+|[[Sparta-Stadion Het Kasteel]]
+|4-0
+|-
+|[[3 mei]]
+|[[FC Twente]] - [[AZ (voetbalclub)|AZ]]
+|[[De Grolsch Veste]]
+|3-0
+|-
+|[[3 mei]]
+|[[PSV (voetbalclub)|PSV]] - [[N.E.C.]]
+|[[Philips Stadion]]
+|1-1
+|-
+|[[3 mei]]
+|[[Roda JC Kerkrade|Roda JC]] - [[Willem II (voetbalclub)|Willem II]]
+|[[Parkstad Limburg Stadion]]
+|0-1
+|-
+|[[3 mei]]
+|[[SBV Vitesse|Vitesse]] - [[Heracles Almelo]]
+|[[GelreDome]]
+|1-0
+|-
+|[[3 mei]]
+|[[sc Heerenveen]] - [[ADO Den Haag]]
+|[[Abe Lenstra Stadion]]
+|2-2
+|-
+|colspan=4 | '''Eredivisie 2008/09 Ronde 34'''
+|-
+|[[10 mei]]
+|[[Heracles Almelo]] - [[FC Utrecht]]
+|[[Polman Stadion]]
+| 1-1
+|-
+|[[10 mei]]
+|[[AFC Ajax|Ajax]] - [[FC Twente]]
+|[[Amsterdam ArenA]]
+| 1-0
+|-
+|[[10 mei]]
+|[[ADO Den Haag]] - [[SBV Vitesse|Vitesse]]
+|[[ADO Den Haag Stadion]]
+| 3-1
+|-
+|[[10 mei]]
+|[[FC Groningen]] - [[NAC Breda]]
+|[[Euroborg]]
+| 1-0
+|-
+|[[10 mei]]
+|[[AZ (voetbalclub)|AZ]] - [[sc Heerenveen]]
+|[[DSB Stadion]]
+| 3-1
+|-
+|[[10 mei]]
+|[[BV De Graafschap|De Graafschap]] - [[FC Volendam]]
+|[[De Vijverberg]]
+| 2-2
+|-
+|[[10 mei]]
+|[[N.E.C.]] - [[Sparta Rotterdam]]
+|[[McDOS Goffertstadion]]
+| 1-1
+|-
+|[[10 mei]]
+|[[Willem II (voetbalclub)|Willem II]] - [[PSV (voetbalclub)|PSV]]
+|[[Willem II Stadion]]
+| 0-3
+|-
+|[[10 mei]]
+|[[Feyenoord]] - [[Roda JC Kerkrade|Roda JC]]
+|[[De Kuip]]
+| 2-3
+|}

@@ -74,7 +74,7 @@ import {
   similarPersonsWarning,
 } from './person-pages.ts'
 import { footballBoxPages, footballBoxPagesGiveLeague, readFootballBoxes } from './read-football-box.ts'
-import { cupTableSeasons, readCupTables, readProgrammeTables } from './read-round-tables.ts'
+import { cupTableSeasons, readCupTables, readProgrammeResults, readProgrammeTables } from './read-round-tables.ts'
 import { nameKey, searchTerm } from './read-squad.ts'
 import {
   europaLeaguePage,
@@ -220,8 +220,9 @@ export function formatMatchReport(report: MatchReport): string {
     case 'imported':
       return [
         `${head}: ${report.matches.added} new, ${report.matches.updated} updated, ${report.matches.unchanged} unchanged, ${report.matches.removed} removed${report.matches.held === 0 ? '' : `, ${report.matches.held} held`}; ${report.standings === 0 ? 'the pages of this season have no table' : `table of ${report.standings} clubs for ${report.validOn}`}`,
-        // A season without a table (1992/93, 2008/09 and 2009/10 here) has no results of
-        // every club either; 2007/08 has them without a table, which another command reads.
+        // A season without a table and without a programme (1992/93 here) has no results of
+        // every club; 2007/08 to 2009/10 have them without a table, which another command
+        // reads.
         ...(report.standings === 0 && Object.values(report.results).every((count) => count === 0)
           ? []
           : [
@@ -1160,8 +1161,9 @@ async function readAndStore(
  * It asks for the pages of the list of that season and for no other, each on the Wikipedia of
  * its language, and stores the matches the way `readAndStore` does: every page must be read and
  * every check must pass, or nothing changes. The league table is not read here (the command of
- * the old tables does that, `old-standings.ts`). The programme of 2007/08 also gives the
- * results of every club, checked against the table on that page: a difference is a warning.
+ * the old tables does that, `old-standings.ts`). The programmes of 2007/08 to 2009/10 also give
+ * the results of every club, checked against the table on the same page: a difference is a
+ * warning. Those of 2008/09 and 2009/10 give no match of ours (`programme-results`).
  * Each page is kept in `wikipedia_pages` with its language, for the credit: as `matches`, or
  * as `programme` or `cup` for the pages with tables per round.
  */
@@ -1189,8 +1191,9 @@ async function readAndStoreFootballBoxes(
       return read
     }
 
-    if (page.format === 'programme') {
-      const programme = readProgrammeTables(read.text, { matches: page.matches, season, title: page.title })
+    if (page.format === 'programme' || page.format === 'programme-results') {
+      const readPage = page.format === 'programme' ? readProgrammeTables : readProgrammeResults
+      const programme = readPage(read.text, { matches: page.matches, season, title: page.title })
       const table = readStandings(read.text)
 
       if (programme.kind === 'error') {
@@ -1220,7 +1223,7 @@ async function readAndStoreFootballBoxes(
       }
     }
     pages.push({
-      kind: page.format ?? 'matches',
+      kind: page.format === 'programme-results' ? 'programme' : (page.format ?? 'matches'),
       language: page.language,
       text: read.text,
       title: page.title,

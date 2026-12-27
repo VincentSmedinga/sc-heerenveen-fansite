@@ -14,7 +14,7 @@ const meta = preview.meta({
         detail: '10 apr 2004',
         grade: '8,9',
         key: 'a',
-        mark: <Tag tone="highlight">Uitblinker</Tag>,
+        mark: <Tag tone="uitblinker">Uitblinker</Tag>,
         match: { ...match, goalsAgainst: 0, goalsFor: 4 },
       },
       {

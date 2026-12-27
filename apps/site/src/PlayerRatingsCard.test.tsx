@@ -8,13 +8,16 @@ describe('the card with the grades of the fans', () => {
     const html = renderToStaticMarkup(
       <PlayerRatingsCard
         allHref="/spelers/jan-proefman/cijfers"
+        inSquadNow
         matchHref={() => undefined}
         name="Jan Proefman"
         ratings={{
+          best: [],
           last: [
             {
               average: '7,4',
               competition: 'Eredivisie',
+              day: '2026-08-01',
               id: 1,
               match: { goalsAgainst: 1, goalsFor: 2, home: true, opponent: 'Testclub' },
               round: 'Speelronde 1',
@@ -36,10 +39,11 @@ describe('the card with the grades of the fans', () => {
     expect(last).toContain('<td class="hf-numeric">7,4</td>')
   })
 
-  it('shows each last match as a ShortMatch with its link, and the round for the same one twice', () => {
+  it('shows each match as a ShortMatch with its link and day, with the day in a second same link', () => {
     const last = {
       average: '7,4',
       competition: 'Eredivisie' as const,
+      day: '2026-08-01',
       match: { extraTime: true, goalsAgainst: 1, goalsFor: 2, home: false, opponent: 'Testclub' },
       season: '2026/27',
       winner: false,
@@ -47,12 +51,14 @@ describe('the card with the grades of the fans', () => {
     const html = renderToStaticMarkup(
       <PlayerRatingsCard
         allHref="/spelers/jan-proefman/cijfers"
+        inSquadNow
         matchHref={() => '/wedstrijden/2026-27/testclub'}
         name="Jan Proefman"
         ratings={{
+          best: [],
           last: [
             { ...last, id: 1, round: 'Speelronde 1' },
-            { ...last, id: 2, round: 'Speelronde 20' },
+            { ...last, day: '2027-02-06', id: 2, round: 'Speelronde 20' },
           ],
           oldSource: false,
           seasonOnly: false,
@@ -66,15 +72,62 @@ describe('the card with the grades of the fans', () => {
       '<th scope="row"><span class="hf-short-match"><a class="hf-short-match-link" href="/wedstrijden/2026-27/testclub">Testclub uit ',
     )
     expect(html).toContain('<abbr title="Na verlenging">n.v.</abbr>')
-    // Under the second one for the eye, and inside its link for a screen reader.
-    expect(html).toContain('<span class="hf-visually-hidden">, Speelronde 20</span></a>')
-    expect(html).not.toContain('Speelronde 1<')
+    // The day stands after each match, and inside the second link for a screen reader.
+    expect(html).toContain('<time dateTime="2026-08-01" style="white-space:nowrap">1 aug 2026</time>')
+    expect(html).toContain('<span class="hf-visually-hidden">, 6 feb 2027</span></a>')
+    expect(html).not.toContain('Speelronde')
+  })
+
+  it('names the list in its caption and puts the tag after the day (#2728)', () => {
+    const match = {
+      average: '8,9',
+      competition: 'Eredivisie' as const,
+      day: '2004-04-10',
+      id: 1,
+      match: { goalsAgainst: 1, goalsFor: 2, home: true, opponent: 'Testclub' },
+      round: 'Speelronde 1',
+      season: '2003/04',
+      winner: true,
+    }
+    const render = (inSquadNow: boolean) =>
+      renderToStaticMarkup(
+        <PlayerRatingsCard
+          allHref="/spelers/jan-proefman/cijfers"
+          inSquadNow={inSquadNow}
+          matchHref={() => undefined}
+          name="Jan Proefman"
+          ratings={{
+            best: [{ ...match, match: { ...match.match, opponent: 'Beste FC' } }],
+            last: [{ ...match, match: { ...match.match, opponent: 'Laatste FC' } }],
+            oldSource: true,
+            seasonOnly: false,
+            seasons: [],
+            total: 1,
+          }}
+        />,
+      )
+
+    expect(render(false)).toContain(
+      'De beste wedstrijden waarin Jan Proefman een cijfer van de fans kreeg, het hoogste gemiddelde eerst',
+    )
+    expect(render(true)).toContain(
+      'De laatste wedstrijden waarin Jan Proefman een cijfer van de fans kreeg, de nieuwste eerst',
+    )
+    // Each list shows its own matches.
+    expect(render(false)).toContain('Beste FC')
+    expect(render(false)).not.toContain('Laatste FC')
+    expect(render(true)).toContain('Laatste FC')
+    expect(render(true)).not.toContain('Beste FC')
+    expect(render(false)).toMatch(
+      /<th scope="row">.*<\/time> <span class="hf-meta hf-tag hf-tag-uitblinker">Uitblinker<\/span><\/th>/,
+    )
   })
 
   it('ends with a link to every match when there are more than it lists (#2647)', () => {
     const last = {
       average: '7,4',
       competition: 'Eredivisie' as const,
+      day: '2026-08-01',
       match: { goalsAgainst: 1, goalsFor: 2, home: true, opponent: 'Testclub' },
       round: 'Speelronde 1',
       season: '2026/27',
@@ -84,9 +137,11 @@ describe('the card with the grades of the fans', () => {
       renderToStaticMarkup(
         <PlayerRatingsCard
           allHref="/spelers/jan-proefman/cijfers"
+          inSquadNow
           matchHref={() => undefined}
           name="Jan Proefman"
           ratings={{
+            best: [],
             last: [1, 2, 3, 4, 5].map((id) => ({ ...last, id })),
             oldSource: false,
             seasonOnly: false,

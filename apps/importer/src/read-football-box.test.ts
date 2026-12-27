@@ -73,8 +73,12 @@ describe('the pages with football box blocks', () => {
         ['en', '2008–09 UEFA Cup first round'],
         ['en', '2008–09 UEFA Cup group stage'],
         ['nl', 'Sc Heerenveen in het seizoen 2008/09 (mannen)'],
+        ['nl', 'Eredivisie 2008/09 (mannenvoetbal)'],
       ],
-      [['en', '2009–10 SC Heerenveen season']],
+      [
+        ['en', '2009–10 SC Heerenveen season'],
+        ['nl', 'Eredivisie 2009/10 (mannenvoetbal)'],
+      ],
     ])
   })
 
@@ -83,7 +87,7 @@ describe('the pages with football box blocks', () => {
   })
 
   it('reads 101 matches from the seven pages of blocks and the table of 2008/09, each with a result', () => {
-    // The two pages with tables per round have a reader of their own (`read-round-tables.ts`).
+    // The pages with tables per round have a reader of their own (`read-round-tables.ts`).
     const matches = footballBoxTitles
       .filter((title) => pageOf(title).format === undefined)
       .flatMap((title) => read(title))

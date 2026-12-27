@@ -33,7 +33,7 @@ export const minimumRatings = 5
 /** A season counts for the card from this number of matches that count. */
 export const minimumMatches = 3
 
-/** The last matches the card lists. */
+/** How many matches the card lists: the last ones, or for a former player the best ones. */
 export const lastMatchesShown = 5
 
 /** The ratings of one match as they add up to an average, also of a match that is not shown. */
@@ -52,13 +52,16 @@ export type PlayerRatingList = {
 
 /** What the card shows, or `undefined` when there is nothing to show. */
 export type PlayerRatings = {
+  /** The matches with the highest average, the highest first, for a former player. */
+  best: RatingMatch[]
+  /** The newest matches first, for a player in the squad of the current season. */
   last: RatingMatch[]
   /** Whether the numbers come from the old fansite, so the source line stands under them. */
   oldSource: boolean
   /** Whether a season has only a season rating, so the legend says so. */
   seasonOnly: boolean
   seasons: RatingSeason[]
-  /** How many matches count: the card lists the last of them. */
+  /** How many matches count: the card lists five of them. */
   total: number
 }
 
@@ -73,10 +76,12 @@ export type RatedSeason = {
   season: string
 }
 
-/** One match of the list "De laatste wedstrijden". */
+/** One match of the list "De laatste wedstrijden" or "De beste wedstrijden". */
 export type RatingMatch = {
   average: string
   competition: Competition
+  /** The day of the match, as `2004-11-25`. */
+  day: string
   id: number
   /** The match as the props of `ShortMatch`. */
   match: ShortMatchProps
@@ -221,18 +226,22 @@ export function playerRatingsOf(
 
   const counted = countedMatches(rows)
   const last = counted.slice(0, lastMatchesShown)
+  const best = bestMatches(counted)
+  const listed = (row: RatingRow): RatingMatch => ({
+    average: gradeText(row.average),
+    competition: row.competition,
+    day: row.matchDate,
+    id: row.matchId,
+    match: shortMatchProps(row),
+    round: row.round,
+    season: row.season,
+    winner: uitblinker.has(row.matchId),
+  })
 
   return {
-    last: last.map((row) => ({
-      average: gradeText(row.average),
-      competition: row.competition,
-      id: row.matchId,
-      match: shortMatchProps(row),
-      round: row.round,
-      season: row.season,
-      winner: uitblinker.has(row.matchId),
-    })),
-    oldSource: seasons.some((season) => season.oldSource) || last.some(isOld),
+    best: best.map(listed),
+    last: last.map(listed),
+    oldSource: seasons.some((season) => season.oldSource) || [...last, ...best].some(isOld),
     seasonOnly: seasons.some((season) => season.matches === undefined),
     seasons: seasons.map(({ average, count, matches: counting, season }) => ({
       average,
@@ -244,11 +253,23 @@ export function playerRatingsOf(
   }
 }
 
+/** The matches the card lists for a player, in or outside the squad of the current season. */
+export const shownMatches = (ratings: PlayerRatings, inSquadNow: boolean) => (inSquadNow ? ratings.last : ratings.best)
+
 /**
  * Whether the card links to the page with every rating: there is a card, and more matches count
  * than it lists. The page is there for these players only, so its link back leads to the card.
  */
 export const hasRatingList = (card: PlayerRatings | undefined) => card !== undefined && card.total > card.last.length
+
+/**
+ * The matches of the card of a former player (#2728): the highest average on two decimals
+ * first, then the match with more ratings, then the newest, which `counted` already has first.
+ */
+const bestMatches = (counted: readonly RatingRow[]) =>
+  counted
+    .toSorted((a, b) => Math.round(b.average * 100) - Math.round(a.average * 100) || b.ratingCount - a.ratingCount)
+    .slice(0, lastMatchesShown)
 
 /** The matches that count, the newest first. */
 const countedMatches = (rows: readonly RatingRow[]) =>
@@ -362,12 +383,9 @@ export async function readPlayerRatings(personId: number): Promise<PlayerRatings
   }
 
   const [rows, old] = await Promise.all([readRatingRows(db, ids), readOldSeasons(db, ids)])
-  const shown = countedMatches(rows).slice(0, lastMatchesShown)
-  const uitblinker = await uitblinkerMatches(
-    db,
-    shown.map((row) => row.matchId),
-    new Set(ids),
-  )
+  const counted = countedMatches(rows)
+  const shown = [...counted.slice(0, lastMatchesShown), ...bestMatches(counted)]
+  const uitblinker = await uitblinkerMatches(db, [...new Set(shown.map((row) => row.matchId))], new Set(ids))
 
   return playerRatingsOf(rows, old, uitblinker)
 }

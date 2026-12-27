@@ -1,3 +1,4 @@
+import { programmeResultsSeasons } from '@fansite/db/schema'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
@@ -5,7 +6,8 @@ import type { ReadResult } from './read-wikipedia.ts'
 
 import { checkGoals, checkMatches, checkResults, checkStandings } from './check-wikipedia.ts'
 import { matchClubNames, playedWarning } from './league-results.ts'
-import { cupTableSeasons, readCupTables, readProgrammeTables } from './read-round-tables.ts'
+import { footballBoxPages } from './read-football-box.ts'
+import { cupTableSeasons, readCupTables, readProgrammeResults, readProgrammeTables } from './read-round-tables.ts'
 import { readStandings } from './read-wikipedia.ts'
 import { footballBoxText } from './test-football-box.ts'
 
@@ -344,5 +346,119 @@ describe('the KNVB Beker 2010/11', () => {
       kind: 'error',
       message: expect.stringContaining(`the page '${title}': a row of ours has no result we know`),
     })
+  })
+})
+
+describe.each(['2008/09', '2009/10'])('the results of the programme of the Eredivisie %s', (season) => {
+  const title = `Eredivisie ${season} (mannenvoetbal)`
+  const text = footballBoxText(title)
+  const read = (changed: string = text) => readProgrammeResults(changed, { matches: 34, season, title })
+
+  function results(changed?: string) {
+    const found = read(changed)
+
+    if (found.kind === 'error') {
+      throw new Error(found.message)
+    }
+
+    return found
+  }
+
+  it('has 306 results, nine in each of 34 rounds, that agree with the table, and no match', () => {
+    const found = results()
+    const table = readStandings(text)
+
+    if (table.kind === 'error') {
+      throw new Error(table.message)
+    }
+
+    const named = matchClubNames(found.results, table.rows)
+    const perRound = Array.from({ length: 34 }, (_, index) => named.results.filter((r) => r.round === index + 1))
+
+    expect(named.results).toHaveLength(306)
+    expect(perRound.map((round) => round.length)).toEqual(Array.from({ length: 34 }, () => 9))
+    expect(playedWarning(named.results, table.rows, named.strangers)).toBeUndefined()
+    expect(checkResults(named.results)).toEqual([])
+    expect(found).toMatchObject({ matches: [], unread: [] })
+  })
+
+  it('is read by the import as results alone (#2727)', () => {
+    expect(programmeResultsSeasons).toContain(season)
+    expect(footballBoxPages(season).filter((page) => page.format === 'programme-results')).toMatchObject([{ title }])
+  })
+})
+
+describe('the results of the programmes of 2008/09 and 2009/10', () => {
+  const title = 'Eredivisie 2009/10 (mannenvoetbal)'
+  const read = (change: (text: string) => string = (text) => text) =>
+    readProgrammeResults(change(footballBoxText(title)), { matches: 34, season: '2009/10', title })
+
+  function results(change?: (text: string) => string) {
+    const found = read(change)
+
+    if (found.kind === 'error') {
+      throw new Error(found.message)
+    }
+
+    return found
+  }
+
+  const between = (found: ReturnType<typeof results>, home: string, away: string) =>
+    found.results.filter((result) => result.homeClub === home && result.awayClub === away)
+
+  it('has the stopped match as one result, on the day it was finished', () => {
+    expect(between(results(), 'Feyenoord', 'Vitesse')).toEqual([
+      { awayClub: 'Vitesse', awayGoals: 1, homeClub: 'Feyenoord', homeGoals: 2, playedOn: '2010-03-31', round: 28 },
+    ])
+  })
+
+  it('counts a match under Inhaalronde for that round, on the day it was played', () => {
+    expect(between(results(), 'FC Groningen', 'sc Heerenveen')).toMatchObject([{ playedOn: '2010-01-20', round: 18 }])
+  })
+
+  it('takes a club with a capital S or in bold as ours, and needs no stadium', () => {
+    const found = results((text) => text.replace('[[sc Heerenveen]] - [[Roda', "'''[[Sc Heerenveen]]''' - [[Roda"))
+
+    expect(between(found, 'sc Heerenveen', 'Roda JC')).toMatchObject([{ awayGoals: 0, homeGoals: 0, round: 1 }])
+    expect(found.results).toHaveLength(306)
+  })
+
+  it('leaves out a match without a score or a day, and names it', () => {
+    const found = results((text) =>
+      text.replace('|3-2\n', '|\n').replace("|[[1 augustus]]\n|'''[[Willem", "|[[augustus]]\n|'''[[Willem"),
+    )
+
+    expect(found.results).toHaveLength(304)
+    expect(found.unread).toEqual([
+      'Ronde 1: Heracles Almelo - AZ has no day or score we know',
+      'Ronde 1: Willem II - Vitesse has no day or score we know',
+    ])
+  })
+
+  it('keeps a club the table does not have as the page writes it, with a warning', () => {
+    const found = results((text) => text.replace("'''[[Heracles Almelo]]''' - [[AZ", "'''[[Heracles]]''' - [[AZ"))
+    const table = readStandings(footballBoxText(title))
+
+    if (table.kind === 'error') {
+      throw new Error(table.message)
+    }
+
+    const named = matchClubNames(found.results, table.rows)
+
+    expect(named.strangers).toEqual(['Heracles'])
+    expect(playedWarning(named.results, table.rows, named.strangers)).toContain('Heracles')
+  })
+
+  it('gives an error, with the page, for a heading or a row it does not know, or a lost part', () => {
+    const without = read((text) => text.slice(0, text.lastIndexOf('{{NieuweKolom}}')))
+    const heading = read((text) => text.replace("Ronde 1'''", "Ronde een'''"))
+    const row = read((text) => text.replace('[[sc Heerenveen]] - [[Roda', 'sc Heerenveen - [[Roda'))
+
+    expect(without).toMatchObject({
+      kind: 'error',
+      message: expect.stringContaining('matches of sc Heerenveen, not 34'),
+    })
+    expect(heading).toMatchObject({ kind: 'error', message: expect.stringContaining('a heading we do not know') })
+    expect(row).toMatchObject({ kind: 'error', message: expect.stringContaining(`the page '${title}': a row`) })
   })
 })

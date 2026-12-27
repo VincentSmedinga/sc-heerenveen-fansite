@@ -601,6 +601,13 @@
     --hf-colour-text-tag-todo: light-dark(var(--hf-colour-yellow-800), var(--hf-colour-yellow-200));
     --hf-colour-background-tag-closed: light-dark(var(--hf-colour-grey-100), var(--hf-colour-grey-800));
     --hf-colour-text-tag-closed: light-dark(var(--hf-colour-grey-700), var(--hf-colour-grey-200));
+
+    /* The purple of the game Útblinker, for the Tag "Uitblinker", with its rim as above. */
+    --hf-colour-background-tag-uitblinker: light-dark(
+      var(--hf-colour-game-purple-50),
+      var(--hf-colour-game-purple-800)
+    );
+    --hf-colour-text-tag-uitblinker: light-dark(var(--hf-colour-game-purple-700), var(--hf-colour-game-purple-200));
   }
 
   /*
@@ -786,6 +793,8 @@
       --hf-colour-text-tag-todo: var(--hf-colour-yellow-800);
       --hf-colour-background-tag-closed: var(--hf-colour-grey-100);
       --hf-colour-text-tag-closed: var(--hf-colour-grey-700);
+      --hf-colour-background-tag-uitblinker: var(--hf-colour-game-purple-50);
+      --hf-colour-text-tag-uitblinker: var(--hf-colour-game-purple-700);
       --hf-colour-focus: var(--hf-colour-blue-500);
     }
   }

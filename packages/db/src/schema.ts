@@ -2507,6 +2507,13 @@ export type MatchPageKind = (typeof matchPageKinds)[number]
 
 export const wikipediaPageKinds = [...matchPageKinds, 'squad'] as const
 
+/**
+ * The seasons whose programme page of the Eredivisie gives the results of every club and none
+ * of our matches: those come from other pages with their goals. The importer reads the pages,
+ * and the admin does not name them as the source of our league matches (#2727).
+ */
+export const programmeResultsSeasons = ['2008/09', '2009/10'] as const
+
 export type WikipediaPageKind = (typeof wikipediaPageKinds)[number]
 
 /**

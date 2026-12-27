@@ -2268,8 +2268,9 @@ Deze drie seizoenen hebben geen pagina die de andere lezers kennen.
 De 34 competitiewedstrijden van 2008/09 komen uit een tabel op de seizoenspagina van de club, de zevende pagina.
 De 34 competitiewedstrijden en de 2 bekerwedstrijden van 2007/08 komen uit tabellen per ronde op twee pagina's (zie hieronder).
 Samen zijn het 133 wedstrijden.
+Van 2008/09 en 2009/10 leest de import ook het programma van de Eredivisie, alleen voor de uitslagen van de andere clubs (zie hieronder).
 Het onderzoek staat in [`docs/onderzoek-wedstrijden-2007-2010.md`](../../docs/onderzoek-wedstrijden-2007-2010.md).
-De beslissingen zijn _De wedstrijden van 2007/08 tot en met 2009/10 komen uit de blokken `football box`_, _De competitie van 2008/09 komt uit de tabel op de seizoenspagina van de club_, _De competitie van 2007/08 komt uit het programma op de pagina van de Eredivisie_ en _De bekerwedstrijden van 2007/08 komen uit de pagina van de KNVB Beker_ in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/).
+De beslissingen zijn _De wedstrijden van 2007/08 tot en met 2009/10 komen uit de blokken `football box`_, _De competitie van 2008/09 komt uit de tabel op de seizoenspagina van de club_, _De competitie van 2007/08 komt uit het programma op de pagina van de Eredivisie_, _De uitslagen van 2008/09 en 2009/10 komen uit het programma, alleen de uitslagen_ en _De bekerwedstrijden van 2007/08 komen uit de pagina van de KNVB Beker_ in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/).
 
 | Seizoen | Pagina                                          | Wikipedia | Wedstrijden | Competitie                                                                           |
 | ------- | ----------------------------------------------- | --------- | ----------- | ------------------------------------------------------------------------------------ |
@@ -2282,6 +2283,8 @@ De beslissingen zijn _De wedstrijden van 2007/08 tot en met 2009/10 komen uit de
 | 2008/09 | `2008–09 UEFA Cup group stage`                  | en        | 4           | `UEFA Cup`                                                                           |
 | 2008/09 | `Sc Heerenveen in het seizoen 2008/09 (mannen)` | nl        | 34          | `Eredivisie`, uit een tabel                                                          |
 | 2009/10 | `2009–10 SC Heerenveen season`                  | en        | 46          | `Johan Cruijff Schaal` (1), `Eredivisie` (34), `KNVB Beker` (3), `Europa League` (8) |
+| 2008/09 | `Eredivisie 2008/09 (mannenvoetbal)`            | nl        | 0           | geen, alleen de uitslagen van alle clubs                                             |
+| 2009/10 | `Eredivisie 2009/10 (mannenvoetbal)`            | nl        | 0           | geen, alleen de uitslagen van alle clubs                                             |
 
 - **De lijst:** `footballBoxPages` in [`src/read-football-box.ts`](src/read-football-box.ts) zegt per seizoen welke pagina's er zijn, in welke taal, hoeveel wedstrijden van ons erop staan en onder welke kop welke competitie staat.
   Voor een ander seizoen vraagt de import geen van deze pagina's.
@@ -2303,6 +2306,14 @@ De beslissingen zijn _De wedstrijden van 2007/08 tot en met 2009/10 komen uit de
   Een wedstrijd van andere clubs zonder dag of uitslag die we kennen, blijft weg.
   Zij, en een verschil met de eindstand in een clubnaam of in het aantal gespeelde wedstrijden, staan als waarschuwing in het logboek.
   De eindstand zelf schrijft deze opdracht niet: dat doet `import:tables`.
+- **De uitslagen van 2008/09 en 2009/10:** `readProgrammeResults` leest dezelfde sectie `Programma`, met één of meer tabellen (2009/10 heeft er twee, voor en na de winterstop).
+  Een rij heeft de dag, de twee clubs en als laatste cel de uitslag; het stadion staat er niet altijd, en een club mag vet staan.
+  Een wedstrijd onder `Inhaalronde <n>` of `Hervatting ronde <n>` telt voor ronde `<n>`, op de dag dat hij is gespeeld.
+  Zo staat de gestaakte Feyenoord - Vitesse van 2009/10 er één keer in, met de eindstand.
+  De tabellen moeten 34 wedstrijden van ons hebben, anders schrijft de import niets.
+  Er komt geen wedstrijd van ons uit deze pagina: die komen uit de andere pagina's, met hun doelpunten.
+  Alle 306 uitslagen komen in `league_results`; ook hier waarschuwt het logboek bij een rij zonder dag of uitslag en bij een verschil met de eindstand.
+  Het beheer noemt deze pagina niet als bron van onze competitiewedstrijden (`programmeResultsSeasons` in `@fansite/db/schema`).
 - **De beker van 2007/08:** `readCupTables` leest in de tabellen met de kolommen `Datum`, `Wedstrijd`, `Uitslag` en `Scoreverloop` onze rijen, met de ronde uit de kop erboven (`Tweede ronde`).
   Een wedstrijd van `Jong sc Heerenveen` telt niet.
   Een doelpunt heeft een minuut, een speler en de stand erna, die zegt voor welke club het telt; `(pen)` is een strafschop en `(e.d.)` een eigen doelpunt.
@@ -2332,13 +2343,14 @@ De beslissingen zijn _De wedstrijden van 2007/08 tot en met 2009/10 komen uit de
   De doelpunten van de thuisclub staan eerst, in de volgorde van de cel.
   Staat er iets wat de lezer niet kent, dan krijgt de wedstrijd geen doelpuntenlijst en de regel `no scorers`.
 - **De redactie:** vindt de import op datum en club een wedstrijd met de bron `redactie`, dan slaat hij die over en schrijft hij één regel: `left out: the editors added this match`.
-- **Geen stand:** deze opdracht schrijft voor deze seizoenen geen ranglijst, en alleen 2007/08 krijgt de uitslagen van de andere clubs.
+- **Geen stand:** deze opdracht schrijft voor deze seizoenen geen ranglijst: dat doet `import:tables`.
   De regel in het logboek zegt `the pages of this season have no table`.
-- **De bron:** `wikipedia_pages` bewaart elke pagina met de soort `matches` (de twee pagina's van 2007/08 met tabellen per ronde: `programme` en `cup`) en de taal (`language`), en de bronvermelding op de site geeft een Engelse pagina een Nederlandse naam met "(Engelse Wikipedia)" erachter.
+- **De bron:** `wikipedia_pages` bewaart elke pagina met de soort `matches` (de pagina's met tabellen per ronde: `programme` en `cup`) en de taal (`language`), en de bronvermelding op de site geeft een Engelse pagina een Nederlandse naam met "(Engelse Wikipedia)" erachter.
   De seizoenspagina van 2008/09 is ook de pagina van de selectie: ze heeft een rij met de soort `matches` en een rij met de soort `squad`.
 - De fixtures `wikipedia-football-box-*.wiki` van deze drie seizoenen in `src/fixtures/` zijn stukken van de echte pagina's van 9 november 2026: de koppen, de blokken van sc Heerenveen en één blok van andere clubs.
   De fixture van de seizoenspagina van 2008/09 heeft de hele tabel van de competitie, met de tabellen van de UEFA Cup en de beker erboven.
-  De fixtures van de twee pagina's met tabellen per ronde zijn van 26 november 2026: de eindstand en het hele programma, en de tweede en derde ronde van de beker met onze rijen, die van Jong sc Heerenveen en één rij van andere clubs.
+  De fixtures van de programma's van 2008/09 en 2009/10 zijn van 27 december 2026: de eindstand en het hele programma.
+  De fixtures van de twee pagina's van 2007/08 met tabellen per ronde zijn van 26 november 2026: de eindstand en het hele programma, en de tweede en derde ronde van de beker met onze rijen, die van Jong sc Heerenveen en één rij van andere clubs.
 
 ### De nacompetitie van 1992/93
 

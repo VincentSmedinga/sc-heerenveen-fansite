@@ -6,3 +6,4 @@
 - **Waarom:** de wedstrijd is wat je wilt weten, de datum is de context.
   Meestal passen ze op één regel.
 - **Alternatieven:** de datum eerst, of op een eigen regel.
+- **Later:** zie _Een oud-speler toont zijn beste wedstrijden, met de datum_ (27 december 2026, #2728): de kaart Cijfers van de fans doet het ook zo.

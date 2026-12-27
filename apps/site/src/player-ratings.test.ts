@@ -124,6 +124,36 @@ describe('the ratings of a player', () => {
     expect(ratings?.last[3]?.match).toMatchObject({ goalsAgainst: 2, goalsFor: 2, home: false, opponent: 'Ajax' })
     expect(ratings?.last[0]?.match).toMatchObject({ goalsAgainst: 1, goalsFor: 3, home: true, opponent: 'Oefenstad' })
   })
+
+  it('has the five best matches: two decimals, then more ratings, then the newest (#2728)', () => {
+    const rows = [
+      row('2002/03', '2002-09-01', 7.44, 8),
+      row('2002/03', '2002-09-08', 8.86, 8),
+      row('2002/03', '2002-09-15', 8.91, 8),
+      // The same average: more ratings first, then the newest.
+      row('2002/03', '2002-09-22', 8.2, 20),
+      row('2002/03', '2002-09-29', 8.2, 9),
+      row('2003/04', '2003-09-06', 8.2, 9),
+      // Too few ratings to count.
+      row('2003/04', '2003-09-13', 9.9, 4),
+    ]
+    const ratings = playerRatingsOf(rows, [], new Set([rows[2]!.matchId]))
+
+    expect(ratings?.best.map(({ day }) => day)).toEqual([
+      '2002-09-15',
+      '2002-09-08',
+      '2002-09-22',
+      '2003-09-06',
+      '2002-09-29',
+    ])
+    expect(ratings?.best.map(({ winner }) => winner)).toEqual([true, false, false, false, false])
+  })
+
+  it('has all of the best matches when there are fewer than five', () => {
+    const rows = [1, 2, 3].map((day) => row('2002/03', `2002-09-0${day}`, 6 + day, 8))
+
+    expect(playerRatingsOf(rows, [], new Set())?.best.map(({ average }) => average)).toEqual(['9,0', '8,0', '7,0'])
+  })
 })
 
 describe('oneSeasonRatingPerPlayer (#2430)', () => {
