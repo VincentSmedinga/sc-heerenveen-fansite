@@ -395,6 +395,7 @@ Start hem na elke deploy die een stap aan de opdracht toevoegt of wijzigt:
    Een tweede run meldt overal `0 new, 0 updated`.
    De bekerwedstrijden van 1990/91 tot en met 2006/07 hebben de naam van hun ronde uit `old-site-cup-rounds.ts` (#1866): de migratie zet de namen bij de deploy, en de eerste run daarna past negen wedstrijden aan, zeven datums en de kant en de uitslag van Emmen (1995/96) en NEC (1997/98).
    Daarna zijn de datums goed, en een tweede run meldt `0 updated`.
+   De eerste run na #2734 past ook GVVV (1992/93) aan: die wedstrijd wordt een thuiswedstrijd.
 
 - Met de keuze `report` draait de workflow `--old-site --report`.
   Dat schrijft niets in de database: het zet een verslag in Markdown in het logboek en in de samenvatting van de run, over wat er nog ontbreekt of niet klopt.

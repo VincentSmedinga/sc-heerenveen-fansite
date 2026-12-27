@@ -155,6 +155,21 @@ describe('the rows the step derives from the cup matches', () => {
     expect(find('1997/98', 'Groepsfase, wedstrijd 2')).toMatchObject({ matchDate: '1997-08-16' })
   })
 
+  it('has the match against GVVV at home, won 7-1', async () => {
+    const { matches: all } = await readOldSiteData()
+    const gvvv = deriveOldSiteMatches(all).find((one) => one.match.code === 'gvvv.bekeruit')
+
+    expect(gvvv?.values).toMatchObject({
+      goalsAgainst: 1,
+      goalsFor: 7,
+      halfTimeAgainst: 0,
+      halfTimeFor: 1,
+      home: true,
+      matchDate: '1992-09-29',
+      round: 'Tweede ronde',
+    })
+  })
+
   it('has the match against Emmen at home, won 2-1, and the match at NEC away, won 3-1', async () => {
     const { matches: all } = await readOldSiteData()
     const rows = deriveOldSiteMatches(all)
@@ -203,9 +218,9 @@ describe('the import of the old fansite after the migration of the rounds', () =
       database.db.select().from(matches).where(eq(matches.competition, 'KNVB Beker')).orderBy(asc(matches.id))
     const wanted = await cup()
 
-    // The database as acceptance has it: the rounds `Wedstrijd N` in the order of the dates of
-    // the files before Wikipedia corrected them, those dates, and the two sides and scores that
-    // were wrong.
+    // The database as acceptance had it: the rounds `Wedstrijd N` in the order of the dates of
+    // the files before Wikipedia corrected them, those dates, and the three sides and two
+    // scores that were wrong.
     const stored = new Map(
       wanted.map((row) => {
         const line = oldSiteDateCorrections.find(
@@ -243,6 +258,11 @@ describe('the import of the old fansite after the migration of the rounds', () =
       .update(matches)
       .set({ home: true })
       .where(eq(matches.id, wrong('NEC', '1997/98')))
+    // Only the side: the score of GVVV was already ours 7, theirs 1.
+    await database.db
+      .update(matches)
+      .set({ home: false })
+      .where(eq(matches.id, wrong('GVVV', '1992/93')))
 
     const beforeMigration = await cup()
 
@@ -265,13 +285,19 @@ describe('the import of the old fansite after the migration of the rounds', () =
     const second = await importOldSiteMatches(database.db, data.matches, data.clubs, ids)
 
     // No match is added or lost: each row keeps its id, and ends as the first import made it.
-    // Nine rows change: the seven dates, and the side and the score of Emmen and NEC.
-    expect(first.changed).toBe(9)
+    // Ten rows change: the seven dates, the side and the score of Emmen and NEC, and the side
+    // of GVVV.
+    expect(first.changed).toBe(10)
     expect(first.created).toBe(0)
     expect(first.skipped).toBe(0)
     expect(imported).toEqual(wanted)
     expect(second).toMatchObject({ changed: 0, created: 0, skipped: 0 })
     expect(await cup()).toEqual(wanted)
+    expect(wanted.find((row) => row.opponent === 'GVVV' && row.season === '1992/93')).toMatchObject({
+      goalsAgainst: 1,
+      goalsFor: 7,
+      home: true,
+    })
     expect(wanted.find((row) => row.opponent === 'Emmen' && row.season === '1995/96')).toMatchObject({
       goalsAgainst: 1,
       goalsFor: 2,
