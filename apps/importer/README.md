@@ -3013,7 +3013,7 @@ Beide weigeren een bestand met een ander versienummer, een veld dat niet in de v
 `pnpm import:old-site` (op de host `import.mjs --old-site`) leest de bestanden van hierboven en schrijft ze naar de database.
 Hij raakt de oude database nooit, want productie kan die niet bereiken.
 Hij draait de stappen één voor één, in een vaste volgorde, omdat een wedstrijd een club nodig heeft en een doelpunt een wedstrijd.
-Nu zijn er dertien stappen: `clubs`, `matches`, `spelers`, `doelpunten`, `opstellingen`, `personen`, `doelpunten tegen ons`, `linie en land`, `cijfers`, `trainercijfers`, `voorspellingen`, `seizoencijfers` en `selecties`.
+Nu zijn er vijftien stappen: `clubs`, `matches`, `spelers`, `doelpunten`, `uitslagenlijst`, `opstellingen`, `personen`, `doelpunten tegen ons`, `linie en land`, `cijfers`, `trainercijfers`, `voorspellingen`, `fantest`, `seizoencijfers` en `selecties`.
 
 ```sh
 pnpm import:old-site --dry-run
@@ -3031,6 +3031,20 @@ pnpm import:old-site
 - Met `--dry-run` doen alle stappen hun werk in één transactie die aan het eind wordt teruggedraaid: dezelfde getallen en regels, en niets is geschreven.
 - De stappen staan in `oldSiteSteps` in [`src/import-old-site.ts`](src/import-old-site.ts).
   Een nieuwe stap is een bestand met een functie en een regel in die lijst; de opdracht blijft zoals hij is.
+
+#### De stap uitslagenlijst
+
+Zes wedstrijden in Europa hebben niets in het archief van de Fansite, en geen import leest ze (#2725).
+Hun uitslag, hun doelpunten en de bron staan in de lijst `listedResults` in [`packages/db/src/listed-results.ts`](../../packages/db/src/listed-results.ts).
+De lijst staat in `@fansite/db`, omdat de site hem ook leest: die geeft zo'n wedstrijd een pagina en noemt de bronnen in "Bronnen".
+De stap ([`src/old-site-listed-results.ts`](src/old-site-listed-results.ts)) komt na `doelpunten`, omdat hij de spelers van het seizoen nodig heeft.
+
+- Een wedstrijd zonder uitslag krijgt de uitslag en de status `played`.
+  Een uitslag die er al is, ook een van de redactie, blijft staan; verschilt hij van de lijst, dan staat dat in het logboek.
+- De doelpunten komen er alleen bij als de wedstrijd er geen heeft en de redactie de doelpunten niet invulde.
+  Een doelpunt van ons wordt aan een speler van het seizoen gekoppeld.
+- De stap `matches` maakt een uitslag van de lijst niet weer leeg.
+  Een tweede run verandert niets.
 
 #### De stap clubs
 

@@ -1,5 +1,6 @@
 import {
   listReportedMatches,
+  listResultGoals,
   listScheduledMatches,
   listUnknownResultMatches,
   phaseOf,
@@ -268,3 +269,6 @@ export async function getPreviewMatch(season: string, slug: string) {
 export async function getPreviewMatches(season: string): Promise<ScheduledMatch[]> {
   return season === seasonOf(new Date()) ? currentPreviews(season) : pastPreviews(season)
 }
+
+/** The goals of a match without a report, such as one of the list of results (#2725). */
+export const getResultGoals = (matchId: number) => listResultGoals(getDatabase().db, matchId)

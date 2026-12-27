@@ -16,11 +16,13 @@ import { seasonAddress, seasonFromSlug } from '#src/seasons'
 import { readStories } from '#src/stories-read'
 import { TribuneCard } from '#src/TribuneCard'
 
-// The page of a match that was played and has no known result (`result_unknown`, #1622): the
-// clubs, the day and the words "Uitslag onbekend", with the match before and after it. It has
-// no report, so it has no score, no half-time, no goals and no line-up. It stays at the address
-// of the match, so a report or a result that comes later takes the address over (see
-// `ReportPage`).
+import { resultMetadata, ResultPage } from './result-page'
+
+// The page of a match without a report. A match that was played and has no known result
+// (`result_unknown`, #1622) has the clubs, the day and the words "Uitslag onbekend", with the
+// match before and after it: no score, half-time, goals or line-up. A match of the list
+// of results (#2725) has `ResultPage`. The page stays at the address of the match, so a
+// report that comes later takes the address over (see `ReportPage`).
 
 const longDay = new Intl.DateTimeFormat('nl-NL', { dateStyle: 'long', timeZone: 'UTC' })
 
@@ -45,6 +47,11 @@ export async function unknownResultMetadata(seizoen: string, wedstrijd: string):
   }
 
   const { clubSlug, match } = loaded.found
+
+  if (match.status === 'played') {
+    return resultMetadata(loaded.season, loaded.found)
+  }
+
   const [first, second] = clubsOf(match)
   const day = longDay.format(new Date(`${match.matchDate}T00:00:00Z`))
 
@@ -71,6 +78,12 @@ export async function UnknownResultPage({ season: seizoen, slug }: { season: str
   }
 
   const { match } = loaded.found
+
+  // A match of the list of results (#2725) has its score.
+  if (match.status === 'played') {
+    return ResultPage({ found: loaded.found, season: loaded.season, seizoen, slug })
+  }
+
   const now = new Date()
   const neighbours = await getMatchNeighbours(match.id, now)
   // This match has been played, so a fan can write a story at it (#2232).

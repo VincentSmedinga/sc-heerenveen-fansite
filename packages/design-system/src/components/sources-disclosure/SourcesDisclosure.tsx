@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef } from 'react'
+import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 
 import { classNames } from '../classNames'
 import { Icon } from '../icon/Icon'
@@ -66,10 +66,10 @@ export type SourcesDisclosureProps =
         lead?: never
         /**
          * A sentence about a second source of the data, for the fold: it comes after the
-         * sentence about the licence and ends with its own full stop. The page writes it, so
-         * the component names no source.
+         * sentence about the licence and ends with its own full stop. It may hold a link to
+         * that source. The page writes it, so the component names no source.
          */
-        otherSource?: string
+        otherSource?: ReactNode
         /** The Wikipedia pages the data comes from, at least one. */
         pages: [SourcesDisclosurePage, ...SourcesDisclosurePage[]]
         /**
@@ -213,7 +213,7 @@ export const SourcesDisclosure = ({
           </>
         )}{' '}
         Onze {data} zijn ook CC BY-SA 4.0.
-        {otherSource === undefined ? null : ` ${otherSource}`}
+        {otherSource === undefined ? null : <> {otherSource}</>}
         {archive ? ` Oudere wedstrijden komen van de ${archiveName}.` : ''}
         {edited ? ` ${editedSentence}` : ''}
         {wikidata ? (

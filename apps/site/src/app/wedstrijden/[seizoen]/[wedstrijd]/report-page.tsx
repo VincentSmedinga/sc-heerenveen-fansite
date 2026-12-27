@@ -23,6 +23,7 @@ import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { hasBegun } from '#src/fans/stories'
 import { FjouwerCrowdCard, readFjouwerCard } from '#src/FjouwerCrowdCard'
+import { listedCredit } from '#src/listed-result-credit'
 import { LiveRefresh, LiveState } from '#src/LiveRefresh'
 import { readMatchFigures } from '#src/match-figures-read'
 import { matchMeta } from '#src/match-format'
@@ -510,6 +511,8 @@ function ReportCredit({
   // The sources that the credit below already names.
   const creditedBelow = [null, oldSiteReportSource, statsApiReportSource, wikipediaReportSource]
 
+  const listed = listedCredit(reported.match, reported.stored.goals)
+
   return (
     <>
       {creditedBelow.includes(source) ? null : (
@@ -522,6 +525,7 @@ function ReportCredit({
         // (#2174, #2345), and the fold names it as the credit of the other pages do (#2177).
         {...statsApiMatchCreditProps({ figures: figuresFromStatsApi, report: source === statsApiReportSource })}
         edited={data.edited}
+        {...listed}
         pages={pages}
         season={data.season}
         source={sourceOf([reported.match])}

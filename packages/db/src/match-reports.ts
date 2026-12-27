@@ -23,6 +23,7 @@ import type {
 import { clubColourOf } from './club-colours.ts'
 import { withSeasonNames } from './club-name-periods.ts'
 import { countsForPlayers } from './counted-reports.ts'
+import { listedResults } from './listed-results.ts'
 import { hasPlayer } from './person-slugs.ts'
 import { refereeNameColumns, withRefereeName } from './referees.ts'
 import {
@@ -305,6 +306,26 @@ export const selectReportGoals = (db: ReportDatabase) =>
   db.select({ ...getTableColumns(matchGoals), name: shownGoalName() }).from(matchGoals)
 
 /**
+ * Whether a match can have a report at `now`: it was played, or it is still `scheduled` and its
+ * day (in Dutch time) has come, so it is being played or its kick-off is near. A match of a
+ * later day, a postponed one and a cancelled one can not. While the match is `scheduled` its
+ * report is `bezig` and gives the page its score (see `phaseOf`).
+ */
+/** A goal of a match without a report, with the person of its scorer when we know him. */
+export type ResultGoal = {
+  familyName: null | string
+  familyNamePrefix: null | string
+  givenName: null | string
+  minute: null | number
+  ours: boolean
+  ownGoal: boolean
+  penalty: boolean
+  slug: null | string
+  sourceName: string
+  stoppageMinutes: null | number
+}
+
+/**
  * The played match of a season on a day against a club (by its `slug`), when it has a report,
  * whatever its status: the match of the address `/wedstrijden/<seizoen>/<datum>-<club>`. A
  * match that is still being played (`scheduled`) has a page too. The status is in
@@ -403,6 +424,27 @@ export function listReportedMatches(db: ReportDatabase, season: string): Promise
   return reportedMatchesOf(db, eq(matches.season, season))
 }
 
+/** The goals of a match, in the order they were stored, which is that of the clock. */
+export function listResultGoals(db: ReportDatabase, matchId: number): Promise<ResultGoal[]> {
+  return db
+    .select({
+      familyName: persons.familyName,
+      familyNamePrefix: persons.familyNamePrefix,
+      givenName: persons.givenName,
+      minute: matchGoals.minute,
+      ours: matchGoals.ours,
+      ownGoal: matchGoals.ownGoal,
+      penalty: matchGoals.penalty,
+      slug: persons.slug,
+      sourceName: matchGoals.sourceName,
+      stoppageMinutes: matchGoals.stoppageMinutes,
+    })
+    .from(matchGoals)
+    .leftJoin(persons, eq(persons.id, matchGoals.personId))
+    .where(eq(matchGoals.matchId, matchId))
+    .orderBy(asc(matchGoals.id))
+}
+
 /**
  * The matches of a season that are still `scheduled`, have no report and have a club, from the
  * first to the last. They have the page of the Voorbeschouwing until there is result data (a
@@ -456,16 +498,25 @@ export async function listSeasonReports(db: ReportDatabase, season: string): Pro
 }
 
 /**
- * The matches of a season that were played but have no result (`result_unknown`, #1622) and
- * have a club, from the first to the last. They have a page of their own, without a report. A
- * match without a club has no address, so it is not in it.
+ * The matches of a season that were played, have no report and have a page of their own, from
+ * the first to the last: those without a result (`result_unknown`, #1622) and those of the list
+ * of results (`listedResults`, #2725) that are played now. A match without a club has no
+ * address, so it is not in it.
  */
 export async function listUnknownResultMatches(db: ReportDatabase, season: string): Promise<ScheduledMatch[]> {
+  const listed = listedResults
+    .filter((line) => line.season === season)
+    .map((line) =>
+      and(eq(matches.competition, line.competition), eq(matches.matchDate, line.date), eq(matches.home, line.home)),
+    )
+  const listedWithoutReport =
+    listed.length === 0 ? undefined : and(eq(matches.status, 'played'), isNull(matchReports.matchId), or(...listed))
   const rows = await db
     .select({ clubSlug: clubs.slug, match: matches })
     .from(matches)
     .innerJoin(clubs, eq(clubs.id, matches.clubId))
-    .where(and(eq(matches.season, season), eq(matches.status, 'result_unknown')))
+    .leftJoin(matchReports, eq(matchReports.matchId, matches.id))
+    .where(and(eq(matches.season, season), or(eq(matches.status, 'result_unknown'), listedWithoutReport)))
     .orderBy(asc(matches.matchDate), asc(matches.kickoffAt), asc(matches.id))
   const named = await withSeasonNames(
     db,
@@ -493,12 +544,6 @@ export function matchForRules(
   }
 }
 
-/**
- * Whether a match can have a report at `now`: it was played, or it is still `scheduled` and its
- * day (in Dutch time) has come, so it is being played or its kick-off is near. A match of a
- * later day, a postponed one and a cancelled one can not. While the match is `scheduled` its
- * report is `bezig` and gives the page its score (see `phaseOf`).
- */
 export function mayHaveReport(match: Pick<Match, 'matchDate' | 'status'>, now: Date): boolean {
   return match.status === 'played' || (match.status === 'scheduled' && match.matchDate <= utcToAmsterdam(now).day)
 }
