@@ -19,6 +19,14 @@
   .hf-data-table thead th:first-child {
     min-inline-size: 2em;
     hyphens: auto;
+
+    /*
+     * At least three letters follow a hyphen, not two as in `stadi-on` (#2747). Four, because
+     * a comma after the word counts as one. Safari has a property of its own for it.
+     */
+    /* stylelint-disable-next-line plugin/use-baseline -- without it a break keeps two letters */
+    hyphenate-limit-chars: auto auto 4;
+    -webkit-hyphenate-limit-after: 4;
     overflow-wrap: anywhere;
   }
 
@@ -248,13 +256,17 @@
   }
 
   /*
-   * The total row: bold on the highlight fill, with a heavier line above it in the colour of
-   * the markers, so the sum stands apart from the rows it adds up.
+   * The total row is quiet (#2747): a faint fill in the tint of the lines between the rows, a
+   * thin line in that colour above it, and bold text in the normal colour. The fill is mixed
+   * with the background of the card, so it is opaque under a sticky column.
    */
   .hf-data-table .hf-data-table-total :is(th, td) {
-    background-color: var(--hf-colour-background-highlight);
-    border-block-start: 2px solid var(--hf-colour-marker-graphic);
-    color: var(--hf-colour-text-highlight);
+    background-color: color-mix(
+      in srgb,
+      var(--hf-card-line, var(--hf-colour-border-default)) 50%,
+      var(--hf-card-background, var(--hf-colour-background-page))
+    );
+    border-block-start: 1px solid var(--hf-card-line, var(--hf-colour-border-default));
     font-weight: var(--hf-figure-font-weight);
   }
 
@@ -491,6 +503,29 @@
       hyphens: manual;
       overflow-wrap: anywhere;
       white-space: normal;
+    }
+
+    /*
+     * The count stands right after its label, not at the far end of the table (#2747): the
+     * column of labels is as narrow as the labels and the count takes the rest.
+     */
+    & :is(th, td):first-child {
+      inline-size: 1%;
+    }
+
+    & :is(th, td).hf-numeric {
+      inline-size: auto;
+      text-align: start;
+    }
+
+    /*
+     * The header of a table doesn't widen the column of labels: it takes no width of its own
+     * and runs over the empty header beside it, on one line.
+     */
+    & thead th:first-child > .hf-data-table-heading {
+      display: block;
+      inline-size: 0;
+      white-space: nowrap;
     }
 
     /* The line that says the other rows is text, so it wraps in the width of its table. */
@@ -795,6 +830,26 @@
     .hf-data-table-more .hf-data-table-text :is(th, td):not(.hf-numeric) {
       padding-inline: var(--hf-space-xs);
     }
+
+    /*
+     * A table with bars, such as Speeltijd per speler, does the same in every column, so a
+     * long name stays whole beside the figures (#2747).
+     */
+    .hf-data-table-more .hf-bar-table :is(th, td),
+    .hf-data-table-more .hf-data-table:has(.hf-data-table-text-column) :is(th, td):not(.hf-numeric),
+    .hf-data-table-more .hf-data-table:has(.hf-data-table-text-column) tr > :first-child {
+      padding-inline: var(--hf-space-xs);
+    }
+  }
+
+  /*
+   * A column of text that keeps its own column, such as the years of a referee, breaks after
+   * its dash in a narrow place, so the columns in view fit (#2747).
+   */
+  @container hf-data-table-more (inline-size < 20rem) {
+    .hf-data-table-more .hf-data-table:not(.hf-data-table-text) .hf-data-table-text-column {
+      white-space: normal;
+    }
   }
 }
 
@@ -950,6 +1005,16 @@
   /* A part of a row header or a cell that stays on one line, such as a season or a score. */
   .hf-data-table .hf-data-table-whole {
     white-space: nowrap;
+  }
+
+  /*
+   * A table whose row headers hold whole words, such as the days of Speelmoment, has less
+   * padding in a narrow place, so the columns still fit (#2747).
+   */
+  @container hf-table (inline-size < 17rem) {
+    .hf-data-table:has(tbody .hf-data-table-word) :is(th, td) {
+      padding-inline: var(--hf-space-xs);
+    }
   }
 }
 

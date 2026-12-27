@@ -121,6 +121,13 @@ describe('the page with every rating of a player (#2647)', () => {
     const link = /<a[^>]*href="\/wedstrijden\/een"[^>]*>(.*?)<\/a>/.exec(await render())?.[1]
 
     expect(link?.replace(/<[^>]+>/g, '')).toMatch(/, gewonnen, 1 okt 2003$/)
+
+    // The day under the linked match is hidden from a screen reader (#2747), and under a match
+    // without a page it is not.
+    const html = await render()
+
+    expect(html).toContain('<span aria-hidden="true">1 okt 2003</span>')
+    expect(html).not.toContain('<span aria-hidden="true">1 sep 2003</span>')
   })
 
   it('counts only the matches of the chosen competition, with no average under three', async () => {

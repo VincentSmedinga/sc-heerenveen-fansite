@@ -224,9 +224,10 @@ export type DataTableRow = {
    */
   sortHeader?: string
   /**
-   * Makes this row the total of the table: bold, with a fill and a heavier line above it, for
-   * the last row, such as `Totaal` under the seasons. A table has at most one, and it is not
-   * sortable (`sortable={false}`, or it throws): a sorted table moves the row.
+   * Makes this row the total of the table: bold, with a faint fill and a thin line above it,
+   * for the last row, such as `Totaal` under the seasons.
+   * A table has at most one, and it is not sortable (`sortable={false}`, or it throws): a
+   * sorted table moves the row.
    */
   total?: boolean
 }
@@ -356,6 +357,8 @@ export type DataTableTextRow = {
   secondary?: string
   /** What the row header sorts on, as in a row with numbers. */
   sortHeader?: string
+  /** Makes this row the total of the table, as in a row with numbers. It cannot sort. */
+  total?: boolean
 }
 
 /** A cell of a table with text that holds more than text, with the value to sort on. */

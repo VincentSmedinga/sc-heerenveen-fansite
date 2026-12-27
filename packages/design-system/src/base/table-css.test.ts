@@ -60,7 +60,7 @@ describe('the room between the columns of figures', () => {
     expect(read('base/table.css')).toMatch(/th,\s*td \{[^}]*padding-inline: var\(--hf-space-s\);/u)
   })
 
-  it('is made smaller by no rule, but in a DataTable.Group, a column of signs and a narrow text table', () => {
+  it('is made smaller by no rule, but in a DataTable.Group, a column of signs and a few narrow tables', () => {
     const tighter = styles
       .flatMap(rulesOf)
       .filter(({ value }) => !wideEnough.test(value))
@@ -68,6 +68,10 @@ describe('the room between the columns of figures', () => {
       .filter((rule) => !/hf-data-table-group|& :is\(th, td\)|hf-data-table-mark/u.test(rule))
       // A table of text on a narrow phone, and there only the columns that hold no figures.
       .filter((rule) => !/\.hf-data-table-text :is\(th, td\):not\(\.hf-numeric\)/u.test(rule))
+      // In a narrow card a table with bars, a table with a column of years and a table whose
+      // row headers hold whole words make room for names and days (#2747).
+      .filter((rule) => !/\.hf-data-table-more \.hf-bar-table :is\(th, td\)/u.test(rule))
+      .filter((rule) => !/\.hf-data-table:has\(tbody \.hf-data-table-word\) :is\(th, td\)/u.test(rule))
       // The table of a shoot-out holds names; its columns of figures have the room of one. A
       // table of fields is laid out as a list of fields where it is narrow.
       .filter((rule) => !/^components\/(?:match-penalty-series|input-table)\//u.test(rule))

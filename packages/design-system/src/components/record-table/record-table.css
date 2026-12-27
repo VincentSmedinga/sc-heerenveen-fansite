@@ -1,8 +1,9 @@
 /*
  * The record table. The table itself takes its look from base/table.css, and the place, the
  * columns and the legend from bar/bar.css, so it looks like the standings. This file adds the
- * row with the total: the weight of the key figure, and a line above it that is twice as thick
- * as the others. And the place of the icon before the name of a row.
+ * row with the total, which is quiet as in DataTable (#2747): the weight of the key figure and
+ * a faint fill in the tint of the lines between the rows. And the place of the icon before the
+ * name of a row.
  */
 
 @layer hf.components {
@@ -21,7 +22,15 @@
     }
 
     tr {
-      border-block-start: 2px solid var(--hf-card-line, var(--hf-colour-border-default));
+      border-block-start: 1px solid var(--hf-card-line, var(--hf-colour-border-default));
+    }
+
+    :is(th, td) {
+      background-color: color-mix(
+        in srgb,
+        var(--hf-card-line, var(--hf-colour-border-default)) 50%,
+        var(--hf-card-background, var(--hf-colour-background-page))
+      );
     }
   }
 }

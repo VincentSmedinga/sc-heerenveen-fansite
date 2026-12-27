@@ -9,7 +9,8 @@ describe('record-table.css', () => {
     expect(css).toMatch(/tfoot \{\s*font-weight: var\(--hf-figure-font-weight\)/u)
   })
 
-  it('puts a line above the total, thicker than the line between the other rows', () => {
-    expect(css).toMatch(/border-block-start: 2px solid var\(--hf-card-line, var\(--hf-colour-border-default\)\)/u)
+  it('puts a thin line above the total and a faint fill in the tint of the lines under it', () => {
+    expect(css).toMatch(/border-block-start: 1px solid var\(--hf-card-line, var\(--hf-colour-border-default\)\)/u)
+    expect(css).toMatch(/background-color: color-mix\(\s*in srgb,\s*var\(--hf-card-line/u)
   })
 })

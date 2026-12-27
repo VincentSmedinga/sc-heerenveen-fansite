@@ -23,8 +23,12 @@ export type ScoreBarSegment = {
   goalsAgainst: number
   /** The goals of sc Heerenveen. */
   goalsFor: number
-  /** The minute the piece ends, written as "45+2" where the goal fell in added time. */
-  minuteEnd: string
+  /**
+   * The minute the piece ends, written as "45+2" where the goal fell in added time. `null` for
+   * the last piece after a goal in the added time at the end, such as 90+2: the match has no
+   * later minute to name (#2747).
+   */
+  minuteEnd: null | string
   /** The minute the piece starts, written as "45+2" where the goal fell in added time. */
   minuteStart: string
   /** Where the piece starts on the bar, from 0 to 100. */
@@ -143,7 +147,7 @@ export function scoreBarLayout(goals: readonly ScoreBarGoal[], extraTime: boolea
   let start = 0
   let minuteStart = '0'
 
-  const close = (end: number, minuteEnd: string) => {
+  const close = (end: number, minuteEnd: null | string) => {
     if (end > start) {
       segments.push({ end: place(end), goalsAgainst, goalsFor, minuteEnd, minuteStart, start: place(start) })
     }
@@ -164,7 +168,7 @@ export function scoreBarLayout(goals: readonly ScoreBarGoal[], extraTime: boolea
     }
   }
 
-  close(total, String(lastMinute))
+  close(total, minuteStart.startsWith(`${lastMinute}+`) ? null : String(lastMinute))
 
   const ticks: ScoreBarTick[] = []
 

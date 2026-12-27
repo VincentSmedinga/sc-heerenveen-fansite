@@ -8,6 +8,7 @@ import {
   matches,
   matchGoals,
   matchImports,
+  persons,
   players,
   stadiumNames,
   standings,
@@ -15,7 +16,7 @@ import {
 } from '@fansite/db/schema'
 import { seedStadiums } from '@fansite/db/stadiums'
 import { createTestDatabase } from '@fansite/db/test-database'
-import { and, asc, eq, inArray } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNotNull } from 'drizzle-orm'
 import { readFileSync } from 'node:fs'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -350,6 +351,26 @@ describe('pnpm run import:season for 2007/08, 2008/09 and 2009/10', () => {
     )
     expect(await database.db.select().from(matches)).toHaveLength(133)
     expect(await database.db.select().from(leagueResults)).toHaveLength(918)
+  })
+
+  it('does not count a match as updated because a later step gave the opponent a person', async () => {
+    const wikipedia = await serve()
+
+    await run(wikipedia, '2009/10')
+
+    const [goal] = await database.db.select().from(matchGoals).where(eq(matchGoals.ours, false)).limit(1)
+    const [{ insertId: personId = 0 } = {}] = await database.db.insert(persons).values({ name: 'Proef Spits' })
+
+    await database.db.update(matchGoals).set({ personId }).where(eq(matchGoals.id, goal!.id))
+
+    expect((await run(wikipedia, '2009/10')).lines[0]).toContain('0 new, 0 updated, 46 unchanged')
+
+    // A match that does change still counts, such as one that was still without its referee.
+    const [match] = await database.db.select().from(matches).where(isNotNull(matches.referee)).limit(1)
+
+    await database.db.update(matches).set({ referee: null }).where(eq(matches.id, match!.id))
+
+    expect((await run(wikipedia, '2009/10')).lines[0]).toContain('1 updated, 45 unchanged')
   })
 
   it('asks for the pages of the season alone, each on the Wikipedia of its language', async () => {

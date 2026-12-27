@@ -133,7 +133,7 @@ const coachTable = (html: string) =>
 describe('the head coach in the card Útblinker (issue 1479)', () => {
   const withCoach = (count: number) => ratings({ coach: { average: 6.4, count, name: 'Robin Veldman' } })
 
-  it('is the last row of an old match, after a heavier line, with the same columns and no star', async () => {
+  it('is the last row of an old match, as the total row, with the same columns and no star', async () => {
     vi.mocked(oldMatchRatings).mockResolvedValue(withCoach(27))
 
     const html = await render()

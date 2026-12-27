@@ -77,7 +77,14 @@ export const MatchScoreBar = ({
 }: MatchScoreBarProps) => {
   const { extraTimeStart, segments, ticks } = scoreBarLayout(goals, extraTime)
   const description = segments
-    .map((piece) => `${scoreOf(home, piece, ' tegen ')} van minuut ${piece.minuteStart} tot ${piece.minuteEnd}`)
+    .map((piece) => {
+      const when =
+        piece.minuteEnd === null
+          ? `vanaf minuut ${piece.minuteStart}`
+          : `van minuut ${piece.minuteStart} tot ${piece.minuteEnd}`
+
+      return `${scoreOf(home, piece, ' tegen ')} ${when}`
+    })
     .join('; ')
   const clubs = homeFirst(home, ourClub, opponent).join(' tegen ')
   const outcomes = new Set(segments.map((piece) => outcomeOf(piece.goalsFor, piece.goalsAgainst)))

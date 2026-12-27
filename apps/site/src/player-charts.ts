@@ -7,8 +7,8 @@ import { type CompetitionChoice, competitionMembers, countsFor } from './competi
 import { resultOf } from './match-result'
 import { benchKnownFrom, playedPartOf, playerSeasonsOf } from './player-seasons'
 
-/** The fewest goals in all that make the bars of goals per season worth drawing. */
-const fewestSeasonGoals = 5
+/** A player who scored for us at all has the bars of goals per season (#2747). */
+const fewestSeasonGoals = 1
 
 /** The fewest goals with a minute that make the card Wanneer hij scoort (#2608). */
 const fewestMinuteGoals = 8
@@ -176,7 +176,7 @@ export const playedUnknown = ({ played, source }: PlayerSeason) => played === 0 
 
 /**
  * The bars per season, a row for every season of the player, the oldest first. An attacker, a
- * midfielder and a player without a line get his goals, when there are 5 or more in all. A
+ * midfielder and a player without a line get his goals, from the first goal for us (#2747). A
  * defender gets the matches he played (as the table Per seizoen counts them) and a goalkeeper
  * the clean sheets, from one season with a figure on (#2608). A season without a figure has no
  * value, and a season in which a goalkeeper did not play counts as 0. With only part of the

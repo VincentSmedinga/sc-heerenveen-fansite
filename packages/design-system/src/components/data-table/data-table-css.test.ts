@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { contrast, fallback, role } from '../../tokens/colourRoles'
+import { contrast, fallback, mixOn, role } from '../../tokens/colourRoles'
 
 const css = readFileSync(join(import.meta.dirname, 'data-table.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
 
@@ -163,10 +163,29 @@ describe('data-table.css', () => {
     expect(css).toMatch(/\.hf-data-table \.hf-data-table-secondary \{[^}]*display: block;/u)
   })
 
-  it('fills the total row and puts a heavier line above it', () => {
-    expect(css).toMatch(
-      /\.hf-data-table-total :is\(th, td\) \{[^}]*background-color:[^}]*border-block-start: 2px solid/u,
-    )
+  it('fills the total row faintly in the tint of the lines, with a thin line above it', () => {
+    const rule = /\.hf-data-table \.hf-data-table-total :is\(th, td\) \{[^}]*\}/u.exec(css)?.[0] ?? ''
+
+    expect(rule).toContain('color-mix(')
+    expect(rule).toContain('var(--hf-card-line, var(--hf-colour-border-default)) 50%')
+    expect(rule).toContain('border-block-start: 1px solid var(--hf-card-line, var(--hf-colour-border-default))')
+    expect(rule).toContain('font-weight: var(--hf-figure-font-weight)')
+    // The text keeps the normal colour.
+    expect(rule).not.toMatch(/(?<!-)color:/u)
+  })
+
+  it.each(['light', 'dark'] as const)('keeps the text of the total row at 4,5:1 on every card in %s', (theme) => {
+    for (const [line, background] of [
+      ['border-default', 'background-page'],
+      ['border-surface', 'background-surface'],
+      ['border-surface-strong', 'background-surface-strong'],
+      ['border-surface-soft', 'background-surface-soft'],
+      ['border-surface-warm', 'background-surface-warm'],
+    ] as const) {
+      const fill = mixOn(role(line)[theme], role(background)[theme], 0.5)
+
+      expect(contrast(role('text-default')[theme], fill), background).toBeGreaterThanOrEqual(4.5)
+    }
   })
 
   it('folds a column under 44rem of the table itself, and not of the window', () => {
@@ -456,6 +475,34 @@ describe('a table of text with a column behind the button on a narrow phone (#26
   it('has less padding between its columns, so it fits with every column open', () => {
     expect(css).toMatch(
       /@container hf-data-table-more \(inline-size < 17rem\) \{\s*\.hf-data-table-more \.hf-data-table-text :is\(th, td\):not\(\.hf-numeric\) \{\s*padding-inline: var\(--hf-space-xs\);/u,
+    )
+  })
+})
+
+describe('small finds of narrow tables (#2747)', () => {
+  it('keeps the header of a fitted group from widening its column of labels', () => {
+    expect(ruleOf('& thead th:first-child > .hf-data-table-heading')).toMatch(
+      /display: block;\s*inline-size: 0;\s*white-space: nowrap;/u,
+    )
+  })
+
+  it('has less padding where row headers hold whole words, so the columns fit', () => {
+    expect(css).toMatch(
+      /@container hf-table \(inline-size < 17rem\) \{\s*\.hf-data-table:has\(tbody \.hf-data-table-word\) :is\(th, td\) \{\s*padding-inline: var\(--hf-space-xs\);/u,
+    )
+  })
+
+  it('lets a column of text that never folds break after its dash in a narrow place', () => {
+    expect(css).toMatch(
+      /@container hf-data-table-more \(inline-size < 20rem\) \{\s*\.hf-data-table-more \.hf-data-table:not\(\.hf-data-table-text\) \.hf-data-table-text-column \{\s*white-space: normal;/u,
+    )
+  })
+})
+
+describe('the table with the years of a referee on a narrow phone (#2747)', () => {
+  it('has less padding beside its text and its place, and keeps it between figures', () => {
+    expect(flat).toContain(
+      '.hf-data-table-more .hf-data-table:has(.hf-data-table-text-column) :is(th, td):not(.hf-numeric), .hf-data-table-more .hf-data-table:has(.hf-data-table-text-column) tr > :first-child {',
     )
   })
 })

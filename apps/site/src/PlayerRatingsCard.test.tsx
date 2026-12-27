@@ -75,7 +75,44 @@ describe('the card with the grades of the fans', () => {
     // The day stands after each match, and inside the second link for a screen reader.
     expect(html).toContain('<time dateTime="2026-08-01" style="white-space:nowrap">1 aug 2026</time>')
     expect(html).toContain('<span class="hf-visually-hidden">, 6 feb 2027</span></a>')
+    // The link has that day, so the day behind the match is hidden from a screen reader
+    // (#2747). The first match has its day only there.
+    expect(html).toContain('<time aria-hidden="true" dateTime="2027-02-06"')
+    expect(html).toContain('<time dateTime="2026-08-01"')
     expect(html).not.toContain('Speelronde')
+  })
+
+  it('reads the day of a match that is there twice once, also without a page (#2747)', () => {
+    const last = {
+      average: '7,4',
+      competition: 'Eredivisie' as const,
+      match: { goalsAgainst: 1, goalsFor: 2, home: false, opponent: 'Testclub' },
+      season: '2026/27',
+      winner: false,
+    }
+    const html = renderToStaticMarkup(
+      <PlayerRatingsCard
+        allHref="/spelers/jan-proefman/cijfers"
+        inSquadNow
+        matchHref={() => undefined}
+        name="Jan Proefman"
+        ratings={{
+          best: [],
+          last: [
+            { ...last, day: '2026-08-01', id: 1, round: 'Speelronde 1' },
+            { ...last, day: '2027-02-06', id: 2, round: 'Speelronde 20' },
+          ],
+          oldSource: false,
+          seasonOnly: false,
+          seasons: [],
+          total: 2,
+        }}
+      />,
+    )
+
+    expect(html).toContain('<span class="hf-visually-hidden">, 6 feb 2027</span>')
+    expect(html).toContain('<time aria-hidden="true" dateTime="2027-02-06"')
+    expect(html).toContain('<time dateTime="2026-08-01"')
   })
 
   it('names the list in its caption and puts the tag after the day (#2728)', () => {

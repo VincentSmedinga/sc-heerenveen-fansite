@@ -82,7 +82,7 @@ export function LastMatchCard({
                 cells: [row.summary, pointsText(row.points.total)],
                 header: row.name,
               })),
-              { cells: ['', <Strong key="total">{pointsText(item.total)}</Strong>], header: 'Totaal' },
+              { cells: ['', <Strong key="total">{pointsText(item.total)}</Strong>], header: 'Totaal', total: true },
             ]}
             sortable={false}
           />

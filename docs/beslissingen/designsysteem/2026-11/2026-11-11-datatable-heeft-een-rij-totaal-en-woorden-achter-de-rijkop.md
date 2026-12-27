@@ -5,3 +5,4 @@
   `secondary` blijft de regel onder de rijkop.
 - **Waarom:** de tabel Per seizoen moet de som zichtbaar scheiden van de seizoenen die ze optelt, en het rugnummer hoort bij het seizoen zonder de rij hoger te maken.
 - **Alternatieven:** het totaal als aparte tabel of als gewone rij (niet te onderscheiden); het rugnummer als tweede regel met `secondary` (elke rij wordt twee regels hoog).
+- **Later:** zie _De rij Totaal is een zachte vulling in de tint van de rijlijnen_ (27 december 2026): de rij Totaal heeft niet meer de markeringskleur en de zwaardere lijn.

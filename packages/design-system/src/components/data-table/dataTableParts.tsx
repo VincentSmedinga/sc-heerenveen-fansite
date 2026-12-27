@@ -462,7 +462,7 @@ export const TextTableRows = ({
       }
 
       return (
-        <tr key={row.id ?? row.header}>
+        <tr className={row.total === true ? 'hf-data-table-total' : undefined} key={row.id ?? row.header}>
           <th className={columns[0]?.quiet === true ? 'hf-data-table-quiet' : undefined} scope="row">
             {row.display !== undefined ? (
               row.display

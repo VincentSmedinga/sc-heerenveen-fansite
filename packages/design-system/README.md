@@ -89,6 +89,7 @@ Schrijf een uitslag nooit zonder die functie: `apps/site/src/score-order.test.ts
 - **Lagen:** `hf.tokens`, `hf.base`, `hf.typography`, `hf.components`, `hf.flow`, `hf.print`, `hf.utilities`.
   Een hulpklasse zit in `hf.utilities`, de sterkste laag, zodat een component of typestijl haar niet ongedaan maakt.
   Voor een blok dat bij geen component hoort en niet op papier mag, is er `hf-screen-only`, alleen op het scherm (`src/utilities/screen-only.css`).
+  Voor een knop of keuze die pas werkt als het script draait, is er `hf-awaits-script` (`src/utilities/awaits-script.css`): met script houdt ze haar plaats vanaf het begin, zonder dat je haar ziet, en de pagina haalt de klasse weg als ze werkt.
   Voor een regel die alleen op papier mag, zoals het adres van de pagina, is er `hf-print-only` (`src/utilities/print-only.css`).
   De stroom, de verticale ruimte tussen de kinderen van een kaart of een cel, zit in `hf.flow`: ze wint van een component en verliest van een hulpklasse.
   Nieuwe regels voor papier zitten in `hf.print`, met `@media print` eromheen: algemene regels in `print.css`, die van een component in het CSS-bestand van dat component.

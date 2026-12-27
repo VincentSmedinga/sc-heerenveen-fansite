@@ -737,7 +737,7 @@ Scheidsrechters met evenveel wedstrijden delen een plaats.
 De kaart staat er bij elke keuze van competitie behalve Europa, en alleen met een wedstrijd met een scheidsrechter.
 Een seizoen toont iedereen; de tabel sorteert, en op een smalle kaart staan winst, gelijk en verlies achter "Toon meer".
 Bij alle seizoenen toont ze de eerste 20 plaatsen (`topRefereeCount`), met alle namen die de laatste delen.
-Die tabel sorteert niet en heeft geen knop: op een smalle kaart ontbreken winst, gelijk en verlies.
+Die tabel sorteert niet, en op een smalle kaart staan winst, gelijk en verlies ook daar achter "Toon meer".
 Toont de kaart niet iedereen, dan eindigt ze met de link "Alle 99 scheidsrechters in Nederland" (`ListLink`, zie _Lijstpagina's_), met het aantal van de pagina, welke competitie ook gekozen is.
 De lijstpagina (`app/wedstrijden/rondom/scheidsrechters/nederland`) toont iedereen in één tabel met alle kolommen (`RefereesListTable`), zonder keuze van competitie: elke kolom behalve de plaats sorteert, een naam op de achternaam zonder tussenvoegsel, en de plaatsen en namen blijven staan als de tabel opzij schuift (`stickyColumns`).
 Op beide is de naam in elke rij een link naar Zoeken in wedstrijden, met die scheidsrechter gekozen (`refereeLink`, uit `matchLinksOf`, #1227).
@@ -2514,7 +2514,7 @@ De hoofdtrainer van de wedstrijd (`findRatingCoach`, uit `staff`) krijgt als laa
 Een stap van de import (`closeRatingWindows`) zet de gemiddelden na het sluiten in `match_player_ratings` en `match_coach_ratings` met de bron `fans`.
 De cijfers van een geblokkeerd account tellen niet mee in de gemiddelden van de spelers en de trainer.
 Blokkeren en vrijgeven rekenen de gemiddelden van de gesloten vensters opnieuw uit (`recountRatingsOf`), en `closeAccount` bewaart de markering `blocked` bij de cijfers in `player_ratings` en `coach_ratings` van een geblokkeerd account dat wordt opgeheven.
-Het gemiddelde van de trainer staat als laatste regel in de tabel met gemiddelden (`RatingsTable` in `src/MatchRatingsCard.tsx`), na een zwaardere lijn, ook bij oude wedstrijden.
+Het gemiddelde van de trainer staat als laatste regel in de tabel met gemiddelden (`RatingsTable` in `src/MatchRatingsCard.tsx`), als rij Totaal, ook bij oude wedstrijden.
 De trainer kan de uitblinker van een wedstrijd worden (`uitblinkerOf` in `src/fans/match-ratings.ts`, #2682): dan krijgt hij de ster en staat zijn naam als "`<naam>` (trainer)".
 De Útblinker van het jaar en de seizoencijfers zijn van spelers alleen.
 Op Spelers › Speeltijd toont de kaart "Cijfers van de fans" (`SeasonRankingCard`) de stand van het seizoen van de pagina (#1691): in het lopende seizoen zonder speler die telt "Dit seizoen zijn er nog geen cijfers.", in een eerder seizoen "Geen verkiezing in 2007/08".

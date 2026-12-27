@@ -142,7 +142,7 @@ describe('the bar of the page of a player', () => {
   })
 
   it('leaves out the link of a card he has no data for, and links only to ids on the page', async () => {
-    vi.mocked(loadPlayerSeasons).mockResolvedValue([season({ goals: 2 })])
+    vi.mocked(loadPlayerSeasons).mockResolvedValue([season({ goals: 0 })])
 
     const markup = await html()
 

@@ -74,7 +74,7 @@ describe('the card with the points of the last match', () => {
     expect(html).toContain('scope="col"')
     expect(html).toContain('Wat er gebeurde')
     expect(html).toContain('90 min, 2 goals, geel')
-    expect(html).toContain('Totaal')
+    expect(html).toMatch(/<tr class="hf-data-table-total">.*?Totaal/)
     // The points are numbers, so the header and the cells stand at the end.
     expect(html.match(/<(th|td) class="hf-numeric"/g)).toHaveLength(6)
   })
