@@ -77,7 +77,7 @@ const matches: AllTimeMatch[] = [
 
 beforeEach(() => {
   vi.mocked(getAllTimeMatches).mockResolvedValue(matches)
-  vi.mocked(getEditedMatches).mockResolvedValue([])
+  vi.mocked(getEditedMatches).mockResolvedValue(false)
   vi.mocked(getMatchSeasons).mockResolvedValue(['2003/04', '2001/02', '2000/01'])
   vi.mocked(getMatchSource).mockResolvedValue('wikipedia')
   vi.mocked(getPersonBirthDates).mockResolvedValue(new Map([[goal('Drie').personId!, '1980-01-01']]))
