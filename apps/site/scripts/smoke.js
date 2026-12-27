@@ -1782,7 +1782,7 @@ await withEmptyDatabase((database) =>
     )
     assert.match(playerHtml, /<title>Wouter Proefman – Spelers – sc Heerenveen Fansite<\/title>/)
     // A player from an earlier season has his year and no age: we hold no date of death.
-    assert.match(playerHtml, /1990<\/p>/)
+    assert.match(playerHtml, /1990(<\/span>)?<\/p>/)
     assert.doesNotMatch(playerHtml, /\d+ jaar/)
     assert.doesNotMatch(playerHtml, /1990-03-14|14 maart 1990/)
     assert.match(playerHtml, /<a aria-current="page" class="hf-navigation-link" href="\/spelers">Spelers<\/a>/)

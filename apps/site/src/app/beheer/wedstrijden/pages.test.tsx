@@ -26,6 +26,7 @@ import { whenOf } from '#src/beheer/match-line'
 import { saveReport } from '#src/beheer/match-reports'
 import { report as reportOf, squadOf } from '#src/beheer/report-fixtures'
 import { checkReportForm } from '#src/beheer/report-form'
+import { undots } from '#src/test-dots'
 
 import MatchPage, { generateMetadata as matchMetadataOf } from './[id]/[[...deel]]/page'
 import MatchesPage, { metadata as listMetadata } from './page'
@@ -339,10 +340,13 @@ describe('the list', () => {
     expect(html).not.toContain('>Datum</th>')
     expect(html).not.toContain('>Competitie</th>')
     expect(html).toContain('>Uitgesteld<')
-    expect(html).toContain('zo 9 aug, 16:45 · Eredivisie, Speelronde 1')
-    expect(html).toContain('zo 1 nov, 20:00 · Eredivisie, Speelronde 11')
+    // A screen reader hears a comma where the dot of the line stands (#2754).
+    const line = undots(html.replaceAll('<span class="hf-visually-hidden">,</span>', ''))
+
+    expect(line).toContain('zo 9 aug, 16:45 · Eredivisie, Speelronde 1')
+    expect(line).toContain('zo 1 nov, 20:00 · Eredivisie, Speelronde 11')
     // An old match has no time.
-    expect(html).toContain('za 5 dec · Eredivisie, Speelronde 20')
+    expect(line).toContain('za 5 dec · Eredivisie, Speelronde 20')
     // A postponed match is still to be played.
     expect(headings(html)).toContain('h2 Nog te spelen (1)')
   })
