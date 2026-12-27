@@ -34,7 +34,7 @@
     }
 
     .hf-season-pitch .hf-pitch-player-disc {
-      --hf-pitch-gap: 0.0313rem;
+      --hf-pitch-gap: 1px;
       --hf-pitch-ring: 0.125rem;
     }
   }

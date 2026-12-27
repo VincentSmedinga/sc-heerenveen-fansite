@@ -332,11 +332,11 @@
    * of two neighbours don't touch. More for two marks of goals above the disc.
    */
   .hf-match-pitch-team .hf-pitch-player-disc {
-    margin-inline: 0.375rem;
+    margin-inline: calc(var(--hf-space-xs) + 0.125rem);
   }
 
   .hf-match-pitch-team .hf-pitch-player-both-goals .hf-pitch-player-disc {
-    margin-inline: 1rem;
+    margin-inline: var(--hf-space-m);
   }
 
   /*
