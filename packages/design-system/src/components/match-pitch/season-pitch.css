@@ -100,7 +100,7 @@
    */
   @container hf-match-pitch-field not (min-width: 24rem) {
     .hf-season-pitch-line {
-      --hf-season-pitch-gap: 0.25rem;
+      --hf-season-pitch-gap: var(--hf-space-xs);
     }
 
     .hf-season-pitch .hf-match-pitch-team .hf-pitch-player-disc {

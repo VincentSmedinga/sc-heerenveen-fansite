@@ -78,6 +78,13 @@ describe('the room between the columns of figures', () => {
       // The cell of a row that opens holds a block of matches that has its own space, and is no
       // column of figures.
       .filter((rule) => !/^components\/top-scorers-table\/.*tr\.hf-top-scorers-panel > td \{/u.test(rule))
+      // The figures of the players keep their names whole, so on a narrow block they make room
+      // for the longest surname. In a very narrow table of streaks the cell under a row header
+      // makes room for a season and the link to the matches (#2794).
+      .filter(
+        (rule) => !/^components\/player-figures-table\/.*\.hf-player-figures \.hf-bar-table :is\(th, td\)/u.test(rule),
+      )
+      .filter((rule) => !/^components\/streak-table\/.*\.hf-streak-table-more > td \{/u.test(rule))
 
     expect(tighter).toEqual([])
   })
