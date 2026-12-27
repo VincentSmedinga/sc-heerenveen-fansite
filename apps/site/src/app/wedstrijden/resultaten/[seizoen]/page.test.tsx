@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Shortcuts from '#src/app/@shortcuts/wedstrijden/resultaten/[seizoen]/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
 import { getSearchWorld } from '#src/match-search-data'
-import { getAllMatches, getMatchData, getMatchSeasons } from '#src/matches'
+import { getAllMatches, getFinalPlaces, getMatchData, getMatchSeasons } from '#src/matches'
 import { matchData } from '#src/test-matches'
 import { earlierResults } from '#src/test-results'
 import { themeMatches } from '#src/test-theme-matches'
@@ -16,6 +16,7 @@ import SeasonResultsPage, { generateMetadata } from './page'
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getAllMatches: vi.fn(),
+  getFinalPlaces: vi.fn(),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
 }))
@@ -64,6 +65,7 @@ beforeEach(() => {
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
   vi.mocked(getAllMatches).mockResolvedValue([])
+  vi.mocked(getFinalPlaces).mockResolvedValue([])
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchData).mockResolvedValue(earlier)
   vi.mocked(getMatchSeasons).mockReset()
