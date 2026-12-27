@@ -143,13 +143,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
   const aside = playerAsideOf(seasons ?? [], facts ?? {}, page.line === 'doelman')
   // His cards of matches without a report come from the pages of those seasons (#2730).
   const cardArticles = cardPagesOf(facts?.unreportedCards?.map(({ match }) => match.season) ?? [])
-  const credit = await readPlayerCredit(
-    page,
-    against,
-    facts?.fromStatsApi === true,
-    factsArticleOf(page),
-    cardArticles.map(({ title }) => title),
-  )
+  const credit = await readPlayerCredit(page, against, facts?.fromStatsApi === true, factsArticleOf(page), cardArticles)
 
   // The choice between all the matches and the Eredivisie, only where there is one to make.
   const switchAddress = options.length > 0 ? playerAddress(page.slug) : undefined
