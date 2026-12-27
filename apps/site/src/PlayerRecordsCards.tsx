@@ -79,13 +79,19 @@ export function PlayerAgeCard({
       : [{ ...recordFigure(key, record), holders: record.entries.map(recordHolder(reportHrefs)), key, term }]
   })
 
-  return (
-    <RecordsCard card={playerAgeCard} matches={matches} rows={rows} surface="soft">
-      <Text appearance="meta">
-        De leeftijd is op de dag van de wedstrijd. Spelers zonder geboortedag tellen niet mee.
-      </Text>
-    </RecordsCard>
-  )
+  return recordsCard({
+    card: playerAgeCard,
+    children: (
+      <>
+        <Text appearance="meta">
+          De leeftijd is op de dag van de wedstrijd. Spelers zonder geboortedag tellen niet mee.
+        </Text>
+      </>
+    ),
+    matches,
+    rows,
+    surface: 'soft',
+  })
 }
 
 /**
@@ -154,15 +160,20 @@ export function PlayerExtremesCard({
     ...featRow('year', 'Meeste doelpunten in één kalenderjaar', feats.mostInYear, goals, inYear),
   ]
 
-  return (
-    <RecordsCard card={playerExtremesCard} matches={matches} rows={rows}>
-      {(feats.mostInMatch?.value ?? 0) > 1 && (
-        <CardLink href={`${allMultipleGoalsPath}${competitionQuery(competition)}`}>
-          Meerdere doelpunten in een wedstrijd
-        </CardLink>
-      )}
-    </RecordsCard>
-  )
+  return recordsCard({
+    card: playerExtremesCard,
+    children: (
+      <>
+        {(feats.mostInMatch?.value ?? 0) > 1 && (
+          <CardLink href={`${allMultipleGoalsPath}${competitionQuery(competition)}`}>
+            Meerdere doelpunten in een wedstrijd
+          </CardLink>
+        )}
+      </>
+    ),
+    matches,
+    rows,
+  })
 }
 
 /**
@@ -197,18 +208,24 @@ export function PlayerLoyaltyCard({
       ? undefined
       : missingData(lineUps.known, lineUps.total, 'de opstelling')
 
-  return (
-    <RecordsCard card={playerLoyaltyCard} matches={matches} rows={rows} surface="soft">
-      <DataLine
-        missing={[
-          missing,
-          missing && 'Wie toen speelde, kan hoger staan.',
-          loyalty.seasons === undefined ? undefined : squads,
-        ]}
-      />
-      <CardLink href={`${allPlayersPath}${competitionQuery(competition)}`}>Alle spelers, alle cijfers</CardLink>
-    </RecordsCard>
-  )
+  return recordsCard({
+    card: playerLoyaltyCard,
+    children: (
+      <>
+        <DataLine
+          missing={[
+            missing,
+            missing && 'Wie toen speelde, kan hoger staan.',
+            loyalty.seasons === undefined ? undefined : squads,
+          ]}
+        />
+        <CardLink href={`${allPlayersPath}${competitionQuery(competition)}`}>Alle spelers, alle cijfers</CardLink>
+      </>
+    ),
+    matches,
+    rows,
+    surface: 'soft',
+  })
 }
 
 /** The card Tegenstanders: against the most clubs, and the most against one club. */
@@ -227,7 +244,7 @@ export function PlayerOpponentsCard({
     })),
   ]
 
-  return <RecordsCard card={playerOpponentsCard} matches={matches} rows={rows} surface="soft" />
+  return recordsCard({ card: playerOpponentsCard, matches, rows, surface: 'soft' })
 }
 
 /** The card Posities: the most goals of a defender, a midfielder and a forward. */
@@ -244,13 +261,19 @@ export function PlayerPositionsCard({
   ]
   const { known, total } = positions.lines
 
-  return (
-    <RecordsCard card={playerPositionsCard} matches={matches} rows={rows} surface="soft">
-      <Text appearance="meta">De positie is die waarop we de speler kennen.</Text>
-      <DataLine missing={[missingData(known, total, 'de positie van de doelpuntenmaker', counted.goals)]} />
-      <CardLink href={`${allScorersPath}${competitionQuery(competition)}`}>Alle doelpuntenmakers</CardLink>
-    </RecordsCard>
-  )
+  return recordsCard({
+    card: playerPositionsCard,
+    children: (
+      <>
+        <Text appearance="meta">De positie is die waarop we de speler kennen.</Text>
+        <DataLine missing={[missingData(known, total, 'de positie van de doelpuntenmaker', counted.goals)]} />
+        <CardLink href={`${allScorersPath}${competitionQuery(competition)}`}>Alle doelpuntenmakers</CardLink>
+      </>
+    ),
+    matches,
+    rows,
+    surface: 'soft',
+  })
 }
 
 /**
@@ -299,16 +322,21 @@ export function PlayerSpeedCard({
     ),
   ]
 
-  return (
-    <RecordsCard card={playerSpeedCard} matches={matches} rows={rows}>
-      {feats.hattrick === undefined ? null : (
-        <Text appearance="meta">
-          Een hattrick is drie doelpunten in een wedstrijd: we tellen de minuten tussen het eerste en het derde.
-        </Text>
-      )}
-      <DataLine missing={[missingData(feats.timed, feats.goals, 'de minuut', counted.goals)]} />
-    </RecordsCard>
-  )
+  return recordsCard({
+    card: playerSpeedCard,
+    children: (
+      <>
+        {feats.hattrick === undefined ? null : (
+          <Text appearance="meta">
+            Een hattrick is drie doelpunten in een wedstrijd: we tellen de minuten tussen het eerste en het derde.
+          </Text>
+        )}
+        <DataLine missing={[missingData(feats.timed, feats.goals, 'de minuut', counted.goals)]} />
+      </>
+    ),
+    matches,
+    rows,
+  })
 }
 
 /** The card Reeksen: the most matches in a row with a goal, and on the pitch. */
@@ -320,13 +348,18 @@ export function PlayerStreaksCard({ matches, streaks }: CardProps & { streaks: R
   ]
   const lineUps = missingData(streaks.lineUps.known, streaks.lineUps.total, 'de opstelling')
 
-  return (
-    <RecordsCard card={playerStreaksCard} matches={matches} rows={rows}>
-      {streaks.played === undefined ? null : (
-        <DataLine missing={[lineUps, lineUps && 'Een reeks gespeelde wedstrijden kan dus langer zijn.']} />
-      )}
-    </RecordsCard>
-  )
+  return recordsCard({
+    card: playerStreaksCard,
+    children: (
+      <>
+        {streaks.played === undefined ? null : (
+          <DataLine missing={[lineUps, lineUps && 'Een reeks gespeelde wedstrijden kan dus langer zijn.']} />
+        )}
+      </>
+    ),
+    matches,
+    rows,
+  })
 }
 
 /** The holder of a record over matches or a career: the name, with a link when there is one. */
@@ -400,8 +433,11 @@ function featRow(
   return feat === undefined ? [] : [{ ...figure(feat.value), holders: feat.entries.map(holder), key, term }]
 }
 
-/** A card of records, or nothing without a record. `children` stands under the records. */
-function RecordsCard({
+/**
+ * A card of records, or `null` without a record: the page lists no card that is `null`.
+ * `children` stands under the records.
+ */
+function recordsCard({
   card,
   children,
   matches,

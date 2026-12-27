@@ -35,6 +35,7 @@ import {
   type PageContent,
   withoutCards,
 } from '#src/page-cards'
+import { listText } from '#src/player-career'
 import { loyaltyOf, opponentRecordsOf, playerStreaksOf, positionRecordsOf } from '#src/player-career-records'
 import { readBirthDates, readReportHrefs } from '#src/player-goal-data'
 import { playerGoalsOf } from '#src/player-goals'
@@ -190,12 +191,19 @@ const readPlayerRecordsPage = cache(async (chosen: CompetitionChoice | undefined
     ),
     pageCard(playerOpponentsCard.id, playerOpponentsCard.name, PlayerOpponentsCard({ matches, opponents })),
   )
-  // On a phone the cards take turns between the columns: the first of the wide column, then the
-  // first of the narrow one, then the rest of the wide one and the rest of the narrow one.
-  const [first, restOfMain] = [main.slice(0, 1), main.slice(1)]
-  const [beside, restOfSide] = [side.slice(0, 1), side.slice(1)]
-  const groups = [first, beside, restOfMain, restOfSide]
-  const cards = groups.flat()
+  // On a phone the cards take turns between the columns: Uitschieters, then Leeftijd, then
+  // the rest of the wide column and then the rest of the narrow one. The groups go by card,
+  // so a card that is not there moves no other card up.
+  const isFirst = ({ id }: { id: string }) => id === playerExtremesCard.id
+  const isBeside = ({ id }: { id: string }) => id === playerAgeCard.id
+  const groups = {
+    besides: side.filter((card) => !isBeside(card)),
+    // eslint-disable-next-line perfectionist/sort-objects -- The order of the source.
+    beside: side.filter(isBeside),
+    first: main.filter(isFirst),
+    more: main.filter((card) => !isFirst(card)),
+  }
+  const cards = [...groups.first, ...groups.beside, ...groups.more, ...groups.besides]
   const under = (
     <>
       {cards.length === 0 ? <ThemeNotice>We hebben nog geen doelpuntenmakers.</ThemeNotice> : null}
@@ -215,20 +223,14 @@ const readPlayerRecordsPage = cache(async (chosen: CompetitionChoice | undefined
   return { cards, page: <Layout choices={choices} groups={groups} under={under} /> }
 })
 
-/** The areas of the four groups of cards, in the order of the source, with their names. */
-const groupAreas = [
-  { area: 'first', label: 'De uitschieters' },
-  { area: 'beside', label: 'De leeftijd' },
-  { area: 'more', label: 'Meer uitschieters en reeksen' },
-  { area: 'besides', label: 'Meer records' },
-] as const
+/** The areas of the groups of cards, in the order of the source. */
+const groupAreas = ['first', 'beside', 'more', 'besides'] as const
 
 /**
  * The layout of a theme page (see ThemePage) in which the cards of the two columns take turns
- * on a phone: the first card of the wide column, the first of the narrow one, the rest of the
- * wide one and the rest of the narrow one, so the source order is the order on a phone and of
- * the keyboard. On a wide screen the first two stand beside each other, and the rest of each
- * column under them, each column a stack of its own.
+ * on a phone, so the source order is the order on a phone and of the keyboard. On a wide screen
+ * `first` and `beside` stand next to each other, and `more` and `besides` under them, each a
+ * stack of its own. Each group is a section named after its cards.
  */
 function Layout({
   choices,
@@ -236,19 +238,15 @@ function Layout({
   under,
 }: {
   choices: ReactNode
-  groups: ReturnType<typeof pageCards>[]
+  groups: Record<(typeof groupAreas)[number], ReturnType<typeof pageCards>>
   under: ReactNode
 }) {
-  const shown = groupAreas.flatMap(({ area, label }, index) => {
-    const cards = groups[index] ?? []
-
-    return cards.length === 0 ? [] : [{ area, cards, label }]
-  })
-  const has = (area: string) => shown.some((group) => group.area === area)
-  const row = (wide: string, narrow: string) =>
+  const shown = groupAreas.filter((area) => groups[area].length > 0)
+  const has = (area: (typeof groupAreas)[number]) => groups[area].length > 0
+  const row = (wide: (typeof groupAreas)[number], narrow: (typeof groupAreas)[number]) =>
     has(wide) || has(narrow) ? [`${has(wide) ? wide : '.'} ${has(narrow) ? narrow : '.'}`] : []
   const areas = {
-    narrow: ['head', 'toolbar', ...shown.map(({ area }) => area), 'credit'],
+    narrow: ['head', 'toolbar', ...shown, 'credit'],
     wide: ['head toolbar', ...row('first', 'beside'), ...row('more', 'besides'), 'credit credit'],
   }
 
@@ -258,9 +256,9 @@ function Layout({
         <Heading level={1}>Records</Heading>
       </Page.Cell>
       <Page.Toolbar>{choices}</Page.Toolbar>
-      {shown.map(({ area, cards, label }) => (
-        <Page.Section area={area} aria-label={label} key={area}>
-          {cardNodes(cards)}
+      {shown.map((area) => (
+        <Page.Section area={area} aria-label={listText(groups[area].map(({ label }) => label))} key={area}>
+          {cardNodes(groups[area])}
         </Page.Section>
       ))}
       <Page.Cell area="credit">{under}</Page.Cell>

@@ -2142,7 +2142,8 @@ await withEmptyDatabase((database) =>
     // Records of Spelers (#2762): the cards in the order of a phone, the link to the records of
     // the matches and the bar of Spelers with Records as the current page. There is no card
     // Leeftijd: the site read the dates of birth, which it keeps for an hour, before the
-    // made-up scorer got one.
+    // made-up scorer got one. There is no card Posities either: the scorer has no line. With
+    // five cards the page has the bar "Op deze pagina:".
     const playerRecordsPage = await fetch(`${origin}/spelers/records`)
     const playerRecordsHtml = await playerRecordsPage.text()
     assert.equal(playerRecordsPage.status, 200)
@@ -2150,8 +2151,9 @@ await withEmptyDatabase((database) =>
     assert.match(playerRecordsHtml, /<title>Records van spelers sinds 1990\/91[^<]*<\/title>/)
     assert.deepEqual(
       [...playerRecordsHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
-      ['uitschieters', 'snelheid'],
+      ['uitschieters', 'snelheid', 'reeksen', 'trouw', 'tegenstanders'],
     )
+    assertCardShortcuts(playerRecordsHtml)
     assert.match(playerRecordsHtml, /<a href="\/wedstrijden\/records">Naar de records van /)
     assert.match(
       playerRecordsHtml,

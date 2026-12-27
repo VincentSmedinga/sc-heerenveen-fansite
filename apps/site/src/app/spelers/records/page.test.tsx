@@ -22,6 +22,7 @@ import { sourcePages } from '#src/test-opponents'
 import { withoutIcons } from '#src/without-icons'
 
 import PlayerRecordsRoute from './page'
+import { playerRecordsShortcuts } from './records-page'
 
 // Only the queries are replaced: the page is the real one.
 vi.mock('#src/matches', async (importOriginal) => ({
@@ -230,6 +231,15 @@ describe('/spelers/records', () => {
 
     expect(idsOf(cup)).toEqual(['uitschieters', 'tegenstanders'])
     expect(textOf(cup)).not.toContain('Snelste doelpunt')
+    // Without Leeftijd the other side cards stay after the wide column, and there is no
+    // section for it.
+    expect(cup).not.toContain('aria-label="Leeftijd"')
+  })
+
+  it('lists only the cards that are there in "Op deze pagina:"', async () => {
+    const bar = renderToStaticMarkup(await playerRecordsShortcuts(Promise.resolve({ competitie: 'beker' })))
+
+    expect(bar).not.toContain('#leeftijd')
   })
 
   it('links to the records of the matches, with the choice', async () => {
