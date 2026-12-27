@@ -26,7 +26,7 @@ import { basedOnSentence, playerGoalsOf } from '#src/player-goals'
 import { MultipleGoalsCard, multipleGoalsCard, PenaltyTakersCard, penaltyTakersCard } from '#src/PlayerGoalsCards'
 import { hasGoalInvolvement, reportsCoverSeason } from '#src/report-figures'
 import { loadReportFigures, loadReportSeasons } from '#src/report-page-data'
-import { RankingCard } from '#src/ReportFiguresCards'
+import { noAssistListSentence, RankingCard } from '#src/ReportFiguresCards'
 import { scorerMatchesOf } from '#src/scorer-matches'
 import { loadSeasonPage, playerGoalsPath, playerPlayingTimePath, type SearchParams } from '#src/season-page'
 import { subjectSeasonHref } from '#src/season-subject'
@@ -63,8 +63,9 @@ export const playerGoalsMetadata = (season: string): Promise<Metadata> =>
  *
  * Assists, Betrokken bij doelpunten, Invallers die scoorden and the column minutes per goal of
  * Doelpuntenmakers come from the match reports of the season, which the page reads once more.
- * Under the limit of the assists (#2609) the card Assists has a sentence in place of its list.
- * Assists and Invallers die scoorden are there for a season with a report that counts;
+ * Assists is there for a season with a list: under the limit of the assists (#2609), or without
+ * an assist in the choice, the page has no card and says why at the bottom (#2707). Invallers
+ * die scoorden is there for a season with a report that counts;
  * Betrokken bij doelpunten for a season with enough assists (`hasGoalInvolvement`), judged on
  * the whole season; the minutes per goal when the reports cover half of the matches of the
  * choice. A season without a report says so in a line under the key figures, with a link to the
@@ -172,11 +173,19 @@ const readPlayerGoalsPage = cache(
             surface,
             ...(whole === undefined ? {} : { whole }),
           })
+    // Without the figures of the whole season nobody can say whether there is a list.
+    const assists =
+      withReports && whole !== undefined
+        ? {
+            without: noAssistListSentence({ competition, figures, seasonOnImage: imageSeason, whole }),
+          }
+        : undefined
+    const hasAssistList = assists !== undefined && assists.without === undefined
     const hasRecords = Object.keys(records).length > 0
     const withMinutes = withReports && reportsCoverSeason(figures)
     const left = [
       'de doelpuntenmakers',
-      ...(withReports ? ['de assists'] : []),
+      ...(hasAssistList ? ['de assists'] : []),
       ...(involvement ? ['wie bij doelpunten betrokken was'] : []),
     ]
     const right = [
@@ -201,8 +210,7 @@ const readPlayerGoalsPage = cache(
           surface: 'default',
         }),
       ),
-      // Without the figures of the whole season nobody can say whether there is a list.
-      pageCard('assists', 'Assists', withReports && whole !== undefined ? ranking('assists', 'default') : null),
+      pageCard('assists', 'Assists', hasAssistList ? ranking('assists', 'default') : null),
       pageCard('betrokken', 'Betrokken', involvement ? ranking('goalInvolvement', 'default') : null),
     )
     const side = pageCards(
@@ -279,7 +287,15 @@ const readPlayerGoalsPage = cache(
         }
         columns="equal"
         credit={
-          <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source={sourceOf(data.matches)} />
+          <>
+            {assists?.without === undefined ? null : <Text appearance="meta">{assists.without}</Text>}
+            <SourceCredit
+              edited={data.edited}
+              pages={data.pages}
+              season={data.season}
+              source={sourceOf(data.matches)}
+            />
+          </>
         }
         figures={playerGoalsKeyFigures(goals, competition, competitions, undefined, figures, whole)}
         line={

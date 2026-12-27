@@ -20,3 +20,4 @@
 - **Later:** zie _De doelpuntenmakers van een seizoen tonen minuten per doelpunt in een kolom die te sorteren is_ (23 december 2026): Minuten per doelpunt is geen kaart meer, maar een kolom van Doelpuntenmakers, en het anker `#minuten-per-doelpunt` is weg.
 - **Later:** zie _Per linie staat bij Wedstrijden › Doelpunten en niet bij Spelers_ (26 december 2026): Doelpunten per linie staat niet meer in de rechterkolom.
 - **Later:** zie _Meerdere doelpunten en Strafschopnemers zijn twee kaarten_ (27 december 2026, `2026-12-27-meerdere-doelpunten-en-strafschopnemers-zijn-twee-kaarten.md`).
+- **Later:** zie _Een seizoen zonder lijst met assists heeft geen kaart Assists_ (26 december 2026, #2707): de kaart Assists staat er alleen bij een seizoen met een lijst.

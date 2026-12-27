@@ -916,17 +916,19 @@ Kies je boven die tabel een ander seizoen, dan gaat de sortering mee als `?sorte
 De kolom Speler heet in het adres `naam`.
 De route `alle-spelers/kies` laat alleen bekende waarden door.
 Doelpunten van een seizoen (`PlayerGoalsPage` in `app/spelers/doelpunten/goals-page.tsx`) heeft twee kolommen van gelijke breedte (`columns="equal"` van `ThemePage`, #2311): links de spelers, op het witte vlak, rechts de doelpunten zelf, op het zachte.
-Links staan Doelpuntenmakers, Assists en Betrokken bij doelpunten, rechts Matchwinnaars, Records van spelers, Meerdere doelpunten, Strafschopnemers en Invallers die scoorden.
+Links staan Doelpuntenmakers, Assists en Betrokken bij doelpunten (de laatste twee niet bij elk seizoen), rechts Matchwinnaars, Records van spelers, Meerdere doelpunten, Strafschopnemers en Invallers die scoorden.
 `RankingCard` en `MatchWinnersCard` hebben daarvoor een prop `surface`.
 De drie kaarten en de kolom minuten per doelpunt uit de verslagen lezen de verslagen van het seizoen en de gekozen competitie (`loadReportFigures` in `src/report-page-data.ts`, dat Speeltijd deelt).
-Assists en Invallers die scoorden staan er bij elk seizoen met minstens één verslag dat telt, ook als de gekozen competitie er geen heeft.
+Invallers die scoorden staat er bij elk seizoen met minstens één verslag dat telt, ook als de gekozen competitie er geen heeft.
+Assists staat er alleen met een lijst (zie hieronder).
 Betrokken bij doelpunten (`#betrokken`, #2289) telt de doelpunten en assists samen, met de kolommen Doelpunten, Assists en een derde kolom "doelpunten en assists" (`thirdFigure` van `TopScorersTable`).
 De kaart staat alleen bij een seizoen waarvan de verslagen genoeg zeggen: ze dekken het seizoen (`reportsCoverSeason`), hebben minstens 10 doelpunten van onze spelers en minstens 70% daarvan heeft een assist (`hasGoalInvolvement` in `src/report-figures.ts`).
 Die doelpunten zijn zonder strafschoppen (#2299), want een strafschop heeft nooit een assist, en eigen doelpunten tellen voor geen speler.
 Bij het aandeel van 70% telt ook een doelpunt met "Geen assist" niet mee (#2300); de ondergrens van 10 doelpunten telt het wel.
 Dat geldt voor het hele seizoen, ook bij een gekozen competitie, die alleen de cijfers verandert.
 Dezelfde grens zegt of de assists van een seizoen bekend genoeg zijn (`assistsKnownEnough`, #2609): de dekking, minstens één bekende assist en 70% van de doelpunten die er een kunnen hebben.
-Daaronder heeft de kaart Assists geen tabel, link of afbeeldingsknop, maar één zin zoals "Van de 50 doelpunten zonder strafschop kennen we er bij 6 de assist." (`partlyKnownAssists`).
+Daaronder, en als de gekozen competitie geen assist heeft, is er geen kaart Assists: de pagina zegt onderaan in één zin waarom, zoals "Van de 50 doelpunten zonder strafschop kennen we er bij 6 de assist." (`noAssistListSentence`, #2707).
+De link terug boven de tabel met alle spelers heeft dan geen anker.
 In de tabellen van een selectie is 0 assists dan een streepje; op de pagina van een speler ook in Per seizoen, waar het totaal en het kerngetal zeggen dat niet alles bekend is.
 Op die pagina telt de gekozen competitie, zoals bij zijn lijst met assists, en de cijfers van Wikipedia worden niet beoordeeld.
 Het gemaakte seizoen van de rooktest heeft 8 doelpunten en dus niet de kaart; het seizoen van de opstellingen heeft er 12 met 9 assists en wel.

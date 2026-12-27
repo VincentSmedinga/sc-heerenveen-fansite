@@ -6,3 +6,4 @@
   De kaarten van een seizoen oordelen over het hele seizoen, de pagina van een speler over de gekozen competitie.
 - **Waarom:** anders wint wie toevallig is genoteerd.
 - **Alternatieven:** de ranglijst met een regel eronder.
+- **Later:** zie _Een seizoen zonder lijst met assists heeft geen kaart Assists_ (26 december 2026, #2707): op Doelpunten staat de zin niet meer in een kaart, maar onderaan de pagina.

@@ -16,6 +16,7 @@ import {
 import { notFound } from 'next/navigation'
 
 import {
+  allPlayersCardLinks,
   allPlayersGroups,
   allPlayersPickerId,
   cardOfSort,
@@ -47,6 +48,7 @@ import { playersWithoutMatches } from '#src/players-without-matches'
 import { loadSeasonRoster } from '#src/players-without-matches-data'
 import { PlayersWithoutMatches } from '#src/PlayersWithoutMatches'
 import { whoPlayed } from '#src/report-figures'
+import { noAssistListSentence } from '#src/ReportFiguresCards'
 import {
   allPlayersAddress,
   allPlayersPath,
@@ -125,10 +127,14 @@ export async function AllPlayersPage({
   const layout = (
     competition: typeof chosen,
     children: ReactNode,
-    { credit, sort = keptSort }: { credit?: ReactNode; sort?: Record<string, string> } = {},
+    {
+      assistList = false,
+      credit,
+      sort = keptSort,
+    }: { assistList?: boolean; credit?: ReactNode; sort?: Record<string, string> } = {},
   ) => (
     <AllPlayersLayout
-      back={backTo(cardOfSort(sorteer), season, now, competition)}
+      back={backTo(cardOfSort(sorteer), season, now, competition, assistList)}
       competition={competition}
       credit={credit}
       matches={data.matches}
@@ -227,6 +233,7 @@ export async function AllPlayersPage({
       )}
     </Card>,
     {
+      assistList: noAssistListSentence({ competition, figures, whole }) === undefined,
       credit: (
         <SourceCredit
           edited={data.edited}
@@ -304,11 +311,22 @@ function AllPlayersLayout({
   )
 }
 
-/** The link back: the page of the card, with the season, the competition and the anchor. */
-function backTo(card: ReturnType<typeof cardOfSort>, season: string, now: string, competition: CompetitionChoice) {
+/**
+ * The link back: the page of the card, with the season, the competition and the anchor. A
+ * season without a list of assists has no card Assists (#2707), so its link has no anchor.
+ */
+function backTo(
+  card: ReturnType<typeof cardOfSort>,
+  season: string,
+  now: string,
+  competition: CompetitionChoice,
+  assistList: boolean,
+) {
   const [path, page] = card.page === 'goals' ? [playerGoalsPath, 'Doelpunten'] : [playerPlayingTimePath, 'Speeltijd']
 
-  return { href: `${seasonAddress(path, season, now)}${competitionQuery(competition)}#${card.anchor}`, page }
+  const anchor = card.anchor === allPlayersCardLinks.assists.anchor && !assistList ? '' : `#${card.anchor}`
+
+  return { href: `${seasonAddress(path, season, now)}${competitionQuery(competition)}${anchor}`, page }
 }
 
 /**

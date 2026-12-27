@@ -169,6 +169,18 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
     )
   })
 
+  it('links back to the page without an anchor when the season has no card Assists (#2707)', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue({
+      ...figuresData,
+      players: figuresData.players.map((player) => ({ ...player, assists: 0 })),
+    })
+
+    const html = await render({ sorteer: 'assists' })
+
+    expect(html).toMatch(/<a [^>]*href="\/spelers\/doelpunten"[^>]*>.*?Doelpunten 2026\/27/s)
+    expect(html).not.toContain('doelpunten#assists')
+  })
+
   it('gives the order of the address to the season picker, also without JavaScript', async () => {
     const inputs = (html: string) =>
       [...html.matchAll(/<input [^>]*type="hidden"[^>]*>/g)].map(([tag]) => [

@@ -15,3 +15,4 @@
   Voor een seizoen zonder Verloop op de ranglijst naar de bovenkant van Seizoen linken: dan zegt de link iets wat daar niet staat.
 - **Later:** de kaart Opmerkelijk is weg, en haar link dus ook (#2668, 26 december 2026).
 - **Later:** zie _De kaarten heten Speeltijd per speler en Beslissing_.
+- **Later:** zie _Een seizoen zonder lijst met assists heeft geen kaart Assists_ (26 december 2026, #2707): zonder kaart Assists gaat de link terug naar de pagina Doelpunten, zonder anker.
