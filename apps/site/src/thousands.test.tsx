@@ -193,16 +193,9 @@ describe('the figures of the cards over all seasons', () => {
 
   it('writes the shoot-outs of the records', () => {
     const matches = all(() => ({ goalsAgainst: 1, goalsFor: 1, penaltiesAgainst: 3, penaltiesFor: 4 }))
-    const html = textOf(
-      <AllSeasonsExtremesCard
-        competition="all"
-        matches={matches}
-        now={new Date('2026-11-30T12:00:00Z')}
-        since="2001/02"
-      />,
-    )
+    const html = textOf(<AllSeasonsExtremesCard competition="all" matches={matches} since="2001/02" />)
 
-    expect(html).toContain('1.001 keer, 1.001 gewonnen')
+    expect(html).toContain('1.001 keer 1.001 gewonnen')
   })
 
   it('writes the home matches and the average of the crowds', () => {
@@ -361,7 +354,7 @@ describe('more places that write a count', () => {
       goals: (index === 0 ? [goal] : []) as unknown as PublicMatch['goals'],
       goalsFor: 1,
     }))
-    const html = textOf(<ExtremesCard competition="all" matches={matches} now={now} />)
+    const html = textOf(<ExtremesCard competition="all" matches={matches} />)
 
     expect(html).toContain('Van 1.000 van de 1.001 wedstrijden kennen we het vroegste en laatste doelpunt niet.')
   })

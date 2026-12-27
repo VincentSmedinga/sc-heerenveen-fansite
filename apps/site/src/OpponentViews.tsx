@@ -17,7 +17,6 @@ import {
   Heading,
   List,
   MarkRow,
-  Match,
   NewsItem,
   Pagination,
   PlayerName,
@@ -38,9 +37,8 @@ import type { MatchLinks } from './match-links'
 import { type CompetitionChoice, competitionQuery, competitionWords } from './competition'
 import { counted, DataLine, missingData, unknownCrowdDash, whateverChosen } from './DataLine'
 import { ListLink } from './ListPage'
-import { creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
+import { creditName, formatReadAt, formatTableDay, wikipediaUrl } from './match-format'
 import { type MatchPage, matchPageKey, pageProps } from './match-pages'
-import { shootOutOf } from './match-result'
 import { type MatchSource, sourceOf } from './match-sources'
 import { competitionNames, countScores, topFiveOf, topScorersOf } from './matches'
 import { standingsCardOf } from './matchShortcuts'
@@ -54,6 +52,7 @@ import {
   squadPageHref,
   TopScorers,
 } from './MatchViews'
+import { MatchWithDay } from './MatchWithDay'
 import { dateTimeOf, formatNewsTime } from './news'
 import {
   type ClubAttendance,
@@ -679,7 +678,6 @@ export function ClubSummaryCard({
   choice,
   competitions,
   name,
-  now,
   pages,
   points = threePoints,
   since,
@@ -690,7 +688,6 @@ export function ClubSummaryCard({
   /** The competitions of the meetings the summary counts, which name the league. */
   competitions: readonly string[]
   name: string
-  now: Date
   /** The pages of the matches that have one (see `getMatchPages`): the records link to them. */
   pages?: ReadonlyMap<string, MatchPage> | undefined
   points?: PointsCount
@@ -745,7 +742,9 @@ export function ClubSummaryCard({
         <DescriptionList stacked>
           {lines.map(({ label, match }) => (
             <DescriptionList.Item key={label} term={label}>
-              <MeetingLine choice={choice} match={match} now={now} page={pages?.get(matchPageKey(match))} />
+              <Text>
+                <MatchWithDay href={pages?.get(matchPageKey(match))?.href} match={match} />
+              </Text>
             </DescriptionList.Item>
           ))}
         </DescriptionList>
@@ -1201,38 +1200,6 @@ function LastWinPanel({
         />
       </BarPlace>
     </>
-  )
-}
-
-/**
- * One played match against the club, for the cards that pick matches out. The competition is
- * on the line only when the choice is all competitions: under one competition it repeats.
- */
-function MeetingLine({
-  choice,
-  match,
-  now,
-  page,
-}: {
-  choice: CompetitionChoice
-  match: Meeting
-  now: Date
-  page: MatchPage | undefined
-}) {
-  return (
-    <Match
-      competition={choice === 'all' ? match.competition : undefined}
-      {...matchMoment(match, now)}
-      goalsAgainst={match.goalsAgainst}
-      goalsFor={match.goalsFor}
-      {...shootOutOf(match)}
-      home={match.home}
-      opponent={match.opponent}
-      reportHref={page?.href}
-      round={match.round}
-      status="played"
-      withoutReport={page?.withoutReport === true}
-    />
   )
 }
 

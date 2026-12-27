@@ -91,7 +91,7 @@ const readRecordsPage = cache(async (chosen: CompetitionChoice | undefined): Pro
     pageCard(
       extremesCard.id,
       extremesCard.name,
-      AllSeasonsExtremesCard({ competition, matches, now, pages: extremePages, since }),
+      AllSeasonsExtremesCard({ competition, matches, pages: extremePages, since }),
     ),
     pageCard(recordStreaksCard.id, recordStreaksCard.name, streaks),
   )

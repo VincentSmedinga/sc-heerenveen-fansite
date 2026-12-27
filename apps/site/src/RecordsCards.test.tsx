@@ -27,21 +27,53 @@ const match = (status: PublicMatch['status'], goals: null | number): AllMatch =>
     status,
   }) as unknown as AllMatch
 
-const now = new Date('2026-12-01T12:00:00Z')
-
 const both = (matches: AllMatch[]) => [
-  withoutIcons(
-    renderToStaticMarkup(<AllSeasonsExtremesCard competition="all" matches={matches} now={now} since="1990/91" />),
-  ),
-  withoutIcons(renderToStaticMarkup(<ExtremesCard competition="all" matches={matches} now={now} season="2007/08" />)),
+  withoutIcons(renderToStaticMarkup(<AllSeasonsExtremesCard competition="all" matches={matches} since="1990/91" />)),
+  withoutIcons(renderToStaticMarkup(<ExtremesCard competition="all" matches={matches} season="2007/08" />)),
 ]
 
 describe('the two cards Uitschieters', () => {
-  it('put the details of a match under the clubs and say how many results we do not know', () => {
+  it('show the short line of a match with its day and say how many results we do not know', () => {
     for (const html of both([match('played', 2), match('result_unknown', null)])) {
-      expect(html.indexOf('hf-match-clubs')).toBeLessThan(html.indexOf('hf-match-when'))
+      expect(html).toContain('<span class="hf-short-match">Testclub thuis ')
+      expect(html).toContain('</span> <time dateTime="2007-09-01" style="white-space:nowrap">1 sep 2007</time>')
+      expect(html).not.toContain('Eredivisie')
+      expect(html).not.toContain('Speelronde')
       expect(html).toContain('Van 1 van de 2 wedstrijden kennen we de uitslag niet.')
     }
+  })
+
+  it('give the goals of the match with the most goals as a figure, and a win none', () => {
+    for (const html of both([match('played', 2)])) {
+      expect(html).toContain('<dt class="hf-meta">Grootste zege</dt><dd><p>')
+      expect(html).toContain(
+        '<span class="hf-description-list-figure-number">2</span> <span class="hf-meta">doelpunten</span>',
+      )
+      expect(html.match(/hf-description-list-figure-number/g)).toHaveLength(1)
+    }
+  })
+
+  it('say that a match was on neutral ground, after extra time or decided by penalties', () => {
+    const special = { ...match('played', 2), extraTime: true, neutral: true }
+    const shootOut = { ...match('played', 1), goalsAgainst: 1, penaltiesAgainst: 3, penaltiesFor: 4 }
+
+    for (const html of both([special])) {
+      expect(html).toContain('op neutraal terrein')
+      expect(html).toContain(', na verlenging')
+    }
+
+    for (const html of both([shootOut])) {
+      expect(html).toContain('na strafschoppen 4 tegen 3')
+    }
+  })
+
+  it('give the number of shoot-outs as a figure with how often we won under it, with all seasons', () => {
+    const shootOut = { ...match('played', 1), goalsAgainst: 1, penaltiesAgainst: 3, penaltiesFor: 4 }
+    const [all] = both([shootOut])
+
+    expect(all).toContain(
+      '<dt class="hf-meta">Beslist met strafschoppen</dt><dd><div class="hf-description-list-figure"><span class="hf-description-list-figure-number">1</span> <span class="hf-meta">keer</span></div><ul class="hf-description-list-holders" role="list"><li><div>1 gewonnen</div></li></ul>',
+    )
   })
 
   it('say nothing of results we know', () => {

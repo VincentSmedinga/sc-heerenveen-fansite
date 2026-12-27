@@ -179,9 +179,9 @@ describe('the cards of the theme pages of a season', () => {
     })
   })
 
-  it('has no order or style attribute but the width of a key figure, the length of a bar and the place of a label or a bar of a chart, the height of a chart and the gap between the keys of its legend, so the order on a phone is the order in the source', async () => {
+  it('has no order or style attribute but the width of a key figure, the length of a bar and the place of a label or a bar of a chart, the height of a chart the gap between the keys of its legend and a day that stays on one line, so the order on a phone is the order in the source', async () => {
     expect(await render()).not.toMatch(
-      / style="(?!grid-area:[a-z-]+"|--hf-page-areas-narrow:[^"]*"|--hf-key-figure-width:[\d.]+"|--hf-bar-share:[\d.]+""|--hf-data-table-group-row:\d+"|--hf-split-bar-count:\d+"|--hf-bar-chart-(?:slots|at|share|across):[\d.]+(?:;--hf-bar-chart-at:[\d.]+)?"|--hf-bar-chart-height:[\d.]+rem;--hf-bar-chart-slots:\d+"|margin-inline-start:1rem")|order:/,
+      / style="(?!grid-area:[a-z-]+"|--hf-page-areas-narrow:[^"]*"|--hf-key-figure-width:[\d.]+"|--hf-bar-share:[\d.]+""|--hf-data-table-group-row:\d+"|--hf-split-bar-count:\d+"|--hf-bar-chart-(?:slots|at|share|across):[\d.]+(?:;--hf-bar-chart-at:[\d.]+)?"|--hf-bar-chart-height:[\d.]+rem;--hf-bar-chart-slots:\d+"|margin-inline-start:1rem"|white-space:nowrap")|order:/,
     )
   })
 
@@ -1283,7 +1283,7 @@ describe('the cards of the theme pages of a season', () => {
     const extremes = async () => {
       const { matches } = await getMatchData('2026/27')
 
-      return section(cardAlone(<ExtremesCard competition="league" matches={matches} now={now} />), 'uitschieters')
+      return section(cardAlone(<ExtremesCard competition="league" matches={matches} />), 'uitschieters')
     }
     const lines = (card: string) =>
       [...card.matchAll(/<dt class="hf-meta">(.*?)<\/dd>/gs)].map(([, line]) =>
@@ -1297,18 +1297,16 @@ describe('the cards of the theme pages of a season', () => {
       const card = await extremes()
 
       expect(card.match(/<dl /g)).toHaveLength(1)
-      expect(card.match(/<div class="hf-match"/g)).toHaveLength(4)
+      expect(card.match(/<span class="hf-short-match"/g)).toHaveLength(4)
+      // Competition and round are not on the line of a record.
+      expect(card).not.toContain('Speelronde')
       expect(card).toContain('href="/wedstrijden/records#uitschieters"')
       expect(card.replaceAll(/<[^>]+>/g, '')).toContain('Naar de records van alle seizoenen')
       expect(lines(card)).toEqual([
-        expect.stringMatching(/^Grootste zege .*sc Heerenveen 2–0 2 tegen 0 Testdorp FC Speelronde 8 /),
-        expect.stringMatching(/^Meeste doelpunten .*Voorbeeld United 2–2 2 tegen 2 sc Heerenveen Speelronde 9 /),
-        expect.stringMatching(
-          /^Vroegste doelpunt .*sc Heerenveen 2–0 2 tegen 0 Testdorp FC minuut 34 · Proefman Speelronde 8 /,
-        ),
-        expect.stringMatching(
-          /^Laatste doelpunt .*Voorbeeld United 2–2 2 tegen 2 sc Heerenveen minuut 63 · Kopie Speelronde 9 /,
-        ),
+        expect.stringMatching(/^Grootste zege Testdorp FC thuis 2–0 , 2 tegen 0, gewonnen \d+ \w+ 20\d\d$/),
+        expect.stringMatching(/^Meeste doelpunten 4 doelpunten Voorbeeld United uit 2–2 /),
+        expect.stringMatching(/^Vroegste doelpunt 34’ minuut 34 Proefman Testdorp FC thuis 2–0 /),
+        expect.stringMatching(/^Laatste doelpunt 63’ minuut 63 Kopie Voorbeeld United uit 2–2 /),
       ])
     })
 
@@ -1317,14 +1315,15 @@ describe('the cards of the theme pages of a season', () => {
       const terms = [...card.matchAll(/<dt class="hf-meta">(.*?)<\/dt>/g)].map(([, term]) => term)
 
       expect(terms).toEqual(['Grootste zege', 'Meeste doelpunten', 'Vroegste doelpunt', 'Laatste doelpunt'])
-      expect(card.match(/<\/dt><dd><div class="hf-match"><p class="hf-match-clubs">/g)).toHaveLength(4)
+      // A win has no figure: its result is the answer.
+      expect(card).toMatch(/<dt class="hf-meta">Grootste zege<\/dt><dd><p><span class="hf-short-match">/)
     })
 
-    it('puts the minute and the player of a goal as a small line under the clubs, before the round and the day', async () => {
+    it('shows the minute of a goal as the figure, with the player as holder above the match', async () => {
       const card = await extremes()
 
       expect(card).toMatch(
-        /<dt class="hf-meta">Vroegste doelpunt<\/dt><dd><div class="hf-match"><p class="hf-match-clubs">(?:(?!<\/p>).)*<\/p><div class="hf-meta hf-match-extra-lines">minuut 34 <span aria-hidden="true">·<\/span> Proefman<\/div><p class="hf-meta hf-match-when">/,
+        /<dt class="hf-meta">Vroegste doelpunt<\/dt><dd><div class="hf-description-list-figure"><span class="hf-description-list-figure-number"><span aria-hidden="true">34’<\/span><span class="hf-visually-hidden">minuut 34<\/span><\/span> <\/div><ul class="hf-description-list-holders" role="list"><li><div>Proefman<\/div><div class="hf-description-list-holder-detail"><span class="hf-short-match">/,
       )
     })
 
@@ -1369,11 +1368,11 @@ describe('the cards of the theme pages of a season', () => {
       const card = await extremes()
 
       expect(lines(card)).toEqual([
-        expect.stringMatching(/^Grootste zege .*Testdorp FC/),
-        expect.stringMatching(/^Grootste nederlaag .*sc Heerenveen 1–5 1 tegen 5 Oud Resultaat /),
-        expect.stringMatching(/^Meeste doelpunten .*Oud Resultaat/),
-        expect.stringMatching(/^Vroegste doelpunt .*minuut 34 · Proefman /),
-        expect.stringMatching(/^Laatste doelpunt .*Oud Resultaat.* minuut 90\+4 · Teststraat \(eigen doelpunt\) /),
+        expect.stringMatching(/^Grootste zege Testdorp FC /),
+        expect.stringMatching(/^Grootste nederlaag Oud Resultaat .*1–5 , 1 tegen 5, verloren /),
+        expect.stringMatching(/^Meeste doelpunten 6 doelpunten Oud Resultaat /),
+        expect.stringMatching(/^Vroegste doelpunt 34’ minuut 34 Proefman /),
+        expect.stringMatching(/^Laatste doelpunt 90\+4’ minuut 90\+4 Teststraat \(eigen doelpunt\) Oud Resultaat /),
       ])
     })
 
@@ -1435,9 +1434,9 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('says so in a sentence for a season without matches', () => {
-      expect(
-        section(cardAlone(<ExtremesCard competition="league" matches={[]} now={now} />), 'uitschieters'),
-      ).toContain('We hebben nog geen uitslagen van dit seizoen in de Eredivisie.')
+      expect(section(cardAlone(<ExtremesCard competition="league" matches={[]} />), 'uitschieters')).toContain(
+        'We hebben nog geen uitslagen van dit seizoen in de Eredivisie.',
+      )
     })
 
     it('is gone, with no card, when the database can not be read', async () => {
