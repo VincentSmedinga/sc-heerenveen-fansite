@@ -17,7 +17,7 @@ const meta = preview.meta({
       description: {
         component: [
           'Een korte regel in een lijst voor één ding zonder naam of periode ervoor, zoals een speler van de selectie.',
-          'Zet elke regel in een `List.Item`, de lijst in een `Card` onder een kop, en geef de `List` `role="list"`. Boven elke regel staat een dunne lijn, ook boven de eerste, met de krappe maat van de meeste lijsten.',
+          'Zet elke regel in een `List.Item`, de lijst in een `Card` onder een kop, en geef de `List` `role="list"`. Tussen de regels staat een dunne lijn, met de krappe maat van de meeste lijsten. Direct onder de kop staat er geen lijn boven de eerste regel.',
           'Heeft elke waarde een naam erboven, kies dan een `DescriptionList` onder elkaar, zodat een schermlezer hoort wat bij elkaar hoort.',
         ].join('\n'),
       },

@@ -16,7 +16,7 @@ const meta = preview.meta({
           'Kies hem voor een klein blok in een zijkolom, zoals de doelpunten van een speler per competitie. Cijfers in kolommen zijn een `DataTable`.',
           'Elke regel is een `FigureList.Item`, dat alleen in een cijferlijst werkt.',
           'Een rustige regel boven de naam (`note`) of eronder (`detail`) zegt meer over de rij, zoals de wedstrijden naast de doelpunten.',
-          'Boven elke rij staat een dunne lijn, ook boven de eerste, met de krappe maat van de meeste lijsten.',
+          'Boven elke rij staat een dunne lijn, met de krappe maat van de meeste lijsten. De eerste heeft er geen als de lijst direct onder haar kop of term staat, of bovenaan haar kaart.',
         ].join('\n'),
       },
       page: ControlsDocsPage,

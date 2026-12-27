@@ -1,6 +1,8 @@
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
+import { Card } from '../card/Card'
+import { Heading } from '../heading/Heading'
 import { Link } from '../link/Link'
 import { Match } from '../match/Match'
 import { Text } from '../text/Text'
@@ -216,6 +218,41 @@ export const Loose = meta.story({
         </List.Item>
       </List>
       <Text>Onder de lijst staat evenveel ruimte als onder een gewone lijst.</Text>
+    </div>
+  ),
+})
+
+export const UnderAHeading = meta.story({
+  name: 'Met lijnen onder een kop',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Staat de lijst direct onder haar kop, of bovenaan haar kaart, dan hoort ze bij wat erboven staat: boven het eerste item staat geen lijn. Staat er tekst tussen, dan blijft de lijn.',
+      },
+    },
+  },
+  render: () => (
+    <div className="hf-flow">
+      <Card aria-labelledby="direct-onder-de-kop">
+        <Heading id="direct-onder-de-kop" level={2}>
+          Direct onder de kop
+        </Heading>
+        <List lines role="list">
+          <List.Item>Testdorp FC 2–0</List.Item>
+          <List.Item>Voorbeeld United 1–0</List.Item>
+        </List>
+      </Card>
+      <Card aria-labelledby="met-tekst-ertussen">
+        <Heading id="met-tekst-ertussen" level={2}>
+          Met tekst ertussen
+        </Heading>
+        <Text>Twee verzonnen uitslagen.</Text>
+        <List lines role="list">
+          <List.Item>Testdorp FC 2–0</List.Item>
+          <List.Item>Voorbeeld United 1–0</List.Item>
+        </List>
+      </Card>
     </div>
   ),
 })

@@ -15,7 +15,26 @@ const cssFiles = (dir: string): string[] =>
   )
 
 // A selector list, split at the commas that are not inside brackets.
-const split = (list: string) => list.split(/,(?![^(]*\))/).map((selector) => selector.trim())
+const split = (list: string) => {
+  const parts = ['']
+  let depth = 0
+
+  for (const character of list) {
+    depth += character === '(' ? 1 : character === ')' ? -1 : 0
+
+    if (character === ',' && depth === 0) {
+      parts.push('')
+    } else {
+      parts[parts.length - 1] += character
+    }
+  }
+
+  return parts.map((selector) => selector.trim())
+}
+
+// A nested selector in the place of its parent: at the `&`, or else under it.
+const nested = (parent: string, part: string) =>
+  part.includes('&') ? part.replaceAll('&', parent) : `${parent} ${part}`.trim()
 
 type Declaration = { property: string; selector: string; value: string }
 
@@ -36,7 +55,7 @@ const declarations = (file: string): Declaration[] => {
     if (property !== undefined && value !== undefined) {
       const selectors = path
         .filter((level) => level.length > 0)
-        .reduce((outer, level) => outer.flatMap((parent) => level.map((part) => `${parent} ${part}`.trim())), [''])
+        .reduce((outer, level) => outer.flatMap((parent) => level.map((part) => nested(parent, part))), [''])
 
       found.push(...selectors.map((selector) => ({ property, selector, value })))
     }
@@ -90,6 +109,27 @@ const openTop = '.hf-list-open-top > li:first-child > .hf-news-item'
 const section = '.hf-description-list-sections > div'
 // The holders of a record have no line above the first.
 const holders = '.hf-description-list-holders > li'
+// Where a list starts: under its heading, its term or the button that opens it, or first in a
+// card (#2799).
+const starts = [
+  ':is(h1, h2, h3, h4, h5, h6, .hf-card-share) + *',
+  'dt + dd > :first-child',
+  'summary + .hf-disclosure-content > :first-child',
+  '.hf-card > :first-child',
+]
+const opening = (selector: string) => starts.some((start) => selector.startsWith(start))
+// The first row of a list, from the list.
+const columns = ':not(.hf-list-across, .hf-list-columns)'
+const firstRows = [
+  ':is(.hf-prediction-list, .hf-figure-list, .hf-match-timeline-list) > li:first-child',
+  ':is(.hf-on-this-day-list, .hf-round-results-list, .hf-match-pitch-roster-list) > li:first-child',
+  `.hf-list-lines${columns} > li:first-child`,
+  `${columns} > li:first-child > :is(.hf-match, .hf-news-item)`,
+  `${columns} > li:first-child > :is(.hf-discussion-item, .hf-short-line)`,
+  ':is(.hf-description-list-sections, .hf-description-list-aligned) > div:first-child',
+  '.hf-pick-list > .hf-pick-list-group:first-child',
+  '.hf-prediction-outcomes > .hf-prediction-outcomes-block:first-child',
+]
 
 describe('the lines between the rows of a list', () => {
   const rules = declarations(shared)
@@ -130,7 +170,7 @@ describe('the lines between the rows of a list', () => {
     )
   })
 
-  it('draw a line above every row, also the first but on a tinted block, in the colour of the lines of a card', () => {
+  it('draw a line above every row in the colour of the lines of a card', () => {
     const lines = of('border-block-start')
 
     expect(new Set(lines.map(({ value }) => value))).toEqual(
@@ -142,14 +182,27 @@ describe('the lines between the rows of a list', () => {
       section,
       ...dense.slice(3),
     ])
-    // One first row has no line: under a top scorer the tinted block marks the start.
-    expect(rules.filter(({ selector }) => selector.includes('first-child'))).toEqual([
+    // Besides the lists that start: one first row has no line, under a top scorer.
+    expect(rules.filter((rule) => rule.selector.includes('first-child') && !opening(rule.selector))).toEqual([
       { property: 'border-block-start-width', selector: '.hf-top-scorers-matches li:first-child', value: '0' },
       { property: 'border-block-start-width', selector: openTop, value: '0' },
       { property: 'padding-block-start', selector: openTop, value: '0' },
       { property: 'border-block-start-width', selector: `${holders}:first-child`, value: '0' },
       { property: 'padding-block-start', selector: `${holders}:first-child`, value: '0' },
     ])
+  })
+
+  it('draw no line above the first row of a list under its heading, term or button, or first in a card', () => {
+    const selectorsOf = (property: string) =>
+      of(property)
+        .filter(({ selector, value }) => opening(selector) && value === '0')
+        .map(({ selector }) => selector)
+    const firstOfEach = starts.flatMap((start) => firstRows.map((first) => `${start}${first}`))
+    const series = starts.map((start) => `${start}.hf-streak-table tbody:first-of-type`)
+
+    expect(selectorsOf('border-block-start-width').toSorted()).toEqual([...firstOfEach, ...series].toSorted())
+    // The space above goes with the line. A table of series has none of its own.
+    expect(selectorsOf('padding-block-start').toSorted()).toEqual(firstOfEach.toSorted())
   })
 
   it('leave no space under the last row', () => {
