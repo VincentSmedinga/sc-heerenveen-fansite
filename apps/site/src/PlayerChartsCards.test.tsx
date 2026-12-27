@@ -112,6 +112,48 @@ describe('PlayerChartsCards', () => {
     expect(card(undefined)).not.toContain('gespeelde wedstrijden')
   })
 
+  describe('the matches of a defender against the season of the club (#2784)', () => {
+    const card = (rows: Parameters<typeof PlayerSeasonBarsCard>[0]['bars']['rows']) =>
+      renderToStaticMarkup(
+        <PlayerSeasonBarsCard
+          bars={{ kind: 'played', rows, title: 'Wedstrijden per seizoen' }}
+          seasonLink={goalsLink}
+        />,
+      )
+    const gapped = { matches: 36, noLineUp: 8, reported: 28, season: '1993/94', toPlay: 0, value: 3 }
+    const going = { matches: 19, noLineUp: 0, reported: 19, season: '2026/27', toPlay: 18, value: 19 }
+
+    it('reads the number, the matches and what we miss or what is to come as one sentence', () => {
+      const html = card([gapped, going])
+
+      expect(html).toContain('3 wedstrijden gespeeld van 36, van 8 geen opstelling')
+      expect(html).toContain('19 wedstrijden gespeeld van 19, nog 18 te spelen')
+      expect(html).toContain('Wedstrijden / gespeelde wedstrijden')
+      expect(html).toContain('class="hf-bar-list-unknown"')
+      expect(html).toContain('class="hf-bar-list-to-play"')
+    })
+
+    it('names only the parts the card has in its key, and says for how many matches we miss the line-up', () => {
+      const words = (html: string) =>
+        [...html.matchAll(/hf-bar-list-legend-item"><span [^>]*><\/span>([^<]+)</g)].map(([, word]) => word)
+
+      expect(words(card([gapped, going]))).toEqual(['Geen opstelling', 'Nog te spelen'])
+      expect(words(card([going]))).toEqual(['Nog te spelen'])
+      expect(card([{ ...going, toPlay: 0 }])).not.toContain('hf-bar-list-legend')
+      expect(card([gapped, going])).toContain('Van 8 van de 55 wedstrijden kennen we de opstelling niet.')
+      expect(card([going])).not.toContain('kennen we')
+    })
+
+    it('has no track or total for a season we don’t fully know, and says what we miss', () => {
+      const html = card([gapped, { missingLeague: { played: 38, unknown: 34 }, season: '1991/92', value: 4 }])
+      const rows = [...html.matchAll(/<li class="hf-bar-list-row">.*?<\/li>/g)].map(([row]) => row)
+
+      expect(rows[1]).not.toContain('hf-bar-list-whole')
+      expect(rows[1]).toContain('<span class="hf-bar-list-number">4</span>')
+      expect(html).toContain('Van 34 van de 38 competitiewedstrijden van 1991/92 kennen we de uitslag niet.')
+    })
+  })
+
   it('splits the quarters over two tables, a half each, with one legend under them', () => {
     const html = renderToStaticMarkup(
       <PlayerQuartersCard quarters={{ counts: [1, 1, 1, 1, 1, 0], total: 5, unknown: 0 }} />,

@@ -82,7 +82,7 @@ describe('a marked row of a bar list', () => {
     const band = css.match(/\.hf-bar-list-highlight \{[^}]*\}/s)?.[0] ?? ''
     const track =
       css.match(
-        /\.hf-bar-list-highlight \.hf-bar-list-track:not\(\.hf-bar-list-parts\),\s*\.hf-bar-list-highlight \.hf-bar-list-whole \{[^}]*\}/s,
+        /\.hf-bar-list-highlight \.hf-bar-list-track:not\(\.hf-bar-list-parts\),\s*\.hf-bar-list-highlight \.hf-bar-list-whole:not\(\.hf-bar-list-segments\),\s*\.hf-bar-list-highlight \.hf-bar-list-known \{[^}]*\}/s,
       )?.[0] ?? ''
 
     expect(band).toContain('background-color: var(--hf-colour-background-highlight);')
@@ -129,5 +129,32 @@ describe('a bar list with little room', () => {
   it('puts the bar below them, over the whole width of the row', () => {
     expect(rule('.hf-bar-list-track')).toContain('grid-column: 1 / -1;')
     expect(rule('.hf-bar-list-track')).toContain('grid-row: 2;')
+  })
+})
+
+describe('the parts of a track', () => {
+  const css = read('bar-list/bar-list.css')
+  const rule = (selector: string) => css.match(new RegExp(`\\n {2}\\.${selector} \\{[^}]*\\}`))?.[0] ?? ''
+
+  it('differ by their shape: the grey is filled, no line-up a line on the floor, to play an outline', () => {
+    expect(rule('hf-bar-list-known')).toContain('background-color')
+    expect(rule('hf-bar-list-unknown')).toContain('border-block-end: 2px solid var(--hf-colour-chart-unknown);')
+    expect(rule('hf-bar-list-unknown')).not.toContain('background')
+    expect(rule('hf-bar-list-to-play')).toContain('border: 1px solid var(--hf-colour-chart-unknown);')
+    expect(rule('hf-bar-list-to-play')).not.toContain('background')
+  })
+
+  it.each(['light', 'dark'] as const)('hold 3:1 on a card and on a soft card in %s', (theme) => {
+    for (const surface of ['background-surface', 'background-surface-soft'] as const) {
+      expect(contrast(role('chart-unknown')[theme], role(surface)[theme])).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  it('keep their shapes in forced colours', () => {
+    const forced = css.slice(css.indexOf('@media (forced-colors: active)'))
+
+    expect(forced).toMatch(/\.hf-bar-list-known \{\s*background-color: GrayText;/)
+    expect(forced).toMatch(/\.hf-bar-list-unknown \{\s*border-block-end-color: GrayText;/)
+    expect(forced).toMatch(/\.hf-bar-list-to-play \{\s*border-color: CanvasText;/)
   })
 })

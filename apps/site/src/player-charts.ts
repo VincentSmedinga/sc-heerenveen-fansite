@@ -63,14 +63,29 @@ export type SeasonBars = {
   kind: SeasonBarsKind
   /**
    * A row per season of the player. `value` is `undefined` when we do not know the figure, and
-   * `matches` is the number of matches he played that season, as far as we know it.
+   * `matches` is the number behind it: the matches he played for his goals, and the matches the
+   * club played for his matches. A season of matches also has `noLineUp`, those of which we
+   * don't know whether he played, and `toPlay`, those still on the programme.
    */
-  rows: { matches?: number | undefined; season: string; value: number | undefined }[]
+  rows: SeasonBarsRow[]
   title: string
 }
 
 /** What the bars of the card per season count. */
 export type SeasonBarsKind = 'cleanSheets' | 'goals' | 'played'
+
+/** One season of the card with a bar per season (see `SeasonBars`). */
+export type SeasonBarsRow = {
+  matches?: number | undefined
+  /** The league matches we don't know of, so the season has no `matches`. */
+  missingLeague?: undefined | { played: number; unknown: number }
+  noLineUp?: number | undefined
+  /** The matches with a report that counts, of `matches`. */
+  reported?: number | undefined
+  season: string
+  toPlay?: number | undefined
+  value: number | undefined
+}
 
 /** The titles of the cards per season. */
 const seasonTitles: Record<SeasonBarsKind, string> = {
@@ -167,7 +182,25 @@ export function playerRecordOf(seasons: readonly PlayerSeason[], goalkeeper: boo
  * line-ups, the goals count every match and the matches played do not: "6 in 5 wedstrijden".
  */
 const matchesBehind = ({ played, source }: PlayerSeason, kind: SeasonBarsKind) =>
-  kind === 'played' || (kind === 'goals' && source === 'some-lineups') ? {} : { matches: played }
+  kind === 'goals' && source === 'some-lineups' ? {} : { matches: played }
+
+/**
+ * The matches of the club behind his matches of a season (#2784). A match without a report
+ * that counts is one of which we don't know whether he played, unless his number, from the
+ * table of Wikipedia, has it. A season of which we don't know every league match has none.
+ */
+function clubBehind({ club }: PlayerSeason, value: number): Omit<SeasonBarsRow, 'season' | 'value'> {
+  if (club === undefined) {
+    return {}
+  }
+  if (club.missingLeague !== undefined) {
+    return { missingLeague: club.missingLeague }
+  }
+
+  const { absent, played, reported, toPlay } = club
+
+  return { matches: played, noLineUp: Math.max(0, played - value - absent), reported, toPlay }
+}
 
 /**
  * Whether we cannot say if he played: he is in none of the line-ups we have, and we miss some.
@@ -196,7 +229,15 @@ export function seasonBarsOf(seasons: readonly PlayerSeason[], line: PlayerPage[
 
     const value = season[kind]
 
-    return { ...(value === undefined ? {} : matchesBehind(season, kind)), season: season.season, value }
+    if (value === undefined) {
+      return { season: season.season, value }
+    }
+
+    return {
+      ...(kind === 'played' ? clubBehind(season, value) : matchesBehind(season, kind)),
+      season: season.season,
+      value,
+    }
   })
   const enough =
     kind === 'goals'

@@ -157,9 +157,69 @@
     min-inline-size: 4px;
   }
 
+  /*
+   * A track with parts is a row of them, each as long as its count: the grey of the matches
+   * that were played, then a line on the floor for those without a line-up, in the grey of
+   * Geen opstelling of the card Basis of bank, then an open outline for those still to play.
+   * The two differ from the grey and from each other by their shape.
+   */
+  .hf-bar-list-whole.hf-bar-list-segments {
+    background-color: transparent;
+    display: flex;
+  }
+
+  .hf-bar-list-segments > span {
+    box-sizing: border-box;
+    flex-basis: 0;
+    min-inline-size: 0;
+  }
+
+  .hf-bar-list-segments > :first-child {
+    border-end-start-radius: inherit;
+    border-start-start-radius: inherit;
+  }
+
+  .hf-bar-list-segments > :last-child {
+    border-end-end-radius: inherit;
+    border-start-end-radius: inherit;
+  }
+
+  .hf-bar-list-known {
+    background-color: var(--hf-card-track, var(--hf-colour-background-bar-track));
+  }
+
+  .hf-bar-list-unknown {
+    border-block-end: 2px solid var(--hf-colour-chart-unknown);
+  }
+
+  .hf-bar-list-to-play {
+    border: 1px solid var(--hf-colour-chart-unknown);
+  }
+
+  .hf-bar-list-legend {
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--hf-meta-font-size);
+    gap: var(--hf-space-xs) var(--hf-space-m);
+  }
+
+  .hf-bar-list-legend-item {
+    align-items: center;
+    display: inline-flex;
+    gap: calc(var(--hf-space-xs) * 1.5);
+  }
+
+  .hf-bar-list-swatch {
+    block-size: 0.75rem;
+    box-sizing: border-box;
+    flex: none;
+    inline-size: 0.75rem;
+  }
+
   /* On the band the green only reaches 3:1 against a track in the colour of the card. */
   .hf-bar-list-highlight .hf-bar-list-track:not(.hf-bar-list-parts),
-  .hf-bar-list-highlight .hf-bar-list-whole {
+  .hf-bar-list-highlight .hf-bar-list-whole:not(.hf-bar-list-segments),
+  .hf-bar-list-highlight .hf-bar-list-known {
     background-color: var(--hf-colour-background-surface);
   }
 
@@ -217,6 +277,19 @@
   @media (forced-colors: active) {
     .hf-bar-list-fill {
       background-color: CanvasText;
+    }
+
+    /* The parts of a track keep their shapes, in the colours of the system. */
+    .hf-bar-list-known {
+      background-color: GrayText;
+    }
+
+    .hf-bar-list-unknown {
+      border-block-end-color: GrayText;
+    }
+
+    .hf-bar-list-to-play {
+      border-color: CanvasText;
     }
   }
 }

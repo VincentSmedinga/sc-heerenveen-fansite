@@ -25,6 +25,7 @@ const meta = preview.meta({
           'Staat er een eenheid achter het getal, zoals een procent, geef die dan mee met `unit`; de balken blijven even lang als de getallen.',
           'Is een getal een deel van iets, zoals de doelpunten in een aantal wedstrijden, geef dat aantal dan mee met `total`, met de zin die een schermlezer in plaats van beide leest, en leg onder de lijst uit wat de twee getallen zijn.',
           'Het spoor van zo’n regel is dan zo lang als haar aantal, zodat je de delen kunt vergelijken. Een regel zonder `total` heeft in zo’n lijst geen spoor.',
+          'Is het geheel een seizoen met wedstrijden waarvan we de opstelling niet kennen, of die nog komen, geef die aantallen dan mee met `noLineUp` en `toPlay`: het spoor toont ze als een lijn en als een open omtrek. `BarList.Legend` noemt ze.',
           'Zijn alle getallen een deel van hetzelfde, zoals procenten van de fans, geef dat geheel dan mee met `whole`.',
           'Kennen we een getal niet, geef de regel dan `missing` met een woord, zoals `niet bekend`: ze toont een streepje en geen balk, en een schermlezer leest het woord. Een onbekend getal is nooit nul.',
           'De balken zijn dik, groen en staan op een spoor: groen is hier een aantal, dezelfde kleur als in een tabel en een staafdiagram.',
@@ -206,6 +207,49 @@ export const WithTotals = meta.story({
       </Heading>
       <BarList {...args} />
       <Text appearance="meta">Doelpunten / gespeelde wedstrijden</Text>
+    </Card>
+  ),
+})
+
+export const Seasons = meta.story({
+  args: {
+    rows: [
+      {
+        label: <Link href="#">1993/94</Link>,
+        total: { count: 36, noLineUp: 8, spoken: '3 wedstrijden gespeeld van 36, van 8 geen opstelling', toPlay: 0 },
+        value: 3,
+      },
+      {
+        label: <Link href="#">1994/95</Link>,
+        total: { count: 40, noLineUp: 0, spoken: '20 wedstrijden gespeeld van 40', toPlay: 0 },
+        value: 20,
+      },
+      {
+        label: <Link href="#">1995/96</Link>,
+        total: { count: 19, noLineUp: 0, spoken: '19 wedstrijden gespeeld van 19, nog 18 te spelen', toPlay: 18 },
+        value: 19,
+      },
+    ],
+  },
+  name: 'Met wedstrijden zonder opstelling en nog te spelen',
+  play: async ({ canvasElement }) => {
+    const width = (selector: string) => canvasElement.querySelector(selector)!.getBoundingClientRect().width
+    await expect(width('.hf-bar-list-unknown')).toBeGreaterThan(0)
+    await expect(width('.hf-bar-list-to-play')).toBeGreaterThan(0)
+  },
+  render: (args) => (
+    <Card aria-labelledby="balken-seizoenen" surface="soft">
+      <Heading id="balken-seizoenen" level={2}>
+        Wedstrijden per seizoen
+      </Heading>
+      <BarList {...args} />
+      <BarList.Legend
+        parts={[
+          { label: 'Geen opstelling', part: 'no-line-up' },
+          { label: 'Nog te spelen', part: 'to-play' },
+        ]}
+      />
+      <Text appearance="meta">Wedstrijden / gespeelde wedstrijden</Text>
     </Card>
   ),
 })
