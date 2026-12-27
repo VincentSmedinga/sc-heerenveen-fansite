@@ -50,13 +50,13 @@ export const seasonThemeMetadata = (season: string): Promise<Metadata> =>
  * ranglijst, which both count the league; the chart of the first holds the season before as a
  * dotted line when the season is over and we have every result of both (see
  * `seasonComparisonOf`). The side column has Reeksen and Uitschieters, which count every match
- * of the season. Each card says on its last line what it counts. A season whose results are not
- * of all clubs, or in which points were taken off, has no card Verloop op de ranglijst (see
- * `placePerRoundOf`). A season until 1994/95 counts two points for a win (see
- * `pointsOfSeason`). There is no switch between competitions, so the page does not read
- * `?competitie=`. A season that is over has its cards put the season on the image. A season
- * without a played match has a sentence in place of the figures and the cards. A season that we
- * have no matches of is the page "niet gevonden".
+ * of the season. Each card says what it counts, and under that line Reeksen and Uitschieters
+ * link to Records. A season whose results are not of all clubs, or in which points were taken
+ * off, has no card Verloop op de ranglijst (see `placePerRoundOf`). A season until 1994/95
+ * counts two points for a win (see `pointsOfSeason`). There is no switch between competitions,
+ * so the page does not read `?competitie=`. A season that is over has its cards put the season
+ * on the image. A season without a played match has a sentence in place of the figures and the
+ * cards. A season that we have no matches of is the page "niet gevonden".
  */
 export async function SeasonThemePage({ season }: { season: string }) {
   return contentPage(await readSeasonThemePage(season))

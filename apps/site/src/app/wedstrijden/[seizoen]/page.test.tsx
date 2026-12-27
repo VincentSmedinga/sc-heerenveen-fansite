@@ -671,6 +671,8 @@ describe('the card Opvallende uitslagen of a season that is over', () => {
     expect(html).toContain(
       '<caption class="hf-visually-hidden">Onze uitslagen tegen elke club in de Eredivisie 2025/26, op volgorde van de eindstand</caption>',
     )
+    // The link keeps the season of the page.
+    expect(html).toContain('href="/wedstrijden/resultaten/2025-26#thuis-en-uit"')
     // At home 2–2, away 1–0 for Demo Boys, home club first.
     expect(html).toContain('2–2<span class="hf-visually-hidden">, gelijk</span>')
     expect(html).toContain('1–0<span class="hf-visually-hidden">, verlies</span>')

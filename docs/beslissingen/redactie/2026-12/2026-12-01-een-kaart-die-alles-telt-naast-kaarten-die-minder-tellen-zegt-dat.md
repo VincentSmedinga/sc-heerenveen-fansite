@@ -9,3 +9,4 @@
 - **Later:** sinds 1 december 2026 geldt het ook voor Per competitie op Beker en Europa, nu daar kaarten onder staan die alleen de beker of Europa tellen: "Alle wedstrijden sinds 1990/91" (#1819).
 - **Later:** zie _Per competitie staat op Historie en volgt de schakelaar_ in `site/` (4 december 2026, #1938): Per competitie staat nu op Historie en volgt de schakelaar, dus ze zegt niet meer dat ze alles telt, maar wat ze telt.
   Voor Reeksen op Seizoen blijft dit besluit gelden.
+- **Later:** bij Reeksen en Uitschieters op Verloop staat onder die regel nog de link naar Records (27 december 2026, zie _Een kaart linkt naar de kaart die erbij hoort_).
