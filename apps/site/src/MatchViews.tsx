@@ -75,7 +75,7 @@ import {
   topScorersOf,
 } from './matches'
 import { MatchSearchLink, rowLinkText } from './MatchSearchLink'
-import { extremesCard, scoreCountsCard, scorersCard } from './matchShortcuts'
+import { extremesCard, recordStreaksCard, scoreCountsCard, scorersCard } from './matchShortcuts'
 import { cleanSheetsSentence, noCleanSheetSentence } from './players-top'
 import { type PointsCount, threePoints } from './points'
 import { PointsLine } from './PointsLine'
@@ -84,6 +84,7 @@ import { minutesPerGoalSentence, type ReportFigures } from './report-figures'
 import { AllPlayersLink } from './ReportFiguresCards'
 import { scorerMinutesOf } from './scorer-minutes'
 import { comparisonSentence, type SeasonComparison } from './season-comparison'
+import { recordsPath } from './season-page'
 import { isEnglishPage, squadPageName } from './season-squad'
 import { statsApiCreditProps } from './stats-api-credit'
 import { figureCell } from './table-values'
@@ -321,7 +322,8 @@ export const missingResults = (
  * says what we miss: results we don't know, and the matches without known goals. Without a
  * played match it is a sentence (`noRecordsSentence`) and no list. Its heading and anchor are
  * those of the card of all seasons (`AllSeasonsExtremesCard`). On Verloop, which counts every
- * match of the season, the last line says so.
+ * match of the season, a line says so. With a played match the card ends with a link to that
+ * card on Records.
  */
 export function ExtremesCard({
   competition,
@@ -387,6 +389,7 @@ export function ExtremesCard({
               known > 0 && missingData(known, played, 'het vroegste en laatste doelpunt'),
             ]}
           />
+          <CardLink href={`${recordsPath}#${extremesCard.id}`}>Naar de records van alle seizoenen</CardLink>
         </>
       )}
     </Card>
@@ -1711,9 +1714,10 @@ export function StandingsCard({ data, now }: { data: MatchData; now: Date }) {
  * streak it ended with doesn't change any more and says little. Its texts name the season, not
  * "this season".
  *
- * With `saysEveryMatch`, the last line of the card says that it counts every match of the
+ * With `saysEveryMatch`, a line under the table says that the card counts every match of the
  * season, as on the theme page Verloop, where the other cards count the league. It only goes
- * with the choice `all`.
+ * with the choice `all`. With a played match the card ends with a link to the card Reeksen on
+ * Records.
  */
 export function StreaksCard({
   competition,
@@ -1749,6 +1753,7 @@ export function StreaksCard({
             }))}
           />
           {saysEveryMatch && <DataLine limits={['alle wedstrijden van het seizoen']} />}
+          <CardLink href={`${recordsPath}#${recordStreaksCard.id}`}>Naar de reeksen door de jaren</CardLink>
         </>
       )}
     </Card>

@@ -231,6 +231,7 @@ const readPlayerGoalsPage = cache(
         'Records',
         hasRecords
           ? PlayerRecordsCard({
+              competition,
               coverage,
               matches: seasonMatches,
               records,

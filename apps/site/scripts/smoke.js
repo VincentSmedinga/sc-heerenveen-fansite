@@ -553,6 +553,41 @@ async function checkAnchors() {
 }
 
 /**
+ * Checks the links from a card to the card that belongs with it (#2706): each is on its page,
+ * with the text that says where it goes, and the page it leads to has the card of its anchor.
+ * No season of the made-up data has our results against every club, so none has the card
+ * Opvallende uitslagen with its link: its page test covers the address, and `checkAnchors` that
+ * Resultaten has the card Thuis en uit.
+ */
+async function checkCardLinks() {
+  const links = [
+    ['/wedstrijden/verloop', 'Naar de records van alle seizoenen'],
+    ['/wedstrijden/verloop', 'Naar de reeksen door de jaren'],
+    ['/spelers/doelpunten', 'Naar de records van wedstrijden'],
+    ['/spelers/doelpunten/alle?competitie=eredivisie', 'Naar de records van wedstrijden'],
+    ['/tegenstanders/testdorp-fc', 'Naar alle toeschouwers'],
+  ]
+
+  for (const [page, text] of links) {
+    const html = await (await fetch(origin + page)).text()
+    const found = [...html.matchAll(/<a [^>]*?href="([^"]+)"[^>]*>(.*?)<\/a>/gs)].filter(
+      ([, , words]) => words.replaceAll(/<[^>]*>|\u2060/g, '') === text,
+    )
+
+    assert.equal(found.length, 1, `${page} must have one link "${text}"`)
+
+    const target = new URL(found[0][1].replaceAll('&amp;', '&'), origin)
+    const response = await fetch(target)
+
+    assert.equal(response.status, 200, `"${text}" on ${page} leads to ${target.pathname}`)
+    assert.ok(
+      (await response.text()).includes(`id="${target.hash.slice(1)}"`),
+      `"${text}" on ${page} leads to ${target.pathname}, which has no card ${target.hash}`,
+    )
+  }
+}
+
+/**
  * Fetches the feed of Updates and checks it: RSS, an item per version, and links to the site in
  * `siteOrigin`.
  */
@@ -2717,6 +2752,7 @@ await withEmptyDatabase((database) =>
     }
 
     await checkAnchors()
+    await checkCardLinks()
 
     const feed = await checkFeed('https://acc.sc.heerenveen.org')
 

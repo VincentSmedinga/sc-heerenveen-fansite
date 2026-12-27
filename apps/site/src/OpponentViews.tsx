@@ -35,7 +35,7 @@ import { formatNumber } from '@fansite/design-system/number'
 
 import type { MatchLinks } from './match-links'
 
-import { type CompetitionChoice, competitionWords } from './competition'
+import { type CompetitionChoice, competitionQuery, competitionWords } from './competition'
 import { counted, DataLine, missingData, unknownCrowdDash, whateverChosen } from './DataLine'
 import { ListLink } from './ListPage'
 import { creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
@@ -93,10 +93,10 @@ import {
 } from './opponents'
 import { countsTwoPointSeason, type PointsCount, stillThreePoints, threePoints } from './points'
 import { PointsLine } from './PointsLine'
-import { matchesPath } from './season-page'
+import { aroundPath, matchesPath } from './season-page'
 import { isEnglishPage, squadPageName } from './season-squad'
 import { placeCell } from './SeasonBySeasonCard'
-import { seasonAddress } from './seasons'
+import { allSeasonsAddress, seasonAddress } from './seasons'
 import { statsApiCreditProps } from './stats-api-credit'
 import { SwitchLinks } from './SwitchLinks'
 import { VenueSwitch } from './VenueSwitch'
@@ -393,7 +393,8 @@ const pointsIntro = 'Gemiddeld aantal punten per wedstrijd'
  * and the Eredivisie. In the chart an unknown number is an empty place and a match without an
  * audience a stub, and that form has the button for an image. The card is soft, after the
  * places and before Doelpuntenmakers. Without a known number there is no card and no sentence.
- * The line that says what we don't know stays in both forms.
+ * The line that says what we don't know stays in both forms, and under it a link to the card
+ * Toeschouwers of all seasons on Rondom, with the same choice.
  */
 export function ClubAttendanceCard({
   attendance,
@@ -432,6 +433,14 @@ export function ClubAttendanceCard({
     />
   )
 
+  // The visitors of all seasons are on Rondom, which counts the same choice. A club with a
+  // known number gives that card one too.
+  const allCrowds = (
+    <CardLink href={`${allSeasonsAddress(aroundPath)}${competitionQuery(choice)}#toeschouwers`}>
+      Naar alle toeschouwers
+    </CardLink>
+  )
+
   if (known < figuresMinimum) {
     return (
       <Card aria-labelledby={clubAttendanceId} surface="soft">
@@ -446,6 +455,7 @@ export function ClubAttendanceCard({
           ),
         )}
         {missing}
+        {allCrowds}
       </Card>
     )
   }
@@ -506,6 +516,7 @@ export function ClubAttendanceCard({
         {slots.some((slot) => slot.attendance === null) && <Text appearance="meta">{unknownCrowdDash}</Text>}
       </Disclosure>
       {missing}
+      {allCrowds}
     </Card>
   )
 }

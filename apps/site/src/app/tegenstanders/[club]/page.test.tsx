@@ -1582,12 +1582,16 @@ describe('the card Toeschouwers tegen <club> on the page of a club', () => {
 
     expect(html).not.toContain('id="toeschouwers"')
     expect(html).not.toContain('Toeschouwers tegen')
+    expect(html).not.toContain('Naar alle toeschouwers')
   })
 
   it('is there with a sentence when the only known number is zero', async () => {
     withCrowds([0])
 
-    expect(plain(cardOf(await render()))).toContain('tegen Testclub zonder publiek.')
+    const card = cardOf(await render())
+
+    expect(plain(card)).toContain('tegen Testclub zonder publiek.')
+    expect(card).toContain('href="/wedstrijden/rondom/alle#toeschouwers"')
   })
 
   it('has the heading of the club, the average, the largest number with its season and the button for an image, and no sentence about an estimate', async () => {
@@ -1604,6 +1608,16 @@ describe('the card Toeschouwers tegen <club> on the page of a club', () => {
     expect(text).not.toContain('schatting')
     expect(text).toContain(`Van ${homes - 4} van de ${homes} thuiswedstrijden kennen we het aantal toeschouwers niet.`)
     expect(card).toContain('hf-card-shareable')
+    expect(card).toContain('href="/wedstrijden/rondom/alle#toeschouwers"')
+    expect(plain(card)).toContain('Naar alle toeschouwers')
+  })
+
+  it('links to the visitors of all seasons with the choice of the page', async () => {
+    withCrowds([24000, 20000, 18000, 16000])
+
+    const card = cardOf(await render('testclub', { competitie: 'eredivisie' }))
+
+    expect(card).toContain('href="/wedstrijden/rondom/alle?competitie=eredivisie#toeschouwers"')
   })
 
   it('has bars in the green of a count, not in the grey of the other club', async () => {

@@ -1368,6 +1368,8 @@ describe('the card Opvallende uitslagen of the current season', () => {
     )
     expect(card).toContain('<span class="hf-visually-hidden">nog te spelen</span>')
     expect(clubsOf(card)).toEqual(['Demo Boys', 'sc Heerenveen', 'Testdorp FC'])
+    expect(card).toContain('href="/wedstrijden/resultaten#thuis-en-uit"')
+    expect(card.replaceAll(/<[^>]+>/g, '')).toContain('Naar thuis en uit')
   })
 
   it('keeps the order of the whole season when the table shows the latest five matches', async () => {

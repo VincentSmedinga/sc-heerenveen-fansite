@@ -28,6 +28,7 @@ import { seasonSourceOf, sourceName, sourceOf } from '#src/match-sources'
 import {
   announcementsAhead,
   getLeagueResults,
+  homeAwayOf,
   type MatchData,
   overviewOf,
   placePerRoundOf,
@@ -49,7 +50,14 @@ import { pageAreas } from '#src/page-areas'
 import { placeLines } from '#src/placeHistory'
 import { getLiveReports, getPreviewAddresses, getReportAddresses } from '#src/report-data'
 import { getNameBook } from '#src/season-names'
-import { loadSeasonPage, matchesPath, pickerPathOf, type SearchParams, seasonThemePath } from '#src/season-page'
+import {
+  loadSeasonPage,
+  matchesPath,
+  pickerPathOf,
+  resultsPath,
+  type SearchParams,
+  seasonThemePath,
+} from '#src/season-page'
 import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { parseStandingsView, standingsViewParam } from '#src/standings-view'
@@ -220,6 +228,12 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
             standoutName={standoutLegend}
           />
           <DataLine limits={[`alleen de ${data.standings[0]?.competition}`]} />
+          {/* Resultaten has the card Thuis en uit once a match of the season is played. */}
+          {homeAwayOf(data.matches, 'all').total.played > 0 && (
+            <CardLink href={`${seasonAddress(resultsPath, season, seasonOf(now))}#thuis-en-uit`}>
+              Naar thuis en uit
+            </CardLink>
+          )}
         </Card>
       )}
       {hasCredit && (
