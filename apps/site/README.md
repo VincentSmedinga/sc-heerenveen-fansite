@@ -2514,7 +2514,7 @@ De hoofdtrainer van de wedstrijd (`findRatingCoach`, uit `staff`) krijgt als laa
 Een stap van de import (`closeRatingWindows`) zet de gemiddelden na het sluiten in `match_player_ratings` en `match_coach_ratings` met de bron `fans`.
 De cijfers van een geblokkeerd account tellen niet mee in de gemiddelden van de spelers en de trainer.
 Blokkeren en vrijgeven rekenen de gemiddelden van de gesloten vensters opnieuw uit (`recountRatingsOf`), en `closeAccount` bewaart de markering `blocked` bij de cijfers in `player_ratings` en `coach_ratings` van een geblokkeerd account dat wordt opgeheven.
-Het gemiddelde van de trainer staat als laatste regel in de tabel met gemiddelden (`RatingsTable` in `src/MatchRatingsCard.tsx`), na een zwaardere lijn, ook bij oude wedstrijden.
+Het gemiddelde van de trainer staat als laatste regel in de tabel met gemiddelden (`RatingsTable` in `src/MatchRatingsCard.tsx`), als rij Totaal, ook bij oude wedstrijden.
 De trainer kan de uitblinker van een wedstrijd worden (`uitblinkerOf` in `src/fans/match-ratings.ts`, #2682): dan krijgt hij de ster en staat zijn naam als "`<naam>` (trainer)".
 De Útblinker van het jaar en de seizoencijfers zijn van spelers alleen.
 Op Spelers › Speeltijd toont de kaart "Cijfers van de fans" (`SeasonRankingCard`) de stand van het seizoen van de pagina (#1691): in het lopende seizoen zonder speler die telt "Dit seizoen zijn er nog geen cijfers.", in een eerder seizoen "Geen verkiezing in 2007/08".

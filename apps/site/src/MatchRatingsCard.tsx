@@ -138,7 +138,7 @@ export function RatingsTable({
         legend={tableLegend([{ abbreviation: 'Gem', name: 'gemiddeld cijfer' }])}
         rows={[
           ...players.map((player) => rowOf(player, winner, names)),
-          // The head coach is the last row, after a heavier line, also when he is the winner.
+          // The head coach is the last row, as the total row, also when he is the winner.
           ...(coach === undefined
             ? []
             : [
