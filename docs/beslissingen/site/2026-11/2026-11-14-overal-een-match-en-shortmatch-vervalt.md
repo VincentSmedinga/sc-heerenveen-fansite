@@ -13,3 +13,4 @@
 - **Later:** zie _De nul gehouden toont bij een seizoen twee lijsten, Thuis en Uit_ (7 december 2026, #2002): De nul gehouden toont geen `Match` meer, maar een korte regel met de tegenstander en de uitslag.
 - **Later:** sinds 12 december 2026 is er weer een onderdeel `ShortMatch`, maar een ander: zonder datum, alleen voor gespeelde wedstrijden en voor een tabelcel.
   Zie _De korte wedstrijdregel is een eigen onderdeel, `ShortMatch`, naast `Match`_ in `designsysteem/`.
+- **Later:** zie _Records van wedstrijden tonen de korte wedstrijdregel_ (27 december 2026): Records, Uitschieters en de grootste zege en nederlaag op de pagina van een club tonen geen `Match` meer.

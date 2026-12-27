@@ -7,6 +7,7 @@ import type { AllMatch } from './matches'
 
 import { AllSeasonsExtremesCard } from './AllSeasonsCards'
 import { ExtremesCard } from './MatchViews'
+import { MatchWithDay } from './MatchWithDay'
 import { withoutIcons } from './without-icons'
 
 const match = (status: PublicMatch['status'], goals: null | number): AllMatch =>
@@ -41,6 +42,13 @@ describe('the two cards Uitschieters', () => {
       expect(html).not.toContain('Speelronde')
       expect(html).toContain('Van 1 van de 2 wedstrijden kennen we de uitslag niet.')
     }
+  })
+
+  it('end the name of a link on the day of the match, and say the day once', () => {
+    const html = renderToStaticMarkup(<MatchWithDay href="/wedstrijden/2007-08/een" match={match('played', 2)} />)
+
+    expect(html).toContain('<span class="hf-visually-hidden">, 1 sep 2007</span></a>')
+    expect(html).toContain('<time aria-hidden="true" dateTime="2007-09-01"')
   })
 
   it('give the goals of the match with the most goals as a figure, and a win none', () => {
