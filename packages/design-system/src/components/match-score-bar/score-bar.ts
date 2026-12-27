@@ -31,6 +31,11 @@ export type ScoreBarSegment = {
   minuteEnd: null | string
   /** The minute the piece starts, written as "45+2" where the goal fell in added time. */
   minuteStart: string
+  /**
+   * Whether the score of this piece needs a wider piece before it shows, because it could come
+   * too close to the score of a piece near it: see `markRoomy`.
+   */
+  roomy: boolean
   /** Where the piece starts on the bar, from 0 to 100. */
   start: number
 }
@@ -45,6 +50,57 @@ export type ScoreBarTick = {
   minute: number
   /** Where the mark sits on the bar, from 0 to 100. */
   position: number
+}
+
+/**
+ * How wide a score is by its digits: "1–0", "10–0" or "10–10". In rem, `text` is the width of
+ * the text, `limit` the width of a piece from which it shows, and `roomyLimit` that of a piece
+ * with `roomy`. match-score-bar.css has the same limits.
+ */
+export const scoreSizes = {
+  narrow: { limit: 1.6, roomyLimit: 1.8, text: 1.544 },
+  wide: { limit: 2.15, roomyLimit: 2.35, text: 2.1 },
+  wider: { limit: 2.7, roomyLimit: 2.9, text: 2.65 },
+} as const
+
+/** The room in rem that the text of two scores keeps between them: 4 pixels. */
+const scoreGap = 0.25
+
+/** Which of `scoreSizes` a score has. */
+export const scoreSize = (goalsFor: number, goalsAgainst: number): keyof typeof scoreSizes => {
+  const digits = String(goalsFor).length + String(goalsAgainst).length
+
+  return digits > 3 ? 'wider' : digits > 2 ? 'wide' : 'narrow'
+}
+
+/**
+ * Marks with `roomy` one of each two pieces whose scores could come closer than `scoreGap`:
+ * both show at their `limit` at a width of the bar where their texts are that close. It takes
+ * the piece that is shortest against its `roomyLimit`, and the later one when they are equal.
+ * That one then shows only where both texts have the room. Two pieces with a short piece
+ * between them count too: its score can be hidden while theirs show.
+ */
+function markRoomy(segments: ScoreBarSegment[]) {
+  const pieces = segments.map((segment) => ({
+    ...scoreSizes[scoreSize(segment.goalsFor, segment.goalsAgainst)],
+    middle: (segment.start + segment.end) / 2,
+    segment,
+    share: segment.end - segment.start,
+  }))
+
+  for (const [index, first] of pieces.entries()) {
+    for (const second of pieces.slice(index + 1)) {
+      // The narrowest bar where both show, in rem for each percent of the bar.
+      const width = Math.max(first.limit / first.share, second.limit / second.share)
+      const gap = (second.middle - first.middle) * width - (first.text + second.text) / 2
+
+      if (gap < scoreGap) {
+        const firstIsShorter = first.share / first.roomyLimit < second.share / second.roomyLimit - 1e-9
+
+        ;(firstIsShorter ? first : second).segment.roomy = true
+      }
+    }
+  }
 }
 
 /** The minutes on the clock between two marks. */
@@ -149,7 +205,15 @@ export function scoreBarLayout(goals: readonly ScoreBarGoal[], extraTime: boolea
 
   const close = (end: number, minuteEnd: null | string) => {
     if (end > start) {
-      segments.push({ end: place(end), goalsAgainst, goalsFor, minuteEnd, minuteStart, start: place(start) })
+      segments.push({
+        end: place(end),
+        goalsAgainst,
+        goalsFor,
+        minuteEnd,
+        minuteStart,
+        roomy: false,
+        start: place(start),
+      })
     }
   }
 
@@ -169,6 +233,7 @@ export function scoreBarLayout(goals: readonly ScoreBarGoal[], extraTime: boolea
   }
 
   close(total, minuteStart.startsWith(`${lastMinute}+`) ? null : String(lastMinute))
+  markRoomy(segments)
 
   const ticks: ScoreBarTick[] = []
 

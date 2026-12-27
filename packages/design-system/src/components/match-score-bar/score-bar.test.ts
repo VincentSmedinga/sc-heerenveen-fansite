@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { type ScoreBarGoal, scoreBarLayout, tickInterval } from './score-bar'
+import { type ScoreBarGoal, scoreBarLayout, scoreSize, tickInterval } from './score-bar'
 
 const ours = (minute: number, stoppageMinutes?: number): ScoreBarGoal => ({ minute, ours: true, stoppageMinutes })
 const theirs = (minute: number, stoppageMinutes?: number): ScoreBarGoal => ({ minute, ours: false, stoppageMinutes })
@@ -12,7 +12,9 @@ describe('scoreBarLayout', () => {
   it('has one piece for the whole match when nobody scored', () => {
     const { segments } = scoreBarLayout([], false)
 
-    expect(segments).toEqual([{ end: 100, goalsAgainst: 0, goalsFor: 0, minuteEnd: '90', minuteStart: '0', start: 0 }])
+    expect(segments).toEqual([
+      { end: 100, goalsAgainst: 0, goalsFor: 0, minuteEnd: '90', minuteStart: '0', roomy: false, start: 0 },
+    ])
   })
 
   it('has a piece for every score, each starting where the last ended', () => {
@@ -119,5 +121,47 @@ describe('scoreBarLayout', () => {
 
     expect(segments.every((piece) => piece.end <= 100)).toBe(true)
     expect(segments.at(-1)?.goalsFor).toBe(1)
+  })
+
+  const roomy = (goals: ScoreBarGoal[]) => scoreBarLayout(goals, false).segments.map((piece) => piece.roomy)
+
+  it('marks only the later of two scores of equal length that could come too close', () => {
+    // A goal at 46 cuts the 98 minutes of the bar in two halves of 49.
+    expect(roomy([ours(46)])).toEqual([false, true])
+  })
+
+  it('marks no score when two neighbours differ a lot in length', () => {
+    expect(roomy([ours(20)])).toEqual([false, false])
+  })
+
+  it('marks the score that is shortest against its limit, also when its piece is the longer', () => {
+    // Nine goals in one moment: "9–0" runs 43 minutes of bar and "10–0", which needs more, 53.
+    const nine = Array.from({ length: 9 }, () => ours(2))
+    const pieces = scoreBarLayout([...nine, ours(45)], false).segments
+
+    expect(pieces.map((piece) => piece.roomy)).toEqual([false, false, true])
+  })
+
+  it('compares against the wider limit, so two scores of other sizes keep their room too', () => {
+    // "9–0" runs 41 minutes of bar and "10–0" 55. Against the narrower limits "10–0" would be
+    // the shorter, and its wider limit would leave the two texts 3.7 pixels apart.
+    const nine = Array.from({ length: 9 }, () => ours(2))
+
+    expect(scoreBarLayout([...nine, ours(43)], false).segments.map((piece) => piece.roomy)).toEqual([
+      false,
+      true,
+      false,
+    ])
+  })
+
+  it('marks one of two scores that could come too close across a short piece', () => {
+    // 1–0 stands for one minute, so 0–0 and 2–0 are next to each other where it is hidden.
+    expect(roomy([ours(45), ours(45, 1)])).toEqual([true, false, false])
+  })
+})
+
+describe('scoreSize', () => {
+  it('goes by the digits of the score, at both sides', () => {
+    expect([scoreSize(1, 0), scoreSize(0, 10), scoreSize(10, 10)]).toEqual(['narrow', 'wide', 'wider'])
   })
 })
