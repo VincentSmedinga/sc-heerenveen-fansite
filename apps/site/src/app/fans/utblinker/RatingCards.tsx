@@ -240,7 +240,7 @@ export function WaitingCard({ match, now }: { match: RatingMatch; now: Date }) {
       <Text>
         <Tag>Nog niet open</Tag>
       </Text>
-      <MatchLine match={match} now={now} played />
+      <MatchLine match={match} now={now} played withoutReport />
       <Text>{waitingText}</Text>
     </Card>
   )

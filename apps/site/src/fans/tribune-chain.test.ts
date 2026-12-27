@@ -30,7 +30,7 @@ vi.mock('../report-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPreviewMatch: vi.fn(),
   getPublicReport: vi.fn(),
-  getUnknownResultMatch: vi.fn(),
+  getUnreportedMatch: vi.fn(),
 }))
 vi.mock('../player-page', () => ({ readPlayerPage: vi.fn() }))
 vi.mock('next/navigation', () => ({

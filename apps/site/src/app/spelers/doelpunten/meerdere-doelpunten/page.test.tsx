@@ -260,7 +260,7 @@ describe('the page /spelers/doelpunten/meerdere-doelpunten', () => {
     vi.mocked(getAllTimeMatches).mockResolvedValue([
       match('2005-04-22', goalsOf('Proefman', 3, { personSlug: 'pier-proefman' }), { season: '2004/05' }),
     ])
-    vi.mocked(getReportSeasons).mockResolvedValue(['2004/05'])
+    vi.mocked(getMatchSeasons).mockResolvedValue([...matchSeasons, '2004/05'])
     vi.mocked(getReportAddresses).mockResolvedValue(
       new Map([['Eredivisie|Speelronde 1', '/wedstrijden/2004-05/2005-04-22-fc-proef']]),
     )

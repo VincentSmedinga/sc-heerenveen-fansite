@@ -90,6 +90,7 @@ export function AllSeasonsExtremesCard({
                   reportHref={pages?.get(matchPageKey(match))?.href}
                   round={match.round}
                   status="played"
+                  withoutReport={pages?.get(matchPageKey(match))?.withoutReport === true}
                 />
               </DescriptionList.Item>
             ))}

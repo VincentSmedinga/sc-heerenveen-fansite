@@ -294,6 +294,8 @@ export async function PlayerListPageView({
         name: `${list.listName} ${page.name}`,
         nothing: list.missing,
         seasonLink,
+        withoutReport: ({ competition, round, season }) =>
+          addresses.get(season)?.withoutReport?.has(`${competition}|${round}`) === true,
       })}
       {kind === 'goals' ? (
         <Page.Cell area="note">

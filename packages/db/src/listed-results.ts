@@ -1,7 +1,7 @@
 // The results of matches that the archive of the old Fansite recorded nothing of and that no
 // import reads, typed in by hand with their sources (#2725). The step `uitslagenlijst` of the
-// import of the old Fansite applies the list, and the site reads it to give such a match a page
-// and to name the sources. It is in this package because both read it.
+// import of the old Fansite applies the list, and the site reads it to name the sources on the
+// page of such a match. It is in this package because both read it.
 
 import type { Competition } from './schema.ts'
 

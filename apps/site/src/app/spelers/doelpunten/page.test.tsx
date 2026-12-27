@@ -559,7 +559,7 @@ describe('the cards Records van spelers, Meerdere doelpunten and Strafschopnemer
     expect(panel).not.toContain('<a ')
   })
 
-  it('does not ask for the pages of the matches when the season has no reports, and logs a failure without breaking the cards', async () => {
+  it('asks for the pages of the matches of a season without reports too, and logs a failure without breaking the cards', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     vi.mocked(getMatchData).mockResolvedValue({
@@ -569,9 +569,8 @@ describe('the cards Records van spelers, Meerdere doelpunten and Strafschopnemer
 
     await render()
 
-    expect(getReportAddresses).not.toHaveBeenCalled()
+    expect(getReportAddresses).toHaveBeenCalledExactlyOnceWith('2026/27')
 
-    vi.mocked(getReportSeasons).mockResolvedValue(['2026/27'])
     vi.mocked(getReportAddresses).mockRejectedValue(new Error('connect ECONNREFUSED'))
     vi.mocked(getPersonBirthDates).mockRejectedValue(new Error('connect ECONNREFUSED'))
 

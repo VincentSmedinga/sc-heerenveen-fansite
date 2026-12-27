@@ -31,6 +31,7 @@ export function PlayerMatchSeasons<Event>({
   nothing,
   seasonLink,
   seasons,
+  withoutReport,
 }: {
   /** What a season has, such as `7 doelpunten`, for a count above 0. */
   amount: (count: number) => string
@@ -45,6 +46,8 @@ export function PlayerMatchSeasons<Event>({
   nothing: string
   seasonLink: SubjectSeasonLink
   seasons: readonly PlayerListSeason<Event>[]
+  /** Whether the page of the match has no report (see `Match`). */
+  withoutReport?: (match: CareerMatch) => boolean
 }) {
   return seasons.map((season, index) => {
     const id = seasonHeadingId(season.season)
@@ -77,6 +80,7 @@ export function PlayerMatchSeasons<Event>({
                       round={match.round}
                       status="played"
                       time={formatShortDay(match.matchDate)}
+                      withoutReport={withoutReport?.(match) === true}
                       {...shootOutOf(match)}
                     />
                   </List.Item>

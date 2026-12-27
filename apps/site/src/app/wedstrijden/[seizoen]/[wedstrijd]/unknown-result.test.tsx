@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { getMatchData } from '#src/matches'
-import { getPreviewMatch, getPublicReport, getResultGoals, getUnknownResultMatch } from '#src/report-data'
+import { getPreviewMatch, getPublicReport, getResultGoals, getUnreportedMatch } from '#src/report-data'
 import { matchData } from '#src/test-matches'
 import { reportedMatch } from '#src/test-reports'
 import { withoutIcons } from '#src/without-icons'
@@ -21,7 +21,7 @@ vi.mock('#src/report-data', async (importOriginal) => ({
   getPreviewMatch: vi.fn(),
   getPublicReport: vi.fn(),
   getResultGoals: vi.fn(),
-  getUnknownResultMatch: vi.fn(),
+  getUnreportedMatch: vi.fn(),
 }))
 
 const params = (wedstrijd = '1992-03-08-testdorp-fc') => Promise.resolve({ seizoen: '1991-92', wedstrijd })
@@ -64,8 +64,8 @@ beforeEach(() => {
   vi.mocked(getPreviewMatch).mockResolvedValue(undefined)
   vi.mocked(getMatchNeighbours).mockReset()
   vi.mocked(getMatchNeighbours).mockResolvedValue({ next: undefined, previous: undefined })
-  vi.mocked(getUnknownResultMatch).mockReset()
-  vi.mocked(getUnknownResultMatch).mockImplementation((season, slug) =>
+  vi.mocked(getUnreportedMatch).mockReset()
+  vi.mocked(getUnreportedMatch).mockImplementation((season, slug) =>
     Promise.resolve(season === '1991/92' && slug === '1992-03-08-testdorp-fc' ? unknown : undefined),
   )
 })
@@ -134,7 +134,7 @@ const parmaGoals = [
 const parmaParams = () => Promise.resolve({ seizoen: '2006-07', wedstrijd: '2006-11-23-parma-fc' })
 
 const parmaPage = async (match = parma, goals = parmaGoals) => {
-  vi.mocked(getUnknownResultMatch).mockResolvedValue(match)
+  vi.mocked(getUnreportedMatch).mockResolvedValue(match)
   vi.mocked(getResultGoals).mockResolvedValue(goals)
 
   return withoutIcons(renderToStaticMarkup(await MatchPage({ params: parmaParams() })))
@@ -180,15 +180,16 @@ describe('the page of a match of the list of results (#2725)', () => {
     expect(await namesOf(parma, parmaGoals.slice(1))).not.toContain('Sc Heerenveen in het seizoen 2006/07')
     expect(await namesOf(otherScore)).toEqual(['CC BY-SA 4.0', 'Sc Heerenveen in het seizoen 2006/07'])
     expect(plain(await parmaPage(otherScore))).toContain('uit het archief van de sc Heerenveen Fansite')
-    expect(await parmaPage(otherScore, parmaGoals.slice(1))).not.toContain('<details')
+    // With nothing of the list shown, the credit is that of any match without a report.
+    expect(await namesOf(otherScore, parmaGoals.slice(1))).not.toContain('RSSSF, Europese wedstrijden 2006/07')
   })
 
-  it('names the clubs and the score in its title, and is not indexed', async () => {
-    vi.mocked(getUnknownResultMatch).mockResolvedValue(parma)
+  it('names the clubs and the score in its title, and may be indexed', async () => {
+    vi.mocked(getUnreportedMatch).mockResolvedValue(parma)
 
     const metadata = await generateMetadata({ params: parmaParams() })
 
     expect(String(metadata.title)).toContain('Parma FC 2–1 sc Heerenveen')
-    expect(metadata.robots).toEqual({ index: false })
+    expect(metadata.robots).toBeUndefined()
   })
 })

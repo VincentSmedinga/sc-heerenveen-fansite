@@ -3,6 +3,8 @@ import type { Metadata } from 'next'
 import { Heading, Page, Text } from '@fansite/design-system'
 import { cache } from 'react'
 
+import type { ReportAddresses } from '#src/report-data'
+
 import { seasonsCredit } from '#src/all-seasons-credit'
 import { matchKey } from '#src/all-time-players'
 import { reviewBranch } from '#src/env'
@@ -67,19 +69,26 @@ const loadSearch = cache(async (query: string) => {
       ]),
     ]
     // A round has the same name in every season, so the keys have the season too.
-    const reportAddresses = new Map(
-      (
-        await Promise.all(
-          shownSeasons.map(async (season) =>
-            [...(await getReportAddressesInTurn(season))].map(([key, href]): [string, string] => {
-              const [competition = '', round = ''] = key.split('|')
+    const addresses = new Map<string, string>()
+    const withoutReport = new Set<string>()
 
-              return [matchKey(season, competition, round), href]
-            }),
-          ),
-        )
-      ).flat(),
+    await Promise.all(
+      shownSeasons.map(async (season) => {
+        const found = await getReportAddressesInTurn(season)
+
+        for (const [key, href] of found) {
+          const [competition = '', round = ''] = key.split('|')
+
+          addresses.set(matchKey(season, competition, round), href)
+
+          if (found.withoutReport?.has(key) === true) {
+            withoutReport.add(matchKey(season, competition, round))
+          }
+        }
+      }),
     )
+
+    const reportAddresses: ReportAddresses = Object.assign(addresses, { withoutReport })
 
     const start = view.chosen
       ? undefined

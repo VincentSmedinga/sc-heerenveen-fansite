@@ -13,3 +13,4 @@
   Een eigen weergave voor die periode volgt later.
 - **Alternatieven:** de pagina laten verdwijnen bij de aftrap, zoals #1316 deed; een aparte fase "bezig" zonder verslag.
 - **Later:** vervangt _Elke geplande wedstrijd heeft een pagina op het gewone adres, de Voorbeschouwing_ (16 november 2026) waar die zegt dat de pagina tot de aftrap bestaat.
+- **Later:** zie _Elke gespeelde wedstrijd zonder verslag heeft een kleine pagina_ (27 december 2026, #2744): een gespeelde wedstrijd zonder verslag heeft nu een pagina.

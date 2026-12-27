@@ -62,7 +62,7 @@ export function LastMatchCard({
       {score === undefined ? (
         <Text>{`${clubsOf(match).home} – ${clubsOf(match).away}`}</Text>
       ) : (
-        <MatchLine match={{ ...match, ...score }} now={now} played />
+        <MatchLine match={{ ...match, ...score }} now={now} played withoutReport={!item.ready} />
       )}
       {item.ready && item.total !== undefined ? (
         <>

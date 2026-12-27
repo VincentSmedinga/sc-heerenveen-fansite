@@ -1,46 +1,55 @@
-// The page of a match of the list of results (#2725) that has no report: the clubs, the score
-// and the scorers, the match before and after it, and the sources. There is no line-up and no
-// course, so one sentence says so. It is at the address of the match, so a report that comes
-// later takes the address over (see `ReportPage`).
+// The page of a played match without a report (#2744): the clubs, the score and the scorers,
+// the facts and the other results of the round, the cards of the fans and their stories, the
+// match before and after it, and the sources. There is no line-up and no course, so one
+// sentence says so. It is at the address of the match, so a report that comes later takes the
+// address over (see `ReportPage`).
 
-import type { ScheduledMatch } from '@fansite/db/match-reports'
+import type { ResultGoal, ScheduledMatch } from '@fansite/db/match-reports'
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
-import { Card, Link, MatchNeighbours, Page, Text } from '@fansite/design-system'
+import { Card, Link, MatchNeighbours, Page, RoundResults, Text } from '@fansite/design-system'
 import { homeFirst } from '@fansite/design-system/score'
 import { cache } from 'react'
 
+import type { MatchPageData } from '#src/match-page'
+import type { PageContent } from '#src/page-cards'
+
+import { reasonOf } from '#src/errors'
 import { listedCredit } from '#src/listed-result-credit'
 import { matchMeta } from '#src/match-format'
 import { MatchMetaLine } from '#src/match-meta-line'
 import { getMatchNeighbours } from '#src/match-neighbours'
-import { MatchPageHeader } from '#src/MatchPageView'
+import { sourceOf } from '#src/match-sources'
+import { getMatchData, type MatchData } from '#src/matches'
+import { MatchFactsCard, MatchPageHeader } from '#src/MatchPageView'
 import { SourceCredit } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
-import { pageAreas } from '#src/page-areas'
+import { withoutCards } from '#src/page-cards'
 import { getResultGoals, reportAddress } from '#src/report-data'
 import { nameOfPlayer } from '#src/report-view'
 import { matchesPath } from '#src/season-page'
 import { seasonAddress } from '#src/seasons'
+import { ServerError } from '#src/ServerError'
 import { readStories } from '#src/stories-read'
 import { TribuneCard } from '#src/TribuneCard'
+
+import { areasOf, factsOf, FanCardColumns, readFanCards, readRoundResults } from './match-page-parts'
 
 const longDay = new Intl.DateTimeFormat('nl-NL', { dateStyle: 'long', timeZone: 'UTC' })
 
 const goalsOf = cache(getResultGoals)
 
-/** The title and the description of the page. It has little on it, so it is not indexed. */
+/**
+ * The title and the description of the page: the clubs, the score, the day and the competition.
+ */
 export function resultMetadata(season: string, { clubSlug, match }: ScheduledMatch): Metadata {
   const { day, first, score, second } = summaryOf(match)
 
-  return {
-    ...seasonPageMetadata(matchesPath, reportAddress(season, match.matchDate, clubSlug), {
-      description: `${first} – ${second} op ${day}, ${match.competition}: de uitslag was ${score}.`,
-      title: `${first} ${score} ${second}, ${day}`,
-    }),
-    robots: { index: false },
-  }
+  return seasonPageMetadata(matchesPath, reportAddress(season, match.matchDate, clubSlug), {
+    description: `${first} – ${second} op ${day}, ${match.competition}: de uitslag was ${score}.`,
+    title: `${first} ${score} ${second}, ${day}`,
+  })
 }
 
 export async function ResultPage({
@@ -53,21 +62,40 @@ export async function ResultPage({
   season: string
   seizoen: string
   slug: string
-}) {
+}): Promise<PageContent> {
   const now = new Date()
-  const [goals, neighbours, stories] = await Promise.all([
-    goalsOf(match.id),
-    getMatchNeighbours(match.id, now),
-    readStories({ matchId: match.id }),
-  ])
-  const goalsFor = match.goalsFor ?? 0
-  const goalsAgainst = match.goalsAgainst ?? 0
+  let loaded
 
-  return (
+  try {
+    loaded = await Promise.all([goalsOf(match.id), getMatchNeighbours(match.id, now), getMatchData(season)])
+  } catch (error) {
+    console.error(`Could not read the match for ${matchesPath}/${seizoen}/${slug}: ${reasonOf(error)}`)
+
+    return withoutCards(<ServerError retryHref={`${matchesPath}/${seizoen}/${slug}`} />)
+  }
+
+  const [goals, neighbours, data] = loaded
+  const [round, stories, fanCards] = await Promise.all([
+    readRoundResults(match, data),
+    readStories({ matchId: match.id }),
+    readFanCards(match, new Map()),
+  ])
+  const facts = factsOf(match)
+  const storiesCard =
+    stories === undefined ? null : <TribuneCard across place={{ season: seizoen, slug }} stories={stories} />
+  // The links of the bar, in the order of a phone: the columns, the fans and their stories.
+  const cards = [
+    ...(facts.length === 0 ? [] : [{ id: 'gegevens', label: 'Gegevens' }]),
+    ...(round === undefined ? [] : [{ id: 'speelronde', label: `Speelronde ${round.round}` }]),
+    ...fanCards,
+    ...(storiesCard === null ? [] : [{ id: 'tribune', label: 'Fan ’e tribune' }]),
+  ]
+  const sideCards = facts.length > 0 || round !== undefined
+
+  const page = (
     <Page.Main
-      areas={pageAreas({
-        main: ['text', ...(stories === undefined ? [] : ['tribune']), 'neighbours', 'source'],
-      })}
+      areas={areasOf({ fans: fanCards.length > 0, side: sideCards, stories: storiesCard !== null })}
+      columns="wide-main"
     >
       <Page.Cell area="head">
         <Text>
@@ -75,67 +103,123 @@ export async function ResultPage({
             {`Wedstrijden ${season}`}
           </Link>
         </Text>
-        <MatchPageHeader
-          data={{
-            afterNinety: null,
-            cards: [],
-            complete: true,
-            extraTime: false,
-            facts: [],
-            formationOursDerived: false,
-            formations: { opponent: null, ours: null },
-            goals: goals.map((goal) => ({
-              assistId: null,
-              minute: goal.minute,
-              ours: goal.ours,
-              ownGoal: goal.ownGoal,
-              penalty: goal.penalty,
-              playerId: null,
-              scorerName: nameOfPlayer(goal.sourceName, {
-                familyName: goal.familyName,
-                familyNamePrefix: goal.familyNamePrefix,
-                givenName: goal.givenName,
-                namesakes: [],
-                searchTerm: null,
-                seasons: [],
-                slug: goal.slug,
-              }),
-              stoppageMinutes: goal.stoppageMinutes,
-            })),
-            goalsAgainst,
-            goalsFor,
-            home: match.home,
-            incidents: [],
-            kicks: [],
-            meta: <MatchMetaLine meta={matchMeta(match, now, true)} />,
-            opponent: match.opponent,
-            opponentColour: null,
-            opponentComplete: false,
-            penalties: null,
-            placesUnknown: false,
-            players: [],
-            substitutions: [],
-          }}
-        />
+        <MatchPageHeader data={headerDataOf(match, goals, now)} />
       </Page.Cell>
-      <Page.Cell area="text">
-        <Card aria-label="Verslag">
+      <Page.Cell area="main">
+        <Card as="div">
           <Text>Van deze wedstrijd hebben we geen opstellingen en geen verslag.</Text>
         </Card>
       </Page.Cell>
-      {stories === undefined ? null : (
-        <Page.Cell area="tribune">
-          <TribuneCard place={{ season: seizoen, slug }} stories={stories} />
+      {sideCards ? (
+        <Page.Cell area="side">
+          <MatchFactsCard facts={facts} />
+          {round === undefined ? null : (
+            <RoundResults
+              headingId="speelronde"
+              matches={round.matches}
+              note={round.note}
+              title={`Speelronde ${round.round}`}
+            />
+          )}
         </Page.Cell>
+      ) : null}
+      {fanCards.length === 0 ? null : (
+        <Page.Section area="fans" aria-label="Van de fans">
+          <FanCardColumns cards={fanCards} />
+        </Page.Section>
       )}
+      {storiesCard === null ? null : <Page.Cell area="stories">{storiesCard}</Page.Cell>}
       <Page.Cell area="neighbours">
         <MatchNeighbours next={neighbours.next} previous={neighbours.previous} />
       </Page.Cell>
       <Page.Cell area="source">
-        <SourceCredit edited={false} pages={[]} season={season} {...listedCredit(match, goals)} />
+        <ResultCredit data={data} goals={goals} match={match} />
       </Page.Cell>
     </Page.Main>
   )
+
+  return { cards, page }
+}
+
+/** The result and the scorers, in the shape of the header of a page of a report. */
+function headerDataOf(match: ScheduledMatch['match'], goals: ResultGoal[], now: Date): MatchPageData {
+  return {
+    afterNinety:
+      match.afterNinetyFor !== null && match.afterNinetyAgainst !== null
+        ? { against: match.afterNinetyAgainst, for: match.afterNinetyFor }
+        : null,
+    cards: [],
+    // There is no report, so there is nothing to fill in and no notice says so.
+    complete: true,
+    extraTime: match.extraTime,
+    facts: [],
+    formationOursDerived: false,
+    formations: { opponent: null, ours: null },
+    goals: goals.map((goal) => ({
+      assistId: null,
+      minute: goal.minute,
+      ours: goal.ours,
+      ownGoal: goal.ownGoal,
+      penalty: goal.penalty,
+      playerId: null,
+      scorerName: nameOfPlayer(goal.sourceName, {
+        familyName: goal.familyName,
+        familyNamePrefix: goal.familyNamePrefix,
+        givenName: goal.givenName,
+        namesakes: [],
+        searchTerm: null,
+        seasons: [],
+        slug: goal.slug,
+      }),
+      stoppageMinutes: goal.stoppageMinutes,
+    })),
+    goalsAgainst: match.goalsAgainst ?? 0,
+    goalsFor: match.goalsFor ?? 0,
+    home: match.home,
+    incidents: [],
+    kicks: [],
+    meta: <MatchMetaLine meta={matchMeta(match, now, true)} />,
+    opponent: match.opponent,
+    opponentColour: null,
+    opponentComplete: false,
+    penalties:
+      match.penaltiesFor !== null && match.penaltiesAgainst !== null
+        ? { against: match.penaltiesAgainst, for: match.penaltiesFor }
+        : null,
+    placesUnknown: false,
+    players: [],
+    substitutions: [],
+    withoutReport: true,
+  }
+}
+
+/**
+ * The credit: the pages of Wikipedia of the season, which the results of the card Speelronde
+ * come from too, and the archive of the old Fansite when the match comes from it. A match the
+ * editors added is named by the sentence about their work, as everywhere (#2566). A match of
+ * the list of results (#2725) names the pages it was typed in from instead. A season without
+ * a page of Wikipedia has no fold, so a match of the archive then names it in a line.
+ */
+function ResultCredit({
+  data,
+  goals,
+  match,
+}: {
+  data: MatchData
+  goals: ResultGoal[]
+  match: ScheduledMatch['match']
+}) {
+  const listed = listedCredit(match, goals)
+
+  if (listed.extraPages !== undefined) {
+    return <SourceCredit edited={false} pages={[]} season={data.season} {...listed} />
+  }
+
+  if (data.pages.length === 0 && match.dataSource === 'oude-fansite') {
+    return <Text appearance="meta">Bron: sc Heerenveen Fansite.</Text>
+  }
+
+  return <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source={sourceOf([match])} />
 }
 
 /** The clubs in the order they are announced, and the score in the same order. */

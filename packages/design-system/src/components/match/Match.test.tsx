@@ -1022,6 +1022,13 @@ describe('Match with a page of its own', () => {
     expect(link?.lastElementChild?.textContent).toBe(', verslag, zo 11 okt')
   })
 
+  it('says "wedstrijd" and not "verslag" for a match without a report, and shows nothing more', () => {
+    const { container } = render(<Match {...played} reportHref="#wedstrijd" withoutReport />)
+
+    expect(container.querySelector('a')?.textContent).toMatch(/Testdorp FC, wedstrijd, zo 11 okt$/)
+    expect(container.firstElementChild?.hasAttribute('withoutreport')).toBe(false)
+  })
+
   it('names the clubs of a match away in the order they are announced', () => {
     const { container } = render(<Match {...played} home={false} reportHref="#verslag" />)
 

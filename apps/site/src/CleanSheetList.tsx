@@ -2,6 +2,8 @@ import type { PublicMatch } from '@fansite/db/queries'
 
 import { List, ShortMatch, Text } from '@fansite/design-system'
 
+import type { ReportAddresses } from './report-data'
+
 import { shortMatchProps } from './short-match-props'
 
 /** A clean sheet: a played match with both scores, of which the opponent's is 0. */
@@ -37,7 +39,7 @@ export function CleanSheetList({
   /** The id of the heading of the card. */
   id: string
   /** The addresses of the pages of the matches of the season, by `<competition>|<round>`. */
-  reportAddresses?: ReadonlyMap<string, string> | undefined
+  reportAddresses?: ReportAddresses | undefined
   sheets: readonly Sheet[]
 }) {
   const shootOut = sheets.some((sheet) => sheet.penaltiesFor !== null && sheet.penaltiesAgainst !== null)
@@ -50,11 +52,19 @@ export function CleanSheetList({
   return (
     <>
       <List aria-labelledby={id} lines role="list">
-        {sheets.map((sheet) => (
-          <List.Item key={`${sheet.matchDate}-${sheet.competition}-${sheet.round}`}>
-            <SheetLine href={reportAddresses?.get(`${sheet.competition}|${sheet.round}`)} sheet={sheet} />
-          </List.Item>
-        ))}
+        {sheets.map((sheet) => {
+          const key = `${sheet.competition}|${sheet.round}`
+
+          return (
+            <List.Item key={`${sheet.matchDate}-${sheet.competition}-${sheet.round}`}>
+              <SheetLine
+                href={reportAddresses?.get(key)}
+                sheet={sheet}
+                withoutReport={reportAddresses?.withoutReport?.has(key) === true}
+              />
+            </List.Item>
+          )
+        })}
       </List>
       {legend.length > 0 ? <Text appearance="meta">{legend.join(', ')}</Text> : null}
     </>
@@ -63,14 +73,17 @@ export function CleanSheetList({
 
 /**
  * One clean sheet: the match as a `ShortMatch`, a link only when the match has a page of its
- * own (`href`), whose name then ends with "verslag". Under it, small and grey, stand the
- * competition and the round, and no day or stadium.
+ * own (`href`), whose name then ends with "verslag", or with "wedstrijd" for the page of a
+ * match without a report (#2744). Under it, small and grey, stand the competition and the
+ * round, and no day or stadium.
  */
-function SheetLine({ href, sheet }: { href: string | undefined; sheet: Sheet }) {
+function SheetLine({ href, sheet, withoutReport }: { href: string | undefined; sheet: Sheet; withoutReport: boolean }) {
+  const kind = withoutReport ? 'wedstrijd' : 'verslag'
+
   return (
     <>
       <Text>
-        <ShortMatch {...shortMatchProps(sheet)} href={href} linkContext={href === undefined ? undefined : 'verslag'} />
+        <ShortMatch {...shortMatchProps(sheet)} href={href} linkContext={href === undefined ? undefined : kind} />
       </Text>
       <Text appearance="meta">
         {sheet.competition}{' '}
