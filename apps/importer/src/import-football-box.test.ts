@@ -373,7 +373,7 @@ describe('pnpm run import:season for 2007/08, 2008/09 and 2009/10', () => {
     expect((await run(wikipedia, '2009/10')).lines[0]).toContain('1 updated, 45 unchanged')
   })
 
-  it('asks for the pages of the season alone, each on the Wikipedia of its language', async () => {
+  it('asks for the pages of the season alone, each once and on the Wikipedia of its language', async () => {
     const wikipedia = await serve()
 
     await run(wikipedia, '2008/09')
@@ -382,8 +382,6 @@ describe('pnpm run import:season for 2007/08, 2008/09 and 2009/10', () => {
       pageUrl('', 'KNVB Beker 2008/09 (mannen)'),
       pageUrl('', 'Sc Heerenveen in het seizoen 2008/09 (mannen)'),
       pageUrl('', 'Eredivisie 2008/09 (mannenvoetbal)'),
-      // Once more for the cards of its matches (#2731).
-      pageUrl('', 'Sc Heerenveen in het seizoen 2008/09 (mannen)'),
     ])
     expect(pageRequests(wikipedia.english)).toEqual([
       pageUrl('', '2008–09 UEFA Cup first round'),

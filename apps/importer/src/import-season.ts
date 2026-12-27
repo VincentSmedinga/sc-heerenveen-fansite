@@ -16,7 +16,7 @@ import { seasonOf } from '@fansite/db/season'
 import type { ImportOptions } from './import-feeds.ts'
 
 import { connect } from './connect.ts'
-import { createFetcher, type Fetcher } from './fetcher.ts'
+import { createFetcher, type Fetcher, type FetchOutcome } from './fetcher.ts'
 import { fillFromSeasonProgramme } from './fill-from-season-programme.ts'
 import { fillResultsFromCrossTables, hasCrossTable } from './fill-results-from-cross-tables.ts'
 import { groupStagesOf, importGroupStages } from './import-group-standings.ts'
@@ -153,7 +153,7 @@ export async function runSeasonImport(
 
   try {
     const run = await withLock(pool, lockNameFor(databaseUrl, 'import'), 0, async () => {
-      const fetcher = makeFetcher(robotsStoreFor(db, clock))
+      const fetcher = askingOnce(makeFetcher(robotsStoreFor(db, clock)))
 
       // As in the hourly import: the clubs are right before the season is read.
       for (const line of await repairKnownClubs(db, fetcher, origin, clock)) {
@@ -236,15 +236,16 @@ export async function runSeasonsImport(
 
     for (const season of parsed.seasons) {
       const run = await withLock(pool, lockNameFor(databaseUrl, 'import'), 0, async () => {
-        const lines = await repairKnownClubs(db, fetcher, origin, clock)
+        const once = askingOnce(fetcher)
+        const lines = await repairKnownClubs(db, once, origin, clock)
 
-        const report = await importPastSeason(db, fetcher, season, { clock, englishOrigin, origin }).catch(
+        const report = await importPastSeason(db, once, season, { clock, englishOrigin, origin }).catch(
           (error: unknown) => ({ kind: 'error', message: describeError(error), season }) as const,
         )
 
         return {
-          fill: await fillResults(db, fetcher, season, { englishOrigin, origin }),
-          groups: await readGroupStages(db, fetcher, season, origin, clock),
+          fill: await fillResults(db, once, season, { englishOrigin, origin }),
+          groups: await readGroupStages(db, once, season, origin, clock),
           lines,
           report,
         }
@@ -288,6 +289,35 @@ export async function runSeasonsImport(
   )
 
   return failed.length === 0 ? 0 : 1
+}
+
+/**
+ * A fetcher that asks for each page once: a page that it has, it gives again. It is for the
+ * run of one season, where the matches and the cards both read the page of the season of the
+ * club (#2754). Only a page that came is kept, so a failure is asked again, and a request with
+ * a previous version is always passed on.
+ */
+function askingOnce(fetcher: Fetcher): Fetcher {
+  const kept = new Map<string, FetchOutcome>()
+
+  return {
+    fetch: async (url, previous) => {
+      const address = String(url)
+      const before = previous === undefined ? kept.get(address) : undefined
+
+      if (before !== undefined) {
+        return before
+      }
+
+      const outcome = await fetcher.fetch(url, previous)
+
+      if (previous === undefined && outcome.kind === 'fetched') {
+        kept.set(address, outcome)
+      }
+
+      return outcome
+    },
+  }
 }
 
 /**
