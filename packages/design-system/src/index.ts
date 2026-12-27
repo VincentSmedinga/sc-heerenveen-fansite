@@ -27,7 +27,7 @@ export type {
 export { barChartSliceSteps } from './components/bar-chart/slices'
 export type { BarChartSlice, BarChartSliceName, BarChartSliceStep } from './components/bar-chart/slices'
 export { BarList } from './components/bar-list/BarList'
-export type { BarListProps, BarListRow } from './components/bar-list/BarList'
+export type { BarListLegendPart, BarListLegendProps, BarListProps, BarListRow } from './components/bar-list/BarList'
 export { Bar, BarPlace, sharesOf } from './components/bar/Bar'
 export { Body } from './components/body/Body'
 export type { BodyProps } from './components/body/Body'

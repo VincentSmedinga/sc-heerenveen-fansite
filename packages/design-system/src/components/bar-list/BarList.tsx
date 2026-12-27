@@ -62,14 +62,38 @@ type BarListNumber =
        * then shows `16 / 38`, the total in the weight of running text, and its track is as long
        * as the total against the largest total of the list. The page says under the list what
        * the two numbers are. `spoken` is what a screen reader reads in place of both.
+       *
+       * With `noLineUp` or `toPlay` the track has parts, such as a season of matches: `count`
+       * is then what has been played, of which `noLineUp` are matches without a line-up (a
+       * line on the floor of the track), and `toPlay` matches still to come follow it (an open
+       * outline). The track is as long as `count` and `toPlay` together. Give the numbers even
+       * when they are 0, so that every track of the list looks the same in forced colours.
+       * `BarList.Legend` names the two parts.
        */
-      total?: undefined | { count: number; spoken: string }
+      total?: undefined | { count: number; noLineUp?: number | undefined; spoken: string; toPlay?: number | undefined }
       /** The number the fill is as long as, and the number the row shows as text. */
       value: number
     }
 
 /** A number of a row as text: its own `text`, or the number and the unit. */
 const numberText = (value: number, text: string | undefined, unit: string) => text ?? `${formatNumber(value)}${unit}`
+
+/** The parts of a track, from left to right after the fill, as long as their count. */
+const trackParts = (value: number, { count, noLineUp = 0, toPlay = 0 }: NonNullable<BarListRow['total']>) => {
+  const played = Math.max(count, value)
+  // A line-up can't be missing of a match he played.
+  const unknown = Math.min(noLineUp, played - value)
+
+  return [
+    { count: played - unknown, part: 'known' },
+    { count: unknown, part: 'unknown' },
+    { count: toPlay, part: 'to-play' },
+  ].filter((part) => part.count > 0)
+}
+
+/** Whether a track has parts: its row says how many matches lack a line-up or are to come. */
+const hasParts = (total: BarListRow['total']): total is NonNullable<BarListRow['total']> =>
+  total !== undefined && (total.noLineUp !== undefined || total.toPlay !== undefined)
 
 /**
  * A list of lying bars, one row per name: the name, the bar and the number after it. The name
@@ -95,7 +119,7 @@ export const BarList = ({
   // With a total on a row, each track is as long as the whole of its row. A number above its
   // total, such as more goals than matches, makes the track as long as the number.
   const parted = rows.some(({ total }) => total !== undefined)
-  const wholes = rows.map(({ total, value = 0 }) => (total ? Math.max(total.count, value) : 0))
+  const wholes = rows.map(({ total, value = 0 }) => (total ? Math.max(total.count, value) + (total.toPlay ?? 0) : 0))
   const largest = whole ?? (parted ? Math.max(...values, ...wholes) : undefined)
   // Whether a ranking has bars follows from its numbers alone, not from the whole.
   const plain = ranking && rankingSharesOf(values) === null
@@ -144,7 +168,16 @@ export const BarList = ({
           {plain ? null : missing === undefined ? (
             <span aria-hidden="true" className={classNames('hf-bar-list-track', parted && 'hf-bar-list-parts')}>
               {tracks?.[index] ? (
-                <span className="hf-bar-list-whole" style={{ '--hf-bar-list-whole': tracks[index] } as CSSProperties} />
+                <span
+                  className={classNames('hf-bar-list-whole', hasParts(total) && 'hf-bar-list-segments')}
+                  style={{ '--hf-bar-list-whole': tracks[index] } as CSSProperties}
+                >
+                  {hasParts(total)
+                    ? trackParts(value ?? 0, total).map(({ count, part }) => (
+                        <span className={`hf-bar-list-${part}`} key={part} style={{ flexGrow: count }} />
+                      ))
+                    : null}
+                </span>
               ) : null}
               <span
                 className="hf-bar-list-fill hf-chart-tone-plain"
@@ -183,3 +216,38 @@ export const BarList = ({
     </ul>
   )
 }
+
+/** A part of a track that the legend names. */
+export type BarListLegendPart = { label: string; part: 'no-line-up' | 'to-play' }
+
+export type BarListLegendProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
+  /** The parts, in the order of the legend. Give only the parts the list has. */
+  parts: readonly BarListLegendPart[]
+}
+
+/**
+ * The key of the parts of a track: a small swatch and a word for each part the list has. It
+ * shows nothing without a part, and it is decoration (`aria-hidden`), like the bars: what a
+ * screen reader reads of each row says the same.
+ */
+const Legend = ({ className, parts, ...props }: BarListLegendProps) =>
+  parts.length === 0 ? null : (
+    <div {...props} aria-hidden="true" className={classNames('hf-bar-list-legend', className)}>
+      {parts.map(({ label, part }) => (
+        <span className="hf-bar-list-legend-item" key={part}>
+          <span
+            className={classNames(
+              'hf-bar-list-swatch',
+              part === 'no-line-up' ? 'hf-bar-list-unknown' : 'hf-bar-list-to-play',
+            )}
+          />
+          {label}
+        </span>
+      ))}
+    </div>
+  )
+
+// The name in React's developer tools and in the code examples in Storybook.
+Legend.displayName = 'BarList.Legend'
+
+BarList.Legend = Legend

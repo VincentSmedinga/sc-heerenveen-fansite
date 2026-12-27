@@ -409,6 +409,8 @@ export function RankingCard({
               rows={rows}
               secondFigure={words.second}
               thirdFigure={words.third}
+              // A full bar of the minutes is all of the playing time (#2784).
+              whole={words.shares ? figures.maxMinutes : undefined}
             />
           )}
           {rest === null ? null : <Text>{rest}</Text>}

@@ -146,3 +146,16 @@ describe('a group too large for the top five on a card (#2611)', () => {
     expect(html).not.toContain('<table')
   })
 })
+
+describe('the bars of the minutes on the card of Speeltijd (#2784)', () => {
+  it('are as long as the share of the playing time, so only every minute fills one', () => {
+    const figures = {
+      ...figuresData,
+      maxMinutes: 1000,
+      players: [reportPlayer(1, 'Een Alleen', { minutes: 875 }), reportPlayer(2, 'Twee Alleen', { minutes: 250 })],
+    }
+    const html = renderToStaticMarkup(<RankingCard {...common} competition="all" figure="minutes" figures={figures} />)
+
+    expect([...html.matchAll(/--hf-bar-share:([\d.]+)/g)].map(([, share]) => share)).toEqual(['87.5', '25'])
+  })
+})

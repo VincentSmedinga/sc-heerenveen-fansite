@@ -47,6 +47,15 @@ describe('the small cards with a ranking', () => {
     expect(html).toContain('--hf-bar-list-share:100')
   })
 
+  it('make a bar of the minutes as long as its share of the playing time (#2784)', () => {
+    // The most a player could have played is 1170 minutes, so 90 of them are 7.69%.
+    expect([...cardOf('minutes').matchAll(/--hf-bar-list-share:([\d.]+)/g)].map(([, share]) => share)).toEqual([
+      '100',
+      '7.69',
+      '3.85',
+    ])
+  })
+
   it('give no bars when the largest number is under 6, and keep the names and numbers (#2650)', () => {
     const html = cardOf('assists')
 

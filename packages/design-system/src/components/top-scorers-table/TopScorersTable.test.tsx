@@ -1123,3 +1123,29 @@ describe('TopScorersTable without places', () => {
     expect(within(screen.getAllByRole('row')[1]!).getAllByRole('cell')).toHaveLength(1)
   })
 })
+
+describe('TopScorersTable with a whole', () => {
+  const rows = [
+    { goals: 900, players: [{ id: 1, surname: 'Een' }], position: 1 },
+    { goals: 100, players: [{ id: 2, surname: 'Twee' }], position: 2 },
+  ] satisfies Parameters<typeof TopScorersTable>[0]['rows']
+  const shares = (whole?: number) => {
+    const { container } = render(<TopScorersTable caption="Minuten" rows={[...rows]} whole={whole} />)
+
+    return [...container.querySelectorAll<HTMLElement>('.hf-bar')].map((bar) =>
+      bar.style.getPropertyValue('--hf-bar-share'),
+    )
+  }
+
+  it('makes each bar as long as its share of the whole, and without it of the top', () => {
+    expect(shares(1000)).toEqual(['90', '10'])
+    expect(shares()).toEqual(['100', '11.11'])
+  })
+
+  it('does not change when a ranking has bars', () => {
+    const close = [rows[0]!, { ...rows[1]!, goals: 800 }]
+    const { container } = render(<TopScorersTable caption="Minuten" rows={close} whole={1000} />)
+
+    expect(container.querySelector('.hf-bar')).toBeNull()
+  })
+})
