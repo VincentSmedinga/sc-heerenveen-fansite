@@ -1,9 +1,8 @@
 // The page of a played match without a report (#2744): the clubs, the score and the scorers,
-// the
-// facts and the other results of the round, the cards of the fans and their stories, the match
-// before and after it, and the sources. There is no line-up and no course, so one sentence says
-// so. It is at the address of the match, so a report that comes later takes the address over
-// (see `ReportPage`).
+// the facts and the other results of the round, the cards of the fans and their stories, the
+// match before and after it, and the sources. There is no line-up and no course, so one
+// sentence says so. It is at the address of the match, so a report that comes later takes the
+// address over (see `ReportPage`).
 
 import type { ResultGoal, ScheduledMatch } from '@fansite/db/match-reports'
 import type { Metadata } from 'next'

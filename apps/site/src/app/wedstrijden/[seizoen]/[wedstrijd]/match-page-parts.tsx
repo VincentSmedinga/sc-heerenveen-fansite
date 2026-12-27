@@ -95,10 +95,8 @@ export function FanCardColumns({ cards }: { cards: Awaited<ReturnType<typeof rea
  */
 export async function readFanCards(match: Match, names: ReadonlyMap<number, ReportedPlayerName>) {
   // Foarsizzing is not there without figures, unless the form of the match is open (issue
-  // 1906):
-  // then it invites to be the first. An old match has the counts of the old fansite instead
-  // (see
-  // `OldPredictionCrowdCard`).
+  // 1906): then it invites to be the first. An old match has the counts of the old fansite
+  // instead (see `OldPredictionCrowdCard`).
   const oldMatch = match.dataSource === 'oude-fansite'
   const prediction = oldMatch ? undefined : await readPredictionCrowd(match)
   const fjouwer = oldMatch ? undefined : await readFjouwerCard(match)
