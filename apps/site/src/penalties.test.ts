@@ -2,7 +2,7 @@ import type { PublicMatch } from '@fansite/db/queries'
 
 import { describe, expect, it } from 'vitest'
 
-import { specialGoalsOf } from './matches'
+import { penaltiesOf } from './all-time-players'
 import { matchPenaltiesOf } from './penalties'
 
 const goal = (ours: boolean, penalty: boolean) => ({
@@ -74,7 +74,9 @@ describe('matchPenaltiesOf', () => {
     })
   })
 
-  it('agrees with the penalties of the card Bijzondere doelpunten on the page Spelers', () => {
-    expect(matchPenaltiesOf(matches, 'all').for).toBe(specialGoalsOf(matches, 'all').penalties)
+  it('agrees with the penalties of the card Strafschopnemers of Spelers', () => {
+    const inSeason = matches.map((item) => ({ ...item, season: '2026/27' }))
+
+    expect(matchPenaltiesOf(matches, 'all').for).toBe(penaltiesOf(inSeason, 'all').total)
   })
 })

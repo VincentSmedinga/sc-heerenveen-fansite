@@ -15,7 +15,7 @@ import { pageMetadata } from '#src/metadata'
 import { getSourcePages } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
 import { playerGoalsOf } from '#src/player-goals'
-import { hattricksAndPenaltiesCard, penaltiesSentence } from '#src/PlayerGoalsCards'
+import { penaltiesSentence, penaltyTakersCard } from '#src/PlayerGoalsCards'
 import { allPenaltyScorersPath, playerGoalsPath, type SearchParams } from '#src/season-page'
 import { allSeasonsAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
@@ -25,7 +25,7 @@ import { errorMetadata } from '#src/theme-data'
 // data itself.
 export const dynamic = 'force-dynamic'
 
-const title = 'Strafschoppen sinds 1990/91'
+const title = 'Strafschopnemers sinds 1990/91'
 
 /**
  * What the page reads, or undefined when it can't be read (the error is logged): a page that
@@ -51,8 +51,8 @@ const loadPenalties = cache(async () => {
 })
 
 /**
- * Strafschoppen sinds 1990/91, `/spelers/doelpunten/strafschoppen` (#2646): every player who
- * scored a penalty for us, in the places of the card Hattricks en strafschoppen of all seasons,
+ * Strafschopnemers sinds 1990/91, `/spelers/doelpunten/strafschoppen` (#2646): every player who
+ * scored a penalty for us, in the places of the card Strafschopnemers of all seasons,
  * which leads here, with its sentence on the share. A value of `?competitie=` that is not
  * known, or given twice, is the page "niet gevonden". It works without JavaScript.
  */
@@ -74,7 +74,7 @@ export default async function AllPenaltyScorersPage({ searchParams }: { searchPa
   const competition = choiceFor(matches, chosen)
   const layout = {
     address: allPenaltyScorersPath,
-    back: { anchor: hattricksAndPenaltiesCard.id, label: 'Doelpunten', path: allSeasonsAddress(playerGoalsPath) },
+    back: { anchor: penaltyTakersCard.id, label: 'Doelpunten', path: allSeasonsAddress(playerGoalsPath) },
     competition,
     matches,
     title,

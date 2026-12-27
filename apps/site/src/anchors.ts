@@ -65,10 +65,9 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // The theme page Doelpunten of Spelers (#1886), of a season and of all seasons. The card
   // Doelpuntenmakers is one card with one anchor, for a season and for all seasons. The card
   // Doelpunten per linie moved to Doelpunten of Wedstrijden as Per linie (#2688): its anchor
-  // `doelpunten-per-linie` is gone, without an alias. Records came with #1887. Hattricks
-  // en strafschoppen (#2485) is one card for the two that came with it: their anchors
-  // `hattricks` and `strafschoppen` are gone here, without an alias. All seasons leaves the
-  // part Hattricks out, because the made-up data has no hattrick of three goals.
+  // `doelpunten-per-linie` is gone, without an alias. Records van spelers came with #1887,
+  // and Meerdere doelpunten and Strafschopnemers with #2703, in place of one card: the anchors
+  // `records` and `hattricks-en-strafschoppen` are gone, without an alias.
   // Matchwinnaars (#1892) is on both: the made-up data has wins with their minutes.
   // Assists and Invallers die scoorden came from Speeltijd (#2311): a season with a report
   // has them, all seasons does not, and the made-up season has a report. Betrokken bij
@@ -79,11 +78,18 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
     'doelpuntenmakers',
     'assists',
     'matchwinnaars',
-    'records',
-    'hattricks-en-strafschoppen',
+    'records-van-spelers',
+    'meerdere-doelpunten',
+    'strafschopnemers',
     'invallers-die-scoorden',
   ],
-  '/spelers/doelpunten/alle': ['doelpuntenmakers', 'matchwinnaars', 'records', 'hattricks-en-strafschoppen'],
+  '/spelers/doelpunten/alle': [
+    'doelpuntenmakers',
+    'matchwinnaars',
+    'records-van-spelers',
+    'meerdere-doelpunten',
+    'strafschopnemers',
+  ],
   // The theme page Selecties of Spelers (#1889): the two cards keep the anchors they had on
   // page Cijfers of all seasons, which is gone. Herkomst door de jaren (#1896) is across them,
   // above, and Leeftijd van de selectie (#1897) is in the second column.

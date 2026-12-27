@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
 
-import { DataTable, PlayerName, ShortMatch, Text } from '@fansite/design-system'
+import { DataTable, Heading, PlayerName, ShortMatch, tableColumns, Text, TopScorersTable } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
-import { type Hattrick, hattricksOf, matchKey } from '#src/all-time-players'
+import { countRows, matchKey, type MultipleGoals, multipleGoalsOf } from '#src/all-time-players'
 import { competitionWords, parseCompetition } from '#src/competition'
 import { DataLine, missingData } from '#src/DataLine'
 import { reasonOf } from '#src/errors'
@@ -18,8 +18,8 @@ import { getSourcePages } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
 import { readReportHrefs } from '#src/player-goal-data'
 import { playerGoalsOf } from '#src/player-goals'
-import { hattricksAndPenaltiesCard } from '#src/PlayerGoalsCards'
-import { allHattricksPath, playerGoalsPath, type SearchParams } from '#src/season-page'
+import { multipleGoalsCard } from '#src/PlayerGoalsCards'
+import { allMultipleGoalsPath, playerGoalsPath, type SearchParams } from '#src/season-page'
 import { allSeasonsAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { errorMetadata } from '#src/theme-data'
@@ -28,14 +28,14 @@ import { errorMetadata } from '#src/theme-data'
 // data itself.
 export const dynamic = 'force-dynamic'
 
-const title = 'Hattricks sinds 1990/91'
+const title = 'Meerdere doelpunten sinds 1990/91'
 
 /**
  * What the page reads, or undefined when it can't be read (the error is logged): a page that
  * throws gets an empty page with a 500 from Next.js, so the page shows the error page itself,
  * in the HTML. The page and its metadata share the reading per request.
  */
-const loadHattricks = cache(async () => {
+const loadMultipleGoals = cache(async () => {
   try {
     const [matches, seasons, pages, edited, source] = await Promise.all([
       getAllTimeMatches(),
@@ -47,20 +47,21 @@ const loadHattricks = cache(async () => {
 
     return { edited, matches, pages, seasons, source }
   } catch (error) {
-    console.error(`Could not read the matches for ${allHattricksPath}: ${reasonOf(error)}`)
+    console.error(`Could not read the matches for ${allMultipleGoalsPath}: ${reasonOf(error)}`)
 
     return undefined
   }
 })
 
 /**
- * Hattricks sinds 1990/91, `/spelers/doelpunten/hattricks` (#2059): every hattrick of all
- * seasons in one table, the newest first, with the day, the player and the match. It counts
- * what the part Hattricks of the card Hattricks en strafschoppen of all seasons counts, which
- * leads here. A value of `?competitie=` that is not known, or given twice, is the page "niet
- * gevonden". It works without JavaScript, which only adds the sorting.
+ * Meerdere doelpunten sinds 1990/91, `/spelers/doelpunten/meerdere-doelpunten` (#2703): every
+ * time a player scored twice or more in one match, in one table, the most goals first and then
+ * the newest first, and how often each player did it. It counts what the card Meerdere
+ * doelpunten of all seasons counts, which leads here. A value of `?competitie=` that is not
+ * known, or given twice, is the page "niet gevonden". It works without JavaScript, which only
+ * adds the sorting.
  */
-export default async function AllHattricksPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+export default async function AllMultipleGoalsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { competitie } = await searchParams
   const chosen = parseCompetition(competitie)
 
@@ -68,17 +69,17 @@ export default async function AllHattricksPage({ searchParams }: { searchParams:
     notFound()
   }
 
-  const loaded = await loadHattricks()
+  const loaded = await loadMultipleGoals()
 
   if (loaded === undefined) {
-    return <ServerError retryHref={allHattricksPath} />
+    return <ServerError retryHref={allMultipleGoalsPath} />
   }
 
   const { edited, matches, pages, seasons, source } = loaded
   const competition = choiceFor(matches, chosen)
   const layout = {
-    address: allHattricksPath,
-    back: { anchor: hattricksAndPenaltiesCard.id, label: 'Doelpunten', path: allSeasonsAddress(playerGoalsPath) },
+    address: allMultipleGoalsPath,
+    back: { anchor: multipleGoalsCard.id, label: 'Doelpunten', path: allSeasonsAddress(playerGoalsPath) },
     competition,
     matches,
     title,
@@ -92,15 +93,16 @@ export default async function AllHattricksPage({ searchParams }: { searchParams:
     )
   }
 
-  const { list, total } = hattricksOf(matches, competition)
+  const { all, list } = multipleGoalsOf(matches, competition)
   const { known, played } = playerGoalsOf(matches, competition)
-  const reportHrefs = await readReportHrefs(allHattricksPath, {}, list)
+  const reportHrefs = await readReportHrefs(allMultipleGoalsPath, {}, list)
   const words = competitionWords(
     competition,
     matches.map((match) => match.competition),
   )
   const since = matches.map((match) => match.season).sort()[0] ?? ''
-  const line = total === 1 ? '1 hattrick voor ons.' : `${formatNumber(total)} hattricks voor ons, de nieuwste bovenaan.`
+  const total = list.length
+  const line = `${formatNumber(total)} keer twee of meer doelpunten in een wedstrijd, de meeste bovenaan.`
 
   return (
     <ListPage
@@ -109,14 +111,21 @@ export default async function AllHattricksPage({ searchParams }: { searchParams:
       line={total === 0 ? undefined : line}
     >
       {total === 0 ? (
-        <Text>We kennen geen hattrick in deze wedstrijden.</Text>
+        <Text>We kennen geen speler met twee of meer doelpunten in deze wedstrijden.</Text>
       ) : (
         <>
+          <Heading level={2}>Per wedstrijd</Heading>
           <DataTable
             appearance="text"
-            caption={`Alle hattricks voor sc Heerenveen sinds ${since}, in ${words}`}
+            caption={`Elke keer twee of meer doelpunten voor sc Heerenveen sinds ${since}, in ${words}`}
             columns={[{ date: true, name: 'Datum', quiet: true }, 'Speler', 'Wedstrijd']}
-            rows={list.map((hattrick) => rowOf(hattrick, reportHrefs))}
+            rows={list.map((item) => rowOf(item, reportHrefs))}
+          />
+          <Heading level={2}>Per speler</Heading>
+          <TopScorersTable
+            caption={`Hoe vaak elke speler twee of meer doelpunten maakte voor sc Heerenveen sinds ${since}, in ${words}`}
+            figure={tableColumns.multipleGoals}
+            rows={countRows(all)}
           />
           <DataLine missing={[missingData(known, played, 'de doelpunten')]} />
         </>
@@ -126,15 +135,15 @@ export default async function AllHattricksPage({ searchParams }: { searchParams:
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  return (await loadHattricks()) === undefined ? errorMetadata() : pageMetadata(allHattricksPath, title)
+  return (await loadMultipleGoals()) === undefined ? errorMetadata() : pageMetadata(allMultipleGoalsPath, title)
 }
 
 /**
- * A row of the table: the day, the player (with the number of goals from four on) and the match
+ * A row of the table: the day, the player with the number of goals and the match
  * in one short line, a link when it has a page. The day sorts on the date, the player on the
  * surname and the match on the opponent.
  */
-function rowOf({ goals, id, match, scorer, sortName }: Hattrick, reportHrefs: ReadonlyMap<string, string>) {
+function rowOf({ goals, id, match, scorer, sortName }: MultipleGoals, reportHrefs: ReadonlyMap<string, string>) {
   const { competition, date, extraTime, goalsAgainst, goalsFor, home, neutral, opponent, round, season } = match
 
   return {
@@ -142,7 +151,7 @@ function rowOf({ goals, id, match, scorer, sortName }: Hattrick, reportHrefs: Re
       {
         content: (
           <PlayerName givenName={scorer.givenName} href={scorer.href} lineBehind surname={scorer.surname}>
-            {goals > 3 ? `(${goals} doelpunten)` : undefined}
+            {`${goals} doelpunten`}
           </PlayerName>
         ),
         sortValue: `${sortName}, ${scorer.givenName ?? ''}`,
@@ -164,7 +173,7 @@ function rowOf({ goals, id, match, scorer, sortName }: Hattrick, reportHrefs: Re
       },
     ],
     header: formatShortDay(date),
-    // Two players can each score a hattrick in the same match.
+    // Two players can each score twice in the same match.
     id: `${date}-${id}`,
     sortHeader: date,
   }

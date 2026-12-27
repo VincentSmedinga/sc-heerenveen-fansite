@@ -3,7 +3,7 @@
 // full homepage, /nieuws, /nieuws/podcasts, the matches of the season before this one and our
 // place in the two seasons before that and in 1990/91 (the card Onze plek per seizoen), a
 // table of 1994/95 (/wedstrijden/historie/eredivisie) and a few hattricks of the nineties
-// (/spelers/doelpunten/hattricks) for `pnpm screenshots`. Run it after
+// (/spelers/doelpunten/meerdere-doelpunten) for `pnpm screenshots`. Run it after
 // `pnpm db:migrate` and `pnpm db:seed`, and before you start the site: the homepage keeps its
 // headlines for five minutes. `--remove` takes them out again,
 // the season before this one only while all its matches are made up, and a list of stadiums

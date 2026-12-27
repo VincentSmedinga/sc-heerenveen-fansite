@@ -4,8 +4,8 @@ import { seasonOf } from '@fansite/db/season'
 import { Text } from '@fansite/design-system'
 import { cache } from 'react'
 
-import { allTimeScorersOf, hattricksOf, penaltiesOf, playerRecordsOf } from '#src/all-time-players'
-import { AllTimeScorersCard, PlayerRecordsCard } from '#src/AllTimePlayersCards'
+import { allTimeScorersOf, multipleGoalsOf, penaltiesOf, playerRecordsOf } from '#src/all-time-players'
+import { AllTimeScorersCard, PlayerRecordsCard, playerRecordsCard } from '#src/AllTimePlayersCards'
 import { type CompetitionChoice, competitionParam, parseCompetition } from '#src/competition'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
@@ -36,7 +36,7 @@ import {
 } from '#src/page-cards'
 import { readBirthDates, readReportHrefs } from '#src/player-goal-data'
 import { basedOnSentence, playerGoalsOf } from '#src/player-goals'
-import { AllTimeHattricksAndPenaltiesCard, hattricksAndPenaltiesCard } from '#src/PlayerGoalsCards'
+import { MultipleGoalsCard, multipleGoalsCard, PenaltyTakersCard, penaltyTakersCard } from '#src/PlayerGoalsCards'
 import { playerGoalsPath, type SearchParams } from '#src/season-page'
 import { subjectSeasonHref } from '#src/season-subject'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
@@ -81,18 +81,18 @@ export async function allPlayerGoalsMetadata(): Promise<Metadata> {
   // A page that failed answers 200, so noindex keeps search engines from keeping it.
   return loaded.kind === 'error'
     ? { robots: { index: false }, title: withBranch(serverErrorTitle, reviewBranch()) }
-    : pageMetadata(allPlayerGoalsPath, 'Doelpunten sinds 1990/91')
+    : pageMetadata(allPlayerGoalsPath, 'Doelpuntenmakers sinds 1990/91')
 }
 
 /**
  * Doelpunten of the players over all seasons since 1990/91, `/spelers/doelpunten/alle`: the
  * theme page of a season (see PlayerGoalsPage) with every card counting every match. The card
  * Doelpuntenmakers is the list of all seasons, with the years each player was with the club;
- * Matchwinnaars and Records stand under it. The side column has Hattricks en strafschoppen
- * and, only here, Doelpunten per land. A line under the key figures says
- * where they start and links to the season going on (see `latestSeasonLine`). A card without a
- * goal to show is left out. A value of `?competitie=` that is not known, or given twice, is the
- * page "niet gevonden".
+ * Matchwinnaars and Records van spelers stand under it. The side column has Meerdere
+ * doelpunten, Strafschopnemers and, only here, Doelpunten per land. A line under the key
+ * figures says where they start and links to the season going on (see `latestSeasonLine`). A
+ * card without a goal to show is left out. A value of `?competitie=` that is not known, or
+ * given twice, is the page "niet gevonden".
  */
 export async function AllPlayerGoalsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   return contentPage(await readAllPlayerGoalsPage(parseCompetition((await searchParams)[competitionParam])))
@@ -133,10 +133,10 @@ const readAllPlayerGoalsPage = cache(async (chosen: CompetitionChoice | undefine
   const basedOn = basedOnSentence(goals)
   const scorers = allTimeScorersOf(matches, competition, personSeasons)
   const records = playerRecordsOf(matches, competition, await readBirthDates(allPlayerGoalsPath))
-  const hattricks = hattricksOf(matches, competition)
+  const multipleGoals = multipleGoalsOf(matches, competition)
   const penalties = penaltiesOf(matches, competition)
   const winners = matchWinnersOf(matches, competition)
-  const reportHrefs = await readReportHrefs(allPlayerGoalsPath, records, [])
+  const reportHrefs = await readReportHrefs(allPlayerGoalsPath, records, multipleGoals.list)
   const coverage = { known: goals.known, played: goals.played }
   const goalsPerCountry = goalsByCountryOf(matches, competition, traits)
   const main = pageCards(
@@ -149,7 +149,7 @@ const readAllPlayerGoalsPage = cache(async (chosen: CompetitionChoice | undefine
       MatchWinnersCard({ allSeasons: true, competition, matches, reportHrefs, winners }),
     ),
     pageCard(
-      'records',
+      playerRecordsCard.id,
       'Records',
       Object.keys(records).length > 0
         ? PlayerRecordsCard({
@@ -170,19 +170,28 @@ const readAllPlayerGoalsPage = cache(async (chosen: CompetitionChoice | undefine
   )
   const side = pageCards(
     pageCard(
-      hattricksAndPenaltiesCard.id,
-      'Hattricks',
-      goals.goals > 0
-        ? AllTimeHattricksAndPenaltiesCard({
-            competition,
-            competitions,
-            goals,
-            hattricks,
-            matches,
-            penaltyScorers: penalties.top,
-            penaltyScorersTotal: penalties.all.length,
-          })
-        : null,
+      multipleGoalsCard.id,
+      multipleGoalsCard.name,
+      MultipleGoalsCard({
+        allSeasons: true,
+        competition,
+        coverage: goals,
+        list: multipleGoals.list,
+        matches,
+        reportHrefs,
+      }),
+    ),
+    pageCard(
+      penaltyTakersCard.id,
+      penaltyTakersCard.name,
+      PenaltyTakersCard({
+        allSeasons: true,
+        competition,
+        competitions,
+        goals,
+        matches,
+        places: penalties.all,
+      }),
     ),
     pageCard(
       'doelpunten-per-land',
@@ -215,7 +224,7 @@ const readAllPlayerGoalsPage = cache(async (chosen: CompetitionChoice | undefine
       side={
         side.length === 0
           ? undefined
-          : { cards: cardNodes(side), label: 'De hattricks en strafschoppen, en de doelpunten per land' }
+          : { cards: cardNodes(side), label: 'Meerdere doelpunten, de strafschopnemers en de doelpunten per land' }
       }
       theme="Doelpunten"
     />

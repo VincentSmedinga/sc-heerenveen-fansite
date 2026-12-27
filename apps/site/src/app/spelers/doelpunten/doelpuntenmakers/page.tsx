@@ -32,7 +32,7 @@ import { errorMetadata } from '#src/theme-data'
 // data itself.
 export const dynamic = 'force-dynamic'
 
-const title = 'Doelpuntenmakers sinds 1990/91'
+const title = 'Alle doelpuntenmakers sinds 1990/91'
 
 /**
  * What the page reads, or undefined when it can't be read (the error is logged): a page that
@@ -59,7 +59,7 @@ const loadScorers = cache(async () => {
 })
 
 /**
- * Doelpuntenmakers sinds 1990/91, `/spelers/doelpunten/doelpuntenmakers` (#2056): every
+ * Alle doelpuntenmakers sinds 1990/91, `/spelers/doelpunten/doelpuntenmakers` (#2056): every
  * goal scorer of all seasons in one table, a row per player, with the years each was with the
  * club. It counts what the card Doelpuntenmakers of all seasons counts, which leads here. A
  * value of `?competitie=` that is not known, or given twice, is the page "niet gevonden". It

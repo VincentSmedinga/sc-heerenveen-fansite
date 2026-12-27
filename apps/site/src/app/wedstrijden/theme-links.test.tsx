@@ -254,7 +254,7 @@ describe('the card "Wie scoorden?"', () => {
 
     expect(sideHeadingsOf(markup)).toEqual(['De nul gehouden', 'Strafschoppen', 'Wie scoorden?'])
     expect(textOf(card)).toBe(
-      `Wie scoorden?De doelpuntenmakers van 2025/26, met de hattricks en de strafschoppen.${name}`,
+      `Wie scoorden?De doelpuntenmakers van 2025/26, met wie twee keer of vaker in een wedstrijd scoorde en de strafschopnemers.${name}`,
     )
     expect(hrefsOf(card, name)).toEqual(['/spelers/doelpunten/2025-26#doelpuntenmakers'])
     expect(card).not.toMatch(/hf-heading-link|hf-card-shareable/)

@@ -85,7 +85,7 @@ describe('the page /spelers/doelpunten/strafschoppen', () => {
   it('has every player with a penalty, shared places as on the card, the sentence and the way back', async () => {
     const html = await render()
 
-    expect(html).toContain('<h1 class="hf-heading-1">Strafschoppen sinds 1990/91</h1>')
+    expect(html).toContain('<h1 class="hf-heading-1">Strafschopnemers sinds 1990/91</h1>')
     expect(html).toContain('7 spelers benutten een strafschop voor ons.')
     for (const name of names) {
       expect(html).toContain(name)
@@ -93,7 +93,7 @@ describe('the page /spelers/doelpunten/strafschoppen', () => {
     // Acker, Bakker and Dijk took two each, so they share the first row.
     expect(html.match(/<tr[ >]/g)).toHaveLength(3)
     expect(html).toContain('10 van de 10 doelpunten waren strafschoppen (100%)')
-    expect(html).toContain('href="/spelers/doelpunten/alle#hattricks-en-strafschoppen"')
+    expect(html).toContain('href="/spelers/doelpunten/alle#strafschopnemers"')
     expect(html).toContain('hf-page-toolbar')
   })
 
@@ -102,7 +102,7 @@ describe('the page /spelers/doelpunten/strafschoppen', () => {
 
     expect(html).toContain('1 speler benutte een strafschop voor ons.')
     expect(html).not.toContain('Acker')
-    expect(html).toContain('href="/spelers/doelpunten/alle?competitie=beker#hattricks-en-strafschoppen"')
+    expect(html).toContain('href="/spelers/doelpunten/alle?competitie=beker#strafschopnemers"')
   })
 
   it('keeps the sentence and the line of missing data of the card when nobody scored a penalty', async () => {
@@ -127,7 +127,7 @@ describe('the page /spelers/doelpunten/strafschoppen', () => {
   it('has a title of its own and the canonical link', async () => {
     const metadata = await generateMetadata()
 
-    expect(metadata.title).toBe('Strafschoppen sinds 1990/91')
+    expect(metadata.title).toBe('Strafschopnemers sinds 1990/91')
     expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/doelpunten/strafschoppen')
   })
 })

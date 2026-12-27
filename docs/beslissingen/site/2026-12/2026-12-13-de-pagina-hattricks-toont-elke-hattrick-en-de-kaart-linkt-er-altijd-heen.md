@@ -15,3 +15,4 @@
   - Het verborgen bijschrift noemt de competities en het eerste seizoen, en niet de volgorde: na sorteren klopt die niet meer.
 - **Later:** zie _Een lijstpagina heeft het adres van haar thema met één Nederlands woord, ook als ze alle seizoenen telt_ (13 december 2026, #2076): de pagina staat op `/spelers/doelpunten/hattricks`.
 - **Later:** zie _Hattricks, dubbelslagen en strafschoppen staan in één kaart_ (23 december 2026, #2485): de kaart Hattricks is het deel Hattricks van de kaart "Hattricks en strafschoppen".
+- **Later:** zie _Meerdere doelpunten en Strafschopnemers zijn twee kaarten_ (27 december 2026, `2026-12-27-meerdere-doelpunten-en-strafschopnemers-zijn-twee-kaarten.md`).

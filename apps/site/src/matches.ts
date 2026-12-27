@@ -1595,43 +1595,12 @@ export type AttendanceSlot<T extends AttendanceMatch = PublicMatch> = {
   match: T
 }
 
-/** A player who scored three or more goals in a match, or two, and how often it happened. */
-export type MultiGoalScorer = NameParts & {
-  /** The page of the player (see `goalHref`). */
-  href?: string | undefined
-  /** What tells the player from the others, as in `TopScorer`. */
-  id: string
-  player: string
-  /** The number of matches in which the player did it. */
-  times: number
-}
-
 /** The players who share a place in the list of scorers, with the goals each of them has. */
 export type ScorerPlace = {
   goals: number
   /** The players of the place, in the order of the list: the surname, then the given name. */
   players: [ScorerOfPlace, ...ScorerOfPlace[]]
   position: number
-}
-
-/** The goals that stand out, for the card Bijzondere doelpunten. */
-export type SpecialGoals = {
-  /** The players with two goals in a match, and not three, the most often first. */
-  doubles: MultiGoalScorer[]
-  /** The goals of sc Heerenveen in the counted matches, own goals of opponents included. */
-  goalsFor: number
-  /** The players with three or more goals in a match, the most often first. */
-  hattricks: MultiGoalScorer[]
-  /** The counted matches: played, and with their goals known. */
-  known: number
-  /** The own goals of players of ours, which are goals for the opponent. */
-  ownGoalsAgainst: number
-  /** The own goals of players of the opponent, which are goals for us. */
-  ownGoalsFor: number
-  /** The goals of sc Heerenveen from a penalty. */
-  penalties: number
-  /** The played matches of the choice, counted or not. */
-  played: number
 }
 
 /** A player of a place, with the goals per match and the matches scored in, when known. */
@@ -1735,74 +1704,6 @@ export function scorersByPlace(scorers: TopScorer[]): ScorerPlace[] {
  */
 export function scorerSortName(goal: ScorerGoal): string {
   return personNameParts(goal) === undefined ? textSortName(goal.player) : personSortName(goal)
-}
-
-/**
- * The goals that stand out in the played matches of the season whose goals are known (a match
- * with a score and no goals is left out), in the league and, for the choice `all`, the cup. A
- * match counts on its goals, so a goal in extra time counts, and a shoot-out has no goals at
- * all.
- *
- * A hattrick is three or more goals by one player in one match, a double (a "dubbelslag") is
- * exactly two. A player who scored a hattrick in a match is not also in the doubles of that
- * match, but another match can give him a double. A penalty counts as a goal of the player; an
- * own goal does not, for anybody. A goal without a minute (0) is still a goal. Players are told
- * apart as in `topScorersOf`: by person, else by player, else by Wikipedia page, else by name.
- *
- * The penalties are the goals of sc Heerenveen that came from a penalty, out of all the goals
- * of sc Heerenveen: the goals of the opponent are not counted, and neither are their penalties.
- * An own goal is counted on the side that profits, as `ours` says, so `ownGoalsFor` is the
- * number of times an opponent scored in his own goal and `ownGoalsAgainst` the number of times
- * a player of ours did.
- */
-export function specialGoalsOf(matches: PublicMatch[], choice: CompetitionChoice = 'all'): SpecialGoals {
-  const counted = matches.filter((match) => matchCountsFor(match, choice) && match.status === 'played')
-  const known = counted.filter(hasKnownGoals)
-  const goals = known.flatMap((match) => match.goals)
-  const hattricks = new Map<string, { row: MultiGoalScorer; sort: string }>()
-  const doubles = new Map<string, { row: MultiGoalScorer; sort: string }>()
-
-  for (const match of known) {
-    const perPlayer = new Map<string, { goals: number; scorer: ScorerGoal }>()
-
-    for (const goal of match.goals.filter((item) => item.ours && !item.ownGoal)) {
-      const before = perPlayer.get(keyOf(goal))
-
-      perPlayer.set(keyOf(goal), { goals: (before?.goals ?? 0) + 1, scorer: goal })
-    }
-
-    for (const [key, { goals: count, scorer }] of perPlayer) {
-      const target = count >= 3 ? hattricks : count === 2 ? doubles : undefined
-
-      const before = target?.get(key)
-
-      target?.set(key, {
-        row: { ...(before?.row ?? { id: key, ...scorerLine(scorer) }), times: (before?.row.times ?? 0) + 1 },
-        sort: before?.sort ?? scorerSortName(scorer),
-      })
-    }
-  }
-
-  const inOrder = (people: Map<string, { row: MultiGoalScorer; sort: string }>) =>
-    [...people.values()]
-      .sort(
-        (a, b) =>
-          b.row.times - a.row.times ||
-          a.sort.localeCompare(b.sort, 'nl') ||
-          (a.row.givenName ?? '').localeCompare(b.row.givenName ?? '', 'nl'),
-      )
-      .map(({ row }) => row)
-
-  return {
-    doubles: inOrder(doubles),
-    goalsFor: goals.filter((goal) => goal.ours).length,
-    hattricks: inOrder(hattricks),
-    known: known.length,
-    ownGoalsAgainst: goals.filter((goal) => !goal.ours && goal.ownGoal).length,
-    ownGoalsFor: goals.filter((goal) => goal.ours && goal.ownGoal).length,
-    penalties: goals.filter((goal) => goal.ours && goal.penalty).length,
-    played: counted.length,
-  }
 }
 
 function addToRow(row: FlowRow, result: MatchResult, pointsPerWin: PointsPerWin) {

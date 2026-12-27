@@ -23,8 +23,9 @@ import { cutTopPlaces } from './top-places'
 /**
  * The figures of the players over every season, for the theme pages Doelpunten (all seasons)
  * and Selecties of Spelers. The matches have the season, the day and the opponent, which the
- * hattricks need, and the goals. Nothing here lists matches, minutes, assists or cards per
- * player: we have line-ups for part of the seasons only (see `lineupLine`).
+ * the list of the matches with more goals needs, and the goals. Nothing here lists matches,
+ * minutes, assists or cards per player: we have line-ups for part of the seasons only (see
+ * `lineupLine`).
  */
 
 /** A match of any season with its goals, as `getAllTimeMatches` gives it. */
@@ -33,7 +34,7 @@ export type AllTimeMatch = Awaited<ReturnType<typeof listAllMatchGoals>>[number]
 /** How many places the card Doelpuntenmakers shows. The page of the whole list has them all. */
 export const scorersShown = 10
 
-/** How many places the short lists of the hattricks and the penalties have. */
+/** How many places the short lists of the penalties have. */
 export const shortListPlaces = 5
 
 /** A place of a list of scorers, with the years each player was with the club. */
@@ -165,8 +166,8 @@ export type CountPlace = {
   times: number
 }
 
-/** One hattrick: who scored it, how many goals, and in which match. */
-export type Hattrick = {
+/** A player who scored twice or more in one match: who, how many goals, and in which match. */
+export type MultipleGoals = {
   goals: number
   id: string
   match: ReturnType<typeof shootOutOf> & {
@@ -233,12 +234,27 @@ export function countRows(places: readonly CountPlace[]) {
 }
 
 /**
- * The hattricks of all time: three goals or more by one player in one match (an own goal is
- * nobody's goal, a penalty is). The top five of the players with the most of them,
- * and every hattrick, the newest first. A match whose goals we don't know counts for nothing.
+ * The line of the theme page Speeltijd under its key figures: the seasons whose line-ups we
+ * have, from the data, and that some of them cover part of the matches only.
  */
-export function hattricksOf(matches: readonly AllTimeMatch[], choice: CompetitionChoice) {
-  const all: Hattrick[] = []
+export function lineupLine(seasons: readonly string[], current: string): string {
+  const words = lineupStretches(seasons, current)
+
+  if (words.length === 0) {
+    return 'Opstellingen kennen we nog van geen enkel seizoen.'
+  }
+
+  return `Opstellingen kennen we ${listText(words)}. Van sommige seizoenen kennen we maar een deel van de wedstrijden.`
+}
+
+/**
+ * The times a player scored twice or more in one match (an own goal is nobody's goal, a penalty
+ * is, and the goals of a shoot-out are not in the goals of a match): every time, the most goals
+ * first and then the newest first, and the players with how often they did it, `all` of them in
+ * places. A match whose goals we don't know counts for nothing.
+ */
+export function multipleGoalsOf(matches: readonly AllTimeMatch[], choice: CompetitionChoice) {
+  const list: MultipleGoals[] = []
   const perPlayer = new Map<string, { goal: ScorerGoal; times: number }>()
 
   for (const match of counted(matches, choice)) {
@@ -251,11 +267,11 @@ export function hattricksOf(matches: readonly AllTimeMatch[], choice: Competitio
     }
 
     for (const [id, { count, goal }] of goals) {
-      if (count < 3) {
+      if (count < 2) {
         continue
       }
 
-      all.push({
+      list.push({
         goals: count,
         id,
         match: {
@@ -279,25 +295,12 @@ export function hattricksOf(matches: readonly AllTimeMatch[], choice: Competitio
     }
   }
 
-  return {
-    list: all.sort((a, b) => b.match.date.localeCompare(a.match.date) || a.id.localeCompare(b.id)),
-    top: topCountOf(perPlayer),
-    total: all.length,
-  }
-}
+  list.sort(
+    (a, b) =>
+      b.goals - a.goals || b.match.date.localeCompare(a.match.date) || a.sortName.localeCompare(b.sortName, 'nl'),
+  )
 
-/**
- * The line of the theme page Speeltijd under its key figures: the seasons whose line-ups we
- * have, from the data, and that some of them cover part of the matches only.
- */
-export function lineupLine(seasons: readonly string[], current: string): string {
-  const words = lineupStretches(seasons, current)
-
-  if (words.length === 0) {
-    return 'Opstellingen kennen we nog van geen enkel seizoen.'
-  }
-
-  return `Opstellingen kennen we ${listText(words)}. Van sommige seizoenen kennen we maar een deel van de wedstrijden.`
+  return { all: countPlaces(perPlayer, Number.POSITIVE_INFINITY), list }
 }
 
 /**
@@ -351,10 +354,9 @@ export const matchKey = (season: string, competition: string, round: string) => 
 /** One record: the figure, and everyone who shares it. */
 export type PlayerRecord = { entries: [RecordEntry, ...RecordEntry[]]; value: number }
 
-/** The five records of the players, each of them missing when the data has nothing for it. */
+/** The four records of the players, each of them missing when the data has nothing for it. */
 export type PlayerRecords = {
   fastest?: PlayerRecord
-  mostInMatch?: PlayerRecord
   mostInSeason?: PlayerRecord
   oldest?: PlayerRecord
   youngest?: PlayerRecord
@@ -481,7 +483,6 @@ export function playerRecordsOf(
     }
   }
 
-  const inMatch: { entry: RecordEntry; score: number }[] = []
   const youngOld: { entry: RecordEntry; score: number }[] = []
   const quick: { entry: RecordEntry; score: number }[] = []
 
@@ -493,13 +494,8 @@ export function playerRecordsOf(
       round: match.round,
       season: match.season,
     }
-    const perPlayer = new Map<string, { count: number; goal: ScorerGoal }>()
-
     for (const goal of match.goals.filter((item) => item.ours && !item.ownGoal)) {
       const key = keyOf(goal)
-
-      perPlayer.set(key, { count: (perPlayer.get(key)?.count ?? 0) + 1, goal })
-
       const entry = (extra: Partial<RecordEntry>): RecordEntry => ({
         id: key,
         match: where,
@@ -520,13 +516,8 @@ export function playerRecordsOf(
         youngOld.push({ entry: entry({ age }), score: dayNumber(match.matchDate) - dayNumber(born) })
       }
     }
-
-    for (const [key, { count, goal }] of perPlayer) {
-      inMatch.push({ entry: { id: key, match: where, scorer: scorerLine(goal), season: match.season }, score: count })
-    }
   }
 
-  const most = bestOf(inMatch, 'high')
   const fastest = bestOf(quick, 'low')
   const youngest = bestOf(youngOld, 'low')
   const oldest = bestOf(youngOld, 'high')
@@ -550,10 +541,8 @@ export function playerRecordsOf(
     return head === undefined ? undefined : { entries: [head, ...rest], value: record.value }
   }
 
-  const mostRecord = once(most)
   const fastestRecord = once(fastest)
 
-  if (mostRecord !== undefined) records.mostInMatch = mostRecord
   if (fastestRecord !== undefined) records.fastest = fastestRecord
 
   // The youngest and the oldest are told in years and days, so the value is the first entry's.

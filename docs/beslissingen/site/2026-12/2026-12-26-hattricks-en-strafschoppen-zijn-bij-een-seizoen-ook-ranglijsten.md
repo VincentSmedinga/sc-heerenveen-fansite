@@ -15,3 +15,4 @@
     Zie _`ShowAll` kan een zin tonen zolang hij dicht is_ in `designsysteem/`.
   - Dubbelslagen kregen de kolom `doubles`, met twee ballen getekend zoals de drie van `hattricks`.
     Alternatief was het icoon van de doelpunten, maar de kolom telt geen doelpunten.
+- **Later:** zie _Meerdere doelpunten en Strafschopnemers zijn twee kaarten_ (27 december 2026, `2026-12-27-meerdere-doelpunten-en-strafschopnemers-zijn-twee-kaarten.md`).

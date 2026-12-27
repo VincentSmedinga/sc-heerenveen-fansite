@@ -67,7 +67,6 @@ describe('PlayerRecordsCard', () => {
   })
   const records: PlayerRecords = {
     fastest: { entries: [entry('a', 'Speler', match('2', '1994-03-12', 'Testclub'))], value: 1 },
-    mostInMatch: { entries: [entry('a', 'Speler', match('1', '1993-08-15', 'Proefclub'))], value: 1 },
     mostInSeason: { entries: [entry('b', 'Veld')], value: 31 },
     youngest: {
       entries: [{ ...entry('a', 'Speler', match('1', '1993-08-15', 'Proefclub')), age: { days: 1, years: 16 } }],
@@ -89,7 +88,6 @@ describe('PlayerRecordsCard', () => {
   it('shows each figure with its word, a season record with its season and a match with its day', () => {
     expect(definitions.map(text)).toEqual([
       '31 doelpuntenTest Veld Doelpunten van seizoen 1999/00',
-      '1 doelpuntTest Speler tegen Proefclub, 15 aug 1993',
       '16 jaar en 1 dagTest Speler tegen Proefclub, 15 aug 1993',
       '1’minuut 1 Test Speler tegen Testclub, 12 mrt 1994',
     ])
@@ -103,7 +101,6 @@ describe('PlayerRecordsCard', () => {
 
     expect(links).toEqual([
       ['Doelpunten van seizoen 1999/00', '/spelers/doelpunten/1999-00'],
-      ['tegen Proefclub, 15 aug 1993', '/wedstrijden/x'],
       ['tegen Proefclub, 15 aug 1993', '/wedstrijden/x'],
     ])
   })

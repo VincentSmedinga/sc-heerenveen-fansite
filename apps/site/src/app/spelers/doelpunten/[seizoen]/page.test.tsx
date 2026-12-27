@@ -131,39 +131,41 @@ describe('the page /spelers/doelpunten/2025-26', () => {
     expect(await render()).not.toContain('Sinds')
   })
 
-  it('asks for the data of the season, and has the cards of a season: Doelpuntenmakers, Records, Hattricks en strafschoppen', async () => {
+  it('asks for the data of the season, and has the cards of a season: Doelpuntenmakers, Records van spelers, Meerdere doelpunten, Strafschopnemers', async () => {
     const html = await render()
 
     expect(getMatchData).toHaveBeenCalledExactlyOnceWith('2025/26')
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
       'doelpuntenmakers',
       'matchwinnaars',
-      'records',
-      'hattricks-en-strafschoppen',
+      'records-van-spelers',
+      'meerdere-doelpunten',
+      'strafschopnemers',
     ])
     expect(html).toMatch(/<option value="2025-26" selected="">/)
   })
 
-  it('leaves out the parts without a hattrick or double, and counts the hattrick of a player', async () => {
+  it('has the card Meerdere doelpunten only with such a time', async () => {
     const hattrick = {
       ...earlier,
       matches: [{ ...earlier.matches[0]!, goals: [goal('Speler A', 1), goal('Speler A', 1), goal('Speler A', 1)] }],
     }
 
-    expect(cardOf(await render(), 'hattricks-en-strafschoppen')).toContain('Dubbelslagen 1 dubbelslag De spelers')
+    expect(cardOf(await render(), 'meerdere-doelpunten')).toContain('2 doelpunten')
 
     vi.mocked(getMatchData).mockResolvedValue({
       ...earlier,
       matches: [{ ...earlier.matches[0]!, goals: [goal('Speler A', 1), goal('Speler B', 2)] }],
     })
 
-    expect(cardOf(await render(), 'hattricks-en-strafschoppen')).toContain(
-      'Hattricks en strafschoppen Strafschoppen 0 van',
-    )
+    const without = await render()
+
+    expect(without).not.toContain('id="meerdere-doelpunten"')
+    expect(cardOf(without, 'strafschopnemers')).toContain('Strafschopnemers 0 van')
 
     vi.mocked(getMatchData).mockResolvedValue(hattrick)
 
-    expect(cardOf(await render(), 'hattricks-en-strafschoppen')).toContain('Hattricks 1 hattrick De spelers')
+    expect(cardOf(await render(), 'meerdere-doelpunten')).toContain('3 doelpunten')
   })
 
   it('puts the season of a season that is over on the cards, and leaves out Per linie and Doelpunten per land', async () => {
@@ -179,7 +181,7 @@ describe('the page /spelers/doelpunten/2025-26', () => {
   it('names the theme and the season in the title, and has the address of the season as the canonical one', async () => {
     const metadata = await generateMetadata({ params: Promise.resolve({ seizoen: '2025-26' }) })
 
-    expect(metadata.title).toBe('Doelpunten 2025/26')
+    expect(metadata.title).toBe('Doelpuntenmakers 2025/26')
     expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/doelpunten/2025-26')
     expect(metadata.description).toContain('in 2025/26')
     expect(metadata.description!.length).toBeLessThanOrEqual(160)
@@ -224,7 +226,7 @@ describe('the bar "Op deze pagina:" of another season', () => {
   it('follows the cards of the season', async () => {
     const bar = await Shortcuts({ params: Promise.resolve({ seizoen: '2025-26' }), searchParams: Promise.resolve({}) })
 
-    expect(expectShortcuts(bar, await render())).toBe(4)
+    expect(expectShortcuts(bar, await render())).toBe(5)
   })
 
   it('counts the cards of the chosen competition', async () => {
@@ -233,6 +235,6 @@ describe('the bar "Op deze pagina:" of another season', () => {
       searchParams: Promise.resolve({ competitie: 'beker' }),
     })
 
-    expect(expectShortcuts(bar, await render({ competitie: 'beker' }))).toBe(4)
+    expect(expectShortcuts(bar, await render({ competitie: 'beker' }))).toBe(5)
   })
 })

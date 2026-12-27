@@ -91,8 +91,8 @@ export const playerGoalsPath = `${playersPath}/doelpunten`
 /** The address of the list page of every goal scorer of all seasons, under Doelpunten. */
 export const allScorersPath = `${playerGoalsPath}/doelpuntenmakers`
 
-/** The address of the list page of every hattrick of all seasons, under Doelpunten. */
-export const allHattricksPath = `${playerGoalsPath}/hattricks`
+/** The list page of every time a player scored twice or more in a match, under Doelpunten. */
+export const allMultipleGoalsPath = `${playerGoalsPath}/meerdere-doelpunten`
 
 /** The list page of every player who scored a penalty for us (#2646). */
 export const allPenaltyScorersPath = `${playerGoalsPath}/strafschoppen`
