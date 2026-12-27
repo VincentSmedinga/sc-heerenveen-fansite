@@ -56,7 +56,14 @@ describe('PlayerRecordsCard', () => {
   const match = (round: string, date: string, opponent: string) => ({
     competition: 'Eredivisie',
     date,
+    extraTime: false,
+    goalsAgainst: 1,
+    goalsFor: 3,
+    home: false,
+    neutral: false,
     opponent,
+    penaltiesAgainst: null,
+    penaltiesFor: null,
     round,
     season: '1993/94',
   })
@@ -89,9 +96,9 @@ describe('PlayerRecordsCard', () => {
 
   it('shows each figure with its word, a season record with its season and a match with its day', () => {
     expect(definitions.map(text)).toEqual([
-      '31 doelpuntenTest Veld Doelpunten van seizoen 1999/00',
-      '16 jaar en 1 dagTest Speler tegen Proefclub, 15 aug 1993',
-      '1’minuut 1 Test Speler tegen Testclub, 12 mrt 1994',
+      '31 doelpuntenTest VeldDoelpunten van seizoen 1999/00',
+      '16 jaar en 1 dagTest SpelerProefclub uit 1–3, 1 tegen 3, gewonnen15 aug 1993',
+      '1’minuut 1 Test SpelerTestclub uit 1–3, 1 tegen 3, gewonnen12 mrt 1994',
     ])
   })
 
@@ -103,7 +110,7 @@ describe('PlayerRecordsCard', () => {
 
     expect(links).toEqual([
       ['Doelpunten van seizoen 1999/00', '/spelers/doelpunten/1999-00'],
-      ['tegen Proefclub, 15 aug 1993', '/wedstrijden/x'],
+      ['Proefclub uit 1–3, 1 tegen 3, gewonnen', '/wedstrijden/x'],
       ['Naar de records van wedstrijden', '/wedstrijden/records?competitie=eredivisie#uitschieters'],
     ])
   })

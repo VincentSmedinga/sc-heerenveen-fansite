@@ -4,28 +4,34 @@
  * also the first, so a list shows where it starts, and the last row has no space under it,
  * because the card around the list pads there. The line takes the colour of the lines of a
  * card, and outside a card the default border colour. The one first row without a line is in
- * the tinted block under a top scorer: the block shows where that list starts. The records of a
- * RecordList have lines between two of them only.
+ * the tinted block under a top scorer: the block shows where that list starts. The holders of a
+ * record have lines between two of them only.
  *
- * There are two sizes. Matches, news items, discussions and records are roomy: the medium step.
- * All other rows are dense: the small step. A new list with lines adds its row to one of them
- * here, and to the test in row-lines-css.test.ts.
+ * There are two sizes. Matches, news items and discussions are roomy: the medium step.
+ * A pair of a list in parts has a step between the two above its term, and the medium one
+ * under its description. All other rows are dense: the small step. A new list with lines adds
+ * its row to one of them here, and to the test in row-lines-css.test.ts.
  */
 
 @layer hf.components {
   /* Roomy. A match, a news item or a discussion also has this space outside a list. */
   .hf-match,
   .hf-news-item,
-  .hf-discussion-item,
-  .hf-record-list > div {
+  .hf-discussion-item {
     padding-block: var(--hf-space-m);
+  }
+
+  /* A pair that is a part of its card. */
+  .hf-description-list-sections > div {
+    padding-block: calc(var(--hf-space-s) + var(--hf-space-xs)) var(--hf-space-m);
   }
 
   /* Dense. A short line also has this space outside a list. */
   .hf-short-line,
   .hf-prediction-list-item,
   .hf-figure-list-item,
-  .hf-description-list-stacked > div,
+  .hf-description-list-aligned > div,
+  .hf-description-list-holders > li,
   .hf-match-event,
   .hf-on-this-day-match,
   .hf-round-results-match,
@@ -41,13 +47,14 @@
   li > :is(.hf-match, .hf-news-item, .hf-discussion-item, .hf-short-line),
   .hf-prediction-list-item,
   .hf-figure-list-item,
-  .hf-description-list-stacked > div,
+  .hf-description-list-sections > div,
+  .hf-description-list-aligned > div,
+  .hf-description-list-holders > li,
   .hf-match-event,
   .hf-on-this-day-match,
   .hf-round-results-match,
   .hf-match-pitch-roster-list > li,
-  .hf-list-lines > li,
-  .hf-record-list > div {
+  .hf-list-lines > li {
     border-block-start: 1px solid var(--hf-card-line, var(--hf-colour-border-default));
   }
 
@@ -61,8 +68,8 @@
     padding-block-start: 0;
   }
 
-  /* Records have a line between two of them only. */
-  .hf-record-list > div:first-child {
+  /* The holders of a record have a line between two of them only. */
+  .hf-description-list-holders > li:first-child {
     border-block-start-width: 0;
     padding-block-start: 0;
   }
@@ -70,13 +77,14 @@
   li:last-child > :is(.hf-match, .hf-news-item, .hf-discussion-item, .hf-short-line),
   .hf-prediction-list-item:last-child,
   .hf-figure-list-item:last-child,
-  .hf-description-list-stacked > div:last-child,
+  .hf-description-list-sections > div:last-child,
+  .hf-description-list-aligned > div:last-child,
+  .hf-description-list-holders > li:last-child,
   .hf-match-event:last-child,
   .hf-on-this-day-match:last-child,
   .hf-round-results-match:last-child,
   .hf-match-pitch-roster-list > li:last-child,
-  .hf-list-lines > li:last-child,
-  .hf-record-list > div:last-child {
+  .hf-list-lines > li:last-child {
     padding-block-end: 0;
   }
 }

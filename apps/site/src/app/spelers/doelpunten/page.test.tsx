@@ -458,9 +458,9 @@ describe('the cards Records van spelers, Meerdere doelpunten and Strafschopnemer
 
     expect(card).toContain('Snelste doelpunt 3’ minuut 3 Speler B')
     expect(card).not.toContain('Meeste doelpunten in één')
-    // The line of a record names the opponent and the day, and no score.
-    expect(card).toContain('tegen Oud Resultaat, ')
-    expect(card).not.toContain('3–0')
+    // The line of a record is the short match, with the result, and the day after it.
+    expect(card).toMatch(/Oud Resultaat (thuis|uit) \d+–\d+/)
+    expect(card).not.toContain('tegen Oud Resultaat')
   })
 
   it('has no Records van spelers when a goal without a minute leaves no record', async () => {

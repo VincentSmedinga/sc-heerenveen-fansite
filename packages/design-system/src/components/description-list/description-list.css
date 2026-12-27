@@ -35,12 +35,7 @@
     grid-template-columns: repeat(auto-fit, minmax(min(6rem, 100%), 1fr));
   }
 
-  /* Long values, such as a day with a match: two columns only where there is room. */
-  .hf-description-list-long {
-    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
-  }
-
-  /* One pair on each row. row-lines.css draws the lines between the pairs. */
+  /* One pair on each row. row-lines.css draws the lines above the pairs. */
   .hf-description-list-stacked {
     gap: 0;
     grid-template-columns: minmax(0, 1fr);
@@ -68,6 +63,34 @@
     text-align: end;
   }
 
+  /*
+   * Each pair a part of its own: the term in small capitals in the colour of the numbers of a
+   * list, over its description. In a card the list takes the whole width of the card, so the
+   * line above each pair reaches both edges, and each pair has the padding of the card back.
+   */
+  .hf-card > .hf-description-list-sections {
+    margin-inline: calc(-1 * var(--hf-card-padding-inline));
+  }
+
+  .hf-description-list-sections > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--hf-space-xs);
+  }
+
+  .hf-card > .hf-description-list-sections > div {
+    padding-inline: var(--hf-card-padding-inline);
+  }
+
+  .hf-description-list-sections > div > dt {
+    color: var(--hf-colour-marker-text);
+    font-size: var(--hf-term-capitals-font-size);
+    hyphens: auto;
+    letter-spacing: var(--hf-term-capitals-letter-spacing);
+    overflow-wrap: break-word;
+    text-transform: uppercase;
+  }
+
   /* A description that says there is nothing to show, such as "Nog geen", is quiet. */
   .hf-description-list-empty {
     color: var(--hf-colour-text-secondary);
@@ -84,6 +107,48 @@
 
   .hf-description-list dd > .hf-match {
     padding-block: var(--hf-space-xs) 0;
+  }
+
+  /*
+   * A record: the figure with its word beside it, and directly under them those who hold it,
+   * in the size of running text. What says when is a step smaller.
+   */
+  .hf-description-list dd:has(> .hf-description-list-holders) {
+    font-size: var(--hf-body-font-size);
+  }
+
+  .hf-description-list-figure {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--hf-space-s);
+    padding-block-end: var(--hf-space-xs);
+  }
+
+  .hf-description-list-figure-number {
+    color: var(--hf-colour-text-heading);
+    font-family: var(--hf-font-family-text);
+    font-size: var(--hf-figure-large-font-size);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--hf-figure-font-weight);
+    line-height: 1.2;
+  }
+
+  .hf-description-list-holders {
+    list-style: none;
+    margin: 0;
+    overflow-wrap: break-word;
+    padding: 0;
+  }
+
+  /* In a flex row a long word only gets narrower with `anywhere`, so it stays in the card. */
+  .hf-description-list-holder-detail {
+    color: var(--hf-colour-text-secondary);
+    column-gap: var(--hf-space-s);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--hf-meta-font-size);
+    overflow-wrap: anywhere;
   }
 }
 
