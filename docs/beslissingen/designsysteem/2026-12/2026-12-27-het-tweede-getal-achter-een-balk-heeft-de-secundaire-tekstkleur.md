@@ -6,3 +6,4 @@
   De tekst voor een schermlezer verandert niet.
 - **Waarom:** het aantal van de speler valt dan als eerste op.
 - **Alternatieven:** ook "van y" in de grote cijfers dempen; de staalkleur van genummerde lijsten, die er in licht blauwer uitziet en in donker gelijk is.
+- **Later:** zie _Achter een balk staat het totaal als "3/36", zonder spaties_ (27 december 2026, #2795): er staan geen spaties meer om de streep.

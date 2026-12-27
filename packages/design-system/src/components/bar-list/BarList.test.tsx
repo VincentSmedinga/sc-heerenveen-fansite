@@ -157,7 +157,7 @@ describe('BarList with totals', () => {
     const { container } = render(<BarList rows={rows} />)
     const [first, second] = [...container.querySelectorAll('.hf-bar-list-value')]
 
-    expect(first?.querySelector('.hf-bar-list-total')?.textContent).toBe('/\u00a038')
+    expect(first?.querySelector('.hf-bar-list-total')?.textContent).toBe('/38')
     expect(first?.querySelectorAll('[aria-hidden="true"]')).toHaveLength(2)
     expect(first?.querySelector('.hf-visually-hidden')?.textContent).toBe('16 doelpunten in 38 wedstrijden')
     // A row without a total shows its number alone, to a screen reader too.
@@ -285,11 +285,12 @@ describe('BarList with a track that has parts', () => {
     const [first, second] = rows(container)
 
     expect(parts(first!)).toEqual([
-      ['hf-bar-list-known', '28'],
+      ['hf-bar-list-fill hf-chart-tone-plain', '3'],
+      ['hf-bar-list-known', '25'],
       ['hf-bar-list-unknown', '8'],
     ])
     expect(parts(second!)).toEqual([
-      ['hf-bar-list-known', '19'],
+      ['hf-bar-list-fill hf-chart-tone-plain', '19'],
       ['hf-bar-list-to-play', '18'],
     ])
   })
@@ -302,14 +303,25 @@ describe('BarList with a track that has parts', () => {
 
     expect([first, second]).toEqual(['100', '92.5'])
     // The number behind the bar is what was played, not the length of the track.
-    expect(container.querySelectorAll('.hf-bar-list-total')[1]?.textContent).toBe('/\u00a019')
+    expect(container.querySelectorAll('.hf-bar-list-total')[1]?.textContent).toBe('/19')
+  })
+
+  it('leaves out a fill of nought, and has no second fill beside the parts', () => {
+    const { container } = render(<BarList rows={[season(0, 4, 4, 2), season(1, 4, 0, 0)]} />)
+    const [first, second] = rows(container)
+
+    expect(parts(first!)).toEqual([
+      ['hf-bar-list-unknown', '4'],
+      ['hf-bar-list-to-play', '2'],
+    ])
+    expect(second!.querySelectorAll('.hf-bar-list-fill')).toHaveLength(1)
   })
 
   it('never lets the matches without a line-up cover one he played', () => {
     const { container } = render(<BarList rows={[season(5, 6, 3, 0)]} />)
 
     expect(parts(rows(container)[0]!)).toEqual([
-      ['hf-bar-list-known', '5'],
+      ['hf-bar-list-fill hf-chart-tone-plain', '5'],
       ['hf-bar-list-unknown', '1'],
     ])
   })

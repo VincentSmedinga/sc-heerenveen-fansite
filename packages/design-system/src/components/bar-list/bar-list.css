@@ -5,6 +5,7 @@
  * chart.css) on a track that is a tint of the card, and it reaches 3:1 on the card in
  * light and in dark. A row can be marked. With
  * little room, as with large text on a phone, the bar goes below the name and the number.
+ * A track can have parts, such as the matches of a season, each rounded at its end.
  */
 
 @layer hf.components {
@@ -83,8 +84,9 @@
   }
 
   /*
-   * With a total after the number (16 / 38), the number and the total each have the width of
-   * the longest one and stand against its end, so both line up from row to row.
+   * With a total after the number (16/38), the number stands against the end of a box as wide
+   * as the longest one and the total follows it at the start of its own, so the numbers, the
+   * slashes and the totals line up from row to row.
    */
   .hf-bar-list-totals .hf-bar-list-row {
     grid-template-columns: 4.5em minmax(0, 1fr) auto;
@@ -107,9 +109,8 @@
   .hf-bar-list-total {
     display: inline-block;
     font-weight: var(--hf-body-font-weight);
-    margin-inline-start: 0.5ch;
-    min-inline-size: calc((var(--hf-bar-list-total-digits, 2) + 2) * 1ch);
-    text-align: end;
+    min-inline-size: calc((var(--hf-bar-list-total-digits, 2) + 1) * 1ch);
+    text-align: start;
   }
 
   /*
@@ -166,10 +167,12 @@
   }
 
   /*
-   * A track with parts is a row of them, each as long as its count: the grey of the matches
-   * that were played, then a line on the floor for those without a line-up, in the grey of
-   * Geen opstelling of the card Basis of bank, then an open outline for those still to play.
-   * The two differ from the grey and from each other by their shape.
+   * A track with parts is a row of them, each as long as its count: the green of the number,
+   * the grey of the other matches that were played, a darker grey for those without a
+   * line-up, and an outline for those still to play. Every part is rounded at its end and
+   * lies over the next one: the next part starts a corner earlier and a mask cuts it around
+   * that rounded end. So the tints never lie on each other, and there is no gap. A part that
+   * occurs shows at least 4px.
    */
   .hf-bar-list-whole.hf-bar-list-segments {
     background-color: transparent;
@@ -177,19 +180,40 @@
   }
 
   .hf-bar-list-segments > span {
+    border-radius: 0 var(--hf-radius-bar) var(--hf-radius-bar) 0;
     box-sizing: border-box;
     flex-basis: 0;
-    min-inline-size: 0;
+    inline-size: auto;
+    min-inline-size: 4px;
   }
 
   .hf-bar-list-segments > :first-child {
-    border-end-start-radius: inherit;
-    border-start-start-radius: inherit;
+    border-radius: var(--hf-radius-bar);
   }
 
-  .hf-bar-list-segments > :last-child {
-    border-end-end-radius: inherit;
-    border-start-end-radius: inherit;
+  /*
+   * The corner it starts earlier is in its flex basis and off again in its margin, so the
+   * lengths stay true to the counts. The mask has the two corners outside the round end of
+   * the part before it, and all that follows.
+   */
+  .hf-bar-list-segments > span + span {
+    flex-basis: var(--hf-radius-bar);
+    margin-inline-start: calc(-1 * var(--hf-radius-bar));
+    mask:
+      radial-gradient(circle at 0 100%, #0000 calc(var(--hf-radius-bar) - 0.5px), #000 var(--hf-radius-bar)) 0 0 /
+        var(--hf-radius-bar) var(--hf-radius-bar) no-repeat,
+      radial-gradient(circle at 0 0, #0000 calc(var(--hf-radius-bar) - 0.5px), #000 var(--hf-radius-bar)) 0 100% /
+        var(--hf-radius-bar) var(--hf-radius-bar) no-repeat,
+      linear-gradient(#000 0 0) 100% 0 / calc(100% - var(--hf-radius-bar)) 100% no-repeat;
+    min-inline-size: calc(4px + var(--hf-radius-bar));
+  }
+
+  /* The green lies on the grey of the track, as in a track without parts. */
+  .hf-bar-list-segments > .hf-bar-list-fill {
+    background-color: var(--hf-colour-background-bar-track);
+    background-image: linear-gradient(
+      color-mix(in srgb, var(--hf-chart-colour) var(--hf-chart-strength), transparent) 0 0
+    );
   }
 
   .hf-bar-list-known {
@@ -197,11 +221,16 @@
   }
 
   .hf-bar-list-unknown {
-    border-block-end: 2px solid var(--hf-colour-chart-unknown);
+    background-color: var(--hf-colour-background-bar-unknown);
   }
 
   .hf-bar-list-to-play {
-    border: 1px solid var(--hf-colour-chart-unknown);
+    border: 1px solid var(--hf-colour-background-bar-unknown);
+  }
+
+  /* In a track the outline is open towards the part before it. */
+  .hf-bar-list-segments > .hf-bar-list-to-play {
+    border-inline-start: 0;
   }
 
   .hf-bar-list-legend {
@@ -219,6 +248,7 @@
 
   .hf-bar-list-swatch {
     block-size: 0.75rem;
+    border-radius: var(--hf-radius-bar);
     box-sizing: border-box;
     flex: none;
     inline-size: 0.75rem;
@@ -227,7 +257,8 @@
   /* On the band the green only reaches 3:1 against a track in the colour of the card. */
   .hf-bar-list-highlight .hf-bar-list-track:not(.hf-bar-list-parts),
   .hf-bar-list-highlight .hf-bar-list-whole:not(.hf-bar-list-segments),
-  .hf-bar-list-highlight .hf-bar-list-known {
+  .hf-bar-list-highlight .hf-bar-list-known,
+  .hf-bar-list-highlight .hf-bar-list-segments > .hf-bar-list-fill {
     background-color: var(--hf-colour-background-surface);
   }
 
@@ -283,17 +314,24 @@
 
   /* In forced colours a background colour is replaced, unless it is a system colour. */
   @media (forced-colors: active) {
-    .hf-bar-list-fill {
+    .hf-bar-list-fill,
+    .hf-bar-list-segments > .hf-bar-list-fill {
       background-color: CanvasText;
+      background-image: none;
     }
 
-    /* The parts of a track keep their shapes, in the colours of the system. */
+    /*
+     * The parts of a track keep their shapes, in the colours of the system. Matches without a
+     * line-up are a line on the floor here: a filled part would get the colour of the played
+     * one, and a season would seem fully played.
+     */
     .hf-bar-list-known {
       background-color: GrayText;
     }
 
     .hf-bar-list-unknown {
-      border-block-end-color: GrayText;
+      background-color: transparent;
+      border-block-end: 2px solid GrayText;
     }
 
     .hf-bar-list-to-play {
