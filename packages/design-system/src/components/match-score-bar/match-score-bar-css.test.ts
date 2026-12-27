@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { scoreSizes } from './score-bar'
+
 const css = readFileSync(join(import.meta.dirname, 'match-score-bar.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
 
 describe('match-score-bar.css', () => {
@@ -59,6 +61,22 @@ const scoreQueries = (part: string) =>
     selector: selector!.replaceAll(/\s+/gu, ' '),
   }))
 
+describe('match-score-bar.css and score-bar.ts', () => {
+  it('hides each size of score below its own limit, and a roomy one below its wider limit', () => {
+    const limits = scoreQueries(css.slice(0, css.indexOf('@layer hf.print'))).map(({ rem, selector }) => [
+      Number(rem),
+      selector.includes('score-roomy'),
+    ])
+
+    expect(limits).toEqual(
+      Object.values(scoreSizes).flatMap(({ limit, roomyLimit }) => [
+        [limit, false],
+        [roomyLimit, true],
+      ]),
+    )
+  })
+})
+
 describe('match-score-bar.css on paper in Firefox', () => {
   const start = css.indexOf('@layer hf.print')
   const screen = css.slice(0, start)
@@ -81,7 +99,7 @@ describe('match-score-bar.css on paper in Firefox', () => {
   it('hides a score on the same widths as the screen, by not painting it', () => {
     const onScreen = scoreQueries(screen)
 
-    expect(onScreen.map(({ rem }) => rem)).toEqual(['1.8', '2.35', '2.9'])
+    expect(onScreen.map(({ rem }) => rem)).toEqual(['1.6', '1.8', '2.15', '2.35', '2.7', '2.9'])
     expect(scoreQueries(paper)).toEqual(onScreen.map((query) => ({ ...query, declaration: 'visibility: hidden' })))
   })
 

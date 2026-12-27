@@ -190,9 +190,19 @@ describe('MatchScoreBar', () => {
     ])
     expect(scores.map((score) => score.className)).toEqual([
       'hf-match-score-bar-score',
-      'hf-match-score-bar-score hf-match-score-bar-score-wide',
+      'hf-match-score-bar-score hf-match-score-bar-score-wide hf-match-score-bar-score-roomy',
       'hf-match-score-bar-score hf-match-score-bar-score-wide',
     ])
+  })
+
+  it('gives the class of a roomy score to the later of two halves of equal length', () => {
+    const { container } = render(<Bar goals={[goal(46, true)]} headingLevel={2} />)
+
+    expect(
+      [...container.querySelectorAll('.hf-match-score-bar-score')].map((score) =>
+        score.classList.contains('hf-match-score-bar-score-roomy'),
+      ),
+    ).toEqual([false, true])
   })
 
   it('runs to 120 minutes with a dashed line where extra time begins', () => {
