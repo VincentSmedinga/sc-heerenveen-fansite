@@ -30,3 +30,6 @@
   Een formatie met hoogstens drie spelers in een rij breekt bij dezelfde grens als een met vier.
   Een veld van 15 rem of meer breekt niet, ook niet met zes of zeven in een rij, omdat het veld bij gewone tekst niet mag veranderen.
 - **Alternatieven:** de rondjes niet laten meegroeien (dan groeit het rugnummer niet, en bij 5 of meer in een rij blijft er overlap); het veld opzij laten schuiven (op een telefoon zie je dan ongeveer de helft, of minder); bij grote tekst een lijst in plaats van het veld (die lijst heeft dan ook alle merken nodig); met een script meten; alleen meer ruimte tussen de rijen, zonder streep; geen streep onder de doelman.
+- **Later:** zie _Op het veld bepalen de namen hoeveel spelers naast elkaar staan_ (27 december 2026, #2765): de vaste regels van twee zijn vervallen.
+  Een linie loopt door als de namen niet passen.
+  De korte streep staat er nog, op een veld onder dezelfde grens.

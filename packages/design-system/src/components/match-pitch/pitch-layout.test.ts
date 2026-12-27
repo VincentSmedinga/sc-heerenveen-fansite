@@ -4,6 +4,7 @@ import {
   hasFiveInARow,
   isCrowdedFormation,
   isPackedFormation,
+  lineBreakOrder,
   lineUpSize,
   loweredSpots,
   parseFormation,
@@ -45,9 +46,21 @@ const lyingTracks = (spot: PitchSpot) => {
 /** Whether two stretches of a line have a part in common. */
 const share = (a: { from: number; to: number }, b: { from: number; to: number }) => a.from < b.to && b.from < a.to
 
-/** The players of each track of the upright grid. */
+/** The players of each line of the formation on the upright pitch. */
 const rowsOf = (spots: readonly PitchSpot[]) =>
-  [...new Set(spots.map((spot) => spot.portrait.row))].map((row) => spots.filter((spot) => spot.portrait.row === row))
+  [...new Set(spots.map((spot) => spot.portrait.line))].map((line) =>
+    spots.filter((spot) => spot.portrait.line === line),
+  )
+
+/** The players in the order in which they stand on the screen, per line, from the top. */
+const linesOf = (formation: string, ours: boolean) =>
+  rowsOf(spotsOf(formation, ours))
+    .toSorted((a, b) => a[0]!.portrait.line - b[0]!.portrait.line)
+    .map((row) =>
+      row
+        .toSorted((a, b) => a.portrait.order - b.portrait.order)
+        .map((spot) => spotsOf(formation, ours).findIndex((other) => other.portrait.order === spot.portrait.order)),
+    )
 
 describe('parseFormation', () => {
   it('reads the rows of a formation', () => {
@@ -91,26 +104,44 @@ describe('pitchLayout', () => {
     expect(pitchLayout('4-4-2', 12, true)).toBeNull()
   })
 
-  it('puts the goalkeeper first, then the rows of the formation, each a track further up', () => {
+  it('puts the goalkeeper first, and each line of the formation on a line of the screen', () => {
     const spots = spotsOf('4-3-3', true)
 
     expect(spots).toHaveLength(lineUpSize)
-    // sc Heerenveen is at the bottom: the first track is the room under the halfway line, the
-    // attack comes next and the goalkeeper last.
-    expect(spots.map((spot) => spot.portrait.row)).toEqual([5, 4, 4, 4, 4, 3, 3, 3, 2, 2, 2])
-    expect(spots[0]?.portrait.x).toBe(50)
-    // The opponent is at the top, with his goalkeeper in the first track after the room.
-    expect(spotsOf('4-3-3', false).map((spot) => spot.portrait.row)).toEqual([2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5])
-    expect(spots.map((spot) => spot.attack)).toEqual([...Array(8).fill(false), true, true, true])
+    // sc Heerenveen is at the bottom: the attack on top and the goalkeeper last. Players: 0 is
+    // the goalkeeper, 1 to 4 defence, 5 to 7 midfield, 8 to 10 attack, ours from left to right.
+    expect(linesOf('4-3-3', true)).toEqual([[8, 9, 10], [5, 6, 7], [1, 2, 3, 4], [0]])
+    // The opponent is at the top, mirrored: his first player is on the right of the screen.
+    expect(linesOf('4-3-3', false)).toEqual([[0], [4, 3, 2, 1], [7, 6, 5], [10, 9, 8]])
   })
 
-  it('has the tracks of the upright pitch: room for the discs, and a share of the length for each row', () => {
-    expect(pitchLayout('4-3-3', lineUpSize, true)?.portraitRows).toBe(
-      'calc(var(--hf-pitch-halfway-room) - var(--hf-pitch-dot) / 2) repeat(3, minmax(26.77cqw, auto)) minmax(calc(16.5cqw + var(--hf-pitch-dot) / 2), auto)',
-    )
-    expect(pitchLayout('4-4-2', lineUpSize, false)?.portraitRows).toBe(
-      'calc(16.5cqw - var(--hf-pitch-dot) / 2) repeat(3, minmax(26.77cqw, auto)) minmax(calc(var(--hf-pitch-halfway-room) + var(--hf-pitch-dot) / 2), auto)',
-    )
+  it('orders the players from left to right and from top to bottom, with room for the breaks', () => {
+    const spots = spotsOf('4-3-3', true)
+    const orders = spots.map((spot) => spot.portrait.order)
+
+    expect(new Set(orders).size).toBe(lineUpSize)
+    // The break after a line comes after its players and before those of the next line.
+    for (const line of [0, 1, 2]) {
+      const here = spots.filter((spot) => spot.portrait.line === line).map((spot) => spot.portrait.order)
+      const next = spots.filter((spot) => spot.portrait.line === line + 1).map((spot) => spot.portrait.order)
+
+      expect(lineBreakOrder(line)).toBeGreaterThan(Math.max(...here))
+      expect(lineBreakOrder(line)).toBeLessThan(Math.min(...next))
+    }
+  })
+
+  it('gives each line the height it has when its names fit', () => {
+    const rooms = (formation: string, ours: boolean) =>
+      linesOf(formation, ours).map(([first]) => spotsOf(formation, ours)[first!]!.portrait.room)
+    const step = 'calc(26.77cqw - 0.25rem)'
+
+    expect(rooms('4-3-3', true)).toEqual([step, step, step, 'calc(16.5cqw + var(--hf-pitch-dot) / 2)'])
+    expect(rooms('4-4-2', false)).toEqual([
+      step,
+      step,
+      step,
+      'calc(var(--hf-pitch-halfway-room) + var(--hf-pitch-dot) / 2 - var(--hf-pitch-attack-overlap, 0px))',
+    ])
   })
 
   it('has half the length of the pitch for each team when its names fit', () => {
@@ -120,11 +151,11 @@ describe('pitchLayout', () => {
 
     ;['4-3-3', '4-2-3-1', '4-1-2-1-2', '3-7'].forEach((formation) => {
       ;[true, false].forEach((ours) => {
-        const rows = pitchLayout(formation, lineUpSize, ours)?.portraitRows ?? ''
-        const [, count, step] = /repeat\((\d+), minmax\(([\d.]+)cqw, auto\)\)/u.exec(rows) ?? []
-        const length = Number(count) * Number(step) + 16.5 + halfwayRoom
+        const lines = linesOf(formation, ours)
+        const room = spotsOf(formation, ours)[lines[0]![0]!]!.portrait.room
+        const step = Number(/calc\(([\d.]+)cqw/u.exec(room)?.[1])
 
-        expect(Math.abs(length - 110)).toBeLessThanOrEqual(0.05)
+        expect(Math.abs(step * (lines.length - 1) + 16.5 + halfwayRoom - 110)).toBeLessThanOrEqual(0.05)
       })
     })
   })
@@ -136,9 +167,9 @@ describe('pitchLayout', () => {
     // The first row of the formation is the players 1 to 4. sc Heerenveen attacks up when
     // upright and to the right when lying down; the opponent the other way, so the left hand of
     // a team is on the left, then at the top for sc Heerenveen.
-    expect(ours[1]?.portrait.x).toBeLessThan(ours[4]?.portrait.x ?? 0)
+    expect(ours[1]?.portrait.order).toBeLessThan(ours[4]?.portrait.order ?? 0)
     expect(lyingTracks(ours[1]!).first).toBeLessThan(lyingTracks(ours[4]!).first)
-    expect(theirs[1]?.portrait.x).toBeGreaterThan(theirs[4]?.portrait.x ?? 0)
+    expect(theirs[1]?.portrait.order).toBeGreaterThan(theirs[4]?.portrait.order ?? 0)
     expect(lyingTracks(theirs[1]!).first).toBeGreaterThan(lyingTracks(theirs[4]!).first)
     // Lying down each team has its own half: ours runs to the right, theirs to the left.
     expect(ours[0]?.landscape.x).toBe(11.2)
@@ -166,14 +197,10 @@ describe('pitchLayout', () => {
   it('spreads a row of four wider than a row of three, and gives its names more room', () => {
     const spots = spotsOf('4-3-3', true)
 
-    expect(spots.slice(1, 5).map((spot) => spot.portrait.x)).toEqual([15.5, 38.5, 61.5, 84.5])
-    expect(spots[1]?.share).toBe(21.9)
-    expect(spots.slice(5, 8).map((spot) => spot.portrait.x)).toEqual([23.3, 50, 76.7])
-  })
-
-  it('gives a row of five or more a little more room to the side', () => {
-    // The outer players of the row of five stand further out than those of a row of four.
-    expect(spotsOf('3-5-2', true)[4]?.portrait.x).toBeLessThan(spotsOf('4-4-2', true)[1]?.portrait.x ?? 0)
+    // The widest slot: with it on every player of a line, the line has this spread.
+    expect(spots[1]?.share).toBe(23)
+    expect(spots[5]?.share).toBe(26.7)
+    expect(spotsOf('3-5-2', true)[4]?.share).toBe(17.6)
   })
 
   it('keeps a name that lies down clear of the marks of the next column, also with five rows', () => {
@@ -187,83 +214,10 @@ describe('pitchLayout', () => {
     expect(halfName + discWithMark).toBeLessThanOrEqual(columns)
   })
 
-  /** The players of each line of a pitch that breaks its rows, from the top, left to right. */
-  const linesOf = (formation: string, ours: boolean) => {
-    const spots = spotsOf(formation, ours)
-    const columns = ['1 / span 2', '2 / span 2', '3 / span 2']
-    const last = Math.max(...spots.map((spot) => spot.narrow.row))
-
-    return Array.from({ length: last }, (_, line) =>
-      spots
-        .map((spot, player) => ({ player, spot }))
-        .filter(({ spot }) => spot.narrow.row === line + 1)
-        .toSorted((a, b) => columns.indexOf(a.spot.narrow.column) - columns.indexOf(b.spot.narrow.column))
-        .map(({ player }) => player),
-    )
-  }
-
-  it('breaks each row into lines of two, from left to right and from top to bottom on screen', () => {
-    // The players of a 4-3-3: 0 is the goalkeeper, 1 to 4 defence, 5 to 7 midfield, 8 to 10
-    // attack. Ours attacks up, so our attack is at the top and our first player on the left.
-    expect(linesOf('4-3-3', true)).toEqual([[8, 9], [10], [5, 6], [7], [1, 2], [3, 4], [0]])
-    // Theirs attacks down: its goalkeeper is at the top and its first player on the right.
-    expect(linesOf('4-3-3', false)).toEqual([[0], [4, 3], [2, 1], [7, 6], [5], [10, 9], [8]])
-  })
-
-  it('puts a player alone on a line in the middle, and a pair in the two halves', () => {
-    const columns = spotsOf('4-3-3', true).map((spot) => spot.narrow.column)
-
-    expect(columns[0]).toBe('2 / span 2')
-    expect(columns.slice(1, 5)).toEqual(['1 / span 2', '3 / span 2', '1 / span 2', '3 / span 2'])
-    expect(columns.slice(8)).toEqual(['1 / span 2', '3 / span 2', '2 / span 2'])
-  })
-
-  it('leaves a row of one or two on one line', () => {
-    expect(linesOf('4-4-2', true)[0]).toEqual([9, 10])
-    expect(linesOf('4-4-2', true).at(-1)).toEqual([0])
-  })
-
-  it('keeps more room after the last line of a row, except after the last row of the team', () => {
-    const ends = (formation: string, ours: boolean) =>
-      [
-        ...new Set(
-          spotsOf(formation, ours)
-            .filter((spot) => spot.narrow.rowEnd)
-            .map((spot) => spot.narrow.row),
-        ),
-      ].toSorted((a, b) => a - b)
-
-    // Ours from the top: the attack in lines 1 and 2, the midfield in 3 and 4, the defence in
-    // 5 and 6 and the goalkeeper in 7, which is the last row of the team.
-    expect(ends('4-3-3', true)).toEqual([2, 4, 6])
-    expect(ends('4-3-3', false)).toEqual([1, 3, 5])
-  })
-
   describe.each(formations)('%s', (formation) => {
-    it.each([true, false])('has at most two beside each other where its rows break (%s)', (ours) => {
-      const lines = linesOf(formation, ours)
-
-      expect(lines.flat().toSorted((a, b) => a - b)).toEqual([...Array(lineUpSize).keys()])
-      lines.forEach((line) => {
-        expect(line.length).toBeGreaterThan(0)
-        expect(line.length).toBeLessThanOrEqual(2)
-      })
-    })
-
-    it.each([true, false])('lets the names of one row stand next to each other without touching (%s)', (ours) => {
+    it.each([true, false])('lets the slots of one line stand next to each other on the pitch (%s)', (ours) => {
       rowsOf(spotsOf(formation, ours)).forEach((row) => {
-        const boxes = row.map((spot) => ({
-          from: spot.portrait.x - spot.share / 2,
-          to: spot.portrait.x + spot.share / 2,
-        }))
-
-        boxes.forEach((box, index) => {
-          expect(box.from).toBeGreaterThanOrEqual(0)
-          expect(box.to).toBeLessThanOrEqual(100)
-          boxes.slice(index + 1).forEach((other) => {
-            expect(share(box, other)).toBe(false)
-          })
-        })
+        expect(row.reduce((sum, spot) => sum + spot.share, 0)).toBeLessThanOrEqual(100)
       })
     })
 

@@ -215,24 +215,41 @@
 
   /*
    * The surname in small letters on a pale label, so it can be read over the stripes and the
-   * lines. A long name runs over as many lines as it needs, with hyphens: it is never cut off.
+   * lines. It is as wide as the word, so the player is never narrower than it, and never cut
+   * off: only a word wider than the pitch breaks, with a hyphen where the browser can (#2765).
+   * The widest it may be is the pitch (`cqw` is that of the field): a length, not a percentage,
+   * which the browser counts when it works out how wide a player is at least.
    */
   .hf-pitch-player-surname {
     background-color: color-mix(in srgb, var(--hf-colour-background-pitch) 82%, transparent);
     border-radius: 0.25rem;
+    box-sizing: border-box;
     font-size: 0.75em;
     font-weight: var(--hf-name-font-weight);
     hyphens: auto;
+    inline-size: max-content;
     line-height: 1.1;
-    max-inline-size: 100%;
-    overflow-wrap: anywhere;
+    max-inline-size: 100cqw;
+    overflow-wrap: break-word;
     padding-inline: var(--hf-space-xs);
+  }
+
+  /* A name of more words breaks between them: each word is a box as wide as the word. */
+  .hf-pitch-player-words {
+    inline-size: auto;
+  }
+
+  .hf-pitch-player-word {
+    display: inline-block;
+    inline-size: max-content;
+    max-inline-size: 100cqw;
   }
 
   /*
    * A player with a page: the disc and the name are one link, in the colour of the text, because
-   * the colour of a link does not reach enough contrast on the grass. Only the name is underlined,
-   * always, and thicker under the mouse and with the focus, as every link in the content.
+   * the colour of a link does not reach enough contrast on the grass. Only the name is
+   * underlined, always, and thicker under the mouse and with the focus, as every link in the
+   * content.
    */
   .hf-pitch-player-link {
     align-items: center;
@@ -242,22 +259,23 @@
     max-inline-size: 100%;
     text-decoration: none;
 
-    & .hf-pitch-player-surname {
+    /* Each word is a box of its own, which takes no line from the name around it. */
+    & :is(.hf-pitch-player-surname, .hf-pitch-player-word) {
       text-decoration: underline;
       text-decoration-thickness: var(--hf-link-underline-thickness);
       text-underline-offset: var(--hf-link-underline-offset);
     }
 
-    &:is(:hover, :focus-visible) .hf-pitch-player-surname {
+    &:is(:hover, :focus-visible) :is(.hf-pitch-player-surname, .hf-pitch-player-word) {
       text-decoration-thickness: var(--hf-link-underline-thickness-hover);
     }
   }
 
   /*
-   * With very little room on the pitch, as in a row of six, a long name breaks anywhere and
-   * without a hyphen: WebKit lets a word with no place for a hyphen in the room stick out. It
-   * has no room beside it then, so it breaks less often, and it stands a little lower, clear of
-   * the marks of the players beside it.
+   * On a pitch that lies down a player has a box of a set width: with very little room in it,
+   * as with five rows, a long name breaks without a hyphen, as WebKit lets a word with no place
+   * for a hyphen in the room stick out. It has no room beside it then, and it stands a little
+   * lower, clear of the marks of the players beside it.
    */
   @container hf-pitch-player (max-width: 3.25rem) {
     .hf-pitch-player .hf-pitch-player-drawing {

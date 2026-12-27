@@ -32,15 +32,28 @@ describe('match-pitch.css', () => {
     expect(pitch).not.toContain('hf-match-pitch-note-crowded')
   })
 
-  it('makes each team a grid whose tracks and places come from the component, upright and lying down', () => {
-    expect(pitch).toMatch(
-      /\.hf-match-pitch-team \{[^}]*display: grid[^}]*grid-template-rows: var\(--hf-pitch-portrait-rows\)/u,
+  it('makes each team a list that wraps on an upright pitch, and a grid on one that lies down', () => {
+    expect(screen).toMatch(
+      /\.hf-match-pitch-team \{[^}]*display: flex;\s*flex-wrap: wrap;[^}]*place-content: flex-start center;/u,
     )
-    expect(pitch).toMatch(/grid-row: var\(--hf-pitch-portrait-row\)/u)
-    expect(pitch).toMatch(/grid-template-rows: var\(--hf-pitch-landscape-rows\)/u)
+    expect(screen).toMatch(
+      /\.hf-match-pitch-team \{\s*display: grid;[^}]*grid-template-rows: var\(--hf-pitch-landscape-rows\)/u,
+    )
     expect(pitch).toMatch(/grid-row: var\(--hf-pitch-landscape-row\)/u)
-    // No player is placed on top of the pitch: a long name makes its track higher.
+    // No player is placed on top of the pitch: a long name makes its line or track higher.
     expect(pitch).not.toMatch(/\.hf-match-pitch-team[^{]*\{[^}]*position: absolute/u)
+  })
+
+  it('gives each player at least the room of his longest word, in a line that can run on', () => {
+    const rule = screen.match(/\.hf-match-pitch-team > \.hf-pitch-player \{[^}]*\}/u)?.[0] ?? ''
+
+    expect(rule).toContain('flex: 1 1 0;')
+    expect(rule).toContain('max-inline-size: var(--hf-pitch-share);')
+    expect(rule).toContain('min-inline-size: min-content;')
+    expect(rule).toContain('min-block-size: var(--hf-pitch-line-room);')
+    expect(rule).toContain('order: var(--hf-pitch-order);')
+    // A line of the formation ends with a break of the full width.
+    expect(screen).toMatch(/\.hf-match-pitch-break \{[^}]*flex: 0 0 100%;/u)
   })
 
   it('leaves the height of the field to the grids of the teams', () => {
@@ -66,7 +79,9 @@ describe('match-pitch.css', () => {
       /> \.hf-match-pitch-team-ours,\s*> \.hf-match-pitch-line-half,\s*> \.hf-match-pitch-line-circle \{\s*grid-row: 2/u,
     )
     // Their attack may reach over the line, into the room above the discs of ours.
-    expect(pitch).toMatch(/margin-block-end: calc\(var\(--hf-pitch-dot\) \/ 2 - var\(--hf-pitch-halfway-room\)\)/u)
+    expect(pitch).toMatch(
+      /--hf-pitch-attack-overlap: calc\(var\(--hf-pitch-dot\) \/ 2 - var\(--hf-pitch-halfway-room\)\);[^}]*margin-block-end: var\(--hf-pitch-attack-overlap\);/u,
+    )
   })
 
   it('cuts a pitch with one team on it in half, at the scale of the whole pitch', () => {
@@ -102,7 +117,7 @@ describe('match-pitch.css', () => {
   it('gives a name on a lying pitch a box of at most 4.75 rem, with hardly any room beside it', () => {
     expect(screen).toContain('--hf-pitch-name-box: min(4.75rem, var(--hf-pitch-landscape-share));')
     expect(screen).toMatch(
-      /\.hf-match-pitch-field \.hf-pitch-player-surname \{\s*font-size: 0\.75em;\s*padding-inline: 0;/u,
+      /\.hf-match-pitch-field \.hf-pitch-player-surname \{\s*font-size: 0\.75em;\s*inline-size: auto;[^}]*overflow-wrap: anywhere;\s*padding-inline: 0;/u,
     )
   })
 
@@ -155,55 +170,25 @@ describe('match-pitch.css', () => {
     ])
   })
 
-  it('breaks the rows into lines of two below 12 rem, or below 15 rem with five in a row', () => {
+  it('shows a short line between two lines of a team only on a narrow pitch', () => {
     const rules = [
-      ...pitch.matchAll(/@container hf-match-pitch-field not \(min-width: ([\d.]+)rem\) \{\s*([^{]+?) \{/gu),
+      ...pitch.matchAll(/@container hf-match-pitch-field not \(min-width: ([\d.]+)rem\) \{\s*([^{]*break) \{/gu),
     ]
 
     expect(rules.map(([, width, selector]) => [width, selector?.trim()])).toEqual([
-      ['12', '.hf-match-pitch .hf-match-pitch-field:not(.hf-match-pitch-five)'],
-      ['15', '.hf-match-pitch .hf-match-pitch-field.hf-match-pitch-five'],
+      ['12', '.hf-match-pitch-field:not(.hf-match-pitch-five) .hf-match-pitch-break'],
+      ['15', '.hf-match-pitch-field.hf-match-pitch-five .hf-match-pitch-break'],
     ])
+    expect(
+      screen.match(/border-block-start: 2px solid currentcolor;\s*content: '';\s*inline-size: 33\.333%;/gu),
+    ).toHaveLength(2)
+    // Nothing else on the pitch breaks a line by its width: the names decide.
+    expect(pitch).not.toContain('--hf-pitch-narrow')
   })
 
-  it('places each player of a broken row in the columns and line the layout gives, and not by its width', () => {
-    const broken = pitch.match(/@container hf-match-pitch-field not \(min-width: 12rem\) \{[\s\S]*?\n {2}\}/u)?.[0]
-
-    expect(broken).toMatch(/grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);\s*grid-template-rows: none;/u)
-    expect(broken).toMatch(/grid-column: var\(--hf-pitch-narrow-column\);\s*grid-row: var\(--hf-pitch-narrow-row\);/u)
-    // More room after the last line of a row than between two lines of it.
-    expect(broken).toMatch(
-      /padding-block-end: calc\(\s*var\(--hf-space-xs\) \+ 0\.125rem \+ var\(--hf-pitch-narrow-row-end\) \* var\(--hf-space-m\)\s*\)/u,
-    )
-    // Both widths place the players the same way.
-    const bodies = [
-      ...pitch.matchAll(/@container hf-match-pitch-field not \(min-width: \d+rem\) \{[^{]*\{([\s\S]*?)\n {2}\}/gu),
-    ]
-
-    expect(bodies).toHaveLength(2)
-    expect(bodies[1]?.[1]).toBe(bodies[0]?.[1])
-  })
-
-  it('shows a short line between two rows only where the rows break', () => {
-    const rules = [...pitch.matchAll(/\.hf-match-pitch-divider \{[^}]*\}/gu)].map(([rule]) => rule)
-
-    // Off by itself, and on in the rules for the two widths of a narrow pitch.
-    expect(rules).toHaveLength(3)
-    expect(rules[0]).toMatch(/display: none;/u)
-    expect(rules[1]).toMatch(/border-block-start: 2px solid currentcolor;/u)
-    expect(rules[1]).toMatch(/display: block;/u)
-    expect(rules[1]).toMatch(/grid-row: var\(--hf-pitch-narrow-row\);/u)
-    expect(rules[1]).toMatch(/inline-size: 33\.333%;\s*place-self: end center;/u)
-  })
-
-  it('lets the marks stick out less on a pitch that is just wide enough for four in a row', () => {
-    expect(pitch).toMatch(
-      /@container hf-match-pitch-field \(min-width: 12rem\) and \(max-width: 13rem\) \{\s*\.hf-match-pitch \.hf-match-pitch-field:not\(\.hf-match-pitch-five\) \.hf-pitch-player-disc \{/u,
-    )
-  })
-
-  it('has nothing that scrolls sideways or sets a minimum width that makes the names hook into each other', () => {
-    expect(pitch).not.toMatch(/min-inline-size|overflow-x|scroll/u)
+  it('has nothing that scrolls sideways, and no minimum width but that of a name or a disc', () => {
+    expect(pitch).not.toMatch(/overflow-x|scroll/u)
+    expect([...screen.matchAll(/min-inline-size: ([^;]+);/gu)].map(([, value]) => value)).toEqual(['min-content', '0'])
   })
 })
 
@@ -246,9 +231,9 @@ describe('pitch-player.css', () => {
 
     expect(link).toMatch(/color: inherit;/u)
     expect(link).toMatch(/text-decoration: none;/u)
-    expect(link).toMatch(/& \.hf-pitch-player-surname \{\s*text-decoration: underline;/u)
+    expect(link).toMatch(/& :is\(\.hf-pitch-player-surname, \.hf-pitch-player-word\) \{\s*text-decoration: underline;/u)
     expect(link).toMatch(
-      /&:is\(:hover, :focus-visible\) \.hf-pitch-player-surname \{\s*text-decoration-thickness: var\(--hf-link-underline-thickness-hover\);/u,
+      /&:is\(:hover, :focus-visible\) :is\(\.hf-pitch-player-surname, \.hf-pitch-player-word\) \{\s*text-decoration-thickness: var\(--hf-link-underline-thickness-hover\);/u,
     )
   })
 
@@ -277,7 +262,16 @@ describe('pitch-player.css', () => {
     expect(surname.length).toBeGreaterThan(0)
     expect(surname.join('')).not.toMatch(/line-clamp|ellipsis|overflow: hidden|nowrap|max-block-size/u)
     expect(player).not.toMatch(/line-clamp/u)
-    expect(surname.join('')).toMatch(/hyphens: auto[\s\S]*overflow-wrap: anywhere/u)
+    expect(surname.join('')).toMatch(/hyphens: auto[\s\S]*overflow-wrap: break-word/u)
+  })
+
+  it('makes the box of a word as wide as the word, and no wider than the pitch', () => {
+    // As wide as the longest word, so its player is too; a word wider than the pitch breaks.
+    for (const part of ['surname', 'word']) {
+      expect(player).toMatch(
+        new RegExp(`\\.hf-pitch-player-${part} \\{[^}]*inline-size: max-content;[^}]*max-inline-size: 100cqw;`, 'u'),
+      )
+    }
   })
 
   it('breaks a name without a hyphen where there is very little room, so it never sticks out', () => {
@@ -354,14 +348,14 @@ describe('pitch-player.css on paper', () => {
 describe('match-pitch.css on paper', () => {
   it('puts theirs above ours without a container query, after which Firefox lays no paper out', () => {
     expect(pitch).toMatch(
-      /@media print \{\s*:where\(\.hf-match-pitch \.hf-match-pitch-field:not\(\.hf-match-pitch-field-half\)\) \{\s*> \.hf-match-pitch-team-theirs \{\s*grid-row: 1;\s*\}\s*> \.hf-match-pitch-team-ours,\s*> \.hf-match-pitch-line-half,\s*> \.hf-match-pitch-line-circle \{\s*grid-row: 2;/u,
+      /@media print \{\s*:where\(\.hf-match-pitch \.hf-match-pitch-field:not\(\.hf-match-pitch-field-half\)\) \{\s*> \.hf-match-pitch-team-ours,\s*> \.hf-match-pitch-line-half,\s*> \.hf-match-pitch-line-circle \{\s*grid-row: 2;[\s\S]*?> \.hf-match-pitch-team-theirs \{[^}]*grid-row: 1;/u,
     )
   })
 
   it('takes those places back on a wide pitch, where the teams stand side by side', () => {
     expect(pitch).toMatch(/\.hf-match-pitch-line-half,\s*\.hf-match-pitch-line-circle \{\s*grid-row: auto;\s*\}/u)
-    // Their attack is players too, so this also takes back its margin of paper.
-    expect(screen).toMatch(/\.hf-match-pitch-team > \.hf-pitch-player \{[^{}]*margin-block-end: 0;/u)
+    // Theirs has a margin on paper, to the halfway line: this takes it back.
+    expect(screen).toMatch(/\.hf-match-pitch-team \{\s*display: grid;[^}]*margin: 0;/u)
   })
 
   it('right-aligns the shirt numbers of a listed team in a column of 2 rem, as wide as on the bench', () => {

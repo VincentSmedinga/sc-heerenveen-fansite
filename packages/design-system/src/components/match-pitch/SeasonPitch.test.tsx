@@ -20,7 +20,7 @@ places[7] = {
 const renderPitch = (formation = '4-2-3-1') =>
   render(<SeasonPitch formation={formation} matches={18} places={places} teamName="sc Heerenveen" />)
 
-const items = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>('ol > li')]
+const items = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>('ol > li:not([aria-hidden])')]
 
 describe('SeasonPitch', () => {
   it('is a list named after the team and the formation, with one sentence for each place', () => {
@@ -79,21 +79,34 @@ describe('SeasonPitch', () => {
 
     expect(field.classList.contains('hf-match-pitch-field-ours')).toBe(true)
     expect(container.querySelector('.hf-match-pitch')).toBeNull()
-    // The goalkeeper is in the last row of the grid: at the bottom.
-    expect(keeper.style.getPropertyValue('--hf-pitch-portrait-row')).toBe('6')
+    // The goalkeeper is on the last line: at the bottom.
+    expect(keeper.style.getPropertyValue('--hf-pitch-order')).toBe('80')
+    expect(container.querySelectorAll('.hf-match-pitch-break[aria-hidden="true"]')).toHaveLength(4)
   })
 
   it.each([
-    ['4-2-3-1', '21.9cqw'],
-    ['3-5-2', '16.7cqw'],
-  ])('keeps a disc within the narrowest column of %s', (formation, column) => {
+    ['4-2-3-1', false],
+    ['3-5-2', true],
+  ])('marks a pitch with five on a line in %s', (formation, five) => {
     const { container } = renderPitch(formation)
+    const field = container.querySelector('.hf-season-pitch-field')
 
-    expect(
-      container
-        .querySelector<HTMLElement>('.hf-season-pitch-field')
-        ?.style.getPropertyValue('--hf-season-pitch-column'),
-    ).toBe(column)
+    expect(field?.classList.contains('hf-match-pitch-five')).toBe(five)
+  })
+
+  it('has one box for each word of a long name, and keeps a prefix with its surname', () => {
+    const long = [...places]
+    long[0] = {
+      first: { name: { givenName: 'Test', surname: 'Van der Demo Testdorpsma' }, percentage: 50, starts: 9 },
+      label: 'Keeper',
+    }
+    const { container } = render(
+      <SeasonPitch formation="4-2-3-1" matches={18} places={long} teamName="sc Heerenveen" />,
+    )
+    const words = [...items(container)[0]!.querySelectorAll('.hf-pitch-player-word')]
+
+    expect(words.map((word) => word.textContent)).toEqual(['Van der Demo', 'Testdorpsma'])
+    expect(items(container)[0]?.querySelector('.hf-pitch-player-surname')?.textContent).toBe('Van der Demo Testdorpsma')
   })
 
   it('draws nothing for a formation that can’t be drawn', () => {
@@ -142,10 +155,17 @@ describe('SeasonPitch', () => {
 describe('season-pitch.css', () => {
   const css = readFileSync(join(import.meta.dirname, 'season-pitch.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
 
-  it('keeps the disc 48 pixels and no wider than its column, with a figure that fits it', () => {
-    expect(css).toContain('--hf-pitch-dot: min(3rem, 100cqi);')
-    expect(css).toContain('--hf-pitch-dot: min(3rem, var(--hf-season-pitch-column));')
-    expect(css).toContain('min(var(--hf-season-pitch-figure-font-size), 27cqi)')
+  it('has a smaller disc only on a narrow field, and never one that shrinks with its column', () => {
+    expect(css).toContain('--hf-pitch-dot: 3rem;')
+    expect(css).toMatch(
+      /@container hf-match-pitch-field not \(min-width: 12rem\) \{\s*\.hf-season-pitch \.hf-match-pitch-team \{\s*--hf-pitch-dot: 2\.5rem;/u,
+    )
+    expect(css).not.toContain('--hf-season-pitch-column')
+    expect(css).not.toContain('cqi')
+  })
+
+  it('keeps the words of the legend whole: the text goes under its key when it does not fit', () => {
+    expect(css).toMatch(/flex: 1 1 8em;/u)
   })
 
   it('writes the second name in the secondary colour and never lies down', () => {
@@ -153,7 +173,7 @@ describe('season-pitch.css', () => {
     expect(css).not.toContain('hf-match-pitch (')
     // A name in the table breaks only between words, whatever PlayerName does elsewhere.
     expect(css).toMatch(/\.hf-player-name \{\s*overflow-wrap: break-word;\s*\}/u)
-    expect(css).not.toContain('min-width')
+    expect(css).not.toMatch(/^\s*min-width:/mu)
   })
 
   // The label of a name is 82% of the grass over the grass or its stripe, so it lies between

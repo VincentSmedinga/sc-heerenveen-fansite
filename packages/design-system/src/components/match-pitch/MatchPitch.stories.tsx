@@ -4,12 +4,14 @@ import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { expectInside, largeTextRoom } from '../../docs/large-text'
+import { expectWholeWords } from '../../docs/whole-words'
 import { Card } from '../card/Card'
 import { Heading } from '../heading/Heading'
 import { MatchSubstitutes } from '../match-substitutes/MatchSubstitutes'
 import { Text } from '../text/Text'
 import { MatchPitch, type MatchPitchTeam } from './MatchPitch'
 import { type PitchPlayerData } from './PitchPlayer'
+import { storySurnames, wholeWordParts } from './story-names'
 
 const meta = preview.meta({
   argTypes: {
@@ -53,7 +55,7 @@ const meta = preview.meta({
           'In een `Card` loopt een liggend veld tot de randen van de kaart, en een half veld staat links met wat onder het veld hoort ernaast. Geef de kop van de kaart mee als `heading`, dan staat hij op de regel van de clubs.',
           'Een speler met een pagina (een `href` bij zijn naam) is één link: de schijf en de naam samen, met alleen de naam onderstreept, in de kleur van de tekst.',
           'Een rechtop veld dat breder is dan een telefoon heeft grotere schijven en namen.',
-          'Onder elke speler staat zijn hele naam. Een lange naam loopt door op een volgende regel, en dan wordt het veld hoger waar dat nodig is.',
+          'Onder elke speler staat zijn hele naam. Op een rechtop veld breekt geen woord van een naam af: past een linie van de formatie niet, dan loopt ze door op een volgende regel en wordt het veld hoger.',
           'Een schermlezer hoort per team op het veld een lijst met één zin per speler. Alleen een team dat niet op het veld staat, heeft eronder een zin, een kop en zijn spelers als lijst, met boven elke naam een dunne lijn.',
           'Achter een naam in die lijst staan zijn doelpunten en kaarten, zoals bij de wissels; een benutte strafschop heeft "str.".',
           'Ging een basisspeler uit die lijst eruit, dan staat achter zijn doelpunten en kaarten de rode pijl met de minuut.',
@@ -227,21 +229,48 @@ export const FiveRows = meta.story({
   name: 'Vijf rijen',
 })
 
+// Surnames as long as the longest of our players, on both teams.
+const realisticPlayers = (): PitchPlayerData[] =>
+  storySurnames.map((surname, index) =>
+    player(index + 1, surname, 'Rick', {
+      captain: index === 0,
+      ...(index % 3 === 1 ? { card: { kind: 'yellow-card', minute: 27 } } : {}),
+      ...(index % 4 === 2 ? { goals: [{ minute: 12 }] } : {}),
+    }),
+  )
+
 export const LongNames = meta.story({
   args: {
     headingLevel: 3,
-    opponent: opponent('4-4-2'),
-    ours: ours(
-      '4-3-3',
-      ourPlayers({
-        2: { name: { givenName: 'Ties', surname: 'Proefveld-Voorbeeldstra' } },
-        4: { name: { givenName: 'Gerrit', surname: 'Onwaarschijnlijkheidsveldman' } },
-        7: { name: { givenName: 'Jelle', surname: 'van der Meulen-Voorbeeld' } },
-      }),
-    ),
+    opponent: opponent('5-3-2', realisticPlayers()),
+    ours: ours('4-3-3', realisticPlayers()),
   },
-  decorators: [phone],
-  name: 'Lange namen',
+  name: 'Lange namen: een linie loopt door op een volgende regel',
+  play: async ({ canvasElement }) => {
+    const room = canvasElement.querySelector<HTMLElement>('[data-room]')!
+    const narrow = room.style.inlineSize
+
+    try {
+      // A card on a phone of 320 and 390 pixels, with text at 200% and at 100%.
+      for (const width of ['8rem', '10rem', '16rem', '20.25rem']) {
+        room.style.inlineSize = width
+        await expectWholeWords(room, wholeWordParts)
+        await expectPlayersApart(room)
+      }
+    } finally {
+      room.style.inlineSize = narrow
+    }
+  },
+  render: (args) => (
+    <div className="hf-flow" data-room style={{ inlineSize: '10rem', maxInlineSize: '100%' }}>
+      <MatchPitch {...args} />
+      <MatchPitch
+        {...args}
+        opponent={opponent('4-4-2', realisticPlayers())}
+        ours={ours('4-2-3-1', realisticPlayers())}
+      />
+    </div>
+  ),
 })
 
 // The longest names a pitch has to fit, all made up.
@@ -337,12 +366,15 @@ const reach = (a: Shape, b: Shape) => {
   )
 }
 
-/** The lines that show between two rows: of a separator only its top border is drawn. */
+/** The short lines that show between two lines of a formation, in the middle of their break. */
 const dividersIn = (part: Element) =>
-  [...part.querySelectorAll('.hf-match-pitch-divider')]
-    .map((divider) => divider.getBoundingClientRect())
-    .filter(({ width }) => width > 0)
-    .map((box) => new DOMRect(box.x, box.y, box.width, 2))
+  [...part.querySelectorAll('.hf-match-pitch-break')]
+    .filter((divider) => getComputedStyle(divider, '::before').borderTopStyle === 'solid')
+    .map((divider) => {
+      const box = divider.getBoundingClientRect()
+
+      return new DOMRect(box.x + box.width / 3, box.y + box.height / 2 - 1, box.width / 3, 2)
+    })
 
 /**
  * Checks that on every pitch in the box no part of a player touches another player or a
@@ -397,32 +429,6 @@ const expectPlayersApart = async (box: Element) => {
 
   await expect(faults).toEqual([])
 }
-
-/** The number of players beside each other on each line of each team, from the top. */
-const playersPerLine = (box: Element) =>
-  [...box.querySelectorAll('.hf-match-pitch-team')].map((team) => {
-    const lines = new Map<number, number>()
-
-    for (const disc of team.querySelectorAll('.hf-pitch-player-disc')) {
-      const top = Math.round(disc.getBoundingClientRect().top)
-
-      lines.set(top, (lines.get(top) ?? 0) + 1)
-    }
-
-    return [...lines].toSorted(([a], [b]) => a - b).map(([, players]) => players)
-  })
-
-/** For each team, the number of its lines above each separator, from the top. */
-const linesAboveDividers = (box: Element) =>
-  [...box.querySelectorAll('.hf-match-pitch-team')].map((team) => {
-    const tops = new Set(
-      [...team.querySelectorAll('.hf-pitch-player-disc')].map((disc) => Math.round(disc.getBoundingClientRect().top)),
-    )
-
-    return dividersIn(team)
-      .map(({ y }) => [...tops].filter((top) => top < y).length)
-      .toSorted((a, b) => a - b)
-  })
 
 // Every player with all the marks and two numbers, so that neighbours in a line all have two.
 const allWithGoals = (own: boolean): PitchPlayerData[] =>
@@ -601,7 +607,7 @@ export const LargeText = meta.story({
     docs: {
       description: {
         story:
-          'Waar het veld te smal is voor de formaties, zoals met grote tekst op een telefoon, breekt elke rij van drie of meer spelers in regels van twee, met een korte streep tussen twee rijen. Hier met alle merken bij elke speler.',
+          'Past een linie van de formatie niet naast elkaar, zoals met grote tekst op een telefoon, dan loopt ze door op een volgende regel. Tussen twee linies staat dan een korte streep. Hier met alle merken bij elke speler.',
       },
     },
   },
@@ -613,22 +619,13 @@ export const LargeText = meta.story({
     try {
       await document.fonts.ready
       await expectPlayersApart(room)
-      // The first pitch, ours and theirs, from the top: no more than two beside each other, and
-      // a player alone on his line.
-      await expect(playersPerLine(room).slice(0, 2)).toEqual([
-        [2, 1, 2, 1, 2, 2, 1],
-        [1, 2, 2, 2, 2, 2],
-      ])
-      // A separator between two rows, and none between the two lines of one row.
-      await expect(linesAboveDividers(room).slice(0, 2)).toEqual([
-        [2, 4, 6],
-        [1, 3, 5],
-      ])
+      // A short line between two lines of each team, the goalkeeper's included.
+      await expect(dividersIn(room).length).toBeGreaterThan(0)
     } finally {
       document.documentElement.style.fontSize = ''
     }
 
-    // On a pitch that is wide enough the rows stay whole, without separators. With normal text
+    // On a pitch that is wide enough no short line stands between the lines. With normal text
     // no mark touches another one either, at these widths, upright and lying down.
     const narrow = room.style.inlineSize
 
