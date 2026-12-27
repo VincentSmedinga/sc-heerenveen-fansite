@@ -377,7 +377,7 @@ export async function readMatchAddresses(seasons: Iterable<string>) {
  * Without an article the seasons alone are credited, and without any page there is no credit.
  * When the pages of the seasons can't be read, his article is credited and the log says so.
  * `factsArticle` is the Dutch article behind a fact of his text (#2553), credited once, and
- * `cardArticles` are the titles of the season pages of the cards of a list (#2729).
+ * `cardArticles` are the season pages of the cards of a list (#2729, #2731).
  */
 export async function readPlayerCredit(
   page: PlayerPage,
@@ -385,7 +385,7 @@ export async function readPlayerCredit(
   fromStatsApi: boolean,
   factsArticle?: string,
   // The pages of the seasons on Wikipedia where cards on the page come from (#2729).
-  cardArticles: readonly string[] = [],
+  cardArticles: readonly { language: 'en' | 'nl'; title: string }[] = [],
 ) {
   const seasons = [...new Set([...page.seasons, ...(against?.map(({ season }) => season) ?? [])])]
   const { readAt, wikipedia } = page
@@ -414,8 +414,8 @@ export async function readPlayerCredit(
     }
   }
 
-  for (const title of cardArticles) {
-    const href = wikipediaUrl(title, 'nl')
+  for (const { language, title } of cardArticles) {
+    const href = wikipediaUrl(title, language)
 
     if (articles.every((article) => article.href !== href)) {
       articles.push({ href, name: title, readAt: undefined })

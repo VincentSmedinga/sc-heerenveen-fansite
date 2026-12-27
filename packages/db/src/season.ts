@@ -32,6 +32,21 @@ export const lastTwoPointSeason = '1994/95'
 export type PointsPerWin = 2 | 3
 
 /**
+ * The Wikipedia page that names the cards of the matches of a season without a report, or
+ * undefined for a season we read no cards of this way (#2729, #2731). The site credits it. The
+ * page of 2009/10 is the English one: the Dutch page of that season names far fewer matches.
+ */
+export function cardPageOfSeason(season: string): undefined | { language: 'en' | 'nl'; title: string } {
+  if (season === '2009/10') {
+    return { language: 'en', title: '2009–10 SC Heerenveen season' }
+  }
+
+  return ['2008/09', '2010/11', '2011/12', '2012/13', '2013/14'].includes(season)
+    ? { language: 'nl', title: clubSeasonPageTitle(season) }
+    : undefined
+}
+
+/**
  * The title of the page of a season of our club on the Dutch Wikipedia, such as
  * `Sc Heerenveen in het seizoen 2010/11 (mannen)`. Before 2007/08 the page of the last season
  * of the old fansite has no `(mannen)`.

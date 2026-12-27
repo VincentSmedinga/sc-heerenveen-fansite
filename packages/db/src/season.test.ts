@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { amsterdamToUtc, lastTwoPointSeason, pointsPerWinIn, seasonOf, seasonStart, utcToAmsterdam } from './season.ts'
+import {
+  amsterdamToUtc,
+  cardPageOfSeason,
+  lastTwoPointSeason,
+  pointsPerWinIn,
+  seasonOf,
+  seasonStart,
+  utcToAmsterdam,
+} from './season.ts'
 
 describe('the season', () => {
   it('starts on 1 July', () => {
@@ -39,5 +47,16 @@ describe('the clock in the Netherlands', () => {
   it('gets the day of the change of the clock right', () => {
     expect(amsterdamToUtc('2027-03-28', '03:30').toISOString()).toBe('2027-03-28T01:30:00.000Z')
     expect(amsterdamToUtc('2026-10-25', '01:30').toISOString()).toBe('2026-10-24T23:30:00.000Z')
+  })
+})
+
+describe('cardPageOfSeason', () => {
+  it('names the English page for 2009/10 and the Dutch page of the club for the others', () => {
+    expect(cardPageOfSeason('2009/10')).toEqual({ language: 'en', title: '2009–10 SC Heerenveen season' })
+    expect(cardPageOfSeason('2008/09')).toEqual({
+      language: 'nl',
+      title: 'Sc Heerenveen in het seizoen 2008/09 (mannen)',
+    })
+    expect(cardPageOfSeason('2014/15')).toBeUndefined()
   })
 })
