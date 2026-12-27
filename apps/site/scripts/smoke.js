@@ -1980,7 +1980,7 @@ await withEmptyDatabase((database) =>
     // season for a ranking of assists (#2609): no card Assists, but one sentence below the
     // columns (#2707).
     assert.ok(!playerGoalsHtml.includes('aria-labelledby="assists"'))
-    const assistsSentences = [...playerGoalsHtml.matchAll(/kennen we er bij \d+ de assist\./g)]
+    const assistsSentences = [...playerGoalsHtml.matchAll(/<p[^>]*>[^<]*kennen we er bij \d+ de assist\.<\/p>/g)]
     assert.equal(assistsSentences.length, 1)
     assert.ok(assistsSentences[0].index > playerGoalsHtml.indexOf('style="grid-area:side"'))
     assert.ok(!playerGoalsHtml.includes('aria-labelledby="betrokken"'), 'the made-up season has too few goals')
