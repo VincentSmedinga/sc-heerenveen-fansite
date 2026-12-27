@@ -7,6 +7,7 @@ import {
   getMatchSource,
   getPersonSeasons,
   getPersonSeasonSources,
+  getSquadCompleteness,
   getSquadPeople,
 } from '#src/matches'
 import { getSourcePages, getSquadSourcePages } from '#src/opponents'
@@ -23,6 +24,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchSource: vi.fn(),
   getPersonSeasons: vi.fn(),
   getPersonSeasonSources: vi.fn(),
+  getSquadCompleteness: vi.fn(),
   getSquadPeople: vi.fn(),
 }))
 vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn(), getSquadSourcePages: vi.fn() }))
@@ -44,6 +46,7 @@ beforeEach(() => {
     new Map(ids.map((id) => [id, id === 1 ? ['2000/01', '2001/02'] : ['2000/01']])),
   )
   vi.mocked(getPersonSeasonSources).mockResolvedValue([])
+  vi.mocked(getSquadCompleteness).mockResolvedValue(new Map())
   vi.mocked(getSquadPeople).mockResolvedValue(people)
   vi.mocked(getEditedMatches).mockResolvedValue(false)
   vi.mocked(getMatchSeasons).mockResolvedValue(matchSeasons)
@@ -70,6 +73,26 @@ describe('the page /spelers/selecties/seizoenen', () => {
     expect(html).toContain('niet zijn wedstrijden')
     expect(html).toContain('href="/spelers/selecties#meeste-seizoenen-in-de-selectie"')
     expect(html).not.toContain('hf-page-toolbar')
+  })
+
+  it('says how many squads are probably not complete, and nothing when every one is', async () => {
+    vi.mocked(getPersonSeasonSources).mockResolvedValue([
+      { personId: 1, season: '2000/01', source: 'redactie' },
+      { personId: 1, season: '2001/02', source: 'redactie' },
+    ])
+
+    expect(await render()).toContain('Van 2 van de 2 seizoenen is de selectie waarschijnlijk niet compleet.')
+
+    const complete = { bestSource: 'redactie', level: 'compleet', markedComplete: true } as const
+
+    vi.mocked(getSquadCompleteness).mockResolvedValue(
+      new Map([
+        ['2000/01', complete],
+        ['2001/02', complete],
+      ]) as never,
+    )
+
+    expect(await render()).not.toContain('waarschijnlijk niet compleet')
   })
 
   it('has a title of its own and the canonical link', async () => {

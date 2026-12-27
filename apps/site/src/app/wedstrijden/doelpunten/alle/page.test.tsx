@@ -222,3 +222,18 @@ describe('the bar "Op deze pagina:"', () => {
     expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(5)
   })
 })
+
+describe('a match without known scorers, on Doelpunten of all seasons', () => {
+  it('is said under Per linie', async () => {
+    const [scored] = themeMatches.flatMap((match) => match.goals).filter((goal) => goal.ours && !goal.ownGoal)
+    vi.mocked(getAllMatches).mockResolvedValue([
+      { ...matches[0]!, goals: [{ ...scored!, personId: 1 }], goalsFor: 1 },
+      { ...matches[0]!, goals: [], goalsFor: 2 },
+    ])
+    vi.mocked(getPersonTraits).mockResolvedValue(new Map([[1, { country: null, line: 'aanvaller' }]]))
+
+    expect(cardOf(await render(), 'per-linie')).toContain(
+      'Van 1 van de 2 wedstrijden kennen we de doelpuntenmakers niet.',
+    )
+  })
+})

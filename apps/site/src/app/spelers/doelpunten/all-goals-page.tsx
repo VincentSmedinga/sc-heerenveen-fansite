@@ -20,6 +20,7 @@ import {
   getMatchSource,
   getPersonSeasons,
   getPersonTraits,
+  scorersCoverage,
 } from '#src/matches'
 import { MatchWinnersCard } from '#src/MatchWinnersCard'
 import { pageMetadata } from '#src/metadata'
@@ -198,7 +199,12 @@ const readAllPlayerGoalsPage = cache(async (chosen: CompetitionChoice | undefine
       'doelpunten-per-land',
       'Per land',
       goalsPerCountry.groups.length > 0
-        ? GoalsPerCountryCard({ competition, competitions, groups: goalsPerCountry })
+        ? GoalsPerCountryCard({
+            competition,
+            competitions,
+            coverage: scorersCoverage(matches, competition),
+            groups: goalsPerCountry,
+          })
         : null,
     ),
   )

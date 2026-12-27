@@ -8,7 +8,7 @@ import { GoalsPerLineCard } from '#src/GoalGroupsCards'
 import { GoalsInAMatchCard } from '#src/GoalsInAMatchCard'
 import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
-import { choiceFor, cleanSheetsOf, homeAwayOf } from '#src/matches'
+import { choiceFor, cleanSheetsOf, homeAwayOf, scorersCoverage } from '#src/matches'
 import { penaltiesCard } from '#src/matchShortcuts'
 import { CleanSheetsCard, GoalsPerQuarterCard } from '#src/MatchViews'
 import { OpponentsCredit } from '#src/OpponentViews'
@@ -93,6 +93,7 @@ const readAllGoalsPage = cache(async (chosen: CompetitionChoice | undefined): Pr
         ? GoalsPerLineCard({
             competition,
             competitions: matches.map((match) => match.competition),
+            coverage: scorersCoverage(matches, competition),
             groups: goalsPerLine,
           })
         : null,

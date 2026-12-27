@@ -233,7 +233,7 @@ function careerSeason(season: PlayerSeason, { current, matchHref, moments, seaso
       ? 'Geen opstellingen van dit seizoen.'
       : season.source === 'lineups'
         ? undefined
-        : 'Nog niet alle wedstrijden van dit seizoen staan op de site.'
+        : 'Niet van elke wedstrijd van dit seizoen hebben we de opstelling.'
   const href = choice === undefined ? undefined : matchHref(choice.match)
 
   return {

@@ -100,6 +100,14 @@ describe('the page /spelers/doelpunten/landen', () => {
     expect(html).toContain('href="/spelers/doelpunten/alle?competitie=europa#doelpunten-per-land"')
   })
 
+  it('says of how many matches we do not know the scorers, and nothing when we know them all', async () => {
+    expect(await render()).not.toContain('kennen we de doelpuntenmakers niet')
+
+    vi.mocked(getAllTimeMatches).mockResolvedValue([match, { ...match, goals: [], round: 'Speelronde 2' }])
+
+    expect(await render()).toContain('Van 1 van de 2 wedstrijden kennen we de doelpuntenmakers niet.')
+  })
+
   it('has a title of its own and the canonical link', async () => {
     const metadata = await generateMetadata()
 

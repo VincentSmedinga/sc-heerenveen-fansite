@@ -135,3 +135,15 @@ describe('the bar "Op deze pagina:"', () => {
     expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(6)
   })
 })
+
+describe('a match without known scorers, on Doelpunten of a season', () => {
+  it('is said under Per linie', async () => {
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...matchData,
+      matches: [{ ...matchData.matches[0]!, goals: [], goalsFor: 2, status: 'played' }],
+      season: '2026/27',
+    })
+
+    expect(await render()).toContain('Van de wedstrijd kennen we de doelpuntenmakers niet.')
+  })
+})

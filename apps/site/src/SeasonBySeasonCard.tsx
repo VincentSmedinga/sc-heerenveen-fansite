@@ -25,6 +25,7 @@ import { periodLineOf, periodOf } from './coachResults'
 import { coachSlicesOf } from './coachSlices'
 import { type CompetitionChoice, competitionQuery, competitionWords } from './competition'
 import { DataLine, whateverChosen } from './DataLine'
+import { missingResultsOf } from './league-gaps'
 import { ListLink } from './ListPage'
 import { seasonBySeasonCard, seasonsCard } from './matchShortcuts'
 import { nameRowsOf } from './nameRows'
@@ -77,30 +78,6 @@ export function lineOf(places: readonly FinalPlace[]) {
 /** Seasons as a sentence says them: `1991/92 en 1992/93`, or `1991/92, 1992/93 en 1993/94`. */
 const seasonsText = (seasons: readonly string[]) =>
   seasons.length < 2 ? (seasons[0] ?? '') : `${seasons.slice(0, -1).join(', ')} en ${seasons.at(-1)}`
-
-/**
- * What we miss of the seasons of the table that are over: a sentence for each one whose
- * league table counts more matches than we have a result of in the league (`leagueTallies`).
- * The season going on and a season without a table say nothing.
- */
-function missingResultsOf(
-  places: readonly FinalPlace[],
-  seasons: readonly string[],
-  leagueTallies: ReadonlyMap<string, SeasonTally>,
-) {
-  return places.flatMap(({ now, row, season }) => {
-    if (now || row === undefined || !seasons.includes(season)) {
-      return []
-    }
-
-    const tally = leagueTallies.get(season)
-    const unknown = row.played - (tally === undefined ? 0 : tally.won + tally.drawn + tally.lost)
-
-    return unknown > 0
-      ? [`Van ${unknown} van de ${row.played} competitiewedstrijden van ${season} kennen we de uitslag niet.`]
-      : []
-  })
-}
 
 /** A place in a table. Outside the Eredivisie a footnote names the league. */
 export const placeCell = (position: number, competition: StandingsCompetition): DataTableCell =>

@@ -277,7 +277,15 @@ export function ClubTopScorersTable({
  * it ends with a link to the page that has them all. It does not follow the choice of
  * competition. The card is soft, in the sidebar.
  */
-export function SquadSeasonsCard({ left, rows, total }: Pick<SquadSeasons, 'left' | 'rows' | 'total'>) {
+export function SquadSeasonsCard({
+  incomplete,
+  left,
+  rows,
+  total,
+}: Pick<SquadSeasons, 'left' | 'rows' | 'total'> & {
+  /** How many squads are probably not complete (see `incompleteSquadsSentence`). */
+  incomplete?: string | undefined
+}) {
   return (
     <Card aria-labelledby="meeste-seizoenen-in-de-selectie" surface="soft">
       <Heading anchor id="meeste-seizoenen-in-de-selectie" level={2}>
@@ -300,7 +308,7 @@ export function SquadSeasonsCard({ left, rows, total }: Pick<SquadSeasons, 'left
           })}
         </Text>
       )}
-      <SquadSeasonsNote />
+      <SquadSeasonsNote incomplete={incomplete} />
       {total > shortListPlaces ? (
         <ListLink competition="all" path={allSquadSeasonsPath}>
           {`Alle ${formatNumber(total)} spelers`}
@@ -311,11 +319,11 @@ export function SquadSeasonsCard({ left, rows, total }: Pick<SquadSeasons, 'left
 }
 
 /** What a number of seasons means, under the card and under the list page. */
-export function SquadSeasonsNote() {
+export function SquadSeasonsNote({ incomplete }: { incomplete?: string | undefined }) {
   return (
     <Text appearance="meta">
       Het aantal seizoenen waarin de speler in de selectie stond, niet zijn wedstrijden. Een speler die wegging en
-      terugkwam, telt elk seizoen één keer.
+      terugkwam, telt elk seizoen één keer.{incomplete === undefined ? '' : ` ${incomplete}`}
     </Text>
   )
 }

@@ -19,8 +19,10 @@ import { matchData } from '#src/test-matches'
 import { themeMatches } from '#src/test-theme-matches'
 import { withoutIcons } from '#src/without-icons'
 
+import SeasonMatchesRoute from './[seizoen]/page'
 import SeasonGoalsRoute from './doelpunten/[seizoen]/page'
 import SeasonResultsRoute from './resultaten/[seizoen]/page'
+import AllResultsRoute from './resultaten/alle/page'
 import SeasonAroundRoute from './rondom/[seizoen]/page'
 import SeasonThemeRoute from './verloop/[seizoen]/page'
 
@@ -112,5 +114,45 @@ describe.each([
 
     expect(text).toContain(season)
     expect(text).not.toMatch(/dit seizoen|\bnog\b|straks/i)
+  })
+})
+
+// The table counts a whole season, and we have the results of one league match of it.
+describe('a season of which the table counts more matches than we have', () => {
+  const sentence = /van de 34 competitiewedstrijden van 2007\/08 kennen we de uitslag niet\./
+  const routes = {
+    Resultaten: pages.Resultaten,
+    'Resultaten of all seasons': () => AllResultsRoute(query),
+    'the season page': () => SeasonMatchesRoute({ ...params, ...query }),
+    Verloop: pages.Verloop,
+  }
+  const table = (played: number) => [
+    {
+      now: false,
+      row: {
+        competition: 'Eredivisie' as const,
+        goalDifference: 0,
+        played,
+        points: 0,
+        pointsDeducted: 0,
+        position: 5,
+      },
+      season,
+    },
+  ]
+
+  beforeEach(() => {
+    vi.mocked(getAllMatches).mockResolvedValue(withGoals)
+    vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: withGoals, season, standings: [] })
+  })
+
+  it.each(Object.entries(routes))('says so on %s, and not when the results are all there', async (_name, route) => {
+    const read = async () => textOf(renderToStaticMarkup(await route()))
+
+    vi.mocked(getFinalPlaces).mockResolvedValue(table(34))
+    expect(await read()).toMatch(sentence)
+
+    vi.mocked(getFinalPlaces).mockResolvedValue(table(1))
+    expect(await read()).not.toMatch(sentence)
   })
 })

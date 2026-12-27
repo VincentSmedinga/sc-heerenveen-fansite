@@ -39,6 +39,7 @@ import type { ReportAddresses } from './report-data'
 import { CleanSheetList } from './CleanSheetList'
 import { type CompetitionChoice, competitionWords, countsFor } from './competition'
 import { type Counted, counted, DataLine, missingData, unknownCrowdDash } from './DataLine'
+import { type LeagueGaps, noLeagueGaps } from './league-gaps'
 import { ListLink } from './ListPage'
 import { creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
 import { type MatchSource, sourceOf } from './match-sources'
@@ -298,14 +299,20 @@ export const noRecordsSentence = (
 
 /**
  * The sentence of both cards Uitschieters about the matches of which we don't know the result.
+ * The league seasons of `gaps` have a sentence of their own, before this one.
  */
 export const missingResults = (
-  matches: readonly Pick<PublicMatch, 'competition' | 'status'>[],
+  matches: readonly (Pick<PublicMatch, 'competition' | 'status'> & { season?: string })[],
   choice: CompetitionChoice,
   played: number,
+  { gaps = noLeagueGaps, season }: { gaps?: LeagueGaps; season?: string | undefined } = {},
 ) => {
+  // A league match of a season with a sentence of its own is not counted here a second time.
   const unknown = matches.filter(
-    (match) => match.status === 'result_unknown' && countsFor(match.competition, choice),
+    (match) =>
+      match.status === 'result_unknown' &&
+      countsFor(match.competition, choice) &&
+      !(countsFor(match.competition, 'league') && gaps.seasons.includes(match.season ?? season ?? '')),
   ).length
 
   return missingData(played, played + unknown, 'de uitslag')
@@ -327,11 +334,14 @@ export const missingResults = (
  */
 export function ExtremesCard({
   competition,
+  gaps = noLeagueGaps,
   matches,
   reportAddresses,
   season,
 }: {
   competition: CompetitionChoice
+  /** The league results the table has and we don't (see `leagueGapsOf`). */
+  gaps?: LeagueGaps | undefined
   matches: PublicMatch[]
   /** The pages of the season's matches, by `<competition>|<round>`: the lines link to them. */
   reportAddresses?: ReportAddresses | undefined
@@ -386,7 +396,8 @@ export function ExtremesCard({
           <DataLine
             limits={competition === 'all' ? ['alle wedstrijden'] : []}
             missing={[
-              missingResults(matches, competition, played),
+              ...gaps.sentences,
+              missingResults(matches, competition, played, { gaps, season }),
               known > 0 && missingData(known, played, 'het vroegste en laatste doelpunt'),
             ]}
           />
@@ -742,6 +753,7 @@ const venueColumns = [tableColumns.home, tableColumns.away] as const
  */
 export function HomeAwayCard({
   competition,
+  gaps = noLeagueGaps,
   matches,
   points = threePoints,
   search,
@@ -750,6 +762,8 @@ export function HomeAwayCard({
   surface,
 }: {
   competition: CompetitionChoice
+  /** The league results the table has and we don't (see `leagueGapsOf`). */
+  gaps?: LeagueGaps | undefined
   matches: PublicMatch[]
   points?: PointsCount
   /** The links to the matches behind the figures, in the search of matches. */
@@ -835,6 +849,7 @@ export function HomeAwayCard({
           {/* A match on neutral ground is in neither side (#1855): say so. */}
           {neutral > 0 && <Text appearance="meta">Een wedstrijd op neutraal terrein telt bij geen van beide.</Text>}
           {leagueOnly && <PointsLine points={points} />}
+          <DataLine missing={gaps.sentences} />
           {/* Over all seasons the search behind these would find hundreds of matches. */}
           {since === undefined && (
             <>

@@ -70,6 +70,23 @@ export function ageOnFirstSeptember(birthDate: string, season: string): number {
 }
 
 /**
+ * How many squads of the card Leeftijd van de selectie are probably not complete, as a sentence
+ * for the card Meeste seizoenen in de selectie. Nothing when every squad is complete.
+ */
+export function incompleteSquadsSentence(seasons: readonly Pick<SquadAgeSeason, 'incomplete'>[]) {
+  const incomplete = seasons.filter((season) => season.incomplete).length
+
+  if (incomplete === 0) return undefined
+
+  const which =
+    seasons.length === 1
+      ? 'het seizoen'
+      : `${formatNumber(incomplete)} van de ${formatNumber(seasons.length)} seizoenen`
+
+  return `Van ${which} is de selectie waarschijnlijk niet compleet.`
+}
+
+/**
  * The seasons of the card, from the first with a squad to the last. `rows` gives the seasons of
  * each person in a squad with the source of the row (`getPersonSeasonSources`), `births` the
  * full birth date of a person (`getPersonBirthDates`, only those known to the day), and

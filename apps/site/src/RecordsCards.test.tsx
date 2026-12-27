@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import type { AllMatch } from './matches'
 
 import { AllSeasonsExtremesCard } from './AllSeasonsCards'
-import { ExtremesCard } from './MatchViews'
+import { ExtremesCard, HomeAwayCard } from './MatchViews'
 import { MatchWithDay } from './MatchWithDay'
 import { withoutIcons } from './without-icons'
 
@@ -95,5 +95,43 @@ describe('the two cards Uitschieters', () => {
 
     expect(all).toContain('We hebben geen uitslagen van alle seizoenen in alle competities.')
     expect(season).toContain('We hebben geen uitslagen van 2007/08 in alle competities.')
+  })
+})
+
+describe('a league season with results the table has and we do not', () => {
+  const gaps = {
+    seasons: ['2007/08'],
+    sentences: ['Van 33 van de 34 competitiewedstrijden van 2007/08 kennen we de uitslag niet.'],
+  }
+  const matches = [match('played', 2), match('result_unknown', null)]
+
+  it('has its own sentence under both cards Uitschieters, and no match is counted twice', () => {
+    const cards = [
+      <AllSeasonsExtremesCard competition="all" gaps={gaps} key="all" matches={matches} since="1990/91" />,
+      <ExtremesCard competition="all" gaps={gaps} key="season" matches={matches} season="2007/08" />,
+    ]
+
+    for (const card of cards) {
+      const html = renderToStaticMarkup(card)
+
+      expect(html).toContain(gaps.sentences[0])
+      expect(html).not.toContain('Van 1 van de 2 wedstrijden kennen we de uitslag niet.')
+    }
+  })
+
+  it('stands under Thuis en uit too', () => {
+    const card = (withGaps: boolean) =>
+      renderToStaticMarkup(
+        <HomeAwayCard
+          competition="all"
+          gaps={withGaps ? gaps : undefined}
+          matches={matches}
+          season="2007/08"
+          surface="default"
+        />,
+      )
+
+    expect(card(true)).toContain(gaps.sentences[0])
+    expect(card(false)).not.toContain('competitiewedstrijden')
   })
 })

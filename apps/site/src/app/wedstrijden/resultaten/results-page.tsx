@@ -4,6 +4,7 @@ import { seasonOf } from '@fansite/db/season'
 import { cache } from 'react'
 
 import { type CompetitionChoice, competitionParam, parseCompetition } from '#src/competition'
+import { leagueGapsOf } from '#src/league-gaps'
 import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
 import { choiceFor, homeAwayOf } from '#src/matches'
@@ -23,7 +24,7 @@ import { loadSeasonPage, resultsPath, type SearchParams } from '#src/season-page
 import { seasonAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { resultsKeyFigures } from '#src/statistics-key-figures'
-import { readAllMatches, readSearchableMatches, themeSeasonMetadata } from '#src/theme-data'
+import { readAllMatches, readFinalPlaces, readSearchableMatches, themeSeasonMetadata } from '#src/theme-data'
 import { OpponentsLinkCard, resultsSince, sinceLine } from '#src/ThemeLinks'
 import { NoMatchesYet, ThemeChoices, ThemePage } from '#src/ThemePage'
 import { WeekdaysCard } from '#src/WeekdaysCard'
@@ -100,7 +101,12 @@ const readResultsPage = cache(async (season: string, chosen: CompetitionChoice |
   const competition = choiceFor(data.matches, chosen)
   // The cards of a season that is over say which one on their image.
   const imageSeason = season === seasonOf(now) ? undefined : season
-  const [searchable, allMatches] = await Promise.all([readSearchableMatches(resultsPath), readAllMatches(resultsPath)])
+  const [searchable, allMatches, places] = await Promise.all([
+    readSearchableMatches(resultsPath),
+    readAllMatches(resultsPath),
+    readFinalPlaces(resultsPath),
+  ])
+  const gaps = leagueGapsOf(places, allMatches, competition, season)
   const search = matchLinksOf(searchable, { competition, season })
   const points = pointsOfSeason(season)
   const main = pageCards(
@@ -130,7 +136,15 @@ const readResultsPage = cache(async (season: string, chosen: CompetitionChoice |
     pageCard(
       'thuis-en-uit',
       'Thuis en uit',
-      HomeAwayCard({ competition, matches: data.matches, points, search, season: imageSeason, surface: 'soft' }),
+      HomeAwayCard({
+        competition,
+        gaps,
+        matches: data.matches,
+        points,
+        search,
+        season: imageSeason,
+        surface: 'soft',
+      }),
     ),
     pageCard('tegen-wie', 'Tegen wie?', OpponentsLinkCard({ competition })),
   )

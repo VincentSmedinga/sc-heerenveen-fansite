@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { refereeNamesOf } from '#src/match-search'
 import { findScorerMatches, getSearchWorld } from '#src/match-search-data'
+import { getAllTimeMatches } from '#src/matches'
 import { getReportAddresses } from '#src/report-data'
 import { dots } from '#src/test-dots'
 import { withoutIcons } from '#src/without-icons'
@@ -16,6 +17,7 @@ vi.mock('#src/match-search-data', () => ({ findScorerMatches: vi.fn(), getSearch
 vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  getAllTimeMatches: vi.fn(async () => []),
   getEditedMatches: vi.fn(async () => false),
 }))
 vi.mock('#src/opponents', async (importOriginal) => ({
@@ -165,7 +167,6 @@ describe('the page Zoeken in wedstrijden', () => {
     // Side by side where there is room, not in columns of one width, which broke the text.
     expect(html).toMatch(/<div class="hf-form-actions"><button[^]*?Toon wedstrijden[^]*?Wis alles<\/a><\/div>/u)
     expect(html).toContain('>Begin met een vraag</h2>')
-    expect(html).toContain('Van 1990 tot 2006 missen we bij een deel van de wedstrijden de doelpuntenmakers.')
     expect(html).not.toContain('Bron:')
     // The page shows matches and no squad, so the fold names no page of a squad.
     expect(html).toContain('Eredivisie_2002/03')
@@ -236,7 +237,7 @@ describe('the page Zoeken in wedstrijden', () => {
     expect(html).toMatch(/<option value="Karin Proefstad" selected="">Karin Proefstad \(2\)/u)
     expect(html).toMatch(/<label[^>]*for="scheidsrechter"[^>]*>Scheidsrechter/u)
     expect(html).toContain('2 scheidsrechters, op achternaam. Typ de eerste letters om te springen.')
-    expect(html).toContain('Van wedstrijden van voor 1992/93 weten we de scheidsrechter vaak niet.')
+    expect(html).toContain('Van 1 van de 4 wedstrijden kennen we de scheidsrechter niet.')
     expect(html).toContain('>2 wedstrijden</h2>')
     expect(html).toContain('Alle wedstrijden, onder scheidsrechter Karin Proefstad, sinds 2001/02.')
     expect(html).toMatch(
@@ -517,5 +518,36 @@ describe('the addresses of the matches (#2406)', () => {
 
     expect(getReportAddresses).toHaveBeenCalledTimes(6)
     expect(most).toBe(1)
+  })
+})
+
+describe('what the page says we do not know', () => {
+  const goals = [{ ours: true }]
+
+  it('counts the matches without a referee at the field and without scorers under the list', async () => {
+    vi.mocked(getSearchWorld).mockResolvedValue(world(few) as never)
+    vi.mocked(getAllTimeMatches).mockResolvedValue([
+      { competition: 'Eredivisie', goals: [], goalsFor: 2, status: 'played' },
+      { competition: 'Eredivisie', goals, goalsFor: 1, status: 'played' },
+    ] as never)
+
+    const html = await render()
+
+    expect(html).toContain('om te springen. Van 2 van de 2 wedstrijden kennen we de scheidsrechter niet.')
+    expect(html).toContain('Van 1 van de 2 wedstrijden kennen we de doelpuntenmakers niet.')
+  })
+
+  it('says neither when we know them all', async () => {
+    const referee = { referee: 'A. Proef', refereeFamilyName: 'Proef' }
+
+    vi.mocked(getSearchWorld).mockResolvedValue(world(few.map((match) => ({ ...match, ...referee }))) as never)
+    vi.mocked(getAllTimeMatches).mockResolvedValue([
+      { competition: 'Eredivisie', goals, goalsFor: 1, status: 'played' },
+    ] as never)
+
+    const html = await render()
+
+    expect(html).not.toContain('kennen we de scheidsrechter niet')
+    expect(html).not.toContain('kennen we de doelpuntenmakers niet')
   })
 })

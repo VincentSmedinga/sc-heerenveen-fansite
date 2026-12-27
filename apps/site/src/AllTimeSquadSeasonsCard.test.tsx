@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { SquadSeasonsCard } from './AllTimePlayersCards'
+import { incompleteSquadsSentence } from './squad-age'
 
 // The card Meeste seizoenen in de selectie with a group too large for its top five (#2611).
 
@@ -18,6 +19,24 @@ describe('SquadSeasonsCard', () => {
     )
 
     expect(html).toMatch(/<\/table>.*<p[^>]*>en 7 spelers met 8 seizoenen<\/p>/s)
+  })
+
+  it('says under its note how many squads are probably not complete', () => {
+    const cardOf = (incomplete: boolean[]) =>
+      renderToStaticMarkup(
+        <SquadSeasonsCard
+          incomplete={incompleteSquadsSentence(incomplete.map((value) => ({ incomplete: value })))}
+          left={{ count: 0, seasons: 0 }}
+          rows={[]}
+          total={1}
+        />,
+      )
+
+    expect(cardOf([true, false, true])).toContain(
+      'telt elk seizoen één keer. Van 2 van de 3 seizoenen is de selectie waarschijnlijk niet compleet.</p>',
+    )
+    expect(cardOf([true])).toContain('Van het seizoen is de selectie waarschijnlijk niet compleet.')
+    expect(cardOf([false, false])).not.toContain('waarschijnlijk')
   })
 
   it('says only the sentence when it is the first group', () => {

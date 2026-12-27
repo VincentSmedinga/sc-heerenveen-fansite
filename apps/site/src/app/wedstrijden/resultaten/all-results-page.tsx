@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { cache } from 'react'
 
 import { type CompetitionChoice, competitionParam, parseCompetition } from '#src/competition'
+import { leagueGapsOf } from '#src/league-gaps'
 import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
 import { choiceFor, homeAwayOf, playedMatchesOf } from '#src/matches'
@@ -23,7 +24,7 @@ import { allScoresPath, resultsPath, type SearchParams } from '#src/season-page'
 import { allSeasonsAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { resultsKeyFigures } from '#src/statistics-key-figures'
-import { loadAllSeasons, readSearchableMatches, themeAllSeasonsMetadata } from '#src/theme-data'
+import { loadAllSeasons, readFinalPlaces, readSearchableMatches, themeAllSeasonsMetadata } from '#src/theme-data'
 import { OpponentsLinkCard } from '#src/ThemeLinks'
 import { ThemeChoices, ThemeNotice, ThemePage } from '#src/ThemePage'
 import { WeekdaysCard } from '#src/WeekdaysCard'
@@ -78,6 +79,7 @@ const readAllResultsPage = cache(async (chosen: CompetitionChoice | undefined): 
   const search = matchLinksOf(await readSearchableMatches(allResultsPath), { competition })
   // Three points for a win in every season, and the cards say so when one gave two.
   const points = pointsOverSeasons(playedMatchesOf(matches, competition))
+  const gaps = leagueGapsOf(await readFinalPlaces(allResultsPath), matches, competition)
   const main = pageCards(
     pageCard(
       scoreCountsCard.id,
@@ -102,7 +104,7 @@ const readAllResultsPage = cache(async (chosen: CompetitionChoice | undefined): 
     pageCard(
       'thuis-en-uit',
       'Thuis en uit',
-      HomeAwayCard({ competition, matches, points, search, since, surface: 'soft' }),
+      HomeAwayCard({ competition, gaps, matches, points, search, since, surface: 'soft' }),
     ),
     pageCard('tegen-wie', 'Tegen wie?', OpponentsLinkCard({ competition })),
   )
