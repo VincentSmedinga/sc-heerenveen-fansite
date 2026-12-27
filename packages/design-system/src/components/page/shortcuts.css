@@ -227,8 +227,8 @@
    * Under the mouse (only where there is one, so nothing stays lit after a tap) it gets the
    * darker colour and the underline. Pressed and with the focus of the keyboard it gets a fill
    * with the corners of a card, and with the focus the ordinary ring around it. The browser's
-   * own flash on a tap is off. The change of colour takes the short motion duration (aanwijzen), the fill the quick
-   * one (ingedrukt); the underline can't fade, so it appears.
+   * own flash on a tap is off. The change of colour takes the short motion duration
+   * (aanwijzen), the fill the quick one (ingedrukt); the underline can't fade, so it appears.
    */
   .hf-page-shortcuts-link {
     align-items: center;
