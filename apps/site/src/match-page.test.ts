@@ -493,6 +493,26 @@ describe('the score bar and the result', () => {
     expect(built().scoreBarAgrees).toBe(true)
   })
 
+  it('do not agree for a match without a report whose goals are not all known (#2744)', () => {
+    const changed = data()
+
+    changed.withoutReport = true
+    changed.goals = []
+
+    expect(buildMatchPage(changed).scoreBarAgrees).toBe(false)
+  })
+
+  it('agree for a goalless match without a report', () => {
+    const changed = data()
+
+    changed.withoutReport = true
+    changed.goals = []
+    changed.goalsAgainst = 0
+    changed.goalsFor = 0
+
+    expect(buildMatchPage(changed).scoreBarAgrees).toBe(true)
+  })
+
   it('do not agree when the report has fewer goals than the result, such as a report still being filled in', () => {
     const changed = data()
 

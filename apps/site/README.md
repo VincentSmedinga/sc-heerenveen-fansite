@@ -336,11 +336,18 @@ De gegevens komen van de importer (zie _De wedstrijden en de stand_ in de [READM
 `getMatchData(season)` in `src/matches.ts` vraagt één seizoen en bewaart het antwoord vijf minuten voor het lopende seizoen en een uur voor een eerder seizoen; zonder seizoen geeft het het lopende (`seasonOf`), en dat doet de homepage altijd.
 Elk seizoen heeft één adres: `/wedstrijden` is het lopende seizoen en `/wedstrijden/2025-26` een eerder seizoen (`app/wedstrijden/[seizoen]`).
 Het lopende seizoen op zijn eigen adres (`/wedstrijden/2026-27`) verwijst door naar `/wedstrijden`, en een seizoen dat niet in de database staat, een seizoen in de toekomst en een adres dat geen seizoen is, geven "niet gevonden".
-Een wedstrijd met een verslag heeft een pagina op `/wedstrijden/2026-27/2026-10-24-testdorp-fc`: het seizoen, de datum en de `slug` van de tegenstander (`app/wedstrijden/[seizoen]/[wedstrijd]`).
+Elke gespeelde wedstrijd heeft een pagina op `/wedstrijden/2026-27/2026-10-24-testdorp-fc`: het seizoen, de datum en de `slug` van de tegenstander (`app/wedstrijden/[seizoen]/[wedstrijd]`).
 `src/report-data.ts` leest die verslagen (`getPublicReports`, bewaard zoals de wedstrijden), met elke status.
 `isCompleteReport` laat de regels van `@fansite/shared/match-report` over een verslag lopen: een verslag dat `klaar` is en klopt, is af.
-Een verslag dat `bezig` is of niet klopt, heeft een pagina met de melding "We vullen dit verslag nog in", met `noindex` en zonder plek in de sitemap, en de lijsten linken ernaar; een wedstrijd zonder verslag heeft geen pagina en geen link, behalve een geplande wedstrijd (zie hieronder), een wedstrijd zonder uitslag en een wedstrijd van de lijst `listedResults` van `@fansite/db` (#2725).
-Die laatste heeft een pagina met de uitslag, de doelpuntenmakers en het blok "Bronnen" met Wikipedia en RSSSF (`result-page.tsx`).
+Een verslag dat `bezig` is of niet klopt, heeft een pagina met de melding "We vullen dit verslag nog in", met `noindex` en zonder plek in de sitemap, en de lijsten linken ernaar.
+Een gespeelde wedstrijd zonder verslag heeft een kleine pagina (`result-page.tsx`, #2744); komt er later een verslag, dan neemt dat het adres over.
+Ze toont de clubs, de uitslag en de doelpuntenmakers, de balk Wedstrijdverloop als de doelpunten met een minuut samen de uitslag zijn, en de zin "Van deze wedstrijd hebben we geen opstellingen en geen verslag.".
+In de smalle kolom staan Gegevens en, met de andere uitslagen van de ronde, Speelronde, en daaronder de kaarten van de fans waar cijfers voor zijn, Fan ’e tribune, de wedstrijd ervoor en erna en "Bronnen".
+De bron volgt `matches.data_source`; bij een wedstrijd van de lijst `listedResults` van `@fansite/db` (#2725) staan Wikipedia en RSSSF erbij.
+De pagina staat in de sitemap, na de pagina's met een verslag, en wordt bij elk verzoek gemaakt, niet bij de build.
+Een link ernaartoe zegt voor een schermlezer "wedstrijd" met de datum, niet "verslag": `getReportAddresses` zet de sleutels van deze wedstrijden in `withoutReport`, en `Match` krijgt dat als eigenschap.
+Een wedstrijd zonder uitslag (`result_unknown`) heeft de pagina "Uitslag onbekend" (`unknown-result-page.tsx`), met `noindex` en niet in de sitemap.
+Voor een wedstrijd die nog komt, zie hieronder.
 De kaart met de uitslag zegt bovenaan "datum · competitie, ronde", met de ronde met een kleine letter; bij een wedstrijd die niet gespeeld is, staat de aftraptijd achteraan (`matchMeta` in `src/match-format.ts`).
 Zij heeft geen lijst met feiten; alleen de pagina zonder uitslag houdt die nog.
 Onder de uitslag staan twee kolommen: links, 43,5 rem breed, Opstelling, Verloop, de Strafschoppenserie en de citaten, en rechts, 18,5 rem breed, de kaarten Gegevens, Cijfers en Speelronde (`columns="wide-main"`, met eigen gebieden in `report-page.tsx`).
@@ -865,7 +872,7 @@ De regels staan in `docs/beslissingen/site/`, en Loopbaan laat die momenten weg.
 Een speler met een bekend doelpunt voor ons heeft daarnaast de pagina `/spelers/<speler>/doelpunten` (`app/spelers/player-goals-page.tsx`, #2525), met onder Per seizoen een strook "Alle doelpunten".
 Per seizoen een kaart met zijn wedstrijden (`PlayerMatchSeasons`) en onder elke wedstrijd zijn minuten; `src/player-goal-list.ts` rekent uit wat erop staat.
 Op dezelfde manier heeft hij `/assists`, `/kaarten` en, als doelman of verdediger, `/de-nul` (#2526), elk alleen bij een bekend geval.
-De kaartenpagina toont ook de kaarten van 2010/11 tot en met 2013/14 uit de seizoenspagina's op Wikipedia (`match_unreported_cards`, #2729), van wedstrijden zonder verslag, en noemt die pagina's in de bronvermelding.
+De kaartenpagina toont ook de kaarten van 2008/09 tot en met 2013/14 uit Wikipedia (`match_unreported_cards`, #2729, #2731), van wedstrijden zonder verslag, en noemt die pagina's in de bronvermelding (`cardPageOfSeason`).
 De cijfers van de kaarten tellen ze ook (#2730): Speeltijd, Alle spelers, alle cijfers, het kerngetal en Per seizoen, elk met de opmerking dat we niet van elke wedstrijd de kaarten kennen (`readUnreportedCards` in `@fansite/db/unreported-cards`).
 Met genoeg cijfers van fans heeft hij ook `/cijfers` (#2647, `app/spelers/player-ratings-page.tsx`): elke wedstrijd met vijf cijfers of meer, per seizoen en de nieuwste eerst.
 De kaart Cijfers van de fans toont er vijf: voor een speler in de selectie van het lopende seizoen "De laatste wedstrijden", en voor elke andere speler "De beste wedstrijden", op gemiddelde, dan op aantal cijfers, dan de nieuwste (#2728).

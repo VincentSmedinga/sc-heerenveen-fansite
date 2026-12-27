@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { getSourcePages } from '#src/opponents'
 import { loadPlayerPage, type PlayerPage } from '#src/player-page'
 import { loadPlayerSeasonFacts, type PlayerSeasonFacts } from '#src/player-seasons'
 import { getReportAddresses } from '#src/report-data'
@@ -272,22 +273,57 @@ describe('the other lists of a player (#2526)', () => {
     expect(sheets).not.toContain('minuut')
   })
 
-  it('shows the cards of a season page, without a link to a match and with the page credited (#2729)', async () => {
+  it.each([
+    ['2010/11', 'https://nl.wikipedia.org/wiki/Sc_Heerenveen_in_het_seizoen_2010/11_(mannen)'],
+    ['2009/10', 'https://en.wikipedia.org/wiki/2009%E2%80%9310_SC_Heerenveen_season'],
+  ])(
+    'shows the cards of the season page of %s, without a link to a match and with that page credited (#2729, #2731)',
+    async (season, address) => {
+      vi.mocked(loadPlayerSeasonFacts).mockResolvedValue({
+        ...facts,
+        matchCounts: [{ played: 34, reported: 0, season }],
+        players: [{ season, shirtNumber: 9 }],
+        unreportedCards: [{ kind: 'geel', match: { ...matchOf(3, 'Eredivisie'), season }, minute: 25, stoppage: null }],
+      })
+
+      const raw = await renderList('cards')
+      const html = withoutIcons(raw)
+
+      expect(raw).toContain('aria-label="Gele kaart"')
+      expect(html).toContain('1 kaart<')
+      expect(html).toContain(unknownCardsNote)
+      expect(html).toContain('Testclub 3')
+      expect(html).not.toContain('href="/wedstrijden/')
+      expect(html).toContain(`href="${address}"`)
+      expect(html).toContain('CC BY-SA')
+    },
+  )
+
+  it('keeps the name and the reading time of a card page that is listed with the seasons', async () => {
+    const season = '2009/10'
+
+    vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'found', page: { ...keeper, seasons: [season] } })
+    vi.mocked(getSourcePages).mockResolvedValueOnce([
+      {
+        kind: 'matches',
+        language: 'en',
+        readAt: new Date('2026-11-20T09:00:00Z'),
+        season,
+        title: '2009–10 SC Heerenveen season',
+      },
+    ])
     vi.mocked(loadPlayerSeasonFacts).mockResolvedValue({
       ...facts,
-      unreportedCards: [{ kind: 'geel', match: matchOf(3, 'Eredivisie'), minute: 25, stoppage: null }],
+      matchCounts: [{ played: 34, reported: 0, season }],
+      players: [{ season, shirtNumber: 9 }],
+      unreportedCards: [{ kind: 'geel', match: { ...matchOf(3, 'Eredivisie'), season }, minute: 25, stoppage: null }],
     })
 
-    const raw = await renderList('cards')
-    const html = withoutIcons(raw)
+    const html = withoutIcons(await renderList('cards'))
 
-    expect(raw).toContain('aria-label="Gele kaart"')
-    expect(html).toContain('1 kaart<')
-    expect(html).toContain(unknownCardsNote)
-    expect(html).toContain('Testclub 3')
-    expect(html).not.toContain('href="/wedstrijden/')
-    expect(html).toContain('href="https://nl.wikipedia.org/wiki/Sc_Heerenveen_in_het_seizoen_2003/04_(mannen)"')
-    expect(html).toContain('CC BY-SA')
+    expect(html).toContain('>sc Heerenveen in het seizoen 2009/10 (Engelse Wikipedia)</a>')
+    expect(html).toContain('dateTime="2026-11-20T09:00:00.000Z"')
+    expect(html.match(/2009%E2%80%9310_SC_Heerenveen_season/g)).toHaveLength(1)
   })
 
   it('has no clean sheets for a forward, and no page without a case', async () => {

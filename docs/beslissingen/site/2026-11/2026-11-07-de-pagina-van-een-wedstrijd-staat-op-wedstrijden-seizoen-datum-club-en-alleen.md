@@ -37,3 +37,4 @@
 - **Later:** zie _De regel met de clubs is de link naar de pagina van de wedstrijd_ (16 november 2026): de link is de regel met de twee clubs en de uitslag, niet meer een aparte regel met "Het verslag", "Voorbeschouwing" of "Live".
 - **Later:** zie _Opstelling en Verloop staan even breed naast elkaar, zonder smalle kolom_ (30 november 2026): de bron staat niet meer in een zijbalk maar sluit de pagina af.
 - **Later:** zie _Een wedstrijd van de uitslagenlijst zonder verslag heeft een pagina met zijn bronnen_ (27 december 2026): de wedstrijden van de uitslagenlijst hebben er wel een.
+- **Later:** zie _Elke gespeelde wedstrijd zonder verslag heeft een kleine pagina_ (27 december 2026, #2744): elke gespeelde wedstrijd heeft een pagina, ook zonder verslag.

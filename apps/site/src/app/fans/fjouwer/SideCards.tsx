@@ -21,7 +21,12 @@ export function LastRound({ earlier, item, now }: { earlier: boolean; item: Four
   return (
     <LastRoundCard game="fjouwer">
       {match.status === 'played' && match.goalsFor !== null && match.goalsAgainst !== null ? (
-        <MatchLine match={{ ...match, goalsAgainst: match.goalsAgainst, goalsFor: match.goalsFor }} now={now} played />
+        <MatchLine
+          match={{ ...match, goalsAgainst: match.goalsAgainst, goalsFor: match.goalsFor }}
+          now={now}
+          played
+          withoutReport={!item.ready}
+        />
       ) : null}
       {item.ready ? (
         <DataTable

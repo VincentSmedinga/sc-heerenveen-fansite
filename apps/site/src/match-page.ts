@@ -43,9 +43,9 @@ export type BuiltMatchPage = {
   scoreBar: MatchScoreBarGoal[]
   /**
    * Whether the bar may be shown: the report is complete, or its goals add up to the result of
-   * the match. A report that is not complete may have fewer goals than the result, and a bar
-   * that says 0–0 over a match that ended 2–0 would say something false: the page leaves it out
-   * then.
+   * the match. A report that is not complete may have fewer goals than the result, and so may a
+   * match without a report: a bar that says 0–0 over a match that ended 2–0 would say something
+   * false, so the page leaves it out then.
    */
   scoreBarAgrees: boolean
   scorersAgainst: MatchHeaderScorer[]
@@ -123,6 +123,11 @@ export type MatchPageData = {
    */
   quotes?: MatchQuotes
   substitutions: readonly MatchPageSubstitution[]
+  /**
+   * Whether the page is of a played match without a report (#2744): nothing says that its
+   * goals are all of them, so the bar needs them to add up to the result.
+   */
+  withoutReport?: boolean
 }
 
 export type MatchPageGoal = {
@@ -552,7 +557,8 @@ export function buildMatchPage(data: MatchPageData): BuiltMatchPage {
 
   // A report that is complete passed the rules, so its goals make the result: a goal of an
   // opponent without a line-up counts too, by the name of its scorer (#1934).
-  const scoreBarAgrees = scoreBar.length === known.length && (data.complete || goalsAddUp(scoreBar, data))
+  const scoreBarAgrees =
+    scoreBar.length === known.length && ((data.complete && data.withoutReport !== true) || goalsAddUp(scoreBar, data))
 
   return {
     bench: { opponent: data.opponentComplete ? theirs.bench : undefined, ours: ours.bench },

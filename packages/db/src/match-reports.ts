@@ -23,7 +23,6 @@ import type {
 import { clubColourOf } from './club-colours.ts'
 import { withSeasonNames } from './club-name-periods.ts'
 import { countsForPlayers } from './counted-reports.ts'
-import { listedResults } from './listed-results.ts'
 import { hasPlayer } from './person-slugs.ts'
 import { refereeNameColumns, withRefereeName } from './referees.ts'
 import {
@@ -492,29 +491,27 @@ export async function listSeasonReports(db: ReportDatabase, season: string): Pro
 }
 
 /**
- * The matches of a season that were played, have no report and have a page of their own, from
- * the first to the last: those without a result (`result_unknown`, #1622) and those of the list
- * of results (`listedResults`, #2725) that are played now. A match without a club has no
- * address, so it is not in it.
+ * The matches of a season that have no report and have a page of their own, from the first to
+ * the last: those without a result (`result_unknown`, #1622) and every played match without a
+ * report (#2744). A match without a club has no address, so it is not in it.
  */
-export async function listUnknownResultMatches(db: ReportDatabase, season: string): Promise<ScheduledMatch[]> {
-  const listed = listedResults
-    .filter((line) => line.season === season)
-    .map((line) =>
-      and(eq(matches.competition, line.competition), eq(matches.matchDate, line.date), eq(matches.home, line.home)),
-    )
-  const listedWithoutReport =
-    listed.length === 0 ? undefined : and(eq(matches.status, 'played'), isNull(matchReports.matchId), or(...listed))
+export async function listUnreportedMatches(db: ReportDatabase, season: string): Promise<ScheduledMatch[]> {
   const rows = await db
-    .select({ clubSlug: clubs.slug, match: matches })
+    .select({ clubSlug: clubs.slug, match: matches, ...refereeNameColumns })
     .from(matches)
     .innerJoin(clubs, eq(clubs.id, matches.clubId))
+    .leftJoin(referees, eq(referees.id, matches.refereeId))
     .leftJoin(matchReports, eq(matchReports.matchId, matches.id))
-    .where(and(eq(matches.season, season), or(eq(matches.status, 'result_unknown'), listedWithoutReport)))
+    .where(
+      and(
+        eq(matches.season, season),
+        or(eq(matches.status, 'result_unknown'), and(eq(matches.status, 'played'), isNull(matchReports.matchId))),
+      ),
+    )
     .orderBy(asc(matches.matchDate), asc(matches.kickoffAt), asc(matches.id))
   const named = await withSeasonNames(
     db,
-    rows.map((row) => ({ ...row.match, clubSlug: row.clubSlug })),
+    rows.map((row) => ({ ...withShownReferee(row), clubSlug: row.clubSlug })),
   )
 
   return named.map(({ clubSlug, ...match }) => ({ clubSlug, match }))

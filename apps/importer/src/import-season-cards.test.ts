@@ -214,3 +214,60 @@ describe('the cards of a season page', () => {
     ).resolves.toEqual([])
   })
 })
+
+// The seasons of #2731: a page with pictures of cards, and the English page with blocks.
+describe('the cards of 2008/09 and 2009/10', () => {
+  const fixtureOf = (name: string) =>
+    readFileSync(new URL(`./fixtures/wikipedia-season-cards-${name}.wiki`, import.meta.url), 'utf8')
+
+  async function runSeason(one: '2008/09' | '2009/10', title: string, text: string) {
+    const dutch = await startServer({
+      '/robots.txt': reply(200, '', { 'Content-Type': 'text/plain' }),
+      ...(one === '2008/09' ? { [pageUrl('', title)]: reply(200, text, wiki) } : {}),
+    })
+    const english = await startServer({
+      '/robots.txt': reply(200, '', { 'Content-Type': 'text/plain' }),
+      ...(one === '2009/10' ? { [pageUrl('', title)]: reply(200, text, wiki) } : {}),
+    })
+
+    servers.push(dutch, english)
+
+    return importSeasonCards(database.db, fetcherFor([dutch, english]), one, {
+      englishOrigin: english.origin,
+      origin: dutch.origin,
+      pause: 0,
+    })
+  }
+
+  const inSeason = async (one: string, matchDate: string, opponent: string, home: boolean) => {
+    const matchId = await addMatch(matchDate, opponent, home)
+
+    await database.db.update(matches).set({ season: one }).where(eq(matches.id, matchId))
+  }
+
+  it('reads the page of the club for 2008/09 from the Dutch Wikipedia, without minutes', async () => {
+    await inSeason('2008/09', '2008-11-22', 'FC Twente', false)
+
+    await runSeason('2008/09', transfersPageTitle('2008/09'), fixtureOf('2008-09'))
+
+    expect((await cards()).map((card) => [card.name, card.kind, card.minute])).toEqual([
+      ['Gerald Sibon', 'geel', null],
+      ['Väyrynen', 'geel-rood', null],
+    ])
+  })
+
+  it('reads 2009/10 from the English Wikipedia, and changes nothing the second time', async () => {
+    await inSeason('2009/10', '2009-09-12', 'FC Groningen', true)
+    const run = () => runSeason('2009/10', '2009–10 SC Heerenveen season', fixtureOf('2009-10'))
+
+    await run()
+    const first = await cards()
+
+    expect(first.filter((card) => card.name === 'Dingsdag').map((card) => [card.kind, card.minute])).toEqual([
+      ['geel', 74],
+      ['geel-rood', 90],
+    ])
+    expect(await run()).not.toContainEqual(expect.stringContaining('stored'))
+    expect(await cards()).toEqual(first)
+  })
+})

@@ -6,7 +6,7 @@ const {
   getMatchSeasons,
   getPreviewMatch,
   getPublicReport,
-  getUnknownResultMatch,
+  getUnreportedMatch,
   loadList,
   loadPlayerPage,
 } = vi.hoisted(() => ({
@@ -15,7 +15,7 @@ const {
   getMatchSeasons: vi.fn(),
   getPreviewMatch: vi.fn(),
   getPublicReport: vi.fn(),
-  getUnknownResultMatch: vi.fn(),
+  getUnreportedMatch: vi.fn(),
   loadList: vi.fn(),
   loadPlayerPage: vi.fn(),
 }))
@@ -25,7 +25,7 @@ vi.mock('./fans/stories', () => ({ findStoryMatch }))
 vi.mock('./matches', () => ({ getMatchSeasons }))
 vi.mock('./opponents', () => ({ getClubPage, hasClubScorers: (matches: unknown[]) => matches.length > 0 }))
 vi.mock('./player-page', () => ({ loadPlayerPage }))
-vi.mock('./report-data', () => ({ getPreviewMatch, getPublicReport, getUnknownResultMatch }))
+vi.mock('./report-data', () => ({ getPreviewMatch, getPublicReport, getUnreportedMatch }))
 
 const { findHelpPage } = await import('./help-page')
 

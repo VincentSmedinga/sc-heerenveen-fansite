@@ -126,3 +126,52 @@ describe('readSeasonCards', () => {
     expect(readSeasonCards('== Wedstrijden ==\nNiets.')).toMatchObject({ kind: 'none' })
   })
 })
+
+describe('the cards of the page of 2008/09', () => {
+  const cardsOf = (day: number, month: number) => cardsOn('2008-09', day, month)
+
+  it('reads the players after each picture of a card, without a minute', () => {
+    expect(read(fixture('2008-09')).problems).toEqual([])
+    expect(cardsOf(22, 11)).toEqual([
+      ['geel', 'Gerald Sibon', null, null],
+      ['geel-rood', 'Väyrynen', null, null],
+    ])
+    // The row names no away club, and has a red and a yellow-red card list.
+    expect(cardsOf(15, 11)).toEqual([
+      ['geel', 'Breuer', null, null],
+      ['geel', 'Švec', null, null],
+      ['geel-rood', 'Popov', null, null],
+    ])
+    expect(cardsOf(19, 4)).toEqual([
+      ['geel', 'Popov', null, null],
+      ['geel', 'Smárason', null, null],
+      ['rood', 'Janmaat', null, null],
+    ])
+  })
+
+  it('reads the European table, with its flags, and a name after a line break', () => {
+    const { rows } = read(fixture('2008-09'))
+
+    expect(rows.find((row) => row.competition === 'UEFA Cup')).toMatchObject({
+      home: false,
+      opponent: 'Vitória Setúbal',
+    })
+    expect(cardsOf(18, 9)).toEqual([
+      ['geel', 'Jong-a-Pin', null, null],
+      ['geel', 'Pranjic', null, null],
+      ['geel', 'Sibon', null, null],
+    ])
+    // A stray bar stands before the away club of 5 October.
+    expect(rows.find((row) => row.day === 5 && row.month === 10)?.opponent).toBe('AFC Ajax')
+    expect(cardsOf(7, 3)?.map(([, name]) => name)).toEqual(['Dinsdag', 'Jong-a-Pin', 'Bak Nielsen'])
+  })
+
+  it('leaves a row with a text after a picture that it does not know', () => {
+    const text = fixture('2008-09').replace('[[Gerald Sibon]]<br />', '[[Gerald Sibon]] onbekend<br />')
+
+    expect(read(text).rows.find((row) => row.day === 22 && row.month === 11)).toMatchObject({
+      cards: [],
+      problem: expect.stringContaining('do not know'),
+    })
+  })
+})

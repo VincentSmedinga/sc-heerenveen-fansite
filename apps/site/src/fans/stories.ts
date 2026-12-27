@@ -7,7 +7,7 @@ import { tookPart } from '@fansite/db/took-part'
 import { and, count, countDistinct, desc, eq, exists, inArray, isNull, or, sql } from 'drizzle-orm'
 import { QueryBuilder } from 'drizzle-orm/mysql-core'
 
-import { getPreviewMatch, getPublicReport, getUnknownResultMatch, parseReportSlug } from '../report-data'
+import { getPreviewMatch, getPublicReport, getUnreportedMatch, parseReportSlug } from '../report-data'
 import { seasonSlug } from '../seasons'
 import { playerStoryPath, storyPath, storySendsPerDay } from './stories-form'
 import { readStorySubjects, type StoryAbout, type StorySubject } from './story-subject'
@@ -94,7 +94,7 @@ export async function findOwnStory(db: Database, supporterId: number, season: st
 export async function findStoryMatch(season: string, slug: string, now = new Date()): Promise<Match | undefined> {
   const found =
     (await getPublicReport(season, slug)) ??
-    (await getUnknownResultMatch(season, slug)) ??
+    (await getUnreportedMatch(season, slug)) ??
     (await getPreviewMatch(season, slug))
 
   return found !== undefined && hasBegun(found.match, now) ? found.match : undefined

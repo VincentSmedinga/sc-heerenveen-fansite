@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import { getClubNews, getClubPage, getSquadPersonIds, getStadiumPlace } from '#src/opponents'
-import { getPreviewMatch, getPublicReport, getUnknownResultMatch } from '#src/report-data'
+import { getPreviewMatch, getPublicReport, getUnreportedMatch } from '#src/report-data'
 import { readStories } from '#src/stories-read'
 import { matchData } from '#src/test-matches'
 import { reportedMatch } from '#src/test-reports'
@@ -41,7 +41,7 @@ vi.mock('#src/report-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPreviewMatch: vi.fn(),
   getPublicReport: vi.fn(),
-  getUnknownResultMatch: vi.fn(),
+  getUnreportedMatch: vi.fn(),
 }))
 
 const story = {
@@ -85,7 +85,7 @@ beforeEach(() => {
   vi.mocked(getStadiumPlace).mockResolvedValue('Testdorp')
   vi.mocked(getPublicReport).mockReset().mockResolvedValue(undefined)
   vi.mocked(getPreviewMatch).mockReset().mockResolvedValue(undefined)
-  vi.mocked(getUnknownResultMatch).mockReset().mockResolvedValue(undefined)
+  vi.mocked(getUnreportedMatch).mockReset().mockResolvedValue(undefined)
   vi.mocked(readStories).mockReset().mockResolvedValue([story])
 })
 
@@ -127,7 +127,7 @@ describe('the card Fan ’e tribune on the pages of a match', () => {
   })
 
   it('is on the page of a match without a result', async () => {
-    vi.mocked(getUnknownResultMatch).mockResolvedValue({
+    vi.mocked(getUnreportedMatch).mockResolvedValue({
       ...scheduled('2026-11-01T13:00:00Z'),
       match: { ...scheduled('2026-11-01T13:00:00Z').match, status: 'result_unknown' },
     })

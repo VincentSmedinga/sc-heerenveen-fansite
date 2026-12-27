@@ -1,4 +1,4 @@
-import { listReportedMatches, listScheduledMatches, listUnknownResultMatches } from '@fansite/db/match-reports'
+import { listReportedMatches, listScheduledMatches, listUnreportedMatches } from '@fansite/db/match-reports'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getMatchSeasons } from './matches'
@@ -22,7 +22,7 @@ vi.mock('@fansite/db/match-reports', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   listReportedMatches: vi.fn(),
   listScheduledMatches: vi.fn(),
-  listUnknownResultMatches: vi.fn(() => Promise.resolve([])),
+  listUnreportedMatches: vi.fn(() => Promise.resolve([])),
 }))
 vi.mock('./database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('./matches', async (importOriginal) => ({
@@ -42,6 +42,10 @@ beforeEach(() => {
   vi.setSystemTime(new Date(now.getTime() + ++tests * 2 * 60 * 60 * 1000))
   vi.mocked(getMatchSeasons).mockReset()
   vi.mocked(getMatchSeasons).mockResolvedValue(['2025/26', '2026/27'])
+  vi.mocked(listUnreportedMatches).mockReset()
+  vi.mocked(listUnreportedMatches).mockResolvedValue([])
+  vi.mocked(listScheduledMatches).mockReset()
+  vi.mocked(listScheduledMatches).mockResolvedValue([])
   vi.mocked(listReportedMatches).mockReset()
   vi.mocked(listReportedMatches).mockImplementation((_db, season) =>
     Promise.resolve(season === '2026/27' ? [reportedMatch()] : []),
@@ -163,7 +167,7 @@ describe('the addresses of the pages', () => {
   })
 
   it('links a match without a result to its page too, and leaves it out of the sitemap (#1622)', async () => {
-    vi.mocked(listUnknownResultMatches).mockResolvedValueOnce([
+    vi.mocked(listUnreportedMatches).mockResolvedValueOnce([
       {
         clubSlug: 'testdorp-fc',
         match: { ...reportedMatch().match, round: 'Speelronde 2', status: 'result_unknown' },
@@ -174,6 +178,36 @@ describe('the addresses of the pages', () => {
       '/wedstrijden/2026-27/2026-10-24-testdorp-fc',
     )
     expect(await getAllReportAddresses()).toEqual(['/wedstrijden/2026-27/2026-10-24-testdorp-fc'])
+  })
+
+  it('marks a played match without a report, and lists it for the sitemap, but not one without a result', async () => {
+    const played = { ...reportedMatch().match, matchDate: '2026-09-12', round: 'Speelronde 3' }
+    const unknown = { ...played, matchDate: '2026-09-19', round: 'Speelronde 4', status: 'result_unknown' as const }
+
+    vi.mocked(listUnreportedMatches).mockImplementation((_db, season) =>
+      Promise.resolve(
+        season === '2026/27'
+          ? [
+              { clubSlug: 'testdorp-fc', match: played },
+              { clubSlug: 'testdorp-fc', match: unknown },
+            ]
+          : [],
+      ),
+    )
+
+    const addresses = await getReportAddresses('2026/27')
+
+    expect(addresses.get('Eredivisie|Speelronde 3')).toBe('/wedstrijden/2026-27/2026-09-12-testdorp-fc')
+    expect([...(addresses.withoutReport ?? [])]).toEqual(['Eredivisie|Speelronde 3'])
+    expect(await getAllReportAddresses()).toEqual([
+      '/wedstrijden/2026-27/2026-10-24-testdorp-fc',
+      '/wedstrijden/2026-27/2026-09-12-testdorp-fc',
+    ])
+    expect(
+      (await getMatchPages([{ competition: 'Eredivisie', round: 'Speelronde 3', season: '2026/27' }])).get(
+        '2026/27|Eredivisie|Speelronde 3',
+      ),
+    ).toMatchObject({ withoutReport: true })
   })
 
   it('gives all the addresses of all the seasons, for the sitemap', async () => {

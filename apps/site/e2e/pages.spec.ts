@@ -84,6 +84,9 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // with extra time and a shoot-out (#844), and the addresses that say "niet gevonden": another
   // day, a part that is no match, and a season without matches.
   { path: '{report}', status: 200 },
+  // A made-up match of the old fansite that was played and has no report: the small page with
+  // the score (#2744).
+  { path: '/wedstrijden/1992-93/1992-11-21-oudstad-fc', status: 200 },
   // All stories of fans at that match (#2232), here without any.
   { path: '{report}/tribune', status: 200 },
   { path: '{cupReport}', status: 200 },

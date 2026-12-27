@@ -1,0 +1,58 @@
+== Wedstrijdstatistieken ==
+===Oefenduels===
+
+===[[UEFA Cup 2008/09|UEFA Cup]]===
+
+{|border="0" cellpadding="2" cellspacing="0" style="border:1px solid #AAAAAA;font-size:90%;"
+|-bgcolor="#E4E4E4"
+!style="border-bottom:1px solid #AAAAAA"  |Stadion
+!style="border-bottom:1px solid #AAAAAA" |Datum
+!style="border-bottom:1px solid #AAAAAA"  width="110" |Thuis
+!style="border-bottom:1px solid #AAAAAA"  |Uitslag
+!style="border-bottom:1px solid #AAAAAA"  width="110"  |Uit
+!style="border-bottom:1px solid #AAAAAA"  |Doelpuntenmakers/kaarten (Heerenveen)
+!style="border-bottom:1px solid #AAAAAA" |Doelpuntenmakers/kaarten (tegenstander)
+|- 
+| 	Estádio do Bonfim ||align="center"|18-09-2008|| {{PT-VLAG}} [[Vitória Setúbal]]||align="center"| 1 - 1 ||align="center"| {{NL-VLAG}} '''sc Heerenveen'''  ||{{goal}} [[Tarik Elyounoussi|Elyounoussi]]<br />[[Bestand:Yellow card.svg|10px]] [[Calvin Jong-A-Pin|Jong-a-Pin]], [[Danijel Pranjić|Pranjic]] en [[Gerald Sibon|Sibon]]   ||{{goal}} [[Leandro Branco|Carrijo]]<br />[[Bestand:Yellow card.svg|10px]] [[Ricardo Chaves|Chaves]] en [[Aly Cissokho|Cissokho]] ||
+|-  
+| [[Volkswagen-Arena]] ||align="center"|6-11-2008||{{DE-VLAG}} [[VfL Wolfsburg]] ||align="center"| 5 - 1 ||align="center"| {{NL-VLAG}} '''sc Heerenveen'''   ||{{goal}} [[Mika Väyrynen|Väyrynen]]<br />[[Bestand:Yellow card.svg|10px]] [[Mika Väyrynen|Väyrynen]]|| {{goal}} [[Edin Džeko|Dzeko]] (x2), [[Grafite]], [[Zvjezdan Misimović|Misimovic]]<br />en [[Jacek Krzynówek|Krzynowek]] ||
+|}
+
+===[[KNVB beker 2008/09 (mannen)|KNVB beker]]===
+{|class="wikitable"
+|-
+!Stadion
+!Datum
+!Thuis
+!Uitslag
+!Uit
+!Doelpuntenmakers/kaarten (Heerenveen) 
+!Doelpuntenmakers/kaarten (tegenstander)
+|-  
+| [[Abe Lenstra Stadion]] ||align="center"|12-11-2008|| '''sc Heerenveen''' ||align="center"| 7 - 0 ||align="center"|[[Haaglandia]]  || {{goal}} [[Christian Grindheim|Grindheim]], [[Danijel Pranjić|Pranjic]] 3×,  [[Bonaventure Kalou|Kalou]], [[Tarik Elyounoussi|Elyounoussi]] en [[Goran Popov|Popov]]  ||  [[Bestand:Yellow-red card.svg|15px]]  van Otterloo
+|- bgcolor=ccffcc
+| [[Stadion Feijenoord]] ||align="center"|17-05-2009|| '''sc Heerenveen''' ||align="center"| 2 - 2 <BR> (5 - 4)|| [[FC Twente]]  || {{goal}} [[Goran Popov|Popov]] en [[Bonaventure Kalou|Kalou]] <BR>[[Bestand:Yellow card.svg|10px]] [[Michal Švec|Svec]], [[Gerald Sibon|Sibon]], [[Geert Arend Roorda|Roorda]] en [[Goran Popov|Popov]]|| {{goal}} [[Eljero Elia|Elia]] en [[Youssouf Hersi|Hersi]]<BR>[[Bestand:Yellow card.svg|10px]] [[Eljero Elia|Elia]] en [[Theo Janssen|Janssen]]|}
+
+===[[Eredivisie 2008/09 (mannen)|Eredivisie]]===
+{|class="wikitable"
+|-
+!Stadion
+!Datum
+!Thuis
+!Uitslag
+!Uit
+!Doelpuntenmakers/kaarten (Heerenveen)
+!Doelpuntenmakers/kaarten (tegenstander)
+|-
+| [[Abe Lenstra Stadion]] ||align="center"|5-10-2008|| '''sc Heerenveen'''||align="center"| 5 - 2 |||  [[AFC Ajax]]  ||{{goal}} [[Bruno Silva|Silva]] e.d.,[[Roy Beerens|Beerens]], [[Gerald Sibon|Sibon]]<br />en [[Danijel Pranjić|Pranjic]] 2X<br />[[Bestand:Yellow card.svg|10px]] [[Christian Grindheim|Grindheim]] en [[Mika Väyrynen|Väyrynen]] || {{goal}} [[Klaas-Jan Huntelaar|Huntelaar]] en [[Luis Suárez (1987)|Suárez]]<br />[[Bestand:Yellow card.svg|10px]]  [[Luis Suárez (1987)|Suárez]], [[Jan Vertonghen|Vertonghen]] en [[Jeffrey Sarpong|Sarpong]]<br />[[Bestand:Yellow-red card.svg|15px]] [[Gregory van der Wiel|van der Wiel]]  
+|-
+| [[Abe Lenstra Stadion]] ||align="center"|15-11-2008|| '''sc Heerenveen'''||align="center"| 3 - 2 ||  || {{goal}} [[Danijel Pranjić|Pranjic]] 2X en [[Roy Beerens|Beerens]]<br />[[Bestand:Yellow card.svg|10px]] [[Michel Breuer|Breuer]] en  [[Michal Švec|Švec]]<br />[[Bestand:Yellow-red card.svg|15px]] [[Goran Popov|Popov]] || {{goal}} [[Ali Boussaboun|Boussaboun]] en [[Tim Cornelisse|Cornelisse]]<br />[[Bestand:Yellow card.svg|10px]]  [[Étienne Shew-Atjon|Shew-Atjon]] en [[Tim Cornelisse|Cornelisse]]
+|-  
+| [[De Grolsch Veste]] ||align="center"|22-11-2008|| [[FC Twente]]||align="center"| 6 - 0 || '''sc Heerenveen'''  || [[Bestand:Yellow card.svg|10px]] [[Gerald Sibon]]<br />[[Bestand:Yellow-red card.svg|15px]] [[Mika Väyrynen|Väyrynen]]  || {{goal}} [[Marko Arnautovic|Arnautovic]], [[Blaise Nkufo|Nkufo]] 3X en [[Kenneth Pérez|Pérez]] 2X 
+|-
+| [[Abe Lenstra Stadion]] ||align="center"|7-03-2009||  '''sc Heerenveen'''  ||align="center"| 2 - 1 ||[[FC Groningen]]   || {{goal}} [[Viktor Elm|Elm]] en [[Christian Grindheim|Grindheim]]<br />[[Bestand:Yellow card.svg|10px]]  [[Michael Dingsdag|Dinsdag]], [[Calvin Jong-A-Pin|Jong-a-Pin]] en [[Kristian Bak Nielsen|Bak Nielsen]] || {{goal}} [[Danny Holla|Hola]]<br />[[Bestand:Yellow-red card.svg|15px]] [[Martijn Meerdink|Meerdink]] en [[Gonzalo García|García-García]]<br />[[Bestand:Red card.svg|10px]] [[Ron Jans|Jans]] (trainer)
+|-  
+|  [[Stadion Galgenwaard]] ||align="center"|19-04-2009||[[FC Utrecht]] ||align="center"| 2 - 1 ||   '''sc Heerenveen''' || {{goal}} [[Paulo Henrique Carneiro Filho|Paulo Henrique]]<br />[[Bestand:Yellow card.svg|10px]]  [[Goran Popov|Popov]] en [[Arnar Smárason|Smárason]]<br />[[Bestand:Red card.svg|10px]] [[Daryl Janmaat|Janmaat]]   || {{goal}} [[Michael Silberbauer|Silberbauer]] en [[Gregoor van Dijk|van Dijk]]<br />[[Bestand:Yellow card.svg|10px]]  [[Sander Keller|Keller]] en [[Tom Caluwé|Caluwé]]
+|}
+
+== Selectie ==

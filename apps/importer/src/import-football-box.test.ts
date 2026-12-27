@@ -382,6 +382,8 @@ describe('pnpm run import:season for 2007/08, 2008/09 and 2009/10', () => {
       pageUrl('', 'KNVB Beker 2008/09 (mannen)'),
       pageUrl('', 'Sc Heerenveen in het seizoen 2008/09 (mannen)'),
       pageUrl('', 'Eredivisie 2008/09 (mannenvoetbal)'),
+      // Once more for the cards of its matches (#2731).
+      pageUrl('', 'Sc Heerenveen in het seizoen 2008/09 (mannen)'),
     ])
     expect(pageRequests(wikipedia.english)).toEqual([
       pageUrl('', '2008–09 UEFA Cup first round'),

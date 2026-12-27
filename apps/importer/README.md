@@ -1289,12 +1289,22 @@ De site toont ze nog niet; dat is #2190.
 
 ### De kaarten van de seizoenspagina's
 
-Van 2010/11 tot en met 2013/14 hebben we geen wedstrijdverslagen.
-De kaarten van onze spelers staan op de Nederlandse seizoenspagina van de club (`Sc Heerenveen in het seizoen 2010/11 (mannen)`), in de kolom Kaarten van elke tabel met wedstrijden.
-_Import seasons_ bewaart ze in `match_unreported_cards` (#2729), na de opstellingen (`importSeasonCards` in [`src/import-season-cards.ts`](src/import-season-cards.ts)).
+Van 2008/09 tot en met 2013/14 hebben we geen wedstrijdverslagen.
+_Import seasons_ bewaart de kaarten van onze spelers uit Wikipedia in `match_unreported_cards` (#2729, #2731), na de opstellingen (`importSeasonCards` in [`src/import-season-cards.ts`](src/import-season-cards.ts)).
+De pagina's staan in `cardPageOfSeason` van `@fansite/db/season`; de bronvermelding op de site leest die ook.
+
+| Seizoen                    | Pagina                                                                            | Kaarten                                                    | Minuut |
+| -------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------ |
+| 2008/09                    | `Sc Heerenveen in het seizoen 2008/09 (mannen)` (nl), UEFA Cup, beker, eredivisie | een plaatje van een kaart, met de spelers erachter         | nee    |
+| 2009/10                    | `2009–10 SC Heerenveen season` (en), de blokken `football box`                    | `{{yel}}` en `{{sent off}}` bij de doelpuntenmakers        | ja     |
+| 2010/11 tot en met 2013/14 | `Sc Heerenveen in het seizoen 2010/11 (mannen)` en zo (nl)                        | de kolom Kaarten, met `{{Gele kaart}}` en `{{Rode kaart}}` | ja     |
 
 - Alleen onze kaarten: vriendschappelijke wedstrijden en tegenstanders niet.
-- `{{Gele kaart|78}}` en `{{Rode kaart|0|85}}` zijn de sjablonen.
+- In 2008/09 staan de kaarten na de doelpunten in de kolom `Doelpuntenmakers/kaarten (Heerenveen)`, als `[[Bestand:Yellow card.svg]]`, `Yellow-red card.svg` of `Red card.svg`.
+  Een geel-rode kaart zonder gele kaart op de pagina krijgt er geen bij.
+- Van de Engelse pagina van 2009/10 lezen we de spelers zoals het blok ze toont, zonder de Engelse link.
+  `{{sent off|2|74|90}}` is een gele kaart in de 74e en een geel-rode in de 90e minuut.
+- `{{Gele kaart|78}}` en `{{Rode kaart|0|85}}` zijn de sjablonen van 2010/11 tot en met 2013/14.
   Bij `Rode kaart` is de eerste parameter het aantal gele kaarten daarvoor; bij twee gele kaarten is de tweede `geel-rood`.
   Een eerste parameter boven de twee is de minuut van de eerste gele kaart.
 - De wedstrijd is die van de competitie, thuis of uit, tegen die club.

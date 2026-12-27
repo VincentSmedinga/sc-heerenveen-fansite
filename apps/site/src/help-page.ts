@@ -7,7 +7,7 @@ import { type HelpRoute, helpRouteOf, parsePagePath } from './help-routes'
 import { getMatchSeasons, hasScoreList } from './matches'
 import { getClubPage, hasClubScorers } from './opponents'
 import { loadPlayerPage } from './player-page'
-import { getPreviewMatch, getPublicReport, getUnknownResultMatch } from './report-data'
+import { getPreviewMatch, getPublicReport, getUnreportedMatch } from './report-data'
 import { seasonFromSlug } from './seasons'
 
 /**
@@ -71,7 +71,7 @@ async function lookUp(path: string, route: HelpRoute): Promise<HelpPage | undefi
           ? await findStoryMatch(season, route.match)
           : (
               (await getPublicReport(season, route.match)) ??
-              (await getUnknownResultMatch(season, route.match)) ??
+              (await getUnreportedMatch(season, route.match)) ??
               (await getPreviewMatch(season, route.match))
             )?.match
 

@@ -1,6 +1,6 @@
 import { type AllTimeMatch, matchKey, type PlayerRecords } from './all-time-players'
 import { reasonOf } from './errors'
-import { getPersonBirthDates, getReportSeasons } from './matches'
+import { getMatchSeasons, getPersonBirthDates } from './matches'
 import { getReportAddresses } from './report-data'
 
 /**
@@ -41,8 +41,8 @@ export async function readBirthDates(path: string): Promise<ReadonlyMap<number, 
 /**
  * The addresses of the pages of the matches in which a record was made, and of the matches in
  * `listed` (those of the hattricks, or of the wins), by season, competition and round (see
- * `matchKey`). Only a season whose line-ups we have has pages for its matches, so no other
- * season is asked. A season that can't be read has no links.
+ * `matchKey`). Every played match has a page (#2744), so every season of the matches is asked.
+ * A season that can't be read has no links.
  */
 export async function readReportHrefs(
   path: string,
@@ -59,18 +59,18 @@ export async function readReportHrefs(
     return hrefs
   }
 
-  let withReports: readonly string[]
+  let withMatches: readonly string[]
 
   try {
-    withReports = await getReportSeasons()
+    withMatches = await getMatchSeasons()
   } catch (error) {
-    console.error(`Could not read the seasons with line-ups for ${path}: ${reasonOf(error)}`)
+    console.error(`Could not read the seasons of the matches for ${path}: ${reasonOf(error)}`)
 
     return hrefs
   }
 
   for (const season of seasons) {
-    if (!withReports.includes(season)) {
+    if (!withMatches.includes(season)) {
       continue
     }
 
@@ -91,12 +91,12 @@ export async function readReportHrefs(
 /**
  * The addresses of the pages of the matches of one season, by competition and round (as
  * `competition|round`), for the matches under a row of Doelpuntenmakers or of Invallers die
- * scoorden. Only a season whose line-ups we have has pages for its matches. A season that can't
- * be read has no links: the matches are then shown as plain text and the error is logged.
+ * scoorden. A season that can't be read has no links: the matches are then shown as plain text
+ * and the error is logged.
  */
 export async function readSeasonReportHrefs(path: string, season: string): Promise<ReadonlyMap<string, string>> {
   try {
-    return (await getReportSeasons()).includes(season) ? await getReportAddresses(season) : new Map()
+    return (await getMatchSeasons()).includes(season) ? await getReportAddresses(season) : new Map()
   } catch (error) {
     console.error(`Could not read the match reports of ${season} for ${path}: ${reasonOf(error)}`)
 

@@ -511,7 +511,7 @@ async function checkAnchors() {
     '/updates': [...new Set([...(publishedAnchors['/updates'] ?? []), ...versions])],
   }
   // The page of a match has the same anchors whatever its address, and its address depends on
-  // the day, so it comes from the sitemap: the first match that has a page.
+  // the day, so it comes from the sitemap: the first match, which has a report.
   const sitemap = await (await fetch(`${origin}/sitemap.xml`)).text()
   const matchPage = [...sitemap.matchAll(/<loc>[^<]*?(\/wedstrijden\/\d{4}-\d{2}\/[^<]+)<\/loc>/g)][0]?.[1]
 
@@ -751,7 +751,8 @@ async function checkShareImage() {
 
 /**
  * Fetches the sitemap and checks it: the pages of the site, then the page of each club and the
- * page of each match with a report, each with the address of `siteOrigin` (the clubs only when
+ * page of each match with a report and of each played match without one, each with the address
+ * of `siteOrigin` (the clubs only when
  * the database has matches), and nothing
  * but the addresses (no lastmod, changefreq or priority). The feed of Updates is not a page, so
  * it is not in it.
@@ -765,7 +766,8 @@ async function checkSitemap(siteOrigin, { clubs: hasClubs }) {
   const listed = pages.map(({ path }) => `${siteOrigin}${path}`)
   assert.deepEqual(locations.slice(0, listed.length), listed)
   // Then the page of each club the made-up matches have, then the page of each match that has
-  // a report that is klaar, then the page of each player with an address, and nothing else.
+  // a report that is klaar or was played without one, then the page of each player with an
+  // address, and nothing else.
   const rest = locations.slice(listed.length)
   const clubs = rest.filter((location) => location.startsWith(`${siteOrigin}/tegenstanders/`))
   const reports = rest.filter((location) => location.startsWith(`${siteOrigin}/wedstrijden/`))

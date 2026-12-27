@@ -28,6 +28,7 @@ import {
 import { formatNumber } from '@fansite/design-system/number'
 
 import type { OnThisDay as OnThisDayCard, Question } from './match-search-start'
+import type { ReportAddresses } from './report-data'
 
 import { matchKey } from './all-time-players'
 import {
@@ -264,7 +265,7 @@ export function MatchSearchResults({
   filters: Filters
   now: Date
   /** By `matchKey`: the season, the competition and the round of a match. */
-  reportAddresses: ReadonlyMap<string, string>
+  reportAddresses: ReportAddresses
   view: SearchView
 }) {
   const { result } = view
@@ -334,6 +335,10 @@ export function MatchSearchResults({
                       match={matchOf(match)}
                       now={now}
                       reportHref={reportAddresses.get(matchKey(match.season, match.competition, match.round))}
+                      withoutReport={
+                        reportAddresses.withoutReport?.has(matchKey(match.season, match.competition, match.round)) ===
+                        true
+                      }
                     />
                   </List.Item>
                 ))}

@@ -6,12 +6,14 @@ import { AiLabel, CountryName, Heading, KeyFigures, Link, Page, PlayerName, Text
 import { notFound, permanentRedirect } from 'next/navigation'
 import { Fragment, type ReactNode } from 'react'
 
+import type { ReportAddresses } from '#src/report-data'
+
 import { cardPagesOf } from '#src/card-pages'
 import { competitionMembers, competitionParam, leagueLabel, parseCompetition } from '#src/competition'
 import { CompetitionLinks } from '#src/CompetitionSwitch'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
-import { wikipediaUrl } from '#src/match-format'
+import { creditName, wikipediaUrl } from '#src/match-format'
 import { getMatchSeasons } from '#src/matches'
 import { seasonPageMetadata } from '#src/metadata'
 import { getSourcePages, getSquadSourcePages, type SquadSourcePage } from '#src/opponents'
@@ -143,13 +145,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
   const aside = playerAsideOf(seasons ?? [], facts ?? {}, page.line === 'doelman')
   // His cards of matches without a report come from the pages of those seasons (#2730).
   const cardArticles = cardPagesOf(facts?.unreportedCards?.map(({ match }) => match.season) ?? [])
-  const credit = await readPlayerCredit(
-    page,
-    against,
-    facts?.fromStatsApi === true,
-    factsArticleOf(page),
-    cardArticles.map(({ title }) => title),
-  )
+  const credit = await readPlayerCredit(page, against, facts?.fromStatsApi === true, factsArticleOf(page), cardArticles)
 
   // The choice between all the matches and the Eredivisie, only where there is one to make.
   const switchAddress = options.length > 0 ? playerAddress(page.slug) : undefined
@@ -362,7 +358,7 @@ export async function playerShortcuts({ searchParams, slug }: { searchParams: Pr
  * read has none, so its matches show without a link (the error is logged).
  */
 export async function readMatchAddresses(seasons: Iterable<string>) {
-  const addresses = new Map<string, ReadonlyMap<string, string>>()
+  const addresses = new Map<string, ReportAddresses>()
 
   await Promise.all(
     [...new Set(seasons)].map(async (season) => {
@@ -386,7 +382,7 @@ export async function readMatchAddresses(seasons: Iterable<string>) {
  * Without an article the seasons alone are credited, and without any page there is no credit.
  * When the pages of the seasons can't be read, his article is credited and the log says so.
  * `factsArticle` is the Dutch article behind a fact of his text (#2553), credited once, and
- * `cardArticles` are the titles of the season pages of the cards of a list (#2729).
+ * `cardArticles` are the season pages of the cards of a list (#2729, #2731).
  */
 export async function readPlayerCredit(
   page: PlayerPage,
@@ -394,7 +390,7 @@ export async function readPlayerCredit(
   fromStatsApi: boolean,
   factsArticle?: string,
   // The pages of the seasons on Wikipedia where cards on the page come from (#2729).
-  cardArticles: readonly string[] = [],
+  cardArticles: readonly { language: 'en' | 'nl'; season: string; title: string }[] = [],
 ) {
   const seasons = [...new Set([...page.seasons, ...(against?.map(({ season }) => season) ?? [])])]
   const { readAt, wikipedia } = page
@@ -423,11 +419,16 @@ export async function readPlayerCredit(
     }
   }
 
-  for (const title of cardArticles) {
-    const href = wikipediaUrl(title, 'nl')
+  // A page that is listed with the seasons keeps its name and the moment it was read there.
+  const seasonHrefs = new Set(
+    pages.filter((one) => seasons.includes(one.season)).map((one) => wikipediaUrl(one.title, one.language)),
+  )
 
-    if (articles.every((article) => article.href !== href)) {
-      articles.push({ href, name: title, readAt: undefined })
+  for (const { language, season, title } of cardArticles) {
+    const href = wikipediaUrl(title, language)
+
+    if (!seasonHrefs.has(href) && articles.every((article) => article.href !== href)) {
+      articles.push({ href, name: creditName({ kind: 'matches', language, title }, season), readAt: undefined })
     }
   }
 
