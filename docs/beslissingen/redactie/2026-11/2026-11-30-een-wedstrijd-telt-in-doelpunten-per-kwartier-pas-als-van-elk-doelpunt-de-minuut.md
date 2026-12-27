@@ -9,3 +9,5 @@
     De kaart Hoe de wedstrijden verlopen doet hetzelfde als hij geen wedstrijd telt.
 - **Waarom:** anders zegt de kaart dat we de minuten van een wedstrijd kennen terwijl er doelpunten in ontbreken.
 - **Alternatieven:** de doelpunten met een minuut tellen en de wedstrijd als bekend rekenen (de kaart lijkt dan vollediger dan hij is).
+- **Later:** sinds 27 december 2026 toont de kaart Hoe de wedstrijden verlopen alleen een zin als we minder dan de helft van de wedstrijden kennen (#2712).
+  Zie [Onder de helft toont Hoe de wedstrijden verlopen alleen een zin](../../site/2026-12/2026-12-27-onder-de-helft-toont-hoe-de-wedstrijden-verlopen-alleen-een-zin.md).
