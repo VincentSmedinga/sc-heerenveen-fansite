@@ -43,7 +43,7 @@ export function PlayerRatingSeasons({
               detail: detailOf(match, choice),
               grade: average,
               key: String(match.id),
-              mark: winner ? <Tag tone="highlight">Uitblinker</Tag> : null,
+              mark: winner ? <Tag tone="uitblinker">Uitblinker</Tag> : null,
               match: {
                 ...shortMatchProps(match),
                 href,

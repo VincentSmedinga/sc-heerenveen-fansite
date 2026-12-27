@@ -16,3 +16,4 @@
 - **Alternatieven:** één onderdeel `Badge` met een kleurprop (de naam zegt niets over wanneer je het kiest); de rand van de zachte knop hergebruiken (een knoprol voor een label); een label met alleen kleur of een pictogram (de kleur zou dan alles dragen).
 - **Later:** op 21 november 2026 kreeg de Tag er drie tonen bij, `open`, `todo` en `closed` (#1499).
   Zie _De ScoreGrid is een raster van velden voor één cijfer, en de Tag krijgt drie tonen voor de toestand van een spel_.
+- **Later:** zie _De Tag "Uitblinker" is paars_ (27 december 2026, #2728): er is ook een toon `uitblinker`.

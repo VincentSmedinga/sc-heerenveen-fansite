@@ -864,6 +864,7 @@ Een speler met een bekend doelpunt voor ons heeft daarnaast de pagina `/spelers/
 Per seizoen een kaart met zijn wedstrijden (`PlayerMatchSeasons`) en onder elke wedstrijd zijn minuten; `src/player-goal-list.ts` rekent uit wat erop staat.
 Op dezelfde manier heeft hij `/assists`, `/kaarten` en, als doelman of verdediger, `/de-nul` (#2526), elk alleen bij een bekend geval.
 Met genoeg cijfers van fans heeft hij ook `/cijfers` (#2647, `app/spelers/player-ratings-page.tsx`): elke wedstrijd met vijf cijfers of meer, per seizoen en de nieuwste eerst.
+De kaart Cijfers van de fans toont er vijf: voor een speler in de selectie van het lopende seizoen "De laatste wedstrijden", en voor elke andere speler "De beste wedstrijden", op gemiddelde, dan op aantal cijfers, dan de nieuwste (#2728).
 De kaart Cijfers van de fans linkt ernaar als er meer dan vijf zulke wedstrijden zijn, en de link terug gaat naar die kaart.
 De pagina is er alleen voor spelers bij wie de kaart ernaar linkt (`hasRatingList`), ook in de sitemap.
 De vier andere lijsten staan in `app/spelers/player-list-page.tsx`; `src/player-lists.ts` rekent de laatste drie uit, en onder Per seizoen en in de sitemap staat elke pagina die er is.

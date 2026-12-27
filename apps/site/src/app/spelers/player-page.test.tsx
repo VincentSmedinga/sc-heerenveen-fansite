@@ -869,18 +869,19 @@ describe('playerPageOf', () => {
 
 describe('the card Cijfers van de fans on the page of a player', () => {
   // Made-up ratings: a season with matches, an old season with a season rating only, a match.
+  const match: PlayerRatings['last'][number] = {
+    average: '7,8',
+    competition: 'Eredivisie',
+    day: '2003-10-13',
+    id: 3,
+    match: { goalsAgainst: 1, goalsFor: 3, home: true, opponent: 'Oefenstad' },
+    round: '3',
+    season: '2003/04',
+    winner: true,
+  }
   const ratings: PlayerRatings = {
-    last: [
-      {
-        average: '7,8',
-        competition: 'Eredivisie',
-        id: 3,
-        match: { goalsAgainst: 1, goalsFor: 3, home: true, opponent: 'Oefenstad' },
-        round: '3',
-        season: '2003/04',
-        winner: true,
-      },
-    ],
+    best: [match],
+    last: [match],
     oldSource: true,
     seasonOnly: true,
     seasons: [
@@ -909,6 +910,18 @@ describe('the card Cijfers van de fans on the page of a player', () => {
     expect(html).toContain('Wedstrijden met cijfers')
     expect(html).toContain('href="/spelers/jan-de-vries/cijfers"')
     expect(withoutIcons(html).replaceAll(/<\/?span[^>]*>/g, '')).toContain('Alle 9 wedstrijden met cijfers')
+  })
+
+  it('lists the best matches of a former player, and the last ones of a player in the squad (#2728)', async () => {
+    vi.mocked(loadPlayerRatings).mockResolvedValue(ratings)
+
+    const former = await render()
+    const current = await render({ inSquadNow: true })
+
+    expect(former).toContain('>De beste wedstrijden</h3>')
+    expect(former).not.toContain('De laatste wedstrijden')
+    expect(current).toContain('>De laatste wedstrijden</h3>')
+    expect(current).not.toContain('De beste wedstrijden')
   })
 
   it('is in the bar Op deze pagina between Per seizoen and Loopbaan', async () => {

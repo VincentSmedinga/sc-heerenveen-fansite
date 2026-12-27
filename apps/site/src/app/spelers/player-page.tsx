@@ -27,7 +27,7 @@ import { playerKeyFigures } from '#src/player-key-figures'
 import { playerListLinks } from '#src/player-lists'
 import { type PlayerMilestones, playerMilestonesOf } from '#src/player-milestones'
 import { lastArchiveSeason, loadPlayerPage, playerAddress, type PlayerPage } from '#src/player-page'
-import { loadPlayerRatings, type PlayerRatings } from '#src/player-ratings'
+import { loadPlayerRatings, type PlayerRatings, shownMatches } from '#src/player-ratings'
 import {
   completeGoalsOf,
   loadPlayerSeasonFacts,
@@ -133,7 +133,9 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
   )
   const career = seasons === undefined ? undefined : await readCareer(seasons, current, milestones?.shown)
   const ratings = seasons === undefined ? undefined : await readRatings(page)
-  const ratingAddresses = await readMatchAddresses(ratings?.last.map(({ season }) => season) ?? [])
+  const ratingAddresses = await readMatchAddresses(
+    ratings === undefined ? [] : shownMatches(ratings, page.inSquadNow === true).map(({ season }) => season),
+  )
   const against = await readAgainst(page)
   const againstAddresses = await readMatchAddresses(against?.map(({ season }) => season) ?? [])
   const stories = await readFanStories({ personId: page.personId })
@@ -250,6 +252,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
             <PlayerRatingsCard
               allHref={playerRatingsListAddress(page.slug)}
               hasChoice={hasChoice}
+              inSquadNow={page.inSquadNow === true}
               matchHref={({ competition, round, season }) =>
                 ratingAddresses.get(season)?.get(`${competition}|${round}`)
               }
