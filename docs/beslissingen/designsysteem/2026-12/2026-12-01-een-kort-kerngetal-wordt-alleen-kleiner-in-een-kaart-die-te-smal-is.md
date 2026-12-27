@@ -16,3 +16,4 @@
   Op een telefoon van 320 pixels gaat "+240" van 52 naar 37 pixels en "17–6" naar 38.
 - **Alternatieven:** kleinere letters op elke breedte (het getal valt dan overal minder op); alleen het afbreken verbieden (een getal kan dan buiten zijn kaart steken); een vast deel van de kaart per aantal tekens, zoals bij lange getallen (dan krimpt "1,48" ook waar het past, omdat het smaller is dan "+240"); meten met JavaScript (de pagina toont het getal dan eerst te groot, en zonder JavaScript werkt het niet).
 - **Later:** sinds 27 december 2026 staan de kerngetallen in de letter van de tekst, en is de breedte van elk teken daarin gemeten; zie _Elk groot cijfer staat in de letter van de tekst_ (#2759).
+- **Later:** sinds 27 december 2026 geldt de regel voor een kerncijfer van elke lengte, vanaf 24 pixels; zie _Grote cijfers hebben twee maten, 24 en 18 pixels_ (#2768).

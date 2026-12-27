@@ -41,37 +41,21 @@ describe('KeyFigures', () => {
     }
   })
 
-  it('marks a figure of five characters or more as long, so it can shrink to its card', () => {
+  it('tells each figure how wide it is, so it can shrink in a card that is too narrow for it', () => {
     const { container } = render(
       <KeyFigures
-        figures={[
-          { figure: '15–10–14', label: 'gewonnen, gelijk, verloren', note: 'in alle competities' },
-          { figure: '52', label: 'doelpunten', note: 'in alle competities' },
-        ]}
-      />,
-    )
-
-    expect(container.querySelectorAll('.hf-key-figure-number-long')).toHaveLength(1)
-    expect(container.querySelectorAll('.hf-key-figure-number-longer')).toHaveLength(1)
-  })
-
-  it('tells a short figure how wide it is, so it can shrink in a card that is too narrow for it', () => {
-    const { container } = render(
-      <KeyFigures
-        figures={['115', '17–6', '+240', '1,48'].map((figure) => ({ figure, label: 'doelpunten', note: 'in alles' }))}
+        figures={['115', '17–6', '1.892', '606–329–504'].map((figure) => ({ figure, label: 'doelpunten' }))}
       />,
     )
 
     const numbers = [...container.querySelectorAll<HTMLElement>('.hf-key-figure-number')]
 
-    // In em: a digit is 0.64, the dash 0.51, the plus 0.6 and the comma 0.28.
     expect(numbers.map((number) => number.style.getPropertyValue('--hf-key-figure-width'))).toEqual([
-      '1.92',
-      '2.43',
-      '2.52',
-      '2.2',
+      '1.49',
+      '2.1',
+      '2.48',
+      '6.57',
     ])
-    expect(numbers.every((number) => number.classList.contains('hf-key-figure-number-short'))).toBe(true)
   })
 
   it('counts a character it has no width for as a whole em, so the figure still fits', () => {
@@ -79,26 +63,10 @@ describe('KeyFigures', () => {
 
     const number = container.querySelector<HTMLElement>('.hf-key-figure-number')
 
-    expect(number?.style.getPropertyValue('--hf-key-figure-width')).toBe('1.64')
+    expect(number?.style.getPropertyValue('--hf-key-figure-width')).toBe('1.63')
   })
 
-  it('leaves a figure of five characters or more to the rule for long figures', () => {
-    const { container } = render(
-      <KeyFigures
-        figures={[
-          { figure: '1.892', label: 'doelpunten', note: 'in alle competities' },
-          { figure: '15–10–14', label: 'gewonnen, gelijk, verloren', note: 'in alle competities' },
-        ]}
-      />,
-    )
-
-    for (const number of container.querySelectorAll<HTMLElement>('.hf-key-figure-number')) {
-      expect(number.classList.contains('hf-key-figure-number-short')).toBe(false)
-      expect(number.getAttribute('style')).toBeNull()
-    }
-  })
-
-  it('makes only the first number of "x van y" large, with the size of its own length', () => {
+  it('makes only the first number of "x van y" large, with its own width', () => {
     const { container } = render(
       <KeyFigures
         figures={[
@@ -112,14 +80,7 @@ describe('KeyFigures', () => {
     const numbers = [...container.querySelectorAll<HTMLElement>('.hf-key-figure-number')]
 
     expect(numbers.map((number) => number.textContent)).toEqual(['16', '2.172', '19'])
-    expect(numbers.map((number) => number.classList.contains('hf-key-figure-number-short'))).toEqual([
-      true,
-      false,
-      true,
-    ])
-    expect(numbers[0]?.style.getPropertyValue('--hf-key-figure-width')).toBe('1.28')
-    expect(numbers[1]?.classList.contains('hf-key-figure-number-long')).toBe(true)
-    expect(numbers[1]?.classList.contains('hf-key-figure-number-longer')).toBe(false)
+    expect(numbers[0]?.style.getPropertyValue('--hf-key-figure-width')).toBe('1.06')
     expect([...container.querySelectorAll('.hf-key-figure-of')].map((rest) => rest.textContent)).toEqual([
       'van de 104',
       'van de 2.414',

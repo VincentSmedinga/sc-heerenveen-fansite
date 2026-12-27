@@ -190,8 +190,7 @@
     .hf-match-header-result {
       display: block;
       font-family: var(--hf-font-family-text);
-      font-size: var(--hf-heading-1-font-size);
-      font-variant-numeric: tabular-nums;
+      font-size: var(--hf-figure-large-font-size);
       font-weight: var(--hf-figure-font-weight);
       line-height: 1;
     }
@@ -348,8 +347,7 @@
       .hf-match-header-result {
         display: block;
         font-family: var(--hf-font-family-text);
-        font-size: var(--hf-heading-1-font-size);
-        font-variant-numeric: tabular-nums;
+        font-size: var(--hf-figure-large-font-size);
         font-weight: var(--hf-figure-font-weight);
         line-height: 1;
       }

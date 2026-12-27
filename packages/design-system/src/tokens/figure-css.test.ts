@@ -29,7 +29,6 @@ const token = (name: string) => `var(--hf-${name})`
 
 describe('the large figures', () => {
   it.each([
-    ['key-figures/key-figures.css', '.hf-key-figure-number', 'key-figure'],
     ['question-card/question-card.css', '.hf-question-figure', 'figure-large'],
     ['prediction-list/prediction-list.css', '.hf-prediction-list-number', 'figure-large'],
     ['code-input/code-input.css', '> input', 'figure-large'],
@@ -39,6 +38,47 @@ describe('the large figures', () => {
   ])('gives %s %s the size of its step and the weight of a figure', (file, selector, step) => {
     expect(valueOf(`components/${file}`, selector, 'font-size')).toBe(token(`${step}-font-size`))
     expect(valueOf(`components/${file}`, selector, 'font-weight')).toBe(token('figure-font-weight'))
+  })
+
+  it.each([
+    ['match-header/match-header.css', '.hf-match-header-result'],
+    ['own-points-card/own-points-card.css', '.hf-own-points-main'],
+    ['statistics-card/statistics-card.css', '.hf-statistics-number'],
+    ['description-list/description-list.css', '.hf-description-list-figure-number'],
+  ])('gives %s %s the large size', (file, selector) => {
+    expect(valueOf(`components/${file}`, selector, 'font-size')).toBe(token('figure-large-font-size'))
+  })
+
+  it('gives a key figure the large size, and less only where it does not fit its card', () => {
+    const file = 'components/key-figures/key-figures.css'
+
+    expect(valueOf(file, '.hf-key-figure-number', 'font-size')).toBe(
+      `min(${token('figure-large-font-size')}, 100cqi / var(--hf-key-figure-width))`,
+    )
+    expect(valueOf(file, '.hf-key-figure-number', 'font-weight')).toBe(token('figure-font-weight'))
+  })
+
+  it.each([
+    ['key-figures/key-figures.css', '.hf-key-figure-number'],
+    ['key-figures/key-figures.css', '.hf-key-figure-counted'],
+    ['description-list/description-list.css', '.hf-description-list-figure-number'],
+    ['statistics-card/statistics-card.css', '.hf-statistics-number'],
+    ['own-points-card/own-points-card.css', '.hf-own-points-main'],
+    ['question-card/question-card.css', '.hf-question-figure'],
+    ['match-header/match-header.css', '.hf-match-header-result'],
+    ['match-penalty-series/match-penalty-series.css', '.hf-match-penalty-total'],
+    ['mark-row/mark-row.css', '.hf-mark-row-mark'],
+    ['winner/winner.css', '.hf-winner-star'],
+  ])('gives %s %s, a figure that stands alone, digits of their own width', (file, selector) => {
+    expect(declarationsOf(`components/${file}`, selector)).not.toMatch(/tabular-nums/u)
+  })
+
+  it('has the weight 600 for a figure, and keeps what is not a figure at 700', () => {
+    expect(read('tokens/typography.css')).toMatch(/--hf-figure-font-weight: 600;/u)
+    expect(valueOf('components/winner/winner.css', '.hf-winner-name', 'font-weight')).toBe(token('strong-font-weight'))
+    expect(valueOf('components/own-points-card/own-points-card.css', '.hf-own-points-heading', 'font-weight')).toBe(
+      token('strong-font-weight'),
+    )
   })
 
   it.each(['.hf-score-grid-field.hf-score-grid-field', '.hf-score-grid-value'])(

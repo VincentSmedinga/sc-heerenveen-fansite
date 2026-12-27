@@ -1,7 +1,7 @@
 /*
  * The card "In cijfers": each figure is a number with the line under it that says what it
  * counts.
- * The figures are small: the card is a note beside the game, not a headline.
+ * The card is a note beside the game, not a headline.
  */
 
 @layer hf.components {
@@ -22,7 +22,6 @@
   .hf-statistics-number {
     color: var(--hf-colour-text-heading);
     font-size: var(--hf-figure-large-font-size);
-    font-variant-numeric: tabular-nums;
     font-weight: var(--hf-figure-font-weight);
     line-height: 1.15;
   }

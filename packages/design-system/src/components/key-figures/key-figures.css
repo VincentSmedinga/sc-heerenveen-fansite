@@ -68,12 +68,11 @@
   }
 
   /*
-   * Compact: small figures with their word, for a summary above the tables. The columns are
-   * 1rem apart, and 0.75rem in a row of 28rem or more: the percentage is the width of the list
+   * Compact: cards with less padding and only the word, for a summary above the tables. The
+   * columns are 1rem apart, and 0.75rem in a row of 28rem or more: the percentage is the width of the list
    * itself, which a container query on the list can't set.
    */
   .hf-key-figures-compact {
-    --hf-key-figure-font-size: var(--hf-key-figure-compact-font-size);
     --hf-key-figures-pair-gap: var(--hf-space-m);
     --hf-key-figures-row: 28rem;
     --hf-key-figures-row-gap: calc(var(--hf-space-m) * 0.75);
@@ -109,51 +108,29 @@
     gap: var(--hf-space-xs);
   }
 
+  /*
+   * The number is on one line. It has the size of a large figure and only gets smaller in a
+   * card that is too narrow for it. The component says how wide the figure is, in em, so the
+   * size that fills the card is the width of the card divided by that number.
+   */
   .hf-key-figure-number {
     color: var(--hf-colour-text-heading);
     display: block;
     font-family: var(--hf-font-family-text);
-    font-size: var(--hf-key-figure-font-size);
-    font-variant-numeric: tabular-nums;
+    font-size: min(var(--hf-figure-large-font-size), 100cqi / var(--hf-key-figure-width));
     font-weight: var(--hf-figure-font-weight);
     line-height: 1;
     white-space: nowrap;
   }
 
   /*
-   * A short figure, such as 17–6 or +240, has the size of the token and only gets smaller in a
-   * card that is too narrow for it. The component says how wide the figure is, in em, so the
-   * size that fills the card is the width of the card divided by that number. The token is
-   * set again here, because each figure has a width of its own.
-   */
-  .hf-key-figure-number-short {
-    --hf-key-figure-short-font-size: min(var(--hf-key-figure-font-size), 100cqi / var(--hf-key-figure-width));
-
-    font-size: var(--hf-key-figure-short-font-size);
-  }
-
-  /*
-   * A long figure, such as 15–10–14, shrinks with the width of its card, by a fixed share of
-   * it, so it stays on one line where the card is narrow.
-   */
-  .hf-key-figure-number-long {
-    font-size: var(--hf-key-figure-long-font-size);
-  }
-
-  /* Seven characters or more, such as 15–10–14. */
-  .hf-key-figure-number-longer {
-    font-size: var(--hf-key-figure-longer-font-size);
-  }
-
-  /*
-   * A figure such as 1.907 van de 2.573: the first number is as large as any figure with as
-   * many characters, and the rest is as large as the word below, on the same baseline. The
+   * A figure such as 1.907 van de 2.573: the first number is as large as any figure that is
+   * as wide, and the rest is as large as the word below, on the same baseline. The
    * rest goes to the next line as a whole when there is no room beside the number.
    */
   .hf-key-figure-counted {
     display: block;
     font-size: var(--hf-body-font-size);
-    font-variant-numeric: tabular-nums;
     font-weight: var(--hf-name-font-weight);
     line-height: var(--hf-body-line-height);
   }

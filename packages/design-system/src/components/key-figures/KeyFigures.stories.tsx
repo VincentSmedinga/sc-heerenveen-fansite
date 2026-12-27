@@ -24,7 +24,7 @@ const meta = preview.meta({
           'Elk getal staat in een eigen kaart, met een woord en een korte regel die zegt wat het telt; een schermlezer leest elk getal als één zin. Voor feiten met een naam onder elkaar is een `DescriptionList` onder elkaar er.',
           'Een getal blijft op één regel: in een smalle kaart worden de cijfers kleiner.',
           'Zegt een getal hoeveel we van het geheel kennen, zoals "16 van de 104", dan is alleen het eerste getal groot.',
-          'Met `compact` zijn de getallen klein, met alleen het woord eronder, voor een samenvatting boven tabellen. Zet dan onder de rij wat de telling beperkt.',
+          'Met `compact` zijn de kaarten krapper, met alleen het woord onder het getal, voor een samenvatting boven tabellen. Zet dan onder de rij wat de telling beperkt.',
           'Hij is gebouwd uit `Card` en `Text`.',
         ].join('\n'),
       },

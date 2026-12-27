@@ -12,3 +12,4 @@
   Er waren zes vormen voor een naam met een waarde, nu vier: kolommen, smalle kolommen, rijen en onderdelen.
   De lijn hoort bij de lijst, niet bij de kaart.
 - **Alternatieven:** een grotere tussenkop, een ingesprongen waarde, een gekleurde band of dikke lijnen; een nieuwe variant naast `stacked` (dan blijven er twee bijna gelijke vormen); een los onderdeel voor records; een middelpunt tussen de wedstrijd en de dag van een houder (het ontwerp zet er alleen ruimte tussen).
+- **Later:** sinds 27 december 2026 staat het cijfer van een record op gewicht 600; zie _Elk cijfer staat op gewicht 600, ook in tabellen en wedstrijdlijsten_ (#2768).

@@ -11,3 +11,5 @@
     Bij een doelman heet het cijfer "tegendoelpunten per wedstrijd".
 - **Waarom:** één uiterlijk voor elke speler, en de pagina wordt op een telefoon ongeveer 150 pixels korter.
 - **Alternatieven:** alleen klein bij een speler met een inleiding.
+- **Later:** sinds 27 december 2026 zijn de cijfers van een compacte rij even groot als de andere kerncijfers; alleen de kaarten zijn krapper.
+  Zie _Grote cijfers hebben twee maten, 24 en 18 pixels_ in `designsysteem/` (#2768).

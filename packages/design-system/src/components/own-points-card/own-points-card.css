@@ -9,7 +9,7 @@
     font-family: var(--hf-font-family-display);
     font-size: var(--hf-body-font-size);
     font-stretch: 125%;
-    font-weight: var(--hf-figure-font-weight);
+    font-weight: var(--hf-strong-font-weight);
     line-height: 1.15;
     margin: 0;
     text-transform: uppercase;
@@ -34,7 +34,6 @@
   .hf-own-points-other {
     color: var(--hf-colour-text-heading);
     font-family: var(--hf-font-family-text);
-    font-variant-numeric: tabular-nums;
     font-weight: var(--hf-figure-font-weight);
     line-height: 1;
   }

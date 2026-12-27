@@ -36,7 +36,6 @@
     display: grid;
     flex: none;
     font-size: var(--hf-figure-font-size);
-    font-variant-numeric: tabular-nums;
     font-weight: var(--hf-figure-font-weight);
     inline-size: var(--hf-winner-star-size);
     isolation: isolate;
@@ -127,7 +126,7 @@
   .hf-winner-name {
     color: var(--hf-colour-text-heading);
     font-size: var(--hf-heading-2-font-size);
-    font-weight: var(--hf-figure-font-weight);
+    font-weight: var(--hf-strong-font-weight);
     hyphens: manual;
     line-height: 1.2;
     overflow-wrap: anywhere;
