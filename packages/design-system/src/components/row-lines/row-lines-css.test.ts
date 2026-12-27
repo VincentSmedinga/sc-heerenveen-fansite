@@ -116,6 +116,8 @@ const starts = [
   'dt + dd > :first-child',
   'summary + .hf-disclosure-content > :first-child',
   '.hf-card > :first-child',
+  ':is(h1, h2, h3, h4, h5, h6, .hf-card-share) + .hf-show-all > :first-child',
+  ':is(h1, h2, h3, h4, h5, h6, .hf-card-share) + .hf-show-all > style:first-child + *',
 ]
 const opening = (selector: string) => starts.some((start) => selector.startsWith(start))
 // The first row of a list, from the list.

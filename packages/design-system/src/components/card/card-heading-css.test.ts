@@ -24,3 +24,23 @@ describe('the heading of a card with a button for an image', () => {
     )
   })
 })
+
+describe('a card with a title in a narrow space, whatever made its text large (#2799)', () => {
+  const query = css.slice(css.indexOf('@container hf-card (width < 12em) {'))
+
+  it('makes only a card with a frame and a width from outside a container', () => {
+    expect(css).toMatch(
+      /:is\(\.hf-page-cell, \.hf-page-section, \.hf-page-flow-item, \.hf-card-columns-grid, \.hf-open-game-cards\)\s*> \.hf-card:not\(\.hf-card-transparent\) \{\s*container: hf-card \/ inline-size;/,
+    )
+  })
+
+  it('breaks a long word of a title with a hyphen', () => {
+    expect(query).toMatch(/^[^{]*\{\s*\.hf-card > :is\(h1, h2, h3, h4, h5, h6\) \{\s*hyphens: auto;/)
+  })
+
+  it('puts the title of a card with a button under the button', () => {
+    expect(query).toMatch(
+      /\.hf-card-shareable > :first-child:is\(h1, h2, h3, h4, h5, h6\) \{\s*margin-inline-end: calc\(-1 \* var\(--hf-space-s\)\);\s*padding-block-start: calc\(var\(--hf-space-xl\) \+ var\(--hf-space-xs\)\);\s*padding-inline-end: 0;/,
+    )
+  })
+})

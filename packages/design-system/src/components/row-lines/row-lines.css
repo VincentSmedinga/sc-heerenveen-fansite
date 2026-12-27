@@ -100,7 +100,10 @@
   :is(h1, h2, h3, h4, h5, h6, .hf-card-share) + *,
   dt + dd > :first-child,
   summary + .hf-disclosure-content > :first-child,
-  .hf-card > :first-child {
+  .hf-card > :first-child,
+  /* A ShowAll holds the list, and while it is closed its style stands in front of it. */
+  :is(h1, h2, h3, h4, h5, h6, .hf-card-share) + .hf-show-all > :first-child,
+  :is(h1, h2, h3, h4, h5, h6, .hf-card-share) + .hf-show-all > style:first-child + * {
     &:is(.hf-prediction-list, .hf-figure-list, .hf-match-timeline-list) > li:first-child,
     &:is(.hf-on-this-day-list, .hf-round-results-list, .hf-match-pitch-roster-list) > li:first-child,
     &.hf-list-lines:not(.hf-list-across, .hf-list-columns) > li:first-child,
