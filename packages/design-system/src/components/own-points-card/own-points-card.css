@@ -33,8 +33,7 @@
   .hf-own-points-main,
   .hf-own-points-other {
     color: var(--hf-colour-text-heading);
-    font-family: var(--hf-font-family-display);
-    font-stretch: 125%;
+    font-family: var(--hf-font-family-text);
     font-variant-numeric: tabular-nums;
     font-weight: var(--hf-figure-font-weight);
     line-height: 1;

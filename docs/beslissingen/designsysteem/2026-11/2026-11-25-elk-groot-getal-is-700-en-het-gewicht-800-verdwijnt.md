@@ -6,3 +6,5 @@
 - **Waarom:** één gewicht voor elk getal is de eenvoudigste regel.
   Maat, lettertype en breedte onderscheiden de kerngetallen al.
 - **Alternatieven:** 800 houden voor alleen `KeyFigures`; ook de vraagkaart op 800 houden.
+- **Later:** sinds 27 december 2026 staan alle grote getallen in de letter van de tekst, dus lettertype en breedte onderscheiden de kerngetallen niet meer; hun maat doet dat wel.
+  Zie _Elk groot cijfer staat in de letter van de tekst_ (#2759).

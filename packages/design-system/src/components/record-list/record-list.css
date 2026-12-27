@@ -44,9 +44,8 @@
 
   .hf-record-list-number {
     color: var(--hf-colour-text-heading);
-    font-family: var(--hf-font-family-display);
+    font-family: var(--hf-font-family-text);
     font-size: var(--hf-record-figure-font-size);
-    font-stretch: 125%;
     font-variant-numeric: tabular-nums;
     font-weight: var(--hf-figure-font-weight);
     line-height: 1;

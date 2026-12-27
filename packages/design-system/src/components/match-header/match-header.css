@@ -67,8 +67,12 @@
     hyphens: manual;
   }
 
+  /* The goals by the names have the size of heading 2, in the font of a large figure. */
   .hf-match-header-goals {
+    font-family: var(--hf-font-family-text);
+    font-stretch: normal;
     font-variant-numeric: tabular-nums;
+    font-weight: var(--hf-figure-font-weight);
   }
 
   /*
@@ -185,11 +189,10 @@
 
     .hf-match-header-result {
       display: block;
-      font-family: var(--hf-font-family-display);
+      font-family: var(--hf-font-family-text);
       font-size: var(--hf-heading-1-font-size);
-      font-stretch: var(--hf-heading-1-font-stretch);
       font-variant-numeric: tabular-nums;
-      font-weight: var(--hf-heading-1-font-weight);
+      font-weight: var(--hf-figure-font-weight);
       line-height: 1;
     }
   }
@@ -344,11 +347,10 @@
 
       .hf-match-header-result {
         display: block;
-        font-family: var(--hf-font-family-display);
+        font-family: var(--hf-font-family-text);
         font-size: var(--hf-heading-1-font-size);
-        font-stretch: var(--hf-heading-1-font-stretch);
         font-variant-numeric: tabular-nums;
-        font-weight: var(--hf-heading-1-font-weight);
+        font-weight: var(--hf-figure-font-weight);
         line-height: 1;
       }
 
