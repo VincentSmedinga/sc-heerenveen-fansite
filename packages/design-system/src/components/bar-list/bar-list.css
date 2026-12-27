@@ -124,17 +124,43 @@
     display: block;
   }
 
-  /* On the band the green only reaches 3:1 against a track in the colour of the card. */
-  .hf-bar-list-highlight .hf-bar-list-track {
-    background-color: var(--hf-colour-background-surface);
-  }
-
   .hf-bar-list-fill {
     background-color: color-mix(in srgb, var(--hf-chart-colour) var(--hf-chart-strength), transparent);
     block-size: 100%;
     border-radius: var(--hf-radius-bar);
     display: block;
     inline-size: calc(var(--hf-bar-list-share) * 1%);
+  }
+
+  /*
+   * Where a number is a part of a whole, the track of the row is as long as that whole. The
+   * fill lies on it and takes its length from the column, so the 4px that keep a very small
+   * whole visible never stretch the fill.
+   */
+  .hf-bar-list-parts {
+    display: grid;
+  }
+
+  .hf-bar-list-track.hf-bar-list-parts {
+    background-color: transparent;
+  }
+
+  .hf-bar-list-whole,
+  .hf-bar-list-parts .hf-bar-list-fill {
+    grid-area: 1 / 1;
+  }
+
+  .hf-bar-list-whole {
+    background-color: var(--hf-card-track, var(--hf-colour-background-bar-track));
+    border-radius: inherit;
+    inline-size: calc(var(--hf-bar-list-whole) * 1%);
+    min-inline-size: 4px;
+  }
+
+  /* On the band the green only reaches 3:1 against a track in the colour of the card. */
+  .hf-bar-list-highlight .hf-bar-list-track:not(.hf-bar-list-parts),
+  .hf-bar-list-highlight .hf-bar-list-whole {
+    background-color: var(--hf-colour-background-surface);
   }
 
   /*

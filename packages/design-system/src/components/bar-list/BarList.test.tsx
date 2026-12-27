@@ -161,6 +161,84 @@ describe('BarList with totals', () => {
   })
 })
 
+describe('BarList with a part of a whole', () => {
+  const widths = (container: HTMLElement) =>
+    [...container.querySelectorAll('.hf-bar-list-row')].map((row) => [
+      row.querySelector<HTMLElement>('.hf-bar-list-whole')?.style.getPropertyValue('--hf-bar-list-whole'),
+      row.querySelector<HTMLElement>('.hf-bar-list-fill')?.style.getPropertyValue('--hf-bar-list-share'),
+    ])
+  const season = (value: number, count: number) => ({
+    label: `${value}/${count}`,
+    total: { count, spoken: `${value} in ${count}` },
+    value,
+  })
+
+  it('makes each track as long as its whole and each fill as long as its number, on one scale (#2740)', () => {
+    const { container } = render(<BarList rows={[season(7, 27), season(16, 38), season(9, 19)]} />)
+
+    expect(widths(container)).toEqual([
+      ['71.05', '18.42'],
+      ['100', '42.11'],
+      ['50', '23.68'],
+    ])
+  })
+
+  it('gives a row without a total a fill on the same scale and no track', () => {
+    const { container } = render(<BarList rows={[season(10, 40), { label: 'b', value: 20 }]} />)
+
+    expect(widths(container)).toEqual([
+      ['100', '25'],
+      [undefined, '50'],
+    ])
+    expect(container.querySelectorAll('.hf-bar-list-parts')).toHaveLength(2)
+  })
+
+  it('makes the bar as long as the number when that is above its total', () => {
+    const { container } = render(<BarList rows={[season(12, 8), season(2, 6)]} />)
+
+    expect(widths(container)).toEqual([
+      ['100', '100'],
+      ['50', '16.67'],
+    ])
+  })
+
+  it('keeps the scale at the largest number without a total when that is the largest of all', () => {
+    const { container } = render(<BarList rows={[season(1, 10), { label: 'b', value: 20 }]} />)
+
+    expect(widths(container)).toEqual([
+      ['50', '5'],
+      [undefined, '100'],
+    ])
+  })
+
+  it('fills a share of `whole`, on a full track, and leaves the rule for a ranking as it is', () => {
+    const rows = [
+      { label: 'a', value: 40 },
+      { label: 'b', value: 20 },
+    ]
+    const { container } = render(<BarList ranking rows={rows} whole={100} />)
+
+    expect(widths(container)).toEqual([
+      [undefined, '40'],
+      [undefined, '20'],
+    ])
+    expect(container.querySelector('.hf-bar-list-parts')).toBeNull()
+
+    const close = render(
+      <BarList
+        ranking
+        rows={[
+          { label: 'a', value: 40 },
+          { label: 'b', value: 38 },
+        ]}
+        whole={100}
+      />,
+    )
+
+    expect(close.container.querySelector('.hf-bar-list-track')).toBeNull()
+  })
+})
+
 describe('BarList with a number we do not know', () => {
   const rows = [
     { label: '2002/03', total: { count: 30, spoken: '9 keer de nul in 30 wedstrijden' }, value: 9 },
@@ -179,11 +257,11 @@ describe('BarList with a number we do not know', () => {
     expect(nought?.querySelector('.hf-bar-list-value')?.textContent).toBe('0')
   })
 
-  it('leaves the other bars as long as their share of the largest number', () => {
+  it('leaves the other bars on the scale of the largest whole', () => {
     const { container } = render(<BarList rows={rows} />)
 
     expect(
       container.querySelector<HTMLElement>('.hf-bar-list-fill')?.style.getPropertyValue('--hf-bar-list-share'),
-    ).toBe('100')
+    ).toBe('30')
   })
 })

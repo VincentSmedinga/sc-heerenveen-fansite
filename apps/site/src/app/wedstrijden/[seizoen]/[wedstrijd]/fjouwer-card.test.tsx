@@ -135,6 +135,8 @@ describe('the card Fjouwer on the page of a match', () => {
     expect(text).toContain('Van de fans')
     expect(text).toMatch(/Vente\s*71%\s*Noppert\s*44%\s*Proper\s*39%/)
     expect(text).toContain('87 fans kozen hun vier.')
+    // A full bar is all fans, so the most chosen player does not fill his (#2740).
+    expect(html).toContain('--hf-bar-list-share:71"')
     expect(html).toContain('hf-card-game-fjouwer')
     expect(fjouwerCrowd).toHaveBeenCalledWith(expect.any(Number))
   })

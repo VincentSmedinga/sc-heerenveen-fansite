@@ -33,6 +33,21 @@ describe('the track of a bar list', () => {
   })
 })
 
+describe('the track of a part of a whole', () => {
+  const css = read('bar-list/bar-list.css')
+  const whole = css.match(/\n {2}\.hf-bar-list-whole \{[^}]*\}/)?.[0] ?? ''
+
+  it('is as long as the whole, and at least 4px so a very small whole shows', () => {
+    expect(whole).toContain('inline-size: calc(var(--hf-bar-list-whole) * 1%);')
+    expect(whole).toContain('min-inline-size: 4px;')
+  })
+
+  it('lies under the fill, which takes its length from the column and is not stretched', () => {
+    expect(css).toMatch(/\.hf-bar-list-whole,\s*\.hf-bar-list-parts \.hf-bar-list-fill \{\s*grid-area: 1 \/ 1;/)
+    expect(css.match(/\.hf-bar-list-fill \{[^}]*inline-size: calc[^}]*\}/)?.[0]).not.toContain('min-inline-size')
+  })
+})
+
 describe('the bars', () => {
   it('are thick in a list and thin in a table cell, with one corner on all four sides', () => {
     const list = read('bar-list/bar-list.css')
@@ -65,7 +80,10 @@ describe('a marked row of a bar list', () => {
 
   it('has the colours of a marked row in a table, and a track in the colour of the card', () => {
     const band = css.match(/\.hf-bar-list-highlight \{[^}]*\}/s)?.[0] ?? ''
-    const track = css.match(/\.hf-bar-list-highlight \.hf-bar-list-track \{[^}]*\}/s)?.[0] ?? ''
+    const track =
+      css.match(
+        /\.hf-bar-list-highlight \.hf-bar-list-track:not\(\.hf-bar-list-parts\),\s*\.hf-bar-list-highlight \.hf-bar-list-whole \{[^}]*\}/s,
+      )?.[0] ?? ''
 
     expect(band).toContain('background-color: var(--hf-colour-background-highlight);')
     expect(band).toContain('color: var(--hf-colour-text-highlight);')

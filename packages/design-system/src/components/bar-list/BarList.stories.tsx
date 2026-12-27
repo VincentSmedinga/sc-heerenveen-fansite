@@ -12,6 +12,7 @@ import { BarList } from './BarList'
 const meta = preview.meta({
   argTypes: {
     rows: { description: 'De regels van boven naar onder: de naam, bijvoorbeeld een link, en het getal.' },
+    whole: { description: 'Het getal waarbij een balk vol is, zoals 100 bij procenten.' },
   },
   component: BarList,
   parameters: {
@@ -23,6 +24,8 @@ const meta = preview.meta({
           'De naam en het getal zijn de tekst van de lijst; de balk is versiering die een schermlezer overslaat. Zet de lijst in een `Card` onder een kop van niveau 2 die zegt wat de balken tellen.',
           'Staat er een eenheid achter het getal, zoals een procent, geef die dan mee met `unit`; de balken blijven even lang als de getallen.',
           'Is een getal een deel van iets, zoals de doelpunten in een aantal wedstrijden, geef dat aantal dan mee met `total`, met de zin die een schermlezer in plaats van beide leest, en leg onder de lijst uit wat de twee getallen zijn.',
+          'Het spoor van zo’n regel is dan zo lang als haar aantal, zodat je de delen kunt vergelijken. Een regel zonder `total` heeft in zo’n lijst geen spoor.',
+          'Zijn alle getallen een deel van hetzelfde, zoals procenten van de fans, geef dat geheel dan mee met `whole`.',
           'Kennen we een getal niet, geef de regel dan `missing` met een woord, zoals `niet bekend`: ze toont een streepje en geen balk, en een schermlezer leest het woord. Een onbekend getal is nooit nul.',
           'De balken zijn dik, groen en staan op een spoor: groen is hier een aantal, dezelfde kleur als in een tabel en een staafdiagram.',
           'Moet één regel opvallen, markeer die dan met `highlight`, en zeg ook in de naam waarom.',
@@ -88,6 +91,7 @@ export const Percentages = meta.story({
       { label: 'Proper', value: 39 },
     ],
     unit: '%',
+    whole: 100,
     wide: true,
   },
   name: 'Met een eenheid achter het getal',
@@ -168,15 +172,33 @@ export const WithTotals = meta.story({
   args: {
     rows: [
       {
+        label: <Link href="#">2022/23</Link>,
+        total: { count: 27, spoken: '7 doelpunten in 27 wedstrijden' },
+        value: 7,
+      },
+      {
         label: <Link href="#">2023/24</Link>,
         total: { count: 38, spoken: '16 doelpunten in 38 wedstrijden' },
         value: 16,
       },
-      { label: <Link href="#">2024/25</Link>, total: { count: 9, spoken: '6 doelpunten in 9 wedstrijden' }, value: 6 },
-      { label: <Link href="#">2025/26</Link>, value: 3 },
+      {
+        label: <Link href="#">2024/25</Link>,
+        total: { count: 19, spoken: '9 doelpunten in 19 wedstrijden' },
+        value: 9,
+      },
+      { label: <Link href="#">2025/26</Link>, total: { count: 1, spoken: '0 doelpunten in 1 wedstrijd' }, value: 0 },
+      { label: <Link href="#">2026/27</Link>, value: 3 },
     ],
   },
   name: 'Met het aantal erachter',
+  play: async ({ canvasElement }) => {
+    const widths = [...canvasElement.querySelectorAll('.hf-bar-list-whole')].map(
+      (track) => track.getBoundingClientRect().width,
+    )
+    // The season with the most matches fills the column; a single match stays visible.
+    await expect(widths[1]).toBeGreaterThan(widths[0]!)
+    await expect(widths[3]).toBeGreaterThanOrEqual(4)
+  },
   render: (args) => (
     <Card aria-labelledby="balken-totaal">
       <Heading id="balken-totaal" level={2}>
