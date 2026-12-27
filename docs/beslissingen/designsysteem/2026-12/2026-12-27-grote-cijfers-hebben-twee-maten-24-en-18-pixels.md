@@ -10,4 +10,6 @@
   Met één regel voor elke lengte houdt een cijfer dat past de volle maat.
 - **Nadeel:** de breedte van elk teken staat in `KeyFigures`, dus een andere letter vraagt een nieuwe meting.
   Een grotere letterafstand van de bezoeker (WCAG 1.4.12) telt niet mee in de schatting.
+  Een gekrompen cijfer met streepjes breekt dan over twee regels, binnen zijn kaart.
+  Marge inbouwen zou elk gekrompen cijfer voor iedereen kleiner maken.
 - **Alternatieven:** 32, 24 en 18, met 32 voor de rij kerncijfers; de aparte regels voor korte en lange cijfers houden.

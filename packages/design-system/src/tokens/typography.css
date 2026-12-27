@@ -143,8 +143,8 @@
     /*
      * A large figure, the answer of a card: a key figure, a record, the result at the head of a
      * match, the points, a question card, the total of a shoot-out and a figure of "In
-     * cijfers". Also the large prediction, the fields of a score and the digits of a code. There
-     * are two sizes of figure: this one and the small one above.
+     * cijfers". Also the large prediction and the digits of a code. There are two sizes of
+     * figure: this one and the small one above.
      */
     --hf-figure-large-font-size: 1.5rem;
 

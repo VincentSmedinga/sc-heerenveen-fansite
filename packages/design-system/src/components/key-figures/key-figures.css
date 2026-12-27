@@ -111,7 +111,9 @@
   /*
    * The number is on one line. It has the size of a large figure and only gets smaller in a
    * card that is too narrow for it. The component says how wide the figure is, in em, so the
-   * size that fills the card is the width of the card divided by that number.
+   * size that fills the card is the width of the card divided by that number. There is no
+   * nowrap: a visitor who widens the letter spacing (WCAG 1.4.12) gets a figure with dashes
+   * on two lines, inside its card, and not one that sticks out of it.
    */
   .hf-key-figure-number {
     color: var(--hf-colour-text-heading);
@@ -120,7 +122,6 @@
     font-size: min(var(--hf-figure-large-font-size), 100cqi / var(--hf-key-figure-width));
     font-weight: var(--hf-figure-font-weight);
     line-height: 1;
-    white-space: nowrap;
   }
 
   /*

@@ -20,7 +20,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'De kaart "In cijfers" laat een bezoeker zonder login in een paar kleine getallen zien hoeveel fans meedoen, dit seizoen en in het archief van de Fansite. Kies hem voor de zijkolom van een spel; voor grote getallen bovenaan een pagina zijn er de kerngetallen.',
+          'De kaart "In cijfers" laat een bezoeker zonder login in een paar getallen zien hoeveel fans meedoen, dit seizoen en in het archief van de Fansite. Kies hem voor de zijkolom van een spel; voor een rij getallen bovenaan een pagina zijn er de kerngetallen.',
           'De kop staat in het document voor schermlezers en is voor ogen verborgen. Elk getal leest als één zin.',
         ].join('\n'),
       },

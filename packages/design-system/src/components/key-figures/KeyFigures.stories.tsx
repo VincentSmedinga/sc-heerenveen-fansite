@@ -145,6 +145,17 @@ export const LongInNarrowCard = meta.story({
     // The two figures with dashes are too wide for their cards at the full size, the two
     // below them are not.
     await expect(smaller).toBe(2)
+
+    // With the letter spacing of WCAG 1.4.12 no figure sticks out of its card.
+    for (const number of canvasElement.querySelectorAll<HTMLElement>('.hf-key-figure-number')) {
+      number.style.letterSpacing = '0.12em'
+      const text = document.createRange()
+      text.selectNodeContents(number)
+      const right = Math.max(...[...text.getClientRects()].map((line) => line.right))
+
+      await expect(right).toBeLessThanOrEqual(number.getBoundingClientRect().right + 1)
+      number.style.letterSpacing = ''
+    }
   },
   render: () => (
     <div style={{ maxInlineSize: '16rem' }}>
