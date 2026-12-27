@@ -1363,7 +1363,7 @@ await withEmptyDatabase((database) =>
     // their place until the page is live (#2747).
     assert.match(
       resultsHtml,
-      /<h2[^>]*id="speelmoment">.*?<caption class="hf-visually-hidden">De uitslagen van sc Heerenveen per dag van de week dit seizoen<\/caption>.*?<th scope="row"><span class="hf-data-table-whole">(?:Maandag|Dinsdag|Woensdag|Donderdag|Vrijdag|Zaterdag|Zondag)<\/span><\/th>/s,
+      /<h2[^>]*id="speelmoment">.*?<caption class="hf-visually-hidden">De uitslagen van sc Heerenveen per dag van de week dit seizoen<\/caption>.*?<th scope="row"><span class="hf-data-table-whole hf-data-table-word">(?:Maandag|Dinsdag|Woensdag|Donderdag|Vrijdag|Zaterdag|Zondag)<\/span><\/th>/s,
     )
     // How the matches go: two tables, the two sentences, and what they are based on. With
     // the Eredivisie alone, the two made-up league matches are both won after scoring first and

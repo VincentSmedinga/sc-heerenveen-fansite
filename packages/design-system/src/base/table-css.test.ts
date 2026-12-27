@@ -71,7 +71,7 @@ describe('the room between the columns of figures', () => {
       // In a narrow card a table with bars, a table with a column of years and a table whose
       // row headers hold whole words make room for names and days (#2747).
       .filter((rule) => !/\.hf-data-table-more \.hf-bar-table :is\(th, td\)/u.test(rule))
-      .filter((rule) => !/\.hf-data-table:has\(tbody \.hf-data-table-whole\) :is\(th, td\)/u.test(rule))
+      .filter((rule) => !/\.hf-data-table:has\(tbody \.hf-data-table-word\) :is\(th, td\)/u.test(rule))
       // The table of a shoot-out holds names; its columns of figures have the room of one. A
       // table of fields is laid out as a list of fields where it is narrow.
       .filter((rule) => !/^components\/(?:match-penalty-series|input-table)\//u.test(rule))

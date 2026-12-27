@@ -22,7 +22,10 @@ const played = (matchDate: string, values: Partial<PublicMatch> = {}) =>
 
 const html = (element: Parameters<typeof renderToStaticMarkup>[0]) =>
   // Each word of a row header stands in a span that keeps it whole (#2747).
-  withoutIcons(renderToStaticMarkup(element)).replaceAll(/<span class="hf-data-table-whole">([^<]*)<\/span>/g, '$1')
+  withoutIcons(renderToStaticMarkup(element)).replaceAll(
+    /<span class="hf-data-table-whole hf-data-table-word">([^<]*)<\/span>/g,
+    '$1',
+  )
 const plain = (markup: string) => markup.replaceAll(/<[^>]*>/g, ' ').replaceAll(/\s+/g, ' ')
 
 describe('the card Speelmoment', () => {

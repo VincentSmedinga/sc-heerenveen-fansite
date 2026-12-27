@@ -488,7 +488,7 @@ describe('small finds of narrow tables (#2747)', () => {
 
   it('has less padding where row headers hold whole words, so the columns fit', () => {
     expect(css).toMatch(
-      /@container hf-table \(inline-size < 17rem\) \{\s*\.hf-data-table:has\(tbody \.hf-data-table-whole\) :is\(th, td\) \{\s*padding-inline: var\(--hf-space-xs\);/u,
+      /@container hf-table \(inline-size < 17rem\) \{\s*\.hf-data-table:has\(tbody \.hf-data-table-word\) :is\(th, td\) \{\s*padding-inline: var\(--hf-space-xs\);/u,
     )
   })
 

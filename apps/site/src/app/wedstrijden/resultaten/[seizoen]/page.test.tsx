@@ -56,7 +56,7 @@ const cardOf = (html: string, id: string) => {
   // Each word of a day or an hour stands in a span that keeps it whole (#2747).
   return html
     .slice(from, html.indexOf('</section>', from))
-    .replaceAll(/<span class="hf-data-table-whole">([^<]*)<\/span>/g, '$1')
+    .replaceAll(/<span class="hf-data-table-whole hf-data-table-word">([^<]*)<\/span>/g, '$1')
 }
 
 beforeEach(() => {

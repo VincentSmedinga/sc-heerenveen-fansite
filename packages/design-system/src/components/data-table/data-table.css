@@ -1012,7 +1012,7 @@
    * padding in a narrow place, so the columns still fit (#2747).
    */
   @container hf-table (inline-size < 17rem) {
-    .hf-data-table:has(tbody .hf-data-table-whole) :is(th, td) {
+    .hf-data-table:has(tbody .hf-data-table-word) :is(th, td) {
       padding-inline: var(--hf-space-xs);
     }
   }
