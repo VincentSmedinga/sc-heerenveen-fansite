@@ -1976,7 +1976,7 @@ await withEmptyDatabase((database) =>
     const playerGoalsHtml = await playerGoalsPage.text()
     assert.equal(playerGoalsPage.status, 200)
     assert.deepEqual(playerGoalsHtml.match(/<h1[^>]*>.*?<\/h1>/g), ['<h1 class="hf-heading-1">Doelpunten</h1>'])
-    assert.match(playerGoalsHtml, /<title>Doelpunten \d{4}\/\d{2}[^<]*<\/title>/)
+    assert.match(playerGoalsHtml, /<title>Doelpuntenmakers \d{4}\/\d{2}[^<]*<\/title>/)
     assertCardShortcuts(playerGoalsHtml)
     assert.deepEqual(
       [...playerGoalsHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
