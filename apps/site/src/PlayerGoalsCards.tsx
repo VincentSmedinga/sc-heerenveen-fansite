@@ -112,7 +112,7 @@ export function MultipleGoalsCard({
         <>
           <ShowAll
             closedNote={rest}
-            lessLabel="Toon minder keer meerdere doelpunten"
+            lessLabel="Toon minder wedstrijden met meerdere doelpunten"
             moreLabel={`Toon alle ${times}${season === undefined ? '' : ` in ${season}`}`}
             shown={shown.length}
             total={list.length}
