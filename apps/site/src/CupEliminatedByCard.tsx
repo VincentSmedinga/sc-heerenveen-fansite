@@ -3,6 +3,7 @@ import { Fragment } from 'react'
 
 import type { EliminatedBy } from './cup-eliminated-by'
 
+import { DataLine } from './DataLine'
 import { cupEliminatedByCard } from './matchShortcuts'
 import { opponentsPath } from './opponents'
 
@@ -53,7 +54,10 @@ export function CupEliminatedByCard({ clubs }: { clubs: readonly EliminatedBy[] 
           .
         </Text>
       )}
-      <Text appearance="meta">Elk seizoen telt de club die ons als laatste versloeg, ook in de finale.</Text>
+      <DataLine
+        limits={['alleen de beker']}
+        missing={['Elk seizoen telt de club die ons als laatste versloeg, ook in de finale.']}
+      />
     </Card>
   )
 }

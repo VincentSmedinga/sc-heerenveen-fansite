@@ -6,6 +6,7 @@ import { cache } from 'react'
 
 import { lineupLine } from '#src/all-time-players'
 import { type CompetitionChoice, competitionParam, competitionQuery, parseCompetition } from '#src/competition'
+import { whateverChosen } from '#src/DataLine'
 import { reasonOf } from '#src/errors'
 import { isOldSeason, rankSeason, ratingFigures } from '#src/fans/season-ratings'
 import { formationsOf } from '#src/formations'
@@ -38,7 +39,6 @@ import { themeSeasonMetadata } from '#src/theme-data'
 import { NoMatchesYet, ThemeChoices, ThemeNotice, ThemePage } from '#src/ThemePage'
 
 /** The line about the data under the table of Cijfers van de fans: it ignores the switch. */
-const ratingsNote = 'Telt alle wedstrijden, ook als je Eredivisie of Beker kiest.'
 
 /** The title, description and canonical address of Speeltijd of Spelers of a season. */
 export const playerPlayingTimeMetadata = (season: string): Promise<Metadata> =>
@@ -234,7 +234,7 @@ const readPlayingTimePage = cache(
         'Cijfers van de fans',
         ratings === undefined || !(ratings.current || ratings.rows.length > 0)
           ? null
-          : SeasonRankingCard({ ...ratings, note: ratingsNote }),
+          : SeasonRankingCard({ ...ratings, limits: whateverChosen('alle wedstrijden') }),
       ),
     )
     const side = pageCards(

@@ -17,6 +17,7 @@ import { notFound } from 'next/navigation'
 import { type ReactElement } from 'react'
 
 import { cupOutcomeOf } from '#src/cup-outcome'
+import { DataLine } from '#src/DataLine'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { openGameLinks } from '#src/fans/open-game-views'
@@ -196,6 +197,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
           />
           {/* An Eindstand no longer changes, so only this season can be behind. */}
           {current && <StandingsBehind matches={data.matches} now={now} />}
+          <DataLine limits={[`alleen de ${data.standings[0]?.competition}`]} />
           {hasPlacePerRound && (
             <CardLink href={`${seasonTheme}#${placePerRoundCard.id}`}>Naar het verloop op de ranglijst</CardLink>
           )}
@@ -217,6 +219,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
             rows={standoutRows}
             standoutName={standoutLegend}
           />
+          <DataLine limits={[`alleen de ${data.standings[0]?.competition}`]} />
         </Card>
       )}
       {hasCredit && (

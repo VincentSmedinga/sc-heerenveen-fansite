@@ -32,6 +32,7 @@ describe('CountryTallyCard', () => {
     expect(html).toContain('id="europa-per-land"')
     expect(html).toContain('<section class="hf-card" aria-labelledby="europa-per-land">')
     expect(html).toContain('<caption')
+    expect(html).toContain('Alleen Europa. Het land van de club van de tegenstander, zoals die nu is.')
     expect(html).toContain('15–12')
     expect(legendsOf(html)).toEqual(['gespeeld, winst, gelijk, verlies, doelpunten (voor–tegen)'])
   })

@@ -1,7 +1,8 @@
-import { Card, CareerTimeline, Heading, Text } from '@fansite/design-system'
+import { Card, CareerTimeline, Heading } from '@fansite/design-system'
 
 import type { PlayerSeason } from './player-seasons'
 
+import { DataLine, whateverChosen } from './DataLine'
 import { careerCoverage, type CareerOptions, careerPeriods } from './player-career'
 
 /** The id of the heading that names the card. */
@@ -14,7 +15,16 @@ export const playerCareerCardId = 'loopbaan'
  * `careerMoments`).
  * The numbers of a season are in the table above, so they are not repeated here.
  */
-export function PlayerCareerCard({ options, seasons }: { options: CareerOptions; seasons: readonly PlayerSeason[] }) {
+export function PlayerCareerCard({
+  hasChoice = false,
+  options,
+  seasons,
+}: {
+  /** Whether the page has a choice of competition, which this card does not follow. */
+  hasChoice?: boolean
+  options: CareerOptions
+  seasons: readonly PlayerSeason[]
+}) {
   if (seasons.length === 0) {
     return null
   }
@@ -24,8 +34,8 @@ export function PlayerCareerCard({ options, seasons }: { options: CareerOptions;
       <Heading id={playerCareerCardId} level={2}>
         Loopbaan bij sc Heerenveen
       </Heading>
-      <Text appearance="meta">{careerCoverage(seasons)}</Text>
       <CareerTimeline level={3} periods={careerPeriods(seasons, options)} />
+      <DataLine limits={hasChoice ? whateverChosen('alle wedstrijden') : []} missing={[careerCoverage(seasons)]} />
     </Card>
   )
 }

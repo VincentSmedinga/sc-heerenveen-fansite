@@ -36,15 +36,15 @@ describe('the card Cijfers van de fans', () => {
     expect(html).toContain('Wedstrijden met cijfers')
   })
 
-  it('puts a note in the line about the data under the table, not under the heading', () => {
-    const html = card({ note: 'Telt alle wedstrijden.' })
+  it('puts the limits in the line about the data under the table, not under the heading', () => {
+    const html = card({ limits: ['telt alle wedstrijden'] })
 
-    expect(html.indexOf('Telt alle wedstrijden.')).toBeGreaterThan(html.indexOf('</table>'))
-    expect(html).not.toMatch(/<\/h2><p[^>]*>Telt alle wedstrijden\./)
+    expect(html.indexOf('Telt alle wedstrijden')).toBeGreaterThan(html.indexOf('</table>'))
+    expect(html).not.toMatch(/<\/h2><p[^>]*>Telt alle wedstrijden/)
   })
 
-  it('leaves the note out when there is no table to count', () => {
-    expect(card({ note: 'Telt alle wedstrijden.', rows: [] })).not.toContain('Telt alle wedstrijden.')
+  it('leaves the limits out when there is no table to count', () => {
+    expect(card({ limits: ['telt alle wedstrijden'], rows: [] })).not.toContain('Telt alle wedstrijden')
   })
 
   it('says in the legend what W is and from how many matches a player stands there', () => {

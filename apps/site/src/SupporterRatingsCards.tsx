@@ -10,6 +10,7 @@ import {
   Winner,
 } from '@fansite/design-system'
 
+import { DataLine } from './DataLine'
 import { yearWinnersPath } from './fans-paths'
 import { bestSeasons, type RankedPlayer, ratingsLine, type YearWinner } from './fans/season-ratings'
 import { gradeText, minimumMatches, minimumRatings, oldSourceLine } from './player-ratings'
@@ -29,7 +30,7 @@ export const shownPlayers = 5
  */
 export function SeasonRankingCard({
   current,
-  note,
+  limits = [],
   oldSource,
   rows,
   season,
@@ -38,7 +39,7 @@ export function SeasonRankingCard({
   /** Whether it is the running season, which has no ratings yet when `rows` is empty. */
   current: boolean
   /** What the ratings count, in the line about the data under the table. */
-  note?: string
+  limits?: readonly string[]
   /** Whether the numbers come from the old fansite, so the source stands under them. */
   oldSource: boolean
   rows: readonly RankedPlayer[]
@@ -82,7 +83,7 @@ export function SeasonRankingCard({
               sortable={false}
             />
           </ShowAll>
-          {note === undefined ? null : <Text appearance="meta">{note}</Text>}
+          <DataLine limits={limits} />
         </>
       )}
       {oldSource ? <Text appearance="meta">{oldSourceLine}</Text> : null}

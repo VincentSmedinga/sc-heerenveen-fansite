@@ -36,7 +36,7 @@ import { formatNumber } from '@fansite/design-system/number'
 import type { MatchLinks } from './match-links'
 
 import { type CompetitionChoice, competitionWords } from './competition'
-import { counted, DataLine, missingData, unknownCrowdDash } from './DataLine'
+import { counted, DataLine, missingData, unknownCrowdDash, whateverChosen } from './DataLine'
 import { ListLink } from './ListPage'
 import { creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
 import { type MatchPage, matchPageKey, pageProps } from './match-pages'
@@ -585,10 +585,10 @@ export function ClubPlacesCard({
       {places.every(({ competition }) => competition === 'Eredivisie') ? (
         <EredivisieOnly />
       ) : (
-        <Text appearance="meta">
-          De plekken zijn die in de Eredivisie, tenzij de voetnoot iets anders zegt. Ze volgen niet de keuze van de
-          competitie.
-        </Text>
+        <DataLine
+          limits={whateverChosen('alleen de competitie')}
+          missing={['De plekken zijn die in de Eredivisie, tenzij de voetnoot iets anders zegt.']}
+        />
       )}
     </Card>
   )

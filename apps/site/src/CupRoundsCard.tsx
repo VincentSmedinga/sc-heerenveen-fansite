@@ -1,7 +1,8 @@
-import { Card, DataTable, Heading, Text } from '@fansite/design-system'
+import { Card, DataTable, Heading } from '@fansite/design-system'
 
 import type { CupRoundCount } from './cup-rounds'
 
+import { DataLine } from './DataLine'
 import { cupRoundsCard } from './matchShortcuts'
 
 /**
@@ -27,9 +28,12 @@ export function CupRoundsCard({ rounds }: { rounds: readonly CupRoundCount[] }) 
         // The rounds stand in their order, the furthest first.
         sortable={false}
       />
-      <Text appearance="meta">
-        Elk seizoen telt bij de laatste ronde die we speelden, en Eerder is elke ronde voor de achtste finale.
-      </Text>
+      <DataLine
+        limits={['alleen de beker']}
+        missing={[
+          'Elk seizoen telt bij de laatste ronde die we speelden, en Eerder is elke ronde voor de achtste finale.',
+        ]}
+      />
     </Card>
   )
 }

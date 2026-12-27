@@ -33,7 +33,7 @@ describe('CupRoundsCard', () => {
 
   it('says what it counts under the table', () => {
     expect(html).toContain(
-      'Elk seizoen telt bij de laatste ronde die we speelden, en Eerder is elke ronde voor de achtste finale.',
+      'Alleen de beker. Elk seizoen telt bij de laatste ronde die we speelden, en Eerder is elke ronde voor de achtste finale.',
     )
   })
 

@@ -4,6 +4,7 @@ import { type ReactNode } from 'react'
 
 import type { PlayerAside as PlayerAsideData } from './player-aside'
 
+import { DataLine, whateverChosen } from './DataLine'
 import { opponentsPath } from './opponents'
 import { playerHref } from './player-address'
 import { amountOf, restSentence } from './top-places'
@@ -27,6 +28,7 @@ export function PlayerAside({
   aside,
   charts,
   credit,
+  hasChoice = false,
   record,
   stories,
 }: {
@@ -34,12 +36,15 @@ export function PlayerAside({
   /** The cards with charts (`PlayerChartsCards`), which come after the competitions. */
   charts?: ReactNode
   credit: ReactNode
+  /** Whether the page has a choice of competition, which these cards do not follow. */
+  hasChoice?: boolean
   /** The card with the results of his matches, on top. */
   record?: ReactNode
   /** The card Fan ’e tribune (#2233), after the other cards and above the credit. */
   stories?: ReactNode
 }) {
   const { assistGiver, competitions, europe, opponents } = aside
+  const counts = hasChoice ? whateverChosen('alle wedstrijden') : []
   const assistGiverHref = playerHref(assistGiver?.slug)
   const facts = [assistGiver, europe].some((fact) => fact !== undefined)
 
@@ -79,11 +84,13 @@ export function PlayerAside({
               ),
             )}
           </FigureList>
-          {competitions.missing === undefined ? null : (
-            <Text appearance="meta">
-              {`Van ${competitions.missing} hebben we niet alle opstellingen. De wedstrijden tellen alleen de opstellingen die we hebben.`}
-            </Text>
-          )}
+          <DataLine
+            limits={counts}
+            missing={[
+              competitions.missing !== undefined &&
+                `Van ${competitions.missing} hebben we niet alle opstellingen. De wedstrijden tellen alleen de opstellingen die we hebben.`,
+            ]}
+          />
         </Card>
       )}
       {charts}
@@ -93,6 +100,7 @@ export function PlayerAside({
             Vaakst raak tegen
           </Heading>
           <TopClubs clubs={opponents} />
+          <DataLine limits={counts} />
         </Card>
       )}
       {!facts ? null : (
@@ -119,6 +127,7 @@ export function PlayerAside({
               </DescriptionList.Item>
             )}
           </DescriptionList>
+          <DataLine limits={counts} />
         </Card>
       )}
       {stories}

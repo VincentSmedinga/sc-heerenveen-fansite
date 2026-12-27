@@ -1,7 +1,8 @@
-import { Card, DescriptionList, Heading, ShortMatch, Text } from '@fansite/design-system'
+import { Card, DescriptionList, Heading, ShortMatch } from '@fansite/design-system'
 
 import type { CareerMatch } from './player-seasons'
 
+import { DataLine, whateverChosen } from './DataLine'
 import { type PlayerMilestones, shortDayText } from './player-milestones'
 import { shortMatchProps } from './short-match-props'
 
@@ -15,9 +16,12 @@ export const playerMilestonesCardId = 'mijlpalen'
  * `undefined` for a match that has none, which is then plain text.
  */
 export function PlayerMilestonesCard({
+  hasChoice = false,
   matchHref,
   milestones,
 }: {
+  /** Whether the page has a choice of competition, which this card does not follow. */
+  hasChoice?: boolean
   matchHref: (match: CareerMatch) => string | undefined
   milestones: PlayerMilestones
 }) {
@@ -33,7 +37,7 @@ export function PlayerMilestonesCard({
           </DescriptionList.Item>
         ))}
       </DescriptionList>
-      {milestones.note === undefined ? null : <Text appearance="meta">{milestones.note}</Text>}
+      <DataLine limits={hasChoice ? whateverChosen('alle wedstrijden') : []} missing={[milestones.note]} />
     </Card>
   )
 }

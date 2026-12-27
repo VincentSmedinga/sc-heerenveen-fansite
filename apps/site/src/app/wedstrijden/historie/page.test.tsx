@@ -244,7 +244,7 @@ describe('the page /wedstrijden/historie', () => {
     expect(chart).toContain('hf-bar-chart')
     expect(chart).not.toContain('<table')
     expect(chart).toContain(
-      '<p class="hf-meta">Onze plek per seizoen in de competitie waarin we speelden. De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">Seizoenen in cijfers<span class="hf-visually-hidden"> sinds 1990/91</span></a>. In 1991/92 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>',
+      '<p class="hf-meta">De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">Seizoenen in cijfers<span class="hf-visually-hidden"> sinds 1990/91</span></a>. In 1991/92 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>',
     )
   })
 
@@ -302,7 +302,7 @@ describe('the page /wedstrijden/historie', () => {
     expect(table).toContain('<caption class="hf-visually-hidden">De seizoenen van sc Heerenveen:')
     expect(table).toContain('Een seizoen linkt naar zijn pagina Verloop.')
     expect(table).toContain(
-      'Winst, gelijk, verlies en doelpunten zijn van alle competities. De plek is die in de competitie.',
+      'Winst, gelijk, verlies en doelpunten zijn van alle competities. De plek is die in de competitie, ook bij een andere keuze.',
     )
     expect(table).toContain('Van 33 van de 34 competitiewedstrijden van 1991/92 kennen we de uitslag niet.')
     expect(table).not.toContain('gestippeld')

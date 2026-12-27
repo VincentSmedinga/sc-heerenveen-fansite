@@ -4,6 +4,7 @@ import type { CupSeason, EuropeSeason, SeasonProgress } from './cup-europe-seaso
 import type { MatchPage } from './match-pages'
 import type { AllMatch } from './matches'
 
+import { DataLine } from './DataLine'
 import { matchPageKey } from './match-pages'
 import { listOf } from './match-search'
 import { bySeasonCard, resultsCardOf } from './matchShortcuts'
@@ -85,9 +86,10 @@ export function CupBySeasonCard({
       {seasons.some((season) => season.outIn === undefined && season.progress.kind === 'unknown') && (
         <Text appearance="meta">{unknownProgressDash}</Text>
       )}
-      {without.length === 0 ? null : (
-        <Text appearance="meta">{`Van ${listOf(without)} hebben we geen bekerwedstrijden.`}</Text>
-      )}
+      <DataLine
+        limits={['alleen de beker']}
+        missing={[without.length > 0 && `Van ${listOf(without)} hebben we geen bekerwedstrijden.`]}
+      />
     </Card>
   )
 }
@@ -134,6 +136,7 @@ export function EuropeBySeasonCard({ current, seasons }: { current: string; seas
       {seasons.some(({ progress }) => progress.kind === 'unknown') && (
         <Text appearance="meta">{unknownProgressDash}</Text>
       )}
+      <DataLine limits={['alleen Europa']} />
     </Card>
   )
 }

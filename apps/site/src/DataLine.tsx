@@ -29,6 +29,13 @@ export function DataLine({ limits = [], missing = [] }: { limits?: readonly Part
   return line === '' ? null : <Text appearance="meta">{line}</Text>
 }
 
+/**
+ * The limits of a card that doesn't follow a choice of the page (#2705): what it counts, and
+ * then the same words on every card, so the line reads "Alle wedstrijden, ook bij een andere
+ * keuze."
+ */
+export const whateverChosen = (counts: string) => [counts, 'ook bij een andere keuze'] as const
+
 export const counted = {
   goals: { many: 'doelpunten', one: 'het doelpunt' },
   homeMatches: { many: 'thuiswedstrijden', one: 'de thuiswedstrijd' },

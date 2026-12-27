@@ -386,8 +386,8 @@ describe('the page /spelers/speeltijd', () => {
     for (const query of [{}, { competitie: 'eredivisie' }]) {
       const card = cardText(await render(query), 'cijfers-van-supporters')
 
-      expect(card).toContain('Telt alle wedstrijden, ook als je Eredivisie of Beker kiest.')
-      expect(card.indexOf('Telt alle wedstrijden')).toBeGreaterThan(card.indexOf('Speler A'))
+      expect(card).toContain('Alle wedstrijden, ook bij een andere keuze')
+      expect(card.indexOf('Alle wedstrijden, ook bij')).toBeGreaterThan(card.indexOf('Speler A'))
       expect(card).toContain('Speler A')
       expect(card).not.toContain('Speler D')
     }

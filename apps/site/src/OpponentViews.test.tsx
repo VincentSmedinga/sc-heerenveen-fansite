@@ -1002,7 +1002,7 @@ describe('ClubPlacesCard', () => {
     )
 
     expect(document.body.textContent).toContain(
-      'tenzij de voetnoot iets anders zegt. Ze volgen niet de keuze van de competitie.',
+      'Alleen de competitie, ook bij een andere keuze. De plekken zijn die in de Eredivisie, tenzij de voetnoot iets anders zegt.',
     )
     expect(document.body.textContent).not.toContain('wedstrijden en de Eredivisie')
   })
