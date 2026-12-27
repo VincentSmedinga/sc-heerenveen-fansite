@@ -244,8 +244,12 @@ describe('MatchWinnersCard', () => {
           .trim(),
       )
     const seen = (html: string) => itemsOf(html, /<span class="hf-visually-hidden">[^<]*<\/span>/g)
+    // The pieces of a goal are spans inside what is hidden: unwrap them first.
     const heard = (html: string) =>
-      itemsOf(html, /<span aria-hidden="true">(?:(?!<\/span>).)*<\/span>|<span aria-hidden="true"><\/span>/g)
+      itemsOf(
+        html.replaceAll(/<span class="hf-short-goal-piece">((?:(?!<\/span>).)*)<\/span>/g, '$1'),
+        /<span aria-hidden="true">(?:(?!<\/span>).)*<\/span>|<span aria-hidden="true"><\/span>/g,
+      )
 
     it('gives every player of a shared place a row of their own, which opens', () => {
       const places = [placeOf('name:dader'), placeOf('name:ander')]
@@ -278,8 +282,8 @@ describe('MatchWinnersCard', () => {
         expect.stringMatching(/^FC Proef uit 1–2 8 nov 2025 · Eredivisie · 90\+2’ str\.$/),
         expect.stringMatching(/^FC Proef thuis 1–0 12 sep 2025 · Eredivisie · 12’$/),
       ])
-      expect(heard(html)[0]).toContain('8 nov 2025, Eredivisie, Minuut 90 plus 2, strafschop')
-      expect(heard(html)[1]).toContain('12 sep 2025, Eredivisie, Minuut 12')
+      expect(heard(html)[0]).toContain('8 nov 2025, Eredivisie, Doelpunt, Minuut 90 plus 2, strafschop')
+      expect(heard(html)[1]).toContain('12 sep 2025, Eredivisie, Doelpunt, Minuut 12')
       expect(heard(html)[1]).not.toContain('strafschop')
       expect(html).toContain('<time dateTime="2025-11-08">8 nov 2025</time>')
     })
@@ -302,7 +306,7 @@ describe('MatchWinnersCard', () => {
       const html = listOf([{ ...win, minute: null, penalty: true }])
 
       expect(seen(html)).toEqual(['FC Proef thuis 1–0 12 sep 2025 · Eredivisie · str.'])
-      expect(heard(html)[0]).toContain('Eredivisie, Strafschop')
+      expect(heard(html)[0]).toContain('Eredivisie, Doelpunt, Strafschop')
     })
 
     it('says what "str." is under the list when a penalty is in it, and only then', () => {

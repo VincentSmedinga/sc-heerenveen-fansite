@@ -46,9 +46,7 @@ describe('ShortGoal', () => {
   })
 
   it('has no score in bold or in a colour', () => {
-    expect(html({ score: { away: 1, home: 2 } })).not.toMatch(
-      /class="(?!hf-short-goal"|hf-short-goal-piece"|hf-visually-hidden")/,
-    )
+    expect(html({ score: { away: 1, home: 2 } })).not.toMatch(/class="(?!hf-short-goal"|hf-visually-hidden")/)
   })
 
   it('shows nothing without a minute, a score or a penalty', () => {

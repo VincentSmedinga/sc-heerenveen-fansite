@@ -89,10 +89,15 @@ export const ShortGoal = ({
           // The pieces have no names, so the position is the only key.
           <Fragment key={index}>
             {index > 0 ? ' ' : null}
-            <span className="hf-short-goal-piece">
-              {index === 0 && lead !== undefined ? <>{lead} </> : null}
-              {piece}
-            </span>
+            {lead === undefined ? (
+              piece
+            ) : (
+              // Only with something before it may a list let the goal break between pieces.
+              <span className="hf-short-goal-piece">
+                {index === 0 ? <>{lead} </> : null}
+                {piece}
+              </span>
+            )}
           </Fragment>
         ))}
       </span>
