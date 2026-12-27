@@ -7,7 +7,7 @@ import { expect, type Page, test } from '@playwright/test'
 const path = '/wedstrijden/historie'
 const phone = { height: 800, width: 390 }
 
-const card = (page: Page) => page.getByRole('region', { name: 'Seizoen voor seizoen' })
+const card = (page: Page) => page.getByRole('region', { name: 'Onze plek per seizoen' })
 const button = (page: Page) => card(page).locator('.hf-show-all-button')
 
 /** Opens the page on a phone, with the fold that holds the list open. */

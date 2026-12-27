@@ -268,7 +268,7 @@ describe('summaryOf', () => {
     })
   })
 
-  it('takes the later match when two are equally big, as the card Records does', () => {
+  it('takes the later match when two are equally big, as the card Uitschieters does', () => {
     const earlier = match(3, 0, { matchDate: '2020-01-01' })
     const later = match(3, 0, { matchDate: '2024-01-01' })
 

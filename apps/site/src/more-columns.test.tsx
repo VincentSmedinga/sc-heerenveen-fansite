@@ -178,7 +178,7 @@ describe('the columns of the other tables that hide some (#1782)', () => {
     [...container.querySelectorAll('thead th.hf-more-column')].map((header) => header.textContent?.trim())
   const button = (name: string) => screen.getByRole('button', { name: `Toon meer, kolommen van ${name}` })
 
-  it('are won, drawn and lost in De seizoenen', () => {
+  it('are won, drawn and lost in Seizoenen in cijfers', () => {
     const { container } = render(
       <SeasonsCard
         choice="all"
@@ -193,7 +193,7 @@ describe('the columns of the other tables that hide some (#1782)', () => {
     )
 
     expect(hidden(container)).toEqual(['winst', 'gelijk', 'verlies'])
-    expect(button('De seizoenen')).toBeTruthy()
+    expect(button('Seizoenen in cijfers')).toBeTruthy()
   })
 
   it('is the competition in the table of the crowds, only with all competitions', () => {

@@ -26,3 +26,4 @@
 - **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem/` (22 december 2026): elke zege noemt de thuisclub eerst, ook bij strafschoppen (#2374).
   De regel eronder zegt al "uit", dus die komt er niet nog eens bij.
 - **Later:** zie _Een wedstrijd als detail van een regel is een `ShortMatch`, altijd met "thuis" of "uit"_ (25 december 2026, #2643): een zege is een `ShortMatch`, en "thuis" of "uit" staat daarin in plaats van in de grijze regel.
+- **Later:** zie _Records is een eigen pagina onder Wedstrijden_ en de beslissingen erbij (26 december 2026): de kaart Zegereeksen is met de langste reeksen zonder nederlaag en zonder zege de kaart Reeksen op Records, en de kaart met de link naar Records vervalt (#2702).

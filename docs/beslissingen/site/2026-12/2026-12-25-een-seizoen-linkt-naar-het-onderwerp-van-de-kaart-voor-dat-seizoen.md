@@ -12,3 +12,4 @@
   - Een seizoen zonder pagina blijft platte tekst.
 - **Waarom:** je blijft bij wat je aan het lezen was.
 - **Alternatieven:** altijd de pagina Seizoen.
+- **Later:** zie _De reeksen staan in één kaart, en Verloop krijgt de Uitschieters_ (26 december 2026): de langste reeksen over alle seizoenen staan in Reeksen op Records, en hun seizoenen linken naar de Uitschieters op Verloop (#2702).

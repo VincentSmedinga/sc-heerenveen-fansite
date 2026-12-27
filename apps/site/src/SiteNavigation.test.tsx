@@ -41,10 +41,11 @@ const matchesBarLinks = [
   ['/wedstrijden/verloop', 'Verloop'],
   ['/wedstrijden/resultaten', 'Resultaten'],
   ['/wedstrijden/doelpunten', 'Doelpunten'],
-  ['/wedstrijden/rondom', 'Rondom'],
+  ['/wedstrijden/records', 'Records'],
   ['/wedstrijden/historie', 'Historie'],
   ['/wedstrijden/beker', 'Beker'],
   ['/wedstrijden/europa', 'Europa'],
+  ['/wedstrijden/rondom', 'Rondom'],
   ['/tegenstanders', 'Tegenstanders'],
   ['/wedstrijden/zoeken', 'Zoeken'],
 ]
@@ -155,10 +156,11 @@ describe('SiteNavigation', () => {
     ['/wedstrijden/resultaten', 'Resultaten'],
     ['/wedstrijden/resultaten/alle', 'Resultaten'],
     ['/wedstrijden/doelpunten/2025-26', 'Doelpunten'],
-    ['/wedstrijden/rondom', 'Rondom'],
+    ['/wedstrijden/records', 'Records'],
     ['/wedstrijden/historie', 'Historie'],
     ['/wedstrijden/beker', 'Beker'],
     ['/wedstrijden/europa', 'Europa'],
+    ['/wedstrijden/rondom', 'Rondom'],
   ])('marks %s as the current sub-page %s, and Wedstrijden as the item that holds it', (path, label) => {
     const html = render(path)
 

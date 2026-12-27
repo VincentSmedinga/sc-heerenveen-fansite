@@ -135,10 +135,9 @@ const cardOf = (html: string, id: string) => {
 
 /** The links in the first column of the table of the seasons, as the address and the text. */
 const seasonLinksOf = (html: string) =>
-  [...cardOf(html, 'de-seizoenen').matchAll(/<th scope="row"><a href="([^"]+)">(.*?)<\/a>/g)].map(([, href, text]) => [
-    href,
-    text?.replaceAll(/<[^>]*>/g, ''),
-  ])
+  [...cardOf(html, 'seizoenen-in-cijfers').matchAll(/<th scope="row"><a href="([^"]+)">(.*?)<\/a>/g)].map(
+    ([, href, text]) => [href, text?.replaceAll(/<[^>]*>/g, '')],
+  )
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -165,19 +164,16 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/historie', () => {
-  it('has the theme as its only h1, then the chart, the seasons, Per competitie, Zegereeksen, the head coaches, Mijlpalen and Records as h2', async () => {
+  it('has the theme as its only h1, then the chart, the seasons, Per competitie, the head coaches and the standings as h2', async () => {
     const html = await render()
 
     expect(headingsOf(html)).toEqual([
       '1 ',
-      '2 seizoen-voor-seizoen',
-      '2 de-seizoenen',
+      '2 onze-plek-per-seizoen',
+      '2 seizoenen-in-cijfers',
       '2 per-competitie',
-      '2 zegereeksen',
       '2 resultaten-per-hoofdtrainer',
-      '2 mijlpalen',
       '2 eredivisie-sinds-1990-91',
-      '2 records',
     ])
     expect(html).toContain('<h1 class="hf-heading-1">Historie</h1>')
     expect(html).not.toContain('Op deze pagina')
@@ -189,21 +185,22 @@ describe('the page /wedstrijden/historie', () => {
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
     expect(sections.map(([, label]) => label)).toEqual([
-      'De seizoenen, de competities en de zegereeksen',
-      'De hoofdtrainers, de mijlpalen, de Eredivisie sinds 1990/91 en de records',
+      'De seizoenen en de competities',
+      'De hoofdtrainers en de Eredivisie sinds 1990/91',
     ])
     // The chart comes before both columns, in a cell of its own over the width of the page.
-    expect(html.indexOf('id="seizoen-voor-seizoen"')).toBeLessThan(sections[0]!.index)
+    expect(html.indexOf('id="onze-plek-per-seizoen"')).toBeLessThan(sections[0]!.index)
     expect(html).toContain(
       '--hf-page-areas-wide:&quot;head toolbar&quot; &quot;figures figures&quot; &quot;full full&quot; &quot;main side&quot;',
     )
     expect(html).toContain('--hf-page-columns:var(--hf-page-columns-equal)')
-    // The first column has De seizoenen, then Per competitie and Zegereeksen under it (#2016).
-    expect(html.indexOf('id="de-seizoenen"')).toBeLessThan(html.indexOf('id="per-competitie"'))
-    expect(html.indexOf('id="per-competitie"')).toBeLessThan(html.indexOf('id="zegereeksen"'))
-    expect(html.indexOf('id="zegereeksen"')).toBeLessThan(sections[1]!.index)
+    // The first column has Seizoenen in cijfers, then Per competitie under it.
+    expect(html.indexOf('id="seizoenen-in-cijfers"')).toBeLessThan(html.indexOf('id="per-competitie"'))
+    expect(html.indexOf('id="per-competitie"')).toBeLessThan(sections[1]!.index)
     expect(html.indexOf('id="resultaten-per-hoofdtrainer"')).toBeGreaterThan(sections[1]!.index)
-    expect(html.indexOf('id="mijlpalen"')).toBeGreaterThan(html.indexOf('id="resultaten-per-hoofdtrainer"'))
+    expect(html.indexOf('id="eredivisie-sinds-1990-91"')).toBeGreaterThan(
+      html.indexOf('id="resultaten-per-hoofdtrainer"'),
+    )
   })
 
   it('has Per competitie with a row for each kind of competition of the choice, each linked to the search', async () => {
@@ -242,12 +239,12 @@ describe('the page /wedstrijden/historie', () => {
   })
 
   it('says under the chart what it shows, where the figures are and when the line is dotted', async () => {
-    const chart = cardOf(await render(), 'seizoen-voor-seizoen')
+    const chart = cardOf(await render(), 'onze-plek-per-seizoen')
 
     expect(chart).toContain('hf-bar-chart')
     expect(chart).not.toContain('<table')
     expect(chart).toContain(
-      '<p class="hf-meta">Onze plek per seizoen in de competitie waarin we speelden. De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">De seizoenen<span class="hf-visually-hidden"> sinds 1990/91</span></a>. In 1991/92 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>',
+      '<p class="hf-meta">Onze plek per seizoen in de competitie waarin we speelden. De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">Seizoenen in cijfers<span class="hf-visually-hidden"> sinds 1990/91</span></a>. In 1991/92 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>',
     )
   })
 
@@ -259,7 +256,7 @@ describe('the page /wedstrijden/historie', () => {
       { now: true, row: row(6), season: '2026/27' },
     ])
 
-    const chart = cardOf(await render(), 'seizoen-voor-seizoen')
+    const chart = cardOf(await render(), 'onze-plek-per-seizoen')
 
     expect(chart).toContain('<p class="hf-meta">De vlakken zijn de hoofdtrainers. <em>Cursief</em> is interim.</p>')
     expect(chart).toMatch(/<details class="hf-disclosure"><summary>De 2 hoofdtrainers met hun periode/)
@@ -279,7 +276,7 @@ describe('the page /wedstrijden/historie', () => {
 
     vi.mocked(getCoachResultData).mockRejectedValue(new Error('down'))
 
-    const chart = cardOf(await render(), 'seizoen-voor-seizoen')
+    const chart = cardOf(await render(), 'onze-plek-per-seizoen')
 
     expect(chart).toContain('hf-bar-chart')
     expect(chart).not.toContain('hf-bar-chart-slice')
@@ -291,7 +288,7 @@ describe('the page /wedstrijden/historie', () => {
   it('has no slices and no list when there is no head coach with a period', async () => {
     vi.mocked(getCoachResultData).mockResolvedValue({ ...coachResultData, coaches: [] })
 
-    const chart = cardOf(await render(), 'seizoen-voor-seizoen')
+    const chart = cardOf(await render(), 'onze-plek-per-seizoen')
 
     expect(chart).toContain('hf-bar-chart')
     expect(chart).not.toContain('hf-bar-chart-slice')
@@ -299,7 +296,7 @@ describe('the page /wedstrijden/historie', () => {
   })
 
   it('has the table of the seasons without the chart, with what it counts and misses under it', async () => {
-    const table = cardOf(await render(), 'de-seizoenen')
+    const table = cardOf(await render(), 'seizoenen-in-cijfers')
 
     expect(table).not.toContain('hf-bar-chart')
     expect(table).toContain('<caption class="hf-visually-hidden">De seizoenen van sc Heerenveen:')
@@ -329,12 +326,12 @@ describe('the page /wedstrijden/historie', () => {
       '0–0–1 gewonnen, gelijk, verloren, in de Beker sinds 1991/92',
       '0–4 doelpunten, voor en tegen in de Beker sinds 1991/92',
     ])
-    expect(cardOf(html, 'de-seizoenen')).toContain(
+    expect(cardOf(html, 'seizoenen-in-cijfers')).toContain(
       'Winst, gelijk, verlies en doelpunten zijn van de KNVB Beker en de Johan Cruijff Schaal.',
     )
     // Only the link to the list of seasons keeps the choice.
-    expect(cardOf(html, 'seizoen-voor-seizoen')).toBe(
-      cardOf(all, 'seizoen-voor-seizoen').replace(
+    expect(cardOf(html, 'onze-plek-per-seizoen')).toBe(
+      cardOf(all, 'onze-plek-per-seizoen').replace(
         'href="/wedstrijden/historie/seizoenen"',
         'href="/wedstrijden/historie/seizoenen?competitie=beker"',
       ),
@@ -345,43 +342,22 @@ describe('the page /wedstrijden/historie', () => {
   it('has every card on the white surface', async () => {
     const html = await render()
 
-    const cards = ['seizoen-voor-seizoen', 'de-seizoenen', 'resultaten-per-hoofdtrainer', 'records']
+    const cards = ['onze-plek-per-seizoen', 'seizoenen-in-cijfers', 'resultaten-per-hoofdtrainer']
 
     for (const id of cards) {
       expect(html, id).toContain(`<section class="hf-card" aria-labelledby="${id}">`)
     }
   })
 
-  it('has the card Mijlpalen under the head coaches and over Records, with the matches in which we reached them', async () => {
-    const html = await render()
-    const card = cardOf(html, 'mijlpalen').replaceAll(/<[^>]*>/g, '')
-
-    expect(html.indexOf('id="resultaten-per-hoofdtrainer"')).toBeLessThan(html.indexOf('id="mijlpalen"'))
-    expect(html.indexOf('id="mijlpalen"')).toBeLessThan(html.indexOf('id="records"'))
-    expect(card).toContain('250e wedstrijd')
-    expect(card).toContain('Alleen de Eredivisie sinds 1990/91 telt')
-    expect(card).toContain('Testdorp FC')
-    expect(card).toContain('Volgende: de 100e zege, nog 9 te gaan.')
-  })
-
-  it('counts the Eredivisie alone, whatever the choice, so the card is the same for every choice', async () => {
-    const all = cardOf(await render(), 'mijlpalen')
-
-    for (const competitie of ['eredivisie', 'play-offs', 'beker', 'europa']) {
-      expect(cardOf(await render({ competitie }), 'mijlpalen'), competitie).toBe(all)
-    }
-
-    expect(all).toContain(
-      'Alleen de Eredivisie sinds 1990/91 telt, ook bij een andere keuze. In 1991/92 speelden we in de Eerste divisie.',
-    )
-  })
-
-  it('has the card of the added-up standings after Mijlpalen and before Records', async () => {
+  it('has the card of the added-up standings after the head coaches', async () => {
     const html = await render()
     const card = cardOf(html, 'eredivisie-sinds-1990-91')
 
-    expect(html.indexOf('id="mijlpalen"')).toBeLessThan(html.indexOf('id="eredivisie-sinds-1990-91"'))
-    expect(html.indexOf('id="eredivisie-sinds-1990-91"')).toBeLessThan(html.indexOf('id="records"'))
+    expect(html.indexOf('id="resultaten-per-hoofdtrainer"')).toBeLessThan(html.indexOf('id="eredivisie-sinds-1990-91"'))
+    // The cards that moved to Records are gone.
+    for (const id of ['records', 'mijlpalen', 'zegereeksen', 'reeksen']) {
+      expect(html, id).not.toContain(`id="${id}"`)
+    }
     expect(card).toContain('>Eredivisie sinds 1990/91</a></h2>')
     expect(card).toContain('>Onze eindstanden opgeteld, tot en met 2025/26.</p>')
     expect(card).not.toContain('staan we')
@@ -471,7 +447,7 @@ describe('the page /wedstrijden/historie', () => {
     expect(await render()).not.toContain('eredivisie-sinds-1990-91')
   })
 
-  it('has the same card for every choice of competition, as Mijlpalen', async () => {
+  it('has the same card for every choice of competition', async () => {
     const all = cardOf(await render(), 'eredivisie-sinds-1990-91')
 
     for (const competitie of ['eredivisie', 'play-offs', 'beker', 'europa']) {
@@ -485,7 +461,7 @@ describe('the page /wedstrijden/historie', () => {
     const html = await render()
 
     expect(html).not.toContain('eredivisie-sinds-1990-91')
-    expect(html).toContain('aria-label="De hoofdtrainers, de mijlpalen en de records"')
+    expect(html).toContain('aria-label="De hoofdtrainers"')
   })
 
   it('shows the page without that card when the standings can not be read, and logs why', async () => {
@@ -496,90 +472,10 @@ describe('the page /wedstrijden/historie', () => {
     const html = await render()
 
     expect(html).not.toContain('eredivisie-sinds-1990-91')
-    expect(html).toContain('id="records"')
+    expect(html).toContain('id="resultaten-per-hoofdtrainer"')
     expect(error).toHaveBeenCalledWith(
       'Could not read the final standings for the card to /wedstrijden/historie/eredivisie: down',
     )
-  })
-
-  it('asks for the pages of the matches of the rows only', async () => {
-    await render()
-
-    // The card Zegereeksen asks for the pages of its own matches too (see below).
-    expect(vi.mocked(getMatchPages).mock.calls.map(([matches]) => matches)).toContainEqual([
-      expect.objectContaining({ competition: 'Eredivisie', opponent: 'Testdorp FC', season: '2025/26' }),
-    ])
-  })
-
-  it('has no card without a reached milestone', async () => {
-    vi.mocked(getLeagueTotals).mockResolvedValue({
-      firstDivision: [],
-      totals: [{ goalsFor: 5, played: 3, season: '2025/26', won: 1 }],
-    })
-
-    const html = await render()
-
-    expect(html).not.toContain('mijlpalen')
-    expect(html).toContain('aria-label="De hoofdtrainers, de Eredivisie sinds 1990/91 en de records"')
-  })
-
-  it('shows the page without the card Mijlpalen when the standings can not be read', async () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-
-    vi.mocked(getLeagueTotals).mockRejectedValue(new Error('down'))
-
-    const html = await render()
-
-    expect(html).not.toContain('id="mijlpalen"')
-    expect(html).toContain('id="resultaten-per-hoofdtrainer"')
-    expect(error).toHaveBeenCalledWith('Could not read the milestones for /wedstrijden/historie: down')
-  })
-
-  it('has the card Zegereeksen under Per competitie in the first column, with its series closed', async () => {
-    const html = await render()
-    const card = cardOf(html, 'zegereeksen')
-
-    expect(html.indexOf('id="per-competitie"')).toBeLessThan(html.indexOf('id="zegereeksen"'))
-    expect(html.indexOf('id="zegereeksen"')).toBeLessThan(html.indexOf('id="resultaten-per-hoofdtrainer"'))
-    // The win in the Eerste divisie of 1991/92 and the first of 2025/26: a draw follows.
-    expect(card.replaceAll(/<[^>]*>/g, ' ').replaceAll(/\s+/g, ' ')).toContain(
-      '2 1 sep 1991 tot 20 sep 2025 Seizoenen 1991/92 tot 2025/26. De 2 wedstrijden van 1 sep 1991 tot 20 sep 2025',
-    )
-    expect(card).toContain('<details class="hf-disclosure hf-disclosure-plain">')
-    expect(card).not.toContain('Loopt nog')
-    expect(card).toContain('Alle wedstrijden tellen, ook de beker en Europa. Een zege na strafschoppen telt mee.')
-  })
-
-  it('follows the choice with Zegereeksen, and has no card without two wins in a row', async () => {
-    expect(cardOf(await render({ competitie: 'eredivisie' }), 'zegereeksen')).toContain('Alleen de competitie telt.')
-
-    const cup = await render({ competitie: 'beker' })
-
-    expect(cup).not.toContain('zegereeksen')
-    expect(cup).toContain('aria-label="De hoofdtrainers, de mijlpalen, de Eredivisie sinds 1990/91 en de records"')
-  })
-
-  it('asks for the pages of the matches of the series only', async () => {
-    await render()
-
-    expect(vi.mocked(getMatchPages).mock.calls.map(([matches]) => matches)).toContainEqual([
-      expect.objectContaining({ matchDate: '1991-09-01', season: '1991/92' }),
-      expect.objectContaining({ matchDate: '2025-09-20', season: '2025/26' }),
-    ])
-  })
-
-  it('shows the page without the card Zegereeksen when the pages of its matches can not be read', async () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-
-    vi.mocked(getMatchPages).mockImplementation(async (wanted) =>
-      wanted.length === 2 ? Promise.reject(new Error('down')) : new Map(),
-    )
-
-    const html = await render()
-
-    expect(html).not.toContain('id="zegereeksen"')
-    expect(html).toContain('id="mijlpalen"')
-    expect(error).toHaveBeenCalledWith('Could not read the series of wins for /wedstrijden/historie: down')
   })
 
   it('credits Wikipedia and the old fansite when matches come from it', async () => {
@@ -596,9 +492,9 @@ describe('the page /wedstrijden/historie', () => {
 
     const html = await render()
 
-    expect(cardOf(html, 'seizoen-voor-seizoen')).toContain('De plek kennen we nog niet.')
-    expect(cardOf(html, 'seizoen-voor-seizoen')).not.toContain('hf-bar-chart')
-    expect(cardOf(html, 'de-seizoenen')).toContain('<table')
+    expect(cardOf(html, 'onze-plek-per-seizoen')).toContain('De plek kennen we nog niet.')
+    expect(cardOf(html, 'onze-plek-per-seizoen')).not.toContain('hf-bar-chart')
+    expect(cardOf(html, 'seizoenen-in-cijfers')).toContain('<table')
     expect(error).toHaveBeenCalledWith('Could not read our place in the seasons for /wedstrijden/historie: down')
   })
 
@@ -611,10 +507,9 @@ describe('the page /wedstrijden/historie', () => {
 
     expect(html).not.toContain('resultaten-per-hoofdtrainer')
     expect(html).not.toContain('De hoofdtrainers')
-    // The second column then has the cards Mijlpalen and Records.
-    expect(html).toContain('aria-label="De mijlpalen, de Eredivisie sinds 1990/91 en de records"')
-    expect(html).toContain('id="records"')
-    expect(html).toContain('id="de-seizoenen"')
+    // The second column then has the card of the standings alone.
+    expect(html).toContain('aria-label="De Eredivisie sinds 1990/91"')
+    expect(html).toContain('id="seizoenen-in-cijfers"')
     expect(error).toHaveBeenCalledWith('Could not read the results per head coach for /wedstrijden/historie: down')
   })
 
@@ -659,6 +554,6 @@ describe('the bar "Op deze pagina:"', () => {
   it('has a link to each card of the page, in its order', async () => {
     expect(
       expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render()),
-    ).toBeGreaterThanOrEqual(5)
+    ).toBeGreaterThanOrEqual(4)
   })
 })

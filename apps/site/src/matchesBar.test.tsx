@@ -15,17 +15,18 @@ afterEach(() => {
 const hrefs = (items: { href: string }[]) => items.map(({ href }) => href)
 
 describe('matchesBarItems', () => {
-  it('has the seven theme pages, Tegenstanders and Zoeken, in this order, with the plain addresses', () => {
+  it('has the eight theme pages, Tegenstanders and Zoeken, in this order, with the plain addresses', () => {
     const items = matchesBarItems({ competition: 'all', current: undefined })
 
     expect(items.map(({ href, label }) => [label, href])).toEqual([
       ['Verloop', '/wedstrijden/verloop'],
       ['Resultaten', '/wedstrijden/resultaten'],
       ['Doelpunten', '/wedstrijden/doelpunten'],
-      ['Rondom', '/wedstrijden/rondom'],
+      ['Records', '/wedstrijden/records'],
       ['Historie', '/wedstrijden/historie'],
       ['Beker', '/wedstrijden/beker'],
       ['Europa', '/wedstrijden/europa'],
+      ['Rondom', '/wedstrijden/rondom'],
       ['Tegenstanders', '/tegenstanders'],
       ['Zoeken', '/wedstrijden/zoeken'],
     ])
@@ -36,10 +37,11 @@ describe('matchesBarItems', () => {
       '/wedstrijden/verloop',
       '/wedstrijden/resultaten?competitie=eredivisie',
       '/wedstrijden/doelpunten?competitie=eredivisie',
-      '/wedstrijden/rondom?competitie=eredivisie',
+      '/wedstrijden/records?competitie=eredivisie',
       '/wedstrijden/historie?competitie=eredivisie',
       '/wedstrijden/beker',
       '/wedstrijden/europa',
+      '/wedstrijden/rondom?competitie=eredivisie',
       '/tegenstanders?competitie=eredivisie',
       '/wedstrijden/zoeken',
     ])
@@ -50,10 +52,11 @@ describe('matchesBarItems', () => {
       '/wedstrijden/verloop/2023-24',
       '/wedstrijden/resultaten/2023-24',
       '/wedstrijden/doelpunten/2023-24',
-      '/wedstrijden/rondom/2023-24',
+      '/wedstrijden/records',
       '/wedstrijden/historie',
       '/wedstrijden/beker',
       '/wedstrijden/europa',
+      '/wedstrijden/rondom/2023-24',
       '/tegenstanders',
       '/wedstrijden/zoeken',
     ])
@@ -64,7 +67,7 @@ describe('matchesBarItems', () => {
       '/wedstrijden/verloop',
       '/wedstrijden/resultaten',
       '/wedstrijden/doelpunten',
-      '/wedstrijden/rondom',
+      '/wedstrijden/records',
     ])
   })
 
@@ -73,10 +76,11 @@ describe('matchesBarItems', () => {
       '/wedstrijden/verloop',
       '/wedstrijden/resultaten/alle?competitie=europa',
       '/wedstrijden/doelpunten/alle?competitie=europa',
-      '/wedstrijden/rondom/alle?competitie=europa',
+      '/wedstrijden/records?competitie=europa',
       '/wedstrijden/historie?competitie=europa',
       '/wedstrijden/beker',
       '/wedstrijden/europa',
+      '/wedstrijden/rondom/alle?competitie=europa',
       '/tegenstanders?competitie=europa',
       '/wedstrijden/zoeken',
     ])
@@ -94,6 +98,7 @@ describe('matchesBarItems', () => {
     ['results', 'Resultaten'],
     ['goals', 'Doelpunten'],
     ['around', 'Rondom'],
+    ['records', 'Records'],
     ['history', 'Historie'],
     ['cup', 'Beker'],
     ['europe', 'Europa'],
@@ -145,7 +150,7 @@ describe('MatchesBar', () => {
     expect(await render(withQuery(value))).not.toContain('competitie')
   })
 
-  it('keeps "Alle seizoenen" for the address `alle`, and for Historie, Beker and Europa', async () => {
+  it('keeps "Alle seizoenen" for the address `alle`, and for Records, Historie, Beker and Europa', async () => {
     for (const props of [
       { current: 'results', seasonSlug: 'alle' },
       { current: 'history' },
@@ -159,11 +164,11 @@ describe('MatchesBar', () => {
     }
   })
 
-  it('is one list of nine links, with the current sub-page marked with aria-current="page"', async () => {
+  it('is one list of ten links, with the current sub-page marked with aria-current="page"', async () => {
     const html = await render()
 
     expect(html).toContain('class="hf-navigation-bar"')
-    expect(html.match(/<a /g)).toHaveLength(9)
+    expect(html.match(/<a /g)).toHaveLength(10)
     expect(html).toMatch(/aria-current="page"[^>]*href="\/tegenstanders"/)
     expect(html.match(/aria-current/g)).toHaveLength(1)
   })

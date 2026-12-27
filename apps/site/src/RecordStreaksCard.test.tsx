@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest'
 import type { AllMatch, LeagueMatch, WinStreak } from './matches'
 
 import { matchPageKey } from './match-pages'
+import { RecordStreaksCard, seasonsOf } from './RecordStreaksCard'
 import { earlierResults } from './test-results'
-import { seasonsOf, WinStreaksCard } from './WinStreaksCard'
 import { withoutIcons } from './without-icons'
 
 const [base] = earlierResults as [AllMatch]
@@ -54,16 +54,18 @@ const matchPages = new Map([
   [matchPageKey(first), { href: '/wedstrijden/2026-27/testdorp-fc', live: false, preview: false }],
 ])
 
-const card = (own: Partial<Parameters<typeof WinStreaksCard>[0]> = {}) =>
+const card = (own: Partial<Parameters<typeof RecordStreaksCard>[0]> = {}) =>
   withoutIcons(
     renderToStaticMarkup(
-      <WinStreaksCard
+      <RecordStreaksCard
         choice="all"
         matches={streaks.flatMap(({ matches }) => matches)}
         matchPages={matchPages}
         now={new Date('2026-12-07T12:00:00Z')}
         since="1990/91"
         streaks={streaks}
+        unbeaten={undefined}
+        winless={undefined}
         {...own}
       />,
     ),
@@ -71,12 +73,12 @@ const card = (own: Partial<Parameters<typeof WinStreaksCard>[0]> = {}) =>
 
 const textOf = (html: string) => html.replaceAll(/<[^>]*>/g, ' ').replaceAll(/\s+/g, ' ')
 
-describe('the card Zegereeksen', () => {
+describe('the card Reeksen', () => {
   it('has the heading of level 2 with its anchor, the share button and a caption with the choice', () => {
     const html = card()
 
-    expect(html).toMatch(/<h2[^>]* id="zegereeksen"/)
-    expect(html).toContain('<section class="hf-card hf-card-shareable" aria-labelledby="zegereeksen">')
+    expect(html).toMatch(/<h2[^>]* id="reeksen"/)
+    expect(html).toContain('<section class="hf-card hf-card-shareable" aria-labelledby="reeksen">')
     expect(html).toContain(
       '<caption class="hf-visually-hidden">De langste reeksen zeges van sc Heerenveen sinds 1990/91, alle wedstrijden</caption>',
     )
@@ -172,7 +174,7 @@ describe('the card Zegereeksen', () => {
   })
 
   it('says under the table which matches count, and that a shoot-out counts except in the league', () => {
-    const line = (choice: Parameters<typeof WinStreaksCard>[0]['choice']) =>
+    const line = (choice: Parameters<typeof RecordStreaksCard>[0]['choice']) =>
       card({ choice }).match(/<p class="hf-meta">([^<]*)<\/p><\/section>/)?.[1]
 
     expect(line('all')).toBe('Alle wedstrijden tellen, ook de beker en Europa. Een zege na strafschoppen telt mee.')
@@ -182,7 +184,30 @@ describe('the card Zegereeksen', () => {
     expect(line('europe')).toBe('Alleen Europa telt. Een zege na strafschoppen telt mee.')
   })
 
-  it('is not there without a series', () => {
+  const unbeaten = { length: 21, seasons: { from: '1999/00', to: '2000/01' } }
+  const winless = { length: 1, seasons: { from: '2002/03', to: '2002/03' } }
+
+  it('has the longest runs without a loss and without a win first, each season a link to its Uitschieters', () => {
+    const html = card({ unbeaten, winless })
+    const text = textOf(html)
+
+    expect(text).toContain('Langste reeks zonder nederlaag 21 wedstrijden, Uitschieters van 1999/00')
+    expect(text).toContain('Langste reeks zonder zege 1 wedstrijd, Uitschieters van 2002/03')
+    expect(html).toContain('href="/wedstrijden/verloop/1999-00#uitschieters"')
+    expect(html).toContain('href="/wedstrijden/verloop/2000-01#uitschieters"')
+    expect(html.indexOf('Langste reeks zonder zege')).toBeLessThan(html.indexOf('<table'))
+  })
+
+  it('has the two runs alone without two wins in a row', () => {
+    const html = card({ streaks: [], unbeaten, winless })
+
+    expect(html).toContain('Langste reeks zonder nederlaag')
+    expect(html).toContain('Langste reeks zonder zege')
+    expect(html).not.toContain('<table')
+    expect(html).not.toContain('<p class="hf-meta">')
+  })
+
+  it('is not there without any series', () => {
     expect(card({ streaks: [] })).toBe('')
   })
 })

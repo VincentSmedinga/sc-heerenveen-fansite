@@ -151,14 +151,16 @@ describe('lineOf', () => {
   })
 })
 
-/** What the card De seizoenen starts its last lines with, and what it says it counts. */
+/**
+ * What the card Seizoenen in cijfers starts its last lines with, and what it says it counts.
+ */
 const links = 'Een seizoen linkt naar zijn pagina Verloop.'
 const counted = 'Winst, gelijk, verlies en doelpunten zijn van alle competities. De plek is die in de competitie.'
 /** What the table says of its dashes, with both kinds in it. */
 const dashes = 'Een streepje: dat cijfer kennen we niet, of we speelden dat seizoen niet in deze competitie.'
 /** What the chart says first under it. */
 const shown =
-  'Onze plek per seizoen in de competitie waarin we speelden. De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">De seizoenen<span class="hf-visually-hidden"> sinds 1990/91</span></a>.'
+  'Onze plek per seizoen in de competitie waarin we speelden. De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">Seizoenen in cijfers<span class="hf-visually-hidden"> sinds 1990/91</span></a>.'
 
 describe('the cards of Historie with a season in the Eerste divisie', () => {
   const mixed: FinalPlace[] = [
@@ -223,7 +225,7 @@ describe('the cards of Historie with a season in the Eerste divisie', () => {
   })
 })
 
-describe('the cards Seizoen voor seizoen and De seizoenen', () => {
+describe('the cards Onze plek per seizoen and Seizoenen in cijfers', () => {
   it('has no table card without a season', () => {
     expect(table({ seasons: [] })).toBe('')
   })
@@ -351,14 +353,14 @@ describe('the cards Seizoen voor seizoen and De seizoenen', () => {
   it('names each card by its heading, with the anchor the page publishes', () => {
     const cards = renderCards()
 
-    expect(cards.chart).toContain('aria-labelledby="seizoen-voor-seizoen"')
-    expect(cards.chart).toContain('id="seizoen-voor-seizoen"')
-    expect(cards.table).toContain('aria-labelledby="de-seizoenen"')
-    expect(cards.table).toContain('id="de-seizoenen"')
+    expect(cards.chart).toContain('aria-labelledby="onze-plek-per-seizoen"')
+    expect(cards.chart).toContain('id="onze-plek-per-seizoen"')
+    expect(cards.table).toContain('aria-labelledby="seizoenen-in-cijfers"')
+    expect(cards.table).toContain('id="seizoenen-in-cijfers"')
   })
 })
 
-describe('the card De seizoenen with league results we miss', () => {
+describe('the card Seizoenen in cijfers with league results we miss', () => {
   // 2023/24 has 4 of its 34 league matches, 2025/26 has 33, and the season going on has none.
   const gaps = new Map([
     ['2023/24', tally(1, 4, 8)],
@@ -413,7 +415,7 @@ describe('the card De seizoenen with league results we miss', () => {
   })
 })
 
-describe('the chart of the card Seizoen voor seizoen with the head coaches', () => {
+describe('the chart of the card Onze plek per seizoen with the head coaches', () => {
   /** A place for every season from 1990/91 to 2026/27, as the card has them on Historie. */
   const allPlaces: FinalPlace[] = Array.from({ length: 37 }, (_, index) => ({
     now: index === 36,
@@ -448,7 +450,7 @@ describe('the chart of the card Seizoen voor seizoen with the head coaches', () 
     expect(chart).toContain(sentence)
     expect(chart.indexOf(sentence)).toBeGreaterThan(chart.indexOf('hf-bar-chart-title'))
     expect(chart.indexOf(sentence)).toBeLessThan(fold)
-    expect(fold).toBeLessThan(chart.indexOf('Onze plek per seizoen'))
+    expect(fold).toBeLessThan(chart.indexOf('Onze plek per seizoen in de competitie'))
   })
 
   it('has the fold closed, with the number of head coaches from the data', () => {

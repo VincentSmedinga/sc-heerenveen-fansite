@@ -4,13 +4,13 @@ import { seasonOf } from '@fansite/db/season'
 import { Card, CardLink, Heading, Link, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
-import type { aroundPath, goalsPath } from './season-page'
+import type { aroundPath, goalsPath, resultsPath } from './season-page'
 
 import { type CompetitionChoice, competitionQuery } from './competition'
 import { attendanceRecordsOf, homeAwayOf, type HomeAwayTally } from './matches'
 import { scorersCard } from './matchShortcuts'
 import { opponentsPath } from './opponents'
-import { playerGoalsPath, resultsPath } from './season-page'
+import { playerGoalsPath } from './season-page'
 import { allSeasonsAddress, seasonAddress } from './seasons'
 
 /**
@@ -94,24 +94,6 @@ export function OpponentsLinkCard({ competition }: { competition: CompetitionCho
 }
 
 /**
- * The card "Records" of Historie: the way to the card Records of Resultaten of all seasons,
- * with the same choice. It is white, as the column it stands in.
- */
-export function RecordsLinkCard({ competition }: { competition: CompetitionChoice }) {
-  return (
-    <LinkCard
-      heading="Records"
-      href={`${allSeasonsAddress(resultsPath)}${competitionQuery(competition)}#records`}
-      id="records"
-      link="Naar de records van alle seizoenen"
-      surface="default"
-    >
-      De grootste zege, de langste reeks, de meeste doelpunten.
-    </LinkCard>
-  )
-}
-
-/**
  * What the line of Resultaten says about `matches`, those of all seasons: how many matches of
  * the choice we won, drew and lost. Undefined without a played match.
  */
@@ -182,7 +164,6 @@ function LinkCard({
   href,
   id,
   link,
-  surface = 'soft',
 }: {
   children: string
   heading: string
@@ -190,10 +171,9 @@ function LinkCard({
   /** The id of the heading, which names the card. It is no anchor that we publish. */
   id: string
   link: string
-  surface?: 'default' | 'soft'
 }) {
   return (
-    <Card aria-labelledby={id} surface={surface}>
+    <Card aria-labelledby={id} surface="soft">
       <Heading id={id} level={2}>
         {heading}
       </Heading>

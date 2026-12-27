@@ -49,6 +49,12 @@ export const stadiumsPath = `${aroundPath}/stadions`
 export const seasonThemePath = '/wedstrijden/verloop'
 
 /**
+ * The address of the theme page Records: the biggest, the longest and the milestones of all
+ * seasons. It is a page of all seasons, so it has no season below it.
+ */
+export const recordsPath = '/wedstrijden/records'
+
+/**
  * The address of the theme page Historie: every season side by side. It is the page of all
  * seasons, so it has no season below it.
  */

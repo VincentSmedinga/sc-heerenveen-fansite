@@ -35,14 +35,18 @@ export const coachResultsCard = { id: 'resultaten-per-hoofdtrainer', name: 'Resu
 
 /**
  * The name and the anchor of the card with the round numbers of matches, wins and goals in the
- * Eredivisie, on Historie.
+ * Eredivisie, on Records.
  */
 export const milestonesCard = { id: 'mijlpalen', name: 'Mijlpalen' } as const
 
 /**
- * The name and the anchor of the card with the longest series of wins in a row, on Historie.
+ * The name and the anchor of the card with the biggest and the most remarkable matches: of all
+ * seasons on Records, of one season on Verloop.
  */
-export const winStreaksCard = { id: 'zegereeksen', name: 'Zegereeksen' } as const
+export const extremesCard = { id: 'uitschieters', name: 'Uitschieters' } as const
+
+/** The name and the anchor of the card with the longest series, on Records. */
+export const recordStreaksCard = { id: 'reeksen', name: 'Reeksen' } as const
 
 /**
  * The name and the anchor of the card with the goal scorers, on Doelpunten of Spelers, of a
@@ -56,10 +60,10 @@ export const placePerRoundCard = { id: 'verloop-op-de-ranglijst', name: 'Verloop
 /**
  * The name and the anchor of the card with our place in every season, a chart on Historie.
  */
-export const seasonBySeasonCard = { id: 'seizoen-voor-seizoen', name: 'Seizoen voor seizoen' } as const
+export const seasonBySeasonCard = { id: 'onze-plek-per-seizoen', name: 'Onze plek per seizoen' } as const
 
 /** The name and the anchor of the card with every season in a table, on Historie. */
-export const seasonsCard = { id: 'de-seizoenen', name: 'De seizoenen' } as const
+export const seasonsCard = { id: 'seizoenen-in-cijfers', name: 'Seizoenen in cijfers' } as const
 
 /** The name and the anchor of the card with our results per competition, on Historie. */
 export const competitionTallyCard = { id: 'per-competitie', name: 'Per competitie' } as const

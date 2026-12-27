@@ -51,7 +51,7 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/resultaten', () => {
-  it('shows the current season, with the six cards and the season chosen', async () => {
+  it('shows the current season, with the five cards and the season chosen', async () => {
     const html = await render()
 
     expect(getMatchData).toHaveBeenCalledExactlyOnceWith('2026/27')
@@ -60,7 +60,6 @@ describe('the page /wedstrijden/resultaten', () => {
       'hoe-de-wedstrijden-verlopen',
       'speelmoment',
       'thuis-en-uit',
-      'records',
       'tegen-wie',
     ])
     expect(html).toMatch(/<option value="2026-27" selected="">/)
@@ -114,7 +113,7 @@ describe('the page /wedstrijden/resultaten', () => {
 
     expect(metadata.title).toBe('Resultaten 2026/27')
     expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/wedstrijden/resultaten')
-    expect(metadata.description).toContain('dit seizoen')
+    expect(metadata.description).toContain('na het eerste doelpunt en na de rust')
   })
 
   it('shows the error page when the database cannot be read', async () => {
@@ -130,6 +129,6 @@ describe('the page /wedstrijden/resultaten', () => {
 
 describe('the bar "Op deze pagina:"', () => {
   it('has a link to each card of the page, in its order', async () => {
-    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(6)
+    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(5)
   })
 })

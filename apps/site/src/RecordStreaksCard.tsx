@@ -1,7 +1,10 @@
+import { seasonOf } from '@fansite/db/season'
 import {
   Card,
+  DescriptionList,
   Disclosure,
   Heading,
+  Link,
   List,
   ShortMatch,
   StreakTable,
@@ -13,12 +16,14 @@ import {
 
 import type { CompetitionChoice } from './competition'
 import type { MatchPage } from './match-pages'
-import type { AllMatch, WinStreak } from './matches'
+import type { AllMatch, RecordStreak, WinStreak } from './matches'
 
 import { formatStaffDate, matchMoment } from './match-format'
 import { matchPageKey } from './match-pages'
-import { winStreaksCard } from './matchShortcuts'
+import { extremesCard, recordStreaksCard } from './matchShortcuts'
 import { imageCredit } from './MatchViews'
+import { seasonThemePath } from './season-page'
+import { seasonAddress } from './seasons'
 import { shortMatchProps } from './short-match-props'
 
 /** What the caption says the table holds, after "sinds 1990/91,", per choice. */
@@ -40,22 +45,26 @@ const countWords: Record<CompetitionChoice, string> = {
 }
 
 /**
- * The card "Zegereeksen" of the theme page Historie (#2013): the longest series of wins in a
- * row of the choice with its nearest rival (see `winStreaksOf`), a row for each, the longest
- * first. A row has the number of wins, the days of the first and the last win as its header,
- * the label "Loopt nog" when the series still runs, the seasons in a grey line and a button,
- * closed, with the wins behind it. A line under the table says which matches count; a
- * shoot-out does not exist in the league, so that line names it for the other choices only.
- * When a win of the card came after a shoot-out, a line after it gives the words of "n.s.".
- * Without a series there is no card.
+ * The card "Reeksen" of the theme page Records (#2702): first the longest run of the choice
+ * without a loss and without a win, with the seasons it ran over, each a link to the
+ * Uitschieters of that season on Verloop. Under them the longest series of wins in a row with
+ * its nearest rival (see `winStreaksOf`), a row for each, the longest first. A row has the
+ * number of wins, the days of the first and the last win as its header, the label "Loopt nog"
+ * when the series still runs, the seasons in a grey line and a button, closed, with the wins
+ * behind it. A line under the table says which matches count; a shoot-out does not exist in
+ * the league, so that line names it for the other choices only. When a win of the card came
+ * after a shoot-out, a line after it gives the words of "n.s.". Without two wins in a row
+ * there are only the two lines, and without a run either there is no card.
  */
-export function WinStreaksCard({
+export function RecordStreaksCard({
   choice,
   matches,
   matchPages,
   now,
   since,
   streaks,
+  unbeaten,
+  winless,
 }: {
   choice: CompetitionChoice
   /** Our matches of every season, for the credit of the image. */
@@ -65,29 +74,68 @@ export function WinStreaksCard({
   now: Date
   since: string
   streaks: readonly WinStreak[]
+  unbeaten: RecordStreak | undefined
+  winless: RecordStreak | undefined
 }) {
-  if (streaks.length === 0) {
+  const runs = [
+    { name: 'Langste reeks zonder nederlaag', streak: unbeaten },
+    { name: 'Langste reeks zonder zege', streak: winless },
+  ].flatMap(({ name, streak }) => (streak === undefined ? [] : [{ name, streak }]))
+
+  if (runs.length === 0 && streaks.length === 0) {
     return null
   }
 
   const shootOut = streaks.some((streak) => streak.matches.some(hasShootOut))
   const extraTime = streaks.some((streak) => streak.matches.some((match) => match.extraTime && !hasShootOut(match)))
+  const current = seasonOf(now)
+  /** The season of a run as a link to the Uitschieters of that season. */
+  const seasonLink = (season: string) => (
+    <Link href={`${seasonAddress(seasonThemePath, season, current)}#${extremesCard.id}`}>
+      <Text as="span" className="hf-visually-hidden">
+        Uitschieters van{' '}
+      </Text>
+      {season}
+    </Link>
+  )
 
   return (
-    <Card aria-labelledby={winStreaksCard.id} shareable={imageCredit(true, { since }, matches)}>
-      <Heading anchor id={winStreaksCard.id} level={2}>
-        {winStreaksCard.name}
+    <Card aria-labelledby={recordStreaksCard.id} shareable={imageCredit(true, { since }, matches)}>
+      <Heading anchor id={recordStreaksCard.id} level={2}>
+        {recordStreaksCard.name}
       </Heading>
-      <StreakTable
-        caption={`De langste reeksen zeges van sc Heerenveen sinds ${since}, ${captionWords[choice]}`}
-        columns={['Op rij', 'Wanneer']}
-        rows={streaks.map((streak) => rowOf(streak, matchPages, now))}
-      />
-      <Text appearance="meta">
-        {choice === 'league' ? countWords[choice] : `${countWords[choice]} Een zege na strafschoppen telt mee.`}
-      </Text>
-      {extraTime ? <Text appearance="meta">n.v. na verlenging</Text> : null}
-      {shootOut ? <Text appearance="meta">n.s. na strafschoppen</Text> : null}
+      {runs.length === 0 ? null : (
+        <DescriptionList stacked>
+          {runs.map(({ name, streak }) => (
+            <DescriptionList.Item key={name} term={name}>
+              <Text>
+                {`${streak.length} ${streak.length === 1 ? 'wedstrijd' : 'wedstrijden'}, `}
+                {seasonLink(streak.seasons.from)}
+                {streak.seasons.from !== streak.seasons.to && (
+                  <>
+                    {' tot '}
+                    {seasonLink(streak.seasons.to)}
+                  </>
+                )}
+              </Text>
+            </DescriptionList.Item>
+          ))}
+        </DescriptionList>
+      )}
+      {streaks.length === 0 ? null : (
+        <>
+          <StreakTable
+            caption={`De langste reeksen zeges van sc Heerenveen sinds ${since}, ${captionWords[choice]}`}
+            columns={['Zeges op rij', 'Wanneer']}
+            rows={streaks.map((streak) => rowOf(streak, matchPages, now))}
+          />
+          <Text appearance="meta">
+            {choice === 'league' ? countWords[choice] : `${countWords[choice]} Een zege na strafschoppen telt mee.`}
+          </Text>
+          {extraTime ? <Text appearance="meta">n.v. na verlenging</Text> : null}
+          {shootOut ? <Text appearance="meta">n.s. na strafschoppen</Text> : null}
+        </>
+      )}
     </Card>
   )
 }

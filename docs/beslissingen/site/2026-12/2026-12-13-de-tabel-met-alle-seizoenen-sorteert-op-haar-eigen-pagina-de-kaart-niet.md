@@ -18,3 +18,4 @@
   - Onder de kaart staan alleen regels over de seizoenen die ze toont.
   - De plek van een seizoen lezen de kaart en de pagina met dezelfde functie (`readFinalPlaces`).
     Lukt dat niet, dan staan beide er zonder plek.
+- **Later:** zie _Records is een eigen pagina onder Wedstrijden_ en de beslissingen erbij (26 december 2026): de kaart en de pagina heten Seizoenen in cijfers (#2702).

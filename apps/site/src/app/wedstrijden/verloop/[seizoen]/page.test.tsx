@@ -8,6 +8,7 @@ import type { PlaceInRound } from '#src/matches'
 import Shortcuts from '#src/app/@shortcuts/wedstrijden/verloop/[seizoen]/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
 import { getMatchData, getMatchSeasons, getPlacePerRound } from '#src/matches'
+import { getReportAddresses } from '#src/report-data'
 import { matchData } from '#src/test-matches'
 import { earlierResults } from '#src/test-results'
 import { withoutIcons } from '#src/without-icons'
@@ -21,6 +22,8 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchSeasons: vi.fn(),
   getPlacePerRound: vi.fn(),
 }))
+
+vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
 
 // The afternoon of Friday 23 October 2026 in the Netherlands, in the season 2026/27.
 const now = new Date('2026-10-23T13:40:00Z')
@@ -75,6 +78,8 @@ const cardOf = (html: string, id: string) => {
 }
 
 beforeEach(() => {
+  vi.mocked(getReportAddresses).mockReset()
+  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
@@ -93,25 +98,38 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/verloop/2025-26', () => {
-  it('has the theme as its only h1, then the three cards as h2, in the order of a phone', async () => {
+  it('has the theme as its only h1, then the four cards as h2, in the order of a phone', async () => {
     const html = await render()
 
-    expect(headingsOf(html)).toEqual(['1 ', '2 vorm', '2 verloop-op-de-ranglijst', '2 reeksen'])
+    expect(headingsOf(html)).toEqual(['1 ', '2 vorm', '2 verloop-op-de-ranglijst', '2 reeksen', '2 uitschieters'])
     expect(html).toContain('<h1 class="hf-heading-1">Verloop</h1>')
     expect(html).not.toContain('hf-card-group')
     expect(html).not.toContain('Op deze pagina')
     expect(getPlacePerRound).toHaveBeenCalledExactlyOnceWith('2025/26')
   })
 
-  it('has two cards in the wide column and one in the side column, each a section with a name', async () => {
+  it('has two cards in the wide column and two in the side column, each a section with a name', async () => {
     const html = await render()
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
-    expect(sections.map(([, label]) => label)).toEqual(['Het seizoen in de competitie', 'De reeksen van het seizoen'])
+    expect(sections.map(([, label]) => label)).toEqual([
+      'Het seizoen in de competitie',
+      'De reeksen en de uitschieters van het seizoen',
+    ])
     expect(html.indexOf('id="verloop-op-de-ranglijst"')).toBeLessThan(sections[1]!.index)
     expect(html.indexOf('id="reeksen"')).toBeGreaterThan(sections[1]!.index)
     expect(html.indexOf('aria-label="Kerngetallen"')).toBeLessThan(sections[0]!.index)
     expect(html).toContain('--hf-page-columns:var(--hf-page-columns-side)')
+  })
+
+  it('has Uitschieters under Reeksen, which says that it counts all matches', async () => {
+    const card = cardOf(await render(), 'uitschieters')
+
+    for (const name of ['Grootste zege', 'Grootste nederlaag', 'Meeste doelpunten']) {
+      expect(card).toContain(name)
+    }
+
+    expect(card).toContain('Alle wedstrijden')
   })
 
   it('has the place, the points and the matches of the league as its key figures', async () => {
@@ -245,7 +263,7 @@ describe('the title, description and canonical address of Verloop of a season', 
     expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/wedstrijden/verloop/2025-26')
     expect(metadata.openGraph?.url).toBe('https://sc.heerenveen.org/wedstrijden/verloop/2025-26')
     expect(metadata.description).toBe(
-      'Het verloop van het seizoen 2025/26: de plek, de punten en de reeksen. Bron: de Nederlandse Wikipedia.',
+      'Het verloop van het seizoen 2025/26: de plek, de punten, de reeksen en de uitschieters. Bron: de Nederlandse Wikipedia.',
     )
     expect(metadata.description!.length).toBeLessThanOrEqual(160)
   })
@@ -262,6 +280,35 @@ describe('the bar "Op deze pagina:" of another season', () => {
   it('follows the cards of the season', async () => {
     const bar = await Shortcuts({ params: Promise.resolve({ seizoen: '2025-26' }) })
 
-    expect(expectShortcuts(bar, await render())).toBe(3)
+    expect(expectShortcuts(bar, await render())).toBe(4)
+  })
+})
+
+describe('the card Uitschieters of a season and the pages of the matches', () => {
+  const href = '/wedstrijden/2025-26/een-wedstrijd'
+  const linked = () => earlierResults.map((match) => [`${match.competition}|${match.round}`, href] as const)
+
+  it('links every match that has a page, by its competition and round, of the season of the page', async () => {
+    vi.mocked(getReportAddresses).mockResolvedValue(new Map(linked()))
+    const card = cardOf(await render(), 'uitschieters')
+
+    expect(vi.mocked(getReportAddresses)).toHaveBeenCalledWith('2025/26')
+    expect(card.match(/<a class="hf-match-link"/g)).toHaveLength(card.match(/<p class="hf-match-clubs"/g)!.length)
+  })
+
+  it('leaves a match without a page plain text', async () => {
+    const card = cardOf(await render(), 'uitschieters')
+
+    expect(card).toContain('hf-match-clubs')
+    expect(card).not.toContain('hf-match-link')
+  })
+
+  it('is there without links when the pages can not be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(getReportAddresses).mockRejectedValue(new Error('no database'))
+    const card = cardOf(await render(), 'uitschieters')
+
+    expect(card).toContain('hf-match-clubs')
+    expect(card).not.toContain('hf-match-link')
   })
 })

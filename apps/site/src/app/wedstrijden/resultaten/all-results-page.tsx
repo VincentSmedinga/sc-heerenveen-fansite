@@ -2,11 +2,10 @@ import type { Metadata } from 'next'
 
 import { cache } from 'react'
 
-import { RecordsCard } from '#src/AllSeasonsCards'
 import { type CompetitionChoice, competitionParam, parseCompetition } from '#src/competition'
 import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
-import { choiceFor, extremesOf, homeAwayOf, playedMatchesOf } from '#src/matches'
+import { choiceFor, homeAwayOf, playedMatchesOf } from '#src/matches'
 import { scoreCountsCard } from '#src/matchShortcuts'
 import { HomeAwayCard, MatchFlowCard, ScoreCountsCard } from '#src/MatchViews'
 import { OpponentsCredit } from '#src/OpponentViews'
@@ -20,7 +19,6 @@ import {
   withoutCards,
 } from '#src/page-cards'
 import { pointsOverSeasons } from '#src/points'
-import { getMatchPages } from '#src/report-data'
 import { allScoresPath, resultsPath, type SearchParams } from '#src/season-page'
 import { allSeasonsAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
@@ -39,9 +37,8 @@ export const allResultsMetadata = (): Promise<Metadata> =>
 
 /**
  * Resultaten of all seasons since 1990/91, `/wedstrijden/resultaten/alle`: the theme page of
- * a season (see ResultsPage) with every card counting every match, and the card Records of all
- * seasons. A value of `?competitie=` that is not known, or given twice, is the page "niet
- * gevonden".
+ * a season (see ResultsPage) with every card counting every match. A value of `?competitie=`
+ * that is not known, or given twice, is the page "niet gevonden".
  */
 export async function AllResultsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   return contentPage(await readAllResultsPage(parseCompetition((await searchParams)[competitionParam])))
@@ -81,9 +78,6 @@ const readAllResultsPage = cache(async (chosen: CompetitionChoice | undefined): 
   const search = matchLinksOf(await readSearchableMatches(allResultsPath), { competition })
   // Three points for a win in every season, and the cards say so when one gave two.
   const points = pointsOverSeasons(playedMatchesOf(matches, competition))
-  // The matches of the card Records link to their pages, where there are any.
-  const { biggestLoss, biggestWin, mostGoals } = extremesOf(matches, competition)
-  const recordPages = await getMatchPages([biggestWin, biggestLoss, mostGoals].filter((match) => match !== undefined))
   const main = pageCards(
     pageCard(
       scoreCountsCard.id,
@@ -110,7 +104,6 @@ const readAllResultsPage = cache(async (chosen: CompetitionChoice | undefined): 
       'Thuis en uit',
       HomeAwayCard({ competition, matches, points, search, since, surface: 'soft' }),
     ),
-    pageCard('records', 'Records', RecordsCard({ competition, matches, now: new Date(), pages: recordPages, since })),
     pageCard('tegen-wie', 'Tegen wie?', OpponentsLinkCard({ competition })),
   )
   const page = (
@@ -124,7 +117,7 @@ const readAllResultsPage = cache(async (chosen: CompetitionChoice | undefined): 
         { points, since },
       )}
       main={{ cards: cardNodes(main), label: 'De uitslagen, het wedstrijdverloop en het speelmoment' }}
-      side={{ cards: cardNodes(side), label: 'Thuis en uit, de records en de tegenstanders' }}
+      side={{ cards: cardNodes(side), label: 'Thuis en uit en de tegenstanders' }}
       theme="Resultaten"
     />
   )

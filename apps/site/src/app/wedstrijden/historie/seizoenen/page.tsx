@@ -20,16 +20,16 @@ import { loadAllSeasons, readFinalPlaces, themeAllSeasonsMetadata } from '#src/t
 // itself.
 export const dynamic = 'force-dynamic'
 
-const title = 'De seizoenen sinds 1990/91'
+const title = 'Seizoenen in cijfers sinds 1990/91'
 
 export const generateMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata(seasonListPath, title)
 
 /**
- * De seizoenen sinds 1990/91, `/wedstrijden/historie/seizoenen` (#2057): every season in one
- * table with all its columns, which the visitor can sort. It shows what the card De seizoenen
- * on Historie shows of its latest five, and that card leads here. A value of `?competitie=`
- * that is not known, or given twice, is the page "niet gevonden". It works without JavaScript,
- * without the sorting.
+ * Seizoenen in cijfers sinds 1990/91, `/wedstrijden/historie/seizoenen` (#2057): every season
+ * in one table with all its columns, which the visitor can sort. It shows what the card
+ * Seizoenen in cijfers on Historie shows of its latest five, and that card leads here. A value
+ * of `?competitie=` that is not known, or given twice, is the page "niet gevonden". It works
+ * without JavaScript, without the sorting.
  */
 export default async function AllSeasonsListPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { competitie } = await searchParams

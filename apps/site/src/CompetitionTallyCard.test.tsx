@@ -44,7 +44,7 @@ describe('CompetitionTallyCard', () => {
     expect(render([])).toBe('')
   })
 
-  it('is a white card named by its heading, with a row for each competition and the same columns as De seizoenen', () => {
+  it('is a white card named by its heading, with a row for each competition and the same columns as Seizoenen in cijfers', () => {
     const html = render()
 
     expect(html).toContain('aria-labelledby="per-competitie"')

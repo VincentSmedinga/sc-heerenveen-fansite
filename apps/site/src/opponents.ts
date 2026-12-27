@@ -453,7 +453,7 @@ export function earlierNames(own: readonly NamePeriodLine[], heading: string): s
  * The record of the meetings, newest first: the total, at home and away (a match on neutral
  * ground is in neither, #1855), and the biggest win
  * and the biggest loss, by the difference in goals. When two are level, the later one wins, as
- * on the card Records. A win needs a difference in our favour and a loss one against us.
+ * on the card Uitschieters. A win needs a difference in our favour and a loss one against us.
  */
 export function summaryOf(meetings: readonly Meeting[]): ClubSummary {
   const biggest = (score: (meeting: Meeting) => number) =>
@@ -991,7 +991,7 @@ export async function getClubNews(page: ClubPage): Promise<ClubHeadline[]> {
 
 /**
  * The places of a club and ours per season (see `clubPlacesOf`). Our places are the ones of the
- * card "Seizoen voor seizoen" (`getFinalPlaces`), so there is no second question for them.
+ * card "Onze plek per seizoen" (`getFinalPlaces`), so there is no second question for them.
  */
 export async function getClubPlaces(page: ClubPage): Promise<ClubPlace[]> {
   const [ours, table] = await Promise.all([getFinalPlaces(), standingsPlaces()])

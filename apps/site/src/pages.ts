@@ -23,8 +23,14 @@ export const pages = [
     path: '/wedstrijden',
   },
   {
-    description: 'Het verloop van dit seizoen: de plek, de punten en de reeksen. Bron: de Nederlandse Wikipedia.',
+    description:
+      'Het verloop van dit seizoen: de plek, de punten, de reeksen en de uitschieters. Bron: de Nederlandse Wikipedia.',
     path: '/wedstrijden/verloop',
+  },
+  {
+    description:
+      'De grootste uitslagen, de langste reeksen en de mijlpalen van sc Heerenveen 1. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/wedstrijden/records',
   },
   {
     description:
@@ -53,7 +59,7 @@ export const pages = [
   },
   {
     description:
-      'Hoe vaak sc Heerenveen 1 dit seizoen won, gelijkspeelde en verloor, thuis en uit, met de records. Bron: de Nederlandse Wikipedia.',
+      'Hoe vaak we wonnen en verloren, thuis en uit, na het eerste doelpunt en na de rust. Bron: de Nederlandse Wikipedia.',
     path: '/wedstrijden/resultaten',
   },
   {

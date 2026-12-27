@@ -165,7 +165,7 @@ describe('the cards of the theme pages of a season', () => {
 
       expectInOrder(section(html, 'thuis-en-uit'), ['</h2>', '<table'])
       expectInOrder(section(html, 'doelpunten-per-kwartier'), ['</h2>', '<table'])
-      expectInOrder(section(html, 'records'), ['</h2>', '<dl', 'het vroegste en laatste doelpunt niet.'])
+      expectInOrder(section(html, 'uitschieters'), ['</h2>', '<dl', 'het vroegste en laatste doelpunt niet.'])
     })
 
     it('has the sentence about extra time right after the count', async () => {
@@ -191,7 +191,7 @@ describe('the cards of the theme pages of a season', () => {
   it('names each card by its heading, so a link with a hash has a target', async () => {
     const html = await render()
 
-    for (const id of ['vorm', 'reeksen', 'thuis-en-uit', 'toeschouwers', 'records']) {
+    for (const id of ['vorm', 'reeksen', 'thuis-en-uit', 'toeschouwers', 'uitschieters']) {
       expect(html).toMatch(new RegExp(`<section class="hf-card[ a-z-]*" aria-labelledby="${id}">`))
     }
   })
@@ -207,11 +207,11 @@ describe('the cards of the theme pages of a season', () => {
     expect(shareable).toEqual([
       'vorm',
       'reeksen',
+      'uitschieters',
       'uitslagen-geteld',
       'hoe-de-wedstrijden-verlopen',
       'speelmoment',
       'thuis-en-uit',
-      'records',
       'doelpunten-per-kwartier',
       'doelpunten-in-een-wedstrijd',
       'de-nul-gehouden',
@@ -1280,6 +1280,12 @@ describe('the cards of the theme pages of a season', () => {
     // The test data has three played matches of the Eredivisie: round 7 (3–1, no goals known),
     // round 8 (2–0, at home against Testdorp FC, goals in 34' and 45+1') and round 9 (2–2 away
     // against Voorbeeld United, our goals in 40' and 63'). The cup tie doesn't count.
+    // Verloop counts every match, so the choice of the Eredivisie is on the card alone.
+    const extremes = async () => {
+      const { matches } = await getMatchData('2026/27')
+
+      return section(cardAlone(<ExtremesCard competition="league" matches={matches} now={now} />), 'uitschieters')
+    }
     const lines = (card: string) =>
       [...card.matchAll(/<dt class="hf-meta">(.*?)<\/dd>/gs)].map(([, line]) =>
         (line ?? '')
@@ -1289,7 +1295,7 @@ describe('the cards of the theme pages of a season', () => {
       )
 
     it('is a card with a description list, each name a term and each match its description and, for a goal, the minute and the player with it', async () => {
-      const card = section(await render(eredivisie), 'records')
+      const card = await extremes()
 
       expect(card.match(/<dl /g)).toHaveLength(1)
       expect(card.match(/<div class="hf-match"/g)).toHaveLength(4)
@@ -1306,7 +1312,7 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('says only the name of a line in its term, with the match right after it', async () => {
-      const card = section(await render(eredivisie), 'records')
+      const card = await extremes()
       const terms = [...card.matchAll(/<dt class="hf-meta">(.*?)<\/dt>/g)].map(([, term]) => term)
 
       expect(terms).toEqual(['Grootste zege', 'Meeste doelpunten', 'Vroegste doelpunt', 'Laatste doelpunt'])
@@ -1314,7 +1320,7 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('puts the minute and the player of a goal as a small line under the clubs, before the round and the day', async () => {
-      const card = section(await render(eredivisie), 'records')
+      const card = await extremes()
 
       expect(card).toMatch(
         /<dt class="hf-meta">Vroegste doelpunt<\/dt><dd><div class="hf-match"><p class="hf-match-clubs">(?:(?!<\/p>).)*<\/p><div class="hf-meta hf-match-extra-lines">minuut 34 <span aria-hidden="true">·<\/span> Proefman<\/div><p class="hf-meta hf-match-when">/,
@@ -1322,7 +1328,7 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('leaves out a line without a match, such as the biggest loss in a season without a loss, and does not say so', async () => {
-      const card = section(await render(eredivisie), 'records')
+      const card = await extremes()
 
       expect(card).not.toContain('Grootste nederlaag')
       expect(card).not.toMatch(/geen/i)
@@ -1359,7 +1365,7 @@ describe('the cards of the theme pages of a season', () => {
         ),
       })
 
-      const card = section(await render(eredivisie), 'records')
+      const card = await extremes()
 
       expect(lines(card)).toEqual([
         expect.stringMatching(/^Grootste zege .*Testdorp FC/),
@@ -1371,7 +1377,7 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('says what it is based on: every played match for the score, and the matches with goals for the two goals', async () => {
-      const card = section(await render(eredivisie), 'records')
+      const card = await extremes()
 
       expect(card).toContain(
         '<p class="hf-meta">Van 1 van de 3 wedstrijden kennen we het vroegste en laatste doelpunt niet.</p>',
@@ -1383,14 +1389,14 @@ describe('the cards of the theme pages of a season', () => {
 
       vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: withGoals })
 
-      const all = section(await render(eredivisie), 'records')
+      const all = await extremes()
 
       expect(all).not.toContain(' kennen we ')
       expect(all).not.toContain('Het vroegste en het laatste doelpunt')
 
       vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: withGoals.slice(0, 1) })
 
-      const one = section(await render(eredivisie), 'records')
+      const one = await extremes()
 
       expect(one).not.toContain(' kennen we ')
       expect(lines(one)).toHaveLength(4)
@@ -1403,7 +1409,7 @@ describe('the cards of the theme pages of a season', () => {
         matches: matchData.matches.map((match) => ({ ...match, goals: [] })),
       })
 
-      const card = section(await render(eredivisie), 'records')
+      const card = await extremes()
 
       expect(lines(card)).toEqual([
         expect.stringContaining('Grootste zege'),
@@ -1419,7 +1425,7 @@ describe('the cards of the theme pages of a season', () => {
         matches: matchData.matches.filter((match) => match.competition === 'KNVB Beker' || match.status !== 'played'),
       })
 
-      const card = section(await render(eredivisie), 'records')
+      const card = await extremes()
 
       expect(card).toContain('We hebben nog geen uitslagen van dit seizoen in de Eredivisie.')
       expect(card).not.toContain('<ul')
@@ -1428,9 +1434,9 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('says so in a sentence for a season without matches', () => {
-      expect(section(cardAlone(<ExtremesCard competition="league" matches={[]} now={now} />), 'records')).toContain(
-        'We hebben nog geen uitslagen van dit seizoen in de Eredivisie.',
-      )
+      expect(
+        section(cardAlone(<ExtremesCard competition="league" matches={[]} now={now} />), 'uitschieters'),
+      ).toContain('We hebben nog geen uitslagen van dit seizoen in de Eredivisie.')
     })
 
     it('is gone, with no card, when the database can not be read', async () => {
@@ -1438,7 +1444,7 @@ describe('the cards of the theme pages of a season', () => {
       vi.mocked(getMatchData).mockRejectedValue(new Error('down'))
 
       expect(await render(eredivisie)).not.toContain('hoe-de-wedstrijden-verlopen')
-      expect(await render(eredivisie)).not.toContain('records')
+      expect(await render(eredivisie)).not.toContain('uitschieters')
     })
   })
 
@@ -1595,9 +1601,9 @@ describe('the choice between all the matches and the Eredivisie on the cards of 
     // The card alone, without what stands under it on its page.
     const only = (html: string, id: string) => section(html, id).split('</section>')[0]
 
-    // Only the links carry the choice, which is the same page. Three cards say more under Alle
+    // Only the links carry the choice, which is the same page. Two cards say more under Alle
     // wedstrijden and are left out: the visitors table has a column for the competition, and
-    // Records and De nul gehouden name the competition of a match.
+    // De nul gehouden names the competition of a match.
     for (const id of [
       'vorm',
       'reeksen',
@@ -1620,7 +1626,6 @@ describe('the choice between all the matches and the Eredivisie on the cards of 
       'uitslagen-geteld',
       'de-nul-gehouden',
       'doelpunten-per-kwartier',
-      'records',
     ]) {
       expect(section(html, id), id).not.toContain('Alleen de Eredivisie')
       // The name in a line of a match is a part of that line, not the mark of the card.

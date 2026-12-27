@@ -59,7 +59,11 @@ describe('the page /wedstrijden/verloop', () => {
 
     // The current season stands alone: the season before it is not read (#2546).
     expect(vi.mocked(getMatchData).mock.calls.map(([season]) => season)).toEqual(['2026/27'])
-    expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual(['vorm', 'reeksen'])
+    expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
+      'vorm',
+      'reeksen',
+      'uitschieters',
+    ])
     expect(html).toMatch(/<option value="2026-27" selected="">/)
     expect(html).toContain('aria-label="Kerngetallen"')
     expect(html).toContain('in de stand')
@@ -170,15 +174,15 @@ describe('the page /wedstrijden/verloop', () => {
 })
 
 describe('the bar "Op deze pagina:"', () => {
-  it('is not there with two cards', async () => {
-    expect(expectShortcuts(await Shortcuts(), await render())).toBe(2)
+  it('has a link to each of its three cards', async () => {
+    expect(expectShortcuts(await Shortcuts(), await render())).toBe(3)
   })
 
-  it('is not there with three cards either, with the place after each round', async () => {
+  it('has a link to each of its four cards, with the place after each round', async () => {
     vi.mocked(getPlacePerRound).mockResolvedValue(
       Array.from({ length: 34 }, (_, index) => ({ points: index, position: 8, round: index + 1 })),
     )
 
-    expect(expectShortcuts(await Shortcuts(), await render())).toBe(3)
+    expect(expectShortcuts(await Shortcuts(), await render())).toBe(4)
   })
 })
