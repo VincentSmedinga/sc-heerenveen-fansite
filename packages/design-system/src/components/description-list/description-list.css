@@ -77,7 +77,7 @@
    * A Match or a paragraph as the description is drawn as it is elsewhere: the size and weight
    * of running text, and a Match without the space it has around itself in a list.
    */
-  .hf-description-list dd:has(> :is(.hf-match, p)) {
+  .hf-description-list dd:has(> :is(.hf-match, .hf-streak-table, p)) {
     font-size: var(--hf-body-font-size);
     font-weight: var(--hf-body-font-weight);
   }

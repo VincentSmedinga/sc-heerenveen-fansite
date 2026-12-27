@@ -41,4 +41,11 @@ describe('DotLine', () => {
     expect(css).toMatch(/print-color-adjust: exact/u)
     expect(css).toMatch(/\.hf-dot-part \{[^}]*display: inline-block;\s*max-inline-size: 100%;/u)
   })
+
+  it('keeps the dot in forced colours, where a browser leaves out a gradient', () => {
+    const forced = css.slice(css.indexOf('@media (forced-colors: active)'))
+
+    expect(forced).toMatch(/\.hf-dot \{\s*color: CanvasText;/u)
+    expect(forced).toContain('forced-color-adjust: none;')
+  })
 })

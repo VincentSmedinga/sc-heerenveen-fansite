@@ -16,6 +16,21 @@
   /*
    * A part of a line is a block in the line, so the line breaks between parts and not in one.
    */
+
+  /*
+   * In forced colours a browser leaves out a gradient, so the dot keeps its own drawing there,
+   * in the colour of the text of the system.
+   */
+  @media (forced-colors: active) {
+    .hf-dot {
+      color: CanvasText;
+
+      @supports (forced-color-adjust: none) {
+        forced-color-adjust: none;
+      }
+    }
+  }
+
   .hf-dot-part {
     display: inline-block;
     max-inline-size: 100%;
