@@ -69,8 +69,8 @@
 
   /*
    * Compact: cards with less padding and only the word, for a summary above the tables. The
-   * columns are 1rem apart, and 0.75rem in a row of 28rem or more: the percentage is the width of the list
-   * itself, which a container query on the list can't set.
+   * columns are 1rem apart, and 0.75rem in a row of 28rem or more: the percentage is the width
+   * of the list itself, which a container query on the list can't set.
    */
   .hf-key-figures-compact {
     --hf-key-figures-pair-gap: var(--hf-space-m);
