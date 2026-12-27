@@ -167,7 +167,7 @@ export async function runSeasonImport(
       }).catch((error: unknown) => ({ kind: 'error', message: describeError(error), season: parsed.season }) as const)
 
       return {
-        fill: await fillResults(db, fetcher, parsed.season, origin),
+        fill: await fillResults(db, fetcher, parsed.season, { englishOrigin, origin }),
         groups: await readGroupStages(db, fetcher, parsed.season, origin, clock),
         report,
       }
@@ -243,7 +243,7 @@ export async function runSeasonsImport(
         )
 
         return {
-          fill: await fillResults(db, fetcher, season, origin),
+          fill: await fillResults(db, fetcher, season, { englishOrigin, origin }),
           groups: await readGroupStages(db, fetcher, season, origin, clock),
           lines,
           report,
@@ -332,7 +332,12 @@ function describeReport(report: MatchReport): string {
  * get the person of that page (#918), for any season. A failure is a line in the log and
  * nothing more: the season was stored.
  */
-async function fillResults(db: Database, fetcher: Fetcher, season: string, origin: string): Promise<string[]> {
+async function fillResults(
+  db: Database,
+  fetcher: Fetcher,
+  season: string,
+  { englishOrigin, origin }: { englishOrigin: string; origin: string },
+): Promise<string[]> {
   const lines: string[] = []
 
   // The programme of the last season of the old fansite goes first (#1637): a cell of the cross
@@ -374,7 +379,7 @@ async function fillResults(db: Database, fetcher: Fetcher, season: string, origi
   // The cards of the matches without a report, from the page of the season (#2729). After the
   // line-ups, so a match that got a report this run keeps none.
   try {
-    lines.push(...(await importSeasonCards(db, fetcher, season, { origin })))
+    lines.push(...(await importSeasonCards(db, fetcher, season, { englishOrigin, origin })))
   } catch (error) {
     lines.push(`Cards ${season}: not stored. ${describeError(error)}`)
   }

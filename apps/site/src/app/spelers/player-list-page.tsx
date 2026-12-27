@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
-import { clubSeasonPageTitle, seasonOf } from '@fansite/db/season'
+import { cardPageOfSeason, seasonOf } from '@fansite/db/season'
 import { Heading, Link, Page, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 import { notFound, permanentRedirect } from 'next/navigation'
@@ -230,7 +230,11 @@ export async function PlayerListPageView({
       ? [...new Set((facts.unreportedCards ?? []).map(({ match }) => match.season))]
           .filter((season) => shown.has(season))
           .sort()
-          .map(clubSeasonPageTitle)
+          .flatMap((season) => {
+            const source = cardPageOfSeason(season)
+
+            return source === undefined ? [] : [{ ...source, season }]
+          })
       : []
   const credit = await readPlayerCredit(page, undefined, facts.fromStatsApi === true, undefined, cardArticles)
   const seasonLink = {

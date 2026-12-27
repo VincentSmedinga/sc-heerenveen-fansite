@@ -10,10 +10,12 @@
 // leaves open stays empty.
 import type { Competition } from '@fansite/db/schema'
 
-import { matchGoalPlayerMaxLength } from '@fansite/db/schema'
+import { matchGoalPlayerMaxLength, matchUnreportedCardNameMaxLength } from '@fansite/db/schema'
 
+import type { CardRow, ReadCard, ReadCards } from './read-season-cards.ts'
 import type { ReadGoal, ReadMatch, ReadProgramme, Template } from './read-wikipedia.ts'
 
+import { addCard, cardsOfTemplate } from './read-season-cards.ts'
 import {
   clean,
   cupRoundName,
@@ -373,19 +375,9 @@ export function footballBoxPagesGiveLeague(season: string): boolean {
 export function readFootballBoxes(text: string, page: FootballBoxPage): ReadProgramme {
   const cleaned = withoutRefn(clean(text))
   const name = `the page '${page.title}'`
-  const topHeadings = findSectionHeadings(cleaned).map(({ index, title }) => ({ index, title: plain(title) }))
   // The UEFA pages say once, above the matches, that their times are those of the Netherlands.
   const pageZoneKnown = /^Times are \[\[Central European (?:Summer )?Time\b/imu.test(cleaned)
-  const ours = findTemplates(cleaned, boxStart)
-    .filter(isOurs)
-    .map((box) => {
-      const topHeading = findHeadingAbove(topHeadings, box.index)?.title ?? ''
-      const section = page.sections.find(
-        (candidate) => candidate.heading.test(box.heading ?? '') && (candidate.topHeading?.test(topHeading) ?? true),
-      )
-
-      return { box, section, topHeading }
-    })
+  const ours = ourBoxes(cleaned, page)
   const matches: ReadMatch[] = []
   const problems: string[] = []
 
@@ -445,6 +437,68 @@ export function readFootballBoxes(text: string, page: FootballBoxPage): ReadProg
 }
 
 /**
+ * The blocks of ours of a page, each with its section, when it stands under a heading we know.
+ */
+function ourBoxes(cleaned: string, page: FootballBoxPage) {
+  const topHeadings = findSectionHeadings(cleaned).map(({ index, title }) => ({ index, title: plain(title) }))
+
+  return findTemplates(cleaned, boxStart)
+    .filter(isOurs)
+    .map((box) => {
+      const topHeading = findHeadingAbove(topHeadings, box.index)?.title ?? ''
+      const section = page.sections.find(
+        (candidate) => candidate.heading.test(box.heading ?? '') && (candidate.topHeading?.test(topHeading) ?? true),
+      )
+
+      return { box, section, topHeading }
+    })
+}
+
+/** The templates of a card of an English block, with the minutes: `{{sent off|2|74|90}}`. */
+const englishCardTemplate = /\{\{\s*(yel|sent off)\s*(\|[^{}]*)?\}\}/giu
+
+/**
+ * The cards of our players in the blocks of an English page of `footballBoxPages`, a row per
+ * block of a match of ours, for the matches without a report (#2731). A block under a heading
+ * we do not know, or with a date or opponent we do not know, is a problem.
+ */
+export function readBoxCards(text: string, page: FootballBoxPage): ReadCards {
+  const rows: CardRow[] = []
+  const problems: string[] = []
+
+  for (const { box, section } of ourBoxes(withoutRefn(clean(text)), page)) {
+    const date = englishDate(box.params.get('date') ?? '')
+    const [, day = '', monthName = ''] = /^(\d{1,2}) (\S+) \d{4}$/u.exec(date) ?? []
+    const month = months.indexOf(monthName as never) + 1
+    const home = ourNames.includes(teamOf(box.params.get('team1') ?? '').toLowerCase())
+    const target = teamOf(box.params.get(home ? 'team2' : 'team1') ?? '')
+    const club = Object.hasOwn(englishClubs, target) ? englishClubs[target] : undefined
+
+    if (section === undefined || month === 0 || club === undefined) {
+      problems.push(`the match of ${date.slice(0, 20)} against '${target.slice(0, 40)}' is one we do not know`)
+      continue
+    }
+
+    const read = boxCards(box.params.get(home ? 'goals1' : 'goals2') ?? '')
+
+    rows.push({
+      cards: 'cards' in read ? read.cards : [],
+      competition: section.competition,
+      day: Number(day),
+      home,
+      month,
+      opponent: club.name,
+      opponentPage: club.page,
+      problem: 'problem' in read ? read.problem : null,
+    })
+  }
+
+  return rows.length === 0 && problems.length === 0
+    ? { kind: 'none', reason: 'the page has no block of a match of ours' }
+    : { kind: 'read', problems, rows }
+}
+
+/**
  * The time in the Netherlands of a time in another zone, as `20:05`, or empty when the day
  * there is another day than the day of the match here: the match then keeps its day only.
  */
@@ -469,6 +523,56 @@ function amsterdamTime(day: string, time: string, offsetHours: number): string {
   const part = (type: string) => parts.find((found) => found.type === type)?.value ?? ''
 
   return Number(part('day')) === Number(date[1]) ? `${part('hour')}:${part('minute')}` : ''
+}
+
+/**
+ * The cards of our players in the list of scorers of a block of an English page, such as
+ * `*[[Michael Dingsdag|Dingsdag]] {{sent off|2|74|90}}`. The first number of `sent off` is the
+ * number of yellow cards before it, as `Rode kaart` has it on the Dutch pages. A player is
+ * named as the block shows him: an English page is no key of a player.
+ */
+function boxCards(value: string): { cards: ReadCard[] } | { problem: string } {
+  const cards: ReadCard[] = []
+
+  for (const line of value.split(/\n|<br\s*\/?>/iu)) {
+    const found = [...line.matchAll(englishCardTemplate)]
+    const short = plain(line.replace(/^\s*\*\s*/u, '')).slice(0, 40)
+
+    if (found.length === 0) {
+      if (/\{\{\s*(?:sent|yel|red|booked)/iu.test(line)) {
+        return { problem: `the cards have a template we do not know: '${line.slice(0, 60)}'` }
+      }
+      continue
+    }
+
+    const name = plain(line.slice(0, line.indexOf('{{')).replace(/^\s*\*\s*/u, ''))
+      .replace(/\s*\([^()]*\)/gu, '')
+      .replace(/[,;]$/u, '')
+      .trim()
+
+    if (name === '' || name.length > matchUnreportedCardNameMaxLength) {
+      return { problem: `a card has no usable name: '${short}'` }
+    }
+
+    for (const [, template = '', params = ''] of found) {
+      const made = cardsOfTemplate(
+        template.toLowerCase() === 'yel' ? 'gele kaart' : 'rode kaart',
+        params
+          .split('|')
+          .slice(1)
+          .map((param) => param.trim()),
+      )
+
+      if (made === undefined) {
+        return { problem: `a card of ${name} has a minute we do not know: '${short}'` }
+      }
+      for (const card of made) {
+        addCard(cards, { ...card, name, playerPage: null })
+      }
+    }
+  }
+
+  return { cards }
 }
 
 /**

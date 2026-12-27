@@ -1,9 +1,12 @@
-// Reads the cards of our players from the page of a season on the Dutch Wikipedia (#2729):
-// `Sc Heerenveen in het seizoen 2010/11 (mannen)`. Every table of matches of the league, the
-// play-offs, the cup and the Europa League has a column Kaarten, with a card template and a
-// name for each card, such as `{{Gele kaart|78}} [[Daryl Janmaat|Janmaat]]`. The friendlies are
-// left out. The date of a row is read as a day and a month only: the pages get the year wrong
-// in places. A cell that cannot be read is a problem for that row, never a guess.
+// Reads the cards of our players from the page of a season on the Dutch Wikipedia (#2729,
+// #2731): `Sc Heerenveen in het seizoen 2010/11 (mannen)`. Every table of matches of the
+// league, the play-offs, the cup and the European cups has a column of cards. From 2010/11 it
+// is the column Kaarten, with a card template and a name for each card, such as
+// `{{Gele kaart|78}} [[Daryl Janmaat|Janmaat]]`. The page of 2008/09 has the cards in the
+// column `Doelpuntenmakers/kaarten (Heerenveen)`, after the goals: a picture of a card with the
+// players it is for, without a minute. The friendlies are left out. The date of a row is read
+// as a day and a month only: the pages get the year wrong in places. A cell that cannot be read
+// is a problem for that row, never a guess.
 import type { Competition, MatchCardKind } from '@fansite/db/schema'
 
 import { matchUnreportedCardNameMaxLength } from '@fansite/db/schema'
@@ -110,6 +113,9 @@ function competitionOf(heading: string): Competition | undefined {
   if (/europa league/iu.test(heading)) {
     return 'Europa League'
   }
+  if (/uefa cup/iu.test(heading)) {
+    return 'UEFA Cup'
+  }
   if (/beker/iu.test(heading)) {
     return 'KNVB Beker'
   }
@@ -149,13 +155,27 @@ const withoutAttributes = (cell: string) =>
 type Time = Pick<ReadCard, 'minute' | 'stoppageMinutes'>
 
 /**
+ * Adds a card of a player to the cards of a match. A second yellow card of the same player is
+ * the one that sends him off, and the same card twice counts once.
+ */
+export function addCard(cards: ReadCard[], card: ReadCard): void {
+  const had = cards.filter((other) => other.name.toLowerCase() === card.name.toLowerCase())
+  const second = card.kind === 'geel' && had.some((other) => other.kind === 'geel')
+  const kind = second ? 'geel-rood' : card.kind
+
+  if (!had.some((other) => other.kind === kind)) {
+    cards.push({ ...card, kind })
+  }
+}
+
+/**
  * The cards of a template, or undefined when a parameter cannot be read. The first parameter
  * of `Rode kaart` is the number of yellow cards before it, the next two are the minutes. With
  * two yellow cards the second sends him off (`geel-rood`). Some pages write the minute of the
  * first yellow card as the first parameter (`{{Rode kaart|33|78}}`), which the template shows
  * as two yellow cards too.
  */
-function cardsOfTemplate(name: string, params: string[]): (Time & { kind: MatchCardKind })[] | undefined {
+export function cardsOfTemplate(name: string, params: string[]): (Time & { kind: MatchCardKind })[] | undefined {
   const [first = '', second = '', third = ''] = params
 
   if (/^gele/iu.test(name) || /^geel/iu.test(name)) {
@@ -252,15 +272,58 @@ function readCardCell(cell: string): { cards: ReadCard[] } | { problem: string }
       const page = linkedPage(after)
 
       for (const card of made) {
-        const had = cards.filter((other) => other.name.toLowerCase() === name.toLowerCase())
-        // A second yellow card of the same player is also the one that sends him off.
-        const second = card.kind === 'geel' && had.some((other) => other.kind === 'geel')
-        const kind = second ? 'geel-rood' : card.kind
-
-        if (!had.some((other) => other.kind === kind)) {
-          cards.push({ ...card, kind, name, playerPage: page })
-        }
+        addCard(cards, { ...card, name, playerPage: page })
       }
+    }
+  }
+
+  return { cards }
+}
+
+/** A picture of a card on the page of 2008/09, with the card it shows. */
+const cardPicture = /\[\[\s*(?:bestand|file)\s*:\s*(yellow-red|yellow|red)[ _]card\.svg[^\]]*\]\]/giu
+
+const pictureKinds: Readonly<Record<string, MatchCardKind>> = {
+  red: 'rood',
+  yellow: 'geel',
+  'yellow-red': 'geel-rood',
+}
+
+/**
+ * Reads a cell of the scorers and the cards of the page of 2008/09: the players after each
+ * picture of a card, with `,` and `en` between them. What stands before the first picture are
+ * the scorers, which the import of the matches reads.
+ */
+function readPictureCell(cell: string): { cards: ReadCard[] } | { problem: string } {
+  const cards: ReadCard[] = []
+  const pictures = [...cell.matchAll(cardPicture)]
+  const before = cell.slice(0, pictures[0]?.index)
+
+  if (/\[\[\s*(?:bestand|file)\s*:/iu.test(before) || (pictures.length === 0 && /kaart|card/iu.test(before))) {
+    return { problem: `the cards have a picture we do not know: '${plain(cell).slice(0, 40)}'` }
+  }
+
+  for (const [position, picture] of pictures.entries()) {
+    const after = cell
+      .slice(picture.index + picture[0].length, pictures[position + 1]?.index)
+      .replace(/<br\s*\/?>/giu, ' ')
+    const links = [...after.matchAll(/\[\[[^\]]*\]\]/gu)].map((found) => found[0])
+    const rest = links
+      .reduce((text, link) => text.replace(link, ' '), after)
+      .replace(/,|(?<![^\s,])en(?![^\s,])/giu, ' ')
+    const names = links.map((link) => ({ name: plain(link).trim(), playerPage: linkedPage(link) }))
+    const kind = pictureKinds[(picture[1] ?? '').toLowerCase()]
+
+    if (names.length === 0 || rest.trim() !== '' || kind === undefined) {
+      return { problem: `the cards have a text we do not know: '${plain(after).slice(0, 40)}'` }
+    }
+
+    for (const { name, playerPage } of names) {
+      if (name === '' || name.length > matchUnreportedCardNameMaxLength) {
+        return { problem: `a card has no usable name: '${plain(after).slice(0, 40)}'` }
+      }
+
+      addCard(cards, { kind, minute: null, name, playerPage, stoppageMinutes: null })
     }
   }
 
@@ -271,7 +334,9 @@ function readCardCell(cell: string): { cards: ReadCard[] } | { problem: string }
 function readTable(body: string[], competition: Competition): undefined | { problems: string[]; rows: CardRow[] } {
   const columns = columnsOf(body)
   const at = (test: RegExp) => columns.findIndex((name) => test.test(name))
-  const [date, home, away, cards] = [at(/^datum/u), at(/^thuis/u), at(/^uit$/u), at(/^kaarten/u)]
+  const [date, home, away, templates] = [at(/^datum/u), at(/^thuis/u), at(/^uit$/u), at(/^kaarten/u)]
+  const pictures = at(/^doelpuntenmakers\/kaarten \(heerenveen\)/u)
+  const cards = templates === -1 ? pictures : templates
 
   if (date === -1 || home === -1 || away === -1 || cards === -1) {
     return undefined
@@ -296,7 +361,8 @@ function readTable(body: string[], competition: Competition): undefined | { prob
   const problems: string[] = []
 
   for (const set of sets) {
-    const cells = set.map((cell) => withoutAttributes(cell.replace(/\|-?\s*$/u, '')))
+    // A cell may start with a stray bar: `||| [[AFC Ajax]]`.
+    const cells = set.map((cell) => withoutAttributes(cell.replace(/\|-?\s*$/u, '').replace(/^\s*\|/u, '')))
 
     if (cells.every((cell) => cell === '')) {
       continue
@@ -310,7 +376,9 @@ function readTable(body: string[], competition: Competition): undefined | { prob
       continue
     }
 
-    const [homeName, awayName] = [clubName(cells[home] ?? ''), clubName(cells[away] ?? '')]
+    // The European table of 2008/09 has a flag beside each club: `{{NL-VLAG}}`.
+    const nameOfClub = (cell: string) => clubName(cell.replace(/\{\{[^{}]*\}\}/gu, ''))
+    const [homeName, awayName] = [nameOfClub(cells[home] ?? ''), nameOfClub(cells[away] ?? '')]
     const ourHome = ourNames.has(homeName.toLowerCase())
 
     if (ourHome === ourNames.has(awayName.toLowerCase())) {
@@ -319,7 +387,7 @@ function readTable(body: string[], competition: Competition): undefined | { prob
     }
 
     const other = ourHome ? (cells[away] ?? '') : (cells[home] ?? '')
-    const read = readCardCell(cells[cards] ?? '')
+    const read = (templates === -1 ? readPictureCell : readCardCell)(cells[cards] ?? '')
 
     rows.push({
       cards: 'cards' in read ? read.cards : [],

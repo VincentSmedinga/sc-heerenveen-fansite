@@ -1,30 +1,29 @@
-// Stores the cards of our players in the matches without a report (#2729), from the pages of
-// the seasons 2010/11 to 2013/14 on the Dutch Wikipedia, in `match_unreported_cards`. A match
-// whose report counts for our players has its cards in `match_cards`, and keeps none here.
-// The rows of a match are what its page says now: a second run changes nothing, and a card that
-// Wikipedia takes away or changes follows. A match that the page does not name this run, or
-// whose cell cannot be read, keeps its rows.
+// Stores the cards of our players in the matches without a report (#2729, #2731), from the
+// pages of the seasons 2008/09 to 2013/14 in `match_unreported_cards`: the Dutch Wikipedia,
+// and the English one for 2009/10 (`cardPageOfSeason`). A match whose report counts for our
+// players has its cards in `match_cards`, and keeps none here. The rows of a match are what its
+// page says now: a second run changes nothing, and a card that Wikipedia takes away or changes
+// follows. A match that the page does not name this run, or whose cell cannot be read, keeps
+// its rows.
 import type { Database } from '@fansite/db/client'
 import type { MatchUnreportedCard, NewMatchUnreportedCard } from '@fansite/db/schema'
 
 import { countsForPlayers } from '@fansite/db/counted-reports'
 import { readSpelledPersons } from '@fansite/db/person-spellings'
 import { matches, matchUnreportedCards, players } from '@fansite/db/schema'
+import { cardPageOfSeason } from '@fansite/db/season'
 import { readNamedPlayers } from '@fansite/db/shown-name'
 import { and, asc, eq, inArray } from 'drizzle-orm'
 
 import type { Fetcher } from './fetcher.ts'
 import type { CardRow } from './read-season-cards.ts'
 
-import { wikipediaOrigin } from './import-matches.ts'
+import { englishWikipediaOrigin, wikipediaOrigin } from './import-matches.ts'
 import { playerLinker } from './link-players.ts'
 import { clubFinder } from './old-site-clubs.ts'
 import { fetchCrossTables } from './old-site-cross-tables.ts'
+import { footballBoxPages, readBoxCards } from './read-football-box.ts'
 import { readSeasonCards } from './read-season-cards.ts'
-import { transfersPageTitle } from './read-transfers.ts'
-
-/** The seasons whose page has a column of cards and no line-ups. */
-const cardSeasons = new Set(['2010/11', '2011/12', '2012/13', '2013/14'])
 
 /**
  * Rows of a page that repeat the row of another match, so their cards are not read. The page
@@ -54,17 +53,28 @@ export async function importSeasonCards(
   db: Database,
   fetcher: Fetcher,
   season: string,
-  { origin = wikipediaOrigin, pause }: { origin?: string; pause?: number } = {},
+  {
+    englishOrigin = englishWikipediaOrigin,
+    origin = wikipediaOrigin,
+    pause,
+  }: { englishOrigin?: string; origin?: string; pause?: number } = {},
   now = new Date(),
 ): Promise<string[]> {
-  if (!cardSeasons.has(season)) {
+  const source = cardPageOfSeason(season)
+
+  if (source === undefined) {
     return []
   }
 
+  // The page with blocks is the one the matches of the season come from.
+  const boxes = footballBoxPages(season).find(
+    (page) => page.language === source.language && page.title === source.title,
+  )
+
   const [fetched] = await fetchCrossTables(
     fetcher,
-    origin,
-    [{ competition: 'Eredivisie', season, title: transfersPageTitle(season) }],
+    source.language === 'en' ? englishOrigin : origin,
+    [{ competition: 'Eredivisie', season, title: source.title }],
     pause,
   )
 
@@ -72,7 +82,8 @@ export async function importSeasonCards(
     return [`Cards ${season}: not read from Wikipedia, ${fetched?.kind === 'none' ? fetched.reason : 'no page'}`]
   }
 
-  const read = readSeasonCards(fetched.text)
+  const read =
+    source.language === 'en' && boxes !== undefined ? readBoxCards(fetched.text, boxes) : readSeasonCards(fetched.text)
 
   if (read.kind === 'none') {
     return [`Cards ${season}: not read from Wikipedia, ${read.reason}`]

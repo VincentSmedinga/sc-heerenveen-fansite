@@ -1,0 +1,109 @@
+===Johan Cruyff Shield===
+{{Football box collapsible
+|round = [[2009 Johan Cruyff Shield|Final]]
+|date = 25 July 2009
+|time = 20:00 [[Central European Summer Time|CEST]] ([[UTC+02:00|UTC+2]])
+|team1 = [[AZ Alkmaar|AZ]]
+|score = 5–1
+|report = https://int.soccerway.com/matches/2009/07/25/netherlands/super-cup/stichting-az/sportclub-heerenveen/780448/
+|team2 = Heerenveen
+|goals1 =
+*[[Brett Holman|Holman]] {{goal|15}}
+*[[Mounir El Hamdaoui|El Hamdaoui]] {{goal|25}}
+*[[Maarten Martens|Martens]] {{goal|28}}
+*[[Jeremain Lens|Lens]] {{goal|67||87}}
+|goals2 =
+*[[Michel Breuer|Breuer]] {{yel|10}}
+*[[Michal Papadopulos|Papadopulos]] {{goal|60}}
+|stadium = [[Amsterdam Arena]]
+|location = [[Amsterdam]]
+|attendance =
+|referee = [[Björn Kuipers]]
+|assistantreferees = Patrick Gerritsen, Sander van Roekel
+|fourthofficial = Michel Winter
+|result = L
+}}
+===Eredivisie===
+====Matches====
+{{Football box collapsible
+|round = [[Derby of the North|6]]
+|date = 12 September 2009
+|time = 19:45 [[Central European Summer Time|CEST]] ([[UTC+02:00|UTC+2]])
+|team1 = Heerenveen
+|score = 0–1
+|report = https://www.soccerway.com/match/groningen-MBUGcjb9/heerenveen-EDjXSyWG/?mid=8IiWTC3I
+|team2 = [[FC Groningen|Groningen]]
+|goals1 =
+*[[Kristian Bach Bak|Bak]] {{yel|30}}
+*[[Michael Dingsdag|Dingsdag]] {{sent off|2|74|90}}
+|goals2 =
+*[[Mike Zonneveld|Zonneveld]] {{yel|43}}
+*[[Morten Nordstrand|Nordstrand]] {{goal|61}}
+*[[Goran Lovre|Lovre]] {{yel|90}}
+|stadium = [[Abe Lenstra Stadion]]
+|location = [[Heerenveen]]
+|attendance =
+|referee = [[Björn Kuipers]]
+|assistantreferees = Berry Simons, Sander van Roekel
+|fourthofficial = Mario Diks
+|result = L
+}}
+===KNVB Cup===
+{{Football box collapsible
+|round = [[2009–10 KNVB Cup#Round 3|Third round]]
+|date = 28 October 2009
+|time = 20:00 [[Central European Time|CET]] ([[UTC+01:00|UTC+1]])
+|team1 = Heerenveen
+|score = 4–2
+|report = https://int.soccerway.com/matches/2009/10/28/netherlands/knvb-beker/sportclub-heerenveen/rbc-roosendaal/874507/
+|team2 = [[RBC Roosendaal]]
+|goals1 =
+*[[Daryl Janmaat|Janmaat]] {{goal|13}}
+*[[Goran Popov|Popov]] {{goal|59}}
+*[[Michal Papadopulos|Papadopulos]] {{goal|72}}
+*[[Michel Breuer|Breuer]] {{goal|90|pen.}}
+*[[Oussama Assaidi|Assaidi]] {{yel}}
+|goals2 =
+*[[Sjoerd Ars|Ars]] {{goal|65||85}}
+*[[Maarten Boddaert|Boddaert]] {{yel}}
+*[[Umut Gündoğan|Gündoğan]] {{yel}}
+*[[Nicky Hayen|Hayen]] {{yel}}
+*[[Wesley Pollemans|Pollemans]] {{yel}}
+|stadium = [[Abe Lenstra Stadion]]
+|location = [[Heerenveen]]
+|attendance =
+|referee = Michel Winter
+|assistantreferees = Jermaine Lapar, Jantinus Meints
+|fourthofficial = [[Jochem Kamphuis]]
+|result = W
+}}
+===UEFA Europa League===
+====Play-off round====
+{{Football box collapsible
+|round = [[2009–10 UEFA Europa League qualifying phase and play-off round#Heerenveen v PAOK|Second leg]]
+|date = 27 August 2009
+|time = 18:45 [[Central European Summer Time|CEST]] ([[UTC+02:00|UTC+2]])
+|team1 = Heerenveen {{fbaicon|NED}}
+|score = 0–0
+|aggregatescore = ([[Away goals rule|a]]) 1–1
+|report = https://www.uefa.com/uefaeuropaleague/match/2000726/
+|team2 = {{fbaicon|GRE}} [[PAOK FC|PAOK]]
+|goals1 =
+*[[Michel Breuer|Breuer]] {{yel|25}}
+*[[Michael Dingsdag|Dingsdag]] {{yel|56}}
+*[[Hernán Losada|Losada]] {{yel|61}}
+*[[Igor Đurić (Serbian footballer)|Đurić]] (not on pitch) {{yel|89}}
+*[[Kristian Bach Bak|Bak]] {{yel|90+5}}
+|goals2 =
+*[[Vitolo (footballer, born 1983)|Vitolo]] {{yel|69}}
+*[[Joe Bizera|Bizera]] {{yel|86}}
+*[[Bruno Cirillo|Cirillo]] {{yel|90+5}}
+|stadium = [[Abe Lenstra Stadion]]
+|location = [[Heerenveen]], Netherlands
+|attendance = 15,000<ref>{{UEFA match attendance|2000726|Heerenveen vs. PAOK|date=27 August 2009|access-date=7 November 2024}}</ref>
+|referee = [[Eduardo Iturralde González]] ([[Royal Spanish Football Federation|Spain]])
+|assistantreferees = Roberto del Palomar ([[Royal Spanish Football Federation|Spain]]), Jon Núñez ([[Royal Spanish Football Federation|Spain]])
+|fourthofficial = Javier Turienzo Alvarez ([[Royal Spanish Football Federation|Spain]])
+|result = D
+|note = 1–1 on aggregate. Heerenveen won on away goals.
+}}
