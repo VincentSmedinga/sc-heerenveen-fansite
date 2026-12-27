@@ -82,13 +82,7 @@ const sectionsOf = (html: string) =>
 
 const rowLinksOf = (card: string) => [...card.matchAll(/<th scope="row"><a href="([^"]+)"/g)].map(([, href]) => href)
 
-const allHeadings = [
-  '1 ',
-  '2 per-seizoen',
-  '2 hoe-ver-we-kwamen',
-  '2 uitgeschakeld-door',
-  '2 verlenging-en-strafschoppen',
-]
+const allHeadings = ['1 ', '2 per-seizoen', '2 hoe-ver-we-kwamen', '2 uitgeschakeld-door', '2 beslissing']
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -126,7 +120,7 @@ describe('the page /wedstrijden/beker', () => {
     expect(html).toContain('&quot;main side&quot;')
     expect(html.indexOf('aria-label="Meer over de beker"')).toBeLessThan(html.indexOf('id="hoe-ver-we-kwamen"'))
     expect(html.indexOf('id="hoe-ver-we-kwamen"')).toBeLessThan(html.indexOf('id="uitgeschakeld-door"'))
-    expect(html.indexOf('id="uitgeschakeld-door"')).toBeLessThan(html.indexOf('id="verlenging-en-strafschoppen"'))
+    expect(html.indexOf('id="uitgeschakeld-door"')).toBeLessThan(html.indexOf('id="beslissing"'))
     expect(html).not.toContain('id="per-competitie"')
     expect(html).not.toContain('id="europa-per')
   })
@@ -161,7 +155,7 @@ describe('the page /wedstrijden/beker', () => {
   it('counts how every cup match ended, a shoot-out won as a win, and keeps a row of 0', async () => {
     // The final of 2001/02 won after a shoot-out, the lost final of 2000/01 and the defeat of
     // 2025/26 in 90 minutes; the league matches do not count.
-    const card = cardOf(await render(), 'verlenging-en-strafschoppen')
+    const card = cardOf(await render(), 'beslissing')
     const rows = [...card.matchAll(/<tr><th scope="row">([^<]+)<\/th>((?:<td[^>]*>\d+<\/td>){4})<\/tr>/g)]
 
     expect(rows.map(([, label, cells]) => `${label} ${cells?.replaceAll(/<[^>]*>/g, ' ').trim()}`)).toEqual([
@@ -171,7 +165,7 @@ describe('the page /wedstrijden/beker', () => {
     ])
   })
 
-  it('has only Verlenging en strafschoppen in the narrow column while no season of the cup has ended', async () => {
+  it('has only Beslissing in the narrow column while no season of the cup has ended', async () => {
     vi.mocked(getAllMatches).mockResolvedValue([
       league,
       { ...cupDefeat, goalsAgainst: 0, goalsFor: 2, round: 'Eerste ronde', season: '2026/27' },
@@ -182,7 +176,7 @@ describe('the page /wedstrijden/beker', () => {
     expect(sectionsOf(html)).toEqual(['De beker', 'Meer over de beker'])
     expect(html).not.toContain('id="hoe-ver-we-kwamen"')
     expect(html).not.toContain('id="uitgeschakeld-door"')
-    expect(html).toContain('id="verlenging-en-strafschoppen"')
+    expect(html).toContain('id="beslissing"')
   })
 
   it('leaves the narrow column out while the cup has no played match', async () => {
@@ -202,7 +196,7 @@ describe('the page /wedstrijden/beker', () => {
 
     expect(sectionsOf(html)).toEqual(['De beker'])
     expect(html).toContain('&quot;main .&quot;')
-    expect(html).not.toContain('id="verlenging-en-strafschoppen"')
+    expect(html).not.toContain('id="beslissing"')
   })
 
   it('has no choice: no season picker and no switch of the competitions', async () => {

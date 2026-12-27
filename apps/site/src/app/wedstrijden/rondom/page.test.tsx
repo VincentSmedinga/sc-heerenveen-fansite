@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import Shortcuts from '#src/app/@shortcuts/wedstrijden/rondom/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
-import { getAllMatches, getMatchData, getMatchSeasons, getSeasonFormations } from '#src/matches'
+import { getAllMatches, getMatchData, getMatchSeasons } from '#src/matches'
 import { matchData } from '#src/test-matches'
 import { withoutIcons } from '#src/without-icons'
 
@@ -17,7 +17,6 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getAllMatches: vi.fn(),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
-  getSeasonFormations: vi.fn(),
 }))
 
 // The afternoon of Friday 23 October 2026 in the Netherlands, in the season 2026/27.
@@ -40,8 +39,6 @@ beforeEach(() => {
   vi.mocked(getMatchData).mockResolvedValue({ ...matchData, season: '2026/27' })
   vi.mocked(getMatchSeasons).mockReset()
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2024/25'])
-  vi.mocked(getSeasonFormations).mockReset()
-  vi.mocked(getSeasonFormations).mockResolvedValue([])
 })
 
 afterEach(() => {

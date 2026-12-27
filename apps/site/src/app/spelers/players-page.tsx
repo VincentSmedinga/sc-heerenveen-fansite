@@ -21,7 +21,6 @@ import {
   type PageContent,
   withoutCards,
 } from '#src/page-cards'
-import { PlayersMoreCard } from '#src/PlayersMoreCard'
 import { CleanSheetsShortCard, ReportShortCard, TopScorersShortCard } from '#src/PlayersTopCards'
 import { reportsCoverSeason } from '#src/report-figures'
 import { sortedPlayersAddress } from '#src/ReportFiguresCards'
@@ -134,11 +133,6 @@ const readPlayersPage = cache(async (season: string): Promise<PageContent> => {
   )
   const side = pageCards(
     summary !== undefined && pageCard('in-het-kort', 'In het kort', <SquadSummaryCard summary={summary} />),
-    pageCard(
-      'meer-van-het-seizoen',
-      `Meer van ${season}`,
-      PlayersMoreCard({ current, figures, matches: data.matches, season, squad }),
-    ),
     uitblinker !== undefined && pageCard('uitblinker', 'Útblinker', <SeasonUitblinkerCard uitblinker={uitblinker} />),
     pageCard(
       'kort-doelpuntenmakers',

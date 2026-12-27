@@ -255,7 +255,7 @@ export function AllPlayersCard({
   return (
     <Card aria-labelledby={allPlayersCardId} shareable={players.length > 0 ? { season: seasonOnImage } : undefined}>
       <Heading anchor id={allPlayersCardId} level={2}>
-        Alle spelers
+        Speeltijd per speler
       </Heading>
       {players.length === 0 ? (
         <Text>
@@ -265,7 +265,7 @@ export function AllPlayersCard({
         </Text>
       ) : (
         <>
-          <DataTable.More about="kolommen van Alle spelers">
+          <DataTable.More about="kolommen van Speeltijd per speler">
             <PlayerFiguresTable
               caption={`Alle spelers die speelden voor sc Heerenveen in het seizoen ${season}, in ${competitionWords(competition, competitions)}`}
               rows={figureRows(figures.players, whole !== undefined && assistsKnownEnough(assistCountsOf(whole)))}

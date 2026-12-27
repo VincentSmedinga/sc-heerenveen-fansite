@@ -132,7 +132,7 @@ describe('the bar of the page of a player', () => {
     expect(markup).toContain('>Per seizoen<')
     expect(markup).toContain('>Loopbaan<')
     expect(markup).toContain('>Doelpunten per seizoen<')
-    expect(markup).toContain('>Record<')
+    expect(markup).toContain('>Uitslagen<')
 
     const ids = await idsOnPage()
 

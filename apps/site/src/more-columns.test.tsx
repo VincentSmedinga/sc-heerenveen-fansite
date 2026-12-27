@@ -207,7 +207,7 @@ describe('the columns of the other tables that hide some (#1782)', () => {
     expect(screen.queryByRole('button', { name: /^Toon meer/u })).toBeNull()
   })
 
-  it('are the line-ups, the substitutions and the cards in Alle spelers', () => {
+  it('are the line-ups, the substitutions and the cards in Speeltijd per speler', () => {
     const { container } = render(
       <AllPlayersCard
         competition="all"
@@ -225,7 +225,7 @@ describe('the columns of the other tables that hide some (#1782)', () => {
     )
 
     expect(hidden(container)).toEqual(['basis', 'gewisseld', 'ingevallen', 'geel', 'rood'])
-    expect(button('Alle spelers')).toBeTruthy()
+    expect(button('Speeltijd per speler')).toBeTruthy()
   })
 
   it('keeps the minutes right after gespeeld in Doelmannen, and hides only gespeeld (#1950)', () => {

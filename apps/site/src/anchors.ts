@@ -91,22 +91,18 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
     'strafschopnemers',
   ],
   // The theme page Selecties of Spelers (#1889): the two cards keep the anchors they had on
-  // page Cijfers of all seasons, which is gone. Herkomst door de jaren (#1896) is across them,
-  // above, and Leeftijd van de selectie (#1897) is in the second column.
-  '/spelers/selecties': [
-    'herkomst-door-de-jaren',
-    'clubtopscorer-per-seizoen',
-    'leeftijd-van-de-selectie',
-    'meeste-seizoenen-in-de-selectie',
-  ],
-  // The theme page Speeltijd of Spelers (#1888), for a season with line-ups: the cards Alle
-  // spelers, Minuten, Kaarten (#1893) and Doelmannen (#1894), and Negentig minuten, Starters
-  // and Finishers (#1881) after them. The cards that were on the page Cijfers keep the anchors
-  // they had there, which is gone. Assists and Invallers die scoorden moved to Doelpunten
-  // (#2311). The made-up season has a match report that is klaar. Cijfers van de fans has no
-  // anchor.
+  // page Cijfers of all seasons, which is gone. Leeftijd van de selectie (#1897) is in the
+  // second column.
+  '/spelers/selecties': ['clubtopscorer-per-seizoen', 'leeftijd-van-de-selectie', 'meeste-seizoenen-in-de-selectie'],
+  // The theme page Speeltijd of Spelers (#1888), for a season with line-ups: the cards
+  // Speeltijd per speler and Formaties, which was on Rondom until #2704, then Minuten, Kaarten
+  // (#1893) and Doelmannen (#1894), and Negentig minuten, Starters and Finishers (#1881). The
+  // cards that were on the page Cijfers keep the anchors they had there, which is gone. Assists
+  // and Invallers die scoorden moved to Doelpunten (#2311). The made-up season has a match
+  // report that is klaar. Cijfers van de fans has no anchor.
   '/spelers/speeltijd': [
-    'alle-spelers',
+    'speeltijd-per-speler',
+    'formaties',
     'minuten',
     'kaarten',
     'doelmannen',
@@ -127,7 +123,7 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // card Verloop op de ranglijst moved to the theme page Verloop (#1816). The results are a
   // card for each competition with a result. The Eredivisie keeps the anchor `uitslagen`; the
   // made-up season has a result in each of the three competitions (#665).
-  '/wedstrijden': ['programma', 'stand', 'uitslagen', 'uitslagen-knvb-beker', 'uitslagen-play-offs', 'hoofdtrainer'],
+  '/wedstrijden': ['programma', 'stand', 'uitslagen', 'uitslagen-knvb-beker', 'uitslagen-play-offs'],
   // The anchors of /wedstrijden/cijfers and /wedstrijden/cijfers/alle are gone on purpose
   // (#1817). The pages ended without a redirect, because the site is not public yet. Each card
   // keeps its anchor on its theme page, below. The groups of cards and the card Uitersten are
@@ -138,7 +134,7 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // /wedstrijden/beker-en-europa is gone on purpose, without a redirect, and Per competitie
   // moved to Historie. Hoe ver we kwamen (#1939), Uitgeschakeld door (#1944) and Verlenging en
   // strafschoppen (#2020) are the cards in the narrow column of Beker.
-  '/wedstrijden/beker': ['per-seizoen', 'hoe-ver-we-kwamen', 'uitgeschakeld-door', 'verlenging-en-strafschoppen'],
+  '/wedstrijden/beker': ['per-seizoen', 'hoe-ver-we-kwamen', 'uitgeschakeld-door', 'beslissing'],
   // The theme page Doelpunten (#1815), of a season and of all seasons: the same three cards
   // with an anchor, and Doelpunten in een wedstrijd (#1823) is a fourth. Per linie (#2688) is
   // on the page of a season; no made-up person has a line, so all seasons leaves it out. The
@@ -176,9 +172,9 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // verlopen came from Seizoen with that issue.
   '/wedstrijden/resultaten': ['uitslagen-geteld', 'hoe-de-wedstrijden-verlopen', 'speelmoment', 'thuis-en-uit'],
   '/wedstrijden/resultaten/alle': ['uitslagen-geteld', 'hoe-de-wedstrijden-verlopen', 'speelmoment', 'thuis-en-uit'],
-  // The theme page Rondom (#1815). Of all seasons it has no Formaties. The card Stadions of a
+  // The theme page Rondom (#1815). The card Stadions of a
   // season is gone on purpose (#2546), so `stadions` is only on Rondom of all seasons.
-  '/wedstrijden/rondom': ['toeschouwers', 'scheidsrechters-in-nederland', 'formaties'],
+  '/wedstrijden/rondom': ['toeschouwers', 'scheidsrechters-in-nederland'],
   '/wedstrijden/rondom/alle': ['toeschouwers', 'scheidsrechters-in-nederland', 'scheidsrechters-in-europa', 'stadions'],
   // The theme page Verloop (#1816). The card Verloop op de ranglijst (anchor
   // `verloop-op-de-ranglijst`) is only on a season whose results are of all clubs, which the

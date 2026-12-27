@@ -1,4 +1,4 @@
-import type { PublicMatch, PublicStaff } from '@fansite/db/queries'
+import type { PublicMatch } from '@fansite/db/queries'
 
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -213,7 +213,7 @@ describe('the page /wedstrijden', () => {
     const html = await render()
     const ids = [...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => `#${id}`)
 
-    expect(matchShortcutsOf(true, 0, ['Eredivisie', 'KNVB Beker']).map((item) => item.href)).toEqual(ids)
+    expect(matchShortcutsOf(true, ['Eredivisie', 'KNVB Beker']).map((item) => item.href)).toEqual(ids)
   })
 
   it('has Programma, the results, the table and the rest in the source in that order, as on a phone', async () => {
@@ -1171,113 +1171,28 @@ describe('the season picker on /wedstrijden', () => {
     const html = await render()
     const ids = [...html.matchAll(/<h2[^>]*\sid="([^"]+)"/g)].map(([, id]) => `#${id}`)
 
-    expect(matchShortcutsOf(true, 0, ['Eredivisie', 'KNVB Beker']).map(({ href }) => href)).toEqual(ids)
+    expect(matchShortcutsOf(true, ['Eredivisie', 'KNVB Beker']).map(({ href }) => href)).toEqual(ids)
   })
 })
 
-describe('the head coaches of the season', () => {
-  const veldman = {
-    endDate: null,
-    endPrecision: null,
-    interim: false,
-    name: 'Robin Veldman',
-    startDate: '2025-03-21',
-    startPrecision: 'day',
-    wikipediaPage: 'Robin Veldman',
-  } as const
-  const brugge = {
-    endDate: '2026-12-20',
-    endPrecision: 'day',
-    interim: true,
-    name: 'Henk Brugge',
-    startDate: '2026-09-01',
-    startPrecision: 'day',
-    wikipediaPage: 'Henk Brugge',
-  } as const
-  const persie = {
-    endDate: '2026-08-31',
-    endPrecision: 'day',
-    interim: false,
-    name: 'Robin van Persie',
-    startDate: '2024-01-01',
-    startPrecision: 'year',
-    wikipediaPage: null,
-  } as const
+describe('the head coaches', () => {
+  it('are on no card of the page, also with a coach in the table (#2704)', async () => {
+    const veldman = {
+      endDate: null,
+      endPrecision: null,
+      interim: false,
+      name: 'Robin Veldman',
+      startDate: '2025-03-21',
+      startPrecision: 'day',
+      wikipediaPage: 'Robin Veldman',
+    } as const
 
-  const withCoaches = (coaches: PublicStaff[]) => vi.mocked(getMatchData).mockResolvedValue({ ...matchData, coaches })
+    vi.mocked(getMatchData).mockResolvedValue({ ...matchData, coaches: [veldman] })
 
-  /** The card of the coaches: from its heading to the end of the card. */
-  async function coachesCard() {
     const html = await render()
-    const card = section(html, 'hoofdtrainer')
 
-    return { card: card.slice(0, card.indexOf('</section>')), html }
-  }
-
-  const textOf = (html: string) => html.replace(/<[^>]+>/g, '|').replace(/\|+/g, '|')
-
-  it('has no card for a season without a coach in the table', async () => {
-    const { html } = await coachesCard()
-
+    expect(html).not.toContain('hoofdtrainer')
     expect(html).not.toContain('Hoofdtrainer')
-  })
-
-  it('is a card named "Hoofdtrainer" for one coach, with one line that has the name and nothing else', async () => {
-    withCoaches([veldman])
-
-    const { card } = await coachesCard()
-
-    expect(card).toContain('href="#hoofdtrainer">Hoofdtrainer')
-    expect(card).toContain('<ul role="list">')
-    expect(card.match(/<li>/g)).toHaveLength(1)
-    expect(card).not.toContain('hele seizoen')
-    expect(card).not.toContain('hf-short-line-when')
-    expect(textOf(card)).toBe('|Hoofdtrainer|Robin| |Veldman|')
-  })
-
-  it('is named "Hoofdtrainers" for more, with "tot" and the day for each but the last, and "vanaf" for the last', async () => {
-    withCoaches([persie, brugge, veldman])
-
-    const { card } = await coachesCard()
-
-    expect(card).toContain('href="#hoofdtrainer">Hoofdtrainers')
-    expect(textOf(card)).toContain(
-      '|Hoofdtrainers|tot 31 aug 2026|Robin| |van Persie|tot 20 dec 2026|Henk| |Brugge| |(interim)|vanaf 21 mrt 2025|Robin| |Veldman|',
-    )
-  })
-
-  it('has the given name in the normal weight and the surname in the stronger one, like a player', async () => {
-    withCoaches([persie, veldman])
-
-    const { card } = await coachesCard()
-
-    expect(card).toContain(
-      '<span class="hf-player-name"><span class="hf-player-name-given">Robin</span> <span class="hf-player-name-surname">van Persie</span></span>',
-    )
-  })
-
-  it('says "(interim)" in the quiet style behind the name, and has no link to Wikipedia', async () => {
-    withCoaches([persie, brugge])
-
-    const { card } = await coachesCard()
-
-    expect(card).toContain('<span class="hf-short-line-aside">(interim)</span>')
-    expect(card).not.toContain('<a href="https://nl.wikipedia.org')
-    expect(card).not.toContain('wikipedia')
-  })
-
-  it('is a card with the strong blue surface in the part after the table, named by its heading, without a source of its own', async () => {
-    withCoaches([veldman])
-
-    const { card, html } = await coachesCard()
-
-    expect(html).toContain('<section class="hf-card hf-card-strong" aria-labelledby="hoofdtrainer">')
-    expect(html.indexOf('id="hoofdtrainer"')).toBeGreaterThan(html.indexOf('id="stand"'))
-    expect(html).toContain('aria-label="De hoofdtrainer"')
-    expect(html).not.toContain('uitslagen-geteld')
-    expect(html.indexOf('id="hoofdtrainer"')).toBeLessThan(html.indexOf('hf-sources-disclosure'))
-    expect(card).not.toContain('hf-sources-disclosure')
-    expect(html.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)).toHaveLength(6)
   })
 })
 
@@ -1486,13 +1401,6 @@ describe('/wedstrijden without the card Verloop op de ranglijst', () => {
 
     expect(html).not.toContain('id="verloop-op-de-ranglijst"')
     expect(html).not.toContain('onze-plek-door-de-jaren')
-  })
-
-  it('keeps the card Hoofdtrainer in a season whose results are of all clubs', async () => {
-    const html = await render()
-
-    expect(html.indexOf('id="hoofdtrainer"')).toBeGreaterThan(html.indexOf('id="stand"'))
-    expect(html).toContain('aria-label="De hoofdtrainer"')
   })
 
   it('logs and keeps the table, without the switch, when the results can not be read', async () => {

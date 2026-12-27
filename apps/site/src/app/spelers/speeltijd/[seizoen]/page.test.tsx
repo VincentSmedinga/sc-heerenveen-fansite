@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Shortcuts from '#src/app/@shortcuts/spelers/speeltijd/[seizoen]/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
 import { ratingFigures, type RatingFigures } from '#src/fans/season-ratings'
-import { getMatchData, getMatchSeasons, getReportSeasons } from '#src/matches'
+import { getMatchData, getMatchSeasons, getReportSeasons, getSeasonFormations } from '#src/matches'
 import { getSeasonReportFigures } from '#src/season-report-figures'
 import { matchData } from '#src/test-matches'
 import { figuresData, noReports } from '#src/test-report-figures'
@@ -20,6 +20,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
   getReportSeasons: vi.fn(),
+  getSeasonFormations: vi.fn(),
 }))
 vi.mock('#src/season-report-figures', () => ({ getSeasonReportFigures: vi.fn(), seasonHasReports: vi.fn() }))
 vi.mock('#src/fans/season-ratings', async (importOriginal) => ({
@@ -95,6 +96,8 @@ beforeEach(() => {
   vi.mocked(getReportSeasons).mockResolvedValue(['2005/06', '2026/27'])
   vi.mocked(getSeasonReportFigures).mockReset()
   vi.mocked(getSeasonReportFigures).mockResolvedValue(figuresData)
+  vi.mocked(getSeasonFormations).mockReset()
+  vi.mocked(getSeasonFormations).mockResolvedValue([])
   vi.mocked(ratingFigures).mockReset()
   vi.mocked(ratingFigures).mockResolvedValue(ratings)
 })
@@ -110,7 +113,7 @@ describe('the page /spelers/speeltijd/<season>', () => {
     const html = await render('2005-06')
 
     expect(cardsOf(html)).toEqual([
-      'alle-spelers',
+      'speeltijd-per-speler',
       'cijfers-van-supporters',
       'minuten',
       'doelmannen',
@@ -130,7 +133,7 @@ describe('the page /spelers/speeltijd/<season>', () => {
 
     const html = await render('2005-06')
 
-    expect(cardText(html, 'alle-spelers')).toContain('In de verslagen van 2005/06 staan geen spelers.')
+    expect(cardText(html, 'speeltijd-per-speler')).toContain('In de verslagen van 2005/06 staan geen spelers.')
     expect(cardText(html, 'minuten')).toContain('In de verslagen van 2005/06 staan geen minuten.')
     expect(cardText(html, 'finishers')).toContain('In 2005/06 viel niemand in.')
     expect(html).not.toContain('Nog niemand')
@@ -143,7 +146,7 @@ describe('the page /spelers/speeltijd/<season>', () => {
     expect(cardText(withRatings, 'cijfers-van-supporters')).toContain('Speler D')
     expect(cardText(withRatings, 'cijfers-van-supporters')).not.toContain('Speler A')
     expect(cardsOf(withoutRatings)).not.toContain('cijfers-van-supporters')
-    expect(cardsOf(withoutRatings)).toContain('alle-spelers')
+    expect(cardsOf(withoutRatings)).toContain('speeltijd-per-speler')
   })
 
   it('has the sentence and the two ways on for a season without a report', async () => {
@@ -182,6 +185,67 @@ describe('the page /spelers/speeltijd/<season>', () => {
 
   it('sends the current season to /spelers/speeltijd, which is its address', async () => {
     expect(await digestOf(render('2026-27'))).toContain('/spelers/speeltijd')
+  })
+})
+
+describe('the card Formaties on Speeltijd (#2704)', () => {
+  const formation = (name: string, competition: 'Eredivisie' | 'KNVB Beker' = 'Eredivisie') => ({
+    competition,
+    formation: name,
+    goalsAgainst: 0,
+    goalsFor: 2,
+    penaltiesAgainst: null,
+    penaltiesFor: null,
+  })
+
+  beforeEach(() => {
+    vi.mocked(getSeasonFormations).mockResolvedValue([formation('4-3-3')])
+  })
+
+  it('stands in the wide column, white, before Cijfers van de fans, and the column says so', async () => {
+    const html = await render('2005-06')
+
+    expect(cardsOf(html).slice(0, 3)).toEqual(['speeltijd-per-speler', 'formaties', 'cijfers-van-supporters'])
+    expect(html).toContain('<section class="hf-card" aria-labelledby="formaties">')
+    expect(html).toContain('aria-label="De speeltijd per speler, de formaties en de cijfers van de fans"')
+    expect(cardText(html, 'formaties')).toContain('4-3-3')
+  })
+
+  it('stands under the sentence in a season without a report', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue(noReports)
+
+    const html = await render('2004-05')
+
+    expect(cardsOf(html)).toEqual(['formaties'])
+    expect(html).toContain('aria-label="De formaties"')
+    expect(html.indexOf('hebben we geen opstellingen of minuten')).toBeLessThan(html.indexOf('id="formaties"'))
+    expect(html).toContain('hf-sources-disclosure')
+  })
+
+  it('follows the choice of competition, and is left out when the choice has no formation', async () => {
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...earlier('2005/06'),
+      matches: [
+        { ...played, competition: 'Eredivisie' },
+        { ...played, competition: 'KNVB Beker' },
+      ],
+    })
+    vi.mocked(getSeasonFormations).mockResolvedValue([formation('3-5-2', 'KNVB Beker')])
+
+    expect(cardsOf(await render('2005-06', { competitie: 'beker' }))).toContain('formaties')
+    expect(cardsOf(await render('2005-06', { competitie: 'eredivisie' }))).not.toContain('formaties')
+  })
+
+  it('is left out, and the page stays, when the formations cannot be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    vi.mocked(getSeasonFormations).mockRejectedValue(new Error('down'))
+
+    const html = await render('2005-06')
+
+    expect(cardsOf(html)).toContain('speeltijd-per-speler')
+    expect(cardsOf(html)).not.toContain('formaties')
+    expect(error).toHaveBeenCalledWith('Could not read the formations for /spelers/speeltijd: down')
   })
 })
 

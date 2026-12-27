@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import Shortcuts from '#src/app/@shortcuts/wedstrijden/rondom/[seizoen]/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
-import { getAllMatches, getAwayStadiumMatches, getMatchData, getMatchSeasons, getSeasonFormations } from '#src/matches'
+import { getAllMatches, getAwayStadiumMatches, getMatchData, getMatchSeasons } from '#src/matches'
 import { matchData } from '#src/test-matches'
-import { bareMatches, themeFormations, themeMatches } from '#src/test-theme-matches'
+import { bareMatches, themeMatches } from '#src/test-theme-matches'
 import { withoutIcons } from '#src/without-icons'
 
 import SeasonAroundPage, { generateMetadata } from './page'
@@ -17,7 +17,6 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getAwayStadiumMatches: vi.fn(),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
-  getSeasonFormations: vi.fn(),
 }))
 
 // The afternoon of Friday 23 October 2026 in the Netherlands, in the season 2026/27.
@@ -69,8 +68,6 @@ beforeEach(() => {
   vi.mocked(getMatchData).mockResolvedValue(earlier)
   vi.mocked(getMatchSeasons).mockReset()
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '1992/93'])
-  vi.mocked(getSeasonFormations).mockReset()
-  vi.mocked(getSeasonFormations).mockResolvedValue(themeFormations)
 })
 
 afterEach(() => {
@@ -98,10 +95,12 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
     expect(html).not.toContain('scheidsrechters/europa')
   })
 
-  it('has the theme as its only h1, then the three cards as h2, in the order of a phone, and no groups', async () => {
+  it('has the theme as its only h1, then the two cards as h2, in the order of a phone, and no groups', async () => {
     const html = await render()
 
-    expect(headingsOf(html)).toEqual(['1 ', '2 toeschouwers', '2 scheidsrechters-in-nederland', '2 formaties'])
+    expect(headingsOf(html)).toEqual(['1 ', '2 toeschouwers', '2 scheidsrechters-in-nederland'])
+    // Formaties is on Speeltijd of Spelers (#2704), also for a season that has them.
+    expect(html).not.toContain('Formaties')
     expect(html).toContain('<h1 class="hf-heading-1">Rondom</h1>')
     expect(html).not.toContain('hf-card-group')
     expect(html).not.toContain('Op deze pagina')
@@ -112,7 +111,7 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
     const html = await render()
     const sections = sectionsOf(html)
 
-    expect(sections.map(([, label]) => label)).toEqual(['De toeschouwers', 'De scheidsrechters en de formaties'])
+    expect(sections.map(([, label]) => label)).toEqual(['De toeschouwers', 'De scheidsrechters'])
     expect(html.indexOf('id="toeschouwers"')).toBeLessThan(sections[1]!.index)
     expect(html.indexOf('id="scheidsrechters-in-nederland"')).toBeGreaterThan(sections[1]!.index)
     expect(html.indexOf('aria-label="Kerngetallen"')).toBeLessThan(sections[0]!.index)
@@ -136,12 +135,10 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
       '20.000 het meest thuis, tegen Vorig Seizoen FC, in de Eredivisie',
     ])
     expect(cardOf(html, 'toeschouwers')).not.toContain('Voorbeeld United')
-    expect(cardOf(html, 'formaties')).toContain('4-3-3')
 
     const cup = await render({ competitie: 'beker' })
 
     expect(keyFiguresOf(cup)).toContain('1 scheidsrechter, in de Beker')
-    // No formation in the cup, so the card is left out, and the name of its column with it.
     expect(headingsOf(cup)).toEqual(['1 ', '2 toeschouwers', '2 scheidsrechters-in-nederland'])
     expect(sectionsOf(cup).map(([, label]) => label)).toEqual(['De toeschouwers', 'De scheidsrechters'])
   })
@@ -165,26 +162,11 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
 
     expect(headingsOf(html).join()).not.toContain('stadions')
     expect(html).not.toContain('Teststadion')
-    expect(sectionsOf(html).map(([, label]) => label)).toEqual([
-      'De toeschouwers',
-      'De scheidsrechters en de formaties',
-    ])
-  })
-
-  it('names the second column after the formations when there is no referee', async () => {
-    vi.mocked(getMatchData).mockResolvedValue({
-      ...earlier,
-      matches: themeMatches.map((match) => ({ ...match, referee: null, refereeFamilyName: null })),
-    })
-
-    const html = await render()
-
-    expect(headingsOf(html)).toEqual(['1 ', '2 toeschouwers', '2 formaties'])
-    expect(sectionsOf(html).map(([, label]) => label)).toEqual(['De toeschouwers', 'De formaties'])
+    expect(sectionsOf(html).map(([, label]) => label)).toEqual(['De toeschouwers', 'De scheidsrechters'])
   })
 
   it('keeps its cards for a choice without any data in a season that has some', async () => {
-    // The cup has no number of visitors, no referee and no formation; the league has them.
+    // The cup has no number of visitors and no referee; the league has them.
     vi.mocked(getMatchData).mockResolvedValue({
       ...earlier,
       matches: themeMatches.map((match) =>
@@ -198,7 +180,7 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
 
     expect(headingsOf(html)).toEqual(['1 ', '2 toeschouwers'])
     expect(cardOf(html, 'toeschouwers')).toContain('Van 2025/26 hebben we geen toeschouwersaantallen.')
-    expect(html).not.toContain('hebben we geen toeschouwers, scheidsrechters of formaties')
+    expect(html).not.toContain('hebben we geen toeschouwers, scheidsrechters')
     expect(keyFiguresOf(html)).toEqual([])
   })
 
@@ -208,7 +190,6 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
     expect(cardOf(html, 'toeschouwers')).toContain('Per thuiswedstrijd')
     expect(html).toContain('<section class="hf-card hf-card-shareable" aria-labelledby="toeschouwers">')
     expect(html).toContain('<section class="hf-card" aria-labelledby="scheidsrechters-in-nederland">')
-    expect(html).toContain('<section class="hf-card hf-card-soft" aria-labelledby="formaties">')
   })
 
   it('leaves out a key figure it has no data for', async () => {
@@ -220,12 +201,11 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
     expect(keyFiguresOf(await render())).toEqual(['2 scheidsrechters, in alle competities'])
   })
 
-  it('has no second column without a referee and without a formation', async () => {
+  it('has no second column without a referee', async () => {
     vi.mocked(getMatchData).mockResolvedValue({
       ...earlier,
       matches: themeMatches.map((match) => ({ ...match, referee: null, refereeFamilyName: null })),
     })
-    vi.mocked(getSeasonFormations).mockResolvedValue([])
 
     const html = await render()
 
@@ -243,28 +223,20 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
       ...earlier,
       matches: bareMatches.map((match, index) => (index === 0 ? { ...match, ...known } : match)),
     })
-    vi.mocked(getSeasonFormations).mockResolvedValue([])
 
     const html = await render()
 
     expect(html).toContain('id="toeschouwers"')
-    expect(html).not.toContain('hebben we geen toeschouwers, scheidsrechters of formaties')
-  })
-
-  it('has cards when the season has no more than a formation', async () => {
-    vi.mocked(getMatchData).mockResolvedValue({ ...earlier, matches: bareMatches })
-
-    expect(await render()).toContain('id="formaties"')
+    expect(html).not.toContain('hebben we geen toeschouwers, scheidsrechters')
   })
 
   it('says what it misses of a season without any data, with the way to all seasons', async () => {
     vi.mocked(getMatchData).mockResolvedValue({ ...earlier, matches: bareMatches, season: '1992/93' })
-    vi.mocked(getSeasonFormations).mockResolvedValue([])
 
     const html = await render({ competitie: 'beker' }, '1992-93')
 
     expect(headingsOf(html)).toEqual(['1 '])
-    expect(html).toContain('Van 1992/93 hebben we geen toeschouwers, scheidsrechters of formaties.')
+    expect(html).toContain('Van 1992/93 hebben we geen toeschouwers of scheidsrechters.')
     expect(html).toContain('href="/wedstrijden/rondom/alle?competitie=beker"')
     expect(html).toContain('Rondom van alle seizoenen')
     expect(html).toContain('aria-label="Seizoen kiezen"')
@@ -274,20 +246,8 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
 
   it('says the same of a season that is over without a played match', async () => {
     vi.mocked(getMatchData).mockResolvedValue({ ...earlier, matches: [] })
-    vi.mocked(getSeasonFormations).mockResolvedValue([])
 
-    expect(await render()).toContain('Van 2025/26 hebben we geen toeschouwers, scheidsrechters of formaties.')
-  })
-
-  it('shows the page without Formaties when the formations cannot be read', async () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-
-    vi.mocked(getSeasonFormations).mockRejectedValue(new Error('down'))
-
-    const html = await render()
-
-    expect(headingsOf(html)).toEqual(['1 ', '2 toeschouwers', '2 scheidsrechters-in-nederland'])
-    expect(error).toHaveBeenCalledWith('Could not read the formations for /wedstrijden/rondom: down')
+    expect(await render()).toContain('Van 2025/26 hebben we geen toeschouwers of scheidsrechters.')
   })
 
   it('has the choices beside the heading: the season, with "Alle seizoenen" first, and the switch', async () => {
@@ -349,7 +309,7 @@ describe('the bar "Op deze pagina:" of another season', () => {
   it('follows the cards of the season', async () => {
     const bar = await Shortcuts({ params: Promise.resolve({ seizoen: '2025-26' }), searchParams: Promise.resolve({}) })
 
-    expect(expectShortcuts(bar, await render())).toBe(3)
+    expect(expectShortcuts(bar, await render())).toBe(2)
   })
 
   it('counts the cards of the chosen competition', async () => {
@@ -361,7 +321,7 @@ describe('the bar "Op deze pagina:" of another season', () => {
     expect(expectShortcuts(bar, await render({ competitie: 'beker' }))).toBe(2)
   })
 
-  it('has the bar with four cards, and not for a competition with fewer', async () => {
+  it('counts the referees of Europe too, and only in a choice that has them', async () => {
     const european = {
       ...earlier.matches[0]!,
       competition: 'UEFA Cup' as const,
@@ -374,7 +334,7 @@ describe('the bar "Op deze pagina:" of another season', () => {
     const bar = (searchParams: Record<string, string>) =>
       Shortcuts({ params: Promise.resolve({ seizoen: '2025-26' }), searchParams: Promise.resolve(searchParams) })
 
-    expect(expectShortcuts(await bar({}), await render())).toBe(4)
-    expect(expectShortcuts(await bar({ competitie: 'eredivisie' }), await render({ competitie: 'eredivisie' }))).toBe(3)
+    expect(expectShortcuts(await bar({}), await render())).toBe(3)
+    expect(expectShortcuts(await bar({ competitie: 'eredivisie' }), await render({ competitie: 'eredivisie' }))).toBe(2)
   })
 })

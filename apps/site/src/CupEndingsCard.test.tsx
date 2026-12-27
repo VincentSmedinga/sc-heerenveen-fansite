@@ -24,12 +24,12 @@ const rowsOf = (html: string) =>
         .join(' '),
     )
 
-describe('the card Verlenging en strafschoppen', () => {
+describe('the card Beslissing', () => {
   it('has the heading of level 2 with its anchor, on the soft surface, and a table with a caption', () => {
     const html = card(endings)
 
-    expect(html).toMatch(/<section class="[^"]*hf-card-soft[^"]*" aria-labelledby="verlenging-en-strafschoppen"/)
-    expect(html).toMatch(/<h2[^>]* id="verlenging-en-strafschoppen"[^>]*>(?:<[^>]+>)*Verlenging en strafschoppen/)
+    expect(html).toMatch(/<section class="[^"]*hf-card-soft[^"]*" aria-labelledby="beslissing"/)
+    expect(html).toMatch(/<h2[^>]* id="beslissing"[^>]*>(?:<[^>]+>)*Beslissing/)
     expect(html).toContain('<caption class="hf-visually-hidden">Hoe de bekerwedstrijden van sc Heerenveen afliepen')
     expect(html).toMatch(/<th scope="col">Afloop<\/th>/)
   })

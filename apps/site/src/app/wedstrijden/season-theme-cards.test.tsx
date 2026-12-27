@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getAllMatches, getMatchData, getMatchSeasons, getSeasonFormations } from '#src/matches'
+import { getAllMatches, getMatchData, getMatchSeasons } from '#src/matches'
 import {
   AttendanceCard,
   CleanSheetsCard,
@@ -42,7 +42,6 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getAllMatches: vi.fn(),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
-  getSeasonFormations: vi.fn(),
 }))
 
 // The afternoon of Friday 23 October 2026 in the Netherlands.
@@ -101,8 +100,6 @@ beforeEach(() => {
   vi.mocked(getAllMatches).mockResolvedValue([])
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchSeasons).mockReset()
-  vi.mocked(getSeasonFormations).mockReset()
-  vi.mocked(getSeasonFormations).mockResolvedValue([])
   vi.mocked(getMatchData).mockResolvedValue(matchData)
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27'])
 })
@@ -1915,62 +1912,6 @@ describe('the streaks of a season that is over', () => {
 
     expect(card).toContain('De reeksen van sc Heerenveen in de Eredivisie in 2025/26')
     expect(card).not.toContain('dit seizoen')
-  })
-})
-
-describe('the card Formaties', () => {
-  const formation = (
-    name: string,
-    goalsFor: number,
-    goalsAgainst: number,
-    competition: 'Eredivisie' | 'KNVB Beker' = 'Eredivisie',
-  ) => ({
-    competition,
-    formation: name,
-    goalsAgainst,
-    goalsFor,
-    penaltiesAgainst: null,
-    penaltiesFor: null,
-  })
-  const formaties = async (searchParams = {}) => section(await render(searchParams), 'formaties')
-
-  it('is not on the page of a season without a finished report with a formation', async () => {
-    expect(await render()).not.toContain('Formaties')
-  })
-
-  it('is the last card of Rondom, a level 2 heading, when the season has formations', async () => {
-    vi.mocked(getSeasonFormations).mockResolvedValue([formation('4-3-3', 2, 0), formation('4-3-3', 0, 1)])
-
-    const html = await render()
-    const headings = [...html.matchAll(/<h([1-6])[^>]*?(?: id="([^"]+)")?>/g)].map(([, level, id]) => `${level} ${id}`)
-
-    expect(headings.slice(-2)).toEqual(['2 toeschouwers', '2 formaties'])
-    expect(html).toContain('<h2 class="hf-heading-2 hf-heading-anchored" id="formaties">')
-    expect(html).toContain('>1–0–1<')
-    expect(html).toContain('Van 2 van de 4 wedstrijden kennen we de formatie niet.')
-  })
-
-  it('follows the choice of competition, and is left out when the choice has no formation', async () => {
-    vi.mocked(getSeasonFormations).mockResolvedValue([
-      formation('4-3-3', 2, 0),
-      formation('4-2-3-1', 0, 1, 'KNVB Beker'),
-    ])
-
-    expect(await formaties(eredivisie)).toContain('>4-3-3<')
-    expect(await formaties(eredivisie)).not.toContain('>4-2-3-1<')
-    expect(await render({ competitie: 'beker' })).toContain('>4-2-3-1<')
-    vi.mocked(getSeasonFormations).mockResolvedValue([formation('4-3-3', 2, 0)])
-    expect(await render({ competitie: 'beker' })).not.toContain('id="formaties"')
-  })
-
-  it('leaves the card out, and the rest of the page in, when the formations can not be read', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    vi.mocked(getSeasonFormations).mockRejectedValue(new Error('down'))
-
-    const html = await render()
-
-    expect(html).not.toContain('Formaties')
-    expect(html).toContain('Toeschouwers')
   })
 })
 

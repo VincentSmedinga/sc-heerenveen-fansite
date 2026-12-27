@@ -1061,13 +1061,8 @@ await withEmptyDatabase((database) =>
       matchesHtml,
       /<a aria-current="page" class="hf-navigation-link" href="\/wedstrijden">Wedstrijden<\/a><div class="hf-navigation-bar">.*?<a class="hf-navigation-sublink" href="\/tegenstanders">Tegenstanders<\/a>/s,
     )
-    // The head coach comes from the seed the site runs at its start, not from anyone by hand:
-    // a card with the strong surface in the sidebar, after the table and the scores, with his
-    // name only.
-    assert.match(
-      matchesHtml,
-      /<h2[^>]*id="hoofdtrainer">.*?href="#hoofdtrainer">Hoofdtraine.*?<\/h2><ul role="list"><li><div class="hf-short-line hf-short-staff"><span class="hf-short-line-main"><span class="hf-player-name"><span class="hf-player-name-given">Robin<\/span> <span class="hf-player-name-surname">Veldman<\/span><\/span><\/span><\/div><\/li><\/ul><\/section>/s,
-    )
+    // The head coaches are on Verloop and Historie alone (#2704).
+    assert.doesNotMatch(matchesHtml, /hoofdtrainer/i)
     // The main menu is its own nav right after the header, and the bar with a link to each card
     // comes after it, outside the main; none on the home.
     assert.match(matchesHtml, /<\/header><nav aria-label="Hoofdmenu" class="hf-navigation hf-navigation-header">/)
@@ -1078,7 +1073,7 @@ await withEmptyDatabase((database) =>
     )
     assert.deepEqual(
       [...matchesHtml.matchAll(/class="hf-page-shortcuts-link" href="(#[^"]+)">/g)].map(([, href]) => href),
-      ['#programma', '#uitslagen', '#uitslagen-knvb-beker', '#uitslagen-play-offs', '#stand', '#hoofdtrainer'],
+      ['#programma', '#uitslagen', '#uitslagen-knvb-beker', '#uitslagen-play-offs', '#stand'],
     )
     // The card with our place per round moved to the theme page Verloop (#1816), and the card
     // with our place in every season is on Historie: none of them is left on this one.
@@ -1386,7 +1381,7 @@ await withEmptyDatabase((database) =>
         title: 'Doelpunten',
       },
       {
-        cards: ['toeschouwers', 'scheidsrechters-in-nederland', 'formaties'],
+        cards: ['toeschouwers', 'scheidsrechters-in-nederland'],
         figures: ['scheidsrechters', 'toeschouwers', 'het meest thuis'],
         theme: 'rondom',
         title: 'Rondom',
@@ -1463,8 +1458,8 @@ await withEmptyDatabase((database) =>
       goalsHtml,
       /id="(?:doelpuntenmakers|topscorers)"|Alle <span class="hf-icon-word">doelpuntenmaker<span class="hf-icon-tail">s/,
     )
-    // The made-up season has finished reports with a formation, so Rondom counts them (#1216).
-    assert.match(await (await fetch(`${origin}/wedstrijden/rondom`)).text(), /aria-labelledby="formaties"/)
+    // Formaties moved from Rondom to Speeltijd of Spelers (#2704).
+    assert.doesNotMatch(await (await fetch(`${origin}/wedstrijden/rondom`)).text(), /id="formaties"/)
     // Rondom of all seasons has the line of the average attendance per season with its table
     // (#1820), its sentences and the top of the referees, and no Formaties.
     const allAroundHtml = await (await fetch(`${origin}/wedstrijden/rondom/alle`)).text()
@@ -1683,12 +1678,12 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(cupHtml, /<select|aria-label="Welke wedstrijden"|Op deze pagina/)
     assert.deepEqual(
       [...cupHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
-      ['2 per-seizoen', '2 hoe-ver-we-kwamen', '2 uitgeschakeld-door', '2 verlenging-en-strafschoppen'],
+      ['2 per-seizoen', '2 hoe-ver-we-kwamen', '2 uitgeschakeld-door', '2 beslissing'],
     )
     assert.match(cupHtml, /aria-label="Meer over de beker"/)
     assert.deepEqual(
       [
-        ...(cupHtml.split('id="verlenging-en-strafschoppen"')[1] ?? '').matchAll(
+        ...(cupHtml.split('id="beslissing"')[1] ?? '').matchAll(
           /<tr><th scope="row">([^<]+)<\/th><td[^>]*>(\d+)<\/td><td[^>]*>(\d+)<\/td><td[^>]*>(\d+)<\/td><td[^>]*>(\d+)<\/td><\/tr>/g,
         ),
       ].map((row) => row.slice(1).join(' ')),
@@ -1865,7 +1860,7 @@ await withEmptyDatabase((database) =>
       'doelpuntenmakers',
       'sinds-1990-91',
       'bijzondere-doelpunten',
-      'alle-spelers',
+      'speeltijd-per-speler',
       'assists',
       'minuten',
       'negentig-minuten',
@@ -1908,31 +1903,9 @@ await withEmptyDatabase((database) =>
       /<dl class="hf-description-list hf-description-list-stacked hf-description-list-aligned">/,
     )
     assert.doesNotMatch(summaryCard, /\d{4}-\d{2}-\d{2}/)
-    // Under it stands the soft card Meer van, with one fact and one link for each theme page
-    // that has data of the season (#1891), before the small cards of the top of the season. It
-    // says it counts every match. The made-up season has goals and a whole squad, but a report
-    // of fewer than half of its matches, so there is no fact or link of Speeltijd (#1861).
-    const moreCard =
-      /<section class="hf-card hf-card-soft" aria-labelledby="meer-van-het-seizoen">.*?<\/section>/s.exec(
-        playersHtml,
-      )?.[0] ?? ''
-    assert.match(moreCard, /<h2[^>]*id="meer-van-het-seizoen">Meer van \d{4}\/\d{2}<\/h2>/)
-    assert.deepEqual(
-      [...moreCard.matchAll(/<a href="([^"]+)">([^<]*)<\/a>/g)].map(([, href, name]) => [
-        href,
-        name.replace(/\d{4}\/\d{2}$/, 'S'),
-      ]),
-      [
-        ['/spelers/doelpunten', 'Naar Doelpunten S'],
-        ['/spelers/selecties', 'Naar Selecties'],
-      ],
-    )
-    assert.match(
-      moreCard.replaceAll('<!-- -->', '').replaceAll(/<[^>]*>/g, ''),
-      /\d+ spelers? scoorde[n]?, .+ \d+ keer\..*(?:Dit seizoen|In \d{4}\/\d{2}): \d+ van \d+ spelers? buitenlands\..*Alle wedstrijden van het seizoen\./s,
-    )
-    assert.ok(playersHtml.indexOf('id="in-het-kort"') < playersHtml.indexOf('id="meer-van-het-seizoen"'))
-    assert.ok(playersHtml.indexOf('id="meer-van-het-seizoen"') < playersHtml.indexOf('id="kort-doelpuntenmakers"'))
+    // The card Meer van is gone (#2704).
+    assert.doesNotMatch(playersHtml, /Meer van/)
+    assert.ok(playersHtml.indexOf('id="in-het-kort"') < playersHtml.indexOf('id="kort-doelpuntenmakers"'))
     // Below it are the small cards of the top of the season: Doelpuntenmakers links to its
     // large card, and De nul gehouden lists its matches instead (#2002).
     assert.doesNotMatch(playersHtml, /cijfers-van-dit-seizoen/)
@@ -2195,11 +2168,11 @@ await withEmptyDatabase((database) =>
 
     // The theme page Speeltijd of Spelers (#1888), for a season with line-ups. The made-up
     // season has one match report that is klaar, so the heading is the only h1, the cards of
-    // the reports are there (Alle spelers white in the wide column; Minuten, Kaarten (#1893),
-    // Doelmannen (#1894), Negentig minuten, Starters and Finishers soft in the side column),
-    // the bar "Op deze pagina" links to them, and the season picker has no "Alle seizoenen".
-    // Assists, Betrokken bij doelpunten, Invallers die scoorden and the minutes per goal moved
-    // to Doelpunten (#2311), and left no anchor behind.
+    // the reports are there (Speeltijd per speler and Formaties white in the wide column;
+    // Minuten, Kaarten (#1893), Doelmannen (#1894), Negentig minuten, Starters and Finishers
+    // soft in the side column), the bar "Op deze pagina" links to them, and the season picker
+    // has no "Alle seizoenen". Assists, Betrokken bij doelpunten, Invallers die scoorden and
+    // the minutes per goal moved to Doelpunten (#2311), and left no anchor behind.
     const playingTimePage = await fetch(`${origin}/spelers/speeltijd`)
     const playingTimeHtml = await playingTimePage.text()
     assert.equal(playingTimePage.status, 200)
@@ -2210,11 +2183,20 @@ await withEmptyDatabase((database) =>
       [...playingTimeHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)]
         .map(([, id]) => id)
         .filter((id) => id !== 'cijfers-van-supporters'),
-      ['alle-spelers', 'minuten', 'doelmannen', 'kaarten', 'negentig-minuten', 'starters', 'finishers'],
+      [
+        'speeltijd-per-speler',
+        'formaties',
+        'minuten',
+        'doelmannen',
+        'kaarten',
+        'negentig-minuten',
+        'starters',
+        'finishers',
+      ],
     )
     assert.match(
       playingTimeHtml,
-      /style="grid-area:main" aria-label="Alle spelers die speelden en de cijfers van de fans"><section class="hf-card hf-card-shareable" aria-labelledby="alle-spelers">/,
+      /style="grid-area:main" aria-label="De speeltijd per speler, de formaties en de cijfers van de fans"><section class="hf-card hf-card-shareable" aria-labelledby="speeltijd-per-speler">/,
     )
     assert.match(
       playingTimeHtml,
@@ -2347,8 +2329,8 @@ await withEmptyDatabase((database) =>
     assert.match(allPlayersHtml, /<a [^>]*aria-current="page"[^>]*href="\/spelers\/speeltijd"[^>]*>Speeltijd<\/a>/)
     // The link back has the icon of a link inside it, so match on the text without the markup.
     assert.ok(
-      [...allPlayersHtml.matchAll(/<a [^>]*href="\/spelers\/speeltijd#alle-spelers"[^>]*>(.*?)<\/a>/gs)].some((link) =>
-        /^Speeltijd \d{4}\/\d{2}$/.test(link[1].replaceAll(/<[^>]*>/g, '')),
+      [...allPlayersHtml.matchAll(/<a [^>]*href="\/spelers\/speeltijd#speeltijd-per-speler"[^>]*>(.*?)<\/a>/gs)].some(
+        (link) => /^Speeltijd \d{4}\/\d{2}$/.test(link[1].replaceAll(/<[^>]*>/g, '')),
       ),
     )
     assert.match(allPlayersHtml, /<form [^>]*action="\/spelers\/speeltijd\/alle-spelers\/kies"/)
@@ -2404,9 +2386,9 @@ await withEmptyDatabase((database) =>
     // deze pagina", and the four key figures count over all seasons. The two cards are
     // Clubtopscorer per seizoen, white, which says it counts every match in its line of data
     // and links each season to Doelpunten of that season, and Meeste seizoenen in de selectie,
-    // soft, in the second column. Herkomst door de jaren (#1896) is across, above them: a
-    // chart, with its numbers as text above it and in a table behind a fold. Leeftijd van de
-    // selectie (#1897) is above Meeste seizoenen in de selectie, white, in the same way.
+    // soft, in the second column. Leeftijd van de selectie (#1897) is above Meeste seizoenen in
+    // de selectie, white: a chart, with its numbers as text above it and in a table behind a
+    // fold.
     const playerSquadsPage = await fetch(`${origin}/spelers/selecties`)
     const playerSquadsHtml = await playerSquadsPage.text()
     assert.equal(playerSquadsPage.status, 200)
@@ -2415,22 +2397,9 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(playerSquadsHtml, /Op deze pagina|class="hf-page-shortcuts-link"|<form|competitie=/)
     assert.deepEqual(
       [...playerSquadsHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
-      [
-        'herkomst-door-de-jaren',
-        'clubtopscorer-per-seizoen',
-        'leeftijd-van-de-selectie',
-        'meeste-seizoenen-in-de-selectie',
-      ],
+      ['clubtopscorer-per-seizoen', 'leeftijd-van-de-selectie', 'meeste-seizoenen-in-de-selectie'],
     )
-    // Herkomst door de jaren needs a player of a squad with a country, as the key figure of the
-    // countries does. The seed gives its countries to the players of the squad and not to their
-    // persons, so without that figure the card says it in one sentence.
-    assert.match(
-      playerSquadsHtml,
-      /<span class="hf-key-figure-label">landen?<\/span>/.test(playerSquadsHtml)
-        ? /style="grid-area:full"><section class="hf-card" aria-labelledby="herkomst-door-de-jaren">.*?<p>Het aandeel buitenlandse spelers in de selectie, per seizoen\. In \d{4}\/\d{2} was .*? buitenlands[,.].*?<div aria-hidden="true" class="hf-bar-chart".*?<summary>Per seizoen<\/summary>/s
-        : /style="grid-area:full"><section class="hf-card" aria-labelledby="herkomst-door-de-jaren">.*?<\/h2><p>We kennen het land van de spelers van de selectie nog niet\.<\/p><\/section>/s,
-    )
+    assert.doesNotMatch(playerSquadsHtml, /herkomst/i)
     assert.match(
       playerSquadsHtml,
       /style="grid-area:main" aria-label="De clubtopscorer van de laatste seizoenen"><section class="hf-card hf-card-shareable" aria-labelledby="clubtopscorer-per-seizoen">/,
@@ -2842,10 +2811,13 @@ await withEmptyDatabase((database) =>
     const html = await response.text()
 
     assert.equal(response.status, 200)
-    assert.match(html, /aria-labelledby="alle-spelers">.*aria-labelledby="basisspelers-per-positie">/s)
     assert.match(
       html,
-      /style="grid-area:main" aria-label="Alle spelers die speelden, de basisspelers per positie en de cijfers van de fans"/,
+      /aria-labelledby="speeltijd-per-speler">.*aria-labelledby="basisspelers-per-positie">.*aria-labelledby="formaties">/s,
+    )
+    assert.match(
+      html,
+      /style="grid-area:main" aria-label="De speeltijd per speler, de basisspelers per positie, de formaties en de cijfers van de fans"/,
     )
     assert.match(textOf(html), /2009\/10: 7 wedstrijden, 6 in de Eredivisie en 1 in de KNVB Beker\./)
     // The four key figures of the season, with "keer de nul gehouden" second, and the cards of
@@ -2859,8 +2831,9 @@ await withEmptyDatabase((database) =>
     assert.deepEqual(
       [...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
       [
-        'alle-spelers',
+        'speeltijd-per-speler',
         'basisspelers-per-positie',
+        'formaties',
         'minuten',
         'doelmannen',
         'kaarten',

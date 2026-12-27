@@ -296,7 +296,7 @@ test.describe('how the bar under the header of /wedstrijden behaves', () => {
 
     await page.evaluate(() => window.scrollTo({ behavior: 'instant', top: document.documentElement.scrollHeight }))
 
-    await expect(page.locator('.hf-page-shortcuts [aria-current]')).toHaveText('Hoofdtrainer')
+    await expect(page.locator('.hf-page-shortcuts [aria-current]')).toHaveText('Stand')
   })
 
   test('makes the link that is clicked the current one, and does not scroll the page from under the bar', async ({

@@ -7,7 +7,7 @@ import { cupEndingsCard } from './matchShortcuts'
 const columns = [tableColumns.played, tableColumns.won, tableColumns.drawn, tableColumns.lost] as const
 
 /**
- * The card "Verlenging en strafschoppen" of the theme page Beker (#2020): how our cup matches
+ * The card "Beslissing" of the theme page Beker (#2020): how our cup matches
  * ended, in 90 minutes, after extra time or after a shoot-out, with the matches played, won,
  * drawn and lost of each (see `cupEndingsOf`). The three rows are always there, also with 0,
  * because "never after a shoot-out" is an answer too. A sentence under the table says what the

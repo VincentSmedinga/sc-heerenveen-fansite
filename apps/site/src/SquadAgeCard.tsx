@@ -5,8 +5,18 @@ import { type CSSProperties } from 'react'
 import type { SubjectSeasonLink } from './season-subject'
 
 import { counted, DataLine, missingData } from './DataLine'
-import { axisLabelsOf } from './OriginBySeasonCard'
 import { ageScaleOf, ageText, type SquadAge, squadAgeSentenceOf, squadAgeStoryOf } from './squad-age'
+
+/**
+ * The numbers under a chart of the seasons: the first season, the last, and each season with
+ * which a decade starts, such as `2000/01`. All of them may drop out on a narrow chart.
+ */
+const axisLabelsOf = (seasons: readonly string[]) =>
+  seasons.flatMap((season, index) =>
+    index === 0 || index === seasons.length - 1 || season.slice(3, 4) === '0'
+      ? [{ at: index + 0.5, optional: true, text: season }]
+      : [],
+  )
 
 /** The sentence of the card when we know the full birth date of no player of a squad. */
 export const noBirthDates = 'We kennen de geboortedatum van de spelers van de selectie nog niet.'
