@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { render as renderPlain, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { render } from '../../test-dots'
 import { Match, type MatchProps } from './Match'
 
 const played: MatchProps = {
@@ -812,7 +813,7 @@ describe('Match', () => {
       '·',
     ])
     expect(container.querySelector('.hf-match-when')?.innerHTML).toContain(
-      'Eredivisie</span> <span aria-hidden="true">·</span> <span class="hf-match-part">Speelronde',
+      'Eredivisie</span><span class="hf-dot"> <span aria-hidden="true">·</span> </span><span class="hf-match-part">Speelronde',
     )
   })
 
@@ -821,7 +822,7 @@ describe('Match', () => {
 
     expect([...container.querySelectorAll('[aria-hidden="true"]')].map((dot) => dot.textContent)).toEqual(['–', '·'])
     expect(container.querySelector('.hf-match-where')?.innerHTML).toContain(
-      '</time></span> <span aria-hidden="true">·</span> <span class="hf-match-part">Voorbeeldpark',
+      '</time></span><span class="hf-dot"> <span aria-hidden="true">·</span> </span><span class="hf-match-part">Voorbeeldpark',
     )
   })
 
@@ -906,8 +907,8 @@ describe('the scorers', () => {
     )
   })
 
-  it('keeps the middle dot with the goal before it, so no line starts with one', () => {
-    const { container } = render(
+  it('puts a dot between two goals that goes with the line break, so no line begins or ends with one', () => {
+    const { container } = renderPlain(
       <Match
         {...played}
         goals={[
@@ -917,8 +918,8 @@ describe('the scorers', () => {
       />,
     )
 
-    // A non-breaking space before the dot, and the space where a line may break after it.
-    expect(container.querySelector('.hf-match-goals > [aria-hidden="true"]')?.textContent).toBe('\u00a0· ')
+    // The dot is drawn in a plain space, so there is no character that could stay behind.
+    expect(container.querySelector('.hf-match-goals > .hf-dot')?.textContent).toBe(' ')
   })
 
   it('writes e.d. and pen. after the name, as abbreviations with the full words', () => {

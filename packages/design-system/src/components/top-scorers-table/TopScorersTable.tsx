@@ -3,6 +3,7 @@ import { type ComponentPropsWithoutRef, Fragment, type ReactNode } from 'react'
 import { formatNumber } from '../../number'
 import { Bar, rankingSharesOf } from '../bar/Bar'
 import { classNames } from '../classNames'
+import { Dot } from '../dot-line/DotLine'
 import { List } from '../list/List'
 import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'
 import { JoinedNames } from '../player-name/JoinedNames'
@@ -210,9 +211,10 @@ const CameOn = ({ minute, stoppageMinutes = 0 }: NonNullable<TopScorersTableMatc
 /**
  * The second line of a match: the day, the competition and when the player came on if there
  * are any, and then the goals of the player, with a middle dot between them that a screen
- * reader doesn't get. A line only breaks after a dot: the day stays whole, so does "erin" with
- * its minute, and so does a goal with its minute, score and "str.". When nothing is known
- * about any of two or more goals, it says how many there were, with `noun`.
+ * reader doesn't get. A line only breaks between two parts, without a dot there: the day stays
+ * whole, so does "erin" with its minute, and so does a goal with its minute, score and "str.".
+ * When nothing is known about any of two or more goals, it says how many there were, with
+ * `noun`.
  */
 const MatchMeta = ({ match, noun }: { match: TopScorersTableMatch; noun: string }) => {
   const { cameOn, competition, date, dateText, goals, home } = match
@@ -231,15 +233,11 @@ const MatchMeta = ({ match, noun }: { match: TopScorersTableMatch; noun: string 
     <Text appearance="meta">
       {parts.map(({ className, content }, index) => (
         <Fragment key={index}>
+          {index > 0 ? <Dot /> : null}
           <span className={classNames('hf-top-scorers-part', className)}>
             {content}
-            {index < parts.length - 1 ? (
-              <>
-                <span aria-hidden="true">{'\u00a0·'}</span>
-                <span className="hf-visually-hidden">,</span>
-              </>
-            ) : null}
-          </span>{' '}
+            {index < parts.length - 1 ? <span className="hf-visually-hidden">,</span> : null}
+          </span>
         </Fragment>
       ))}
     </Text>

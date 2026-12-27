@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { findStoryMatch } from '#src/fans/stories'
 import { readStories } from '#src/stories-read'
+import { dots } from '#src/test-dots'
 import { withoutIcons } from '#src/without-icons'
 
 import MatchStoriesPage, { generateMetadata } from './page'
@@ -51,7 +52,7 @@ describe('the page with all stories at a match', () => {
 
     expect(html.match(/<blockquote/g)).toHaveLength(4)
     expect(html.indexOf('Verhaal 1.')).toBeLessThan(html.indexOf('Verhaal 4.'))
-    expect(html).toContain('Testfan 1 · 20 december 2026')
+    expect(html).toContain(dots('Testfan 1 · 20 december 2026'))
     expect(html).toContain('sc Heerenveen – FC Twente 2–1, 19 december 2026')
     expect(html).toContain('href="/wedstrijden/2026-27/2026-12-19-fc-twente"')
     expect(html).toContain('href="/fans/fan-e-tribune/wedstrijden/2026-27/2026-12-19-fc-twente"')

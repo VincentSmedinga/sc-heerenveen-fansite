@@ -3,6 +3,7 @@ import {
   Card,
   DescriptionList,
   Disclosure,
+  DotLine,
   Heading,
   Link,
   List,
@@ -54,7 +55,7 @@ const countWords: Record<CompetitionChoice, string> = {
  * behind it. A line under the table says which matches count; a shoot-out does not exist in
  * the league, so that line names it for the other choices only. When a win of the card came
  * after a shoot-out, a line after it gives the words of "n.s.". Without two wins in a row
- * there are only the two lines, and without a run either there is no card.
+ * there are only the two runs, and without a run either there is no card.
  */
 export function RecordStreaksCard({
   choice,
@@ -104,31 +105,33 @@ export function RecordStreaksCard({
       <Heading anchor id={recordStreaksCard.id} level={2}>
         {recordStreaksCard.name}
       </Heading>
-      {runs.length === 0 ? null : (
-        <DescriptionList stacked>
-          {runs.map(({ name, streak }) => (
-            <DescriptionList.Item key={name} term={name}>
-              <Text>
-                {`${streak.length} ${streak.length === 1 ? 'wedstrijd' : 'wedstrijden'}, `}
-                {seasonLink(streak.seasons.from)}
-                {streak.seasons.from !== streak.seasons.to && (
-                  <>
-                    {' tot '}
-                    {seasonLink(streak.seasons.to)}
-                  </>
-                )}
-              </Text>
-            </DescriptionList.Item>
-          ))}
-        </DescriptionList>
-      )}
+      <DescriptionList stacked>
+        {runs.map(({ name, streak }) => (
+          <DescriptionList.Item key={name} term={name}>
+            <Text>
+              {`${streak.length} ${streak.length === 1 ? 'wedstrijd' : 'wedstrijden'}, `}
+              {seasonLink(streak.seasons.from)}
+              {streak.seasons.from !== streak.seasons.to && (
+                <>
+                  {' tot '}
+                  {seasonLink(streak.seasons.to)}
+                </>
+              )}
+            </Text>
+          </DescriptionList.Item>
+        ))}
+        {streaks.length === 0 ? null : (
+          <DescriptionList.Item term="Langste reeksen zeges">
+            <StreakTable
+              caption={`De langste reeksen zeges van sc Heerenveen sinds ${since}, ${captionWords[choice]}`}
+              columns={['Zeges op rij', 'Wanneer']}
+              rows={streaks.map((streak) => rowOf(streak, matchPages, now))}
+            />
+          </DescriptionList.Item>
+        )}
+      </DescriptionList>
       {streaks.length === 0 ? null : (
         <>
-          <StreakTable
-            caption={`De langste reeksen zeges van sc Heerenveen sinds ${since}, ${captionWords[choice]}`}
-            columns={['Zeges op rij', 'Wanneer']}
-            rows={streaks.map((streak) => rowOf(streak, matchPages, now))}
-          />
           <Text appearance="meta">
             {choice === 'league' ? countWords[choice] : `${countWords[choice]} Een zege na strafschoppen telt mee.`}
           </Text>
@@ -154,8 +157,14 @@ function MatchLine({ href, match, now }: { href: string | undefined; match: AllM
     <>
       <ShortMatch {...shortMatchProps(match)} href={href} />
       <Text appearance="meta">
-        <Time dateTime={dateTime}>{time}</Time>
-        {` · ${match.competition}, ${lowerFirst(match.round)}`}
+        <DotLine
+          parts={[
+            <Time dateTime={dateTime} key="day">
+              {time}
+            </Time>,
+            `${match.competition}, ${lowerFirst(match.round)}`,
+          ]}
+        />
       </Text>
     </>
   )

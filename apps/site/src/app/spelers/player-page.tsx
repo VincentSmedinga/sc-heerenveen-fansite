@@ -2,9 +2,19 @@ import type { PublicSeasonWikipediaPage } from '@fansite/db/queries'
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
-import { AiLabel, CountryName, Heading, KeyFigures, Link, Page, PlayerName, Text } from '@fansite/design-system'
+import {
+  AiLabel,
+  CountryName,
+  DotLine,
+  Heading,
+  KeyFigures,
+  Link,
+  Page,
+  PlayerName,
+  Text,
+} from '@fansite/design-system'
 import { notFound, permanentRedirect } from 'next/navigation'
-import { Fragment, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 
 import type { ReportAddresses } from '#src/report-data'
 
@@ -536,12 +546,7 @@ function lineName(line: PlayerPage['line']) {
 function PlayerFacts({ className, parts }: { className?: string | undefined; parts: ReactNode[] }) {
   return parts.length === 0 ? null : (
     <Text className={className}>
-      {parts.map((part, index) => (
-        <Fragment key={index}>
-          {index > 0 && ' · '}
-          {part}
-        </Fragment>
-      ))}
+      <DotLine parts={parts} />
     </Text>
   )
 }

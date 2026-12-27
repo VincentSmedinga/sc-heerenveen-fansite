@@ -1,6 +1,7 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 
 import { classNames } from '../classNames'
+import { dotted } from '../dot-line/DotLine'
 import { Text } from '../text/Text'
 
 export type PickListGroup = {
@@ -108,7 +109,7 @@ export const PickList = ({ className, groups, ...props }: PickListProps) => (
                         {option.reason}
                       </span>
                     ) : option.line ? (
-                      <span className="hf-meta hf-pick-list-line">{option.line}</span>
+                      <span className="hf-meta hf-pick-list-line">{dotted(option.line)}</span>
                     ) : null}
                   </span>
                 </label>

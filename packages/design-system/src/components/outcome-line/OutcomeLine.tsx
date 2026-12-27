@@ -1,6 +1,7 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
 import { classNames } from '../classNames'
+import { dotted } from '../dot-line/DotLine'
 import { SplitBar } from '../split-bar/SplitBar'
 
 export type OutcomeLineProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
@@ -25,6 +26,6 @@ export const OutcomeLine = ({ children, className, draws, losses, wins, ...props
         { count: losses, tone: 'negative' },
       ]}
     />
-    <span>{children}</span>
+    <span>{dotted(children)}</span>
   </div>
 )

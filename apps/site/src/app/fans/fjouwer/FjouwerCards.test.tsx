@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from 'vitest'
 import type { FjouwerMatch } from '#src/fans/fjouwer'
 import type { FormPlayer } from '#src/fans/fjouwer-form'
 
+import { dots } from '#src/test-dots'
+
 import { type FjouwerChoice, JouwVierCard, NoMatchCard } from './FjouwerCards'
 
 vi.mock('./actions', () => ({ saveFjouwerAction: vi.fn() }))
@@ -105,7 +107,7 @@ describe('the card Jouw vier', () => {
     expect(html.indexOf('Verdedigers')).toBeLessThan(html.indexOf('Middenvelders'))
     expect(html.indexOf('Middenvelders')).toBeLessThan(html.indexOf('Aanvallers'))
     expect(html).toContain('0 van 2')
-    expect(html).toContain('31 punten · nog 3 keer')
+    expect(html).toContain(dots('31 punten · nog 3 keer'))
     expect(html).toContain('Al 10 keer gekozen')
     expect(html).toMatch(/<input[^>]*disabled[^>]*value="3"/)
     expect(html).toContain(

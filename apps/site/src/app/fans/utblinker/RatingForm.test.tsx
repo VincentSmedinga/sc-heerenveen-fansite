@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { type ChosenGrade, errorMessage, halfAloneMessage, type RatingPlayer, type RatingState } from '#src/fans/rating'
+import { dots } from '#src/test-dots'
 
 import { RatingForm } from './RatingForm'
 
@@ -53,9 +54,9 @@ describe('the form of the grades', () => {
     expect(html.indexOf('Luca Oyen')).toBeLessThan(html.indexOf('Pim Spits'))
     expect(html).toContain('<legend>Luca Oyen</legend>')
     expect(html).toContain('aria-label="Cijfer voor Luca Oyen"')
-    expect(html).toContain('Keeper · 90 min')
-    expect(html).toContain('Aanvaller · 75 min · doelpunt')
-    expect(html).toContain('Verdediger · 30 min · assist')
+    expect(html).toContain(dots('Keeper · 90 min'))
+    expect(html).toContain(dots('Aanvaller · 75 min · doelpunt'))
+    expect(html).toContain(dots('Verdediger · 30 min · assist'))
   })
 
   it('has no grade chosen at first, and does not make the browser stop the form', () => {

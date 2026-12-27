@@ -40,9 +40,10 @@ describe('the card Mijlpalen', () => {
     expect(html).toContain(
       '<dd><span class="hf-short-match"><a class="hf-short-match-link" href="/wedstrijden/1998-99/wedstrijd-1">Testclub uit ',
     )
-    // The day follows the match, after a dot that stays with it, and doesn't break (#2722).
-    expect(html).toMatch(/<\/span>\u00a0<span[^>]*aria-hidden="true"[^>]*>·<\/span>/u)
-    expect(html).toMatch(/,<\/span> <time [^>]*style="white-space:nowrap">22 aug 1998<\/time><\/dd>/u)
+    // The day follows the match, after a dot, and doesn't break (#2722).
+    expect(html).toMatch(
+      /,<\/span> <span aria-hidden="true">·<\/span> <time [^>]*style="white-space:nowrap">22 aug 1998<\/time><\/dd>/u,
+    )
     expect(html).toContain('<dd>Nooit in de basis</dd>')
     expect(html.indexOf('</dl>')).toBeLessThan(html.indexOf('Zijn laatste wedstrijd weten we niet'))
   })

@@ -106,7 +106,9 @@ describe('CoachResultsCard', () => {
       />,
     )
 
-    expect(html).toContain('<span class="hf-meta hf-data-table-secondary">interim \u00b7 2015 \u2013 2016</span>')
+    expect(html).toContain(
+      '<span class="hf-meta hf-data-table-secondary">interim<span class="hf-visually-hidden">,</span> <span aria-hidden="true">·</span> 2015 \u2013 2016</span>',
+    )
     expect(html).toContain('in de Eredivisie')
   })
 

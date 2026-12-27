@@ -15,6 +15,7 @@ import { seasonOf } from '@fansite/db/season'
 
 import type { ImportOptions } from './import-feeds.ts'
 
+import { askingOnce } from './asking-once.ts'
 import { connect } from './connect.ts'
 import { createFetcher, type Fetcher } from './fetcher.ts'
 import { fillFromSeasonProgramme } from './fill-from-season-programme.ts'
@@ -153,7 +154,7 @@ export async function runSeasonImport(
 
   try {
     const run = await withLock(pool, lockNameFor(databaseUrl, 'import'), 0, async () => {
-      const fetcher = makeFetcher(robotsStoreFor(db, clock))
+      const fetcher = askingOnce(makeFetcher(robotsStoreFor(db, clock)))
 
       // As in the hourly import: the clubs are right before the season is read.
       for (const line of await repairKnownClubs(db, fetcher, origin, clock)) {
@@ -236,15 +237,16 @@ export async function runSeasonsImport(
 
     for (const season of parsed.seasons) {
       const run = await withLock(pool, lockNameFor(databaseUrl, 'import'), 0, async () => {
-        const lines = await repairKnownClubs(db, fetcher, origin, clock)
+        const once = askingOnce(fetcher)
+        const lines = await repairKnownClubs(db, once, origin, clock)
 
-        const report = await importPastSeason(db, fetcher, season, { clock, englishOrigin, origin }).catch(
+        const report = await importPastSeason(db, once, season, { clock, englishOrigin, origin }).catch(
           (error: unknown) => ({ kind: 'error', message: describeError(error), season }) as const,
         )
 
         return {
-          fill: await fillResults(db, fetcher, season, { englishOrigin, origin }),
-          groups: await readGroupStages(db, fetcher, season, origin, clock),
+          fill: await fillResults(db, once, season, { englishOrigin, origin }),
+          groups: await readGroupStages(db, once, season, origin, clock),
           lines,
           report,
         }

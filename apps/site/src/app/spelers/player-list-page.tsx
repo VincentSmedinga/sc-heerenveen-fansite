@@ -8,6 +8,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 
 import {
   type CompetitionChoice,
+  competitionMembers,
   competitionParam,
   competitionQuery,
   leagueLabel,
@@ -36,7 +37,7 @@ import {
   listKinds,
 } from '#src/player-lists'
 import { loadPlayerPage, playerAddress } from '#src/player-page'
-import { loadPlayerSeasonFacts, type PlayerSeasonFacts } from '#src/player-seasons'
+import { loadPlayerSeasonFacts, type PlayerSeasonFacts, playerSeasonsOf } from '#src/player-seasons'
 import { PlayerEventLine, PlayerGoalLine } from '#src/PlayerGoalLine'
 import { PlayerMatchSeasons, seasonArea } from '#src/PlayerMatchSeasons'
 import { playerSeasonsCardId } from '#src/PlayerSeasonsCard'
@@ -222,6 +223,10 @@ export async function PlayerListPageView({
   const options = listCompetitionOptions(facts, kind)
   const chosen = options.includes(asked) ? asked : 'all'
   const { cards, seasons } = list.read(facts, chosen)
+  // The matches of each season, counted as "Per seizoen" on his page counts them.
+  const played = new Map(
+    playerSeasonsOf(facts, competitionMembers(chosen)).map((season) => [season.season, season.played]),
+  )
   const addresses = await readMatchAddresses(seasons.filter(({ matches }) => matches.length > 0).map((s) => s.season))
   // The seasons of which the list shows a card of a season page, for the credit (#2729).
   const shown = new Set(seasons.filter(({ matches }) => matches.length > 0).map(({ season }) => season))
@@ -293,6 +298,7 @@ export async function PlayerListPageView({
         missing: list.missing,
         name: `${list.listName} ${page.name}`,
         nothing: list.missing,
+        played: (season) => played.get(season),
         seasonLink,
         withoutReport: ({ competition, round, season }) =>
           addresses.get(season)?.withoutReport?.has(`${competition}|${round}`) === true,

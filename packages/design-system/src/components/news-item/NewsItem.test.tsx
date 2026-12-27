@@ -1,6 +1,7 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { render } from '../../test-dots'
 import { NewsItem } from './NewsItem'
 
 const props = {
@@ -156,8 +157,16 @@ describe('NewsItem', () => {
     const { container } = render(<NewsItem {...props} paywalled />)
     const meta = container.querySelector('p')
     const visibleToAssistiveTechnology = [...(meta?.childNodes ?? [])]
-      .filter((node) => !(node instanceof Element && node.getAttribute('aria-hidden') === 'true'))
-      .map((node) => node.textContent)
+      .map((node) => {
+        const copy = node.cloneNode(true)
+
+        if (copy instanceof Element) {
+          copy.querySelectorAll('[aria-hidden="true"]').forEach((hidden) => hidden.remove())
+          if (copy.getAttribute('aria-hidden') === 'true') return ''
+        }
+
+        return copy.textContent
+      })
       .join('')
 
     // The browser collapses a run of spaces into one.
@@ -217,11 +226,15 @@ describe('NewsItem', () => {
       'DIV',
       'A',
       'P',
+      // Each part of the line is a box, and between two stands the space that draws the dot.
+      'SPAN',
       'SPAN',
       'svg',
       'path',
       'path',
       'path',
+      'SPAN',
+      'SPAN',
       'SPAN',
       'SPAN',
     ])
@@ -306,7 +319,7 @@ describe('NewsItem without the name of the source', () => {
     const meta = container.querySelector('.hf-news-item-meta')
     const visible = [...(meta?.children ?? [])].filter((child) => !child.classList.contains('hf-visually-hidden'))
 
-    expect(visible.map((child) => child.textContent)).toEqual(['voor abonnees', '·', '49 min'])
+    expect(visible.map((child) => child.textContent)).toEqual(['voor abonnees', ' · ', '49 min'])
     expect(meta?.textContent).toBe('Testkrant voor abonnees · 49 min')
   })
 })

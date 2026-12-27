@@ -1,6 +1,7 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { render } from '../../test-dots'
 import { PredictionCrowd } from './PredictionCrowd'
 
 describe('PredictionCrowd', () => {
@@ -21,7 +22,7 @@ describe('PredictionCrowd', () => {
     )
 
     expect(container.querySelector('.hf-split-bar')).not.toBeNull()
-    expect(screen.getByText('Winst 33 · Gelijk 13 · Verlies 8')).toBeTruthy()
+    expect(container.querySelectorAll('p')[1]?.textContent).toBe('Winst 33 · Gelijk 13 · Verlies 8')
   })
 
   it('marks the outcome and the score that were played in words', () => {
@@ -38,7 +39,7 @@ describe('PredictionCrowd', () => {
       </PredictionCrowd>,
     )
 
-    expect(screen.getByText('Winst 33 (uitslag) · Gelijk 13 · Verlies 8')).toBeTruthy()
+    expect(document.querySelectorAll('p')[1]?.textContent).toBe('Winst 33 (uitslag) · Gelijk 13 · Verlies 8')
 
     const rows = within(screen.getByRole('list', { name: /Meest voorspelde eindstanden/ })).getAllByRole('listitem')
 

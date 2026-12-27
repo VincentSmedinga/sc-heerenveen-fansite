@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { render } from '../../test-dots'
 import { OutcomeLine } from './OutcomeLine'
 
 describe('OutcomeLine', () => {
@@ -11,7 +11,9 @@ describe('OutcomeLine', () => {
       </OutcomeLine>,
     )
 
-    expect(screen.getByText('9 gewonnen · 15 gelijk · 52 verloren')).toBeTruthy()
+    expect(container.querySelector('.hf-outcome-line > span:last-child')?.textContent).toBe(
+      '9 gewonnen · 15 gelijk · 52 verloren',
+    )
     expect(container.querySelector('.hf-split-bar')?.getAttribute('aria-hidden')).toBe('true')
   })
 })

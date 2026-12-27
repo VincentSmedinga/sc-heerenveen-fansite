@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
+import { render } from '../../test-dots'
 import { tableColumns } from '../table-columns'
 import { DataTable, type DataTableProps } from './DataTable'
 
@@ -524,6 +525,23 @@ describe('DataTable with text', () => {
     expect(first?.querySelector('.hf-data-table-secondary')?.textContent).toBe('zondag 1 november 2026')
     expect(within(second as HTMLElement).queryByRole('link')).toBeNull()
     expect(second?.querySelector('.hf-data-table-secondary')).toBeNull()
+  })
+
+  it('draws the dot in a second line of two parts, and says a comma', () => {
+    const { container } = render(
+      <DataTable
+        caption="Trainers"
+        columns={['Trainer', 'Wedstrijden']}
+        rows={[{ cells: [3], header: 'Robin Veldman', secondary: 'interim · 2025 – nu' }]}
+      />,
+    )
+    const line = container.querySelector('.hf-data-table-secondary')!
+
+    expect([...line.querySelectorAll('.hf-dot-part')].map((part) => part.textContent)).toEqual([
+      'interim,',
+      '2025 – nu',
+    ])
+    expect(line.querySelectorAll('.hf-dot')).toHaveLength(1)
   })
 
   it('shows `display` and a second line in the row header of a table of numbers, and keeps the header as the key', () => {
@@ -1144,7 +1162,8 @@ describe('a footnote in a table with text', () => {
     )
 
     expect(document.querySelector('tbody tr:nth-child(2) th .hf-data-table-folded')?.innerHTML).toBe(
-      'Twee · 1<span aria-hidden="true">*</span><span class="hf-visually-hidden">, Niet alles bekend</span>',
+      '<span class="hf-dot-part">Twee</span><span class="hf-dot"> <span aria-hidden="true">·</span> </span>' +
+        '<span class="hf-dot-part">1<span aria-hidden="true">*</span><span class="hf-visually-hidden">, Niet alles bekend</span></span>',
     )
     expect(document.querySelector('.hf-table-footnote')?.textContent).toBe('* Niet alles bekend')
   })

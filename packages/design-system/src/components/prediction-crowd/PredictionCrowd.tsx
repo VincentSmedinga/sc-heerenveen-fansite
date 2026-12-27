@@ -1,5 +1,6 @@
 import { formatNumber } from '../../number'
 import { BarList } from '../bar-list/BarList'
+import { DotLine } from '../dot-line/DotLine'
 import { Heading, type HeadingLevel } from '../heading/Heading'
 import { type KeyFigure, KeyFigures } from '../key-figures/KeyFigures'
 import { SplitBar } from '../split-bar/SplitBar'
@@ -51,14 +52,12 @@ const outcomeWords = { draw: 'Gelijk', loss: 'Verlies', win: 'Winst' } as const
 export const PredictionCrowd = ({ children, figures, headingLevel = 3, outcomes, scores }: PredictionCrowdProps) => {
   const legend =
     outcomes === undefined
-      ? undefined
-      : (['win', 'draw', 'loss'] as const)
-          .map((key) => {
-            const count = { draw: outcomes.draws, loss: outcomes.losses, win: outcomes.wins }[key]
+      ? []
+      : (['win', 'draw', 'loss'] as const).map((key) => {
+          const count = { draw: outcomes.draws, loss: outcomes.losses, win: outcomes.wins }[key]
 
-            return `${outcomeWords[key]} ${formatNumber(count)}${outcomes.actual === key ? ' (uitslag)' : ''}`
-          })
-          .join(' · ')
+          return `${outcomeWords[key]} ${formatNumber(count)}${outcomes.actual === key ? ' (uitslag)' : ''}`
+        })
 
   return (
     <>
@@ -73,7 +72,9 @@ export const PredictionCrowd = ({ children, figures, headingLevel = 3, outcomes,
               { count: outcomes.losses, tone: 'negative' },
             ]}
           />
-          <Text>{legend}</Text>
+          <Text>
+            <DotLine parts={legend} />
+          </Text>
         </>
       )}
       {scores === undefined || scores.length === 0 ? null : (

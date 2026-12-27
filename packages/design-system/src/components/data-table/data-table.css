@@ -72,6 +72,7 @@
    * Where a table has to fit, a name breaks anywhere when it has to: in the small tables of a
    * DataTable.Group, which have no block that scrolls. Columns that wait behind the button
    * "Toon meer" do the same (see below).
+   * Large text in a narrow block is the exception: see "Large text" further down.
    */
   .hf-data-table-group .hf-data-table :is(tbody th, thead th:first-child) {
     hyphens: auto;
@@ -737,25 +738,29 @@
        * With columns behind the button the table fits its block, so it never scrolls: a name
        * breaks anywhere when it has to. Not in the image of a card (see the top of this file),
        * and not in a table that hides no column, such as the two of Hoe de wedstrijden
-       * verlopen, which scrolls and keeps its words whole (#2721).
+       * verlopen, which scrolls and keeps its words whole (#2721). Nor in a block of less than
+       * 14em, such as a phone with large text: there a word stays whole and the table scrolls
+       * (see "large text" further down, #2754).
        */
-      .hf-data-table-more[data-ready]:not([data-open], .hf-card-share-copy *):has(
-          th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest)
-        )
-        .hf-data-table
-        :is(tbody th, thead th:first-child) {
-        hyphens: auto;
-        max-inline-size: none;
-        overflow-wrap: anywhere;
-      }
+      @container hf-table (inline-size >= 14em) {
+        .hf-data-table-more[data-ready]:not([data-open], .hf-card-share-copy *):has(
+            th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest)
+          )
+          .hf-data-table
+          :is(tbody th, thead th:first-child) {
+          hyphens: auto;
+          max-inline-size: none;
+          overflow-wrap: anywhere;
+        }
 
-      .hf-data-table-more[data-ready]:not([data-open], .hf-card-share-copy *):has(
-          th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest)
-        )
-        .hf-bar-table
-        :is(tbody th, thead th:first-child) {
-        max-inline-size: none;
-        overflow-wrap: anywhere;
+        .hf-data-table-more[data-ready]:not([data-open], .hf-card-share-copy *):has(
+            th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest)
+          )
+          .hf-bar-table
+          :is(tbody th, thead th:first-child) {
+          max-inline-size: none;
+          overflow-wrap: anywhere;
+        }
       }
     }
 
@@ -914,23 +919,25 @@
         display: none;
       }
 
-      .hf-data-table-more:not([data-ready]):has(
-          th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest)
-        )
-        .hf-data-table
-        :is(tbody th, thead th:first-child) {
-        hyphens: auto;
-        max-inline-size: none;
-        overflow-wrap: anywhere;
-      }
+      @container hf-table (inline-size >= 14em) {
+        .hf-data-table-more:not([data-ready]):has(
+            th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest)
+          )
+          .hf-data-table
+          :is(tbody th, thead th:first-child) {
+          hyphens: auto;
+          max-inline-size: none;
+          overflow-wrap: anywhere;
+        }
 
-      .hf-data-table-more:not([data-ready]):has(
-          th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest)
-        )
-        .hf-bar-table
-        :is(tbody th, thead th:first-child) {
-        max-inline-size: none;
-        overflow-wrap: anywhere;
+        .hf-data-table-more:not([data-ready]):has(
+            th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest)
+          )
+          .hf-bar-table
+          :is(tbody th, thead th:first-child) {
+          max-inline-size: none;
+          overflow-wrap: anywhere;
+        }
       }
     }
 
@@ -1014,6 +1021,28 @@
   @container hf-table (inline-size < 17rem) {
     .hf-data-table:has(tbody .hf-data-table-word) :is(th, td) {
       padding-inline: var(--hf-space-xs);
+    }
+  }
+}
+
+@layer hf.components {
+  /*
+   * Large text in a narrow block, such as letters of 200% on a phone (#2754): a word in the
+   * first column, in a name or a header, is not broken in the middle. It breaks at a space, a
+   * hyphen or with a hyphen of its own, the column is at least that wide, and a table that does
+   * not fit scrolls in its own block. The name of a player without a flag has no largest width,
+   * so it stays whole also when it is wider than the block. Another word that is wider than the
+   * block, such as an address, still breaks. The limit is that of `stickyColumns` below, in em,
+   * so normal letters on a phone don't count. The small tables of a DataTable.Group have no
+   * block that scrolls, so they are not in this rule.
+   */
+  @container hf-table (inline-size < 14em) {
+    .hf-table-scroll > :is(.hf-data-table, .hf-bar-table) :is(tbody th, thead th:first-child) {
+      overflow-wrap: break-word;
+    }
+
+    .hf-table-scroll > :is(.hf-data-table, .hf-bar-table) tbody th:has(.hf-player-name):not(:has(.hf-flag)) {
+      max-inline-size: none;
     }
   }
 }

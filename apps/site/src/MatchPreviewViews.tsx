@@ -7,6 +7,7 @@ import {
   DataTable,
   type DataTableRow,
   DescriptionList,
+  dotted,
   Heading,
   List,
   MarkRow,
@@ -120,7 +121,9 @@ export function PreviewFormCard({ forms }: { forms: readonly ClubForm[] }): null
           <List.Item key={form.club}>
             <MarkRow marks={form.marks.map((result) => markOf[result])} title={form.club} />
             <Text appearance="meta">
-              {`${form.points} ${form.points === 1 ? 'punt' : 'punten'} · doelpunten ${form.goalsFor}–${form.goalsAgainst}`}
+              {dotted(
+                `${form.points} ${form.points === 1 ? 'punt' : 'punten'} · doelpunten ${form.goalsFor}–${form.goalsAgainst}`,
+              )}
             </Text>
           </List.Item>
         ))}
@@ -230,7 +233,9 @@ export function PreviewHeadToHeadCard({
         ]}
       />
       <Text>
-        {`${tally.won} gewonnen · ${tally.drawn} gelijk · ${tally.lost} verloren · doelpunten ${tally.goalsFor}–${tally.goalsAgainst}`}
+        {dotted(
+          `${tally.won} gewonnen · ${tally.drawn} gelijk · ${tally.lost} verloren · doelpunten ${tally.goalsFor}–${tally.goalsAgainst}`,
+        )}
       </Text>
       {/* Oldest first, like Vorm; the list below is newest first. */}
       <MarkRow

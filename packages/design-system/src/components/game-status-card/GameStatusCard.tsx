@@ -3,6 +3,7 @@ import type { ComponentPropsWithoutRef } from 'react'
 import { CardLink } from '../card-link/CardLink'
 import { Card, type CardGame } from '../card/Card'
 import { classNames } from '../classNames'
+import { Dot } from '../dot-line/DotLine'
 import { Heading } from '../heading/Heading'
 import { Tag, type TagProps } from '../tag/Tag'
 import { Text } from '../text/Text'
@@ -66,7 +67,12 @@ export function GameStatusCard({
       {lastRound === undefined ? null : (
         <Text appearance="meta">
           Vorige ronde <Tag tone="highlight">{lastRound.points}</Tag>
-          {lastRound.place === undefined ? null : ` · ${lastRound.place}`}
+          {lastRound.place === undefined ? null : (
+            <>
+              <Dot />
+              <span className="hf-dot-part">{lastRound.place}</span>
+            </>
+          )}
         </Text>
       )}
       <Card.Strip>

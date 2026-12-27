@@ -380,7 +380,7 @@ describe('the cards Records van spelers, Meerdere doelpunten and Strafschopnemer
     const card = cardOf(await render(), 'meerdere-doelpunten')
 
     // The name stands first, without a day above it (`cardOf` makes spaces of the fixed ones).
-    expect(card).toMatch(/Meerdere doelpunten Speler A Oud Resultaat .*· , 20 sep 2026/)
+    expect(card).toMatch(/Meerdere doelpunten Speler A Oud Resultaat .*, · 20 sep 2026/)
   })
 
   it('opens each penalty taker to the matches with a penalty, without a link to all goals (#2722)', async () => {
@@ -524,7 +524,7 @@ describe('the cards Records van spelers, Meerdere doelpunten and Strafschopnemer
     const words = panel.replaceAll(/<[^>]+>|<!-- -->/g, '')
 
     // What is seen and what is heard stand next to each other in the HTML.
-    expect(words).toContain('20 sep 2026\u00a0·, 12’ 1–0Minuut 12, stand 1 tegen 0, voor')
+    expect(words).toContain('20 sep 2026, · 12’ 1–0Minuut 12, stand 1 tegen 0, voor')
     expect(words).toContain('67’ 2–0 str.Minuut 67, stand 2 tegen 0, voor, strafschop')
     expect(panel).toContain('str. strafschop')
     // Without a script the panel stays closed and the row has no button.

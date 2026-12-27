@@ -1,4 +1,4 @@
-import { Card, CardLink, Heading, Link, List, StatisticsCard, StoryQuote, Text } from '@fansite/design-system'
+import { Card, CardLink, DotLine, Heading, Link, List, StatisticsCard, StoryQuote, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
 import type { LatestStory, OwnStory } from '#src/fans/stories'
@@ -145,11 +145,7 @@ export function WriteCard({ matchPath, playersPath }: { matchPath: string | unde
 
 /** The line under a story: who wrote it, what it is about and the day. */
 function Source({ name, subject, submittedAt }: { name: string; subject: StorySubject; submittedAt: Date }) {
-  return (
-    <>
-      {name} · <SubjectLink subject={subject} /> · {storyDay(submittedAt)}
-    </>
-  )
+  return <DotLine parts={[name, <SubjectLink key="subject" subject={subject} />, storyDay(submittedAt)]} />
 }
 
 /** The subject of a story as a link to the page of the match or the player, when it has one. */

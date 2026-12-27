@@ -9,3 +9,6 @@ vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof NextNavigation>()),
   useRouter: () => ({ push: () => undefined }),
 }))
+
+// The middle dot is drawn by CSS; see test-dots.
+vi.mock('../../../packages/design-system/src/components/dot-line/DotLine', () => import('./test-dots'))

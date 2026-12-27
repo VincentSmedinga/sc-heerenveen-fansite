@@ -1,6 +1,9 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
+import { Fragment } from 'react'
+
 import { classNames } from '../classNames'
+import { DotLine } from '../dot-line/DotLine'
 import { Tag } from '../tag/Tag'
 
 /** How well a part of a prediction did, from the best to the worst. */
@@ -104,7 +107,16 @@ export function PredictionOutcomes({ className, items, ...props }: PredictionOut
               >
                 <span className="hf-prediction-outcomes-label">{part.label}</span>
                 <span className="hf-prediction-outcomes-scores">
-                  jij <strong>{part.guess}</strong> · uitslag <strong>{part.result}</strong>
+                  <DotLine
+                    parts={[
+                      <Fragment key="guess">
+                        jij <strong>{part.guess}</strong>
+                      </Fragment>,
+                      <Fragment key="result">
+                        uitslag <strong>{part.result}</strong>
+                      </Fragment>,
+                    ]}
+                  />
                 </span>
                 <span className="hf-prediction-outcomes-outcome">
                   <OutcomeMark outcome={part.outcome} />

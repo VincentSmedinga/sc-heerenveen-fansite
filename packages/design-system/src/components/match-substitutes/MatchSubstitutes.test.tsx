@@ -1,6 +1,6 @@
-import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { render } from '../../test-dots'
 import { benchSentence, type MatchSubstitute, MatchSubstitutes, substituteSentence } from './MatchSubstitutes'
 
 const name = (surname: string, givenName?: string) => ({ givenName, surname })
@@ -216,12 +216,17 @@ describe('MatchSubstitutes', () => {
     )
     const marks = [...container.querySelectorAll('.hf-match-substitutes-title .hf-match-mark')]
 
+    // Each mark has its dot before it.
+    expect(marks.map((mark) => mark.previousElementSibling?.classList.contains('hf-dot'))).toEqual(
+      marks.map(() => true),
+    )
+
     expect(marks.map((mark) => mark.textContent?.replace(/\s+/gu, ' ').trim())).toEqual([
-      '· 75’ str.',
-      '· str.',
-      '· 70’',
-      '· 80’',
-      '·',
+      '75’ str.',
+      'str.',
+      '70’',
+      '80’',
+      '',
     ])
     expect(marks.every((mark) => mark.querySelectorAll('svg').length === 1)).toBe(true)
   })

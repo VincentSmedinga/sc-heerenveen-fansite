@@ -1,7 +1,7 @@
 import type { Match } from '@fansite/db/schema'
 import type { Metadata } from 'next'
 
-import { Strong, Text } from '@fansite/design-system'
+import { dotted, Strong, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
 import { seasonsCredit } from '#src/all-seasons-credit'
@@ -71,7 +71,7 @@ export default async function StoryPage({
 function MatchIntro({ match }: { match: Match }) {
   return (
     <>
-      <Text appearance="meta">{storyMatchMoment(match)}</Text>
+      <Text appearance="meta">{dotted(storyMatchMoment(match))}</Text>
       <Text>
         <Strong>{storyMatchResult(match)}</Strong>
       </Text>

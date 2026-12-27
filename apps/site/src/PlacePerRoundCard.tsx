@@ -6,6 +6,7 @@ import {
   DataTable,
   DescriptionList,
   Disclosure,
+  DotLine,
   Heading,
   List,
   PlayerName,
@@ -35,9 +36,18 @@ export const labelsOf = (places: readonly (null | PlaceInRound)[]) =>
 
 /**
  * A line of `placeLines` or `coachText` with its signs said: the eye gets the en dash between
- * two rounds and the arrow between two places, and a screen reader hears "t/m" and "naar".
+ * two rounds and the arrow between two places, and a screen reader hears "t/m" and "naar". Its
+ * parts are a `DotLine`.
  */
-const Spoken = ({ text }: { text: string }) =>
+const Spoken = ({ text }: { text: string }) => (
+  <DotLine
+    parts={text.split(' · ').map((part, index) => (
+      <Signs key={index} text={part} />
+    ))}
+  />
+)
+
+const Signs = ({ text }: { text: string }) =>
   text.split(/(–| → )/u).map((part, index) =>
     part === '–' || part === ' → ' ? (
       <Fragment key={index}>

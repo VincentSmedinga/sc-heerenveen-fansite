@@ -198,12 +198,19 @@ describe('the card Reeksen', () => {
     expect(html.indexOf('Langste reeks zonder zege')).toBeLessThan(html.indexOf('<table'))
   })
 
+  it('labels the series of wins as the runs are labelled, before the table (#2754)', () => {
+    const html = card({ unbeaten, winless })
+
+    expect(html).toMatch(/<dt[^>]*>Langste reeksen zeges<\/dt><dd><div class="hf-streak-table">/)
+  })
+
   it('has the two runs alone without two wins in a row', () => {
     const html = card({ streaks: [], unbeaten, winless })
 
     expect(html).toContain('Langste reeks zonder nederlaag')
     expect(html).toContain('Langste reeks zonder zege')
     expect(html).not.toContain('<table')
+    expect(html).not.toContain('Langste reeksen zeges')
     expect(html).not.toContain('<p class="hf-meta">')
   })
 

@@ -40,7 +40,7 @@ const render = ({
 
 /** The words of each second line of a match, without the tags, and with plain spaces. */
 const linesOf = (html: string, without: RegExp) =>
-  [...html.matchAll(/<p class="hf-meta">((?:<span[^>]*>)+<time.*?)<\/p>/g)].map(([, line = '']) =>
+  [...html.matchAll(/<p class="hf-meta">((?:<span[^>]*>)*<time.*?)<\/p>/g)].map(([, line = '']) =>
     line
       .replace(without, '')
       .replace(/<[^>]*>/g, '')
@@ -153,10 +153,6 @@ describe('the card Tegen ons', () => {
     // With a minute or a score for every goal, the line has no number of goals.
     expect(seen(html)[0]).not.toContain('doelpunt')
     expect(heard(html)[0]?.match(/doelpunt/gi)).toHaveLength(2)
-    // Each part is a box of its own in the line, so the line only breaks between two parts.
-    expect(
-      html.match(/<span style="align-items:last baseline;display:inline-flex;max-inline-size:100%">/g),
-    ).toHaveLength(4)
   })
 
   it('has added time, "str." for a penalty, and the word for it under the list only then', () => {
@@ -210,21 +206,17 @@ describe('the card Tegen ons', () => {
       )
 
       // What follows each ball inside the span that doesn't break, without the hidden words.
-      return [...html.matchAll(/<span style="white-space:nowrap"><svg\b(.*?)<\/svg> (.*?)<\/span><\/span>/g)].map(
-        ([, svg = '', after = '']) => {
-          expect(svg).toContain('aria-hidden="true"')
-          expect(svg).not.toContain('aria-label')
+      return [
+        ...html.matchAll(
+          /<span style="white-space:nowrap"><svg\b(.*?)<\/svg> (.*?)(?=<span class="hf-visually-hidden">,<\/span>|<\/p>)/g,
+        ),
+      ].map(([, svg = '', after = '']) => {
+        expect(svg).toContain('aria-hidden="true"')
+        expect(svg).not.toContain('aria-label')
 
-          // The last hidden words lose their closing tag to the end of the match above.
-          return (
-            after
-              .replace(/<span class="hf-visually-hidden">.*?(<\/span>|$)/g, '')
-              .replace(/<[^>]*>/g, '')
-              // The dot before a next part of the line.
-              .replace(/\s·$/u, '')
-          )
-        },
-      )
+        // The last hidden words lose their closing tag to the end of the match above.
+        return after.replace(/<span class="hf-visually-hidden">.*?(<\/span>|$)/g, '').replace(/<[^>]*>/g, '')
+      })
     }
 
     expect(balled([goal, { minute: 59, penalty: true }])).toEqual(['5’ 1–0', '59’ str.'])

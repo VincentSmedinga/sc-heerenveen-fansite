@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { render } from '../../test-dots'
 import { type CareerPeriod, CareerTimeline } from './CareerTimeline'
 
 const periods: CareerPeriod[] = [
@@ -50,7 +51,9 @@ describe('CareerTimeline', () => {
     expect(screen.getByText('Dit seizoen')).toBeTruthy()
     expect(screen.getByText('Eredivisie en KNVB beker')).toBeTruthy()
     expect(screen.getByRole('link', { name: /^Testclub thuis/u }).getAttribute('href')).toBe('#wedstrijd')
-    expect(screen.getByText('10 april 2004 · hattrick in zeven minuten')).toBeTruthy()
+    expect(document.querySelector('.hf-career-moment-note')?.textContent).toBe(
+      '10 april 2004 · hattrick in zeven minuten',
+    )
     expect(screen.getByText('Geen opstellingen van dit seizoen.')).toBeTruthy()
   })
 

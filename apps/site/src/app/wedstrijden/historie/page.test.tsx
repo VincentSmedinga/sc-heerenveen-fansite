@@ -20,6 +20,7 @@ import {
 } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
 import { getMatchPages } from '#src/report-data'
+import { dots } from '#src/test-dots'
 import { coachResultData, matchData } from '#src/test-matches'
 import { earlierResults } from '#src/test-results'
 import { withoutIcons } from '#src/without-icons'
@@ -265,7 +266,7 @@ describe('the page /wedstrijden/historie', () => {
       'Proef',
       'Voorbeeld',
     ])
-    expect(chart).toContain('interim · jan 2026 – nu')
+    expect(chart).toContain(dots('interim · jan 2026 – nu'))
     expect(chart.match(/class="hf-bar-chart-name[ "]/g)).toHaveLength(2)
     expect(chart.match(/class="hf-bar-chart-slice[ "]/g)).toHaveLength(2)
   })

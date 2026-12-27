@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
-import { Card, Heading, Link, List, Match, Page, Text } from '@fansite/design-system'
+import { Card, dotted, Heading, Link, List, Match, Page, Text } from '@fansite/design-system'
+import { formatNumber } from '@fansite/design-system/number'
 
 import type { PlayerListSeason } from './player-goal-list'
 import type { CareerMatch } from './player-seasons'
@@ -29,6 +30,7 @@ export function PlayerMatchSeasons<Event>({
   missing,
   name,
   nothing,
+  played,
   seasonLink,
   seasons,
   withoutReport,
@@ -44,6 +46,11 @@ export function PlayerMatchSeasons<Event>({
   name: string
   /** What a season says instead of the matches when we know none of his in it. */
   nothing: string
+  /**
+   * The matches he played in a season in the chosen competition, as "Per seizoen" on his page
+   * counts them; undefined when we don't know.
+   */
+  played: (season: string) => number | undefined
   seasonLink: SubjectSeasonLink
   seasons: readonly PlayerListSeason<Event>[]
   /** Whether the page of the match has no report (see `Match`). */
@@ -56,7 +63,7 @@ export function PlayerMatchSeasons<Event>({
       <Page.Cell area={seasonArea(index)} key={season.season}>
         <Card aria-labelledby={id}>
           <SeasonTitle
-            amount={season.count === 0 ? 'niet bekend' : amount(season.count)}
+            amount={season.count === 0 ? 'niet bekend' : inMatches(amount(season.count), played(season.season))}
             season={season.season}
             seasonLink={seasonLink}
           />
@@ -119,7 +126,18 @@ export function SeasonTitle({
           </Link>
         )}
       </Heading>
-      <Text appearance="meta">{amount}</Text>
+      <Text appearance="meta">{dotted(amount)}</Text>
     </Page.Title>
   )
+}
+
+/**
+ * What a season has with the matches he played in it: "4 kaarten in 21 wedstrijden". Without
+ * a known number of matches it is what the season has alone; so it is with no match at all,
+ * which a card from the bench can give.
+ */
+function inMatches(amount: string, played: number | undefined) {
+  return played === undefined || played === 0
+    ? amount
+    : `${amount} in ${formatNumber(played)} ${played === 1 ? 'wedstrijd' : 'wedstrijden'}`
 }

@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { refereeNamesOf } from '#src/match-search'
 import { findScorerMatches, getSearchWorld } from '#src/match-search-data'
 import { getReportAddresses } from '#src/report-data'
+import { dots } from '#src/test-dots'
 import { withoutIcons } from '#src/without-icons'
 
 import MatchSearchPage, { generateMetadata } from './page'
@@ -269,7 +270,7 @@ describe('the page Zoeken in wedstrijden', () => {
       /<a href="\/wedstrijden\/zoeken" aria-label="Testdorp FC weghalen" class="hf-chip">Testdorp FC/u,
     )
     expect(html).not.toContain('required')
-    expect(html).toContain('1 gewonnen · 0 gelijk · 0 verloren · doelpunten 2–1')
+    expect(html).toContain(dots('1 gewonnen · 0 gelijk · 0 verloren · doelpunten 2–1'))
     // The range and the order are left out for now.
     expect(html).not.toContain('1–1 van 1')
     expect(html).not.toContain('Volgorde')

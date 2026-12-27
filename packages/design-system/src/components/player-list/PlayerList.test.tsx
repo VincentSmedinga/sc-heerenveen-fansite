@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { render } from '../../test-dots'
 import { PlayerList } from './PlayerList'
 
 describe('PlayerList', () => {
@@ -26,7 +27,7 @@ describe('PlayerList', () => {
 
     expect(link.getAttribute('href')).toBe('/spelers/joost-van-aken')
     expect(link.querySelector('.hf-player-list-surname')?.textContent).toBe('Aken')
-    expect(screen.getByText('Verdediger · 2013–2017')).toBeTruthy()
+    expect(document.querySelector('.hf-player-list-facts')?.textContent).toBe('Verdediger · 2013–2017')
     expect(screen.queryByRole('link', { name: 'Dinho' })).toBeNull()
     expect(screen.getByText('Dinho').className).toBe('hf-player-list-surname')
   })
@@ -45,7 +46,7 @@ describe('PlayerList', () => {
 
     expect(link.getAttribute('href')).toBe('/spelers/joost-van-aken')
     expect(link.querySelector('.hf-player-list-surname')).toBeNull()
-    expect(screen.getByText('Doelman · 2019/20')).toBeTruthy()
+    expect(document.querySelector('.hf-player-list-facts')?.textContent).toBe('Doelman · 2019/20')
   })
 
   it('has three columns from 48rem when it is asked for, and two otherwise', () => {

@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { userEvent } from 'storybook/test'
 import { describe, expect, it } from 'vitest'
 
+import { render } from '../../test-dots'
 import { tableColumns } from '../table-columns'
 import {
   TopScorersTable,
@@ -827,11 +828,11 @@ describe('TopScorersTable with matches', () => {
     expect(heard(second!.children[1]!)).toBe('1 nov, Minuut 90 plus 2, stand 3 tegen 1, achter')
   })
 
-  it('keeps each part of the second line, with the dot after it, in one piece', () => {
+  it('keeps each part of the second line in one piece', () => {
     const { container } = render(<TopScorersTable caption={props.caption} rows={withMatches} />)
     const parts = [...items(container)[0]!.querySelectorAll('.hf-top-scorers-part')]
 
-    expect(parts.map((part) => seen(part))).toEqual(['24 okt ·', '12’ 1–0 ·', '67’ 2–0 str.'])
+    expect(parts.map((part) => seen(part))).toEqual(['24 okt', '12’ 1–0', '67’ 2–0 str.'])
   })
 
   const oneMatch = (goals: TopScorersTableGoal[], home = true): TopScorersTableRow[] => [
@@ -1101,7 +1102,7 @@ describe('TopScorersTable with matches', () => {
       const { container } = render(<TopScorersTable caption={props.caption} rows={cameOnRows({ minute: 70 })} />)
       const parts = [...items(container)[0]!.querySelectorAll('.hf-top-scorers-part')]
 
-      expect(seen(parts[1]!)).toBe('erin 70’ ·')
+      expect(seen(parts[1]!)).toBe('erin 70’')
     })
   })
 

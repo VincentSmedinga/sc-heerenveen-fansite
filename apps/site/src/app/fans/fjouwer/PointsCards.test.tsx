@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { FourPoints, MatchStanding, PointsMatch } from '#src/fans/fjouwer-points'
 
 import { pointsText } from '#src/fans/fjouwer-form'
+import { dots } from '#src/test-dots'
 
 import { EarlierMatchesCard, LastMatchCard, RulesCard, scoringRows, scoringSummary } from './PointsCards'
 
@@ -140,7 +141,7 @@ describe('the card Eerdere wedstrijden', () => {
     expect(html).toMatch(/<h2[^>]*>Eerdere wedstrijden<\/h2>/)
     expect(html).toContain('FC Groningen')
     expect(html).toContain('1–2')
-    expect(html).toContain('Andries Noppert 5 · Mees Hilgers −3 · Dirk Proper 0 · Dylan Vente 22')
+    expect(html).toContain(dots('Andries Noppert 5 · Mees Hilgers −3 · Dirk Proper 0 · Dylan Vente 22'))
     expect(html).toContain('>10<')
     expect(html).toContain('>11<')
   })

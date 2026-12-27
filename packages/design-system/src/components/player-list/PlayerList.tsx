@@ -1,6 +1,7 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
 import { classNames } from '../classNames'
+import { dotted } from '../dot-line/DotLine'
 import { Link } from '../link/Link'
 import { PlayerName } from '../player-name/PlayerName'
 
@@ -66,7 +67,9 @@ export const PlayerList = ({ className, columns = 2, order = 'surname-first', pl
         return (
           <li className="hf-player-list-row" key={key}>
             {href === undefined ? name : <Link href={href}>{name}</Link>}
-            {facts === undefined || facts === '' ? null : <span className="hf-meta hf-player-list-facts">{facts}</span>}
+            {facts === undefined || facts === '' ? null : (
+              <span className="hf-meta hf-player-list-facts">{dotted(facts)}</span>
+            )}
           </li>
         )
       })}

@@ -473,11 +473,11 @@ describe('the chart of the card Onze plek per seizoen with the head coaches', ()
 
     expect(items).toHaveLength(18)
     expect(items[0]).toBe('|Robin| |Veldman|mrt 2025 – nu|')
-    expect(items[1]).toBe('|Henk| |Brugge|interim · feb 2025 – mrt 2025|')
+    expect(items[1]).toBe('|Henk| |Brugge|interim |·| feb 2025 – mrt 2025|')
     expect(items.at(-1)).toBe('|Fritz| |Korbach|jul 1990 – okt 1992|')
     // A name that the chart leaves out on a phone is in the list.
     expect(items.some((item) => item.includes('Olde Riekerink|2018 – apr 2019'))).toBe(true)
-    expect(items.some((item) => item.includes('Tobiassen|interim · feb 2022 – jun 2022'))).toBe(true)
+    expect(items.some((item) => item.includes('Tobiassen|interim |·| feb 2022 – jun 2022'))).toBe(true)
   })
 
   it('has every name that the chart leaves out on some width in the list', () => {

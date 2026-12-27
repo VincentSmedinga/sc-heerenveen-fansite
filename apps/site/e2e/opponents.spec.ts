@@ -568,7 +568,7 @@ test.describe('the matches to come on the page of a club', () => {
     await expect(card.getByRole('heading', { level: 3 })).toHaveCount(0)
     await expect(card.getByRole('list').first().getByRole('listitem')).toHaveCount(1)
     await expect(card.getByRole('listitem').first()).toContainText('Nepstad Rangers')
-    await expect(card.getByRole('listitem').first()).toContainText('Eredivisie · Speelronde 4')
+    await expect(card.getByRole('listitem').first()).toContainText('Eredivisie Speelronde 4')
     await expect(page.getByText('We hebben nog niet tegen deze club gespeeld.')).toHaveCount(0)
     await expect(page.getByRole('heading', { level: 2, name: /^Onze uitslagen/ })).toHaveCount(0)
     // Without a played match there is no summary, but the credit is still there.
@@ -591,6 +591,6 @@ test.describe('the matches to come on the page of a club', () => {
     await page.getByRole('link', { name: 'Alles' }).click()
 
     await expect(page).toHaveURL(/\/tegenstanders\/sv-proefdorp$/)
-    await expect(card.getByText('KNVB Beker · Tweede ronde')).toBeVisible()
+    await expect(card.getByText('KNVB Beker Tweede ronde')).toBeVisible()
   })
 })

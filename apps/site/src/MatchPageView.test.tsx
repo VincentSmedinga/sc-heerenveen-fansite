@@ -2,6 +2,8 @@ import { oldSiteReportSource, statsApiReportSource, wikipediaReportSource } from
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import { dots } from '#src/test-dots'
+
 import { MatchCourseCards, MatchLineupCard, MatchPageView } from './MatchPageView'
 import { matchPageDataOf } from './report-view'
 import { reportedMatch } from './test-reports'
@@ -216,7 +218,7 @@ describe('the preview in the admin with the facts of a match', () => {
   const html = renderToStaticMarkup(<MatchPageView data={data} preview />)
 
   it('has the line with the day and the competition in the header', () => {
-    expect(html).toContain('wo 9 dec 2026 · Eredivisie, speelronde 1')
+    expect(html).toContain(dots('wo 9 dec 2026 · Eredivisie, speelronde 1'))
     expect(html.indexOf('speelronde 1')).toBeLessThan(html.indexOf('id="voorbeeld-opstelling"'))
   })
 

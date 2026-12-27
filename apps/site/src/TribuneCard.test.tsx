@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import { dots } from '#src/test-dots'
+
 import { TribuneCard, type TribunePlace } from './TribuneCard'
 import { withoutIcons } from './without-icons'
 
@@ -38,7 +40,7 @@ describe('the card Fan ’e tribune', () => {
     const html = show(3)
 
     expect(html.match(/<blockquote/g)).toHaveLength(3)
-    expect(html).toContain('Testfan 1 · 20 december 2026')
+    expect(html).toContain(dots('Testfan 1 · 20 december 2026'))
     expect(html).not.toMatch(/<a[^>]*>[^<]*Testfan/)
     expect(html).not.toContain(all)
     expect(html).toContain('Schrijf zelf een')

@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { render } from '../../test-dots'
 import { DiscussionItem } from './DiscussionItem'
 
 const props = {
@@ -98,7 +99,9 @@ describe('DiscussionItem', () => {
     const dot = container.querySelector('[aria-hidden="true"]')
 
     expect(dot?.textContent).toBe('·')
-    expect(container.querySelector('p')?.innerHTML).toContain('</span> <span aria-hidden="true">·</span> <span>')
+    expect(container.querySelector('p')?.innerHTML).toContain(
+      '<span class="hf-dot"> <span aria-hidden="true">·</span> </span>',
+    )
   })
 
   it('is a div, passes other props on and adds its own class to a given one', () => {
