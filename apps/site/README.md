@@ -1060,13 +1060,24 @@ De kaarten staan in `src/PlayerRecordsCards.tsx`:
 - Uitschieters: de meeste doelpunten in één wedstrijd, seizoen en kalenderjaar, met een link naar Meerdere doelpunten.
 - Leeftijd: de jongste en de oudste doelpuntenmaker (`playerRecordsOf`; de leeftijd in jaren en dagen uit `getPersonBirthDates`, en de datum zelf staat nooit op de pagina).
 - Snelheid: het snelste doelpunt, de snelste hattrick en het laatste doelpunt (`playerFeatsOf` in `src/all-time-players.ts`).
+- Reeksen: de meeste wedstrijden op rij gescoord en gespeeld (`playerStreaksOf` in `src/player-career-records.ts`, zoals de andere vier kaarten hieronder).
+  Elke wedstrijd van de club in de keuze telt, over seizoenen heen.
+  Een reeks van één wedstrijd is geen reeks.
+- Trouw: de meeste wedstrijden, de meeste keren de nul (alleen keepers) en de meeste seizoenen in de selectie (alleen bij Alles), met een link naar Alle spelers, alle cijfers.
+  Wedstrijden en de nul telt `playerSeasonsOf`, de functie van de pagina van een speler.
+  `readEveryPlayerFacts` leest daarvoor alle spelers in één keer, en dat blijft vijf minuten bewaard.
+- Posities: de meeste doelpunten door een verdediger, middenvelder en aanvaller, naar de linie van de persoon.
+- Tegenstanders: tegen de meeste clubs gescoord en de meeste doelpunten tegen één club; een club die van naam veranderde, telt één keer.
+
+Ontbreken er opstellingen of selecties, dan zegt de kaart dat onder de records, berekend uit de gegevens.
 
 Een hattrick telt alleen als we de minuut van elk doelpunt van de speler in die wedstrijd kennen.
 Blessuretijd telt als minuten na 45, 90, 105 of 120.
 Begint de hattrick in de blessuretijd van een eerdere helft, dan telt die minuut zonder blessuretijd.
 Een record zonder gegevens en een kaart zonder record staan er niet.
-Op een telefoon staan de kaarten in de volgorde Uitschieters, Leeftijd, Snelheid.
-Op een breed scherm staat Leeftijd in de smalle kolom: elke kaart is daarom een eigen cel van `Page.Main`.
+Op een telefoon staan de kaarten in de volgorde Uitschieters, Leeftijd, Snelheid, Reeksen, Trouw, Posities, Tegenstanders.
+Op een breed scherm staan Uitschieters, Snelheid en Reeksen in de brede kolom en de andere vier in de smalle.
+`Page.Main` heeft daarom vier gebieden, elk een `Page.Section`: de eerste kaart van de brede kolom, de eerste van de smalle, de rest van de brede en de rest van de smalle.
 
 ### Speeltijd van de spelers
 

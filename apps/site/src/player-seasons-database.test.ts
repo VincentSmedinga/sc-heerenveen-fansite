@@ -22,7 +22,12 @@ import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { cardSeasonsOf, listCount, playerListLinks } from './player-lists'
-import { playerCompetitionOptions, playerSeasonsOf, readPlayerSeasonFacts as readFacts } from './player-seasons'
+import {
+  playerCompetitionOptions,
+  playerSeasonsOf,
+  readEveryPlayerFacts,
+  readPlayerSeasonFacts as readFacts,
+} from './player-seasons'
 import { playerSeasonsTable } from './PlayerSeasonsCard'
 import { getSeasonReportFigures } from './season-report-figures'
 
@@ -88,6 +93,67 @@ const appear = async (matchId: number, playerId: number, shirtNumber: number, st
 
   return insertId
 }
+
+describe('reading every person at once', () => {
+  it('counts the matches and clean sheets as reading one person does', async () => {
+    const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Keeper' })
+    const [{ insertId: playerId }] = await database.db
+      .insert(players)
+      .values({ personId, searchTerm: 'keeper', season: '2003/04', sourceName: 'Verzonnen Keeper' })
+    const [{ insertId: laterId }] = await database.db
+      .insert(players)
+      .values({ personId, searchTerm: 'keeper', season: '2004/05', sourceName: 'Verzonnen Keeper' })
+    const clean = await match('2003/04', 1, 0)
+    const beaten = await match('2003/04', 2, 2)
+    const sentOff = await match('2003/04', 3, 0)
+    const bench = await match('2003/04', 4, 0)
+    // A season with a report of one match only, so the table of Wikipedia counts.
+    await match('2004/05', 5, 0)
+    await match('2004/05', 6, 0, 'geen')
+    await appear(clean, playerId, 1)
+    await appear(beaten, playerId, 1)
+    const red = await appear(sentOff, playerId, 1)
+    await appear(bench, playerId, 1, false)
+    await database.db
+      .insert(matchCards)
+      .values({ appearanceId: red, kind: 'rood', matchId: sentOff, minute: 80, ours: true })
+    await database.db.insert(playerSeasonStats).values({
+      appearances: 30,
+      assists: 4,
+      competition: 'Eredivisie',
+      goals: 6,
+      playerId: laterId,
+      season: '2004/05',
+    })
+    await fillLineUps(database.db, short)
+
+    const single = await readFacts(personId)
+    const every = await readEveryPlayerFacts()
+    const figures = (facts: typeof single, only?: Parameters<typeof playerSeasonsOf>[1]) =>
+      playerSeasonsOf(facts, only).map(({ cleanSheets, played, season, source }) => ({
+        cleanSheets,
+        played,
+        season,
+        source,
+      }))
+    const own = every.persons.get(personId)!
+
+    expect(figures(own)).toEqual(figures(single))
+    expect(figures(own, ['Eredivisie'])).toEqual(figures(single, ['Eredivisie']))
+    expect(figures(own)).toEqual([
+      { cleanSheets: undefined, played: 30, season: '2004/05', source: 'wikipedia' },
+      { cleanSheets: 1, played: 3, season: '2003/04', source: 'lineups' },
+    ])
+    expect(every.matches.map(({ counted, matchDate }) => [matchDate, counted])).toEqual([
+      ['2003-09-01', true],
+      ['2003-09-02', true],
+      ['2003-09-03', true],
+      ['2003-09-04', true],
+      ['2003-09-05', true],
+      ['2003-09-06', false],
+    ])
+  })
+})
 
 describe('reading the seasons of a person', () => {
   it('counts every goal once, whichever way it belongs to him, and no own goal or goal against us', async () => {

@@ -11,9 +11,20 @@ import { CompetitionSwitch } from '#src/CompetitionSwitch'
 import { DataLine, missingData } from '#src/DataLine'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
-import { choiceFor, getAllTimeMatches, getEditedMatches, getMatchSeasons, getMatchSource } from '#src/matches'
+import {
+  choiceFor,
+  getAllTimeMatches,
+  getEditedMatches,
+  getMatchSeasons,
+  getMatchSource,
+  getPersonSeasons,
+  getPersonSeasonSources,
+  getPersonTraits,
+  getSquadCompleteness,
+  getSquadPeople,
+} from '#src/matches'
 import { pageMetadata } from '#src/metadata'
-import { getSourcePages } from '#src/opponents'
+import { getSourcePages, getSquadSourcePages } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
 import {
   cardNodes,
@@ -24,19 +35,30 @@ import {
   type PageContent,
   withoutCards,
 } from '#src/page-cards'
+import { loyaltyOf, opponentRecordsOf, playerStreaksOf, positionRecordsOf } from '#src/player-career-records'
 import { readBirthDates, readReportHrefs } from '#src/player-goal-data'
 import { playerGoalsOf } from '#src/player-goals'
+import { getEveryPlayerFacts } from '#src/player-seasons'
 import {
   PlayerAgeCard,
   playerAgeCard,
   PlayerExtremesCard,
   playerExtremesCard,
+  PlayerLoyaltyCard,
+  playerLoyaltyCard,
+  PlayerOpponentsCard,
+  playerOpponentsCard,
+  PlayerPositionsCard,
+  playerPositionsCard,
   PlayerSpeedCard,
   playerSpeedCard,
+  PlayerStreaksCard,
+  playerStreaksCard,
 } from '#src/PlayerRecordsCards'
 import { playerGoalsPath, playerRecordsPath, recordsPath, type SearchParams } from '#src/season-page'
 import { subjectSeasonHref } from '#src/season-subject'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
+import { incompleteSquadsSentence, squadAgeOf } from '#src/squad-age'
 import { ThemeNotice, ThemePage } from '#src/ThemePage'
 import { withBranch } from '#src/title'
 
@@ -46,15 +68,38 @@ import { withBranch } from '#src/title'
  */
 const loadRecords = cache(async () => {
   try {
-    const [matches, seasons, pages, edited, source] = await Promise.all([
+    const [matches, seasons, pages, squadPages, edited, source] = await Promise.all([
       getAllTimeMatches(),
       getMatchSeasons(),
       getSourcePages(),
+      getSquadSourcePages(),
       getEditedMatches(),
       getMatchSource(),
     ])
+    const [facts, people, seasonsOfPerson, traits, squadRows, completeness] = await Promise.all([
+      getEveryPlayerFacts(),
+      getSquadPeople(),
+      getPersonSeasons(),
+      getPersonTraits(),
+      getPersonSeasonSources(),
+      getSquadCompleteness(),
+    ])
+    const persons = { people, seasonsOfPerson, traits }
+    const squads = incompleteSquadsSentence(squadAgeOf(squadRows, new Map(), completeness).seasons)
 
-    return { edited, kind: 'found', matches, pages, seasons, source } as const
+    return {
+      edited,
+      facts,
+      kind: 'found',
+      matches,
+      pages,
+      persons,
+      seasons,
+      source,
+      squadPages,
+      squads,
+      wikidata: squadRows.some((row) => row.source === 'wikidata'),
+    } as const
   } catch (error) {
     console.error(`Could not read the matches for ${playerRecordsPath}: ${reasonOf(error)}`)
 
@@ -98,7 +143,7 @@ const readPlayerRecordsPage = cache(async (chosen: CompetitionChoice | undefined
     return withoutCards(<ServerError retryHref={playerRecordsPath} />)
   }
 
-  const { edited, matches, pages, seasons, source } = loaded
+  const { edited, facts, matches, pages, persons, seasons, source, squadPages, squads, wikidata } = loaded
   const competition = choiceFor(matches, chosen)
   const choices = <CompetitionSwitch address={playerRecordsPath} competition={competition} matches={matches} />
 
@@ -118,6 +163,10 @@ const readPlayerRecordsPage = cache(async (chosen: CompetitionChoice | undefined
   )
   const seasonHref = subjectSeasonHref({ competition, current: seasonOf(new Date()), path: playerGoalsPath, seasons })
   const { known, played } = playerGoalsOf(matches, competition)
+  const streaks = playerStreaksOf(matches, facts, competition, persons)
+  const loyalty = loyaltyOf(facts, competition, persons)
+  const positions = positionRecordsOf(matches, competition, persons)
+  const opponents = opponentRecordsOf(matches, facts, competition)
   const main = pageCards(
     pageCard(
       playerExtremesCard.id,
@@ -125,50 +174,82 @@ const readPlayerRecordsPage = cache(async (chosen: CompetitionChoice | undefined
       PlayerExtremesCard({ competition, feats, matches, records, reportHrefs, seasonHref }),
     ),
     pageCard(playerSpeedCard.id, playerSpeedCard.name, PlayerSpeedCard({ feats, matches, records, reportHrefs })),
+    pageCard(playerStreaksCard.id, playerStreaksCard.name, PlayerStreaksCard({ matches, streaks })),
   )
   const side = pageCards(
     pageCard(playerAgeCard.id, playerAgeCard.name, PlayerAgeCard({ matches, records, reportHrefs })),
+    pageCard(
+      playerLoyaltyCard.id,
+      playerLoyaltyCard.name,
+      PlayerLoyaltyCard({ competition, lineUps: streaks.lineUps, loyalty, matches, squads }),
+    ),
+    pageCard(
+      playerPositionsCard.id,
+      playerPositionsCard.name,
+      PlayerPositionsCard({ competition, matches, positions }),
+    ),
+    pageCard(playerOpponentsCard.id, playerOpponentsCard.name, PlayerOpponentsCard({ matches, opponents })),
   )
   // On a phone the cards take turns between the columns: the first of the wide column, then the
-  // narrow one, then the rest of the wide one.
-  const cards = [...main.slice(0, 1), ...side, ...main.slice(1)]
+  // first of the narrow one, then the rest of the wide one and the rest of the narrow one.
+  const [first, restOfMain] = [main.slice(0, 1), main.slice(1)]
+  const [beside, restOfSide] = [side.slice(0, 1), side.slice(1)]
+  const groups = [first, beside, restOfMain, restOfSide]
+  const cards = groups.flat()
   const under = (
     <>
       {cards.length === 0 ? <ThemeNotice>We hebben nog geen doelpuntenmakers.</ThemeNotice> : null}
       <DataLine missing={[missingData(known, played, 'de doelpunten')]} />
       <CardLink href={`${recordsPath}${competitionQuery(competition)}`}>Naar de records van wedstrijden</CardLink>
-      <OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={source} />
+      <OpponentsCredit
+        edited={edited}
+        pages={pages}
+        seasons={seasons}
+        source={source}
+        squad={{ pages: squadPages, seasons: squadPages.map((page) => page.season) }}
+        wikidata={wikidata}
+      />
     </>
   )
 
-  return { cards, page: <Layout cards={cards} choices={choices} columns={{ main, side }} under={under} /> }
+  return { cards, page: <Layout choices={choices} groups={groups} under={under} /> }
 })
+
+/** The areas of the four groups of cards, in the order of the source, with their names. */
+const groupAreas = [
+  { area: 'first', label: 'De uitschieters' },
+  { area: 'beside', label: 'De leeftijd' },
+  { area: 'more', label: 'Meer uitschieters en reeksen' },
+  { area: 'besides', label: 'Meer records' },
+] as const
 
 /**
  * The layout of a theme page (see ThemePage) in which the cards of the two columns take turns
- * on a phone: each card is a cell of its own, so the source order is the order on a phone and
- * of the keyboard. On a wide screen the cards of `main` stand in the wide column, and the one
- * of `side` beside them.
+ * on a phone: the first card of the wide column, the first of the narrow one, the rest of the
+ * wide one and the rest of the narrow one, so the source order is the order on a phone and of
+ * the keyboard. On a wide screen the first two stand beside each other, and the rest of each
+ * column under them, each column a stack of its own.
  */
 function Layout({
-  cards,
   choices,
-  columns: { main, side },
+  groups,
   under,
 }: {
-  cards: ReturnType<typeof pageCards>
   choices: ReactNode
-  columns: { main: ReturnType<typeof pageCards>; side: ReturnType<typeof pageCards> }
+  groups: ReturnType<typeof pageCards>[]
   under: ReactNode
 }) {
-  const [beside] = side
-  const rows =
-    main.length === 0
-      ? side.map(({ id }) => `${id} .`)
-      : main.map(({ id }) => `${id} ${beside === undefined ? '.' : beside.id}`)
+  const shown = groupAreas.flatMap(({ area, label }, index) => {
+    const cards = groups[index] ?? []
+
+    return cards.length === 0 ? [] : [{ area, cards, label }]
+  })
+  const has = (area: string) => shown.some((group) => group.area === area)
+  const row = (wide: string, narrow: string) =>
+    has(wide) || has(narrow) ? [`${has(wide) ? wide : '.'} ${has(narrow) ? narrow : '.'}`] : []
   const areas = {
-    narrow: ['head', 'toolbar', ...cards.map(({ id }) => id), 'credit'],
-    wide: ['head toolbar', ...rows, 'credit credit'],
+    narrow: ['head', 'toolbar', ...shown.map(({ area }) => area), 'credit'],
+    wide: ['head toolbar', ...row('first', 'beside'), ...row('more', 'besides'), 'credit credit'],
   }
 
   return (
@@ -177,10 +258,10 @@ function Layout({
         <Heading level={1}>Records</Heading>
       </Page.Cell>
       <Page.Toolbar>{choices}</Page.Toolbar>
-      {cards.map((card) => (
-        <Page.Cell area={card.id} key={card.id}>
-          {cardNodes([card])}
-        </Page.Cell>
+      {shown.map(({ area, cards, label }) => (
+        <Page.Section area={area} aria-label={label} key={area}>
+          {cardNodes(cards)}
+        </Page.Section>
       ))}
       <Page.Cell area="credit">{under}</Page.Cell>
     </Page.Main>

@@ -9,16 +9,26 @@ import {
   PlayerName,
   type RecordHolder,
   Text,
+  Time,
 } from '@fansite/design-system'
 
 import type { AllTimeMatch, Feat, FeatEntry, PlayerFeats, PlayerRecords, RecordEntry } from './all-time-players'
+import type {
+  CareerHolder,
+  CareerRecord,
+  loyaltyOf,
+  opponentRecordsOf,
+  playerStreaksOf,
+  positionRecordsOf,
+} from './player-career-records'
 
 import { recordFigure } from './AllTimePlayersCards'
 import { type CompetitionChoice, competitionQuery } from './competition'
 import { counted, DataLine, missingData } from './DataLine'
+import { formatShortDay } from './match-format'
 import { imageCredit } from './MatchViews'
 import { recordMatch } from './record-holder'
-import { allMultipleGoalsPath } from './season-page'
+import { allMultipleGoalsPath, allPlayersPath, allScorersPath } from './season-page'
 
 // The cards of the page Records of Spelers (/spelers/records), over every season. Each record
 // is a part of its card (see `DescriptionList.Record`). A record the data has nothing for is
@@ -28,6 +38,10 @@ import { allMultipleGoalsPath } from './season-page'
 export const playerExtremesCard = { id: 'uitschieters', name: 'Uitschieters' } as const
 export const playerAgeCard = { id: 'leeftijd', name: 'Leeftijd' } as const
 export const playerSpeedCard = { id: 'snelheid', name: 'Snelheid' } as const
+export const playerStreaksCard = { id: 'reeksen', name: 'Reeksen' } as const
+export const playerLoyaltyCard = { id: 'trouw', name: 'Trouw' } as const
+export const playerPositionsCard = { id: 'posities', name: 'Posities' } as const
+export const playerOpponentsCard = { id: 'tegenstanders', name: 'Tegenstanders' } as const
 
 type CardProps = {
   matches: readonly Pick<AllTimeMatch, 'dataSource'>[]
@@ -152,6 +166,94 @@ export function PlayerExtremesCard({
 }
 
 /**
+ * The card Trouw: the most matches, the most clean sheets and the most seasons in a squad, with
+ * a link to the table of all players. `squads` says how many squads are probably not complete
+ * (see `incompleteSquadsSentence`).
+ */
+export function PlayerLoyaltyCard({
+  competition,
+  lineUps,
+  loyalty,
+  matches,
+  squads,
+}: CardProps & {
+  competition: CompetitionChoice
+  lineUps: { known: number; total: number }
+  loyalty: ReturnType<typeof loyaltyOf>
+  squads: string | undefined
+}) {
+  const inWords = (one: string, many: string) => (value: number) => ({
+    figure: `${value}`,
+    word: value === 1 ? one : many,
+  })
+  const played = inWords('wedstrijd', 'wedstrijden')
+  const rows: Row[] = [
+    ...careerRow('matches', 'Meeste wedstrijden', loyalty.matches, played),
+    ...careerRow('sheets', 'Meeste keren de nul gehouden', loyalty.sheets, played),
+    ...careerRow('seasons', 'Meeste seizoenen in de selectie', loyalty.seasons, inWords('seizoen', 'seizoenen')),
+  ]
+  const missing =
+    loyalty.matches === undefined && loyalty.sheets === undefined
+      ? undefined
+      : missingData(lineUps.known, lineUps.total, 'de opstelling')
+
+  return (
+    <RecordsCard card={playerLoyaltyCard} matches={matches} rows={rows} surface="soft">
+      <DataLine
+        missing={[
+          missing,
+          missing && 'Wie toen speelde, kan hoger staan.',
+          loyalty.seasons === undefined ? undefined : squads,
+        ]}
+      />
+      <CardLink href={`${allPlayersPath}${competitionQuery(competition)}`}>Alle spelers, alle cijfers</CardLink>
+    </RecordsCard>
+  )
+}
+
+/** The card Tegenstanders: against the most clubs, and the most against one club. */
+export function PlayerOpponentsCard({
+  matches,
+  opponents,
+}: CardProps & { opponents: ReturnType<typeof opponentRecordsOf> }) {
+  const rows: Row[] = [
+    ...careerRow('clubs', 'Tegen de meeste clubs gescoord', opponents.mostClubs, (value) => ({
+      figure: `${value}`,
+      word: value === 1 ? 'club' : 'clubs',
+    })),
+    ...careerRow('one', 'Meeste doelpunten tegen één club', opponents.mostAgainstOne, (value) => ({
+      figure: `${value}`,
+      word: value === 1 ? 'doelpunt' : 'doelpunten',
+    })),
+  ]
+
+  return <RecordsCard card={playerOpponentsCard} matches={matches} rows={rows} surface="soft" />
+}
+
+/** The card Posities: the most goals of a defender, a midfielder and a forward. */
+export function PlayerPositionsCard({
+  competition,
+  matches,
+  positions,
+}: CardProps & { competition: CompetitionChoice; positions: ReturnType<typeof positionRecordsOf> }) {
+  const goals = (value: number) => ({ figure: `${value}`, word: value === 1 ? 'doelpunt' : 'doelpunten' })
+  const rows: Row[] = [
+    ...careerRow('defender', 'Meeste doelpunten door een verdediger', positions.defender, goals),
+    ...careerRow('midfielder', 'Meeste doelpunten door een middenvelder', positions.midfielder, goals),
+    ...careerRow('attacker', 'Meeste doelpunten door een aanvaller', positions.attacker, goals),
+  ]
+  const { known, total } = positions.lines
+
+  return (
+    <RecordsCard card={playerPositionsCard} matches={matches} rows={rows} surface="soft">
+      <Text appearance="meta">De positie is die waarop we de speler kennen.</Text>
+      <DataLine missing={[missingData(known, total, 'de positie van de doelpuntenmaker', counted.goals)]} />
+      <CardLink href={`${allScorersPath}${competitionQuery(competition)}`}>Alle doelpuntenmakers</CardLink>
+    </RecordsCard>
+  )
+}
+
+/**
  * The card Snelheid: the fastest goal, the fastest hat-trick and the latest goal. It says what
  * a hat-trick is, and of how many goals we don't know the minute.
  */
@@ -206,6 +308,62 @@ export function PlayerSpeedCard({
       )}
       <DataLine missing={[missingData(feats.timed, feats.goals, 'de minuut', counted.goals)]} />
     </RecordsCard>
+  )
+}
+
+/** The card Reeksen: the most matches in a row with a goal, and on the pitch. */
+export function PlayerStreaksCard({ matches, streaks }: CardProps & { streaks: ReturnType<typeof playerStreaksOf> }) {
+  const series = (value: number) => ({ figure: `${value}`, word: value === 1 ? 'wedstrijd' : 'wedstrijden' })
+  const rows: Row[] = [
+    ...careerRow('scored', 'Wedstrijden op rij gescoord', streaks.scored, series),
+    ...careerRow('played', 'Wedstrijden op rij gespeeld', streaks.played, series),
+  ]
+  const lineUps = missingData(streaks.lineUps.known, streaks.lineUps.total, 'de opstelling')
+
+  return (
+    <RecordsCard card={playerStreaksCard} matches={matches} rows={rows}>
+      {streaks.played === undefined ? null : (
+        <DataLine missing={[lineUps, lineUps && 'Een reeks gespeelde wedstrijden kan dus langer zijn.']} />
+      )}
+    </RecordsCard>
+  )
+}
+
+/** The holder of a record over matches or a career: the name, with a link when there is one. */
+function careerHolder({ days, givenName, href, key, opponent, surname, years }: CareerHolder): RecordHolder {
+  const name = <PlayerName givenName={givenName} surname={surname} />
+  const detail =
+    days !== undefined ? (
+      <Text as="span">
+        <Day date={days.from} withYear={days.from.slice(0, 4) !== days.to.slice(0, 4)} />
+        {' tot '}
+        <Day date={days.to} />
+      </Text>
+    ) : opponent !== undefined ? (
+      `tegen ${opponent}`
+    ) : (
+      years
+    )
+
+  return { detail, key, name: href === undefined ? name : <Link href={href}>{name}</Link> }
+}
+
+/** The row of a record of a career, or none without one. */
+function careerRow(
+  key: string,
+  term: string,
+  record: CareerRecord | undefined,
+  figure: (value: number) => Pick<Row, 'figure' | 'word'>,
+): Row[] {
+  return record === undefined ? [] : [{ ...figure(record.value), holders: record.entries.map(careerHolder), key, term }]
+}
+
+/** A day of a series; the first day of a series within one year says no year. */
+function Day({ date, withYear = true }: { date: string; withYear?: boolean }) {
+  return (
+    <Time dateTime={date} style={{ whiteSpace: 'nowrap' }}>
+      {withYear ? formatShortDay(date) : formatShortDay(date).replace(/\s\d{4}$/u, '')}
+    </Time>
   )
 }
 
