@@ -2261,6 +2261,55 @@ export type MatchPenaltyMiss = typeof matchPenaltyMisses.$inferSelect
 
 export type NewMatchPenaltyMiss = typeof matchPenaltyMisses.$inferInsert
 
+/** The longest name a card of a season page is kept under, as a source writes it. */
+export const matchUnreportedCardNameMaxLength = 100
+
+/**
+ * A card of a match that has no report with a line-up, from the page of the season on the
+ * Dutch Wikipedia (#2729): the side, the name as the page writes it, the person when the name
+ * fits one player of the squad of that season, the kind, and the minute and added time when the
+ * page has them. Both may be empty, also for a red card, since these cards decide no minutes of
+ * play. A second yellow card is a `geel` and a `geel-rood`. The import keeps the rows of a
+ * match to what the page says; a match with a report has its cards in `match_cards`, and the
+ * site shows those only.
+ */
+export const matchUnreportedCards = mysqlTable(
+  'match_unreported_cards',
+  {
+    id: int('id', { unsigned: true }).autoincrement().primaryKey(),
+    matchId: int('match_id', { unsigned: true }).notNull(),
+    ours: boolean('ours').notNull(),
+    name: varchar('name', { length: matchUnreportedCardNameMaxLength }).notNull(),
+    personId: int('person_id', { unsigned: true }),
+    kind: mysqlEnum('kind', ['geel', 'geel-rood', 'rood']).notNull(),
+    minute: int('minute', { unsigned: true }),
+    stoppageMinutes: int('stoppage_minutes', { unsigned: true }),
+    createdAt: datetime('created_at').notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.matchId],
+      foreignColumns: [matches.id],
+      name: 'match_unreported_cards_match_fk',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.personId],
+      foreignColumns: [persons.id],
+      name: 'match_unreported_cards_person_fk',
+    }).onDelete('set null'),
+    index('match_unreported_cards_match_id_idx').on(table.matchId),
+    index('match_unreported_cards_person_id_idx').on(table.personId),
+    check(
+      'match_unreported_cards_stoppage_needs_minute',
+      sql`${table.stoppageMinutes} is null or ${table.minute} is not null`,
+    ),
+  ],
+)
+
+export type MatchUnreportedCard = typeof matchUnreportedCards.$inferSelect
+
+export type NewMatchUnreportedCard = typeof matchUnreportedCards.$inferInsert
+
 /**
  * What the editors filled in or corrected of a match, one row per match that has an entry. The
  * entry itself is in `matches` and `match_goals`, where every page reads it; this row marks

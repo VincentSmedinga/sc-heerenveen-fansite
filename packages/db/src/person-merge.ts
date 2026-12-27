@@ -15,6 +15,7 @@ import {
   matchGoals,
   matchPenaltyMisses,
   matchPlayerRatings,
+  matchUnreportedCards,
   oldSeasonRatings,
   opponentPersonChoices,
   opponentScorerChoices,
@@ -244,6 +245,8 @@ export async function mergePersonInto(tx: MergeDatabase, other: Person, kept: Pe
   // with the person that goes.
   await tx.update(matchAppearances).set({ personId: kept.id }).where(eq(matchAppearances.personId, other.id))
   await tx.update(matchPenaltyMisses).set({ personId: kept.id }).where(eq(matchPenaltyMisses.personId, other.id))
+  // The cards of a season page (#2729) would lose their person with the one that goes.
+  await tx.update(matchUnreportedCards).set({ personId: kept.id }).where(eq(matchUnreportedCards.personId, other.id))
   await tx.update(clubSquadPlayers).set({ personId: kept.id }).where(eq(clubSquadPlayers.personId, other.id))
   await tx.update(opponentPersonChoices).set({ personId: kept.id }).where(eq(opponentPersonChoices.personId, other.id))
   // The choices for a scorer of an opponent in one match (#2392) would go with him too.

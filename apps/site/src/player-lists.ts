@@ -61,13 +61,23 @@ function assistsOf(facts: PlayerSeasonFacts): Found<ListedAssist>[] {
 }
 
 /**
- * His cards in the reports that count. A yellow-red card takes the yellow card before it
- * with it: the two are one line, that counts as two cards (`cardsOfLine`).
+ * His cards in the reports that count, and those of the matches without one that the pages of
+ * the seasons name (#2729). A yellow-red card takes the yellow card before it with it: the two
+ * are one line, that counts as two cards (`cardsOfLine`).
  */
 function cardsOf(facts: PlayerSeasonFacts): Found<ListedCard>[] {
   const seasons = new Set(seasonsOfHim(facts))
 
-  return facts.appearances
+  const unreported = new Map<number, { cards: AppearanceCard[]; match: CareerMatch }>()
+
+  for (const { match, ...card } of facts.unreportedCards ?? []) {
+    const found = unreported.get(match.id) ?? { cards: [], match }
+
+    found.cards.push(card)
+    unreported.set(match.id, found)
+  }
+
+  return [...facts.appearances, ...[...unreported.values()].map((one) => ({ ...one, season: one.match.season }))]
     .filter(({ season }) => seasons.has(season))
     .flatMap(({ cards = [], match }) => {
       const sentOffTwice = cards.some((card) => card.kind === 'geel-rood')

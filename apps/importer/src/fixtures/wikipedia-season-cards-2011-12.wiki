@@ -1,0 +1,17 @@
+===Eredivisie===
+{| class="wikitable"
+! width="90" |Datum
+! width="110" |Thuis
+! width="60" |Uitslag
+! width="110" |Uit
+! width="200" |Doelpuntenmakers (Heerenveen)
+! width="200"|kaarten (Heerenveen)
+|-
+| align=center |06-08-2011||sc Heerenveen||2 - 2 || [[N.E.C.]] ||{{Goal|47}} [[Oussama Assaidi|Assaidi]] <br /> {{Goal|70}} [[Luciano Narsingh|Narsingh]] || {{Gele kaart|61}} [[Michel Breuer|Breuer]] <br /> {{Gele kaart|64}} [[Filip Đuričić|Đuričić]] <br /> {{rode kaart|0|85}} [[Viktor Elm|Elm]] (kaart geseponeerd)<ref>[http://www.sc-heerenveen.nl/nieuws/geen-schorsing-voor-viktor-elm/10 Geen schorsing voor Viktor Elm]</ref>
+|-
+| align=center |28-08-2011||[[Feyenoord]]||2 - 2 || sc Heerenveen||{{Goal|26|pen.}} Dost <br /> {{Goal|47}} Assaidi || {{Gele kaart|31}} Breuer <br /> {{Gele kaart|40}} Đuričić <br /> {{rode kaart|60 | 60|64}} [[Ramon Zomer|Zomer]] <br /> {{Gele kaart|67}} [[Sven Kums|Kums]] <br /> {{rode kaart|0|80}} [[Doke Schmidt|Schmidt]]
+|-
+| align=center |24-09-2011|| sc Heerenveen || 1 - 1 || [[Heracles Almelo]] ||{{Goal|29}} Assaidi || {{Gele kaart|15}} Assaidi <br /> {{Gele kaart|90 +2}} Dost
+|-
+| align=center |10-4-2012|| sc Heerenveen ||0 - 5 || [[AFC Ajax|Ajax]] || || {{Rode kaart|0|3}} Vandenbussche
+|}

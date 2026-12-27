@@ -9,6 +9,7 @@ import {
   matchGoals,
   matchReports,
   matchSubstitutions,
+  matchUnreportedCards,
   persons,
   players,
   playerSeasonStats,
@@ -288,6 +289,40 @@ describe('reading the seasons of a person', () => {
     expect(facts.appearances.filter((row) => row.cameOn).map(({ match: { id }, starter }) => [id, starter])).toEqual([
       [second, false],
     ])
+  })
+})
+
+describe('reading the cards of a season page (#2729)', () => {
+  it('lists our cards of a match without a report that counts, and counts no card twice', async () => {
+    const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Kaart' })
+
+    await database.db
+      .insert(players)
+      .values({ personId, searchTerm: 'kaart', season: '2003/04', sourceName: 'Verzonnen Kaart' })
+
+    const bare = await match('2003/04', 1, 0, 'geen')
+    const reported = await match('2003/04', 2, 0)
+    const card = { createdAt: new Date(), name: 'Kaart', ours: true, personId }
+
+    await database.db.insert(matchUnreportedCards).values([
+      { ...card, kind: 'geel', matchId: bare, minute: 60 },
+      { ...card, kind: 'geel-rood', matchId: bare, minute: 64 },
+      // Of the opponent, and of a match that has a report: neither is on the list.
+      { ...card, kind: 'rood', matchId: bare, ours: false },
+      { ...card, kind: 'geel', matchId: reported, minute: 10 },
+    ])
+
+    const facts = await readPlayerSeasonFacts(personId)
+
+    expect(facts.unreportedCards?.map(({ kind, match: { id }, minute }) => [id, kind, minute])).toEqual([
+      [bare, 'geel', 60],
+      [bare, 'geel-rood', 64],
+    ])
+    // The yellow and the yellow-red card are one line that counts for two.
+    expect(listCount(facts, 'cards', 'all')).toBe(2)
+    expect(cardSeasonsOf(facts)[0]).toMatchObject({ incomplete: true, matches: [{ events: [{ kind: 'geel-rood' }] }] })
+    // No figure of his seasons counts them.
+    expect(playerSeasonsOf(facts)[0]).toMatchObject({ red: 0, yellow: 0 })
   })
 })
 

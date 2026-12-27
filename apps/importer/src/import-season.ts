@@ -30,6 +30,7 @@ import {
   repairKnownClubs,
   wikipediaOrigin,
 } from './import-matches.ts'
+import { importSeasonCards } from './import-season-cards.ts'
 import { importWikipediaLineups } from './import-wikipedia-lineups.ts'
 import { describeOpponentGoals } from './link-opponent-persons.ts'
 import { robotsStoreFor } from './robots-store.ts'
@@ -368,6 +369,14 @@ async function fillResults(db: Database, fetcher: Fetcher, season: string, origi
     lines.push(...(await importWikipediaLineups(db, fetcher, season, { origin })))
   } catch (error) {
     lines.push(`Line-ups ${season}: not stored. ${describeError(error)}`)
+  }
+
+  // The cards of the matches without a report, from the page of the season (#2729). After the
+  // line-ups, so a match that got a report this run keeps none.
+  try {
+    lines.push(...(await importSeasonCards(db, fetcher, season, { origin })))
+  } catch (error) {
+    lines.push(`Cards ${season}: not stored. ${describeError(error)}`)
   }
 
   // Last, after the programme and the line-ups, which store goals and missed penalties: one

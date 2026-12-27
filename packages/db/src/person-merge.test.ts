@@ -26,6 +26,7 @@ import {
   matchPenaltyMisses,
   matchPlayerRatings,
   matchReports,
+  matchUnreportedCards,
   oldSeasonRatings,
   personNationalities,
   personPages,
@@ -1080,8 +1081,13 @@ describe('what hangs at a player and a person who go (#2430)', () => {
     await database.db
       .insert(clubSquadPlayers)
       .values({ clubId: club!.id, personId: gone, readAt: new Date(), sourceName: 'Johan Testman' })
+    await database.db
+      .insert(matchUnreportedCards)
+      .values({ createdAt: new Date(), kind: 'geel', matchId, name: 'Testman', ours: true, personId: gone })
 
     await merge(kept, gone)
+
+    expect(await database.db.select().from(matchUnreportedCards)).toMatchObject([{ personId: kept }])
 
     expect(await database.db.select().from(matchPenaltyMisses)).toMatchObject([{ personId: kept }])
     expect(await database.db.select().from(clubSquadPlayers)).toMatchObject([{ personId: kept }])

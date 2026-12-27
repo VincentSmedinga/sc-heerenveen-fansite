@@ -32,6 +32,17 @@ export const lastTwoPointSeason = '1994/95'
 export type PointsPerWin = 2 | 3
 
 /**
+ * The title of the page of a season of our club on the Dutch Wikipedia, such as
+ * `Sc Heerenveen in het seizoen 2010/11 (mannen)`. Before 2007/08 the page of the last season
+ * of the old fansite has no `(mannen)`.
+ */
+export function clubSeasonPageTitle(season: string): string {
+  return season === '2006/07'
+    ? `Sc Heerenveen in het seizoen ${season}`
+    : `Sc Heerenveen in het seizoen ${season} (mannen)`
+}
+
+/**
  * The points a win earned in the league in a season, written `1994/95`: two until
  * `lastTwoPointSeason`, and three from 1995/96 on.
  */

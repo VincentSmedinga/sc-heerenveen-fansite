@@ -11,6 +11,7 @@ import {
   matchGoals,
   matchPlayerRatings,
   matchSubstitutions,
+  matchUnreportedCards,
   oldSeasonRatings,
   type Person,
   persons,
@@ -170,7 +171,8 @@ export async function playerAssistSlugs(db: Pick<Database, 'select'>): Promise<s
 
 /**
  * The slugs of now of every person with a page of cards (#2526): at least one card in a match
- * whose report counts for our players (`countsForPlayers`). One query, for the sitemap.
+ * whose report counts for our players (`countsForPlayers`), or in a played match without such
+ * a report (#2729). Two queries, for the sitemap.
  */
 export async function playerCardSlugs(db: Pick<Database, 'select'>): Promise<string[]> {
   const rows = await db
@@ -181,8 +183,18 @@ export async function playerCardSlugs(db: Pick<Database, 'select'>): Promise<str
     .innerJoin(players, and(eq(players.id, matchAppearances.playerId), eq(players.season, matches.season)))
     .innerJoin(persons, eq(persons.id, players.personId))
     .where(and(isNotNull(persons.slug), tookPart()))
+  const unreported = await db
+    .select({ slug: persons.slug })
+    .from(matchUnreportedCards)
+    .innerJoin(
+      matches,
+      and(eq(matches.id, matchUnreportedCards.matchId), eq(matches.status, 'played'), not(countsForPlayers())),
+    )
+    .innerJoin(persons, eq(persons.id, matchUnreportedCards.personId))
+    .innerJoin(players, and(eq(players.personId, persons.id), eq(players.season, matches.season)))
+    .where(and(eq(matchUnreportedCards.ours, true), isNotNull(persons.slug), tookPart()))
 
-  return slugsOf(rows)
+  return slugsOf([...rows, ...unreported])
 }
 
 /**

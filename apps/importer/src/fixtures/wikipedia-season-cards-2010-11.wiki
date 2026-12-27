@@ -1,0 +1,35 @@
+===Eredivisie===
+{| class="wikitable"
+! width="90" |Datum
+! width="110" |Thuis
+! width="60" |Uitslag
+! width="110" |Uit
+! width="200" |Doelpuntenmakers (Heerenveen)
+! width="200"|kaarten (Heerenveen)
+|-
+| align="center"| 7-08-10 ||sc Heerenveen||align="center"| 1 - 3 || [[PSV (voetbalclub)|PSV]]||{{Goal|63}} [[Milan Kopic|Kopic]] ||{{Gele kaart|78}} [[Daryl Janmaat|Janmaat]]
+|-
+| align="center"| 27-10-10 || [[AFC Ajax|Ajax]] ||align="center"| 3 - 1 || sc Heerenveen|| {{goal|24}} Dost || {{Gele kaart|25}} Väyrynen <br /> {{Gele kaart|34}} [[Gerry Koning|Koning]]
+|-
+| align="center"| 12-12-10 || sc Heerenveen ||align="center"| 6 - 2 || [[FC Twente]]|| {{goal|20', 38', 87}} Assaidi <br /> {{goal|63}} Elm <br />{{Goal|74}} [[Luciano Narsingh|Narsingh]]<br />{{Goal|89|pen.}} Väyrynen || {{Gele kaart|58}} Väyrynen <br /> {{Gele kaart|68}} Koning
+|-
+| align="center"| 18-12-10 || sc Heerenveen ||align="center"| 4 - 0 ||[[BV De Graafschap|De Graafschap]] || {{goal|11}} Elm <br /> {{goal|34}} [[Filip Đuričić|Đuričić]] <br />{{Goal|44', 66}} Narsingh|| {{Gele kaart|58}} Väyrynen <br /> {{Gele kaart|68}} Koning
+|-
+| align="center"| 30-1-11 || sc Heerenveen ||align="center"| 1 - 4 ||[[FC Groningen]] || {{goal|68}} [[Filip Đuričić|Đuričić]] || {{Gele kaart|60}} Väyrynen <br /> {{Gele kaart|75}} Grindheim <br /> {{rode kaart|0|85}} Arnold Kruiswijk
+|-
+| align="center"| 14-05-11 || [[Roda JC Kerkrade|Roda JC]] ||align="center"| 0 - 0 || sc Heerenveen|| || |-
+|}
+===KNVB beker===
+{| class="wikitable"
+! width="75" |Plaats
+! width="90" |Datum
+! width="110" |Thuis
+! width="60" |Uitslag
+! width="110" |Uit
+! width="200" |Doelpuntenmakers (Heerenveen)
+! width="200"|kaarten (Heerenveen)
+|-
+| [[Emmen (Drenthe)|Emmen]] ||align="center"| 21-09-10 ||[[FC Emmen]]||align="center"|1 - 3 ||sc Heerenveen ||{{goal|69}} Elm <br /> {{goal|82}} Dost <br /> {{goal|85}} Väyrynen || {{Gele kaart}} Janmaat <br /> {{Gele kaart}} Väyrynen <br /> {{Gele kaart}} Svec
+|-
+| [[Heerenveen (plaats)|Heerenveen]] ||align="center"| 09-11-10 || sc Heerenveen ||align="center"| 0- 2 ||[[NAC Breda]]|| ||
+|}

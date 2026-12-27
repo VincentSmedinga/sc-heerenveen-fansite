@@ -1,0 +1,16 @@
+===Eredivisie===
+{| class="wikitable"
+! width="110" |Datum
+! width="110" |Thuis
+! width="60" |Uitslag
+! width="110" |Uit
+! width="200" |Doelpuntenmakers 
+(sc Heerenveen)
+! width="200"|Kaarten 
+(sc Heerenveen)
+! width="60" | Positie einde speelronde
+|-
+| align=center |3 augustus 2013|| align=center|sc Heerenveen|| align=center | 4 - 2 ||[[AZ Alkmaar]] || {{Goal|22|pen.}} Finnbogason <br /> {{Goal|54}} Finnbogason <br /> {{Goal|56}} Van Anholt <br /> {{Goal|92}} Van la Parra|| {{Rode kaart|0|71}} Dijks <br /> {{Gele kaart|81}} Ziyech || align=center| 3
+|-
+| align=center |23 november 2013|| align=center| [[PSV (voetbalclub)|PSV]]|| align=center | 1 - 1 || sc Heerenveen || {{Goal|80}} Wildschut ||{{Gele kaart|7}} De Roon  <BR>{{Rode kaart|0|15}} Van den Berg || align=center| 9
+|}

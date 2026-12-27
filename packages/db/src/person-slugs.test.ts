@@ -29,6 +29,7 @@ import {
   matchPlayerRatings,
   matchReports,
   matchSubstitutions,
+  matchUnreportedCards,
   oldSeasonRatings,
   persons,
   personSlugs,
@@ -329,6 +330,28 @@ describe('the list pages besides the goals (#2526)', () => {
     await fill()
     expect(await playerAssistSlugs(database.db)).toEqual(['jan-de-vries', 'kees-keizer'])
     expect(await playerCardSlugs(database.db)).toEqual(['kees-keizer', 'piet-pietersen'])
+  })
+
+  it('lists who has a card of a season page in a match without a report that counts (#2729)', async () => {
+    const jan = await addPlayer('Jan de Vries', 'aanvaller')
+    const piet = await addPlayer('Piet Pietersen', 'aanvaller')
+
+    await updatePlayerAddresses(database.db)
+
+    const bare = await addMatch([], { status: 'bezig' })
+    const reported = await addMatch([jan, piet])
+    const personOf = async (playerId: number) =>
+      (await database.db.select().from(players).where(eq(players.id, playerId)))[0]!.personId
+    const card = { createdAt: new Date(), kind: 'geel' as const, name: 'Speler', ours: true }
+
+    await database.db.insert(matchUnreportedCards).values([
+      { ...card, matchId: bare.matchId, personId: await personOf(jan) },
+      // The match has a report that counts: its cards are the ones of the report.
+      { ...card, matchId: reported.matchId, personId: await personOf(piet) },
+    ])
+    await fill(bare.matchId)
+
+    expect(await playerCardSlugs(database.db)).toEqual(['jan-de-vries'])
   })
 
   it('lists a defender who played a clean sheet from start to end', async () => {

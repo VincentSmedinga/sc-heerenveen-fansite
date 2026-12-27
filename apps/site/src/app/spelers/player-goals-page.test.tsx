@@ -272,6 +272,24 @@ describe('the other lists of a player (#2526)', () => {
     expect(sheets).not.toContain('minuut')
   })
 
+  it('shows the cards of a season page, without a link to a match and with the page credited (#2729)', async () => {
+    vi.mocked(loadPlayerSeasonFacts).mockResolvedValue({
+      ...facts,
+      unreportedCards: [{ kind: 'geel', match: matchOf(3, 'Eredivisie'), minute: 25, stoppage: null }],
+    })
+
+    const raw = await renderList('cards')
+    const html = withoutIcons(raw)
+
+    expect(raw).toContain('aria-label="Gele kaart"')
+    expect(html).toContain('1 kaart<')
+    expect(html).toContain(unknownCardsNote)
+    expect(html).toContain('Testclub 3')
+    expect(html).not.toContain('href="/wedstrijden/')
+    expect(html).toContain('href="https://nl.wikipedia.org/wiki/Sc_Heerenveen_in_het_seizoen_2003/04_(mannen)"')
+    expect(html).toContain('CC BY-SA')
+  })
+
   it('has no clean sheets for a forward, and no page without a case', async () => {
     vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'found', page: player })
     expect(await digestOf(renderList('cleanSheets'))).toContain('404')
