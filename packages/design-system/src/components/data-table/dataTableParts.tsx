@@ -170,6 +170,14 @@ const CellText = ({ cell, footnotes }: { cell: DataTableCell; footnotes: readonl
   </>
 )
 
+// A second line in parts, such as "interim · mrt 2025 – nu", gets the dots of a `DotLine`.
+const Secondary = ({ text }: { text: ReactNode }) =>
+  typeof text === 'string' && text.includes(' · ') ? (
+    <DotLine parts={text.split(' · ').map(wholeSeasons)} spoken="," />
+  ) : (
+    wholeSeasons(text)
+  )
+
 /**
  * The text of the columns that fold, in one line under the row header, which is only there
  * where the columns are gone.
@@ -305,7 +313,9 @@ export const TableRows = ({
               )}
               {row.note === undefined ? null : <span className="hf-visually-hidden">{`, ${row.note}`}</span>}
               {row.secondary === undefined ? null : (
-                <span className="hf-meta hf-data-table-secondary">{wholeSeasons(row.secondary)}</span>
+                <span className="hf-meta hf-data-table-secondary">
+                  <Secondary text={row.secondary} />
+                </span>
               )}
               <Folded
                 cells={row.cells.flatMap((cell, index) =>
@@ -470,7 +480,9 @@ export const TextTableRows = ({
               </Link>
             )}
             {row.secondary === undefined ? null : (
-              <span className="hf-meta hf-data-table-secondary">{wholeSeasons(row.secondary)}</span>
+              <span className="hf-meta hf-data-table-secondary">
+                <Secondary text={row.secondary} />
+              </span>
             )}
             <Folded
               cells={folded.map((cell) => (

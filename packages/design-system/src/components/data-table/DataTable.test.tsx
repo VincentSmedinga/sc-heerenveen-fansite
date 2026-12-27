@@ -527,6 +527,23 @@ describe('DataTable with text', () => {
     expect(second?.querySelector('.hf-data-table-secondary')).toBeNull()
   })
 
+  it('draws the dot in a second line of two parts, and says a comma', () => {
+    const { container } = render(
+      <DataTable
+        caption="Trainers"
+        columns={['Trainer', 'Wedstrijden']}
+        rows={[{ cells: [3], header: 'Robin Veldman', secondary: 'interim · 2025 – nu' }]}
+      />,
+    )
+    const line = container.querySelector('.hf-data-table-secondary')!
+
+    expect([...line.querySelectorAll('.hf-dot-part')].map((part) => part.textContent)).toEqual([
+      'interim,',
+      '2025 – nu',
+    ])
+    expect(line.querySelectorAll('.hf-dot')).toHaveLength(1)
+  })
+
   it('shows `display` and a second line in the row header of a table of numbers, and keeps the header as the key', () => {
     render(
       <DataTable
