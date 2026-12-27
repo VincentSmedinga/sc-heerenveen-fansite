@@ -184,11 +184,10 @@ export function linesOf(players: PublicSeasonPlayer[], seasonNumbers: SeasonSqua
 }
 
 /**
- * The players of a season that the card Selectie, the fact in Meer van and the cards on
- * Selecties count (#1954): all of them, except the players from our reports when a better
- * source has the season (#935). The reports are the last source, so their players count only
- * when nothing better is there. A squad that is complete by the mark of the editors (#1675)
- * leaves nobody out.
+ * The players of a season that the card Selectie and the cards on Selecties count (#1954):
+ * all of them, except the players from our reports when a better source has the season (#935).
+ * The reports are the last source, so their players count only when nothing better is there. A
+ * squad that is complete by the mark of the editors (#1675) leaves nobody out.
  */
 export function shownPlayers<T extends { source: PublicSeasonPlayer['source'] }>(
   players: T[],

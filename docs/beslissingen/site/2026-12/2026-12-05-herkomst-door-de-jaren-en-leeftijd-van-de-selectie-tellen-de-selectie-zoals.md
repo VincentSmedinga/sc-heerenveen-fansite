@@ -20,3 +20,4 @@
   De twee kaarten op Historie lezen dezelfde gegevens, dus ze veranderen samen.
 - **Alternatieven:** alle kaarten alle spelers van de selectie laten tellen, ook die uit alleen een verslag; alleen Herkomst door de jaren aanpassen.
 - **Later:** zie _Historie onder Spelers heet Selecties_ (26 december 2026): de twee kaarten staan op Selecties.
+- **Later:** zie _Selecties zet Nederlandse en buitenlandse spelers niet tegenover elkaar_ in `redactie/`.

@@ -12,3 +12,4 @@
   - Een schermlezer hoort voor het seizoen waar de link heen gaat, zoals "Doelpunten van 2007/08".
 - **Waarom:** je blijft bij wat je aan het lezen was.
 - **Alternatieven:** altijd de selectie van dat seizoen.
+- **Later:** zie _Selecties zet Nederlandse en buitenlandse spelers niet tegenover elkaar_ in `redactie/`.

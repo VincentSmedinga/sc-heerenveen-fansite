@@ -97,9 +97,8 @@ export async function matchesMetadata(season: string): Promise<Metadata> {
  * In the current season the match a game of Fans is open for has a link to it under its line
  * (see `openGameLinks`).
  *
- * Under the table is the card with the head coaches, when the season has a coach (see
- * CoachesCard). Our place after each round, the card Verloop op de ranglijst, is on the theme
- * page Verloop, and our place in every season on Historie.
+ * Our place after each round, the card Verloop op de ranglijst, is on the theme page Verloop,
+ * and our place in every season on Historie.
  *
  * The card with the table of the current season has a switch between the whole season and the
  * latest five matches of each club, `?stand=laatste-5` (see StandingsSwitch). It is there only

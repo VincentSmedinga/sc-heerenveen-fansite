@@ -317,20 +317,20 @@ Lokaal staan er berichten en discussies na `pnpm run import` (zie de [README van
 
 ## De wedstrijden
 
-`/wedstrijden` toont het programma, de uitslagen en de stand van sc Heerenveen 1 (mannen) in het lopende seizoen, en daarnaast de hoofdtrainers.
+`/wedstrijden` toont het programma, de uitslagen en de stand van sc Heerenveen 1 (mannen) in het lopende seizoen.
 De kaarten met cijfers staan op de themapagina's (zie _De themapagina's van Wedstrijden_).
-In het lopende seizoen zijn er op een breed scherm twee gelijke kolommen die elk voor zich doorlopen (`Page.Columns`, #2546): links het programma met de stand eronder, rechts de uitslagen met daaronder de rest van de stand, zoals "Opvallende uitslagen" en de hoofdtrainers, in een sectie met een naam.
+In het lopende seizoen zijn er op een breed scherm twee gelijke kolommen die elk voor zich doorlopen (`Page.Columns`, #2546): links het programma met de stand eronder, rechts de uitslagen met daaronder de rest van de stand, zoals "Opvallende uitslagen", in een sectie met een naam.
 De volgorde in de bron, en dus op een telefoon en voor het toetsenbord, is het programma, de uitslagen, de stand en de rest.
 In het lopende seizoen staat onder de regel van een wedstrijd waarvoor een spel van Fans open is een link naar dat spel (`GameLinks`, `openGameLinks`): in Programma "Wat denk je dat het wordt?" (Foarsizzing) en "Welke fjouwer stel jij op?", en in de uitslagen "Wie vond jij de besten?" (Útblinker).
 De link staat los van de link naar de pagina van de wedstrijd.
-Een seizoen dat voorbij is, heeft de stand met de hoofdtrainers in de tweede kolom, vóór de uitslagen in de bron, dus op een telefoon bovenaan.
+Een seizoen dat voorbij is, heeft de stand in de tweede kolom, vóór de uitslagen in de bron, dus op een telefoon bovenaan.
 Onder de stand en onder de uitslagen staat een link naar de themapagina Verloop van hetzelfde seizoen.
 Onder de stand is dat "Naar het verloop op de ranglijst", naar de kaart Verloop op de ranglijst (#2588).
 Die link staat er alleen als Verloop de kaart heeft: de pagina leest daarvoor de uitslagen van alle clubs (`placePerRoundOf`, `placeLines`).
 Onder de uitslagen van de competitie is het "Het verloop van het seizoen", naar de kaart met dat anker.
-Op een telefoon staat onder de kop een balk "Op deze pagina:" met een link naar elke kaart (Programma, een link per kaart met uitslagen, Stand en Hoofdtrainer als het seizoen een trainer heeft; een eerder seizoen heeft geen Programma en noemt de stand Eindstand) (`Page.Shortcuts`, via het slot `@shortcuts` van de layout, in `app/@shortcuts/wedstrijden`); op een breed scherm is hij er niet.
+Op een telefoon staat onder de kop een balk "Op deze pagina:" met een link naar elke kaart (Programma, een link per kaart met uitslagen en Stand; een eerder seizoen heeft geen Programma en noemt de stand Eindstand) (`Page.Shortcuts`, via het slot `@shortcuts` van de layout, in `app/@shortcuts/wedstrijden`); op een breed scherm is hij er niet.
 De balk volgt de pagina: de link naar de kaart waar je bent, heeft een rode streep en staat vooraan in de rij.
-De stand heeft een zacht vlak (`surface="soft"`), de hoofdtrainers een sterk vlak, en het programma en de uitslagen zijn wit.
+De stand heeft een zacht vlak (`surface="soft"`), en het programma en de uitslagen zijn wit.
 Dezelfde gegevens staan in twee blokken in de zijbalk van de homepage.
 De gegevens komen van de importer (zie _De wedstrijden en de stand_ in de [README van de importer](../importer/README.md)) en `@fansite/db/queries` haalt ze op: `listSeasonMatches`, `listSeasonStandings` en `listWikipediaPages`, steeds voor één seizoen.
 `getMatchData(season)` in `src/matches.ts` vraagt één seizoen en bewaart het antwoord vijf minuten voor het lopende seizoen en een uur voor een eerder seizoen; zonder seizoen geeft het het lopende (`seasonOf`), en dat doet de homepage altijd.
@@ -410,14 +410,6 @@ Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
   Met een persoon komt de naam uit de persoon, anders valt het eerste woord weg.
   Een naam van één woord, of een die met een voorvoegsel begint, blijft heel.
   Delen twee spelers van de tegenstander in het verslag een naam, dan krijgen ze de beginletter van hun voornaam, of de hele voornaam bij dezelfde letter.
-- **Hoofdtrainer of Hoofdtrainers:** een kaart met het sterke blauwe vlak (`surface="strong"`) in de zijbalk, onder de stand, met de hoofdtrainers van het seizoen uit de tabel `staff` (zie de README van `packages/db`), op volgorde van begin.
-  De kop is "Hoofdtrainer" bij één trainer en "Hoofdtrainers" bij meer, met altijd het anker `#hoofdtrainer`.
-  Elke trainer is een regel (`ShortStaff`) met zijn naam, zoals de naam van een speler: de voornaam in het normale gewicht en de achternaam in het sterkere (`splitPersonName` in `src/player-name.ts`), met "(interim)" erachter in het normale gewicht.
-  Een seizoen met één trainer toont alleen de naam.
-  Bij meer trainers staat voor elke trainer behalve de laatste "tot 14 mrt 2026", de dag waarop hij stopte, en voor de laatste "vanaf 1 sep 2025", de dag waarop hij begon (`coachPeriods` in `src/match-format.ts`).
-  Een datum die alleen als maand of jaar bekend is, staat zo ("tot mrt 2026").
-  De namen zijn geen links en de kaart heeft geen bronvermelding van zichzelf: de bron staat onderaan de pagina.
-  Een seizoen zonder trainer in de tabel heeft de kaart niet, en dan ook geen link in de balk "Op deze pagina:".
 - **Stand:** de volledige tabel met een balk naast de punten, en een bijschrift met de dag waarvoor de stand geldt; alleen een schermlezer krijgt dat bijschrift.
   Heeft een club een puntenaftrek, dan staat onder de tabel een regel als "FC Twente: 6 punten aftrek."; de punten in de tabel zijn die na de aftrek, en "Laatste 5" heeft de regel niet.
   Een eerder seizoen noemt de kaart en het bijschrift "Eindstand", met het anker `eindstand`.
@@ -497,7 +489,7 @@ De pagina's laden niets van een ander domein en hebben geen JavaScript nodig, en
 Vijf verzonnen wedstrijden van de sc Heerenveen Fansite (`madeUpOldMatches`, in 1992/93, 1996/97 en 2004/05) laten de nieuwe competities, een dag zonder tijd en de bronvermelding van het archief zien.
 De verloren kwartfinale van de beker in 1996/97 is een afgelopen bekerseizoen, zodat Beker de kaart Hoe ver we kwamen heeft.
 De achtste finale van 1992/93, verloren na verlenging tegen dezelfde club, geeft Uitgeschakeld door een rij en Per seizoen een "n.v.".
-Met de bekerwedstrijden van het lopende seizoen, een na verlenging en twee na strafschoppen, heeft elke rij van Verlenging en strafschoppen een wedstrijd.
+Met de bekerwedstrijden van het lopende seizoen, een na verlenging en twee na strafschoppen, heeft elke rij van Beslissing een wedstrijd.
 Voor de pagina van Testdorp FC zet ze er drie oudere wedstrijden bij (`e2e/older-meetings.ts`).
 Die club heeft dan vijf gespeelde wedstrijden en zijn pagina toont de rij "Laatste wedstrijden".
 De andere clubs hebben er minder en hebben geen rij.
@@ -546,12 +538,12 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Kennen we niet van elk getelde doelpunt de linie van de maker, dan is de kaart één zin (bij een seizoen met dat seizoen), en zonder enkel doelpunt met een bekende linie zegt een seizoen dat we er nog geen kennen.
   Over alle seizoenen telt ze de doelpunten van alle seizoenen; zonder doelpunt met een bekende linie staat ze er niet.
   De nul gehouden toont bij een seizoen alle wedstrijden waarin we de nul hielden, in één lijst (`CleanSheetList`, zie _De spelers_).
-- **Rondom** (`app/wedstrijden/rondom`): een brede en een smalle kolom, bij een seizoen met in de brede Toeschouwers en in de smalle Scheidsrechters in Nederland, Scheidsrechters in Europa en Formaties, en tot drie kerngetallen (`aroundKeyFigures`): het aantal scheidsrechters, het gemiddelde thuis en de drukste thuiswedstrijd.
+- **Rondom** (`app/wedstrijden/rondom`): een brede en een smalle kolom, bij een seizoen met in de brede Toeschouwers en in de smalle Scheidsrechters in Nederland en Scheidsrechters in Europa, en tot drie kerngetallen (`aroundKeyFigures`): het aantal scheidsrechters, het gemiddelde thuis en de drukste thuiswedstrijd.
   Een kerngetal zonder gegevens ontbreekt.
   Bij alle seizoenen staan in de brede kolom Toeschouwers en daaronder Scheidsrechters in Nederland, en in de smalle Scheidsrechters in Europa en daaronder Stadions.
-  Toeschouwers is daar `AttendanceRecordsCard`, met een lijn van het gemiddelde thuis per seizoen, toont Scheidsrechters in Nederland de eerste 20 plaatsen, met een link naar de lijstpagina met alle scheidsrechters in Nederland, en zijn er geen Formaties.
+  Toeschouwers is daar `AttendanceRecordsCard`, met een lijn van het gemiddelde thuis per seizoen, toont Scheidsrechters in Nederland de eerste 20 plaatsen, met een link naar de lijstpagina met alle scheidsrechters in Nederland.
   Zonder kaart voor de tweede kolom heeft de pagina er geen.
-  Een seizoen zonder aantal toeschouwers, scheidsrechter en formatie zegt dat in een zin, met een link naar alle seizoenen.
+  Een seizoen zonder aantal toeschouwers en scheidsrechter zegt dat in een zin, met een link naar alle seizoenen.
   Het lopende seizoen zonder gespeelde wedstrijd heeft de zin van `NoMatchesYet`.
 - **Verloop** (`app/wedstrijden/verloop`): in de brede kolom Vorm en Verloop op de ranglijst, en in de zijkolom Reeksen en Uitschieters.
   De eerste twee tellen de competitie van het seizoen, en Reeksen en Uitschieters elke wedstrijd.
@@ -603,12 +595,12 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Dat is geen `footnote` van `DataTable`: die zet een regel onder elke tabel, en in een `DataTable.Group` schuift de tweede tabel dan weg.
   Een seizoen zonder stand, met afgetrokken punten of zonder één ronde met de uitslagen van alle clubs heeft de kaart niet.
 - **Beker** (`app/wedstrijden/beker`) en **Europa** (`app/wedstrijden/europa`): alle seizoenen, zonder keuze, en de pagina's lezen `?competitie=` niet (#1938).
-  Beker heeft Per seizoen in de brede kolom, en Hoe ver we kwamen (`CupRoundsCard`, #1939), Uitgeschakeld door (`CupEliminatedByCard`, #1944) en Verlenging en strafschoppen (`CupEndingsCard`, #2020) in de smalle kolom Meer over de beker.
+  Beker heeft Per seizoen in de brede kolom, en Hoe ver we kwamen (`CupRoundsCard`, #1939), Uitgeschakeld door (`CupEliminatedByCard`, #1944) en Beslissing (`CupEndingsCard`, #2020) in de smalle kolom Meer over de beker.
   Hoe ver we kwamen telt per ronde vanaf de achtste finale hoeveel seizoenen daar eindigden, en `src/cup-rounds.ts` rekent dat uit met de seizoenen van Per seizoen.
   Uitgeschakeld door telt per seizoen de club die ons als laatste versloeg, ook in de finale, en `src/cup-eliminated-by.ts` rekent dat uit met dezelfde seizoenen.
   Een club telt met de naam en de pagina die Tegenstanders haar geeft, niet met de naam van die dag.
   De clubs van twee keer of meer staan in een tabel met een link naar hun pagina, die van één keer in een zin eronder, elk ook met een link.
-  Verlenging en strafschoppen telt elke gespeelde bekerwedstrijd met een uitslag, ook de groepsfase, in drie rijen: in 90 minuten, na verlenging en na strafschoppen.
+  Beslissing telt elke gespeelde bekerwedstrijd met een uitslag, ook de groepsfase, in drie rijen: in 90 minuten, na verlenging en na strafschoppen.
   Elke rij telt winst, gelijk en verlies, en winst na strafschoppen telt als winst; `src/cup-endings.ts` rekent dat uit.
   De smalle kolom staat er zodra een van de drie kaarten er staat.
   Zonder afgelopen bekerseizoen zijn er geen Hoe ver we kwamen en Uitgeschakeld door, en zonder gespeelde bekerwedstrijd is er geen smalle kolom.
@@ -848,10 +840,10 @@ Eronder staan klein en grijs de competitie en de ronde.
 Elke wedstrijd heeft een dunne lijn erboven en geen opsommingsteken (`List` met `lines`).
 Een kaart zonder gegevens staat er niet.
 Kennen we de assists van het seizoen niet genoeg (zie _Doelpunten van de spelers_), dan heeft de kaart Assists in plaats van de eerste drie plaatsen en de link één zin over wat we weten (#2609).
-Assists en Minuten staan er alleen als minstens de helft van de gespeelde wedstrijden van het seizoen een verslag heeft dat telt (`reportsCoverSeason` in `src/report-figures.ts`), en hetzelfde geldt voor het feit over de minuten in "Meer van".
+Assists en Minuten staan er alleen als minstens de helft van de gespeelde wedstrijden van het seizoen een verslag heeft dat telt (`reportsCoverSeason` in `src/report-figures.ts`).
 Een verslag dat niet te lezen is, laat alleen die twee kaarten weg.
 `/spelers` en zijn seizoenen hebben de balk "Op deze pagina:" met een link naar elke kaart, vanaf vijf kaarten (`app/@shortcuts/spelers`, #2489).
-De pagina van een speler heeft die balk ook (`playerShortcutsOf` in `src/player-shortcuts.ts`, `app/@shortcuts/spelers/[seizoen]`): korte links naar Per seizoen, Mijlpalen, Loopbaan, Basis of bank, Record, de grafiek per seizoen en Wanneer hij scoort, voor de kaarten die er voor deze speler zijn; met minder dan twee links is er geen balk.
+De pagina van een speler heeft die balk ook (`playerShortcutsOf` in `src/player-shortcuts.ts`, `app/@shortcuts/spelers/[seizoen]`): korte links naar Per seizoen, Mijlpalen, Loopbaan, Basis of bank, Uitslagen, de grafiek per seizoen en Wanneer hij scoort, voor de kaarten die er voor deze speler zijn; met minder dan twee links is er geen balk.
 De kaart Mijlpalen (`PlayerMilestonesCard`, #2475) staat na Per seizoen.
 Droeg een speler in een seizoen twee rugnummers, dan tonen Per seizoen en Loopbaan beide (`ShirtNumber`, #2493).
 De grafiek per seizoen toont achter elk getal de gespeelde wedstrijden, behalve bij een verdediger en bij de doelpunten van een seizoen met maar een deel van de opstellingen, en Wanneer hij scoort heeft een tabel per helft (#2493).
@@ -883,7 +875,7 @@ Beide kolommen zijn te sorteren (`showMinutesPerGoal` van `TopScorersTable`), de
 Onder de tabel staat, alleen als wedstrijden of doelpunten ontbreken, hoeveel doelpunten het cijfer telt (`minutesPerGoalSentence`), en de link "Alle spelers op minuten per doelpunt".
 De kaart op de pagina van een club heeft de kolom niet.
 Kennen we van minder dan 70% van onze doelpunten in het seizoen de maker (`partlyKnownScorers` in `src/matches.ts`, #2610), dan heeft de kaart geen plaatsen en geen minuten, en staat boven de tabel "We kennen de maker van 16 van de 104 doelpunten.".
-De kleine kaart Doelpuntenmakers op Spelers en de kaart "Meer van" het seizoen zeggen dan die zin.
+De kleine kaart Doelpuntenmakers op Spelers zegt dan die zin.
 Het kerngetal "doelpunten van spelers" is "16 van de 104" zodra we een maker missen, en het derde getal "6 van de 50" als het seizoen onder de grens voor assists is.
 De pagina van een club heeft er een korte vorm van, de top 5 (`topFiveOf` in `src/matches.ts`, met spelers met evenveel doelpunten op één rij), en linkt naar een pagina met alle spelers die tegen de club scoorden (zie _De pagina met alle doelpuntenmakers tegen een club_).
 
@@ -916,8 +908,8 @@ Delen spelers een record, dan staan ze allemaal op de regel, en de wedstrijd is 
 De kaarten Meerdere doelpunten (`#meerdere-doelpunten`) en Strafschopnemers (`#strafschopnemers`, zie _Doelpunten van de spelers_) en Meeste seizoenen in de selectie (`#meeste-seizoenen-in-de-selectie`, `SquadSeasonsCard`: de top 5 met de jaren bij de club en het aantal seizoenen, uit `getPersonSeasons` en `getSquadPeople`; ze volgt de keuze van competitie niet), dan de kaart Doelpunten per land (`#doelpunten-per-land`, de vijf landen met de meeste doelpunten; `GoalGroupsCards`, geteld door `goalsByCountryOf` met `getPersonTraits`; ze volgt de keuze van competitie en laat een doelpunt zonder persoon of land buiten de staven, met een zin die zegt van hoeveel doelpunten we het land niet kennen), en de bronvermelding.
 Een kaart zonder inhoud in de gekozen competitie ontbreekt.
 De kaarten Assists, Betrokken bij doelpunten en Invallers die scoorden staan hier niet: we hebben de opstellingen van alle seizoenen niet, en `/spelers/doelpunten/alle` leest de verslagen niet.
-De kaarten Alle spelers, Minuten, Kaarten, Doelmannen, Negentig minuten, Starters en Finishers (`AllPlayersCard`, `RankingCard` en `GoalkeepersCard` in `src/ReportFiguresCards.tsx`, #832, #1224, #1881, #1893 en #1894) staan op Speeltijd, alleen bij een seizoen met minstens één verslag dat telt (zie hieronder).
-De link terug boven de tabel met alle spelers gaat naar de kaart waarvan de link deze `?sorteer=` geeft, op Speeltijd of Doelpunten, met seizoen en competitie (`cardOfSort` en `allPlayersCardLinks`); zonder zo'n kaart naar Alle spelers op Speeltijd (#2588).
+De kaarten Speeltijd per speler, Minuten, Kaarten, Doelmannen, Negentig minuten, Starters en Finishers (`AllPlayersCard`, `RankingCard` en `GoalkeepersCard` in `src/ReportFiguresCards.tsx`, #832, #1224, #1881, #1893 en #1894) staan op Speeltijd, alleen bij een seizoen met minstens één verslag dat telt (zie hieronder).
+De link terug boven de tabel met alle spelers gaat naar de kaart waarvan de link deze `?sorteer=` geeft, op Speeltijd of Doelpunten, met seizoen en competitie (`cardOfSort` en `allPlayersCardLinks`); zonder zo'n kaart naar Speeltijd per speler op Speeltijd (#2588).
 Kies je boven die tabel een ander seizoen, dan gaat de sortering mee als `?sorteer=`, met `&richting=omgekeerd` als de richting niet die van de eerste klik is (`tableSortFields` en `sortFieldsOf`, #2665).
 De kolom Speler heet in het adres `naam`.
 De route `alle-spelers/kies` laat alleen bekende waarden door.
@@ -1043,7 +1035,9 @@ Er is geen `/spelers/speeltijd/alle`: dat adres is "niet gevonden", en de kiezer
 De link staat in de balk van Spelers (zie _De balk van Spelers_).
 
 - **De pagina van een seizoen** is `PlayerPlayingTimePage` in `app/spelers/speeltijd/playing-time-page.tsx`.
-  De brede kolom heeft Alle spelers (`AllPlayersCard`), Basisspelers per positie (`SeasonPitchCard`) en Cijfers van de fans (`SeasonRankingCard`), de smalle kolom Minuten, Doelmannen (`GoalkeepersCard`), Kaarten, Negentig minuten, Starters en Finishers (`RankingCard`).
+  De brede kolom heeft Speeltijd per speler (`AllPlayersCard`), Basisspelers per positie (`SeasonPitchCard`), Formaties (`FormationsCard`) en Cijfers van de fans (`SeasonRankingCard`), de smalle kolom Minuten, Doelmannen (`GoalkeepersCard`), Kaarten, Negentig minuten, Starters en Finishers (`RankingCard`).
+  Formaties telt onze formaties in de gespeelde wedstrijden met een afgerond verslag, met de keuze van competitie (`formationsOf` in `src/formations.ts`).
+  Een seizoen zonder opstellingen toont de kaart onder de zin daarover.
   Assists, Betrokken bij doelpunten, Invallers die scoorden en de minuten per doelpunt staan op Doelpunten (#2311, zie _Doelpunten van de spelers_), en hun ankers op Speeltijd zijn weg, zonder alias.
   De kaarten hebben de ankers die ze op de pagina Cijfers hadden, en tellen de verslagen van de gekozen competitie (`getSeasonReportFigures`).
   Kaarten (`#kaarten`, #1893) staat op het totaal van geel en rood, met twee keer geel in een wedstrijd als een van elk, en heeft de kolommen Geel en Rood (`secondFigure` van `TopScorersTable`).
@@ -1058,7 +1052,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
 - **Cijfers van de fans** telt alle wedstrijden, ook bij een gekozen competitie, en zegt dat in de regel over de gegevens onderaan de kaart, niet onder de kop.
   De kaart staat er bij een seizoen met cijfers en bij het lopende seizoen, dat zegt dat er nog geen zijn.
   Een ander seizoen laat haar weg.
-- **Geen rijen met nullen** (#2606): Alle spelers, Alle spelers, alle cijfers en Doelmannen hebben alleen rijen voor wie een wedstrijd speelde (`whoPlayed` in `src/report-figures.ts`).
+- **Geen rijen met nullen** (#2606): Speeltijd per speler, Alle spelers, alle cijfers en Doelmannen hebben alleen rijen voor wie een wedstrijd speelde (`whoPlayed` in `src/report-figures.ts`).
   Onder de tabel noemt een alinea wie niet speelde, met links: de selectie zoals de kaart Selectie hem telt, en elke andere speler uit de verslagen (`playersWithoutMatches` in `src/players-without-matches.ts`, `PlayersWithoutMatches.tsx`).
   Wie we in de gekozen competitie kennen van een wedstrijd of een doelpunt, staat er niet in; het doelpunt mag uit een wedstrijd zonder opstelling komen (`listSeasonRoster` in `packages/db/src/queries.ts`).
   Is van elke gespeelde wedstrijd onze opstelling bekend, dan begint ze met "Nog geen wedstrijden:" (lopend seizoen) of "Geen wedstrijden:", en anders met "Van deze spelers kennen we (nog) geen wedstrijden:".
@@ -1086,14 +1080,10 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Beide houden het anker dat ze op de pagina Cijfers hadden.
   Een kaart zonder gegevens staat er niet, en zonder speler heeft de pagina de kop en één zin.
   Kan de database niet worden gelezen, dan toont de pagina de foutpagina.
-  Boven de twee kolommen staat Herkomst door de jaren (`OriginBySeasonCard`, wit, met `full`).
-- **De twee kaarten over de selectie,** Herkomst door de jaren en Leeftijd van de selectie, tellen dezelfde spelers als de kaart Selectie en het feit in Meer van (`squadPersonsOf` in `src/season-squad.ts`, #1954).
-  Ze lezen de seizoenen van elke persoon met de bron van de rij (`getPersonSeasonSources`) en per seizoen het niveau, de beste bron en de markering van de redactie (`getSquadCompleteness`).
+- **De kaart Leeftijd van de selectie telt dezelfde spelers** als de kaart Selectie (`squadPersonsOf` in `src/season-squad.ts`, #1954).
+  Ze leest de seizoenen van elke persoon met de bron van de rij (`getPersonSeasonSources`) en per seizoen het niveau, de beste bron en de markering van de redactie (`getSquadCompleteness`).
   Een speler die we alleen uit een verslag kennen, telt niet mee als een betere bron het seizoen heeft, tenzij de redactie de selectie compleet heeft gemaakt (`shownPlayers`).
   De kerngetallen, Meeste seizoenen in de selectie en de jaren bij de club tellen elk seizoen met een rij (`getPersonSeasons`).
-- **Herkomst door de jaren** toont per seizoen het aandeel buitenlandse spelers in de selectie (`originBySeasonOf` in `src/origin-by-season.ts`), met een tooltip per staaf.
-  Een selectie die waarschijnlijk niet compleet is (het niveau van `getSquadCompleteness`), heeft een gearceerde staaf en in de tabel een voetnoot.
-  Kennen we van geen speler het land, dan heeft de kaart de kop en één zin, zodat het anker blijft.
 - **Leeftijd van de selectie** toont per seizoen de gemiddelde leeftijd van de selectie op 1 september (`squadAgeOf` in `src/squad-age.ts`), als een lijn met een tooltip per seizoen.
   Alleen een speler met een volledige geboortedatum telt mee (`getPersonBirthDates`), en de regel over de gegevens zegt van hoeveel spelers die ontbreekt.
   Een selectie die waarschijnlijk niet compleet is, heeft een gestippeld stuk lijn (`apart` van `BarChart.Trend`) en in de tabel een voetnoot.

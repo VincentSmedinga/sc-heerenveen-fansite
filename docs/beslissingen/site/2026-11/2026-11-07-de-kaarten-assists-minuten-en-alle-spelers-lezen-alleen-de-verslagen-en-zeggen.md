@@ -33,3 +33,4 @@
 - **Later:** zie _Een ranglijst van assists komt pas vanaf 70%_ en _0 assists in een seizoen onder de grens is een streepje_ (25 december 2026): de kaart Assists toont niet altijd de top 5, en een 0 in de tabel Alle spelers is niet altijd een 0.
 - **Later:** zie _Een top 5 houdt een gelijke stand tot drie namen, en een grotere groep wordt een zin_ (25 december 2026, #2611).
 - **Later:** zie _Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart_ (26 december 2026, #2638): geel en daarna geel-rood in een wedstrijd telt als 1 gele en 1 rode kaart, niet als 2 gele.
+- **Later:** zie _De kaarten heten Speeltijd per speler en Beslissing_.

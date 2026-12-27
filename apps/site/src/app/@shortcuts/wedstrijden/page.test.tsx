@@ -66,7 +66,7 @@ describe('the bar of /wedstrijden', () => {
     ])
   })
 
-  it('has a link to the head coaches straight after the table, when the season has a coach in the table', async () => {
+  it('has no link to the head coaches, also when the season has a coach in the table (#2704)', async () => {
     vi.mocked(getMatchData).mockResolvedValue({
       ...matchData,
       coaches: [

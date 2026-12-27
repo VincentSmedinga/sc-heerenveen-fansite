@@ -148,7 +148,7 @@ export const pages = [
   },
   {
     description:
-      'Hoe de selectie veranderde: herkomst, leeftijd, topscorers en trouwe spelers. Bron: Wikipedia en het archief van de Fansite.',
+      'Hoe de selectie veranderde: leeftijd, topscorers en trouwe spelers. Bron: Wikipedia en het archief van de Fansite.',
     path: '/spelers/selecties',
   },
   {

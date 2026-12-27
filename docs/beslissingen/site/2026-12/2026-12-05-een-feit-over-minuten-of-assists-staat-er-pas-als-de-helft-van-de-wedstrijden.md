@@ -8,3 +8,4 @@
   Een drempel als deel van het seizoen groeit mee en werkt ook voor oude seizoenen.
 - **Alternatieven:** een vast aantal, zoals tien verslagen; het feit houden, omdat de kaart al zegt van hoeveel wedstrijden de minuten komen.
 - **Later:** zie _De cijfers van spelers tellen elk verslag met onze elf basisspelers_ (25 december 2026): voor de cijfers van onze spelers telt elk verslag met onze elf basisspelers, ook als het niet af is.
+- **Later:** zie _Spelers en de pagina van een seizoen hebben geen kaart Meer van meer_.

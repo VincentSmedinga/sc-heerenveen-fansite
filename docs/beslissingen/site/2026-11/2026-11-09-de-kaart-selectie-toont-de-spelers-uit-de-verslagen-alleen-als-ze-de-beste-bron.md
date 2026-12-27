@@ -15,3 +15,4 @@
 - **Later:** zie _Herkomst door de jaren en Leeftijd van de selectie tellen de selectie zoals Spelers die toont_ (5 december 2026): de twee kaarten op Historie van Spelers volgen dezelfde regel, met één functie (`shownPlayers`).
   Deze regel blijft gelden.
 - **Later:** zie _Historie onder Spelers heet Selecties_ (26 december 2026): de twee kaarten staan op Selecties.
+- **Later:** zie _Selecties zet Nederlandse en buitenlandse spelers niet tegenover elkaar_ in `redactie/`.

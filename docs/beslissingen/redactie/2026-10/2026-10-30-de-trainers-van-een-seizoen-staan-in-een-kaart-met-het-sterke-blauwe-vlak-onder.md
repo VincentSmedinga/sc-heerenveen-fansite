@@ -32,3 +32,4 @@
   Zie _De kaart Verloop op de ranglijst toont de hoofdtrainers, en de kaart Hoofdtrainer vervalt daar_.
 - **Later:** zie _Een stadion toont seizoenen, en een dag alleen als het beheer die kent_ (4 november 2026) in `site/`: de kolom met de periode van `ShortStaff` is 9,5 in plaats van 8,5 rem, zodat een periode van twee seizoenen erin past.
 - **Later:** "Ben je zelf een bron?" is geen sterke kaart meer, maar warm (#2597; zie _De twee kaarten over contact op Onze bronnen zijn warm_ in `site/`, 25 december 2026).
+- **Later:** zie _Wedstrijden heeft geen kaart Hoofdtrainer meer_.

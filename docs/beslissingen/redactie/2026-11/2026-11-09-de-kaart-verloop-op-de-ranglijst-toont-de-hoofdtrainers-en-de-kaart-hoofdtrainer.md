@@ -25,3 +25,4 @@
 - **Later:** op 9 november 2026 (#1015) staat één hoofdtrainer als alinea zonder rondes of plek, en staan meer hoofdtrainers in een lijst met opsommingstekens, met de rondes en de plek op een tweede regel: "Ronde 1–12 · plek 5 → 9".
   Zie _De tekst onder de grafiek van Verloop op de ranglijst heeft vaste vormen_ hieronder.
 - **Later:** zie _Verloop op de ranglijst wacht niet op een uitgestelde wedstrijd_ in `site/` (14 december 2026, #2119): de plek van een trainer komt van zijn eerste en laatste ronde met een plek, ook als in die ronde een wedstrijd ontbreekt.
+- **Later:** zie _Wedstrijden heeft geen kaart Hoofdtrainer meer_.
