@@ -30,6 +30,7 @@ const meta = preview.meta({
           'Hoe de stand in een wedstrijd liep, als dunne balk met een stuk voor elke stand: groen als sc Heerenveen voor stond, grijs bij gelijkstand en rood bij achterstand.',
           'De balk is dun, met dezelfde afgeronde hoeken als elke balk. Groen is hier een voorsprong; een balk die een aantal telt is ook groen, maar grijs en rood zijn alleen een uitslag.',
           'Elke stand noemt de thuisclub eerst, ook uit; de kleuren blijven van de kant van sc Heerenveen.',
+          'Een stand staat boven zijn stuk als dat er breed genoeg voor is, ook bij grote letters, en anders niet. Zo wordt hij nooit afgeknipt en raken twee standen elkaar niet.',
           'Onder de balk staat een legenda met een vierkantje en een woord voor elke kleur in deze balk: bij 0–0 alleen "Gelijk".',
           'De balk en de legenda zijn versiering; een schermlezer hoort de twee clubs en per stuk de stand en de minuten, dus kleur is niet het enige teken.',
           'In de modus met gedwongen kleuren is de legenda niet te zien, omdat voorsprong en achterstand daar dezelfde kleur hebben.',
@@ -170,5 +171,94 @@ export const ExtraTimeNarrow = meta.story({
     <div data-room style={{ inlineSize: largeTextRoom }}>
       <MatchScoreBar {...args} />
     </div>
+  ),
+})
+
+/** Ten goals each, soon after one another, so the bar has many narrow pieces side by side. */
+const manyGoals = [
+  ...[3, 6, 10, 14, 17, 21, 25, 28, 32, 36].map((minute) => ours(minute)),
+  ...[48, 51, 55, 59, 62, 66, 70, 73, 77, 81].map((minute) => theirs(minute)),
+]
+
+/** The scores that show in a place, from the left: their text and the box of their piece. */
+const shownScores = (place: Element) =>
+  [...place.querySelectorAll('.hf-match-score-bar-score')].flatMap((score) => {
+    const text = score.querySelector('.hf-match-score-bar-score-text')!
+
+    return text.getClientRects().length > 0
+      ? [{ box: score.getBoundingClientRect(), text: text.getBoundingClientRect(), value: text.textContent }]
+      : []
+  })
+
+/** Checks that each score that shows in a place has `room` pixels at both sides of its text. */
+const expectRoom = async (place: Element, room: number) => {
+  const scores = shownScores(place)
+
+  for (const [index, { box, text, value }] of scores.entries()) {
+    // A rounding of the layout, a tenth of a pixel, is no touch.
+    const spare = Math.min(text.left - box.left, box.right - text.right)
+    const gap = index > 0 ? text.left - scores[index - 1]!.text.right : Number.POSITIVE_INFINITY
+
+    await expect({ tooTight: spare < room - 0.1 || gap < 2 * room - 0.1, value }).toEqual({ tooTight: false, value })
+  }
+
+  return scores.map((score) => score.value)
+}
+
+/**
+ * Measures the scores in a narrow and a wide place, and in every width between them in steps of
+ * a quarter rem, so a piece is at each limit once. It does so with the text of the browser at
+ * 100 and at 200 per cent: every score that shows is inside its piece, with room at both sides,
+ * and no two touch.
+ */
+const playManyGoals = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  const root = document.documentElement
+  const before = root.style.fontSize
+  const narrow = canvasElement.querySelector<HTMLElement>('[data-place="narrow"]')!
+  const wide = canvasElement.querySelector<HTMLElement>('[data-place="wide"]')!
+
+  try {
+    for (const size of ['100%', '200%']) {
+      root.style.fontSize = size
+      await document.fonts.ready
+
+      // 2 pixels at each side, and twice that with text twice as large.
+      const room = size === '100%' ? 2 : 4
+
+      await expect(await expectRoom(narrow, room)).toContain('10–0')
+      await expect(await expectRoom(wide, room)).toEqual(expect.arrayContaining(['10–0', '10–10']))
+      for (let width = 16; width <= 64; width += 0.25) {
+        wide.style.inlineSize = `${width}rem`
+        await expectRoom(wide, room)
+      }
+      wide.style.inlineSize = '56rem'
+    }
+  } finally {
+    root.style.fontSize = before
+    wide.style.inlineSize = '56rem'
+  }
+}
+
+export const ManyGoals = meta.story({
+  args: { goals: manyGoals, headingLevel: 2, home: true, opponent: 'Testclub' },
+  name: 'Veel doelpunten kort na elkaar',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Elk stuk heeft zijn stand. Hij staat er alleen als zijn stuk breed genoeg is, dus een brede plek toont er meer dan een smalle.',
+      },
+    },
+  },
+  play: playManyGoals,
+  render: (args) => (
+    <>
+      <div data-place="narrow" style={{ inlineSize: '18rem' }}>
+        <MatchScoreBar {...args} />
+      </div>
+      <div data-place="wide" style={{ inlineSize: '56rem' }}>
+        <MatchScoreBar {...args} />
+      </div>
+    </>
   ),
 })

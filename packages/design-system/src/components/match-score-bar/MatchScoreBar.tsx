@@ -38,9 +38,6 @@ const legend = [
   ['loss', 'Achterstand'],
 ] as const
 
-/** Below this share of the bar there is no room for the score in small letters. */
-const labelMinimumShare = 10
-
 /**
  * A score with more digits needs a wider piece before it shows: "10–0" and "10–10" have a class
  * of their own, and "1–0" has none.
@@ -54,17 +51,17 @@ const scoreOf = (home: boolean, piece: { goalsAgainst: number; goalsFor: number 
 
 /**
  * How the score stood during the match, as a thin bar with a piece for each score: green while
- * sc Heerenveen was ahead, grey when it was level and red when it was behind, at home and
- * away. Every score names the home club first. It is written as small text above a piece,
- * where the piece is wide enough for it at the size of the text, and under the bar is a mark
- * every 15 minutes. Where the bar is too narrow for every number under the marks, as with
- * large text, only some marks have one, such as 0, 45 and 90,
- * and no two numbers touch. Under the marks is a legend with a square and a word for each
- * colour in this bar, so a bar without a goal has one word. The bar, its marks and the legend
- * are hidden from a screen reader; a text that only they hear names the two clubs, the home
- * club first, and gives the score of every piece with its minutes, so colour is never the only
- * sign. In forced colours there is no legend, because a lead and a deficit have the same colour
- * there. match-score-bar.css gives it its look.
+ * sc Heerenveen was ahead, grey when it was level and red when it was behind, at home and away.
+ * Every score names the home club first. It is written as small text above its piece, and shows
+ * only where the piece is wide enough for it at the size of the text, so a score is never cut
+ * off and two never touch. Under the bar is a mark every 15 minutes. Where the bar is too
+ * narrow for every number under the marks, as with large text, only some marks have one, such
+ * as 0, 45 and 90, and no two numbers touch. Under the marks is a legend with a square and a
+ * word for each colour in this bar, so a bar without a goal has one word. The bar, its marks
+ * and the legend are hidden from a screen reader; a text that only they hear names the two
+ * clubs, the home club first, and gives the score of every piece with its minutes, so colour is
+ * never the only sign. In forced colours there is no legend, because a lead and a deficit have
+ * the same colour there. match-score-bar.css gives it its look.
  */
 export const MatchScoreBar = ({
   className,
@@ -96,17 +93,15 @@ export const MatchScoreBar = ({
       </Heading>
       <div aria-hidden="true" className="hf-match-score-bar-graphic">
         <div className="hf-match-score-bar-scores">
-          {segments.map((piece) =>
-            piece.end - piece.start >= labelMinimumShare ? (
-              <span
-                className={classNames('hf-match-score-bar-score', scoreWidthClass(scoreOf(home, piece)))}
-                key={piece.start}
-                style={{ '--hf-score-end': `${piece.end}%`, '--hf-score-start': `${piece.start}%` } as CSSProperties}
-              >
-                <span className="hf-match-score-bar-score-text">{scoreOf(home, piece)}</span>
-              </span>
-            ) : null,
-          )}
+          {segments.map((piece) => (
+            <span
+              className={classNames('hf-match-score-bar-score', scoreWidthClass(scoreOf(home, piece)))}
+              key={piece.start}
+              style={{ '--hf-score-end': `${piece.end}%`, '--hf-score-start': `${piece.start}%` } as CSSProperties}
+            >
+              <span className="hf-match-score-bar-score-text">{scoreOf(home, piece)}</span>
+            </span>
+          ))}
         </div>
         <div className="hf-match-score-bar-pieces">
           {segments.map((piece) => (

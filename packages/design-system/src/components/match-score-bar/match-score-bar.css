@@ -1,6 +1,6 @@
 /*
  * How the score stood during a match: a thin bar with a piece for each score, the score as
- * small text above a piece that is wide enough, and a mark every 15 minutes under it, with the
+ * small text above its piece where that piece is wide enough, and a mark every 15 minutes under it, with the
  * minute where there is room. The component gives each element its place as a share of the
  * bar, in custom properties, and the rows stack on top of each other, with a legend of the
  * colours under them. The bar and the legend are decoration for a screen reader (aria-hidden),
@@ -40,10 +40,10 @@
 
   /*
    * The score sits in the middle of its piece. It is small text in the colour of the text, so
-   * it reaches 4.5:1 on every surface in light and in dark. The piece it belongs to is as wide
-   * as the text allows or wider, so the text does not run into the score next to it. The score
-   * is the container of its text: on a piece narrower than the text, as with large text, the
-   * score is left out rather than cut off at the edge or laid over a neighbour.
+   * it reaches 4.5:1 on every surface in light and in dark. Every piece has its score in the
+   * page, and the score is the container of its text: on a piece too narrow for the text, as
+   * with large text, the score is left out rather than cut off at the edge or laid over a
+   * neighbour.
    */
   .hf-match-score-bar-score {
     color: var(--hf-colour-text-default);
@@ -61,23 +61,23 @@
   }
 
   /*
-   * The text is 0.55 rem a digit and 0.45 rem for the dash, so "1–0" needs 1.6 rem, "10–0" 2.15
-   * rem and "10–10" 2.7 rem.
+   * "1–0" is about 1.55 rem wide, "10–0" 2.1 rem and "10–10" 2.65 rem. Each limit adds about
+   * an eighth of a rem at each side, so the text of two neighbouring scores stays apart.
    */
-  @container hf-match-score-bar-score (inline-size < 1.6rem) {
+  @container hf-match-score-bar-score (inline-size < 1.8rem) {
     .hf-match-score-bar-score-text {
       display: none;
     }
   }
 
-  @container hf-match-score-bar-score (inline-size < 2.15rem) {
+  @container hf-match-score-bar-score (inline-size < 2.35rem) {
     .hf-match-score-bar-score-wide .hf-match-score-bar-score-text,
     .hf-match-score-bar-score-wider .hf-match-score-bar-score-text {
       display: none;
     }
   }
 
-  @container hf-match-score-bar-score (inline-size < 2.7rem) {
+  @container hf-match-score-bar-score (inline-size < 2.9rem) {
     .hf-match-score-bar-score-wider .hf-match-score-bar-score-text {
       display: none;
     }
@@ -251,16 +251,36 @@
 }
 
 /*
- * Firefox on paper does not lay the page out again after a container query, so a minute that a
- * query adds is not there. For Firefox alone every minute is in the layout from the start, and
- * a query only hides what does not fit, with `visibility`, which it does apply, at the real
- * width. The widths are those of the screen, above.
+ * Firefox on paper does not lay the page out again after a container query, so a minute or a
+ * score that a query adds is not there. For Firefox alone every minute and every score is in
+ * the layout from the start, and a query only hides what does not fit, with `visibility`, which
+ * it does apply, at the real width. The widths are those of the screen, above.
  */
 @layer hf.print {
   @media print {
     @supports (-moz-appearance: none) {
+      .hf-match-score-bar-score .hf-match-score-bar-score-text,
       .hf-match-score-bar-tick .hf-match-score-bar-minute {
         display: inline;
+      }
+
+      @container hf-match-score-bar-score (inline-size < 1.8rem) {
+        .hf-match-score-bar-score-text {
+          visibility: hidden;
+        }
+      }
+
+      @container hf-match-score-bar-score (inline-size < 2.35rem) {
+        .hf-match-score-bar-score-wide .hf-match-score-bar-score-text,
+        .hf-match-score-bar-score-wider .hf-match-score-bar-score-text {
+          visibility: hidden;
+        }
+      }
+
+      @container hf-match-score-bar-score (inline-size < 2.9rem) {
+        .hf-match-score-bar-score-wider .hf-match-score-bar-score-text {
+          visibility: hidden;
+        }
       }
 
       @container hf-match-score-bar-ticks (inline-size < 4.5rem) {
