@@ -9,8 +9,8 @@
  *
  * There are two sizes. Matches, news items and discussions are roomy: the medium step.
  * A pair of a list in parts has a step between the two above its term, and the medium one
- * under its description. All other rows are dense: the small step. A new list with lines adds its row to one of them
- * here, and to the test in row-lines-css.test.ts.
+ * under its description. All other rows are dense: the small step. A new list with lines adds
+ * its row to one of them here, and to the test in row-lines-css.test.ts.
  */
 
 @layer hf.components {
