@@ -62,24 +62,45 @@
   }
 
   /*
-   * "1–0" is about 1.55 rem wide, "10–0" 2.1 rem and "10–10" 2.65 rem. Each limit adds about
-   * an eighth of a rem at each side, so the text of two neighbouring scores stays apart.
+   * "1–0" is about 1.55 rem wide, "10–0" 2.1 rem and "10–10" 2.65 rem, and a score shows from a
+   * piece just wider than its text. Two neighbours at those limits can have their texts almost
+   * against each other, so score-bar.ts marks one of them as roomy. That one shows from a piece
+   * a fifth of a rem wider, which keeps the two texts a quarter of a rem apart.
    */
-  @container hf-match-score-bar-score (inline-size < 1.8rem) {
+  @container hf-match-score-bar-score (inline-size < 1.6rem) {
     .hf-match-score-bar-score-text {
       display: none;
     }
   }
 
-  @container hf-match-score-bar-score (inline-size < 2.35rem) {
+  @container hf-match-score-bar-score (inline-size < 1.8rem) {
+    .hf-match-score-bar-score-roomy .hf-match-score-bar-score-text {
+      display: none;
+    }
+  }
+
+  @container hf-match-score-bar-score (inline-size < 2.15rem) {
     .hf-match-score-bar-score-wide .hf-match-score-bar-score-text,
     .hf-match-score-bar-score-wider .hf-match-score-bar-score-text {
       display: none;
     }
   }
 
-  @container hf-match-score-bar-score (inline-size < 2.9rem) {
+  @container hf-match-score-bar-score (inline-size < 2.35rem) {
+    .hf-match-score-bar-score-roomy.hf-match-score-bar-score-wide .hf-match-score-bar-score-text,
+    .hf-match-score-bar-score-roomy.hf-match-score-bar-score-wider .hf-match-score-bar-score-text {
+      display: none;
+    }
+  }
+
+  @container hf-match-score-bar-score (inline-size < 2.7rem) {
     .hf-match-score-bar-score-wider .hf-match-score-bar-score-text {
+      display: none;
+    }
+  }
+
+  @container hf-match-score-bar-score (inline-size < 2.9rem) {
+    .hf-match-score-bar-score-roomy.hf-match-score-bar-score-wider .hf-match-score-bar-score-text {
       display: none;
     }
   }
@@ -265,21 +286,40 @@
         display: inline;
       }
 
-      @container hf-match-score-bar-score (inline-size < 1.8rem) {
+      @container hf-match-score-bar-score (inline-size < 1.6rem) {
         .hf-match-score-bar-score-text {
           visibility: hidden;
         }
       }
 
-      @container hf-match-score-bar-score (inline-size < 2.35rem) {
+      @container hf-match-score-bar-score (inline-size < 1.8rem) {
+        .hf-match-score-bar-score-roomy .hf-match-score-bar-score-text {
+          visibility: hidden;
+        }
+      }
+
+      @container hf-match-score-bar-score (inline-size < 2.15rem) {
         .hf-match-score-bar-score-wide .hf-match-score-bar-score-text,
         .hf-match-score-bar-score-wider .hf-match-score-bar-score-text {
           visibility: hidden;
         }
       }
 
-      @container hf-match-score-bar-score (inline-size < 2.9rem) {
+      @container hf-match-score-bar-score (inline-size < 2.35rem) {
+        .hf-match-score-bar-score-roomy.hf-match-score-bar-score-wide .hf-match-score-bar-score-text,
+        .hf-match-score-bar-score-roomy.hf-match-score-bar-score-wider .hf-match-score-bar-score-text {
+          visibility: hidden;
+        }
+      }
+
+      @container hf-match-score-bar-score (inline-size < 2.7rem) {
         .hf-match-score-bar-score-wider .hf-match-score-bar-score-text {
+          visibility: hidden;
+        }
+      }
+
+      @container hf-match-score-bar-score (inline-size < 2.9rem) {
+        .hf-match-score-bar-score-roomy.hf-match-score-bar-score-wider .hf-match-score-bar-score-text {
           visibility: hidden;
         }
       }

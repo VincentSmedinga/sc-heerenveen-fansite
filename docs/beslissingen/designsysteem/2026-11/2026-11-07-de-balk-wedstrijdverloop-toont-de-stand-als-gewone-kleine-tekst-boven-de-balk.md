@@ -18,3 +18,4 @@
 - **Later:** zie _De grijze staaf staat in licht op volle sterkte_ (26 december 2026): een stuk van een gelijkspel neemt in licht zijn hele kleur.
 - **Later:** zie _De ondergrens van een tiende van de balk vervalt voor de stand boven de balk_ en _De stand boven de balk verschijnt vanaf 1,8, 2,35 en 2,9 rem_ (27 december 2026): bij de balk Wedstrijdverloop is een stuk van een tiende niet meer de ondergrens, en de grenzen voor de stand zijn ruimer.
   De rest van dit besluit blijft.
+- **Later:** zie _De ruimere grens geldt alleen voor het kortste van twee buren die elkaar kunnen raken_ (27 december 2026): de ruimere grens voor de stand geldt nu alleen voor een gemerkt stuk.

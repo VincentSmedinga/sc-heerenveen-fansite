@@ -9,3 +9,6 @@
   Met 2 pixels aan elke kant blijven ze los.
 - **Gevolg:** op een smal scherm kan een stuk van tussen 25,6 en 28,8 pixels de stand kwijtraken die het had.
 - **Alternatieven:** de ruimere grens alleen waar twee smalle stukken naast elkaar liggen; dat toont meer, maar vraagt een tweede regel over de buren.
+
+**Later:** 27 december 2026: de ruimere grens geldt alleen nog voor het kortste van twee buren die elkaar kunnen raken (#2766).
+Zie _De ruimere grens geldt alleen voor het kortste van twee buren die elkaar kunnen raken_.
