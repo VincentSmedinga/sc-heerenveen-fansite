@@ -3,8 +3,9 @@
 - **Datum:** 27 december 2026
 - **Besluit:** een gespeelde wedstrijd van de lijst `listedResults` die geen verslag heeft, houdt zijn pagina: de uitslag, de doelpuntenmakers, één zin dat er geen opstellingen en geen verslag zijn, de wedstrijd ervoor en erna en het blok "Bronnen" (#2725).
   De pagina komt niet in zoekmachines.
-  - **Bronnen:** de pagina's van de Nederlandse Wikipedia en RSSSF, alleen zolang de uitslag die van de lijst is.
-    Het seizoensartikel staat erbij zolang de doelpunten die van de lijst zijn.
+  - **Bronnen:** elke bron staat erbij zolang de pagina toont wat hij gaf.
+    De lijst van Europese wedstrijden en RSSSF horen bij de uitslag, het seizoensartikel bij de doelpunten.
+    Het archief van de Fansite staat er dan ook bij, voor de datum en de tegenstander.
     Ook een verslag van zo'n wedstrijd noemt ze.
   - Kaarten en seizoenspagina's veranderen niet.
 - **Waarom:** deze wedstrijden hadden al een pagina met "Uitslag onbekend".

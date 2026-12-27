@@ -305,12 +305,6 @@ export const selectReportAppearances = (db: ReportDatabase) =>
 export const selectReportGoals = (db: ReportDatabase) =>
   db.select({ ...getTableColumns(matchGoals), name: shownGoalName() }).from(matchGoals)
 
-/**
- * Whether a match can have a report at `now`: it was played, or it is still `scheduled` and its
- * day (in Dutch time) has come, so it is being played or its kick-off is near. A match of a
- * later day, a postponed one and a cancelled one can not. While the match is `scheduled` its
- * report is `bezig` and gives the page its score (see `phaseOf`).
- */
 /** A goal of a match without a report, with the person of its scorer when we know him. */
 export type ResultGoal = {
   familyName: null | string
@@ -435,7 +429,7 @@ export function listResultGoals(db: ReportDatabase, matchId: number): Promise<Re
       ours: matchGoals.ours,
       ownGoal: matchGoals.ownGoal,
       penalty: matchGoals.penalty,
-      slug: persons.slug,
+      slug: sql<null | string>`case when ${hasPlayer()} then ${persons.slug} end`,
       sourceName: matchGoals.sourceName,
       stoppageMinutes: matchGoals.stoppageMinutes,
     })
@@ -544,6 +538,12 @@ export function matchForRules(
   }
 }
 
+/**
+ * Whether a match can have a report at `now`: it was played, or it is still `scheduled` and its
+ * day (in Dutch time) has come, so it is being played or its kick-off is near. A match of a
+ * later day, a postponed one and a cancelled one can not. While the match is `scheduled` its
+ * report is `bezig` and gives the page its score (see `phaseOf`).
+ */
 export function mayHaveReport(match: Pick<Match, 'matchDate' | 'status'>, now: Date): boolean {
   return match.status === 'played' || (match.status === 'scheduled' && match.matchDate <= utcToAmsterdam(now).day)
 }

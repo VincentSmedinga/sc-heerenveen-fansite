@@ -5,9 +5,10 @@ import { Link } from '@fansite/design-system'
 
 /**
  * What the credit of a page of a match takes from the list of results (#2725): the pages of
- * Wikipedia and of RSSSF the result and the goals were typed in from. Nothing when the match is
- * not in the list or the editors changed its result: that result is theirs. The page with the
- * goals is named only while the goals are those of the list.
+ * Wikipedia and of RSSSF the result and the goals were typed in from. Each is named as long as
+ * what it gave is shown: the pages of the result while the score is that of the list, and the
+ * page of the goals while the goals are. Nothing when the match is not in the list, or the
+ * editors changed both.
  */
 export function listedCredit(
   match: {
@@ -22,22 +23,30 @@ export function listedCredit(
 ) {
   const line = listedResultFor(match)
 
-  if (line === undefined || !hasListedScore(match, line)) {
+  if (line === undefined) {
     return {}
   }
 
+  const score = hasListedScore(match, line)
   const goalsPage = line.goalsPage !== undefined && hasListedGoals(goals, line) ? line.goalsPage : undefined
-  const extraPages = [line.resultPage, ...(goalsPage === undefined ? [] : [goalsPage])].map(({ name, url }) => ({
-    href: url,
-    name,
-  }))
+  const extraPages = [...(score ? [line.resultPage] : []), ...(goalsPage === undefined ? [] : [goalsPage])].map(
+    ({ name, url }) => ({ href: url, name }),
+  )
+
+  if (extraPages.length === 0) {
+    return {}
+  }
 
   return {
     extraPages,
     otherSource: (
       <>
-        De uitslag staat ook bij <Link href={line.rsssf.url}>{line.rsssf.name}</Link>. De datum en de tegenstander komen
-        uit het archief van de sc Heerenveen Fansite.
+        {score ? (
+          <>
+            De uitslag staat ook bij <Link href={line.rsssf.url}>{line.rsssf.name}</Link>.{' '}
+          </>
+        ) : null}
+        De datum en de tegenstander komen uit het archief van de sc Heerenveen Fansite.
       </>
     ),
   }

@@ -172,11 +172,15 @@ describe('the page of a match of the list of results (#2725)', () => {
     ])
   })
 
-  it('leaves out the page of the goals when they are not those of the list, and all for another result', async () => {
-    expect(sourcesOf(await parmaPage(parma, parmaGoals.slice(1))).map(([name]) => name)).not.toContain(
-      'Sc Heerenveen in het seizoen 2006/07',
-    )
-    expect(await parmaPage({ ...parma, match: { ...parma.match, goalsAgainst: 3 } })).not.toContain('<details')
+  it('names each page only while the page shows what it gave', async () => {
+    const otherScore = { ...parma, match: { ...parma.match, goalsAgainst: 3 } }
+    const namesOf = async (...page: Parameters<typeof parmaPage>) =>
+      sourcesOf(await parmaPage(...page)).map(([name]) => name)
+
+    expect(await namesOf(parma, parmaGoals.slice(1))).not.toContain('Sc Heerenveen in het seizoen 2006/07')
+    expect(await namesOf(otherScore)).toEqual(['CC BY-SA 4.0', 'Sc Heerenveen in het seizoen 2006/07'])
+    expect(plain(await parmaPage(otherScore))).toContain('uit het archief van de sc Heerenveen Fansite')
+    expect(await parmaPage(otherScore, parmaGoals.slice(1))).not.toContain('<details')
   })
 
   it('names the clubs and the score in its title, and is not indexed', async () => {

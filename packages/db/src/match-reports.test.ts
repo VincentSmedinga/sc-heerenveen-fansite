@@ -1535,6 +1535,12 @@ describe('a match that is still being played', () => {
     expect((await listUnknownResultMatches(database.db, '2006/07')).map(({ match }) => match.id)).toEqual([listed])
     expect(await listResultGoals(database.db, listed)).toMatchObject([{ minute: 90, slug: null, sourceName: 'Alves' }])
 
+    // A scorer who is linked to a person without a page, such as an opponent, gets no link.
+    const [person] = await database.db.insert(persons).values({ name: 'Lekić', slug: 'lekic' }).$returningId()
+
+    await database.db.update(matchGoals).set({ personId: person!.id }).where(eq(matchGoals.matchId, listed))
+    expect(await listResultGoals(database.db, listed)).toMatchObject([{ slug: null }])
+
     await report(listed)
 
     expect(await listUnknownResultMatches(database.db, '2006/07')).toEqual([])
