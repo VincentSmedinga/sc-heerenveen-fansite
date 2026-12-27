@@ -1051,7 +1051,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Met minder dan 5 zulke wedstrijden in het seizoen is er geen kaart, en met minder dan 5 in de gekozen competitie alleen de reden.
   De afbeelding van de kaart heeft het veld en de legenda, niet het uitklapblok.
   Kunnen de opstellingen niet gelezen worden, dan staat de pagina er zonder de kaart en zegt het log waarom.
-- **Cijfers van de fans** telt alle wedstrijden, ook bij een gekozen competitie, en zegt dat in de regel over de gegevens onderaan de kaart, niet onder de kop.
+- **Cijfers van de fans** telt alle wedstrijden, ook bij een gekozen competitie, en zegt dat in de regel over de gegevens onderaan de kaart ("Alle wedstrijden, ook bij een andere keuze"), niet onder de kop.
   De kaart staat er bij een seizoen met cijfers en bij het lopende seizoen, dat zegt dat er nog geen zijn.
   Een ander seizoen laat haar weg.
 - **Geen rijen met nullen** (#2606): Speeltijd per speler, Alle spelers, alle cijfers en Doelmannen hebben alleen rijen voor wie een wedstrijd speelde (`whoPlayed` in `src/report-figures.ts`).
@@ -1219,7 +1219,7 @@ Ze heeft acht delen:
   Eindigden we steeds allebei in de Eredivisie, dan eindigt de kaart met "Alleen de Eredivisie".
   Anders heeft een plek in een andere competitie een voetnoot met de naam ervan.
   De kaart eindigt dan met "De plekken zijn die in de Eredivisie, tenzij de voetnoot iets anders zegt."
-  Daarna staat er "Ze volgen niet de keuze van de competitie."
+  Daarvoor staat er "Alleen de competitie, ook bij een andere keuze."
 - De kaart "Toeschouwers tegen …" op het zachte vlak, met de afbeeldingsknop, na "De plek van … en de onze" en vóór Doelpuntenmakers (`ClubAttendanceCard` in `src/OpponentViews.tsx`, het anker `#toeschouwers`): een staaf (`BarChart`) per thuiswedstrijd tegen de club, van het eerste seizoen naar het laatste, met onder de as het jaar van het eerste seizoen en daarna van elk vijfde (`clubAttendanceOf` in `src/opponents.ts`).
   Passen niet alle jaren, zoals op een smalle grafiek of met grote tekst, dan valt om de andere weg, en zo nodig meer.
   Het eerste jaar blijft altijd.
@@ -1326,6 +1326,9 @@ In de seizoenen 1991/92 en 1992/93 speelden we in de Eerste divisie: de waarde E
 Een pagina met wedstrijden van beide heet de waarde "Competitie" (`leagueLabel`).
 Een tekst die bij die keuze wedstrijden telt, noemt de competitie naar die wedstrijden: "de Eredivisie", "de Eerste divisie" of, met beide, "de competitie" (`leagueWords` in `src/competition.ts`).
 Een kaart die alleen de Eredivisie telt, zegt "de Eredivisie".
+Een kaart die de keuze van haar pagina niet volgt, zegt in de regel over de gegevens wat ze telt, met de woorden "ook bij een andere keuze" (`whateverChosen` in `src/DataLine.tsx`, #2705).
+Dat zijn op Historie Onze plek per seizoen en Eredivisie sinds 1990/91, op Records Mijlpalen, op Speeltijd Cijfers van de fans, op de pagina van een club De plek van … en de onze bij een plek buiten de Eredivisie, en op de pagina van een speler met een keuze de kaarten buiten Per seizoen en Basis of bank.
+Op een pagina zonder keuze zegt een kaart die niet alle wedstrijden telt wat ze wel telt: op Beker en Europa, en bij de stand en de opvallende uitslagen op Wedstrijden.
 De bijschriften van de kaarten noemen wat meetelt: "de Eredivisie en de play-offs", of met beide "de Eredivisie, de KNVB Beker en de play-offs" (`competitionNames`).
 Een eerder seizoen werkt hetzelfde; is zijn beker niet geïmporteerd, dan telt Alles alleen de wedstrijden die er zijn.
 

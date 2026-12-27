@@ -81,3 +81,4 @@
 - **Later:** zie _Records en Toeschouwers zijn voor elke keuze dezelfde kaart_ (26 december 2026): Rondom heeft een brede en een smalle kolom, en niet meer twee even brede.
 - **Later:** zie _Spelers en de pagina van een seizoen hebben geen kaart Meer van meer_.
 - **Later:** zie _Formaties staat bij Speeltijd en niet meer op Rondom_.
+- **Later:** zie _Een kaart die de keuze van de pagina niet volgt, zegt dat onderaan_ (27 december 2026, #2705): een pagina biedt een keuze ook als een kaart haar niet volgt, zolang de kaart dat zegt.
