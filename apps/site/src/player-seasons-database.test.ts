@@ -21,8 +21,9 @@ import { readUnreportedCards } from '@fansite/db/unreported-cards'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { cardSeasonsOf, listCount } from './player-lists'
+import { cardSeasonsOf, listCount, playerListLinks } from './player-lists'
 import { playerCompetitionOptions, playerSeasonsOf, readPlayerSeasonFacts as readFacts } from './player-seasons'
+import { playerSeasonsTable } from './PlayerSeasonsCard'
 
 let database: TestDatabase
 
@@ -350,6 +351,32 @@ describe('reading the cards of a season page (#2729)', () => {
       red: undefined,
       yellow: undefined,
     })
+  })
+})
+
+describe('a squad player with only cards, in a season without reports (#2730)', () => {
+  it('has a table Per seizoen and the link to his cards', async () => {
+    const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Selectie' })
+
+    // In the squad, without a line-up, a goal or a table of Wikipedia.
+    await database.db
+      .insert(players)
+      .values({ inSquad: true, personId, searchTerm: 'selectie', season: '2003/04', sourceName: 'Verzonnen Selectie' })
+    await database.db.insert(matchUnreportedCards).values({
+      createdAt: new Date(),
+      kind: 'geel',
+      matchId: await match('2003/04', 1, 0, 'geen'),
+      name: 'Selectie',
+      ours: true,
+      personId,
+    })
+
+    const facts = await readPlayerSeasonFacts(personId)
+
+    expect(playerSeasonsTable(playerSeasonsOf(facts), false).columns.map(({ id }) => id)).toContain('yellow')
+    expect(playerListLinks(facts, undefined, 'verzonnen-selectie', 'all')).toEqual([
+      expect.objectContaining({ href: '/spelers/verzonnen-selectie/kaarten' }),
+    ])
   })
 })
 
