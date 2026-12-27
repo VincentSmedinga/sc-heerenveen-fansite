@@ -164,7 +164,7 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/historie', () => {
-  it('has the theme as its only h1, then the chart, the seasons, Per competitie, the head coaches and the standings as h2', async () => {
+  it('has the theme as its only h1, then the chart, the seasons, Per competitie, the standings and the head coaches as h2', async () => {
     const html = await render()
 
     expect(headingsOf(html)).toEqual([
@@ -172,8 +172,8 @@ describe('the page /wedstrijden/historie', () => {
       '2 onze-plek-per-seizoen',
       '2 seizoenen-in-cijfers',
       '2 per-competitie',
-      '2 resultaten-per-hoofdtrainer',
       '2 eredivisie-sinds-1990-91',
+      '2 resultaten-per-hoofdtrainer',
     ])
     expect(html).toContain('<h1 class="hf-heading-1">Historie</h1>')
     expect(html).not.toContain('Op deze pagina')
@@ -348,11 +348,11 @@ describe('the page /wedstrijden/historie', () => {
     }
   })
 
-  it('has the card of the added-up standings after the head coaches', async () => {
+  it('has the card of the added-up standings before the head coaches', async () => {
     const html = await render()
     const card = cardOf(html, 'eredivisie-sinds-1990-91')
 
-    expect(html.indexOf('id="resultaten-per-hoofdtrainer"')).toBeLessThan(html.indexOf('id="eredivisie-sinds-1990-91"'))
+    expect(html.indexOf('id="eredivisie-sinds-1990-91"')).toBeLessThan(html.indexOf('id="resultaten-per-hoofdtrainer"'))
     // The cards that moved to Records are gone.
     for (const id of ['records', 'mijlpalen', 'zegereeksen', 'reeksen']) {
       expect(html, id).not.toContain(`id="${id}"`)
@@ -508,8 +508,8 @@ describe('the page /wedstrijden/historie', () => {
 
     expect(html).not.toContain('resultaten-per-hoofdtrainer')
     expect(html).not.toContain('De hoofdtrainers')
-    // The second column then has the card of the standings alone.
-    expect(html).toContain('aria-label="De Eredivisie sinds 1990/91"')
+    // The card of the standings stays in the first column.
+    expect(html).toContain('id="eredivisie-sinds-1990-91"')
     expect(html).toContain('id="seizoenen-in-cijfers"')
     expect(error).toHaveBeenCalledWith('Could not read the results per head coach for /wedstrijden/historie: down')
   })
