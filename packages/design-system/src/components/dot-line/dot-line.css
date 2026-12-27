@@ -5,7 +5,7 @@
    * space is in the colour of the text around it, and prints with it.
    */
   .hf-dot {
-    background: radial-gradient(closest-side, currentcolor 80%, transparent) 50% 55% / 0.24em 0.24em no-repeat;
+    background: radial-gradient(closest-side, currentcolor 80%, transparent) 50% 55% / 0.18em 0.18em no-repeat;
     word-spacing: 0.55em;
 
     @supports (print-color-adjust: exact) {
