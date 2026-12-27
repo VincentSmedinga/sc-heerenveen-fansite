@@ -897,8 +897,11 @@ export function MatchesCard({
  * many the first goal, because both clubs scored in the same minute. It counts the matches of
  * the competition chosen, of one season or, with `since`, of all seasons, and says which under
  * the tables; `points` is how it counts them (see `HomeAwayCard`). The points are only there
- * when every counted match is a match of the league. Without a match with known
- * goals it is a sentence for visitors and no tables.
+ * when every counted match is a match of the league.
+ *
+ * When we know the minutes of the goals of under half of the matches of the choice (#2712), the
+ * card is one sentence and the line naming the competition, without tables: figures over a few
+ * matches say nothing about a season. Exactly half keeps the tables.
  *
  * The two tables stand next to each other where the card is wide enough (see DataTable.More,
  * without its button: every column fits on a phone),
@@ -941,17 +944,24 @@ export function MatchFlowCard({
       ? 'Na een voorsprong lieten we nog geen winst liggen.'
       : `Na een voorsprong lieten we ${wonAfterTrailing === 0 ? '' : `in ${season} `}geen winst liggen.`
 
+  // Also without a single known match, when there are no matches at all.
+  const tooFew = known === 0 || known * 2 < played
+
   return (
     <Card
       aria-labelledby="hoe-de-wedstrijden-verlopen"
-      shareable={imageCredit(known > 0, scopeOf(season, since), matches)}
+      shareable={imageCredit(!tooFew, scopeOf(season, since), matches)}
       surface={surface}
     >
       <Heading anchor id="hoe-de-wedstrijden-verlopen" level={2}>
         Hoe de wedstrijden verlopen
       </Heading>
-      {known === 0 ? (
-        <Text>{noTimedGoals({ known, played, season, since, timed: hasTimedGoals(matches, competition) })}</Text>
+      {tooFew ? (
+        <Text>
+          {known === 0
+            ? noTimedGoals({ known, played, season, since, timed: hasTimedGoals(matches, competition) })
+            : `Van maar ${formatNumber(known)} van de ${formatNumber(played)} wedstrijden kennen we de minuten van de doelpunten.`}
+        </Text>
       ) : (
         <>
           {/* Every column always shows, so no button: only the two tables side by side. */}
@@ -991,15 +1001,17 @@ export function MatchFlowCard({
         </>
       )}
       <Text appearance="meta">{`Telt de gespeelde wedstrijden met een uitslag in ${counts}.`}</Text>
-      <BasedOn
-        known={known === 0 ? played : known}
-        missing={[
-          unknownFirstGoal > 0 &&
-            `Van ${unknownFirstGoal === 1 ? '1 wedstrijd' : `${formatNumber(unknownFirstGoal)} wedstrijden`} kennen we het eerste doelpunt niet.`,
-        ]}
-        played={played}
-        what="de doelpunten"
-      />
+      {!tooFew && (
+        <BasedOn
+          known={known}
+          missing={[
+            unknownFirstGoal > 0 &&
+              `Van ${unknownFirstGoal === 1 ? '1 wedstrijd' : `${formatNumber(unknownFirstGoal)} wedstrijden`} kennen we het eerste doelpunt niet.`,
+          ]}
+          played={played}
+          what="de doelpunten"
+        />
+      )}
     </Card>
   )
 }

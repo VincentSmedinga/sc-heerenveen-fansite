@@ -40,3 +40,5 @@
   Zie _Een seizoen in de Eerste divisie telt en heet Eerste divisie_ in `site/`.
 - **Later:** de kaart Hoe de wedstrijden verlopen staat sinds 26 december 2026 op Resultaten en telt daar de wedstrijden van de gekozen competitie (#2700).
   Zie [Hoe de wedstrijden verlopen staat op Resultaten](../../site/2026-12/2026-12-26-hoe-de-wedstrijden-verlopen-staat-op-resultaten.md).
+- **Later:** sinds 27 december 2026 toont de kaart Hoe de wedstrijden verlopen alleen een zin als we minder dan de helft van de wedstrijden kennen (#2712).
+  Zie [Onder de helft toont Hoe de wedstrijden verlopen alleen een zin](../../site/2026-12/2026-12-27-onder-de-helft-toont-hoe-de-wedstrijden-verlopen-alleen-een-zin.md).
