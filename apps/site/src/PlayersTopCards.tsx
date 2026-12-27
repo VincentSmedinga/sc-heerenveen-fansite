@@ -213,7 +213,13 @@ function RankedCard({
       <Heading id={id} level={2}>
         {heading}
       </Heading>
-      <BarList aria-label={heading} ranking rows={barRowsOf(firstPlaces(places))} whole={whole} wide />
+      <BarList
+        aria-label={heading}
+        ranking
+        rows={barRowsOf(firstPlaces(places))}
+        wide
+        {...(whole === undefined ? {} : { whole })}
+      />
       {note === undefined ? null : <Text appearance="meta">{note}</Text>}
       <CardLink href={href}>{linkText}</CardLink>
     </Card>

@@ -70,7 +70,7 @@ type BarListNumber =
        * when they are 0, so that every track of the list looks the same in forced colours.
        * `BarList.Legend` names the two parts.
        */
-      total?: undefined | { count: number; noLineUp?: number; spoken: string; toPlay?: number }
+      total?: undefined | { count: number; noLineUp?: number | undefined; spoken: string; toPlay?: number | undefined }
       /** The number the fill is as long as, and the number the row shows as text. */
       value: number
     }
