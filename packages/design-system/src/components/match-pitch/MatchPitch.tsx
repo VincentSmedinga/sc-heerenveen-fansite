@@ -16,6 +16,7 @@ import {
   pitchLayout,
   type PitchTeamLayout,
 } from './pitch-layout'
+import { PitchBreaks } from './PitchBreaks'
 import { PitchLines } from './PitchLines'
 import { pitchMinute, PitchPlayer, type PitchPlayerData, pitchShownName } from './PitchPlayer'
 import { markWords, PlayerMarks } from './PlayerMarks'
@@ -171,9 +172,6 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
     return null
   }
 
-  // The lines of a too narrow pitch under which a row of the formation ends and another begins.
-  const rowEnds = new Set(layout.spots.filter((spot) => spot.narrow.rowEnd).map((spot) => spot.narrow.row))
-
   const lowered = loweredSpots(
     placed.formation,
     team.players.map((player) => pitchShownName(player.name, player.lead, player.shortName)),
@@ -187,7 +185,6 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
       style={
         {
           '--hf-pitch-landscape-rows': layout.landscapeRows,
-          '--hf-pitch-portrait-rows': layout.portraitRows,
         } as CSSProperties
       }
     >
@@ -197,12 +194,7 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
         return (
           <PitchPlayer
             {...player}
-            className={
-              classNames(
-                spot?.attack === true && 'hf-match-pitch-attack',
-                lowered.has(index) && 'hf-match-pitch-lowered',
-              ) || undefined
-            }
+            className={lowered.has(index) ? 'hf-match-pitch-lowered' : undefined}
             colour={team.colour}
             extraTime={extraTime}
             key={player.shirtNumber ?? `no-number-${index}`}
@@ -212,26 +204,14 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
                 '--hf-pitch-landscape-row': spot?.landscape.row,
                 '--hf-pitch-landscape-share': `${spot?.landscapeShare}%`,
                 '--hf-pitch-landscape-x': `${spot?.landscape.x}%`,
-                '--hf-pitch-narrow-column': spot?.narrow.column,
-                '--hf-pitch-narrow-row': spot?.narrow.row,
-                '--hf-pitch-narrow-row-end': spot?.narrow.rowEnd === true ? 1 : 0,
-                '--hf-pitch-portrait-row': spot?.portrait.row,
-                '--hf-pitch-portrait-x': `${spot?.portrait.x}%`,
+                '--hf-pitch-order': spot?.portrait.order,
                 '--hf-pitch-share': `${spot?.share}%`,
               } as CSSProperties
             }
           />
         )
       })}
-      {/* Drawing only, and shown only where the rows break (match-pitch.css). */}
-      {[...rowEnds].map((line) => (
-        <li
-          aria-hidden="true"
-          className="hf-match-pitch-divider"
-          key={`divider-${line}`}
-          style={{ '--hf-pitch-narrow-row': line } as CSSProperties}
-        />
-      ))}
+      <PitchBreaks spots={layout.spots} />
     </ol>
   )
 }
@@ -245,17 +225,18 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
  * opponent filled with the colour of his club, or open without one) and their formation, and
  * under it the explanation of the marks.
  *
- * Every player on the pitch has the name under the disc, whole, at every width. A long name
- * runs over more lines, and the pitch is then higher where it needs to be. An upright pitch
+ * Every player on the pitch has the name under the disc, whole, at every width. On an upright
+ * pitch no word of a name breaks, unless it is wider than the pitch: a line of the formation
+ * that doesn't fit its names runs on to a next row, and the pitch is higher. An upright pitch
  * wider than a phone has larger discs, numbers and names, which grow with the pitch, and in a
  * wide window, where a page has two columns, the discs and the shirt numbers are at their
  * largest. With five in a row or five rows the discs grow less, and with six or more in a row
  * not at all.
  *
- * Where the upright pitch is too narrow for the formations, as with large text on a phone,
- * each row of three or more breaks into lines of two, so no player covers another, and a short
- * line across the middle stands between two rows of a team. A screen reader doesn't hear that
- * line: the lists stay in the order of the line-up.
+ * A player is never narrower than the longest word of his name, nor than his disc with its
+ * marks, and a prefix stays with its surname. On a narrow pitch a short line across the middle
+ * stands between two lines of a team. A screen reader doesn't hear that line: the lists stay in
+ * the order of the line-up.
  *
  * A `heading` stands on the line of the teams and their formations. In a `Card`, a pitch that
  * lies down runs to the edges of the card. A half pitch stands at the start of the line there,
@@ -301,7 +282,7 @@ export const MatchPitch = ({
   const withoutPitch = teams.filter(({ placed }) => placed.layout === null).map(({ placed }) => placed)
   const crowded = drawn.some(({ placed }) => isCrowdedFormation(parseFormation(placed.formation) ?? []))
   const packed = drawn.some(({ placed }) => isPackedFormation(parseFormation(placed.formation) ?? []))
-  // Five in a row needs a wider pitch than four before the rows break into lines of two.
+  // With five in a row the short line between two lines shows on a wider pitch.
   const five = drawn.some(({ placed }) => hasFiveInARow(parseFormation(placed.formation) ?? []))
 
   const teamNames =

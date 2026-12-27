@@ -2,9 +2,9 @@
  * The pitch with who stood where in a season (SeasonPitch). It draws our half of the match
  * pitch with the classes of match-pitch.css and pitch-player.css, always upright: it has a
  * container of its own, so it never lies down as the match pitch does on a wide card. Here the
- * discs are as large as on a wide match pitch on every screen, and smaller only where the
- * columns are too narrow for them, with the figure, the ring and the gap to scale. Under the
- * second name stands its own share. The table of the places has its look here too.
+ * discs are 3 rem, as on a wide match pitch, on every screen, and 2.5 rem on a narrow pitch
+ * (#2765). Under the second name stands its own share. The table of the places has its look
+ * here too.
  */
 
 @layer hf.components {
@@ -15,25 +15,37 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* The room of the first and last row follows the disc: the column of the narrowest row. */
   .hf-season-pitch .hf-season-pitch-field {
-    --hf-pitch-dot: min(3rem, var(--hf-season-pitch-column));
+    --hf-pitch-dot: 3rem;
+  }
+
+  /* The name of a season keeps the size of the player, for a row's height (match-pitch.css). */
+  .hf-season-pitch .hf-match-pitch-team {
+    --hf-pitch-name-line: calc(0.75em * 1.1);
   }
 
   /*
-   * In a player, 100cqi is the width of its column. A disc that is narrower than 48 pixels,
-   * such as with five in a row on a narrow phone or with larger text, keeps the proportions.
+   * On a narrow pitch the disc is small and its figure keeps its size: a thinner ring and
+   * hardly any gap leave the figure its room.
    */
-  .hf-season-pitch .hf-pitch-player-disc {
-    --hf-pitch-dot: min(3rem, 100cqi);
-    --hf-pitch-ring: min(0.1875rem, 6.25cqi);
-    --hf-pitch-gap: min(0.125rem, 4.1667cqi);
+  @container hf-match-pitch-field not (min-width: 12rem) {
+    .hf-season-pitch .hf-match-pitch-team {
+      --hf-pitch-dot: 2.5rem;
+    }
+
+    .hf-season-pitch .hf-pitch-player-disc {
+      --hf-pitch-gap: 1px;
+      --hf-pitch-ring: 0.125rem;
+    }
+  }
+
+  /* The disc of a season has no marks, so it needs hardly any room beside it. */
+  .hf-season-pitch .hf-match-pitch-team .hf-pitch-player-disc {
+    margin-inline: 0.125rem;
   }
 
   /* "100%" fits in the disc: the number is smaller than the shirt number, the sign more so. */
   .hf-season-pitch .hf-pitch-player-number {
-    --hf-season-pitch-disc-font-size: min(var(--hf-season-pitch-figure-font-size), 27cqi);
-
     font-size: var(--hf-season-pitch-disc-font-size);
     letter-spacing: -0.01em;
   }
@@ -54,10 +66,9 @@
     padding-inline: 0;
   }
 
-  /* The share never breaks: in a very narrow column it gets smaller instead. */
+  /* The share never breaks. */
   .hf-season-pitch .hf-season-pitch-share {
-    --hf-season-pitch-second-font-size: min(var(--hf-season-pitch-share-font-size), 40cqi);
-
+    display: inline-block;
     font-size: var(--hf-season-pitch-second-font-size);
     white-space: nowrap;
   }
@@ -72,13 +83,21 @@
     margin: 0;
     padding: 0;
 
+    /*
+     * The words stand beside their key, or under it where their longest word does not fit, as
+     * with large text (#2765).
+     */
     > li {
       align-items: center;
       display: flex;
+      flex-wrap: wrap;
       gap: var(--hf-space-s);
 
-      /* Anywhere: the words beside the key must get narrower than their longest word. */
-      overflow-wrap: anywhere;
+      > span:last-child {
+        flex: 1 1 8em;
+        max-inline-size: 100%;
+        overflow-wrap: break-word;
+      }
     }
   }
 

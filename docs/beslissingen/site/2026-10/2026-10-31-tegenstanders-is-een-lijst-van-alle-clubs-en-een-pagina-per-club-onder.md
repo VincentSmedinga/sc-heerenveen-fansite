@@ -68,3 +68,4 @@
 - **Later:** zie _De competitie heet naar de wedstrijden die we tellen_ (30 november 2026) in `redactie/`: bij die keuze noemen de teksten de competitie naar de wedstrijden die ze tellen, dus ook "de Eerste divisie" of "de competitie".
 - **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie/`): de regel over de bezoekteller vervalt.
 - **Later:** zie _Een club met alleen onbekende uitslagen zegt dat we tegen haar speelden_ (26 december 2026, #2667).
+- **Later:** zie _Records van wedstrijden tonen de korte wedstrijdregel_ (27 december 2026): de grootste zege en nederlaag staan nu als korte wedstrijdregel.

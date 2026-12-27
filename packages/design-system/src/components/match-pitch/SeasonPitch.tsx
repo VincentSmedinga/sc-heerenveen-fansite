@@ -3,9 +3,11 @@ import type { ComponentPropsWithoutRef, CSSProperties } from 'react'
 import { classNames } from '../classNames'
 import { type MatchPlayerName } from '../match-timeline/MatchTimeline'
 import { Tag } from '../tag/Tag'
-import { pitchLayout } from './pitch-layout'
+import { hasFiveInARow, parseFormation, pitchLayout } from './pitch-layout'
+import { PitchBreaks } from './PitchBreaks'
 import { PitchLines } from './PitchLines'
 import { pitchFullName, pitchShownName } from './PitchPlayer'
+import { PitchSurname } from './PitchSurname'
 import { PlayerDisc } from './PlayerDisc'
 import { SeasonPitchTable } from './SeasonPitchTable'
 
@@ -87,12 +89,14 @@ const SeasonPitchSpot = ({
           shirtNumber={null}
         />
         <span className="hf-pitch-player-name">
-          <span className="hf-pitch-player-surname">{pitchShownName(first.name, first.lead, first.shortName)}</span>
+          <PitchSurname name={pitchShownName(first.name, first.lead, first.shortName)} />
           {second === undefined ? null : (
-            <span className="hf-pitch-player-surname hf-season-pitch-second">
-              {pitchShownName(second.name, second.lead, second.shortName)}{' '}
+            <PitchSurname
+              className="hf-season-pitch-second"
+              name={pitchShownName(second.name, second.lead, second.shortName)}
+            >
               <span className="hf-season-pitch-share">{second.percentage}%</span>
-            </span>
+            </PitchSurname>
           )}
         </span>
       </span>
@@ -107,8 +111,7 @@ const SeasonPitchRoot = ({ className, formation, matches, places, teamName, ...p
     return null
   }
 
-  // The narrowest room a player has across the pitch: a disc is never wider than that.
-  const column = Math.min(...layout.spots.map((spot) => spot.share))
+  const rows = parseFormation(formation)!
 
   return (
     <div {...props} className={classNames('hf-season-pitch', className)}>
@@ -122,15 +125,16 @@ const SeasonPitchRoot = ({ className, formation, matches, places, teamName, ...p
         </span>
       </div>
       <div
-        className="hf-match-pitch-field hf-match-pitch-field-half hf-match-pitch-field-ours hf-season-pitch-field"
-        style={{ '--hf-season-pitch-column': `${column}cqw` } as CSSProperties}
+        className={classNames(
+          'hf-match-pitch-field hf-match-pitch-field-half hf-match-pitch-field-ours hf-season-pitch-field',
+          hasFiveInARow(rows) && 'hf-match-pitch-five',
+        )}
       >
         <PitchLines ends={['first', 'second']} />
         <ol
           aria-label={`Opstelling ${teamName}, ${formation}`}
           className="hf-match-pitch-team hf-match-pitch-team-ours"
           role="list"
-          style={{ '--hf-pitch-portrait-rows': layout.portraitRows } as CSSProperties}
         >
           {places.map((place, index) => {
             const spot = layout.spots[index]!
@@ -142,14 +146,14 @@ const SeasonPitchRoot = ({ className, formation, matches, places, teamName, ...p
                 place={place}
                 style={
                   {
-                    '--hf-pitch-portrait-row': spot.portrait.row,
-                    '--hf-pitch-portrait-x': `${spot.portrait.x}%`,
+                    '--hf-pitch-order': spot.portrait.order,
                     '--hf-pitch-share': `${spot.share}%`,
                   } as CSSProperties
                 }
               />
             )
           })}
+          <PitchBreaks spots={layout.spots} />
         </ol>
       </div>
       <ul aria-label="Uitleg van de cijfers" className="hf-season-pitch-legend" role="list">
@@ -175,8 +179,9 @@ const SeasonPitchRoot = ({ className, formation, matches, places, teamName, ...p
  * bottom: at each place of the formation a disc with the share of the matches the most frequent
  * starter began there, with a ring for the same share, his surname under it and sometimes a
  * second name with its own share. Above the pitch stand our name and the formation, and under
- * it two lines that explain the figures. A long name runs over more lines and the pitch is then
- * higher. The disc is as large as on a wide match pitch and smaller only where it does not fit.
+ * it two lines that explain the figures. No word of a name breaks: a line of the formation that
+ * doesn't fit its names runs on to a next row, and the pitch is higher. The disc is 3 rem, and
+ * 2.5 rem on a narrow pitch.
  *
  * For a screen reader the pitch is a list, "Opstelling <team>, <formation>", with one sentence
  * for each place; everything drawn is hidden from it. The pitch has no controls. The same facts

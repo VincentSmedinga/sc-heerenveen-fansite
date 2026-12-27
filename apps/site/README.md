@@ -450,14 +450,13 @@ Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
   Een wedstrijd met een `note` in de database (een gestaakte wedstrijd die later is uitgespeeld) toont die tekst als laatste regel onder de wedstrijd, ook onder die zin.
   `MatchLine` in `src/MatchViews.tsx` geeft hem door aan `Match`.
   Programma, Uitslagen en de kaart Wedstrijden op de pagina van een club gebruiken dezelfde `MatchLine`.
-  De kaarten die wedstrijden uitkiezen (Uitschieters en de ontmoetingen op de pagina van een club) tonen ook een `Match`, zonder de scheidsrechter.
-  Bij Uitschieters en "Onze uitslagen tegen …" is een wedstrijd met een eigen pagina een link, zoals in het Programma.
+  De kaarten die een record uitkiezen (Uitschieters en "Onze uitslagen tegen …") tonen de korte wedstrijdregel (`ShortMatch`) met de dag erachter (`MatchWithDay`), zonder competitie en ronde.
+  Een wedstrijd met een eigen pagina is een link.
   Een seizoen leest de adressen met `readReportAddresses`, alle seizoenen en de pagina van een club met `getMatchPages`; lukt dat niet, dan staat de kaart er zonder links.
   De nul gehouden toont geen `Match` maar een `ShortMatch` per wedstrijd (zie _De spelers_).
-  Waar de kaart een wedstrijd een naam geeft (Uitschieters en "Onze uitslagen tegen …"), is de lijst een `DescriptionList` met `stacked`: de naam is de `dt` en de `Match` of de tekst staat in de `dd`, zodat een schermlezer de naam bij de wedstrijd hoort.
-  Ze geven `competition` alleen door bij de keuze "alle competities" (zie de beslissing van 14 november 2026 in `docs/beslissingen/site/`).
+  Die kaarten zijn een `DescriptionList` met `stacked`: de naam van het record is de `dt`, zodat een schermlezer de naam bij de wedstrijd hoort.
+  Een cijfer staat er alleen als het iets toevoegt aan de uitslag (`DescriptionList.Record`): de doelpunten bij de meeste doelpunten, de minuut bij het vroegste en het laatste doelpunt, met de speler als houder, en het aantal keer dat strafschoppen beslisten, met eronder hoe vaak we wonnen.
   De `dt` zegt alleen de naam.
-  Op Uitschieters van een seizoen staan in de `dd` eerst de clubs (`detailsBelow`), dan bij een doelpunt de minuut en de speler, en dan de competitie, de ronde en de dag.
   De kaart Strafschoppen zet haar twee cijfers naast elkaar, met `short`, en de gemiste strafschoppen als een tweede paar eronder.
   De gemiste komen uit het verslag van een wedstrijd (`match_incidents`) en, voor een wedstrijd zonder verslag, van Wikipedia (`match_penalty_misses`); die van de tegenstander ook bij een verslag zonder spelers van de tegenstander; `listSeasonMatches` en `listAllMatches` geven ze als `missedPenalties`.
 - **Homepage:** het blok "Wedstrijden" toont in één lijst de vorige wedstrijd (de eerste van Uitslagen, ook zonder uitslag, maar niet een geannuleerde) en de volgende (de eerste in het programma die een datum heeft, dus niet een uitgestelde).
@@ -571,9 +570,9 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   In de brede staan Uitschieters (`AllSeasonsExtremesCard`) en Reeksen (`RecordStreaksCard`), en in de smalle Mijlpalen.
   Onder de kaarten staat een link naar Records van de spelers (`/spelers/records`).
   Uitschieters toont de grootste zege en nederlaag, de wedstrijd met de meeste doelpunten en hoe vaak strafschoppen beslisten.
-  Reeksen toont eerst de langste reeks zonder nederlaag en zonder zege (`recordsOf`), elk seizoen als link naar de Uitschieters van dat seizoen op Verloop.
-  Daaronder staat de tabel met de langste reeksen zeges (`winStreaksOf`); zonder twee zeges op rij staan er alleen de twee regels.
-  Beide kaarten Uitschieters zetten de clubs boven de bijzonderheden van de wedstrijd, zeggen onderaan van hoeveel wedstrijden we de uitslag niet kennen, en hebben zonder uitslag dezelfde zin (`noRecordsSentence`).
+  Reeksen toont eerst de langste reeks zonder nederlaag en zonder zege (`recordsOf`), met het aantal wedstrijden als cijfer en elk seizoen als link naar de Uitschieters van dat seizoen op Verloop.
+  Daaronder staat de tabel met de langste reeksen zeges (`winStreaksOf`); zonder twee zeges op rij staan er alleen die twee records.
+  Beide kaarten Uitschieters zeggen onderaan van hoeveel wedstrijden we de uitslag niet kennen, en hebben zonder uitslag dezelfde zin (`noRecordsSentence`).
   Alles volgt de schakelaar, behalve Mijlpalen, die alleen de Eredivisie telt.
 - **Historie** (`app/wedstrijden/historie`): de kaart Onze plek per seizoen met de grafiek van onze plek over de hele breedte (`PlaceBySeasonCard`), en daaronder twee even brede kolommen met links Seizoenen in cijfers (`SeasonsCard`), Per competitie en de kaart "Eredivisie sinds 1990/91" en rechts Resultaten per hoofdtrainer.
   Per competitie (`CompetitionTallyCard`, #1938) heeft een regel voor elke soort competitie van de keuze en elke Europese beker, zonder regel Europa: bij Beker de KNVB Beker en de Johan Cruijff Schaal, bij Europa elke Europese beker.
@@ -1224,7 +1223,7 @@ De rij gebruikt dezelfde wedstrijden als de lijst, dus de keuze Eredivisie veran
 De zijkolom (een `Page.Section`, zo breed als de hoofdkolom) volgt op een telefoon op de hoofdkolom, behalve de samenvatting, die ervoor staat.
 Ze heeft acht delen:
 
-- De kaart "Onze uitslagen tegen …" op het zachte vlak met de samenvatting (een `RecordTable` met de rijen Thuis en Uit en eronder Totaal, met het gewicht van het kerngetal, en de kolommen gespeeld, winst, gelijk, verlies, punten (alleen bij de keuze Eredivisie) en doelsaldo, elk met zijn pictogram; winst, gelijk en verlies hebben de kleuren van de uitslag, en de woorden staan met de pictogrammen in de legenda onder de tabel), de grootste zege en de grootste nederlaag (die twee zijn een `Match`), de afbeeldingsknop en de zin "Alle 12 gespeelde wedstrijden sinds 2010/11".
+- De kaart "Onze uitslagen tegen …" op het zachte vlak met de samenvatting (een `RecordTable` met de rijen Thuis en Uit en eronder Totaal, met het gewicht van het kerngetal, en de kolommen gespeeld, winst, gelijk, verlies, punten (alleen bij de keuze Eredivisie) en doelsaldo, elk met zijn pictogram; winst, gelijk en verlies hebben de kleuren van de uitslag, en de woorden staan met de pictogrammen in de legenda onder de tabel), de grootste zege en de grootste nederlaag (die twee zijn een korte wedstrijdregel met de dag), de afbeeldingsknop en de zin "Alle 12 gespeelde wedstrijden sinds 2010/11".
   Bij minder dan vier gespeelde wedstrijden in de gekozen competitie (`figuresMinimum` in `src/opponents.ts`) heeft de kaart in plaats daarvan één zin met de uitslagen en de doelpunten.
   Daaronder staat de regel waarop de kaart rust, en de kaart heeft geen afbeeldingsknop.
 - De kaart "Resultaten sinds 2010" op het witte vlak, direct onder de eerste (`ClubTimelineCard` in `src/OpponentViews.tsx`, met het onderdeel `FormTimeline`): hoe het ons verging tegen de club, seizoen na seizoen.

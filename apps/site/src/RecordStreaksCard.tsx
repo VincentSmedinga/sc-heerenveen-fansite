@@ -47,7 +47,8 @@ const countWords: Record<CompetitionChoice, string> = {
 
 /**
  * The card "Reeksen" of the theme page Records (#2702): first the longest run of the choice
- * without a loss and without a win, with the seasons it ran over, each a link to the
+ * without a loss and without a win, its number of matches as a figure with the seasons it ran
+ * over, each a link to the
  * Uitschieters of that season on Verloop. Under them the longest series of wins in a row with
  * its nearest rival (see `winStreaksOf`), a row for each, the longest first. A row has the
  * number of wins, the days of the first and the last win as its header, the label "Loopt nog"
@@ -107,18 +108,28 @@ export function RecordStreaksCard({
       </Heading>
       <DescriptionList stacked>
         {runs.map(({ name, streak }) => (
-          <DescriptionList.Item key={name} term={name}>
-            <Text>
-              {`${streak.length} ${streak.length === 1 ? 'wedstrijd' : 'wedstrijden'}, `}
-              {seasonLink(streak.seasons.from)}
-              {streak.seasons.from !== streak.seasons.to && (
-                <>
-                  {' tot '}
-                  {seasonLink(streak.seasons.to)}
-                </>
-              )}
-            </Text>
-          </DescriptionList.Item>
+          <DescriptionList.Record
+            figure={String(streak.length)}
+            holders={[
+              {
+                key: streak.seasons.from,
+                name: (
+                  <>
+                    {seasonLink(streak.seasons.from)}
+                    {streak.seasons.from !== streak.seasons.to && (
+                      <>
+                        {' tot '}
+                        {seasonLink(streak.seasons.to)}
+                      </>
+                    )}
+                  </>
+                ),
+              },
+            ]}
+            key={name}
+            term={name}
+            word={streak.length === 1 ? 'wedstrijd' : 'wedstrijden'}
+          />
         ))}
         {streaks.length === 0 ? null : (
           <DescriptionList.Item term="Langste reeksen zeges">

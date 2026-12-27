@@ -9,3 +9,5 @@
   Met vijf spelers in een rij en tekst op 200% is een kolom smaller dan 48 pixels.
   De tabel geeft dezelfde cijfers dan op volle grootte.
 - **Alternatieven:** 44 pixels; 48 pixels met een "%" op gewone grootte; 52 pixels.
+- **Later:** zie _Op het veld bepalen de namen hoeveel spelers naast elkaar staan_ (27 december 2026, #2765): op een veld onder 12 rem is het rondje 2,5 rem, en het krimpt niet meer met de kolom.
+  Het getal en het percentage van de tweede naam worden niet kleiner.

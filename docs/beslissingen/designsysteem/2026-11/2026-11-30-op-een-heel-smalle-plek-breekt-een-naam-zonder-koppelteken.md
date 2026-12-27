@@ -9,3 +9,5 @@
   Zonder de ruimte opzij breken op 320 pixels 461 van de 3278 namen uit de metingen midden in een woord, in plaats van 500 (Chromium).
 - **Nadeel:** daar breekt een naam soms vreemd af, met één letter op een regel.
 - **Alternatieven:** overal automatische koppeltekens (namen vallen op een iPhone over elkaar); nergens koppeltekens (namen breken ook op een breder veld midden in een woord).
+- **Later:** zie _Op het veld bepalen de namen hoeveel spelers naast elkaar staan_ (27 december 2026, #2765): rechtop krijgt een speler nu minstens de breedte van zijn naam.
+  Deze regel geldt alleen nog op het liggende veld.

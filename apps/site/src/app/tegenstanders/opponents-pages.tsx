@@ -410,7 +410,6 @@ export async function ClubPage({ searchParams, slug }: { searchParams: Promise<S
               choice={competition}
               competitions={meetings.map((match) => match.competition)}
               name={club.name}
-              now={now}
               pages={pages}
               points={pointsOverSeasons(meetings)}
               since={sinceOf(loaded.seasons)}

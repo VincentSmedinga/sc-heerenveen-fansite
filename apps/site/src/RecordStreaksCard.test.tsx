@@ -191,8 +191,11 @@ describe('the card Reeksen', () => {
     const html = card({ unbeaten, winless })
     const text = textOf(html)
 
-    expect(text).toContain('Langste reeks zonder nederlaag 21 wedstrijden, Uitschieters van 1999/00')
-    expect(text).toContain('Langste reeks zonder zege 1 wedstrijd, Uitschieters van 2002/03')
+    expect(html).toContain(
+      '<span class="hf-description-list-figure-number">21</span> <span class="hf-meta">wedstrijden</span>',
+    )
+    expect(text).toContain('Langste reeks zonder nederlaag 21 wedstrijden Uitschieters van 1999/00')
+    expect(text).toContain('Langste reeks zonder zege 1 wedstrijd Uitschieters van 2002/03')
     expect(html).toContain('href="/wedstrijden/verloop/1999-00#uitschieters"')
     expect(html).toContain('href="/wedstrijden/verloop/2000-01#uitschieters"')
     expect(html.indexOf('Langste reeks zonder zege')).toBeLessThan(html.indexOf('<table'))

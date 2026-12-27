@@ -294,14 +294,16 @@ describe('the card Uitschieters of a season and the pages of the matches', () =>
     const card = cardOf(await render(), 'uitschieters')
 
     expect(vi.mocked(getReportAddresses)).toHaveBeenCalledWith('2025/26')
-    expect(card.match(/<a class="hf-match-link"/g)).toHaveLength(card.match(/<p class="hf-match-clubs"/g)!.length)
+    expect(card.match(/<a class="hf-short-match-link"/g)).toHaveLength(
+      card.match(/<span class="hf-short-match"/g)!.length,
+    )
   })
 
   it('leaves a match without a page plain text', async () => {
     const card = cardOf(await render(), 'uitschieters')
 
-    expect(card).toContain('hf-match-clubs')
-    expect(card).not.toContain('hf-match-link')
+    expect(card).toContain('hf-short-match')
+    expect(card).not.toContain('hf-short-match-link')
   })
 
   it('is there without links when the pages can not be read', async () => {
@@ -309,7 +311,7 @@ describe('the card Uitschieters of a season and the pages of the matches', () =>
     vi.mocked(getReportAddresses).mockRejectedValue(new Error('no database'))
     const card = cardOf(await render(), 'uitschieters')
 
-    expect(card).toContain('hf-match-clubs')
-    expect(card).not.toContain('hf-match-link')
+    expect(card).toContain('hf-short-match')
+    expect(card).not.toContain('hf-short-match-link')
   })
 })

@@ -389,13 +389,13 @@ describe('the page of a club', () => {
     },
   )
 
-  it('has the biggest win and the biggest loss under the summary, as terms with a match', async () => {
+  it('has the biggest win and the biggest loss under the summary, each a short line without a figure', async () => {
     const html = await render()
 
-    expect(html).toContain('<dt class="hf-meta">Grootste zege</dt><dd><div class="hf-match"')
-    expect(html).toContain('<dt class="hf-meta">Grootste nederlaag</dt><dd><div class="hf-match"')
+    expect(html).toContain('<dt class="hf-meta">Grootste zege</dt><dd><p><span class="hf-short-match">')
+    expect(html).toContain('<dt class="hf-meta">Grootste nederlaag</dt><dd><p><span class="hf-short-match">')
     expect(plain(html.slice(html.indexOf('Grootste zege')))).toMatch(
-      /^Grootste zege Eredivisie · Speelronde 2 · 24 okt 2025 sc Heerenveen 3–0 3 tegen 0 Testclub.*Grootste nederlaag/,
+      /^Grootste zege Testclub thuis 3–0 , 3 tegen 0, gewonnen 24 okt 2025 ?Grootste nederlaag/,
     )
   })
 
@@ -459,13 +459,13 @@ describe('the page of a club', () => {
     ])
   })
 
-  it('has only Match in the list of the card Wedstrijden, and a Match for each selection in Onze uitslagen', async () => {
+  it('has only Match in the list of the card Wedstrijden, and a short line for each selection in Onze uitslagen', async () => {
     const html = await render()
 
     expect(itemsOf(html)).toHaveLength(5)
     expect(itemsOf(html).every((item) => item.startsWith('<div class="hf-match"'))).toBe(true)
-    // The two selections of the summary are a Match too, and the list has five.
-    expect(html.match(/<div class="hf-match"/g)).toHaveLength(7)
+    // The two selections of the summary are no Match, and the list has five.
+    expect(html.match(/<div class="hf-match"/g)).toHaveLength(5)
   })
 
   it('has no line with the season above a match: the day shows the year and the line the competition', async () => {
@@ -1749,13 +1749,13 @@ describe('the biggest win and loss of a club and the pages of the matches', () =
     const records = recordsOf(await render())
 
     expect(vi.mocked(getMatchPages).mock.calls[0]?.[0]).toContainEqual(win)
-    expect(records.match(/<a class="hf-match-link"/g)).toHaveLength(1)
+    expect(records.match(/<a class="hf-short-match-link"/g)).toHaveLength(1)
     expect(records.indexOf(`href="${href}"`)).toBeGreaterThan(-1)
     expect(records.indexOf(`href="${href}"`)).toBeLessThan(records.indexOf('Grootste nederlaag'))
   })
 
   it('has no links without a page of either match', async () => {
-    expect(recordsOf(await render())).not.toContain('hf-match-link')
+    expect(recordsOf(await render())).not.toContain('hf-short-match-link')
   })
 })
 

@@ -313,28 +313,31 @@ describe('MatchPitch', () => {
     expect(theirFive.container.querySelector('.hf-match-pitch-five')).not.toBeNull()
   })
 
-  it('gives each player a line and columns for a pitch too narrow for the formations', () => {
+  it('gives each player a place in the order of the screen, and a slot', () => {
     const { container } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '4-4-2'))
     const keeper = container.querySelector<HTMLElement>('.hf-match-pitch-team-ours .hf-pitch-player')!
 
-    expect(keeper.style.getPropertyValue('--hf-pitch-narrow-row')).toBe('7')
-    expect(keeper.style.getPropertyValue('--hf-pitch-narrow-column')).toBe('2 / span 2')
-    expect(keeper.style.getPropertyValue('--hf-pitch-narrow-row-end')).toBe('0')
+    expect(keeper.style.getPropertyValue('--hf-pitch-order')).toBe('60')
+    expect(keeper.style.getPropertyValue('--hf-pitch-share')).toBe('80%')
   })
 
-  it('has a separator under each row but the last, hidden from a screen reader', () => {
+  it('has a break after each line of the formation, with its height, hidden from a screen reader', () => {
     const { container } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '4-4-2'))
-    const lines = [...container.querySelectorAll('.hf-match-pitch-team')].map((list) =>
-      [...list.querySelectorAll<HTMLElement>('.hf-match-pitch-divider')]
-        .map((divider) => Number(divider.style.getPropertyValue('--hf-pitch-narrow-row')))
-        .toSorted((a, b) => a - b),
+    const breaks = [...container.querySelectorAll('.hf-match-pitch-team')].map((list) =>
+      [...list.querySelectorAll<HTMLElement>('.hf-match-pitch-break')].map((line) =>
+        Number(line.style.getPropertyValue('--hf-pitch-order')),
+      ),
     )
 
-    expect(lines).toEqual([
-      [2, 4, 6],
-      [1, 3, 5],
+    expect(breaks).toEqual([
+      [19, 39, 59, 79],
+      [19, 39, 59, 79],
     ])
-    expect(container.querySelectorAll('.hf-match-pitch-divider:not([aria-hidden="true"])')).toHaveLength(0)
+    for (const line of container.querySelectorAll<HTMLElement>('.hf-match-pitch-break')) {
+      expect(line.style.getPropertyValue('--hf-pitch-line-room')).toContain('calc(')
+    }
+    expect(container.querySelectorAll('.hf-match-pitch-tail')).toHaveLength(2)
+    expect(container.querySelectorAll('.hf-match-pitch-break:not([aria-hidden="true"])')).toHaveLength(0)
     const ours = within(container).getByRole('list', { name: 'Opstelling sc Heerenveen, 4-3-3' })
 
     expect(within(ours).getAllByRole('listitem')).toHaveLength(11)
@@ -350,27 +353,15 @@ describe('MatchPitch', () => {
     expect(theirSeven.container.querySelector('.hf-match-pitch-crowded.hf-match-pitch-packed')).not.toBeNull()
   })
 
-  it('gives the grid of each team its tracks and each player a place in it', () => {
+  it('gives each team the tracks of a lying pitch, and each player a place in them', () => {
     const { container } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '4-4-2'))
     const [own, other] = [...container.querySelectorAll<HTMLElement>('.hf-match-pitch-team')]
     const keeper = own?.querySelector<HTMLElement>('li')
 
     expect(own?.classList.contains('hf-match-pitch-team-ours')).toBe(true)
     expect(other?.classList.contains('hf-match-pitch-team-theirs')).toBe(true)
-    expect(own?.style.getPropertyValue('--hf-pitch-portrait-rows')).toContain('repeat(3, ')
     expect(other?.style.getPropertyValue('--hf-pitch-landscape-rows')).toContain('repeat(4, ')
-    expect(keeper?.style.getPropertyValue('--hf-pitch-portrait-row')).toBe('5')
-    expect(keeper?.style.getPropertyValue('--hf-pitch-portrait-x')).toBe('50%')
     expect(keeper?.style.getPropertyValue('--hf-pitch-landscape-row')).toBe('2 / span 12')
-  })
-
-  it('marks the players of the attack of a team', () => {
-    const { container } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '4-4-2'))
-    const attacks = [...container.querySelectorAll('.hf-match-pitch-team')].map(
-      (list) => list.querySelectorAll(':scope > .hf-match-pitch-attack').length,
-    )
-
-    expect(attacks).toEqual([3, 2])
   })
 
   it('explains the marks under the pitch, above the list of a team that is not on it', () => {
