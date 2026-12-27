@@ -171,7 +171,7 @@ describe('SiteNavigation', () => {
   })
 
   it.each(['/spelers', '/spelers/2025-26', '/spelers/jan-de-vries'])(
-    'marks Spelers as the current page on %s, with the bar of five links and none of them current',
+    'marks Spelers as the current page on %s, with the bar of six links and none of them current',
     (path) => {
       const html = render(path)
 
