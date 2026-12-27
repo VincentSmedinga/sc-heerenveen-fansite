@@ -70,7 +70,14 @@ const letterAnchor = (letter: string) => `letter-${letter === '#' ? 'overig' : l
 
 const countText = (count: number) => `${count} ${count === 1 ? 'speler' : 'spelers'}`
 
-/** The links of the bar under the header: a letter or a country for each section. */
+/** The code of a country in the bar: two letters, and for the countries of the UK three. */
+const codeOf = (country: string) => country.replace(/^GB-/u, '')
+
+/**
+ * The links of the bar under the header: a letter or a country for each section. The bar
+ * shows at every width (the page is long on a desktop too). A country is its code, and a screen
+ * reader hears the name after it.
+ */
 export async function overviewShortcuts(view: OverviewView) {
   const loaded = await load()
 
@@ -82,9 +89,12 @@ export async function overviewShortcuts(view: OverviewView) {
   const items =
     view === 'naam'
       ? byLetter(players).map(({ letter }) => ({ href: `#${letterAnchor(letter)}`, label: letter }))
-      : byCountry(players).map((group) => ({ href: `#${countryAnchor(group)}`, label: group.name }))
+      : byCountry(players).map((group) => ({
+          href: `#${countryAnchor(group)}`,
+          ...(group.country === undefined ? { label: 'Onbekend' } : { label: codeOf(group.country), name: group.name }),
+        }))
 
-  return items.length < 2 ? null : <Page.Shortcuts items={items} label="Op deze pagina:" />
+  return items.length < 2 ? null : <Page.Shortcuts everyWidth items={items} label="Op deze pagina:" />
 }
 
 function Rows({ current, players }: { current: string; players: readonly OverviewPlayer[] }) {

@@ -20,3 +20,5 @@
   Dat wordt een eigen onderdeel, `Page.Submenu`, onder het menu en voor deze balk, in een tint van de kop.
   Deze balk blijft zandkleurig in licht, blijft voor ankers, plakt als enige en is vanaf 56 rem nog steeds weg.
 - **Later:** zie _De site heeft vier onderdelen: Nieuws, Wedstrijden, Statistieken en Forum_ (31 oktober 2026): de balk geldt voor `/wedstrijden` en voor `/statistieken`, elk met de links naar zijn eigen kaarten.
+- **Later:** zie _Een pagina kan de balk "Op deze pagina:" op elke breedte vragen_ in `designsysteem/` (27 december 2026, #2745): Spelers › Overzicht heeft de balk ook op een breed scherm.
+  De andere pagina's niet.

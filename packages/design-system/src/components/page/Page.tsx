@@ -91,12 +91,23 @@ export type PageShortcutsItem = {
   href: string
   /** The text of the link. It says where the link goes: for a card, the name of the card. */
   label: string
+  /**
+   * What a short label stands for, such as `Nederland` for `NL`. It is not shown: a screen
+   * reader hears it after the label.
+   */
+  name?: string
 }
 
 export type PageShortcutsProps = Omit<
   ComponentPropsWithoutRef<'nav'>,
   'aria-label' | 'aria-labelledby' | 'children'
 > & {
+  /**
+   * Shows the bar at every width and height of the window, so also where the cells of a page
+   * stand side by side. Cells that stand next to each other are then marked together. For a
+   * long list in columns, which is hard to go through on a wide screen too.
+   */
+  everyWidth?: boolean
   /** The links, in the order they are shown. At least two make a row. */
   items: readonly PageShortcutsItem[]
   /**
@@ -141,7 +152,8 @@ const Header = ({ className, ...props }: PageHeaderProps) => (
  * A bar under the header with a label and a row of links, in a `nav` of its own, outside the
  * `main`, as wide as the page. It is for a narrow screen, where the cells of a page sit under
  * each other and a long one hides the next: the links jump to the cells. From the width where
- * the Page.Body has two columns the bar is gone, also for a screen reader (`display: none`).
+ * the Page.Body has two columns the bar is gone, also for a screen reader (`display: none`),
+ * unless the page asks for it at every width (`everyWidth`).
  * The label stays and the row scrolls sideways when it is too long, snapping to the start of a
  * link, with the last link cut off and a fade at the edge, so the reader sees there is more.
  * The bar sticks to the top of the window when the page scrolls. On a very narrow screen, or
@@ -157,12 +169,20 @@ const Header = ({ className, ...props }: PageHeaderProps) => (
  * it to the start, never the page. Before the first heading there is no current link, and
  * without script there is none either. A link that points to no element is never the current
  * one. A link goes to `#id`, so an item that is not an anchor does not take part.
+ *
+ * With `everyWidth` the cards of a row stand side by side on a wide screen: the links to all
+ * cards with their heading at the height of the current one get the red line, and one of them
+ * carries `aria-current`, the one that was chosen or else the first.
  */
-const Shortcuts = ({ className, items, label, ...props }: PageShortcutsProps) => {
+const Shortcuts = ({ className, everyWidth = false, items, label, ...props }: PageShortcutsProps) => {
   const labelId = useId()
 
   return (
-    <nav {...props} aria-labelledby={labelId} className={classNames('hf-page-shortcuts', className)}>
+    <nav
+      {...props}
+      aria-labelledby={labelId}
+      className={classNames('hf-page-shortcuts', everyWidth && 'hf-page-shortcuts-every-width', className)}
+    >
       <span className="hf-page-shortcuts-label" id={labelId}>
         {label}
       </span>
@@ -172,6 +192,12 @@ const Shortcuts = ({ className, items, label, ...props }: PageShortcutsProps) =>
             <li key={item.href}>
               <Link className="hf-page-shortcuts-link" href={item.href}>
                 {item.label}
+                {item.name !== undefined && (
+                  <>
+                    {' '}
+                    <span className="hf-visually-hidden">{item.name}</span>
+                  </>
+                )}
               </Link>
             </li>
           ))}

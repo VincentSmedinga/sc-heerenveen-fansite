@@ -205,6 +205,30 @@ describe('the bar and the metadata', () => {
     ])
   })
 
+  it('shows at every width', async () => {
+    for (const view of ['naam', 'land'] as const) {
+      expect(renderToStaticMarkup((await overviewShortcuts(view)) ?? <></>)).toContain('hf-page-shortcuts-every-width')
+    }
+  })
+
+  it('shows a country as its code, with the name for a screen reader, and UK countries with three letters', async () => {
+    vi.mocked(getPlayersOverview).mockResolvedValue(
+      overviewOf([
+        row(1, 'Aken', { country: 'NL' }),
+        row(2, 'Berg', { country: 'GB-SCT' }),
+        row(3, 'Dam', { country: 'GB' }),
+        row(4, 'Eik', {}),
+      ]),
+    )
+
+    const bar = renderToStaticMarkup((await overviewShortcuts('land')) ?? <></>)
+    const names = [...bar.matchAll(/<a [^>]*>(.*?)<\/a>/g)].map(([, inner]) => inner?.replace(/<[^>]+>/g, ''))
+
+    // The order of the sections: countries with as many players by name, the unknown last.
+    expect(names).toEqual(['NL Nederland', 'SCT Schotland', 'GB Verenigd Koninkrijk', 'Onbekend'])
+    expect(bar).toContain('<span class="hf-visually-hidden">Schotland</span>')
+  })
+
   it('is not noindex, and is noindex when the page failed', async () => {
     vi.stubEnv('SITE_ENV', 'local')
     expect((await overviewMetadata('naam')).robots).toBeUndefined()
