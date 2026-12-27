@@ -324,7 +324,7 @@ describe('reading the cards of a season page (#2729)', () => {
     expect(cardSeasonsOf(facts)[0]).toMatchObject({ incomplete: true, matches: [{ events: [{ kind: 'geel-rood' }] }] })
     // His seasons count them too (#2730): the match has one yellow and one red card.
     expect(playerSeasonsOf(facts)[0]).toMatchObject({ cardsPartly: true, red: 1, yellow: 1 })
-    expect(playerSeasonsOf(facts, ['KNVB-beker'])[0]).toMatchObject({ cardsPartly: true })
+    expect(playerSeasonsOf(facts, ['KNVB Beker'])[0]).toMatchObject({ cardsPartly: true })
     expect(playerCompetitionOptions(facts)).toEqual([])
   })
 
@@ -345,7 +345,7 @@ describe('reading the cards of a season page (#2729)', () => {
 
     expect(playerSeasonsOf(facts)[0]).toMatchObject({ cardsPartly: true, red: 0, source: 'none', yellow: 1 })
     expect(playerSeasonsOf(facts, ['Eredivisie'])[0]).toMatchObject({ yellow: 1 })
-    expect(playerSeasonsOf(facts, ['KNVB-beker'])[0]).toMatchObject({
+    expect(playerSeasonsOf(facts, ['KNVB Beker'])[0]).toMatchObject({
       cardsPartly: true,
       red: undefined,
       yellow: undefined,
@@ -377,7 +377,7 @@ describe('reading the cards of a season for the figures (#2730)', () => {
 
     expect(cards?.players).toEqual([expect.objectContaining({ playerId, red: 1, yellow: 1 })])
     expect(cards?.unattributed).toEqual({ red: 1, yellow: 0 })
-    expect(await readUnreportedCards(database.db, '2003/04', ['KNVB-beker'])).toEqual({
+    expect(await readUnreportedCards(database.db, '2003/04', ['KNVB Beker'])).toEqual({
       players: [],
       unattributed: { red: 0, yellow: 0 },
     })

@@ -1,7 +1,6 @@
 // The cards of our players in matches without a report that counts, from the pages of the
 // seasons on the Dutch Wikipedia (`match_unreported_cards`, #2729), for the figures of a season
 // (#2730). A match with a report has its cards in `match_cards`, and only those count.
-import type { PlayerPosition } from '@fansite/shared/match-report'
 
 import { cardsCounted } from '@fansite/shared/match-report'
 import { and, asc, eq, not } from 'drizzle-orm'
@@ -9,7 +8,7 @@ import { and, asc, eq, not } from 'drizzle-orm'
 import type { Database } from './client.ts'
 
 import { countsForPlayers } from './counted-reports.ts'
-import { type Competition, matches, matchUnreportedCards, persons, players } from './schema.ts'
+import { type Competition, matches, matchUnreportedCards, persons, type PlayerPosition, players } from './schema.ts'
 import { shownPlayerName } from './shown-name.ts'
 
 /** The yellow and the red cards, as `cardsCounted` counts them in each match. */
