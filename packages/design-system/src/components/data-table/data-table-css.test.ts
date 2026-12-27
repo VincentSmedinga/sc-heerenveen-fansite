@@ -498,3 +498,11 @@ describe('small finds of narrow tables (#2747)', () => {
     )
   })
 })
+
+describe('the table with the years of a referee on a narrow phone (#2747)', () => {
+  it('has less padding beside its text and its place, and keeps it between figures', () => {
+    expect(flat).toContain(
+      '.hf-data-table-more .hf-data-table:has(.hf-data-table-text-column) :is(th, td):not(.hf-numeric), .hf-data-table-more .hf-data-table:has(.hf-data-table-text-column) tr > :first-child {',
+    )
+  })
+})

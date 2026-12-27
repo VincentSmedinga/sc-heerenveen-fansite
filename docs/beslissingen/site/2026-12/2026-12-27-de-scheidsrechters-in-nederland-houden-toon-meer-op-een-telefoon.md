@@ -5,3 +5,4 @@
 - **Waarom:** met alle kolommen is de tabel minstens 427 pixels en de kaart heeft er 324.
   De kolom Jaren houdt op elke breedte een eigen kolom (#2244).
 - **Alternatieven:** de jaren onder de naam zetten waar de kaart smal is (dan is de tabel ongeveer 322 pixels, maar dat gaat tegen #2244 in); de jaren weglaten.
+- **Later:** zie _Scheidsrechters in Nederland krijgt toch "Toon meer", ook bij alle seizoenen_ (27 december 2026): de knop staat er nu ook op de kaart van alle seizoenen.
