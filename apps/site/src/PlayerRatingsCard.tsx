@@ -113,7 +113,7 @@ export function PlayerRatingsCard({
         {`Een seizoen staat er vanaf ${minimumMatches} wedstrijden.`}
         {ratings.seasonOnly ? ` Een streepje: van dat seizoen is alleen het seizoencijfer bekend.` : ''}
       </Text>
-      <DataLine limits={hasChoice ? whateverChosen('alle wedstrijden') : []} />
+      <DataLine limits={hasChoice ? whateverChosen('alle competities') : []} />
       {ratings.oldSource ? <Text appearance="meta">{oldSourceLine}</Text> : null}
       {hasRatingList(ratings) ? (
         <ListLink competition="all" path={allHref}>

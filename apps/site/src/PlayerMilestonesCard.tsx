@@ -37,7 +37,7 @@ export function PlayerMilestonesCard({
           </DescriptionList.Item>
         ))}
       </DescriptionList>
-      <DataLine limits={hasChoice ? whateverChosen('alle wedstrijden') : []} missing={[milestones.note]} />
+      <DataLine limits={hasChoice ? whateverChosen('alle competities') : []} missing={[milestones.note]} />
     </Card>
   )
 }

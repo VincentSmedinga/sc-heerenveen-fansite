@@ -179,7 +179,7 @@ export function PlayerQuartersCard({
         {tableLegend([tableColumns.goals])}
       </Text>
       <DataLine
-        limits={hasChoice ? whateverChosen('alle wedstrijden') : []}
+        limits={hasChoice ? whateverChosen('alle competities') : []}
         missing={[missingData(goals.total - goals.unknown, goals.total, 'de minuut', counted.goals)]}
       />
     </Card>
@@ -217,7 +217,7 @@ export function PlayerRecordCard({
       )}
       <Text>{`${record.wins} gewonnen, ${record.draws} gelijk en ${record.losses} verloren.`}</Text>
       <DataLine
-        limits={hasChoice ? whateverChosen('alle wedstrijden') : []}
+        limits={hasChoice ? whateverChosen('alle competities') : []}
         missing={['Telt de wedstrijden waarvan we de opstelling hebben.']}
       />
     </Card>
@@ -304,7 +304,7 @@ export function PlayerSeasonBarsCard({
       {bars.rows.some(({ matches }) => matches !== undefined) ? (
         <Text appearance="meta">{`${totalWords[bars.kind]} / gespeelde wedstrijden`}</Text>
       ) : null}
-      <DataLine limits={hasChoice ? whateverChosen('alle wedstrijden') : []} />
+      <DataLine limits={hasChoice ? whateverChosen('alle competities') : []} />
     </Card>
   )
 }

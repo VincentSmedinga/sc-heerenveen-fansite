@@ -392,6 +392,8 @@ describe('the page /wedstrijden/historie', () => {
     // The points are the key figure, and the legend under the table names both pictograms.
     expect(card).toMatch(/<td class="[^"]*hf-key[^"]*">1\.524<\/td>/)
     expect(card).toMatch(/class="hf-table-legend".*seizoenen.*punten.*Naar de ranglijst/s)
+    // It ignores the choice of the page, and says so before the link (#2705).
+    expect(card).toMatch(/Alleen de Eredivisie, ook bij een andere keuze<\/p>.*Naar de ranglijst/s)
   })
 
   it('lets a club name in that card break after a hyphen', async () => {

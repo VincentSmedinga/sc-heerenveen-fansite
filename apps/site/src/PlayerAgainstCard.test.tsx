@@ -294,3 +294,19 @@ describe('the card Tegen ons after extra time (#2644)', () => {
     expect(render({ matches: [match(1)] })).not.toContain('class="hf-short-match-extra-time')
   })
 })
+
+describe('the card Tegen ons on a page with a choice of competition (#2705)', () => {
+  it('says in one line what it counts, before the sentence about the line-ups', () => {
+    const html = renderToStaticMarkup(
+      <PlayerAgainstCard
+        hasChoice
+        matches={[match(1)]}
+        matchHref={() => undefined}
+        name="Test Speler"
+        seasons={['2007/08']}
+      />,
+    )
+
+    expect(html).toContain(`Alle competities, ook bij een andere keuze. ${againstNote}</p>`)
+  })
+})

@@ -126,9 +126,11 @@ export function PlayerAgainstCard({
         {matches.some(({ goals }) => goals.some(({ penalty }) => penalty)) ? (
           <Text appearance="meta">str. strafschop</Text>
         ) : null}
-        <Text appearance="meta">{scored ? againstScorerNote : againstNote}</Text>
       </ShowAll>
-      <DataLine limits={hasChoice ? whateverChosen('alle wedstrijden') : []} />
+      <DataLine
+        limits={hasChoice ? whateverChosen('alle competities') : []}
+        missing={[scored ? againstScorerNote : againstNote]}
+      />
     </Card>
   )
 }

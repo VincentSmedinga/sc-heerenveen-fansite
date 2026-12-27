@@ -38,8 +38,6 @@ import { SeasonRankingCard } from '#src/SupporterRatingsCards'
 import { themeSeasonMetadata } from '#src/theme-data'
 import { NoMatchesYet, ThemeChoices, ThemeNotice, ThemePage } from '#src/ThemePage'
 
-/** The line about the data under the table of Cijfers van de fans: it ignores the switch. */
-
 /** The title, description and canonical address of Speeltijd of Spelers of a season. */
 export const playerPlayingTimeMetadata = (season: string): Promise<Metadata> =>
   themeSeasonMetadata({
@@ -234,7 +232,7 @@ const readPlayingTimePage = cache(
         'Cijfers van de fans',
         ratings === undefined || !(ratings.current || ratings.rows.length > 0)
           ? null
-          : SeasonRankingCard({ ...ratings, limits: whateverChosen('alle wedstrijden') }),
+          : SeasonRankingCard({ ...ratings, limits: whateverChosen('alle competities') }),
       ),
     )
     const side = pageCards(

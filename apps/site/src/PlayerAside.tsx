@@ -44,7 +44,7 @@ export function PlayerAside({
   stories?: ReactNode
 }) {
   const { assistGiver, competitions, europe, opponents } = aside
-  const counts = hasChoice ? whateverChosen('alle wedstrijden') : []
+  const counts = hasChoice ? whateverChosen('alle competities') : []
   const assistGiverHref = playerHref(assistGiver?.slug)
   const facts = [assistGiver, europe].some((fact) => fact !== undefined)
 

@@ -1051,7 +1051,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Met minder dan 5 zulke wedstrijden in het seizoen is er geen kaart, en met minder dan 5 in de gekozen competitie alleen de reden.
   De afbeelding van de kaart heeft het veld en de legenda, niet het uitklapblok.
   Kunnen de opstellingen niet gelezen worden, dan staat de pagina er zonder de kaart en zegt het log waarom.
-- **Cijfers van de fans** telt alle wedstrijden, ook bij een gekozen competitie, en zegt dat in de regel over de gegevens onderaan de kaart ("Alle wedstrijden, ook bij een andere keuze"), niet onder de kop.
+- **Cijfers van de fans** telt alle wedstrijden, ook bij een gekozen competitie, en zegt dat in de regel over de gegevens onderaan de kaart ("Alle competities, ook bij een andere keuze"), niet onder de kop.
   De kaart staat er bij een seizoen met cijfers en bij het lopende seizoen, dat zegt dat er nog geen zijn.
   Een ander seizoen laat haar weg.
 - **Geen rijen met nullen** (#2606): Speeltijd per speler, Alle spelers, alle cijfers en Doelmannen hebben alleen rijen voor wie een wedstrijd speelde (`whoPlayed` in `src/report-figures.ts`).

@@ -35,7 +35,7 @@ export function PlayerCareerCard({
         Loopbaan bij sc Heerenveen
       </Heading>
       <CareerTimeline level={3} periods={careerPeriods(seasons, options)} />
-      <DataLine limits={hasChoice ? whateverChosen('alle wedstrijden') : []} missing={[careerCoverage(seasons)]} />
+      <DataLine limits={hasChoice ? whateverChosen('alle competities') : []} missing={[careerCoverage(seasons)]} />
     </Card>
   )
 }
