@@ -47,7 +47,7 @@
    */
   .hf-season-pitch-line {
     align-items: flex-start;
-    column-gap: 0.125rem;
+    column-gap: var(--hf-season-pitch-gap, 0.125rem);
     display: flex;
     flex: 0 0 100%;
     flex-wrap: wrap;
@@ -61,13 +61,14 @@
    */
   .hf-season-pitch-half {
     align-items: flex-start;
-    column-gap: 0.125rem;
+    column-gap: var(--hf-season-pitch-gap, 0.125rem);
     display: flex;
     flex: var(--hf-season-pitch-players) 1 0;
     flex-wrap: wrap;
     justify-content: center;
     max-inline-size: calc(
-      var(--hf-pitch-share) * var(--hf-season-pitch-players) + (var(--hf-season-pitch-players) - 1) * 0.125rem
+      var(--hf-pitch-share) * var(--hf-season-pitch-players) + (var(--hf-season-pitch-players) - 1) *
+        var(--hf-season-pitch-gap, 0.125rem)
     );
     min-inline-size: fit-content;
   }
@@ -85,12 +86,27 @@
     padding-block-end: var(--hf-pitch-row-end);
   }
 
+  /* The disc of a season has no marks, so it needs hardly any room beside it. */
+  .hf-season-pitch .hf-match-pitch-team .hf-pitch-player-disc {
+    margin-inline: 0.125rem;
+  }
+
   /*
    * On a narrow pitch, as on a phone, the names have no room beside them, so four fit on a row.
    * With five or more in a line the short line stands between the lines, also where they all
-   * fit, so that 3 above 2 reads as one line (match-pitch.css has it from 15 rem).
+   * fit, so that 3 above 2 reads as one line (match-pitch.css has it from 15 rem). Without
+   * padding the gap is all that keeps two names apart, so it is 4 pixels (#2794). The discs
+   * need no room beside them then: the gap keeps them apart, and a line of four still fits.
    */
   @container hf-match-pitch-field not (min-width: 24rem) {
+    .hf-season-pitch-line {
+      --hf-season-pitch-gap: 0.25rem;
+    }
+
+    .hf-season-pitch .hf-match-pitch-team .hf-pitch-player-disc {
+      margin-inline: 0;
+    }
+
     .hf-season-pitch .hf-pitch-player-surname {
       padding-inline: 0;
     }
@@ -105,11 +121,6 @@
         inline-size: 33.333%;
       }
     }
-  }
-
-  /* The disc of a season has no marks, so it needs hardly any room beside it. */
-  .hf-season-pitch .hf-match-pitch-team .hf-pitch-player-disc {
-    margin-inline: 0.125rem;
   }
 
   /* "100%" fits in the disc: the number is smaller than the shirt number, the sign more so. */
