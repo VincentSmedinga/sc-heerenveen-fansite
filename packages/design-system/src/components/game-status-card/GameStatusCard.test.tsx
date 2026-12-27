@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { render } from '../../test-dots'
 import { GameStatusCard } from './GameStatusCard'
 
 const tag = { text: 'Open tot zaterdag 16:45', tone: 'open' } as const

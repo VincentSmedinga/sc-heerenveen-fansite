@@ -1,8 +1,9 @@
-import type { ComponentPropsWithoutRef, ReactNode } from 'react'
+import { type ComponentPropsWithoutRef, Fragment, type ReactNode } from 'react'
 
 import { homeFirst } from '../../score'
 import { classNames } from '../classNames'
 import { DescriptionList } from '../description-list/DescriptionList'
+import { Dot, dotted } from '../dot-line/DotLine'
 import { type Outcome, outcomeOf } from '../outcome'
 
 /** The name of our own club, which a match always has on one side. */
@@ -164,17 +165,17 @@ function Scorers({ club, scorers }: { club: string; scorers: MatchHeaderScorer[]
       <span className="hf-visually-hidden">Doelpunten {club}: </span>
       {scorers.map((scorer, index) => (
         // One player can score twice in a minute, so the place in the list is the key.
-        <span className="hf-match-header-goal" key={index}>
+        <Fragment key={index}>
           {index > 0 ? (
             <>
-              <span aria-hidden="true" className="hf-match-header-separator">
-                {'\u00a0'}·{' '}
-              </span>
-              <span className="hf-visually-hidden">; </span>
+              <span className="hf-visually-hidden">;</span>
+              <Dot className="hf-match-header-separator" />
             </>
           ) : null}
-          <Scorer scorer={scorer} />
-        </span>
+          <span className="hf-match-header-goal">
+            <Scorer scorer={scorer} />
+          </span>
+        </Fragment>
       ))}
     </p>
   )
@@ -244,7 +245,9 @@ export const MatchHeader = ({
 
   return (
     <div {...props} className={classNames('hf-match-header', className)}>
-      {meta === undefined || meta === null ? null : <p className="hf-meta hf-match-header-line">{meta}</p>}
+      {meta === undefined || meta === null ? null : (
+        <p className="hf-meta hf-match-header-line">{typeof meta === 'string' ? dotted(meta) : meta}</p>
+      )}
       <div className="hf-match-header-board">
         {clubs.map((club, index) => (
           <div

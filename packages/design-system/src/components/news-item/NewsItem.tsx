@@ -1,6 +1,7 @@
-import { type ComponentPropsWithoutRef, Fragment } from 'react'
+import type { ComponentPropsWithoutRef } from 'react'
 
 import { classNames } from '../classNames'
+import { DotLine } from '../dot-line/DotLine'
 import { Icon } from '../icon/Icon'
 import { Link } from '../link/Link'
 import { Text } from '../text/Text'
@@ -49,16 +50,6 @@ export type NewsItemProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & 
    */
   time: string
 }
-
-// Between the parts of the line. The dot is only for the eye and is hidden from a screen
-// reader. The spaces stay outside the hidden span, so the parts don't run together in the
-// accessibility tree.
-const separator = (
-  <>
-    {' '}
-    <span aria-hidden="true">·</span>{' '}
-  </>
-)
 
 /**
  * A line of news from another source. On the left the short day and the time, or the date and
@@ -112,12 +103,7 @@ export const NewsItem = ({
           </Link>
           <Text appearance="meta" className="hf-news-item-meta">
             {!showSource && <span className="hf-visually-hidden">{source} </span>}
-            {parts.map((part, index) => (
-              <Fragment key={index}>
-                {index > 0 && separator}
-                {part}
-              </Fragment>
-            ))}
+            <DotLine parts={parts} />
           </Text>
         </div>
       </div>

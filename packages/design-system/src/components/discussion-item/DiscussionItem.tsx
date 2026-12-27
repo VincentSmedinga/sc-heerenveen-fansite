@@ -1,7 +1,8 @@
-import type { ComponentPropsWithoutRef } from 'react'
+import { type ComponentPropsWithoutRef, Fragment } from 'react'
 
 import { formatNumber } from '../../number'
 import { classNames } from '../classNames'
+import { DotLine } from '../dot-line/DotLine'
 import { Link } from '../link/Link'
 import { Text } from '../text/Text'
 import { Time } from '../time/Time'
@@ -35,16 +36,6 @@ export type DiscussionItemProps = Omit<ComponentPropsWithoutRef<'div'>, 'childre
   title: string
 }
 
-// Between the parts of the line. The dot is only for the eye and is hidden from a screen
-// reader. The spaces stay outside the hidden span, so the parts don't run together in the
-// accessibility tree.
-const separator = (
-  <>
-    {' '}
-    <span aria-hidden="true">·</span>{' '}
-  </>
-)
-
 /**
  * A line of the discussions of our own forum. The title is a link to the discussion, and under
  * it the number of replies, who wrote the last post and when, as in "83 reacties · laatst
@@ -67,11 +58,23 @@ export const DiscussionItem = ({
       {title}
     </Link>
     <Text appearance="meta" className="hf-discussion-item-meta">
-      <span>{replies === 1 ? '1 reactie' : `${formatNumber(replies)} reacties`}</span>
-      {separator}
-      <span>laatst{lastPostedBy ? ` ${lastPostedBy}` : ''}</span>
-      {lastPostedBy ? separator : ' '}
-      <Time dateTime={dateTime}>{time}</Time>
+      <DotLine
+        parts={[
+          <span key="replies">{replies === 1 ? '1 reactie' : `${formatNumber(replies)} reacties`}</span>,
+          ...(lastPostedBy
+            ? [
+                <span key="by">laatst {lastPostedBy}</span>,
+                <Time dateTime={dateTime} key="time">
+                  {time}
+                </Time>,
+              ]
+            : [
+                <Fragment key="last">
+                  <span>laatst</span> <Time dateTime={dateTime}>{time}</Time>
+                </Fragment>,
+              ]),
+        ]}
+      />
     </Text>
   </div>
 )

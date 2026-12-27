@@ -1,5 +1,6 @@
 import { Fragment } from 'react'
 
+import { Dot } from '../dot-line/DotLine'
 import { MatchIcon } from '../match-icon/MatchIcon'
 import { cardIcons, cardWords, pitchMinute, type PitchPlayerCard, type PitchPlayerGoal } from './PitchPlayer'
 
@@ -43,9 +44,9 @@ export const PlayerMarks = ({ cards, goals }: Marks) => (
   <>
     {goals.map((goal, index) => (
       <Fragment key={`goal-${index}`}>
-        {' '}
+        <Dot className="hf-meta" />
         <span className="hf-meta hf-match-mark">
-          · <MatchIcon name={goal.ownGoal === true ? 'ownGoal' : 'goal'} />{' '}
+          <MatchIcon name={goal.ownGoal === true ? 'ownGoal' : 'goal'} />{' '}
           {pitchMinute(goal.minute, goal.stoppageMinutes)}
           {goal.penalty === true ? (goal.minute === null ? 'str.' : ' str.') : null}
         </span>
@@ -53,9 +54,9 @@ export const PlayerMarks = ({ cards, goals }: Marks) => (
     ))}
     {cards.map((card, index) => (
       <Fragment key={`card-${index}`}>
-        {' '}
+        <Dot className="hf-meta" />
         <span className="hf-meta hf-match-mark">
-          · <MatchIcon name={cardIcons[card.kind]} /> {pitchMinute(card.minute, card.stoppageMinutes)}
+          <MatchIcon name={cardIcons[card.kind]} /> {pitchMinute(card.minute, card.stoppageMinutes)}
         </span>
       </Fragment>
     ))}

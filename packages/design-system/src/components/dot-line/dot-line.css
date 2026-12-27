@@ -1,0 +1,22 @@
+@layer hf.components {
+  /*
+   * The dot is drawn in the background of its space and is no character. A browser takes a
+   * space at the end of a line away, so its box has no width there and draws nothing. The
+   * space is in the colour of the text around it, and prints with it.
+   */
+  .hf-dot {
+    background: radial-gradient(closest-side, currentcolor 80%, transparent) 50% 55% / 0.24em 0.24em no-repeat;
+    word-spacing: 0.55em;
+
+    @supports (print-color-adjust: exact) {
+      print-color-adjust: exact;
+    }
+  }
+
+  /* A part of a line is a block in the line, so the line breaks between parts and not in one. */
+  .hf-dot-part {
+    display: inline-block;
+    max-inline-size: 100%;
+    vertical-align: top;
+  }
+}

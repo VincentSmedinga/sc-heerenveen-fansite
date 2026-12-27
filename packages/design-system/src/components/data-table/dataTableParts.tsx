@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { Fragment, isValidElement } from 'react'
+import { isValidElement } from 'react'
 
 import type {
   DataTableCell,
@@ -14,6 +14,7 @@ import type {
 import { formatNumber } from '../../number'
 import { Bar } from '../bar/Bar'
 import { classNames } from '../classNames'
+import { DotLine } from '../dot-line/DotLine'
 import { Link } from '../link/Link'
 import { MatchIcon } from '../match-icon/MatchIcon'
 import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'
@@ -176,13 +177,7 @@ const CellText = ({ cell, footnotes }: { cell: DataTableCell; footnotes: readonl
 const Folded = ({ cells }: { cells: readonly ReactNode[] }) =>
   cells.length === 0 ? null : (
     <span className="hf-meta hf-data-table-secondary hf-data-table-folded">
-      {cells.map((cell, index) => (
-        // The cells have no names, so the position is the only key.
-        <Fragment key={index}>
-          {index === 0 ? null : ' · '}
-          {cell}
-        </Fragment>
-      ))}
+      <DotLine parts={cells} />
     </span>
   )
 

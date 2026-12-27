@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import { render } from '../../test-dots'
 import { RefereeList, type RefereeListReferee } from './RefereeList'
 
 const match = {
@@ -53,7 +54,7 @@ describe('RefereeList', () => {
       'Testclub uit 1–1, 1 tegen 1, na verlenging, gelijkgespeeld\u00a0n.v.',
       'Testclub uit 1–1, 1 tegen 1, na verlenging, na strafschoppen 3 tegen 5, gewonnen (3–5\u00a0n.s.)',
     ])
-    expect(lines[0]?.querySelector('.hf-meta')?.textContent).toBe('12 dec 2012\u00a0· , UEFA Cup')
+    expect(lines[0]?.querySelector('.hf-meta')?.textContent).toBe('12 dec 2012, · UEFA Cup')
   })
 
   it('reads the day once when the name of the link has it already (#2747)', () => {

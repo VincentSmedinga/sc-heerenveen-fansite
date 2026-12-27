@@ -3,6 +3,7 @@ import { type ComponentPropsWithoutRef, Fragment, type ReactNode } from 'react'
 import { formatNumber } from '../../number'
 import { homeFirst } from '../../score'
 import { classNames } from '../classNames'
+import { Dot } from '../dot-line/DotLine'
 import { outcomeOf } from '../outcome'
 import { Text } from '../text/Text'
 import { Time } from '../time/Time'
@@ -253,16 +254,6 @@ type MatchWithTimeProps = MatchBaseProps & {
 /** The two numbers of a result from the home club's side, such as `2–0`, with this dash. */
 const sides = (home: boolean, ours: number, theirs: number, dash: string) => homeFirst(home, ours, theirs).join(dash)
 
-// Between the parts of a line. The dot is only for the eye and is hidden from a screen reader.
-// The spaces stay outside the hidden span, so the parts don't run together in the accessibility
-// tree.
-const separator = (
-  <>
-    {' '}
-    <span aria-hidden="true">·</span>{' '}
-  </>
-)
-
 /**
  * A match of sc Heerenveen 1 as a line in a list: what it is and when, the two clubs with the
  * result between them, the scorers, and where and who. It is plain text, with no club badge,
@@ -473,7 +464,7 @@ export const Match = ({
     <Text appearance="meta" className="hf-match-when">
       {top.map((part, index) => (
         <Fragment key={index}>
-          {index > 0 ? separator : null}
+          {index > 0 ? <Dot /> : null}
           <span className="hf-match-part">{part}</span>
         </Fragment>
       ))}
@@ -511,9 +502,8 @@ export const Match = ({
             <Fragment key={index}>
               {index > 0 ? (
                 <>
-                  {/* The dot stays with the goal before it, so no line starts with one. */}
-                  <span aria-hidden="true">{'\u00a0·'} </span>
-                  <span className="hf-visually-hidden">; </span>
+                  <span className="hf-visually-hidden">;</span>
+                  <Dot />
                 </>
               ) : null}
               <MatchGoalItem goal={goal} opponent={opponent} />
@@ -527,7 +517,7 @@ export const Match = ({
         <Text appearance="meta" className="hf-match-where">
           {bottom.map((part, index) => (
             <Fragment key={index}>
-              {index > 0 ? separator : null}
+              {index > 0 ? <Dot /> : null}
               <span className="hf-match-part">{part}</span>
             </Fragment>
           ))}

@@ -1,9 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { rulesOf } from '../../css-rules'
+import { render } from '../../test-dots'
 import { MatchHeader, type MatchHeaderProps } from './MatchHeader'
 
 const props: MatchHeaderProps = {
@@ -180,7 +181,7 @@ describe('MatchHeader', () => {
       '12’\u00a0Hoekstra',
       '45+2’\u00a0Demo',
     ])
-    expect(heard(lists[0]!)).toBe('Doelpunten sc Heerenveen: minuut 12, Hoekstra; minuut 45 plus 2, Demo')
+    expect(heard(lists[0]!)).toBe('Doelpunten sc Heerenveen: minuut 12, Hoekstra;  minuut 45 plus 2, Demo')
   })
 
   it('keeps the dot on the line of the goal before it', () => {
@@ -194,9 +195,7 @@ describe('MatchHeader', () => {
       />,
     )
 
-    expect(seen(container.querySelector('.hf-match-header-scorers')!)).toContain(
-      '12’\u00a0Hoekstra\u00a0· 58’\u00a0Wiersma',
-    )
+    expect(seen(container.querySelector('.hf-match-header-scorers')!)).toContain('12’\u00a0Hoekstra · 58’\u00a0Wiersma')
   })
 
   it('gives a card with the head the medium step above and below it, on every screen', () => {

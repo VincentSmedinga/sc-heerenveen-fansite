@@ -1,6 +1,7 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 
 import { classNames } from '../classNames'
+import { dotted } from '../dot-line/DotLine'
 import { Text } from '../text/Text'
 
 export type StoryQuoteProps = ComponentPropsWithoutRef<'blockquote'> & {
@@ -24,7 +25,7 @@ export const StoryQuote = ({ children, className, source, ...props }: StoryQuote
     <Text>{children}</Text>
     {source === undefined ? null : (
       <footer>
-        <Text appearance="meta">{source}</Text>
+        <Text appearance="meta">{typeof source === 'string' ? dotted(source) : source}</Text>
       </footer>
     )}
   </blockquote>

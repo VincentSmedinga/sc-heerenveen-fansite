@@ -1,6 +1,7 @@
-import { render, within } from '@testing-library/react'
+import { within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { render } from '../../test-dots'
 import { MatchPitch, type MatchPitchTeam } from './MatchPitch'
 import { type PitchPlayerData } from './PitchPlayer'
 
@@ -226,12 +227,13 @@ describe('MatchPitch', () => {
       /aanvoerder, doelpunt in minuut 3, eruit in minuut 74$/u,
     )
     expect(marks).toHaveLength(2)
-    expect(out?.textContent).toBe('·  74’')
+    expect(out?.previousElementSibling?.classList.contains('hf-dot')).toBe(true)
+    expect(out?.textContent).toBe(' 74’')
     expect(out?.closest('.hf-player-name-meta')).toBeNull()
     expect(lines[0]?.querySelector('.hf-player-name-meta')?.textContent).toBe('aanvoerder')
     expect(container.textContent).not.toContain('eruit 74’')
     expect(lines[1]?.querySelector('.hf-visually-hidden')?.textContent).toMatch(/eruit$/u)
-    expect(lines[1]?.querySelector('.hf-match-mark')?.textContent?.trim()).toBe('·')
+    expect(lines[1]?.querySelector('.hf-match-mark')?.textContent?.trim()).toBe('')
     expect(lines[1]?.querySelector('.hf-player-name-meta')).toBeNull()
     expect(lines[2]?.querySelector('.hf-match-mark, .hf-player-name-meta')).toBeNull()
   })

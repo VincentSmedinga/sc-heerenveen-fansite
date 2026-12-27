@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
+import { render } from '../../test-dots'
 import { tableColumns } from '../table-columns'
 import { DataTable, type DataTableProps } from './DataTable'
 
@@ -1144,7 +1145,8 @@ describe('a footnote in a table with text', () => {
     )
 
     expect(document.querySelector('tbody tr:nth-child(2) th .hf-data-table-folded')?.innerHTML).toBe(
-      'Twee · 1<span aria-hidden="true">*</span><span class="hf-visually-hidden">, Niet alles bekend</span>',
+      '<span class="hf-dot-part">Twee</span><span class="hf-dot"> <span aria-hidden="true">·</span> </span>' +
+        '<span class="hf-dot-part">1<span aria-hidden="true">*</span><span class="hf-visually-hidden">, Niet alles bekend</span></span>',
     )
     expect(document.querySelector('.hf-table-footnote')?.textContent).toBe('* Niet alles bekend')
   })

@@ -20,6 +20,7 @@ const components = [
   'DataTable',
   'Disclosure',
   'DiscussionItem',
+  'DotLine',
   'Emphasis',
   'ErrorSummary',
   'Field',

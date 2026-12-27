@@ -1,6 +1,7 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
 import { classNames } from '../classNames'
+import { dotted } from '../dot-line/DotLine'
 import { Heading } from '../heading/Heading'
 import { Link } from '../link/Link'
 import { ShirtNumber } from '../shirt-number/ShirtNumber'
@@ -87,7 +88,7 @@ export const CareerTimeline = ({ className, level, periods, ...props }: CareerTi
               {moment === undefined ? null : (
                 <p className="hf-career-moment">
                   <ShortMatch {...moment.match} />
-                  <span className="hf-meta hf-career-moment-note">{moment.note}</span>
+                  <span className="hf-meta hf-career-moment-note">{dotted(moment.note)}</span>
                 </p>
               )}
               {remark === undefined ? null : <p className="hf-meta hf-career-remark">{remark}</p>}

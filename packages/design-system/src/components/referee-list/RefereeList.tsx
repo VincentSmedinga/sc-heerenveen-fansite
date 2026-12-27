@@ -1,4 +1,5 @@
 import { formatNumber } from '../../number'
+import { DotLine } from '../dot-line/DotLine'
 import { Flag } from '../flag/Flag'
 import { MatchIcon } from '../match-icon/MatchIcon'
 import { countryName, flagAddress, isCodeOnly } from '../player-name/flags'
@@ -66,12 +67,19 @@ const MatchLine = ({ competition, date, dateText, match }: RefereeListMatch) => 
   <span className="hf-referee-list-match">
     <ShortMatch {...match} />
     <span className="hf-meta">
-      <Time aria-hidden={match.href !== undefined && match.linkContext === dateText ? true : undefined} dateTime={date}>
-        {dateText}
-      </Time>
-      <span aria-hidden="true">{'\u00a0· '}</span>
-      <span className="hf-visually-hidden">, </span>
-      {competition}
+      <DotLine
+        parts={[
+          <Time
+            aria-hidden={match.href !== undefined && match.linkContext === dateText ? true : undefined}
+            dateTime={date}
+            key="day"
+          >
+            {dateText}
+          </Time>,
+          competition,
+        ]}
+        spoken=","
+      />
     </span>
   </span>
 )

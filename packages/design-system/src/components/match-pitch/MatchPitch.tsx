@@ -1,6 +1,7 @@
 import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from 'react'
 
 import { classNames } from '../classNames'
+import { Dot } from '../dot-line/DotLine'
 import { Heading, type HeadingLevel } from '../heading/Heading'
 import { MatchIcon } from '../match-icon/MatchIcon'
 import { PlayerName } from '../player-name/PlayerName'
@@ -101,7 +102,12 @@ function Roster({ headingLevel, placed }: { headingLevel: Exclude<HeadingLevel, 
       </p>
       <Heading appearance={4} level={headingLevel}>
         {team.name}
-        {hasFormation(formation) ? <span className="hf-match-pitch-roster-formation"> · {formation}</span> : null}
+        {hasFormation(formation) ? (
+          <>
+            <Dot />
+            <span className="hf-match-pitch-roster-formation">{formation}</span>
+          </>
+        ) : null}
       </Heading>
       <ol className="hf-match-pitch-roster-list" role="list">
         {team.players.map((player, index) => (
@@ -145,9 +151,9 @@ function RosterLine({ numbered, player }: { numbered: boolean; player: PitchPlay
           <PlayerMarks {...marks} />
           {off === undefined ? null : (
             <>
-              {' '}
+              <Dot className="hf-meta" />
               <span className="hf-meta hf-match-mark">
-                · <MatchIcon name="out" /> {pitchMinute(off)}
+                <MatchIcon name="out" /> {pitchMinute(off)}
               </span>
             </>
           )}

@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { render } from '../../test-dots'
 import { contrast, role } from '../../tokens/colourRoles'
 import { RatingScale } from './RatingScale'
 

@@ -1,6 +1,7 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 
 import { classNames } from '../classNames'
+import { dotted } from '../dot-line/DotLine'
 import { Text } from '../text/Text'
 
 /** The whole grades a supporter can give, from the lowest to the highest (issue 1956). */
@@ -89,7 +90,7 @@ export const RatingScale = ({
         <div className="hf-field-text">
           {line ? (
             <Text appearance="meta" id={lineId}>
-              {line}
+              {dotted(line)}
             </Text>
           ) : null}
           {error ? (

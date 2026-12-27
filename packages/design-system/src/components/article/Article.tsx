@@ -1,6 +1,7 @@
-import type { ComponentPropsWithoutRef } from 'react'
+import { type ComponentPropsWithoutRef, Fragment } from 'react'
 
 import { classNames } from '../classNames'
+import { DotLine } from '../dot-line/DotLine'
 import { Heading } from '../heading/Heading'
 import { Text } from '../text/Text'
 import { Time } from '../time/Time'
@@ -21,16 +22,6 @@ export type ArticleProps = Omit<ComponentPropsWithoutRef<'article'>, 'title'> & 
   title: string
 }
 
-// Between the author and the date. The dot is only for the eye and is hidden from a screen
-// reader. The spaces stay outside the hidden span, so the parts don't run together in the
-// accessibility tree.
-const separator = (
-  <>
-    {' '}
-    <span aria-hidden="true">·</span>{' '}
-  </>
-)
-
 /**
  * An article of our own editors: the title as the `h1` of the page, under it the author and the
  * date, then the introduction, and then the text, which the page passes as children. The text
@@ -41,9 +32,14 @@ export const Article = ({ author, children, className, date, dateTime, intro, ti
   <article {...props} className={classNames('hf-article', className)}>
     <Heading level={1}>{title}</Heading>
     <Text appearance="meta" className="hf-article-meta hf-space-end-l">
-      Door {author}
-      {separator}
-      <Time dateTime={dateTime}>{date}</Time>
+      <DotLine
+        parts={[
+          <Fragment key="author">Door {author}</Fragment>,
+          <Time dateTime={dateTime} key="date">
+            {date}
+          </Time>,
+        ]}
+      />
     </Text>
     <Text appearance="intro">{intro}</Text>
     {children}
