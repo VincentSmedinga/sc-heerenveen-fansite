@@ -229,13 +229,16 @@ describe('the parts of a track', () => {
   it('keep their shapes in forced colours, where no line-up stays a line on the floor', () => {
     const forced = css.slice(css.indexOf('@media (forced-colors: active)'))
 
-    expect(forced).toMatch(/\.hf-bar-list-known \{\s*background-color: GrayText;/)
+    // A marked row has stronger selectors for the screen, so it is named here too.
+    expect(forced).toMatch(
+      /\.hf-bar-list-known,\s*\.hf-bar-list-highlight \.hf-bar-list-known \{\s*background-color: GrayText;/,
+    )
     expect(forced).toMatch(
       /\.hf-bar-list-unknown \{\s*background-color: transparent;\s*border-block-end: 2px solid GrayText;/,
     )
     expect(forced).toMatch(/\.hf-bar-list-to-play \{\s*border-color: CanvasText;/)
     expect(forced).toMatch(
-      /\.hf-bar-list-segments > \.hf-bar-list-fill \{\s*background-color: CanvasText;\s*background-image: none;/,
+      /\.hf-bar-list-highlight \.hf-bar-list-segments > \.hf-bar-list-fill \{\s*background-color: CanvasText;\s*background-image: none;/,
     )
   })
 })

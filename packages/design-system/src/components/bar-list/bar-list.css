@@ -315,7 +315,8 @@
   /* In forced colours a background colour is replaced, unless it is a system colour. */
   @media (forced-colors: active) {
     .hf-bar-list-fill,
-    .hf-bar-list-segments > .hf-bar-list-fill {
+    .hf-bar-list-segments > .hf-bar-list-fill,
+    .hf-bar-list-highlight .hf-bar-list-segments > .hf-bar-list-fill {
       background-color: CanvasText;
       background-image: none;
     }
@@ -323,9 +324,11 @@
     /*
      * The parts of a track keep their shapes, in the colours of the system. Matches without a
      * line-up are a line on the floor here: a filled part would get the colour of the played
-     * one, and a season would seem fully played.
+     * one, and a season would seem fully played. The selectors of a marked row are here too:
+     * without them its colours for the screen are stronger than these.
      */
-    .hf-bar-list-known {
+    .hf-bar-list-known,
+    .hf-bar-list-highlight .hf-bar-list-known {
       background-color: GrayText;
     }
 
