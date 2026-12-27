@@ -3,6 +3,7 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import { classNames } from '../classNames'
 import { MatchIcon, type MatchIconName } from '../match-icon/MatchIcon'
 import { type MatchPlayerName } from '../match-timeline/MatchTimeline'
+import { PitchSurname } from './PitchSurname'
 import { PlayerDisc } from './PlayerDisc'
 
 /** The heaviest card the player got in the match. */
@@ -251,12 +252,12 @@ const Target = ({ children, href }: { children: ReactNode; href: string | undefi
  * ball and their own mark, and a player with both kinds has the two marks side by side above
  * the disc), the heaviest card
  * (top left), being substituted (bottom right) and the captain (an "A", bottom left), and his
- * surname in small letters under it. A long surname runs over as many lines as it needs, with
- * hyphens, and is never cut off. It is a list item with one sentence for a screen reader
- * (`pitchPlayerSentence`); everything drawn is hidden from it. A player whose `name` has an
- * `href` is one link, named by that sentence, with only the name underlined. The pitch
- * (`MatchPitch`) puts it in place; on its own it is a column of disc and name. pitch-player.css
- * gives it its look.
+ * surname in small letters under it (`PitchSurname`). A long surname is never cut off, and a
+ * word of it breaks only when it is wider than the pitch. It is a list item with one sentence
+ * for a screen reader (`pitchPlayerSentence`); everything drawn is hidden from it. A player
+ * whose `name` has an `href` is one link, named by that sentence, with only the name
+ * underlined. The pitch (`MatchPitch`) puts it in place; on its own it is a column of disc and
+ * name. pitch-player.css gives it its look.
  */
 export const PitchPlayer = ({
   captain,
@@ -332,7 +333,7 @@ export const PitchPlayer = ({
             {captain === true ? <span className="hf-pitch-player-mark hf-pitch-player-mark-captain">A</span> : null}
           </PlayerDisc>
           <span className="hf-pitch-player-name">
-            <span className="hf-pitch-player-surname">{shownName}</span>
+            <PitchSurname name={shownName} />
           </span>
         </span>
       </Target>

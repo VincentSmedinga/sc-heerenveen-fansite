@@ -19,3 +19,6 @@
 - **Alternatieven:** het veld onder 24 rem altijd 5 bij 14 maken (op 320 pixels ongeveer 150 pixels hoger bij elke opstelling, met namen over de rondjes bij de tekstafstand van WCAG 1.4.12, en vijf rijen passen niet); een vaste verhouding per formatie (houdt geen rekening met de namen en de tekstafstand); met een script meten.
 - **Later:** zie _Op een te smal veld breken de rijen in regels van twee_ (13 december 2026): waar het veld te smal is voor de formaties, is een spoor geen rij van de formatie maar een regel van hoogstens twee spelers.
   Daar hebben de rijen geen vaste hoogte, en de namen van de aanval van de tegenstander lopen er niet over de middenlijn.
+- **Later:** zie _Op het veld bepalen de namen hoeveel spelers naast elkaar staan_ (27 december 2026, #2765): rechtop is een team geen raster meer.
+  Een linie die niet past, loopt door op een volgende regel.
+  Liggend is het nog een raster.

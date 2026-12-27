@@ -4,18 +4,21 @@
  * of a row stand evenly spread, from the left of the team to its right, seen in the direction
  * of its attack: the first player of a row is on the left hand of the team.
  *
- * Each team has a grid of its own on its half of the pitch, upright (a phone) and lying down
- * (from 40 rem). A track of that grid is as high as the pitch gives a row, or as high as the
- * names in it when they need more, so the pitch only grows where a name doesn't fit. When the
- * names fit, the whole pitch is 5 wide by 11 high when upright, and 16 by 9 when it lies down
- * (3 by 2 with a crowded formation). Heights are in `cqw`, hundredths of the width of the
- * pitch. No position of a player is stored: the formation and the order of the players are all
- * there is. Only which of two players stands a line lower also depends on their names
- * (`loweredSpots`).
+ * Each team has its half of the pitch. When the names fit, the whole pitch is 5 wide by 11 high
+ * when upright (a phone), and 16 by 9 when it lies down (from 40 rem), or 3 by 2 with a crowded
+ * formation. Heights are in `cqw`, hundredths of the width of the pitch. No position of a
+ * player is stored: the formation and the order of the players are all there is. Only which of
+ * two players stands a line lower also depends on their names (`loweredSpots`).
  *
- * On a pitch too narrow for the formations, as on a phone with large text, the upright grid
- * breaks each row into lines of two. Every spot has its place in those lines too; the CSS of
- * the pitch decides by the width which of the two places it uses (#2083).
+ * On the upright pitch the players of a line of the formation stand side by side, each in a
+ * slot of his own, and a line that doesn't fit the names runs on to a next row: the CSS of the
+ * pitch decides that by the width of the names (match-pitch.css, #2765). The layout gives the
+ * order on the screen, the widest slot of each player and the height a line has when its names
+ * fit.
+ *
+ * Lying down each team is a grid. A track of that grid is as high as the pitch gives a row, or
+ * as high as the names in it when they need more, so the pitch only grows where a name doesn't
+ * fit.
  */
 
 /** The most numbers a formation has, such as `4-1-2-1-2`, and the players it needs. */
@@ -57,8 +60,6 @@ const lettersPerLine = 11
 const uprightLength = 220
 
 export type PitchSpot = {
-  /** Whether the player is in the last row of the formation, nearest the halfway line. */
-  attack: boolean
   /**
    * The place on the pitch that lies down, with sc Heerenveen on the left: the rows of the grid
    * the player takes (`grid-row`), and the middle of the column in percent of the half of the
@@ -71,21 +72,15 @@ export type PitchSpot = {
    */
   landscapeShare: number
   /**
-   * The place on an upright pitch too narrow for the formations, where each row of the
-   * formation breaks into lines of two, seen on the screen from left to right and from top to
-   * bottom: the row of the grid of the team (a line) and the columns it takes of the four
-   * (`grid-column`), the middle two for a player alone on his line. `rowEnd` says whether his
-   * line is the last of his row and another row of his team stands under it.
+   * The place on the upright pitch, with sc Heerenveen at the bottom. `line` is the line of the
+   * formation on the screen, 0 at the top, and `order` the place on the screen (`order`), from
+   * left to right and from top to bottom. `room` is the height of a line when its names fit.
    */
-  narrow: { column: string; row: number; rowEnd: boolean }
+  portrait: { line: number; order: number; room: string }
   /**
-   * The place on the upright pitch, with sc Heerenveen at the bottom: the row of the grid of
-   * the team, and the middle of the player in percent of the width of the pitch.
-   */
-  portrait: { row: number; x: number }
-  /**
-   * The share of the width of the upright pitch that the name may use: a little less than the
-   * room of the player, so two names in a row never touch.
+   * The share of the width of the upright pitch that is the widest slot of the player: with it
+   * on every player of a line, the line is spread as the formation asks. A longer name takes
+   * more.
    */
   share: number
 }
@@ -93,8 +88,6 @@ export type PitchSpot = {
 export type PitchTeamLayout = {
   /** The tracks of the grid of the team on the pitch that lies down (`grid-template-rows`). */
   landscapeRows: string
-  /** The tracks of the grid of the team on the upright pitch (`grid-template-rows`). */
-  portraitRows: string
   /** The places of the eleven players, in the order of the line-up. */
   spots: PitchSpot[]
 }
@@ -125,12 +118,11 @@ export function parseFormation(formation: null | string | undefined): null | num
  */
 const rowSpread = (size: number) => (size >= 5 ? 0.88 : size === 4 ? 0.92 : 0.8)
 
-/** The place of a player along the row, as a share of the width of the upright pitch. */
-const rowOffset = (position: number, size: number) => {
-  const spread = rowSpread(size)
+/** The place in the order of the upright pitch of the break after a line of the formation. */
+export const lineBreakOrder = (line: number) => line * ordersPerLine + ordersPerLine - 1
 
-  return (1 - spread) / 2 + (spread * (position + 0.5)) / size
-}
+/** More places than a line of the formation has players, so the orders of lines don't meet. */
+const ordersPerLine = 20
 
 const round = (value: number, decimals: number) => Math.round(value * 10 ** decimals) / 10 ** decimals
 
@@ -146,23 +138,22 @@ const commonTracks = (sizes: readonly number[]) =>
   sizes.reduce((tracks, size) => (tracks * size) / greatestDivisor(tracks, size), 1)
 
 /**
- * The tracks of the upright grid of a team, from the top. Ours starts at the halfway line: the
- * room up to the discs of the attack, a track for each row of the formation from the attack
- * down, and the track of the goalkeeper. Theirs starts at their goal line: the room up to the
- * disc of the goalkeeper, a track for him and each row but the attack, and the track of the
- * attack, which ends at the halfway line. A track starts where its discs do, so the room for
- * the disc comes from the property of the pitch.
+ * The height of each line of the upright pitch when its names fit, from the top of the screen.
+ * Ours starts at the halfway line, above the discs of the attack (match-pitch.css gives that
+ * room), so each line has a step and the goalkeeper the room to his goal line. Theirs starts at
+ * their goal line, and their attack ends at the halfway line, where their names may cross it by
+ * `--hf-pitch-attack-overlap`. The break between two lines takes a quarter of a rem of a step.
  */
-const uprightTracks = (rows: number, ours: boolean) => {
+const uprightRoom = (rows: number, line: number, ours: boolean) => {
   const halfDisc = 'var(--hf-pitch-dot) / 2'
-  const step = along(rowsDepth / rows)
-  const row = `repeat(${rows}, minmax(${step}, auto))`
-  const goal = along(keeperDepth)
-  const halfway = 'var(--hf-pitch-halfway-room)'
+
+  if (line < rows) {
+    return `calc(${along(rowsDepth / rows)} - 0.25rem)`
+  }
 
   return ours
-    ? `calc(${halfway} - ${halfDisc}) ${row} minmax(calc(${goal} + ${halfDisc}), auto)`
-    : `calc(${goal} - ${halfDisc}) ${row} minmax(calc(${halfway} + ${halfDisc}), auto)`
+    ? `calc(${along(keeperDepth)} + ${halfDisc})`
+    : `calc(var(--hf-pitch-halfway-room) + ${halfDisc} - var(--hf-pitch-attack-overlap, 0px))`
 }
 
 /** The part of the height of the pitch a row is spread over when the pitch lies down. */
@@ -182,8 +173,8 @@ const lyingTracks = (rows: readonly number[], tracks: number) => {
 }
 
 /**
- * Whether a formation has five or more players in a row: it breaks into lines of two on a
- * wider pitch than a formation with four.
+ * Whether a formation has five or more players in a row: its lines get the short line between
+ * them on a wider pitch than those of a formation with four.
  */
 export const hasFiveInARow = (rows: readonly number[]) => Math.max(...rows) >= 5
 
@@ -220,50 +211,28 @@ export function pitchLayout(
   // With five rows the columns stand closer than a name is wide.
   const lyingName = rows.length >= maxRows ? lyingRowGap * 0.9 : lyingNameRoom
   const spots: PitchSpot[] = []
-  // The rows from the top of the screen: ours attacks up, so its goalkeeper is at the bottom.
-  const fromTopOfScreen = ours ? [...lines.keys()].reverse() : [...lines.keys()]
-  // The first line of each row where the rows break into lines of two.
-  const firstLine: number[] = []
-  let line = 1
-
-  for (const index of fromTopOfScreen) {
-    firstLine[index] = line
-    line += Math.ceil(lines[index]! / 2)
-  }
-
   lines.forEach((size, index) => {
     // The distance from the own goal line, as a share of the half of the team.
     const depth = (lyingKeeperDepth + index * lyingRowGap) * 2
     const span = tracks / size
+    const line = ours ? rows.length - index : index
 
     for (let position = 0; position < size; position++) {
-      const across = rowOffset(position, size)
       // Lying down, our left hand is at the top and theirs at the bottom. Upright, it is on the
       // left of the screen for us and on the right for them: the same number counts from there.
       const fromTop = ours ? position : size - 1 - position
-      const alone = fromTop === size - 1 && size % 2 === 1
-      const pair = Math.floor(fromTop / 2)
 
       spots.push({
-        attack: index === rows.length,
         // The first track is the room above the players, so the players start at line 2.
         landscape: { row: `${2 + fromTop * span} / span ${span}`, x: percent(ours ? depth : 1 - depth) },
         landscapeShare: percent(lyingName * 2),
-        narrow: {
-          column: alone ? '2 / span 2' : fromTop % 2 === 0 ? '1 / span 2' : '3 / span 2',
-          row: firstLine[index]! + pair,
-          rowEnd: pair === Math.ceil(size / 2) - 1 && index !== fromTopOfScreen.at(-1),
-        },
-        portrait: {
-          row: ours ? rows.length + 2 - index : index + 2,
-          x: percent(ours ? across : 1 - across),
-        },
-        share: percent((rowSpread(size) / size) * 0.95),
+        portrait: { line, order: line * ordersPerLine + fromTop, room: uprightRoom(rows.length, line, ours) },
+        share: percent(rowSpread(size) / size),
       })
     }
   })
 
-  return { landscapeRows: lyingTracks(rows, tracks), portraitRows: uprightTracks(rows.length, ours), spots }
+  return { landscapeRows: lyingTracks(rows, tracks), spots }
 }
 
 /**

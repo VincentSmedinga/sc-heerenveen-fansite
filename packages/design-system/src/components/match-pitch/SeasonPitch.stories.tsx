@@ -4,8 +4,10 @@ import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { expectInside, largeTextRoom } from '../../docs/large-text'
+import { expectWholeWords } from '../../docs/whole-words'
 import { Card } from '../card/Card'
 import { SeasonPitch, type SeasonPitchPlace, type SeasonPitchStarter } from './SeasonPitch'
+import { storySurnames, wholeWordParts } from './story-names'
 
 const meta = preview.meta({
   argTypes: {
@@ -85,17 +87,19 @@ const threeFiveTwo = reshaped([
   'Aanvaller 2 van 2',
 ])
 
-const longNames: SeasonPitchPlace[] = places.map((spot, index) => {
-  const names = ['Van der Voorbeeldhuizenga-Brouwersma', 'Vansteenkistenbergen', 'Oude Nijeweme', 'Grootenboersema']
+const longNames: SeasonPitchPlace[] = places.map((spot, index) => ({
+  ...spot,
+  first: { ...spot.first, name: { givenName: 'Rick', surname: storySurnames[index]! } },
+  second: index % 3 === 0 ? starter('Sam', storySurnames[(index + 1) % 3]!, 4) : undefined,
+}))
 
-  return index % 2 === 0
-    ? {
-        ...spot,
-        first: { ...spot.first, name: { givenName: 'Maximiliaan', surname: names[index % 4]! } },
-        second: starter('Bartholomeus', names[(index + 1) % 4]!, 8),
-      }
-    : spot
-})
+// One surname wider than any pitch on a phone, the only kind of word that breaks.
+const tooWide: SeasonPitchPlace[] = places.map((spot, index) =>
+  index === 10 ? { ...spot, first: { ...spot.first, name: { surname: 'Onwaarschijnlijkheidsveldman' } } } : spot,
+)
+
+/** The widths of a card on a phone of 320 and 390 pixels, with text at 200% and at 100%. */
+const phoneWidths = ['8rem', '10rem', '16rem', '20.25rem']
 
 /** The boxes of the parts of each player: his disc and his names. */
 const partsOf = (box: Element) =>
@@ -151,11 +155,35 @@ export const FiveInARow = meta.story({
 })
 
 export const LongNames = meta.story({
-  args: { formation: '4-2-3-1', matches: 18, places: longNames, teamName: 'sc Heerenveen' },
-  name: 'Lange namen op een telefoon',
+  args: { formation: '4-3-3', matches: 18, places: longNames, teamName: 'sc Heerenveen' },
+  name: 'Lange namen: een linie loopt door op een volgende regel',
+  play: async ({ canvasElement }) => {
+    const room = canvasElement.querySelector<HTMLElement>('[data-room]')!
+    const narrow = room.style.inlineSize
+
+    try {
+      for (const width of phoneWidths) {
+        room.style.inlineSize = width
+        await expectWholeWords(room, wholeWordParts)
+        await expectClear(room)
+      }
+    } finally {
+      room.style.inlineSize = narrow
+    }
+  },
+  render: (args) => (
+    <div data-room style={{ inlineSize: '10rem', maxInlineSize: '100%' }}>
+      <SeasonPitch {...args} />
+    </div>
+  ),
+})
+
+export const WordTooWide = meta.story({
+  args: { formation: '4-2-3-1', matches: 18, places: tooWide, teamName: 'sc Heerenveen' },
+  name: 'Een woord dat breder is dan het veld',
   play: async ({ canvasElement }) => expectClear(canvasElement.querySelector('[data-room]')!),
   render: (args) => (
-    <div data-room style={{ inlineSize: '20rem', maxInlineSize: '100%' }}>
+    <div data-room style={{ inlineSize: '8rem' }}>
       <SeasonPitch {...args} />
     </div>
   ),
