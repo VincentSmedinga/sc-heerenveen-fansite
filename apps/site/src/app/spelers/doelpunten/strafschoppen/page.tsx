@@ -116,7 +116,7 @@ export default async function AllPenaltyScorersPage({ searchParams }: { searchPa
         />
       )}
       {goals.goals > 0 && <Text>{penaltiesSentence(goals.penalties, goals.goals)}</Text>}
-      <DataLine missing={[missingData(goals.known, goals.played, 'de doelpunten')]} />
+      <DataLine missing={[missingData(goals.known, goals.played, 'de doelpuntenmakers')]} />
     </ListPage>
   )
 }

@@ -127,7 +127,7 @@ export default async function AllMultipleGoalsPage({ searchParams }: { searchPar
             figure={tableColumns.multipleGoals}
             rows={countRows(all)}
           />
-          <DataLine missing={[missingData(known, played, 'de doelpunten')]} />
+          <DataLine missing={[missingData(known, played, 'de doelpuntenmakers')]} />
         </>
       )}
     </ListPage>

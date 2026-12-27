@@ -398,7 +398,9 @@ export function PlayerRecordsCard({
         De leeftijd is op de dag van de wedstrijd. Spelers zonder geboortedag tellen niet mee voor de jongste en de
         oudste.
       </Text>
-      {coverage !== undefined && <DataLine missing={[missingData(coverage.known, coverage.played, 'de doelpunten')]} />}
+      {coverage !== undefined && (
+        <DataLine missing={[missingData(coverage.known, coverage.played, 'de doelpuntenmakers')]} />
+      )}
       <CardLink href={`${recordsPath}${competitionQuery(competition)}#${extremesCard.id}`}>
         Naar de records van wedstrijden
       </CardLink>

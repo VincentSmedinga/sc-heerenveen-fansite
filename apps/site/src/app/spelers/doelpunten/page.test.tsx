@@ -605,7 +605,7 @@ describe('the cards Records van spelers, Meerdere doelpunten and Strafschopnemer
     expect(cardOf(all, 'strafschopnemers')).toContain('1 van de 5 doelpunten was een strafschop (20%)')
     expect(cardOf(league, 'strafschopnemers')).toContain('0 van de 4 doelpunten waren strafschoppen (0%)')
     for (const id of ['records-van-spelers', 'strafschopnemers']) {
-      expect(cardOf(league, id)).toContain('Van 1 van de 3 wedstrijden kennen we de doelpunten niet.')
+      expect(cardOf(league, id)).toContain('Van 1 van de 3 wedstrijden kennen we de doelpuntenmakers niet.')
     }
   })
 

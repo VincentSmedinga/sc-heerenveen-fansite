@@ -95,7 +95,7 @@ export function MultipleGoalsCard({
     </FigureList>
   )
   const times = `${formatNumber(list.length)} keer meerdere doelpunten`
-  const missing = <DataLine missing={[missingData(coverage.known, coverage.played, 'de doelpunten')]} />
+  const missing = <DataLine missing={[missingData(coverage.known, coverage.played, 'de doelpuntenmakers')]} />
 
   return (
     <Card aria-labelledby={multipleGoalsCard.id} shareable={imageCredit(true, seasonOnImage, matches)} surface="soft">
@@ -202,7 +202,7 @@ export function PenaltyTakersCard({
         />
       )}
       <Text>{penaltiesSentence(goals.penalties, goals.goals)}</Text>
-      <DataLine missing={[missingData(goals.known, goals.played, 'de doelpunten')]} />
+      <DataLine missing={[missingData(goals.known, goals.played, 'de doelpuntenmakers')]} />
       {allSeasons && places.length > shortListPlaces ? (
         <ListLink competition={competition} path={allPenaltyScorersPath}>
           {`Alle ${formatNumber(places.length)} spelers met een benutte strafschop`}

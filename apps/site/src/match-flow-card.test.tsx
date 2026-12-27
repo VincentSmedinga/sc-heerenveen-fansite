@@ -52,7 +52,7 @@ describe.each([
 
     expect(screen.getAllByRole('table')).toHaveLength(2)
     expect(container.textContent).not.toContain('Van maar')
-    expect(container.textContent).toContain('Van 2 van de 4 wedstrijden kennen we de doelpunten niet.')
+    expect(container.textContent).toContain('Van 2 van de 4 wedstrijden kennen we de minuten van de doelpunten niet.')
   })
 })
 

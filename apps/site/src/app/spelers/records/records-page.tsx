@@ -207,7 +207,7 @@ const readPlayerRecordsPage = cache(async (chosen: CompetitionChoice | undefined
   const under = (
     <>
       {cards.length === 0 ? <ThemeNotice>We hebben nog geen doelpuntenmakers.</ThemeNotice> : null}
-      <DataLine missing={[missingData(known, played, 'de doelpunten')]} />
+      <DataLine missing={[missingData(known, played, 'de doelpuntenmakers')]} />
       <CardLink href={`${recordsPath}${competitionQuery(competition)}`}>Naar de records van wedstrijden</CardLink>
       <OpponentsCredit
         edited={edited}

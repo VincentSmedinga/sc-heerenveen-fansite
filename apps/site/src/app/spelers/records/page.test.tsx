@@ -283,12 +283,12 @@ describe('/spelers/records', () => {
   it('computes the sentences about missing data, for the choice of the page', async () => {
     const all = textOf(await render())
 
-    expect(all).toContain('Van 1 van de 3 wedstrijden kennen we de doelpunten niet.')
+    expect(all).toContain('Van 1 van de 3 wedstrijden kennen we de doelpuntenmakers niet.')
     expect(all).toContain('Van 1 van de 4 doelpunten kennen we de minuut niet.')
 
     const cup = textOf(await render({ competitie: 'beker' }))
 
-    expect(cup).not.toContain('kennen we de doelpunten niet')
+    expect(cup).not.toContain('kennen we de doelpuntenmakers niet')
   })
 
   it('leaves out a card without data', async () => {
