@@ -24,7 +24,7 @@ const meta = preview.meta({
           'Elk getal staat in een eigen kaart, met een woord en een korte regel die zegt wat het telt; een schermlezer leest elk getal als één zin. Voor feiten met een naam onder elkaar is een `DescriptionList` onder elkaar er.',
           'Een getal blijft op één regel: in een smalle kaart worden de cijfers kleiner.',
           'Zegt een getal hoeveel we van het geheel kennen, zoals "16 van de 104", dan is alleen het eerste getal groot.',
-          'Met `compact` zijn de getallen klein, met alleen het woord eronder, voor een samenvatting boven tabellen. Zet dan onder de rij wat de telling beperkt.',
+          'Met `compact` zijn de kaarten krapper, met alleen het woord onder het getal, voor een samenvatting boven tabellen. Zet dan onder de rij wat de telling beperkt.',
           'Hij is gebouwd uit `Card` en `Text`.',
         ].join('\n'),
       },
@@ -116,16 +116,15 @@ export const FourAcrossNarrow = meta.story({
   ),
 })
 
-export const ShortInNarrowCard = meta.story({
-  name: 'Korte getallen in een smalle kaart',
+export const LongInNarrowCard = meta.story({
+  name: 'Lange getallen in een smalle kaart',
   play: async ({ canvasElement }) => {
     await document.fonts.ready
 
     const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
-    const numbers = [...canvasElement.querySelectorAll<HTMLElement>('.hf-key-figure-number')]
     let smaller = 0
 
-    for (const number of numbers) {
+    for (const number of canvasElement.querySelectorAll<HTMLElement>('.hf-key-figure-number')) {
       const text = document.createRange()
       text.selectNodeContents(number)
       const [line, ...more] = text.getClientRects()
@@ -136,49 +135,26 @@ export const ShortInNarrowCard = meta.story({
       await expect(more).toHaveLength(0)
       await expect(width).toBeLessThanOrEqual(room + 0.5)
 
-      // Either the full size of the token, or just small enough to fill the card.
-      if (Number.parseFloat(getComputedStyle(number).fontSize) < 3.25 * rootSize - 0.1) {
+      // Either the full size of a large figure, or just small enough to fill the card.
+      if (Number.parseFloat(getComputedStyle(number).fontSize) < 1.5 * rootSize - 0.1) {
         smaller += 1
         await expect(width).toBeGreaterThan(room * 0.97)
       }
     }
 
-    // The four figures two by two are too wide for their cards, the two below them are not.
-    await expect(smaller).toBe(4)
-  },
-  render: () => (
-    <div className="hf-flow" style={{ maxInlineSize: '16rem' }}>
-      <KeyFigures
-        figures={[
-          { figure: '115', label: 'wedstrijden', note: 'voor Testclub' },
-          { figure: '17–6', label: 'doelpunten', note: 'voor en tegen' },
-          { figure: '+240', label: 'doelsaldo', note: 'in alle competities' },
-          { figure: '1,48', label: 'punten per wedstrijd', note: 'in de competitie' },
-        ]}
-      />
-      <KeyFigures
-        figures={[
-          { figure: '+13', label: 'doelsaldo', note: 'dit seizoen' },
-          { figure: '2,00', label: 'punten per wedstrijd', note: 'dit seizoen' },
-        ]}
-      />
-    </div>
-  ),
-})
+    // The two figures with dashes are too wide for their cards at the full size, the two
+    // below them are not.
+    await expect(smaller).toBe(2)
 
-export const LongInNarrowCard = meta.story({
-  name: 'Lange getallen in een smalle kaart',
-  play: async ({ canvasElement }) => {
-    await document.fonts.ready
-
+    // With the letter spacing of WCAG 1.4.12 no figure sticks out of its card.
     for (const number of canvasElement.querySelectorAll<HTMLElement>('.hf-key-figure-number')) {
+      number.style.letterSpacing = '0.12em'
       const text = document.createRange()
       text.selectNodeContents(number)
-      const [line, ...more] = text.getClientRects()
+      const right = Math.max(...[...text.getClientRects()].map((line) => line.right))
 
-      // One line, inside the card.
-      await expect(more).toHaveLength(0)
-      await expect(line?.width ?? 0).toBeLessThanOrEqual(number.getBoundingClientRect().width + 0.5)
+      await expect(right).toBeLessThanOrEqual(number.getBoundingClientRect().right + 1)
+      number.style.letterSpacing = ''
     }
   },
   render: () => (

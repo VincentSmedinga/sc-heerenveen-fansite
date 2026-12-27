@@ -14,3 +14,4 @@
 - **Later:** sinds 1 december 2026 is een kort kerngetal in een kaart die te smal is kleiner dan het token van het kerngetal (#1832); zie _Een kort kerngetal wordt alleen kleiner in een kaart die te smal is_.
 - **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): `WinnerList` is verwijderd, omdat geen pagina het nog gebruikt.
 - **Later:** sinds 27 december 2026 heeft de uitslag in `MatchHeader` alleen nog de maat van Kop 1, in de letter van de tekst en niet uitgerekt; zie _Elk groot cijfer staat in de letter van de tekst_ (#2759).
+- **Later:** vervangen op 27 december 2026; zie _Grote cijfers hebben twee maten, 24 en 18 pixels_ (#2768).

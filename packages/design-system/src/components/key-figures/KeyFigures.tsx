@@ -25,9 +25,9 @@ export type KeyFiguresProps = Omit<ComponentPropsWithoutRef<'ul'>, 'children'> &
    */
   across?: boolean
   /**
-   * Small figures with only the word under them: four stand in one row from 28rem of column,
-   * and two by two below it. Such as on the page of a player, where the figures are a summary
-   * above the tables.
+   * Narrow cards with only the word under each figure: four stand in one row from 28rem of
+   * column, and two by two below it. Such as on the page of a player, where the figures are a
+   * summary above the tables.
    */
   compact?: boolean
   /** Two to four figures. */
@@ -35,46 +35,44 @@ export type KeyFiguresProps = Omit<ComponentPropsWithoutRef<'ul'>, 'children'> &
 }
 
 /*
- * The width of the characters a short figure is made of, in hundredths of an em of the text
- * font at the weight of a key figure, rounded up. The digits are tabular, so they
- * are all as wide. A character that is not in the list counts as a whole em.
+ * The width of the characters a figure is made of, in hundredths of an em of the text font at
+ * the weight of a figure, rounded up. A figure that stands alone has digits of their own
+ * width, so a "1" leaves no gap. A character that is not in the list counts as a whole em.
  */
 const characterWidths: Readonly<Record<string, number>> = {
-  '%': 97,
+  '0': 66,
+  '1': 44,
+  '2': 57,
+  '3': 60,
+  '4': 63,
+  '5': 61,
+  '6': 62,
+  '7': 53,
+  '8': 63,
+  '9': 58,
+  '%': 96,
   '+': 60,
-  ',': 28,
-  '-': 38,
+  ',': 26,
+  '-': 37,
   '–': 51,
-  '.': 28,
+  '.': 26,
   '−': 60,
-  '½': 86,
-  e: 57,
+  '½': 85,
+  e: 56,
 }
 
 /* A figure that says how much we know of the whole, such as `16 van de 104` or `19 van 19`. */
 const partOfWhole = /^(\S+) (van) ((?:de )?\S+)$/u
 
-const digitWidth = 64
 const unknownWidth = 100
 
-/** How wide a figure is, in em, so key-figures.css can fit a short one to its card. */
+/** How wide a figure is, in em, so key-figures.css can fit it to its card. */
 const widthInEm = (figure: string) =>
-  [...figure].reduce(
-    (width, character) => width + (/\d/u.test(character) ? digitWidth : (characterWidths[character] ?? unknownWidth)),
-    0,
-  ) / 100
+  [...figure].reduce((width, character) => width + (characterWidths[character] ?? unknownWidth), 0) / 100
 
-/** The large number, with the size that the number of its characters gives it. */
+/** The large number, which says how wide it is. */
 const largeNumber = (figure: string) => (
-  <span
-    className={classNames(
-      'hf-key-figure-number',
-      figure.length < 5 && 'hf-key-figure-number-short',
-      figure.length >= 5 && 'hf-key-figure-number-long',
-      figure.length >= 7 && 'hf-key-figure-number-longer',
-    )}
-    style={figure.length < 5 ? ({ '--hf-key-figure-width': widthInEm(figure) } as CSSProperties) : undefined}
-  >
+  <span className="hf-key-figure-number" style={{ '--hf-key-figure-width': widthInEm(figure) } as CSSProperties}>
     {figure}
   </span>
 )
@@ -104,12 +102,12 @@ const numberOf = (figure: string) => {
  * A row of two to four large numbers, each in a card of its own, such as at the top of the page
  * of a player. It is a list, so a screen reader says how many figures there are, and each item
  * reads as one sentence: "52 doelpunten, in alle competities". The number is plain text and not
- * a heading. key-figures.css sets the cards. A figure stays on one line: in a narrow card the
- * letters get smaller. Of a figure such as `16 van de 104` only the `16` is large. Four
- * stand two by two, at every width, unless the row is `across`: then
- * they stand in one row from 42rem of column, and in a column under 14rem they stand one under
- * the other. Two or three share the row when they fit, and otherwise wrap: three become two
- * and one, never three and one.
+ * a heading. key-figures.css sets the cards. A figure stays on one line: in a card that is too
+ * narrow for it the figure gets smaller. Of a figure such as `16 van de 104` only the `16` is
+ * large. Four stand two by two, at every width, unless the row is `across`: then they stand in
+ * one row from 42rem of column, and in a column under 14rem they stand one under the other. Two
+ * or three share the row when they fit, and otherwise wrap: three become two and one, never
+ * three and one.
  */
 export const KeyFigures = ({ across = false, className, compact = false, figures, ...props }: KeyFiguresProps) => (
   <ul

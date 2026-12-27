@@ -10,3 +10,4 @@
   Als geheel was de tekst op een telefoon van 320 pixels 12 pixels hoog, naast getallen van 52 pixels.
 - **Nadeel:** een getal van vijf tekens of meer, zoals "2.172", krimpt met de kaart en is in een smalle kaart nog steeds klein.
 - **Alternatieven:** alles in de kleine maat, zoals eerst; alles groot over twee regels; "van y" in de regel onder het woord.
+- **Later:** sinds 27 december 2026 is het grote deel 24 pixels, en krimpt het alleen als het niet past; zie _Grote cijfers hebben twee maten, 24 en 18 pixels_ (#2768).

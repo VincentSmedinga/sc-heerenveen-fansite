@@ -182,8 +182,9 @@ export const FontSpecimens = () => (
         Tabelcijfers
       </h3>
       <p>
-        In tabellen hebben alle cijfers dezelfde breedte (<code>font-variant-numeric: tabular-nums</code>), zodat
-        kolommen recht onder elkaar staan.
+        Waar cijfers onder elkaar staan of op hun plek veranderen, zoals in een tabel, hebben ze allemaal dezelfde
+        breedte (<code>font-variant-numeric: tabular-nums</code>), zodat kolommen recht onder elkaar staan. Een cijfer
+        dat alleen staat, zoals een kerncijfer, heeft een eigen breedte, zodat er om een &ldquo;1&rdquo; geen gat valt.
       </p>
       <p style={{ ...text, fontSize: '1.25rem' }}>
         Gewoon: 1.111 · 8.888 <br />

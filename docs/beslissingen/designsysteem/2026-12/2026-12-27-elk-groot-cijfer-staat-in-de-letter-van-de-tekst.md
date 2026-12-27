@@ -10,3 +10,4 @@
 - **Nadeel:** Atkinson tekent de 0 met een schuine streep.
 - **Alternatieven:** alleen de records omzetten; de kerncijfers in Truculenta laten.
 - **Later:** zie _Een lijst in onderdelen toont de naam in kleine kapitalen onder een lijn_ (27 december 2026, #2760): het cijfer van een record staat nu in `DescriptionList.Record`, in 24 pixels.
+- **Later:** sinds 27 december 2026 staat een groot cijfer op gewicht 600, is het 24 of 18 pixels en heeft het een eigen breedte; zie _Grote cijfers hebben twee maten, 24 en 18 pixels_, _Elk cijfer staat op gewicht 600, ook in tabellen en wedstrijdlijsten_ en _Een cijfer dat alleen staat, heeft een eigen breedte_ (#2768).

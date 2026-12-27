@@ -136,8 +136,11 @@ describe('the components and the density', () => {
     for (const file of cssFiles.filter((file) => file !== 'tokens/typography.css')) {
       for (const [, size = ''] of css(file).matchAll(/(?<![\w-])font-size\s*:\s*([^;}]+)/g)) {
         seen += 1
+        // A token may be made smaller to fit its box, as a key figure in a narrow card is.
         expect(
-          /^(?:var\(--hf-[a-z0-9-]+-font-size\)|inherit|\d*\.?\d+em)$/.test(size.trim()),
+          /^(?:var\(--hf-[a-z0-9-]+-font-size\)|min\(var\(--hf-[a-z0-9-]+-font-size\), 100cqi \/ var\(--hf-[a-z-]+\)\)|inherit|\d*\.?\d+em)$/.test(
+            size.trim(),
+          ),
           `${file}: font-size: ${size.trim()}`,
         ).toBe(true)
       }

@@ -14,3 +14,4 @@
   Een getal met de term links blijft 700.
 - **Later:** zie _Elk groot getal is 700, en het gewicht 800 verdwijnt_: een rij met kerngetallen houdt geen eigen gewicht meer en is ook 700.
 - **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): `WinnerList` is verwijderd, omdat geen pagina het nog gebruikt.
+- **Later:** sinds 27 december 2026 is een getal aan het eind van een rij 600, net als een achternaam; zie _Elk cijfer staat op gewicht 600, ook in tabellen en wedstrijdlijsten_ (#2768).
