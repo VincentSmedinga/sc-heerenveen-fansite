@@ -3,7 +3,7 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { describe, expect, it } from 'vitest'
 
 import { topScorersOf } from './matches'
-import { type ScorerMatch, scorerMatchesOf, substituteMatchesOf } from './scorer-matches'
+import { assistMatchesOf, type ScorerMatch, scorerMatchesOf, substituteMatchesOf } from './scorer-matches'
 
 type Goal = PublicMatch['goals'][number]
 
@@ -355,5 +355,65 @@ describe('substituteMatchesOf', () => {
     )
 
     expect(line).not.toHaveProperty('cameOn')
+  })
+})
+
+describe('the matches of the penalty takers (#2722)', () => {
+  const matches = [
+    match('Speelronde 1', '2026-08-01', [
+      goal('Proefman', { minute: 12 }),
+      goal('Proefman', { minute: 67, penalty: true }),
+    ]),
+    match('Speelronde 2', '2026-08-08', [goal('Proefman', { minute: 30 })]),
+    match('Speelronde 3', '2026-08-15', [
+      goal('Proefman', { minute: null, penalty: true }),
+      goal('Proefman', { minute: null, penalty: true }),
+    ]),
+  ]
+
+  it('has only the matches with a penalty of the player, and only those goals, without "str."', () => {
+    const lines = scorerMatchesOf(matches, 'all', noLinks, { penaltiesOnly: true }).get('name:Proefman')
+
+    expect(lines?.map((line) => [line.date, line.goals.length])).toEqual([
+      ['2026-08-15', 2],
+      ['2026-08-01', 1],
+    ])
+    expect(lines?.[1]?.goals).toEqual([{ minute: 67, penalty: false, score: { away: 0, home: 2 } }])
+  })
+})
+
+describe('assistMatchesOf (#2722)', () => {
+  const told = (minute: number, assisted: boolean) => ({
+    assisted,
+    minute,
+    ours: true,
+    penalty: false,
+    stoppageMinutes: null,
+  })
+
+  it('lists the matches of the assists, the newest first, with the minute and the score of each, and no scorer', () => {
+    const lines = assistMatchesOf(
+      [
+        { competition: 'Eredivisie', goals: [told(12, false), told(78, true)], round: 'Speelronde 1' },
+        { competition: 'Eredivisie', goals: [told(5, true), told(9, true)], round: 'Speelronde 2' },
+      ],
+      [
+        match('Speelronde 1', '2026-08-01', [], { goalsAgainst: 0, goalsFor: 2 }),
+        match('Speelronde 2', '2026-08-08', [], { goalsAgainst: 0, goalsFor: 2 }),
+      ],
+      new Map([['Eredivisie|Speelronde 1', '/wedstrijden/een']]),
+    )
+
+    expect(lines.map((line) => [line.date, line.href, line.goals])).toEqual([
+      [
+        '2026-08-08',
+        undefined,
+        [
+          { minute: 5, penalty: false, score: { away: 0, home: 1 } },
+          { minute: 9, penalty: false, score: { away: 0, home: 2 } },
+        ],
+      ],
+      ['2026-08-01', '/wedstrijden/een', [{ minute: 78, penalty: false, score: { away: 0, home: 2 } }]],
+    ])
   })
 })

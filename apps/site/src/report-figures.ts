@@ -299,7 +299,8 @@ export function goalkeeperRows(players: readonly PlayerReportStats[]): Goalkeepe
  * For the cards, players who share a place share a row only when they have as many yellow and
  * as many red cards; another split gets a row of its own on the same place. For the goals of
  * substitutes every player has a row of their own, also on a shared place, because only a row
- * with one player opens to the player's matches (#2098).
+ * with one player opens to the player's matches (#2098). The assists of a top five do the same,
+ * for the card Assists (#2722); the short list keeps one row for a place.
  */
 export function rankedPlaces(
   players: readonly PlayerReportStats[],
@@ -313,6 +314,8 @@ export function rankedPlaces(
     .filter((stats) => rankedCount(stats, figure) > 0)
     .toSorted((a, b) => rankedCount(b, figure) - rankedCount(a, figure) || tieBreak(b) - tieBreak(a) || byName(a, b))
   const rows: TopScorersTableRow[] = []
+  // These rows open to the matches of their one player.
+  const ownRows = figure === 'substituteGoals' || (figure === 'assists' && top)
 
   for (const stats of counted) {
     const count = rankedCount(stats, figure)
@@ -320,10 +323,9 @@ export function rankedPlaces(
       counted.findIndex((other) => rankedCount(other, figure) === count && tieBreak(other) === tieBreak(stats)) + 1
     const player = { id: stats.playerId, ...nameOf(stats), ...hrefOf(stats) }
     const shown = shownOf(stats, figure)
-    const same =
-      figure === 'substituteGoals'
-        ? undefined
-        : rows.find((row) => row.position === position && row.goals === shown.goals && row.second === shown.second)
+    const same = ownRows
+      ? undefined
+      : rows.find((row) => row.position === position && row.goals === shown.goals && row.second === shown.second)
 
     if (same === undefined) {
       rows.push({ ...shown, players: [player], position })
@@ -342,20 +344,23 @@ export function rankedPlaces(
 }
 
 /**
- * The rows of the card Invallers die scoorden with the matches of each player under them
- * (#2098), and the name of that list for a screen reader. `matchesOf` gives the matches of a
- * player by the id of the player.
+ * The rows of a card with the matches of each player under them: Invallers die scoorden (#2098)
+ * and Assists (#2722). `matchesOf` gives the matches of a player by the id of the player, and
+ * `did` ends the name of the list for a screen reader: "De wedstrijden waarin Jan Bank als
+ * invaller scoorde". `noun` is what a line counts when we know nothing else of it.
  */
-export const withSubstituteMatches = (
+export const withRowMatches = (
   rows: readonly TopScorersTableRow[],
   matchesOf: (playerId: number) => TopScorersTableMatch[],
+  { did, noun }: { did: string; noun?: string },
 ): TopScorersTableRow[] =>
   rows.map((row) => ({
     ...row,
     players: row.players.map((player) => ({
       ...player,
       matches: matchesOf(Number(player.id)),
-      matchesCaption: `De wedstrijden waarin ${[player.givenName, player.surname].filter(Boolean).join(' ')} als invaller scoorde`,
+      matchesCaption: `De wedstrijden waarin ${[player.givenName, player.surname].filter(Boolean).join(' ')} ${did}`,
+      ...(noun === undefined ? {} : { matchesNoun: noun }),
     })) as TopScorersTableRow['players'],
   }))
 

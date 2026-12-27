@@ -746,6 +746,7 @@ describe('the numbers of the players from the reports', () => {
   }
 
   const zero = {
+    assistMatches: [],
     assists: 0,
     cleanSheets: 0,
     goals: 0,
@@ -802,6 +803,14 @@ describe('the numbers of the players from the reports', () => {
       },
       {
         ...zero,
+        // The match of his assist, with every goal of it, in the order of the clock.
+        assistMatches: [
+          {
+            competition: 'Eredivisie',
+            goals: [{ assisted: true, minute: expect.anything(), ours: true, penalty: false, stoppageMinutes: null }],
+            round: 'Speelronde 1',
+          },
+        ],
         assists: 1,
         matches: 1,
         minutes: 60,

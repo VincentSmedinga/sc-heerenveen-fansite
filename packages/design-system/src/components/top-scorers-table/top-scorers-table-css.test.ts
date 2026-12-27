@@ -70,6 +70,14 @@ describe('top-scorers-table.css', () => {
     expect(tiny).toMatch(/\.hf-top-scorers-matches \{\s*margin-inline-start: 0;\s*max-inline-size: 100cqi/u)
   })
 
+  it('gives the block in a soft card the colour and the lines of a white card (#2722)', () => {
+    const soft = rule('.hf-card-soft .hf-top-scorers-matches')
+
+    expect(soft).toMatch(/background-color: var\(--hf-colour-background-surface\);/u)
+    expect(soft).toMatch(/--hf-card-line: var\(--hf-colour-border-surface\);/u)
+    expect(soft).toMatch(/--hf-card-background: var\(--hf-colour-background-surface\);/u)
+  })
+
   it('gives the lines between the matches the colour of the lines on the tint of the block', () => {
     expect(rule('.hf-top-scorers-matches')).toMatch(/--hf-card-line: var\(--hf-colour-border-surface-soft\)/u)
   })

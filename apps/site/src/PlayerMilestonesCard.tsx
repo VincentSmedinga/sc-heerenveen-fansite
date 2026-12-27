@@ -3,6 +3,7 @@ import { Card, DescriptionList, Heading, ShortMatch } from '@fansite/design-syst
 import type { CareerMatch } from './player-seasons'
 
 import { DataLine, whateverChosen } from './DataLine'
+import { MatchThenDay } from './MatchThenDay'
 import { type PlayerMilestones, shortDayText } from './player-milestones'
 import { shortMatchProps } from './short-match-props'
 
@@ -42,11 +43,11 @@ export function PlayerMilestonesCard({
   )
 }
 
-/** The day, and then the match: "22 aug 1998 · Vitesse uit 3–0". */
+/** The match, and then the day: "Vitesse uit 3–0 · 22 aug 1998". */
 function MatchValue({ href, match }: { href: string | undefined; match: CareerMatch }) {
   return (
-    <>
-      {shortDayText(match.matchDate)} · <ShortMatch {...shortMatchProps(match)} href={href} />
-    </>
+    <MatchThenDay date={match.matchDate} day={shortDayText(match.matchDate)}>
+      <ShortMatch {...shortMatchProps(match)} href={href} />
+    </MatchThenDay>
   )
 }

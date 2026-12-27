@@ -36,7 +36,7 @@ import type { MatchLinks } from './match-links'
 import type { FlowRow, HomeAwayTally, MatchData } from './matches'
 
 import { CleanSheetList } from './CleanSheetList'
-import { type CompetitionChoice, competitionQuery, competitionWords, countsFor } from './competition'
+import { type CompetitionChoice, competitionWords, countsFor } from './competition'
 import { type Counted, counted, DataLine, missingData, unknownCrowdDash } from './DataLine'
 import { ListLink } from './ListPage'
 import { creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
@@ -1848,9 +1848,7 @@ export function TopScorers({
             rows={
               topOnly
                 ? scorersByPlace(shown)
-                : shown.map((scorer) =>
-                    onePlayerPlace(scorer, minutes?.get(scorer.id), scorerMatches?.get(scorer.id), competition),
-                  )
+                : shown.map((scorer) => onePlayerPlace(scorer, minutes?.get(scorer.id), scorerMatches?.get(scorer.id)))
             }
             showMinutesPerGoal={minutes !== undefined && !topOnly}
             showPlaces={partly === undefined}
@@ -1868,7 +1866,6 @@ export const onePlayerPlace = (
   scorer: TopScorer,
   minutesPerGoal?: number,
   matches?: TopScorersTableMatch[],
-  competition: CompetitionChoice = 'all',
 ): ScorerPlace => ({
   goals: scorer.goals,
   players: [
@@ -1876,15 +1873,6 @@ export const onePlayerPlace = (
       ...scorer,
       ...(minutesPerGoal === undefined ? {} : { minutesPerGoal }),
       ...(matches === undefined ? {} : { matches }),
-      // Under his opened row, the way to every goal of his (#2525).
-      ...(matches === undefined || scorer.href === undefined
-        ? {}
-        : {
-            matchesLink: {
-              href: `${scorer.href}/doelpunten${competitionQuery(competition)}`,
-              label: `Alle doelpunten van ${[scorer.givenName, scorer.surname].filter(Boolean).join(' ')}`,
-            },
-          }),
     },
   ],
   position: scorer.position,

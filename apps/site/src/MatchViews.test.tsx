@@ -3,7 +3,7 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { imageCredit, MatchLine, MatchLines, onePlayerPlace, SourceCredit } from './MatchViews'
+import { imageCredit, MatchLine, MatchLines, SourceCredit } from './MatchViews'
 import { OpponentsCredit } from './OpponentViews'
 
 const textOf = (element: Parameters<typeof renderToStaticMarkup>[0]) =>
@@ -264,30 +264,5 @@ describe('the line of a match without a result (#1622)', () => {
     expect(html).not.toMatch(/\d–\d|0 tegen 0/u)
     expect(html).not.toContain('Gegevens nog niet beschikbaar')
     expect(html).not.toContain('<a')
-  })
-})
-
-describe('the link under an opened row of the scorers (#2525)', () => {
-  const scorer = {
-    givenName: 'Jan',
-    goals: 2,
-    href: '/spelers/jan-de-vries',
-    id: '1',
-    player: 'de Vries',
-    position: 1,
-    surname: 'de Vries',
-  }
-
-  it('leads to all his goals, in the competition of the card', () => {
-    expect(onePlayerPlace(scorer, undefined, []).players[0]?.matchesLink?.href).toBe('/spelers/jan-de-vries/doelpunten')
-    expect(onePlayerPlace(scorer, undefined, [], 'cup').players[0]?.matchesLink).toEqual({
-      href: '/spelers/jan-de-vries/doelpunten?competitie=beker',
-      label: 'Alle doelpunten van Jan de Vries',
-    })
-  })
-
-  it('is not there without a page of his, or without the matches', () => {
-    expect(onePlayerPlace({ ...scorer, href: undefined }, undefined, []).players[0]?.matchesLink).toBeUndefined()
-    expect(onePlayerPlace(scorer, undefined, undefined).players[0]?.matchesLink).toBeUndefined()
   })
 })

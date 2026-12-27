@@ -3,7 +3,6 @@ import { type ComponentPropsWithoutRef, Fragment, type ReactNode } from 'react'
 import { formatNumber } from '../../number'
 import { Bar, rankingSharesOf } from '../bar/Bar'
 import { classNames } from '../classNames'
-import { Link } from '../link/Link'
 import { List } from '../list/List'
 import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'
 import { JoinedNames } from '../player-name/JoinedNames'
@@ -84,10 +83,10 @@ export type TopScorersTablePlayer = {
    */
   matchesCaption?: string | undefined
   /**
-   * A link under the matches of an opened row, such as `Alle doelpunten van Wouter Proefman`
-   * to the page with all of them. Only shown with `matches`.
+   * What a match counts when we know nothing of two or more of its `goals`, such as `assists`
+   * or `strafschoppen`: the line then says "2 assists". Without it, "2 doelpunten".
    */
-  matchesLink?: undefined | { href: string; label: string }
+  matchesNoun?: string | undefined
   /**
    * The whole minutes the player needed for a goal: the page works it out, because it knows the
    * line-ups. Leave it out when it is not known. Only shown with `showMinutesPerGoal`.
@@ -213,9 +212,9 @@ const CameOn = ({ minute, stoppageMinutes = 0 }: NonNullable<TopScorersTableMatc
  * are any, and then the goals of the player, with a middle dot between them that a screen
  * reader doesn't get. A line only breaks after a dot: the day stays whole, so does "erin" with
  * its minute, and so does a goal with its minute, score and "str.". When nothing is known
- * about any of two or more goals, it says how many there were.
+ * about any of two or more goals, it says how many there were, with `noun`.
  */
-const MatchMeta = ({ match }: { match: TopScorersTableMatch }) => {
+const MatchMeta = ({ match, noun }: { match: TopScorersTableMatch; noun: string }) => {
   const { cameOn, competition, date, dateText, goals, home } = match
   const toldApart = goals.filter(hasShortGoal)
   // Without a minute or a score a penalty says only "str.", so the number of goals comes first.
@@ -224,7 +223,7 @@ const MatchMeta = ({ match }: { match: TopScorersTableMatch }) => {
     { content: <Time dateTime={date}>{dateText}</Time> },
     ...(competition === undefined ? [] : [{ className: 'hf-top-scorers-competition', content: competition }]),
     ...(cameOn === undefined ? [] : [{ content: <CameOn {...cameOn} /> }]),
-    ...(countOnly ? [{ content: `${formatNumber(goals.length)} doelpunten` }] : []),
+    ...(countOnly ? [{ content: `${formatNumber(goals.length)} ${noun}` }] : []),
     ...toldApart.map((goal) => ({ content: <ShortGoal {...goal} home={home} /> })),
   ]
 
@@ -253,15 +252,7 @@ const MatchMeta = ({ match }: { match: TopScorersTableMatch }) => {
  * the day, when the player came on if the page gives that, and what we know of his goals. With
  * a penalty among the goals a legend under the list says what "str." is.
  */
-const ScorerMatches = ({
-  label,
-  link,
-  matches,
-}: {
-  label: string
-  link: TopScorersTablePlayer['matchesLink']
-  matches: TopScorersTableMatch[]
-}) => (
+const ScorerMatches = ({ label, matches, noun }: { label: string; matches: TopScorersTableMatch[]; noun: string }) => (
   <div className="hf-top-scorers-matches">
     <List aria-label={label} lines role="list">
       {matches.map((match) => (
@@ -278,18 +269,13 @@ const ScorerMatches = ({
               ? {}
               : { penaltiesAgainst: match.penaltiesAgainst, penaltiesFor: match.penaltiesFor })}
           />
-          <MatchMeta match={match} />
+          <MatchMeta match={match} noun={noun} />
         </List.Item>
       ))}
     </List>
     {matches.some((match) => match.goals.some((goal) => goal.penalty)) ? (
       <p className="hf-meta hf-top-scorers-penalty-legend">str. strafschop</p>
     ) : null}
-    {link === undefined ? null : (
-      <Text>
-        <Link href={link.href}>{link.label}</Link>
-      </Text>
-    )}
   </div>
 )
 
@@ -302,8 +288,8 @@ const openingOf = (player: TopScorersTablePlayer, matches: TopScorersTableMatch[
     panel: (
       <ScorerMatches
         label={player.matchesCaption ?? `De wedstrijden waarin ${name} scoorde`}
-        link={player.matchesLink}
         matches={matches}
+        noun={player.matchesNoun ?? 'doelpunten'}
       />
     ),
   }

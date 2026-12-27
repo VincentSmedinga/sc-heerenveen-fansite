@@ -1607,8 +1607,6 @@ export type ScorerPlace = {
 type ScorerOfPlace = TopScorer & {
   goalsPerMatch?: string
   matches?: TopScorersTableMatch[]
-  /** The way to all his goals, under an opened row (#2525). */
-  matchesLink?: { href: string; label: string }
 }
 
 /**

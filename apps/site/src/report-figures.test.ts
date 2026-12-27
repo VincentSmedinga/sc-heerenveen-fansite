@@ -13,7 +13,7 @@ import {
   rankedPlaces,
   substituteGoalsSentence,
   wholeMinutesPerGoal,
-  withSubstituteMatches,
+  withRowMatches,
 } from './report-figures'
 import { reportPlayer, reportPlayers } from './test-report-figures'
 
@@ -178,6 +178,20 @@ describe('the goals and the assists together', () => {
 })
 
 describe('rankedPlaces', () => {
+  it('gives each player of a top five of assists a row of their own, and keeps one row for a place in the short list (#2722)', () => {
+    const player = (id: number, family: string) =>
+      reportPlayer(id, `Test ${family}`, { assists: 2, personFamilyName: family, personGivenName: 'Test' })
+    const players = [player(1, 'Aal'), player(2, 'Bok')]
+    const rows = (top: boolean) =>
+      rankedPlaces(players, 'assists', top).rows.map((row) => [row.position, row.players.length])
+
+    expect(rows(true)).toEqual([
+      [1, 1],
+      [1, 1],
+    ])
+    expect(rows(false)).toEqual([[1, 2]])
+  })
+
   it('ranks the substitutes who scored, the most first, and leaves out the players who did not', () => {
     const { rows, total } = rankedPlaces(reportPlayers, 'substituteGoals', false)
 
@@ -204,18 +218,22 @@ describe('rankedPlaces', () => {
 
   it('puts the matches under each substitute, with the name of the list for a screen reader', () => {
     const { rows } = rankedPlaces(reportPlayers, 'substituteGoals', true)
-    const [row] = withSubstituteMatches(rows, (playerId) => [
-      {
-        date: '2026-08-01',
-        dateText: '1 aug 2026',
-        goals: [],
-        goalsAgainst: 0,
-        goalsFor: 2,
-        home: true,
-        id: playerId,
-        opponent: 'Testclub',
-      },
-    ])
+    const [row] = withRowMatches(
+      rows,
+      (playerId) => [
+        {
+          date: '2026-08-01',
+          dateText: '1 aug 2026',
+          goals: [],
+          goalsAgainst: 0,
+          goalsFor: 2,
+          home: true,
+          id: playerId,
+          opponent: 'Testclub',
+        },
+      ],
+      { did: 'als invaller scoorde' },
+    )
 
     expect(row!.players[0].matchesCaption).toBe('De wedstrijden waarin Jan Bank als invaller scoorde')
     expect(row!.players[0].matches).toEqual([expect.objectContaining({ id: 3 })])
@@ -326,8 +344,9 @@ describe('rankedPlaces', () => {
 
     // Two with 3 (place 1), five with 2 (place 3), two with 1 (place 8): the third place holds
     // five players, too many to name, so they are left to a sentence.
-    expect(top.rows.map((row) => [row.position, row.players.length])).toEqual([[1, 2]])
-    expect(top.left.map((row) => [row.position, row.players.length])).toEqual([[3, 5]])
+    // A top five of assists has a row for each player, which opens (#2722).
+    expect(top.rows.map((row) => row.position)).toEqual([1, 1])
+    expect(top.left.map((row) => row.position)).toEqual([3, 3, 3, 3, 3])
     expect(top.total).toBe(9)
     expect(rankedPlaces(many, 'assists', false).rows).toHaveLength(3)
   })

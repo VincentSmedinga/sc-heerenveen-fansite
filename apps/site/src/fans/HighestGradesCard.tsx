@@ -1,6 +1,7 @@
 import { Card, DataTable, Heading, Link, PlayerName, ShortMatch, tableLegend, Text } from '@fansite/design-system'
 
 import { formatShortDay } from '#src/match-format'
+import { MatchThenDay } from '#src/MatchThenDay'
 import { gradeText } from '#src/player-ratings'
 import { shortMatchProps } from '#src/short-match-props'
 import { yearWinnersSource } from '#src/SupporterRatingsCards'
@@ -53,14 +54,13 @@ export function HighestGradesCard({
   )
 }
 
-/** The match below a name: its day, and the match in the short form with the link to it. */
+/** The match below a name: the match in the short form with the link to it, and its day. */
 function MatchLine({ row }: { row: HighestGradeRow }) {
   const day = formatShortDay(row.matchDate)
   const known = row.goalsFor !== null && row.goalsAgainst !== null
 
   return (
-    <>
-      {`${day} · `}
+    <MatchThenDay date={row.matchDate} day={day}>
       {known ? (
         <ShortMatch {...shortMatchProps(row)} href={row.href} linkContext={row.href === undefined ? undefined : day} />
       ) : row.href === undefined ? (
@@ -72,6 +72,6 @@ function MatchLine({ row }: { row: HighestGradeRow }) {
           <Text as="span" className="hf-visually-hidden">{`, ${day}`}</Text>
         </Link>
       )}
-    </>
+    </MatchThenDay>
   )
 }

@@ -11,6 +11,8 @@ import {
   tableColumns,
   Text,
   TopScorersTable,
+  type TopScorersTableMatch,
+  type TopScorersTableRow,
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
@@ -20,6 +22,7 @@ import { DataLine, missingData } from './DataLine'
 import { ListLink } from './ListPage'
 import { formatShortDay } from './match-format'
 import { shootOutOf } from './match-result'
+import { MatchThenDay } from './MatchThenDay'
 import { imageCredit } from './MatchViews'
 import { type PlayerGoals } from './player-goals'
 import { allMultipleGoalsPath, allPenaltyScorersPath } from './season-page'
@@ -130,7 +133,8 @@ export function MultipleGoalsCard({
  * The card Strafschopnemers, soft, in the side column: the players who scored our penalties,
  * the sentence with the share and a line that says for how many matches we know the goals. All
  * seasons shows the top five, and with more players than that a link to the list page. A season
- * has every player behind its button. Without a goal there is no card.
+ * has every player behind its button, each with a row of their own that opens to the matches in
+ * which the player scored from a penalty (#2722). Without a goal there is no card.
  */
 export function PenaltyTakersCard({
   allSeasons = false,
@@ -139,6 +143,7 @@ export function PenaltyTakersCard({
   goals,
   matches,
   places,
+  rowMatches,
   season,
   seasonOnImage,
 }: {
@@ -149,6 +154,8 @@ export function PenaltyTakersCard({
   matches: readonly Pick<PublicMatch, 'dataSource'>[]
   /** Every player with a penalty, in places (see `penaltiesOf`). */
   places: readonly CountPlace[]
+  /** The matches with a penalty of each player of a season, by the id of the place. */
+  rowMatches?: ReadonlyMap<string, TopScorersTableMatch[]> | undefined
   season?: string | undefined
   seasonOnImage?: string | undefined
 }) {
@@ -190,6 +197,7 @@ export function PenaltyTakersCard({
           many="strafschoppen"
           one="strafschop"
           places={places}
+          rowMatches={rowMatches}
           who="met een benutte strafschop"
         />
       )}
@@ -221,16 +229,18 @@ function multipleGoalsLine({ goals, id, match, scorer }: MultipleGoals, reportHr
   return (
     <FigureList.Item
       detail={
-        <ShortMatch
-          extraTime={match.extraTime}
-          goalsAgainst={match.goalsAgainst}
-          goalsFor={match.goalsFor}
-          home={match.home}
-          href={reportHrefs.get(matchKey(match.season, match.competition, match.round))}
-          neutral={match.neutral}
-          opponent={match.opponent}
-          {...shootOutOf(match)}
-        />
+        <MatchThenDay date={match.date} day={formatShortDay(match.date)}>
+          <ShortMatch
+            extraTime={match.extraTime}
+            goalsAgainst={match.goalsAgainst}
+            goalsFor={match.goalsFor}
+            home={match.home}
+            href={reportHrefs.get(matchKey(match.season, match.competition, match.round))}
+            neutral={match.neutral}
+            opponent={match.opponent}
+            {...shootOutOf(match)}
+          />
+        </MatchThenDay>
       }
       figure={
         <>
@@ -241,7 +251,6 @@ function multipleGoalsLine({ goals, id, match, scorer }: MultipleGoals, reportHr
         </>
       }
       key={`${id}-${match.date}`}
-      note={formatShortDay(match.date)}
     >
       <PlayerName givenName={scorer.givenName} href={scorer.href} surname={scorer.surname} />
     </FigureList.Item>
@@ -249,9 +258,9 @@ function multipleGoalsLine({ goals, id, match, scorer }: MultipleGoals, reportHr
 }
 
 /**
- * The ranking of a season: every player is in the table, and the button shows the places under
- * the top five (see `cutTopPlaces`). A group too large for the top five is a sentence until
- * then, as in every top five (#2611).
+ * The ranking of a season: every player has a row of their own in the table, which opens to
+ * the matches, and the button shows the places under the top five (see `cutTopPlaces`). A group
+ * too large for the top five is a sentence until then, as in every top five (#2611).
  */
 function SeasonCountList({
   caption,
@@ -259,6 +268,7 @@ function SeasonCountList({
   many,
   one,
   places,
+  rowMatches,
   who,
 }: {
   caption: string
@@ -266,11 +276,33 @@ function SeasonCountList({
   many: string
   one: string
   places: readonly CountPlace[]
+  rowMatches?: ReadonlyMap<string, TopScorersTableMatch[]> | undefined
   /** What the players of the list did, for the name of the button: `met een hattrick`. */
   who: string
 }) {
   const { left, shown } = cutTopPlaces(places, (place) => place.position)
-  const rows = countRows(places)
+  // One row for each player: only such a row opens to the player's matches.
+  const rows: TopScorersTableRow[] = places.map(({ id, position, scorer, times }) => {
+    const matches = rowMatches?.get(id)
+
+    return {
+      goals: times,
+      players: [
+        {
+          ...scorer,
+          id,
+          ...(matches === undefined
+            ? {}
+            : {
+                matches,
+                matchesCaption: `De wedstrijden waarin ${scorer.player} een ${one} benutte`,
+                matchesNoun: many,
+              }),
+        },
+      ],
+      position,
+    }
+  })
 
   return (
     <ShowAll
@@ -281,10 +313,10 @@ function SeasonCountList({
       }
       lessLabel={`Toon minder spelers ${who}`}
       moreLabel={`Toon alle ${formatNumber(places.length)} spelers ${who}`}
-      shown={countRows(shown).length}
+      shown={shown.length}
       total={rows.length}
     >
-      <TopScorersTable caption={caption} figure={figure} rows={rows} shownRows={countRows(shown).length} />
+      <TopScorersTable caption={caption} figure={figure} rows={rows} shownRows={shown.length} />
     </ShowAll>
   )
 }

@@ -730,28 +730,22 @@ describe('TopScorersTable with matches', () => {
     expect(items(container)).toHaveLength(2)
   })
 
-  it('puts the link of the player under his opened matches, and none without one', () => {
-    const row = (matchesLink?: { href: string; label: string }) => [
+  it('counts what a match has with the noun of the player, when nothing else is known', () => {
+    const two = [{ ...matches[0]!, goals: [{}, {}] }]
+    const row = (matchesNoun?: string) => [
       {
-        goals: 3,
-        players: [{ givenName: 'Wouter', id: 1, matches, matchesLink, surname: 'Proefman' }] as const,
+        goals: 2,
+        players: [{ givenName: 'Wouter', id: 1, matches: two, matchesNoun, surname: 'Proefman' }] as const,
         position: 1,
       },
     ]
     const { container, rerender } = render(<TopScorersTable caption={props.caption} rows={row() as never} />)
 
-    expect(container.querySelector('.hf-top-scorers-panel a[href="#alles"]')).toBeNull()
+    expect(seen(items(container)[0]!)).toContain('2 doelpunten')
 
-    rerender(
-      <TopScorersTable
-        caption={props.caption}
-        rows={row({ href: '#alles', label: 'Alle doelpunten van Wouter Proefman' }) as never}
-      />,
-    )
+    rerender(<TopScorersTable caption={props.caption} rows={row('assists') as never} />)
 
-    const link = container.querySelector('.hf-top-scorers-panel a[href="#alles"]')
-
-    expect(link?.textContent).toBe('Alle doelpunten van Wouter Proefman')
+    expect(seen(items(container)[0]!)).toContain('2 assists')
   })
 
   it('passes extra time on to the short match, so the line says "n.v." (#2644)', () => {

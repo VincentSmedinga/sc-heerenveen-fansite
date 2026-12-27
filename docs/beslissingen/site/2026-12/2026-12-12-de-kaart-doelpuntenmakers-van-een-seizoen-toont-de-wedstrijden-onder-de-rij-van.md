@@ -19,3 +19,4 @@
 - **Later:** zie _De wedstrijden onder een doelpuntenmaker zijn een lijst met lijnen, geen tabel_ in `designsysteem/` (13 december 2026, #2087): elke wedstrijd is een item met de korte wedstrijdregel en daaronder de datum en per doelpunt de minuut en de stand.
   "minuut onbekend" staat er niet meer.
 - **Later:** onder de wedstrijden staat sinds 24 december 2026 ook een link naar de pagina met al zijn doelpunten (#2525); zie _Elke soort lijst van een speler heeft een eigen pagina_.
+- **Later:** die link vervalt weer; zie _De link "Alle doelpunten van …" onder de wedstrijden vervalt_ (27 december 2026).

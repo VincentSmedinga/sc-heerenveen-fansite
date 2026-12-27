@@ -5,6 +5,7 @@ import type { ReportFigures } from './report-figures'
 // Made-up figures from the match reports, for the tests of the page Spelers (#832).
 
 const none = {
+  assistMatches: [],
   assists: 0,
   cleanSheets: 0,
   goals: 0,
