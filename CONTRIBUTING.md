@@ -23,6 +23,12 @@ Een issue is openbaar: zet er geen wachtwoorden of persoonsgegevens in.
 Een kwetsbaarheid hoort daar niet thuis: meld die zoals [`SECURITY.md`](SECURITY.md) uitlegt.
 Een vraag of een gesprek hoort op het [forum](https://forum.heerenveen.org).
 
+Elk issue heeft een type en labels.
+Het type is Bug (iets werkt niet zoals bedoeld), Feature (een bezoeker of redacteur ziet of kan iets nieuws) of Task (al het andere werk).
+Een label `gebied: …` zegt welk onderdeel verandert, en de andere labels zeggen het thema.
+Het formulier zet het type al; de labels hoef je niet te kiezen.
+De regels staan in [`AGENTS.md`](AGENTS.md), onder _Planning_.
+
 Een issue is klaar om te bouwen als het acceptatiecriteria heeft, in één pull request past, geen open vragen heeft en de projecteigenaar het heeft goedgekeurd.
 Die goedkeuring staat onderaan: "Goedgekeurd door de projecteigenaar op `<datum>`."
 

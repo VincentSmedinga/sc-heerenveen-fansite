@@ -1,5 +1,6 @@
 name: Een idee voorstellen
 description: Je mist iets op de site, of je weet iets wat beter kan.
+type: Feature
 labels: ['idee']
 body:
   - type: markdown
