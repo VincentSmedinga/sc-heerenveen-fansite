@@ -23,16 +23,21 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* The name and the total on a line, the kicks under them on a line of their own. */
+  /*
+   * The name and the total on a line, the kicks under them on a line of their own. The total
+   * goes under the name, still at the end of the line, when it would leave the longest word of
+   * the name too little room, as with large text on a phone (#2794).
+   */
   .hf-match-penalty-team {
     align-items: center;
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--hf-space-xs) var(--hf-space-s);
-    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   /* The name of a club: it breaks as body.css says, and never with a hyphen (#1960). */
   .hf-match-penalty-name {
+    flex: 1 1 0;
     font-weight: var(--hf-name-font-weight);
     hyphens: manual;
   }
@@ -43,13 +48,14 @@
     font-size: var(--hf-figure-large-font-size);
     font-weight: var(--hf-figure-font-weight);
     line-height: var(--hf-heading-2-line-height);
+    margin-inline-start: auto;
   }
 
   .hf-match-penalty-kicks {
     display: flex;
+    flex-basis: 100%;
     flex-wrap: wrap;
     gap: var(--hf-space-xs);
-    grid-column: 1 / -1;
   }
 
   .hf-match-penalty-kick {

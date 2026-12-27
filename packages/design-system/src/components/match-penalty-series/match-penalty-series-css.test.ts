@@ -22,6 +22,13 @@ describe('match-penalty-series.css', () => {
     )
   })
 
+  it('lets the total go under a name that needs the whole line, at the end of the line', () => {
+    expect(css).toMatch(/\.hf-match-penalty-team \{[^}]*display: flex;\s*flex-wrap: wrap/su)
+    expect(css).toMatch(/\.hf-match-penalty-name \{[^}]*flex: 1 1 0/su)
+    expect(css).toMatch(/\.hf-match-penalty-total \{[^}]*margin-inline-start: auto/su)
+    expect(css).toMatch(/\.hf-match-penalty-kicks \{[^}]*flex-basis: 100%/su)
+  })
+
   it('keeps the box of a kick in forced colours', () => {
     expect(css).toMatch(/forced-colors: active[\s\S]*\.hf-match-penalty-kick \{\s*border-color: CanvasText;/u)
   })
