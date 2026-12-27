@@ -1142,10 +1142,16 @@ describe('TopScorersTable with a whole', () => {
     expect(shares()).toEqual(['100', '11.11'])
   })
 
-  it('does not change when a ranking has bars', () => {
-    const close = [rows[0]!, { ...rows[1]!, goals: 800 }]
-    const { container } = render(<TopScorersTable caption="Minuten" rows={close} whole={1000} />)
+  it.each([
+    { name: 'close numbers', rows: [rows[0]!, { ...rows[1]!, goals: 800 }], shownRows: undefined },
+    { name: 'one row', rows: [rows[0]!], shownRows: undefined },
+    { name: 'a closed list of one row', rows: [...rows], shownRows: 1 },
+  ])('always has bars: $name (#2787)', (table) => {
+    const { container } = render(
+      <TopScorersTable caption="Minuten" rows={table.rows} shownRows={table.shownRows} whole={1000} />,
+    )
 
-    expect(container.querySelector('.hf-bar')).toBeNull()
+    expect(container.querySelectorAll('.hf-bar')).toHaveLength(table.rows.length)
+    expect(container.querySelector('th.hf-bar-head')).not.toBeNull()
   })
 })

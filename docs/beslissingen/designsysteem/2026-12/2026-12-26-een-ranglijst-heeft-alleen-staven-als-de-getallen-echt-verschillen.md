@@ -12,3 +12,4 @@
   Vijf bijna even lange staven, zoals voor 100% tot 92% speeltijd, zeggen niets.
 - **Gevolg:** een kaart kan in het ene seizoen wel en in het andere geen staven hebben.
 - **Alternatieven:** per kaart vast kiezen; nergens staven in ranglijsten.
+- **Later:** zie _Een ranglijst met een vast geheel heeft altijd staven_ (27 december 2026, #2787): met `whole` geldt de regel van driekwart niet meer.

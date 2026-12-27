@@ -20,7 +20,7 @@ const meta = preview.meta({
       description: {
         component: [
           'Een lijst met liggende balken, één regel per naam, zoals de doelpunten van een speler per seizoen.',
-          'Is de lijst een ranglijst van spelers, geef dan `ranking` mee: balken staan er alleen als de getallen echt verschillen (zie de pagina Gegevens tonen).',
+          'Is de lijst een ranglijst van spelers, geef dan `ranking` mee: balken staan er dan alleen als de getallen echt verschillen, of altijd als je met `whole` zegt wat een volle balk is (zie de pagina Gegevens tonen).',
           'De naam en het getal zijn de tekst van de lijst; de balk is versiering die een schermlezer overslaat. Zet de lijst in een `Card` onder een kop van niveau 2 die zegt wat de balken tellen.',
           'Staat er een eenheid achter het getal, zoals een procent, geef die dan mee met `unit`; de balken blijven even lang als de getallen.',
           'Is een getal een deel van iets, zoals de doelpunten in een aantal wedstrijden, geef dat aantal dan mee met `total`, met de zin die een schermlezer in plaats van beide leest, en leg onder de lijst uit wat de twee getallen zijn.',
@@ -284,9 +284,9 @@ export const RankingWithoutBars = meta.story({
   args: {
     ranking: true,
     rows: [
-      { label: 'Wouter Proefman', text: '100%', value: 1800 },
-      { label: 'Gerrit Nepper', text: '98%', value: 1764 },
-      { label: 'Rick Demo', text: '92%', value: 1656 },
+      { label: 'Wouter Proefman', value: 16 },
+      { label: 'Gerrit Nepper', value: 15 },
+      { label: 'Rick Demo', value: 14 },
     ],
     wide: true,
   },
@@ -298,9 +298,39 @@ export const RankingWithoutBars = meta.story({
     <div style={{ maxInlineSize: '20rem' }}>
       <Card aria-labelledby="balken-ranglijst" surface="soft">
         <Heading id="balken-ranglijst" level={2}>
+          Doelpuntenmakers
+        </Heading>
+        <BarList {...args} />
+      </Card>
+    </div>
+  ),
+})
+
+export const RankingWithFixedWhole = meta.story({
+  args: {
+    ranking: true,
+    rows: [
+      { label: 'Wouter Proefman', text: '100%', value: 1800 },
+      { label: 'Gerrit Nepper', text: '98%', value: 1764 },
+      { label: 'Rick Demo', text: '87,5%', value: 1575 },
+    ],
+    whole: 1800,
+    wide: true,
+  },
+  name: 'Een ranglijst met een vast geheel, altijd met balken',
+  play: async ({ canvasElement }) => {
+    const width = (selector: string, at: number) =>
+      canvasElement.querySelectorAll(selector)[at]!.getBoundingClientRect().width
+    await expect(width('.hf-bar-list-fill', 2) / width('.hf-bar-list-track', 2)).toBeCloseTo(0.875, 2)
+  },
+  render: (args) => (
+    <div style={{ maxInlineSize: '20rem' }}>
+      <Card aria-labelledby="balken-geheel" surface="soft">
+        <Heading id="balken-geheel" level={2}>
           Minuten
         </Heading>
         <BarList {...args} />
+        <Text appearance="meta">Van de 1.800 minuten.</Text>
       </Card>
     </div>
   ),

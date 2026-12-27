@@ -145,7 +145,7 @@ export type TopScorersTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'childr
   /**
    * How many rows show while a `ShowAll` around the table is closed. With one, the table has
    * no bars, also when it is open: one bar compares nothing, and bars that only come with the
-   * button make the list jump.
+   * button make the list jump. A table with a `whole` keeps its bars.
    */
   shownRows?: number | undefined
   /**
@@ -169,8 +169,9 @@ export type TopScorersTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'childr
   thirdFigure?: TableColumn | undefined
   /**
    * The figure that a full bar stands for, such as the most minutes anybody could have played,
-   * so a bar is as long as the share of that. Without it the top scorer fills the bar. Whether
-   * there are bars at all follows from the figures of the rows, not from this.
+   * so a bar is as long as the share of that, and the table has bars whatever its figures are.
+   * Without it the top scorer fills the bar, and whether there are bars follows from the
+   * figures of the rows. With a `secondFigure` or a `thirdFigure` there are never bars.
    */
   whole?: number | undefined
 }
@@ -313,7 +314,8 @@ const onePlayerPerRow = (rows: TopScorersTableRow[]): TopScorersTableRow[] =>
  * each player of the row. They have a bar next to them that is as long as the share of the top
  * scorer's goals, but only when the numbers really differ (`rankingSharesOf` in bar/Bar.tsx:
  * a top of 6 or more and a last row of at most three quarters of it); otherwise the column is
- * the numbers alone.
+ * the numbers alone. With a `whole` the bar is the share of that whole, and it is always
+ * there, also with one row.
  * The bar is the one of the standings: decoration that a screen reader skips, which goes when
  * the place of the table is too narrow. The header of the goals is an icon, so the
  * word stands under the table as well, because a title on an icon only shows under a mouse.
@@ -355,11 +357,14 @@ export const TopScorersTable = ({
 }: TopScorersTableProps) => {
   const rows = showMinutesPerGoal || showYears ? onePlayerPerRow(placedRows) : placedRows
   const figuresOfRows = rows.map((row) => row.goals)
-  const ranked =
-    secondFigure !== undefined || thirdFigure !== undefined || shownRows === 1
+  const shares =
+    secondFigure !== undefined || thirdFigure !== undefined
       ? null
-      : rankingSharesOf(figuresOfRows, scaleTo)
-  const shares = ranked === null || whole === undefined ? ranked : sharesOf([whole, ...figuresOfRows])!.slice(1)
+      : whole !== undefined
+        ? (sharesOf([whole, ...figuresOfRows])?.slice(1) ?? null)
+        : shownRows === 1
+          ? null
+          : rankingSharesOf(figuresOfRows, scaleTo)
   const shared = sharedPlaces(rows.map((row) => row.position))
   const figures = [
     figure,

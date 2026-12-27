@@ -144,14 +144,17 @@ Ontbreken er opstellingen, dan zegt de zin dat we hun wedstrijden niet kennen.
 
 ### 5. Staven in een ranglijst alleen als ze iets zeggen
 
-Een ranglijst van spelers heeft staven als het hoogste getal 6 of meer is **en** het laatste getoonde getal hoogstens driekwart van het hoogste is.
+Is een volle staaf een bekend geheel, zoals alle speeltijd of 100% van de fans, dan heeft de ranglijst altijd staven.
+Ook met één regel of met getallen die dicht bij elkaar liggen: de staaf zegt dan hoe groot het deel is.
+
+Zonder vast geheel, zoals bij doelpunten en assists, heeft een ranglijst van spelers staven als het hoogste getal 6 of meer is **en** het laatste getoonde getal hoogstens driekwart van het hoogste is.
 Anders staan er namen en getallen zonder staaf.
 Ook een lijst met één regel heeft geen staaf.
 Toont een lijst voor de knop "Toon" maar één regel, dan heeft hij ook open geen staven.
-Een lijst met 16, 9 en 4 doelpunten heeft staven, een lijst met 100%, 98% en 92% speeltijd niet.
+Een lijst met 16, 9 en 4 doelpunten heeft staven, een lijst met 16, 15 en 14 niet.
 
 Het gaat om de rijen die bij het laden in beeld zijn, dus een kaart kan in het ene seizoen wel en in het andere geen staven hebben.
-`TopScorersTable` en `BarList` met `ranking` doen dit zelf.
+`TopScorersTable` en `BarList` met `ranking` doen dit zelf: geef het geheel mee met `whole`.
 Staven per seizoen en grafieken vallen er niet onder.
 
 <Canvas of={TopScorersTableStories.CloseNumbers} />

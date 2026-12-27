@@ -249,11 +249,17 @@
     --hf-colour-background-zebra: light-dark(var(--hf-colour-grey-50), var(--hf-colour-blue-950));
 
     /*
-     * The track behind a bar in a diagram (BarList). A step darker than the page in
-     * light, so it shows on the page and on a white card; in dark it is the colour of
-     * the page.
+     * The track behind a bar in a diagram (BarList). A see-through tint, like the track of a
+     * switch: black in light and white in dark, so it takes the colour of the card it lies on.
+     * It reaches 1,3:1 to 1,4:1 against the page and every surface (bar-list-css.test.ts). That
+     * is under 3:1 on purpose: the number stands as text beside the bar (see
+     * docs/toegankelijkheid.md). A browser without light-dark() or color-mix() gets a solid
+     * grey from the @supports block below.
      */
-    --hf-colour-background-bar-track: light-dark(var(--hf-colour-grey-100), var(--hf-colour-blue-950));
+    --hf-colour-background-bar-track: light-dark(
+      color-mix(in srgb, var(--hf-colour-black) 13%, transparent),
+      color-mix(in srgb, var(--hf-colour-white) 11%, transparent)
+    );
     --hf-colour-background-highlight: light-dark(var(--hf-colour-blue-100), var(--hf-colour-blue-800));
 
     /*
@@ -713,7 +719,7 @@
       --hf-colour-background-thumb: var(--hf-colour-white);
       --hf-colour-shadow-thumb: color-mix(in srgb, var(--hf-colour-grey-900) 22%, transparent);
       --hf-colour-background-zebra: var(--hf-colour-grey-50);
-      --hf-colour-background-bar-track: var(--hf-colour-grey-100);
+      --hf-colour-background-bar-track: var(--hf-colour-grey-200);
       --hf-colour-background-highlight: var(--hf-colour-blue-100);
       --hf-colour-background-stripe: color-mix(in srgb, var(--hf-colour-grey-300) 30%, transparent);
       --hf-colour-background-stripe-footer: color-mix(in srgb, var(--hf-colour-grey-300) 30%, transparent);

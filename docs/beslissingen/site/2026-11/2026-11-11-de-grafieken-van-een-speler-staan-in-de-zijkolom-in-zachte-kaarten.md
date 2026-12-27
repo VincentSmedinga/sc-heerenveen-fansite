@@ -14,3 +14,4 @@
 - **Alternatieven:** de grafieken in de hoofdkolom houden, op het witte vlak (de eerste keuze, #1085); een eigen token voor het spoor op een zacht vlak (de tint van het spoor van de schakelaar past al); de grafieken onderaan de zijkolom (de uitslagen staan dan ver van de cijfers per competitie).
 - **Later:** met weinig ruimte, zoals met tekst op 200% op een telefoon, staat de balk van `BarList` onder de naam en het getal (_Bij weinig ruimte staat de balk van `BarList` onder de naam en het getal_ in `designsysteem/`, 26 november 2026).
 - **Later:** na de uitslagen staat de kaart Hoe hij speelde (_De pagina van een speler toont hoe hij zijn wedstrijden speelde_, 4 december 2026).
+- **Later:** zie _Een spoor achter een balk is een tint die 1,3:1 haalt, geen 3:1_ in `designsysteem/` (27 december 2026, #2787): `--hf-card-track` is weg, en op een zacht vlak geldt dezelfde tint als op elke kaart.

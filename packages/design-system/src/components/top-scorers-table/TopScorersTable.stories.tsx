@@ -50,7 +50,7 @@ const meta = preview.meta({
           'Met `showMinutesPerGoal` staat naast de doelpunten het cijfer minuten per doelpunt, en zijn beide kolommen te sorteren: op doelpunten met het meeste eerst, zo begint de tabel, en op minuten met het minste eerst. Een speler zonder cijfer staat altijd onderaan. De plaats volgt de kolom die sorteert, met ⋮ bij een gedeelde plaats; zonder cijfer is er bij de minuten geen plaats. Zonder script zijn de koppen gewone tekst en staat de tabel op doelpunten.',
           'Een speler die alleen op zijn plaats staat, kan een rij hebben die opent: met `matches` krijgt de rij een pijl aan het einde. Onder de rij staan dan de wedstrijden waarin hij scoorde, als lijst met lijnen: eerst de korte wedstrijdregel, dan de dag met per doelpunt de minuut en de stand erna. Wat we niet weten, laat de regel weg. Een strafschop heeft "str.", met een legenda. Telt de lijst iets anders dan doelpunten, dan zegt `matchesNoun` wat, voor een wedstrijd waarvan we verder niets weten. In een zachte kaart heeft het opengeklapte vlak de kleur van een witte kaart. Zonder script is er geen pijl en blijft de tabel zoals hij was.',
           'Gaat een lijst over meer seizoenen, dan zegt de dag niet om welk toernooi het ging. Een wedstrijd kan daarom haar `competition` krijgen: die staat achter de dag. Met `matchesCaption` krijgt de lijst onder de rij een eigen naam voor een schermlezer, zoals voor de zeges die een speler besliste.',
-          'De balk is versiering die een schermlezer overslaat. Hij staat er alleen als het hoogste getal 6 of meer is en de laatste getoonde rij hoogstens driekwart daarvan (zie de pagina Gegevens tonen), en op een te smalle plek verdwijnt hij. Zonder doelpunten geeft de pagina geen tabel maar een zin in de kaart.',
+          'De balk is versiering die een schermlezer overslaat. Hij staat er alleen als het hoogste getal 6 of meer is en de laatste getoonde rij hoogstens driekwart daarvan (zie de pagina Gegevens tonen). Is een volle balk een bekend geheel (`whole`), dan staat hij er altijd. En op een te smalle plek verdwijnt hij. Zonder doelpunten geeft de pagina geen tabel maar een zin in de kaart.',
           'Hij is gebouwd uit `PlaceCell`, `PlayerName` en `Bar`, met de kolommen uit `tableColumns`, in een `Card` onder een kop van niveau 2.',
         ].join('\n'),
       },
@@ -334,18 +334,16 @@ export const CloseNumbers = meta.story({
   },
   render: () => (
     <div style={{ maxInlineSize: '32rem' }}>
-      <Card aria-labelledby="minuten-kop">
-        <Heading id="minuten-kop" level={2}>
-          Minuten
+      <Card aria-labelledby="dichtbij-kop">
+        <Heading id="dichtbij-kop" level={2}>
+          Doelpuntenmakers
         </Heading>
         <TopScorersTable
-          caption="Spelers met de meeste speeltijd bij sc Heerenveen"
-          figure={tableColumns.playingTimeShare}
-          rows={[1800, 1764, 1710, 1683, 1656].map((goals, index) => ({
+          caption="De doelpuntenmakers van sc Heerenveen"
+          rows={[16, 15, 14, 13, 13].map((goals, index) => ({
             goals,
             players: [rows[index]!.players[0]],
             position: index + 1,
-            text: `${Math.round(goals / 18)}%`,
           }))}
         />
       </Card>

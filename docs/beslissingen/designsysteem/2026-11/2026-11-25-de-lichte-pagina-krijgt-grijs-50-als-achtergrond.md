@@ -7,3 +7,4 @@
 - **Waarom:** de pagina oogt lichter en frisser, en kaarten houden toch hun vorm.
   Een baan in de kleur van de pagina is op een witte kaart bijna niet te zien.
 - **Alternatieven:** grijs-100 houden; een witte pagina (witte kaarten verliezen dan hun vorm); grijs-100 rechtstreeks in `bar-list.css` zetten, wat het donkere thema niet volgt.
+- **Later:** zie _Een spoor achter een balk is een tint die 1,3:1 haalt, geen 3:1_ (27 december 2026, #2787): het spoor is geen grijs-100 en geen paginakleur meer; het eigen token blijft.

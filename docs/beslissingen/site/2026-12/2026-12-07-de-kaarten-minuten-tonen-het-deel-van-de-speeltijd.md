@@ -17,3 +17,4 @@
 - **Alternatieven:** het percentage met een eenheid in `BarList` (`unit="%"`; dan wordt 50 "50%" en niet "50,0%"); de minuten met het percentage erachter (een smalle kaart heeft daar geen ruimte voor); hele percentages (bij een paar wedstrijden zeggen ze te weinig).
 - **Later:** zie _Een ranglijst heeft alleen staven als de getallen echt verschillen_ (26 december 2026, #2650) in `designsysteem/`: een staaf staat er alleen nog als het hoogste getal 6 of meer is en het laatste getoonde hoogstens driekwart daarvan.
 - **Later:** zie _Een spoor van "Wedstrijden per seizoen" is het seizoen van de club_ in `site/` (27 december 2026, #2784): de staaf is zo lang als het deel van de speeltijd.
+- **Later:** zie _Een ranglijst met een vast geheel heeft altijd staven_ in `designsysteem/` (27 december 2026, #2787): de kaarten Minuten hebben altijd staven.

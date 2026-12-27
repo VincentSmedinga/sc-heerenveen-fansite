@@ -2,34 +2,69 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { contrast, fallback, role, scale } from '../../tokens/colourRoles'
+import { contrast, fallback, mixOn, role, scale } from '../../tokens/colourRoles'
 
 // jsdom doesn't apply rules in a cascade layer, so the test reads the files' text, without the
 // comments.
 const read = (file: string) => readFileSync(join(import.meta.dirname, '..', file), 'utf8').replace(/\/\*.*?\*\//gs, '')
 
 describe('the track of a bar list', () => {
-  it('is the colour of a bar track, or the track of the card it is on', () => {
-    expect(read('bar-list/bar-list.css')).toContain(
-      'background-color: var(--hf-card-track, var(--hf-colour-background-bar-track));',
+  const css = read('bar-list/bar-list.css')
+  const tokens = read('../tokens/colour.css')
+  // The token is a tint: black in light and white in dark, at a strength of its own each.
+  const tint = tokens.match(
+    /--hf-colour-background-bar-track: light-dark\(\s*color-mix\(in srgb, var\(--hf-colour-black\) (\d+)%, transparent\),\s*color-mix\(in srgb, var\(--hf-colour-white\) (\d+)%, transparent\)\s*\);/,
+  )
+  const [, light = '0', dark = '0'] = tint ?? []
+  const strength = { dark: Number(dark) / 100, light: Number(light) / 100 }
+  const ink = { dark: scale('white'), light: scale('black') }
+
+  it('is one token on every card, which no card replaces', () => {
+    expect(css.match(/background-color: var\(--hf-colour-background-bar-track\);/g)).toHaveLength(3)
+    expect(read('card/card.css')).not.toContain('--hf-card-track')
+    expect(css).not.toContain('--hf-card-track')
+  })
+
+  it.each(['light', 'dark'] as const)('holds 1,3:1 to 1,4:1 on the page and on every card in %s', (theme) => {
+    for (const surface of ['page', 'surface', 'surface-soft', 'surface-strong', 'surface-warm']) {
+      const behind = role(`background-${surface}`)[theme]
+      const ratio = contrast(mixOn(ink[theme], behind, strength[theme]), behind)
+
+      expect(ratio, surface).toBeGreaterThanOrEqual(1.3)
+      expect(ratio, surface).toBeLessThanOrEqual(1.4)
+    }
+  })
+
+  it.each(['light', 'dark'] as const)('keeps the green of the fill at 3:1 against the card in %s', (theme) => {
+    for (const surface of ['page', 'surface', 'surface-soft', 'surface-strong', 'surface-warm']) {
+      const behind = role(`background-${surface}`)[theme]
+      const track = mixOn(ink[theme], behind, strength[theme])
+      // The fill is the green of a count at 70% over its track (see chart.css).
+      const green = mixOn(role('outcome-win')[theme], behind, 1)
+      const fill = green.map((value, at) => value * 0.7 + (track[at] ?? 0) * 0.3)
+
+      expect(contrast(fill, behind), surface).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  it('is a solid grey in a browser without light-dark()', () => {
+    expect(fallback('background-bar-track')).toBe(scale('grey-200'))
+  })
+})
+
+describe('the total after a number', () => {
+  const css = read('bar-list/bar-list.css')
+
+  it('is the secondary text colour, but the colour of the band on a marked row', () => {
+    expect(css).toMatch(
+      /\.hf-bar-list-row:not\(\.hf-bar-list-highlight\) \.hf-bar-list-total \{\s*color: var\(--hf-colour-text-secondary\);/,
     )
   })
 
-  it('stays grey-100 in light, a step darker than the page, so it shows on a white card too', () => {
-    expect(role('background-bar-track').light).toBe(scale('grey-100'))
-    expect(fallback('background-bar-track')).toBe(scale('grey-100'))
-    expect(role('background-page').light).toBe(scale('grey-50'))
-    expect(fallback('background-page')).toBe(scale('grey-50'))
-  })
-
-  it('stays the colour of the page in dark', () => {
-    expect(role('background-bar-track').dark).toBe(role('background-page').dark)
-  })
-
-  it('is the tint of the track of a switch on a soft card, so it shows against the blue', () => {
-    const soft = read('card/card.css').match(/\.hf-card-soft \{[^}]*\}/s)?.[0] ?? ''
-
-    expect(soft).toContain('--hf-card-track: var(--hf-colour-background-track);')
+  it.each(['light', 'dark'] as const)('reads at 4,5:1 on a white and on a soft card in %s', (theme) => {
+    for (const surface of ['background-surface', 'background-surface-soft']) {
+      expect(contrast(role('text-secondary')[theme], role(surface)[theme])).toBeGreaterThanOrEqual(4.5)
+    }
   })
 })
 
