@@ -166,6 +166,35 @@ export const ShortInNarrowCard = meta.story({
   ),
 })
 
+export const LongInNarrowCard = meta.story({
+  name: 'Lange getallen in een smalle kaart',
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+
+    for (const number of canvasElement.querySelectorAll<HTMLElement>('.hf-key-figure-number')) {
+      const text = document.createRange()
+      text.selectNodeContents(number)
+      const [line, ...more] = text.getClientRects()
+
+      // One line, inside the card.
+      await expect(more).toHaveLength(0)
+      await expect(line?.width ?? 0).toBeLessThanOrEqual(number.getBoundingClientRect().width + 0.5)
+    }
+  },
+  render: () => (
+    <div style={{ maxInlineSize: '16rem' }}>
+      <KeyFigures
+        figures={[
+          { figure: '1.000–999', label: 'doelpunten', note: 'voor en tegen' },
+          { figure: '15–10–14', label: 'gewonnen, gelijk, verloren', note: 'in alle competities' },
+          { figure: '1.892', label: 'doelpunten', note: 'in alle competities' },
+          { figure: '+1.000', label: 'doelsaldo', note: 'in alle competities' },
+        ]}
+      />
+    </div>
+  ),
+})
+
 export const FiguresWithWords = meta.story({
   name: 'Een getal dat zegt wat we kennen, in smalle kaarten',
   play: async ({ canvasElement }) => {

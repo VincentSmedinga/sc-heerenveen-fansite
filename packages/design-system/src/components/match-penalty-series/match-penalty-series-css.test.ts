@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest'
 const css = readFileSync(join(import.meta.dirname, 'match-penalty-series.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
 
 describe('match-penalty-series.css', () => {
-  it('writes the total in the font of the headings', () => {
-    expect(css).toMatch(/\.hf-match-penalty-total \{[^}]*font-family: var\(--hf-font-family-display\)/su)
+  it('writes the total in the font of the text', () => {
+    expect(css).toMatch(/\.hf-match-penalty-total \{[^}]*font-family: var\(--hf-font-family-text\)/su)
   })
 
   it('lets the kicks wrap and the words of a cell break, and leaves scrolling to TableScroll', () => {

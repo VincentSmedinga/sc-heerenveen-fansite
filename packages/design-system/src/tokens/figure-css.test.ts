@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -58,6 +58,36 @@ describe('the large figures', () => {
     expect(valueOf(file, '.hf-prediction-list-guess-large .hf-prediction-list-part:first-child', 'font-weight')).toBe(
       token('figure-font-weight'),
     )
+  })
+})
+
+describe('the font of the large figures', () => {
+  it.each([
+    ['key-figures/key-figures.css', '.hf-key-figure-number'],
+    ['match-header/match-header.css', '.hf-match-header-result'],
+    ['match-header/match-header.css', '.hf-match-header-goals'],
+    ['match-penalty-series/match-penalty-series.css', '.hf-match-penalty-total'],
+    ['own-points-card/own-points-card.css', '.hf-own-points-main'],
+    ['own-points-card/own-points-card.css', '.hf-own-points-other'],
+    ['question-card/question-card.css', '.hf-question-figure'],
+    ['record-list/record-list.css', '.hf-record-list-number'],
+  ])('sets %s %s in the font of the text, not stretched', (file, selector) => {
+    expect(valueOf(`components/${file}`, selector, 'font-family')).toBe(token('font-family-text'))
+    expect(valueOf(`components/${file}`, selector, 'font-stretch') ?? 'normal').toBe('normal')
+  })
+
+  it('keeps the font of the headings for headings, labels and the wordmark', () => {
+    const files = readdirSync(join(src, 'components'), { encoding: 'utf8', recursive: true })
+      .filter((file) => file.endsWith('.css'))
+      .filter((file) => read(`components/${file}`).includes('font-family-display'))
+
+    expect(files.toSorted()).toEqual([
+      'heading/heading.css',
+      'logo/logo.css',
+      'own-points-card/own-points-card.css',
+      'page/shortcuts.css',
+      'winner/winner.css',
+    ])
   })
 })
 

@@ -153,8 +153,8 @@ export const FontSpecimens = () => (
         Atkinson Hyperlegible Next
       </h3>
       <p>
-        Voor nieuwskoppen, tekst en meta. Variabel in gewicht (200–800), met cursief. Elke letter heeft een eigen vorm,
-        dus Il1 en O0 zijn niet te verwarren.
+        Voor nieuwskoppen, tekst, meta en alle grote cijfers. Variabel in gewicht (200–800), met cursief. Elke letter
+        heeft een eigen vorm, dus Il1 en O0 zijn niet te verwarren.
       </p>
       {atkinsonWeights.map((weight) => (
         <p key={weight} style={{ ...text, fontSize: '1.375rem', fontWeight: weight }}>

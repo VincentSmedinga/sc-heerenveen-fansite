@@ -35,20 +35,20 @@ export type KeyFiguresProps = Omit<ComponentPropsWithoutRef<'ul'>, 'children'> &
 }
 
 /*
- * The width of the characters a short figure is made of, in hundredths of an em of the display
- * font at the weight and stretch of a key figure, rounded up. The digits are tabular, so they
+ * The width of the characters a short figure is made of, in hundredths of an em of the text
+ * font at the weight of a key figure, rounded up. The digits are tabular, so they
  * are all as wide. A character that is not in the list counts as a whole em.
  */
 const characterWidths: Readonly<Record<string, number>> = {
-  '%': 88,
-  '+': 62,
-  ',': 34,
-  '-': 50,
-  '–': 58,
-  '.': 35,
-  '−': 62,
-  '½': 89,
-  e: 52,
+  '%': 97,
+  '+': 60,
+  ',': 28,
+  '-': 38,
+  '–': 51,
+  '.': 28,
+  '−': 60,
+  '½': 86,
+  e: 57,
 }
 
 /* A figure that says how much we know of the whole, such as `16 van de 104` or `19 van 19`. */

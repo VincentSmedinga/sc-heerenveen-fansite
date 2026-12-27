@@ -64,12 +64,12 @@ describe('KeyFigures', () => {
 
     const numbers = [...container.querySelectorAll<HTMLElement>('.hf-key-figure-number')]
 
-    // In em: a digit is 0.64, the dash 0.58, the plus 0.62 and the comma 0.34.
+    // In em: a digit is 0.64, the dash 0.51, the plus 0.6 and the comma 0.28.
     expect(numbers.map((number) => number.style.getPropertyValue('--hf-key-figure-width'))).toEqual([
       '1.92',
-      '2.5',
-      '2.54',
-      '2.26',
+      '2.43',
+      '2.52',
+      '2.2',
     ])
     expect(numbers.every((number) => number.classList.contains('hf-key-figure-number-short'))).toBe(true)
   })

@@ -37,11 +37,10 @@
     hyphens: manual;
   }
 
-  /* The total is a large figure in the font of the headings. */
+  /* The total is a large figure, in the font of the text as every large figure. */
   .hf-match-penalty-total {
-    font-family: var(--hf-font-family-display);
+    font-family: var(--hf-font-family-text);
     font-size: var(--hf-figure-large-font-size);
-    font-stretch: var(--hf-heading-2-font-stretch);
     font-variant-numeric: tabular-nums;
     font-weight: var(--hf-figure-font-weight);
     line-height: var(--hf-heading-2-line-height);
