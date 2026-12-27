@@ -191,7 +191,7 @@ It takes its rules from this file on `main`, next to the three checklists; which
   - **Task:** all other work, which they don't notice: tooling, CI, hosting, performance, tests, refactoring, documentation, research and decisions.
 
   Set it when you create the issue (`gh issue create`, then `gh api -X PATCH repos/VincentSmedinga/sc-heerenveen-fansite/issues/<number> -f type=Task`).
-  An issue from a form has no `gebied: …` label yet: the Coordinator adds it, and checks the type, when it starts.
+  An issue from the form for a fault or an idea has no `gebied: …` label yet: the Coordinator adds it, and checks the type, when it starts.
   This lists the open issues without one:
 
   ```sh
