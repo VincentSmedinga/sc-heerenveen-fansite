@@ -397,6 +397,10 @@ const expectRowsCloserThanLines = async (part: Element) => {
 
   if (within.length > 0) {
     await expect(Math.max(...within)).toBeLessThan(Math.min(...between))
+    // No more than 0.75 rem between two rows of a line.
+    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+
+    await expect(Math.max(...within)).toBeLessThanOrEqual(0.75 * rem + 1)
   }
 }
 

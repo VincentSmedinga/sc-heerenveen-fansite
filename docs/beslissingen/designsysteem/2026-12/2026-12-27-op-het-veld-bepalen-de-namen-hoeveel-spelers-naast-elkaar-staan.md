@@ -7,9 +7,9 @@
     Er zijn geen vaste regels van twee meer.
   - Alleen een woord dat breder is dan het veld breekt, met een koppelteken waar de browser dat kan.
   - Tussen twee linies is meer ruimte dan tussen twee regels van één linie.
+    Op een veld onder 12 rem, of onder 15 rem met vijf of meer spelers in een linie, staat daar ook een korte streep.
     De regels van één linie staan dicht op elkaar.
     De hoogte die het veld een linie geeft, geldt voor de linie als geheel en niet voor elke regel.
-    Op een veld onder 12 rem, of onder 15 rem met vijf of meer spelers in een linie, staat daar ook een korte streep.
   - Op een veld van een seizoen onder 12 rem is een rondje 2,5 rem, met een dunnere ring.
     Het getal houdt zijn grootte.
   - "Heerenveen" boven het veld en de woorden van de uitleg van een seizoen gaan onder hun teken als ze er niet naast passen.
