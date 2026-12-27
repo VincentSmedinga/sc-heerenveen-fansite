@@ -741,6 +741,7 @@
        * verlopen, which scrolls and keeps its words whole (#2721). Nor in a block of less than
        * 14em, such as a phone with large text: there a word stays whole and the table scrolls
        * (see "large text" further down, #2754).
+       * Nor in the figures of the players, whose names stay whole (player-figures.css, #2794).
        */
       @container hf-table (inline-size >= 14em) {
         .hf-data-table-more[data-ready]:not([data-open], .hf-card-share-copy *):has(
@@ -756,7 +757,7 @@
         .hf-data-table-more[data-ready]:not([data-open], .hf-card-share-copy *):has(
             th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest)
           )
-          .hf-bar-table
+          .hf-bar-table:not(.hf-player-figures *)
           :is(tbody th, thead th:first-child) {
           max-inline-size: none;
           overflow-wrap: anywhere;
