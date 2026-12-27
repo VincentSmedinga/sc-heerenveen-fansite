@@ -941,7 +941,7 @@ Kunnen de verslagen niet gelezen worden, dan staat de pagina zonder de vier kaar
 Het derde kerngetal is dan "doelpunten met een assist", met de dekking in de noot (`playerGoalsKeyFigures` met `reports`), alleen als een verslag een assist heeft; anders blijft het "strafschoppen benut".
 Op Invallers die scoorden heeft elke speler een eigen rij, ook op een gedeelde plaats, die opent met de wedstrijden waarin de speler als invaller scoorde (`substituteMatches` van `readPlayerReportStats` en `substituteMatchesOf` in `src/scorer-matches.ts`, #2098).
 Zo werkt ook Assists (#2722): elke speler heeft een eigen rij, die opent met de wedstrijden waarin de speler een assist gaf (`assistMatches` en `assistMatchesOf`).
-De zin boven die tabel zet de doelpunten van de invallers tegenover al onze doelpunten uit dezelfde verslagen.
+De zin boven de tabel van Invallers die scoorden zet de doelpunten van de invallers tegenover al onze doelpunten uit dezelfde verslagen.
 Negentig minuten telt de wedstrijden waarin een speler in de basis stond, niet werd gewisseld en geen rode of geel-rode kaart kreeg (`wholeMatches` van `readPlayerReportStats`); Starters en Finishers tellen de kolommen gewisseld en ingevallen van Speeltijd per speler.
 De tabel Speeltijd per speler heeft de kolommen minuten, basis, gewisseld, ingevallen, doelpunten, assists, geel en rood, in die volgorde.
 Ze lezen alleen de verslagen (`getSeasonReportFigures` in `src/season-report-figures.ts`, vijf minuten bewaard per seizoen en keuze, met `readPlayerReportStats` van `@fansite/db/match-reports`), volgen de schakelaar, en zeggen onder de kaart van hoeveel gespeelde wedstrijden ze geen verslag met onze elf basisspelers hebben, met "Bron: eigen administratie".
