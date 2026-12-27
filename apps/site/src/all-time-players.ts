@@ -166,8 +166,7 @@ export type CountPlace = {
   times: number
 }
 
-/* * One player who scored twice or more in one match: who, how many goals, and in which match.
-/* */
+/** A player who scored twice or more in one match: who, how many goals, and in which match. */
 export type MultipleGoals = {
   goals: number
   id: string

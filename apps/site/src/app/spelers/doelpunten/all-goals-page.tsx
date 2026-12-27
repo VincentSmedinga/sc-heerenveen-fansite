@@ -172,7 +172,14 @@ const readAllPlayerGoalsPage = cache(async (chosen: CompetitionChoice | undefine
     pageCard(
       multipleGoalsCard.id,
       multipleGoalsCard.name,
-      MultipleGoalsCard({ allSeasons: true, competition, list: multipleGoals.list, matches, reportHrefs }),
+      MultipleGoalsCard({
+        allSeasons: true,
+        competition,
+        coverage: goals,
+        list: multipleGoals.list,
+        matches,
+        reportHrefs,
+      }),
     ),
     pageCard(
       penaltyTakersCard.id,

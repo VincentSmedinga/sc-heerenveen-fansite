@@ -243,6 +243,7 @@ const readPlayerGoalsPage = cache(
         multipleGoalsCard.name,
         MultipleGoalsCard({
           competition,
+          coverage: goals,
           list: multipleGoals,
           matches: data.matches,
           reportHrefs,

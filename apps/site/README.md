@@ -1022,6 +1022,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   De grootste aantallen staan bovenaan, daarna de nieuwste.
   De lijst is geknipt als de andere top vijf (`cutTopPlaces`), met een zin zoals "Nog 12 keer 3 doelpunten" over de groep die niet past.
   Bij een seizoen toont een knop de rest (`ShowAll`), bij alle seizoenen linkt de kaart naar de lijstpagina.
+  Een regel zegt van hoeveel wedstrijden we de doelpunten kennen (`DataLine`).
   Zonder zo'n wedstrijd is er geen kaart.
 - **De kaart Strafschopnemers** (`#strafschopnemers`, `PenaltyTakersCard`, #2703) staat eronder, met de ranglijst van de spelers die een strafschop benutten (`penaltiesOf`), de zin met het aandeel en de regel over de gegevens.
   Bij een seizoen toont een knop de rest, bij alle seizoenen linkt de kaart bij meer dan vijf spelers naar de lijstpagina.

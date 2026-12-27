@@ -32,12 +32,30 @@ const text = (html: string) => html.replaceAll(/<[^>]*>/g, '')
 
 const card = (list: MultipleGoals[], props: Partial<Parameters<typeof MultipleGoalsCard>[0]> = {}) =>
   renderToStaticMarkup(
-    <MultipleGoalsCard competition="all" list={list} matches={[]} reportHrefs={new Map()} {...props} />,
+    <MultipleGoalsCard
+      competition="all"
+      coverage={{ known: 10, played: 10 }}
+      list={list}
+      matches={[]}
+      reportHrefs={new Map()}
+      {...props}
+    />,
   )
 
 describe('MultipleGoalsCard', () => {
   it('is not there without a time', () => {
     expect(card([])).toBe('')
+  })
+
+  it('says for how many matches we know the goals, in all seasons and in a season', () => {
+    const coverage = { known: 3, played: 10 }
+
+    for (const allSeasons of [true, false]) {
+      expect(text(card(times(2, 2), { allSeasons, coverage }))).toContain(
+        'Van 7 van de 10 wedstrijden kennen we de doelpunten niet.',
+      )
+      expect(text(card(times(2, 2), { allSeasons }))).not.toContain('kennen we de doelpunten niet')
+    }
   })
 
   it('has the number, the player and the match on each line, and a sentence for the group left out', () => {

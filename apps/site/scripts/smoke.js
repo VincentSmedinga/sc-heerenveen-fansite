@@ -1958,11 +1958,11 @@ await withEmptyDatabase((database) =>
     // The theme page Doelpunten of Spelers (#1886). The heading is the only h1, and the bar "Op
     // deze pagina" comes from five cards. The columns are as wide as each other (#2311). The
     // made-up season has a match report, so the left column has Doelpuntenmakers and Assists,
-    // white, and the right one Matchwinnaars, Records, Hattricks, Strafschoppen, Invallers die
-    // scoorden, soft, all with an anchor; the old anchor `topscorers`
-    // is not on this new page. Betrokken bij doelpunten and the minutes per goal need more
-    // reports than the made-up season has. The four key figures count the goals of the players,
-    // and the route behind the season picker keeps the choice of competition.
+    // white, and the right one Matchwinnaars, Records van spelers, Meerdere doelpunten,
+    // Strafschopnemers, Invallers die scoorden, soft, all with an anchor; the old anchor
+    // `topscorers` is not on this new page. Betrokken bij doelpunten and the minutes per goal
+    // need more reports than the made-up season has. The four key figures count the goals of
+    // the players, and the route behind the season picker keeps the choice of competition.
     const keyFiguresOf = (html) =>
       [...(/<ul aria-label="Kerngetallen".*?<\/ul>/s.exec(html)?.[0] ?? '').matchAll(/<li[^>]*>(.*?)<\/li>/gs)].map(
         ([, item]) =>

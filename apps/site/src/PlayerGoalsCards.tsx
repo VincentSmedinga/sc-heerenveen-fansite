@@ -62,6 +62,7 @@ export const penaltyTakersCard = { id: 'strafschopnemers', name: 'Strafschopneme
 export function MultipleGoalsCard({
   allSeasons = false,
   competition,
+  coverage,
   list,
   matches,
   reportHrefs,
@@ -70,6 +71,8 @@ export function MultipleGoalsCard({
 }: {
   allSeasons?: boolean
   competition: CompetitionChoice
+  /** For how many of the played matches we know the goals. */
+  coverage: Pick<PlayerGoals, 'known' | 'played'>
   /** Every time, in order (see `multipleGoalsOf`). */
   list: readonly MultipleGoals[]
   matches: readonly Pick<PublicMatch, 'dataSource'>[]
@@ -89,6 +92,7 @@ export function MultipleGoalsCard({
     </FigureList>
   )
   const times = `${formatNumber(list.length)} keer meerdere doelpunten`
+  const missing = <DataLine missing={[missingData(coverage.known, coverage.played, 'de doelpunten')]} />
 
   return (
     <Card aria-labelledby={multipleGoalsCard.id} shareable={imageCredit(true, seasonOnImage, matches)} surface="soft">
@@ -99,20 +103,24 @@ export function MultipleGoalsCard({
         <>
           {shown.length === 0 ? null : lines(shown)}
           {rest === undefined ? null : <Text>{rest}</Text>}
+          {missing}
           <ListLink competition={competition} path={allMultipleGoalsPath}>
             {list.length === 1 ? 'De keer met meerdere doelpunten' : `Alle ${times}`}
           </ListLink>
         </>
       ) : (
-        <ShowAll
-          closedNote={rest}
-          lessLabel="Toon minder keer meerdere doelpunten"
-          moreLabel={`Toon alle ${times}${season === undefined ? '' : ` in ${season}`}`}
-          shown={shown.length}
-          total={list.length}
-        >
-          {lines(list)}
-        </ShowAll>
+        <>
+          <ShowAll
+            closedNote={rest}
+            lessLabel="Toon minder keer meerdere doelpunten"
+            moreLabel={`Toon alle ${times}${season === undefined ? '' : ` in ${season}`}`}
+            shown={shown.length}
+            total={list.length}
+          >
+            {lines(list)}
+          </ShowAll>
+          {missing}
+        </>
       )}
     </Card>
   )

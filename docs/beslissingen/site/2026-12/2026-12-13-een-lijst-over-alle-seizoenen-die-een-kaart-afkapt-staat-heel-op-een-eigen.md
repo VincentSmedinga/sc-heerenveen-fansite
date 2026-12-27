@@ -31,3 +31,4 @@
   De rest van dit besluit blijft.
 - **Later:** zie _De kaart Doelpuntenmakers tegen een club houdt haar top 5 en linkt naar een pagina met alle spelers_ (17 december 2026, #727): de kaart van een club die haar lijst afkapt, heeft er ook een eigen pagina, per club en niet over alle seizoenen van een themapagina.
 - **Later:** zie _Strafschoppennemers, doelpunten per land en meeste seizoenen hebben een pagina met de hele lijst_ (26 december 2026, #2646).
+- **Later:** zie _Meerdere doelpunten en Strafschopnemers zijn twee kaarten_ (27 december 2026, `2026-12-27-meerdere-doelpunten-en-strafschopnemers-zijn-twee-kaarten.md`).

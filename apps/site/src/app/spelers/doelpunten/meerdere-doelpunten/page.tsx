@@ -1,14 +1,6 @@
 import type { Metadata } from 'next'
 
-import {
-  DataTable,
-  Heading,
-  PlayerName,
-  ShortMatch,
-  type TableColumn,
-  Text,
-  TopScorersTable,
-} from '@fansite/design-system'
+import { DataTable, Heading, PlayerName, ShortMatch, tableColumns, Text, TopScorersTable } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
@@ -37,9 +29,6 @@ import { errorMetadata } from '#src/theme-data'
 export const dynamic = 'force-dynamic'
 
 const title = 'Meerdere doelpunten sinds 1990/91'
-
-/** The column of the table per player: how often. */
-const timesColumn = { icon: 'doubles', name: 'keer' } as const satisfies TableColumn
 
 /**
  * What the page reads, or undefined when it can't be read (the error is logged): a page that
@@ -135,7 +124,7 @@ export default async function AllMultipleGoalsPage({ searchParams }: { searchPar
           <Heading level={2}>Per speler</Heading>
           <TopScorersTable
             caption={`Hoe vaak elke speler twee of meer doelpunten maakte voor sc Heerenveen sinds ${since}, in ${words}`}
-            figure={timesColumn}
+            figure={tableColumns.multipleGoals}
             rows={countRows(all)}
           />
           <DataLine missing={[missingData(known, played, 'de doelpunten')]} />
