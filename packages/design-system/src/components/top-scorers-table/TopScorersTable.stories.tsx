@@ -901,6 +901,24 @@ const assistMatches = [
   },
 ].map((match, index) => ({ ...match, href: `#wedstrijd-${index + 1}`, id: index + 1 }))
 
+const assistRows: TopScorersTableRow[] = [
+  {
+    goals: 3,
+    players: [
+      {
+        givenName: 'Wouter',
+        id: 1,
+        matches: assistMatches,
+        matchesCaption: 'De wedstrijden waarin Wouter Proefman een assist gaf',
+        matchesEvent: 'assist',
+        matchesNoun: 'assists',
+        surname: 'Proefman',
+      },
+    ],
+    position: 1,
+  },
+]
+
 export const WithAssistMatches = meta.story({
   name: 'Met de wedstrijden waarin een speler een assist gaf',
   play: async ({ canvas, canvasElement }) => {
@@ -914,21 +932,14 @@ export const WithAssistMatches = meta.story({
     await expectListInPlace(canvasElement, assistMatches.length)
     await expectWholeParts(canvasElement)
   },
-  render: render('18rem', [
-    {
-      goals: 3,
-      players: [
-        {
-          givenName: 'Wouter',
-          id: 1,
-          matches: assistMatches,
-          matchesCaption: 'De wedstrijden waarin Wouter Proefman een assist gaf',
-          matchesEvent: 'assist',
-          matchesNoun: 'assists',
-          surname: 'Proefman',
-        },
-      ],
-      position: 1,
-    },
-  ]),
+  render: () => (
+    <div style={{ maxInlineSize: '18rem' }}>
+      <Card aria-labelledby="assists-kop">
+        <Heading id="assists-kop" level={2}>
+          Assists
+        </Heading>
+        <TopScorersTable caption="De spelers met de meeste assists" figure={tableColumns.assists} rows={assistRows} />
+      </Card>
+    </div>
+  ),
 })
