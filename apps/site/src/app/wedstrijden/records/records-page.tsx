@@ -6,6 +6,7 @@ import { AllSeasonsExtremesCard } from '#src/AllSeasonsCards'
 import { type CompetitionChoice, competitionParam, parseCompetition } from '#src/competition'
 import { CompetitionSwitch } from '#src/CompetitionSwitch'
 import { reasonOf } from '#src/errors'
+import { leagueGapsOf } from '#src/league-gaps'
 import { sourceOf } from '#src/match-sources'
 import {
   type AllMatch,
@@ -33,7 +34,7 @@ import { RecordStreaksCard } from '#src/RecordStreaksCard'
 import { getMatchPages } from '#src/report-data'
 import { recordsPath, type SearchParams } from '#src/season-page'
 import { ServerError } from '#src/ServerError'
-import { loadAllSeasons, themeAllSeasonsMetadata } from '#src/theme-data'
+import { loadAllSeasons, readFinalPlaces, themeAllSeasonsMetadata } from '#src/theme-data'
 import { ThemeNotice, ThemePage } from '#src/ThemePage'
 
 /** The title, description and canonical address of Records. */
@@ -82,7 +83,8 @@ const readRecordsPage = cache(async (chosen: CompetitionChoice | undefined): Pro
   const since = seasons.at(-1) ?? '1990/91'
   // The matches of the card Uitschieters link to their pages, where there are any.
   const { biggestLoss, biggestWin, mostGoals } = extremesOf(matches, competition)
-  const [extremePages, streaks, milestones] = await Promise.all([
+  const [places, extremePages, streaks, milestones] = await Promise.all([
+    readFinalPlaces(recordsPath),
     getMatchPages([biggestWin, biggestLoss, mostGoals].filter((match) => match !== undefined)),
     readStreaks(matches, competition, since, now),
     readMilestones(matches),
@@ -91,7 +93,13 @@ const readRecordsPage = cache(async (chosen: CompetitionChoice | undefined): Pro
     pageCard(
       extremesCard.id,
       extremesCard.name,
-      AllSeasonsExtremesCard({ competition, matches, pages: extremePages, since }),
+      AllSeasonsExtremesCard({
+        competition,
+        gaps: leagueGapsOf(places, matches, competition),
+        matches,
+        pages: extremePages,
+        since,
+      }),
     ),
     pageCard(recordStreaksCard.id, recordStreaksCard.name, streaks),
   )

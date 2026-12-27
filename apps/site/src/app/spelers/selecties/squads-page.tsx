@@ -26,7 +26,7 @@ import { OpponentsCredit } from '#src/OpponentViews'
 import { playerGoalsPath, playersPath, playerSquadsPath } from '#src/season-page'
 import { subjectSeasonHref } from '#src/season-subject'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
-import { squadAgeOf } from '#src/squad-age'
+import { incompleteSquadsSentence, squadAgeOf } from '#src/squad-age'
 import { SquadAgeCard } from '#src/SquadAgeCard'
 import { playerSquadsKeyFigures } from '#src/statistics-key-figures'
 import { ThemeNotice, ThemePage } from '#src/ThemePage'
@@ -140,6 +140,7 @@ export async function PlayerSquadsPage() {
 
   const clubTopScorers = clubTopScorersOf(matches, 'all')
   const squadSeasons = squadSeasonsOf(personSeasons, squadPeople)
+  const squadAge = squadAgeOf(squadRows, births, completeness)
   const cards = [
     clubTopScorers.length > 0 && (
       <ClubTopScorersCard
@@ -152,19 +153,17 @@ export async function PlayerSquadsPage() {
       />
     ),
     (squadSeasons.rows.length > 0 || squadSeasons.left.count > 0) && (
-      <SquadSeasonsCard key="meeste-seizoenen-in-de-selectie" {...squadSeasons} />
+      <SquadSeasonsCard
+        incomplete={incompleteSquadsSentence(squadAge.seasons)}
+        key="meeste-seizoenen-in-de-selectie"
+        {...squadSeasons}
+      />
     ),
   ].filter((card) => card !== false)
   const [first, second] = cards
   // A player is in a squad, so the card Leeftijd van de selectie is always there.
   const squadSeasonHref = subjectSeasonHref({ current: seasonOf(new Date()), path: playersPath, seasons })
-  const age = (
-    <SquadAgeCard
-      age={squadAgeOf(squadRows, births, completeness)}
-      key="leeftijd-van-de-selectie"
-      seasonHref={squadSeasonHref}
-    />
-  )
+  const age = <SquadAgeCard age={squadAge} key="leeftijd-van-de-selectie" seasonHref={squadSeasonHref} />
 
   return (
     <ThemePage

@@ -163,3 +163,43 @@ describe('GoalsPerCountryCard', () => {
     expect(html).toContain('We kennen nog geen doelpunten per land van de KNVB Beker en de Johan Cruijff Schaal.')
   })
 })
+
+describe('the matches without known scorers under Per linie and Doelpunten per land', () => {
+  const groups: GoalGroups = { counted: 4, groups: [{ goals: 4, key: 'aanvaller', name: 'Aanvallers' }], total: 4 }
+  const countries: GoalGroups = { counted: 4, groups: [{ goals: 4, key: 'NL', name: 'Nederland' }], total: 4 }
+  const missing = 'Van 88 van de 1.439 wedstrijden kennen we de doelpuntenmakers niet.'
+  const cards = (known: number) => {
+    const coverage = { known, played: 1439 }
+
+    return [
+      render(<GoalsPerLineCard competition="all" competitions={['Eredivisie']} coverage={coverage} groups={groups} />),
+      render(
+        <GoalsPerCountryCard competition="all" competitions={['Eredivisie']} coverage={coverage} groups={countries} />,
+      ),
+    ]
+  }
+
+  it('are a sentence under both cards, and nothing when we know them all', () => {
+    for (const html of cards(1351)) {
+      expect(html).toContain(missing)
+    }
+
+    for (const html of cards(1439)) {
+      expect(html).not.toContain('kennen we de doelpuntenmakers niet')
+    }
+  })
+
+  it('are said under Per linie too when the card has no bar', () => {
+    const html = render(
+      <GoalsPerLineCard
+        competition="all"
+        competitions={['Eredivisie']}
+        coverage={{ known: 1351, played: 1439 }}
+        groups={{ counted: 1, groups: groups.groups, total: 4 }}
+      />,
+    )
+
+    expect(html).toContain('Niet van elk doelpunt kennen we de linie.')
+    expect(html).toContain(missing)
+  })
+})

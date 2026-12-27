@@ -14,6 +14,7 @@ import {
   getMatchSource,
   getPersonSeasons,
   getPersonSeasonSources,
+  getSquadCompleteness,
   getSquadPeople,
 } from '#src/matches'
 import { pageMetadata } from '#src/metadata'
@@ -21,6 +22,7 @@ import { getSourcePages, getSquadSourcePages } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
 import { allSquadSeasonsPath, playerSquadsPath } from '#src/season-page'
 import { ServerError } from '#src/ServerError'
+import { incompleteSquadsSentence, squadAgeOf } from '#src/squad-age'
 import { errorMetadata } from '#src/theme-data'
 
 // Render on each request, so the build never reads the database. The queries cache the data
@@ -36,18 +38,20 @@ const title = 'Meeste seizoenen in de selectie sinds 1990/91'
  */
 const loadSquadSeasons = cache(async () => {
   try {
-    const [personSeasons, squadRows, squadPeople, seasons, pages, squadPages, edited, source] = await Promise.all([
-      getPersonSeasons(),
-      getPersonSeasonSources(),
-      getSquadPeople(),
-      getMatchSeasons(),
-      getSourcePages(),
-      getSquadSourcePages(),
-      getEditedMatches(),
-      getMatchSource(),
-    ])
+    const [personSeasons, squadRows, squadPeople, completeness, seasons, pages, squadPages, edited, source] =
+      await Promise.all([
+        getPersonSeasons(),
+        getPersonSeasonSources(),
+        getSquadPeople(),
+        getSquadCompleteness(),
+        getMatchSeasons(),
+        getSourcePages(),
+        getSquadSourcePages(),
+        getEditedMatches(),
+        getMatchSource(),
+      ])
 
-    return { edited, pages, personSeasons, seasons, source, squadPages, squadPeople, squadRows }
+    return { completeness, edited, pages, personSeasons, seasons, source, squadPages, squadPeople, squadRows }
   } catch (error) {
     console.error(`Could not read the players for ${allSquadSeasonsPath}: ${reasonOf(error)}`)
 
@@ -68,7 +72,7 @@ export default async function AllSquadSeasonsPage() {
     return <ServerError retryHref={allSquadSeasonsPath} />
   }
 
-  const { edited, pages, personSeasons, seasons, source, squadPages, squadPeople, squadRows } = loaded
+  const { completeness, edited, pages, personSeasons, seasons, source, squadPages, squadPeople, squadRows } = loaded
   const { all, total } = squadSeasonsOf(personSeasons, squadPeople)
   const line =
     total === 1 ? '1 speler stond in de selectie.' : `${formatNumber(total)} spelers, met de meeste seizoenen bovenaan.`
@@ -100,7 +104,10 @@ export default async function AllSquadSeasonsPage() {
             rows={all}
             showYears
           />
-          <SquadSeasonsNote />
+          {/* Births are only for ages, so the count of the incomplete squads needs none. */}
+          <SquadSeasonsNote
+            incomplete={incompleteSquadsSentence(squadAgeOf(squadRows, new Map(), completeness).seasons)}
+          />
         </>
       )}
     </ListPage>

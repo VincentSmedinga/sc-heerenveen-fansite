@@ -6,6 +6,7 @@ import { formatNumber } from '@fansite/design-system/number'
 
 import { type CompetitionChoice, competitionQuery, competitionWords } from './competition'
 import { DataLine } from './DataLine'
+import { type LeagueGaps, noLeagueGaps } from './league-gaps'
 import { formatTableDay } from './match-format'
 import { type MatchPage, matchPageKey } from './match-pages'
 import {
@@ -35,11 +36,14 @@ const matchesWord = (count: number) => (count === 1 ? 'wedstrijd' : 'wedstrijden
  */
 export function AllSeasonsExtremesCard({
   competition,
+  gaps = noLeagueGaps,
   matches,
   pages,
   since,
 }: {
   competition: CompetitionChoice
+  /** The league results the tables have and we don't (see `leagueGapsOf`). */
+  gaps?: LeagueGaps | undefined
   matches: AllMatch[]
   /** The pages of the matches that have one (see `getMatchPages`): the lines link to them. */
   pages?: ReadonlyMap<string, MatchPage> | undefined
@@ -90,7 +94,7 @@ export function AllSeasonsExtremesCard({
               />
             )}
           </DescriptionList>
-          <DataLine missing={[missingResults(matches, competition, played)]} />
+          <DataLine missing={[...gaps.sentences, missingResults(matches, competition, played, { gaps })]} />
         </>
       )}
     </Card>

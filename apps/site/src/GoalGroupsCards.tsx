@@ -16,11 +16,13 @@ import { allGoalCountriesPath } from './season-page'
 export function CountryGoals({
   competition,
   competitions,
+  coverage,
   groups,
   shown,
 }: {
   competition: CompetitionChoice
   competitions: readonly string[]
+  coverage?: Coverage | undefined
   groups: GoalGroups
   shown?: number
 }) {
@@ -37,7 +39,7 @@ export function CountryGoals({
         wide
       />
       <Text appearance="meta">Het land van de doelpuntenmaker. Eigen doelpunten tellen niet mee.</Text>
-      <Basis groups={groups} trait="het land" />
+      <DataLine missing={[scorersMissing(coverage), traitMissing(groups, 'het land')]} />
     </>
   )
 }
@@ -50,11 +52,13 @@ export function CountryGoals({
 export function GoalsPerCountryCard({
   competition,
   competitions,
+  coverage,
   groups,
 }: {
   competition: CompetitionChoice
   /** The competitions of the matches counted, which name the league. */
   competitions: readonly string[]
+  coverage?: Coverage | undefined
   groups: GoalGroups
 }) {
   return (
@@ -62,7 +66,13 @@ export function GoalsPerCountryCard({
       <Heading anchor id="doelpunten-per-land" level={2}>
         Doelpunten per land
       </Heading>
-      <CountryGoals competition={competition} competitions={competitions} groups={groups} shown={countriesShown} />
+      <CountryGoals
+        competition={competition}
+        competitions={competitions}
+        coverage={coverage}
+        groups={groups}
+        shown={countriesShown}
+      />
       {groups.groups.length > countriesShown ? (
         <ListLink competition={competition} path={allGoalCountriesPath}>
           {`Alle ${formatNumber(groups.groups.length)} landen`}
@@ -91,6 +101,9 @@ const oneOfLine: Record<string, string> = {
   verdediger: 'een verdediger',
 }
 
+/** For how many of the matches we know the scorers (see `scorersCoverage`). */
+type Coverage = { known: number; played: number }
+
 /**
  * The card Per linie: one bar in parts with the goals of each line (aanvallers, middenvelders,
  * verdedigers, doelmannen), its legend, and the same counts in a sentence for a screen reader.
@@ -103,6 +116,7 @@ const oneOfLine: Record<string, string> = {
 export function GoalsPerLineCard({
   competition,
   competitions,
+  coverage,
   groups,
   over,
   season,
@@ -110,6 +124,8 @@ export function GoalsPerLineCard({
   competition: CompetitionChoice
   /** The competitions of the matches counted, which name the league. */
   competitions: readonly string[]
+  /** For how many of the card's matches we know the scorers (see `scorersCoverage`). */
+  coverage?: Coverage | undefined
   groups: GoalGroups
   /** The season when it is over, such as "2025/26"; the current one has none. */
   over?: string | undefined
@@ -136,24 +152,27 @@ export function GoalsPerLineCard({
             : `Van ${season} kennen we niet van elk doelpunt de linie.`}
         </Text>
       ) : (
-        <>
-          <LineFigures groups={groups} />
-          <Text appearance="meta">De linie van de doelpuntenmaker. Eigen doelpunten tellen niet mee.</Text>
-        </>
+        <LineFigures groups={groups} />
       )}
+      <DataLine
+        missing={[
+          complete && groups.groups.length > 0 && 'De linie van de doelpuntenmaker. Eigen doelpunten tellen niet mee.',
+          scorersMissing(coverage),
+        ]}
+      />
     </Card>
   )
 }
 
-/**
- * The sentence under a card that says of how many goals we do not know the country
- * of the scorer (or the scorer at all). It is left out when the bars rest on every goal.
- */
-function Basis({ groups, trait }: { groups: GoalGroups; trait: string }) {
-  const { counted, total } = groups
+const scorersMissing = (coverage: Coverage | undefined) =>
+  coverage === undefined ? undefined : missingData(coverage.known, coverage.played, 'de doelpuntenmakers')
 
-  return <DataLine missing={[missingData(counted, total, `${trait} van de doelpuntenmaker`, countedWords.goals)]} />
-}
+/**
+ * Of how many goals we do not know the country of the scorer (or the scorer at all). Nothing
+ * when the bars rest on every goal.
+ */
+const traitMissing = ({ counted, total }: GoalGroups, trait: string) =>
+  missingData(counted, total, `${trait} van de doelpuntenmaker`, countedWords.goals)
 
 /** The bar with its legend and the sentence for a screen reader, or the sentence alone. */
 function LineFigures({ groups }: { groups: GoalGroups }) {

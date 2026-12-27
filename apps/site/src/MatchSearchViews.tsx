@@ -65,12 +65,15 @@ export function MatchSearchFilters({
   allClubs,
   allReferees,
   filters,
+  refereesMissing,
   seasons,
   view,
 }: {
   allClubs: number
   allReferees: number
   filters: Filters
+  /** Of how many matches we don't know the referee (see `missingData`). */
+  refereesMissing?: string | undefined
   seasons: readonly string[]
   view: SearchView
 }) {
@@ -120,7 +123,7 @@ export function MatchSearchFilters({
         <Disclosure summary="Scheidsrechter" value={values.referee}>
           <Field
             hideOptional
-            hint={`${formatNumber(allReferees)} scheidsrechters, op achternaam. Typ de eerste letters om te springen. Van wedstrijden van voor 1992/93 weten we de scheidsrechter vaak niet.`}
+            hint={`${formatNumber(allReferees)} scheidsrechters, op achternaam. Typ de eerste letters om te springen.${refereesMissing === undefined ? '' : ` ${refereesMissing}`}`}
             id="scheidsrechter"
             label="Scheidsrechter"
             required={false}

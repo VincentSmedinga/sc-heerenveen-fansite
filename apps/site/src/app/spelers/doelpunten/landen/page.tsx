@@ -17,6 +17,7 @@ import {
   getMatchSeasons,
   getMatchSource,
   getPersonTraits,
+  scorersCoverage,
 } from '#src/matches'
 import { pageMetadata } from '#src/metadata'
 import { getSourcePages } from '#src/opponents'
@@ -108,6 +109,7 @@ export default async function AllGoalCountriesPage({ searchParams }: { searchPar
       <CountryGoals
         competition={competition}
         competitions={matches.map((match) => match.competition)}
+        coverage={scorersCoverage(matches, competition)}
         groups={groups}
       />
     </ListPage>

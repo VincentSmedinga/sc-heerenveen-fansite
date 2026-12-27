@@ -7,11 +7,13 @@ import type { ReportAddresses } from '#src/report-data'
 
 import { seasonsCredit } from '#src/all-seasons-credit'
 import { matchKey } from '#src/all-time-players'
+import { DataLine, missingData } from '#src/DataLine'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { matchSearchPath, parseFilters, viewOf } from '#src/match-search'
 import { findScorerMatches, getSearchWorld } from '#src/match-search-data'
 import { onThisDayOf, questionsOf, withReports } from '#src/match-search-start'
+import { getAllTimeMatches, scorersCoverage } from '#src/matches'
 import { MatchSearchFilters, MatchSearchResults, MatchSearchStart } from '#src/MatchSearchViews'
 import { pageAreas } from '#src/page-areas'
 import { getReportAddressesInTurn } from '#src/report-addresses-in-turn'
@@ -54,7 +56,10 @@ const rawOf = (query: string): Record<string, string[]> => {
  */
 const loadSearch = cache(async (query: string) => {
   try {
-    const { clubs, countries, matches, referees, seasons } = await getSearchWorld()
+    const [{ clubs, countries, matches, referees, seasons }, allMatches] = await Promise.all([
+      getSearchWorld(),
+      getAllTimeMatches(),
+    ])
     const world = { clubs, countries, referees, seasons }
     const filters = parseFilters(rawOf(query), world)
     const scorer = filters.scorer === undefined ? undefined : await findScorerMatches(filters.scorer.words)
@@ -102,7 +107,13 @@ const loadSearch = cache(async (query: string) => {
       allReferees: referees.length,
       filters,
       matches: matches.length,
+      refereesMissing: missingData(
+        matches.filter((match) => match.referee !== null).length,
+        matches.length,
+        'de scheidsrechter',
+      ),
       reportAddresses,
+      scorers: scorersCoverage(allMatches, 'all'),
       seasons,
       start,
       view,
@@ -132,7 +143,7 @@ export default async function MatchSearchPage({ searchParams }: { searchParams: 
     return <ServerError retryHref={query === '' ? matchSearchPath : `${matchSearchPath}?${query}`} />
   }
 
-  const { allClubs, allReferees, filters, reportAddresses, seasons, start, view } = loaded
+  const { allClubs, allReferees, filters, refereesMissing, reportAddresses, scorers, seasons, start, view } = loaded
   const credit = await seasonsCredit({ seasons, squadSeasons: [] })
 
   return (
@@ -152,6 +163,7 @@ export default async function MatchSearchPage({ searchParams }: { searchParams: 
             allClubs={allClubs}
             allReferees={allReferees}
             filters={filters}
+            refereesMissing={refereesMissing}
             seasons={seasons}
             view={view}
           />
@@ -162,9 +174,7 @@ export default async function MatchSearchPage({ searchParams }: { searchParams: 
           ) : (
             <MatchSearchStart onThisDay={start.onThisDay} questions={start.questions} />
           )}
-          <Text appearance="meta">
-            Van 1990 tot 2006 missen we bij een deel van de wedstrijden de doelpuntenmakers.
-          </Text>
+          <DataLine missing={[missingData(scorers.known, scorers.played, 'de doelpuntenmakers')]} />
           {credit}
         </Page.Section>
       </Page.Main>

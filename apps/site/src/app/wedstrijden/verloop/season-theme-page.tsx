@@ -6,6 +6,7 @@ import { cache } from 'react'
 
 import { seasonsCredit } from '#src/all-seasons-credit'
 import { reasonOf } from '#src/errors'
+import { leagueGapsOf } from '#src/league-gaps'
 import { sourceOf } from '#src/match-sources'
 import { getMatchData, getPlacePerRound, homeAwayOf, leagueOf, type MatchData } from '#src/matches'
 import { extremesCard, placePerRoundCard } from '#src/matchShortcuts'
@@ -28,7 +29,7 @@ import { readReportAddresses } from '#src/season-report-addresses'
 import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { seasonKeyFigures } from '#src/statistics-key-figures'
-import { themeSeasonMetadata } from '#src/theme-data'
+import { readAllMatches, readFinalPlaces, themeSeasonMetadata } from '#src/theme-data'
 import { NoMatchesYet, ThemePage } from '#src/ThemePage'
 
 /** The title, description and canonical address of Verloop of a season. */
@@ -117,6 +118,7 @@ const readSeasonThemePage = cache(async (season: string): Promise<PageContent> =
   const points = pointsOfSeason(season)
   // The matches of the card Uitschieters link to their pages.
   const reportAddresses = await readReportAddresses(seasonThemePath, season)
+  const [places, allMatches] = await Promise.all([readFinalPlaces(seasonThemePath), readAllMatches(seasonThemePath)])
   const main = pageCards(
     pageCard(
       'vorm',
@@ -141,7 +143,13 @@ const readSeasonThemePage = cache(async (season: string): Promise<PageContent> =
     pageCard(
       extremesCard.id,
       extremesCard.name,
-      ExtremesCard({ competition: 'all', matches: data.matches, reportAddresses, season: imageSeason }),
+      ExtremesCard({
+        competition: 'all',
+        gaps: leagueGapsOf(places, allMatches, 'all', season),
+        matches: data.matches,
+        reportAddresses,
+        season: imageSeason,
+      }),
     ),
   )
   // The chart of Verloop draws the season before too, so its pages are credited.

@@ -16,6 +16,7 @@ import {
 import { notFound } from 'next/navigation'
 import { type ReactElement } from 'react'
 
+import { countsFor } from '#src/competition'
 import { cupOutcomeOf } from '#src/cup-outcome'
 import { DataLine } from '#src/DataLine'
 import { reviewBranch } from '#src/env'
@@ -24,6 +25,7 @@ import { openGameLinks } from '#src/fans/open-game-views'
 import { loadOpenGames } from '#src/fans/open-games'
 import { GroupStageTable } from '#src/GroupStageTable'
 import { lastFiveOf } from '#src/last-five'
+import { leagueGapsOf } from '#src/league-gaps'
 import { seasonSourceOf, sourceName, sourceOf } from '#src/match-sources'
 import {
   announcementsAhead,
@@ -63,6 +65,7 @@ import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { parseStandingsView, standingsViewParam } from '#src/standings-view'
 import { StandingsSwitch } from '#src/StandingsSwitch'
 import { getStandoutRows, standoutLegend } from '#src/standout-results'
+import { readAllMatches, readFinalPlaces } from '#src/theme-data'
 import { withBranch } from '#src/title'
 
 /** The route that sends the season picker on to its season (app/wedstrijden/kies). */
@@ -140,6 +143,12 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
   // without a result has the one card Uitslagen.
   const resultCards = resultsPerCompetition(results)
   const cupOutcome = cupOutcomeOf(data.matches)
+  // What the league table counts and we have no result of, under the results of the league.
+  const gaps = leagueGapsOf(
+    ...(await Promise.all([readFinalPlaces(matchesPath), readAllMatches(matchesPath)])),
+    'league',
+    season,
+  )
   const standingsCard = standingsCardOf(current)
   // A season in the Eerste divisie (1991/92 and 1992/93) says so: it is not the Eredivisie.
   const tableName =
@@ -301,6 +310,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
               />
               {competition === 'KNVB Beker' && cupOutcome?.kind === 'lost' && <Text>{cupOutcome.line}</Text>}
               {competition === 'KNVB Beker' && cupOutcome?.kind === 'won' && <Cup />}
+              {countsFor(competition, 'league') && <DataLine missing={gaps.sentences} />}
               {competition === 'Eredivisie' && <SeasonCourseLink href={`${seasonTheme}#vorm`} />}
             </Card>,
           )
