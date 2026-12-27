@@ -195,8 +195,10 @@ function headerDataOf(match: ScheduledMatch['match'], goals: ResultGoal[], now: 
 
 /**
  * The credit: the pages of Wikipedia of the season, which the results of the card Speelronde
- * come from too, and the archive of the old Fansite or the editors when the match comes from
- * them. A match of the list of results (#2725) names the pages it was typed in from instead.
+ * come from too, and the archive of the old Fansite when the match comes from it. A match the
+ * editors added is named by the sentence about their work, as everywhere (#2566). A match of
+ * the list of results (#2725) names the pages it was typed in from instead. A season without
+ * a page of Wikipedia has no fold, so a match of the archive then names it in a line.
  */
 function ResultCredit({
   data,
@@ -213,17 +215,11 @@ function ResultCredit({
     return <SourceCredit edited={false} pages={[]} season={data.season} {...listed} />
   }
 
-  return (
-    <SourceCredit
-      edited={data.edited}
-      {...(match.dataSource === 'redactie'
-        ? { otherSource: 'De gegevens van deze wedstrijd heeft onze redactie zelf ingevoerd.' }
-        : {})}
-      pages={data.pages}
-      season={data.season}
-      source={sourceOf([match])}
-    />
-  )
+  if (data.pages.length === 0 && match.dataSource === 'oude-fansite') {
+    return <Text appearance="meta">Bron: sc Heerenveen Fansite.</Text>
+  }
+
+  return <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source={sourceOf([match])} />
 }
 
 /** The clubs in the order they are announced, and the score in the same order. */

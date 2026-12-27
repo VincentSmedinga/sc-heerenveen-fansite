@@ -105,6 +105,8 @@ describe('the other cards', () => {
 
     expect(waiting).toContain('Nog niet open')
     expect(waiting).toContain('Het verslag van deze wedstrijd is nog niet af.')
+    expect(waiting).toContain(', wedstrijd, ')
+    expect(waiting).not.toContain(', verslag, ')
     expect(waiting).not.toContain('<form')
   })
 

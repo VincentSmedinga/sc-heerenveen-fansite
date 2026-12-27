@@ -143,12 +143,24 @@ describe('the page of a played match without a report (#2744)', () => {
     expect(plain(await page({ goalsAgainst: 0, goalsFor: 0 }))).toContain('Wedstrijdverloop')
   })
 
-  it('names Wikipedia, the archive of the old Fansite or the editors as the source of the match', async () => {
+  it('names Wikipedia or the archive of the old Fansite as the source of the match', async () => {
     expect(fold(await page())).not.toContain('sc Heerenveen Fansite')
     expect(fold(await page({ dataSource: 'oude-fansite' }))).toContain(
       'Oudere wedstrijden komen van de sc Heerenveen Fansite.',
     )
-    expect(fold(await page({ dataSource: 'redactie' }))).toContain('heeft onze redactie zelf ingevoerd')
+  })
+
+  it('says in the fold that the editors filled in data', async () => {
+    vi.mocked(getMatchData).mockResolvedValue({ ...matchData, edited: true, season: '2009/10' })
+
+    expect(fold(await page({ dataSource: 'redactie' }))).toContain('heeft onze redactie zelf ingevuld of aangepast')
+  })
+
+  it('names the archive in a line when the season has no page of Wikipedia', async () => {
+    vi.mocked(getMatchData).mockResolvedValue({ ...matchData, pages: [], season: '2009/10' })
+
+    expect(plain(await page({ dataSource: 'oude-fansite' }))).toContain('Bron: sc Heerenveen Fansite.')
+    expect(plain(await page())).not.toContain('Bron:')
   })
 
   it('names the clubs, the score, the day and the competition, and may be indexed', async () => {

@@ -33,3 +33,4 @@
   De andere feiten blijven.
 - **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 - **Later:** zie _De kop van een wedstrijd is altijd zacht, ook in de brede kolom_ (25 december 2026, #2597): de kop staat niet meer op de sterke kaart.
+- **Later:** zie _Elke gespeelde wedstrijd zonder verslag heeft een kleine pagina_ (`site/`, 27 december 2026, #2744): een gespeelde wedstrijd zonder verslag heeft een pagina.

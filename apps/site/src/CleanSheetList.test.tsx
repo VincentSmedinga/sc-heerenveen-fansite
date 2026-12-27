@@ -76,6 +76,16 @@ describe('the list of De nul gehouden', () => {
     expect(render(sheets)).not.toContain('verslag')
   })
 
+  it('ends the link to a match without a report in "wedstrijd" (#2744)', () => {
+    const key = 'Eredivisie|Speelronde 9'
+    const addresses = Object.assign(new Map([[key, '/wedstrijden/2026-27/2026-10-18-ajax']]), {
+      withoutReport: new Set([key]),
+    })
+    const [link] = render(sheets, addresses).match(/<a [^>]*>.*?<\/a>/) ?? []
+
+    expect(plain(link ?? '')).toBe('Ajax thuis 2–0, 2 tegen 0, gewonnen, wedstrijd')
+  })
+
   it('says what happened after extra time and a shoot-out, with the full words under the list', () => {
     const cup = { competition: 'KNVB Beker' as const, round: 'Tweede ronde' }
     const extra = render([sheet({ ...cup, extraTime: true, goalsFor: 1, home: true })])
