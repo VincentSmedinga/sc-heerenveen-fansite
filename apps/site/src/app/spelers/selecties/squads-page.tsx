@@ -23,8 +23,6 @@ import {
 import { pageMetadata } from '#src/metadata'
 import { getSourcePages, getSquadSourcePages } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
-import { originBySeasonOf } from '#src/origin-by-season'
-import { OriginBySeasonCard } from '#src/OriginBySeasonCard'
 import { playerGoalsPath, playersPath, playerSquadsPath } from '#src/season-page'
 import { subjectSeasonHref } from '#src/season-subject'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
@@ -103,16 +101,15 @@ export async function playerSquadsMetadata(): Promise<Metadata> {
 }
 
 /**
- * Selecties, `/spelers/selecties`: the third theme page of Spelers, for what is
- * told over all seasons. It has no choice at all: no season picker and no switch, and it does
- * not read `?competitie=`. Everything on it counts every season and every competition. The key
- * figures are the players with a row in a squad, the seasons with a squad, the countries they
- * come from and the most seasons one player was in a squad. Across the page, above the columns,
- * is Herkomst door de jaren (#1896), white. The first column has Clubtopscorer per seizoen,
- * white, and the second has Leeftijd van de selectie (#1897), white, above Meeste seizoenen in
- * de selectie, soft, in two columns as wide as each other. A card without data is left out:
- * without a club top scorer, Meeste seizoenen moves to the first column. Without a player the
- * page has a sentence in place of the figures and the cards.
+ * Selecties, `/spelers/selecties`: the third theme page of Spelers, for what is told over all
+ * seasons. It has no choice at all: no season picker and no switch, and it does not read
+ * `?competitie=`. Everything on it counts every season and every competition. The key figures
+ * are the players with a row in a squad, the seasons with a squad, the countries they come from
+ * and the most seasons one player was in a squad. The first column has Clubtopscorer per
+ * seizoen, white, and the second has Leeftijd van de selectie (#1897), white, above Meeste
+ * seizoenen in de selectie, soft, in two columns as wide as each other. A card without data is
+ * left out: without a club top scorer, Meeste seizoenen moves to the first column. Without a
+ * player the page has a sentence in place of the figures and the cards.
  */
 export async function PlayerSquadsPage() {
   const loaded = await load()
@@ -183,9 +180,6 @@ export async function PlayerSquadsPage() {
         />
       }
       figures={playerSquadsKeyFigures({ ...squads, since: squads.since })}
-      full={
-        <OriginBySeasonCard origin={originBySeasonOf(squadRows, traits, completeness)} seasonHref={squadSeasonHref} />
-      }
       main={{
         cards: first ?? <Text>We hebben nog geen cijfers over de spelers van vroeger. Kijk straks nog eens.</Text>,
         label:

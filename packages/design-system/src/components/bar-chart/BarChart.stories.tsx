@@ -731,18 +731,18 @@ export const SlicesWithoutNames = meta.story({
   ),
 })
 
-/** A made-up share of players from abroad per season, in percent. */
+/** A made-up share of matches without a goal against per season, in percent. */
 const shares = [
   4, 10, 10, 4, 8, 14, 30, 48, 62, 57, 44, 40, 40, 44, 58, 52, 52, 40, 63, 55, 37, 22, 55, 49, 49, 53, 46, 31, 55, 60,
   38, 43, 55, 63, 40, 50, 45,
 ]
 const uncertain = new Set([10, 11, 12, 13, 14, 16, 19, 20, 21, 22, 31, 33])
 
-const OriginCard = ({ inline }: { inline: string }) => (
+const ShareCard = ({ inline }: { inline: string }) => (
   <div style={{ maxInlineSize: inline }}>
-    <Card aria-labelledby="herkomst-kop">
-      <Heading id="herkomst-kop" level={2}>
-        Herkomst door de jaren
+    <Card aria-labelledby="nul-kop">
+      <Heading id="nul-kop" level={2}>
+        De nul gehouden door de jaren
       </Heading>
       <BarChart
         axis={{
@@ -762,16 +762,14 @@ const OriginCard = ({ inline }: { inline: string }) => (
         max={100}
         ticks={[0, 50, 100]}
       />
-      <Text appearance="meta">
-        Gearceerd: een seizoen waarvan de selectie waarschijnlijk niet compleet is. 12 van de 37.
-      </Text>
+      <Text appearance="meta">Gearceerd: een seizoen waarvan niet elke wedstrijd bekend is. 12 van de 37.</Text>
     </Card>
   </div>
 )
 
 export const Hatched = meta.story({
   name: 'Gearceerde staafjes voor getallen die minder zeker zijn, naast gewone',
-  render: () => <OriginCard inline="46rem" />,
+  render: () => <ShareCard inline="46rem" />,
 })
 
 export const BarTooltip = meta.story({
@@ -789,16 +787,16 @@ export const BarTooltip = meta.story({
       })
     }
   },
-  render: () => <OriginCard inline="46rem" />,
+  render: () => <ShareCard inline="46rem" />,
 })
 
 export const HatchedPhone = meta.story({
   name: 'Gearceerde staafjes op een smalle kaart, waar een staafje maar een paar pixels breed is',
-  render: () => <OriginCard inline="18rem" />,
+  render: () => <ShareCard inline="18rem" />,
 })
 
 export const HatchedDark = meta.story({
   globals: { theme: 'dark' },
   name: 'Gearceerde staafjes in donker: de strepen blijven in de kleur van het staafje',
-  render: () => <OriginCard inline="46rem" />,
+  render: () => <ShareCard inline="46rem" />,
 })

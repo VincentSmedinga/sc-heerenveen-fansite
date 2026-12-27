@@ -21,3 +21,4 @@
 - **Nadeel:** een speler op de bank met een kaart heeft geen rij meer; de lijst Kaarten telt de kaart wel.
   In enkele verslagen die niet af zijn, weten we niet wie er inviel.
 - **Alternatieven:** alleen de rijen met nullen verplaatsen; "Niet gespeeld in de 8 wedstrijden met een opstelling"; geen alinea; alleen de spelers tellen die speelden in de regel boven de tabel.
+- **Later:** zie _De kaarten heten Speeltijd per speler en Beslissing_.

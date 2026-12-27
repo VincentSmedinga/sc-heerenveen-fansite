@@ -7,3 +7,4 @@
 - **Waarom:** de kaart Herkomst door de jaren heeft een tooltip per seizoen, met het seizoen en het aandeel, en geen lijn.
   De aanwijzer van de lijn (`TrendPointer`) doet al wat nodig is, dus er komt geen nieuw onderdeel bij.
 - **Alternatieven:** een `BarChart.Trend` over de staafjes alleen voor de tooltip (dan staat er een lijn die niets toevoegt); geen tooltip (de zin en de tabel geven de getallen al als tekst).
+- **Later:** zie _Selecties zet Nederlandse en buitenlandse spelers niet tegenover elkaar_ in `redactie/`.

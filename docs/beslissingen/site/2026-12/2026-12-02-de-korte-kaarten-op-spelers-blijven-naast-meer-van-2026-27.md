@@ -5,3 +5,4 @@
 - **Waarom:** de selectie blijft zoals ze is, op de kaart Meer van na.
   De korte kaarten tonen de top van een lijst, Meer van een feit per thema.
 - **Alternatieven:** de korte kaarten schrappen zodra Meer van er is.
+- **Later:** zie _Spelers en de pagina van een seizoen hebben geen kaart Meer van meer_.

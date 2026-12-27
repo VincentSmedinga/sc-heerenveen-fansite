@@ -119,12 +119,14 @@ export const allPlayersCardLinks = {
   { anchor: string; page: 'goals' | 'playingTime'; slug: string; text: string }
 >
 
-/** The card Alle spelers of Speeltijd, where the link back goes without a sort order. */
-export const allPlayersCardId = 'alle-spelers'
+/**
+ * The card Speeltijd per speler of Speeltijd, where the link back goes without a sort order.
+ */
+export const allPlayersCardId = 'speeltijd-per-speler'
 
 /**
  * Where the link back above the table goes: the card whose link opens the order of
- * `?sorteer=`, or the card Alle spelers of Speeltijd when no card does.
+ * `?sorteer=`, or the card Speeltijd per speler when no card does.
  */
 export function cardOfSort(sort: string | string[] | undefined): { anchor: string; page: 'goals' | 'playingTime' } {
   const card = Object.values(allPlayersCardLinks).find(({ slug }) => slug === sort)

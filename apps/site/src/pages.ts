@@ -84,7 +84,7 @@ export const pages = [
   },
   {
     description:
-      'De toeschouwers, de scheidsrechters en de formaties van sc Heerenveen 1 dit seizoen, met de bron erbij: de Nederlandse Wikipedia.',
+      'De toeschouwers en de scheidsrechters van sc Heerenveen 1 dit seizoen, met de bron erbij: de Nederlandse Wikipedia.',
     path: '/wedstrijden/rondom',
   },
   {
@@ -148,7 +148,7 @@ export const pages = [
   },
   {
     description:
-      'Hoe de selectie veranderde: herkomst, leeftijd, topscorers en trouwe spelers. Bron: Wikipedia en het archief van de Fansite.',
+      'Hoe de selectie veranderde: leeftijd, topscorers en trouwe spelers. Bron: Wikipedia en het archief van de Fansite.',
     path: '/spelers/selecties',
   },
   {
@@ -168,7 +168,7 @@ export const pages = [
   },
   {
     description:
-      'De minuten, wissels en kaarten van de spelers van sc Heerenveen 1 dit seizoen, uit de wedstrijdverslagen, met de cijfers van de fans.',
+      'De minuten, opstellingen, wissels en kaarten van de spelers van sc Heerenveen 1 dit seizoen, uit de wedstrijdverslagen.',
     path: '/spelers/speeltijd',
   },
   {

@@ -44,7 +44,8 @@ type ThemePageProps = (
       line?: ReactNode
       /** The first column, the wide one with `side`. */
       main: ThemeColumn
-      notice?: never
+      /** A sentence above the cards, such as that of a season without line-ups. */
+      notice?: ReactNode
       /** The second column. Without a card for it, the page has none. */
       side?: ThemeColumn | undefined
     }

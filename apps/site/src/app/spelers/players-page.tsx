@@ -21,7 +21,6 @@ import {
   type PageContent,
   withoutCards,
 } from '#src/page-cards'
-import { PlayersMoreCard } from '#src/PlayersMoreCard'
 import { CleanSheetsShortCard, ReportShortCard, TopScorersShortCard } from '#src/PlayersTopCards'
 import { reportsCoverSeason } from '#src/report-figures'
 import { sortedPlayersAddress } from '#src/ReportFiguresCards'
@@ -74,10 +73,9 @@ export async function playersMetadata(season: string): Promise<Metadata> {
  * page is for. Under it stands the white card "Mutaties" (`SquadChangesCard`, when this season
  * and the one before say enough). The figures of the players are on the theme pages Doelpunten
  * and Speeltijd, so the toolbar has no choice of competition. The sidebar has the soft card "In
- * het kort" (`SquadSummaryCard`, when the squad is known), straight after it the soft card
- * "Meer van 2026/27" (`PlayersMoreCard`, one fact and a link for each theme page with data of
- * the season), the card "Uitblinker" (`SeasonUitblinkerCard`, when the season has one or the
- * window is open), the four small soft cards Doelpuntenmakers, Assists, Minuten and De nul
+ * het kort" (`SquadSummaryCard`, when the squad is known), the card "Uitblinker"
+ * (`SeasonUitblinkerCard`, when the season has one or the window is open), the four small soft
+ * cards Doelpuntenmakers, Assists, Minuten and De nul
  * gehouden (`PlayersTopCards`): the first three with the first three places of their figure
  * and a link to their large card for the same season, and De nul gehouden with its matches in
  * the lists Thuis and Uit. It ends with the credit, which also names the pages of the squad of
@@ -134,11 +132,6 @@ const readPlayersPage = cache(async (season: string): Promise<PageContent> => {
   )
   const side = pageCards(
     summary !== undefined && pageCard('in-het-kort', 'In het kort', <SquadSummaryCard summary={summary} />),
-    pageCard(
-      'meer-van-het-seizoen',
-      `Meer van ${season}`,
-      PlayersMoreCard({ current, figures, matches: data.matches, season, squad }),
-    ),
     uitblinker !== undefined && pageCard('uitblinker', 'Útblinker', <SeasonUitblinkerCard uitblinker={uitblinker} />),
     pageCard(
       'kort-doelpuntenmakers',

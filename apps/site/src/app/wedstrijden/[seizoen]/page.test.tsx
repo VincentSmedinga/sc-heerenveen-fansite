@@ -342,7 +342,7 @@ describe('the cards with results of an earlier season, one for each competition'
     const html = await render()
 
     expect(
-      matchShortcutsOf(false, 0, ['Eredivisie', 'KNVB Beker', 'Play-offs Conference League']).map(({ href }) => href),
+      matchShortcutsOf(false, ['Eredivisie', 'KNVB Beker', 'Play-offs Conference League']).map(({ href }) => href),
     ).toEqual(ids(html).map((id) => `#${id}`))
   })
 })
@@ -427,39 +427,6 @@ describe('the page of an earlier season, /wedstrijden/2025-26', () => {
     expect(html).toContain('Van 2025/26 hebben we de eindstand niet.')
     expect(html).not.toContain('Kijk straks')
     expect(html).not.toContain('We hebben de stand nog niet gevonden.')
-  })
-
-  it('shows the head coaches of that season, in the order they began', async () => {
-    vi.mocked(getMatchData).mockResolvedValue({
-      ...earlier,
-      coaches: [
-        {
-          endDate: '2025-12-14',
-          endPrecision: 'day',
-          interim: false,
-          name: 'Robin van Persie',
-          startDate: '2024-01-01',
-          startPrecision: 'year',
-          wikipediaPage: 'Robin van Persie',
-        },
-        {
-          endDate: null,
-          endPrecision: null,
-          interim: true,
-          name: 'Henk Brugge',
-          startDate: '2025-12-15',
-          startPrecision: 'day',
-          wikipediaPage: null,
-        },
-      ],
-    })
-
-    const html = await render()
-
-    expect(html).toContain('href="#hoofdtrainer">Hoofdtrainers</a></h2>')
-    expect(html.replace(/<[^>]+>/g, '|').replace(/\|+/g, '|')).toContain(
-      '|tot 14 dec 2025|Robin| |van Persie|vanaf 15 dec 2025|Henk| |Brugge| |(interim)|',
-    )
   })
 
   it('has the heading Wedstrijden, without the season, which the list beside it names', async () => {
@@ -669,13 +636,6 @@ describe('the page of an earlier season without the card Verloop op de ranglijst
 
     expect(html).not.toContain('id="verloop-op-de-ranglijst"')
   })
-
-  it('has the card Hoofdtrainer after the table, in the section that names both', async () => {
-    const html = await render('2025-26')
-
-    expect(html.indexOf('id="hoofdtrainer"')).toBeGreaterThan(html.indexOf('id="eindstand"'))
-    expect(html).toContain('aria-label="De eindstand en de hoofdtrainer"')
-  })
 })
 
 describe('the card Opvallende uitslagen of a season that is over', () => {
@@ -685,7 +645,7 @@ describe('the card Opvallende uitslagen of a season that is over', () => {
     ['Demo Boys', false, [0, 1]],
   ])
 
-  it('stands between the Eindstand and the head coach, in the section that names all three', async () => {
+  it('stands after the Eindstand, in the section that names both', async () => {
     vi.mocked(getAllMatches).mockResolvedValue(complete)
     vi.mocked(getMatchData).mockResolvedValue({
       ...earlier,
@@ -705,8 +665,8 @@ describe('the card Opvallende uitslagen of a season that is over', () => {
     const html = await render('2025-26')
 
     expect(html.indexOf('id="opvallende-uitslagen"')).toBeGreaterThan(html.indexOf('id="eindstand"'))
-    expect(html.indexOf('id="opvallende-uitslagen"')).toBeLessThan(html.indexOf('id="hoofdtrainer"'))
-    expect(html).toContain('aria-label="De eindstand, de opvallende uitslagen en de hoofdtrainer"')
+    expect(html).not.toContain('id="hoofdtrainer"')
+    expect(html).toContain('aria-label="De eindstand en de opvallende uitslagen"')
     expect(html).toContain('<section class="hf-card" aria-labelledby="opvallende-uitslagen">')
     expect(html).toContain(
       '<caption class="hf-visually-hidden">Onze uitslagen tegen elke club in de Eredivisie 2025/26, op volgorde van de eindstand</caption>',

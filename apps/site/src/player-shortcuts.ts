@@ -44,7 +44,7 @@ export function playerShortcutsOf(
     ...(how ? [{ href: `#${playerChartIds.how}`, label: 'Basis of bank' }] : []),
     ...(playerRecordOf(seasons, goalkeeper) === undefined
       ? []
-      : [{ href: `#${playerChartIds.record}`, label: 'Record' }]),
+      : [{ href: `#${playerChartIds.record}`, label: 'Uitslagen' }]),
     ...(bars === undefined ? [] : [{ href: `#${playerChartIds.seasons}`, label: bars.title }]),
     ...(goalQuartersOf(seasons) === undefined
       ? []

@@ -6,7 +6,7 @@ import { type FormationRow } from './formations'
 const columns = ['Formatie', tableColumns.played, 'Resultaat'] as const
 
 /**
- * The card "Formaties" of the theme page Rondom for a season: a table with a row for each
+ * The card "Formaties" of the theme page Speeltijd of Spelers: a table with a row for each
  * formation we played in, the one with the most matches first, with the number of matches and
  * how they ended (won–drawn–lost, as in "6–3–2"). It counts the played matches of the choice of
  * competition that have a finished report with a formation, and says how many that is of all
@@ -27,7 +27,7 @@ export function FormationsCard({
   }
 
   return (
-    <Card aria-labelledby="formaties" surface="soft">
+    <Card aria-labelledby="formaties">
       <Heading anchor id="formaties" level={2}>
         Formaties
       </Heading>

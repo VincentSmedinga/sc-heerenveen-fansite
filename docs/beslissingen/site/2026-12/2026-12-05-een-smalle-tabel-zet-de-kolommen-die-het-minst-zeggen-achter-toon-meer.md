@@ -10,3 +10,4 @@
   Het is hetzelfde middel als bij Per seizoen op de pagina van een speler.
 - **Alternatieven:** kortere koppen, zoals "Bekend" (dat is op 320 pixels niet genoeg); één kolom per tabel, zoals het issue vroeg (de tabel schuift dan nog).
 - **Later:** zie _De tabel van Leeftijd van de selectie heeft geen kolom "Met geboortedatum"_ (23 december 2026): die tabel heeft "Met geboortedatum" niet meer, en alleen "Spelers" gaat op de smalste breedte achter "Toon meer".
+- **Later:** zie _Selecties zet Nederlandse en buitenlandse spelers niet tegenover elkaar_ in `redactie/`.

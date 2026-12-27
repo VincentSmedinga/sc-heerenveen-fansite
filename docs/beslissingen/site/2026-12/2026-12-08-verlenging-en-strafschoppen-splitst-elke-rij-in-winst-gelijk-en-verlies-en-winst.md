@@ -8,3 +8,4 @@
 - **Waarom:** na het aantal wil een fan weten hoe het afliep, en #845 telt winst na strafschoppen overal als winst.
 - **Alternatieven:** alleen het aantal per soort, waarmee die vraag blijft liggen.
   Een lijst van de wedstrijden, die meer bouwwerk is en die Per seizoen deels al geeft.
+- **Later:** zie _De kaarten heten Speeltijd per speler en Beslissing_.

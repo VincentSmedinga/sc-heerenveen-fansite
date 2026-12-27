@@ -17,3 +17,4 @@
   - **De smalle kolom** staat er zodra een van de drie kaarten er staat.
     Zonder gespeelde bekerwedstrijd is er geen Verlenging en strafschoppen.
   - **De verzonnen gegevens** hebben al een wedstrijd in elke rij: de verloren kwartfinale van 1996/97 in 90 minuten, een gewonnen eerste ronde van het lopende seizoen en de verloren achtste finale van 1992/93 na verlenging, en een gewonnen en een verloren serie strafschoppen.
+- **Later:** zie _De kaarten heten Speeltijd per speler en Beslissing_.

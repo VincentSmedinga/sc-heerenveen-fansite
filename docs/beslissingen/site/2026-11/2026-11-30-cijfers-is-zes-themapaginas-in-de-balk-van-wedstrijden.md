@@ -79,3 +79,5 @@
 - **Later:** zie _De kaarten die de regel voor warm en sterk duidelijk breken, krijgen nu hun vlak_ in `designsysteem/` (25 december 2026, #2597): Doelpunten per kwartier is nu sterk, niet wit, en Uitslagen geteld op de pagina van een club is zacht.
 - **Later:** zie _Een link naar een kaart komt op die kaart uit en zegt wat je daar vindt_ (25 december 2026, #2588): de link onder de stand heet "Naar het verloop op de ranglijst" en gaat naar die kaart op Seizoen.
 - **Later:** zie _Records en Toeschouwers zijn voor elke keuze dezelfde kaart_ (26 december 2026): Rondom heeft een brede en een smalle kolom, en niet meer twee even brede.
+- **Later:** zie _Spelers en de pagina van een seizoen hebben geen kaart Meer van meer_.
+- **Later:** zie _Formaties staat bij Speeltijd en niet meer op Rondom_.

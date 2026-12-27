@@ -4,14 +4,11 @@ import { seasonOf } from '@fansite/db/season'
 import { cache } from 'react'
 
 import { type CompetitionChoice, competitionParam, competitionQuery, parseCompetition } from '#src/competition'
-import { reasonOf } from '#src/errors'
 import { europeanRefereesOf } from '#src/european-referees'
 import { EuropeanRefereesCard } from '#src/EuropeanRefereesCard'
-import { formationsOf } from '#src/formations'
-import { FormationsCard } from '#src/FormationsCard'
 import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
-import { attendanceOf, choiceFor, getSeasonFormations, homeAwayOf } from '#src/matches'
+import { attendanceOf, choiceFor, homeAwayOf } from '#src/matches'
 import { europeanRefereesCard, refereesCard } from '#src/matchShortcuts'
 import { AttendanceCard, SourceCredit } from '#src/MatchViews'
 import {
@@ -37,8 +34,7 @@ import { NoMatchesYet, ThemeChoices, ThemeNotice, ThemePage } from '#src/ThemePa
 /** The title, description and canonical address of Rondom of a season. */
 export const aroundMetadata = (season: string): Promise<Metadata> =>
   themeSeasonMetadata({
-    description: (source) =>
-      `De toeschouwers, de scheidsrechters en de formaties van sc Heerenveen 1 in ${season}. Bron: ${source}.`,
+    description: (source) => `De toeschouwers en de scheidsrechters van sc Heerenveen 1 in ${season}. Bron: ${source}.`,
     path: aroundPath,
     season,
     theme: 'Rondom',
@@ -50,7 +46,7 @@ export const aroundMetadata = (season: string): Promise<Metadata> =>
  * theme page (see ThemePage) with a wide and a narrow column: the choices are the season
  * and the competition, the key figures are the crowds and the number of referees, the wide
  * column has Toeschouwers and the narrow one Scheidsrechters in Nederland (#2244),
- * Scheidsrechters in Europa (#2243, in a season with a European match) and Formaties. The
+ * Scheidsrechters in Europa (#2243, in a season with a European match). The
  * line under the key figures has the average crowd of all seasons and links to them (see
  * `sinceLine`). The figures and the cards count all the matches, or those of one choice of
  * competition; a
@@ -59,7 +55,7 @@ export const aroundMetadata = (season: string): Promise<Metadata> =>
  * cards put the season on the image.
  *
  * The current season without a played match has the sentence of every theme page. A season
- * without a number of visitors, a referee or a formation has a sentence of its own, with the
+ * without a number of visitors or a referee has a sentence of its own, with the
  * way to all seasons. A season that we have no matches of and a value of `?competitie=` that
  * is not known, or given twice, are the page "niet gevonden".
  */
@@ -110,12 +106,10 @@ const readAroundPage = cache(async (season: string, chosen: CompetitionChoice | 
     )
   }
 
-  const seasonFormations = await readFormations(season)
   // Whether any card has something to show, in any competition of the season.
   const known =
     attendanceOf(data.matches).slots.some((slot) => slot.attendance !== null) ||
-    refereeCountOf(data.matches, 'all').known > 0 ||
-    formationsOf(data.matches, seasonFormations, 'all').known > 0
+    refereeCountOf(data.matches, 'all').known > 0
 
   if (!known) {
     return withoutCards(
@@ -130,7 +124,7 @@ const readAroundPage = cache(async (season: string, chosen: CompetitionChoice | 
               },
             ]}
           >
-            {`Van ${season} hebben we geen toeschouwers, scheidsrechters of formaties.`}
+            {`Van ${season} hebben we geen toeschouwers of scheidsrechters.`}
           </ThemeNotice>
         }
         theme="Rondom"
@@ -144,17 +138,11 @@ const readAroundPage = cache(async (season: string, chosen: CompetitionChoice | 
   const matches = data.matches.map((match) => ({ ...match, season }))
   const { known: refereesKnown, referees: refereeCount } = refereeCountOf(data.matches, competition)
   const referees = dutchRefereesOf(matches, competition)
-  const formations = formationsOf(data.matches, seasonFormations, competition)
   const europe = europeanRefereesOf(matches, competition)
   const reportHrefs =
     europe.referees.length === 0
       ? new Map<string, string>()
       : keyedBySeason(season, await readSeasonReportHrefs(aroundPath, season))
-  // The name of the second column says which of its cards are there.
-  const sideCards = [
-    ...(refereesKnown === 0 ? [] : ['de scheidsrechters']),
-    ...(formations.rows.length === 0 ? [] : ['de formaties']),
-  ]
   const main = pageCards(
     pageCard(
       'toeschouwers',
@@ -163,7 +151,7 @@ const readAroundPage = cache(async (season: string, chosen: CompetitionChoice | 
     ),
   )
   const side =
-    sideCards.length === 0
+    refereesKnown === 0
       ? []
       : pageCards(
           pageCard(
@@ -176,7 +164,6 @@ const readAroundPage = cache(async (season: string, chosen: CompetitionChoice | 
             'Scheidsrechters in Europa',
             EuropeanRefereesCard({ ...europe, reportHrefs }),
           ),
-          pageCard('formaties', 'Formaties', FormationsCard(formations)),
         )
   const page = (
     <ThemePage
@@ -196,38 +183,10 @@ const readAroundPage = cache(async (season: string, chosen: CompetitionChoice | 
         since: seasons.at(-1) ?? season,
       })}
       main={{ cards: cardNodes(main), label: 'De toeschouwers' }}
-      side={
-        sideCards.length === 0
-          ? undefined
-          : {
-              cards: cardNodes(side),
-              label: capitalised(
-                sideCards.length < 2
-                  ? sideCards.join('')
-                  : `${sideCards.slice(0, -1).join(', ')} en ${sideCards.at(-1)}`,
-              ),
-            }
-      }
+      side={side.length === 0 ? undefined : { cards: cardNodes(side), label: 'De scheidsrechters' }}
       theme="Rondom"
     />
   )
 
   return { cards: [...main, ...side], page }
 })
-
-/** The words with a capital first letter, as a name starts. */
-const capitalised = (words: string) => `${words.charAt(0).toUpperCase()}${words.slice(1)}`
-
-/**
- * Our formations in the matches of a season. The card Formaties is a bonus: when they can't be
- * read, the page shows without it.
- */
-async function readFormations(season: string) {
-  try {
-    return await getSeasonFormations(season)
-  } catch (error) {
-    console.error(`Could not read the formations for ${aroundPath}: ${reasonOf(error)}`)
-
-    return []
-  }
-}

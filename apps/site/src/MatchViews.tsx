@@ -1,10 +1,4 @@
-import type {
-  PublicMatch,
-  PublicMatchAnnouncement,
-  PublicStaff,
-  PublicStandingsRow,
-  PublicWikipediaPage,
-} from '@fansite/db/queries'
+import type { PublicMatch, PublicMatchAnnouncement, PublicStandingsRow, PublicWikipediaPage } from '@fansite/db/queries'
 import type { BarChartPair, DataTableCell, FormResult, MarkRowMark, TopScorersTableMatch } from '@fansite/design-system'
 
 import { isAtHome, isAway } from '@fansite/db/venue'
@@ -25,7 +19,6 @@ import {
   Match,
   MatchFigures,
   pointsOf,
-  ShortStaff,
   SourcesDisclosure,
   SplitBar,
   type SplitBarPart,
@@ -46,7 +39,7 @@ import { CleanSheetList } from './CleanSheetList'
 import { type CompetitionChoice, competitionQuery, competitionWords, countsFor } from './competition'
 import { type Counted, counted, DataLine, missingData, unknownCrowdDash } from './DataLine'
 import { ListLink } from './ListPage'
-import { coachPeriods, creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
+import { creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
 import { shootOutOf } from './match-result'
 import { type MatchSource, sourceOf } from './match-sources'
 import {
@@ -82,8 +75,7 @@ import {
   topScorersOf,
 } from './matches'
 import { MatchSearchLink, rowLinkText } from './MatchSearchLink'
-import { coachesCardOf, extremesCard, scoreCountsCard, scorersCard } from './matchShortcuts'
-import { splitPersonName } from './player-name'
+import { extremesCard, scoreCountsCard, scorersCard } from './matchShortcuts'
 import { cleanSheetsSentence, noCleanSheetSentence } from './players-top'
 import { type PointsCount, threePoints } from './points'
 import { PointsLine } from './PointsLine'
@@ -1282,38 +1274,6 @@ export const markOf: Record<FormResult, MarkRowMark> = {
   G: { label: 'gelijk', mark: 'G', tone: 'neutral' },
   V: { label: 'verlies', mark: 'V', tone: 'negative' },
   W: { label: 'winst', mark: 'W', tone: 'positive' },
-}
-
-/**
- * The head coach or coaches of a season as a card with the strong blue surface and a list, in
- * the order they began. The title is "Hoofdtrainer" for one and "Hoofdtrainers" for more. A
- * season with one coach has his name only; with more, each line has "tot" and the day he
- * stopped, and the last has "vanaf" and the day he began (see `coachPeriods`). The name is
- * shown as a player's is, with "(interim)" behind it where that is so. The source of the data
- * is the credit under the page. A season with no coach in the table has no card.
- */
-export function CoachesCard({ coaches }: { coaches: PublicStaff[] }) {
-  if (coaches.length === 0) {
-    return null
-  }
-
-  const { id, name } = coachesCardOf(coaches.length)
-  const periods = coachPeriods(coaches)
-
-  return (
-    <Card aria-labelledby={id} surface="strong">
-      <Heading anchor id={id} level={2}>
-        {name}
-      </Heading>
-      <List role="list">
-        {coaches.map((coach, index) => (
-          <List.Item key={`${coach.name}-${coach.startDate}`}>
-            <ShortStaff interim={coach.interim} period={periods[index]} {...splitPersonName(coach.name)} />
-          </List.Item>
-        ))}
-      </List>
-    </Card>
-  )
 }
 
 const outcomeWords = { draw: 'gelijk', loss: 'verlies', win: 'winst' } as const

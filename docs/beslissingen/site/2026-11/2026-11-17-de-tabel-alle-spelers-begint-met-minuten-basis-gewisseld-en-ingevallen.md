@@ -14,3 +14,4 @@
 - **Besluit:** gewisseld is een nieuwe kolom, geteld uit `match_substitutions` door `readPlayerReportStats` als `substitutedOff`: de keren dat een speler in een verslag dat `klaar` is uit het veld ging voor een wisselspeler.
   Een speler die in de wedstrijd van een rode kaart af ging, is niet gewisseld, en een speler die eerst inviel en dan werd gewisseld, telt in beide kolommen.
 - **Waarom:** de gegevens zijn er al, en ingevallen zonder gewisseld laat de helft van de wissels weg.
+- **Later:** zie _De kaarten heten Speeltijd per speler en Beslissing_.

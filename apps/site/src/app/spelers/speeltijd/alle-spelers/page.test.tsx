@@ -92,7 +92,7 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
 
     expect(html.match(/<h1[^>]*>.*?<\/h1>/g)).toEqual(['<h1 class="hf-heading-1">Alle spelers, alle cijfers</h1>'])
     expect(html).not.toContain('staan in de verslagen')
-    expect(html).toMatch(/<a [^>]*href="\/spelers\/speeltijd#alle-spelers"[^>]*>.*?Speeltijd 2026\/27/s)
+    expect(html).toMatch(/<a [^>]*href="\/spelers\/speeltijd#speeltijd-per-speler"[^>]*>.*?Speeltijd 2026\/27/s)
     expect(html).toMatch(/<form [^>]*action="\/spelers\/speeltijd\/alle-spelers\/kies"/)
     expect(html).not.toContain('Alle seizoenen')
   })
@@ -158,8 +158,8 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
     ['gewisseld', 'speeltijd#starters', 'Speeltijd'],
     ['ingevallen', 'speeltijd#finishers', 'Speeltijd'],
     // A column that no card links to, and a value that is no column.
-    ['gespeeld', 'speeltijd#alle-spelers', 'Speeltijd'],
-    ['onzin', 'speeltijd#alle-spelers', 'Speeltijd'],
+    ['gespeeld', 'speeltijd#speeltijd-per-speler', 'Speeltijd'],
+    ['onzin', 'speeltijd#speeltijd-per-speler', 'Speeltijd'],
   ])('links back from ?sorteer=%s to /spelers/%s', async (sorteer, card, page) => {
     const html = await render({ competitie: 'eredivisie', sorteer })
     const [path, anchor] = card.split('#')
@@ -312,7 +312,9 @@ describe('the page /spelers/speeltijd/<season>/alle-spelers', () => {
 
     expect(getSeasonReportFigures).toHaveBeenCalledWith('2005/06', 'all')
     expect(html).toContain('in het seizoen 2005/06')
-    expect(html).toMatch(/<a [^>]*href="\/spelers\/speeltijd\/2005-06#alle-spelers"[^>]*>.*?Speeltijd 2005\/06/s)
+    expect(html).toMatch(
+      /<a [^>]*href="\/spelers\/speeltijd\/2005-06#speeltijd-per-speler"[^>]*>.*?Speeltijd 2005\/06/s,
+    )
   })
 
   it('names the season in the line when the reports have no player', async () => {

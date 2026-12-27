@@ -17,3 +17,4 @@
   Een speler die we alleen uit een verslag kennen, telt niet meer mee als een betere bron het seizoen heeft, tenzij de redactie de selectie compleet heeft gemaakt.
   Wie buitenlands is, blijft zoals hier staat.
 - **Later:** zie _Historie onder Spelers heet Selecties_ (26 december 2026): de kaart staat op Selecties.
+- **Later:** zie _Selecties zet Nederlandse en buitenlandse spelers niet tegenover elkaar_.

@@ -28,7 +28,7 @@ export const cupMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata(cupP
  * Beker, `/wedstrijden/beker`: the KNVB Beker of every season since 1990/91 (#1938). It is a
  * theme page (see ThemePage) without a choice, so it reads no `?competitie=`. The card Per
  * seizoen is in the wide column, and Hoe ver we kwamen (#1939), Uitgeschakeld door (#1944) and
- * Verlenging en strafschoppen (#2020) are in the narrow one, which is there as soon as one of
+ * Beslissing (#2020) are in the narrow one, which is there as soon as one of
  * its cards is. Without a cup match there is a sentence in place of the figures and the cards.
  */
 export async function CupPage() {

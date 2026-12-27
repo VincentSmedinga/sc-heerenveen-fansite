@@ -8,8 +8,10 @@ import { lineupLine } from '#src/all-time-players'
 import { type CompetitionChoice, competitionParam, competitionQuery, parseCompetition } from '#src/competition'
 import { reasonOf } from '#src/errors'
 import { isOldSeason, rankSeason, ratingFigures } from '#src/fans/season-ratings'
+import { formationsOf } from '#src/formations'
+import { FormationsCard } from '#src/FormationsCard'
 import { sourceOf } from '#src/match-sources'
-import { choiceFor, homeAwayOf } from '#src/matches'
+import { choiceFor, getSeasonFormations, homeAwayOf } from '#src/matches'
 import { SourceCredit } from '#src/MatchViews'
 import {
   cardNodes,
@@ -42,7 +44,7 @@ const ratingsNote = 'Telt alle wedstrijden, ook als je Eredivisie of Beker kiest
 export const playerPlayingTimeMetadata = (season: string): Promise<Metadata> =>
   themeSeasonMetadata({
     description: (source) =>
-      `De minuten, wissels en kaarten van de spelers van sc Heerenveen 1 in ${season}, uit de wedstrijdverslagen, met de bron erbij: ${source}.`,
+      `De minuten, opstellingen, wissels en kaarten van de spelers van sc Heerenveen 1 in ${season}, uit de wedstrijdverslagen. Bron: ${source}.`,
     path: playerPlayingTimePath,
     season,
     theme: 'Speeltijd',
@@ -70,16 +72,17 @@ export function noReportLinks(season: string, query: string, latest: string | un
  * have. The choices are the season, without "Alle seizoenen" because only some seasons have
  * line-ups, and the competition. The key figures count the players who played, how often a
  * goalkeeper kept a clean sheet, the cards and how many played matches have a report; the line
- * under them says which seasons have line-ups. The wide column has Alle spelers, Basisspelers
- * per positie for a season with at least five line-ups and, for a season with ratings and for
- * the running one, Cijfers van de fans, which count all matches and say so. The side column has
- * Minuten, Doelmannen, Kaarten, Negentig minuten, Starters and Finishers. Assists, Betrokken
- * bij doelpunten, Invallers die scoorden and the minutes per goal are on Doelpunten (#2311). A
- * season that has some reports shows what they count, and every card says of how many matches
- * it misses the report. A season without a report has a sentence and two ways on in place of
- * the figures and the cards. A season without a played match has the sentence of the theme
- * pages. A season that we have no matches of, and a `?competitie=` that is not known or is
- * given twice, are the page "niet gevonden".
+ * under them says which seasons have line-ups. The wide column has Speeltijd per speler,
+ * Basisspelers per positie for a season with at least five line-ups, Formaties for a season
+ * with a formation and, for a season with ratings and for the running one, Cijfers van de fans,
+ * which count all matches and say so. The side column has Minuten, Doelmannen, Kaarten,
+ * Negentig minuten, Starters and Finishers. Assists, Betrokken bij doelpunten, Invallers die
+ * scoorden and the minutes per goal are on Doelpunten (#2311). A season that has some reports
+ * shows what they count, and every card says of how many matches it misses the report. A season
+ * without a report has a sentence and two ways on in place of the figures and the cards, with
+ * Formaties under it when we have a formation. A season without a played match has the sentence
+ * of the theme pages. A season that we have no matches of, and a `?competitie=` that is not
+ * known or is given twice, are the page "niet gevonden".
  */
 export async function PlayerPlayingTimePage({
   searchParams,
@@ -150,19 +153,37 @@ const readPlayingTimePage = cache(
     }
 
     const reportSeasons = await loadReportSeasons(playerPlayingTimePath)
+    const formations = formationsOf(data.matches, await readFormations(season), competition)
+    const formationsCard = pageCard('formaties', 'Formaties', FormationsCard(formations))
+    const credit = (
+      <SourceCredit
+        edited={data.edited}
+        fromStatsApi={figures.fromStatsApi === true}
+        pages={data.pages}
+        season={data.season}
+        source={sourceOf(data.matches)}
+      />
+    )
 
     if (!figures.seasonHasReports) {
-      return withoutCards(
-        <ThemePage
-          choices={choices(competition)}
-          notice={
-            <ThemeNotice links={noReportLinks(season, competitionQuery(competition), reportSeasons?.at(-1))}>
-              {`Van ${season} hebben we geen opstellingen of minuten.`}
-            </ThemeNotice>
-          }
-          theme="Speeltijd"
-        />,
-      )
+      // A season can have formations without a report: its card stands under the sentence.
+      const cards = pageCards(formationsCard)
+
+      return {
+        cards,
+        page: (
+          <ThemePage
+            choices={choices(competition)}
+            {...(cards.length === 0 ? {} : { credit, main: { cards: cardNodes(cards), label: 'De formaties' } })}
+            notice={
+              <ThemeNotice links={noReportLinks(season, competitionQuery(competition), reportSeasons?.at(-1))}>
+                {`Van ${season} hebben we geen opstellingen of minuten.`}
+              </ThemeNotice>
+            }
+            theme="Speeltijd"
+          />
+        ),
+      }
     }
 
     // The cards of a season that is over say which one on their image.
@@ -189,8 +210,8 @@ const readPlayingTimePage = cache(
       RankingCard({ competition, competitions, figure, figures, season, seasonOnImage: imageSeason })
     const main = pageCards(
       pageCard(
-        'alle-spelers',
-        'Alle spelers',
+        'speeltijd-per-speler',
+        'Speeltijd per speler',
         AllPlayersCard({
           competition,
           competitions,
@@ -206,6 +227,7 @@ const readPlayingTimePage = cache(
         'Per positie',
         pitch === undefined ? null : SeasonPitchCard({ ...pitch, seasonOnImage: imageSeason }),
       ),
+      formationsCard,
       // No ratings, no card; the running season says there are none yet.
       pageCard(
         'cijfers-van-supporters',
@@ -237,15 +259,7 @@ const readPlayingTimePage = cache(
     const page = (
       <ThemePage
         choices={choices(competition)}
-        credit={
-          <SourceCredit
-            edited={data.edited}
-            fromStatsApi={figures.fromStatsApi === true}
-            pages={data.pages}
-            season={data.season}
-            source={sourceOf(data.matches)}
-          />
-        }
+        credit={credit}
         figures={playerPlayingTimeKeyFigures(figures, competition, competitions)}
         line={
           reportSeasons === undefined ? undefined : (
@@ -254,10 +268,12 @@ const readPlayingTimePage = cache(
         }
         main={{
           cards: cardNodes(main),
-          label:
-            pitch === undefined
-              ? 'Alle spelers die speelden en de cijfers van de fans'
-              : 'Alle spelers die speelden, de basisspelers per positie en de cijfers van de fans',
+          label: inWords([
+            'de speeltijd per speler',
+            ...(pitch === undefined ? [] : ['de basisspelers per positie']),
+            ...(formationsCard === undefined ? [] : ['de formaties']),
+            'de cijfers van de fans',
+          ]),
         }}
         side={{ cards: cardNodes(side), label: 'De minuten, doelmannen, kaarten en wissels' }}
         theme="Speeltijd"
@@ -267,6 +283,13 @@ const readPlayingTimePage = cache(
     return { cards: [...main, ...side], page }
   },
 )
+
+/** The parts as a name of a column: "De a, de b en de c". */
+const inWords = (parts: readonly string[]) => {
+  const words = `${parts.slice(0, -1).join(', ')} en ${parts.at(-1)}`
+
+  return `${words.charAt(0).toUpperCase()}${words.slice(1)}`
+}
 
 /**
  * What the card "Basisspelers per positie" shows, or undefined when the season has too few
@@ -304,5 +327,19 @@ async function loadRatings(season: string) {
     console.error(`Could not read the ratings of supporters for ${playerPlayingTimePath}: ${reasonOf(error)}`)
 
     return undefined
+  }
+}
+
+/**
+ * Our formations in the matches of a season. The card Formaties is a bonus: when they can't be
+ * read, the page shows without it.
+ */
+async function readFormations(season: string) {
+  try {
+    return await getSeasonFormations(season)
+  } catch (error) {
+    console.error(`Could not read the formations for ${playerPlayingTimePath}: ${reasonOf(error)}`)
+
+    return []
   }
 }

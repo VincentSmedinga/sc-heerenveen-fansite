@@ -17,3 +17,5 @@
 - **Alternatieven:** de drie kaarten samenvoegen als één kaart met gestapelde lijsten, met tabbladen of als één tabel; "wissels" of "volle wedstrijden" als kerngetal (een tel van gebeurtenissen); het label "keer de nul gehouden door een doelman" (niet nodig zolang elk team-nul één doelman heeft).
 - **Later:** zie _De kolom heet "de nul"_ (23 december 2026, #2493): de kolom heet nu "de nul".
 - **Later:** zie _De tabellen van een selectie hebben geen rijen met alleen nullen: wie niet speelde, staat eronder_ (25 december 2026): het eerste kerngetal is "spelers gespeeld".
+- **Later:** zie _De kaarten heten Speeltijd per speler en Beslissing_.
+- **Later:** zie _Formaties staat bij Speeltijd en niet meer op Rondom_.

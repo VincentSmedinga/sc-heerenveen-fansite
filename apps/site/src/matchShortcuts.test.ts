@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  coachesCardOf,
   matchShortcuts,
   matchShortcutsOf,
   resultsCardOf,
@@ -20,13 +19,6 @@ describe('matchShortcutsOf', () => {
   it('has no link to the card Uitslagen geteld, which is on Cijfers', () => {
     expect(matchShortcutsOf(true).map(({ href }) => href)).not.toContain('#uitslagen-geteld')
     expect(scoreCountsCard.id).toBe('uitslagen-geteld')
-  })
-
-  it('has the link Hoofdtrainer right after the table in every season with a coach', () => {
-    const hrefs = (current: boolean) => matchShortcutsOf(current, 1).map(({ href }) => href)
-
-    expect(hrefs(true)).toEqual(['#programma', '#uitslagen', '#stand', '#hoofdtrainer'])
-    expect(hrefs(false)).toEqual(['#eindstand', '#hoofdtrainer', '#uitslagen'])
   })
 
   it('has Stand in the current season', () => {
@@ -50,33 +42,13 @@ describe('matchShortcutsOf', () => {
   })
 })
 
-describe('matchShortcutsOf with head coaches', () => {
-  it('has a link to the card Hoofdtrainer after the table for one coach', () => {
-    const hrefs = matchShortcutsOf(true, 1).map(({ href }) => href)
-
-    expect(hrefs).toEqual(['#programma', '#uitslagen', '#stand', '#hoofdtrainer'])
-    expect(matchShortcutsOf(true, 1)).toContainEqual({ href: '#hoofdtrainer', label: 'Hoofdtrainer' })
-  })
-
-  it('names the card Hoofdtrainers for more, also after the Eindstand of a season that is over', () => {
-    const links = matchShortcutsOf(false, 3)
-
-    expect(links.map(({ href }) => href)).toEqual(['#eindstand', '#hoofdtrainer', '#uitslagen'])
-    expect(links).toContainEqual({ href: '#hoofdtrainer', label: 'Hoofdtrainers' })
-  })
-
-  it('has no link without a coach', () => {
-    expect(matchShortcutsOf(true, 0)).toEqual(matchShortcuts)
-  })
-})
-
 describe('matchShortcutsOf with the card Opvallende uitslagen', () => {
-  it('links to the card between the table and the head coach when the season has it', () => {
-    const hrefs = (current: boolean) => matchShortcutsOf(current, 1, [], true).map(({ href }) => href)
+  it('links to the card after the table when the season has it', () => {
+    const hrefs = (current: boolean) => matchShortcutsOf(current, [], true).map(({ href }) => href)
 
-    expect(hrefs(true)).toEqual(['#programma', '#uitslagen', '#stand', '#opvallende-uitslagen', '#hoofdtrainer'])
-    expect(hrefs(false)).toEqual(['#eindstand', '#opvallende-uitslagen', '#hoofdtrainer', '#uitslagen'])
-    expect(matchShortcutsOf(false, 0, [], true)).toContainEqual({
+    expect(hrefs(true)).toEqual(['#programma', '#uitslagen', '#stand', '#opvallende-uitslagen'])
+    expect(hrefs(false)).toEqual(['#eindstand', '#opvallende-uitslagen', '#uitslagen'])
+    expect(matchShortcutsOf(false, [], true)).toContainEqual({
       href: '#opvallende-uitslagen',
       label: 'Opvallende uitslagen',
     })
@@ -84,21 +56,13 @@ describe('matchShortcutsOf with the card Opvallende uitslagen', () => {
 
   it('has no link when the season has no card', () => {
     for (const current of [true, false]) {
-      expect(matchShortcutsOf(current, 1, [], false).map(({ href }) => href)).not.toContain('#opvallende-uitslagen')
-      expect(matchShortcutsOf(current, 1).map(({ href }) => href)).not.toContain('#opvallende-uitslagen')
+      expect(matchShortcutsOf(current, [], false).map(({ href }) => href)).not.toContain('#opvallende-uitslagen')
+      expect(matchShortcutsOf(current).map(({ href }) => href)).not.toContain('#opvallende-uitslagen')
     }
   })
 
   it('has the anchor of the heading of the card', () => {
     expect(standoutResultsCard).toEqual({ id: 'opvallende-uitslagen', name: 'Opvallende uitslagen' })
-  })
-})
-
-describe('coachesCardOf', () => {
-  it('is Hoofdtrainer for one and Hoofdtrainers for more', () => {
-    expect(coachesCardOf(1)).toEqual({ id: 'hoofdtrainer', name: 'Hoofdtrainer' })
-    // The anchor stays when a season gets a second coach.
-    expect(coachesCardOf(2)).toEqual({ id: 'hoofdtrainer', name: 'Hoofdtrainers' })
   })
 })
 
@@ -155,7 +119,7 @@ describe('matchShortcutsOf with the cards with results', () => {
   const all = ['Eredivisie', 'KNVB Beker', 'Play-offs Conference League'] as const
 
   it('has a link for each card with results, with the name of its heading, in the place of Uitslagen', () => {
-    expect(matchShortcutsOf(false, 0, all)).toEqual([
+    expect(matchShortcutsOf(false, all)).toEqual([
       { href: '#eindstand', label: 'Eindstand' },
       { href: '#uitslagen', label: 'Eredivisie' },
       { href: '#uitslagen-knvb-beker', label: 'KNVB Beker' },
@@ -164,48 +128,44 @@ describe('matchShortcutsOf with the cards with results', () => {
   })
 
   it('has one link for each competition that has results, and keeps the rest of the bar', () => {
-    expect(matchShortcutsOf(false, 1, ['Eredivisie', 'KNVB Beker']).map(({ href }) => href)).toEqual([
+    expect(matchShortcutsOf(false, ['Eredivisie', 'KNVB Beker']).map(({ href }) => href)).toEqual([
       '#eindstand',
-      '#hoofdtrainer',
       '#uitslagen',
       '#uitslagen-knvb-beker',
     ])
   })
 
   it('keeps the link Uitslagen without results', () => {
-    expect(matchShortcutsOf(false, 0, [])).toContainEqual({ href: '#uitslagen', label: 'Uitslagen' })
-    expect(matchShortcutsOf(true, 0, [])).toEqual(matchShortcuts)
+    expect(matchShortcutsOf(false, [])).toContainEqual({ href: '#uitslagen', label: 'Uitslagen' })
+    expect(matchShortcutsOf(true, [])).toEqual(matchShortcuts)
   })
 
   it('has the same links for the current season, with Programma and Stand for Eindstand', () => {
-    expect(matchShortcutsOf(true, 0, all)).toEqual([
+    expect(matchShortcutsOf(true, all)).toEqual([
       { href: '#programma', label: 'Programma' },
       { href: '#uitslagen', label: 'Eredivisie' },
       { href: '#uitslagen-knvb-beker', label: 'KNVB Beker' },
       { href: '#uitslagen-play-offs', label: 'Play-offs Conference League' },
       { href: '#stand', label: 'Stand' },
     ])
-    expect(matchShortcutsOf(true, 1, ['Eredivisie']).map(({ href }) => href)).toEqual([
+    expect(matchShortcutsOf(true, ['Eredivisie']).map(({ href }) => href)).toEqual([
       '#programma',
       '#uitslagen',
       '#stand',
-      '#hoofdtrainer',
     ])
   })
 })
 
 describe('matchShortcutsOf order', () => {
   it('puts Programma and the results before Stand in the current season only', () => {
-    expect(matchShortcutsOf(true, 1, ['Eredivisie', 'KNVB Beker']).map(({ href }) => href)).toEqual([
+    expect(matchShortcutsOf(true, ['Eredivisie', 'KNVB Beker']).map(({ href }) => href)).toEqual([
       '#programma',
       '#uitslagen',
       '#uitslagen-knvb-beker',
       '#stand',
-      '#hoofdtrainer',
     ])
-    expect(matchShortcutsOf(false, 1, ['Eredivisie', 'KNVB Beker']).map(({ href }) => href)).toEqual([
+    expect(matchShortcutsOf(false, ['Eredivisie', 'KNVB Beker']).map(({ href }) => href)).toEqual([
       '#eindstand',
-      '#hoofdtrainer',
       '#uitslagen',
       '#uitslagen-knvb-beker',
     ])

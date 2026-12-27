@@ -6,11 +6,11 @@ import { hydrated } from './hydrated'
 // The pages in pages.spec.ts are checked in a window of 1280 pixels wide, where the bar under
 // the header is gone (display: none). axe and the contrast of the bar need a window in which it
 // shows, and the check of a window of 320 pixels needs the bar in its wrapped form. The page
-// has the bar with the links to its own cards: six (the made-up season has a result in three
-// competitions and a head coach in the table). A theme page has the bar from five cards on, and
-// the checks of how it behaves while scrolling are on /wedstrijden below, the page of the
-// programme, the results and the table.
-const withBar = [{ links: 6, path: '/wedstrijden' }] as const
+// has the bar with the links to its own cards: five (the made-up season has a result in three
+// competitions). A theme page has the bar from five cards on, and the checks of how it behaves
+// while scrolling are on /wedstrijden below, the page of the programme, the results and the
+// table.
+const withBar = [{ links: 5, path: '/wedstrijden' }] as const
 
 for (const { links, path } of withBar) {
   test.describe(`the bar under the header of ${path}`, () => {
@@ -84,7 +84,7 @@ test.describe('how the bar under the header of /wedstrijden behaves', () => {
     const menu = page.getByRole('navigation', { name: 'Hoofdmenu' })
     const bar = page.getByRole('navigation', { name: 'Op deze pagina:' })
 
-    await expect(bar.getByRole('link')).toHaveCount(6)
+    await expect(bar.getByRole('link')).toHaveCount(5)
     await menu.getByRole('link', { name: 'Nieuws' }).click()
     await expect(page).toHaveURL(/\/nieuws$/)
     await expect(page.locator('.hf-page-shortcuts')).toHaveCount(0)
@@ -102,7 +102,7 @@ test.describe('how the bar under the header of /wedstrijden behaves', () => {
 
     await menu.getByRole('link', { name: 'Wedstrijden' }).click()
     await expect(page).toHaveURL(/\/wedstrijden$/)
-    await expect(bar.getByRole('link')).toHaveCount(6)
+    await expect(bar.getByRole('link')).toHaveCount(5)
     await expect(bar.getByRole('link', { name: 'Eredivisie' })).toBeVisible()
 
     // The other page with a bar has its own links, not those of the page before.
@@ -296,7 +296,7 @@ test.describe('how the bar under the header of /wedstrijden behaves', () => {
 
     await page.evaluate(() => window.scrollTo({ behavior: 'instant', top: document.documentElement.scrollHeight }))
 
-    await expect(page.locator('.hf-page-shortcuts [aria-current]')).toHaveText('Hoofdtrainer')
+    await expect(page.locator('.hf-page-shortcuts [aria-current]')).toHaveText('Stand')
   })
 
   test('makes the link that is clicked the current one, and does not scroll the page from under the bar', async ({

@@ -17,3 +17,4 @@
 - **Alternatieven:** de kaart ook bij alle seizoenen, met een deel van de wedstrijden; drie kolommen voor gewonnen, gelijk en verloren.
 - **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): de kaart staat op de themapagina Rondom, op het zachte vlak, zonder groep en zonder balk "Op deze pagina:".
 - **Later:** zie _Elke pagina met vijf kaarten of meer heeft de balk "Op deze pagina:"_ (23 december 2026, #2489): de themapagina Rondom heeft de balk, met een link naar de kaart als die er is.
+- **Later:** zie _Formaties staat bij Speeltijd en niet meer op Rondom_.

@@ -37,7 +37,7 @@ describe('the bar of the page of an earlier season', () => {
     const html = await render('2025-26')
 
     // The made-up matches have the league and the cup.
-    expect(hrefs(html)).toEqual(matchShortcutsOf(false, 0, ['Eredivisie', 'KNVB Beker']).map(({ href }) => href))
+    expect(hrefs(html)).toEqual(matchShortcutsOf(false, ['Eredivisie', 'KNVB Beker']).map(({ href }) => href))
     expect(hrefs(html)).toEqual(['#eindstand', '#uitslagen', '#uitslagen-knvb-beker'])
     expect(hrefs(html)).not.toContain('#programma')
     expect(html).toContain('Op deze pagina:')

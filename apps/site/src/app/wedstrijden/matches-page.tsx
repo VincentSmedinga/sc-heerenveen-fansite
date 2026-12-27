@@ -33,15 +33,8 @@ import {
   resultsOfSeason,
   resultsPerCompetition,
 } from '#src/matches'
+import { placePerRoundCard, resultsCardOf, standingsCardOf, standoutResultsCard } from '#src/matchShortcuts'
 import {
-  coachesCardOf,
-  placePerRoundCard,
-  resultsCardOf,
-  standingsCardOf,
-  standoutResultsCard,
-} from '#src/matchShortcuts'
-import {
-  CoachesCard,
   imageCredit,
   lastFiveCaption,
   MatchLines,
@@ -104,9 +97,8 @@ export async function matchesMetadata(season: string): Promise<Metadata> {
  * In the current season the match a game of Fans is open for has a link to it under its line
  * (see `openGameLinks`).
  *
- * Under the table is the card with the head coaches, when the season has a coach (see
- * CoachesCard). Our place after each round, the card Verloop op de ranglijst, is on the theme
- * page Verloop, and our place in every season on Historie.
+ * Our place after each round, the card Verloop op de ranglijst, is on the theme page Verloop,
+ * and our place in every season on Historie.
  *
  * The card with the table of the current season has a switch between the whole season and the
  * latest five matches of each club, `?stand=laatste-5` (see StandingsSwitch). It is there only
@@ -150,15 +142,13 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
   // Verloop has the card Verloop op de ranglijst by this same rule; without it, no link.
   const hasPlacePerRound = leagueResults !== undefined && (await hasPlacePerRoundCard(data, leagueResults))
   const lastFiveShown = lastFive !== undefined && parseStandingsView(standingsChoice) === 'last-five'
-  const coachesCard = coachesCardOf(data.coaches.length)
   // Our results against every club, in the order of the standings of the whole season, also
   // when the table shows the latest five matches. A season without them all has no card.
   const standoutRows = await getStandoutRows(data)
-  // What the part with the table holds, for its name: the table, our results, the coaches.
+  // What the part with the table holds, for its name: the table and our results.
   const standParts = [
     current ? 'de stand' : 'de eindstand',
     ...(standoutRows === undefined ? [] : [`de ${standoutResultsCard.name.toLowerCase()}`]),
-    ...(data.coaches.length > 0 ? [`de ${coachesCard.name.toLowerCase()}`] : []),
   ]
   // The matches that have a page of their own: their line links to it.
   const reportAddresses = await reportAddressesOf(season)
@@ -214,7 +204,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
     </Card>
   )
   const hasCredit = data.matches.length > 0 || data.standings.length > 0 || announcements.length > 0
-  const hasRest = standoutRows !== undefined || data.coaches.length > 0 || hasCredit
+  const hasRest = standoutRows !== undefined || hasCredit
   const restOfStand = (
     <>
       {standoutRows !== undefined && (
@@ -229,7 +219,6 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
           />
         </Card>
       )}
-      <CoachesCard coaches={data.coaches} />
       {hasCredit && (
         <SourceCredit
           edited={data.edited}

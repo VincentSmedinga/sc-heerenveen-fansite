@@ -7,3 +7,4 @@
   Alle seizoenen zonder één aantal toeschouwers en zonder scheidsrechter zeggen "We hebben nog geen toeschouwers of scheidsrechters.".
 - **Waarom:** de schakelaar blijft dan de weg naar een competitie die wel gegevens heeft, en de zin klopt voor het seizoen dat hij noemt.
 - **Alternatieven:** de zin ook bij een competitie zonder gegevens; dan zegt hij iets over het seizoen dat niet waar is.
+- **Later:** zie _Formaties staat bij Speeltijd en niet meer op Rondom_.
