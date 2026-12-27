@@ -116,16 +116,15 @@ export const FourAcrossNarrow = meta.story({
   ),
 })
 
-export const ShortInNarrowCard = meta.story({
-  name: 'Korte getallen in een smalle kaart',
+export const LongInNarrowCard = meta.story({
+  name: 'Lange getallen in een smalle kaart',
   play: async ({ canvasElement }) => {
     await document.fonts.ready
 
     const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
-    const numbers = [...canvasElement.querySelectorAll<HTMLElement>('.hf-key-figure-number')]
     let smaller = 0
 
-    for (const number of numbers) {
+    for (const number of canvasElement.querySelectorAll<HTMLElement>('.hf-key-figure-number')) {
       const text = document.createRange()
       text.selectNodeContents(number)
       const [line, ...more] = text.getClientRects()
@@ -136,50 +135,16 @@ export const ShortInNarrowCard = meta.story({
       await expect(more).toHaveLength(0)
       await expect(width).toBeLessThanOrEqual(room + 0.5)
 
-      // Either the full size of the token, or just small enough to fill the card.
-      if (Number.parseFloat(getComputedStyle(number).fontSize) < 3.25 * rootSize - 0.1) {
+      // Either the full size of a large figure, or just small enough to fill the card.
+      if (Number.parseFloat(getComputedStyle(number).fontSize) < 1.5 * rootSize - 0.1) {
         smaller += 1
         await expect(width).toBeGreaterThan(room * 0.97)
       }
     }
 
-    // The four figures two by two are too wide for their cards, the two below them are not.
-    await expect(smaller).toBe(4)
-  },
-  render: () => (
-    <div className="hf-flow" style={{ maxInlineSize: '16rem' }}>
-      <KeyFigures
-        figures={[
-          { figure: '115', label: 'wedstrijden', note: 'voor Testclub' },
-          { figure: '17–6', label: 'doelpunten', note: 'voor en tegen' },
-          { figure: '+240', label: 'doelsaldo', note: 'in alle competities' },
-          { figure: '1,48', label: 'punten per wedstrijd', note: 'in de competitie' },
-        ]}
-      />
-      <KeyFigures
-        figures={[
-          { figure: '+13', label: 'doelsaldo', note: 'dit seizoen' },
-          { figure: '2,00', label: 'punten per wedstrijd', note: 'dit seizoen' },
-        ]}
-      />
-    </div>
-  ),
-})
-
-export const LongInNarrowCard = meta.story({
-  name: 'Lange getallen in een smalle kaart',
-  play: async ({ canvasElement }) => {
-    await document.fonts.ready
-
-    for (const number of canvasElement.querySelectorAll<HTMLElement>('.hf-key-figure-number')) {
-      const text = document.createRange()
-      text.selectNodeContents(number)
-      const [line, ...more] = text.getClientRects()
-
-      // One line, inside the card.
-      await expect(more).toHaveLength(0)
-      await expect(line?.width ?? 0).toBeLessThanOrEqual(number.getBoundingClientRect().width + 0.5)
-    }
+    // The two figures with dashes are too wide for their cards at the full size, the two
+    // below them are not.
+    await expect(smaller).toBe(2)
   },
   render: () => (
     <div style={{ maxInlineSize: '16rem' }}>
