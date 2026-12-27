@@ -5,9 +5,9 @@
  * and the goal areas.
  *
  * Each team has its half, and the pitch is as high as the two halves. Upright a team is a list
- * that wraps: the players of a line of the formation stand side by side, and each is at least as
- * wide as the longest word of his name and as his disc with its marks. A line that doesn't fit
- * runs on to a next row, and the pitch is higher (#2765). Lying down a team is a grid. The
+ * that wraps: the players of a line of the formation stand side by side, and each is at least
+ * as wide as the longest word of his name and as his disc with its marks. A line that doesn't
+ * fit runs on to a next row, and the pitch is higher (#2765). Lying down a team is a grid. The
  * component sets the place of each player as custom properties (see pitch-layout.ts); this file
  * only reads them. No name is cut off. When all fit, the pitch is 5 wide by 11 high when
  * upright, and 16 by 9 lying down.

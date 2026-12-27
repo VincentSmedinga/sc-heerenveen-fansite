@@ -20,8 +20,8 @@
   }
 
   /*
-   * On a narrow pitch the disc is small and its figure keeps its size: a thinner ring and hardly
-   * any gap leave the figure its room.
+   * On a narrow pitch the disc is small and its figure keeps its size: a thinner ring and
+   * hardly any gap leave the figure its room.
    */
   @container hf-match-pitch-field not (min-width: 12rem) {
     .hf-season-pitch .hf-match-pitch-team {
