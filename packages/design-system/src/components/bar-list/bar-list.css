@@ -158,7 +158,7 @@
   }
 
   /* On the band the green only reaches 3:1 against a track in the colour of the card. */
-  .hf-bar-list-highlight .hf-bar-list-track,
+  .hf-bar-list-highlight .hf-bar-list-track:not(.hf-bar-list-parts),
   .hf-bar-list-highlight .hf-bar-list-whole {
     background-color: var(--hf-colour-background-surface);
   }

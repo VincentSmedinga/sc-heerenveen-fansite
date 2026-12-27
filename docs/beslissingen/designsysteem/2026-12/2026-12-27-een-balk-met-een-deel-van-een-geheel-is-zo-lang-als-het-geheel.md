@@ -1,7 +1,8 @@
 # Een balk met een deel van een geheel is zo lang als het geheel
 
 - **Datum:** 27 december 2026
-- **Besluit:** toont een balk in `BarList` een deel van een geheel, dan is het spoor zo lang als dat geheel en het groene deel zo lang als het deel, op één schaal voor de hele lijst (#2740).
+- **Besluit:** in de kaarten "Doelpunten per seizoen", "De nul per seizoen" en Fjouwer is het spoor zo lang als het geheel en het groene deel zo lang als het deel, op één schaal per kaart (#2740).
+  De kaarten Minuten vallen hier niet onder.
   - **Per regel:** met `total` op een regel, zoals doelpunten in een aantal wedstrijden, is het spoor zo lang als dat aantal tegen het grootste aantal van de lijst.
     Een regel zonder `total` heeft in zo'n lijst alleen het groene deel.
     Is het getal hoger dan zijn aantal, dan is de balk zo lang als het getal.

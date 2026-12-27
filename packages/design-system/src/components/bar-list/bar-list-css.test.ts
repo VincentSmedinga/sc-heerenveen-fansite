@@ -82,7 +82,7 @@ describe('a marked row of a bar list', () => {
     const band = css.match(/\.hf-bar-list-highlight \{[^}]*\}/s)?.[0] ?? ''
     const track =
       css.match(
-        /\.hf-bar-list-highlight \.hf-bar-list-track,\s*\.hf-bar-list-highlight \.hf-bar-list-whole \{[^}]*\}/s,
+        /\.hf-bar-list-highlight \.hf-bar-list-track:not\(\.hf-bar-list-parts\),\s*\.hf-bar-list-highlight \.hf-bar-list-whole \{[^}]*\}/s,
       )?.[0] ?? ''
 
     expect(band).toContain('background-color: var(--hf-colour-background-highlight);')
