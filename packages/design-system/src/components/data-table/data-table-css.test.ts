@@ -108,6 +108,11 @@ describe('data-table.css', () => {
     expect(flat.indexOf(`${closedMore} .hf-bar-table:not(.hf-player-figures *) :is(`)).toBeGreaterThan(open)
   })
 
+  it('keeps the names of the figures of the players whole before the script runs too', () => {
+    // Else a name would break until the script runs, and the table would jump (#2794).
+    expect(flat.match(/\.hf-bar-table:not\(\.hf-player-figures \*\) :is\(/gu)).toHaveLength(2)
+  })
+
   it('keeps a name in the image of a card whole, however wide it is', () => {
     const rule = ruleOf('.hf-card-share-copy :is(.hf-data-table, .hf-bar-table) :is(tbody th, thead th:first-child) {')
 

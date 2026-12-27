@@ -934,7 +934,7 @@
         .hf-data-table-more:not([data-ready]):has(
             th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest)
           )
-          .hf-bar-table
+          .hf-bar-table:not(.hf-player-figures *)
           :is(tbody th, thead th:first-child) {
           max-inline-size: none;
           overflow-wrap: anywhere;

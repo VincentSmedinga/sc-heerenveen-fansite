@@ -35,11 +35,15 @@
     gap: var(--hf-space-xs) var(--hf-space-s);
   }
 
-  /* The name of a club: it breaks as body.css says, and never with a hyphen (#1960). */
+  /*
+   * The name of a club: it breaks as body.css says, and never with a hyphen (#1960). It is
+   * never wider than the card, so a word that fits nowhere still breaks.
+   */
   .hf-match-penalty-name {
     flex: 1 1 0;
     font-weight: var(--hf-name-font-weight);
     hyphens: manual;
+    max-inline-size: 100%;
   }
 
   /* The total is a large figure, in the font of the text as every large figure. */
