@@ -67,8 +67,13 @@
     hyphens: manual;
   }
 
-  /* The goals by the names have the size of heading 2, in the font of a large figure. */
+  /*
+   * The goals by the names have the size of heading 2, in the font of a large figure. They
+   * stand at the end of the line, also under the name, straight under those of the other club
+   * (#2794).
+   */
   .hf-match-header-goals {
+    margin-inline-start: auto;
     font-family: var(--hf-font-family-text);
     font-stretch: normal;
     font-variant-numeric: tabular-nums;
