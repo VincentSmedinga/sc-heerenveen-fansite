@@ -398,12 +398,19 @@ describe('reading the cards of a season for the figures (#2730)', () => {
       { ...card, kind: 'rood', matchId: bare, ours: false },
       { ...card, kind: 'geel', matchId: reported },
     ])
+    // One who left the squad without a match has no page: his card counts for the team only.
+    const [{ insertId: gone }] = await database.db.insert(persons).values({ name: 'Verzonnen Vertrokken' })
+
+    await database.db
+      .insert(players)
+      .values({ inSquad: false, personId: gone, searchTerm: 'weg', season: '2003/04', sourceName: 'Vertrokken' })
+    await database.db.insert(matchUnreportedCards).values({ ...card, kind: 'geel', matchId: bare, personId: gone })
     await fillLineUps(database.db, short)
 
     const cards = await readUnreportedCards(database.db, '2003/04')
 
     expect(cards?.players).toEqual([expect.objectContaining({ playerId, red: 1, yellow: 1 })])
-    expect(cards?.unattributed).toEqual({ red: 1, yellow: 0 })
+    expect(cards?.unattributed).toEqual({ red: 1, yellow: 1 })
     expect(await readUnreportedCards(database.db, '2003/04', ['KNVB Beker'])).toEqual({
       players: [],
       unattributed: { red: 0, yellow: 0 },

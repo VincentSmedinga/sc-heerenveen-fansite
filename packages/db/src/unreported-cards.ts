@@ -10,6 +10,7 @@ import type { Database } from './client.ts'
 import { countsForPlayers } from './counted-reports.ts'
 import { type Competition, matches, matchUnreportedCards, persons, type PlayerPosition, players } from './schema.ts'
 import { shownPlayerName } from './shown-name.ts'
+import { tookPart } from './took-part.ts'
 
 /** The yellow and the red cards, as `cardsCounted` counts them in each match. */
 export type CardTotals = { red: number; yellow: number }
@@ -78,7 +79,8 @@ export async function readUnreportedCards(
     })
     .from(players)
     .innerJoin(persons, eq(players.personId, persons.id))
-    .where(eq(players.season, season))
+    // As on his card page (#2729): one who never took part in the season has none.
+    .where(and(eq(players.season, season), tookPart()))
     .orderBy(asc(players.id))
   // Of two rows of one person in a season the first counts.
   const playerOf = new Map(squad.toReversed().map((player) => [player.personId, player]))
