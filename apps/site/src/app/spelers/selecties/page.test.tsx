@@ -387,3 +387,11 @@ describe('Selecties, /spelers/selecties', () => {
     expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/selecties')
   })
 })
+
+describe('the squads that are probably not complete, on Selecties', () => {
+  it('are counted under Meeste seizoenen in de selectie', async () => {
+    expect(cardOf(await render(), 'meeste-seizoenen-in-de-selectie')).toContain(
+      'Van 1 van de 4 seizoenen is de selectie waarschijnlijk niet compleet.',
+    )
+  })
+})

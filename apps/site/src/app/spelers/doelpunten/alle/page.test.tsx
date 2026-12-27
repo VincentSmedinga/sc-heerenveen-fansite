@@ -419,3 +419,14 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(metadata.description!.length).toBeLessThanOrEqual(160)
   })
 })
+
+describe('the matches without known scorers, on Doelpunten of Spelers', () => {
+  it('are said under Doelpunten per land', async () => {
+    const scorer = matches[0]!.goals[0]!.personId!
+    vi.mocked(getPersonTraits).mockResolvedValue(new Map([[scorer, { country: 'NL', line: null }]]))
+
+    expect(cardOf(await render(), 'doelpunten-per-land')).toContain(
+      'Van 1 van de 15 wedstrijden kennen we de doelpuntenmakers niet.',
+    )
+  })
+})

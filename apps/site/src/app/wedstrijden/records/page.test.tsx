@@ -7,7 +7,7 @@ import type { AllMatch } from '#src/matches'
 
 import Shortcuts from '#src/app/@shortcuts/wedstrijden/records/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
-import { getAllMatches, getEditedMatches, getLeagueTotals, getMatchSeasons } from '#src/matches'
+import { getAllMatches, getEditedMatches, getFinalPlaces, getLeagueTotals, getMatchSeasons } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
 import { getMatchPages } from '#src/report-data'
 import { matchData } from '#src/test-matches'
@@ -21,6 +21,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getAllMatches: vi.fn(),
   getEditedMatches: vi.fn(),
+  getFinalPlaces: vi.fn(),
   getLeagueTotals: vi.fn(),
   getMatchSeasons: vi.fn(),
 }))
@@ -79,6 +80,7 @@ beforeEach(() => {
   vi.stubEnv('SITE_ENV', 'production')
   vi.mocked(getAllMatches).mockResolvedValue(matches)
   vi.mocked(getEditedMatches).mockResolvedValue(false)
+  vi.mocked(getFinalPlaces).mockResolvedValue([])
   vi.mocked(getLeagueTotals).mockResolvedValue(leagueTotals)
   vi.mocked(getMatchPages).mockResolvedValue(new Map())
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '1991/92'])
@@ -263,5 +265,18 @@ describe('the page /wedstrijden/records', () => {
 describe('the bar "Op deze pagina:"', () => {
   it('has a link to each card of the page, in its order', async () => {
     expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(3)
+  })
+})
+
+describe('a league season with results we do not know, on Records', () => {
+  it('is said under Uitschieters, from the table of the season', async () => {
+    const row = { goalDifference: 0, played: 34, points: 0, pointsDeducted: 0, position: 2 }
+    vi.mocked(getFinalPlaces).mockResolvedValue([
+      { now: false, row: { ...row, competition: 'Eerste divisie' }, season: '1991/92' },
+    ])
+
+    expect(cardOf(await render(), 'uitschieters')).toContain(
+      'Van 33 van de 34 competitiewedstrijden van 1991/92 kennen we de uitslag niet.',
+    )
   })
 })
