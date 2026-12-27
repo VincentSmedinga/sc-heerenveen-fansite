@@ -70,11 +70,14 @@ export const AccountButton = ({ className, screenName, ...props }: AccountButton
         aria-hidden="true"
         fill="none"
         focusable="false"
+        // Without the style sheet the icon is as large as the text, not as wide as the page.
+        height="1.5em"
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth="1.5"
         viewBox="0 0 16 16"
+        width="1.5em"
       >
         <defs>
           <clipPath id={ringClip}>

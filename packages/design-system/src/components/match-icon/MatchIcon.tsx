@@ -387,8 +387,11 @@ export const MatchIcon = ({ label, name, size = 'text' }: MatchIconProps) => (
     aria-label={label}
     className={classNames(p, size === 'large' && `${p}-large`)}
     focusable="false"
+    // Without the style sheet the icon is as large as the text, not as wide as the page.
+    height="1em"
     role={label === undefined ? undefined : 'img'}
     viewBox="0 0 16 16"
+    width="1em"
   >
     {drawings[name]()}
   </svg>

@@ -566,7 +566,7 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Daaronder staat de tabel met de langste reeksen zeges (`winStreaksOf`); zonder twee zeges op rij staan er alleen de twee regels.
   Beide kaarten Uitschieters zetten de clubs boven de bijzonderheden van de wedstrijd, zeggen onderaan van hoeveel wedstrijden we de uitslag niet kennen, en hebben zonder uitslag dezelfde zin (`noRecordsSentence`).
   Alles volgt de schakelaar, behalve Mijlpalen, die alleen de Eredivisie telt.
-- **Historie** (`app/wedstrijden/historie`): de kaart Onze plek per seizoen met de grafiek van onze plek over de hele breedte (`PlaceBySeasonCard`), en daaronder twee even brede kolommen met links Seizoenen in cijfers (`SeasonsCard`) en Per competitie en rechts Resultaten per hoofdtrainer en de kaart "Eredivisie sinds 1990/91".
+- **Historie** (`app/wedstrijden/historie`): de kaart Onze plek per seizoen met de grafiek van onze plek over de hele breedte (`PlaceBySeasonCard`), en daaronder twee even brede kolommen met links Seizoenen in cijfers (`SeasonsCard`), Per competitie en de kaart "Eredivisie sinds 1990/91" en rechts Resultaten per hoofdtrainer.
   Per competitie (`CompetitionTallyCard`, #1938) heeft een regel voor elke soort competitie van de keuze en elke Europese beker, zonder regel Europa: bij Beker de KNVB Beker en de Johan Cruijff Schaal, bij Europa elke Europese beker.
   Een regel linkt naar Zoeken in wedstrijden, met die competitie gekozen, en de regel onder de tabel zegt wat de kaart telt.
   Alles volgt de schakelaar, behalve onze plek, die van de competitie van het seizoen blijft.
@@ -618,7 +618,8 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   De bekerwedstrijden van 1990/91 tot en met 2006/07 hebben de naam van hun ronde (#1866).
   Een verloren finale is "Finale", en een seizoen dat eindigt in de Verliezersfinale van 1997/98 is "Halve finale", ook als we die wedstrijd wonnen; Beker zegt het in een zin (`cupOutcomeOf`), zoals "uitgeschakeld in de halve finale".
   Een Europese wedstrijd van de oude seizoenen heeft nog een ronde zonder naam, zoals "Wedstrijd 6": dat is een streepje met een voetnoot.
-  Op een smalle kaart staan de laatste wedstrijd en het toernooi achter "Toon meer".
+  Op een smalle kaart, zoals op een telefoon, staat de laatste wedstrijd achter "Toon meer".
+  Het toernooi staat daar alleen als zelfs een telefoon te smal is voor de drie kolommen.
   Een regel in Europa per land linkt naar Zoeken in wedstrijden, met dat land en Europa gekozen; "Land onbekend" linkt niet.
   De kerngetallen van Beker (`cupKeyFigures`) zijn de wedstrijden in de KNVB Beker en hoe vaak we die wonnen.
   Gewonnen telt de gewonnen finales die we kennen (`cupFinalsWonOf` in `src/cup-outcome.ts`): een wedstrijd zonder naam van de ronde telt niet.
@@ -740,7 +741,8 @@ Het stadion heet zoals het nu heet, met de plaats erachter, en een stadion van t
 Een wedstrijd zonder bekend stadion staat niet in de tabel; een regel eronder zegt van hoeveel wedstrijden we het stadion niet kennen.
 De kaart staat alleen op Rondom van alle seizoenen (#2546), in de smalle kolom onder de scheidsrechters, bij elke keuze van competitie, en alleen met een wedstrijd met een bekend stadion.
 Ze toont de eerste 10 plaatsen (`topStadiumCount`) zonder sorteerknoppen, met de link "Alle 89 stadions" naar `app/wedstrijden/rondom/stadions`, met het aantal van de pagina.
-Heeft de kaart weinig ruimte, dan staan winst, gelijk en verlies achter de knop "Toon meer".
+Op de meeste telefoons passen alle kolommen.
+Is de kaart daar te smal voor, dan staan winst, gelijk en verlies achter de knop "Toon meer".
 De pagina toont elk stadion in één tabel met alle kolommen (`StadiumsListTable`), zonder keuze van competitie.
 Een rij heeft geen link, omdat Zoeken in wedstrijden niet op stadion kan zoeken.
 
@@ -763,7 +765,8 @@ Onder de grafiek, in deze volgorde:
 
 Zonder stand van welk seizoen ook staat er alleen "De plek kennen we nog niet.".
 
-De kaart Seizoenen in cijfers (`SeasonsCard`) toont de vijf nieuwste seizoenen, met "Toon meer" voor winst, gelijk en verlies, en sorteert niet.
+De kaart Seizoenen in cijfers (`SeasonsCard`) toont de vijf nieuwste seizoenen en sorteert niet.
+Op de meeste telefoons passen alle kolommen; is de kaart te smal, dan staan winst, gelijk en verlies achter "Toon meer".
 Onder de tabel staan, in deze volgorde:
 
 - waar een seizoen naartoe linkt;

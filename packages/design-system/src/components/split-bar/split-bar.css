@@ -83,6 +83,17 @@
   }
 
   /*
+   * The grey part, such as the matches on the bench, keeps its share where it goes to a line
+   * of its own: without this it would take the whole line and a small count would look larger
+   * than the parts above it (#2721). It is still as wide as its number, which wins over the
+   * largest width.
+   */
+  .hf-split-bar-numbers .hf-split-bar-tone-theirs {
+    max-inline-size: calc(var(--hf-split-bar-share) * 100%);
+    min-inline-size: max-content;
+  }
+
+  /*
    * A part of 0 that `showEmpty` keeps: no fill, a rim of 1 pixel in the colour of its tone and
    * its number in the colour of the text, which reaches 4.5:1 on the card. The rim is what
    * reaches 3:1 against the card. The part is as wide as its number and the room around it.

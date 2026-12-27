@@ -149,6 +149,9 @@ vite.config.ts.timestamp-*
 # Storybook build output
 storybook-static
 
+# Storybook writes this file while it runs
+packages/design-system/.storybook/storybook.lock
+
 # macOS
 .DS_Store
 

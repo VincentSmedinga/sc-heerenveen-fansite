@@ -4,7 +4,7 @@ import { formatNumber } from '../../number'
 import { classNames } from '../classNames'
 import { MatchIcon, type MatchIconName } from '../match-icon/MatchIcon'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
-import { signedNumber, type TableColumn, tableColumns, tableLegend } from '../table-columns'
+import { moreColumnClass, signedNumber, type TableColumn, tableColumns, tableLegend } from '../table-columns'
 import { TableScroll } from '../table-scroll/TableScroll'
 
 export type RecordTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
@@ -77,7 +77,7 @@ const columns: Column[] = [
  * `Match`; the words in the header say what they are, so the colour is not alone. The
  * points are the key figure, in the heaviest weight, and so is the total row. A row can have
  * an icon before its name (`icon`), as a second sign beside the word. Put it in
- * `DataTable.More` to show the wins, draws and losses after a button where it has little room.
+ * `DataTable.More` to show the wins, draws and losses after a button where they don't fit.
  *
  * It is a form of its own next to `StandingsTable` and not a general version of it: a standings
  * table has a place, a club and points, with a bar, and this one has none of them. The two
@@ -86,7 +86,12 @@ const columns: Column[] = [
  */
 export const RecordTable = ({ caption, className, rows, total, ...props }: RecordTableProps) => {
   const withPoints = [...rows, ...(total ? [total] : [])].every((row) => row.points !== undefined)
-  const shown = columns.filter((column) => column.id !== 'points' || withPoints)
+  // Wins, draws and losses only wait where the table does not fit, so a table without the
+  // column of the points, which is narrower, keeps them on a narrower card (#2721).
+  const step = withPoints ? 'narrower' : 'narrowest'
+  const shown = columns
+    .filter((column) => column.id !== 'points' || withPoints)
+    .map((column) => (column.more === true ? { ...column, more: step as 'narrower' | 'narrowest' } : column))
 
   const withIcons = [...rows, ...(total ? [total] : [])].some((row) => row.icon !== undefined)
 
@@ -101,10 +106,7 @@ export const RecordTable = ({ caption, className, rows, total, ...props }: Recor
 
   const cells = (row: RecordTableRow) =>
     shown.map((column) => (
-      <td
-        className={classNames('hf-numeric', column.figureClass, column.more === true && 'hf-more-column')}
-        key={column.id}
-      >
+      <td className={classNames('hf-numeric', column.figureClass, moreColumnClass(column.more))} key={column.id}>
         {column.id === 'goalDifference' ? signedNumber(row.goalDifference) : formatNumber(row[column.id] ?? 0)}
       </td>
     ))
@@ -120,11 +122,7 @@ export const RecordTable = ({ caption, className, rows, total, ...props }: Recor
                 <span className="hf-visually-hidden">Onderdeel</span>
               </th>
               {shown.map((column) => (
-                <th
-                  className={classNames('hf-numeric', column.more === true && 'hf-more-column')}
-                  key={column.id}
-                  scope="col"
-                >
+                <th className={classNames('hf-numeric', moreColumnClass(column.more))} key={column.id} scope="col">
                   <TableColumnHead icon={column.icon} name={column.name} />
                 </th>
               ))}

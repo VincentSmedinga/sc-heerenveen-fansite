@@ -12,7 +12,7 @@ export const openCopyClass = 'hf-card-share-copy-open'
 export const wideTableClass = 'hf-card-share-wide-table'
 
 /** The columns that may wait behind "Toon meer". */
-const moreColumns = '.hf-more-column, .hf-more-narrow, .hf-more-narrowest'
+const moreColumns = '.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest'
 
 /** What a wider card would change besides: a folding column. */
 const otherColumnParts = '.hf-data-table-fold-column, .hf-data-table-folded'

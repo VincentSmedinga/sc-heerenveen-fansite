@@ -19,3 +19,4 @@
 - **Later:** kolommen gaan alleen op het scherm achter de knop (#2112); zie _Op papier schuift een tabel niet, en een te brede tabel wordt kleiner_.
 - **Later:** sinds 23 december 2026 heeft de legenda geen punt meer, dus de punt per stap vervalt; zie _Een legenda eindigt niet op een punt_.
 - **Later:** sinds 25 december 2026 geldt het genoemde nadeel niet meer: de knop staat er alleen waar een kolom verborgen is; zie _De knop "Toon meer" staat er alleen waar een kolom verborgen is_.
+- **Later:** sinds 27 december 2026 is er ook `'narrower'`, onder 19,25rem; zie _Een tabel verbergt alleen kolommen waar ze niet passen_.

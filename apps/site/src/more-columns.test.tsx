@@ -116,17 +116,22 @@ const cards = [
   ],
 ] as const
 
+// A column goes behind the button where the card is narrower than its step (#2721).
+const steps = ['.hf-more-column', '.hf-more-narrower', '.hf-more-narrowest']
+const headersBehindButton = steps.map((step) => `thead th${step}`).join(', ')
+const legendBehindButton = steps.map((step) => `.hf-table-legend-item${step}`).join(', ')
+
 describe.each(cards)('the columns behind Toon meer of %s', (name, card) => {
   it('are won, drawn and lost, with their words in the legend', () => {
     const { container } = render(card)
 
     for (const table of container.querySelectorAll('table')) {
-      const headers = [...table.querySelectorAll('thead th.hf-more-column')]
+      const headers = [...table.querySelectorAll(headersBehindButton)]
 
       expect(headers.map((header) => header.textContent?.trim())).toEqual(['winst', 'gelijk', 'verlies'])
     }
 
-    expect(container.querySelectorAll('.hf-table-legend-item.hf-more-column')).toHaveLength(3)
+    expect(container.querySelectorAll(legendBehindButton)).toHaveLength(3)
   })
 
   it('show after one button, named after the card, which says whether they are shown', () => {
@@ -175,7 +180,7 @@ describe('the button of the card Per seizoen', () => {
 
 describe('the columns of the other tables that hide some (#1782)', () => {
   const hidden = (container: HTMLElement) =>
-    [...container.querySelectorAll('thead th.hf-more-column')].map((header) => header.textContent?.trim())
+    [...container.querySelectorAll(headersBehindButton)].map((header) => header.textContent?.trim())
   const button = (name: string) => screen.getByRole('button', { name: `Toon meer, kolommen van ${name}` })
 
   it('are won, drawn and lost in Seizoenen in cijfers', () => {
@@ -193,6 +198,8 @@ describe('the columns of the other tables that hide some (#1782)', () => {
     )
 
     expect(hidden(container)).toEqual(['winst', 'gelijk', 'verlies'])
+    // They fit on most phones, so they go only where the card is narrower (#2721).
+    expect(container.querySelectorAll('thead th.hf-more-narrower')).toHaveLength(3)
     expect(button('Seizoenen in cijfers')).toBeTruthy()
   })
 

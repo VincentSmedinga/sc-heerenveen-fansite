@@ -96,10 +96,13 @@ export function PersonForm({
   }
 
   // The value is the key of a field that a server answer must reset: React keeps what is typed.
-  const field = (name: PersonFieldName) => ({ defaultValue: values[name], key: `${name}-${values[name]}`, name })
+  // The key is apart from the props: React warns about a key that is spread (#2721).
+  const keyOf = (name: PersonFieldName) => `${name}-${values[name]}`
+  const field = (name: PersonFieldName) => ({ defaultValue: values[name], name })
+  const personInput = (name: PersonFieldName) => ({ ...field(name), key: keyOf(name) })
 
-  const [bornKey, born] = keyed(field('geboren'))
-  const [reasonKey, reason] = keyed(field('reden'))
+  const [bornKey, born] = keyed(personInput('geboren'))
+  const [reasonKey, reason] = keyed(personInput('reden'))
 
   return (
     <Form action={formAction} id={personFormId}>
@@ -118,7 +121,7 @@ export function PersonForm({
           <NameFields
             errors={errors}
             familyHint="Een andere naam geldt voor deze persoon in elk seizoen."
-            input={field}
+            input={personInput}
             pageHint="Een persoon zonder pagina krijgt hem, en zijn spelers in de seizoenen zonder pagina ook. Een persoon met een pagina houdt die. Hoort de pagina bij een andere persoon? Voeg de twee dan samen."
           />
           {unavailable('wikipedia', 'Wikipedia-pagina: niet te vinden?')}
@@ -144,7 +147,7 @@ export function PersonForm({
           <DeathYearField
             error={errors.overleden}
             hint="Het jaar van overlijden, met vier cijfers. Een jaar dat je hier invult, gaat voor Wikidata. Maak je het leeg, dan geldt weer Wikidata."
-            input={field('overleden')}
+            input={personInput('overleden')}
           />
         </Card>
       ) : null}
@@ -157,7 +160,7 @@ export function PersonForm({
             countries={countries}
             error={errors.land}
             hint="Het land van deze persoon, in elk seizoen. De lijst staat op naam, met de landcode erachter."
-            input={field('land')}
+            input={personInput('land')}
           />
         </Card>
       ) : null}
@@ -166,11 +169,15 @@ export function PersonForm({
           <Heading id="linie-kop" level={2}>
             Linie en kant
           </Heading>
-          <LineField error={errors.linie} hint="De linie van deze persoon, in elk seizoen." input={field('linie')} />
+          <LineField
+            error={errors.linie}
+            hint="De linie van deze persoon, in elk seizoen."
+            input={personInput('linie')}
+          />
           <SideField
             error={errors.kant}
             hint="De kant waar deze persoon meestal speelde, gezien in de richting van de aanval. Een middenvelder in het midden kiest Midden."
-            input={field('kant')}
+            input={personInput('kant')}
           />
         </Card>
       ) : null}

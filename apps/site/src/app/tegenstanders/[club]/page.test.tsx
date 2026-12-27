@@ -343,9 +343,9 @@ describe('the page of a club', () => {
 
     expect(classes).toEqual([
       'hf-numeric',
-      'hf-numeric hf-match-win hf-more-column',
-      'hf-numeric hf-match-draw hf-more-column',
-      'hf-numeric hf-match-loss hf-more-column',
+      'hf-numeric hf-match-win hf-more-narrowest',
+      'hf-numeric hf-match-draw hf-more-narrowest',
+      'hf-numeric hf-match-loss hf-more-narrowest',
       'hf-numeric',
     ])
   })

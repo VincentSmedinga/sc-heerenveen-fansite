@@ -41,7 +41,10 @@ export function NewProfileForm({
     }
   }, [state, summary.length])
 
-  const field = (id: keyof NewProfileValues) => ({ defaultValue: values[id], key: `${id}-${values[id]}`, name: id })
+  // The key is apart from the props: React warns about a key that is spread (#2721).
+  const keyOf = (id: keyof NewProfileValues) => `${id}-${values[id]}`
+  const field = (id: keyof NewProfileValues) => ({ defaultValue: values[id], name: id })
+  const personInput = (id: keyof NewProfileValues) => ({ ...field(id), key: keyOf(id) })
 
   return (
     <>
@@ -60,7 +63,7 @@ export function NewProfileForm({
           />
         )}
         {/* Without a hint of a page, NameFields asks for no page, so never for `wikipedia`. */}
-        <NameFields errors={errors} input={(id) => field(id as keyof NewProfileValues)} />
+        <NameFields errors={errors} input={(id) => personInput(id as keyof NewProfileValues)} />
         <Field
           error={errors.geboren}
           hint="Een jaar, zoals 1985, of een datum, zoals 14-3-1985."
@@ -68,7 +71,7 @@ export function NewProfileForm({
           label="Geboortedatum of -jaar"
           required={false}
         >
-          <Input {...field('geboren')} autoComplete="off" width="natural" />
+          <Input key={keyOf('geboren')} {...field('geboren')} autoComplete="off" width="natural" />
         </Field>
         <Button disabled={pending} type="submit">
           Maak een profiel voor {name} en koppel

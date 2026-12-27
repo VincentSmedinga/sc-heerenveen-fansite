@@ -31,6 +31,13 @@ describe('MatchIcon', () => {
     expect(icon?.outerHTML).not.toMatch(/(href|src)=|https?:|style="[^"]*url\(|url\((?!#)/u)
   })
 
+  it('has a size of its own, so it is not as wide as the page without the style sheet', () => {
+    const icon = draw(<MatchIcon name="goal" />)
+
+    expect(icon?.getAttribute('width')).toBe('1em')
+    expect(icon?.getAttribute('height')).toBe('1em')
+  })
+
   it('gives every icon a shape of its own, but one to both cards', () => {
     const others = matchIconNames.filter((name) => name !== 'redCard')
 

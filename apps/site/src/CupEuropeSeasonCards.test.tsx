@@ -286,8 +286,8 @@ describe('the card Per seizoen on Europa', () => {
     expect(europeCard()).not.toContain('Een streepje: hoe ver we kwamen weten we niet.')
   })
 
-  it('puts the tournament behind Toon meer', () => {
-    expect(europeCard().match(/<th class="hf-more-column"[^>]*>(.*?)<\/th>/)?.[1]).toBe('Toernooi')
+  it('puts the tournament behind Toon meer only where the card is too narrow for it', () => {
+    expect(europeCard().match(/<th class="hf-more-narrowest"[^>]*>(.*?)<\/th>/)?.[1]).toBe('Toernooi')
   })
 
   it('has a row with a vertical ellipsis between two seasons that do not follow each other', () => {
