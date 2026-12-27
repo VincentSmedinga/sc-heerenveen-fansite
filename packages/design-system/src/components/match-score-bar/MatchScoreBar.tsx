@@ -4,7 +4,7 @@ import { homeFirst } from '../../score'
 import { classNames } from '../classNames'
 import { Heading, type HeadingLevel } from '../heading/Heading'
 import { outcomeOf } from '../outcome'
-import { type ScoreBarGoal, scoreBarLayout } from './score-bar'
+import { type ScoreBarGoal, scoreBarLayout, scoreSize } from './score-bar'
 
 /** A goal in the match, as the bar needs it. */
 export type MatchScoreBarGoal = ScoreBarGoal
@@ -42,8 +42,11 @@ const legend = [
  * A score with more digits needs a wider piece before it shows: "10–0" and "10–10" have a class
  * of their own, and "1–0" has none.
  */
-const scoreWidthClass = (score: string) =>
-  score.length > 4 ? 'hf-match-score-bar-score-wider' : score.length > 3 ? 'hf-match-score-bar-score-wide' : undefined
+const scoreWidthClasses = {
+  narrow: undefined,
+  wide: 'hf-match-score-bar-score-wide',
+  wider: 'hf-match-score-bar-score-wider',
+} as const
 
 /** The score of a piece from the home club's side, with a dash or in words. */
 const scoreOf = (home: boolean, piece: { goalsAgainst: number; goalsFor: number }, dash = '–') =>
@@ -54,8 +57,9 @@ const scoreOf = (home: boolean, piece: { goalsAgainst: number; goalsFor: number 
  * sc Heerenveen was ahead, grey when it was level and red when it was behind, at home and away.
  * Every score names the home club first. It is written as small text above its piece, and shows
  * only where the piece is wide enough for it at the size of the text, so a score is never cut
- * off and two never touch. Under the bar is a mark every 15 minutes. Where the bar is too
- * narrow for every number under the marks, as with large text, only some marks have one, such
+ * off. Where two scores could come too close, one of the two needs a wider piece, so two never
+ * touch. Under the bar is a mark every 15 minutes. Where the bar is too narrow for every
+ * number under the marks, as with large text, only some marks have one, such
  * as 0, 45 and 90, and no two numbers touch. Under the marks is a legend with a square and a
  * word for each colour in this bar, so a bar without a goal has one word. The bar, its marks
  * and the legend are hidden from a screen reader; a text that only they hear names the two
@@ -95,7 +99,11 @@ export const MatchScoreBar = ({
         <div className="hf-match-score-bar-scores">
           {segments.map((piece) => (
             <span
-              className={classNames('hf-match-score-bar-score', scoreWidthClass(scoreOf(home, piece)))}
+              className={classNames(
+                'hf-match-score-bar-score',
+                scoreWidthClasses[scoreSize(piece.goalsFor, piece.goalsAgainst)],
+                piece.roomy && 'hf-match-score-bar-score-roomy',
+              )}
               key={piece.start}
               style={{ '--hf-score-end': `${piece.end}%`, '--hf-score-start': `${piece.start}%` } as CSSProperties}
             >

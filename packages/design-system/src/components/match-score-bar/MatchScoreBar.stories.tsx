@@ -30,7 +30,7 @@ const meta = preview.meta({
           'Hoe de stand in een wedstrijd liep, als dunne balk met een stuk voor elke stand: groen als sc Heerenveen voor stond, grijs bij gelijkstand en rood bij achterstand.',
           'De balk is dun, met dezelfde afgeronde hoeken als elke balk. Groen is hier een voorsprong; een balk die een aantal telt is ook groen, maar grijs en rood zijn alleen een uitslag.',
           'Elke stand noemt de thuisclub eerst, ook uit; de kleuren blijven van de kant van sc Heerenveen.',
-          'Een stand staat boven zijn stuk als dat er breed genoeg voor is, ook bij grote letters, en anders niet. Zo wordt hij nooit afgeknipt en raken twee standen elkaar niet.',
+          'Een stand staat boven zijn stuk als dat er breed genoeg voor is, ook bij grote letters, en anders niet. Zo wordt hij nooit afgeknipt. Kunnen twee standen elkaar raken, dan heeft een van de twee meer ruimte nodig.',
           'Onder de balk staat een legenda met een vierkantje en een woord voor elke kleur in deze balk: bij 0–0 alleen "Gelijk".',
           'De balk en de legenda zijn versiering; een schermlezer hoort de twee clubs en per stuk de stand en de minuten, dus kleur is niet het enige teken.',
           'In de modus met gedwongen kleuren is de legenda niet te zien, omdat voorsprong en achterstand daar dezelfde kleur hebben.',
@@ -190,16 +190,19 @@ const shownScores = (place: Element) =>
       : []
   })
 
-/** Checks that each score that shows in a place has `room` pixels at both sides of its text. */
-const expectRoom = async (place: Element, room: number) => {
+/**
+ * Checks that each score that shows in a place is inside its piece, and that the text of two
+ * scores next to each other keeps `apart` pixels.
+ */
+const expectApart = async (place: Element, apart: number) => {
   const scores = shownScores(place)
 
   for (const [index, { box, text, value }] of scores.entries()) {
-    // A rounding of the layout, a tenth of a pixel, is no touch.
-    const spare = Math.min(text.left - box.left, box.right - text.right)
+    // A rounding of the layout, a tenth of a pixel, is no cut.
+    const cut = text.left < box.left - 0.1 || text.right > box.right + 0.1
     const gap = index > 0 ? text.left - scores[index - 1]!.text.right : Number.POSITIVE_INFINITY
 
-    await expect({ tooTight: spare < room - 0.1 || gap < 2 * room - 0.1, value }).toEqual({ tooTight: false, value })
+    await expect({ cut, tooClose: gap < apart, value }).toEqual({ cut: false, tooClose: false, value })
   }
 
   return scores.map((score) => score.value)
@@ -208,8 +211,7 @@ const expectRoom = async (place: Element, room: number) => {
 /**
  * Measures the scores in a narrow and a wide place, and in every width between them in steps of
  * a quarter rem, so a piece is at each limit once. It does so with the text of the browser at
- * 100 and at 200 per cent: every score that shows is inside its piece, with room at both sides,
- * and no two touch.
+ * 100 and at 200 per cent: every score that shows is inside its piece, and no two touch.
  */
 const playManyGoals = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
   const root = document.documentElement
@@ -222,15 +224,15 @@ const playManyGoals = async ({ canvasElement }: { canvasElement: HTMLElement }) 
       root.style.fontSize = size
       await document.fonts.ready
 
-      // 2 pixels at each side, and twice that with text twice as large.
-      const room = size === '100%' ? 2 : 4
+      // Almost 4 pixels between two scores, and twice that with text twice as large.
+      const apart = size === '100%' ? 3.9 : 7.8
 
       // The narrow place is in pixels, as a phone is: with large text its scores no longer fit.
-      await expect((await expectRoom(narrow, room)).includes('10–0')).toBe(size === '100%')
-      await expect(await expectRoom(wide, room)).toEqual(expect.arrayContaining(['10–0', '10–10']))
+      await expect((await expectApart(narrow, apart)).includes('10–0')).toBe(size === '100%')
+      await expect(await expectApart(wide, apart)).toEqual(expect.arrayContaining(['10–0', '10–10']))
       for (let width = 16; width <= 64; width += 0.25) {
         wide.style.inlineSize = `${width}rem`
-        await expectRoom(wide, room)
+        await expectApart(wide, apart)
       }
       wide.style.inlineSize = '56rem'
     }
