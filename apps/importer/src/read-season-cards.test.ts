@@ -107,7 +107,7 @@ describe('readSeasonCards', () => {
   it('leaves the friendlies out', () => {
     const text = fixture('2010-11').replace('===KNVB beker===', '===Vriendschappelijk===')
 
-    expect(read(text).rows.filter((row) => row.competition !== 'Eredivisie')).toEqual([])
+    expect(read(text).rows).toEqual(read(fixture('2010-11')).rows.filter((row) => row.competition === 'Eredivisie'))
   })
 
   it.each([
