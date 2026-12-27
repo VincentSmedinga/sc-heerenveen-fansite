@@ -2787,8 +2787,8 @@ await withEmptyDatabase((database) =>
 )
 
 // The card "Basisspelers per positie" of Spelers › Speeltijd (#2074), on a database of its own
-// with a season of made-up line-ups: the pitch below Alle spelers for the season, and for the
-// cup, with one match, only the line and the reason.
+// with a season of made-up line-ups: the pitch below Speeltijd per speler for the season, and
+// for the cup, with one match, only the line and the reason.
 await withEmptyDatabase((database) =>
   withServer({ database, siteEnv: 'acceptance' }, async (server) => {
     await waitUntilUp(server)

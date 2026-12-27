@@ -4,7 +4,7 @@
  * day as a Dutch calendar day.
  */
 
-import type { PublicMatch, PublicStaff, PublicStandingsRow, PublicWikipediaPage } from '@fansite/db/queries'
+import type { PublicMatch, PublicStandingsRow, PublicWikipediaPage } from '@fansite/db/queries'
 import type { DatePrecision } from '@fansite/db/schema'
 
 import { formatTime } from '@fansite/shared/time'
@@ -98,29 +98,6 @@ const shortMonthFormat = new Intl.DateTimeFormat('nl-NL', { month: 'short', time
 
 /** When a line in an own list (of stadiums, of names) starts: a season, a day or neither. */
 export type ListStart = { startDay: null | string; startSeason: null | string }
-
-/**
- * What the list of head coaches says in front of each name, in the order the coaches began: a
- * season with one coach says nothing, because the name is enough. With more, each coach but the
- * last has "tot 14 mrt 2026", the day he stopped, and the last has "vanaf 1 sep 2025", the day
- * he began. A date known to the month or year says so ("tot mrt 2026", "vanaf 2024"). A coach
- * but the last who has no end in the table says nothing.
- */
-export function coachPeriods(coaches: PublicStaff[]): (string | undefined)[] {
-  return coaches.map((coach, index) => {
-    if (coaches.length === 1) {
-      return undefined
-    }
-
-    if (index === coaches.length - 1) {
-      return `vanaf ${formatStaffDate({ date: coach.startDate, precision: coach.startPrecision })}`
-    }
-
-    return coach.endDate === null || coach.endPrecision === null
-      ? undefined
-      : `tot ${formatStaffDate({ date: coach.endDate, precision: coach.endPrecision })}`
-  })
-}
 
 /** A calendar day in a short form, such as "7 okt 2007". */
 export const formatShortDay = (day: string) => shortDayFormat.format(noonOf(day))
@@ -244,8 +221,7 @@ export function matchMoment(
  * 2021" when it is a day. The first name has only its end, and the last has "vanaf" with its
  * start ("vanaf 2020/21", "vanaf 14 feb 2021"). A name in the middle has its start and its
  * end: "2019/20" when it lasted one season, "2019/20 t/m 2021/22", "2019/20 tot 14 feb 2021",
- * "10 aug 2019 t/m 2020/21" or "10 aug 2019 tot 14 feb 2021". A day has a short month, as in a
- * list of head coaches (`coachPeriods`). One name
+ * "10 aug 2019 t/m 2020/21" or "10 aug 2019 tot 14 feb 2021". A day has a short month. One name
  * says nothing, because the name is enough.
  */
 export function ownListPeriods(starts: readonly ListStart[]): (string | undefined)[] {

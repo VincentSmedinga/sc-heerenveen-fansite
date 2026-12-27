@@ -1074,9 +1074,9 @@ export async function listSeasonAnnouncements(db: Database, season: string) {
 
 /**
  * The formation of ours in each played match of a season, such as `2026/27`, that has a
- * finished report (`klaar`) with one, for the card Formaties of the theme page Rondom (#1216):
- * the formation, the competition and the score, with the shoot-out when there was one, so the
- * card can count how the matches ended. A match without a finished report or without a
+ * finished report (`klaar`) with one, for the card Formaties of the theme page Speeltijd
+ * (#1216): the formation, the competition and the score, with the shoot-out when there was one,
+ * so the card can count how the matches ended. A match without a finished report or without a
  * formation has no row.
  */
 export function listSeasonFormations(db: Database, season: string) {

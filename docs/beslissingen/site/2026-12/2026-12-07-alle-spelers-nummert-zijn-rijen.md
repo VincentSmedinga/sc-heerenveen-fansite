@@ -7,3 +7,4 @@
 - **Waarom:** het issue vraagt een nummer per rij, en de tabel is een lijst om een speler op te zoeken, geen ranglijst.
   Een eigen nummer per rij zegt hoe ver je in de lijst bent.
 - **Alternatieven:** gedeelde plaatsen bij evenveel minuten, met ⋮ zoals in `TopScorersTable` (onderaan staan dan veel spelers met 0 minuten op één plaats); het nummer alleen op de site en niet in het component (de tabel komt maar op één plek voor).
+- **Later:** zie _De kaarten heten Speeltijd per speler en Beslissing_.
