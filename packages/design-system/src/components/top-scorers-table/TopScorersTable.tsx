@@ -169,8 +169,9 @@ export type TopScorersTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'childr
   thirdFigure?: TableColumn | undefined
   /**
    * The figure that a full bar stands for, such as the most minutes anybody could have played,
-   * so a bar is as long as the share of that, and the table always has bars. Without it the top
-   * scorer fills the bar, and whether there are bars follows from the figures of the rows.
+   * so a bar is as long as the share of that, and the table has bars whatever its figures are.
+   * Without it the top scorer fills the bar, and whether there are bars follows from the
+   * figures of the rows. With a `secondFigure` or a `thirdFigure` there are never bars.
    */
   whole?: number | undefined
 }
