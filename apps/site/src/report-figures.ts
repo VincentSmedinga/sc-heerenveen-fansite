@@ -407,12 +407,13 @@ export function rankedPlaces(
  * The rows of a card with the matches of each player under them: Invallers die scoorden (#2098)
  * and Assists (#2722). `matchesOf` gives the matches of a player by the id of the player, and
  * `did` ends the name of the list for a screen reader: "De wedstrijden waarin Jan Bank als
- * invaller scoorde". `noun` is what a line counts when we know nothing else of it.
+ * invaller scoorde". `noun` is what a line counts when we know nothing else of it, and `event`
+ * says whether the lines tell of goals (the default) or of assists, for their icon.
  */
 export const withRowMatches = (
   rows: readonly TopScorersTableRow[],
   matchesOf: (playerId: number) => TopScorersTableMatch[],
-  { did, noun }: { did: string; noun?: string },
+  { did, event, noun }: { did: string; event?: TopScorersTableRow['players'][number]['matchesEvent']; noun?: string },
 ): TopScorersTableRow[] =>
   rows.map((row) => ({
     ...row,
@@ -420,6 +421,7 @@ export const withRowMatches = (
       ...player,
       matches: matchesOf(Number(player.id)),
       matchesCaption: `De wedstrijden waarin ${[player.givenName, player.surname].filter(Boolean).join(' ')} ${did}`,
+      ...(event === undefined ? {} : { matchesEvent: event }),
       ...(noun === undefined ? {} : { matchesNoun: noun }),
     })) as TopScorersTableRow['players'],
   }))

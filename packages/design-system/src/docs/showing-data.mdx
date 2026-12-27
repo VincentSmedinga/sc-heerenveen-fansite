@@ -159,6 +159,11 @@ Staven per seizoen en grafieken vallen er niet onder.
 
 <Canvas of={TopScorersTableStories.CloseNumbers} />
 
+### 12. Een pictogram bij elk moment
+
+Zegt een regel onder een wedstrijd wat een speler daarin deed, dan staat vóór elk moment het pictogram van `MatchIcon`: bal, schoen, kaart of wisselpijl.
+Een schermlezer hoort het woord, en het pictogram vervangt nooit een uitslag, een stand, een minuut of "str.".
+
 ## Bij twijfel
 
 Neem het leegste echte geval dat de kaart nog toont.
@@ -172,7 +177,9 @@ Passen er nog twee vormen, neem dan die van de buurkaart met hetzelfde soort geg
 - In een record van een speler is de wedstrijd de enige link; onder de kaart staat de link naar de records van wedstrijden.
 - Hoofdtrainers en stadions linken niet, want ze hebben geen pagina.
 - "Het makkelijkst" en "Het moeilijkst" houden een vaste top 5, met een link naar de hele lijst.
-- Het veld, de tijdlijn van een wedstrijd en de kaarten van de spellen houden hun eigen vormen en kleuren.
+- Het veld, de tijdlijn, de strafschoppenserie en de spellen houden hun eigen vormen en kleuren.
+- De doelpuntenmakers bij een uitslag en de regel `Match` blijven tekst.
+- Cijfers in kolommen en regels zonder moment, zoals bij scheidsrechters, records en reeksen, krijgen geen pictogram.
 - Een lijstpagina toont alle rijen.
 - Op de pagina van een speler staan de staven per seizoen er ook met één seizoen, en blijft de tabel Per seizoen ook met één of twee rijen een tabel.
 - De kop van een wedstrijd is zacht, voor, tijdens en na de wedstrijd, ook in de brede kolom.

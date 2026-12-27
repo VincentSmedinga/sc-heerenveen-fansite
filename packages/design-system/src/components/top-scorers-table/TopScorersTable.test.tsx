@@ -720,6 +720,20 @@ describe('TopScorersTable with matches', () => {
     return copy.textContent?.replaceAll(/\s+/gu, ' ').trim()
   }
 
+  /** The icons of an element by what they draw, in order: the icon itself has no name. */
+  const icons = (element: Element) =>
+    [...element.querySelectorAll('.hf-match-icon')].map((icon) => {
+      expect(icon.getAttribute('aria-hidden')).toBe('true')
+
+      return icon.querySelector('.hf-match-icon-ball')
+        ? 'goal'
+        : icon.querySelector('.hf-match-icon-boot')
+          ? 'assist'
+          : icon.querySelector('.hf-match-icon-arrow-in')
+            ? 'in'
+            : 'other'
+    })
+
   it('lists the matches with lines, with a name for a screen reader, in the order given', () => {
     const { container } = render(<TopScorersTable caption={props.caption} rows={withMatches} />)
     const list = container.querySelector<HTMLElement>('.hf-top-scorers-panel ul')!
@@ -747,6 +761,41 @@ describe('TopScorersTable with matches', () => {
     rerender(<TopScorersTable caption={props.caption} rows={row('assists') as never} />)
 
     expect(seen(items(container)[0]!)).toContain('2 assists')
+  })
+
+  const assistRows = (goals: TopScorersTableGoal[]): TopScorersTableRow[] => [
+    {
+      goals: 2,
+      players: [
+        {
+          givenName: 'Wouter',
+          id: 1,
+          matches: [{ ...matches[0]!, goals }],
+          matchesEvent: 'assist',
+          matchesNoun: 'assists',
+          surname: 'Proefman',
+        },
+      ],
+      position: 1,
+    },
+  ]
+
+  it('puts the boot before each assist, and no ball, and says "Assist" once for each', () => {
+    const { container } = render(
+      <TopScorersTable caption={props.caption} rows={assistRows([{ minute: 82 }, { minute: 90 }])} />,
+    )
+    const line = items(container)[0]!.children[1]!
+
+    expect(icons(line)).toEqual(['assist', 'assist'])
+    expect(heard(line)).toBe('24 okt, Assist, Minuut 82, Assist, Minuut 90')
+  })
+
+  it('puts the boot once before the number of assists we know nothing else of', () => {
+    const { container } = render(<TopScorersTable caption={props.caption} rows={assistRows([{}, {}])} />)
+    const line = items(container)[0]!.children[1]!
+
+    expect(icons(line)).toEqual(['assist'])
+    expect(heard(line)).toBe('24 okt, 2 assists')
   })
 
   it('passes extra time on to the short match, so the line says "n.v." (#2644)', () => {
@@ -823,9 +872,9 @@ describe('TopScorersTable with matches', () => {
     const [first, second] = items(container)
 
     expect(heard(first!.children[1]!)).toBe(
-      '24 okt, Minuut 12, stand 1 tegen 0, voor, Minuut 67, stand 2 tegen 0, voor, strafschop',
+      '24 okt, Doelpunt, Minuut 12, stand 1 tegen 0, voor, Doelpunt, Minuut 67, stand 2 tegen 0, voor, strafschop',
     )
-    expect(heard(second!.children[1]!)).toBe('1 nov, Minuut 90 plus 2, stand 3 tegen 1, achter')
+    expect(heard(second!.children[1]!)).toBe('1 nov, Doelpunt, Minuut 90 plus 2, stand 3 tegen 1, achter')
   })
 
   it('keeps each part of the second line in one piece', () => {
@@ -859,10 +908,12 @@ describe('TopScorersTable with matches', () => {
 
     // The home club first, whichever side we are on.
     expect(seen(line)).toBe(`24 okt · 5’ ${score.home}–${score.away}`)
-    // No element of its own around the score, so it has no colour and no weight of its own.
-    expect([...line.querySelectorAll('.hf-short-goal *')].map((element) => element.textContent)).not.toContain(
-      `${score.home}–${score.away}`,
-    )
+    // Only the piece that keeps it whole is around the score, without a colour or a weight.
+    expect([...line.querySelectorAll('.hf-short-goal-piece')].map((piece) => piece.className)).toEqual([
+      'hf-short-goal-piece',
+      'hf-short-goal-piece',
+    ])
+    expect(line.querySelector('.hf-short-goal-piece *:not(svg, svg *)')).toBeNull()
     expect(heard(line)).toContain(`stand ${score.home} tegen ${score.away}, ${words}`)
   })
 
@@ -870,7 +921,7 @@ describe('TopScorersTable with matches', () => {
     const { container, line } = metaOf([{ score: { away: 0, home: 1 } }])
 
     expect(seen(line)).toBe('24 okt · 1–0')
-    expect(heard(line)).toBe('24 okt, Stand 1 tegen 0, voor')
+    expect(heard(line)).toBe('24 okt, Doelpunt, Stand 1 tegen 0, voor')
     expect(container.textContent).not.toContain('onbekend')
   })
 
@@ -878,19 +929,38 @@ describe('TopScorersTable with matches', () => {
     const { line } = metaOf([{ minute: 30 }])
 
     expect(seen(line)).toBe('24 okt · 30’')
-    expect(heard(line)).toBe('24 okt, Minuut 30')
+    expect(heard(line)).toBe('24 okt, Doelpunt, Minuut 30')
   })
 
-  it('shows only the day for a single goal we know nothing of', () => {
+  it('shows only the day, without an icon, for a single goal we know nothing of', () => {
     const { line } = metaOf([{}])
 
     expect(seen(line)).toBe('24 okt')
+    expect(icons(line)).toEqual([])
+  })
+
+  it('puts the ball before each goal, never one with "2×", and before a penalty alone', () => {
+    const { line } = metaOf([{ minute: 12 }, { score: { away: 0, home: 2 } }, { penalty: true }])
+
+    expect(icons(line)).toEqual(['goal', 'goal', 'goal'])
+    expect(line.textContent).not.toContain('×')
+    expect(heard(line)).toBe('24 okt, Doelpunt, Minuut 12, Doelpunt, Stand 2 tegen 0, voor, Doelpunt, Strafschop')
+    // The icon stands in the part of its goal, before the first thing it says.
+    expect(
+      [...line.querySelectorAll('.hf-short-goal-piece:first-child')].map(
+        (piece) => piece.querySelector('svg') !== null,
+      ),
+    ).toEqual([true, true, true])
   })
 
   it('says how many goals there were when we know nothing of two or more', () => {
     const { container, line } = metaOf([{}, {}])
 
     expect(seen(line)).toBe('24 okt · 2 doelpunten')
+    expect(heard(line)).toBe('24 okt, 2 doelpunten')
+    expect(icons(line)).toEqual(['goal'])
+    // The icon stays with the number; the word may go to the next line.
+    expect(seen(line.querySelector('.hf-top-scorers-start')!)).toBe('2')
     expect(container.textContent).not.toContain('onbekend')
   })
 
@@ -918,6 +988,7 @@ describe('TopScorersTable with matches', () => {
 
     expect(seen(line)).toBe('24 okt · 2 doelpunten · str.')
     expect(heard(line)).toBe('24 okt, 2 doelpunten, Strafschop')
+    expect(icons(line)).toEqual(['goal'])
   })
 
   it('has the legend "str. strafschop" under the matches of a row with a penalty, and none without', () => {
@@ -1086,23 +1157,27 @@ describe('TopScorersTable with matches', () => {
     ]
 
     it.each([
-      [{ minute: 70 }, 'erin 70’', 'ingevallen in minuut 70'],
-      [{ minute: 45, stoppageMinutes: 2 }, 'erin 45+2’', 'ingevallen in minuut 45 plus 2'],
+      [{ minute: 70 }, '70’', 'ingevallen in minuut 70'],
+      [{ minute: 45, stoppageMinutes: 2 }, '45+2’', 'ingevallen in minuut 45 plus 2'],
     ])('says it after the day, before the goals', (cameOn, shown, spoken) => {
       const { container } = render(<TopScorersTable caption={props.caption} rows={cameOnRows(cameOn)} />)
       const line = items(container)[0]!.children[1]!
 
       expect(seen(line)).toBe(`24 okt · ${shown} · 12’ 1–0 · 67’ 2–0 str.`)
       expect(heard(line)).toBe(
-        `24 okt, ${spoken}, Minuut 12, stand 1 tegen 0, voor, Minuut 67, stand 2 tegen 0, voor, strafschop`,
+        `24 okt, ${spoken}, Doelpunt, Minuut 12, stand 1 tegen 0, voor, ` +
+          'Doelpunt, Minuut 67, stand 2 tegen 0, voor, strafschop',
       )
+      expect(icons(line)).toEqual(['in', 'goal', 'goal'])
     })
 
-    it('keeps "erin" in one piece with its minute', () => {
+    it('keeps the arrow of coming on in one piece with its minute', () => {
       const { container } = render(<TopScorersTable caption={props.caption} rows={cameOnRows({ minute: 70 })} />)
       const parts = [...items(container)[0]!.querySelectorAll('.hf-top-scorers-part')]
 
-      expect(seen(parts[1]!)).toBe('erin 70’')
+      expect(seen(parts[1]!)).toBe('70’')
+      expect(icons(parts[1]!)).toEqual(['in'])
+      expect(parts[1]!.classList.contains('hf-top-scorers-moment')).toBe(false)
     })
   })
 

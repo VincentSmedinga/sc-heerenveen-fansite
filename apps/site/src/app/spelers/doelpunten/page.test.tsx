@@ -67,8 +67,10 @@ const withGoals = (goals: PublicMatch['goals']): PublicMatch[] => [
   },
 ]
 
-const render = async (searchParams: Record<string, string> = {}) =>
-  withoutIcons(renderToStaticMarkup(await CurrentPlayerGoalsPage({ searchParams: Promise.resolve(searchParams) })))
+const renderWithIcons = async (searchParams: Record<string, string> = {}) =>
+  renderToStaticMarkup(await CurrentPlayerGoalsPage({ searchParams: Promise.resolve(searchParams) }))
+
+const render = async (searchParams: Record<string, string> = {}) => withoutIcons(await renderWithIcons(searchParams))
 
 /** The key figures as a screen reader reads them: the number, its name and the note. */
 const figuresOf = (html: string) =>
@@ -524,7 +526,7 @@ describe('the cards Records van spelers, Meerdere doelpunten and Strafschopnemer
     const words = panel.replaceAll(/<[^>]+>|<!-- -->/g, '')
 
     // What is seen and what is heard stand next to each other in the HTML.
-    expect(words).toContain('20 sep 2026, · 12’ 1–0Minuut 12, stand 1 tegen 0, voor')
+    expect(words).toContain('20 sep 2026, · Doelpunt,  12’ 1–0Minuut 12, stand 1 tegen 0, voor')
     expect(words).toContain('67’ 2–0 str.Minuut 67, stand 2 tegen 0, voor, strafschop')
     expect(panel).toContain('str. strafschop')
     // Without a script the panel stays closed and the row has no button.
@@ -752,12 +754,16 @@ describe('the cards Records van spelers, Meerdere doelpunten and Strafschopnemer
         ],
       })
 
-      const html = await render()
+      // With the icons, which `render` leaves out.
+      const html = await renderWithIcons()
       const card = html.slice(html.indexOf('aria-labelledby="assists"'))
       const panel = /<tr class="hf-top-scorers-panel"[^>]*>(.*?)<\/div><\/td><\/tr>/s.exec(card)?.[1] ?? ''
 
       expect(panel).toMatch(/aria-label="De wedstrijden waarin [^"]+ een assist gaf"/)
-      expect(panel.replaceAll(/<[^>]+>|<!-- -->/g, '')).toContain('33’')
+      // The boot of the assist, not the ball of a goal, and "Assist" for a screen reader.
+      expect(panel).toContain('hf-match-icon-boot')
+      expect(panel).not.toContain('hf-match-icon-ball')
+      expect(panel.replaceAll(/<[^>]+>|<!-- -->/g, '')).toMatch(/Assist, .*33’/u)
     })
 
     describe('the card Invallers die scoorden', () => {
@@ -827,7 +833,11 @@ describe('the cards Records van spelers, Meerdere doelpunten and Strafschopnemer
         const [, vos] = panels(await render())
 
         expect(words(vos!)).toContain('20 sep 2026')
-        expect(words(vos!)).toContain('erin 80’')
+        // The arrow of coming on stands in the place of the word, and a ball before each goal.
+        const [, vosWithIcons] = panels(await renderWithIcons())
+        expect(vosWithIcons).toContain('hf-match-icon-arrow-in')
+        expect(vosWithIcons!.match(/class="hf-match-icon-ball"/g)).toHaveLength(2)
+        expect(words(vos!)).not.toContain('erin ')
         expect(words(vos!)).toContain('ingevallen in minuut 80')
         expect(words(vos!)).toContain('85’')
         expect(words(vos!)).toContain('88’')

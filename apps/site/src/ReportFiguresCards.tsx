@@ -436,7 +436,7 @@ function openingRows(
     return withRowMatches(
       rows,
       (playerId) => assistMatchesOf(of(playerId)?.assistMatches ?? [], matches, reportHrefs),
-      { did: 'een assist gaf', noun: 'assists' },
+      { did: 'een assist gaf', event: 'assist', noun: 'assists' },
     )
   }
 

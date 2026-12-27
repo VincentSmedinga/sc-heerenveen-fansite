@@ -35,7 +35,10 @@ describe('top-scorers-table.css', () => {
 
   it('keeps each part of the second line in one piece, and lets the competition and the rest wrap', () => {
     expect(rule('.hf-top-scorers-part')).toMatch(/white-space: nowrap/u)
-    expect(rule('.hf-top-scorers-competition')).toMatch(/white-space: normal/u)
+    expect(rule('.hf-top-scorers-start')).toMatch(/white-space: nowrap/u)
+    expect(css).toMatch(
+      /\.hf-top-scorers-competition,\s*\.hf-top-scorers-moment,\s*\.hf-top-scorers-moment \.hf-short-goal \{\s*white-space: normal;/u,
+    )
     expect(rule('.hf-top-scorers-matches')).toMatch(/white-space: normal/u)
     expect(rule('.hf-top-scorers-matches')).toMatch(/overflow-wrap: break-word/u)
   })
