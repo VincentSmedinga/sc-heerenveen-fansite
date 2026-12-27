@@ -16,3 +16,5 @@
   De stukken, de kleuren en de breedte waarop de stand verschijnt, blijven zoals ze zijn.
 - **Later:** 23 december 2026 (#2452): de kop "Wedstrijdverloop" boven de balk is alleen nog voor een schermlezer.
 - **Later:** zie _De grijze staaf staat in licht op volle sterkte_ (26 december 2026): een stuk van een gelijkspel neemt in licht zijn hele kleur.
+- **Later:** zie _De ondergrens van een tiende van de balk vervalt voor de stand boven de balk_ en _De stand boven de balk verschijnt vanaf 1,8, 2,35 en 2,9 rem_ (27 december 2026): bij de balk Wedstrijdverloop is een stuk van een tiende niet meer de ondergrens, en de grenzen voor de stand zijn ruimer.
+  De rest van dit besluit blijft.

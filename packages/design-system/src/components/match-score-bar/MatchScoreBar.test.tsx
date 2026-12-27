@@ -107,12 +107,13 @@ describe('MatchScoreBar', () => {
     expect(container.querySelector('p.hf-visually-hidden')?.closest('[aria-hidden="true"]')).toBeNull()
   })
 
-  it('writes the score above a piece only where the piece is wide enough', () => {
+  it('gives every piece its score, a short one too, and leaves showing it to the CSS', () => {
     const { container } = render(<Bar goals={[goal(40, true), goal(44, false)]} headingLevel={2} />)
 
-    // The piece of 1-0 runs 4 of 98 minutes of the bar: too narrow for its score.
+    // The piece of 1-0 runs 4 of 98 minutes of the bar.
     expect([...container.querySelectorAll('.hf-match-score-bar-score')].map((score) => score.textContent)).toEqual([
       '0–0',
+      '1–0',
       '1–1',
     ])
   })
