@@ -13,3 +13,4 @@
 - **Alternatieven:** het aantal wedstrijden boven de naam, met de regel die de cijferlijst al had; een kleine tabel met een kolom Doelpunten en een kolom Wedstrijden, die in de smalle zijkolom krap wordt.
 - **Keuzes bij het bouwen** (8 december 2026): een rij van een cijferlijst (`FigureList`) kan nu ook een regel onder de naam hebben (`detail`).
 - **Later:** sinds 25 december 2026 staat de kaart er alleen bij twee of meer competities (#2608).
+- **Later:** de kaart Wedstrijden per competitie van een keeper is weg: een doelman en verdediger zien sinds 28 december 2026 De nul per competitie, met de wedstrijden onder de naam (#2796).

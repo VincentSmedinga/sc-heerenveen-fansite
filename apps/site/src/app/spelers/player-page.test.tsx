@@ -67,6 +67,7 @@ vi.mock('#src/stories-read', () => ({ readStories: vi.fn() }))
 // A made-up season of the player.
 const madeUpSeason: PlayerSeason = {
   assists: 2,
+  cleanSheetMatches: [],
   cleanSheets: undefined,
   conceded: undefined,
   goalMoments: [],
@@ -609,14 +610,14 @@ describe('the page of a player', () => {
     expect(aside).toContain('>Doelpunten per competitie<')
   })
 
-  it('has the charts in the side column as soft cards, after the competitions and before the credit, and not in the main column', async () => {
+  it('has the charts in the side column as soft cards, before the competitions and the credit, and not in the main column', async () => {
     vi.mocked(loadPlayerSeasons).mockResolvedValue([twoCompetitions])
 
     const html = await render()
     const main = html.slice(html.indexOf('<main'), html.indexOf('style="grid-area:side"'))
     const aside = html.slice(html.indexOf('style="grid-area:side"'), html.indexOf('</main>'))
     const soft = (id: string) => `hf-card-soft" aria-labelledby="${id}"`
-    const places = ['per-competitie', 'grafiek-per-seizoen'].map((id) => {
+    const places = ['grafiek-per-seizoen', 'per-competitie'].map((id) => {
       expect(aside).toContain(soft(id))
       expect(main).not.toContain(`aria-labelledby="${id}"`)
 

@@ -35,6 +35,7 @@ const goal = (minute: number | undefined, stoppage?: number): CareerGoal => ({
 
 const season = (name: string, extra: Partial<PlayerSeason> = {}): PlayerSeason => ({
   assists: 0,
+  cleanSheetMatches: [],
   cleanSheets: undefined,
   conceded: undefined,
   goalMoments: [],

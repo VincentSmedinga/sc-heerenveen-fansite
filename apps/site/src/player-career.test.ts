@@ -25,6 +25,7 @@ const goalIn = (match: CareerMatch, minute?: number) => ({ match, minute, stoppa
 /** A made-up season; `complete` says whether we have every line-up of it. */
 const seasonOf = (season: string, extra: Partial<PlayerSeason> = {}, complete = true): PlayerSeason => ({
   assists: undefined,
+  cleanSheetMatches: [],
   cleanSheets: undefined,
   conceded: undefined,
   goalMoments: [],

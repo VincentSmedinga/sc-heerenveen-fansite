@@ -150,7 +150,7 @@ describe('the seasons of a player', () => {
     const [season] = playerSeasonsOf({
       ...none,
       appearances: [
-        appearance('2003/04', { goalsAgainst: 0 }),
+        appearance('2003/04', { goalsAgainst: 0, match: matchOf('2003/04', 7) }),
         appearance('2003/04', { goalsAgainst: 2 }),
         // Substituted, on the bench and sent off: none of these three counts.
         appearance('2003/04', { goalsAgainst: 0, substituted: true }),
@@ -163,6 +163,7 @@ describe('the seasons of a player', () => {
     })
 
     expect(season).toMatchObject({ cleanSheets: 1, conceded: 2, played: 5 })
+    expect(season?.cleanSheetMatches.map(({ id }) => id)).toEqual([7])
   })
 
   it('counts a substitute who came on as played, and one who stayed on the bench as not', () => {
