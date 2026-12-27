@@ -857,9 +857,10 @@ export const Preview = meta.story({
   render: renderPreview,
 })
 
-// The goals of an old match: the minute of one goal is not known, so its line has a dash.
+// The goals of an old match: of most goals nobody knows the minute, so they have "?’" in its
+// place. The card is as narrow as on a phone of 320 pixels, so the line breaks a few times.
 const renderGoalWithoutMinute = () => (
-  <div style={{ maxInlineSize: '24rem' }}>
+  <div style={{ maxInlineSize: '18rem' }}>
     <Card aria-labelledby="uitslagen-oud-kop">
       <Heading id="uitslagen-oud-kop" level={2}>
         Eredivisie
@@ -872,9 +873,12 @@ const renderGoalWithoutMinute = () => (
               { minute: 14, ours: true, player: 'Demo' },
               { minute: null, ours: false, player: 'Dummydijk' },
               { minute: null, ours: true, player: 'Monster' },
+              { minute: null, ours: true, player: 'Proefpersoon Voorbeeld' },
+              { minute: null, ours: false, player: 'Sjabloonstra' },
+              { minute: null, ours: true, player: 'Maquette' },
             ]}
-            goalsAgainst={1}
-            goalsFor={2}
+            goalsAgainst={2}
+            goalsFor={4}
             home
             opponent="Voorbeeld United"
             round="Speelronde 34"
@@ -889,7 +893,7 @@ const renderGoalWithoutMinute = () => (
 )
 
 export const GoalWithoutMinute = meta.story({
-  name: 'Een doelpunt zonder minuut: een streepje in de kleur van de club',
+  name: 'Een doelpunt zonder minuut: “?’” in de kleur van de club',
   render: renderGoalWithoutMinute,
 })
 

@@ -19,8 +19,8 @@ export const matchStatuses = ['scheduled', 'played', 'postponed', 'cancelled', '
 /** One goal of a played match. */
 export type MatchGoal = {
   /**
-   * The minute on the clock: 45 for "45+1". Empty when nobody knows it: the line then has a
-   * dash in the colour of the club, which a screen reader skips.
+   * The minute on the clock: 45 for "45+1". Empty when nobody knows it: the line then has
+   * "?’" in its place, and a screen reader hears "minuut onbekend".
    */
   minute: null | number
   /** Whether the goal is for sc Heerenveen. Otherwise it is for the opponent. */
@@ -316,8 +316,9 @@ const separator = (
  * club is not named. The minute is green for a goal of sc Heerenveen and red for one of the
  * opponent, the colours of the result, and bold for sc Heerenveen like its name on the line of
  * the clubs. A screen reader hears each goal in full with its club: "minuut 45 plus 1, Vente,
- * sc Heerenveen". An own goal says "e.d." and a penalty "pen." after the name, as
- * abbreviations with the full words.
+ * sc Heerenveen". A goal of which nobody knows the minute has "?’" where the minute would be,
+ * with the same colour and weight, and a screen reader hears "minuut onbekend". An own goal
+ * says "e.d." and a penalty "pen." after the name, as abbreviations with the full words.
  */
 export const Match = ({
   afterNinetyAgainst,
@@ -537,7 +538,8 @@ export const Match = ({
 /**
  * One goal in the line of the scorers. The minute comes first and has the colour of the club;
  * the club itself is hidden text, so the line is not busier for the eye. A non-breaking space
- * keeps the minute with the name.
+ * keeps the minute, or the "?’" for an unknown one, with the name. Neither may end in a dash
+ * or a hyphen: a browser may break a line after one, even before a non-breaking space.
  */
 function MatchGoalItem({ goal, opponent }: { goal: MatchGoal; opponent: string }) {
   const added = goal.stoppageMinutes ?? null
@@ -546,7 +548,10 @@ function MatchGoalItem({ goal, opponent }: { goal: MatchGoal; opponent: string }
     <span className="hf-match-goal">
       <span className={goal.ours ? 'hf-match-goal-ours' : 'hf-match-goal-theirs'}>
         {goal.minute === null ? (
-          <span aria-hidden="true">–</span>
+          <>
+            <span aria-hidden="true">?’</span>
+            <span className="hf-visually-hidden">minuut onbekend, </span>
+          </>
         ) : (
           <>
             <span aria-hidden="true">{`${goal.minute}${added === null ? '' : `+${added}`}’`}</span>
