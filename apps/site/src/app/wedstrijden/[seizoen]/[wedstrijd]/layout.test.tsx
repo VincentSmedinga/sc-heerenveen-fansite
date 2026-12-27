@@ -62,7 +62,7 @@ vi.mock('#src/report-data', async (importOriginal) => ({
   getMatchPages: vi.fn(),
   getPreviewMatch: vi.fn(),
   getPublicReport: vi.fn(),
-  getUnknownResultMatch: vi.fn(() => Promise.resolve(undefined)),
+  getUnreportedMatch: vi.fn(() => Promise.resolve(undefined)),
 }))
 
 const render = async (wedstrijd: string) =>

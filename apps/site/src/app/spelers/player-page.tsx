@@ -6,6 +6,8 @@ import { AiLabel, CountryName, Heading, KeyFigures, Link, Page, PlayerName, Text
 import { notFound, permanentRedirect } from 'next/navigation'
 import { Fragment, type ReactNode } from 'react'
 
+import type { ReportAddresses } from '#src/report-data'
+
 import { competitionMembers, competitionParam, leagueLabel, parseCompetition } from '#src/competition'
 import { CompetitionLinks } from '#src/CompetitionSwitch'
 import { reviewBranch } from '#src/env'
@@ -353,7 +355,7 @@ export async function playerShortcuts({ searchParams, slug }: { searchParams: Pr
  * read has none, so its matches show without a link (the error is logged).
  */
 export async function readMatchAddresses(seasons: Iterable<string>) {
-  const addresses = new Map<string, ReadonlyMap<string, string>>()
+  const addresses = new Map<string, ReportAddresses>()
 
   await Promise.all(
     [...new Set(seasons)].map(async (season) => {

@@ -319,7 +319,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
       match('1998/99', [goal('Een'), goal('Twee')], { matchDate: '1998-09-12' }),
     ])
     vi.mocked(getPersonBirthDates).mockResolvedValue(new Map([[goal('Een').personId!, '1980-03-01']]))
-    vi.mocked(getReportSeasons).mockResolvedValue(['1998/99'])
+    vi.mocked(getMatchSeasons).mockResolvedValue([...matchSeasons, '1998/99'])
     vi.mocked(getReportAddresses).mockResolvedValue(
       new Map([['Eredivisie|Speelronde 1', '/wedstrijden/1998-99/1998-09-12-fc-proef']]),
     )

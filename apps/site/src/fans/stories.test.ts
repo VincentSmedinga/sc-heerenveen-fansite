@@ -5,7 +5,7 @@ import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getPreviewMatch, getPublicReport, getUnknownResultMatch } from '../report-data'
+import { getPreviewMatch, getPublicReport, getUnreportedMatch } from '../report-data'
 import { closeAccount } from './close-account'
 import {
   deleteStory,
@@ -25,7 +25,7 @@ vi.mock('../report-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPreviewMatch: vi.fn(),
   getPublicReport: vi.fn(),
-  getUnknownResultMatch: vi.fn(),
+  getUnreportedMatch: vi.fn(),
 }))
 
 const now = new Date('2026-12-20T12:00:00Z')
@@ -169,13 +169,13 @@ describe('findStoryMatch', () => {
 
   beforeEach(() => {
     vi.mocked(getPublicReport).mockResolvedValue(undefined)
-    vi.mocked(getUnknownResultMatch).mockResolvedValue(undefined)
+    vi.mocked(getUnreportedMatch).mockResolvedValue(undefined)
     vi.mocked(getPreviewMatch).mockResolvedValue(undefined)
   })
 
   it.each([
     [getPublicReport, 'played', before],
-    [getUnknownResultMatch, 'result_unknown', before],
+    [getUnreportedMatch, 'result_unknown', before],
     [getPreviewMatch, 'scheduled', before],
   ] as const)('gives a match with a page that has begun (%#)', async (reader, status, kickoffAt) => {
     vi.mocked(reader).mockResolvedValue(match(status, kickoffAt) as never)
@@ -354,7 +354,7 @@ describe('the stories of Fan ’e tribune as a whole (#2275)', () => {
           : undefined,
       ),
     )
-    vi.mocked(getUnknownResultMatch).mockResolvedValue(undefined)
+    vi.mocked(getUnreportedMatch).mockResolvedValue(undefined)
     vi.mocked(getPreviewMatch).mockResolvedValue(undefined)
 
     expect(await latestStoryMatchPath(database.db, now)).toBe(

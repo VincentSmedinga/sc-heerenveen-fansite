@@ -12,3 +12,4 @@
   Zonder deze regel zou die verdwijnen zodra de uitslag er is, want een gespeelde wedstrijd zonder verslag heeft geen pagina.
   We noemen de bron altijd, en RSSSF vraagt om vermelding.
 - **Alternatieven:** de import maakt een leeg verslag (de pagina zegt dan "We vullen dit verslag nog in" en toont een leeg veld); elke wedstrijd zonder verslag een pagina geven (meer dan het issue vraagt); alleen het archief van de Fansite noemen.
+- **Later:** zie _Elke gespeelde wedstrijd zonder verslag heeft een kleine pagina_ (27 december 2026, #2744) en _Een kleine wedstrijdpagina staat in zoekmachines en in de sitemap_ (27 december 2026): elke gespeelde wedstrijd zonder verslag heeft de pagina, en ze staat in zoekmachines.

@@ -16,7 +16,7 @@ import {
   listResultGoals,
   listScheduledMatches,
   listSeasonReports,
-  listUnknownResultMatches,
+  listUnreportedMatches,
   matchForRules,
   mayHaveReport,
   phaseOf,
@@ -1496,7 +1496,7 @@ describe('a match that is still being played', () => {
     expect(await listScheduledMatches(database.db, '2025/26')).toEqual([])
   })
 
-  it('lists a match without a result by itself, with its club, and no other match (#1622)', async () => {
+  it('lists a match without a result, with its club, and no match that is still to be played (#1622)', async () => {
     const unknown = await playedMatch({
       goalsAgainst: null,
       goalsFor: null,
@@ -1505,34 +1505,35 @@ describe('a match that is still being played', () => {
       status: 'result_unknown',
     })
 
-    await playedMatch()
     await scheduledMatch({ matchDate: '2026-11-21', round: 'Speelronde 13' })
 
-    expect((await listUnknownResultMatches(database.db, season)).map(({ match }) => match.id)).toEqual([unknown])
-    expect((await listUnknownResultMatches(database.db, season))[0]?.clubSlug).toBe('testdorp-fc')
-    expect(await listUnknownResultMatches(database.db, '2025/26')).toEqual([])
+    expect((await listUnreportedMatches(database.db, season)).map(({ match }) => match.id)).toEqual([unknown])
+    expect((await listUnreportedMatches(database.db, season))[0]?.clubSlug).toBe('testdorp-fc')
+    expect(await listUnreportedMatches(database.db, '2025/26')).toEqual([])
     expect((await listScheduledMatches(database.db, season)).map(({ match }) => match.id)).not.toContain(unknown)
   })
 
-  it('lists a played match of the list of results without a report, and its goals (#2725)', async () => {
-    const lens = {
+  it('lists every played match without a report, and no other match (#2744)', async () => {
+    const without = await playedMatch({ matchDate: '2026-08-08', round: 'Speelronde 1' })
+    const withReport = await playedMatch({ matchDate: '2026-08-15', round: 'Speelronde 2' })
+
+    await report(withReport, 'bezig')
+    await scheduledMatch({ matchDate: '2026-11-21', round: 'Speelronde 13' })
+
+    expect((await listUnreportedMatches(database.db, season)).map(({ match }) => match.id)).toEqual([without])
+    expect((await listUnreportedMatches(database.db, season))[0]?.clubSlug).toBe('testdorp-fc')
+  })
+
+  it('gives the goals of a match without a report, with a link only to a player of ours (#2725)', async () => {
+    const listed = await playedMatch({
       competition: 'UEFA Cup',
-      goalsAgainst: 0,
-      goalsFor: 1,
-      home: true,
       matchDate: '2006-12-14',
-      opponent: 'RC Lens',
       round: 'Wedstrijd 6',
       season: '2006/07',
-    } as const
-    const listed = await playedMatch(lens)
+    })
 
-    // The same day away is another match, and a played match not in the list has no page.
-    await playedMatch({ ...lens, home: false, round: 'Wedstrijd 5' })
-    await playedMatch()
     await database.db.insert(matchGoals).values({ matchId: listed, minute: 90, ours: true, sourceName: 'Alves' })
 
-    expect((await listUnknownResultMatches(database.db, '2006/07')).map(({ match }) => match.id)).toEqual([listed])
     expect(await listResultGoals(database.db, listed)).toMatchObject([{ minute: 90, slug: null, sourceName: 'Alves' }])
 
     // A scorer who is linked to a person without a page, such as an opponent, gets no link.
@@ -1550,7 +1551,7 @@ describe('a match that is still being played', () => {
 
     await report(listed)
 
-    expect(await listUnknownResultMatches(database.db, '2006/07')).toEqual([])
+    expect(await listUnreportedMatches(database.db, '2006/07')).toEqual([])
   })
 
   it('may have a report from its day on, in Dutch time, and only when it is played or scheduled', () => {

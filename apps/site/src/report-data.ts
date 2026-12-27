@@ -2,7 +2,7 @@ import {
   listReportedMatches,
   listResultGoals,
   listScheduledMatches,
-  listUnknownResultMatches,
+  listUnreportedMatches,
   phaseOf,
   type ScheduledMatch,
 } from '@fansite/db/match-reports'
@@ -20,8 +20,9 @@ import { seasonSlug } from './seasons'
 // report that is `klaar` and that the rules of `@fansite/shared/match-report` find no error in
 // is complete; any other report (`bezig`, or one that no longer follows the rules) has a page
 // with a notice that it is still being filled in, which search engines do not index and the
-// sitemap does not list. A match without a report has no page (see _De pagina bestaat ook voor
-// een verslag dat nog niet klaar is_ in docs/beslissingen/site/). A match that is still being
+// sitemap does not list. A played match without a report has a small page with what we know,
+// which search engines may index and the sitemap lists (see _Elke gespeelde wedstrijd zonder
+// verslag heeft een pagina_ in docs/beslissingen/site/). A match that is still being
 // played (`scheduled`) has a page too once it has a report, and it is "Live" from its kick-off
 // (see `phaseOf`). A match that is still `scheduled` and has no report has a page too, the
 // Voorbeschouwing, until there is result data: a report, or another status (see
@@ -76,21 +77,37 @@ const liveReports = cacheForKey(liveSeasonPeriod, loadSeasonReports)
 const pastReports = cacheForKey(pastSeasonPeriod, loadSeasonReports)
 
 /**
- * The addresses of the pages of matches for the sitemap: those with a complete report. A page
- * that is not complete is not indexed, so it is not listed.
+ * The addresses of the pages of the matches of a season, by `<competition>|<round>`, and which
+ * of them are of a played match without a report: the name of a link to such a page says
+ * "wedstrijd" and not "verslag".
+ */
+export type ReportAddresses = ReadonlyMap<string, string> & { readonly withoutReport?: ReadonlySet<string> }
+
+/**
+ * The addresses of the pages of matches for the sitemap: those with a complete report, and
+ * those of the played matches without a report. A page that is not complete is not indexed, so
+ * it is not listed, and neither is the page of a match without a known result.
  */
 export async function getAllReportAddresses() {
-  const addresses: string[] = []
+  const reported: string[] = []
+  const unreported: string[] = []
 
   for (const season of await getMatchSeasons()) {
-    for (const reported of await getPublicReports(season)) {
-      if (isCompleteReport(reported)) {
-        addresses.push(reportAddress(season, reported.match.matchDate, reported.clubSlug))
+    for (const report of await getPublicReports(season)) {
+      if (isCompleteReport(report)) {
+        reported.push(reportAddress(season, report.match.matchDate, report.clubSlug))
+      }
+    }
+
+    for (const { clubSlug, match } of await getUnreportedMatches(season)) {
+      if (match.status === 'played') {
+        unreported.push(reportAddress(season, match.matchDate, clubSlug))
       }
     }
   }
 
-  return addresses
+  // The reports first: they are the pages with the most to read.
+  return [...reported, ...unreported]
 }
 
 /**
@@ -146,47 +163,56 @@ export async function getPublicReports(season: string) {
  * that is one match in a season. The lines of a list of matches use it to link to a page that
  * exists.
  */
-export async function getReportAddresses(season: string) {
-  const [reports, unknown] = await Promise.all([getPublicReports(season), getUnknownResultMatches(season)])
+export async function getReportAddresses(season: string): Promise<ReportAddresses> {
+  const [reports, unreported] = await Promise.all([getPublicReports(season), getUnreportedMatches(season)])
+  const addresses = new Map<string, string>()
+  const withoutReport = new Set<string>()
 
-  return new Map([
-    ...reports.map((reported): [string, string] => [
-      `${reported.match.competition}|${reported.match.round}`,
-      reportAddress(season, reported.match.matchDate, reported.clubSlug),
-    ]),
-    // A match without a report has a page too when its result is unknown (#1622) or comes from
-    // the list of results (#2725).
-    ...unknown.map(({ clubSlug, match }): [string, string] => [
-      `${match.competition}|${match.round}`,
-      reportAddress(season, match.matchDate, clubSlug),
-    ]),
-  ])
+  // A match without a report has a page too (#2744). A report that came since the matches
+  // without one were read wins.
+  for (const { clubSlug, match } of unreported) {
+    const key = `${match.competition}|${match.round}`
+
+    addresses.set(key, reportAddress(season, match.matchDate, clubSlug))
+
+    if (match.status === 'played') {
+      withoutReport.add(key)
+    }
+  }
+
+  for (const reported of reports) {
+    const key = `${reported.match.competition}|${reported.match.round}`
+
+    addresses.set(key, reportAddress(season, reported.match.matchDate, reported.clubSlug))
+    withoutReport.delete(key)
+  }
+
+  return Object.assign(addresses, { withoutReport })
 }
 
-const currentUnknown = cacheForKey(currentSeasonPeriod, (season) => listUnknownResultMatches(getDatabase().db, season))
-const pastUnknown = cacheForKey(pastSeasonPeriod, (season) => listUnknownResultMatches(getDatabase().db, season))
+const currentUnreported = cacheForKey(currentSeasonPeriod, (season) => listUnreportedMatches(getDatabase().db, season))
+const pastUnreported = cacheForKey(pastSeasonPeriod, (season) => listUnreportedMatches(getDatabase().db, season))
 
 /** The match of the address `/wedstrijden/<seizoen>/<datum>-<club>` without a report. */
-export async function getUnknownResultMatch(season: string, slug: string) {
+export async function getUnreportedMatch(season: string, slug: string) {
   const address = parseReportSlug(slug)
 
   if (address === undefined || !(await getMatchSeasons()).includes(season)) {
     return undefined
   }
 
-  return (await getUnknownResultMatches(season)).find(
+  return (await getUnreportedMatches(season)).find(
     ({ clubSlug, match }) => match.matchDate === address.matchDate && clubSlug === address.clubSlug,
   )
 }
 
 /**
- * The matches of a season that were played, have no report and have a page of their own: those
- * without a known result (#1622), which say "Uitslag onbekend", and those of the list of
- * results (#2725), which have their score. The caller asks for a season of `getMatchSeasons`
- * only.
+ * The matches of a season that have no report and have a page of their own: every played match
+ * without one (#2744), and those without a known result (#1622), which say "Uitslag onbekend".
+ * The caller asks for a season of `getMatchSeasons` only.
  */
-export async function getUnknownResultMatches(season: string): Promise<ScheduledMatch[]> {
-  return season === seasonOf(new Date()) ? currentUnknown(season) : pastUnknown(season)
+export async function getUnreportedMatches(season: string): Promise<ScheduledMatch[]> {
+  return season === seasonOf(new Date()) ? currentUnreported(season) : pastUnreported(season)
 }
 
 const currentPreviews = cacheForKey(currentSeasonPeriod, (season) => listScheduledMatches(getDatabase().db, season))
@@ -220,6 +246,7 @@ export async function getMatchPages(matches: readonly MatchPageKey[], now = new 
             href: href ?? preview ?? '',
             live: live.has(key),
             preview: preview !== undefined,
+            ...(reports.withoutReport?.has(key) === true ? { withoutReport: true } : {}),
           })
         }
       }

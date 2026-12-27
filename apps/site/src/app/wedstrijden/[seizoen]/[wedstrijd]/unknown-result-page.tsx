@@ -10,7 +10,8 @@ import { getMatchNeighbours } from '#src/match-neighbours'
 import { PreviewHeader } from '#src/MatchPreviewViews'
 import { seasonPageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
-import { getUnknownResultMatch, reportAddress } from '#src/report-data'
+import { type PageContent, withoutCards } from '#src/page-cards'
+import { getUnreportedMatch, reportAddress } from '#src/report-data'
 import { matchesPath } from '#src/season-page'
 import { seasonAddress, seasonFromSlug } from '#src/seasons'
 import { readStories } from '#src/stories-read'
@@ -20,16 +21,17 @@ import { resultMetadata, ResultPage } from './result-page'
 
 // The page of a match without a report. A match that was played and has no known result
 // (`result_unknown`, #1622) has the clubs, the day and the words "Uitslag onbekend", with the
-// match before and after it: no score, half-time, goals or line-up. A match of the list
-// of results (#2725) has `ResultPage`. The page stays at the address of the match, so a
-// report that comes later takes the address over (see `ReportPage`).
+// match before and after it: no score, half-time, goals or line-up. A played match with a
+// result
+// has `ResultPage` (#2744). The page stays at the address of the match, so a report that comes
+// later takes the address over (see `ReportPage`).
 
 const longDay = new Intl.DateTimeFormat('nl-NL', { dateStyle: 'long', timeZone: 'UTC' })
 
 /** The match of the address, or undefined when it is not one without a result. */
 const loadUnknown = cache(async (seizoen: string, wedstrijd: string) => {
   const season = seasonFromSlug(seizoen)
-  const found = season === undefined ? undefined : await getUnknownResultMatch(season, wedstrijd)
+  const found = season === undefined ? undefined : await getUnreportedMatch(season, wedstrijd)
 
   return season === undefined || found === undefined ? undefined : { found, season }
 })
@@ -66,11 +68,17 @@ export async function unknownResultMetadata(seizoen: string, wedstrijd: string):
 }
 
 /**
- * The page of a match without a result: the header with "Uitslag onbekend", one sentence that
- * says what we miss, and the match before and after it. Returns undefined when the address is
- * not the one of such a match.
+ * The page of a match without a report. A match with a result has `ResultPage`. One without has
+ * the header with "Uitslag onbekend", one sentence that says what we miss, and the match before
+ * and after it. Returns undefined when the address is not the one of such a match.
  */
-export async function UnknownResultPage({ season: seizoen, slug }: { season: string; slug: string }) {
+export async function UnknownResultPage({
+  season: seizoen,
+  slug,
+}: {
+  season: string
+  slug: string
+}): Promise<PageContent | undefined> {
   const loaded = await loadUnknown(seizoen, slug)
 
   if (loaded === undefined) {
@@ -79,7 +87,7 @@ export async function UnknownResultPage({ season: seizoen, slug }: { season: str
 
   const { match } = loaded.found
 
-  // A match of the list of results (#2725) has its score.
+  // A played match has its score (#2744).
   if (match.status === 'played') {
     return ResultPage({ found: loaded.found, season: loaded.season, seizoen, slug })
   }
@@ -90,7 +98,7 @@ export async function UnknownResultPage({ season: seizoen, slug }: { season: str
   const stories = await readStories({ matchId: match.id })
   const [first, second] = clubsOf(match)
 
-  return (
+  return withoutCards(
     <Page.Main areas={pageAreas({ main: ['text', ...(stories === undefined ? [] : ['tribune']), 'neighbours'] })}>
       <Page.Cell area="head">
         <Text>
@@ -119,7 +127,7 @@ export async function UnknownResultPage({ season: seizoen, slug }: { season: str
       <Page.Cell area="neighbours">
         <MatchNeighbours next={neighbours.next} previous={neighbours.previous} />
       </Page.Cell>
-    </Page.Main>
+    </Page.Main>,
   )
 }
 

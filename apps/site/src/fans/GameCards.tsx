@@ -125,7 +125,18 @@ export function LastRoundCard({
  * The match of a card, in the look of the lists: the day and the competition small above. With
  * `played` it shows the result and links to the report, and without it the match to come.
  */
-export function MatchLine({ match, now, played = false }: { match: GameMatch; now: Date; played?: boolean }) {
+export function MatchLine({
+  match,
+  now,
+  played = false,
+  withoutReport = false,
+}: {
+  match: GameMatch
+  now: Date
+  played?: boolean
+  /** Whether the report of a played match isn't finished (see `Match`). */
+  withoutReport?: boolean
+}) {
   const shared = { competition: match.competition, home: match.home, opponent: match.opponent, round: match.round }
 
   return played ? (
@@ -137,6 +148,7 @@ export function MatchLine({ match, now, played = false }: { match: GameMatch; no
       goalsFor={match.goalsFor ?? 0}
       reportHref={reportAddress(match.season, match.matchDate, match.clubSlug)}
       status="played"
+      withoutReport={withoutReport}
     />
   ) : (
     <Match {...shared} {...matchMoment({ ...match, status: 'scheduled' }, now)} status="scheduled" />

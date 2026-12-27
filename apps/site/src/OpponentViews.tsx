@@ -745,7 +745,7 @@ export function ClubSummaryCard({
         <DescriptionList stacked>
           {lines.map(({ label, match }) => (
             <DescriptionList.Item key={label} term={label}>
-              <MeetingLine choice={choice} match={match} now={now} reportHref={pages?.get(matchPageKey(match))?.href} />
+              <MeetingLine choice={choice} match={match} now={now} page={pages?.get(matchPageKey(match))} />
             </DescriptionList.Item>
           ))}
         </DescriptionList>
@@ -1212,12 +1212,12 @@ function MeetingLine({
   choice,
   match,
   now,
-  reportHref,
+  page,
 }: {
   choice: CompetitionChoice
   match: Meeting
   now: Date
-  reportHref?: string | undefined
+  page: MatchPage | undefined
 }) {
   return (
     <Match
@@ -1228,9 +1228,10 @@ function MeetingLine({
       {...shootOutOf(match)}
       home={match.home}
       opponent={match.opponent}
-      reportHref={reportHref}
+      reportHref={page?.href}
       round={match.round}
       status="played"
+      withoutReport={page?.withoutReport === true}
     />
   )
 }

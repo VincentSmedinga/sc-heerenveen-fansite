@@ -4,25 +4,13 @@ import type { Metadata } from 'next'
 import { phaseOf } from '@fansite/db/match-reports'
 import { oldSiteReportSource, statsApiReportSource, wikipediaReportSource } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
-import {
-  Card,
-  CardColumns,
-  Contents,
-  Link,
-  type MatchHeaderFact,
-  MatchNeighbours,
-  Page,
-  RoundResults,
-  Text,
-} from '@fansite/design-system'
-import { formatNumber } from '@fansite/design-system/number'
+import { Card, Contents, Link, MatchNeighbours, Page, RoundResults, Text } from '@fansite/design-system'
 import { homeFirst } from '@fansite/design-system/score'
-import { cache, type ComponentProps } from 'react'
+import { cache } from 'react'
 
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { hasBegun } from '#src/fans/stories'
-import { FjouwerCrowdCard, readFjouwerCard } from '#src/FjouwerCrowdCard'
 import { listedCredit } from '#src/listed-result-credit'
 import { LiveRefresh, LiveState } from '#src/LiveRefresh'
 import { readMatchFigures } from '#src/match-figures-read'
@@ -32,36 +20,15 @@ import { getMatchNeighbours } from '#src/match-neighbours'
 import { buildMatchPage } from '#src/match-page'
 import { readMatchQuotes } from '#src/match-quotes-read'
 import { sourceOf } from '#src/match-sources'
-import { getLeagueResults, getMatchData, type MatchData } from '#src/matches'
+import { getMatchData, type MatchData } from '#src/matches'
 import { MatchFiguresCard } from '#src/MatchFiguresCard'
 import { MatchCourseCards, MatchFactsCard, MatchLineupCard, MatchPageHeader } from '#src/MatchPageView'
 import { MatchQuotesCard } from '#src/MatchQuotesCard'
-import {
-  NewMatchRatingsCard,
-  OldMatchRatingsCard,
-  readNewMatchRatings,
-  readOldMatchRatings,
-} from '#src/MatchRatingsCard'
 import { SourceCredit } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
-import {
-  cardNodes,
-  contentPage,
-  contentShortcuts,
-  pageCard,
-  pageCards,
-  type PageContent,
-  withoutCards,
-} from '#src/page-cards'
-import {
-  OldPredictionCrowdCard,
-  PredictionCrowdCard,
-  readOldPredictionCrowd,
-  readPredictionCrowd,
-} from '#src/PredictionCrowdCard'
+import { contentPage, contentShortcuts, type PageContent, withoutCards } from '#src/page-cards'
 import { getPublicReport, isCompleteReport, reportAddress } from '#src/report-data'
 import { matchPageDataOf, ourClub } from '#src/report-view'
-import { roundResultsOf } from '#src/round-results'
 import { matchesPath } from '#src/season-page'
 import { seasonAddress, seasonFromSlug } from '#src/seasons'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
@@ -70,6 +37,7 @@ import { readStories } from '#src/stories-read'
 import { withBranch } from '#src/title'
 import { TribuneCard } from '#src/TribuneCard'
 
+import { areasOf, factsOf, FanCardColumns, readFanCards, readRoundResults } from './match-page-parts'
 import { previewMetadata, readPreviewPage } from './preview-page'
 import { unknownResultMetadata, UnknownResultPage } from './unknown-result-page'
 
@@ -187,12 +155,12 @@ export const matchShortcuts = (seizoen: string, slug: string) =>
 const readReportPage = cache(async (seizoen: string, slug: string): Promise<PageContent> => {
   const loaded = await loadReport(seizoen, slug)
 
-  // A match without a report has a page when it has not begun: its Voorbeschouwing. Any other
-  // address is "niet gevonden".
+  // A match without a report has a small page when it has been played or its result is unknown,
+  // and its Voorbeschouwing while it is to come. Any other address is "niet gevonden".
   if (loaded.kind === 'unknown') {
     const unknownResult = await UnknownResultPage({ season: seizoen, slug })
 
-    return unknownResult === undefined ? readPreviewPage(seizoen, slug) : withoutCards(unknownResult)
+    return unknownResult ?? readPreviewPage(seizoen, slug)
   }
 
   if (loaded.kind === 'error') {
@@ -202,18 +170,6 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
   const { data, neighbours, reported, season } = loaded
   const now = new Date()
   const phase = phaseOf(reported.match, now)
-  // The card Foarsizzing, in the row of the cards of the fans; it is not there without figures,
-  // unless the form of the match is open (issue 1906): then it invites to be the first.
-  // An old match has the counts of the old fansite instead (see `OldPredictionCrowdCard`).
-  const oldMatch = reported.match.dataSource === 'oude-fansite'
-  const prediction = oldMatch ? undefined : await readPredictionCrowd(reported.match)
-  const fjouwer = oldMatch ? undefined : await readFjouwerCard(reported.match)
-  const oldPrediction = oldMatch ? await readOldPredictionCrowd(reported.match) : undefined
-  // The card Uitblinker comes first of the cards of the fans. An old match has the ratings of
-  // the old fansite (see `OldMatchRatingsCard`). A new one has the count of supporters and,
-  // when the window closed, their averages (see `NewMatchRatingsCard`).
-  const oldRatings = oldMatch ? await readOldMatchRatings(reported.match) : undefined
-  const newRatings = oldMatch ? undefined : await readNewMatchRatings(reported.match)
   // The card "Wat fans ervan vonden" stands under the course, and only when an editor
   // entered a quote (#2188). It is read on every request, so a quote that is taken away is gone
   // at once, and it is outside the live region: it changes when the page is loaded again.
@@ -224,7 +180,7 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
   const storiesCard =
     stories === undefined ? null : <TribuneCard across place={{ season: seizoen, slug }} stories={stories} />
   const page = {
-    ...matchPageDataOf(reported, factsOf(reported), isCompleteReport(reported), phase),
+    ...matchPageDataOf(reported, factsOf(reported.match), isCompleteReport(reported), phase),
     meta: <MatchMetaLine meta={matchMeta(reported.match, now, phase === undefined)} />,
   }
   const live = phase === 'live'
@@ -238,31 +194,7 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
       <MatchFiguresCard home={reported.match.home} opponent={reported.match.opponent} rows={figures.rows} />
     )
   const liveState = <LiveState {...liveStateOf(reported, phase)} />
-  // The cards of the fans that are there, in the order of the row: Uitblinker, Foarsizzing and
-  // Fjouwer. Their number sets the columns of the row.
-  const fanCards = pageCards(
-    oldRatings !== undefined &&
-      pageCard(
-        'uitblinker-supporters',
-        'Útblinker',
-        <OldMatchRatingsCard names={reported.names} ratings={oldRatings} />,
-      ),
-    newRatings !== undefined &&
-      pageCard('uitblinker-supporters', 'Útblinker', <NewMatchRatingsCard data={newRatings} names={reported.names} />),
-    prediction !== undefined &&
-      pageCard(
-        'prognose-supporters',
-        'Foarsizzing',
-        <PredictionCrowdCard
-          data={prediction}
-          matchId={reported.match.id}
-          played={reported.match.status === 'played'}
-        />,
-      ),
-    oldPrediction !== undefined &&
-      pageCard('prognose-supporters', 'Foarsizzing', <OldPredictionCrowdCard crowd={oldPrediction} />),
-    fjouwer !== undefined && pageCard('fjouwer-supporters', 'Fjouwer', <FjouwerCrowdCard crowd={fjouwer} />),
-  )
+  const fanCards = await readFanCards(reported.match, reported.names)
   // The links of the bar, in the order of a phone: the columns, the fans and their stories.
   const cards = [
     { id: 'opstelling', label: 'Opstelling' },
@@ -339,10 +271,7 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
         ) : null}
         {fanCards.length === 0 ? null : (
           <Page.Section area="fans" aria-label="Van de fans">
-            {/* Three cards side by side are as tall as each other (#2016). */}
-            <CardColumns columns={fanCards.length === 3 ? 3 : 2} equal={fanCards.length === 3}>
-              {cardNodes(fanCards)}
-            </CardColumns>
+            <FanCardColumns cards={fanCards} />
           </Page.Section>
         )}
         {storiesCard === null ? null : <Page.Cell area="stories">{storiesCard}</Page.Cell>}
@@ -364,52 +293,6 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
 })
 
 /**
- * The areas of the page, in the order of the source: the result, the column with the line-up,
- * the course and the quotes, the narrow column with the facts, the figures and the round, the
- * cards of the fans, their stories, the previous and next match and the credit. From 66rem the
- * two columns stand side by side (`columns="wide-main"`), and the rest is as wide as the page.
- * A row without a cell would still take space, so a part that is not there has no row.
- */
-function areasOf({
-  fans,
-  side,
-  stories,
-}: {
-  fans: boolean
-  side: boolean
-  stories: boolean
-}): NonNullable<ComponentProps<typeof Page.Main>['areas']> {
-  const columns = side ? ['main', 'side'] : ['main']
-  const under = [...(fans ? ['fans'] : []), ...(stories ? ['stories'] : []), 'neighbours']
-
-  return {
-    narrow: ['head', ...columns, ...under, 'source'],
-    wide: ['head head', side ? 'main side' : 'main .', ...under.map((area) => `${area} ${area}`), 'source .'],
-  }
-}
-
-/**
- * The other results of the round of a league match (see `roundResultsOf`), or undefined when
- * there are none or they could not be read: the page is then as it was, without the card, and
- * the error is logged.
- */
-async function readRoundResults(match: ReportedMatch['match'], data: MatchData) {
-  if (match.competition !== 'Eredivisie') {
-    return undefined
-  }
-
-  try {
-    const results = await getLeagueResults(data.season)
-
-    return roundResultsOf(match, results, data.standings, data.season === seasonOf(new Date()))
-  } catch (error) {
-    console.error(`Could not read the league results for ${matchesPath}/${data.season}: ${reasonOf(error)}`)
-
-    return undefined
-  }
-}
-
-/**
  * The title of the page: the clubs and the result, and the day. A match that is being played
  * has no result yet: its title has the clubs and the day alone.
  */
@@ -428,28 +311,6 @@ function titleOf(reported: ReportedMatch) {
 
 /** How long after the kick-off a page stops refreshing: a match is over by then. */
 const liveDuration = 4 * 60 * 60 * 1000
-
-/** The facts of the card Gegevens: the stadium, the crowd and the referee, as far as known. */
-function factsOf({ match }: ReportedMatch): MatchHeaderFact[] {
-  const facts: MatchHeaderFact[] = []
-
-  if (match.stadium !== null) {
-    facts.push({ label: 'Stadion', value: match.stadium })
-  }
-
-  if (match.attendance !== null) {
-    facts.push({
-      label: 'Toeschouwers',
-      value: match.attendance === 0 ? 'Zonder publiek' : formatNumber(match.attendance),
-    })
-  }
-
-  if (match.referee !== null) {
-    facts.push({ label: 'Scheidsrechter', value: match.referee })
-  }
-
-  return facts
-}
 
 /**
  * What a screen reader hears when the page refreshes: the last goal with the stand, and the end
