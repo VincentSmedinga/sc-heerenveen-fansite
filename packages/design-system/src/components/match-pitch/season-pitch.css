@@ -19,7 +19,7 @@
     --hf-pitch-dot: 3rem;
   }
 
-  /* The name of a season keeps the size of the player, for the height of a row (match-pitch.css). */
+  /* The name of a season keeps the size of the player, for a row's height (match-pitch.css). */
   .hf-season-pitch .hf-match-pitch-team {
     --hf-pitch-name-line: calc(0.75em * 1.1);
   }
