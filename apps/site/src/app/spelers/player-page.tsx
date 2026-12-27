@@ -10,7 +10,7 @@ import { competitionMembers, competitionParam, leagueLabel, parseCompetition } f
 import { CompetitionLinks } from '#src/CompetitionSwitch'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
-import { wikipediaUrl } from '#src/match-format'
+import { creditName, wikipediaUrl } from '#src/match-format'
 import { getMatchSeasons } from '#src/matches'
 import { seasonPageMetadata } from '#src/metadata'
 import { getSourcePages, getSquadSourcePages, type SquadSourcePage } from '#src/opponents'
@@ -385,7 +385,7 @@ export async function readPlayerCredit(
   fromStatsApi: boolean,
   factsArticle?: string,
   // The pages of the seasons on Wikipedia where cards on the page come from (#2729).
-  cardArticles: readonly { language: 'en' | 'nl'; title: string }[] = [],
+  cardArticles: readonly { language: 'en' | 'nl'; season: string; title: string }[] = [],
 ) {
   const seasons = [...new Set([...page.seasons, ...(against?.map(({ season }) => season) ?? [])])]
   const { readAt, wikipedia } = page
@@ -414,11 +414,16 @@ export async function readPlayerCredit(
     }
   }
 
-  for (const { language, title } of cardArticles) {
+  // A page that is listed with the seasons keeps its name and the moment it was read there.
+  const seasonHrefs = new Set(
+    pages.filter((one) => seasons.includes(one.season)).map((one) => wikipediaUrl(one.title, one.language)),
+  )
+
+  for (const { language, season, title } of cardArticles) {
     const href = wikipediaUrl(title, language)
 
-    if (articles.every((article) => article.href !== href)) {
-      articles.push({ href, name: title, readAt: undefined })
+    if (!seasonHrefs.has(href) && articles.every((article) => article.href !== href)) {
+      articles.push({ href, name: creditName({ kind: 'matches', language, title }, season), readAt: undefined })
     }
   }
 

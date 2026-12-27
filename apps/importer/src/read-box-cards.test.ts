@@ -56,6 +56,15 @@ describe('readBoxCards', () => {
     expect(row(text, 25, 7).cards).toMatchObject([{ kind: 'rood', minute: 10 }])
   })
 
+  it('gives each player on one line his own card', () => {
+    const text = fixture.replace('{{yel|10}}', '{{yel|10}}<br />[[Gerald Sibon|Sibon]] {{yel|20}}')
+
+    expect(row(text, 25, 7).cards.map((card) => [card.name, card.minute])).toEqual([
+      ['Breuer', 10],
+      ['Sibon', 20],
+    ])
+  })
+
   it('leaves a row with a minute it does not know', () => {
     const text = fixture.replace('{{yel|10}}', '{{yel|early}}')
 

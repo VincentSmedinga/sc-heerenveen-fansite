@@ -534,7 +534,7 @@ function amsterdamTime(day: string, time: string, offsetHours: number): string {
 function boxCards(value: string): { cards: ReadCard[] } | { problem: string } {
   const cards: ReadCard[] = []
 
-  for (const line of value.split('\n')) {
+  for (const line of value.split(/\n|<br\s*\/?>/iu)) {
     const found = [...line.matchAll(englishCardTemplate)]
     const short = plain(line.replace(/^\s*\*\s*/u, '')).slice(0, 40)
 
