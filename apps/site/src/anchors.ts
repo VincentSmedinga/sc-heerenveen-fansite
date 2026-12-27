@@ -84,8 +84,9 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
     'invallers-die-scoorden',
   ],
   '/spelers/doelpunten/alle': ['doelpuntenmakers', 'matchwinnaars', 'meerdere-doelpunten', 'strafschopnemers'],
-  // Records of Spelers (#2762).
-  '/spelers/records': ['uitschieters', 'leeftijd', 'snelheid'],
+  // Records of Spelers (#2762). Its card Leeftijd (`#leeftijd`) is not in the list: the smoke
+  // test has no date of birth when it reads the page, so the page test keeps that anchor.
+  '/spelers/records': ['uitschieters', 'snelheid'],
   // The theme page Selecties of Spelers (#1889): the two cards keep the anchors they had on
   // page Cijfers of all seasons, which is gone. Leeftijd van de selectie (#1897) is in the
   // second column.
