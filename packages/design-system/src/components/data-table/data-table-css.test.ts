@@ -363,12 +363,6 @@ describe('data-table.css', () => {
     expect(step('18rem')).toMatch(new RegExp(`${closed} \\.hf-more-narrowest \\{\\s*display: none;`, 'u'))
   })
 
-  it('gives the cells of a table with a narrower column less space beside them on a phone (#2721)', () => {
-    expect(flat).toContain(
-      '@container hf-data-table-more (inline-size < 22rem) { .hf-data-table-more:has(th.hf-more-narrower) :is(th, td) { padding-inline: var(--hf-space-xs); } }',
-    )
-  })
-
   it('keeps a season whole', () => {
     expect(css).toMatch(/\.hf-data-table \.hf-data-table-whole \{\s*white-space: nowrap;/u)
   })

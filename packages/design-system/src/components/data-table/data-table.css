@@ -787,19 +787,6 @@
 
 @layer hf.components {
   /*
-   * A table that fits a phone only with less room beside its cells (`more: 'narrower'`), such
-   * as the stadiums: under 22rem, a card of a phone, its cells have the small space beside
-   * them (#2721).
-   */
-  @container hf-data-table-more (inline-size < 22rem) {
-    .hf-data-table-more:has(th.hf-more-narrower) :is(th, td) {
-      padding-inline: var(--hf-space-xs);
-    }
-  }
-}
-
-@layer hf.components {
-  /*
    * A table of text with a column behind the button, in a narrow place such as a card on a
    * phone of 320px, has less padding between its columns, so it fits when every column is open
    * (#2667).
