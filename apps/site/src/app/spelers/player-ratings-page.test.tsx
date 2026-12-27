@@ -5,6 +5,7 @@ import { loadPlayerPage, type PlayerPage } from '#src/player-page'
 import { type PlayerRatingList, readPlayerRatingList } from '#src/player-ratings'
 import { loadPlayerSeasonFacts } from '#src/player-seasons'
 import { getReportAddresses } from '#src/report-data'
+import { dots } from '#src/test-dots'
 import { withoutIcons } from '#src/without-icons'
 
 import { readMatchAddresses } from './player-page'
@@ -101,7 +102,7 @@ describe('the page with every rating of a player (#2647)', () => {
     // (8,1 × 10 + 6,4 × 10 + 7 × 16 + 3 × 4) / 40 = 6,725
     const html = await render()
 
-    expect(html).toContain('6,7 gemiddeld · 3 wedstrijden')
+    expect(html).toContain(dots('6,7 gemiddeld · 3 wedstrijden'))
     expect(html).toContain('Het gemiddelde telt elk cijfer.')
   })
 
