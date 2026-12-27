@@ -14,8 +14,9 @@ export const choosersText = (count: number) =>
 
 /**
  * The card Fjouwer: the heading with "Van de fans" beside it, the list of the most chosen
- * players with their share, and the number of supporters. With too few supporters (see
- * `crowdMinimum`) the list stays out, because a share says little and could point to a person.
+ * players with their share, where a full bar is all supporters (#2740), and the number of
+ * supporters. With too few supporters (see `crowdMinimum`) the list stays out, because a share
+ * says little and could point to a person.
  */
 export function FjouwerCrowdCard({ crowd }: { crowd: FjouwerCrowd }) {
   return (
@@ -35,6 +36,7 @@ export function FjouwerCrowdCard({ crowd }: { crowd: FjouwerCrowd }) {
             ranking
             rows={crowd.players.map(({ name, percentage }) => ({ label: name, value: percentage }))}
             unit="%"
+            whole={100}
             wide
           />
           <Text appearance="meta">{choosersText(crowd.count)}.</Text>

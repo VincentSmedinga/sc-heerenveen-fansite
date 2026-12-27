@@ -11,10 +11,19 @@ export type BarListProps = Omit<ComponentPropsWithoutRef<'ul'>, 'children'> & {
    * bars the name takes the room and the numbers stand at the end.
    */
   ranking?: boolean
-  /** The rows, the first on top: a bar is as long as the share of its number in the largest. */
+  /**
+   * The rows, the first on top. A bar is as long as the share of its number in the largest, or
+   * in the whole that `whole` or a `total` gives.
+   */
   rows: readonly BarListRow[]
   /** What follows each number in the text of a row, such as `%`; the bars stay as long. */
   unit?: string
+  /**
+   * The number that a full bar stands for, such as `100` when each number is a percentage of
+   * the same group. Without it the largest number fills the bar. A list whose rows have a
+   * `total` needs none.
+   */
+  whole?: number
   /** Room for a name in words, such as a country, instead of a season. */
   wide?: boolean
 }
@@ -50,11 +59,12 @@ type BarListNumber =
       text?: string | undefined
       /**
        * The number that `value` is a part of, such as the matches behind the goals: the row
-       * then shows `16 / 38`, the total in the weight of running text. The page says under the
-       * list what the two numbers are. `spoken` is what a screen reader reads in place of both.
+       * then shows `16 / 38`, the total in the weight of running text, and its track is as long
+       * as the total against the largest total of the list. The page says under the list what
+       * the two numbers are. `spoken` is what a screen reader reads in place of both.
        */
       total?: undefined | { count: number; spoken: string }
-      /** The number the bar is as long as, and the number the row shows as text. */
+      /** The number the fill is as long as, and the number the row shows as text. */
       value: number
     }
 
@@ -65,15 +75,34 @@ const numberText = (value: number, text: string | undefined, unit: string) => te
  * A list of lying bars, one row per name: the name, the bar and the number after it. The name
  * and the number are the text of the list, and the bar is decoration that a screen reader
  * skips (`aria-hidden`), so a reader gets "2003/04, 19". The bars are as long as their share of
- * the largest number, from the same start, so the rows can be compared. A row whose number is
- * not known (`missing`) has a dash and no bar. A `ranking` whose numbers hardly differ has no
- * bars at all. bar-list.css gives the look. The number column is as wide as the longest number,
- * with room for two digits at least.
+ * the largest number, from the same start, so the rows can be compared. Where a number is a
+ * part of a whole, the track is as long as that whole and the fill as long as the number, both
+ * on the scale of the largest whole: a row without a `total` in such a list has a fill and no
+ * track. A row whose number is not known (`missing`) has a dash and no bar. A `ranking` whose
+ * numbers hardly differ has no bars at all. bar-list.css gives the look. The number column is
+ * as wide as the longest number, with room for two digits at least.
  */
-export const BarList = ({ className, ranking = false, rows, unit = '', wide = false, ...props }: BarListProps) => {
+export const BarList = ({
+  className,
+  ranking = false,
+  rows,
+  unit = '',
+  whole,
+  wide = false,
+  ...props
+}: BarListProps) => {
   const values = rows.map(({ value }) => value ?? 0)
-  const shares = ranking ? rankingSharesOf(values) : sharesOf(values)
-  const plain = ranking && shares === null
+  // With a total on a row, each track is as long as the whole of its row. A number above its
+  // total, such as more goals than matches, makes the track as long as the number.
+  const parted = rows.some(({ total }) => total !== undefined)
+  const wholes = rows.map(({ total, value = 0 }) => (total ? Math.max(total.count, value) : 0))
+  const largest = whole ?? (parted ? Math.max(...values, ...wholes) : undefined)
+  // Whether a ranking has bars follows from its numbers alone, not from the whole.
+  const plain = ranking && rankingSharesOf(values) === null
+  const scaled = (numbers: number[]) =>
+    largest === undefined ? sharesOf(numbers) : (sharesOf([largest, ...numbers])?.slice(1) ?? null)
+  const shares = scaled(values)
+  const tracks = parted ? scaled(wholes) : null
   // The number column is as wide as the longest number, so four digits (minutes) don't spill.
   const digits = Math.max(
     0,
@@ -113,7 +142,10 @@ export const BarList = ({ className, ranking = false, rows, unit = '', wide = fa
         >
           <span className="hf-bar-list-label">{label}</span>
           {plain ? null : missing === undefined ? (
-            <span aria-hidden="true" className="hf-bar-list-track">
+            <span aria-hidden="true" className={classNames('hf-bar-list-track', parted && 'hf-bar-list-parts')}>
+              {tracks?.[index] ? (
+                <span className="hf-bar-list-whole" style={{ '--hf-bar-list-whole': tracks[index] } as CSSProperties} />
+              ) : null}
               <span
                 className="hf-bar-list-fill hf-chart-tone-plain"
                 style={{ '--hf-bar-list-share': shares?.[index] ?? 0 } as CSSProperties}

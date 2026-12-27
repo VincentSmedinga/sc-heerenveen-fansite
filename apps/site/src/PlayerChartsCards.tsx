@@ -260,7 +260,8 @@ const totalWords: Record<SeasonBarsKind, string> = {
 /**
  * The card with a bar per season (#1085): the oldest season on top, the number beside the bar,
  * and the season as a link to its page about what the bars count (#2649). The heading says what
- * that is. The bars are decoration; the numbers are the text of the list.
+ * that is. A season with matches behind its number has a track as long as those matches
+ * (#2740). The bars are decoration; the numbers are the text of the list.
  */
 export function PlayerSeasonBarsCard({
   bars,
