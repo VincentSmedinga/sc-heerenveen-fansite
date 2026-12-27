@@ -28,7 +28,9 @@ export const Logo = ({ className, ...props }: LogoProps) => {
 
   return (
     <span {...props} aria-label="sc Heerenveen Fansite" className={classNames('hf-logo', className)} role="img">
-      <svg aria-hidden="true" className="hf-logo-mark" focusable="false" viewBox="0 0 192 192">
+      {/* The width and height are for a page without the style sheet, such as during a deploy: the
+          shield is then small, not as wide as the page. logo.css wins from them (#2721). */}
+      <svg aria-hidden="true" className="hf-logo-mark" focusable="false" height="48" viewBox="0 0 192 192" width="48">
         <defs>
           <path d={shieldPath} id={shield} />
           <clipPath id={field}>

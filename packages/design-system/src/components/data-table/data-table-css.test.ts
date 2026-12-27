@@ -16,10 +16,11 @@ const ruleOf = (selector: string, source = css) => {
 }
 
 /** The CSS on one line, for a selector that Prettier breaks over more. */
-const flat = css.replaceAll(/\s+/gu, ' ')
+const flat = css.replaceAll(/\s+/gu, ' ').replaceAll(':has( ', ':has(').replaceAll(') ) ', ')) ')
 
 /** The block of columns behind the button while it is closed, outside the image of a card. */
-const closedMore = '.hf-data-table-more[data-ready]:not([data-open], .hf-card-share-copy *)'
+const closedMore =
+  '.hf-data-table-more[data-ready]:not([data-open], .hf-card-share-copy *):has(th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest))'
 
 /** The CSS without what stands in the `@media screen` blocks, so without what paper skips. */
 const forPaper = () => {
@@ -202,6 +203,7 @@ describe('data-table.css', () => {
     for (const [width, column] of [
       ['25rem', 'hf-more-column'],
       ['21rem', 'hf-more-narrow'],
+      ['19.25rem', 'hf-more-narrower'],
       ['18rem', 'hf-more-narrowest'],
     ]) {
       expect(early).toMatch(
@@ -278,11 +280,12 @@ describe('data-table.css', () => {
     expect(buttons).toEqual([
       ['25rem', 'hf-more-column'],
       ['21rem', 'hf-more-narrow'],
+      ['19.25rem', 'hf-more-narrower'],
       ['18rem', 'hf-more-narrowest'],
     ])
-    // No other rule shows it: three of these, and three that keep its place before the script
+    // No other rule shows it: four of these, and four that keep its place before the script
     // has run (the test above).
-    expect(css.match(/\.hf-data-table-more-button \{\s*display: inline-block;/gu)).toHaveLength(6)
+    expect(css.match(/\.hf-data-table-more-button \{\s*display: inline-block;/gu)).toHaveLength(8)
   })
 
   it('puts small tables side by side only as far as they fit, by the width of their place and not the screen', () => {
@@ -356,7 +359,14 @@ describe('data-table.css', () => {
     // Under 21rem the minutes of a goalkeeper go, under 18rem the minutes of everyone else and
     // his yellow cards: a card of a phone is 15.9 to 20.3rem (#1851).
     expect(step('21rem')).toMatch(new RegExp(`${closed} \\.hf-more-narrow \\{\\s*display: none;`, 'u'))
+    expect(step('19.25rem')).toMatch(new RegExp(`${closed} \\.hf-more-narrower \\{\\s*display: none;`, 'u'))
     expect(step('18rem')).toMatch(new RegExp(`${closed} \\.hf-more-narrowest \\{\\s*display: none;`, 'u'))
+  })
+
+  it('gives the cells of a table with a narrower column less space beside them on a phone (#2721)', () => {
+    expect(flat).toContain(
+      '@container hf-data-table-more (inline-size < 22rem) { .hf-data-table-more:has(th.hf-more-narrower) :is(th, td) { padding-inline: var(--hf-space-xs); } }',
+    )
   })
 
   it('keeps a season whole', () => {

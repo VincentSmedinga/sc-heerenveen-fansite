@@ -50,7 +50,9 @@ export function AccountForm({
   }, [state, summary.length])
 
   // The value is the key of a field that a server answer must reset: React keeps what is typed.
-  const field = (name: keyof AccountValues) => ({ defaultValue: values[name], key: `${name}-${values[name]}`, name })
+  // The key is apart from the props: React warns about a key that is spread (#2721).
+  const keyOf = (name: keyof AccountValues) => `${name}-${values[name]}`
+  const field = (name: keyof AccountValues) => ({ defaultValue: values[name], name })
 
   return (
     <Form action={formAction} id={accountFormId}>
@@ -67,7 +69,7 @@ export function AccountForm({
         id="voornaam"
         label="Voornaam"
       >
-        <Input autoComplete="off" width="natural" {...field('voornaam')} />
+        <Input autoComplete="off" key={keyOf('voornaam')} width="natural" {...field('voornaam')} />
       </Field>
       <Field
         error={errors.adres}
@@ -79,7 +81,7 @@ export function AccountForm({
         id="adres"
         label="E-mailadres"
       >
-        <Input autoComplete="off" spellCheck={false} type="email" {...field('adres')} />
+        <Input autoComplete="off" key={keyOf('adres')} spellCheck={false} type="email" {...field('adres')} />
       </Field>
       {kind === 'owner' ? null : (
         <RadioGroup

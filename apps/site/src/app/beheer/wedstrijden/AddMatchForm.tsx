@@ -63,7 +63,9 @@ export function AddMatchForm({
   }, [state, summary.length])
 
   // The value is the key of a field that a server answer must reset: React keeps what is typed.
-  const field = (name: AddFieldName) => ({ defaultValue: values[name], key: `${name}-${values[name]}`, name })
+  // The key is apart from the props: React warns about a key that is spread (#2721).
+  const keyOf = (name: AddFieldName) => `${name}-${values[name]}`
+  const field = (name: AddFieldName) => ({ defaultValue: values[name], name })
 
   return (
     <Form action={formAction} id={addMatchFormId}>
@@ -78,10 +80,10 @@ export function AddMatchForm({
           id="seizoen"
           label="Seizoen"
         >
-          <Input {...field('seizoen')} autoComplete="off" width="narrow" />
+          <Input key={keyOf('seizoen')} {...field('seizoen')} autoComplete="off" width="narrow" />
         </Field>
         <Field error={errors.competitie} id="competitie" label="Competitie">
-          <Select {...field('competitie')} width="natural">
+          <Select key={keyOf('competitie')} {...field('competitie')} width="natural">
             <Select.Option value="">Kies een competitie</Select.Option>
             {choices.competitions.map((competition) => (
               <Select.Option key={competition} value={competition}>
@@ -96,10 +98,10 @@ export function AddMatchForm({
           id="ronde"
           label="Ronde"
         >
-          <Input {...field('ronde')} autoComplete="off" />
+          <Input key={keyOf('ronde')} {...field('ronde')} autoComplete="off" />
         </Field>
         <Field error={errors.tegenstander} id="tegenstander" label="Tegenstander">
-          <Select {...field('tegenstander')} width="natural">
+          <Select key={keyOf('tegenstander')} {...field('tegenstander')} width="natural">
             <Select.Option value="">Kies een club</Select.Option>
             {choices.clubs.map((club) => (
               <Select.Option key={club.id} value={String(club.id)}>
@@ -117,7 +119,7 @@ export function AddMatchForm({
           label="Naam van een nieuwe club"
           required={false}
         >
-          <Input {...field('nieuwe-club')} autoComplete="off" autoCorrect="off" />
+          <Input key={keyOf('nieuwe-club')} {...field('nieuwe-club')} autoComplete="off" autoCorrect="off" />
         </Field>
         <RadioGroup
           error={errors.thuis}
@@ -138,7 +140,7 @@ export function AddMatchForm({
         </Heading>
         <FieldGroup legend="Datum en tijd">
           <Field error={errors['aftrap-datum']} id="aftrap-datum" label="Datum">
-            <Input {...field('aftrap-datum')} type="date" width="natural" />
+            <Input key={keyOf('aftrap-datum')} {...field('aftrap-datum')} type="date" width="natural" />
           </Field>
           <Field
             error={errors['aftrap-tijd']}
@@ -148,7 +150,7 @@ export function AddMatchForm({
             label="Tijd"
             required={false}
           >
-            <Input {...field('aftrap-tijd')} type="time" width="natural" />
+            <Input key={keyOf('aftrap-tijd')} {...field('aftrap-tijd')} type="time" width="natural" />
           </Field>
           <Field
             error={errors['aftrap-tekst']}
@@ -158,7 +160,7 @@ export function AddMatchForm({
             label="Tijd onbekend: wat weten we wel?"
             required={false}
           >
-            <Input {...field('aftrap-tekst')} autoComplete="off" />
+            <Input key={keyOf('aftrap-tekst')} {...field('aftrap-tekst')} autoComplete="off" />
           </Field>
         </FieldGroup>
       </Card>
@@ -167,7 +169,7 @@ export function AddMatchForm({
           Uitslag
         </Heading>
         <Field error={errors.status} id="status" label="Status">
-          <Select {...field('status')} width="natural">
+          <Select key={keyOf('status')} {...field('status')} width="natural">
             {choices.statuses.map((status) => (
               <Select.Option key={status.value} value={status.value}>
                 {status.label}
@@ -183,7 +185,13 @@ export function AddMatchForm({
             label="Doelpunten sc Heerenveen"
             required={false}
           >
-            <Input {...field('uitslag-wij')} autoComplete="off" inputMode="numeric" width="narrow" />
+            <Input
+              key={keyOf('uitslag-wij')}
+              {...field('uitslag-wij')}
+              autoComplete="off"
+              inputMode="numeric"
+              width="narrow"
+            />
           </Field>
           <Field
             error={errors['uitslag-zij']}
@@ -192,7 +200,13 @@ export function AddMatchForm({
             label="Doelpunten tegenstander"
             required={false}
           >
-            <Input {...field('uitslag-zij')} autoComplete="off" inputMode="numeric" width="narrow" />
+            <Input
+              key={keyOf('uitslag-zij')}
+              {...field('uitslag-zij')}
+              autoComplete="off"
+              inputMode="numeric"
+              width="narrow"
+            />
           </Field>
         </FieldGroup>
       </Card>
@@ -206,7 +220,7 @@ export function AddMatchForm({
           id="bron"
           label="Bron"
         >
-          <Input {...field('bron')} autoComplete="off" />
+          <Input key={keyOf('bron')} {...field('bron')} autoComplete="off" />
         </Field>
       </Card>
       <Button disabled={pending} icon="save" type="submit">

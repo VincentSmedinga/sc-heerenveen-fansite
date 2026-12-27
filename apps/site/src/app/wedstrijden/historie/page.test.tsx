@@ -185,8 +185,8 @@ describe('the page /wedstrijden/historie', () => {
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
     expect(sections.map(([, label]) => label)).toEqual([
-      'De seizoenen en de competities',
-      'De hoofdtrainers en de Eredivisie sinds 1990/91',
+      'De seizoenen, de competities en de Eredivisie sinds 1990/91',
+      'De hoofdtrainers',
     ])
     // The chart comes before both columns, in a cell of its own over the width of the page.
     expect(html.indexOf('id="onze-plek-per-seizoen"')).toBeLessThan(sections[0]!.index)
@@ -194,13 +194,12 @@ describe('the page /wedstrijden/historie', () => {
       '--hf-page-areas-wide:&quot;head toolbar&quot; &quot;figures figures&quot; &quot;full full&quot; &quot;main side&quot;',
     )
     expect(html).toContain('--hf-page-columns:var(--hf-page-columns-equal)')
-    // The first column has Seizoenen in cijfers, then Per competitie under it.
+    // The first column has Seizoenen in cijfers, then the two other cards.
     expect(html.indexOf('id="seizoenen-in-cijfers"')).toBeLessThan(html.indexOf('id="per-competitie"'))
     expect(html.indexOf('id="per-competitie"')).toBeLessThan(sections[1]!.index)
     expect(html.indexOf('id="resultaten-per-hoofdtrainer"')).toBeGreaterThan(sections[1]!.index)
-    expect(html.indexOf('id="eredivisie-sinds-1990-91"')).toBeGreaterThan(
-      html.indexOf('id="resultaten-per-hoofdtrainer"'),
-    )
+    expect(html.indexOf('id="eredivisie-sinds-1990-91"')).toBeGreaterThan(html.indexOf('id="per-competitie"'))
+    expect(html.indexOf('id="eredivisie-sinds-1990-91"')).toBeLessThan(sections[1]!.index)
   })
 
   it('has Per competitie with a row for each kind of competition of the choice, each linked to the search', async () => {

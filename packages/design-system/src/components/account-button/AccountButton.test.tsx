@@ -21,6 +21,14 @@ describe('AccountButton', () => {
     expect(initialPaths()).toHaveLength(0)
   })
 
+  it('gives its icon a size of its own, so it is not as wide as the page without the style sheet', () => {
+    const { container } = render(<AccountButton />)
+    const icon = container.querySelector('svg')
+
+    expect(icon?.getAttribute('width')).toBe('1.5em')
+    expect(icon?.getAttribute('height')).toBe('1.5em')
+  })
+
   it('is the link Mijn account with a screen name, with the initials cut out and centred', () => {
     render(<AccountButton screenName="Blauwwit_Sjoerd" />)
     const link = screen.getByRole('link', { name: 'Mijn account' })

@@ -88,7 +88,15 @@ export const SplitBar = ({ className, numbers = false, parts, showEmpty = false,
         <span
           className={classNames('hf-split-bar-part', toneClass(tone), count === 0 && 'hf-split-bar-part-empty')}
           key={tone}
-          style={{ '--hf-split-bar-count': equal ? 1 : count / whole } as CSSProperties}
+          style={
+            {
+              '--hf-split-bar-count': equal ? 1 : count / whole,
+              // The grey part keeps this share on a line of its own (split-bar.css).
+              ...(numbers && tone === 'theirs'
+                ? { '--hf-split-bar-share': equal ? 1 / shown.length : count / total }
+                : {}),
+            } as CSSProperties
+          }
         >
           {numbers ? (text ?? formatNumber(count)) : null}
         </span>

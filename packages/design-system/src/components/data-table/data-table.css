@@ -455,7 +455,7 @@
    * geteld. At most three tables stand next to each other, each a third of the group, and a
    * place without a table stays empty. A column is never narrower than a row on one line
    * needs: its characters and 1.25rem for the space around the cells, and never less than
-   * 5.75rem, for a header such as "Verlies" and "keer". So with large text or little room fewer
+   * 5.75rem, for a header such as "Verlies". So with large text or little room fewer
    * stand next to each other. With two columns the first table takes two
    * rows, so the second and the third stand under each other beside it. The second row takes
    * the height that the first table has left, so the third table is directly under the second.
@@ -700,9 +700,13 @@
 
       /*
        * With columns behind the button the table fits its block, so it never scrolls: a name
-       * breaks anywhere when it has to. Not in the image of a card (see the top of this file).
+       * breaks anywhere when it has to. Not in the image of a card (see the top of this file),
+       * and not in a table that hides no column, such as the two of Hoe de wedstrijden
+       * verlopen, which scrolls and keeps its words whole (#2721).
        */
-      .hf-data-table-more[data-ready]:not([data-open], .hf-card-share-copy *)
+      .hf-data-table-more[data-ready]:not([data-open], .hf-card-share-copy *):has(
+          th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest)
+        )
         .hf-data-table
         :is(tbody th, thead th:first-child) {
         hyphens: auto;
@@ -710,7 +714,9 @@
         overflow-wrap: anywhere;
       }
 
-      .hf-data-table-more[data-ready]:not([data-open], .hf-card-share-copy *)
+      .hf-data-table-more[data-ready]:not([data-open], .hf-card-share-copy *):has(
+          th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest)
+        )
         .hf-bar-table
         :is(tbody th, thead th:first-child) {
         max-inline-size: none;
@@ -720,8 +726,9 @@
 
     /*
      * Columns that go behind the button only where the block is narrower still (`more:
-     * 'narrow'` and `more: 'narrowest'`): a table that is too wide for a phone then loses a
-     * column at a time and no more than it must, as the card Per seizoen of a player needs.
+     * 'narrow'`, `'narrower'` and `'narrowest'`): a table that is too wide for a phone then
+     * loses a column at a time and no more than it must, as the card Per seizoen of a player
+     * needs, and a table that fits a phone keeps all its columns there (#2721).
      *
      * The button is there only where a column is hidden: each width shows it for the columns that
      * go at that width, so a table whose columns go only here has no button above it. It stays
@@ -734,6 +741,16 @@
       }
 
       .hf-data-table-more[data-ready]:not([data-open]) .hf-more-narrow {
+        display: none;
+      }
+    }
+
+    @container hf-data-table-more (inline-size < 19.25rem) {
+      .hf-data-table-more[data-ready]:has(th.hf-more-narrower) .hf-data-table-more-button {
+        display: inline-block;
+      }
+
+      .hf-data-table-more[data-ready]:not([data-open]) .hf-more-narrower {
         display: none;
       }
     }
@@ -764,6 +781,19 @@
       th
       :is(.hf-player-name-numbered, .hf-player-name-link, .hf-country-name) {
       flex-wrap: wrap;
+    }
+  }
+}
+
+@layer hf.components {
+  /*
+   * A table that fits a phone only with less room beside its cells (`more: 'narrower'`), such as
+   * the stadiums: under 22rem, a card of a phone, its cells have the small space beside them
+   * (#2721).
+   */
+  @container hf-data-table-more (inline-size < 22rem) {
+    .hf-data-table-more:has(th.hf-more-narrower) :is(th, td) {
+      padding-inline: var(--hf-space-xs);
     }
   }
 }
@@ -842,13 +872,21 @@
         display: none;
       }
 
-      .hf-data-table-more:not([data-ready]) .hf-data-table :is(tbody th, thead th:first-child) {
+      .hf-data-table-more:not([data-ready]):has(
+          th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest)
+        )
+        .hf-data-table
+        :is(tbody th, thead th:first-child) {
         hyphens: auto;
         max-inline-size: none;
         overflow-wrap: anywhere;
       }
 
-      .hf-data-table-more:not([data-ready]) .hf-bar-table :is(tbody th, thead th:first-child) {
+      .hf-data-table-more:not([data-ready]):has(
+          th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest)
+        )
+        .hf-bar-table
+        :is(tbody th, thead th:first-child) {
         max-inline-size: none;
         overflow-wrap: anywhere;
       }
@@ -861,6 +899,17 @@
       }
 
       .hf-data-table-more:not([data-ready]) .hf-more-narrow {
+        display: none;
+      }
+    }
+
+    @container hf-data-table-more (inline-size < 19.25rem) {
+      .hf-data-table-more:not([data-ready]):has(th.hf-more-narrower) .hf-data-table-more-button {
+        display: inline-block;
+        visibility: hidden;
+      }
+
+      .hf-data-table-more:not([data-ready]) .hf-more-narrower {
         display: none;
       }
     }

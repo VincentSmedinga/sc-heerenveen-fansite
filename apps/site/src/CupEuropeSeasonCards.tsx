@@ -98,8 +98,9 @@ export function CupBySeasonCard({
  * The card "Per seizoen" of the theme page Europa: a row for each season with a
  * European match, the newest first, with the tournament and how far we got. The season links
  * to the card with its European results on Wedstrijden, of the tournament we played first
- * (#2546). Where the card is narrow, the tournament waits behind the button Toon meer. Without
- * a European match there is no card.
+ * (#2546). On most phones all three columns fit; where the card is too narrow for them, the
+ * tournament waits behind the button Toon meer (#2721). Without a European match there is no
+ * card.
  */
 export function EuropeBySeasonCard({ current, seasons }: { current: string; seasons: readonly EuropeSeason[] }) {
   if (seasons.length === 0) {
@@ -115,7 +116,7 @@ export function EuropeBySeasonCard({ current, seasons }: { current: string; seas
         <DataTable
           appearance="text"
           caption="De Europese seizoenen van sc Heerenveen, het nieuwste bovenaan: het toernooi en hoe ver we kwamen"
-          columns={['Seizoen', { more: true, name: 'Toernooi' }, 'Hoe ver']}
+          columns={['Seizoen', { more: 'narrowest', name: 'Toernooi' }, 'Hoe ver']}
           rows={seasons.flatMap(({ progress, season, tournaments }, index): DataTableTextRow[] => {
             const row = {
               cells: [tournaments.join(', '), progressCell(progress)],

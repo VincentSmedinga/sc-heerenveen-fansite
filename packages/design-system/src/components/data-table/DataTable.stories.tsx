@@ -284,7 +284,7 @@ export const ThreeTables = meta.story({
       <DataTable.Group rowLength={7}>
         <DataTable
           caption="Winst, 4 keer"
-          columns={['Winst', 'keer']}
+          columns={['Winst', { hidden: true, name: 'keer' }]}
           rows={[
             { cells: ['3×'], header: '3–1', href: '#' },
             { cells: ['1×'], header: '2–0', href: '#' },
@@ -295,7 +295,7 @@ export const ThreeTables = meta.story({
         <DataTable.EmptyPlace />
         <DataTable
           caption="Verlies, 3 keer"
-          columns={['Verlies', 'keer']}
+          columns={['Verlies', { hidden: true, name: 'keer' }]}
           rows={[
             { cells: ['2×'], header: '2–4', href: '#' },
             { cells: ['1×'], header: '0–2', href: '#' },
@@ -314,20 +314,20 @@ export const ThreeTablesWithOthers = meta.story({
       <DataTable.Group rowLength={7}>
         <DataTable
           caption="Winst, 11 keer"
-          columns={['Winst', 'keer']}
+          columns={['Winst', { hidden: true, name: 'keer' }]}
           others="en 8 andere uitslagen, elk 1×"
           rows={[{ cells: ['3×'], header: '1–0', href: '#' }]}
           sortable={false}
         />
         <DataTable
           caption="Gelijk, 4 keer"
-          columns={['Gelijk', 'keer']}
+          columns={['Gelijk', { hidden: true, name: 'keer' }]}
           rows={[{ cells: ['4×'], header: '2–2', href: '#' }]}
           sortable={false}
         />
         <DataTable
           caption="Verlies, 8 keer"
-          columns={['Verlies', 'keer']}
+          columns={['Verlies', { hidden: true, name: 'keer' }]}
           others="8 uitslagen, elk 1×"
           rows={[]}
           sortable={false}

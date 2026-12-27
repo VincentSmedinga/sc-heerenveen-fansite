@@ -254,7 +254,18 @@
       break-inside: avoid;
     }
 
+    /*
+     * A bar in parts above the rows, such as in the card Basis of bank, stays with their legend
+     * and the rows: the hidden sentence between them is a sibling too (#2721).
+     */
+    .hf-split-bar:has(~ .hf-match-bars),
+    .hf-split-bar:has(~ .hf-match-bars) + .hf-visually-hidden {
+      /* stylelint-disable-next-line plugin/use-baseline -- else it breaks as before */
+      break-after: avoid;
+    }
+
     .hf-match-bars-legend {
+      break-inside: avoid;
       /* stylelint-disable-next-line plugin/use-baseline -- else it breaks as before */
       break-before: avoid;
       /* stylelint-disable-next-line plugin/use-baseline -- else it breaks as after */

@@ -100,7 +100,10 @@ export function PlayerForm({
   }, [state, summary.length])
 
   // The value is the key of a field that a server answer must reset: React keeps what is typed.
-  const field = (name: PlayerFieldName) => ({ defaultValue: values[name], key: `${name}-${values[name]}`, name })
+  // The key is apart from the props: React warns about a key that is spread (#2721).
+  const keyOf = (name: PlayerFieldName) => `${name}-${values[name]}`
+  const field = (name: PlayerFieldName) => ({ defaultValue: values[name], name })
+  const personInput = (name: PlayerFieldName) => ({ ...field(name), key: keyOf(name) })
   const forNewPerson = choosing ? 'Alleen voor een nieuwe persoon. ' : ''
   const achternaamHint = choosing ? 'Alleen voor een nieuwe persoon, en dan verplicht.' : nameHint
   // The form that adds does not know what a person from the list has, so empty changes nothing.
@@ -138,6 +141,7 @@ export function PlayerForm({
             label="Persoon"
           >
             <Select
+              key={keyOf('persoon')}
               {...field('persoon')}
               onChange={(event) => {
                 const next = people.find((person) => String(person.id) === event.target.value)?.suggestion
@@ -169,7 +173,7 @@ export function PlayerForm({
           familyHint={achternaamHint}
           familyRequired={!choosing}
           hideOptional={choosing}
-          input={field}
+          input={personInput}
           pageHint={pageHint}
           prefix={forNewPerson}
         />
@@ -184,18 +188,18 @@ export function PlayerForm({
             <LineField
               error={errors.linie}
               hint={`De linie van deze persoon, in elk seizoen.${keeps}`}
-              input={field('linie')}
+              input={personInput('linie')}
             />
             <CountryField
               countries={countries}
               error={errors.land}
               hint={`Het land van deze persoon, in elk seizoen. De lijst staat op naam, met de landcode erachter.${keeps}`}
-              input={field('land')}
+              input={personInput('land')}
             />
             <DeathYearField
               error={errors.overleden}
               hint={`Het jaar van overlijden, met vier cijfers. Een jaar dat je hier invult, gaat voor Wikidata. ${people === undefined ? ' Maak je het leeg, dan geldt weer Wikidata.' : ' Kies je een persoon die we al kennen? Leeg laat staan wat hij heeft.'}`}
-              input={field('overleden')}
+              input={personInput('overleden')}
             />
           </>
         )}
@@ -211,7 +215,13 @@ export function PlayerForm({
           label="Rugnummer"
           required={false}
         >
-          <Input {...field('rugnummer')} autoComplete="off" inputMode="numeric" width="narrow" />
+          <Input
+            key={keyOf('rugnummer')}
+            {...field('rugnummer')}
+            autoComplete="off"
+            inputMode="numeric"
+            width="narrow"
+          />
         </Field>
         {shirtNumbersHref === undefined ? null : (
           <Text>
@@ -243,7 +253,13 @@ export function PlayerForm({
           label="Vorig rugnummer"
           required={false}
         >
-          <Input {...field('vorigrugnummer')} autoComplete="off" inputMode="numeric" width="narrow" />
+          <Input
+            key={keyOf('vorigrugnummer')}
+            {...field('vorigrugnummer')}
+            autoComplete="off"
+            inputMode="numeric"
+            width="narrow"
+          />
         </Field>
         <Field
           error={errors.rugnummervanaf}
@@ -252,7 +268,7 @@ export function PlayerForm({
           label="Nieuw nummer vanaf"
           required={false}
         >
-          <Input {...field('rugnummervanaf')} type="date" width="natural" />
+          <Input key={keyOf('rugnummervanaf')} {...field('rugnummervanaf')} type="date" width="natural" />
         </Field>
         <Field
           error={errors.positie}
@@ -261,7 +277,7 @@ export function PlayerForm({
           label="Positie"
           required={false}
         >
-          <Select {...field('positie')} width="natural">
+          <Select key={keyOf('positie')} {...field('positie')} width="natural">
             <Select.Option value="">Onbekend</Select.Option>
             {positionChoices.map((position) => (
               <Select.Option key={position.value} value={position.value}>

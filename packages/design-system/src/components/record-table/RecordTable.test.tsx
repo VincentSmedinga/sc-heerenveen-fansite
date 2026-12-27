@@ -143,9 +143,9 @@ describe('RecordTable', () => {
         .map((cell) => cell.className),
     ).toEqual([
       'hf-numeric',
-      'hf-numeric hf-match-win hf-more-column',
-      'hf-numeric hf-match-draw hf-more-column',
-      'hf-numeric hf-match-loss hf-more-column',
+      'hf-numeric hf-match-win hf-more-narrower',
+      'hf-numeric hf-match-draw hf-more-narrower',
+      'hf-numeric hf-match-loss hf-more-narrower',
       'hf-numeric hf-key',
       'hf-numeric',
     ])
@@ -155,9 +155,22 @@ describe('RecordTable', () => {
     const { container } = render(<RecordTable {...props} />)
 
     expect(
-      [...container.querySelectorAll('thead th.hf-more-column')].map((header) => header.textContent?.trim()),
+      [...container.querySelectorAll('thead th.hf-more-narrower')].map((header) => header.textContent?.trim()),
     ).toEqual(['winst', 'gelijk', 'verlies'])
-    expect(container.querySelectorAll('.hf-table-legend-item.hf-more-column')).toHaveLength(3)
+    expect(container.querySelectorAll('.hf-table-legend-item.hf-more-narrower')).toHaveLength(3)
+  })
+
+  it('lets them wait only on a narrower card without the column of the points (#2721)', () => {
+    const { container } = render(
+      <RecordTable
+        {...props}
+        rows={rows.map((row) => ({ ...row, points: undefined }))}
+        total={{ ...total, points: undefined }}
+      />,
+    )
+
+    expect(container.querySelectorAll('thead th.hf-more-narrowest')).toHaveLength(3)
+    expect(container.querySelectorAll('thead th.hf-more-narrower')).toHaveLength(0)
   })
 
   it('has no column for points, and no word for them, when the rows have none', () => {

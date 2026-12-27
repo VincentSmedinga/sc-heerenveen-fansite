@@ -44,12 +44,13 @@ export const historyMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata(
  * page (see ThemePage) of all seasons, with the switch between the competitions as its one
  * choice and no season picker. The chart of our place, the card Onze plek per seizoen, is
  * across the page, sliced by the periods of the head coaches (#1825); under it are two columns
- * as wide as each other. On the left are the table Seizoenen in cijfers and under it Per
- * competitie (#1938), and on the right Resultaten per hoofdtrainer and the card "Eredivisie
- * sinds 1990/91" (#2044, #2062). Everything follows the choice, except our place, which is that
- * in the league of the season, and the card of the Eredivisie, which counts the Eredivisie
- * alone. A value of `?competitie=` that is not known, or given twice, is the page "niet
- * gevonden". Without a played match there is a sentence in place of the figures and the cards.
+ * as wide as each other. On the left are the table Seizoenen in cijfers, under it Per
+ * competitie (#1938) and the card "Eredivisie sinds 1990/91" (#2044, #2062), and on the right
+ * Resultaten per hoofdtrainer (#2721). Everything follows the choice, except our place,
+ * which is that in the league of the season, and the card of the Eredivisie, which counts the
+ * Eredivisie alone. A value of `?competitie=` that is not known, or given twice, is the page
+ * "niet gevonden". Without a played match there is a sentence in place of the figures and the
+ * cards.
  */
 export async function HistoryPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   return contentPage(await readHistoryPage(parseCompetition((await searchParams)[competitionParam])))
@@ -130,11 +131,10 @@ const readHistoryPage = cache(async (chosen: CompetitionChoice | undefined): Pro
       }),
     ),
     pageCard(competitionTallyCard.id, competitionTallyCard.name, competitionCard),
-  )
-  const side = pageCards(
-    pageCard(coachResultsCard.id, 'Hoofdtrainers', coachResults),
+    // On the left at every choice, so the columns are about as long as each other (#2721).
     pageCard('eredivisie-sinds-1990-91', 'Eredivisie', allTime),
   )
+  const side = pageCards(pageCard(coachResultsCard.id, 'Hoofdtrainers', coachResults))
   const page = (
     <ThemePage
       choices={choices}
@@ -153,6 +153,7 @@ const readHistoryPage = cache(async (chosen: CompetitionChoice | undefined): Pro
         label: columnLabelOf([
           'de seizoenen',
           ...(competitionCard === undefined || competitionCard === null ? [] : ['de competities']),
+          ...(allTime === undefined ? [] : ['de Eredivisie sinds 1990/91']),
         ]),
       }}
       side={
@@ -160,10 +161,7 @@ const readHistoryPage = cache(async (chosen: CompetitionChoice | undefined): Pro
           ? undefined
           : {
               cards: cardNodes(side),
-              label: columnLabelOf([
-                ...(coachResults === undefined || coachResults === null ? [] : ['de hoofdtrainers']),
-                ...(allTime === undefined ? [] : ['de Eredivisie sinds 1990/91']),
-              ]),
+              label: columnLabelOf(['de hoofdtrainers']),
             }
       }
       theme="Historie"
