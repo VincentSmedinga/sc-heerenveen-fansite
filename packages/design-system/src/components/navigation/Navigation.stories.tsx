@@ -4,12 +4,14 @@ import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import {
+  exampleFooterMenu,
   exampleLongMenu,
   type ExampleLongMenuPage,
   exampleMenu,
   exampleMenuAt,
   exampleMenuWithSubpages,
 } from '../../docs/ExamplePage'
+import { Page } from '../page/Page'
 import { Navigation } from './Navigation'
 import { NavigationBar, type NavigationBarSubitem } from './NavigationBar'
 
@@ -84,6 +86,29 @@ export const Header = meta.story({
   args: { appearance: 'header', items: exampleMenuAt('Nieuws'), label: 'Hoofdmenu' },
   name: 'Hoofdmenu',
   parameters: fullscreen,
+})
+
+// A pressed link and a link with the focus of the keyboard, to check in light and dark.
+export const HeaderPressed = meta.story({
+  args: { appearance: 'header', items: exampleLongMenu('Nieuws'), label: 'Hoofdmenu' },
+  name: 'Hoofdmenu: ingedrukt en met focus',
+  parameters: {
+    ...story('Spelers is ingedrukt en Club heeft de focus van het toetsenbord.'),
+    pseudo: { active: ['[href="#spelers"]'], focusVisible: ['[href="#club"]'] },
+  },
+})
+
+export const FooterPressed = meta.story({
+  name: 'Menu in de footer: ingedrukt en met focus',
+  parameters: {
+    ...story('Contact is ingedrukt en Privacy heeft de focus van het toetsenbord.'),
+    pseudo: { active: ['[href="#contact"]'], focusVisible: ['[href="#privacy"]'] },
+  },
+  render: () => (
+    <Page.Footer>
+      <Navigation items={exampleFooterMenu} label="Over de site" />
+    </Page.Footer>
+  ),
 })
 
 export const Section = meta.story({
@@ -239,5 +264,19 @@ export const AloneTwoRows = meta.story({
   parameters: story(
     'Een tweede balk met `tone="light"` staat eronder, op een lichter vlak, met de pagina’s van het onderdeel dat in de eerste balk huidig is (`current: \'section\'`). Elke balk is een `nav` met een eigen naam.',
   ),
+  render: aloneBar(firstRow, secondRow),
+})
+
+export const BarPressed = meta.story({
+  name: 'Balk met subpagina’s: ingedrukt en met focus',
+  parameters: {
+    ...story(
+      'In de eerste balk is Redactie ingedrukt en heeft Fans de focus. In de lichte balk is Spelers ingedrukt en heeft Clubs de focus.',
+    ),
+    pseudo: {
+      active: ['[href="#redactie"]', '[href="#spelers"]'],
+      focusVisible: ['[href="#fans"]', '[href="#clubs"]'],
+    },
+  },
   render: aloneBar(firstRow, secondRow),
 })

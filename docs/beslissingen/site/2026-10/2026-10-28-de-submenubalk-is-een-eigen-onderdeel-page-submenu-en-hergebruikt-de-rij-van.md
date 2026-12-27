@@ -22,3 +22,5 @@
 - **Later:** zie _Het hoofdmenu en het submenu zijn één `nav` tussen de `header` en de `main`, met een geneste lijst_ (28 oktober 2026): `Page.Submenu` is vervangen door de eigenschap `subitems` van `Navigation`.
   De rij van `Page.Shortcuts` blijft hergebruikt, zonder kopie, en de kleuren, de maten en de rollen in de tokens blijven.
   De balk staat niet meer in een eigen `nav` na de kop, maar in het `li` van zijn onderdeel.
+- **Later:** zie _Indrukken en focus delen één vorm in alle navigatie_ (27 december 2026): de links zijn geen pillen meer en de vulling bij indrukken, die ook bij de focus verschijnt, heeft een andere waarde.
+  De huidige pagina blijft zonder vulling.

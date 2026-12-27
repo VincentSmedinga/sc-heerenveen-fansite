@@ -440,10 +440,11 @@
      * The bar "Op deze pagina" under the header (Page.Shortcuts) has roles of its own: in light
      * it is the warm surface, in dark blue-900, a step darker than the header, where the warm
      * surface is blue-700, lighter than the header, and would stand out from the bar. The label
-     * is quiet, the links are the colour of links with a pressed fill under a finger. The focus
-     * ring is the ordinary one (--hf-colour-focus), which reaches 3:1 on the bar and on the
-     * pressed fill in both themes. The pressed fill is the border of the warm surface over its
-     * background in light, and blue-700 over the bar in dark.
+     * is quiet, the links are the colour of links with a fill when pressed and with the
+     * focus of the keyboard. The focus ring is the ordinary one (--hf-colour-focus), which
+     * reaches 3:1 on the bar and on the fill in both themes. The fill is a step off the bar, at
+     * 1,27:1, as on every level of the navigation (see below): the border of the warm surface
+     * over its background in light, and a touch of blue-50 over the bar in dark.
      */
     --hf-colour-background-shortcuts: light-dark(var(--hf-colour-sand-100), var(--hf-colour-blue-900));
     --hf-colour-border-shortcuts: light-dark(var(--hf-colour-sand-300), var(--hf-colour-blue-600));
@@ -460,8 +461,8 @@
     --hf-colour-text-shortcuts-link: light-dark(var(--hf-colour-blue-700), var(--hf-colour-blue-300));
     --hf-colour-text-shortcuts-link-hover: light-dark(var(--hf-colour-blue-800), var(--hf-colour-blue-200));
     --hf-colour-background-shortcuts-pressed: light-dark(
-      color-mix(in srgb, var(--hf-colour-sand-300) 60%, var(--hf-colour-sand-100)),
-      color-mix(in srgb, var(--hf-colour-blue-700) 70%, var(--hf-colour-blue-900))
+      color-mix(in srgb, var(--hf-colour-sand-300) 75%, var(--hf-colour-sand-100)),
+      color-mix(in srgb, var(--hf-colour-blue-50) 9%, var(--hf-colour-blue-900))
     );
 
     /*
@@ -478,16 +479,33 @@
      * blue-900 in light and blue-700 under the header of blue-800 in dark, so it is seen to
      * belong to the menu and apart from the bar "Op deze pagina". There is no line between
      * them; the steps are 1,27:1 and 1,33:1. The links are the text of the header (blue-50,
-     * 11,4:1 on the bar in light and 8,6:1 in dark), white under the mouse, with a pill of
-     * blue-200 at 18% when pressed. The ring is the one of the header and the line under the
-     * current page the one of the menu (--hf-colour-focus-on-header and
-     * --hf-colour-accent-on-header). Red-400 reaches 4,21:1 on the bar in light and 3,16:1 in
-     * dark, and a graphic part needs 3:1; the pressed pill would take it under, so the current
-     * page gets none.
+     * 11,4:1 on the bar in light and 8,6:1 in dark), white under the mouse. The ring is the one
+     * of the header and the line under the current page the one of the menu
+     * (--hf-colour-focus-on-header and --hf-colour-accent-on-header). Red-400 reaches 4,21:1 on
+     * the bar in light and 3,16:1 in dark, and a graphic part needs 3:1; the fill would take it
+     * to 2,5:1 in dark, so the link to the current page gets none.
      */
     --hf-colour-background-submenu: light-dark(var(--hf-colour-blue-800), var(--hf-colour-blue-700));
     --hf-colour-text-submenu-link-hover: var(--hf-colour-white);
-    --hf-colour-background-submenu-pressed: color-mix(in srgb, var(--hf-colour-blue-200) 18%, transparent);
+
+    /*
+     * The fill of a link in the navigation when it is pressed and when it has the focus of the
+     * keyboard: the same quiet step on every level, about 1,3:1 against the bar or the surface
+     * around it, lighter or darker as the bar asks. The text keeps 4,5:1 on it and the focus
+     * ring 3:1. It is see-through on the bars of the header and in the footer, so it is the
+     * same step over the stripes of the footer. The light bar of the admin and the footer in
+     * light differ from the other bars, so they have a value each.
+     */
+    --hf-colour-background-header-pressed: color-mix(in srgb, var(--hf-colour-blue-50) 9%, transparent);
+    --hf-colour-background-submenu-pressed: color-mix(in srgb, var(--hf-colour-blue-50) 10%, transparent);
+    --hf-colour-background-submenu-light-pressed: light-dark(
+      color-mix(in srgb, var(--hf-colour-blue-900) 12%, var(--hf-colour-blue-100)),
+      color-mix(in srgb, var(--hf-colour-blue-50) 9%, var(--hf-colour-blue-800))
+    );
+    --hf-colour-background-footer-pressed: light-dark(
+      color-mix(in srgb, var(--hf-colour-white) 83%, transparent),
+      color-mix(in srgb, var(--hf-colour-blue-50) 9%, transparent)
+    );
 
     /*
      * Markers: what numbers, separates or points, such as list markers and positions in a table.
@@ -757,9 +775,15 @@
       --hf-colour-text-shortcuts-link-hover: var(--hf-colour-blue-800);
       --hf-colour-background-shortcuts-pressed: color-mix(
         in srgb,
-        var(--hf-colour-sand-300) 60%,
+        var(--hf-colour-sand-300) 75%,
         var(--hf-colour-sand-100)
       );
+      --hf-colour-background-submenu-light-pressed: color-mix(
+        in srgb,
+        var(--hf-colour-blue-900) 12%,
+        var(--hf-colour-blue-100)
+      );
+      --hf-colour-background-footer-pressed: color-mix(in srgb, var(--hf-colour-white) 83%, transparent);
       --hf-colour-accent-shortcuts: var(--hf-colour-red-600);
       --hf-colour-background-submenu: var(--hf-colour-blue-800);
       --hf-colour-marker-text: var(--hf-colour-steel-600);
