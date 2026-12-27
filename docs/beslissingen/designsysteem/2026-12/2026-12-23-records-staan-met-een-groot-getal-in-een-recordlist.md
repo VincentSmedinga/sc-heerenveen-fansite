@@ -8,3 +8,4 @@
 - **Waarom:** de oude lijst met een `DescriptionList` en tekstregels was moeilijk te scannen.
   Het patroon hoort in het designsysteem, omdat het de letter voor koppen gebruikt.
 - **Alternatieven:** opmaak in de site; een tegel per record; de naam links en het getal rechts op één regel; `KeyFigures` zelf (dat zijn losse kaarten op een pagina).
+- **Later:** sinds 27 december 2026 staat het getal, net als in `KeyFigures`, in de letter van de tekst; zie _Elk groot cijfer staat in de letter van de tekst_ (#2759).
