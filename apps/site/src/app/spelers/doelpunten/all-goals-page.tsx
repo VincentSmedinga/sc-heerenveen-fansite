@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
-import { Text } from '@fansite/design-system'
+import { CardLink, Text } from '@fansite/design-system'
 import { cache } from 'react'
 
-import { allTimeScorersOf, multipleGoalsOf, penaltiesOf, playerRecordsOf } from '#src/all-time-players'
-import { AllTimeScorersCard, PlayerRecordsCard, playerRecordsCard } from '#src/AllTimePlayersCards'
-import { type CompetitionChoice, competitionParam, parseCompetition } from '#src/competition'
+import { allTimeScorersOf, multipleGoalsOf, penaltiesOf } from '#src/all-time-players'
+import { AllTimeScorersCard } from '#src/AllTimePlayersCards'
+import { type CompetitionChoice, competitionParam, competitionQuery, parseCompetition } from '#src/competition'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { goalsByCountryOf } from '#src/goal-groups'
@@ -35,11 +35,10 @@ import {
   type PageContent,
   withoutCards,
 } from '#src/page-cards'
-import { readBirthDates, readReportHrefs } from '#src/player-goal-data'
+import { readReportHrefs } from '#src/player-goal-data'
 import { basedOnSentence, playerGoalsOf } from '#src/player-goals'
 import { MultipleGoalsCard, multipleGoalsCard, PenaltyTakersCard, penaltyTakersCard } from '#src/PlayerGoalsCards'
-import { playerGoalsPath, type SearchParams } from '#src/season-page'
-import { subjectSeasonHref } from '#src/season-subject'
+import { playerGoalsPath, playerRecordsPath, type SearchParams } from '#src/season-page'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { playerGoalsKeyFigures } from '#src/statistics-key-figures'
 import { latestSeasonLine } from '#src/ThemeLinks'
@@ -89,7 +88,7 @@ export async function allPlayerGoalsMetadata(): Promise<Metadata> {
  * Doelpunten of the players over all seasons since 1990/91, `/spelers/doelpunten/alle`: the
  * theme page of a season (see PlayerGoalsPage) with every card counting every match. The card
  * Doelpuntenmakers is the list of all seasons, with the years each player was with the club;
- * Matchwinnaars and Records van spelers stand under it. The side column has Meerdere
+ * Matchwinnaars stands under it. The side column has Meerdere
  * doelpunten, Strafschopnemers and, only here, Doelpunten per land. A line under the key
  * figures says where they start and links to the season going on (see `latestSeasonLine`). A
  * card without a goal to show is left out. A value of `?competitie=` that is not known, or
@@ -133,12 +132,10 @@ const readAllPlayerGoalsPage = cache(async (chosen: CompetitionChoice | undefine
   const goals = playerGoalsOf(matches, competition)
   const basedOn = basedOnSentence(goals)
   const scorers = allTimeScorersOf(matches, competition, personSeasons)
-  const records = playerRecordsOf(matches, competition, await readBirthDates(allPlayerGoalsPath))
   const multipleGoals = multipleGoalsOf(matches, competition)
   const penalties = penaltiesOf(matches, competition)
   const winners = matchWinnersOf(matches, competition)
-  const reportHrefs = await readReportHrefs(allPlayerGoalsPath, records, multipleGoals.list)
-  const coverage = { known: goals.known, played: goals.played }
+  const reportHrefs = await readReportHrefs(allPlayerGoalsPath, {}, multipleGoals.list)
   const goalsPerCountry = goalsByCountryOf(matches, competition, traits)
   const main = pageCards(
     scorers.total > 0
@@ -148,26 +145,6 @@ const readAllPlayerGoalsPage = cache(async (chosen: CompetitionChoice | undefine
       'matchwinnaars',
       'Matchwinnaars',
       MatchWinnersCard({ allSeasons: true, competition, matches, reportHrefs, winners }),
-    ),
-    pageCard(
-      playerRecordsCard.id,
-      'Records',
-      Object.keys(records).length > 0
-        ? PlayerRecordsCard({
-            competition,
-            coverage,
-            matches,
-            records,
-            reportHrefs,
-            seasonHref: subjectSeasonHref({
-              competition,
-              current: seasonOf(new Date()),
-              path: playerGoalsPath,
-              seasons,
-            }),
-            surface: 'default',
-          })
-        : null,
     ),
   )
   const side = pageCards(
@@ -211,7 +188,12 @@ const readAllPlayerGoalsPage = cache(async (chosen: CompetitionChoice | undefine
   const page = (
     <ThemePage
       choices={choices}
-      credit={<OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={source} />}
+      credit={
+        <>
+          <CardLink href={`${playerRecordsPath}${competitionQuery(competition)}`}>Naar de records van spelers</CardLink>
+          <OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={source} />
+        </>
+      }
       figures={playerGoalsKeyFigures(goals, competition, competitions, scorers.since ?? '1990/91')}
       line={
         <>
@@ -226,7 +208,7 @@ const readAllPlayerGoalsPage = cache(async (chosen: CompetitionChoice | undefine
             {cardNodes(main)}
           </>
         ),
-        label: 'De doelpuntenmakers, de matchwinnaars en de records van alle seizoenen',
+        label: 'De doelpuntenmakers en de matchwinnaars van alle seizoenen',
       }}
       side={
         side.length === 0

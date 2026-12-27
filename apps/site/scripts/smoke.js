@@ -564,7 +564,6 @@ async function checkCardLinks() {
     ['/wedstrijden/verloop', 'Naar de records van alle seizoenen'],
     ['/wedstrijden/verloop', 'Naar de reeksen door de jaren'],
     ['/spelers/doelpunten', 'Naar de records van wedstrijden'],
-    ['/spelers/doelpunten/alle?competitie=eredivisie', 'Naar de records van wedstrijden'],
     ['/tegenstanders/testdorp-fc', 'Naar alle toeschouwers'],
   ]
 
@@ -1881,11 +1880,11 @@ await withEmptyDatabase((database) =>
     assert.equal(playersPage.status, 200)
     assert.match(playersHtml, /<h1[^>]*>Spelers<\/h1>/)
     // Spelers is an item of the main menu, the current page, with the bar of Doelpunten,
-    // Speeltijd, Selecties, Overzicht and Zoeken under the menu (#1890), and none of them is
-    // the current page.
+    // Speeltijd, Records, Selecties, Overzicht and Zoeken under the menu (#1890, #2762), and
+    // none of them is the current page.
     assert.match(
       playersHtml,
-      /<a aria-current="page" class="hf-navigation-link" href="\/spelers">Spelers<\/a><div class="hf-navigation-bar">.*?href="\/spelers\/doelpunten">Doelpunten<\/a>.*?href="\/spelers\/speeltijd">Speeltijd<\/a>.*?href="\/spelers\/selecties">Selecties<\/a>.*?href="\/spelers\/overzicht">Overzicht<\/a>.*?href="\/spelers\/zoeken">Zoeken<\/a>/s,
+      /<a aria-current="page" class="hf-navigation-link" href="\/spelers">Spelers<\/a><div class="hf-navigation-bar">.*?href="\/spelers\/doelpunten">Doelpunten<\/a>.*?href="\/spelers\/speeltijd">Speeltijd<\/a>.*?href="\/spelers\/records">Records<\/a>.*?href="\/spelers\/selecties">Selecties<\/a>.*?href="\/spelers\/overzicht">Overzicht<\/a>.*?href="\/spelers\/zoeken">Zoeken<\/a>/s,
     )
     assert.doesNotMatch(playersHtml, /aria-current="true"/)
     assert.doesNotMatch(
@@ -2099,7 +2098,7 @@ await withEmptyDatabase((database) =>
     assert.equal(pickedGoals.status, 303)
     assert.equal(pickedGoals.headers.get('location'), '/spelers/doelpunten/alle?competitie=eredivisie')
     // All seasons: the same page with the card of the list of all seasons, which has the years
-    // and the same anchor as the card of a season, and the cards Records van spelers,
+    // and the same anchor as the card of a season, and the cards Matchwinnaars,
     // Meerdere doelpunten and Strafschopnemers. Its key figures count from the first season.
     const allGoalsPage = await fetch(`${origin}/spelers/doelpunten/alle`)
     const allGoalsHtml = await allGoalsPage.text()
@@ -2109,14 +2108,13 @@ await withEmptyDatabase((database) =>
     assert.match(allGoalsHtml, /<option value="alle" selected="">Alle seizoenen<\/option>/)
     assert.deepEqual(
       [...allGoalsHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
-      ['doelpuntenmakers', 'matchwinnaars', 'records-van-spelers', 'meerdere-doelpunten', 'strafschopnemers'],
+      ['doelpuntenmakers', 'matchwinnaars', 'meerdere-doelpunten', 'strafschopnemers'],
     )
     assert.doesNotMatch(allGoalsHtml, /topscorers-sinds-1990-91/)
     assertCardShortcuts(allGoalsHtml)
-    // Records van spelers has the most goals in a season too, with its season. Strafschopnemers
-    // has the players with the most penalties above its sentence.
-    assert.match(playerGoalsCard(allGoalsHtml, 'records-van-spelers'), /Meeste doelpunten in één seizoen/)
-    assert.match(playerGoalsCard(allGoalsHtml, 'records-van-spelers'), /seizoen \d{4}\/\d{2}/)
+    // The records over all seasons are on their own page, which this page links to (#2762).
+    // Strafschopnemers has the players with the most penalties above its sentence.
+    assert.match(allGoalsHtml, /<a href="\/spelers\/records">Naar de records van /)
     // Matchwinnaars of all seasons says what a match winner is, and has no block of matches: it
     // ends with a link to the page that has them all (#2060).
     const allWinners = playerGoalsCard(allGoalsHtml, 'matchwinnaars')
@@ -2141,6 +2139,29 @@ await withEmptyDatabase((database) =>
       /href="\/spelers\/doelpunten\?competitie=eredivisie">Naar \d{4}\/\d{2}<\/a>/,
     )
     assert.equal((await fetch(`${origin}/spelers/doelpunten/alle?competitie=onzin`)).status, 404)
+    // Records of Spelers (#2762): the cards in the order of a phone, the link to the records of
+    // the matches and the bar of Spelers with Records as the current page. There is no card
+    // Leeftijd: the site read the dates of birth, which it keeps for an hour, before the
+    // made-up scorer got one.
+    const playerRecordsPage = await fetch(`${origin}/spelers/records`)
+    const playerRecordsHtml = await playerRecordsPage.text()
+    assert.equal(playerRecordsPage.status, 200)
+    assert.deepEqual(playerRecordsHtml.match(/<h1[^>]*>.*?<\/h1>/g), ['<h1 class="hf-heading-1">Records</h1>'])
+    assert.match(playerRecordsHtml, /<title>Records van spelers sinds 1990\/91[^<]*<\/title>/)
+    assert.deepEqual(
+      [...playerRecordsHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
+      ['uitschieters', 'snelheid'],
+    )
+    assert.match(playerRecordsHtml, /<a href="\/wedstrijden\/records">Naar de records van /)
+    assert.match(
+      playerRecordsHtml,
+      /href="\/spelers\/records"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/spelers\/records"/,
+    )
+    assert.equal((await fetch(`${origin}/spelers/records?competitie=onzin`)).status, 404)
+    assert.match(
+      await (await fetch(`${origin}/wedstrijden/records`)).text(),
+      /<a href="\/spelers\/records">Naar de records van /,
+    )
     // The list page of every scorer (#2056): over all seasons, with a way back to the card,
     // the bar of the page of all seasons and every row in the HTML of the server.
     const allScorersPage = await fetch(`${origin}/spelers/doelpunten/doelpuntenmakers`)

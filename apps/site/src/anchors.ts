@@ -67,7 +67,8 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // Doelpunten per linie moved to Doelpunten of Wedstrijden as Per linie (#2688): its anchor
   // `doelpunten-per-linie` is gone, without an alias. Records van spelers came with #1887,
   // and Meerdere doelpunten and Strafschopnemers with #2703, in place of one card: the anchors
-  // `records` and `hattricks-en-strafschoppen` are gone, without an alias.
+  // `records` and `hattricks-en-strafschoppen` are gone, without an alias. Records van
+  // spelers is on Doelpunten of a season alone: all seasons has the page Records (#2762).
   // Matchwinnaars (#1892) is on both: the made-up data has wins with their minutes.
   // Assists and Invallers die scoorden came from Speeltijd (#2311): all seasons does not have
   // them. The made-up season has a report, so it has Invallers die scoorden. Assists needs a
@@ -82,13 +83,10 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
     'strafschopnemers',
     'invallers-die-scoorden',
   ],
-  '/spelers/doelpunten/alle': [
-    'doelpuntenmakers',
-    'matchwinnaars',
-    'records-van-spelers',
-    'meerdere-doelpunten',
-    'strafschopnemers',
-  ],
+  '/spelers/doelpunten/alle': ['doelpuntenmakers', 'matchwinnaars', 'meerdere-doelpunten', 'strafschopnemers'],
+  // Records of Spelers (#2762). Its card Leeftijd (`#leeftijd`) is not in the list: the smoke
+  // test has no date of birth when it reads the page, so the page test keeps that anchor.
+  '/spelers/records': ['uitschieters', 'snelheid'],
   // The theme page Selecties of Spelers (#1889): the two cards keep the anchors they had on
   // page Cijfers of all seasons, which is gone. Leeftijd van de selectie (#1897) is in the
   // second column.

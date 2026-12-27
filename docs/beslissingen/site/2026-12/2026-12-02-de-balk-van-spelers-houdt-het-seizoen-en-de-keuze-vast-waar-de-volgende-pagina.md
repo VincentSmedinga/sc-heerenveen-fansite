@@ -11,3 +11,4 @@
 - **Waarom:** wie van Doelpunten naar Speeltijd gaat, wil hetzelfde seizoen zien, zoals de balk van Wedstrijden ook doet.
 - **Alternatieven:** elke link naar het lopende seizoen, zonder keuze; een balk "Op deze pagina:" met links naar de kaarten, zoals Cijfers had.
 - **Later:** zie _Historie onder Spelers heet Selecties_ (26 december 2026): de link Historie in de balk heet Selecties.
+- **Later:** zie _De records van spelers over alle seizoenen krijgen een eigen pagina_ (27 december 2026): de balk heeft er een link Records bij.

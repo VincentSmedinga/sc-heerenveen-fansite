@@ -12,3 +12,4 @@
 
 - **Waarom:** na de herindeling staan verwante cijfers op verschillende pagina's.
 - **Alternatieven:** geen links; de doelpagina zonder anker, maar dan moet je op de pagina zelf zoeken naar de kaart.
+- **Later:** bij alle seizoenen staan de records op een eigen pagina, zie _De records van spelers over alle seizoenen krijgen een eigen pagina_ (27 december 2026). De kaart van één seizoen blijft.

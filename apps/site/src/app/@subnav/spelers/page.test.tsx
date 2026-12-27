@@ -12,6 +12,7 @@ import PlayerGoalsSubnav from './doelpunten/page'
 import PlayersByCountrySubnav from './overzicht/land/page'
 import PlayersOverviewSubnav from './overzicht/page'
 import PlayersSubnav from './page'
+import PlayerRecordsSubnav from './records/page'
 import ClubTopScorersSubnav from './selecties/clubtopscorers/page'
 import PlayersSquadsSubnav from './selecties/page'
 import SeasonPlayingTimeSubnav from './speeltijd/[seizoen]/page'
@@ -51,6 +52,7 @@ const themePages: [string, string, (query: Query) => Promise<React.ReactNode> | 
   ['Doelpunten', 'of the list of all scorers', (query) => AllScorersSubnav(search(query))],
   ['Speeltijd', 'of the current season', (query) => PlayingTimeSubnav(search(query))],
   ['Speeltijd', 'of another season', (query) => SeasonPlayingTimeSubnav(search(query))],
+  ['Records', 'of the players', (query) => PlayerRecordsSubnav(search(query))],
   ['Selecties', 'of all seasons', () => PlayersSquadsSubnav()],
   ['Selecties', 'of the list of club top scorers', () => ClubTopScorersSubnav()],
   ['Overzicht', 'by name', () => PlayersOverviewSubnav()],
@@ -169,15 +171,15 @@ describe('the slot @subnav, for the bar of Spelers in the main menu', () => {
     expect(linkTo(html, 'Zoeken')).toBe('/spelers/zoeken')
   })
 
-  it.each(themePages)('marks %s, the page %s, and has the five links', async (theme, _, page) => {
+  it.each(themePages)('marks %s, the page %s, and has the six links', async (theme, _, page) => {
     const html = await draw(page({}))
 
-    expect(links(html)).toHaveLength(5)
+    expect(links(html)).toHaveLength(6)
     expect(current(html)).toBe(theme)
     expect(html.match(/aria-current/g)).toHaveLength(1)
   })
 
-  it('has the five links in this order, as one list in the bar', async () => {
+  it('has the six links in this order, as one list in the bar', async () => {
     const html = await draw(PlayersSubnav())
 
     expect(html).toContain('class="hf-navigation-bar"')
@@ -186,6 +188,7 @@ describe('the slot @subnav, for the bar of Spelers in the main menu', () => {
     ).toEqual([
       ['Doelpunten', '/spelers/doelpunten'],
       ['Speeltijd', '/spelers/speeltijd'],
+      ['Records', '/spelers/records'],
       ['Selecties', '/spelers/selecties'],
       ['Overzicht', '/spelers/overzicht'],
       ['Zoeken', '/spelers/zoeken'],
@@ -203,6 +206,7 @@ describe('the slot @subnav, for the bar of Spelers in the main menu', () => {
     expect(links(html)).toEqual([
       '/spelers/doelpunten',
       '/spelers/speeltijd',
+      '/spelers/records',
       '/spelers/selecties',
       '/spelers/overzicht',
       '/spelers/zoeken',

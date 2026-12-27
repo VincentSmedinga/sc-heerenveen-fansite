@@ -9,6 +9,7 @@ import {
   lineupLine,
   multipleGoalsOf,
   penaltiesOf,
+  playerFeatsOf,
   playerRecordsOf,
   playerSquadsOf,
   squadSeasonsOf,
@@ -585,5 +586,75 @@ describe('clubTopScorersOf of a season with few known scorers (#2610)', () => {
     expect(clubTopScorersOf(matches, 'cup')[0]!.unknown).toBe(
       'We kennen de maker van 1 van de 10 doelpunten, alle competities samen.',
     )
+  })
+})
+
+describe('playerFeatsOf', () => {
+  const at = (player: string, minute: null | number, stoppageMinutes: null | number = null) =>
+    goal(player, { minute, stoppageMinutes })
+
+  it('counts the most goals in a match and in a calendar year, over two seasons, without own goals', () => {
+    const feats = playerFeatsOf(
+      [
+        inSeason('2010/11', [at('Alfa', 1), at('Alfa', 2), goal('Alfa', { ownGoal: true })], {
+          matchDate: '2011-03-01',
+        }),
+        inSeason('2011/12', [at('Alfa', 3)], { matchDate: '2011-09-01' }),
+        inSeason('2011/12', [at('Beta', 4), at('Beta', 5)], { matchDate: '2012-01-01' }),
+      ],
+      'all',
+    )
+
+    expect(feats.mostInYear).toMatchObject({ entries: [{ year: '2011' }], value: 3 })
+    expect(feats.mostInMatch?.value).toBe(2)
+    expect(feats.mostInMatch?.entries.map(({ match }) => match?.date)).toEqual(['2011-03-01', '2012-01-01'])
+  })
+
+  it('takes the minutes from the first to the third goal, with stoppage time added', () => {
+    const feats = playerFeatsOf([inSeason('2010/11', [at('Alfa', 90, 4), at('Alfa', 80), at('Alfa', 85)])], 'all')
+
+    expect(feats.hattrick?.value).toBe(14)
+  })
+
+  it('does not add the stoppage time of an earlier half to the start of a hat-trick', () => {
+    const feats = playerFeatsOf([inSeason('2010/11', [at('Alfa', 45, 3), at('Alfa', 46), at('Alfa', 50)])], 'all')
+
+    expect(feats.hattrick?.value).toBe(5)
+  })
+
+  it('names no hat-trick when a minute of the player in the match is unknown', () => {
+    const feats = playerFeatsOf(
+      [inSeason('2010/11', [at('Alfa', 1), at('Alfa', 2), at('Alfa', 3), at('Alfa', null)])],
+      'all',
+    )
+
+    expect(feats.hattrick).toBeUndefined()
+    expect(feats).toMatchObject({ goals: 4, timed: 3 })
+  })
+
+  it('takes the latest goal by minute and then stoppage time, in extra time too', () => {
+    const feats = playerFeatsOf(
+      [inSeason('2010/11', [at('Alfa', 90, 7), at('Beta', 91), at('Gamma', 120), at('Delta', 120, 1)])],
+      'all',
+    )
+
+    expect(feats.latest).toMatchObject({ entries: [{ stoppage: 1 }], value: 120 })
+    expect(feats.latest?.entries).toHaveLength(1)
+  })
+
+  it('has every player who shares a record, and nothing without a goal of ours', () => {
+    const names = ['Alfa', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta', 'Eta']
+    const shared = playerFeatsOf(
+      [
+        inSeason(
+          '2010/11',
+          names.map((name) => at(name, 8)),
+        ),
+      ],
+      'all',
+    )
+
+    expect(shared.latest?.entries).toHaveLength(7)
+    expect(playerFeatsOf([inSeason('2010/11', [goal('Zij', { ours: false })])], 'all')).toEqual({ goals: 0, timed: 0 })
   })
 })

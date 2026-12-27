@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 
+import { CardLink } from '@fansite/design-system'
 import { cache } from 'react'
 
 import { AllSeasonsExtremesCard } from '#src/AllSeasonsCards'
-import { type CompetitionChoice, competitionParam, parseCompetition } from '#src/competition'
+import { type CompetitionChoice, competitionParam, competitionQuery, parseCompetition } from '#src/competition'
 import { CompetitionSwitch } from '#src/CompetitionSwitch'
 import { reasonOf } from '#src/errors'
 import { leagueGapsOf } from '#src/league-gaps'
@@ -32,7 +33,7 @@ import {
 } from '#src/page-cards'
 import { RecordStreaksCard } from '#src/RecordStreaksCard'
 import { getMatchPages } from '#src/report-data'
-import { recordsPath, type SearchParams } from '#src/season-page'
+import { playerRecordsPath, recordsPath, type SearchParams } from '#src/season-page'
 import { ServerError } from '#src/ServerError'
 import { loadAllSeasons, readFinalPlaces, themeAllSeasonsMetadata } from '#src/theme-data'
 import { ThemeNotice, ThemePage } from '#src/ThemePage'
@@ -107,7 +108,12 @@ const readRecordsPage = cache(async (chosen: CompetitionChoice | undefined): Pro
   const page = (
     <ThemePage
       choices={choices}
-      credit={<OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={sourceOf(matches)} />}
+      credit={
+        <>
+          <CardLink href={`${playerRecordsPath}${competitionQuery(competition)}`}>Naar de records van spelers</CardLink>
+          <OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={sourceOf(matches)} />
+        </>
+      }
       main={{
         cards: cardNodes(main),
         label: streaks === undefined || streaks === null ? 'De uitschieters' : 'De uitschieters en de reeksen',

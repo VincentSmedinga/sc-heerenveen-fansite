@@ -13,3 +13,4 @@
   Zie _Een seizoen linkt naar het onderwerp van de kaart_ (26 december 2026).
 - **Later:** zie _Meerdere doelpunten en Strafschopnemers zijn twee kaarten_ (27 december 2026, `2026-12-27-meerdere-doelpunten-en-strafschopnemers-zijn-twee-kaarten.md`).
 - **Later:** zie _Een lijst in onderdelen toont de naam in kleine kapitalen onder een lijn_ (27 december 2026, #2760): het cijfer staat boven de houders, en een houder is de naam met daaronder de korte wedstrijdregel met de uitslag en de dag, zonder "tegen".
+- **Later:** bij alle seizoenen staan de records op een eigen pagina, zie _De records van spelers over alle seizoenen krijgen een eigen pagina_ (27 december 2026). De kaart van één seizoen blijft.
