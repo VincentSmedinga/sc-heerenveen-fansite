@@ -47,6 +47,18 @@ describe('match-score-bar.css', () => {
   })
 })
 
+/** The queries on the width of a score: the width and the selectors with their declaration. */
+const scoreQueries = (part: string) =>
+  [
+    ...part.matchAll(
+      /@container hf-match-score-bar-score \(inline-size < ([\d.]+)rem\) \{\s*([^{}]+?) \{\s*([^{}]+?);\s*\}/gu,
+    ),
+  ].map(([, rem, selector, declaration]) => ({
+    declaration,
+    rem,
+    selector: selector!.replaceAll(/\s+/gu, ' '),
+  }))
+
 describe('match-score-bar.css on paper in Firefox', () => {
   const start = css.indexOf('@layer hf.print')
   const screen = css.slice(0, start)
@@ -62,8 +74,15 @@ describe('match-score-bar.css on paper in Firefox', () => {
 
   it('is for Firefox alone, with every minute in the layout from the start', () => {
     expect(paper).toMatch(
-      /^@layer hf\.print \{\s*@media print \{\s*@supports \(-moz-appearance: none\) \{\s*\.hf-match-score-bar-tick \.hf-match-score-bar-minute \{\s*display: inline;/u,
+      /^@layer hf\.print \{\s*@media print \{\s*@supports \(-moz-appearance: none\) \{\s*\.hf-match-score-bar-score \.hf-match-score-bar-score-text,\s*\.hf-match-score-bar-tick \.hf-match-score-bar-minute \{\s*display: inline;/u,
     )
+  })
+
+  it('hides a score on the same widths as the screen, by not painting it', () => {
+    const onScreen = scoreQueries(screen)
+
+    expect(onScreen.map(({ rem }) => rem)).toEqual(['1.8', '2.35', '2.9'])
+    expect(scoreQueries(paper)).toEqual(onScreen.map((query) => ({ ...query, declaration: 'visibility: hidden' })))
   })
 
   it('hides a minute on the same widths as the screen, by not painting it', () => {
