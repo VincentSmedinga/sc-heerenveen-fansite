@@ -207,7 +207,7 @@ describe('pitchLayout', () => {
     // The narrowest pitch that lies down, its distance between two columns of five rows, and
     // the half of a disc of 40 pixels with a mark that sticks out 6,4 pixels, in pixels.
     const width = 640
-    const columns = (0.389 / 5) * width
+    const columns = (0.377 / 5) * width
     const discWithMark = 20 + 6.4
     const halfName = (((spotsOf('4-1-2-1-2', true)[0]?.landscapeShare ?? 0) / 100) * (width / 2)) / 2
 
