@@ -744,15 +744,18 @@
     }
 
     /*
-     * The label of a name keeps hardly any room beside it, so a long surname stays whole, and
-     * the names keep their size: the rows stand side by side (see `loweredSpots`). It fills the
-     * box of the player, and a name that does not fit it breaks.
+     * The label of a name keeps hardly any room beside it, and the names keep their size: the
+     * rows stand side by side (see `loweredSpots`). A name of more words breaks between them
+     * where it does not fit the box of the player. A word never breaks: a longer one sticks out
+     * of the box, as far to each side (#2794).
      */
     .hf-match-pitch-field .hf-pitch-player-surname {
       font-size: 0.75em;
+      hyphens: manual;
       inline-size: auto;
       max-inline-size: 100%;
-      overflow-wrap: anywhere;
+      min-inline-size: min-content;
+      overflow-wrap: normal;
       padding-inline: 0;
     }
 
@@ -1099,15 +1102,18 @@
       }
 
       /*
-       * The label of a name keeps hardly any room beside it, so a long surname stays whole, and
-       * the names keep their size: the rows stand side by side (see `loweredSpots`). It fills
-       * the box of the player, and a name that does not fit it breaks.
+       * The label of a name keeps hardly any room beside it, and the names keep their size: the
+       * rows stand side by side (see `loweredSpots`). A name of more words breaks between them
+       * where it does not fit the box of the player. A word never breaks: a longer one sticks
+       * out of the box, as far to each side (#2794).
        */
       .hf-match-pitch .hf-match-pitch-field .hf-pitch-player-surname {
         font-size: 0.75em;
+        hyphens: manual;
         inline-size: auto;
         max-inline-size: 100%;
-        overflow-wrap: anywhere;
+        min-inline-size: min-content;
+        overflow-wrap: normal;
         padding-inline: 0;
       }
 

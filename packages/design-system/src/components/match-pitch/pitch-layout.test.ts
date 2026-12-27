@@ -172,8 +172,8 @@ describe('pitchLayout', () => {
     expect(theirs[1]?.portrait.order).toBeGreaterThan(theirs[4]?.portrait.order ?? 0)
     expect(lyingTracks(theirs[1]!).first).toBeGreaterThan(lyingTracks(theirs[4]!).first)
     // Lying down each team has its own half: ours runs to the right, theirs to the left.
-    expect(ours[0]?.landscape.x).toBe(11.2)
-    expect(theirs[0]?.landscape.x).toBe(88.8)
+    expect(ours[0]?.landscape.x).toBe(13.6)
+    expect(theirs[0]?.landscape.x).toBe(86.4)
   })
 
   it('shares out the lying tracks so that every row of the formation fits them evenly', () => {
@@ -283,6 +283,16 @@ describe('loweredSpots', () => {
 
   it('lowers the goalkeeper behind a middle defender, who has others above and below him', () => {
     expect(lowered('3-4-2-1', 0, 2)).toEqual([0])
+  })
+
+  it('lowers from fewer letters with five rows, where the columns are closest', () => {
+    const list = names()
+    // Two midfielders at the same height in neighbouring rows of two: 16 letters together.
+    list[4] = 'Kasprzak'
+    list[6] = 'Bergkamp'
+
+    expect([...loweredSpots('3-2-2-2-1', list)]).toEqual([6])
+    expect([...loweredSpots('4-2-2-2', list)]).toEqual([])
   })
 
   it('lowers nobody with three rows or fewer, where the columns are far enough apart', () => {

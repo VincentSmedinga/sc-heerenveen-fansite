@@ -36,10 +36,12 @@ const rowsDepth = 0.365
 
 /**
  * The same two distances on the pitch that lies down, along its width: the rows stand a little
- * further apart there, so a name of 76 pixels has room in a pitch of 694 pixels.
+ * further apart there, so a name of 76 pixels has room in a pitch of 694 pixels. The keeper
+ * stands far enough from his goal line for a surname of 86 pixels, such as "Vandenbussche",
+ * on the narrowest lying pitch of 640 pixels, as a word never breaks there.
  */
-const lyingKeeperDepth = 0.056
-const lyingRowsDepth = 0.389
+const lyingKeeperDepth = 0.068
+const lyingRowsDepth = 0.377
 
 /**
  * The room a name may take along the pitch that lies down, as a share of its length: the room
@@ -49,9 +51,11 @@ const lyingNameRoom = 1 - 2 * (lyingKeeperDepth + lyingRowsDepth)
 
 /**
  * From this many letters two names at the same height, in rows that are closer than a name is
- * wide, would touch: one of the two players then stands a line lower.
+ * wide, would touch: one of the two players then stands a line lower. With five rows the rows
+ * are closer still.
  */
 const lettersThatTouch = 19
+const lettersThatTouchInFiveRows = 16
 
 /** About as many letters as fit on one line of a name box of 76 pixels. */
 const lettersPerLine = 11
@@ -271,6 +275,7 @@ export function loweredSpots(formation: null | string | undefined, names: readon
   }
 
   const spread = lyingSpread(rows)
+  const touching = rows.length >= maxRows ? lettersThatTouchInFiveRows : lettersThatTouch
   let first = 0
   // For each line, from the goalkeeper: who stands in it and at what height.
   const lines = [1, ...rows].map((size) => {
@@ -289,7 +294,7 @@ export function loweredSpots(formation: null | string | undefined, names: readon
       for (const back of lines[number]!) {
         if (
           Math.abs(forward.height - back.height) < 0.001 &&
-          widestLine(names[forward.index]!) + widestLine(names[back.index]!) >= lettersThatTouch
+          widestLine(names[forward.index]!) + widestLine(names[back.index]!) >= touching
         ) {
           lowered.add(back.size < forward.size ? back.index : forward.index)
         }
