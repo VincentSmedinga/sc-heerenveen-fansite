@@ -12,3 +12,4 @@
 - **Later:** bij een record van een seizoen is het seizoen ook een link, naar Doelpunten van dat seizoen.
   Zie _Een seizoen linkt naar het onderwerp van de kaart_ (26 december 2026).
 - **Later:** zie _Meerdere doelpunten en Strafschopnemers zijn twee kaarten_ (27 december 2026, `2026-12-27-meerdere-doelpunten-en-strafschopnemers-zijn-twee-kaarten.md`).
+- **Later:** zie _Een lijst in onderdelen toont de naam in kleine kapitalen onder een lijn_ (27 december 2026, #2760): het cijfer staat boven de houders, en een houder is de naam met daaronder de korte wedstrijdregel met de uitslag en de dag, zonder "tegen".

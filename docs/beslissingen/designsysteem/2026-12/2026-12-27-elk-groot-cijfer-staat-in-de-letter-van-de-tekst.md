@@ -9,3 +9,4 @@
 - **Waarom:** cijfers zijn dan overal hetzelfde en goed te lezen.
 - **Nadeel:** Atkinson tekent de 0 met een schuine streep.
 - **Alternatieven:** alleen de records omzetten; de kerncijfers in Truculenta laten.
+- **Later:** zie _Een lijst in onderdelen toont de naam in kleine kapitalen onder een lijn_ (27 december 2026, #2760): het cijfer van een record staat nu in `DescriptionList.Record`, in 24 pixels.

@@ -57,10 +57,10 @@ const row = new RegExp(
   ]
     .map((classes) => `${classes}(?![\\w-])[^ >+~]*$`)
     .concat([
-      String.raw`\.hf-description-list-stacked > div[^ >+~]*$`,
+      String.raw`\.hf-description-list-(sections|aligned) > div[^ >+~]*$`,
+      String.raw`\.hf-description-list-holders > li[^ >+~]*$`,
       String.raw`\.hf-match-pitch-roster-list > li[^ >+~]*$`,
       String.raw`\.hf-list-lines > li[^ >+~]*$`,
-      String.raw`\.hf-record-list > div[^ >+~]*$`,
     ])
     .join('|'),
 )
@@ -71,12 +71,13 @@ const lineOrSpace =
 // Inside a prediction or a description a match is part of a row, and has no space of its own.
 const inside = ['.hf-prediction-list-text .hf-match', '.hf-description-list dd > .hf-match']
 
-const roomy = ['.hf-match', '.hf-news-item', '.hf-discussion-item', '.hf-record-list > div']
+const roomy = ['.hf-match', '.hf-news-item', '.hf-discussion-item']
 const dense = [
   '.hf-short-line',
   '.hf-prediction-list-item',
   '.hf-figure-list-item',
-  '.hf-description-list-stacked > div',
+  '.hf-description-list-aligned > div',
+  '.hf-description-list-holders > li',
   '.hf-match-event',
   '.hf-on-this-day-match',
   '.hf-round-results-match',
@@ -85,8 +86,10 @@ const dense = [
 ]
 // A list at the top of its card starts without a line (#2546).
 const openTop = '.hf-list-open-top > li:first-child > .hf-news-item'
-// A record is roomy, and a row in a `dl` of its own.
-const records = '.hf-record-list > div'
+// A pair of a list in parts has a space of its own above and under it.
+const section = '.hf-description-list-sections > div'
+// The holders of a record have no line above the first.
+const holders = '.hf-description-list-holders > li'
 
 describe('the lines between the rows of a list', () => {
   const rules = declarations(shared)
@@ -115,13 +118,14 @@ describe('the lines between the rows of a list', () => {
     )
   })
 
-  it('give matches, news and discussions the medium space and every other row the small one', () => {
+  it('give matches, news and discussions the medium space, a part of a list its own and every other row the small one', () => {
     const space = new Map(of('padding-block').map(({ selector, value }) => [selector, value]))
 
     expect(Object.fromEntries(space)).toEqual(
       Object.fromEntries([
         ...roomy.map((selector) => [selector, 'var(--hf-space-m)']),
         ...dense.map((selector) => [selector, 'var(--hf-space-s)']),
+        [section, 'calc(var(--hf-space-s) + var(--hf-space-xs)) var(--hf-space-m)'],
       ]),
     )
   })
@@ -134,16 +138,17 @@ describe('the lines between the rows of a list', () => {
     )
     expect(lines.map(({ selector }) => selector)).toEqual([
       'li > :is(.hf-match, .hf-news-item, .hf-discussion-item, .hf-short-line)',
-      ...dense.slice(1),
-      records,
+      ...dense.slice(1, 3),
+      section,
+      ...dense.slice(3),
     ])
     // One first row has no line: under a top scorer the tinted block marks the start.
     expect(rules.filter(({ selector }) => selector.includes('first-child'))).toEqual([
       { property: 'border-block-start-width', selector: '.hf-top-scorers-matches li:first-child', value: '0' },
       { property: 'border-block-start-width', selector: openTop, value: '0' },
       { property: 'padding-block-start', selector: openTop, value: '0' },
-      { property: 'border-block-start-width', selector: `${records}:first-child`, value: '0' },
-      { property: 'padding-block-start', selector: `${records}:first-child`, value: '0' },
+      { property: 'border-block-start-width', selector: `${holders}:first-child`, value: '0' },
+      { property: 'padding-block-start', selector: `${holders}:first-child`, value: '0' },
     ])
   })
 
@@ -151,8 +156,9 @@ describe('the lines between the rows of a list', () => {
     expect(of('padding-block-end').map(({ selector, value }) => [selector, value])).toEqual(
       [
         'li:last-child > :is(.hf-match, .hf-news-item, .hf-discussion-item, .hf-short-line)',
-        ...dense.slice(1).map((selector) => `${selector}:last-child`),
-        `${records}:last-child`,
+        ...dense.slice(1, 3).map((selector) => `${selector}:last-child`),
+        `${section}:last-child`,
+        ...dense.slice(3).map((selector) => `${selector}:last-child`),
       ].map((selector) => [selector, '0']),
     )
   })

@@ -70,7 +70,7 @@ describe('the font of the large figures', () => {
     ['own-points-card/own-points-card.css', '.hf-own-points-main'],
     ['own-points-card/own-points-card.css', '.hf-own-points-other'],
     ['question-card/question-card.css', '.hf-question-figure'],
-    ['record-list/record-list.css', '.hf-record-list-number'],
+    ['description-list/description-list.css', '.hf-description-list-figure-number'],
   ])('sets %s %s in the font of the text, not stretched', (file, selector) => {
     expect(valueOf(`components/${file}`, selector, 'font-family')).toBe(token('font-family-text'))
     expect(valueOf(`components/${file}`, selector, 'font-stretch') ?? 'normal').toBe('normal')

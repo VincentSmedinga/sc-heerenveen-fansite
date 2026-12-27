@@ -2,14 +2,16 @@ import {
   Card,
   CardLink,
   DataTable,
+  DescriptionList,
   Heading,
   JoinedNames,
   Link,
   PlayerName,
-  RecordList,
   sharesOf,
+  ShortMatch,
   tableColumns,
   Text,
+  Time,
   TopScorersTable,
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
@@ -39,6 +41,7 @@ import { imageCredit } from './MatchViews'
 import { textSortName } from './player-name'
 import { allScorersPath, allSquadSeasonsPath, clubTopScorersPath, recordsPath } from './season-page'
 import { seasonAddress } from './seasons'
+import { shortMatchProps } from './short-match-props'
 import { amountOf, restSentence } from './top-places'
 
 // The cards of the page Spelers · Cijfers with the choice "Alle seizoenen" (#1219). They count
@@ -330,12 +333,12 @@ const recordNames = [
 
 /**
  * The card Records of the page with all seasons: the most goals in a season, the
- * youngest and the oldest scorer and the fastest goal. Each record has its figure large, with
- * the word it counts under it, and beside it one line per player with the season or the match
- * (see `RecordList`). A line has at most one link: to the match, when it has a page
- * (`reportHrefs`, by season, competition and round), or to Doelpunten of the season (#2649,
- * `seasonHref`). Players who share a record are all in its list. A record the data has nothing
- * for is left out.
+ * youngest and the oldest scorer and the fastest goal. Each record is a part of the card (see
+ * `DescriptionList.Record`): its figure with the word it counts, and under it those who hold
+ * it, each with the season or with the match in one short line and its day. A holder has at
+ * most one link: to the match, when it has a page (`reportHrefs`, by season, competition and
+ * round), or to Doelpunten of the season (#2649, `seasonHref`). Players who share a record are
+ * all in its list. A record the data has nothing for is left out.
  *
  * It is soft, at the top of the right column of the theme page Doelpunten of a season, and
  * white in the main column with all seasons (`surface`). A line under it says for how many
@@ -366,28 +369,38 @@ export function PlayerRecordsCard({
   seasonOnImage?: string | undefined
   surface?: 'default' | 'soft'
 }) {
-  const holder = ({ id, match, scorer, season }: RecordEntry) => {
-    const href =
-      match === undefined ? seasonHref(season) : reportHrefs.get(matchKey(match.season, match.competition, match.round))
-    const words = match === undefined ? `seizoen ${season}` : `tegen ${match.opponent}, ${formatShortDay(match.date)}`
+  const holder = ({ id, match, scorer, season }: RecordEntry) => ({
+    detail:
+      match === undefined ? (
+        seasonLink(season)
+      ) : (
+        <>
+          <ShortMatch
+            {...shortMatchProps(match)}
+            href={reportHrefs.get(matchKey(match.season, match.competition, match.round))}
+          />
+          <Time dateTime={match.date} style={{ whiteSpace: 'nowrap' }}>
+            {formatShortDay(match.date)}
+          </Time>
+        </>
+      ),
+    key: `${id}-${match?.date ?? season}`,
+    name: <PlayerName givenName={scorer.givenName} surname={scorer.surname} />,
+  })
+  /** A record of a season: "seizoen 2011/12", as a link to Doelpunten of it when it has one. */
+  const seasonLink = (season: string) => {
+    const href = seasonHref(season)
 
-    return {
-      detail:
-        href === undefined ? (
-          words
-        ) : (
-          <Link href={href}>
-            {match === undefined ? (
-              <Text as="span" className="hf-visually-hidden">
-                {'Doelpunten van '}
-              </Text>
-            ) : null}
-            {words}
-          </Link>
-        ),
-      key: `${id}-${match?.date ?? season}`,
-      name: <PlayerName givenName={scorer.givenName} surname={scorer.surname} />,
-    }
+    return href === undefined ? (
+      `seizoen ${season}`
+    ) : (
+      <Link href={href}>
+        <Text as="span" className="hf-visually-hidden">
+          {'Doelpunten van '}
+        </Text>
+        {`seizoen ${season}`}
+      </Link>
+    )
   }
 
   return (
@@ -399,15 +412,20 @@ export function PlayerRecordsCard({
       <Heading anchor id={playerRecordsCard.id} level={2}>
         {playerRecordsCard.name}
       </Heading>
-      <RecordList
-        records={recordNames.flatMap(([key, name]) => {
+      <DescriptionList stacked>
+        {recordNames.map(([key, name]) => {
           const record = records[key]
 
-          return record === undefined
-            ? []
-            : [{ ...recordFigure(key, record), holders: record.entries.map(holder), key, name }]
+          return record === undefined ? null : (
+            <DescriptionList.Record
+              {...recordFigure(key, record)}
+              holders={record.entries.map(holder)}
+              key={key}
+              term={name}
+            />
+          )
         })}
-      />
+      </DescriptionList>
       <Text appearance="meta">
         De leeftijd is op de dag van de wedstrijd. Spelers zonder geboortedag tellen niet mee voor de jongste en de
         oudste.

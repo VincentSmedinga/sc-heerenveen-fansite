@@ -367,14 +367,20 @@ export type RecordEntry = {
   /** The age on the day of the match, for the youngest and the oldest scorer. */
   age?: { days: number; years: number }
   id: string
-  /** The match, for every record but the most goals in a season. */
-  match?: {
-    competition: string
-    date: string
-    opponent: string
-    round: string
-    season: string
-  }
+  /** The match, for every record but the most goals in a season, with what its line shows. */
+  match?: Pick<
+    AllTimeMatch,
+    | 'extraTime'
+    | 'goalsAgainst'
+    | 'goalsFor'
+    | 'home'
+    | 'neutral'
+    | 'opponent'
+    | 'penaltiesAgainst'
+    | 'penaltiesFor'
+    | 'round'
+    | 'season'
+  > & { competition: string; date: string }
   /** The minute, for the fastest goal. */
   minute?: number
   scorer: ReturnType<typeof scorerLine>
@@ -490,7 +496,14 @@ export function playerRecordsOf(
     const where = {
       competition: match.competition,
       date: match.matchDate,
+      extraTime: match.extraTime,
+      goalsAgainst: match.goalsAgainst,
+      goalsFor: match.goalsFor,
+      home: match.home,
+      neutral: match.neutral,
       opponent: match.opponent,
+      penaltiesAgainst: match.penaltiesAgainst,
+      penaltiesFor: match.penaltiesFor,
       round: match.round,
       season: match.season,
     }
