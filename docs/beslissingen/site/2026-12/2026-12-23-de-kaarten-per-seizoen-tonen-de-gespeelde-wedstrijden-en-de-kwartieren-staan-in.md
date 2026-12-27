@@ -11,3 +11,4 @@
 - **Later:** zie _De tabellen per kwartier heten "Eerste helft" en "Tweede helft", en een seizoen zonder wedstrijd heeft geen balk_ (24 december 2026).
 - **Later:** zie _Een balk met een deel van een geheel is zo lang als het geheel_ in `designsysteem/` (27 december 2026, #2740): het spoor van een seizoen is zo lang als zijn aantal wedstrijden.
 - **Later:** zie _Een spoor van "Wedstrijden per seizoen" is het seizoen van de club_ in `site/` (27 december 2026, #2784): ook "Wedstrijden per seizoen" heeft een aantal achter elke balk.
+- **Later:** zie _Achter een balk staat het totaal als "3/36", zonder spaties_ in `designsysteem/` (27 december 2026, #2795): het staat er als "16/38".
