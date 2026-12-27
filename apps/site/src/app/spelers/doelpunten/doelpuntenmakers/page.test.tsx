@@ -124,7 +124,7 @@ describe('the page /spelers/doelpunten/doelpuntenmakers', () => {
     const html = await render()
 
     expect(html.match(/<h[1-6]/g)).toEqual(['<h1'])
-    expect(html).toContain('<h1 class="hf-heading-1">Doelpuntenmakers sinds 1990/91</h1>')
+    expect(html).toContain('<h1 class="hf-heading-1">Alle doelpuntenmakers sinds 1990/91</h1>')
     expect(text(html)).toContain('31 spelers scoorden voor ons, in alle competities. Met hun jaren bij de club.')
     expect(backLinkOf(html).map(text)).toEqual(['/spelers/doelpunten/alle#doelpuntenmakers', 'Doelpunten'])
     // The way back comes before the heading in the source.
@@ -237,7 +237,7 @@ describe('the page /spelers/doelpunten/doelpuntenmakers', () => {
   it('has a title of its own, a description with the source and the canonical link', async () => {
     const metadata = await generateMetadata()
 
-    expect(metadata.title).toBe('Doelpuntenmakers sinds 1990/91')
+    expect(metadata.title).toBe('Alle doelpuntenmakers sinds 1990/91')
     expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/doelpunten/doelpuntenmakers')
     expect(metadata.description).toContain('Bron: Wikipedia')
   })

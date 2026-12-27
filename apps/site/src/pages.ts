@@ -128,8 +128,8 @@ export const pages = [
   },
   {
     description:
-      'Elke hattrick voor sc Heerenveen 1 sinds 1990/91, met de dag en de wedstrijd. Bron: Wikipedia en het archief van de Fansite.',
-    path: '/spelers/doelpunten/hattricks',
+      'Elke keer dat een speler van sc Heerenveen 1 sinds 1990/91 twee keer of vaker scoorde. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/spelers/doelpunten/meerdere-doelpunten',
   },
   {
     description:

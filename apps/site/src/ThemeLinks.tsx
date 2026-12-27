@@ -127,7 +127,7 @@ export function ScorersLinkCard({
     >
       {season === undefined
         ? `De doelpuntenmakers sinds ${since}.`
-        : `De doelpuntenmakers van ${season}, met de hattricks en de strafschoppen.`}
+        : `De doelpuntenmakers van ${season}, met wie vaker dan eens scoorde en de strafschopnemers.`}
     </LinkCard>
   )
 }

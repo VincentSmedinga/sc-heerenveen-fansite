@@ -193,11 +193,13 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/spelers/doelpunten/doelpuntenmakers', status: 200 },
   { path: '/spelers/doelpunten/doelpuntenmakers?competitie=eredivisie', status: 200 },
   { path: '/spelers/doelpunten/doelpuntenmakers?competitie=onzin', status: 404 },
-  // The list page of every hattrick (#2059), with a choice that has none: the made-up hattricks
-  // (e2e/hattricks.ts) are of the league and the cup.
-  { path: '/spelers/doelpunten/hattricks', status: 200 },
-  { path: '/spelers/doelpunten/hattricks?competitie=play-offs', status: 200 },
-  { path: '/spelers/doelpunten/hattricks?competitie=onzin', status: 404 },
+  // The list page of every time a player scored twice or more (#2703), with a choice that may
+  // have none: the made-up hattricks (e2e/hattricks.ts) are of the league and the cup.
+  { path: '/spelers/doelpunten/meerdere-doelpunten', status: 200 },
+  { path: '/spelers/doelpunten/meerdere-doelpunten?competitie=play-offs', status: 200 },
+  { path: '/spelers/doelpunten/meerdere-doelpunten?competitie=onzin', status: 404 },
+  // The address it had is gone, without a redirect.
+  { path: '/spelers/doelpunten/hattricks', status: 404 },
   // The list pages of the penalty scorers and of the goals per country (#2646).
   { path: '/spelers/doelpunten/strafschoppen', status: 200 },
   { path: '/spelers/doelpunten/strafschoppen?competitie=onzin', status: 404 },

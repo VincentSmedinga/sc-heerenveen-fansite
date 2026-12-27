@@ -1984,8 +1984,9 @@ await withEmptyDatabase((database) =>
         'doelpuntenmakers',
         'assists',
         'matchwinnaars',
-        'records',
-        'hattricks-en-strafschoppen',
+        'records-van-spelers',
+        'meerdere-doelpunten',
+        'strafschopnemers',
         'invallers-die-scoorden',
       ],
     )
@@ -1999,7 +2000,7 @@ await withEmptyDatabase((database) =>
     )
     assert.match(
       playerGoalsHtml,
-      /style="grid-area:side" aria-label="De matchwinnaars, de records, de hattricks en strafschoppen en de invallers die scoorden"><section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="matchwinnaars">/,
+      /style="grid-area:side" aria-label="De matchwinnaars, de records, meerdere doelpunten, de strafschopnemers en de invallers die scoorden"><section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="matchwinnaars">/,
     )
     // Assists is white, after Doelpuntenmakers; Betrokken bij doelpunten is not there, nor the
     // minutes per goal of Doelpuntenmakers, and no season without reports has the line.
@@ -2014,18 +2015,19 @@ await withEmptyDatabase((database) =>
     // The card of the substitutes who scored is soft, as the cards of the goals themselves.
     assert.match(playerGoalsCard(playerGoalsHtml, 'invallers-die-scoorden'), /^<section class="hf-card hf-card-soft/)
     // Records is soft, in the right column, and a season has no record of the most goals in a
-    // season. Hattricks en strafschoppen ranks the doubles and the penalty takers (the made-up
-    // season has two doubles and no hattrick) and has the sentence with the share (#2653).
-    const recordsCard = playerGoalsCard(playerGoalsHtml, 'records')
+    // season. Meerdere doelpunten lists every time a player scored twice (the made-up season
+    // has two doubles and no hattrick), and Strafschopnemers has the sentence with the share
+    // (#2653).
+    const recordsCard = playerGoalsCard(playerGoalsHtml, 'records-van-spelers')
     assert.match(recordsCard, /^<section class="hf-card hf-card-soft hf-card-shareable"/)
-    assert.match(recordsCard, /Meeste doelpunten in één wedstrijd/)
+    assert.doesNotMatch(recordsCard, /Meeste doelpunten in één wedstrijd/)
     assert.doesNotMatch(recordsCard, /Meeste doelpunten in één seizoen/)
-    assert.ok(playerGoalsHtml.indexOf('id="records"') > playerGoalsHtml.indexOf('style="grid-area:side"'))
+    assert.ok(playerGoalsHtml.indexOf('id="records-van-spelers"') > playerGoalsHtml.indexOf('style="grid-area:side"'))
     // Matchwinnaars is soft too, the first card of the right column, before Records.
     const winnersCard = playerGoalsCard(playerGoalsHtml, 'matchwinnaars')
     assert.match(winnersCard, /^<section class="hf-card hf-card-soft hf-card-shareable"/)
     assert.ok(playerGoalsHtml.indexOf('id="assists"') < playerGoalsHtml.indexOf('id="matchwinnaars"'))
-    assert.ok(playerGoalsHtml.indexOf('id="matchwinnaars"') < playerGoalsHtml.indexOf('id="records"'))
+    assert.ok(playerGoalsHtml.indexOf('id="matchwinnaars"') < playerGoalsHtml.indexOf('id="records-van-spelers"'))
     // Of the three wins of the made-up season, one is by one goal: the maker of the 2–1 in
     // extra time is its match winner. Their row opens to the match, the day, the competition
     // and the minute, and the card says what a match winner is (#2096, #2485).
@@ -2042,11 +2044,11 @@ await withEmptyDatabase((database) =>
     )
     assert.doesNotMatch(winnersCard, /<details/)
     assert.doesNotMatch(winnersCard, /weten we niet/)
-    const specialsCard = playerGoalsCard(playerGoalsHtml, 'hattricks-en-strafschoppen')
-    assert.doesNotMatch(specialsCard, />Hattricks<\/h3>/)
-    assert.match(specialsCard, />Dubbelslagen<\/h3>.*?<table.*?Demo.*?Proefman.*?>Strafschoppen<\/h3>/s)
-    assert.match(specialsCard, />Strafschoppen<\/h3>.*?<table/s)
-    assert.match(specialsCard.replaceAll(/<[^>]*>/g, ''), /1 van de \d+ doelpunten was een strafschop \(\d+%\)/)
+    const multipleCard = playerGoalsCard(playerGoalsHtml, 'meerdere-doelpunten')
+    assert.match(multipleCard, /<ul[^>]*class="hf-figure-list".*?Proefman.*?<span class="hf-short-match">/s)
+    const takersCard = playerGoalsCard(playerGoalsHtml, 'strafschopnemers')
+    assert.match(takersCard, /<table/)
+    assert.match(takersCard.replaceAll(/<[^>]*>/g, ''), /1 van de \d+ doelpunten was een strafschop \(\d+%\)/)
     assert.match(playerGoalsHtml, /<form [^>]*action="\/spelers\/doelpunten\/kies"/)
     assert.match(playerGoalsHtml, /<option value="alle">Alle seizoenen<\/option>/)
     assert.match(
@@ -2086,33 +2088,31 @@ await withEmptyDatabase((database) =>
     assert.equal(pickedGoals.status, 303)
     assert.equal(pickedGoals.headers.get('location'), '/spelers/doelpunten/alle?competitie=eredivisie')
     // All seasons: the same page with the card of the list of all seasons, which has the years
-    // and the same anchor as the card of a season, and the cards Records and Hattricks en
-    // strafschoppen. Its
-    // key figures count from the first season.
+    // and the same anchor as the card of a season, and the cards Records van spelers,
+    // Meerdere doelpunten and Strafschopnemers. Its key figures count from the first season.
     const allGoalsPage = await fetch(`${origin}/spelers/doelpunten/alle`)
     const allGoalsHtml = await allGoalsPage.text()
     assert.equal(allGoalsPage.status, 200)
     assert.deepEqual(allGoalsHtml.match(/<h1[^>]*>.*?<\/h1>/g), ['<h1 class="hf-heading-1">Doelpunten</h1>'])
-    assert.match(allGoalsHtml, /<title>Doelpunten sinds 1990\/91[^<]*<\/title>/)
+    assert.match(allGoalsHtml, /<title>Doelpuntenmakers sinds 1990\/91[^<]*<\/title>/)
     assert.match(allGoalsHtml, /<option value="alle" selected="">Alle seizoenen<\/option>/)
     assert.deepEqual(
       [...allGoalsHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
-      ['doelpuntenmakers', 'matchwinnaars', 'records', 'hattricks-en-strafschoppen'],
+      ['doelpuntenmakers', 'matchwinnaars', 'records-van-spelers', 'meerdere-doelpunten', 'strafschopnemers'],
     )
     assert.doesNotMatch(allGoalsHtml, /topscorers-sinds-1990-91/)
     assertCardShortcuts(allGoalsHtml)
-    // The made-up data has no hattrick, so that part is left out of all seasons. Records has
-    // the most goals in a season too, with its season. The part Strafschoppen
+    // Records van spelers has the most goals in a season too, with its season. Strafschopnemers
     // has the players with the most penalties above its sentence.
-    assert.match(playerGoalsCard(allGoalsHtml, 'records'), /Meeste doelpunten in één seizoen/)
-    assert.match(playerGoalsCard(allGoalsHtml, 'records'), /seizoen \d{4}\/\d{2}/)
+    assert.match(playerGoalsCard(allGoalsHtml, 'records-van-spelers'), /Meeste doelpunten in één seizoen/)
+    assert.match(playerGoalsCard(allGoalsHtml, 'records-van-spelers'), /seizoen \d{4}\/\d{2}/)
     // Matchwinnaars of all seasons says what a match winner is, and has no block of matches: it
     // ends with a link to the page that has them all (#2060).
     const allWinners = playerGoalsCard(allGoalsHtml, 'matchwinnaars')
     assert.match(allWinners, /De matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd\./)
     assert.match(allWinners, /<a href="\/spelers\/doelpunten\/matchwinnaars">/)
     assert.doesNotMatch(allWinners, /<details|Toon de wedstrijden/)
-    assert.match(playerGoalsCard(allGoalsHtml, 'hattricks-en-strafschoppen'), /<table/)
+    assert.match(playerGoalsCard(allGoalsHtml, 'strafschopnemers'), /<table/)
     assert.match(allGoalsHtml, /<th class="hf-top-scorers-years-column" scope="col">Jaren<\/th>/)
     assert.match(
       keyFiguresOf(allGoalsHtml)[0],
@@ -2136,26 +2136,27 @@ await withEmptyDatabase((database) =>
     const allScorersHtml = await allScorersPage.text()
     assert.equal(allScorersPage.status, 200)
     assert.deepEqual(allScorersHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
-      '<h1 class="hf-heading-1">Doelpuntenmakers sinds 1990/91</h1>',
+      '<h1 class="hf-heading-1">Alle doelpuntenmakers sinds 1990/91</h1>',
     ])
     assert.match(allScorersHtml, /href="\/spelers\/doelpunten\/alle#doelpuntenmakers"/)
     assert.deepEqual(barOf(allScorersHtml), barOf(allGoalsHtml))
     assert.ok([...allScorersHtml.matchAll(/<th scope="row">/g)].length > 0)
     assert.doesNotMatch(allScorersHtml, /<h2/)
     assert.equal((await fetch(`${origin}/spelers/doelpunten/doelpuntenmakers?competitie=onzin`)).status, 404)
-    // The list page of every hattrick (#2059). The made-up data has none, so the card is not on
-    // the page of all seasons and the page has its sentence, with the way back and the bar.
-    const hattricksPage = await fetch(`${origin}/spelers/doelpunten/hattricks`)
-    const hattricksHtml = await hattricksPage.text()
-    assert.equal(hattricksPage.status, 200)
-    assert.deepEqual(hattricksHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
-      '<h1 class="hf-heading-1">Hattricks sinds 1990/91</h1>',
+    // The list page of every time a player scored twice or more (#2703), with the way back and
+    // the bar. The made-up season has doubles, so it has both tables.
+    const multiplePage = await fetch(`${origin}/spelers/doelpunten/meerdere-doelpunten`)
+    const multipleHtml = await multiplePage.text()
+    assert.equal(multiplePage.status, 200)
+    assert.deepEqual(multipleHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
+      '<h1 class="hf-heading-1">Meerdere doelpunten sinds 1990/91</h1>',
     ])
-    assert.match(hattricksHtml, /href="\/spelers\/doelpunten\/alle#hattricks-en-strafschoppen"/)
-    assert.deepEqual(barOf(hattricksHtml), barOf(allGoalsHtml))
-    assert.match(hattricksHtml, /We kennen geen hattrick in deze wedstrijden\./)
-    assert.doesNotMatch(hattricksHtml, /<h2|<table/)
-    assert.equal((await fetch(`${origin}/spelers/doelpunten/hattricks?competitie=onzin`)).status, 404)
+    assert.match(multipleHtml, /href="\/spelers\/doelpunten\/alle#meerdere-doelpunten"/)
+    assert.deepEqual(barOf(multipleHtml), barOf(allGoalsHtml))
+    assert.match(multipleHtml, /Per wedstrijd<\/h2>.*?<table.*?Per speler<\/h2>.*?<table/s)
+    assert.equal((await fetch(`${origin}/spelers/doelpunten/meerdere-doelpunten?competitie=onzin`)).status, 404)
+    const oldHattricks = await fetch(`${origin}/spelers/doelpunten/hattricks`, { redirect: 'manual' })
+    assert.equal(oldHattricks.status, 404)
     // The list page of every match winner (#2060): over all seasons, with a way back to the
     // card, the bar of the page of all seasons, and every player with their wins and the
     // competition of each in the HTML of the server, closed.

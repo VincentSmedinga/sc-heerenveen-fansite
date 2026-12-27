@@ -158,17 +158,18 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(html).toMatch(/<form [^>]*action="\/spelers\/doelpunten\/kies"/)
   })
 
-  it('has the cards Doelpuntenmakers and Records in the main column and Hattricks and Strafschoppen in the side column, and none without a goal to show', async () => {
+  it('has the cards Doelpuntenmakers and Records van spelers in the main column and Meerdere doelpunten and Strafschopnemers in the side column, and none without a goal to show', async () => {
     const html = await render()
 
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
       'doelpuntenmakers',
       'matchwinnaars',
-      'records',
-      'hattricks-en-strafschoppen',
+      'records-van-spelers',
+      'meerdere-doelpunten',
+      'strafschopnemers',
     ])
-    expect(html.indexOf('id="records"')).toBeLessThan(html.indexOf('style="grid-area:side"'))
-    expect(html.indexOf('id="hattricks-en-strafschoppen"')).toBeGreaterThan(html.indexOf('style="grid-area:side"'))
+    expect(html.indexOf('id="records-van-spelers"')).toBeLessThan(html.indexOf('style="grid-area:side"'))
+    expect(html.indexOf('id="meerdere-doelpunten"')).toBeGreaterThan(html.indexOf('style="grid-area:side"'))
     expect(html).not.toContain('topscorers-sinds-1990-91')
     expect(html).not.toContain('hf-heading-alias')
     expect(html).toContain('<th class="hf-top-scorers-years-column" scope="col">Jaren</th>')
@@ -216,7 +217,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     const card = (html: string) => {
       const start = html.indexOf('aria-labelledby="matchwinnaars"')
 
-      return html.slice(start, html.indexOf('aria-labelledby="records"'))
+      return html.slice(start, html.indexOf('aria-labelledby="records-van-spelers"'))
     }
     const link = (html: string) => /<a href="([^"]*matchwinnaars[^"#]*)"[^>]*>(.*?)<\/a>/.exec(card(html))
     const all = await render()
@@ -242,16 +243,16 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(cup).not.toContain('/spelers/doelpunten/doelpuntenmakers')
   })
 
-  it('has under Records the most goals in a season and in a match, each with the season, and the fastest goal without the goals that have no minute', async () => {
+  it('has under Records the most goals in a season with its season, and none in a match, and the fastest goal without the goals that have no minute', async () => {
     vi.mocked(getAllTimeMatches).mockResolvedValue([
       match('1998/99', [goal('Een', { minute: null }), goal('Een', { minute: null })]),
       match('2003/04', [goal('Drie', { minute: 7 }), goal('Drie'), goal('Drie')], { matchDate: '2003-09-12' }),
     ])
 
-    const card = cardOf(await render(), 'records')
+    const card = cardOf(await render(), 'records-van-spelers')
 
     expect(card).toContain('Meeste doelpunten in één seizoen 3 doelpunten Pier Drie seizoen 2003/04')
-    expect(card).toContain('Meeste doelpunten in één wedstrijd 3 doelpunten Pier Drie tegen FC Proef, 12 sep 2003')
+    expect(card).not.toContain('Meeste doelpunten in één wedstrijd')
     expect(card).toContain('Snelste doelpunt 7’ minuut 7 Pier Drie')
     // Nobody has a date of birth.
     expect(card).not.toContain('Jongste doelpuntenmaker')
@@ -269,37 +270,34 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
       'doelpuntenmakers',
       'matchwinnaars',
-      'records',
-      'hattricks-en-strafschoppen',
+      'records-van-spelers',
+      'meerdere-doelpunten',
+      'strafschopnemers',
       'doelpunten-per-land',
     ])
     expect(html.indexOf('id="doelpuntenmakers"')).toBeLessThan(html.indexOf('style="grid-area:side"'))
     expect(html.indexOf('id="doelpunten-per-land"')).toBeGreaterThan(html.indexOf('style="grid-area:side"'))
   })
 
-  it('has the part Hattricks of all seasons with the number, the players with the most and a link to every hattrick', async () => {
+  it('has Meerdere doelpunten of all seasons with every player and match and a link to the whole list', async () => {
     const html = await render()
-    const card = cardOf(html, 'hattricks-en-strafschoppen')
+    const card = cardOf(html, 'meerdere-doelpunten')
 
-    expect(card).toContain('Hattricks 1 hattrick')
     expect(card).toContain('Pier Drie')
-    expect(card).toContain('De hattrick')
-    expect(html).toContain('href="/spelers/doelpunten/hattricks"')
-    // The matches are on the page of the list, not on the card.
-    expect(card).not.toContain('12 september 2003')
-    expect(card).not.toContain('FC Proef')
-    // Dubbelslagen are for a season only.
-    expect(card).not.toContain('Dubbelslagen')
+    expect(card).toContain('3 doelpunten')
+    expect(card).toContain('12 sep 2003')
+    expect(card).toMatch(/De keer met meerdere doelpunten|Alle \d+ keer meerdere doelpunten/)
+    expect(html).toContain('href="/spelers/doelpunten/meerdere-doelpunten"')
   })
 
-  it('keeps the choice of competition on the link to the hattricks', async () => {
+  it('keeps the choice of competition on the link to the list', async () => {
     const html = await render({ competitie: 'eredivisie' })
 
-    expect(html).toContain('href="/spelers/doelpunten/hattricks?competitie=eredivisie"')
+    expect(html).toContain('href="/spelers/doelpunten/meerdere-doelpunten?competitie=eredivisie"')
   })
 
-  it('has the part Strafschoppen with the sentence of the share and the players with the most penalties above the number of matches it counts', async () => {
-    const card = cardOf(await render(), 'hattricks-en-strafschoppen')
+  it('has Strafschopnemers with the sentence of the share and the players with the most penalties above the number of matches it counts', async () => {
+    const card = cardOf(await render(), 'strafschopnemers')
 
     expect(card).toContain('1 van de 82 doelpunten was een strafschop (1%)')
     // The first five places stand above the sentence.
@@ -308,13 +306,12 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(card).toContain('Van 1 van de 15 wedstrijden kennen we de doelpunten niet.')
   })
 
-  it('follows the choice of competition in both cards', async () => {
+  it('follows the choice of competition in the cards', async () => {
     const cup = await render({ competitie: 'beker' })
 
-    // The one goal of the cup is not a penalty, and no player scored three.
-    expect(cardOf(cup, 'hattricks-en-strafschoppen')).toContain('Ons enige doelpunt was geen strafschop')
-    expect(cup).not.toContain('<h3 class="hf-heading-3">Hattricks</h3>')
-    expect(cardOf(cup, 'records')).toContain('Meeste doelpunten in één wedstrijd 1 doelpunt')
+    // The one goal of the cup is not a penalty, and nobody scored twice.
+    expect(cardOf(cup, 'strafschopnemers')).toContain('Ons enige doelpunt was geen strafschop')
+    expect(cup).not.toContain('id="meerdere-doelpunten"')
   })
 
   it('has the youngest and the oldest scorer when the date of birth is known, and links the match of a record to its page', async () => {
@@ -328,7 +325,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     )
 
     const html = await render()
-    const card = cardOf(html, 'records')
+    const card = cardOf(html, 'records-van-spelers')
 
     expect(card).toContain('Jongste doelpuntenmaker 18 jaar en 195 dagen Pier Een')
     expect(card).toContain('Oudste doelpuntenmaker 18 jaar en 195 dagen Pier Een')
@@ -390,7 +387,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(keyFiguresOf(html)[0]).toBe('0 doelpunten van spelers, in alle competities sinds 2003/04')
     expect(html).toContain('We hebben nog geen doelpuntenmakers. Kijk straks nog eens.')
     expect(html).not.toContain('<h2')
-    expect(html).not.toContain('id="hattricks-en-strafschoppen"')
+    expect(html).not.toContain('id="strafschopnemers"')
   })
 
   it('is "niet gevonden" for a choice of competition that is not known, or given twice', async () => {
@@ -416,7 +413,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
   it('has a title of its own, a description and the canonical link', async () => {
     const metadata = await generateMetadata()
 
-    expect(metadata.title).toBe('Doelpunten sinds 1990/91')
+    expect(metadata.title).toBe('Doelpuntenmakers sinds 1990/91')
     expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/doelpunten/alle')
     expect(metadata.description).toContain('doelpuntenmakers')
     expect(metadata.description!.length).toBeLessThanOrEqual(160)

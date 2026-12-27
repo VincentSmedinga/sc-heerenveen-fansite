@@ -11,3 +11,4 @@
 - **Waarom:** de kaart blijft kort en niemand valt er door zijn naam buiten.
 - **Alternatieven:** iedereen tonen (op de kaart Kaarten van 2026/27 alle twaalf spelers met een kaart); knippen op vijf namen (dan beslist de naam of de datum wie erbij staat).
 - **Later:** zie _Vier afgekapte lijsten over spelers krijgen een weg naar de rest_ (26 december 2026, #2647): Matchwinnaars van een seizoen en Vaakst raak tegen hebben de rest achter een knop.
+- **Later:** zie _Meerdere doelpunten en Strafschopnemers zijn twee kaarten_ (27 december 2026, `2026-12-27-meerdere-doelpunten-en-strafschopnemers-zijn-twee-kaarten.md`).

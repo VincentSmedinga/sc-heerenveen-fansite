@@ -316,17 +316,19 @@ export function SquadSeasonsNote() {
   )
 }
 
+/** The heading and anchor of the card with the records of the players. */
+export const playerRecordsCard = { id: 'records-van-spelers', name: 'Records van spelers' } as const
+
 /** The records of the card in the order they stand, with the name each has. */
 const recordNames = [
   ['mostInSeason', 'Meeste doelpunten in één seizoen'],
-  ['mostInMatch', 'Meeste doelpunten in één wedstrijd'],
   ['youngest', 'Jongste doelpuntenmaker'],
   ['oldest', 'Oudste doelpuntenmaker'],
   ['fastest', 'Snelste doelpunt'],
 ] as const satisfies readonly (readonly [keyof PlayerRecords, string])[]
 
 /**
- * The card Records of the page with all seasons: the most goals in a season and in a match, the
+ * The card Records of the page with all seasons: the most goals in a season, the
  * youngest and the oldest scorer and the fastest goal. Each record has its figure large, with
  * the word it counts under it, and beside it one line per player with the season or the match
  * (see `RecordList`). A line has at most one link: to the match, when it has a page
@@ -383,9 +385,13 @@ export function PlayerRecordsCard({
   }
 
   return (
-    <Card aria-labelledby="records" shareable={imageCredit(true, seasonOnImage, [...matches])} surface={surface}>
-      <Heading anchor id="records" level={2}>
-        Records
+    <Card
+      aria-labelledby={playerRecordsCard.id}
+      shareable={imageCredit(true, seasonOnImage, [...matches])}
+      surface={surface}
+    >
+      <Heading anchor id={playerRecordsCard.id} level={2}>
+        {playerRecordsCard.name}
       </Heading>
       <RecordList
         records={recordNames.flatMap(([key, name]) => {

@@ -4,12 +4,12 @@ import { seasonOf } from '@fansite/db/season'
 import { Link, Text } from '@fansite/design-system'
 import { cache } from 'react'
 
-import { penaltiesOf, playerRecordsOf } from '#src/all-time-players'
-import { PlayerRecordsCard } from '#src/AllTimePlayersCards'
+import { multipleGoalsOf, penaltiesOf, playerRecordsOf } from '#src/all-time-players'
+import { PlayerRecordsCard, playerRecordsCard } from '#src/AllTimePlayersCards'
 import { type CompetitionChoice, competitionParam, competitionQuery, parseCompetition } from '#src/competition'
 import { sourceOf } from '#src/match-sources'
 import { matchWinnersOf } from '#src/match-winners'
-import { choiceFor, homeAwayOf, specialGoalsOf } from '#src/matches'
+import { choiceFor, homeAwayOf } from '#src/matches'
 import { SourceCredit, TopScorersCard } from '#src/MatchViews'
 import { MatchWinnersCard } from '#src/MatchWinnersCard'
 import {
@@ -23,7 +23,7 @@ import {
 } from '#src/page-cards'
 import { keyedBySeason, readBirthDates, readSeasonReportHrefs } from '#src/player-goal-data'
 import { basedOnSentence, playerGoalsOf } from '#src/player-goals'
-import { hattricksAndPenaltiesCard, SeasonHattricksAndPenaltiesCard } from '#src/PlayerGoalsCards'
+import { MultipleGoalsCard, multipleGoalsCard, PenaltyTakersCard, penaltyTakersCard } from '#src/PlayerGoalsCards'
 import { hasGoalInvolvement, reportsCoverSeason } from '#src/report-figures'
 import { loadReportFigures, loadReportSeasons } from '#src/report-page-data'
 import { RankingCard } from '#src/ReportFiguresCards'
@@ -44,6 +44,7 @@ export const playerGoalsMetadata = (season: string): Promise<Metadata> =>
     path: playerGoalsPath,
     season,
     theme: 'Doelpunten',
+    titleName: 'Doelpuntenmakers',
   })
 
 /**
@@ -53,9 +54,9 @@ export const playerGoalsMetadata = (season: string): Promise<Metadata> =>
  * the key figures count the goals of the players, and the two columns are as wide as each
  * other (#2311). The left column is the players: Doelpuntenmakers, Assists and Betrokken bij
  * doelpunten, all white. The right one is the goals themselves, all soft: Matchwinnaars,
- * Records, Hattricks en strafschoppen and Invallers die scoorden.
+ * Records van spelers, Meerdere doelpunten, Strafschopnemers and Invallers die scoorden.
  * Doelpunten per land counts all seasons, so a season has no such card. Records has no most
- * goals in a season, and a season without a known goal has no Records and no Hattricks en
+ * goals in a season, and a season without a known goal has no Records and no
  * strafschoppen; one without a win has no Matchwinnaars. The key figures and the cards count
  * all the matches, or those of one choice of competition; a choice without a match in the
  * season counts them all. A season that is over has its cards put the season on the image.
@@ -150,12 +151,12 @@ const readPlayerGoalsPage = cache(
     const involvement = withReports && whole !== undefined && hasGoalInvolvement(whole)
     const reportSeasons =
       figures !== undefined && !figures.seasonHasReports ? await loadReportSeasons(playerGoalsPath) : undefined
-    const { doubles, hattricks } = specialGoalsOf(data.matches, competition)
     // The most goals in a season is the first place of Doelpuntenmakers: not a record here.
     const seasonMatches = data.matches.map((match) => ({ ...match, season: data.season }))
     const records = playerRecordsOf(seasonMatches, competition, birthDates, 'season')
     const winners = matchWinnersOf(seasonMatches, competition)
     const reportHrefs = keyedBySeason(data.season, matchHrefs)
+    const multipleGoals = multipleGoalsOf(seasonMatches, competition).list
     const coverage = { known: goals.known, played: goals.played }
     const ranking = (figure: Parameters<typeof RankingCard>[0]['figure'], surface: 'default' | 'soft') =>
       figures === undefined
@@ -181,7 +182,8 @@ const readPlayerGoalsPage = cache(
     const right = [
       'de matchwinnaars',
       ...(hasRecords ? ['de records'] : []),
-      ...(goals.goals > 0 ? ['de hattricks en strafschoppen'] : []),
+      ...(multipleGoals.length > 0 ? ['meerdere doelpunten'] : []),
+      ...(goals.goals > 0 ? ['de strafschopnemers'] : []),
       ...(withReports ? ['de invallers die scoorden'] : []),
     ]
 
@@ -217,7 +219,7 @@ const readPlayerGoalsPage = cache(
         }),
       ),
       pageCard(
-        'records',
+        playerRecordsCard.id,
         'Records',
         hasRecords
           ? PlayerRecordsCard({
@@ -237,16 +239,26 @@ const readPlayerGoalsPage = cache(
           : null,
       ),
       pageCard(
-        hattricksAndPenaltiesCard.id,
-        'Hattricks',
-        SeasonHattricksAndPenaltiesCard({
+        multipleGoalsCard.id,
+        multipleGoalsCard.name,
+        MultipleGoalsCard({
+          competition,
+          list: multipleGoals,
+          matches: data.matches,
+          reportHrefs,
+          season,
+          seasonOnImage: imageSeason,
+        }),
+      ),
+      pageCard(
+        penaltyTakersCard.id,
+        penaltyTakersCard.name,
+        PenaltyTakersCard({
           competition,
           competitions,
-          doubles,
           goals,
-          hattricks,
           matches: data.matches,
-          penaltyScorers: penaltiesOf(seasonMatches, competition).all,
+          places: penaltiesOf(seasonMatches, competition).all,
           season,
           seasonOnImage: imageSeason,
         }),

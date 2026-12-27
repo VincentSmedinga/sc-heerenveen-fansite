@@ -6,8 +6,8 @@ import SeasonPlayersSubnav from './[seizoen]/page'
 import SeasonPlayerGoalsSubnav from './doelpunten/[seizoen]/page'
 import AllPlayerGoalsSubnav from './doelpunten/alle/page'
 import AllScorersSubnav from './doelpunten/doelpuntenmakers/page'
-import AllHattricksSubnav from './doelpunten/hattricks/page'
 import AllMatchWinnersSubnav from './doelpunten/matchwinnaars/page'
+import AllMultipleGoalsSubnav from './doelpunten/meerdere-doelpunten/page'
 import PlayerGoalsSubnav from './doelpunten/page'
 import PlayersByCountrySubnav from './overzicht/land/page'
 import PlayersOverviewSubnav from './overzicht/page'
@@ -61,7 +61,7 @@ const themePages: [string, string, (query: Query) => Promise<React.ReactNode> | 
 describe('the slot @subnav, for the bar of Spelers in the main menu', () => {
   describe.each([
     ['all scorers', AllScorersSubnav],
-    ['all hattricks', AllHattricksSubnav],
+    ['the matches with more goals', AllMultipleGoalsSubnav],
     ['all match winners', AllMatchWinnersSubnav],
   ])('on the list of %s', (_, ListSubnav) => {
     it.each([{}, { competitie: 'beker' }, { competitie: 'onzin' }])(

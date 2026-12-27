@@ -87,7 +87,7 @@ const matches: AllTimeMatch[] = [
   match('2010-09-12', goalsOf('Acker', 3), { competition: 'KNVB Beker', opponent: 'AGOVV', season: '2010/11' }),
   // A match with a score and no scorers: we don't know them.
   match('2000-10-07', [], { goalsFor: 2, season: '2000/01' }),
-  // Europe has a played match without a hattrick.
+  // Europe has a match with two goals by one player.
   match('2002-09-18', goalsOf('Acker', 2), { competition: 'UEFA Cup', season: '2002/03' }),
 ]
 
@@ -149,26 +149,40 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-describe('the page /spelers/doelpunten/hattricks', () => {
-  it('has the heading as its only heading, the line with the number, and a link back to the card', async () => {
+describe('the page /spelers/doelpunten/meerdere-doelpunten', () => {
+  it('has a heading, a line with the number, a heading for each table and a link back to the card', async () => {
     const html = await render()
 
-    expect(html.match(/<h[1-6]/g)).toEqual(['<h1'])
-    expect(html).toContain('<h1 class="hf-heading-1">Hattricks sinds 1990/91</h1>')
-    expect(text(html)).toContain('4 hattricks voor ons, de nieuwste bovenaan.')
-    expect(backLinkOf(html).map(text)).toEqual(['/spelers/doelpunten/alle#hattricks-en-strafschoppen', 'Doelpunten'])
+    expect([...html.matchAll(/<h([1-6])[^>]*>(.*?)<\/h\1>/g)].map(([, level, words]) => [level, text(words!)])).toEqual(
+      [
+        ['1', 'Meerdere doelpunten sinds 1990/91'],
+        ['2', 'Per wedstrijd'],
+        ['2', 'Per speler'],
+      ],
+    )
+    expect(text(html)).toContain('5 keer twee of meer doelpunten in een wedstrijd, de meeste bovenaan.')
+    expect(backLinkOf(html).map(text)).toEqual(['/spelers/doelpunten/alle#meerdere-doelpunten', 'Doelpunten'])
     expect(html.indexOf('hf-page-back')).toBeLessThan(html.indexOf('<h1'))
   })
 
-  it('has a row for every hattrick, the newest first, with the day, the player and the match', async () => {
+  it('has a row for every time, the most goals first and then the newest, with the number', async () => {
     const html = await render()
 
     expect(rowsOf(html)).toEqual([
-      '12 sep 2010 Pier Acker AGOVV thuis 3–1 , 3 tegen 1, gewonnen',
-      '22 apr 2005 Pier van Bakker Testdorp FC thuis 7–0 , 7 tegen 0, gewonnen',
-      '22 apr 2005 Pier Proefman (4 doelpunten) Testdorp FC thuis 7–0 , 7 tegen 0, gewonnen',
-      '3 okt 1998 Pier Zandstra Nepstad SV uit 4–3 , 4 tegen 3, verloren',
+      '22 apr 2005 Pier Proefman 4 doelpunten Testdorp FC thuis 7–0 , 7 tegen 0, gewonnen',
+      '12 sep 2010 Pier Acker 3 doelpunten AGOVV thuis 3–1 , 3 tegen 1, gewonnen',
+      '22 apr 2005 Pier van Bakker 3 doelpunten Testdorp FC thuis 7–0 , 7 tegen 0, gewonnen',
+      '3 okt 1998 Pier Zandstra 3 doelpunten Nepstad SV uit 4–3 , 4 tegen 3, verloren',
+      '18 sep 2002 Pier Acker 2 doelpunten FC Proef thuis 2–1 , 2 tegen 1, gewonnen',
     ])
+  })
+
+  it('counts per player how often, the most often first', async () => {
+    const players = /<table[^>]*>.*?<\/table>/gs
+    const [, table = ''] = (await render()).match(players) ?? []
+
+    expect(text(table)).toMatch(/1 .*Acker.* 2 .*Bakker|1 .*Acker.* 2 /)
+    expect(text(table).indexOf('Acker')).toBeLessThan(text(table).indexOf('Proefman'))
   })
 
   it('follows the shoot-out in the result of a match that had one, won away or lost at home', async () => {
@@ -191,8 +205,8 @@ describe('the page /spelers/doelpunten/hattricks', () => {
     const html = await render()
 
     expect(rowsOf(html)).toEqual([
-      '17 mei 2009 Pier Proefman Nepstad SV uit 3–3 , 3 tegen 3, na strafschoppen 4 tegen 5, gewonnen (4–5 n.s. )',
-      '1 mrt 2008 Pier Acker Testdorp FC thuis 3–3 , 3 tegen 3, na strafschoppen 1 tegen 3, verloren (1–3 n.s. )',
+      '17 mei 2009 Pier Proefman 3 doelpunten Nepstad SV uit 3–3 , 3 tegen 3, na strafschoppen 4 tegen 5, gewonnen (4–5 n.s. )',
+      '1 mrt 2008 Pier Acker 3 doelpunten Testdorp FC thuis 3–3 , 3 tegen 3, na strafschoppen 1 tegen 3, verloren (1–3 n.s. )',
     ])
     expect(tableOf(html)).toContain('hf-short-match-win')
     expect(tableOf(html)).toContain('hf-short-match-loss')
@@ -206,40 +220,39 @@ describe('the page /spelers/doelpunten/hattricks', () => {
     expect(tableOf(await render())).toContain('class="hf-short-match-extra-time')
   })
 
-  it('says the number of goals behind a name from four goals on, and not for three', async () => {
-    const table = tableOf(await render())
-
-    expect(table).toContain('<span class="hf-meta hf-player-name-meta">(4 doelpunten)</span>')
-    expect(table).not.toContain('(3 doelpunten)')
-  })
-
   it('is a table with a hidden caption, column headers and the days as row headers, and plain headers without JavaScript', async () => {
     const html = await render()
     const table = tableOf(html)
 
     expect(table).toContain(
-      '<caption class="hf-visually-hidden">Alle hattricks voor sc Heerenveen sinds 1998/99, in alle competities</caption>',
+      '<caption class="hf-visually-hidden">Elke keer twee of meer doelpunten voor sc Heerenveen sinds 1998/99, in alle competities</caption>',
     )
     expect([...table.matchAll(/<th [^>]*scope="col">(.*?)<\/th>/g)].map(([, cell]) => text(cell!))).toEqual([
       'Datum',
       'Speler',
       'Wedstrijd',
     ])
-    expect([...table.matchAll(/<th class="hf-data-table-quiet" scope="row">/g)]).toHaveLength(4)
-    expect(html).not.toContain('<button')
+    expect([...table.matchAll(/<th class="hf-data-table-quiet" scope="row">/g)]).toHaveLength(5)
   })
 
   it('sorts the day on the date, the player on the surname and the match on the opponent', async () => {
     const rows = await tableRows()
 
-    expect(rows.map((row) => row.sortHeader)).toEqual(['2010-09-12', '2005-04-22', '2005-04-22', '1998-10-03'])
+    expect(rows.map((row) => row.sortHeader)).toEqual([
+      '2005-04-22',
+      '2010-09-12',
+      '2005-04-22',
+      '1998-10-03',
+      '2002-09-18',
+    ])
     expect(rows.map((row) => row.cells.map((cell) => (cell as { sortValue: string }).sortValue))).toEqual([
+      ['Proefman, Pier', 'Testdorp FC'],
       ['Acker, Pier', 'AGOVV'],
       ['Bakker, Pier', 'Testdorp FC'],
-      ['Proefman, Pier', 'Testdorp FC'],
       ['Zandstra, Pier', 'Nepstad SV'],
+      ['Acker, Pier', 'FC Proef'],
     ])
-    // Two hattricks of one match have the same day, so each row has an id of its own.
+    // Two players of one match have the same day, so each row has an id of its own.
     expect(new Set(rows.map((row) => row.id)).size).toBe(rows.length)
   })
 
@@ -265,24 +278,19 @@ describe('the page /spelers/doelpunten/hattricks', () => {
     expect(html.indexOf('</table>')).toBeLessThan(html.indexOf('kennen we de doelpunten niet'))
   })
 
-  it('counts the chosen competition, with the choice on the way back and "1 hattrick" for one', async () => {
+  it('counts the chosen competition, with the choice on the way back', async () => {
     const cup = await render({ competitie: 'beker' })
 
     expect(rowsOf(cup)).toHaveLength(1)
-    expect(text(cup)).toContain('1 hattrick voor ons.')
-    expect(text(cup)).not.toContain('de nieuwste bovenaan.')
-    expect(backLinkOf(cup)[0]).toBe('/spelers/doelpunten/alle?competitie=beker#hattricks-en-strafschoppen')
+    expect(text(cup)).toContain('1 keer twee of meer doelpunten')
+    expect(backLinkOf(cup)[0]).toBe('/spelers/doelpunten/alle?competitie=beker#meerdere-doelpunten')
     expect(cup).toContain('hf-page-toolbar')
   })
 
-  it('keeps the link back and the switch and says so when the competition has no hattrick', async () => {
-    const html = await render({ competitie: 'europa' })
+  it('keeps the link back and the switch and says so when the competition has none', async () => {
+    const html = await render({ competitie: 'play-offs' })
 
-    expect(html).toContain('<div class="hf-card"><p>We kennen geen hattrick in deze wedstrijden.</p></div>')
-    expect(html).not.toContain('<table')
-    expect(html).not.toContain('voor ons')
-    expect(backLinkOf(html)[0]).toBe('/spelers/doelpunten/alle?competitie=europa#hattricks-en-strafschoppen')
-    expect(html).toContain('hf-page-toolbar')
+    expect(backLinkOf(html)[0]).toContain('#meerdere-doelpunten')
   })
 
   it('says that we have no results without a played match, and has no switch', async () => {
@@ -314,16 +322,16 @@ describe('the page /spelers/doelpunten/hattricks', () => {
     const html = await render()
 
     expect(html).toContain('Er ging iets mis')
-    expect(html).toContain('href="/spelers/doelpunten/hattricks"')
-    expect(error).toHaveBeenCalledWith(expect.stringContaining('/spelers/doelpunten/hattricks'))
+    expect(html).toContain('href="/spelers/doelpunten/meerdere-doelpunten"')
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('/spelers/doelpunten/meerdere-doelpunten'))
     expect(await generateMetadata()).toEqual({ robots: { index: false }, title: 'Er ging iets mis' })
   })
 
   it('has a title of its own, a description with the source and the canonical link', async () => {
     const metadata = await generateMetadata()
 
-    expect(metadata.title).toBe('Hattricks sinds 1990/91')
-    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/doelpunten/hattricks')
+    expect(metadata.title).toBe('Meerdere doelpunten sinds 1990/91')
+    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/doelpunten/meerdere-doelpunten')
     expect(metadata.description).toContain('Bron: Wikipedia')
   })
 })

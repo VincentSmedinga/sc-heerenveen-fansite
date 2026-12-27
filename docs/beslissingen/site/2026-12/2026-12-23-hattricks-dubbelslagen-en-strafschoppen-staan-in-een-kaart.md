@@ -10,3 +10,4 @@
   De flow geeft daarom het laatste kind van zo'n vak de grote stap als er een kop volgt (`utilities/flow.css`), zodat "Strafschoppen" niet tegen de link staat.
 - **Later:** bij een seizoen zijn de delen sinds 26 december 2026 ranglijsten, en valt een deel zonder hattrick of dubbelslag weg.
   Zie [Hattricks en strafschoppen zijn bij een seizoen ook ranglijsten](2026-12-26-hattricks-en-strafschoppen-zijn-bij-een-seizoen-ook-ranglijsten.md).
+- **Later:** zie _Meerdere doelpunten en Strafschopnemers zijn twee kaarten_ (27 december 2026, `2026-12-27-meerdere-doelpunten-en-strafschopnemers-zijn-twee-kaarten.md`).

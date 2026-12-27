@@ -150,21 +150,23 @@ export async function themeAllSeasonsMetadata(path: PagePath, title: string): Pr
 
 /**
  * The title, description and canonical address of a theme page of a season. The title names the
- * theme and the season, also for the current season, such as "Resultaten 2026/27". The current
- * season is the page `path`, with its description from pages.ts; another season has an address
- * of its own, which is its canonical address, and the description of `description`, which gets
- * the name of the source.
+ * theme (or `titleName`) and the season, also for the current season, such as "Resultaten
+ * 2026/27". The current season is the page `path`, with its description from pages.ts; another
+ * season has an address of its own, which is its canonical address, and the description of
+ * `description`, which gets the name of the source.
  */
 export async function themeSeasonMetadata({
   description,
   path,
   season,
   theme,
+  titleName = theme,
 }: {
   description: (source: string) => string
   path: PagePath
   season: string
   theme: string
+  titleName?: string
 }): Promise<Metadata> {
   const loaded = await loadSeasonPage(season, path)
 
@@ -173,7 +175,7 @@ export async function themeSeasonMetadata({
   }
 
   const current = seasonOf(new Date())
-  const title = `${theme} ${season}`
+  const title = `${titleName} ${season}`
 
   return season === current
     ? pageMetadata(path, title)

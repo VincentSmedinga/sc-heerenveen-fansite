@@ -6,8 +6,8 @@ import {
   allTimeScorersOf,
   clubTopScorersOf,
   countRows,
-  hattricksOf,
   lineupLine,
+  multipleGoalsOf,
   penaltiesOf,
   playerRecordsOf,
   playerSquadsOf,
@@ -137,77 +137,61 @@ describe('allTimeScorersOf', () => {
   })
 })
 
-describe('hattricksOf', () => {
-  const trio = (name: string) => [goal(name), goal(name), goal(name)]
+describe('multipleGoalsOf', () => {
+  const pair = (name: string) => [goal(name), goal(name)]
 
-  it('lists a hattrick with the match, and counts three goals or more, a penalty included', () => {
-    const { list, total } = hattricksOf(
+  it('lists every time with two goals or more, the most first and then the newest, a penalty included', () => {
+    const { list } = multipleGoalsOf(
       [
-        inSeason('2010/11', [goal('Drie'), goal('Drie'), goal('Drie', { penalty: true }), goal('Twee'), goal('Twee')]),
-        inSeason('2011/12', [goal('Vier'), goal('Vier'), goal('Vier'), goal('Vier')], {
-          home: false,
-          opponent: 'HZVV',
-        }),
+        inSeason('2010/11', [goal('Drie'), goal('Drie'), goal('Drie', { penalty: true }), goal('Een')]),
+        inSeason('2009/10', pair('Oud')),
+        inSeason('2012/13', pair('Nieuw'), { home: false, opponent: 'HZVV' }),
       ],
       'all',
     )
 
-    expect(total).toBe(2)
     expect(list.map((item) => [item.scorer.player, item.goals, item.match.date])).toEqual([
-      ['Vier', 4, '2011-09-12'],
       ['Drie', 3, '2010-09-12'],
+      ['Nieuw', 2, '2012-09-12'],
+      ['Oud', 2, '2009-09-12'],
     ])
-    expect(list.map(({ match }) => [match.opponent, match.home, match.goalsFor, match.goalsAgainst])).toEqual([
-      ['HZVV', false, 4, 0],
-      ['FC Proef', true, 5, 0],
-    ])
+    expect(list[1]?.match).toMatchObject({ goalsAgainst: 0, goalsFor: 2, home: false, opponent: 'HZVV' })
   })
 
-  it('does not count an own goal of ours, or three goals of the opponent', () => {
+  it('does not count own goals of ours, or the goals of the opponent', () => {
     const own = [goal('Eigen', { ours: false, ownGoal: true }), goal('Eigen', { ours: false, ownGoal: true })]
-    const them = [goal('Zij', { ours: false }), goal('Zij', { ours: false }), goal('Zij', { ours: false })]
+    const them = [goal('Zij', { ours: false }), goal('Zij', { ours: false })]
 
-    expect(
-      hattricksOf([inSeason('2010/11', [...own, goal('Eigen', { ours: false, ownGoal: true }), ...them])], 'all').total,
-    ).toBe(0)
+    expect(multipleGoalsOf([inSeason('2010/11', [...own, ...them])], 'all').list).toEqual([])
+  })
+
+  it('counts how often each player did it, level players on one place', () => {
+    const { all } = multipleGoalsOf(
+      [inSeason('2010/11', pair('Alfa')), inSeason('2011/12', pair('Alfa')), inSeason('2012/13', pair('Beta'))],
+      'all',
+    )
+
+    expect(all.map(({ position, scorer, times }) => [position, scorer.player, times])).toEqual([
+      [1, 'Alfa', 2],
+      [2, 'Beta', 1],
+    ])
   })
 
   it('keeps whether the match went to extra time (#2644)', () => {
-    const [hattrick] = hattricksOf([inSeason('2010/11', trio('Alfa'), { extraTime: true })], 'all').list
+    const [item] = multipleGoalsOf([inSeason('2010/11', pair('Alfa'), { extraTime: true })], 'all').list
 
-    expect(hattrick?.match.extraTime).toBe(true)
+    expect(item?.match.extraTime).toBe(true)
   })
 
   it('counts a match whose goals we do not know for nothing', () => {
-    expect(hattricksOf([inSeason('2010/11', [], { goalsAgainst: 0, goalsFor: 3 })], 'all').total).toBe(0)
-  })
-
-  it('puts the players with the most first, level players on one place, within the first five places', () => {
-    const matches = [
-      inSeason('2010/11', trio('Alfa')),
-      inSeason('2011/12', trio('Alfa')),
-      inSeason('2012/13', trio('Beta')),
-      inSeason('2013/14', trio('Gamma')),
-      ...['Delta', 'Eta', 'Zeta', 'Theta'].map((name, index) => inSeason(`201${4 + index}/1${5 + index}`, trio(name))),
-    ]
-    const { top } = hattricksOf(matches, 'all')
-
-    expect(top.shown.map(({ position, scorer, times }) => [position, scorer.player, times])).toEqual([[1, 'Alfa', 2]])
-    expect(top.left.map(({ position, scorer }) => [position, scorer.player])).toEqual([
-      [2, 'Beta'],
-      [2, 'Delta'],
-      [2, 'Eta'],
-      [2, 'Gamma'],
-      [2, 'Theta'],
-      [2, 'Zeta'],
-    ])
+    expect(multipleGoalsOf([inSeason('2010/11', [], { goalsAgainst: 0, goalsFor: 3 })], 'all').list).toEqual([])
   })
 
   it('follows the choice of competition', () => {
-    const matches = [inSeason('2010/11', trio('Beker'), { competition: 'KNVB Beker' })]
+    const matches = [inSeason('2010/11', pair('Beker'), { competition: 'KNVB Beker' })]
 
-    expect(hattricksOf(matches, 'cup').total).toBe(1)
-    expect(hattricksOf(matches, 'league').total).toBe(0)
+    expect(multipleGoalsOf(matches, 'cup').list).toHaveLength(1)
+    expect(multipleGoalsOf(matches, 'league').list).toEqual([])
   })
 })
 
@@ -384,7 +368,6 @@ describe('playerRecordsOf', () => {
     const records = playerRecordsOf(matches, 'all', born, 'season')
 
     expect(records.mostInSeason).toBeUndefined()
-    expect(records.mostInMatch?.value).toBe(2)
     expect(records.fastest?.value).toBe(4)
   })
 
@@ -403,29 +386,6 @@ describe('playerRecordsOf', () => {
 
     expect(records.mostInSeason?.value).toBe(2)
     expect(records.mostInSeason?.entries.map(({ id, season }) => [id, season])).toEqual([
-      ['person:1', '2001/02'],
-      ['person:2', '2002/03'],
-    ])
-  })
-
-  it('finds the most in a match, with everyone who shares it, and skips own goals and goals of the opponent', () => {
-    const records = playerRecordsOf(
-      [
-        inSeason('2001/02', [
-          person(1, 'Aap'),
-          person(1, 'Aap'),
-          person(1, 'Aap'),
-          person(2, 'Beer', { ownGoal: true }),
-        ]),
-        inSeason('2002/03', [person(2, 'Beer'), person(2, 'Beer'), person(2, 'Beer'), goal('Hond', { ours: false })]),
-        inSeason('2003/04', [person(2, 'Beer'), person(2, 'Beer')]),
-      ],
-      'all',
-      born,
-    )
-
-    expect(records.mostInMatch?.value).toBe(3)
-    expect(records.mostInMatch?.entries.map(({ id, match }) => [id, match?.season])).toEqual([
       ['person:1', '2001/02'],
       ['person:2', '2002/03'],
     ])
@@ -476,7 +436,6 @@ describe('playerRecordsOf', () => {
       born,
     )
 
-    expect(records.mostInMatch?.value).toBe(1)
     expect(records.mostInSeason?.entries.map(({ id }) => id)).toEqual(['person:2'])
   })
 })
