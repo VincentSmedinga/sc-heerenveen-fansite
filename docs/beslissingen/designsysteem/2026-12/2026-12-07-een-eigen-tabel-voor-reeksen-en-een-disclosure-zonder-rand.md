@@ -21,3 +21,4 @@
   Met een tweede rij noemt een schermlezer bij het getal alleen de periode, niet de knop eronder.
 - **Alternatieven:** `DataTable` uitbreiden met verborgen koppen en een rijkop in een andere kolom; de periode in de eerste kolom zetten en het getal erachter; een `details` met eigen opmaak op de site; de grijze regel en de knop in de rijkop zelf, verborgen voor de naam met `aria-labelledby` (een `th` krijgt zijn naam van zijn inhoud, en niet elke schermlezer volgt dat); de samenvatting in de maat van gewone tekst.
 - **Later:** zie _Een smalle tabel van reeksen houdt geen ruimte aan de buitenkant_ (8 december 2026, #2016): in een smalle tabel gaat de ruimte aan de buitenkant naar de kop, zodat een woord eerst met een koppelteken breekt.
+- **Later:** sinds 28 december 2026 heeft een tabel van reeksen onder haar eigen kop geen lijn boven de eerste rij; zie _Een lijst onder haar eigen kop of term begint zonder lijn_ (#2799).

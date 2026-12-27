@@ -10,3 +10,4 @@
 - **Alternatieven:** een klasse die elk onderdeel in zijn markup zet (meer wijzigingen in de onderdelen voor hetzelfde resultaat); een variant van `List` (niet elke rij staat in een `List`).
 - **Later:** zie _Records staan met een groot getal in een `RecordList`_ (23 december 2026): ook tussen records staan de lijnen alleen tussen twee rijen, niet boven de eerste.
 - **Later:** zie _Een lijst in onderdelen toont de naam in kleine kapitalen onder een lijn_ (27 december 2026, #2760): `RecordList` bestaat niet meer; bij de houders van een record staat er geen lijn boven de eerste rij.
+- **Later:** sinds 28 december 2026 staat in `row-lines.css` ook wanneer de eerste rij geen lijn heeft; zie _Een lijst onder haar eigen kop of term begint zonder lijn_ (#2799).
