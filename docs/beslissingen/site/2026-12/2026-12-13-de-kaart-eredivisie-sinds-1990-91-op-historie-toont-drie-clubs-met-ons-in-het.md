@@ -22,3 +22,4 @@
     Een clubnaam zonder link breekt dan alleen bij een spatie of streepje, en met grote tekst blijven plek en club in beeld.
     - **Later:** zie _De tabel van de kaart Eredivisie sinds 1990/91 heeft geen vaste kolommen_ (13 december 2026, #2062): met de echte getallen paste de tabel zo niet op 320 pixels.
   - Telt de stand minder dan drie clubs, dan zegt het verborgen bijschrift "de clubs rond sc Heerenveen" in plaats van "drie clubs rond sc Heerenveen".
+- **Later:** sinds 27 december 2026 staat de kaart in de linkerkolom; zie _De kaart Eredivisie sinds 1990/91 staat op Historie altijd links_.

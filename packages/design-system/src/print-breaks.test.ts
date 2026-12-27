@@ -80,6 +80,8 @@ describe('where a sheet breaks', () => {
     expect(onPaper(file, 'p:has(+ .hf-match-bars)')).toContain('break-after: avoid')
     expect(onPaper(file, '.hf-match-bars-legend')).toContain('break-before: avoid')
     expect(onPaper(file, '.hf-match-bars-legend')).toContain('break-after: avoid')
+    expect(onPaper(file, '.hf-match-bars-legend')).toContain('break-inside: avoid')
+    expect(onPaper(file, '.hf-split-bar:has(~ .hf-match-bars)')).toContain('break-after: avoid')
   })
 
   it('does not keep a whole card together', () => {

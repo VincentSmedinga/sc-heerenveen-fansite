@@ -11,12 +11,12 @@ import { stadiumsPath } from './season-page'
 const matchesColumn = { ...tableColumns.played, key: true, name: 'wedstrijden' } as const
 
 const figures = [matchesColumn, tableColumns.won, tableColumns.drawn, tableColumns.lost] as const
-/** Won, drawn and lost wait where the card has little room. */
+/** Won, drawn and lost wait where the card has too little room for them: not on most phones. */
 const foldedFigures = [
   matchesColumn,
-  { ...tableColumns.won, more: true },
-  { ...tableColumns.drawn, more: true },
-  { ...tableColumns.lost, more: true },
+  { ...tableColumns.won, more: 'narrower' },
+  { ...tableColumns.drawn, more: 'narrower' },
+  { ...tableColumns.lost, more: 'narrower' },
 ] as const
 
 /** What a screen reader hears as the name of the table of the stadiums. */
@@ -40,9 +40,9 @@ const tableRows = (rows: readonly StadiumRow[]) =>
  * know the stadium. Without a match with a known stadium there is no card.
  *
  * The card is on Rondom of all seasons only (#2546): the table is the top of `rows` and does
- * not sort. Where the card has little room, won, drawn and lost wait behind "Toon meer"
- * (issue 2667). When the card leaves stadiums out it ends with a link to the page with
- * everybody, with `total`, the number of stadiums on it.
+ * not sort. Where the card has too little room for them, won, drawn and lost wait behind
+ * "Toon meer" (issue 2667, #2721). When the card leaves stadiums out it ends with a link to
+ * the page with everybody, with `total`, the number of stadiums on it.
  */
 export function StadiumsCard({
   known,

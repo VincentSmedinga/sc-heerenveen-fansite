@@ -785,6 +785,8 @@ describe('ClubScoreCountsCard', () => {
         .getAllByRole('columnheader')
         .map((header) => header.textContent),
     ).toEqual(['Winst', 'keer'])
+    // Only the outcome shows: the counts say what they are (#2721).
+    expect(within(table).getByText('keer').classList.contains('hf-visually-hidden')).toBe(true)
     expect(screen.getByRole('table', { name: 'Gelijk, 1 keer' })).toBeTruthy()
     expect(screen.getByRole('table', { name: 'Verlies, 1 keer' })).toBeTruthy()
   })

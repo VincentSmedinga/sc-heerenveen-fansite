@@ -124,9 +124,9 @@ const shortSeason = (season: string) => season.slice(2)
 const shownSeasons = 5
 
 const figureColumns = [
-  { ...tableColumns.won, more: true },
-  { ...tableColumns.drawn, more: true },
-  { ...tableColumns.lost, more: true },
+  { ...tableColumns.won, more: 'narrower' },
+  { ...tableColumns.drawn, more: 'narrower' },
+  { ...tableColumns.lost, more: 'narrower' },
   tableColumns.goals,
 ] as const
 const columns = ['Seizoen', 'Plek', ...figureColumns] as const

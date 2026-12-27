@@ -10,3 +10,4 @@
 - **Alternatief:** de regel laten staan en alleen die ene tabel aanpassen.
 - **Later:** sinds 1 december 2026 gelden `anywhere` en de automatische koppeltekens niet in een `DataTable.More` met alle kolommen, geopend of zonder JavaScript; zie _Een naam in een tabel breekt alleen tussen woorden, en de tabel schuift_ (#1813).
   Voor elke andere tabel blijft de regel gelden.
+- **Later:** sinds 27 december 2026 breekt een dichte `DataTable.More` alleen nog midden in een woord als ze een kolom kan verbergen; zie _Alleen een tabel met een verborgen kolom breekt een naam midden in een woord_.

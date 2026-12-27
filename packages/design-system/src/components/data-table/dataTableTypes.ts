@@ -287,7 +287,7 @@ export type DataTableTextColumn = {
    * Unlike `fold`, its text is then not shown until the visitor presses the button. It needs a
    * `MoreColumns` round the table, and not the first column, which holds the row headers.
    */
-  more?: boolean
+  more?: MoreColumn
   /** The header of the column, as plain text. It must be unique. */
   name: string
   /**

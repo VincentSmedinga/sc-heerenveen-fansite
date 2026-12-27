@@ -1600,8 +1600,8 @@ await withEmptyDatabase((database) =>
         '2 onze-plek-per-seizoen',
         '2 seizoenen-in-cijfers',
         '2 per-competitie',
-        '2 resultaten-per-hoofdtrainer',
         '2 eredivisie-sinds-1990-91',
+        '2 resultaten-per-hoofdtrainer',
       ],
     )
     // The card of the finished seasons added up (#2062): the two seasons before the last one,

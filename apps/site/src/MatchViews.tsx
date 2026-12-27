@@ -1446,7 +1446,9 @@ export function ScoreCountsBody({
           return (
             <DataTable
               caption={`${heading}, ${formatNumber(total)} keer`}
-              columns={[heading, 'keer']}
+              // The counts, such as "2×", say what they are, so their header is only for a
+              // screen reader (#2721).
+              columns={[heading, { hidden: true, name: 'keer' }]}
               key={outcome}
               others={
                 tied === undefined

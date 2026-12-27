@@ -373,7 +373,7 @@ export const textColumnClass = (column: DataTableTextColumn) =>
     column.fold === true && 'hf-data-table-fold-column',
     numberClass(column),
     column.mark === true && 'hf-data-table-mark-column',
-    column.more === true && 'hf-more-column',
+    moreColumnClass(column.more),
     column.quiet === true && 'hf-data-table-quiet-head',
   )
 
@@ -452,7 +452,7 @@ export const TextTableRows = ({
               <td
                 className={classNames(
                   column.fold === true && 'hf-data-table-fold-column',
-                  column.more === true && 'hf-more-column',
+                  moreColumnClass(column.more),
                 )}
                 key={column.name}
               />
@@ -493,7 +493,7 @@ export const TextTableRows = ({
                 columns[index + 1]?.fold === true && 'hf-data-table-fold-column',
                 numberClass(columns[index + 1]),
                 columns[index + 1]?.mark === true && 'hf-data-table-mark-column',
-                columns[index + 1]?.more === true && 'hf-more-column',
+                moreColumnClass(columns[index + 1]?.more),
               )}
               key={index}
             >

@@ -214,4 +214,20 @@ describe('the colours of the parts', () => {
     expect(fallback('appearance-sent-off')).toBe(scale('red-600'))
     expect(fallback('text-on-part')).toBe(scale('white'))
   })
+
+  it('gives the grey part its share of the whole, for a line of its own (#2721)', () => {
+    const { container } = render(
+      <SplitBar
+        numbers
+        parts={[
+          { count: 80, tone: 'whole' },
+          { count: 20, tone: 'theirs' },
+        ]}
+      />,
+    )
+    const [whole, bench] = container.querySelectorAll<HTMLElement>('.hf-split-bar-part')
+
+    expect(bench!.style.getPropertyValue('--hf-split-bar-share')).toBe('0.2')
+    expect(whole!.style.getPropertyValue('--hf-split-bar-share')).toBe('')
+  })
 })

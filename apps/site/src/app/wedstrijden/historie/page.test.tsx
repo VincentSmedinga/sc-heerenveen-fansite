@@ -164,7 +164,7 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/historie', () => {
-  it('has the theme as its only h1, then the chart, the seasons, Per competitie, the head coaches and the standings as h2', async () => {
+  it('has the theme as its only h1, then the chart, the seasons, Per competitie, the standings and the head coaches as h2', async () => {
     const html = await render()
 
     expect(headingsOf(html)).toEqual([
@@ -172,8 +172,8 @@ describe('the page /wedstrijden/historie', () => {
       '2 onze-plek-per-seizoen',
       '2 seizoenen-in-cijfers',
       '2 per-competitie',
-      '2 resultaten-per-hoofdtrainer',
       '2 eredivisie-sinds-1990-91',
+      '2 resultaten-per-hoofdtrainer',
     ])
     expect(html).toContain('<h1 class="hf-heading-1">Historie</h1>')
     expect(html).not.toContain('Op deze pagina')
@@ -185,8 +185,8 @@ describe('the page /wedstrijden/historie', () => {
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
     expect(sections.map(([, label]) => label)).toEqual([
-      'De seizoenen en de competities',
-      'De hoofdtrainers en de Eredivisie sinds 1990/91',
+      'De seizoenen, de competities en de Eredivisie sinds 1990/91',
+      'De hoofdtrainers',
     ])
     // The chart comes before both columns, in a cell of its own over the width of the page.
     expect(html.indexOf('id="onze-plek-per-seizoen"')).toBeLessThan(sections[0]!.index)
@@ -194,13 +194,12 @@ describe('the page /wedstrijden/historie', () => {
       '--hf-page-areas-wide:&quot;head toolbar&quot; &quot;figures figures&quot; &quot;full full&quot; &quot;main side&quot;',
     )
     expect(html).toContain('--hf-page-columns:var(--hf-page-columns-equal)')
-    // The first column has Seizoenen in cijfers, then Per competitie under it.
+    // The first column has Seizoenen in cijfers, then the two other cards.
     expect(html.indexOf('id="seizoenen-in-cijfers"')).toBeLessThan(html.indexOf('id="per-competitie"'))
     expect(html.indexOf('id="per-competitie"')).toBeLessThan(sections[1]!.index)
     expect(html.indexOf('id="resultaten-per-hoofdtrainer"')).toBeGreaterThan(sections[1]!.index)
-    expect(html.indexOf('id="eredivisie-sinds-1990-91"')).toBeGreaterThan(
-      html.indexOf('id="resultaten-per-hoofdtrainer"'),
-    )
+    expect(html.indexOf('id="eredivisie-sinds-1990-91"')).toBeGreaterThan(html.indexOf('id="per-competitie"'))
+    expect(html.indexOf('id="eredivisie-sinds-1990-91"')).toBeLessThan(sections[1]!.index)
   })
 
   it('has Per competitie with a row for each kind of competition of the choice, each linked to the search', async () => {
@@ -349,11 +348,11 @@ describe('the page /wedstrijden/historie', () => {
     }
   })
 
-  it('has the card of the added-up standings after the head coaches', async () => {
+  it('has the card of the added-up standings before the head coaches', async () => {
     const html = await render()
     const card = cardOf(html, 'eredivisie-sinds-1990-91')
 
-    expect(html.indexOf('id="resultaten-per-hoofdtrainer"')).toBeLessThan(html.indexOf('id="eredivisie-sinds-1990-91"'))
+    expect(html.indexOf('id="eredivisie-sinds-1990-91"')).toBeLessThan(html.indexOf('id="resultaten-per-hoofdtrainer"'))
     // The cards that moved to Records are gone.
     for (const id of ['records', 'mijlpalen', 'zegereeksen', 'reeksen']) {
       expect(html, id).not.toContain(`id="${id}"`)
@@ -509,8 +508,8 @@ describe('the page /wedstrijden/historie', () => {
 
     expect(html).not.toContain('resultaten-per-hoofdtrainer')
     expect(html).not.toContain('De hoofdtrainers')
-    // The second column then has the card of the standings alone.
-    expect(html).toContain('aria-label="De Eredivisie sinds 1990/91"')
+    // The card of the standings stays in the first column.
+    expect(html).toContain('id="eredivisie-sinds-1990-91"')
     expect(html).toContain('id="seizoenen-in-cijfers"')
     expect(error).toHaveBeenCalledWith('Could not read the results per head coach for /wedstrijden/historie: down')
   })

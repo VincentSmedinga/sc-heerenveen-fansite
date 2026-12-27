@@ -37,6 +37,14 @@ describe('Logo', () => {
     expect(screen.getByRole('link', { name: 'sc Heerenveen Fansite' }).getAttribute('href')).toBe('/')
   })
 
+  it('gives the shield a size of its own, so it is not as wide as the page without the style sheet', () => {
+    const { container } = render(<Logo />)
+    const mark = container.querySelector('svg.hf-logo-mark')
+
+    expect(mark?.getAttribute('width')).toBe('48')
+    expect(mark?.getAttribute('height')).toBe('48')
+  })
+
   it('gives the shield and its clipping path ids that no other logo on the page has', () => {
     const { container } = render(
       <>

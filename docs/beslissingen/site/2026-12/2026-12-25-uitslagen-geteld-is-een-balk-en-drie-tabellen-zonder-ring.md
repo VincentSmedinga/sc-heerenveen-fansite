@@ -12,3 +12,4 @@
   - **Schermlezer:** de balken en legenda's zijn verborgen; hij hoort de zin.
 - **Waarom:** de vorm past bij elk aantal uitslagen; over alle seizoenen had de ring tientallen plakken.
 - **Alternatieven:** de ring met een plak per uitslag; de ring met drie plakken.
+- **Later:** sinds 27 december 2026 is de kop "keer" niet meer zichtbaar; zie _Uitslagen geteld toont geen kop "keer"_.
