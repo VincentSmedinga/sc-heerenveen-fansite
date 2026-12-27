@@ -29,11 +29,13 @@ export function missingResultsOf(
     const tally = leagueTallies.get(season)
     const unknown = row.played - (tally === undefined ? 0 : tally.won + tally.drawn + tally.lost)
 
-    return unknown > 0
-      ? [`Van ${unknown} van de ${row.played} competitiewedstrijden van ${season} kennen we de uitslag niet.`]
-      : []
+    return unknown > 0 ? [missingResultsSentence(season, unknown, row.played)] : []
   })
 }
+
+/** The sentence of a season whose league table counts `unknown` matches we don't have. */
+export const missingResultsSentence = (season: string, unknown: number, played: number) =>
+  `Van ${unknown} van de ${played} competitiewedstrijden van ${season} kennen we de uitslag niet.`
 
 export const noLeagueGaps: LeagueGaps = { seasons: [], sentences: [] }
 

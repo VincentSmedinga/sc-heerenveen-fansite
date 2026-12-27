@@ -140,6 +140,46 @@ describe('seasonBarsOf', () => {
     expect(seasonBarsOf(one, 'doelman')?.rows).toHaveLength(1)
   })
 
+  describe('the matches of a defender against the season of the club (#2784)', () => {
+    const club = { absent: 0, played: 36, reported: 28, season: '2003/04', toPlay: 0 }
+    const rowsOf = (extra: Partial<PlayerSeason>) =>
+      seasonBarsOf([season('2003/04', { played: 3, ...extra })], 'verdediger')?.rows
+
+    it('has all the matches the club played behind his, and apart those without a line-up', () => {
+      expect(rowsOf({ club: { ...club, absent: 25 } })).toStrictEqual([
+        { matches: 36, noLineUp: 8, reported: 28, season: '2003/04', toPlay: 0, value: 3 },
+      ])
+    })
+
+    it('does not count a match of his from the table of Wikipedia as one without a line-up', () => {
+      const [row] = rowsOf({ club: { ...club, absent: 20, reported: 20 }, played: 10, source: 'wikipedia' }) ?? []
+
+      expect(row?.noLineUp).toBe(6)
+    })
+
+    it('has the matches still to play of the season that is going on', () => {
+      const [row] = rowsOf({ club: { ...club, played: 19, reported: 19, toPlay: 18 }, played: 19 }) ?? []
+
+      expect(row).toMatchObject({ matches: 19, noLineUp: 0, toPlay: 18, value: 19 })
+    })
+
+    it('has no matches behind a season of which we miss league matches', () => {
+      const missingLeague = { played: 38, unknown: 34 }
+
+      expect(rowsOf({ club: { ...club, missingLeague } })).toStrictEqual([
+        { missingLeague, season: '2003/04', value: 3 },
+      ])
+    })
+
+    it('leaves the goals and the clean sheets as they were', () => {
+      const clubbed = [season('2003/04', { cleanSheets: 2, club, goals: 2, played: 3 })]
+
+      for (const line of ['doelman', 'aanvaller'] as const) {
+        expect(seasonBarsOf(clubbed, line)?.rows).toStrictEqual([{ matches: 3, season: '2003/04', value: 2 }])
+      }
+    })
+  })
+
   it('has no card without a single season with a figure', () => {
     const none = [season('2003/04', { cleanSheets: undefined, played: undefined })]
 

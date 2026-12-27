@@ -1,7 +1,7 @@
 import { type ComponentPropsWithoutRef, Fragment, type ReactNode } from 'react'
 
 import { formatNumber } from '../../number'
-import { Bar, rankingSharesOf } from '../bar/Bar'
+import { Bar, rankingSharesOf, sharesOf } from '../bar/Bar'
 import { classNames } from '../classNames'
 import { Dot } from '../dot-line/DotLine'
 import { List } from '../list/List'
@@ -167,6 +167,12 @@ export type TopScorersTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'childr
    * `secondFigure`. A table without it is as it was.
    */
   thirdFigure?: TableColumn | undefined
+  /**
+   * The figure that a full bar stands for, such as the most minutes anybody could have played,
+   * so a bar is as long as the share of that. Without it the top scorer fills the bar. Whether
+   * there are bars at all follows from the figures of the rows, not from this.
+   */
+  whole?: number | undefined
 }
 
 export type TopScorersTableRow = {
@@ -344,16 +350,16 @@ export const TopScorersTable = ({
   showPlaces = true,
   showYears = false,
   thirdFigure,
+  whole,
   ...props
 }: TopScorersTableProps) => {
   const rows = showMinutesPerGoal || showYears ? onePlayerPerRow(placedRows) : placedRows
-  const shares =
+  const figuresOfRows = rows.map((row) => row.goals)
+  const ranked =
     secondFigure !== undefined || thirdFigure !== undefined || shownRows === 1
       ? null
-      : rankingSharesOf(
-          rows.map((row) => row.goals),
-          scaleTo,
-        )
+      : rankingSharesOf(figuresOfRows, scaleTo)
+  const shares = ranked === null || whole === undefined ? ranked : sharesOf([whole, ...figuresOfRows])!.slice(1)
   const shared = sharedPlaces(rows.map((row) => row.position))
   const figures = [
     figure,

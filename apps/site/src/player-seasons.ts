@@ -1,5 +1,5 @@
 import type { Database } from '@fansite/db/client'
-import type { Competition } from '@fansite/db/schema'
+import type { Competition, MatchStatus } from '@fansite/db/schema'
 import type { MatchReport } from '@fansite/shared/match-report'
 
 import { countsForPlayers } from '@fansite/db/counted-reports'
@@ -15,7 +15,9 @@ import {
   persons,
   players,
   playerSeasonStats,
+  standings,
 } from '@fansite/db/schema'
+import { seasonOf } from '@fansite/db/season'
 import { nameInFront, shownAppearanceName } from '@fansite/db/shown-name'
 import { tookPart } from '@fansite/db/took-part'
 import { cardsCounted, minutesPlayed } from '@fansite/shared/match-report'
@@ -83,12 +85,31 @@ export type ClubMatch = {
 }
 
 /**
+ * The matches of the club in a season, in all competitions, for the track of the card
+ * Wedstrijden per seizoen (#2784). A cancelled match is in none of the numbers.
+ */
+export type ClubSeason = {
+  /**
+   * What the league table counts above what we have of the league, so we don't know all the
+   * matches of the season, or nothing. The season that is going on has no such gap.
+   */
+  missingLeague?: { played: number; unknown: number }
+  /** The matches that have been played, also those whose result we don't know. */
+  played: number
+  season: string
+  /** The matches still on the programme: scheduled or postponed. */
+  toPlay: number
+}
+
+/**
  * The matches he was on the pitch in, each counted once, in this order (#1880): he came on
  * (`cameOn`, also when he was substituted later), he got a red or a yellow-red card
  * (`sentOff`), he started and went off for another (`substituted`), or he started and played
  * the whole match (`whole`, the matches of `cleanSheets`). Together they are `played`.
  */
 export type PlayedHow = { cameOn: number; sentOff: number; substituted: number; whole: number }
+
+const ourClub = 'sc Heerenveen'
 
 /** The first season of which the reports name who of ours stayed on the bench. */
 export const benchKnownFrom = '2020/21'
@@ -116,6 +137,12 @@ export type PlayerSeason = {
   cardsPartly?: true
   /** The matches in which the goalkeeper kept a clean sheet, played from start to end. */
   cleanSheets: number | undefined
+  /**
+   * The matches of the club that season (see `ClubSeason`), and of those how many have a
+   * report that counts and in how many of those he was not on the pitch (`absent`). Only over
+   * all competitions.
+   */
+  club?: (ClubSeason & { absent: number; reported: number }) | undefined
   /** The goals he conceded in the matches in which he played from start to end. */
   conceded: number | undefined
   /** His goals for us in the season, the first first, with the match and the minute. */
@@ -181,6 +208,8 @@ export type PlayerSeasonFacts = {
    * card Basis of bank (#2008). A test that doesn't need them leaves them out.
    */
   clubMatches?: readonly ClubMatch[]
+  /** The matches of the club in the seasons he has a row in (see `ClubSeason`). */
+  clubSeasons?: readonly ClubSeason[]
   /** Whether any of his appearances in a report comes from a report of TheStatsAPI. */
   fromStatsApi?: boolean
   /** His goals for us, without own goals: each goal once, whichever way it belongs to him. */
@@ -456,6 +485,7 @@ export function playerSeasonsOf(allFacts: PlayerSeasonFacts, only?: readonly Com
           ? sum(lineups, (appearance) => !appearance.starter && !appearance.cameOn)
           : undefined,
       cleanSheets: fromLineups ? sum(wholeMatches, (appearance) => appearance.goalsAgainst === 0) : undefined,
+      club: only === undefined ? clubSeasonOf(facts, season, reportedMatches, onPitch.length) : undefined,
       conceded: fromLineups
         ? wholeMatches.reduce((total, appearance) => total + appearance.goalsAgainst, 0)
         : undefined,
@@ -520,6 +550,7 @@ export async function readPlayerSeasonFacts(
       appearances: [],
       assists: [],
       clubMatches: [],
+      clubSeasons: [],
       goals: [],
       matchCounts: [],
       minutes: [],
@@ -575,6 +606,8 @@ export async function readPlayerSeasonFacts(
     gaps,
     teamGoals,
     unreported,
+    fixtures,
+    leagueTables,
   ] = await Promise.all([
     db
       .select({
@@ -735,6 +768,15 @@ export async function readPlayerSeasonFacts(
         ),
       )
       .orderBy(asc(matchUnreportedCards.id)),
+    // Every match of the club in his seasons that was or is to be played.
+    db
+      .select({ competition: matches.competition, season: matches.season, status: matches.status })
+      .from(matches)
+      .where(and(inArray(matches.season, seasons), ne(matches.status, 'cancelled'))),
+    db
+      .select({ played: standings.played, season: standings.season })
+      .from(standings)
+      .where(and(inArray(standings.season, seasons), eq(standings.club, ourClub))),
   ])
   const cardsOf = (id: number) => cards.filter((card) => card.appearanceId === id).map((card) => card.kind)
   const wentOff = new Set(substitutions.map((row) => row.outId))
@@ -813,6 +855,7 @@ export async function readPlayerSeasonFacts(
       stoppage: assist.stoppage,
     })),
     clubMatches,
+    clubSeasons: clubSeasonsOf(seasons, fixtures, leagueTables, seasonOf(new Date())),
     fromStatsApi: hasStatsApiReport(appearances.map((appearance) => appearance.source)),
     goals: goals.map((goal) => ({
       competition: goal.competition,
@@ -856,6 +899,46 @@ export async function readPlayerSeasonFacts(
           })),
         }),
   }
+}
+
+/** The matches of the club in a season of his, with what the line-ups say about him. */
+function clubSeasonOf(
+  { clubSeasons }: PlayerSeasonFacts,
+  season: string,
+  reported: number,
+  onPitch: number,
+): PlayerSeason['club'] {
+  const club = clubSeasons?.find((row) => row.season === season)
+
+  return club === undefined ? undefined : { ...club, absent: Math.max(0, reported - onPitch), reported }
+}
+
+/**
+ * The matches of the club per season, from all its matches that are not cancelled and the rows
+ * of the league table. The table counts the league matches that were played, so where it counts
+ * more than we have, we don't know every match of the season.
+ */
+function clubSeasonsOf(
+  seasons: readonly string[],
+  fixtures: readonly { competition: Competition; season: string; status: MatchStatus }[],
+  tables: readonly { played: number; season: string }[],
+  current: string,
+): ClubSeason[] {
+  return seasons.map((season) => {
+    const inSeason = fixtures.filter((match) => match.season === season)
+    const played = inSeason.filter(({ status }) => status === 'played' || status === 'result_unknown')
+    const league = played.filter(({ competition }) => countsFor(competition, 'league')).length
+    const counted = tables.find((row) => row.season === season)?.played ?? 0
+
+    return {
+      ...(season !== current && counted > league
+        ? { missingLeague: { played: counted, unknown: counted - league } }
+        : {}),
+      played: played.length,
+      season,
+      toPlay: inSeason.filter(({ status }) => status === 'scheduled' || status === 'postponed').length,
+    }
+  })
 }
 
 /**

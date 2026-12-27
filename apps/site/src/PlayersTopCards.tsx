@@ -148,6 +148,7 @@ export function ReportShortCard({
       linkText={allPlayersCardLinks.minutes.text}
       note={maxMinutesSentence(figures)}
       places={withPlayingTimeShares(rows, figures.maxMinutes)}
+      whole={figures.maxMinutes}
     />
   )
 }
@@ -195,6 +196,7 @@ function RankedCard({
   linkText,
   note,
   places,
+  whole,
 }: {
   heading: string
   href: string
@@ -203,13 +205,15 @@ function RankedCard({
   /** A line under the list that says what the numbers are measured against. */
   note?: string
   places: readonly TopScorersTableRow[]
+  /** The number a full bar stands for, such as all the minutes (#2784). */
+  whole?: number
 }) {
   return (
     <Card aria-labelledby={id} surface="soft">
       <Heading id={id} level={2}>
         {heading}
       </Heading>
-      <BarList aria-label={heading} ranking rows={barRowsOf(firstPlaces(places))} wide />
+      <BarList aria-label={heading} ranking rows={barRowsOf(firstPlaces(places))} whole={whole} wide />
       {note === undefined ? null : <Text appearance="meta">{note}</Text>}
       <CardLink href={href}>{linkText}</CardLink>
     </Card>

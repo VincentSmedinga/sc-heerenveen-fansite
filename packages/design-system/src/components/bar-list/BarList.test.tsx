@@ -265,3 +265,70 @@ describe('BarList with a number we do not know', () => {
     ).toBe('30')
   })
 })
+
+describe('BarList with a track that has parts', () => {
+  const season = (value: number, count: number, noLineUp: number, toPlay: number) => ({
+    label: `${value}/${count}/${toPlay}`,
+    total: { count, noLineUp, spoken: `${value} van ${count}`, toPlay },
+    value,
+  })
+  const parts = (row: Element) =>
+    [...row.querySelectorAll<HTMLElement>('.hf-bar-list-segments > span')].map((part) => [
+      part.className,
+      part.style.flexGrow,
+    ])
+  const rows = (container: HTMLElement) => [...container.querySelectorAll('.hf-bar-list-row')]
+
+  it('shows the matches without a line-up and those to come apart from the grey, each as long as its count', () => {
+    const { container } = render(<BarList rows={[season(3, 36, 8, 0), season(19, 19, 0, 18)]} />)
+    const [first, second] = rows(container)
+
+    expect(parts(first!)).toEqual([
+      ['hf-bar-list-known', '28'],
+      ['hf-bar-list-unknown', '8'],
+    ])
+    expect(parts(second!)).toEqual([
+      ['hf-bar-list-known', '19'],
+      ['hf-bar-list-to-play', '18'],
+    ])
+  })
+
+  it('makes the track as long as what was played and what is to come, on one scale', () => {
+    const { container } = render(<BarList rows={[season(20, 40, 0, 0), season(19, 19, 0, 18)]} />)
+    const [first, second] = rows(container).map((row) =>
+      row.querySelector<HTMLElement>('.hf-bar-list-whole')?.style.getPropertyValue('--hf-bar-list-whole'),
+    )
+
+    expect([first, second]).toEqual(['100', '92.5'])
+    // The number behind the bar is what was played, not the length of the track.
+    expect(container.querySelectorAll('.hf-bar-list-total')[1]?.textContent).toBe('/\u00a019')
+  })
+
+  it('never lets the matches without a line-up cover one he played', () => {
+    const { container } = render(<BarList rows={[season(5, 6, 3, 0)]} />)
+
+    expect(parts(rows(container)[0]!)).toEqual([
+      ['hf-bar-list-known', '5'],
+      ['hf-bar-list-unknown', '1'],
+    ])
+  })
+
+  it('leaves a track without these numbers as one', () => {
+    const { container } = render(<BarList rows={[{ label: 'x', total: { count: 4, spoken: '1 van 4' }, value: 1 }]} />)
+
+    expect(container.querySelector('.hf-bar-list-segments')).toBeNull()
+    expect(container.querySelector('.hf-bar-list-whole')?.childElementCount).toBe(0)
+  })
+
+  it('has a key with the parts it is given, hidden from a screen reader, and none without a part', () => {
+    const { container, rerender } = render(<BarList.Legend parts={[{ label: 'Nog te spelen', part: 'to-play' }]} />)
+    const legend = container.querySelector('.hf-bar-list-legend')
+
+    expect(legend?.getAttribute('aria-hidden')).toBe('true')
+    expect(legend?.textContent).toBe('Nog te spelen')
+    expect(legend?.querySelector('.hf-bar-list-swatch.hf-bar-list-to-play')).not.toBeNull()
+
+    rerender(<BarList.Legend parts={[]} />)
+    expect(container.querySelector('.hf-bar-list-legend')).toBeNull()
+  })
+})

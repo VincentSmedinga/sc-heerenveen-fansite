@@ -17,10 +17,19 @@ import {
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
-import type { GoalQuarters, HowHePlayed, HowPerMatch, PlayerRecord, SeasonBars, SeasonBarsKind } from './player-charts'
+import type {
+  GoalQuarters,
+  HowHePlayed,
+  HowPerMatch,
+  PlayerRecord,
+  SeasonBars,
+  SeasonBarsKind,
+  SeasonBarsRow,
+} from './player-charts'
 import type { SubjectSeasonLink } from './season-subject'
 
 import { counted, DataLine, missingData, whateverChosen } from './DataLine'
+import { missingResultsSentence } from './league-gaps'
 import { quarters } from './player-charts'
 import { benchKnownFrom } from './player-seasons'
 import { quarterHalves } from './quarter-halves'
@@ -261,7 +270,9 @@ const totalWords: Record<SeasonBarsKind, string> = {
  * The card with a bar per season (#1085): the oldest season on top, the number beside the bar,
  * and the season as a link to its page about what the bars count (#2649). The heading says what
  * that is. A season with matches behind its number has a track as long as those matches
- * (#2740). The bars are decoration; the numbers are the text of the list.
+ * (#2740). For his matches that is the season of the club (#2784), with the matches without a
+ * line-up and those still to play apart, a key for those two and the sentence about what we
+ * don't know. The bars are decoration; the numbers are the text of the list.
  */
 export function PlayerSeasonBarsCard({
   bars,
@@ -273,13 +284,22 @@ export function PlayerSeasonBarsCard({
   hasChoice?: boolean
   seasonLink: SubjectSeasonLink
 }) {
+  // The rows with a track of the season of the club, which the line about line-ups counts.
+  const clubRows = bars.rows.filter(({ noLineUp }) => noLineUp !== undefined)
+  const sum = (figure: 'matches' | 'noLineUp' | 'reported' | 'toPlay') =>
+    clubRows.reduce((total, row) => total + (row[figure] ?? 0), 0)
+  const legend = [
+    ...(sum('noLineUp') > 0 ? [{ label: 'Geen opstelling', part: 'no-line-up' } as const] : []),
+    ...(sum('toPlay') > 0 ? [{ label: 'Nog te spelen', part: 'to-play' } as const] : []),
+  ]
+
   return (
     <Card aria-labelledby={ids.seasons} surface="soft">
       <Heading id={ids.seasons} level={2}>
         {bars.title}
       </Heading>
       <BarList
-        rows={bars.rows.map(({ matches, season, value }) => {
+        rows={bars.rows.map(({ matches, noLineUp, season, toPlay, value }) => {
           const href = seasonLink.href(season)
           const label =
             href === undefined ? (
@@ -297,17 +317,53 @@ export function PlayerSeasonBarsCard({
                 label,
                 ...(matches === undefined
                   ? {}
-                  : { total: { count: matches, spoken: spokenTotal(bars.kind, value, matches) } }),
+                  : {
+                      total: {
+                        count: matches,
+                        spoken:
+                          bars.kind === 'played'
+                            ? spokenSeason({ matches, noLineUp, toPlay, value })
+                            : spokenTotal(bars.kind, value, matches),
+                        ...(noLineUp === undefined ? {} : { noLineUp, toPlay }),
+                      },
+                    }),
                 value,
               }
         })}
       />
+      <BarList.Legend parts={legend} />
       {bars.rows.some(({ matches }) => matches !== undefined) ? (
         <Text appearance="meta">{`${totalWords[bars.kind]} / gespeelde wedstrijden`}</Text>
       ) : null}
-      <DataLine limits={hasChoice ? whateverChosen('alle competities') : []} />
+      <DataLine
+        limits={hasChoice ? whateverChosen('alle competities') : []}
+        missing={[
+          missingData(sum('reported'), sum('matches'), 'de opstelling'),
+          ...bars.rows.map(
+            ({ missingLeague, season }) =>
+              missingLeague && missingResultsSentence(season, missingLeague.unknown, missingLeague.played),
+          ),
+        ]}
+      />
     </Card>
   )
+}
+
+/**
+ * What a screen reader reads for "3 / 36" of his matches: "3 wedstrijden gespeeld van 36, van
+ * 8 geen opstelling", and with matches still to come ", nog 18 te spelen".
+ */
+function spokenSeason({
+  matches,
+  noLineUp = 0,
+  toPlay = 0,
+  value,
+}: Pick<SeasonBarsRow, 'noLineUp' | 'toPlay'> & { matches: number; value: number }) {
+  return [
+    `${formatNumber(value)} ${value === 1 ? 'wedstrijd' : 'wedstrijden'} gespeeld van ${formatNumber(matches)}`,
+    ...(noLineUp > 0 ? [`van ${formatNumber(noLineUp)} geen opstelling`] : []),
+    ...(toPlay > 0 ? [`nog ${formatNumber(toPlay)} te spelen`] : []),
+  ].join(', ')
 }
 
 /** What a screen reader reads for "16 / 38": "16 doelpunten in 38 wedstrijden". */
