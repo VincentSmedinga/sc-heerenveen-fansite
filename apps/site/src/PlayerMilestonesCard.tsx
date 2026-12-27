@@ -46,7 +46,7 @@ export function PlayerMilestonesCard({
 /** The match, and then the day: "Vitesse uit 3–0 · 22 aug 1998". */
 function MatchValue({ href, match }: { href: string | undefined; match: CareerMatch }) {
   return (
-    <MatchThenDay day={shortDayText(match.matchDate)}>
+    <MatchThenDay date={match.matchDate} day={shortDayText(match.matchDate)}>
       <ShortMatch {...shortMatchProps(match)} href={href} />
     </MatchThenDay>
   )

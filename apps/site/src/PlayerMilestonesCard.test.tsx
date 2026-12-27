@@ -42,7 +42,7 @@ describe('the card Mijlpalen', () => {
     )
     // The day follows the match, after a dot that stays with it, and doesn't break (#2722).
     expect(html).toMatch(/<\/span>\u00a0<span[^>]*aria-hidden="true"[^>]*>·<\/span>/u)
-    expect(html).toMatch(/,<\/span> 22\u00a0aug\u00a01998<\/dd>/u)
+    expect(html).toMatch(/,<\/span> <time [^>]*style="white-space:nowrap">22 aug 1998<\/time><\/dd>/u)
     expect(html).toContain('<dd>Nooit in de basis</dd>')
     expect(html.indexOf('</dl>')).toBeLessThan(html.indexOf('Zijn laatste wedstrijd weten we niet'))
   })

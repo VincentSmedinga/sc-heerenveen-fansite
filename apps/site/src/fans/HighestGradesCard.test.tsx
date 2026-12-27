@@ -56,7 +56,8 @@ describe('the card "Hoogste cijfers"', () => {
     expect(words(link ?? '')).toContain('0–1')
     expect(words(link ?? '')).toContain('25 nov 2004')
     // The day is seen after the match, in one piece (#2722).
-    expect(words(html).indexOf('25\u00a0nov\u00a02004')).toBeGreaterThan(words(html).indexOf('0–1'))
+    expect(html).toContain('<time dateTime="2004-11-25" style="white-space:nowrap">25 nov 2004</time>')
+    expect(html.indexOf('<time')).toBeGreaterThan(html.indexOf('0–1'))
   })
 
   it('shows the match without a link when it has no page', () => {

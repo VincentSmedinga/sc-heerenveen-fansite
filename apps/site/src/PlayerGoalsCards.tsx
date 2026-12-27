@@ -229,7 +229,7 @@ function multipleGoalsLine({ goals, id, match, scorer }: MultipleGoals, reportHr
   return (
     <FigureList.Item
       detail={
-        <MatchThenDay day={formatShortDay(match.date)}>
+        <MatchThenDay date={match.date} day={formatShortDay(match.date)}>
           <ShortMatch
             extraTime={match.extraTime}
             goalsAgainst={match.goalsAgainst}

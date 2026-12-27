@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { Text } from '@fansite/design-system'
+import { Text, Time } from '@fansite/design-system'
 
 /**
  * A match with its day after it, on one line with a middle dot between them: "Ajax thuis 2–0 ·
@@ -8,7 +8,7 @@ import { Text } from '@fansite/design-system'
  * that doesn't fit goes to the next line as a whole, and the dot stays behind the match, so no
  * line starts with it. A screen reader hears a comma and no dot.
  */
-export const MatchThenDay = ({ children, day }: { children: ReactNode; day: string }) => (
+export const MatchThenDay = ({ children, date, day }: { children: ReactNode; date: string; day: string }) => (
   <>
     {children}
     {'\u00a0'}
@@ -18,6 +18,9 @@ export const MatchThenDay = ({ children, day }: { children: ReactNode; day: stri
     <Text as="span" className="hf-visually-hidden">
       ,
     </Text>{' '}
-    {day.replaceAll(' ', '\u00a0')}
+    {/* Also in a table, whose cells break a word that doesn't fit, the day stays whole. */}
+    <Time dateTime={date} style={{ whiteSpace: 'nowrap' }}>
+      {day}
+    </Time>
   </>
 )

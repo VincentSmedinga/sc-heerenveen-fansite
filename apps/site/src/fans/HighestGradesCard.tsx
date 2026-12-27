@@ -60,7 +60,7 @@ function MatchLine({ row }: { row: HighestGradeRow }) {
   const known = row.goalsFor !== null && row.goalsAgainst !== null
 
   return (
-    <MatchThenDay day={day}>
+    <MatchThenDay date={row.matchDate} day={day}>
       {known ? (
         <ShortMatch {...shortMatchProps(row)} href={row.href} linkContext={row.href === undefined ? undefined : day} />
       ) : row.href === undefined ? (
