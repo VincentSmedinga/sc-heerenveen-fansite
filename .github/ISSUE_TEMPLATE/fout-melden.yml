@@ -1,6 +1,6 @@
 name: Een fout melden
 description: Iets op de site werkt niet, ziet er niet goed uit of is niet te gebruiken.
-labels: ['bug']
+type: Bug
 body:
   - type: markdown
     attributes:

@@ -1,5 +1,7 @@
 name: Een bron voorstellen
 description: Een website of podcast over sc Heerenveen die we op de site kunnen opnemen.
+type: Feature
+labels: ['gebied: importer']
 body:
   - type: markdown
     attributes:
