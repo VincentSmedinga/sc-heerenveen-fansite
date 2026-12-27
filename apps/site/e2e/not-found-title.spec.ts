@@ -71,6 +71,8 @@ const adminPaths = [
   '/beheer/artikelen/999999999/voorbeeld',
   '/beheer/berichten/mail/999999999',
   '/beheer/clubs/geen-club',
+  '/beheer/fantest/999999999',
+  '/beheer/fantest/999999999/voorbeeld',
   '/beheer/personen/999999999',
   '/beheer/scheidsrechters/999999999',
   '/beheer/spelers/999999999',
