@@ -221,18 +221,19 @@
   }
 
   /*
-   * A link is a pill 36px high (2.25rem, so it grows with the text size), and so a target well
+   * A link is 36px high (2.25rem, so it grows with the text size), and so a target well
    * over the 24px that WCAG asks for, but lower than the 44px of the menu: the bar is a second
    * row under it and may not take much room. It is the colour of links, without an underline.
    * Under the mouse (only where there is one, so nothing stays lit after a tap) it gets the
-   * darker colour and the underline. Pressed it gets a fill. The focus ring is the ordinary
-   * one. The change of colour takes the short motion duration (aanwijzen), the fill the quick
+   * darker colour and the underline. Pressed and with the focus of the keyboard it gets a fill
+   * with the corners of a card, and with the focus the ordinary ring around it. The browser's
+   * own flash on a tap is off. The change of colour takes the short motion duration (aanwijzen), the fill the quick
    * one (ingedrukt); the underline can't fade, so it appears.
    */
   .hf-page-shortcuts-link {
     align-items: center;
     block-size: 2.25rem;
-    border-radius: 999px;
+    border-radius: 0.5rem;
     box-sizing: border-box;
     color: var(--hf-colour-text-shortcuts-link);
     display: inline-flex;
@@ -248,6 +249,7 @@
       color var(--hf-motion-duration-short) var(--hf-motion-ease-change),
       background-color var(--hf-motion-duration-quick) var(--hf-motion-ease-change);
     white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
 
     @media (hover: hover) {
       &:hover {
@@ -257,8 +259,11 @@
       }
     }
 
-    &:active {
+    &:is(:active, :focus-visible) {
       background-color: var(--hf-colour-background-shortcuts-pressed);
+    }
+
+    &:active {
       color: var(--hf-colour-text-shortcuts-link-hover);
     }
 

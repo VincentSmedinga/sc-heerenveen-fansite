@@ -60,10 +60,15 @@ De streep onder de link naar de plek op de pagina waar de lezer is heeft de kleu
 De balk met subpagina's onder het menu (de geneste lijst van een `Navigation` voor de header) heeft een eigen vlak, `--hf-colour-background-submenu`: een tint van de header, een trede lichter.
 Er staat geen lijn tussen de header en de balk.
 De links hebben de kleur van de header, `--hf-colour-text-on-header`, en onder de muis `--hf-colour-text-submenu-link-hover`.
-Ingedrukt krijgen ze de vulling `--hf-colour-background-submenu-pressed`.
+Ingedrukt en met de focus van het toetsenbord krijgen ze de vulling `--hf-colour-background-submenu-pressed`.
 De focusrand en de streep onder de huidige pagina zijn die van de header, `--hf-colour-focus-on-header` en `--hf-colour-accent-on-header`.
 De tweede, lichtere balk onder een losse balk (`tone="light"`) staat op `--hf-colour-background-surface-strong`.
 Haar links hebben de kleur van gewone links, haar streep is `--hf-colour-accent-shortcuts` en haar focusrand de gewone.
+Haar vulling is `--hf-colour-background-submenu-light-pressed`.
+
+Elk niveau van de navigatie toont bij indrukken en met de focus van het toetsenbord dezelfde vulling: een rustige stap van ongeveer 1,3:1 tegen de balk.
+In het hoofdmenu is dat `--hf-colour-background-header-pressed`, in de footer `--hf-colour-background-footer-pressed`.
+De vulling vervangt de focusrand niet, en de link naar de huidige pagina krijgt er geen.
 
 De footer heeft een eigen vlak, `--hf-colour-background-footer`, zonder lijn erboven: het kleurverschil met de pagina is genoeg.
 Links in de footer hebben de kleur van gewone links, `--hf-colour-text-link` en onder de muis `--hf-colour-text-link-hover`; ze halen ook op dit vlak 4,5:1.

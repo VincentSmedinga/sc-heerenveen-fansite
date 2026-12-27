@@ -137,9 +137,9 @@ const currentRule = (link: string) =>
 describe('a link in shortcuts.css', () => {
   const link = rule('.hf-page-shortcuts-link')
 
-  it('is a pill 36 pixels high at the usual text size, and so over the 24 pixels WCAG asks for', () => {
+  it('is 36 pixels high at the usual text size with the corners of a card, over the 24 pixels WCAG asks for', () => {
     expect(link).toContain('block-size: 2.25rem;')
-    expect(link).toContain('border-radius: 999px;')
+    expect(link).toContain('border-radius: 0.5rem;')
     expect(link).toContain('white-space: nowrap;')
   })
 
@@ -149,9 +149,12 @@ describe('a link in shortcuts.css', () => {
     expect(link).not.toMatch(/}\s*&:hover/)
   })
 
-  it('gets a fill when pressed, and the colour of its roles', () => {
+  it('gets the same fill when pressed and with the focus, without the flash of the browser', () => {
     expect(link).toContain('color: var(--hf-colour-text-shortcuts-link);')
-    expect(link).toMatch(/&:active \{[^}]*background-color: var\(--hf-colour-background-shortcuts-pressed\);/)
+    expect(link).toMatch(
+      /&:is\(:active, :focus-visible\) \{[^}]*background-color: var\(--hf-colour-background-shortcuts-pressed\);/,
+    )
+    expect(link).toContain('-webkit-tap-highlight-color: transparent;')
   })
 
   it('changes colour and fill with the motion tokens, so reduced motion takes the change away', () => {
@@ -184,7 +187,7 @@ describe('a link in shortcuts.css', () => {
   })
 
   it('leaves the focus ring to the base styles', () => {
-    expect(css).not.toMatch(/outline|:focus/)
+    expect(css).not.toMatch(/outline/)
   })
 })
 

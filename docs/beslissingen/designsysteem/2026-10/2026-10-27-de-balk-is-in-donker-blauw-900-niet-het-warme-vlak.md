@@ -17,3 +17,5 @@
   Wat de link aanwijst, haalt de eis wel: de tekst op de vulling (8,49:1 in licht, 7,47:1 in donker) en de focusrand erop (3,2:1 in licht, 5,55:1 in donker).
 - **Alternatieven:** het warme vlak zoals het is, blauw-800 (A); dan lijkt de balk een verlengstuk van de header en is hij gelijk aan de warme kaart, maar hij valt minder op.
 - **Later:** zie _In donker zijn de vier vlakken van een kaart vier stappen van hetzelfde blauw_: het warme vlak is in donker nu blauw-700, lichter dan de header, en niet meer gelijk aan blauw-800; de balk blijft blauw-900.
+- **Later:** zie _Indrukken en focus delen één vorm in alle navigatie_ (27 december 2026): de vulling is nu zand-300 voor 75% over de balk in licht en blauw-50 voor 9% over blauw-900 in donker, en verschijnt ook met de focus.
+  De contrasten hierboven voor de ingedrukte vulling zijn daarmee anders: ze staan in de contrasttabellen van Tokens/Kleur.
