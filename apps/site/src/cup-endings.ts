@@ -21,7 +21,7 @@ type CupMatch = Pick<Scored, 'penaltiesAgainst' | 'penaltiesFor'> & {
 const labels = ['In 90 minuten', 'Na verlenging', 'Na strafschoppen'] as const
 
 /**
- * How our matches in the KNVB Beker ended, for the card Verlenging en strafschoppen of Beker
+ * How our matches in the KNVB Beker ended, for the card Beslissing of Beker
  * (#2020): a row for 90 minutes, for extra time and for a shoot-out, always in that order and
  * always all three, also with 0. Every played cup match with a score of every season counts,
  * the current season, the group stage of 1994/95 to 1997/98 and the Verliezersfinale of

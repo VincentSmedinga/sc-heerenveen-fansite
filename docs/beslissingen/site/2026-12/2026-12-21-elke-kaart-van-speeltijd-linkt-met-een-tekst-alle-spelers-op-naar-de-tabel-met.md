@@ -13,3 +13,4 @@
   De tekst noemt de kolom, omdat "alle cijfers" op tien kaarten niet zegt waarheen.
 - **Alternatieven:** één algemene link "Alle cijfers" op elke kaart (tien gelijke teksten, en de tabel opent niet op de kaart waar de fan vandaan komt); een anker en een script (werkt niet zonder JavaScript).
 - **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): vier kaarten staan nu op Doelpunten, en hun link naar de tabel met alle spelers gaat mee.
+- **Later:** zie _De kaarten heten Speeltijd per speler en Beslissing_.

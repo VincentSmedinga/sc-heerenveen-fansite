@@ -12,3 +12,4 @@
   Op Speeltijd staat al wie hoeveel speelt.
 - **Alternatieven:** het aandeel van de minuten (dan moet je aannemen dat een invaller dezelfde plek overneemt); een tweede naam vanaf 1 op de 4; alleen namen; een merk met het aantal verschillende spelers; een eigen pagina of een kaart onder Wedstrijden.
 - **Later:** zie _Speeltijd begint met Alle spelers, en Wie stond waar? heet Basisspelers per positie_ (21 december 2026): de kaart heet Basisspelers per positie en staat onder Alle spelers, en haar anker is `#basisspelers-per-positie`.
+- **Later:** zie _De kaarten heten Speeltijd per speler en Beslissing_.

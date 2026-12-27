@@ -32,7 +32,7 @@ export const allScoresPath = `${resultsPath}/alle/uitslagen`
 /** The same for the theme page Doelpunten. */
 export const goalsPath = '/wedstrijden/doelpunten'
 
-/** The same for the theme page Rondom: the crowds, the referees and the formations. */
+/** The same for the theme page Rondom: the crowds and the referees. */
 export const aroundPath = '/wedstrijden/rondom'
 
 /** The addresses of the list pages of the referees of all seasons, under Rondom. */
