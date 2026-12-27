@@ -18,3 +18,4 @@
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): een spel kan niet meer uit staan.
   Een wedstrijd zonder vier heeft nog steeds geen kaart.
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** zie _Een balk met een deel van een geheel is zo lang als het geheel_ in `designsysteem/` (27 december 2026, #2740): een volle balk op de kaart Fjouwer is 100% van de fans.

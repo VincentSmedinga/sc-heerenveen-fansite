@@ -9,3 +9,4 @@
   Naast het seizoen drukten de twee getallen het seizoen in drie stukken.
 - **Alternatieven:** het aantal in een eigen kolom met een kop; één lange tabel.
 - **Later:** zie _De tabellen per kwartier heten "Eerste helft" en "Tweede helft", en een seizoen zonder wedstrijd heeft geen balk_ (24 december 2026).
+- **Later:** zie _Een balk met een deel van een geheel is zo lang als het geheel_ in `designsysteem/` (27 december 2026, #2740): het spoor van een seizoen is zo lang als zijn aantal wedstrijden.
