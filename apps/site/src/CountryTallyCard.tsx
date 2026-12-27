@@ -1,17 +1,9 @@
-import {
-  Card,
-  CountryName,
-  countryName,
-  DataTable,
-  Heading,
-  tableColumns,
-  tableLegend,
-  Text,
-} from '@fansite/design-system'
+import { Card, CountryName, countryName, DataTable, Heading, tableColumns, tableLegend } from '@fansite/design-system'
 
 import type { CountryTally } from './countryTally'
 import type { MatchLink } from './match-links'
 
+import { DataLine } from './DataLine'
 import { rowLinkText } from './MatchSearchLink'
 import { europeByCountryCard } from './matchShortcuts'
 import { scoreCell } from './table-values'
@@ -83,7 +75,7 @@ export function CountryTallyCard({
           })}
         />
       </DataTable.More>
-      <Text appearance="meta">Het land van de club van de tegenstander, zoals die nu is.</Text>
+      <DataLine limits={['alleen Europa']} missing={['Het land van de club van de tegenstander, zoals die nu is.']} />
     </Card>
   )
 }

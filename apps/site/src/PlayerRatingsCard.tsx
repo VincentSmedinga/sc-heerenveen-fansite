@@ -11,6 +11,7 @@ import {
 import { formatNumber } from '@fansite/design-system/number'
 import { homeFirst } from '@fansite/design-system/score'
 
+import { DataLine, whateverChosen } from './DataLine'
 import { ListLink } from './ListPage'
 import { hasRatingList, minimumMatches, minimumRatings, oldSourceLine, type PlayerRatings } from './player-ratings'
 
@@ -33,12 +34,15 @@ const labelOf = ({ goalsAgainst, goalsFor, home, neutral, opponent }: ShortMatch
  */
 export function PlayerRatingsCard({
   allHref,
+  hasChoice = false,
   matchHref,
   name,
   ratings,
 }: {
   /** The address of the page with every rating of the player. */
   allHref: string
+  /** Whether the page has a choice of competition, which this card does not follow. */
+  hasChoice?: boolean
   /** The address of the page of a match, or `undefined` when it has none. */
   matchHref: (match: PlayerRatings['last'][number]) => string | undefined
   name: string
@@ -109,6 +113,7 @@ export function PlayerRatingsCard({
         {`Een seizoen staat er vanaf ${minimumMatches} wedstrijden.`}
         {ratings.seasonOnly ? ` Een streepje: van dat seizoen is alleen het seizoencijfer bekend.` : ''}
       </Text>
+      <DataLine limits={hasChoice ? whateverChosen('alle competities') : []} />
       {ratings.oldSource ? <Text appearance="meta">{oldSourceLine}</Text> : null}
       {hasRatingList(ratings) ? (
         <ListLink competition="all" path={allHref}>

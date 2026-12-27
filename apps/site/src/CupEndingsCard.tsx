@@ -1,7 +1,8 @@
-import { Card, DataTable, Heading, tableColumns, tableLegend, Text } from '@fansite/design-system'
+import { Card, DataTable, Heading, tableColumns, tableLegend } from '@fansite/design-system'
 
 import type { CupEnding } from './cup-endings'
 
+import { DataLine } from './DataLine'
 import { cupEndingsCard } from './matchShortcuts'
 
 const columns = [tableColumns.played, tableColumns.won, tableColumns.drawn, tableColumns.lost] as const
@@ -34,9 +35,10 @@ export function CupEndingsCard({ endings }: { endings: readonly CupEnding[] }) {
         // The rows stand in their fixed order, from 90 minutes to a shoot-out.
         sortable={false}
       />
-      <Text appearance="meta">
-        Alle gespeelde bekerwedstrijden, ook die van de groepsfase. Winst na strafschoppen telt als winst.
-      </Text>
+      <DataLine
+        limits={['alleen de beker']}
+        missing={['Ook de groepsfase telt.', 'Winst na strafschoppen telt als winst.']}
+      />
     </Card>
   )
 }

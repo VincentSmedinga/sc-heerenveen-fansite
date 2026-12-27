@@ -149,7 +149,7 @@ describe('the card Mijlpalen', () => {
     const html = card()
 
     expect(html).toContain(
-      'Alleen de Eredivisie sinds 1990/91 telt, ook bij een andere keuze. In 1991/92 en 1992/93 speelden we in de Eerste divisie.',
+      'Alleen de Eredivisie sinds 1990/91, ook bij een andere keuze. In 1991/92 en 1992/93 speelden we in de Eerste divisie.',
     )
     // The caption for a screen reader says it too, and no row does.
     expect(html.match(/<t[hd][^>]*>[^<]*sinds/g)).toBeNull()

@@ -154,7 +154,7 @@ describe('SeasonsList', () => {
     const html = renderToStaticMarkup(list({ leagueTallies: new Map() }))
 
     expect(html).toContain('Winst, gelijk, verlies en doelpunten zijn van alle competities.')
-    expect(html).toContain('De plek is die in de competitie.')
+    expect(html).toContain('De plek is die in de competitie, ook bij een andere keuze.')
     expect(html).toContain('Van 34 van de 34 competitiewedstrijden van 1992/93 kennen we de uitslag niet.')
     expect(html).not.toContain('Een seizoen linkt')
   })

@@ -137,7 +137,7 @@ describe('the page /wedstrijden/records', () => {
     const card = cardOf(await render(), 'mijlpalen').replaceAll(/<[^>]*>/g, '')
 
     expect(card).toContain('250e wedstrijd')
-    expect(card).toContain('Alleen de Eredivisie sinds 1990/91 telt')
+    expect(card).toContain('Alleen de Eredivisie sinds 1990/91, ook bij een andere keuze')
     expect(card).toContain('Testdorp FC')
     expect(card).toContain('Volgende: de 100e zege, nog 9 te gaan.')
   })
@@ -150,7 +150,7 @@ describe('the page /wedstrijden/records', () => {
     }
 
     expect(all).toContain(
-      'Alleen de Eredivisie sinds 1990/91 telt, ook bij een andere keuze. In 1991/92 speelden we in de Eerste divisie.',
+      'Alleen de Eredivisie sinds 1990/91, ook bij een andere keuze. In 1991/92 speelden we in de Eerste divisie.',
     )
   })
 

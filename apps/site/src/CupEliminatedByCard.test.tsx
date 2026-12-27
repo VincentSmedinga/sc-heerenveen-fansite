@@ -29,6 +29,7 @@ describe('the card Uitgeschakeld door', () => {
 
     expect(html).toMatch(/<section class="[^"]*hf-card-soft[^"]*" aria-labelledby="uitgeschakeld-door"/)
     expect(html).toMatch(/<h2[^>]* id="uitgeschakeld-door"[^>]*>(?:<[^>]+>)*Uitgeschakeld door/)
+    expect(html).toContain('Alleen de beker. Elk seizoen telt de club die ons als laatste versloeg')
     expect(html).toContain('<caption class="hf-visually-hidden">De clubs die sc Heerenveen twee keer')
     expect(html).toContain('<th scope="col">Club</th><th class="hf-numeric" scope="col">Keer</th>')
   })

@@ -244,7 +244,7 @@ describe('the page /wedstrijden/historie', () => {
     expect(chart).toContain('hf-bar-chart')
     expect(chart).not.toContain('<table')
     expect(chart).toContain(
-      '<p class="hf-meta">Onze plek per seizoen in de competitie waarin we speelden. De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">Seizoenen in cijfers<span class="hf-visually-hidden"> sinds 1990/91</span></a>. In 1991/92 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>',
+      '<p class="hf-meta">De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">Seizoenen in cijfers<span class="hf-visually-hidden"> sinds 1990/91</span></a>. In 1991/92 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>',
     )
   })
 
@@ -302,7 +302,7 @@ describe('the page /wedstrijden/historie', () => {
     expect(table).toContain('<caption class="hf-visually-hidden">De seizoenen van sc Heerenveen:')
     expect(table).toContain('Een seizoen linkt naar zijn pagina Verloop.')
     expect(table).toContain(
-      'Winst, gelijk, verlies en doelpunten zijn van alle competities. De plek is die in de competitie.',
+      'Winst, gelijk, verlies en doelpunten zijn van alle competities. De plek is die in de competitie, ook bij een andere keuze.',
     )
     expect(table).toContain('Van 33 van de 34 competitiewedstrijden van 1991/92 kennen we de uitslag niet.')
     expect(table).not.toContain('gestippeld')
@@ -392,6 +392,8 @@ describe('the page /wedstrijden/historie', () => {
     // The points are the key figure, and the legend under the table names both pictograms.
     expect(card).toMatch(/<td class="[^"]*hf-key[^"]*">1\.524<\/td>/)
     expect(card).toMatch(/class="hf-table-legend".*seizoenen.*punten.*Naar de ranglijst/s)
+    // It ignores the choice of the page, and says so before the link (#2705).
+    expect(card).toMatch(/Alleen de Eredivisie, ook bij een andere keuze<\/p>.*Naar de ranglijst/s)
   })
 
   it('lets a club name in that card break after a hyphen', async () => {

@@ -142,6 +142,8 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
 
   // The choice between all the matches and the Eredivisie, only where there is one to make.
   const switchAddress = options.length > 0 ? playerAddress(page.slug) : undefined
+  // The cards that don't follow that choice say so (#2705).
+  const hasChoice = switchAddress !== undefined
 
   const seasonBars = seasons === undefined ? undefined : seasonBarsOf(seasons, page.line)
   const goalQuarters = seasons === undefined ? undefined : goalQuartersOf(seasons)
@@ -235,6 +237,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
         {milestones === undefined ? null : (
           <Page.Cell area="milestones">
             <PlayerMilestonesCard
+              hasChoice={hasChoice}
               matchHref={({ competition, round, season }) =>
                 milestoneAddresses.get(season)?.get(`${competition}|${round}`)
               }
@@ -246,6 +249,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
           <Page.Cell area="ratings">
             <PlayerRatingsCard
               allHref={playerRatingsListAddress(page.slug)}
+              hasChoice={hasChoice}
               matchHref={({ competition, round, season }) =>
                 ratingAddresses.get(season)?.get(`${competition}|${round}`)
               }
@@ -256,12 +260,13 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
         )}
         {seasons === undefined || career === undefined ? null : (
           <Page.Cell area="career">
-            <PlayerCareerCard options={career} seasons={seasons} />
+            <PlayerCareerCard hasChoice={hasChoice} options={career} seasons={seasons} />
           </Page.Cell>
         )}
         {against === undefined ? null : (
           <Page.Cell area="against">
             <PlayerAgainstCard
+              hasChoice={hasChoice}
               matches={against}
               matchHref={({ competition, round, season }) =>
                 againstAddresses.get(season)?.get(`${competition}|${round}`)
@@ -283,14 +288,16 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
               {seasonBars === undefined ? null : (
                 <PlayerSeasonBarsCard
                   bars={seasonBars}
+                  hasChoice={hasChoice}
                   seasonLink={seasonBars.kind === 'goals' ? subjectLink(playerGoalsPath, 'Doelpunten van') : timeLink}
                 />
               )}
-              {goalQuarters === undefined ? null : <PlayerQuartersCard quarters={goalQuarters} />}
+              {goalQuarters === undefined ? null : <PlayerQuartersCard hasChoice={hasChoice} quarters={goalQuarters} />}
             </>
           }
           credit={credit}
-          record={record === undefined ? null : <PlayerRecordCard record={record} />}
+          hasChoice={hasChoice}
+          record={record === undefined ? null : <PlayerRecordCard hasChoice={hasChoice} record={record} />}
           stories={stories === undefined ? null : <TribuneCard place={{ player: page.slug }} stories={stories} />}
         />
       </Page.Main>

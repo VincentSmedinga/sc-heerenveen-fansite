@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { counted, DataLine, missingData } from './DataLine'
+import { counted, DataLine, missingData, whateverChosen } from './DataLine'
 
 const line = (props: Parameters<typeof DataLine>[0]) => renderToStaticMarkup(<DataLine {...props} />)
 
@@ -44,6 +44,12 @@ describe('DataLine', () => {
   it('joins other limits with a comma, without a full stop when nothing is missing', () => {
     expect(line({ limits: ['alleen de Eredivisie', 'sinds 1990/91'], missing: [undefined] })).toBe(
       '<p class="hf-meta">Alleen de Eredivisie, sinds 1990/91</p>',
+    )
+  })
+
+  it('says of a card that doesn’t follow the choice what it counts, in the same words', () => {
+    expect(line({ limits: whateverChosen('alle wedstrijden') })).toBe(
+      '<p class="hf-meta">Alle wedstrijden, ook bij een andere keuze</p>',
     )
   })
 

@@ -20,7 +20,7 @@ import { formatNumber } from '@fansite/design-system/number'
 import type { GoalQuarters, HowHePlayed, HowPerMatch, PlayerRecord, SeasonBars, SeasonBarsKind } from './player-charts'
 import type { SubjectSeasonLink } from './season-subject'
 
-import { counted, DataLine, missingData } from './DataLine'
+import { counted, DataLine, missingData, whateverChosen } from './DataLine'
 import { quarters } from './player-charts'
 import { benchKnownFrom } from './player-seasons'
 import { quarterHalves } from './quarter-halves'
@@ -139,7 +139,14 @@ export function PlayerHowCard({
  * has its minutes under it, and the tables have them all. A sentence says how many goals
  * have no minute, when there are some.
  */
-export function PlayerQuartersCard({ quarters: goals }: { quarters: GoalQuarters }) {
+export function PlayerQuartersCard({
+  hasChoice = false,
+  quarters: goals,
+}: {
+  /** Whether the page has a choice of competition, which this card does not follow. */
+  hasChoice?: boolean
+  quarters: GoalQuarters
+}) {
   const max = Math.max(1, ...goals.counts)
 
   return (
@@ -171,7 +178,10 @@ export function PlayerQuartersCard({ quarters: goals }: { quarters: GoalQuarters
       <Text appearance="meta" className="hf-bar-legend">
         {tableLegend([tableColumns.goals])}
       </Text>
-      <DataLine missing={[missingData(goals.total - goals.unknown, goals.total, 'de minuut', counted.goals)]} />
+      <DataLine
+        limits={hasChoice ? whateverChosen('alle competities') : []}
+        missing={[missingData(goals.total - goals.unknown, goals.total, 'de minuut', counted.goals)]}
+      />
     </Card>
   )
 }
@@ -182,7 +192,14 @@ export function PlayerQuartersCard({ quarters: goals }: { quarters: GoalQuarters
  * order of the bar, so the card needs no legend; a colour is never the only sign. With fewer
  * than 4 matches there is no bar, only the sentence (#2608).
  */
-export function PlayerRecordCard({ record }: { record: PlayerRecord }) {
+export function PlayerRecordCard({
+  hasChoice = false,
+  record,
+}: {
+  /** Whether the page has a choice of competition, which this card does not follow. */
+  hasChoice?: boolean
+  record: PlayerRecord
+}) {
   return (
     <Card aria-labelledby={ids.record} surface="soft">
       <Heading id={ids.record} level={2}>
@@ -199,7 +216,10 @@ export function PlayerRecordCard({ record }: { record: PlayerRecord }) {
         />
       )}
       <Text>{`${record.wins} gewonnen, ${record.draws} gelijk en ${record.losses} verloren.`}</Text>
-      <Text appearance="meta">Telt de wedstrijden waarvan we de opstelling hebben.</Text>
+      <DataLine
+        limits={hasChoice ? whateverChosen('alle competities') : []}
+        missing={['Telt de wedstrijden waarvan we de opstelling hebben.']}
+      />
     </Card>
   )
 }
@@ -242,7 +262,16 @@ const totalWords: Record<SeasonBarsKind, string> = {
  * and the season as a link to its page about what the bars count (#2649). The heading says what
  * that is. The bars are decoration; the numbers are the text of the list.
  */
-export function PlayerSeasonBarsCard({ bars, seasonLink }: { bars: SeasonBars; seasonLink: SubjectSeasonLink }) {
+export function PlayerSeasonBarsCard({
+  bars,
+  hasChoice = false,
+  seasonLink,
+}: {
+  bars: SeasonBars
+  /** Whether the page has a choice of competition, which this card does not follow. */
+  hasChoice?: boolean
+  seasonLink: SubjectSeasonLink
+}) {
   return (
     <Card aria-labelledby={ids.seasons} surface="soft">
       <Heading id={ids.seasons} level={2}>
@@ -275,6 +304,7 @@ export function PlayerSeasonBarsCard({ bars, seasonLink }: { bars: SeasonBars; s
       {bars.rows.some(({ matches }) => matches !== undefined) ? (
         <Text appearance="meta">{`${totalWords[bars.kind]} / gespeelde wedstrijden`}</Text>
       ) : null}
+      <DataLine limits={hasChoice ? whateverChosen('alle competities') : []} />
     </Card>
   )
 }

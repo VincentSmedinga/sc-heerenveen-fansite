@@ -177,6 +177,16 @@ describe('PlayerChartsCards', () => {
     expect(html).toContain('Uitslagen met hem in het veld')
   })
 
+  it('says in one line that it counts all competitions, on a page with a choice (#2705)', () => {
+    const card = renderToStaticMarkup(
+      <PlayerRecordCard hasChoice record={{ draws: 1, losses: 1, title: 'Uitslagen', wins: 2 }} />,
+    )
+
+    expect(card).toContain(
+      'Alle competities, ook bij een andere keuze. Telt de wedstrijden waarvan we de opstelling hebben.',
+    )
+  })
+
   it('has no bar with up to 3 matches, only the sentence and the line, and a bar from 4 on', () => {
     const card = (wins: number) =>
       renderToStaticMarkup(<PlayerRecordCard record={{ draws: 1, losses: 1, title: 'Uitslagen', wins }} />)

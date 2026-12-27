@@ -3,6 +3,7 @@ import { Card, CardLink, DataTable, Heading, tableColumns, tableLegend, Text } f
 import type { AllTimeClub } from './alltime-eredivisie'
 
 import { allTimeCardId, allTimeHeading, allTimePath } from './alltime-eredivisie'
+import { DataLine, whateverChosen } from './DataLine'
 import { standingsAround } from './matches'
 
 const figureColumns = [tableColumns.seasons, { ...tableColumns.points, key: true }] as const
@@ -54,6 +55,7 @@ export function AllTimeEredivisieCard({ clubs, last }: { clubs: readonly AllTime
         // The ranking is in its order for a reason.
         sortable={false}
       />
+      <DataLine limits={whateverChosen('alleen de Eredivisie')} />
       <CardLink href={allTimePath}>Naar de ranglijst</CardLink>
     </Card>
   )

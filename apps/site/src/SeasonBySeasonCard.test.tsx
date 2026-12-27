@@ -155,12 +155,13 @@ describe('lineOf', () => {
  * What the card Seizoenen in cijfers starts its last lines with, and what it says it counts.
  */
 const links = 'Een seizoen linkt naar zijn pagina Verloop.'
-const counted = 'Winst, gelijk, verlies en doelpunten zijn van alle competities. De plek is die in de competitie.'
+const counted =
+  'Winst, gelijk, verlies en doelpunten zijn van alle competities. De plek is die in de competitie, ook bij een andere keuze.'
 /** What the table says of its dashes, with both kinds in it. */
 const dashes = 'Een streepje: dat cijfer kennen we niet, of we speelden dat seizoen niet in deze competitie.'
 /** What the chart says first under it. */
 const shown =
-  'Onze plek per seizoen in de competitie waarin we speelden. De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">Seizoenen in cijfers<span class="hf-visually-hidden"> sinds 1990/91</span></a>.'
+  'De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">Seizoenen in cijfers<span class="hf-visually-hidden"> sinds 1990/91</span></a>.'
 
 describe('the cards of Historie with a season in the Eerste divisie', () => {
   const mixed: FinalPlace[] = [
@@ -297,7 +298,9 @@ describe('the cards Onze plek per seizoen and Seizoenen in cijfers', () => {
     const cards = renderCards()
 
     expect(cards.table).toContain(`<p class="hf-meta">${links} ${counted} ${dashes}</p>`)
-    expect(cards.chart).toContain(`<p class="hf-meta">${shown} 2025/26: 2 punten afgetrokken.</p></section>`)
+    expect(cards.chart).toContain(
+      `<p class="hf-meta">${shown} 2025/26: 2 punten afgetrokken.</p><p class="hf-meta">Alleen de competitie, ook bij een andere keuze</p></section>`,
+    )
   })
 
   it.each([
@@ -306,7 +309,7 @@ describe('the cards Onze plek per seizoen and Seizoenen in cijfers', () => {
     ['playoffs', 'de play-offs'],
   ] as const)('names the choice %s in the sentence about the figures', (choice, words) => {
     expect(table({ choice })).toContain(
-      `<p class="hf-meta">${links} Winst, gelijk, verlies en doelpunten zijn van ${words}. De plek is die in de competitie. ${dashes}</p>`,
+      `<p class="hf-meta">${links} Winst, gelijk, verlies en doelpunten zijn van ${words}. De plek is die in de competitie, ook bij een andere keuze. ${dashes}</p>`,
     )
   })
 
@@ -450,7 +453,7 @@ describe('the chart of the card Onze plek per seizoen with the head coaches', ()
     expect(chart).toContain(sentence)
     expect(chart.indexOf(sentence)).toBeGreaterThan(chart.indexOf('hf-bar-chart-title'))
     expect(chart.indexOf(sentence)).toBeLessThan(fold)
-    expect(fold).toBeLessThan(chart.indexOf('Onze plek per seizoen in de competitie'))
+    expect(fold).toBeLessThan(chart.indexOf('De cijfers van alle seizoenen'))
   })
 
   it('has the fold closed, with the number of head coaches from the data', () => {
@@ -507,7 +510,7 @@ describe('the chart of the card Onze plek per seizoen with the head coaches', ()
     expect(chart).not.toContain('hf-bar-chart-name')
     expect(chart).not.toContain('<details')
     expect(chart).not.toContain('De vlakken')
-    expect(chart).toContain('Onze plek per seizoen in de competitie waarin we speelden.')
+    expect(chart).toContain('Alleen de competitie, ook bij een andere keuze')
   })
 
   it('has no chart, no sentence and no fold when we do not know the place yet', () => {

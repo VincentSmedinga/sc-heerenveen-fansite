@@ -7,6 +7,7 @@ import { formatNumber } from '@fansite/design-system/number'
 import type { MatchPage } from './match-pages'
 import type { AllMatch } from './matches'
 
+import { DataLine, whateverChosen } from './DataLine'
 import { matchMoment } from './match-format'
 import { matchPageKey } from './match-pages'
 import { listOf } from './match-search'
@@ -82,9 +83,10 @@ export function MilestonesCard({
       {next === undefined ? null : (
         <Text>{`Volgende: ${nextMilestoneName(next.kind, next.number)}, nog ${formatNumber(next.remaining)} te gaan.`}</Text>
       )}
-      <Text appearance="meta">
-        {`Alleen de Eredivisie sinds ${since} telt, ook bij een andere keuze.${firstDivision.length === 0 ? '' : ` In ${listOf(firstDivision)} speelden we in de Eerste divisie.`}`}
-      </Text>
+      <DataLine
+        limits={whateverChosen(`alleen de Eredivisie sinds ${since}`)}
+        missing={[firstDivision.length > 0 && `In ${listOf(firstDivision)} speelden we in de Eerste divisie.`]}
+      />
     </Card>
   )
 }

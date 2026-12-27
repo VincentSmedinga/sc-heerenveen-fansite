@@ -17,3 +17,4 @@
   Een kaart met alleen de zin "dit weten we niet" helpt niemand, en een wedstrijd twee keer lezen ook niet.
 - **Alternatieven:** de eerste keren in "Meer cijfers" houden; alleen klare verslagen, zoals Loopbaan; de kaart met alleen de regel tonen; de herhaling in Loopbaan laten staan.
 - **Later:** zie _De cijfers van spelers tellen elk verslag met onze elf basisspelers_ (25 december 2026): de eerste nul vraagt geen klaar verslag meer, maar onze elf basisspelers, zoals het debuut.
+- **Later:** zie _Een kaart die de keuze van de pagina niet volgt, zegt dat onderaan_ (27 december 2026, #2705): op een pagina met een keuze zegt Mijlpalen dat ze alle competities telt.

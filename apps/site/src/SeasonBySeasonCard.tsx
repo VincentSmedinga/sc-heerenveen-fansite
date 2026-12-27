@@ -24,6 +24,7 @@ import type { SeasonTally } from './seasonTally'
 import { periodLineOf, periodOf } from './coachResults'
 import { coachSlicesOf } from './coachSlices'
 import { type CompetitionChoice, competitionQuery, competitionWords } from './competition'
+import { DataLine, whateverChosen } from './DataLine'
 import { ListLink } from './ListPage'
 import { seasonBySeasonCard, seasonsCard } from './matchShortcuts'
 import { nameRowsOf } from './nameRows'
@@ -323,7 +324,9 @@ const countedSentences = (choice: CompetitionChoice, competitions: readonly stri
     ? []
     : [
         `Winst, gelijk, verlies en doelpunten zijn van ${competitionWords(choice, competitions)}.`,
-        ...(places.some(({ row }) => row !== undefined) ? ['De plek is die in de competitie.'] : []),
+        ...(places.some(({ row }) => row !== undefined)
+          ? ['De plek is die in de competitie, ook bij een andere keuze.']
+          : []),
       ]
 
 /** The points taken off in a season, as a sentence each. */
@@ -427,7 +430,7 @@ export function PlaceBySeasonCard({
         // The text on either side of the link is one string each, so the server writes no
         // comments between the sentences.
         <Text appearance="meta">
-          {'Onze plek per seizoen in de competitie waarin we speelden. ' + 'De cijfers van alle seizoenen staan in '}
+          {'De cijfers van alle seizoenen staan in '}
           {/* Hidden words tell this link apart from the heading of the card it leads to. */}
           <Link href={`${seasonListPath}${competitionQuery(choice)}`}>
             {seasonsCard.name}
@@ -440,6 +443,7 @@ export function PlaceBySeasonCard({
       ) : (
         <Text appearance="meta">De plek kennen we nog niet.</Text>
       )}
+      {known ? <DataLine limits={whateverChosen('alleen de competitie')} /> : null}
     </Card>
   )
 }

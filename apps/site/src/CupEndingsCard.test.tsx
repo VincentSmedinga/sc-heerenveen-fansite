@@ -49,9 +49,7 @@ describe('the card Beslissing', () => {
     const legend = [...html.matchAll(/<span class="hf-table-legend-head">\s*(.*?)<\/span>/g)].map(([, word]) => word)
 
     expect(legend).toEqual(['gespeeld', 'winst', 'gelijk', 'verlies'])
-    expect(html).toContain(
-      'Alle gespeelde bekerwedstrijden, ook die van de groepsfase. Winst na strafschoppen telt als winst.',
-    )
+    expect(html).toContain('Alleen de beker. Ook de groepsfase telt. Winst na strafschoppen telt als winst.')
   })
 
   it('is not there without a played cup match', () => {

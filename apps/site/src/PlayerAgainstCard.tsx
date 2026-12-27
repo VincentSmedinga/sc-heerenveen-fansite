@@ -15,6 +15,7 @@ import {
 
 import type { AgainstMatch } from './player-against'
 
+import { DataLine, whateverChosen } from './DataLine'
 import { formatShortDay } from './match-format'
 import { shootOutOf } from './match-result'
 import { MetaLine } from './MetaLine'
@@ -81,11 +82,14 @@ export function againstSentence(matches: readonly AgainstMatch[], seasons: reado
  * matches. The page of a match is linked where the address is known.
  */
 export function PlayerAgainstCard({
+  hasChoice = false,
   matches,
   matchHref,
   name,
   seasons,
 }: {
+  /** Whether the page has a choice of competition, which this card does not follow. */
+  hasChoice?: boolean
   matches: readonly AgainstMatch[]
   /** The address of the page of a match, or `undefined` when it has none. */
   matchHref: (match: AgainstMatch) => string | undefined
@@ -122,8 +126,11 @@ export function PlayerAgainstCard({
         {matches.some(({ goals }) => goals.some(({ penalty }) => penalty)) ? (
           <Text appearance="meta">str. strafschop</Text>
         ) : null}
-        <Text appearance="meta">{scored ? againstScorerNote : againstNote}</Text>
       </ShowAll>
+      <DataLine
+        limits={hasChoice ? whateverChosen('alle competities') : []}
+        missing={[scored ? againstScorerNote : againstNote]}
+      />
     </Card>
   )
 }

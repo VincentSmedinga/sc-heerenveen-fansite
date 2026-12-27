@@ -99,6 +99,7 @@ describe('the card Per seizoen on Beker', () => {
 
     expect(html).toMatch(/<h2[^>]* id="per-seizoen"[^>]*>(?:<[^>]+>)*Per seizoen/)
     expect(html).toContain('De seizoenen van sc Heerenveen in de KNVB Beker')
+    expect(html).toContain('<p class="hf-meta">Alleen de beker')
   })
 
   it('links each season to its cup results, without an anchor when none is played yet', () => {
@@ -256,6 +257,7 @@ describe('the card Per seizoen on Europa', () => {
     const html = europeCard()
 
     expect(html).toMatch(/<h2[^>]* id="per-seizoen"[^>]*>(?:<[^>]+>)*Per seizoen/)
+    expect(html).toContain('<p class="hf-meta">Alleen Europa</p>')
     expect(rowLinksOf(html)).toEqual([
       '/wedstrijden/2008-09#uitslagen-intertoto-cup',
       '/wedstrijden/2000-01#uitslagen-champions-league',

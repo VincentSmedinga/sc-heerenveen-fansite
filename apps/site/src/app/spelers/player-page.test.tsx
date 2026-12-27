@@ -288,6 +288,25 @@ describe('the switch of the table Per seizoen', () => {
     )
   })
 
+  it('makes the cards that don’t follow it say so, and only with a choice to make (#2705)', async () => {
+    const words = 'ook bij een andere keuze'
+
+    expect(await render()).not.toContain(words)
+
+    vi.mocked(loadPlayerSeasonFacts).mockResolvedValue(cupFacts)
+    vi.mocked(loadPlayerSeasons).mockResolvedValue([twoCompetitions])
+
+    const html = await render({}, { competitie: 'eredivisie' })
+    const cards = html.split('<section').filter((card) => card.includes(words))
+
+    for (const heading of ['Mijlpalen', 'Loopbaan bij sc Heerenveen', 'Doelpunten per competitie']) {
+      expect(cards.some((card) => card.includes(`${heading}<`))).toBe(true)
+    }
+
+    // The table follows the choice, so it says nothing of the kind.
+    expect(cards.some((card) => card.includes('id="per-seizoen"'))).toBe(false)
+  })
+
   it('is left out when nothing was played outside the Eredivisie, and the choice still works', async () => {
     const html = await render({}, { competitie: 'eredivisie' })
 

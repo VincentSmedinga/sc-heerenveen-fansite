@@ -1609,7 +1609,7 @@ await withEmptyDatabase((database) =>
     )
     assert.match(
       historyHtml,
-      /Winst, gelijk, verlies en doelpunten zijn van alle competities\. De plek is die in de competitie\./,
+      /Winst, gelijk, verlies en doelpunten zijn van alle competities\. De plek is die in de competitie, ook bij een andere keuze\./,
     )
     assert.match(
       historyHtml,
@@ -1621,7 +1621,7 @@ await withEmptyDatabase((database) =>
     )
     assert.match(historyHtml, /<th scope="row"><a href="\/wedstrijden\/verloop\/\d{4}-\d{2}">/)
     assert.match(historyHtml, /Een seizoen linkt naar zijn pagina Verloop\./)
-    assert.match(historyHtml, /Onze plek per seizoen in de competitie waarin we speelden\./)
+    assert.match(historyHtml, /Alleen de competitie, ook bij een andere keuze/)
     assert.match(
       historyHtml,
       /De cijfers van alle seizoenen staan in <a href="\/wedstrijden\/historie\/seizoenen">Seizoenen in cijfers<span class="hf-visually-hidden"> sinds 1990\/91<\/span><\/a>\./,
