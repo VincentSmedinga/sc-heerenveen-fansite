@@ -172,8 +172,8 @@ const readHistoryPage = cache(async (chosen: CompetitionChoice | undefined): Pro
 })
 
 /**
- * The name of a column for a screen reader, from the cards it has: "De seizoenen en de
- * competities", "De hoofdtrainers en de Eredivisie sinds 1990/91".
+ * The name of a column for a screen reader, from the cards it has: "De hoofdtrainers",
+ * "De seizoenen, de competities en de Eredivisie sinds 1990/91".
  */
 function columnLabelOf(cards: readonly string[]) {
   const words = listOf(cards)
