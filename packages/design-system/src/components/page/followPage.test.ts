@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { barWidths, followPage, pickCurrent } from './followPage'
+import { barWidths, followPage, pickCurrent, sameRow } from './followPage'
 
 describe('pickCurrent', () => {
   it('is the last target in the order of the page that has come past the line', () => {
@@ -27,7 +27,9 @@ describe('pickCurrent', () => {
 describe('the narrow width of followPage', () => {
   it('is the width where the body has one column, the same as the one in shortcuts.css', () => {
     const css = readFileSync(join(import.meta.dirname, 'shortcuts.css'), 'utf8')
-    const wide = css.match(/@media \(width >= ([\d.]+rem)\) and \(height >= ([\d.]+rem)\) \{\s*display: none;/)
+    const wide = css.match(
+      /@media \(width >= ([\d.]+rem)\) and \(height >= ([\d.]+rem)\) \{\s*&:not\(\.hf-page-shortcuts-every-width\) \{\s*display: none;/,
+    )
 
     expect(barWidths).toBe(`((width < ${wide?.[1]}) or (height < ${wide?.[2]}))`)
   })
@@ -74,9 +76,9 @@ const scrollWindow = ({ height, scrollY, viewport }: { height: number; scrollY: 
   Object.defineProperty(window, 'scrollY', { configurable: true, value: scrollY })
 }
 
-const setUp = ({ narrow = true, reduced = false, scrolls = true } = {}) => {
+const setUp = ({ everyWidth = false, narrow = true, reduced = false, scrolls = true } = {}) => {
   document.body.innerHTML = `
-    <nav><div id="row"><ul>
+    <nav${everyWidth ? ' class="hf-page-shortcuts-every-width"' : ''}><div id="row"><ul>
       ${ids.map((id) => `<li><a href="#${id}">${id}</a></li>`).join('')}
       <li><a href="#niets">niets</a></li>
       <li><a href="/elders">elders</a></li>
@@ -134,7 +136,17 @@ const setUp = ({ narrow = true, reduced = false, scrolls = true } = {}) => {
 
   const nextFrame = () => frames.splice(0).forEach((callback) => callback(0))
 
-  return { changes, current, link, media, nextFrame, place, requestFrame, row, scrollTo, stop }
+  // Where the headings stand: a top for each, so that some can stand side by side.
+  const stand = (...tops: number[]) =>
+    ids.forEach((id, index) =>
+      vi
+        .spyOn(document.getElementById(id) as HTMLElement, 'getBoundingClientRect')
+        .mockReturnValue({ height: 30, top: tops[index], width: 100 } as DOMRect),
+    )
+
+  const marked = () => Array.from(row.querySelectorAll('[data-hf-shortcuts-current]')).map((item) => item.textContent)
+
+  return { changes, current, link, marked, media, nextFrame, place, requestFrame, row, scrollTo, stand, stop }
 }
 
 beforeEach(() => {
@@ -511,6 +523,102 @@ describe('the row of followPage', () => {
     FakeObserver.all[2]?.report(10)
 
     expect(scrollTo).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('sameRow', () => {
+  it('is each target with its heading at the height of the current one', () => {
+    expect(sameRow([10, 10, 10, 400], 2)).toEqual([0, 1, 2])
+    expect(sameRow([10, 10, 400, 400], 3)).toEqual([2, 3])
+    expect(sameRow([10, 400, 800], 1)).toEqual([1])
+  })
+
+  it('is no target before the first has come past, and only the current one when it is not shown', () => {
+    expect(sameRow([10, 10], -1)).toEqual([])
+    expect(sameRow([undefined, 10], 0)).toEqual([0])
+  })
+})
+
+describe('followPage of a bar that shows at every width', () => {
+  it('listens on a wide screen too, and does not on other pages', () => {
+    setUp({ everyWidth: true, narrow: false })
+    expect(FakeObserver.all).toHaveLength(3)
+
+    FakeObserver.all = []
+    setUp({ narrow: false })
+    expect(FakeObserver.all).toHaveLength(0)
+  })
+
+  it('marks the links of the cards side by side, and puts aria-current on the first of them', () => {
+    const { current, marked, stand } = setUp({ everyWidth: true, narrow: false })
+
+    stand(50, 50, 50)
+    FakeObserver.all[0]?.report(50)
+    FakeObserver.all[1]?.report(50)
+    FakeObserver.all[2]?.report(50)
+
+    expect(marked()).toEqual(['programma', 'uitslagen', 'stand'])
+    expect(current()).toEqual(['programma'])
+  })
+
+  it('scrolls the row so that the first marked link is first', () => {
+    const { scrollTo, stand } = setUp({ everyWidth: true, narrow: false })
+
+    stand(-300, 10, 10)
+    FakeObserver.all[0]?.report(-300)
+    scrollTo.mockClear()
+    FakeObserver.all[1]?.report(10)
+    FakeObserver.all[2]?.report(10)
+
+    // The second link stands 200 from the row, and the room for the fade is 29.
+    expect(scrollTo).toHaveBeenCalledTimes(1)
+    expect(scrollTo).toHaveBeenCalledWith({ behavior: 'smooth', left: 171 })
+  })
+
+  it('puts aria-current on the link that was clicked, with the whole row marked', () => {
+    const { current, link, marked, stand } = setUp({ everyWidth: true, narrow: false })
+
+    stand(50, 50, 400)
+    link('uitslagen').dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0 }))
+
+    expect(marked()).toEqual(['programma', 'uitslagen'])
+    expect(current()).toEqual(['uitslagen'])
+  })
+
+  it('marks the row again when another width puts other cards side by side', () => {
+    const { current, marked, stand } = setUp({ everyWidth: true, narrow: false })
+
+    stand(10, 10, 400)
+    FakeObserver.all[0]?.report(10)
+    FakeObserver.all[1]?.report(10)
+    expect(marked()).toEqual(['programma', 'uitslagen'])
+
+    stand(10, 300, 600)
+    window.dispatchEvent(new Event('resize'))
+
+    expect(marked()).toEqual(['uitslagen'])
+    expect(current()).toEqual(['uitslagen'])
+  })
+
+  it('takes the marks away when it stops', () => {
+    const { current, marked, stand, stop } = setUp({ everyWidth: true })
+
+    stand(10, 10, 400)
+    FakeObserver.all[1]?.report(10)
+    stop()
+
+    expect(marked()).toEqual([])
+    expect(current()).toEqual([])
+  })
+
+  it('marks no link beside the current one on a page where the bar is for a narrow screen', () => {
+    const { current, marked, stand } = setUp()
+
+    stand(10, 10, 10)
+    FakeObserver.all[1]?.report(10)
+
+    expect(current()).toEqual(['uitslagen'])
+    expect(marked()).toEqual([])
   })
 })
 

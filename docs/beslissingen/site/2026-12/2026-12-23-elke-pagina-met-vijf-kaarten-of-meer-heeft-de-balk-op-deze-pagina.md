@@ -9,3 +9,4 @@
   Met de balk ga je in één keer naar de kaart die je zoekt.
 - **Alternatieven:** alleen de langste pagina's; geen balk op de homepage.
 - **Later:** zie _De homepage heeft geen balk "Op deze pagina:"_ (24 december 2026, #2515): de homepage is de enige uitzondering.
+- **Later:** zie _Een pagina kan de balk "Op deze pagina:" op elke breedte vragen_ in `designsysteem/` (27 december 2026, #2745): op Spelers › Overzicht staat de balk ook op een breed scherm.

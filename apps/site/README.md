@@ -696,6 +696,8 @@ Hij houdt het seizoen en de keuze van competitie vast waar de volgende pagina ze
 - Vanaf een pagina van alle seizoenen (`/spelers/doelpunten/alle` en Selecties) gaat Doelpunten naar alle seizoenen, en Speeltijd naar het lopende seizoen, want Speeltijd heeft geen `/alle`.
 - Doelpunten en Speeltijd krijgen de keuze van competitie (`?competitie=`).
 - Selecties, Overzicht en Zoeken krijgen geen seizoen en geen keuze: Selecties telt alle seizoenen en leest de keuze niet, en Overzicht en Zoeken hebben eigen pagina's zonder seizoen en zonder keuze.
+- Beide weergaven van Overzicht hebben de balk "Op deze pagina:" op elke breedte (`everyWidth` van `Page.Shortcuts`, #2745).
+  In "Op land" zijn de links de landcodes; een schermlezer hoort ook de naam van het land.
 
 Het menu zelf houdt het seizoen vast op `/spelers/<seizoen>`, `/spelers/doelpunten/<seizoen>` en `/spelers/speeltijd/<seizoen>` (`seasonOfPath` in `src/SiteNavigation.tsx`, met een test).
 De pagina Cijfers van Spelers bestaat niet meer (zie _De spelers_).

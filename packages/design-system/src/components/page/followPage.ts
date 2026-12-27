@@ -7,7 +7,7 @@
 /**
  * The sizes at which the bar shows: under the width or the height where the Page.Body has two
  * columns, and the bar is gone (see shortcuts.css, which a test compares with this). From there
- * on nothing listens to the scrolling.
+ * on nothing listens to the scrolling, unless the bar shows at every width.
  */
 export const barWidths = '((width < 52rem) or (height < 32rem))'
 
@@ -22,6 +22,20 @@ export function pickCurrent(passed: readonly boolean[], atBottom: boolean): numb
   }
 
   return passed.lastIndexOf(true)
+}
+
+/**
+ * The targets with their heading at the height of the current one, from the top of each, in the
+ * order of the page. These stand side by side. A target that is not shown has no top.
+ */
+export function sameRow(tops: readonly (number | undefined)[], current: number): number[] {
+  const top = tops[current]
+
+  if (top === undefined) {
+    return current < 0 ? [] : [current]
+  }
+
+  return tops.flatMap((other, index) => (other !== undefined && Math.abs(other - top) < 2 ? [index] : []))
 }
 
 /**
@@ -54,15 +68,22 @@ const targetOf = (doc: Document, link: HTMLAnchorElement) => {
  * the row, and never the page, so that link stands first after the label and the fade, where
  * the row snaps to (the scroll padding).
  *
- * It asks the browser when a target comes past the line, with an IntersectionObserver, and does
- * not measure the page while it scrolls. The line is where a click on the link puts the
- * target, so a heading that a click brought there has passed it. It is measured when the bar
- * starts, and again if the window gets another size. One thing else needs the scrolling: the
- * bottom of the page, where no target crosses the line any more, which is one cheap check a
- * frame.
+ * It asks the browser when a target comes past the line, with an IntersectionObserver, and
+ * does not measure the page while it scrolls, except that a bar at every width reads where
+ * the headings stand when the browser tells it something, to mark those side by side. The
+ * line is where a click on the link puts the target, so a heading that a click brought there
+ * has passed it. It is measured when the bar starts, and again if the window gets another
+ * size. One thing else needs the scrolling: the bottom of the page, where no target crosses
+ * the line any more, which is one cheap check a frame.
  *
  * A page can put new content where a heading was, as the page of a live match does. The bar
  * then looks its targets up again.
+ *
+ * A bar that shows at every width (`hf-page-shortcuts-every-width`) is followed at every
+ * width. The cards can then stand side by side: the links to all cards with their heading at
+ * the height of the current one are marked (`data-hf-shortcuts-current`), the row scrolls the
+ * first of them to the start, and `aria-current` stands on the one that was clicked, or else on
+ * that first one.
  *
  * The visitor decides. The row does not scroll while a finger is on it, or while a link in it
  * has the focus of the keyboard; it scrolls once they are gone, if the current link changed in
@@ -79,6 +100,7 @@ export function followPage(row: HTMLElement, win: typeof globalThis & Window = w
     return () => undefined
   }
 
+  const everyWidth = row.closest('.hf-page-shortcuts-every-width') !== null
   const bar = win.matchMedia(barWidths)
   const reduced = win.matchMedia('(prefers-reduced-motion: reduce)')
   let stop: () => void = () => undefined
@@ -101,6 +123,7 @@ export function followPage(row: HTMLElement, win: typeof globalThis & Window = w
 
     let atBottom = false
     let current = -1
+    let marked: number[] = []
     let pinned = -1
     let touching = false
     let pending = false
@@ -117,8 +140,9 @@ export function followPage(row: HTMLElement, win: typeof globalThis & Window = w
       return active !== null && row.contains(active) && active.matches(':focus-visible')
     }
 
+    // Scrolls the first of the marked links to the start.
     const scrollToCurrent = () => {
-      const link = targets[current]?.link
+      const link = targets[marked[0] ?? -1]?.link
 
       if (link === undefined) {
         return
@@ -142,15 +166,53 @@ export function followPage(row: HTMLElement, win: typeof globalThis & Window = w
       }
     }
 
+    // The tops of the targets now, to find those that stand side by side.
+    const topsNow = () =>
+      targets.map(({ target }) => {
+        const box = target.getBoundingClientRect()
+
+        return box.width > 0 || box.height > 0 ? box.top : undefined
+      })
+
+    const mark = (index: number, attribute: string, value: string | undefined) => {
+      const link = targets[index]?.link
+
+      if (value === undefined) {
+        link?.removeAttribute(attribute)
+      } else {
+        link?.setAttribute(attribute, value)
+      }
+    }
+
+    // Marks the links of the row of the target, and puts aria-current on one of them: the one
+    // that was clicked, or else the first.
     const show = (index: number) => {
-      if (index === current) {
+      const next = everyWidth ? sameRow(topsNow(), index) : index < 0 ? [] : [index]
+      const spoken = pinned >= 0 ? pinned : (next[0] ?? -1)
+
+      if (spoken === current && next.join() === marked.join()) {
         return
       }
 
-      targets[current]?.link.removeAttribute('aria-current')
-      targets[index]?.link.setAttribute('aria-current', 'location')
-      current = index
-      scrollToCurrent()
+      const first = marked[0]
+
+      mark(current, 'aria-current', undefined)
+
+      for (const item of marked) {
+        mark(item, 'data-hf-shortcuts-current', undefined)
+      }
+
+      for (const item of everyWidth ? next : []) {
+        mark(item, 'data-hf-shortcuts-current', '')
+      }
+
+      mark(spoken, 'aria-current', 'location')
+      current = spoken
+      marked = next
+
+      if (next[0] !== first) {
+        scrollToCurrent()
+      }
     }
 
     const choose = () => show(pinned >= 0 ? pinned : pickCurrent(passed, atBottom))
@@ -224,6 +286,11 @@ export function followPage(row: HTMLElement, win: typeof globalThis & Window = w
       if (next.some((value, index) => value !== lines[index])) {
         lines = next
         observe()
+      }
+
+      // Another width can put other cards side by side.
+      if (everyWidth) {
+        choose()
       }
     }
 
@@ -339,15 +406,19 @@ export function followPage(row: HTMLElement, win: typeof globalThis & Window = w
         win.removeEventListener(type, onTake)
       }
 
-      targets[current]?.link.removeAttribute('aria-current')
+      mark(current, 'aria-current', undefined)
+
+      for (const item of marked) {
+        mark(item, 'data-hf-shortcuts-current', undefined)
+      }
     }
   }
 
   // The bar comes and goes with the width: from the width of two columns it is gone, and so
-  // is every listener.
+  // is every listener. A bar that shows at every width stays.
   const follow = () => {
     stop()
-    stop = bar.matches ? start() : () => undefined
+    stop = everyWidth || bar.matches ? start() : () => undefined
   }
 
   follow()
