@@ -737,7 +737,7 @@ Scheidsrechters met evenveel wedstrijden delen een plaats.
 De kaart staat er bij elke keuze van competitie behalve Europa, en alleen met een wedstrijd met een scheidsrechter.
 Een seizoen toont iedereen; de tabel sorteert, en op een smalle kaart staan winst, gelijk en verlies achter "Toon meer".
 Bij alle seizoenen toont ze de eerste 20 plaatsen (`topRefereeCount`), met alle namen die de laatste delen.
-Die tabel sorteert niet en heeft geen knop: op een smalle kaart ontbreken winst, gelijk en verlies.
+Die tabel sorteert niet, en op een smalle kaart staan winst, gelijk en verlies ook daar achter "Toon meer".
 Toont de kaart niet iedereen, dan eindigt ze met de link "Alle 99 scheidsrechters in Nederland" (`ListLink`, zie _Lijstpagina's_), met het aantal van de pagina, welke competitie ook gekozen is.
 De lijstpagina (`app/wedstrijden/rondom/scheidsrechters/nederland`) toont iedereen in één tabel met alle kolommen (`RefereesListTable`), zonder keuze van competitie: elke kolom behalve de plaats sorteert, een naam op de achternaam zonder tussenvoegsel, en de plaatsen en namen blijven staan als de tabel opzij schuift (`stickyColumns`).
 Op beide is de naam in elke rij een link naar Zoeken in wedstrijden, met die scheidsrechter gekozen (`refereeLink`, uit `matchLinksOf`, #1227).

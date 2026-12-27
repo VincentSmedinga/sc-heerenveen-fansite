@@ -97,6 +97,22 @@ describe('DataTable', () => {
     expect(total?.className).toBe('hf-data-table-total')
   })
 
+  it('marks the total row of a table with text, which then cannot sort (#2747)', () => {
+    const table = (sortable: boolean) => (
+      <DataTable
+        appearance="text"
+        caption="Jouw vier"
+        columns={['Speler', 'Punten']}
+        rows={[{ cells: ['10'], header: 'Totaal', total: true }]}
+        sortable={sortable}
+      />
+    )
+    const { container } = render(table(false))
+
+    expect(container.querySelector('tbody tr')?.className).toBe('hf-data-table-total')
+    expect(() => renderToStaticMarkup(table(true))).toThrow('cannot sort')
+  })
+
   it('gives the first header an element of its own beside a column with a hidden header (#2747)', () => {
     const rows = [{ cells: [3], header: '1–0' }]
     const { container, rerender } = render(

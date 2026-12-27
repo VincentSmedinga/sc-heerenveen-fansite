@@ -19,3 +19,4 @@
   Europese scheidsrechters hebben hun eigen kaart.
   Na sorteren staan gelijke plaatsen niet meer onder elkaar, dus ⋮ zegt dan niets.
 - **Alternatieven:** de punten per wedstrijd houden; het oude adres laten doorverwijzen; winst, gelijk en verlies op een telefoon achter "Toon meer" op de kaart van alle seizoenen.
+- **Later:** zie _Scheidsrechters in Nederland krijgt toch "Toon meer", ook bij alle seizoenen_ (27 december 2026): de kaart van alle seizoenen heeft nu ook de knop.
