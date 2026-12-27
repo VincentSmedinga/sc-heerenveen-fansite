@@ -478,3 +478,23 @@ describe('a table of text with a column behind the button on a narrow phone (#26
     )
   })
 })
+
+describe('small finds of narrow tables (#2747)', () => {
+  it('keeps the header of a fitted group from widening its column of labels', () => {
+    expect(ruleOf('& thead th:first-child > .hf-data-table-heading')).toMatch(
+      /display: block;\s*inline-size: 0;\s*white-space: nowrap;/u,
+    )
+  })
+
+  it('has less padding where row headers hold whole words, so the columns fit', () => {
+    expect(css).toMatch(
+      /@container hf-table \(inline-size < 17rem\) \{\s*\.hf-data-table:has\(tbody \.hf-data-table-whole\) :is\(th, td\) \{\s*padding-inline: var\(--hf-space-xs\);/u,
+    )
+  })
+
+  it('lets a column of text that never folds break after its dash in a narrow place', () => {
+    expect(css).toMatch(
+      /@container hf-data-table-more \(inline-size < 20rem\) \{\s*\.hf-data-table-more \.hf-data-table:not\(\.hf-data-table-text\) \.hf-data-table-text-column \{\s*white-space: normal;/u,
+    )
+  })
+})

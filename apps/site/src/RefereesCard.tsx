@@ -86,11 +86,10 @@ const tableRows = (rows: readonly RefereeRow[], refereeLink?: RefereeLink) =>
  * matches (#1227). A line under the table says of how many matches we don't know the referee.
  * Without a match that has a referee there is no card (#1214).
  *
- * For all seasons (`top`) the table is the top of `rows`, does not sort and has no button:
- * where the card has little room, won, drawn and lost are left out, because the page that has
- * everybody has them. When the card leaves referees out it ends with a link to that page, with
- * `total`, the number of referees on it. For a season the card has every referee, sorts and
- * hides won, drawn and lost behind the button "Toon meer".
+ * Where the card has little room, won, drawn and lost wait behind the button "Toon meer"
+ * (#2747). For all seasons (`top`) the table is the top of `rows` and does not sort. When the
+ * card leaves referees out it ends with a link to the page that has everybody, with `total`,
+ * the number of referees on it. For a season the card has every referee and sorts.
  */
 export function RefereesCard({
   known,

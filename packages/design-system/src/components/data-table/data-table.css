@@ -519,13 +519,13 @@
     }
 
     /*
-     * The header of a table doesn't widen the column of labels: it takes no width of its own,
-     * and is as wide as that column and the empty header beside it.
+     * The header of a table doesn't widen the column of labels: it takes no width of its own
+     * and runs over the empty header beside it, on one line.
      */
-    & thead th:first-child:has(+ th > .hf-visually-hidden:only-child) > [aria-hidden='true'] {
+    & thead th:first-child > .hf-data-table-heading {
+      display: block;
       inline-size: 0;
-      margin-inline-end: 0;
-      min-inline-size: calc(100% + 3 * var(--hf-space-m));
+      white-space: nowrap;
     }
 
     /* The line that says the other rows is text, so it wraps in the width of its table. */
@@ -835,8 +835,19 @@
      * A table with bars, such as Speeltijd per speler, does the same in every column, so a
      * long name stays whole beside the figures (#2747).
      */
-    .hf-data-table-more .hf-bar-table :is(th, td) {
+    .hf-data-table-more .hf-bar-table :is(th, td),
+    .hf-data-table-more .hf-data-table:has(.hf-data-table-text-column) :is(th, td) {
       padding-inline: var(--hf-space-xs);
+    }
+  }
+
+  /*
+   * A column of text that keeps its own column, such as the years of a referee, breaks after
+   * its dash in a narrow place, so the columns in view fit (#2747).
+   */
+  @container hf-data-table-more (inline-size < 20rem) {
+    .hf-data-table-more .hf-data-table:not(.hf-data-table-text) .hf-data-table-text-column {
+      white-space: normal;
     }
   }
 }
@@ -993,6 +1004,16 @@
   /* A part of a row header or a cell that stays on one line, such as a season or a score. */
   .hf-data-table .hf-data-table-whole {
     white-space: nowrap;
+  }
+
+  /*
+   * A table whose row headers hold whole words, such as the days of Speelmoment, has less
+   * padding in a narrow place, so the columns still fit (#2747).
+   */
+  @container hf-table (inline-size < 17rem) {
+    .hf-data-table:has(tbody .hf-data-table-whole) :is(th, td) {
+      padding-inline: var(--hf-space-xs);
+    }
   }
 }
 

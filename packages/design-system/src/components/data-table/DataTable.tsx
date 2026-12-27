@@ -447,6 +447,12 @@ const DataTableWithoutLegend = ({
                   <span className="hf-visually-hidden">
                     <ColumnText column={column} />
                   </span>
+                ) : index === 0 && all[1]?.hidden === true ? (
+                  // Its own element, so a group of fitted tables lets it run over the next
+                  // column, which has no header to see (#2747).
+                  <span className="hf-data-table-heading">
+                    <ColumnText column={column} />
+                  </span>
                 ) : (
                   <ColumnText column={column} />
                 )}

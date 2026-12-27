@@ -56,6 +56,13 @@ describe('RefereeList', () => {
     expect(lines[0]?.querySelector('.hf-meta')?.textContent).toBe('12 dec 2012\u00a0· , UEFA Cup')
   })
 
+  it('reads the day once when the name of the link has it already (#2747)', () => {
+    const linked = { ...match, match: { ...match.match, linkContext: match.dateText } }
+    render(<RefereeList referees={[{ ...referees[0]!, matches: [linked] }]} />)
+
+    expect(document.querySelector('.hf-referee-list-match time')?.getAttribute('aria-hidden')).toBe('true')
+  })
+
   it('reads the country before the name and shows the flag as decoration', () => {
     render(<RefereeList referees={referees} />)
 

@@ -56,7 +56,9 @@ describe('the card "Hoogste cijfers"', () => {
     expect(words(link ?? '')).toContain('0–1')
     expect(words(link ?? '')).toContain('25 nov 2004')
     // The day is seen after the match, in one piece (#2722).
-    expect(html).toContain('<time dateTime="2004-11-25" style="white-space:nowrap">25 nov 2004</time>')
+    expect(html).toContain(
+      '<time aria-hidden="true" dateTime="2004-11-25" style="white-space:nowrap">25 nov 2004</time>',
+    )
     expect(html.indexOf('<time')).toBeGreaterThan(html.indexOf('0–1'))
   })
 
@@ -65,6 +67,8 @@ describe('the card "Hoogste cijfers"', () => {
 
     expect(html).not.toContain('href="/wedstrijden/')
     expect(words(html)).toContain('VfB Stuttgart')
+    // Without a link there is no name that has the day, so a screen reader hears it here.
+    expect(html).toContain('<time dateTime="2004-11-25"')
   })
 
   it('keeps the link, with the day, for a match without a score', () => {

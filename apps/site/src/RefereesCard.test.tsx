@@ -70,10 +70,11 @@ describe('RefereesCard', () => {
     expect([...container.querySelectorAll('tbody td.hf-rank')].map((cell) => cell.textContent)).toEqual(['2', '2', '1'])
   })
 
-  it('does not sort for all seasons and has no button, with won, drawn and lost still left out', () => {
+  it('does not sort for all seasons, with won, drawn and lost behind a button too (#2747)', () => {
     const { container } = render(card({ top: true, total: 99 }))
 
-    expect(container.querySelector('button')).toBeNull()
+    expect(container.querySelector('.hf-data-table-more-button')).not.toBeNull()
+    expect(container.querySelectorAll('thead button')).toHaveLength(0)
     expect(container.querySelector('.hf-data-table-more')?.hasAttribute('data-ready')).toBe(true)
     expect(container.querySelectorAll('th.hf-more-column')).toHaveLength(3)
   })
