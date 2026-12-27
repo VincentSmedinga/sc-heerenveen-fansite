@@ -260,6 +260,17 @@
       color-mix(in srgb, var(--hf-colour-black) 13%, transparent),
       color-mix(in srgb, var(--hf-colour-white) 11%, transparent)
     );
+
+    /*
+     * The part of a track (BarList) for matches without a line-up, and the outline of those
+     * still to play: a darker tint than the track. It reaches 1,8:1 against a white and a soft
+     * card in light and 2,1:1 in dark (bar-list-css.test.ts), under 3:1 on purpose: the counts
+     * stand as text under the chart (see docs/toegankelijkheid.md).
+     */
+    --hf-colour-background-bar-unknown: light-dark(
+      color-mix(in srgb, var(--hf-colour-black) 24%, transparent),
+      color-mix(in srgb, var(--hf-colour-white) 24%, transparent)
+    );
     --hf-colour-background-highlight: light-dark(var(--hf-colour-blue-100), var(--hf-colour-blue-800));
 
     /*
@@ -720,6 +731,7 @@
       --hf-colour-shadow-thumb: color-mix(in srgb, var(--hf-colour-grey-900) 22%, transparent);
       --hf-colour-background-zebra: var(--hf-colour-grey-50);
       --hf-colour-background-bar-track: var(--hf-colour-grey-200);
+      --hf-colour-background-bar-unknown: var(--hf-colour-grey-300);
       --hf-colour-background-highlight: var(--hf-colour-blue-100);
       --hf-colour-background-stripe: color-mix(in srgb, var(--hf-colour-grey-300) 30%, transparent);
       --hf-colour-background-stripe-footer: color-mix(in srgb, var(--hf-colour-grey-300) 30%, transparent);

@@ -14,3 +14,4 @@
   Een vraagteken past niet in een smal deel van het spoor.
 - **Alternatieven:** een arcering (Basis of bank heeft die bewust niet meer); alleen een andere grijstint (dan is het verschil alleen kleur).
 - **Later:** zie _Een ranglijst met een vast geheel heeft altijd staven_ (27 december 2026, #2787): met `whole` heeft `TopScorersTable` nu altijd balken, behalve met een tweede of derde kolom met cijfers.
+- **Later:** zie _Geen opstelling is een effen donkerder grijs deel van het spoor_ en _Nog te spelen is een rand aan drie kanten_ (27 december 2026, #2795): de lijn en de omtrek zijn vervangen, behalve dat bij geforceerde kleuren de lijn blijft.

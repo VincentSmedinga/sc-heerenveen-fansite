@@ -25,7 +25,7 @@ const meta = preview.meta({
           'Staat er een eenheid achter het getal, zoals een procent, geef die dan mee met `unit`; de balken blijven even lang als de getallen.',
           'Is een getal een deel van iets, zoals de doelpunten in een aantal wedstrijden, geef dat aantal dan mee met `total`, met de zin die een schermlezer in plaats van beide leest, en leg onder de lijst uit wat de twee getallen zijn.',
           'Het spoor van zo’n regel is dan zo lang als haar aantal, zodat je de delen kunt vergelijken. Een regel zonder `total` heeft in zo’n lijst geen spoor.',
-          'Is het geheel een seizoen met wedstrijden waarvan we de opstelling niet kennen, of die nog komen, geef die aantallen dan mee met `noLineUp` en `toPlay`: het spoor toont ze als een lijn en als een open omtrek. `BarList.Legend` noemt ze.',
+          'Is het geheel een seizoen met wedstrijden waarvan we de opstelling niet kennen, of die nog komen, geef die aantallen dan mee met `noLineUp` en `toPlay`: het spoor toont ze als een donkerder grijs deel en als een rand. Noem die aantallen ook in tekst onder de grafiek. `BarList.Legend` noemt ze.',
           'Zijn alle getallen een deel van hetzelfde, zoals procenten van de fans, geef dat geheel dan mee met `whole`.',
           'Kennen we een getal niet, geef de regel dan `missing` met een woord, zoals `niet bekend`: ze toont een streepje en geen balk, en een schermlezer leest het woord. Een onbekend getal is nooit nul.',
           'De balken zijn dik, groen en staan op een spoor: groen is hier een aantal, dezelfde kleur als in een tabel en een staafdiagram.',
@@ -229,13 +229,24 @@ export const Seasons = meta.story({
         total: { count: 19, noLineUp: 0, spoken: '19 wedstrijden gespeeld van 19, nog 18 te spelen', toPlay: 18 },
         value: 19,
       },
+      {
+        label: <Link href="#">1996/97</Link>,
+        total: {
+          count: 20,
+          noLineUp: 11,
+          spoken: '9 wedstrijden gespeeld van 20, van 11 geen opstelling, nog 1 te spelen',
+          toPlay: 1,
+        },
+        value: 9,
+      },
     ],
   },
   name: 'Met wedstrijden zonder opstelling en nog te spelen',
   play: async ({ canvasElement }) => {
     const width = (selector: string) => canvasElement.querySelector(selector)!.getBoundingClientRect().width
-    await expect(width('.hf-bar-list-unknown')).toBeGreaterThan(0)
-    await expect(width('.hf-bar-list-to-play')).toBeGreaterThan(0)
+    // A part shows at least 4px, besides the corner it lies under the part before it.
+    await expect(width('.hf-bar-list-segments > .hf-bar-list-unknown')).toBeGreaterThanOrEqual(7)
+    await expect(width('.hf-bar-list-segments > .hf-bar-list-to-play')).toBeGreaterThanOrEqual(7)
   },
   render: (args) => (
     <Card aria-labelledby="balken-seizoenen" surface="soft">
@@ -250,6 +261,9 @@ export const Seasons = meta.story({
         ]}
       />
       <Text appearance="meta">Wedstrijden / gespeelde wedstrijden</Text>
+      <Text appearance="meta">
+        Geen opstelling: 8 in 1993/94 en 11 in 1996/97. Nog te spelen: 18 in 1995/96 en 1 in 1996/97.
+      </Text>
     </Card>
   ),
 })

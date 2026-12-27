@@ -60,16 +60,16 @@ type BarListNumber =
       text?: string | undefined
       /**
        * The number that `value` is a part of, such as the matches behind the goals: the row
-       * then shows `16 / 38`, the total in the weight of running text, and its track is as long
+       * then shows `16/38`, the total in the weight of running text, and its track is as long
        * as the total against the largest total of the list. The page says under the list what
        * the two numbers are. `spoken` is what a screen reader reads in place of both.
        *
        * With `noLineUp` or `toPlay` the track has parts, such as a season of matches: `count`
        * is then what has been played, of which `noLineUp` are matches without a line-up (a
-       * line on the floor of the track), and `toPlay` matches still to come follow it (an open
-       * outline). The track is as long as `count` and `toPlay` together. Give the numbers even
-       * when they are 0, so that every track of the list looks the same in forced colours.
-       * `BarList.Legend` names the two parts.
+       * darker grey), and `toPlay` matches still to come follow it (an outline). The track is
+       * as long as `count` and `toPlay` together. Give the numbers even when they are 0, so
+       * that every track of the list looks the same in forced colours. `BarList.Legend`
+       * names the two parts.
        */
       total?: undefined | { count: number; noLineUp?: number | undefined; spoken: string; toPlay?: number | undefined }
       /** The number the fill is as long as, and the number the row shows as text. */
@@ -79,14 +79,15 @@ type BarListNumber =
 /** A number of a row as text: its own `text`, or the number and the unit. */
 const numberText = (value: number, text: string | undefined, unit: string) => text ?? `${formatNumber(value)}${unit}`
 
-/** The parts of a track, from left to right after the fill, as long as their count. */
+/** The parts of a track, from left to right, as long as their count: the fill comes first. */
 const trackParts = (value: number, { count, noLineUp = 0, toPlay = 0 }: NonNullable<BarListRow['total']>) => {
   const played = Math.max(count, value)
   // A line-up can't be missing of a match he played.
   const unknown = Math.min(noLineUp, played - value)
 
   return [
-    { count: played - unknown, part: 'known' },
+    { count: value, part: 'fill' },
+    { count: played - unknown - value, part: 'known' },
     { count: unknown, part: 'unknown' },
     { count: toPlay, part: 'to-play' },
   ].filter((part) => part.count > 0)
@@ -175,15 +176,22 @@ export const BarList = ({
                 >
                   {hasParts(total)
                     ? trackParts(value ?? 0, total).map(({ count, part }) => (
-                        <span className={`hf-bar-list-${part}`} key={part} style={{ flexGrow: count }} />
+                        <span
+                          className={classNames(`hf-bar-list-${part}`, part === 'fill' && 'hf-chart-tone-plain')}
+                          key={part}
+                          style={{ flexGrow: count }}
+                        />
                       ))
                     : null}
                 </span>
               ) : null}
-              <span
-                className="hf-bar-list-fill hf-chart-tone-plain"
-                style={{ '--hf-bar-list-share': shares?.[index] ?? 0 } as CSSProperties}
-              />
+              {/* A track with parts has its fill as the first of them. */}
+              {hasParts(total) ? null : (
+                <span
+                  className="hf-bar-list-fill hf-chart-tone-plain"
+                  style={{ '--hf-bar-list-share': shares?.[index] ?? 0 } as CSSProperties}
+                />
+              )}
             </span>
           ) : (
             // Holds the place of the bar, so the dash stands under the numbers of the others.
@@ -206,7 +214,7 @@ export const BarList = ({
                   {numberText(value, text, unit)}
                 </span>
                 <span aria-hidden="true" className="hf-bar-list-total">
-                  {total ? `/\u00a0${formatNumber(total.count)}` : ''}
+                  {total ? `/${formatNumber(total.count)}` : ''}
                 </span>
                 {total ? <span className="hf-visually-hidden">{total.spoken}</span> : null}
               </>

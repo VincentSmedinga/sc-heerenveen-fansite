@@ -93,7 +93,7 @@ describe('PlayerChartsCards', () => {
       />,
     )
 
-    expect(html).toContain('<span aria-hidden="true" class="hf-bar-list-total">/\u00a038</span>')
+    expect(html).toContain('<span aria-hidden="true" class="hf-bar-list-total">/38</span>')
     expect(html).toContain('<span class="hf-visually-hidden">16 doelpunten in 38 wedstrijden</span>')
     expect(html).toContain('Doelpunten / gespeelde wedstrijden')
   })
@@ -142,6 +142,17 @@ describe('PlayerChartsCards', () => {
       expect(card([{ ...going, toPlay: 0 }])).not.toContain('hf-bar-list-legend')
       expect(card([gapped, going])).toContain('Van 8 van de 55 wedstrijden kennen we de opstelling niet.')
       expect(card([going])).not.toContain('kennen we')
+    })
+
+    it('counts per season under the card what the two parts of the tracks show (#2795)', () => {
+      const early = { matches: 40, noLineUp: 3, reported: 37, season: '1994/95', toPlay: 0, value: 20 }
+      const html = card([gapped, early, going])
+
+      expect(html).toContain('Geen opstelling: 8 in 1993/94 en 3 in 1994/95. Nog te spelen: 18 in 2026/27.')
+      // As in the track, a line-up can't be missing of a match he played.
+      expect(card([{ ...early, value: 39 }])).toContain('Geen opstelling: 1 in 1994/95.')
+      expect(card([{ ...going, toPlay: 0 }])).not.toContain('Geen opstelling:')
+      expect(card([{ ...going, toPlay: 0 }])).not.toContain('Nog te spelen:')
     })
 
     it('has no track or total for a season we don’t fully know, and says what we miss', () => {
