@@ -50,7 +50,11 @@ describe('match-pitch.css', () => {
     expect(rule).toContain('flex: 1 1 0;')
     expect(rule).toContain('max-inline-size: var(--hf-pitch-share);')
     expect(rule).toContain('min-inline-size: min-content;')
-    expect(rule).toContain('min-block-size: var(--hf-pitch-line-room);')
+    // The height of a line stands in its break, not on each player: its rows stay close.
+    expect(rule).not.toContain('min-block-size')
+    expect(screen).toMatch(
+      /\.hf-match-pitch-break \{\s*block-size: max\(0\.25rem, calc\(var\(--hf-pitch-line-room\) \+ 0\.25rem - var\(--hf-pitch-row\)\)\);/u,
+    )
     expect(rule).toContain('order: var(--hf-pitch-order);')
     // A line of the formation ends with a break of the full width.
     expect(screen).toMatch(/\.hf-match-pitch-break \{[^}]*flex: 0 0 100%;/u)
@@ -172,12 +176,12 @@ describe('match-pitch.css', () => {
 
   it('shows a short line between two lines of a team only on a narrow pitch', () => {
     const rules = [
-      ...pitch.matchAll(/@container hf-match-pitch-field not \(min-width: ([\d.]+)rem\) \{\s*([^{]*break) \{/gu),
+      ...pitch.matchAll(/@container hf-match-pitch-field not \(min-width: ([\d.]+)rem\) \{\s*([^{]*tail\)) \{/gu),
     ]
 
     expect(rules.map(([, width, selector]) => [width, selector?.trim()])).toEqual([
-      ['12', '.hf-match-pitch-field:not(.hf-match-pitch-five) .hf-match-pitch-break'],
-      ['15', '.hf-match-pitch-field.hf-match-pitch-five .hf-match-pitch-break'],
+      ['12', '.hf-match-pitch-field:not(.hf-match-pitch-five) .hf-match-pitch-break:not(.hf-match-pitch-tail)'],
+      ['15', '.hf-match-pitch-field.hf-match-pitch-five .hf-match-pitch-break:not(.hf-match-pitch-tail)'],
     ])
     expect(
       screen.match(/border-block-start: 2px solid currentcolor;\s*content: '';\s*inline-size: 33\.333%;/gu),

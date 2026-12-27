@@ -146,7 +146,6 @@ const SeasonPitchRoot = ({ className, formation, matches, places, teamName, ...p
                 place={place}
                 style={
                   {
-                    '--hf-pitch-line-room': spot.portrait.room,
                     '--hf-pitch-order': spot.portrait.order,
                     '--hf-pitch-share': `${spot.share}%`,
                   } as CSSProperties
@@ -154,7 +153,7 @@ const SeasonPitchRoot = ({ className, formation, matches, places, teamName, ...p
               />
             )
           })}
-          <PitchBreaks lines={rows.length + 1} />
+          <PitchBreaks spots={layout.spots} />
         </ol>
       </div>
       <ul aria-label="Uitleg van de cijfers" className="hf-season-pitch-legend" role="list">

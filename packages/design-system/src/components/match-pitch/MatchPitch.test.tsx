@@ -313,16 +313,15 @@ describe('MatchPitch', () => {
     expect(theirFive.container.querySelector('.hf-match-pitch-five')).not.toBeNull()
   })
 
-  it('gives each player a place in the order of the screen, a slot and the height of his line', () => {
+  it('gives each player a place in the order of the screen, and a slot', () => {
     const { container } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '4-4-2'))
     const keeper = container.querySelector<HTMLElement>('.hf-match-pitch-team-ours .hf-pitch-player')!
 
     expect(keeper.style.getPropertyValue('--hf-pitch-order')).toBe('60')
     expect(keeper.style.getPropertyValue('--hf-pitch-share')).toBe('80%')
-    expect(keeper.style.getPropertyValue('--hf-pitch-line-room')).toContain('cqw')
   })
 
-  it('has a break after each line of the formation but the last, hidden from a screen reader', () => {
+  it('has a break after each line of the formation, with its height, hidden from a screen reader', () => {
     const { container } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '4-4-2'))
     const breaks = [...container.querySelectorAll('.hf-match-pitch-team')].map((list) =>
       [...list.querySelectorAll<HTMLElement>('.hf-match-pitch-break')].map((line) =>
@@ -331,9 +330,13 @@ describe('MatchPitch', () => {
     )
 
     expect(breaks).toEqual([
-      [19, 39, 59],
-      [19, 39, 59],
+      [19, 39, 59, 79],
+      [19, 39, 59, 79],
     ])
+    for (const line of container.querySelectorAll<HTMLElement>('.hf-match-pitch-break')) {
+      expect(line.style.getPropertyValue('--hf-pitch-line-room')).toContain('calc(')
+    }
+    expect(container.querySelectorAll('.hf-match-pitch-tail')).toHaveLength(2)
     expect(container.querySelectorAll('.hf-match-pitch-break:not([aria-hidden="true"])')).toHaveLength(0)
     const ours = within(container).getByRole('list', { name: 'Opstelling sc Heerenveen, 4-3-3' })
 

@@ -286,6 +286,13 @@
    * players of a line share a row: each grows to his slot, and a line that doesn't fit runs on.
    */
   .hf-match-pitch-team {
+    /* The height of one row of players whose names stand on one line: disc, gap, name, room. */
+    --hf-pitch-name-line: calc(var(--hf-pitch-name-font-size) * 1.1);
+    --hf-pitch-row-end: calc(var(--hf-space-m) * 0.75);
+    --hf-pitch-row: calc(
+      var(--hf-pitch-dot) + var(--hf-space-xs) + var(--hf-pitch-name-line) + var(--hf-pitch-row-end)
+    );
+
     align-items: flex-start;
     column-gap: 0.125rem;
     display: flex;
@@ -315,10 +322,9 @@
     box-sizing: border-box;
     flex: 1 1 0;
     max-inline-size: var(--hf-pitch-share);
-    min-block-size: var(--hf-pitch-line-room);
     min-inline-size: min-content;
     order: var(--hf-pitch-order);
-    padding-block-end: calc(var(--hf-space-m) * 0.75);
+    padding-block-end: var(--hf-pitch-row-end);
   }
 
   /*
@@ -333,9 +339,13 @@
     margin-inline: 1rem;
   }
 
-  /* Ends the row of a line of the formation: lines stand further apart than their rows. */
+  /*
+   * Ends the row of a line of the formation: lines stand further apart than their rows. A line
+   * is at least as high as the pitch gives it, so a break takes what one row leaves of that. A
+   * line that runs on to more rows keeps them close together.
+   */
   .hf-match-pitch-break {
-    block-size: 0.25rem;
+    block-size: max(0.25rem, calc(var(--hf-pitch-line-room) + 0.25rem - var(--hf-pitch-row)));
     display: flex;
     flex: 0 0 100%;
     justify-content: center;
@@ -343,6 +353,11 @@
     margin: 0;
     order: var(--hf-pitch-order);
     padding: 0;
+  }
+
+  /* The last line has no next one to stand apart from. */
+  .hf-match-pitch-break.hf-match-pitch-tail {
+    block-size: max(0px, calc(var(--hf-pitch-line-room) - var(--hf-pitch-row)));
   }
 
   /*
@@ -423,9 +438,9 @@
    * 320 pixels. A lying pitch is never that narrow.
    */
   @container hf-match-pitch-field not (min-width: 12rem) {
-    .hf-match-pitch-field:not(.hf-match-pitch-five) .hf-match-pitch-break {
+    .hf-match-pitch-field:not(.hf-match-pitch-five) .hf-match-pitch-break:not(.hf-match-pitch-tail) {
       align-items: center;
-      block-size: var(--hf-space-m);
+      block-size: max(var(--hf-space-m), calc(var(--hf-pitch-line-room) + 0.25rem - var(--hf-pitch-row)));
 
       &::before {
         border-block-start: 2px solid currentcolor;
@@ -436,9 +451,9 @@
   }
 
   @container hf-match-pitch-field not (min-width: 15rem) {
-    .hf-match-pitch-field.hf-match-pitch-five .hf-match-pitch-break {
+    .hf-match-pitch-field.hf-match-pitch-five .hf-match-pitch-break:not(.hf-match-pitch-tail) {
       align-items: center;
-      block-size: var(--hf-space-m);
+      block-size: max(var(--hf-space-m), calc(var(--hf-pitch-line-room) + 0.25rem - var(--hf-pitch-row)));
 
       &::before {
         border-block-start: 2px solid currentcolor;
@@ -718,7 +733,6 @@
       inline-size: var(--hf-pitch-name-box);
       margin-inline-start: calc(var(--hf-pitch-landscape-x) - var(--hf-pitch-name-box) / 2);
       max-inline-size: none;
-      min-block-size: 0;
       min-inline-size: 0;
       order: 0;
       padding-block-end: calc(var(--hf-space-xs) + 0.125rem);
@@ -1074,7 +1088,6 @@
         inline-size: var(--hf-pitch-name-box);
         margin-inline-start: calc(var(--hf-pitch-landscape-x) - var(--hf-pitch-name-box) / 2);
         max-inline-size: none;
-        min-block-size: 0;
         min-inline-size: 0;
         order: 0;
         padding-block-end: calc(var(--hf-space-xs) + 0.125rem);
@@ -1197,8 +1210,8 @@
      * On paper the rows of a line stand as close as the lines did, so an upright pitch with two
      * teams is no higher than it was and still fits on one sheet, also of A5.
      */
-    .hf-match-pitch-team > .hf-pitch-player {
-      padding-block-end: calc(var(--hf-space-xs) + 0.125rem);
+    .hf-match-pitch-team {
+      --hf-pitch-row-end: calc(var(--hf-space-xs) + 0.125rem);
     }
 
     /* The names of the teams go with the pitch, so that no heading is left behind with them. */

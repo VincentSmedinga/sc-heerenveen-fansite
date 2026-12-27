@@ -256,6 +256,7 @@ export const LongNames = meta.story({
         room.style.inlineSize = width
         await expectWholeWords(room, wholeWordParts)
         await expectPlayersApart(room)
+        await expectRowsCloserThanLines(room)
       }
     } finally {
       room.style.inlineSize = narrow
@@ -364,6 +365,39 @@ const reach = (a: Shape, b: Shape) => {
     Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left),
     Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top),
   )
+}
+
+/**
+ * The rows of one line of the formation stand closer to each other than two lines do: the room
+ * under the names of a row, to the discs of the next one.
+ */
+const expectRowsCloserThanLines = async (part: Element) => {
+  const within: number[] = []
+  const between: number[] = []
+
+  for (const list of part.querySelectorAll('.hf-match-pitch-team')) {
+    const rows = new Map<number, { bottom: number; line: number; top: number }>()
+
+    for (const player of list.querySelectorAll<HTMLElement>(':scope > .hf-pitch-player')) {
+      const { bottom, top } = player.querySelector('.hf-pitch-player-drawing')!.getBoundingClientRect()
+      const row = rows.get(Math.round(top))
+      const line = Math.floor(Number(player.style.getPropertyValue('--hf-pitch-order')) / 20)
+
+      rows.set(Math.round(top), { bottom: Math.max(bottom, row?.bottom ?? 0), line, top })
+    }
+
+    const inOrder = [...rows.values()].toSorted((a, b) => a.top - b.top)
+
+    inOrder.slice(1).forEach((row, index) => {
+      const above = inOrder[index]!
+
+      ;(above.line === row.line ? within : between).push(row.top - above.bottom)
+    })
+  }
+
+  if (within.length > 0) {
+    await expect(Math.max(...within)).toBeLessThan(Math.min(...between))
+  }
 }
 
 /** The short lines that show between two lines of a formation, in the middle of their break. */

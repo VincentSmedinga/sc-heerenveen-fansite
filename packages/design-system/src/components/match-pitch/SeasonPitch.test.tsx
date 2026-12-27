@@ -81,7 +81,7 @@ describe('SeasonPitch', () => {
     expect(container.querySelector('.hf-match-pitch')).toBeNull()
     // The goalkeeper is on the last line: at the bottom.
     expect(keeper.style.getPropertyValue('--hf-pitch-order')).toBe('80')
-    expect(container.querySelectorAll('.hf-match-pitch-break[aria-hidden="true"]')).toHaveLength(4)
+    expect(container.querySelectorAll('.hf-match-pitch-break[aria-hidden="true"]')).toHaveLength(5)
   })
 
   it.each([

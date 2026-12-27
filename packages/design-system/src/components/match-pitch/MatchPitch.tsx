@@ -204,7 +204,6 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
                 '--hf-pitch-landscape-row': spot?.landscape.row,
                 '--hf-pitch-landscape-share': `${spot?.landscapeShare}%`,
                 '--hf-pitch-landscape-x': `${spot?.landscape.x}%`,
-                '--hf-pitch-line-room': spot?.portrait.room,
                 '--hf-pitch-order': spot?.portrait.order,
                 '--hf-pitch-share': `${spot?.share}%`,
               } as CSSProperties
@@ -212,7 +211,7 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
           />
         )
       })}
-      <PitchBreaks lines={(parseFormation(placed.formation)?.length ?? 0) + 1} />
+      <PitchBreaks spots={layout.spots} />
     </ol>
   )
 }

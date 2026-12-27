@@ -19,6 +19,11 @@
     --hf-pitch-dot: 3rem;
   }
 
+  /* The name of a season keeps the size of the player, for the height of a row (match-pitch.css). */
+  .hf-season-pitch .hf-match-pitch-team {
+    --hf-pitch-name-line: calc(0.75em * 1.1);
+  }
+
   /*
    * On a narrow pitch the disc is small and its figure keeps its size: a thinner ring and
    * hardly any gap leave the figure its room.
