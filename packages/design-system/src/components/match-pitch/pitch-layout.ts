@@ -259,6 +259,9 @@ const widestLine = (name: string) => {
   return Math.max(...lines.map((line) => line.trimEnd().length))
 }
 
+/** Whether a formation has five rows of outfield players, so its columns are closer. */
+export const hasFiveRows = (formation: null | string | undefined) => (parseFormation(formation)?.length ?? 0) >= maxRows
+
 /**
  * The players who stand a line lower on the pitch that lies down, as indexes in the line-up.
  * With four or more rows the columns are closer than a long name is wide, so two players of

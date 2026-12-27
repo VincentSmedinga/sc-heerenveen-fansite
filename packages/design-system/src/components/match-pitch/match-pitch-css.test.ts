@@ -125,9 +125,12 @@ describe('match-pitch.css', () => {
     )
   })
 
-  it('never breaks a word of a name on a lying pitch: a long one sticks out of its box', () => {
+  it('never breaks a word of a name on a lying pitch, but for one longer than any name we have or with five rows', () => {
     expect(screen).toMatch(
       /\.hf-match-pitch-field \.hf-pitch-player-surname \{[^}]*hyphens: manual;[^}]*min-inline-size: min-content;\s*overflow-wrap: normal;/u,
+    )
+    expect(screen).toMatch(
+      /\.hf-pitch-player-surname-long,\s*\.hf-match-pitch-field \.hf-match-pitch-five-rows \.hf-pitch-player-surname \{\s*min-inline-size: 0;\s*overflow-wrap: anywhere;/u,
     )
   })
 
@@ -202,6 +205,7 @@ describe('match-pitch.css', () => {
       'min-content',
       '0',
       'min-content',
+      '0',
     ])
   })
 })

@@ -6,6 +6,8 @@
   - De keeper staat op 0,068 van de lengte van zijn doellijn en de rijen beslaan 0,377.
   - Elke helft houdt aan de middenlijn 3,5% ruimte.
   - Met vijf rijen zakt een speler al als de twee namen samen 16 letters of meer tellen.
+  - Twee uitzonderingen: een woord van meer dan 15 letters breekt nog, en op een veld met vijf rijen breekt een naam zoals eerst.
+    Onze langste achternaam telt 15 letters ("Constantinovici"), en geen wedstrijdverslag heeft een opstelling met vijf rijen.
 - **Waarom:** "Vandenbussche" en "Schoenmakers" braken midden in het woord.
   Met hele woorden zijn de namen breder, en zonder de andere maten vielen ze over elkaar of buiten het veld.
   Gemeten in Chromium op de 225 wedstrijden van acceptatie met een lange naam in de basis, op vensters van 720 tot 1440 pixels en op A4.

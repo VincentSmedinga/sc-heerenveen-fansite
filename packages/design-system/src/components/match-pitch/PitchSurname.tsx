@@ -24,6 +24,12 @@ export const nameWords = (name: string) =>
   }, [])
 
 /**
+ * The most letters of a word in a surname of ours, such as "Constantinovici". A longer one may
+ * break on a lying pitch, where a whole one would run over its neighbours (#2794).
+ */
+const longestWholeWord = 15
+
+/**
  * A name under a disc, with what follows it (`children`, such as a share). Each word is a box
  * of its own that is as wide as the word, so a player is never narrower than it: it breaks only
  * when it is wider than the pitch (pitch-player.css). The text is the name itself.
@@ -38,13 +44,15 @@ export const PitchSurname = ({
   name: string
 }) => {
   const words = nameWords(name)
+  const long = name.split(/[ -]/u).some((part) => part.length > longestWholeWord)
+  const classes = classNames('hf-pitch-player-surname', long && 'hf-pitch-player-surname-long', className)
 
   if (words.length === 1 && children === undefined) {
-    return <span className={classNames('hf-pitch-player-surname', className)}>{name}</span>
+    return <span className={classes}>{name}</span>
   }
 
   return (
-    <span className={classNames('hf-pitch-player-surname hf-pitch-player-words', className)}>
+    <span className={classNames(classes, 'hf-pitch-player-words')}>
       {words.map((word, index) => (
         <Fragment key={`${word}-${index}`}>
           {index === 0 ? null : ' '}

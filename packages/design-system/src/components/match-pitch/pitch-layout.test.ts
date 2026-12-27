@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   hasFiveInARow,
+  hasFiveRows,
   isCrowdedFormation,
   isPackedFormation,
   lineBreakOrder,
@@ -299,5 +300,13 @@ describe('loweredSpots', () => {
     expect(lowered('3-5-2', ...Array(lineUpSize).keys())).toEqual([])
     expect(lowered('5-3-2', ...Array(lineUpSize).keys())).toEqual([])
     expect(lowered('4-4', 0)).toEqual([])
+  })
+})
+
+describe('hasFiveRows', () => {
+  it('is true only for a formation with five rows of outfield players', () => {
+    expect(hasFiveRows('4-1-2-1-2')).toBe(true)
+    expect(hasFiveRows('4-2-3-1')).toBe(false)
+    expect(hasFiveRows(null)).toBe(false)
   })
 })

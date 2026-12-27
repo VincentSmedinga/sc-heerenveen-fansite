@@ -33,4 +33,12 @@ describe('PitchSurname', () => {
     ])
     expect(container.textContent).toBe('Van der Demo Testdorpsma')
   })
+
+  it('marks only a word longer than any name of ours, which may break on a lying pitch', () => {
+    const long = '.hf-pitch-player-surname-long'
+
+    expect(render(<PitchSurname name="Constantinovici" />).container.querySelector(long)).toBeNull()
+    expect(render(<PitchSurname name="Van der Meulen-Voorbeeld" />).container.querySelector(long)).toBeNull()
+    expect(render(<PitchSurname name="Wimmelbergenhuizen" />).container.querySelector(long)).not.toBeNull()
+  })
 })

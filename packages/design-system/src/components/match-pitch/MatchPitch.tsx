@@ -9,6 +9,7 @@ import { Tag } from '../tag/Tag'
 import { checkedClubColour } from './club-colour'
 import {
   hasFiveInARow,
+  hasFiveRows,
   isCrowdedFormation,
   isPackedFormation,
   loweredSpots,
@@ -180,7 +181,11 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
   return (
     <ol
       aria-label={`Opstelling ${team.name}, ${placed.formation}`}
-      className={classNames('hf-match-pitch-team', ours ? 'hf-match-pitch-team-ours' : 'hf-match-pitch-team-theirs')}
+      className={classNames(
+        'hf-match-pitch-team',
+        ours ? 'hf-match-pitch-team-ours' : 'hf-match-pitch-team-theirs',
+        hasFiveRows(placed.formation) && 'hf-match-pitch-five-rows',
+      )}
       role="list"
       style={
         {
