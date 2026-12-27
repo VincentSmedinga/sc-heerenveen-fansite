@@ -15,7 +15,7 @@ const seen = (props: Partial<ShortGoalProps>) =>
 /** What a screen reader hears, without the tags. */
 const heard = (props: Partial<ShortGoalProps>) =>
   html(props)
-    .replace(/<span aria-hidden="true">.*?<\/span>/g, '')
+    .replace(/<span aria-hidden="true">.*(?=<span class="hf-visually-hidden">)/g, '')
     .replace(/<[^>]*>/g, '')
 
 describe('ShortGoal', () => {
@@ -46,7 +46,9 @@ describe('ShortGoal', () => {
   })
 
   it('has no score in bold or in a colour', () => {
-    expect(html({ score: { away: 1, home: 2 } })).not.toMatch(/class="(?!hf-short-goal"|hf-visually-hidden")/)
+    expect(html({ score: { away: 1, home: 2 } })).not.toMatch(
+      /class="(?!hf-short-goal"|hf-short-goal-piece"|hf-visually-hidden")/,
+    )
   })
 
   it('shows nothing without a minute, a score or a penalty', () => {
@@ -63,9 +65,18 @@ describe('ShortGoal', () => {
     )
   })
 
-  it('never breaks over two lines', () => {
+  it('keeps what stands before it with its first part, out of what a screen reader hears', () => {
+    const goal = { lead: 'BAL', minute: 90, penalty: true, score: { away: 3, home: 0 } }
+    const pieces = [...html({ home: false, ...goal }).matchAll(/<span class="hf-short-goal-piece">(.*?)<\/span>/g)]
+
+    expect(pieces.map(([, piece]) => piece!.replace(/<[^>]*>/g, ''))).toEqual(['BAL 90’', '0–3', 'str.'])
+    expect(seen(goal)).toBe('BAL 90’ 0–3 str.')
+    expect(heard(goal)).not.toContain('BAL')
+  })
+
+  it('never breaks over two lines on its own', () => {
     const css = readFileSync(join(import.meta.dirname, 'short-goal.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
 
-    expect(css).toMatch(/\.hf-short-goal \{\s*white-space: nowrap;/u)
+    expect(css).toMatch(/\.hf-short-goal,\s*\.hf-short-goal-piece \{\s*white-space: nowrap;/u)
   })
 })

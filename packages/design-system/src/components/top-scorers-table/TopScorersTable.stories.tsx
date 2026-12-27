@@ -713,7 +713,7 @@ export const WithMatchesNarrow = meta.story({
     docs: {
       description: {
         story:
-          'Ook op een smalle plek begint het blok met de wedstrijden bij de naam, en het maakt de tabel niet breder. De tweede regel breekt alleen tussen twee delen: de dag blijft heel, en een minuut blijft bij haar stand en "str.". Alleen met heel weinig ruimte, zoals bij grote letters, neemt het blok de hele breedte.',
+          'Ook op een smalle plek begint het blok met de wedstrijden bij de naam, en het maakt de tabel niet breder. De tweede regel breekt tussen twee delen: de dag blijft heel. Past een doelpunt niet op een regel, zoals bij grote letters, dan breekt het ook tussen minuut, stand en "str.", maar het balletje blijft bij wat erop volgt. Alleen met heel weinig ruimte neemt het blok de hele breedte.',
       },
     },
   },
@@ -858,7 +858,7 @@ export const WithSubstituteMatches = meta.story({
     docs: {
       description: {
         story:
-          'Voor wat een speler deed na het invallen zegt een wedstrijd ook wanneer die erin kwam. "erin" blijft bij zijn minuut als de regel afbreekt, en spelers met evenveel doelpunten hebben elk een eigen rij die opent.',
+          'Voor wat een speler deed na het invallen zegt een wedstrijd ook wanneer die erin kwam, met de pijl van het invallen. De pijl blijft bij zijn minuut als de regel afbreekt, en spelers met evenveel doelpunten hebben elk een eigen rij die opent.',
       },
     },
   },
@@ -877,4 +877,58 @@ export const WithSubstituteMatches = meta.story({
   },
   // As wide as the card on a phone of 320 pixels.
   render: render('18rem', substituteRows),
+})
+
+// Made-up matches in which a player gave an assist, one with two of them we know nothing of.
+const assistMatches = [
+  {
+    date: '2026-12-06',
+    dateText: '6 dec 2026',
+    goals: [{ minute: 82, score: { away: 1, home: 2 } }],
+    goalsAgainst: 1,
+    goalsFor: 2,
+    home: true,
+    opponent: 'Testdorp FC',
+  },
+  {
+    date: '2026-11-29',
+    dateText: '29 nov 2026',
+    goals: [{}, {}],
+    goalsAgainst: 2,
+    goalsFor: 3,
+    home: false,
+    opponent: 'FC Voorbeeld',
+  },
+].map((match, index) => ({ ...match, href: `#wedstrijd-${index + 1}`, id: index + 1 }))
+
+export const WithAssistMatches = meta.story({
+  name: 'Met de wedstrijden waarin een speler een assist gaf',
+  play: async ({ canvas, canvasElement }) => {
+    await document.fonts.ready
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Wedstrijden van Wouter Proefman' }))
+
+    const list = canvas.getByRole('list', { name: 'De wedstrijden waarin Wouter Proefman een assist gaf' })
+
+    await expect(list).toHaveTextContent('Assist, ')
+    await expectListInPlace(canvasElement, assistMatches.length)
+    await expectWholeParts(canvasElement)
+  },
+  render: render('18rem', [
+    {
+      goals: 3,
+      players: [
+        {
+          givenName: 'Wouter',
+          id: 1,
+          matches: assistMatches,
+          matchesCaption: 'De wedstrijden waarin Wouter Proefman een assist gaf',
+          matchesEvent: 'assist',
+          matchesNoun: 'assists',
+          surname: 'Proefman',
+        },
+      ],
+      position: 1,
+    },
+  ]),
 })

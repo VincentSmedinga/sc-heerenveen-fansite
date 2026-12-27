@@ -8,3 +8,4 @@
 - **Waarom:** de regel staat in een smalle zijkolom, en "erin" is kort en zegt wat er gebeurde.
   Met een veld schrijft de tabel de minuut op dezelfde manier als die van een doelpunt, ook voor een schermlezer.
 - **Alternatieven:** de pagina geeft zelf een tekst mee (dan staat de schrijfwijze van een minuut op twee plekken); "ingevallen 70’" (langer dan de zijkolom aankan naast de datum).
+- **Later:** zie _Onder een opengeklapte rij staat vóór elk moment zijn pictogram_: de pijl staat in plaats van het woord "erin". Het veld `cameOn` en wat een schermlezer hoort blijven.

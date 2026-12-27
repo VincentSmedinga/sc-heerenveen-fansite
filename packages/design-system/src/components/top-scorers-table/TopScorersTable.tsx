@@ -5,6 +5,7 @@ import { Bar, rankingSharesOf, sharesOf } from '../bar/Bar'
 import { classNames } from '../classNames'
 import { Dot } from '../dot-line/DotLine'
 import { List } from '../list/List'
+import { MatchIcon } from '../match-icon/MatchIcon'
 import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'
 import { JoinedNames } from '../player-name/JoinedNames'
 import { PlayerName } from '../player-name/PlayerName'
@@ -30,8 +31,9 @@ export type TopScorersTableGoal = ShortGoalFacts
 export type TopScorersTableMatch = ShortMatchShootOut & {
   /**
    * When the player came on as a substitute, as minute on the clock and minutes of added time.
-   * It reads "erin 70’" after the day and the competition, and a screen reader hears
-   * "ingevallen in minuut 70". Only for a list of what a player did after coming on.
+   * It reads as the arrow of coming on with "70’" after the day and the competition, and a
+   * screen reader hears "ingevallen in minuut 70". Only for a list of what a player did after
+   * coming on.
    */
   cameOn?: undefined | { minute: number; stoppageMinutes?: number | undefined }
   /**
@@ -83,6 +85,11 @@ export type TopScorersTablePlayer = {
    * Proefman besliste`. Without it, the name says in which matches the player scored.
    */
   matchesCaption?: string | undefined
+  /**
+   * What the `goals` of each of the `matches` are: `goal` (default) puts the ball before each
+   * one and a screen reader hears "Doelpunt", `assist` the boot and "Assist".
+   */
+  matchesEvent?: 'assist' | 'goal' | undefined
   /**
    * What a match counts when we know nothing of two or more of its `goals`, such as `assists`
    * or `strafschoppen`: the line then says "2 assists". Without it, "2 doelpunten".
@@ -206,10 +213,18 @@ export type TopScorersTableRow = {
 const matchesOfRow = (row: TopScorersTableRow) =>
   row.players.length === 1 && row.players[0].matches?.length ? row.players[0].matches : undefined
 
-/** When the player came on, such as `erin 70’`; a screen reader hears it in words. */
+/** The icon and the spoken word of what a line of a match tells of the player. */
+const events = {
+  assist: { icon: 'assists', word: 'Assist' },
+  goal: { icon: 'goal', word: 'Doelpunt' },
+} as const
+
+/** When the player came on, with the arrow of coming on; a screen reader hears it in words. */
 const CameOn = ({ minute, stoppageMinutes = 0 }: NonNullable<TopScorersTableMatch['cameOn']>) => (
   <>
-    <span aria-hidden="true">erin {shownMinute(minute, stoppageMinutes)}</span>
+    <span aria-hidden="true">
+      <MatchIcon name="in" /> {shownMinute(minute, stoppageMinutes)}
+    </span>
     <span className="hf-visually-hidden">ingevallen in {spokenMinute(minute, stoppageMinutes)}</span>
   </>
 )
@@ -217,22 +232,59 @@ const CameOn = ({ minute, stoppageMinutes = 0 }: NonNullable<TopScorersTableMatc
 /**
  * The second line of a match: the day, the competition and when the player came on if there
  * are any, and then the goals of the player, with a middle dot between them that a screen
- * reader doesn't get. A line only breaks between two parts, without a dot there: the day stays
- * whole, so does "erin" with its minute, and so does a goal with its minute, score and "str.".
- * When nothing is known about any of two or more goals, it says how many there were, with
- * `noun`.
+ * reader doesn't get. Before each goal or assist stands its icon, and a screen reader hears
+ * the word for it. A line breaks between two parts, without a dot there. The day and the
+ * arrow with its minute stay whole. A goal may also break between its minute, score and
+ * "str.", but the icon stays with the first of them, so nothing runs past a narrow line with
+ * large text. When nothing is known about any of two or more goals, it says how many there
+ * were, with `noun`, with one icon before the number and no word of its own.
  */
-const MatchMeta = ({ match, noun }: { match: TopScorersTableMatch; noun: string }) => {
+const MatchMeta = ({
+  event,
+  match,
+  noun,
+}: {
+  event: keyof typeof events
+  match: TopScorersTableMatch
+  noun: string
+}) => {
   const { cameOn, competition, date, dateText, goals, home } = match
+  const { icon, word } = events[event]
   const toldApart = goals.filter(hasShortGoal)
   // Without a minute or a score a penalty says only "str.", so the number of goals comes first.
   const countOnly = goals.length > 1 && goals.every((goal) => goal.minute === undefined && goal.score === undefined)
+  const moment = 'hf-top-scorers-moment'
   const parts: { className?: string; content: ReactNode }[] = [
     { content: <Time dateTime={date}>{dateText}</Time> },
     ...(competition === undefined ? [] : [{ className: 'hf-top-scorers-competition', content: competition }]),
     ...(cameOn === undefined ? [] : [{ content: <CameOn {...cameOn} /> }]),
-    ...(countOnly ? [{ content: `${formatNumber(goals.length)} ${noun}` }] : []),
-    ...toldApart.map((goal) => ({ content: <ShortGoal {...goal} home={home} /> })),
+    ...(countOnly
+      ? [
+          {
+            className: moment,
+            content: (
+              <>
+                <span className="hf-top-scorers-start">
+                  <MatchIcon name={icon} /> {formatNumber(goals.length)}
+                </span>{' '}
+                {noun}
+              </>
+            ),
+          },
+        ]
+      : []),
+    ...toldApart.map((goal) => ({
+      className: moment,
+      content: countOnly ? (
+        // Only "str.": the number of goals before it has the icon and the word.
+        <ShortGoal {...goal} home={home} />
+      ) : (
+        <>
+          <span className="hf-visually-hidden">{`${word}, `}</span>
+          <ShortGoal {...goal} home={home} lead={<MatchIcon name={icon} />} />
+        </>
+      ),
+    })),
   ]
 
   return (
@@ -256,7 +308,17 @@ const MatchMeta = ({ match, noun }: { match: TopScorersTableMatch; noun: string 
  * the day, when the player came on if the page gives that, and what we know of his goals. With
  * a penalty among the goals a legend under the list says what "str." is.
  */
-const ScorerMatches = ({ label, matches, noun }: { label: string; matches: TopScorersTableMatch[]; noun: string }) => (
+const ScorerMatches = ({
+  event,
+  label,
+  matches,
+  noun,
+}: {
+  event: keyof typeof events
+  label: string
+  matches: TopScorersTableMatch[]
+  noun: string
+}) => (
   <div className="hf-top-scorers-matches">
     <List aria-label={label} lines role="list">
       {matches.map((match) => (
@@ -273,7 +335,7 @@ const ScorerMatches = ({ label, matches, noun }: { label: string; matches: TopSc
               ? {}
               : { penaltiesAgainst: match.penaltiesAgainst, penaltiesFor: match.penaltiesFor })}
           />
-          <MatchMeta match={match} noun={noun} />
+          <MatchMeta event={event} match={match} noun={noun} />
         </List.Item>
       ))}
     </List>
@@ -291,6 +353,7 @@ const openingOf = (player: TopScorersTablePlayer, matches: TopScorersTableMatch[
     label: `Wedstrijden van ${name}`,
     panel: (
       <ScorerMatches
+        event={player.matchesEvent ?? 'goal'}
         label={player.matchesCaption ?? `De wedstrijden waarin ${name} scoorde`}
         matches={matches}
         noun={player.matchesNoun ?? 'doelpunten'}

@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef } from 'react'
+import { type ComponentPropsWithoutRef, Fragment, type ReactNode } from 'react'
 
 import { classNames } from '../classNames'
 import { type Outcome, outcomeOf } from '../outcome'
@@ -25,6 +25,12 @@ export type ShortGoalProps = Omit<ComponentPropsWithoutRef<'span'>, 'children'> 
     children?: never
     /** Whether sc Heerenveen played at home: it says which side of the score is theirs. */
     home: boolean
+    /**
+     * What stands before the goal, such as its icon (`MatchIcon`): it stays on one line with
+     * the first of the minute, the score and "str.". A screen reader doesn't get it, so say
+     * the word beside the goal where it has to be heard.
+     */
+    lead?: ReactNode
   }
 
 /** What a screen reader hears about the score after a goal, from sc Heerenveen's side. */
@@ -44,12 +50,14 @@ export const hasShortGoal = ({ minute, penalty = false, score }: ShortGoalFacts)
  * club first, as the result above it is, also for a goal of the opponent. It is plain text: not
  * bold and without a colour, which the result of the match has. A screen reader hears the goal
  * in words instead: "Minuut 78, stand 2 tegen 1, voor", with "gelijk" or "achter" for how sc
- * Heerenveen stands. It never breaks over two lines. Without anything to say it shows nothing.
+ * Heerenveen stands. It doesn't break over two lines, unless a list lets it: then only
+ * between the minute, the score and "str.". Without anything to say it shows nothing.
  * short-goal.css gives it its look.
  */
 export const ShortGoal = ({
   className,
   home,
+  lead,
   minute,
   penalty = false,
   score,
@@ -68,19 +76,25 @@ export const ShortGoal = ({
   ]
     .filter((words) => words !== undefined)
     .join(', ')
+  const pieces: ReactNode[] = [
+    ...(minute === undefined ? [] : [shownMinute(minute, stoppageMinutes)]),
+    ...(score === undefined ? [] : [`${score.home}–${score.away}`]),
+    ...(penalty ? [<abbr title="Strafschop">str.</abbr>] : []),
+  ]
 
   return (
     <span {...props} className={classNames('hf-short-goal', className)}>
       <span aria-hidden="true">
-        {minute === undefined ? null : shownMinute(minute, stoppageMinutes)}
-        {minute !== undefined && score !== undefined ? ' ' : null}
-        {score === undefined ? null : `${score.home}–${score.away}`}
-        {penalty ? (
-          <>
-            {minute === undefined && score === undefined ? null : ' '}
-            <abbr title="Strafschop">str.</abbr>
-          </>
-        ) : null}
+        {pieces.map((piece, index) => (
+          // The pieces have no names, so the position is the only key.
+          <Fragment key={index}>
+            {index > 0 ? ' ' : null}
+            <span className="hf-short-goal-piece">
+              {index === 0 && lead !== undefined ? <>{lead} </> : null}
+              {piece}
+            </span>
+          </Fragment>
+        ))}
       </span>
       <span className="hf-visually-hidden">{spoken.charAt(0).toUpperCase() + spoken.slice(1)}</span>
     </span>

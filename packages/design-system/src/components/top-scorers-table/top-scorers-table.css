@@ -125,17 +125,24 @@
   }
 
   /*
-   * A part of the second line of a match: the day, "erin" with its minute, or a goal with its
-   * minute, score and "str.", stays on one line, so the line only breaks between two parts. A
-   * competition that is wider than the line wraps in itself.
+   * A part of the second line of a match: the day, or the arrow of coming on with its minute,
+   * stays on one line, so the line breaks between two parts. A competition that is wider than
+   * the line wraps in itself, and so does a goal or an assist: an icon stays with what follows
+   * it (the minute, the score, "str." or the number), and the rest may go to the next line.
    */
   .hf-top-scorers-part {
     display: inline-block;
     white-space: nowrap;
   }
 
-  .hf-top-scorers-competition {
+  .hf-top-scorers-competition,
+  .hf-top-scorers-moment,
+  .hf-top-scorers-moment .hf-short-goal {
     white-space: normal;
+  }
+
+  .hf-top-scorers-start {
+    white-space: nowrap;
   }
 
   .hf-top-scorers-penalty-legend {

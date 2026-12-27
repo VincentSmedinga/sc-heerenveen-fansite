@@ -1,10 +1,13 @@
 /*
  * A short goal: the minute, the score after it and "str.", in the size and colour of the text
- * around it. It is one thing to read, so it never breaks over two lines.
+ * around it. It is one thing to read, so it doesn't break over two lines. A list that lets it
+ * wrap (top-scorers-table.css) breaks it only between those three, and keeps what stands
+ * before the goal with the first of them.
  */
 
 @layer hf.components {
-  .hf-short-goal {
+  .hf-short-goal,
+  .hf-short-goal-piece {
     white-space: nowrap;
   }
 }
