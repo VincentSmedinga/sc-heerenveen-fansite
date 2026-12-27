@@ -9,3 +9,4 @@
   De minuut en de speler zijn ook bijzaak, en horen niet in de kleur en de maat van gewone tekst.
 - **Alternatieven:** de minuut en de speler in gewone tekst boven de wedstrijd (trekt meer aandacht dan de wedstrijd); elke `Match` met de clubs bovenaan (lijsten van wedstrijden lezen van boven naar beneden op dag en ronde).
 - **Later:** zie _Records van wedstrijden tonen de korte wedstrijdregel_ (27 december 2026): de kaarten van de records tonen geen `Match` meer; `detailsBelow` blijft bestaan.
+- **Later:** zie _De eigenschap `detailsBelow` van `Match` gaat weg_ (27 december 2026, #2794).
