@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { getMatchData } from '#src/matches'
-import { getPreviewMatch, getPublicReport, getUnknownResultMatch } from '#src/report-data'
+import { getPreviewMatch, getPublicReport, getResultGoals, getUnknownResultMatch } from '#src/report-data'
 import { matchData } from '#src/test-matches'
 import { reportedMatch } from '#src/test-reports'
 import { withoutIcons } from '#src/without-icons'
@@ -20,6 +20,7 @@ vi.mock('#src/report-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPreviewMatch: vi.fn(),
   getPublicReport: vi.fn(),
+  getResultGoals: vi.fn(),
   getUnknownResultMatch: vi.fn(),
 }))
 
@@ -91,5 +92,103 @@ describe('the page of a match without a result (#1622)', () => {
 
   it('is "niet gevonden" for another day', async () => {
     await expect(MatchPage({ params: params('1992-03-09-testdorp-fc') })).rejects.toThrow()
+  })
+})
+
+/** A match of the list of results (#2725): Parma away, lost 2-1. */
+const parma = {
+  clubSlug: 'parma-fc',
+  match: {
+    ...unknown.match,
+    competition: 'UEFA Cup' as const,
+    goalsAgainst: 2,
+    goalsFor: 1,
+    home: false,
+    matchDate: '2006-11-23',
+    opponent: 'Parma FC',
+    round: 'Wedstrijd 5',
+    season: '2006/07',
+    status: 'played' as const,
+  },
+}
+
+const goalOf = (sourceName: string, minute: number, ours: boolean, slug: null | string = null) => ({
+  familyName: null,
+  familyNamePrefix: null,
+  givenName: null,
+  minute,
+  ours,
+  ownGoal: false,
+  penalty: false,
+  slug,
+  sourceName,
+  stoppageMinutes: null,
+})
+
+const parmaGoals = [
+  goalOf('Danijel Pranjić', 21, true, 'danijel-pranjic'),
+  goalOf('Budan', 23, false),
+  goalOf('Budan', 73, false),
+]
+
+const parmaParams = () => Promise.resolve({ seizoen: '2006-07', wedstrijd: '2006-11-23-parma-fc' })
+
+const parmaPage = async (match = parma, goals = parmaGoals) => {
+  vi.mocked(getUnknownResultMatch).mockResolvedValue(match)
+  vi.mocked(getResultGoals).mockResolvedValue(goals)
+
+  return withoutIcons(renderToStaticMarkup(await MatchPage({ params: parmaParams() })))
+}
+
+/** The names of the links in the fold "Bronnen", with their addresses. */
+const sourcesOf = (html: string) =>
+  [...(/<details[\s\S]*?<\/details>/u.exec(html)?.[0] ?? '').matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gu)].map(
+    ([, href, name]) => [plain(name ?? ''), href],
+  )
+
+describe('the page of a match of the list of results (#2725)', () => {
+  it('has the score with the home club first, and the scorers with their minute', async () => {
+    const html = await parmaPage()
+    const text = plain(html)
+
+    expect(text).toContain('Parma FC')
+    expect(text).toMatch(/2\s*–\s*1/u)
+    expect(text).toContain('Budan')
+    expect(text).toContain('21')
+    expect(html).toContain('href="/spelers/danijel-pranjic"')
+    expect(text).toContain('geen opstellingen en geen verslag')
+    expect(text).not.toContain('Uitslag onbekend')
+  })
+
+  it('names the pages of Wikipedia and of RSSSF in the fold Bronnen, each as a link', async () => {
+    expect(sourcesOf(await parmaPage())).toEqual([
+      ['CC BY-SA 4.0', expect.any(String)],
+      [
+        'Lijst van Europese wedstrijden van sc Heerenveen',
+        'https://nl.wikipedia.org/wiki/Lijst_van_Europese_wedstrijden_van_sc_Heerenveen',
+      ],
+      ['Sc Heerenveen in het seizoen 2006/07', 'https://nl.wikipedia.org/wiki/Sc_Heerenveen_in_het_seizoen_2006/07'],
+      ['RSSSF, Europese wedstrijden 2006/07', 'https://www.rsssf.org/ec/ec200607.html'],
+    ])
+  })
+
+  it('names each page only while the page shows what it gave', async () => {
+    const otherScore = { ...parma, match: { ...parma.match, goalsAgainst: 3 } }
+    const namesOf = async (...page: Parameters<typeof parmaPage>) =>
+      sourcesOf(await parmaPage(...page)).map(([name]) => name)
+
+    expect(await namesOf(parma, parmaGoals.slice(1))).not.toContain('Sc Heerenveen in het seizoen 2006/07')
+    expect(await namesOf(otherScore)).toEqual(['CC BY-SA 4.0', 'Sc Heerenveen in het seizoen 2006/07'])
+    expect(plain(await parmaPage(otherScore))).toContain('uit het archief van de sc Heerenveen Fansite')
+    expect(await parmaPage(otherScore, parmaGoals.slice(1))).not.toContain('<details')
+  })
+
+  it('names the clubs and the score in its title, and is not indexed', async () => {
+    vi.mocked(getUnknownResultMatch).mockResolvedValue(parma)
+
+    const metadata = await generateMetadata({ params: parmaParams() })
+
+    expect(String(metadata.title)).toContain('Parma FC 2–1 sc Heerenveen')
+    expect(metadata.robots).toEqual({ index: false })
   })
 })

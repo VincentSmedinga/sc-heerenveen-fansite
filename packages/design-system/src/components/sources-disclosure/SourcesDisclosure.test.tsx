@@ -260,6 +260,23 @@ describe('SourcesDisclosure', () => {
     expect(container.textContent).toBe('Gegevens van Wikipedia en sc Heerenveen Fansite')
   })
 
+  it('puts a second source with its link in the fold', () => {
+    const { container } = render(
+      <SourcesDisclosure
+        {...props}
+        otherSource={
+          <>
+            Ook van <a href="https://www.rsssf.org/">RSSSF</a>.
+          </>
+        }
+        pages={[standings]}
+      />,
+    )
+
+    expect(container.querySelector('details p')?.textContent).toContain('CC BY-SA 4.0. Ook van RSSSF.')
+    expect(container.querySelector('a[href="https://www.rsssf.org/"]')?.textContent).toBe('RSSSF')
+  })
+
   it('says nothing about the archive without it', () => {
     const { container } = render(<SourcesDisclosure {...props} pages={[standings]} />)
 

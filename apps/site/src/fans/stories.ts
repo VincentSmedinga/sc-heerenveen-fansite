@@ -89,7 +89,7 @@ export async function findOwnStory(db: Database, supporterId: number, season: st
 
 /**
  * The match of the address when a fan can write a story at it: it has a page on the site (a
- * report, a Voorbeschouwing or "Uitslag onbekend") and it has begun.
+ * report, a Voorbeschouwing, "Uitslag onbekend" or a result without a report) and it has begun.
  */
 export async function findStoryMatch(season: string, slug: string, now = new Date()): Promise<Match | undefined> {
   const found =

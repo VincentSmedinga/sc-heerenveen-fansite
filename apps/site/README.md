@@ -339,7 +339,8 @@ Het lopende seizoen op zijn eigen adres (`/wedstrijden/2026-27`) verwijst door n
 Een wedstrijd met een verslag heeft een pagina op `/wedstrijden/2026-27/2026-10-24-testdorp-fc`: het seizoen, de datum en de `slug` van de tegenstander (`app/wedstrijden/[seizoen]/[wedstrijd]`).
 `src/report-data.ts` leest die verslagen (`getPublicReports`, bewaard zoals de wedstrijden), met elke status.
 `isCompleteReport` laat de regels van `@fansite/shared/match-report` over een verslag lopen: een verslag dat `klaar` is en klopt, is af.
-Een verslag dat `bezig` is of niet klopt, heeft een pagina met de melding "We vullen dit verslag nog in", met `noindex` en zonder plek in de sitemap, en de lijsten linken ernaar; een wedstrijd zonder verslag heeft geen pagina en geen link, behalve een geplande wedstrijd (zie hieronder).
+Een verslag dat `bezig` is of niet klopt, heeft een pagina met de melding "We vullen dit verslag nog in", met `noindex` en zonder plek in de sitemap, en de lijsten linken ernaar; een wedstrijd zonder verslag heeft geen pagina en geen link, behalve een geplande wedstrijd (zie hieronder), een wedstrijd zonder uitslag en een wedstrijd van de lijst `listedResults` van `@fansite/db` (#2725).
+Die laatste heeft een pagina met de uitslag, de doelpuntenmakers en het blok "Bronnen" met Wikipedia en RSSSF (`result-page.tsx`).
 De kaart met de uitslag zegt bovenaan "datum · competitie, ronde", met de ronde met een kleine letter; bij een wedstrijd die niet gespeeld is, staat de aftraptijd achteraan (`matchMeta` in `src/match-format.ts`).
 Zij heeft geen lijst met feiten; alleen de pagina zonder uitslag houdt die nog.
 Onder de uitslag staan twee kolommen: links, 43,5 rem breed, Opstelling, Verloop, de Strafschoppenserie en de citaten, en rechts, 18,5 rem breed, de kaarten Gegevens, Cijfers en Speelronde (`columns="wide-main"`, met eigen gebieden in `report-page.tsx`).

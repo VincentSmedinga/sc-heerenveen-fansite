@@ -1580,6 +1580,7 @@ export const squadPageHref = (title: string) =>
 export function SourceCredit({
   data,
   edited,
+  extraPages = [],
   fromStatsApi = false,
   otherSource,
   pages,
@@ -1591,12 +1592,17 @@ export function SourceCredit({
   data?: string | undefined
   edited: boolean
   /**
+   * Pages of Wikipedia that data was typed in from by hand (#2725), so no reading time goes
+   * with them.
+   */
+  extraPages?: { href: string; name: string }[]
+  /**
    * Whether the page adds up figures from a report of TheStatsAPI (see `hasStatsApiReport`).
    * The credit then names it, and the licence is for the results and goals alone.
    */
   fromStatsApi?: boolean
   /** A sentence about a second source for the fold, such as the one of a single match. */
-  otherSource?: string
+  otherSource?: ReactNode
   pages: PublicWikipediaPage[]
   season: string
   /**
@@ -1628,13 +1634,20 @@ export function SourceCredit({
       readAt: page.readAt,
     })),
   ]
-  const [first, ...rest] = credited
+  const [first, ...rest] = [
+    ...credited,
+    ...extraPages.filter((page) => !credited.some((one) => one.href === page.href)),
+  ]
 
   if (first === undefined) {
     return null
   }
 
-  const readAt = new Date(Math.max(...credited.map((page) => page.readAt.getTime())))
+  // Pages typed in by hand have no reading time, so without others the fold says none.
+  const lastRead =
+    credited.length === 0 ? undefined : new Date(Math.max(...credited.map((page) => page.readAt.getTime())))
+  const reading: { readAt: string; readAtDateTime: string } | { readAt?: never; readAtDateTime?: never } =
+    lastRead === undefined ? {} : { readAt: formatReadAt(lastRead), readAtDateTime: lastRead.toISOString() }
 
   return (
     <Card as="div" surface="transparent">
@@ -1646,8 +1659,7 @@ export function SourceCredit({
         archive={source !== 'wikipedia'}
         edited={edited}
         pages={[first, ...rest]}
-        readAt={formatReadAt(readAt)}
-        readAtDateTime={readAt.toISOString()}
+        {...reading}
         wikidata={squad?.wikidata === true}
       />
     </Card>

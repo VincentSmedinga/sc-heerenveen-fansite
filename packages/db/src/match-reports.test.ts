@@ -13,6 +13,7 @@ import {
   findReportGoalDifferences,
   keptCleanSheet,
   listReportedMatches,
+  listResultGoals,
   listScheduledMatches,
   listSeasonReports,
   listUnknownResultMatches,
@@ -1511,6 +1512,45 @@ describe('a match that is still being played', () => {
     expect((await listUnknownResultMatches(database.db, season))[0]?.clubSlug).toBe('testdorp-fc')
     expect(await listUnknownResultMatches(database.db, '2025/26')).toEqual([])
     expect((await listScheduledMatches(database.db, season)).map(({ match }) => match.id)).not.toContain(unknown)
+  })
+
+  it('lists a played match of the list of results without a report, and its goals (#2725)', async () => {
+    const lens = {
+      competition: 'UEFA Cup',
+      goalsAgainst: 0,
+      goalsFor: 1,
+      home: true,
+      matchDate: '2006-12-14',
+      opponent: 'RC Lens',
+      round: 'Wedstrijd 6',
+      season: '2006/07',
+    } as const
+    const listed = await playedMatch(lens)
+
+    // The same day away is another match, and a played match not in the list has no page.
+    await playedMatch({ ...lens, home: false, round: 'Wedstrijd 5' })
+    await playedMatch()
+    await database.db.insert(matchGoals).values({ matchId: listed, minute: 90, ours: true, sourceName: 'Alves' })
+
+    expect((await listUnknownResultMatches(database.db, '2006/07')).map(({ match }) => match.id)).toEqual([listed])
+    expect(await listResultGoals(database.db, listed)).toMatchObject([{ minute: 90, slug: null, sourceName: 'Alves' }])
+
+    // A scorer who is linked to a person without a page, such as an opponent, gets no link.
+    const [person] = await database.db.insert(persons).values({ name: 'Lekić', slug: 'lekic' }).$returningId()
+
+    await database.db.update(matchGoals).set({ personId: person!.id }).where(eq(matchGoals.matchId, listed))
+    expect(await listResultGoals(database.db, listed)).toMatchObject([{ slug: null }])
+
+    // A scorer with the page of a player of ours keeps his link.
+    await database.db
+      .update(players)
+      .set({ personId: person!.id })
+      .where(eq(players.id, await player('Alves', 9)))
+    expect(await listResultGoals(database.db, listed)).toMatchObject([{ slug: 'lekic' }])
+
+    await report(listed)
+
+    expect(await listUnknownResultMatches(database.db, '2006/07')).toEqual([])
   })
 
   it('may have a report from its day on, in Dutch time, and only when it is played or scheduled', () => {

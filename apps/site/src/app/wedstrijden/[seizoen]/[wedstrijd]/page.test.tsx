@@ -524,6 +524,25 @@ describe('the page of a match', () => {
     expect(text).toContain('CC BY-SA 4.0')
   })
 
+  it('names RSSSF under a report of a match of the list of results (#2725)', async () => {
+    const reported = reportedMatch()
+
+    Object.assign(reported.match, {
+      competition: 'UEFA Cup',
+      goalsAgainst: 0,
+      goalsFor: 0,
+      home: false,
+      matchDate: '2006-10-19',
+      season: '2006/07',
+    })
+    vi.mocked(getPublicReport).mockResolvedValue(reported)
+
+    const html = await render()
+
+    expect(html).toContain('href="https://www.rsssf.org/ec/ec200607.html"')
+    expect(plain(html).match(/Bronnen/gu)?.length).toBe(1)
+  })
+
   it('names TheStatsAPI under a report that comes from its files (#2174)', async () => {
     const reported = reportedMatch()
 

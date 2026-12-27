@@ -29,6 +29,7 @@ import { importOldSiteFantest } from './old-site-fantest.ts'
 import { oldSiteDataFolder, readOldSiteData } from './old-site-file.ts'
 import { importOldSiteGoals } from './old-site-goals.ts'
 import { importOldSiteLineups } from './old-site-lineups.ts'
+import { importListedResults } from './old-site-listed-results.ts'
 import { importOldSiteMatches } from './old-site-matches.ts'
 import { importOldSiteOpponentGoals } from './old-site-opponent-goals.ts'
 import { importOldSitePersonFacts } from './old-site-person-facts.ts'
@@ -66,6 +67,7 @@ export const oldSiteSteps: readonly OldSiteStep[] = [
   },
   { name: 'spelers', run: (db, data) => importOldSitePlayers(db, data.matches, data.players) },
   { name: 'doelpunten', run: (db, data) => importOldSiteGoals(db, data.matches, data.players) },
+  { name: 'uitslagenlijst', run: (db, data) => importListedResults(db, data.matches) },
   { name: 'opstellingen', run: (db, data) => importOldSiteLineups(db, data.matches, data.players) },
   { name: 'personen', run: (db, _data, context) => importOldSitePersons(db, context.titles) },
   { name: 'doelpunten tegen ons', run: (db) => importOldSiteOpponentGoals(db) },
