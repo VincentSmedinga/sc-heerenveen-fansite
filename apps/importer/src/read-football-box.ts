@@ -31,7 +31,9 @@ import { findHeadingAbove, findHeadings, findSectionHeadings } from './wikitext-
 export type FootballBoxPage = {
   /**
    * A page that has its matches in tables per round, not in blocks (`read-round-tables.ts`):
-   * the programme of the league or the cup. It is kept in `wikipedia_pages` as that kind.
+   * the programme of the league or the cup, kept in `wikipedia_pages` as that kind.
+   * `programme-results` is a programme that gives the results of every club and no match of
+   * ours; it is kept as `programme`.
    */
   format?: 'cup' | 'programme' | 'programme-results'
   /** The language edition of Wikipedia the page is on, as in its address. */
