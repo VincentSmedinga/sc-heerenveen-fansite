@@ -14,10 +14,6 @@
   }
 
   /*
-   * A part of a line is a block in the line, so the line breaks between parts and not in one.
-   */
-
-  /*
    * In forced colours a browser leaves out a gradient, so the dot keeps its own drawing there,
    * in the colour of the text of the system.
    */
@@ -31,6 +27,9 @@
     }
   }
 
+  /*
+   * A part of a line is a block in the line, so the line breaks between parts and not in one.
+   */
   .hf-dot-part {
     display: inline-block;
     max-inline-size: 100%;

@@ -98,6 +98,11 @@
       break-inside: avoid;
     }
 
+    /* An item with a table of streaks is long, so it breaks between the streaks (#2754). */
+    .hf-description-list > div:has(.hf-streak-table) {
+      break-inside: auto;
+    }
+
     .hf-description-list:not(.hf-description-list-stacked) {
       break-inside: avoid;
     }

@@ -1,4 +1,6 @@
 import { render } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { DescriptionList } from './DescriptionList'
@@ -123,5 +125,11 @@ describe('DescriptionList', () => {
     expect(empty?.className).toBe('hf-description-list-empty')
     expect(full?.hasAttribute('class')).toBe(false)
     expect(empty?.previousElementSibling?.textContent).toBe('Hattricks')
+  })
+
+  it('lets an item with a table of streaks break on paper', () => {
+    const css = readFileSync(join(import.meta.dirname, 'description-list.css'), 'utf8')
+
+    expect(css.slice(css.indexOf('@media print'))).toMatch(/> div:has\(\.hf-streak-table\) \{\s*break-inside: auto;/u)
   })
 })
