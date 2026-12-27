@@ -342,3 +342,46 @@ describe('the other lists of a player (#2526)', () => {
     })
   })
 })
+
+describe('the matches behind what a season has on a list page (#2754)', () => {
+  const tableOf = (appearances: number) => ({
+    ...facts,
+    tables: [{ appearances, assists: 0, goals: 0, season: '2003/04' }],
+  })
+
+  it.each([
+    [21, '2 doelpunten in 21 wedstrijden<'],
+    // Both numbers may be the same.
+    [2, '2 doelpunten in 2 wedstrijden<'],
+    [1, '2 doelpunten in 1 wedstrijd<'],
+    // A number that says nothing is left out.
+    [0, '2 doelpunten<'],
+  ])('says the %i matches he played, as "Per seizoen" counts them', async (appearances, expected) => {
+    vi.mocked(loadPlayerSeasonFacts).mockResolvedValue(tableOf(appearances))
+
+    const html = await render()
+
+    expect(html).toContain(expected)
+    // 2002/03 has nothing known, and stays "niet bekend".
+    expect(html).toContain('>niet bekend<')
+  })
+
+  it('says it on the other lists too', async () => {
+    vi.mocked(loadPlayerSeasonFacts).mockResolvedValue(tableOf(21))
+
+    const html = withoutIcons(
+      renderToStaticMarkup(
+        await PlayerListPageView({ kind: 'goals', searchParams: Promise.resolve({}), slug: 'jan-de-vries' }),
+      ),
+    )
+
+    expect(html).toContain('2 doelpunten in 21 wedstrijden<')
+  })
+
+  it('counts within the chosen competition, and says only what the season has where that is not known', async () => {
+    vi.mocked(loadPlayerSeasonFacts).mockResolvedValue(tableOf(21))
+
+    // The table of Wikipedia does not split the matches by competition.
+    expect(await render({ competitie: 'beker' })).toContain('1 doelpunt<')
+  })
+})
