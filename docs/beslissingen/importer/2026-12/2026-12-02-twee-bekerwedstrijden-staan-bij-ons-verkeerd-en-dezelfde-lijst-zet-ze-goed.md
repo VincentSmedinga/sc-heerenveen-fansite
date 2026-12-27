@@ -11,3 +11,4 @@
   Worldfootball.net heeft Emmen thuis met 2-1, en NEC thuis met 1-3 (die site dateert de wedstrijd op 10 februari 1998).
   Alle drie de groepswedstrijden van 1995/96 stonden als uit, wat in een groep van vier niet past.
 - **Alternatieven:** de bestanden van de oude Fansite aanpassen (ze bewaren de feiten van de oude database zoals ze waren); `oldSiteResultCorrections` (die zet alleen een uitslag goed, geen kant).
+- **Later:** ook de wedstrijd tegen GVVV van 29 september 1992 stond met de verkeerde kant en heeft nu een `correction` (27 december 2026).
