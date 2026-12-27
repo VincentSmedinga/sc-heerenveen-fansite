@@ -49,8 +49,8 @@ export const metadata: Metadata = {
       { sizes: '16x16 32x32 48x48', type: 'image/x-icon', url: '/favicon.ico' },
     ],
   },
-  // The error page sets its own title in the browser, and reads the branch from this tag (see
-  // app/error.tsx).
+  // The error page and "Pagina niet gevonden" set their own title in the browser, and read the
+  // branch from this tag (see app/error.tsx and NotFoundTitle.tsx).
   ...(branch === undefined ? {} : { other: { 'review-branch': branch } }),
   title: {
     default: withBranch('sc Heerenveen Fansite', branch),
