@@ -74,7 +74,7 @@ const SeasonPitchSpot = ({
   const arc = { length: Math.round((Math.min(first.starts, matches) / matches) * 360), start: 0 }
 
   return (
-    <li className="hf-pitch-player hf-pitch-player-ours" style={style}>
+    <div className="hf-pitch-player hf-pitch-player-ours" role="listitem" style={style}>
       <span className="hf-visually-hidden">{placeSentence(place, matches)}</span>
       <span aria-hidden="true" className="hf-pitch-player-drawing">
         <PlayerDisc
@@ -100,9 +100,22 @@ const SeasonPitchSpot = ({
           )}
         </span>
       </span>
-    </li>
+    </div>
   )
 }
+
+/** From this many players a line has two halves, each of two or more. */
+const playersToHalve = 4
+
+/**
+ * The halves of a line of the formation, from left to right: the first one is the larger. A
+ * line that doesn't fit stands as these two rows, such as 3 above 2, so no player is alone. A
+ * line too short for that stays in one piece.
+ */
+const halvesOf = <Item,>(line: readonly Item[]) =>
+  line.length < playersToHalve
+    ? [line]
+    : [line.slice(0, Math.ceil(line.length / 2)), line.slice(Math.ceil(line.length / 2))]
 
 const SeasonPitchRoot = ({ className, formation, matches, places, teamName, ...props }: SeasonPitchProps) => {
   const layout = pitchLayout(formation, places.length, true)
@@ -112,6 +125,11 @@ const SeasonPitchRoot = ({ className, formation, matches, places, teamName, ...p
   }
 
   const rows = parseFormation(formation)!
+  // The lines of the formation, from the goalkeeper, each with its players from left to right.
+  const spots = places.map((place, index) => ({ place, spot: layout.spots[index]! }))
+  const lines = [...new Set(layout.spots.map((spot) => spot.portrait.line))].map(
+    (line) => [line, spots.filter(({ spot }) => spot.portrait.line === line)] as const,
+  )
 
   return (
     <div {...props} className={classNames('hf-season-pitch', className)}>
@@ -136,23 +154,38 @@ const SeasonPitchRoot = ({ className, formation, matches, places, teamName, ...p
           className="hf-match-pitch-team hf-match-pitch-team-ours"
           role="list"
         >
-          {places.map((place, index) => {
-            const spot = layout.spots[index]!
-
-            return (
-              <SeasonPitchSpot
-                key={place.label}
-                matches={matches}
-                place={place}
-                style={
-                  {
-                    '--hf-pitch-order': spot.portrait.order,
-                    '--hf-pitch-share': `${spot.share}%`,
-                  } as CSSProperties
-                }
-              />
-            )
-          })}
+          {lines.map(([line, players]) => (
+            // The line and its halves only place the players: a screen reader hears one list.
+            <li
+              className="hf-season-pitch-line"
+              key={line}
+              role="none"
+              style={{ '--hf-pitch-order': players[0]!.spot.portrait.order } as CSSProperties}
+            >
+              {halvesOf(players).map((half) => (
+                <div
+                  className="hf-season-pitch-half"
+                  key={half[0]!.place.label}
+                  role="none"
+                  style={
+                    {
+                      '--hf-pitch-share': `${half[0]!.spot.share}%`,
+                      '--hf-season-pitch-players': half.length,
+                    } as CSSProperties
+                  }
+                >
+                  {half.map(({ place, spot }) => (
+                    <SeasonPitchSpot
+                      key={place.label}
+                      matches={matches}
+                      place={place}
+                      style={{ '--hf-pitch-order': spot.portrait.order } as CSSProperties}
+                    />
+                  ))}
+                </div>
+              ))}
+            </li>
+          ))}
           <PitchBreaks spots={layout.spots} />
         </ol>
       </div>
@@ -180,8 +213,9 @@ const SeasonPitchRoot = ({ className, formation, matches, places, teamName, ...p
  * starter began there, with a ring for the same share, his surname under it and sometimes a
  * second name with its own share. Above the pitch stand our name and the formation, and under
  * it two lines that explain the figures. No word of a name breaks: a line of the formation that
- * doesn't fit its names runs on to a next row, and the pitch is higher. The disc is 3 rem, and
- * 2.5 rem on a narrow pitch.
+ * doesn't fit its names runs on to a next row, and the pitch is higher. A line of four or more
+ * then stands in two halves, such as 3 above 2 (#2788). With five or more in a line, a narrow
+ * pitch has a short line between the lines. The disc is 3 rem, and 2.5 rem on a narrow pitch.
  *
  * For a screen reader the pitch is a list, "Opstelling <team>, <formation>", with one sentence
  * for each place; everything drawn is hidden from it. The pitch has no controls. The same facts

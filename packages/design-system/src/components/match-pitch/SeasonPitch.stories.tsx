@@ -1,3 +1,5 @@
+import type { ComponentProps } from 'react'
+
 import { expect } from 'storybook/test'
 
 import preview from '#.storybook/preview'
@@ -87,6 +89,28 @@ const threeFiveTwo = reshaped([
   'Aanvaller 2 van 2',
 ])
 
+const fourSix = reshaped([
+  'Doelman',
+  'Verdediger 1 van 4',
+  'Verdediger 2 van 4',
+  'Verdediger 3 van 4',
+  'Verdediger 4 van 4',
+  'Middenvelder 1 van 6',
+  'Middenvelder 2 van 6',
+  'Middenvelder 3 van 6',
+  'Middenvelder 4 van 6',
+  'Middenvelder 5 van 6',
+  'Middenvelder 6 van 6',
+])
+
+/** Surnames of up to 11 letters, so a line of five or six doesn't fit on a phone. */
+const withNames = (spots: readonly SeasonPitchPlace[]): SeasonPitchPlace[] =>
+  spots.map((spot, index) => ({
+    ...spot,
+    first: { ...spot.first, name: { surname: storySurnames[3 + (index % 8)]! } },
+    second: undefined,
+  }))
+
 const longNames: SeasonPitchPlace[] = places.map((spot, index) => ({
   ...spot,
   first: { ...spot.first, name: { givenName: 'Rick', surname: storySurnames[index]! } },
@@ -152,6 +176,89 @@ export const FiveInARow = meta.story({
       <SeasonPitch {...args} />
     </div>
   ),
+})
+
+/** How many players stand on each row of each line of the formation, from the top. */
+const rowsOfLines = (box: Element) =>
+  [...box.querySelectorAll('.hf-season-pitch-line')]
+    .toSorted((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
+    .map((line) => {
+      const tops = [...line.querySelectorAll('.hf-pitch-player')].map((player) =>
+        Math.round(player.getBoundingClientRect().top),
+      )
+
+      return [...new Set(tops)].toSorted((a, b) => a - b).map((top) => tops.filter((other) => other === top).length)
+    })
+
+/** The widths of a card on a phone of 320, 360 and 390 pixels. */
+const phoneCards = ['16rem', '18.5rem', '20.25rem']
+
+const expectWholeLines = async (canvasElement: HTMLElement, narrowest: number[][]) => {
+  const room = canvasElement.querySelector<HTMLElement>('[data-room]')!
+  const own = room.style.inlineSize
+
+  try {
+    for (const width of phoneCards) {
+      room.style.inlineSize = width
+      await expectClear(room)
+
+      // No line that runs on has a player alone on a row.
+      for (const rows of rowsOfLines(room)) {
+        await expect(rows.length > 1 && rows.includes(1)).toBe(false)
+      }
+    }
+
+    room.style.inlineSize = phoneCards[0]!
+    await expect(rowsOfLines(room)).toEqual(narrowest)
+  } finally {
+    room.style.inlineSize = own
+  }
+}
+
+const narrowRoom = (args: ComponentProps<typeof SeasonPitch>) => (
+  <div data-room style={{ inlineSize: '16rem', maxInlineSize: '100%' }}>
+    <SeasonPitch {...args} />
+  </div>
+)
+
+/**
+ * Second names with an initial and a share: unbroken they are wider than a quarter of the
+ * pitch, so four fit on a row only as each name wraps between its words first.
+ */
+const secondNames: SeasonPitchPlace[] = places.map((spot) => ({
+  ...spot,
+  second: { ...starter('Sam', 'Proef', 4), lead: 'S.' },
+}))
+
+export const FourOnANarrowPhone = meta.story({
+  args: { formation: '4-4-2', matches: 18, places: secondNames, teamName: 'sc Heerenveen' },
+  name: 'Vier op een regel op een smalle telefoon',
+  play: async ({ canvasElement }) => expectWholeLines(canvasElement, [[2], [4], [4], [1]]),
+  render: narrowRoom,
+})
+
+export const FiveOnANarrowPhone = meta.story({
+  args: { formation: '3-5-2', matches: 18, places: withNames(threeFiveTwo), teamName: 'sc Heerenveen' },
+  name: 'Een linie van vijf: drie boven twee',
+  play: async ({ canvasElement }) => {
+    await expectWholeLines(canvasElement, [[2], [3, 2], [3], [1]])
+
+    // The short line between the lines, hidden from a screen reader.
+    const breaks = [...canvasElement.querySelectorAll('.hf-match-pitch-break:not(.hf-match-pitch-tail)')]
+
+    await expect(breaks.map((line) => getComputedStyle(line, '::before').borderTopStyle)).toEqual(
+      Array.from({ length: 3 }, () => 'solid'),
+    )
+    await expect(breaks.every((line) => line.getAttribute('aria-hidden') === 'true')).toBe(true)
+  },
+  render: narrowRoom,
+})
+
+export const SixOnANarrowPhone = meta.story({
+  args: { formation: '4-6', matches: 18, places: withNames(fourSix), teamName: 'sc Heerenveen' },
+  name: 'Een linie van zes: drie boven drie',
+  play: async ({ canvasElement }) => expectWholeLines(canvasElement, [[3, 3], [2, 2], [1]]),
+  render: narrowRoom,
 })
 
 export const LongNames = meta.story({

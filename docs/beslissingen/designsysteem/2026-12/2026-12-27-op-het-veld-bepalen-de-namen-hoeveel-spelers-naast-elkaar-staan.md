@@ -24,3 +24,6 @@
   Ook met gewone tekst kan een linie met lange namen op twee regels komen, en is de formatie minder snel te zien.
   Met vijf spelers in een linie loopt die op een seizoensveld van 320 pixels door.
 - **Alternatieven:** rugnummers op het veld en de namen eronder; bij grote tekst een lijst in plaats van het veld; Nederlandse woordafbreking (breekt een naam alsnog); namen die niet meegroeien met de tekst (dat mag niet volgens WCAG 1.4.4); de vaste regels van twee houden.
+- **Later:** zie _Op het veld van een seizoen staat een linie die niet past in twee helften_ (27 december 2026, #2788): op een veld van een seizoen loopt een linie van vier of meer niet meer speler voor speler door.
+  Daar is de ruimte naast een naam op een smal veld weg, en staat de korte streep met vijf in een linie onder 24 rem.
+  Op het veld van een wedstrijd blijft alles zoals hier.
