@@ -181,7 +181,8 @@ It takes its rules from this file on `main`, next to the three checklists; which
   It stays assigned after it closes; issues in "Te doen" stay unassigned.
 - **Milestones:** by theme, never by time.
   The title starts with a code: a letter for the area and a number, as in "E3 – Spelers".
-  The areas so far: A groundwork and ways of working, B the site as a whole, C the design system, D news, E football (matches, players, clubs), F speed and monitoring, and Z – Voor later for an idea without a theme.
+  The areas so far: A groundwork and ways of working, B the site as a whole, C the design system, D news, E football (matches, players, clubs), F speed and monitoring, and G fans and supporters.
+  An idea for later goes in the milestone of its theme too, with the label `idee`; there is no milestone for later.
   Read the list first, with `gh api 'repos/VincentSmedinga/sc-heerenveen-fansite/milestones?state=all&per_page=100'`; a new theme gets the next free number in its letter.
 - **Type:** every issue has one issue type.
   Take the first that fits:
