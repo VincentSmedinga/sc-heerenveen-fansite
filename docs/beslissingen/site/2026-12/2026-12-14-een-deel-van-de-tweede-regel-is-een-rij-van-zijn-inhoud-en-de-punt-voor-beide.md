@@ -7,3 +7,4 @@
   Met `inline-block` stond de punt na een lange naam alleen op een regel.
   Een rij van twee houdt de punt naast de laatste regel van de naam.
 - **Alternatieven:** `white-space: nowrap` om het deel (een naam zo breed als de regel steekt dan uit); de link van `PlayerName` anders maken in het designsysteem (dat raakt elke naam met een link); de regel twee keer schrijven.
+- **Later:** sinds 27 december 2026 is een deel geen rij met de punt erachter meer: `MetaLine` gebruikt `DotLine`; zie _Geen regel begint of eindigt met een middenpunt_ in `designsysteem/`.

@@ -152,8 +152,8 @@ function Scorer({ scorer }: { scorer: MatchHeaderScorer }) {
 /**
  * The goals under a club: "12’ Hoekstra · 58’ Wiersma str.". The abbreviations are written out
  * for a screen reader, which hears "minuut 58, Wiersma, strafschop"; the eye gets the short
- * form. The dot stays on the line of the goal before it; where each goal has a line of its own
- * there is none.
+ * form. The dot is a `Dot`, so it goes where the line breaks; where each goal has a line of
+ * its own there is none.
  */
 function Scorers({ club, scorers }: { club: string; scorers: MatchHeaderScorer[] | undefined }) {
   if (scorers === undefined || scorers.length === 0) {

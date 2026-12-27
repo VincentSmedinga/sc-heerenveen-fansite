@@ -184,7 +184,7 @@ describe('MatchHeader', () => {
     expect(heard(lists[0]!)).toBe('Doelpunten sc Heerenveen: minuut 12, Hoekstra;  minuut 45 plus 2, Demo')
   })
 
-  it('keeps the dot on the line of the goal before it', () => {
+  it('puts a dot between two goals', () => {
     const { container } = render(
       <MatchHeader
         {...props}
