@@ -179,6 +179,30 @@ describe('/spelers/records', () => {
     expect(textOf(html)).toContain('Laatste doelpunt')
   })
 
+  it('links each holder with a page, and names the day in the link to a match', async () => {
+    const slugged = matches.map((item) => ({
+      ...item,
+      goals: item.goals.map((one) => ({ ...one, personSlug: 'drie' })),
+    }))
+    vi.mocked(getAllTimeMatches).mockResolvedValue(slugged)
+    vi.mocked(getReportAddresses).mockResolvedValue(new Map([['Eredivisie|Speelronde 1', '/wedstrijden/x']]))
+    const html = await render()
+
+    // Uitschieters (three), Leeftijd and Snelheid hold records of matches and seasons.
+    for (const id of ['uitschieters', 'leeftijd', 'snelheid']) {
+      const card = html.slice(html.indexOf(`aria-labelledby="${id}"`)).split('</section>')[0]!
+
+      expect(card).toContain('href="/spelers/drie"')
+      expect(card.match(/<li[^>]*>(?:(?!<\/li>).)*hf-player-name/gs)?.length).toBe(
+        card.match(/href="\/spelers\/drie"/g)?.length,
+      )
+    }
+
+    // The day is in the link once, and hidden from a screen reader after it.
+    expect(html).toMatch(/<span class="hf-visually-hidden">, 12 sep 2003<\/span><\/a>/)
+    expect(html).toMatch(/<time aria-hidden="true" dateTime="2003-09-12"/i)
+  })
+
   it('has the cards of the narrow column soft, and the wide ones white', async () => {
     const html = await render()
 
