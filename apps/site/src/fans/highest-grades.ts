@@ -3,6 +3,7 @@ import type { MatchPlayerName } from '@fansite/design-system'
 
 import { clubs, matchCoachRatings, matches, matchPlayerRatings, players, staff } from '@fansite/db/schema'
 import { nameInFront, shownPlayerName } from '@fansite/db/shown-name'
+import { stadiumOnTheDay } from '@fansite/db/stadiums'
 import { eq, gte } from 'drizzle-orm'
 
 import { cacheFor } from '#src/cache'
@@ -35,6 +36,7 @@ const matchColumns = {
   penaltiesFor: matches.penaltiesFor,
   round: matches.round,
   season: matches.season,
+  stadium: stadiumOnTheDay,
 }
 
 /** One row of the list: the average of a player or the head coach in one match. */
@@ -60,6 +62,7 @@ export type HighestGrade = {
   playerId?: number
   round: string
   season: string
+  stadium?: null | string
 }
 
 const hundredths = (average: number) => Math.round(average * 100)

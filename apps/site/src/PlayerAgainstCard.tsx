@@ -117,6 +117,7 @@ export function PlayerAgainstCard({
                 href={matchHref(match)}
                 neutral={match.neutral}
                 opponent={match.club}
+                stadium={match.stadium}
                 {...shootOutOf(match)}
               />
               <AgainstMeta match={match} />

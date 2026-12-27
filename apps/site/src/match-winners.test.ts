@@ -42,6 +42,7 @@ const played = (goals: Goal[], options: Partial<AllTimeMatch> = {}): AllTimeMatc
   penaltiesFor: null,
   round: 'Speelronde 1',
   season: '2025/26',
+  stadium: null,
   status: 'played',
   ...options,
 })

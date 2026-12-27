@@ -3,7 +3,7 @@ import type { ComponentPropsWithoutRef } from 'react'
 import { Card } from '../card/Card'
 import { classNames } from '../classNames'
 import { Link } from '../link/Link'
-import { ShortMatch } from '../short-match/ShortMatch'
+import { ShortMatch, shortMatchPlace } from '../short-match/ShortMatch'
 import { Time } from '../time/Time'
 
 /** The match before or after the one of the page. */
@@ -17,8 +17,10 @@ export type MatchNeighbour = MatchNeighbourState & {
    * card as plain text.
    */
   href?: string
-  /** Whether the match was played on neutral ground: it says so instead of "thuis" or "uit". */
+  /** Whether the match was played on neutral ground: it says the stadium instead of "thuis". */
   neutral?: boolean | undefined
+  /** The stadium, by its name on the day. It is only said on neutral ground. */
+  stadium?: null | string | undefined
 }
 
 export type MatchNeighboursProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
@@ -61,15 +63,16 @@ export type MatchNeighbourState =
     }
 
 /**
- * The line of a match in the card: the club, "thuis", "uit" or "op neutraal terrein", and the
- * result in the colour of its outcome (a `ShortMatch`), or the day or a word without a colour.
+ * The line of a match in the card: the club, "thuis", "uit" or on neutral ground the stadium
+ * between brackets, and the result in the colour of its outcome (a `ShortMatch`), or the day or
+ * a word without a colour.
  * The link around it, if the match has a page, is the one of the side.
  */
 function Line({ match }: { match: MatchNeighbour }) {
   if (match.state !== undefined) {
     return (
       <>
-        {`${match.club} ${match.neutral === true ? 'op neutraal terrein' : match.home ? 'thuis' : 'uit'} `}
+        {`${match.club}${shortMatchPlace(match)} `}
         {match.stateDateTime === undefined ? match.state : <Time dateTime={match.stateDateTime}>{match.state}</Time>}
       </>
     )
@@ -82,6 +85,7 @@ function Line({ match }: { match: MatchNeighbour }) {
       home={match.home}
       neutral={match.neutral}
       opponent={match.club}
+      stadium={match.stadium}
       {...(match.penaltiesFor === undefined || match.penaltiesAgainst === undefined
         ? {}
         : { penaltiesAgainst: match.penaltiesAgainst, penaltiesFor: match.penaltiesFor })}

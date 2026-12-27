@@ -814,7 +814,9 @@ describe('TopScorersTable with matches', () => {
   })
 
   it('passes a match on neutral ground on to the short match (#1855)', () => {
-    const final = matches.map((match, index) => (index === 0 ? { ...match, neutral: true } : match))
+    const final = matches.map((match, index) =>
+      index === 0 ? { ...match, neutral: true, stadium: 'Teststadion' } : match,
+    )
     const { container } = render(
       <TopScorersTable
         caption={props.caption}
@@ -825,9 +827,9 @@ describe('TopScorersTable with matches', () => {
     )
     const [first, second] = items(container)
 
-    expect(seen(first!.children[0]!)).toBe('Testclub neutraal 2–0')
-    expect(heard(first!.children[0]!)).toContain('op neutraal terrein')
-    expect(seen(second!.children[0]!)).not.toContain('neutraal')
+    expect(seen(first!.children[0]!)).toBe('Testclub (Teststadion) 2–0')
+    expect(heard(first!.children[0]!)).toContain('Testclub (Teststadion)')
+    expect(seen(second!.children[0]!)).not.toContain('Teststadion')
   })
 
   it('gives each match two lines: the short match with its link, then the day and the goals', () => {

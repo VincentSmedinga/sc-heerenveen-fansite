@@ -68,6 +68,7 @@ const match = (date: string, goals: Goal[], options: Partial<AllTimeMatch> = {})
   penaltiesFor: null,
   round: 'Speelronde 1',
   season: '1998/99',
+  stadium: null,
   status: 'played',
   ...options,
 })

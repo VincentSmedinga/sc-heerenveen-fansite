@@ -10,6 +10,7 @@ import {
   oldSeasonRatings,
   players,
 } from '@fansite/db/schema'
+import { stadiumOnTheDay } from '@fansite/db/stadiums'
 import { nameKey } from '@fansite/shared/player-name'
 import { and, asc, eq, getTableColumns, gte, inArray } from 'drizzle-orm'
 import { cache } from 'react'
@@ -110,6 +111,8 @@ export type RatingRow = {
   round: string
   season: string
   source: RatingSource
+  /** The stadium, by its name on the day. */
+  stadium?: null | string
 }
 
 /** One season of the card. A season of only a season rating has no matches and no count. */
@@ -329,6 +332,7 @@ const careerMatchOf = (row: RatingRow): CareerMatch => ({
   matchDate: row.matchDate,
   neutral: row.neutral === true,
   opponent: row.opponent,
+  stadium: row.stadium ?? null,
   ...(row.penaltiesFor === null || row.penaltiesFor === undefined ? {} : { penaltiesFor: row.penaltiesFor }),
   ...(row.penaltiesAgainst === null || row.penaltiesAgainst === undefined
     ? {}
@@ -430,6 +434,7 @@ async function readRatingRows(db: ReturnType<typeof getDatabase>['db'], ids: rea
       round: matches.round,
       season: matches.season,
       source: matchPlayerRatings.source,
+      stadium: stadiumOnTheDay,
     })
     .from(matchPlayerRatings)
     .innerJoin(matches, eq(matches.id, matchPlayerRatings.matchId))

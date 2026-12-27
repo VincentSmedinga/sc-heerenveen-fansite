@@ -55,6 +55,7 @@ export function neighbourOf(match: MatchInSequence, href: string | undefined, no
     club: match.opponent,
     home: match.home,
     neutral: match.neutral,
+    stadium: match.stadium,
     ...(href === undefined ? {} : { href }),
   }
 

@@ -12,6 +12,8 @@ type PlayedMatch = {
   opponent: string
   penaltiesAgainst?: null | number | undefined
   penaltiesFor?: null | number | undefined
+  /** The stadium on the day, for a match on neutral ground. */
+  stadium?: null | string | undefined
 }
 
 /**
@@ -26,5 +28,6 @@ export const shortMatchProps = (match: PlayedMatch): ShortMatchProps => ({
   home: match.home,
   neutral: match.neutral ?? false,
   opponent: match.opponent.replace(/\s*\*$/u, ''),
+  stadium: match.stadium,
   ...shootOutOf(match),
 })

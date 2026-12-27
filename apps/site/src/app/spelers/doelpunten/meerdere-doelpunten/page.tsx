@@ -166,6 +166,7 @@ function rowOf({ goals, id, match, scorer, sortName }: MultipleGoals, reportHref
             href={reportHrefs.get(matchKey(season, competition, round))}
             neutral={neutral}
             opponent={opponent}
+            stadium={match.stadium}
             {...shootOutOf(match)}
           />
         ),

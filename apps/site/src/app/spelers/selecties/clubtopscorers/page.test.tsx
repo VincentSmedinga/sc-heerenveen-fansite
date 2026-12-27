@@ -53,6 +53,7 @@ const match = (season: string, goals: Goal[], options: Partial<AllTimeMatch> = {
   penaltiesFor: null,
   round: 'Speelronde 1',
   season,
+  stadium: null,
   status: 'played',
   ...options,
 })
