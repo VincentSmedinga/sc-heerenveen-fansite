@@ -5,6 +5,7 @@ import { describeContents, needsConfirmation } from '@fansite/db/match-contents'
 import { describeEntryGoals, describeEntryKickoff, markedParts } from '@fansite/db/match-edits'
 import { mayHaveReport } from '@fansite/db/match-reports'
 import { readOpponentNames } from '@fansite/db/opponent-names'
+import { programmeResultsSeasons } from '@fansite/db/schema'
 import { Card, Filter, Heading, Link, List, Notice, Page, Strong, Tag, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
@@ -334,7 +335,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
             : differences.map((difference) => {
                 const words = differenceWords(difference, match, now, hasReport)
                 const copy = copyForWikipedia(difference, match, goals)
-                const page = pages.find((candidate) => candidate.kind === pageKindOf(match.competition))
+                const page = pages.find((candidate) => candidate.kind === pageKindOf(match))
 
                 return (
                   <Card aria-labelledby={`afwijking-${difference.id}-kop`} key={difference.id}>
@@ -381,7 +382,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
             : held.map((change) => {
                 const summary = describeHeldChange(change, match, goals)
                 const outcome = describeWithoutDecision(change, now)
-                const page = pages.find((candidate) => candidate.kind === pageKindOf(match.competition))
+                const page = pages.find((candidate) => candidate.kind === pageKindOf(match))
                 const what = summary.removal
                   ? 'het weghalen van de wedstrijd'
                   : summary.differences.length === 0
@@ -499,8 +500,16 @@ function listWords(words: string[]) {
   return words.length < 2 ? (last ?? '') : `${words.slice(0, -1).join(', ')} en ${last}`
 }
 
-/** The page of Wikipedia that holds the matches of a competition. */
-function pageKindOf(competition: string) {
+/**
+ * The kind of page of Wikipedia that holds a match. The programme of a season of
+ * `programmeResultsSeasons` holds the results of the other clubs only, so it is no source of
+ * ours.
+ */
+function pageKindOf({ competition, season }: { competition: string; season: string }) {
+  if (competition === 'Eredivisie' && programmeResultsSeasons.some((other) => other === season)) {
+    return undefined
+  }
+
   return competition === 'Eredivisie'
     ? 'programme'
     : competition === 'KNVB Beker'

@@ -15,3 +15,4 @@
   - **De andere tabellen** op de pagina, van de UEFA Cup en de beker, leest de import niet: die wedstrijden komen van de pagina's van #1001.
 - **Waarom:** het is de enige pagina van Wikipedia met de datum van de competitiewedstrijden van 2008/09.
 - **Alternatieven:** een eigen lezer naast `readFootballBoxes` (een tweede vaste lijst en een tweede weg door de import voor één pagina); de officiële speelronde erbij zoeken (staat op geen pagina met een datum); een rij zonder tegenstander als fout zien (dan komt geen van de 34 wedstrijden erin, om één lege cel); de tegenstander afleiden uit de andere rijen (meer code dan één regel in de lijst, voor één rij).
+- **Later:** het programma op de pagina van de Eredivisie heeft de datums ook; sinds 27 december 2026 leest de import daar de uitslagen van de andere clubs (_De uitslagen van 2008/09 en 2009/10 komen uit het programma, alleen de uitslagen_).

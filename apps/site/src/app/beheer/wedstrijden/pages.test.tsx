@@ -1081,14 +1081,14 @@ describe('the match', () => {
 
     describe('"Kopieer voor Wikipedia" (#1026)', () => {
       /** A played match with our goals, and a pending difference about one part. */
-      async function withCopy(part: 'facts' | 'goals' | 'kickoff' | 'result') {
-        const id = await addMatch({ attendance: 26100, goalsAgainst: 0, goalsFor: 1, status: 'played' })
+      async function withCopy(part: 'facts' | 'goals' | 'kickoff' | 'result', of = season) {
+        const id = await addMatch({ attendance: 26100, goalsAgainst: 0, goalsFor: 1, season: of, status: 'played' })
 
         await database.db.insert(wikipediaPages).values({
           kind: 'programme',
           language: 'nl',
           readAt: new Date('2026-11-03T10:00:00Z'),
-          season,
+          season: of,
           title: 'Eredivisie 2026/27',
         })
         await database.db.insert(matchGoals).values({
@@ -1110,7 +1110,7 @@ describe('the match', () => {
           proposal: JSON.stringify({ attendance: 12000, note: null, part: 'facts', referee: null, stadium: null }),
           reason: 'wijkt af van de invoer van de redactie',
           round: 'Speelronde 11',
-          season,
+          season: of,
           status: 'pending',
         })
 
@@ -1135,6 +1135,17 @@ describe('the match', () => {
         expect(html).toContain('Tekst voor Wikipedia: het aantal toeschouwers van')
         expect(html).toContain('|attendance=26100')
       })
+
+      it.each(['2008/09', '2009/10'])(
+        'names no programme page as the source of a league match of %s (#2727)',
+        async (of) => {
+          const html = await form(await withCopy('goals', of))
+
+          expect(html).toContain('Wikipedia wijkt af')
+          expect(html).not.toContain('https://nl.wikipedia.org/wiki/Eredivisie_2026/27')
+          expect(html).not.toContain('Plak het op Eredivisie')
+        },
+      )
 
       it.each(['kickoff', 'result'] as const)('gives no field or button for the part %s', async (part) => {
         const html = await form(await withCopy(part))
