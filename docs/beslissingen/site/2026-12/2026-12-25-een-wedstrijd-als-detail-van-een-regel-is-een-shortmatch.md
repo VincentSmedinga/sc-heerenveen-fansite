@@ -8,3 +8,4 @@
   - Met een pagina is de hele regel van `ShortMatch` de link.
 - **Waarom:** één vorm die je overal herkent.
 - **Alternatieven:** "uit" alleen bij een uitwedstrijd, zoals eerder op sommige kaarten.
+- **Later:** zie _Records is een eigen pagina onder Wedstrijden_ (26 december 2026): de zegereeksen en Mijlpalen staan niet meer op Historie maar op Records, in de kaarten Reeksen en Mijlpalen (#2702).

@@ -174,7 +174,7 @@ describe('the page /wedstrijden/verloop', () => {
 })
 
 describe('the bar "Op deze pagina:"', () => {
-  it('has a link to each of its two cards', async () => {
+  it('has a link to each of its three cards', async () => {
     expect(expectShortcuts(await Shortcuts(), await render())).toBe(3)
   })
 

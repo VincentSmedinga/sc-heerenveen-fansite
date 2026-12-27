@@ -289,7 +289,7 @@ export function CleanSheetsCard({
 }
 
 /**
- * What both cards Records say without a result: of which season, or of all seasons, and in
+ * What both cards Uitschieters say without a result: of which season, or of all seasons, and in
  * which competitions. The season going on (`dit seizoen`) may still get one.
  */
 export const noRecordsSentence = (
