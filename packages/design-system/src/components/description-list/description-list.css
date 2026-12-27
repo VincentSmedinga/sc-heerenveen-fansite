@@ -149,6 +149,15 @@
     font-size: var(--hf-meta-font-size);
     overflow-wrap: anywhere;
   }
+
+  /*
+   * A name that is a link with a link under it: some room between the two, so each has the 24
+   * pixels a finger needs (WCAG 2.5.8, #2794).
+   */
+  .hf-description-list-holders li:has(> div:first-child a):has(> .hf-description-list-holder-detail a) {
+    display: grid;
+    gap: var(--hf-space-xs);
+  }
 }
 
 /*

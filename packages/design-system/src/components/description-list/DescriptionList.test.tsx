@@ -165,6 +165,14 @@ describe('DescriptionList', () => {
     expect(css).toMatch(/\.hf-description-list-holder-detail \{[^}]*overflow-wrap: anywhere;/u)
   })
 
+  it('keeps a link of a holder apart from the link under it, for a finger', () => {
+    const css = readFileSync(join(import.meta.dirname, 'description-list.css'), 'utf8')
+
+    expect(css).toMatch(
+      /li:has\(> div:first-child a\):has\(> \.hf-description-list-holder-detail a\) \{\s*display: grid;\s*gap: var\(--hf-space-xs\);/u,
+    )
+  })
+
   it('lets an item with a table of streaks break on paper', () => {
     const css = readFileSync(join(import.meta.dirname, 'description-list.css'), 'utf8')
 
