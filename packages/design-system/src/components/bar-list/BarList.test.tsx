@@ -33,6 +33,20 @@ describe('BarList', () => {
     expect(container.textContent).toBe(values.map((value) => `rij ${value}${value}`).join(''))
   })
 
+  it.each([{ values: [1800, 1764, 1575] }, { values: [1575] }, { values: [3, 2] }])(
+    'always gives a ranking with a whole bars, as long as their share of it: $values (#2787)',
+    ({ values }) => {
+      const rows = values.map((value) => ({ label: `rij ${value}`, value }))
+      const { container } = render(<BarList ranking rows={rows} whole={1800} />)
+      const fills = [...container.querySelectorAll<HTMLElement>('.hf-bar-list-fill')]
+
+      expect(container.querySelector('.hf-bar-list-plain')).toBeNull()
+      expect(fills.map((fill) => Number(fill.style.getPropertyValue('--hf-bar-list-share')))).toEqual(
+        values.map((value) => Math.round((value / 1800) * 10000) / 100),
+      )
+    },
+  )
+
   it('keeps the bars of a list that is no ranking, however close its numbers are', () => {
     const { container } = render(
       <BarList
@@ -211,7 +225,7 @@ describe('BarList with a part of a whole', () => {
     ])
   })
 
-  it('fills a share of `whole`, on a full track, and leaves the rule for a ranking as it is', () => {
+  it('fills a share of `whole`, on a full track', () => {
     const rows = [
       { label: 'a', value: 40 },
       { label: 'b', value: 20 },
@@ -223,19 +237,6 @@ describe('BarList with a part of a whole', () => {
       [undefined, '20'],
     ])
     expect(container.querySelector('.hf-bar-list-parts')).toBeNull()
-
-    const close = render(
-      <BarList
-        ranking
-        rows={[
-          { label: 'a', value: 40 },
-          { label: 'b', value: 38 },
-        ]}
-        whole={100}
-      />,
-    )
-
-    expect(close.container.querySelector('.hf-bar-list-track')).toBeNull()
   })
 })
 

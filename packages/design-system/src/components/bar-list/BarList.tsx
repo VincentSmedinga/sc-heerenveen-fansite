@@ -6,9 +6,10 @@ import { classNames } from '../classNames'
 
 export type BarListProps = Omit<ComponentPropsWithoutRef<'ul'>, 'children'> & {
   /**
-   * The list is a ranking of players: it then has bars only when the numbers really differ
-   * (a largest number of 6 or more and a last row of at most three quarters of it). Without
-   * bars the name takes the room and the numbers stand at the end.
+   * The list is a ranking of players: without a `whole` it then has bars only when the numbers
+   * really differ (a largest number of 6 or more and a last row of at most three quarters of
+   * it). Without bars the name takes the room and the numbers stand at the end. With a `whole`
+   * a ranking always has bars, because a bar then says how large a part of it a number is.
    */
   ranking?: boolean
   /**
@@ -97,14 +98,14 @@ const hasParts = (total: BarListRow['total']): total is NonNullable<BarListRow['
 
 /**
  * A list of lying bars, one row per name: the name, the bar and the number after it. The name
- * and the number are the text of the list, and the bar is decoration that a screen reader
- * skips (`aria-hidden`), so a reader gets "2003/04, 19". The bars are as long as their share of
- * the largest number, from the same start, so the rows can be compared. Where a number is a
- * part of a whole, the track is as long as that whole and the fill as long as the number, both
- * on the scale of the largest whole: a row without a `total` in such a list has a fill and no
- * track. A row whose number is not known (`missing`) has a dash and no bar. A `ranking` whose
- * numbers hardly differ has no bars at all. bar-list.css gives the look. The number column is
- * as wide as the longest number, with room for two digits at least.
+ * and the number are the text of the list, and the bar is decoration that a screen reader skips
+ * (`aria-hidden`), so a reader gets "2003/04, 19". The bars are as long as their share of the
+ * largest number, from the same start, so the rows can be compared. Where a number is a part of
+ * a whole, the track is as long as that whole and the fill as long as the number, both on the
+ * scale of the largest whole: a row without a `total` in such a list has a fill and no track. A
+ * row whose number is not known (`missing`) has a dash and no bar. A `ranking` without a
+ * `whole` whose numbers hardly differ has no bars at all. bar-list.css gives the look. The
+ * number column is as wide as the longest number, with room for two digits at least.
  */
 export const BarList = ({
   className,
@@ -121,8 +122,8 @@ export const BarList = ({
   const parted = rows.some(({ total }) => total !== undefined)
   const wholes = rows.map(({ total, value = 0 }) => (total ? Math.max(total.count, value) + (total.toPlay ?? 0) : 0))
   const largest = whole ?? (parted ? Math.max(...values, ...wholes) : undefined)
-  // Whether a ranking has bars follows from its numbers alone, not from the whole.
-  const plain = ranking && rankingSharesOf(values) === null
+  // A known whole keeps the bars of a ranking, however close its numbers are.
+  const plain = ranking && whole === undefined && rankingSharesOf(values) === null
   const scaled = (numbers: number[]) =>
     largest === undefined ? sharesOf(numbers) : (sharesOf([largest, ...numbers])?.slice(1) ?? null)
   const shares = scaled(values)

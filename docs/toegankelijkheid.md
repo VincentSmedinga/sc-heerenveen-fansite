@@ -173,7 +173,11 @@ Waarom deze regels er zijn, staat in [de beslissingen over het designsysteem](be
 - [ ] Elk gevuld deel haalt 3:1 tegen het vlak waarop het ligt, in licht en donker en op elke soort kaart (1.4.11).
       Voor de tonen `positive`, `neutral`, `negative` en `plain` meet `components/chart/chart-css.test.ts` dat.
       Een deel met een andere kleur krijgt een meting in de test van zijn onderdeel.
+      Een spoor achter een balk hoeft geen 3:1 te halen als de cijfers als tekst bij de balk staan.
+      Het gevulde deel hoeft dan ook geen 3:1 tegen het spoor te halen.
+      Het gevulde deel haalt wel 3:1 tegen de kaart.
 - [ ] Een deel dat tegen een ander deel aan ligt, is daarvan gescheiden door een rand in de kleur van het vlak, of haalt 3:1 tegen zijn buur (1.4.11).
+      Het spoor achter een balk hierboven valt hier niet onder.
 - [ ] De cijfers staan als zichtbare tekst bij de grafiek, in een tabel, een lijst of een zin (1.1.1).
       Alleen verborgen tekst is niet genoeg: ook wie kijkt, heeft de cijfers nodig.
       Eén uitzondering: de rijen per seizoen van de kaart "Basis of bank" op de pagina van een speler.

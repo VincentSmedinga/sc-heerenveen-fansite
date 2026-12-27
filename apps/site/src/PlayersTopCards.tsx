@@ -186,7 +186,8 @@ export function TopScorersShortCard({ href, matches }: { href: string; matches: 
 
 /**
  * A card with the first three places of a figure: a line a place, with the name or names, the
- * number and, when the numbers differ enough, a bar, and the link to more of it. The places
+ * number and a bar, and the link to more of it. Without a `whole` the bars are only there
+ * when the numbers differ enough. The places
  * are those of the large card, so a place with several players is one line.
  */
 function RankedCard({

@@ -2,8 +2,8 @@
  * A list of lying bars: the name, the bar and the number in one row. The name has the room it
  * needs, the number sits at the end, and the bar takes what is left, so it never makes the
  * card wider on a narrow screen. The fill is the green of a count (the tone `plain` of
- * chart.css) on a track of its own colour, or the tint of the track of a switch on a
- * soft card, and it reaches 3:1 on the card in light and in dark. A row can be marked. With
+ * chart.css) on a track that is a tint of the card, and it reaches 3:1 on the card in
+ * light and in dark. A row can be marked. With
  * little room, as with large text on a phone, the bar goes below the name and the number.
  */
 
@@ -112,13 +112,21 @@
     text-align: end;
   }
 
+  /*
+   * The slash and the total are quieter than the number, so the number stands out. On a marked
+   * row they keep the colour of the band.
+   */
+  .hf-bar-list-row:not(.hf-bar-list-highlight) .hf-bar-list-total {
+    color: var(--hf-colour-text-secondary);
+  }
+
   /* A ranking without bars: the name has the room and the number stands at the end. */
   .hf-bar-list.hf-bar-list-plain .hf-bar-list-row {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .hf-bar-list-track {
-    background-color: var(--hf-card-track, var(--hf-colour-background-bar-track));
+    background-color: var(--hf-colour-background-bar-track);
     block-size: var(--hf-size-bar-thick);
     border-radius: var(--hf-radius-bar);
     display: block;
@@ -151,7 +159,7 @@
   }
 
   .hf-bar-list-whole {
-    background-color: var(--hf-card-track, var(--hf-colour-background-bar-track));
+    background-color: var(--hf-colour-background-bar-track);
     border-radius: inherit;
     inline-size: calc(var(--hf-bar-list-whole) * 1%);
     min-inline-size: 4px;
@@ -185,7 +193,7 @@
   }
 
   .hf-bar-list-known {
-    background-color: var(--hf-card-track, var(--hf-colour-background-bar-track));
+    background-color: var(--hf-colour-background-bar-track);
   }
 
   .hf-bar-list-unknown {
