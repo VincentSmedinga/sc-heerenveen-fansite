@@ -136,7 +136,11 @@ const facts: PlayerSeasonFacts = {
 }
 
 beforeEach(() => {
-  vi.mocked(getEveryPlayerFacts).mockResolvedValue({ matches: clubMatches, persons: new Map([[drie, facts]]) })
+  vi.mocked(getEveryPlayerFacts).mockResolvedValue({
+    fromStatsApi: false,
+    matches: clubMatches,
+    persons: new Map([[drie, facts]]),
+  })
   vi.mocked(getPersonSeasons).mockResolvedValue(new Map([[drie, ['2003/04']]]))
   vi.mocked(getPersonSeasonSources).mockResolvedValue([])
   vi.mocked(getPersonTraits).mockResolvedValue(new Map([[drie, { country: null, line: 'aanvaller' }]]))
@@ -204,11 +208,48 @@ describe('/spelers/records', () => {
     expect(textOf(await render())).toContain(missing)
 
     vi.mocked(getEveryPlayerFacts).mockResolvedValue({
+      fromStatsApi: false,
       matches: clubMatches.map((item) => ({ ...item, counted: true })),
       persons: new Map([[drie, facts]]),
     })
 
     expect(textOf(await render())).not.toContain('kennen we de opstelling niet')
+  })
+
+  it('says which squads are probably not complete, and nothing when all are', async () => {
+    const sentence = 'Van het seizoen is de selectie waarschijnlijk niet compleet.'
+
+    vi.mocked(getPersonSeasonSources).mockResolvedValue([{ personId: drie, season: '2003/04', source: 'selectie' }])
+
+    expect(textOf(await render())).toContain(sentence)
+
+    vi.mocked(getSquadCompleteness).mockResolvedValue(
+      new Map([['2003/04', { bestSource: 'selectie', level: 'compleet', markedComplete: false }]]) as never,
+    )
+
+    expect(textOf(await render())).not.toContain('de selectie waarschijnlijk niet compleet')
+  })
+
+  it('names TheStatsAPI in the sources when a report of theirs counts', async () => {
+    vi.mocked(getSourcePages).mockResolvedValue([{ ...sourcePages[0]!, season: '2003/04' }])
+
+    expect(await render()).not.toContain('TheStatsAPI')
+
+    vi.mocked(getEveryPlayerFacts).mockResolvedValue({
+      fromStatsApi: true,
+      matches: clubMatches,
+      persons: new Map([[drie, facts]]),
+    })
+
+    expect(await render()).toContain('TheStatsAPI')
+  })
+
+  it('has no section around a single card, which would double its name', async () => {
+    const html = await render()
+
+    expect(html).toContain('aria-label="Snelheid en Reeksen"')
+    expect(html).not.toContain('aria-label="Uitschieters"')
+    expect(html).not.toContain('aria-label="Leeftijd"')
   })
 
   it('has the seasons in a squad for all matches only', async () => {

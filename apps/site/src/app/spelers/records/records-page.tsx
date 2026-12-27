@@ -211,6 +211,7 @@ const readPlayerRecordsPage = cache(async (chosen: CompetitionChoice | undefined
       <CardLink href={`${recordsPath}${competitionQuery(competition)}`}>Naar de records van wedstrijden</CardLink>
       <OpponentsCredit
         edited={edited}
+        fromStatsApi={facts.fromStatsApi}
         pages={pages}
         seasons={seasons}
         source={source}
@@ -230,7 +231,8 @@ const groupAreas = ['first', 'beside', 'more', 'besides'] as const
  * The layout of a theme page (see ThemePage) in which the cards of the two columns take turns
  * on a phone, so the source order is the order on a phone and of the keyboard. On a wide screen
  * `first` and `beside` stand next to each other, and `more` and `besides` under them, each a
- * stack of its own. Each group is a section named after its cards.
+ * stack of its own. A group of more than one card is a section named after its cards. A group
+ * of one card is a cell, as the card already has that name.
  */
 function Layout({
   choices,
@@ -256,11 +258,17 @@ function Layout({
         <Heading level={1}>Records</Heading>
       </Page.Cell>
       <Page.Toolbar>{choices}</Page.Toolbar>
-      {shown.map((area) => (
-        <Page.Section area={area} aria-label={listText(groups[area].map(({ label }) => label))} key={area}>
-          {cardNodes(groups[area])}
-        </Page.Section>
-      ))}
+      {shown.map((area) =>
+        groups[area].length > 1 ? (
+          <Page.Section area={area} aria-label={listText(groups[area].map(({ label }) => label))} key={area}>
+            {cardNodes(groups[area])}
+          </Page.Section>
+        ) : (
+          <Page.Cell area={area} key={area}>
+            {cardNodes(groups[area])}
+          </Page.Cell>
+        ),
+      )}
       <Page.Cell area="credit">{under}</Page.Cell>
     </Page.Main>
   )

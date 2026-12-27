@@ -129,6 +129,8 @@ describe('reading every person at once', () => {
 
     const single = await readFacts(personId)
     const every = await readEveryPlayerFacts()
+
+    expect(every.fromStatsApi).toBe(false)
     const figures = (facts: typeof single, only?: Parameters<typeof playerSeasonsOf>[1]) =>
       playerSeasonsOf(facts, only).map(({ cleanSheets, played, season, source }) => ({
         cleanSheets,
@@ -293,6 +295,7 @@ describe('reading the seasons of a person', () => {
     await appear(second, playerId, 4)
 
     expect((await readPlayerSeasonFacts(personId)).fromStatsApi).toBe(true)
+    expect((await readEveryPlayerFacts()).fromStatsApi).toBe(true)
   })
 
   it('has a substitution as a match he did not play to the end, and nothing for a person without a row', async () => {

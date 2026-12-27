@@ -100,6 +100,7 @@ function factsOf(clubMatches: ClubRecordMatch[], onPitch: Record<number, number[
   ]
 
   return {
+    fromStatsApi: false,
     matches: clubMatches,
     persons: new Map(
       Object.entries(onPitch).map(([id, numbers]): [number, PlayerSeasonFacts] => [
@@ -133,6 +134,24 @@ const facts = factsOf(clubMatches, { [back]: [1], [keeper]: [1, 2, 4, 5], [strik
 
 const holders = (record: undefined | { entries: { surname: string }[]; value: number }) =>
   record === undefined ? undefined : [record.value, record.entries.map(({ surname }) => surname)]
+
+describe('players who share a record', () => {
+  it('stand in the order of the surname without its prefix', () => {
+    const played = [match(1, [])]
+    const clubMatches = played.map((item, index) => clubMatch(item, index + 1, 1))
+    const named: Persons = {
+      ...persons,
+      people: new Map([
+        [back, { familyName: 'Aken', familyNamePrefix: 'van', givenName: 'Pier', slug: 'aken' }],
+        [keeper, { familyName: 'Bakker', familyNamePrefix: null, givenName: 'Pier', slug: 'bakker' }],
+      ]),
+    }
+
+    const { matches } = loyaltyOf(factsOf(clubMatches, { [back]: [1], [keeper]: [1] }), 'all', named)
+
+    expect(holders(matches)).toEqual([1, ['van Aken', 'Bakker']])
+  })
+})
 
 describe('playerStreaksOf', () => {
   const streaks = playerStreaksOf(allMatches, facts, 'all', persons)

@@ -334,6 +334,8 @@ export type ClubRecordMatch = ClubMatch & {
 
 /** What the records over every player need: the matches, and what `playerSeasonsOf` reads. */
 export type EveryPlayerFacts = {
+  /** Whether a report that counts comes from TheStatsAPI (see `hasStatsApiReport`). */
+  fromStatsApi: boolean
   matches: readonly ClubRecordMatch[]
   /** The facts of each person in a squad. They have no goals, assists or minutes. */
   persons: ReadonlyMap<number, PlayerSeasonFacts>
@@ -550,6 +552,7 @@ export async function readEveryPlayerFacts(db: Database = getDatabase().db): Pro
         matchId: matches.id,
         personId: players.personId,
         season: matches.season,
+        source: matchReports.source,
         starter: matchAppearances.starter,
       })
       .from(matchAppearances)
@@ -630,7 +633,11 @@ export async function readEveryPlayerFacts(db: Database = getDatabase().db): Pro
     })
   }
 
-  return { matches: clubMatches, persons }
+  return {
+    fromStatsApi: hasStatsApiReport(appearances.map((appearance) => appearance.source)),
+    matches: clubMatches,
+    persons,
+  }
 }
 
 /**

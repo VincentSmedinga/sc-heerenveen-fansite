@@ -3,9 +3,9 @@ import type { EveryPlayerFacts } from './player-seasons'
 
 import { matchKey, personNames, personOfKey, yearsAtClub } from './all-time-players'
 import { type CompetitionChoice, competitionMembers, countsFor } from './competition'
-import { keyOf, scorerLine, topScorersOf } from './matches'
+import { keyOf, scorerLine, scorerSortName, topScorersOf } from './matches'
 import { playerHref } from './player-address'
-import { type NameParts, personNameParts } from './player-name'
+import { type NameParts, personNameParts, personSortName } from './player-name'
 import { playerSeasonsOf } from './player-seasons'
 
 /**
@@ -39,7 +39,10 @@ export type Persons = {
 /** A series of one match is no series. */
 const shortestSeries = 2
 
-type Candidate = CareerHolder & { value: number }
+type Candidate = Sortable & { value: number }
+
+/** A holder with the name a list is put in order by: the surname without its prefix. */
+type Sortable = CareerHolder & { sort: string }
 
 /**
  * The most matches and the most clean sheets, as the page of each player counts them, and the
@@ -92,7 +95,7 @@ export function opponentRecordsOf(
   choice: CompetitionChoice,
 ) {
   const clubOf = new Map(clubMatches.map((match) => [matchKey(match.season, match.competition, match.round), match]))
-  const scorers = new Map<string, { against: Map<number, { club: string; goals: number }>; holder: CareerHolder }>()
+  const scorers = new Map<string, { against: Map<number, { club: string; goals: number }>; holder: Sortable }>()
 
   for (const match of matches) {
     const club = clubOf.get(matchKey(match.season, match.competition, match.round))
@@ -104,7 +107,10 @@ export function opponentRecordsOf(
     for (const goal of match.goals.filter((item) => item.ours && !item.ownGoal)) {
       const id = keyOf(goal)
       const { givenName, href, surname } = scorerLine(goal)
-      const scorer = scorers.get(id) ?? { against: new Map(), holder: { givenName, href, key: id, surname } }
+      const scorer = scorers.get(id) ?? {
+        against: new Map(),
+        holder: { givenName, href, key: id, sort: scorerSortName(goal), surname },
+      }
       const before = scorer.against.get(club.clubId)?.goals ?? 0
 
       scorer.against.set(club.clubId, { club: club.clubName.replace(/\s*\*$/u, ''), goals: before + 1 })
@@ -162,7 +168,7 @@ export function playerStreaksOf(
           running.set(id, { from: run?.from ?? day, length: (run?.length ?? 0) + 1, to: day })
         }
       },
-      record(holder: (id: string) => CareerHolder | undefined) {
+      record(holder: (id: string) => Sortable | undefined) {
         return best(
           [...ended, ...running].flatMap(([id, run]) => {
             const found = holder(id)
@@ -178,7 +184,7 @@ export function playerStreaksOf(
   }
 
   const scored = series()
-  const scorers = new Map<string, CareerHolder>()
+  const scorers = new Map<string, Sortable>()
 
   for (const match of allMatches) {
     if ((match.status !== 'played' && match.status !== 'result_unknown') || !countsFor(match.competition, choice)) {
@@ -192,7 +198,7 @@ export function playerStreaksOf(
       const { givenName, href, surname } = scorerLine(goal)
 
       ids.add(id)
-      scorers.set(id, { givenName, href, key: id, surname })
+      scorers.set(id, { givenName, href, key: id, sort: scorerSortName(goal), surname })
     }
 
     scored.match(ids, match.matchDate)
@@ -238,6 +244,9 @@ export function positionRecordsOf(matches: readonly AllTimeMatch[], choice: Comp
 
     return person === undefined ? null : (persons.traits.get(person)?.line ?? null)
   }
+  const sortNames = new Map(
+    matches.flatMap((match) => match.goals.map((goal) => [keyOf(goal), scorerSortName(goal)] as const)),
+  )
   const inLine = (line: string) =>
     best(
       scorers
@@ -246,7 +255,9 @@ export function positionRecordsOf(matches: readonly AllTimeMatch[], choice: Comp
           const person = personOfKey(id)
           const years = person === undefined ? '–' : yearsAtClub(persons.seasonsOfPerson.get(person))
 
-          return { givenName, href, key: id, surname, value: goals, ...(years === '–' ? {} : { years }) }
+          const sort = sortNames.get(id) ?? surname
+
+          return { givenName, href, key: id, sort, surname, value: goals, ...(years === '–' ? {} : { years }) }
         }),
     )
   const total = scorers.reduce((sum, { goals }) => sum + goals, 0)
@@ -273,7 +284,8 @@ function best(candidates: readonly Candidate[], least = 1): CareerRecord | undef
     .sort(
       (a, b) =>
         (a.days?.from ?? '').localeCompare(b.days?.from ?? '') ||
-        a.surname.localeCompare(b.surname, 'nl') ||
+        a.sort.localeCompare(b.sort, 'nl') ||
+        (a.givenName ?? '').localeCompare(b.givenName ?? '', 'nl') ||
         a.key.localeCompare(b.key),
     )
     .map(holderWithout)
@@ -282,20 +294,27 @@ function best(candidates: readonly Candidate[], least = 1): CareerRecord | undef
 }
 
 /** The name, the link and the years of a person, or undefined for one without a name. */
-function holderOf(id: number, { people, seasonsOfPerson }: Persons): CareerHolder | undefined {
+function holderOf(id: number, { people, seasonsOfPerson }: Persons): Sortable | undefined {
   const person = people.get(id)
   const parts = person === undefined ? undefined : personNameParts(personNames(person))
   const years = yearsAtClub(seasonsOfPerson.get(id))
 
-  return parts === undefined
+  return person === undefined || parts === undefined
     ? undefined
-    : { ...parts, href: playerHref(person?.slug ?? null), key: `person:${id}`, ...(years === '–' ? {} : { years }) }
+    : {
+        ...parts,
+        href: playerHref(person.slug),
+        key: `person:${id}`,
+        sort: personSortName(personNames(person)),
+        ...(years === '–' ? {} : { years }),
+      }
 }
 
-/** A candidate without the value it was ranked by. */
+/** A candidate without what it was ranked by. */
 function holderWithout(candidate: Candidate): CareerHolder {
-  const holder: CareerHolder & { value?: number } = { ...candidate }
+  const holder: CareerHolder & { sort?: string; value?: number } = { ...candidate }
 
+  delete holder.sort
   delete holder.value
 
   return holder

@@ -1077,7 +1077,10 @@ Begint de hattrick in de blessuretijd van een eerdere helft, dan telt die minuut
 Een record zonder gegevens en een kaart zonder record staan er niet.
 Op een telefoon staan de kaarten in de volgorde Uitschieters, Leeftijd, Snelheid, Reeksen, Trouw, Posities, Tegenstanders.
 Op een breed scherm staan Uitschieters, Snelheid en Reeksen in de brede kolom en de andere vier in de smalle.
-`Page.Main` heeft daarom vier gebieden, elk een `Page.Section`: de eerste kaart van de brede kolom, de eerste van de smalle, de rest van de brede en de rest van de smalle.
+`Page.Main` heeft daarom vier gebieden: de eerste kaart van de brede kolom, de eerste van de smalle, de rest van de brede en de rest van de smalle.
+Een gebied met meer dan één kaart is een `Page.Section` met de namen van de kaarten.
+Een gebied met één kaart is een `Page.Cell`, want de kaart heeft die naam al.
+De bronvermelding noemt TheStatsAPI als een verslag daarvan meetelt (`hasStatsApiReport`).
 
 ### Speeltijd van de spelers
 
