@@ -524,8 +524,10 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   De punten per wedstrijd tellen elke wedstrijd van de keuze, met de punten voor winst van de pagina (zie _De punten voor winst_).
   Thuis en uit (`HomeAwayCard`) toont per cijfer een balk, thuis tegenover uit (`MatchFigures`), met de tabel voor een schermlezer.
   Met minder dan 4 gespeelde wedstrijden thuis of uit staat er de tabel.
-  Hoe de wedstrijden verlopen telt de wedstrijden van de keuze en zegt dat onder de tabellen.
+  Hoe de wedstrijden verlopen telt de wedstrijden van de keuze en zegt dat onder de tabellen, of onder de zin als er geen tabellen zijn (zie hieronder).
   De punten staan er alleen als elke getelde wedstrijd een competitiewedstrijd is.
+  Kennen we van minder dan de helft van de wedstrijden van de keuze de minuten van de doelpunten, dan toont de kaart alleen een zin en de regel over de competitie: "Van maar 1 van de 34 wedstrijden kennen we de minuten van de doelpunten."
+  Er zijn dan geen tabellen en er is geen knop voor een afbeelding, en bij precies de helft staan ze er wel.
   Zonder doelpunt met een minuut zegt een seizoen dat voorbij is "Van 2007/08 kennen we geen doelpunten met een minuut."
   Bij alle seizoenen staat er dan "We hebben nog geen doelpunten met een minuut."
   Hebben sommige doelpunten wel een minuut, maar telt de kaart zo geen doelpunt, dan zegt ze van hoeveel wedstrijden we de minuten niet kennen.

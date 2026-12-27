@@ -19,11 +19,15 @@ const pickerPages = [
   { heading: 'Wedstrijden', path: '/wedstrijden' },
   { heading: 'Resultaten', path: '/wedstrijden/resultaten' },
   { heading: 'Spelers', path: '/spelers' },
-  { heading: 'Doelpunten', path: '/spelers/doelpunten' },
+  // The title of this page names the goalscorers, the heading does not (#2703).
+  { heading: 'Doelpunten', path: '/spelers/doelpunten', title: 'Doelpuntenmakers' },
   { heading: 'Speeltijd', path: '/spelers/speeltijd' },
 ] as const
 
-for (const { heading, path } of pickerPages) {
+for (const entry of pickerPages) {
+  const { heading, path } = entry
+  const title = 'title' in entry ? entry.title : heading
+
   test.describe(`the season picker without JavaScript on ${path}`, () => {
     test.use({ javaScriptEnabled: false })
 
@@ -121,7 +125,7 @@ for (const { heading, path } of pickerPages) {
     test('shows the earlier season with the picker on it, and the season in the title', async ({ page }) => {
       await page.goto(`${path}/${slug}`)
 
-      await expect(page).toHaveTitle(new RegExp(`${heading} ${earlier}`))
+      await expect(page).toHaveTitle(new RegExp(`${title} ${earlier}`))
       await expect(listOf(page)).toHaveValue(slug)
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`${path}/${slug}$`))
       await expect(page.getByRole('heading', { level: 2, name: 'Programma' })).toHaveCount(0)
