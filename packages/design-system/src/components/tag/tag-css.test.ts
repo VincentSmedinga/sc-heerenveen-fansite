@@ -19,6 +19,7 @@ const tones = [
   { ground: ['tag-open'], text: 'text-tag-open' },
   { ground: ['tag-todo'], text: 'text-tag-todo' },
   { ground: ['tag-closed'], text: 'text-tag-closed' },
+  { ground: ['tag-uitblinker'], text: 'text-tag-uitblinker' },
 ]
 
 describe('the tones of a tag', () => {
@@ -27,7 +28,7 @@ describe('the tones of a tag', () => {
     expect(css).toContain('background-color: var(--hf-colour-background-highlight);')
     expect(css).toContain('border-color: var(--hf-colour-border-highlight);')
     expect(css).toContain('color: var(--hf-colour-text-highlight);')
-    for (const tone of ['open', 'todo', 'closed']) {
+    for (const tone of ['open', 'todo', 'closed', 'uitblinker']) {
       expect(css).toContain(`background-color: var(--hf-colour-background-tag-${tone});`)
       expect(css).toContain(`color: var(--hf-colour-text-tag-${tone});`)
     }
@@ -61,13 +62,26 @@ describe('the tones of a tag', () => {
     expect(fallback('border-highlight')).toBe(role('border-highlight').light)
   })
 
+  // The rim of this tone is the colour of its text, round the card of the player.
+  it.each(['light', 'dark'] as const)('has a purple rim that reaches 3:1 on the card in %s', (theme) => {
+    const rim = role('text-tag-uitblinker')[theme]
+
+    expect(contrast(rim, role('background-surface')[theme])).toBeGreaterThanOrEqual(3)
+  })
+
+  it('has the fallback colours of the purple tone, the same as the light ones', () => {
+    for (const name of ['background-tag-uitblinker', 'text-tag-uitblinker']) {
+      expect(fallback(name), name).toBe(role(name).light)
+    }
+  })
+
   it('keeps a visible rim in forced colours', () => {
     expect(css).toMatch(/@media \(forced-colors: active\) \{\s*border-color: CanvasText;/)
   })
 
-  it('gives the open, todo and closed tones a rim in the colour of their text', () => {
+  it('gives the open, todo, closed and uitblinker tones a rim in the colour of their text', () => {
     // Only highlight sets a border colour, so the others keep the rim in currentColor.
-    for (const tone of ['open', 'todo', 'closed']) {
+    for (const tone of ['open', 'todo', 'closed', 'uitblinker']) {
       const rule = css.match(new RegExp(`\\.hf-tag-${tone} \\{[^}]*\\}`, 's'))?.[0] ?? ''
 
       expect(rule, tone).not.toMatch(/^\s*border-color: var/m)

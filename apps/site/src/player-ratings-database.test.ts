@@ -201,6 +201,19 @@ describe('reading the ratings of a person', () => {
     ])
     expect(await readPlayerRatings(nobody.personId)).toBeUndefined()
   })
+
+  it('knows the Útblinker of a best match that is not one of the last five (#2728)', async () => {
+    const him = await person('Verzonnen Spits', ['2026/27'])
+
+    for (const day of [1, 2, 3, 4, 5, 6]) {
+      // His best is the oldest, which the last five leave out.
+      await rate(await match('2026/27', day), him.ids['2026/27']!, day === 1 ? '9.00' : '6.00', 10)
+    }
+
+    const ratings = await readPlayerRatings(him.personId)
+
+    expect(ratings?.best[0]).toMatchObject({ average: '9,0', day: '2026-09-01', winner: true })
+  })
 })
 
 describe('reading every rating of a person (#2647)', () => {

@@ -13,7 +13,17 @@ import { homeFirst } from '@fansite/design-system/score'
 
 import { DataLine, whateverChosen } from './DataLine'
 import { ListLink } from './ListPage'
-import { hasRatingList, minimumMatches, minimumRatings, oldSourceLine, type PlayerRatings } from './player-ratings'
+import { formatShortDay } from './match-format'
+import { MatchThenDay } from './MatchThenDay'
+import {
+  hasRatingList,
+  minimumMatches,
+  minimumRatings,
+  oldSourceLine,
+  type PlayerRatings,
+  type RatingMatch,
+  shownMatches,
+} from './player-ratings'
 
 /** The id of the heading of the card, which the bar "Op deze pagina" links to. */
 export const playerRatingsCardId = 'cijfers-van-supporters'
@@ -27,14 +37,17 @@ const labelOf = ({ goalsAgainst, goalsFor, home, neutral, opponent }: ShortMatch
 
 /**
  * The card "Cijfers van de fans" on the page of a player (issue 1466): the table Per
- * seizoen, the table De laatste wedstrijden, a legend and, for numbers of the old fansite, the
- * source. The page of a match is linked where the address is known. With more matches than the
- * card lists, it ends with a link to the page with all of them (`allHref`, #2647). The card has
- * the watermark of the Uitblinker (see `Card`).
+ * seizoen, a list of matches, a legend and, for numbers of the old fansite, the source. The
+ * list is "De laatste wedstrijden" for a player in the squad of the current season, and
+ * "De beste wedstrijden" for every other one (#2728). The page of a match is linked where the
+ * address is known. With more matches than the card lists, it ends with a link to the page
+ * with all of them (`allHref`, #2647). The card has the watermark of the Uitblinker (see
+ * `Card`).
  */
 export function PlayerRatingsCard({
   allHref,
   hasChoice = false,
+  inSquadNow = false,
   matchHref,
   name,
   ratings,
@@ -43,12 +56,17 @@ export function PlayerRatingsCard({
   allHref: string
   /** Whether the page has a choice of competition, which this card does not follow. */
   hasChoice?: boolean
+  /** Whether he is in the squad of the current season, by the rule of the milestones. */
+  inSquadNow?: boolean
   /** The address of the page of a match, or `undefined` when it has none. */
-  matchHref: (match: PlayerRatings['last'][number]) => string | undefined
+  matchHref: (match: RatingMatch) => string | undefined
   name: string
   ratings: PlayerRatings
 }) {
   const labels = new Set<string>()
+  const matches = shownMatches(ratings, inSquadNow)
+  const title = inSquadNow ? 'De laatste wedstrijden' : 'De beste wedstrijden'
+  const order = inSquadNow ? 'de nieuwste eerst' : 'het hoogste gemiddelde eerst'
 
   return (
     <Card aria-labelledby={playerRatingsCardId} game="uitblinker">
@@ -71,35 +89,41 @@ export function PlayerRatingsCard({
         // The seasons stand in their own order, the newest first.
         sortable={false}
       />
-      {ratings.last.length === 0 ? null : (
+      {matches.length === 0 ? null : (
         <>
-          <Heading level={3}>De laatste wedstrijden</Heading>
+          <Heading level={3}>{title}</Heading>
           <DataTable
             appearance="text"
-            caption={`De laatste wedstrijden waarin ${name} een cijfer van de fans kreeg, de nieuwste eerst`}
-            columns={[
-              'Wedstrijd',
-              { abbreviation: 'Gem', name: 'Gemiddeld cijfer', numeric: true },
-              { fold: true, name: 'Uitblinker' },
-            ]}
-            rows={ratings.last.map((match) => {
+            caption={`${title} waarin ${name} een cijfer van de fans kreeg, ${order}`}
+            columns={['Wedstrijd', { abbreviation: 'Gem', name: 'Gemiddeld cijfer', numeric: true }]}
+            rows={matches.map((match) => {
               const label = labelOf(match.match)
-              // A match text that is there twice gets its round, in the link too.
+              const day = formatShortDay(match.day)
+              // A match text that is there twice gets its day in the link too.
               const twice = labels.has(label)
 
               labels.add(label)
 
               return {
-                cells: [match.average, match.winner ? <Tag tone="highlight">Uitblinker</Tag> : ''],
+                cells: [match.average],
                 display: (
-                  <ShortMatch {...match.match} href={matchHref(match)} linkContext={twice ? match.round : undefined} />
+                  <>
+                    <MatchThenDay date={match.day} day={day}>
+                      <ShortMatch {...match.match} href={matchHref(match)} linkContext={twice ? day : undefined} />
+                    </MatchThenDay>
+                    {match.winner ? (
+                      <>
+                        {' '}
+                        <Tag tone="uitblinker">Uitblinker</Tag>
+                      </>
+                    ) : null}
+                  </>
                 ),
                 header: label,
                 id: String(match.id),
-                ...(twice ? { secondary: match.round } : {}),
               }
             })}
-            // The matches stand in the order of the day, the newest first.
+            // The matches stand in the order of the list: by day, or by average.
             sortable={false}
           />
         </>
