@@ -179,11 +179,14 @@ export async function importSeasonCards(
       continue
     }
 
-    await db.delete(matchUnreportedCards).where(eq(matchUnreportedCards.matchId, match.id))
+    // In one transaction, so a match never stands without its cards when storing them fails.
+    await db.transaction(async (tx) => {
+      await tx.delete(matchUnreportedCards).where(eq(matchUnreportedCards.matchId, match.id))
 
-    if (rows.length > 0) {
-      await db.insert(matchUnreportedCards).values(rows.map((one) => ({ ...one, createdAt: now, matchId: match.id })))
-    }
+      if (rows.length > 0) {
+        await tx.insert(matchUnreportedCards).values(rows.map((one) => ({ ...one, createdAt: now, matchId: match.id })))
+      }
+    })
 
     written += rows.length
   }

@@ -103,11 +103,12 @@ export function readSeasonCards(text: string): ReadCards {
  * The competition of the matches under a heading of the page, or undefined for none we read.
  */
 function competitionOf(heading: string): Competition | undefined {
-  if (/europa league/iu.test(heading)) {
-    return 'Europa League'
-  }
+  // First: a heading of the play-offs may name the Europa League they are for.
   if (/play-offs|na competitie/iu.test(heading)) {
     return 'Play-offs Europa League'
+  }
+  if (/europa league/iu.test(heading)) {
+    return 'Europa League'
   }
   if (/beker/iu.test(heading)) {
     return 'KNVB Beker'

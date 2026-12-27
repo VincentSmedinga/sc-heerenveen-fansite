@@ -104,6 +104,24 @@ describe('readSeasonCards', () => {
     expect(rows.find((row) => row.day === 30)?.cards).toHaveLength(3)
   })
 
+  it('leaves the friendlies out', () => {
+    const text = fixture('2010-11').replace('===KNVB beker===', '===Vriendschappelijk===')
+
+    expect(read(text).rows.filter((row) => row.competition !== 'Eredivisie')).toEqual([])
+  })
+
+  it.each([
+    ['Europa League', 'Europa League'],
+    ['Play-offs Europa League', 'Play-offs Europa League'],
+    ['Play-offs', 'Play-offs Europa League'],
+    ['Na competitie', 'Play-offs Europa League'],
+  ])('reads the table under the heading %s as %s', (heading, competition) => {
+    const text = fixture('2010-11').replace('===KNVB beker===', `===${heading}===`)
+    const competitions = read(text).rows.map((row) => row.competition)
+
+    expect(competitions.filter((one) => one !== 'Eredivisie')).toEqual([competition, competition])
+  })
+
   it('says so when the page has no table with cards', () => {
     expect(readSeasonCards('== Wedstrijden ==\nNiets.')).toMatchObject({ kind: 'none' })
   })

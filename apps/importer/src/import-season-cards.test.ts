@@ -155,6 +155,18 @@ describe('the cards of a season page', () => {
     expect((await cards()).map((card) => card.name)).toEqual(['Väyrynen'])
   })
 
+  it('picks between two matches against the same club by the day of the page', async () => {
+    const autumn = await addMatch('2010-10-27', 'Ajax', false)
+    const [first] = await database.db.select().from(matches).where(eq(matches.id, autumn))
+
+    await database.db
+      .insert(matches)
+      .values({ ...first!, dateText: '2011-03-05', id: undefined, matchDate: '2011-03-05', round: '2011-03-05' })
+    await run()
+
+    expect((await cards()).map((card) => card.matchId)).toEqual([autumn, autumn])
+  })
+
   it('finds a match by its day when the page writes a club we do not know', async () => {
     await addMatch('2010-10-27', 'AFC Amsterdam', false)
 
