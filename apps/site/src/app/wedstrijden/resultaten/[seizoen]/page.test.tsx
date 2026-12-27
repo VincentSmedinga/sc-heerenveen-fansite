@@ -53,7 +53,10 @@ const keyFiguresOf = (html: string) =>
 const cardOf = (html: string, id: string) => {
   const from = html.indexOf(`id="${id}"`)
 
-  return html.slice(from, html.indexOf('</section>', from))
+  // Each word of a day or an hour stands in a span that keeps it whole (#2747).
+  return html
+    .slice(from, html.indexOf('</section>', from))
+    .replaceAll(/<span class="hf-data-table-whole">([^<]*)<\/span>/g, '$1')
 }
 
 beforeEach(() => {
@@ -193,7 +196,9 @@ describe('the page /wedstrijden/resultaten/2025-26', () => {
 
   it('has the choices beside the heading: the season, with "Alle seizoenen" first, and the switch', async () => {
     const html = await render({ competitie: 'eredivisie' })
-    const options = [...html.matchAll(/<option value="([^"]+)"( selected="")?>([^<]+)<\/option>/g)].map(
+    // The list of the season only: the card Speelmoment has a list too.
+    const form = html.match(/<form[^>]*action="\/wedstrijden\/resultaten\/kies".*?<\/form>/s)?.[0] ?? ''
+    const options = [...form.matchAll(/<option value="([^"]+)"( selected="")?>([^<]+)<\/option>/g)].map(
       ([, value, selected, label]) => [value, label, selected !== undefined],
     )
 

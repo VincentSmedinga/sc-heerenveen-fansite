@@ -60,7 +60,8 @@ function MatchLine({ row }: { row: HighestGradeRow }) {
   const known = row.goalsFor !== null && row.goalsAgainst !== null
 
   return (
-    <MatchThenDay date={row.matchDate} day={day}>
+    // A link names the day (the `linkContext` or the hidden words), so it isn't heard twice.
+    <MatchThenDay date={row.matchDate} day={day} named={row.href !== undefined}>
       {known ? (
         <ShortMatch {...shortMatchProps(row)} href={row.href} linkContext={row.href === undefined ? undefined : day} />
       ) : row.href === undefined ? (

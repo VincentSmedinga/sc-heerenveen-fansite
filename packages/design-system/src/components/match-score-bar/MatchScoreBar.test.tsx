@@ -83,6 +83,14 @@ describe('MatchScoreBar', () => {
     )
   })
 
+  it('names no end minute before the start of a piece, after a goal in 90+2', () => {
+    const { container } = render(<Bar goals={[goal(90, true, 2)]} headingLevel={2} />)
+
+    expect(container.querySelector('p.hf-visually-hidden')?.textContent).toContain(
+      '0 tegen 0 van minuut 0 tot 90+2; 1 tegen 0 vanaf minuut 90+2.',
+    )
+  })
+
   it('writes two goals in the same minute as one change of the score', () => {
     const { container } = render(<Bar goals={[goal(30, true), goal(30, true)]} headingLevel={2} />)
 

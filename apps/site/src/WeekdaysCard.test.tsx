@@ -20,7 +20,9 @@ const played = (matchDate: string, values: Partial<PublicMatch> = {}) =>
     ...values,
   }) as PublicMatch
 
-const html = (element: Parameters<typeof renderToStaticMarkup>[0]) => withoutIcons(renderToStaticMarkup(element))
+const html = (element: Parameters<typeof renderToStaticMarkup>[0]) =>
+  // Each word of a row header stands in a span that keeps it whole (#2747).
+  withoutIcons(renderToStaticMarkup(element)).replaceAll(/<span class="hf-data-table-whole">([^<]*)<\/span>/g, '$1')
 const plain = (markup: string) => markup.replaceAll(/<[^>]*>/g, ' ').replaceAll(/\s+/g, ' ')
 
 describe('the card Speelmoment', () => {
@@ -67,11 +69,11 @@ describe('the card Speelmoment', () => {
     expect(card).not.toContain('aftraptijd')
   })
 
-  it('shows the days with all times and no controls before the page is live', () => {
+  it('shows the days with all times, and controls that only keep their place, before it is live', () => {
     const card = html(<WeekdaysCard competition="all" matches={matches} />)
 
-    expect(card).not.toContain('<select')
-    expect(card).not.toContain('Welke tabel')
+    // The class hides them until the page is live: a link further down stays in place (#2747).
+    expect(card.match(/hf-awaits-script/g)).toHaveLength(2)
     expect(card).toContain('role="status"')
     expect(card).toContain('<th scope="row">Zaterdag</th>')
   })

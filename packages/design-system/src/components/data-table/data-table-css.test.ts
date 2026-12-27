@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { contrast, fallback, role } from '../../tokens/colourRoles'
+import { contrast, fallback, mixOn, role } from '../../tokens/colourRoles'
 
 const css = readFileSync(join(import.meta.dirname, 'data-table.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
 
@@ -163,10 +163,29 @@ describe('data-table.css', () => {
     expect(css).toMatch(/\.hf-data-table \.hf-data-table-secondary \{[^}]*display: block;/u)
   })
 
-  it('fills the total row and puts a heavier line above it', () => {
-    expect(css).toMatch(
-      /\.hf-data-table-total :is\(th, td\) \{[^}]*background-color:[^}]*border-block-start: 2px solid/u,
-    )
+  it('fills the total row faintly in the tint of the lines, with a thin line above it', () => {
+    const rule = /\.hf-data-table \.hf-data-table-total :is\(th, td\) \{[^}]*\}/u.exec(css)?.[0] ?? ''
+
+    expect(rule).toContain('color-mix(')
+    expect(rule).toContain('var(--hf-card-line, var(--hf-colour-border-default)) 50%')
+    expect(rule).toContain('border-block-start: 1px solid var(--hf-card-line, var(--hf-colour-border-default))')
+    expect(rule).toContain('font-weight: var(--hf-figure-font-weight)')
+    // The text keeps the normal colour.
+    expect(rule).not.toMatch(/(?<!-)color:/u)
+  })
+
+  it.each(['light', 'dark'] as const)('keeps the text of the total row at 4,5:1 on every card in %s', (theme) => {
+    for (const [line, background] of [
+      ['border-default', 'background-page'],
+      ['border-surface', 'background-surface'],
+      ['border-surface-strong', 'background-surface-strong'],
+      ['border-surface-soft', 'background-surface-soft'],
+      ['border-surface-warm', 'background-surface-warm'],
+    ] as const) {
+      const fill = mixOn(role(line)[theme], role(background)[theme], 0.5)
+
+      expect(contrast(role('text-default')[theme], fill), background).toBeGreaterThanOrEqual(4.5)
+    }
   })
 
   it('folds a column under 44rem of the table itself, and not of the window', () => {

@@ -61,11 +61,14 @@ const flagOf = (country: null | string) => {
   return country !== null && isCodeOnly(country) ? <Flag code={country} /> : <Flag />
 }
 
+// A link that ends with the day says it already, so the day is not heard again (#2747).
 const MatchLine = ({ competition, date, dateText, match }: RefereeListMatch) => (
   <span className="hf-referee-list-match">
     <ShortMatch {...match} />
     <span className="hf-meta">
-      <Time dateTime={date}>{dateText}</Time>
+      <Time aria-hidden={match.href !== undefined && match.linkContext === dateText ? true : undefined} dateTime={date}>
+        {dateText}
+      </Time>
       <span aria-hidden="true">{'\u00a0· '}</span>
       <span className="hf-visually-hidden">, </span>
       {competition}

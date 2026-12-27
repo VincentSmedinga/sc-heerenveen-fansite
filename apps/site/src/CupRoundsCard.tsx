@@ -4,6 +4,7 @@ import type { CupRoundCount } from './cup-rounds'
 
 import { DataLine } from './DataLine'
 import { cupRoundsCard } from './matchShortcuts'
+import { WholeWords } from './WholeWords'
 
 /**
  * The card "Hoe ver we kwamen" of the theme page Beker (#1939): how many seasons of the cup
@@ -24,7 +25,11 @@ export function CupRoundsCard({ rounds }: { rounds: readonly CupRoundCount[] }) 
       <DataTable
         caption="In hoeveel seizoenen sc Heerenveen in de KNVB Beker tot welke ronde kwam"
         columns={['Ronde', 'Seizoenen']}
-        rows={rounds.map(({ round, seasons }) => ({ cells: [seasons], header: round }))}
+        rows={rounds.map(({ round, seasons }) => ({
+          cells: [seasons],
+          display: <WholeWords>{round}</WholeWords>,
+          header: round,
+        }))}
         // The rounds stand in their order, the furthest first.
         sortable={false}
       />

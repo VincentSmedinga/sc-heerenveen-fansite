@@ -108,7 +108,7 @@ export function PlayerRatingsCard({
                 cells: [match.average],
                 display: (
                   <>
-                    <MatchThenDay date={match.day} day={day}>
+                    <MatchThenDay date={match.day} day={day} named={twice}>
                       <ShortMatch {...match.match} href={matchHref(match)} linkContext={twice ? day : undefined} />
                     </MatchThenDay>
                     {match.winner ? (

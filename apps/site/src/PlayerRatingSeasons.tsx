@@ -1,4 +1,4 @@
-import { Card, GradeList, Page, Tag } from '@fansite/design-system'
+import { Card, GradeList, Page, Tag, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
 import type { SubjectSeasonLink } from './season-subject'
@@ -40,7 +40,7 @@ export function PlayerRatingSeasons({
             const href = matchHref(match)
 
             return {
-              detail: detailOf(match, choice),
+              detail: detailOf(match, choice, href !== undefined),
               grade: average,
               key: String(match.id),
               mark: winner ? <Tag tone="uitblinker">Uitblinker</Tag> : null,
@@ -67,13 +67,29 @@ function amountOf({ matches, ratings }: RatedSeason) {
   return matches.length < minimumMatches ? count : `${gradeText(averageOf(ratings))} gemiddeld · ${count}`
 }
 
-/** The quiet line under a match: its date, on "Alles" after a cup or European competition. */
-function detailOf({ competition, matchDate }: RatedMatch['match'], choice: CompetitionChoice) {
-  const day = formatShortDay(matchDate)
+/**
+ * The quiet line under a match: its date, on "Alles" after a cup or European competition. With
+ * `named` the name of the link has the date already, so a screen reader doesn't hear it here
+ * (#2747).
+ */
+function detailOf({ competition, matchDate }: RatedMatch['match'], choice: CompetitionChoice, named: boolean) {
+  const text = formatShortDay(matchDate)
+  const day = named ? (
+    <Text aria-hidden="true" as="span">
+      {text}
+    </Text>
+  ) : (
+    text
+  )
 
   if (choice !== 'all' || leagues.has(competition)) {
     return day
   }
 
-  return `${competition === 'KNVB Beker' ? 'Beker' : competition} · ${day}`
+  return (
+    <>
+      {`${competition === 'KNVB Beker' ? 'Beker' : competition} · `}
+      {day}
+    </>
+  )
 }

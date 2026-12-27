@@ -1357,10 +1357,11 @@ await withEmptyDatabase((database) =>
       /<h2[^>]*id="uitslagen-geteld">.*?Uitslagen getel.*?<\/h2>(?:(?!<\/section>).)*?<div aria-hidden="true" class="hf-split-bar hf-split-bar-numbers">.*?<div class="hf-data-table-group hf-data-table-group-fit"[^>]*>.*?<caption class="hf-visually-hidden">Winst, \d+ keer<\/caption>.*?<th scope="row">(?:<a href="\/wedstrijden\/zoeken\?[^"]*">\d+–\d+<span class="hf-visually-hidden">, toon de [^<]*, winst<\/span><\/a>|\d+–\d+<span class="hf-visually-hidden">, winst<\/span>)<\/th>/s,
     )
     // The card Speelmoment (#1822, #2155, #2700): the server sends the table of the days, with
-    // a row for each day we played and the day as the header of its row, and no controls.
+    // a row for each day we played and the day as the header of its row. Its controls only keep
+    // their place until the page is live (#2747).
     assert.match(
       resultsHtml,
-      /<h2[^>]*id="speelmoment">.*?<caption class="hf-visually-hidden">De uitslagen van sc Heerenveen per dag van de week dit seizoen<\/caption>.*?<th scope="row">(?:Maandag|Dinsdag|Woensdag|Donderdag|Vrijdag|Zaterdag|Zondag)<\/th>/s,
+      /<h2[^>]*id="speelmoment">.*?<caption class="hf-visually-hidden">De uitslagen van sc Heerenveen per dag van de week dit seizoen<\/caption>.*?<th scope="row"><span class="hf-data-table-whole">(?:Maandag|Dinsdag|Woensdag|Donderdag|Vrijdag|Zaterdag|Zondag)<\/span><\/th>/s,
     )
     // How the matches go: two tables, the two sentences, and what they are based on. With
     // the Eredivisie alone, the two made-up league matches are both won after scoring first and

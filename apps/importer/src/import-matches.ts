@@ -933,7 +933,11 @@ function isSame(before: Match, now: ReadMatch, clubId: number): boolean {
   )
 }
 
-/** Whether the stored goals of a match are the goals we found, in the same order. */
+/**
+ * Whether the stored goals of a match are the goals we found, in the same order. A player of
+ * the opponent gets a person after the goals are stored (`linkOpponentGoals`), and the page
+ * never has one, so that person alone is no difference (#2747).
+ */
 function isSameGoals(before: MatchGoal[], now: LinkedGoal[]): boolean {
   return (
     before.length === now.length &&
@@ -943,7 +947,8 @@ function isSameGoals(before: MatchGoal[], now: LinkedGoal[]): boolean {
         goal.minute === now[index].minute &&
         goal.stoppageMinutes === now[index].stoppageMinutes &&
         goal.sourceName === now[index].player &&
-        goal.personId === now[index].personId &&
+        (goal.personId === now[index].personId ||
+          (now[index].personId === null && now[index].ours === now[index].ownGoal)) &&
         goal.playerId === now[index].playerId &&
         goal.wikipediaPage === now[index].playerPage &&
         goal.ownGoal === now[index].ownGoal &&

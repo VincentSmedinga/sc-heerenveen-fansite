@@ -48,7 +48,10 @@ const render = async (searchParams: Record<string, string | string[]> = {}) =>
 const cardOf = (html: string, id: string) => {
   const from = html.indexOf(`id="${id}"`)
 
-  return html.slice(from, html.indexOf('</section>', from))
+  // Each word of a day or an hour stands in a span that keeps it whole (#2747).
+  return html
+    .slice(from, html.indexOf('</section>', from))
+    .replaceAll(/<span class="hf-data-table-whole">([^<]*)<\/span>/g, '$1')
 }
 
 beforeEach(() => {

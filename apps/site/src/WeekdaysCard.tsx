@@ -11,6 +11,7 @@ import { imageCredit, noResultsSentence, perMatch, scopeOf, whenOf } from './Mat
 import { type PointsCount, threePoints } from './points'
 import { PointsLine } from './PointsLine'
 import { kickoffHourOf, kickoffHoursOf, type Tally, weekdayOf, weekdaysOf } from './weekdays'
+import { WholeWords } from './WholeWords'
 
 const columns = [tableColumns.played, tableColumns.won, tableColumns.drawn, tableColumns.lost] as const
 const columnsWithPoints = [...columns, tableColumns.pointsPerMatch] as const
@@ -86,6 +87,8 @@ export function WeekdaysCard({
         legend={legend}
         rows={tallies.map(([header, row]) => ({
           cells: [row.played, row.won, row.drawn, row.lost, ...(leagueOnly ? [perMatch(row.pointsPerMatch)] : [])],
+          // A day or an hour never breaks inside a word, also with large text (#2747).
+          display: <WholeWords>{header}</WholeWords>,
           header,
         }))}
         // The days stand in the order of the week and the hours in that of the day, so the

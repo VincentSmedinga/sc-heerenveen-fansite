@@ -56,7 +56,7 @@ const season = (name: string, extra: Partial<PlayerSeason> = {}): PlayerSeason =
 })
 
 describe('seasonBarsOf', () => {
-  it('shows the goals per season for an attacker, the oldest season first, with at least 5 goals', () => {
+  it('shows the goals per season for an attacker, the oldest season first', () => {
     const bars = seasonBarsOf([season('2004/05', { goals: 3 }), season('2003/04', { goals: 2 })], 'aanvaller')
 
     expect(bars?.title).toBe('Doelpunten per seizoen')
@@ -84,9 +84,11 @@ describe('seasonBarsOf', () => {
     expect(seasonBarsOf(seasons, 'aanvaller')?.rows).toEqual([{ season: '2003/04', value: 6 }])
   })
 
-  it('has no card with fewer than 5 goals, and gives a player without a line the goals too', () => {
-    expect(seasonBarsOf([season('2003/04', { goals: 4 })], 'middenvelder')).toBeUndefined()
-    expect(seasonBarsOf([season('2003/04', { goals: 5 })], undefined)?.title).toBe('Doelpunten per seizoen')
+  it('has the card from one goal for us, also for a player without a line, and none without a goal', () => {
+    expect(seasonBarsOf([season('2003/04', { goals: 1 })], 'middenvelder')?.title).toBe('Doelpunten per seizoen')
+    expect(seasonBarsOf([season('2003/04', { goals: 4 })], 'aanvaller')).toBeDefined()
+    expect(seasonBarsOf([season('2003/04', { goals: 1 })], undefined)?.title).toBe('Doelpunten per seizoen')
+    expect(seasonBarsOf([season('2003/04', { goals: 0 })], 'middenvelder')).toBeUndefined()
   })
 
   it('keeps every season, one without a figure without a value and without the matches behind it', () => {

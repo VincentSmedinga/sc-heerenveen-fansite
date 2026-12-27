@@ -1,0 +1,21 @@
+/* A utility class: it does one thing, on any element, whatever its component or type style. */
+
+@layer hf.utilities {
+  /*
+   * For a control that does nothing until the script runs, such as the switch of a card. The
+   * server sends it and the page takes the class off once it is live. Where script is on, it
+   * keeps its place from the first paint, so the page does not get longer and a link to a card
+   * further down ends up on that card (#2747); it can't be seen, reached with Tab or heard.
+   * Without JavaScript, and in a browser that does not know `scripting`, it is not there.
+   */
+  .hf-awaits-script {
+    display: none;
+  }
+
+  @media screen and (scripting: enabled) {
+    .hf-awaits-script {
+      display: revert-layer;
+      visibility: hidden;
+    }
+  }
+}
