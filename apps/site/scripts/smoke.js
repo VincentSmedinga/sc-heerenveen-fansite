@@ -1880,11 +1880,11 @@ await withEmptyDatabase((database) =>
     assert.equal(playersPage.status, 200)
     assert.match(playersHtml, /<h1[^>]*>Spelers<\/h1>/)
     // Spelers is an item of the main menu, the current page, with the bar of Doelpunten,
-    // Speeltijd, Selecties, Overzicht and Zoeken under the menu (#1890), and none of them is
-    // the current page.
+    // Speeltijd, Records, Selecties, Overzicht and Zoeken under the menu (#1890, #2762), and
+    // none of them is the current page.
     assert.match(
       playersHtml,
-      /<a aria-current="page" class="hf-navigation-link" href="\/spelers">Spelers<\/a><div class="hf-navigation-bar">.*?href="\/spelers\/doelpunten">Doelpunten<\/a>.*?href="\/spelers\/speeltijd">Speeltijd<\/a>.*?href="\/spelers\/selecties">Selecties<\/a>.*?href="\/spelers\/overzicht">Overzicht<\/a>.*?href="\/spelers\/zoeken">Zoeken<\/a>/s,
+      /<a aria-current="page" class="hf-navigation-link" href="\/spelers">Spelers<\/a><div class="hf-navigation-bar">.*?href="\/spelers\/doelpunten">Doelpunten<\/a>.*?href="\/spelers\/speeltijd">Speeltijd<\/a>.*?href="\/spelers\/records">Records<\/a>.*?href="\/spelers\/selecties">Selecties<\/a>.*?href="\/spelers\/overzicht">Overzicht<\/a>.*?href="\/spelers\/zoeken">Zoeken<\/a>/s,
     )
     assert.doesNotMatch(playersHtml, /aria-current="true"/)
     assert.doesNotMatch(
