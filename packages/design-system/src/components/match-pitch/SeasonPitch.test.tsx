@@ -20,7 +20,7 @@ places[7] = {
 const renderPitch = (formation = '4-2-3-1') =>
   render(<SeasonPitch formation={formation} matches={18} places={places} teamName="sc Heerenveen" />)
 
-const items = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>('ol > li:not([aria-hidden])')]
+const items = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>('ol [role="listitem"]')]
 
 describe('SeasonPitch', () => {
   it('is a list named after the team and the formation, with one sentence for each place', () => {
@@ -34,6 +34,22 @@ describe('SeasonPitch', () => {
     expect(items(container)[7]?.querySelector('.hf-visually-hidden')?.textContent).toBe(
       'Linksbuiten: Wim Schets, 11 van 18 wedstrijden, 61%. Ook Bas Patroon, 4 van 18, 22%',
     )
+  })
+
+  it.each([
+    ['4-2-3-1', [[1], [2, 2], [2], [3], [1]]],
+    ['3-5-2', [[1], [3], [3, 2], [2]]],
+    ['4-6', [[1], [2, 2], [3, 3]]],
+  ])('halves a line of four or more in %s, the larger half first', (formation, sizes) => {
+    const { container } = renderPitch(formation)
+    const halves = [...container.querySelectorAll('.hf-season-pitch-line')].map((line) =>
+      [...line.querySelectorAll('.hf-season-pitch-half')].map((half) => half.childElementCount),
+    )
+
+    expect(halves).toEqual(sizes)
+    // The wrappers have no role, so the list is that of the eleven places.
+    expect(container.querySelectorAll('.hf-season-pitch-line[role="none"]')).toHaveLength(sizes.length)
+    expect(items(container)).toHaveLength(11)
   })
 
   it('hides the drawing from a screen reader and draws the share in the disc and the ring', () => {
