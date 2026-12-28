@@ -61,12 +61,12 @@ describe('the two cards Uitschieters', () => {
     }
   })
 
-  it('say that a match was on neutral ground, after extra time or decided by penalties', () => {
-    const special = { ...match('played', 2), extraTime: true, neutral: true }
+  it('say where a match on neutral ground was, after extra time or decided by penalties', () => {
+    const special = { ...match('played', 2), extraTime: true, neutral: true, stadium: 'Teststadion' }
     const shootOut = { ...match('played', 1), goalsAgainst: 1, penaltiesAgainst: 3, penaltiesFor: 4 }
 
     for (const html of both([special])) {
-      expect(html).toContain('op neutraal terrein')
+      expect(html).toContain('(Teststadion) ')
       expect(html).toContain(', na verlenging')
     }
 

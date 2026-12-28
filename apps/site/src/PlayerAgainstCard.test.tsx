@@ -84,12 +84,13 @@ describe('againstSentence', () => {
 })
 
 describe('the card Tegen ons', () => {
-  it('says neutraal for a match on neutral ground, with the words for a screen reader (#1855)', () => {
-    const html = render({ matches: [match(1, { club: 'FC Twente', home: true, neutral: true })] })
+  it('names the stadium of a match on neutral ground (#2799)', () => {
+    const html = render({
+      matches: [match(1, { club: 'FC Twente', home: true, neutral: true, stadium: 'Teststadion' })],
+    })
 
     expect(html).toContain('<span class="hf-short-match">FC Twente ')
-    expect(html).toContain('neutraal')
-    expect(html).toContain('op neutraal terrein')
+    expect(html).toContain('FC Twente (Teststadion) ')
     expect(html).not.toContain('FC Twente thuis')
   })
 

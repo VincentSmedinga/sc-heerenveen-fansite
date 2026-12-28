@@ -93,12 +93,12 @@ describe('the card Mijlpalen', () => {
     )
   })
 
-  it('puts the home club first for an away match, and says neutraal on neutral ground', () => {
+  it('puts the home club first for an away match, and names the stadium on neutral ground', () => {
     const cell = (own: Partial<AllMatch>) =>
       rowsOf(card({ rows: [{ kind: 'wins', match: matchOf(own), number: 300, season: '2021/22' }] }))[0]?.[1]
 
     expect(cell({ home: false, neutral: false })).toMatch(/^Testdorp FC uit 1–3/)
-    expect(cell({ home: false, neutral: true })).toMatch(/^Testdorp FC neutraalop neutraal terrein 1–3/)
+    expect(cell({ home: false, neutral: true, stadium: 'Teststadion' })).toMatch(/^Testdorp FC \(Teststadion\) 1–3/)
   })
 
   it('links a match with a page of its own and names the milestone in the link', () => {

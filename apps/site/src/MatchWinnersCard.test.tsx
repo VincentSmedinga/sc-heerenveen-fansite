@@ -221,13 +221,11 @@ describe('MatchWinnersCard', () => {
         ),
       ).replaceAll('<!-- -->', '')
 
-    it('says neutraal, and op neutraal terrein for a screen reader, on a match on neutral ground (#1855)', () => {
-      const final = { ...win, match: { ...win.match, neutral: true, opponent: 'FC Twente' } }
+    it('names the stadium of a match on neutral ground (#2799)', () => {
+      const final = { ...win, match: { ...win.match, neutral: true, opponent: 'FC Twente', stadium: 'Teststadion' } }
       const html = listOf([final])
 
-      expect(html).toContain('FC Twente ')
-      expect(html).toContain('neutraal')
-      expect(html).toContain('op neutraal terrein')
+      expect(html).toContain('FC Twente (Teststadion) ')
       expect(html).not.toContain('FC Twente thuis')
     })
 
