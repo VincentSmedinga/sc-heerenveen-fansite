@@ -122,8 +122,8 @@ export const Group = meta.story({
         <Heading id="toernooi-kop" level={2}>
           Europa League
         </Heading>
-        <Heading level={3}>Tabel van groep d</Heading>
-        <StandingsTable caption="Tabel van groep d in de Europa League van 2026/27" rows={groupRows} />
+        <Heading level={3}>Tabel van groep D</Heading>
+        <StandingsTable caption="Tabel van groep D in de Europa League van 2026/27" rows={groupRows} />
       </Card>
     </div>
   ),
