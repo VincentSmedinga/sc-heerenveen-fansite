@@ -12,7 +12,7 @@ const rows = [
   ],
   [
     'Een ranglijst met echte verschillen (hoogste waarde ongeveer 6 of meer)',
-    'Ranglijst: plaats, naam en het kerngetal vet; een balk alleen bij één aantal met echte verschillen',
+    'Ranglijst. Als tabel: plaats, naam en het kerngetal vet, en een balk alleen bij één aantal met echte verschillen. Als balkenlijst: zonder plaatsnummers, zoals de korte kaarten op Spelers en Fjouwer',
     'De eerste 5 plaatsen (10 voor het begin van een lijst aller tijden), met een regel erboven: "De top 5 van N …"',
     'Eén link onderaan: "Alle N …"',
     'Naam en kerngetal blijven, andere kolommen achter "Toon meer"',

@@ -25,3 +25,5 @@
   Een balk onderaan de kaart geeft de link toch een vaste plek en een duidelijke omgeving, en de onderstreping en de pijl maken hem herkenbaar.
   De link is 24 pixels hoog, het minimum van WCAG 2.5.8; een hogere link is de eerste verbetering als een tik naast de tekst mist.
 - **Alternatieven:** een `ButtonLink` of een `Button` met `href` (een link die eruitziet als een knop); een link over de hele kaart (twee links in één kaart sluiten dat uit); de GET-knop houden.
+- **Later:** sinds 28 december 2026 heeft de blauwe balk de vulling van de zachte kaart en geen tint 50 meer (#2801); zie _De blauwe balk onderaan een kaart heeft het blauw van de zachte kaart_.
+  De rest blijft gelden.

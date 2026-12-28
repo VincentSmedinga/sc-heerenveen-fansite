@@ -32,8 +32,8 @@ export type TopScorersTableMatch = ShortMatchShootOut & {
   /**
    * When the player came on as a substitute, as minute on the clock and minutes of added time.
    * It reads as the arrow of coming on with "70’" after the day and the competition, and a
-   * screen reader hears "ingevallen in minuut 70". Only for a list of what a player did after
-   * coming on.
+   * screen reader hears "ingevallen in minuut 70". For a match in which the player came on,
+   * such as in a list of what they did after coming on or of the wins they decided.
    */
   cameOn?: undefined | { minute: number; stoppageMinutes?: number | undefined }
   /**

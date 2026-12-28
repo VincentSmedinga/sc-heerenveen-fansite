@@ -1024,6 +1024,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
 - **De lijstpagina met alle matchwinnaars** (`app/spelers/doelpunten/matchwinnaars`, #2060) toont elke matchwinnaar in één `TopScorersTable` met `showYears`.
   Onder de kop staan de uitleg van het woord en het aantal spelers.
   Een rij klapt open en toont de zeges, met bij elke zege de wedstrijd, de datum, de competitie en de minuut.
+  Viel de matchwinnaar in, dan staat vóór het doelpunt de pijl van het invallen met de minuut (#2801).
   Er staat geen stand achter de minuut, want die is de uitslag.
   `matchWinnerRowsOf` in `src/match-winners.ts` maakt de rijen.
 - **De kaart Matchwinnaars** (`MatchWinnersCard` in `src/MatchWinnersCard.tsx`, anker `#matchwinnaars`) staat wit in de brede kolom, onder Doelpuntenmakers, bij een seizoen en bij alle seizoenen.

@@ -115,7 +115,6 @@
     --hf-colour-game-teal-200: #a6d8e2;
     --hf-colour-game-teal-700: #0b5667;
     --hf-colour-game-teal-800: #083f4d;
-    --hf-colour-strip-blue-50: #e8eef8;
     --hf-colour-strip-blue-200: #b6cbea;
     --hf-colour-strip-red-50: #fdecea;
     --hf-colour-strip-red-200: #f3b8b3;
@@ -165,7 +164,8 @@
      * in dark the 800, 700 and 200 tints, which are the ones the watermark and the headings of
      * the game already use. The blue strip and the red one are for a card outside a game: the
      * text of the blue one is the colour of links, the red one is for a link that takes
-     * something away. The text keeps 4,5:1 on the fill and the focus ring 3:1
+     * something away. The fill of the blue one is not a tint of its own: it is the blue of the
+     * soft card (#2801). The text keeps 4,5:1 on the fill and the focus ring 3:1
      * (card-strip-css.test.ts).
      */
     --hf-colour-strip-background-prognose: light-dark(var(--hf-colour-game-red-50), var(--hf-colour-game-red-800));
@@ -186,7 +186,7 @@
     --hf-colour-strip-background-tribune: light-dark(var(--hf-colour-game-teal-50), var(--hf-colour-game-teal-800));
     --hf-colour-strip-line-tribune: light-dark(var(--hf-colour-game-teal-200), var(--hf-colour-game-teal-700));
     --hf-colour-strip-text-tribune: light-dark(var(--hf-colour-game-teal-700), var(--hf-colour-game-teal-200));
-    --hf-colour-strip-background-blue: light-dark(var(--hf-colour-strip-blue-50), var(--hf-colour-blue-800));
+    --hf-colour-strip-background-blue: var(--hf-colour-background-surface-soft);
     --hf-colour-strip-line-blue: light-dark(var(--hf-colour-strip-blue-200), var(--hf-colour-blue-700));
     --hf-colour-strip-text-blue: light-dark(var(--hf-colour-blue-700), var(--hf-colour-blue-300));
     --hf-colour-strip-background-red: light-dark(var(--hf-colour-strip-red-50), var(--hf-colour-red-900));
@@ -709,7 +709,7 @@
       --hf-colour-strip-background-tribune: var(--hf-colour-game-teal-50);
       --hf-colour-strip-line-tribune: var(--hf-colour-game-teal-200);
       --hf-colour-strip-text-tribune: var(--hf-colour-game-teal-700);
-      --hf-colour-strip-background-blue: var(--hf-colour-strip-blue-50);
+      --hf-colour-strip-background-blue: var(--hf-colour-background-surface-soft);
       --hf-colour-strip-line-blue: var(--hf-colour-strip-blue-200);
       --hf-colour-strip-text-blue: var(--hf-colour-blue-700);
       --hf-colour-strip-background-red: var(--hf-colour-strip-red-50);

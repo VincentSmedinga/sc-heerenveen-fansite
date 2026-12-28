@@ -48,11 +48,16 @@ describe('the colours of the strip at the foot of a card', () => {
     expect(role('strip-background-prognose').light).toBe('#fff2f0')
     expect(role('strip-line-prognose').light).toBe('#f6c7c1')
     expect(role('strip-text-prognose').light).toBe('#811f1c')
-    expect(role('strip-background-blue').light).toBe('#e8eef8')
+    expect(role('strip-background-blue').light).toBe('#eff6ff')
     expect(role('strip-line-blue').light).toBe('#b6cbea')
     expect(role('strip-background-red').light).toBe('#fdecea')
     expect(role('strip-line-red').light).toBe('#f3b8b3')
     expect(role('strip-text-red').light).toBe('#9b1c14')
+  })
+
+  it('has the blue of the soft card as the fill of the blue strip, in light and in dark', () => {
+    expect(role('strip-background-blue')).toEqual(role('background-surface-soft'))
+    expect(fallback('strip-background-blue')).toBe(fallback('background-surface-soft'))
   })
 
   it.each(tones)('has the light colours of %s in a browser without light-dark()', (tone) => {

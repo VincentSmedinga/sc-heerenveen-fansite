@@ -34,7 +34,7 @@ import { scorersCoverage } from './matches'
 import { extremesCard, scorersCard } from './matchShortcuts'
 import { imageCredit } from './MatchViews'
 import { textSortName } from './player-name'
-import { recordMatch } from './record-holder'
+import { HolderName, recordMatch } from './record-holder'
 import { allScorersPath, allSquadSeasonsPath, clubTopScorersPath, recordsPath } from './season-page'
 import { seasonAddress } from './seasons'
 import { amountOf, restSentence } from './top-places'
@@ -338,9 +338,9 @@ const recordNames = [
  * fastest goal. The records over all seasons are on the page Records of Spelers
  * (PlayerRecordsCards.tsx). Each record is a part of the card (see `DescriptionList.Record`):
  * its figure with the word it counts, and under it those who hold it, each with the match in
- * one short line and its day. The match has a link when it has a page (`reportHrefs`, by
- * season, competition and round). Players who share a record are all in its list. A record the
- * data has nothing for is left out.
+ * one short line and its day. The name has a link when the player has a page, and the match has
+ * one when it has a page (`reportHrefs`, by season, competition and round). Players who share a
+ * record are all in its list. A record the data has nothing for is left out.
  *
  * It is soft, at the top of the right column of the theme page. A line under it says for how
  * many matches we know the goals (`coverage`). At the bottom is a link to Uitschieters on
@@ -368,7 +368,7 @@ export function PlayerRecordsCard({
   const holder = ({ id, match, scorer, season }: RecordEntry) => ({
     detail: match === undefined ? undefined : recordMatch(match, reportHrefs),
     key: `${id}-${match?.date ?? season}`,
-    name: <PlayerName givenName={scorer.givenName} surname={scorer.surname} />,
+    name: <HolderName scorer={scorer} />,
   })
 
   return (
