@@ -635,12 +635,6 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   De kerngetallen van Europa (`europeKeyFigures`) zijn de wedstrijden in Europa en het aantal landen van onze Europese tegenstanders.
   Zonder bekerwedstrijd staat er op Beker een zin in plaats van de kerngetallen en de kaart, en zonder Europese wedstrijd op Europa.
   Een Europese wedstrijd die nog moet komen, geeft een seizoen en nog geen land: dan heeft Europa geen tweede kolom.
-
-### De punten voor winst
-
-Tot en met 1994/95 gaf een zege 2 punten, en vanaf 1995/96 geeft ze er 3 (`pointsPerWinIn` in `@fansite/db/season`).
-`src/points.ts` zegt hoe een kaart telt (#1833):
-
 - **De seizoenspagina van de beker** (`app/wedstrijden/beker/[seizoen]`, #2805): twee kerngetallen (`cupSeasonKeyFigures`), links de kaart KNVB Beker met de wedstrijden en rechts Speeltijd per speler (`SeasonPlayersCard`), even breed.
   Daaronder staan de links naar het vorige en volgende bekerseizoen en naar alle seizoenen (`SeasonNeighbours`).
   Zonder opstellingen heeft de tabel de doelpunten uit de wedstrijden en de kaarten (`src/season-players.ts`).
@@ -651,6 +645,12 @@ Tot en met 1994/95 gaf een zege 2 punten, en vanaf 1995/96 geeft ze er 3 (`point
   De Bronnen noemen dan ook de pagina van die tabel.
   De kerngetallen komen uit `europeSeasonKeyFigures`: zonder de naam van de ronde telt de eerste het aantal wedstrijden.
   Een seizoen zonder Europese wedstrijd zegt dat, en de tab Europa opent de pagina van een seizoen met een Europese wedstrijd.
+
+### De punten voor winst
+
+Tot en met 1994/95 gaf een zege 2 punten, en vanaf 1995/96 geeft ze er 3 (`pointsPerWinIn` in `@fansite/db/season`).
+`src/points.ts` zegt hoe een kaart telt (#1833):
+
 - **Een kaart over één seizoen** telt zoals dat seizoen telde (`pointsOfSeason`).
   Tot en met 1994/95 zijn dat Vorm, met in de grafiek een schaal van 0 tot 2, Hoe de wedstrijden verlopen, de kerngetallen "punten" en "punten per wedstrijd", Thuis en uit en Scheidsrechters.
   Elke kaart zegt dan "2 voor winst en 1 voor gelijk": in de sleutel van de grafiek, in een regel onder haar tabel (`PointsLine`) of onder het kerngetal punten per wedstrijd van Resultaten (`resultsKeyFigures`).
