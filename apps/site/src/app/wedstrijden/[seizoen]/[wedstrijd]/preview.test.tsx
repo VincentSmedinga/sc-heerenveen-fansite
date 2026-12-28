@@ -339,7 +339,9 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(text).toContain('Grootste zege daar 1 februari 2026, 1–2')
     expect(text).toContain('Alle 2 wedstrijden in Testdorp')
     expect(text).toContain('Alles over Testdorp FC')
-    expect(text).toContain('eigen doelpunt')
+    // The last matches are short (#2830), so the card names no scorers.
+    expect(text).not.toContain('eigen doelpunt')
+    expect(card).toContain('class="hf-short-match"')
     expect(html).toContain('href="/wedstrijden/zoeken?tegen=testdorp-fc&amp;waar=uit"')
     expect(html).toContain('href="/tegenstanders/testdorp-fc"')
     expect(html).toContain('class="hf-split-bar hf-split-bar-numbers"')
