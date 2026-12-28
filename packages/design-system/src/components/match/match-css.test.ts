@@ -14,6 +14,12 @@ const rule = (selector: string) => {
 }
 
 describe('match.css', () => {
+  it('breaks a name with a hyphen only with large text on a narrow screen (#2823)', () => {
+    expect(css).toMatch(
+      /@media screen and \(width < 20em\) \{\s*\.hf-match-clubs,\s*\.hf-match-goals \{\s*hyphens: auto;/u,
+    )
+  })
+
   it('makes the minute of a goal of sc Heerenveen green and bold, so colour is not the only sign', () => {
     expect(rule('.hf-match-goal-ours')).toMatch(/color: var\(--hf-colour-outcome-win\)/u)
     expect(rule('.hf-match-goal-ours')).toMatch(/font-weight: var\(--hf-figure-font-weight\)/u)

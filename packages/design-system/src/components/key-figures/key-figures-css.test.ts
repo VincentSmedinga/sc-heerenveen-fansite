@@ -39,6 +39,15 @@ describe('the CSS of the container queries of #1421', () => {
     )
   })
 
+  it('gives a figure that is a word the whole width in a narrow column (#2823)', () => {
+    const css = read('key-figures.css')
+
+    expect(css).toMatch(
+      /@container hf-key-figures \(inline-size < 28rem\) \{\s*\.hf-key-figures > \.hf-key-figure-word \{\s*flex-basis: 100%;/u,
+    )
+    expect(css).toMatch(/var\(--hf-key-figure-width\) \* var\(--hf-figure-large-font-size\)/u)
+  })
+
   it('lets the list of players wait for the width of the block around it', () => {
     const css = read('../player-list/player-list.css')
 

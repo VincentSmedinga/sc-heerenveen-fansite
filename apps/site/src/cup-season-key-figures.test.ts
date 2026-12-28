@@ -78,6 +78,15 @@ describe('cupSeasonKeyFigures', () => {
   })
 })
 
+describe('cupSeasonKeyFigures with only the Johan Cruijff Schaal (#2823)', () => {
+  it('counts the match for the Schaal, without a season of the KNVB Beker', () => {
+    expect(lines([match({ competition: 'Johan Cruijff Schaal' })], undefined)).toEqual([
+      ['1', 'wedstrijd', 'om de Johan Cruijff Schaal'],
+      [expect.any(String), 'doelpunten', 'voor en tegen'],
+    ])
+  })
+})
+
 describe('europeSeasonKeyFigures', () => {
   const european = (text: string | undefined, tournaments: ('Intertoto Cup' | 'UEFA Cup')[] = ['UEFA Cup']) => ({
     progress: text === undefined ? ({ kind: 'unnamed' } as const) : ({ kind: 'text', text } as const),

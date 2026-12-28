@@ -444,6 +444,7 @@ Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
   Programma houdt alle competities bij elkaar en noemt haar wel.
   `Match` zegt niet "Thuis" of "Uit", en zet met de competitie de dag en het stadion bovenaan en de competitie met de ronde onderaan; zonder de competitie begint de regel met de ronde.
   Het stadion is de naam die het stadion had op de dag van de wedstrijd, voor een wedstrijd die aan een stadion gekoppeld is (`stadiumOnTheDay` in `@fansite/db/stadiums`, #1301); een wedstrijd zonder stadion toont de tekst van de bron.
+  Een gespeelde wedstrijd op neutraal terrein noemt haar stadion op de wedstrijdregel (`MatchLine`, #2823).
   Dat geldt ook voor de pagina van een wedstrijd en voor het zoeken in wedstrijden.
   Een wedstrijd zonder uitslag staat er ook in, en zegt twee uur na de aanvang "Gegevens nog niet beschikbaar" (zonder aanvangstijd vanaf de dag erna).
   De zin komt van `lacksResult` in `src/matches.ts` en de eigenschap `resultMissing` van `Match`, en verdwijnt zodra de wedstrijd een score heeft.
@@ -635,13 +636,15 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   De kerngetallen van Europa (`europeKeyFigures`) zijn de wedstrijden in Europa en het aantal landen van onze Europese tegenstanders.
   Zonder bekerwedstrijd staat er op Beker een zin in plaats van de kerngetallen en de kaart, en zonder Europese wedstrijd op Europa.
   Een Europese wedstrijd die nog moet komen, geeft een seizoen en nog geen land: dan heeft Europa geen tweede kolom.
-- **De seizoenspagina van de beker** (`app/wedstrijden/beker/[seizoen]`, #2805): twee kerngetallen (`cupSeasonKeyFigures`), links de kaart KNVB Beker met de wedstrijden en rechts Speeltijd per speler (`SeasonPlayersCard`), even breed.
+- **De seizoenspagina van de beker** (`app/wedstrijden/beker/[seizoen]`, #2805): twee kerngetallen (`cupSeasonKeyFigures`), links de kaart KNVB Beker met de wedstrijden en rechts Spelers (`SeasonPlayersCard`, anker `#spelers`), even breed.
   In een seizoen waarin we om de Johan Cruijff Schaal speelden (2009/10), staat die wedstrijd in een eigen kaart boven de KNVB Beker (#2813).
   De doelpunten en de spelerskaart tellen haar mee, zoals de keuze Beker, en de regel onder de tabel noemt dan beide.
   Hoe ver we kwamen, de links naar de seizoenen ernaast en de seizoenskiezer gaan alleen over de KNVB Beker.
+  Een seizoen met alleen de Schaal (#2823) toont haar pagina ook: het eerste kerngetal telt de wedstrijden om de Schaal, en op de plek van de kaart KNVB Beker staat een zin.
+  Op neutraal terrein staat bij een gespeelde wedstrijd het stadion onder de clubs (#2823).
   Daaronder staan de links naar het vorige en volgende bekerseizoen en naar alle seizoenen (`SeasonNeighbours`).
   Zonder opstellingen heeft de tabel de doelpunten uit de wedstrijden en de kaarten (`src/season-players.ts`).
-  Een seizoen zonder bekerwedstrijd zegt dat, met links naar de dichtstbijzijnde seizoenen met een bekerwedstrijd; een seizoen zonder enige wedstrijd is "niet gevonden".
+  Een seizoen zonder bekerwedstrijd en zonder de Schaal zegt dat, met links naar de dichtstbijzijnde seizoenen met een bekerwedstrijd; een seizoen zonder enige wedstrijd is "niet gevonden".
   De tab Beker in de balk opent de pagina van het seizoen waar je bent, als dat een bekerwedstrijd heeft.
 - **De seizoenspagina van Europa** (`app/wedstrijden/europa/[seizoen]`, #2806): dezelfde pagina als die van de beker, en ze delen `src/competition-season-page.tsx`.
   Links staat een kaart per toernooi, het eerst gespeelde eerst, met de tabel van de groepsfase onder de wedstrijden als we die hebben.

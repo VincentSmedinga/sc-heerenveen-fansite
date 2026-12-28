@@ -41,6 +41,21 @@
     }
   }
 
+  /*
+   * A figure that is a word, such as "Achtste finale", needs the width of the word at the
+   * size of a large figure, so it goes to a line of its own where it does not fit beside the
+   * other card at that size. In a narrow column it has the whole width (#2823).
+   */
+  .hf-key-figures > .hf-key-figure-word {
+    flex-basis: max(9.375rem, var(--hf-key-figure-width) * var(--hf-figure-large-font-size) + 2 * var(--hf-space-m));
+  }
+
+  @container hf-key-figures (inline-size < 28rem) {
+    .hf-key-figures > .hf-key-figure-word {
+      flex-basis: 100%;
+    }
+  }
+
   /* Four figures: two to a row at every width, so the row is never three and one. */
   .hf-key-figures-four > .hf-key-figure {
     flex: 0 0 calc((100% - var(--hf-space-xl)) / 2);

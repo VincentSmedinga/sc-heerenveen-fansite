@@ -81,12 +81,15 @@ describe('the one place for hyphens', () => {
       // The names above the columns, once for each width of a row on one line.
       'input-table/input-table.css': 2,
       'match-pitch/pitch-player.css': 1,
+      // The clubs and scorers of a match, only with large text on a narrow screen (#2823).
+      'match/match.css': 1,
     })
   })
 })
 
 // A name of a player or a club never gets a hyphen: it breaks at a space, and only when a word
-// is longer than the line inside the word, without one (#1960).
+// is longer than the line inside the word, without one (#1960). The one exception is a match
+// with large text on a phone (#2823, match-css.test.ts).
 const names = [
   ['player-name/player-name.css', '.hf-player-name'],
   ['match/match.css', '.hf-match-clubs'],

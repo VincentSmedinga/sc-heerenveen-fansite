@@ -1059,8 +1059,8 @@ export function MatchLegend({ matches }: { matches: readonly MatchLineMatch[] })
  * match on the homepage and on the page Wedstrijden. A line names its competition, unless
  * `withCompetition` is false, for a list under a heading that names it already. A match that
  * has not begun (Programma) has the stadium, the spectators and the referee under the clubs,
- * and one that has (Uitslagen) has not. The legend under the list holds only the
- * abbreviations of these matches.
+ * and one that has (Uitslagen) has not, unless it was played on neutral ground. The legend
+ * under the list holds only the abbreviations of these matches.
  */
 export function MatchLines({
   announcements = [],
@@ -1966,7 +1966,10 @@ export function MatchLine({
   withCompetition?: boolean
   /** Whether the page at `reportHref` has no report (see `Match`). */
   withoutReport?: boolean
-  /** Whether the line under the clubs names the stadium, when it is known. */
+  /**
+   * Whether the line under the clubs names the stadium, when it is known. A played match on
+   * neutral ground names it either way (#2823).
+   */
   withStadium?: boolean
 }) {
   const common = {
@@ -1977,7 +1980,8 @@ export function MatchLine({
     opponent: match.opponent,
     referee,
     round: match.round,
-    stadium: withStadium ? match.stadium : undefined,
+    // On neutral ground the stadium says where, also once the match is played (#2823).
+    stadium: withStadium || (match.neutral && match.status === 'played') ? match.stadium : undefined,
   }
 
   if (match.status === 'postponed' || match.status === 'cancelled') {
