@@ -14,3 +14,4 @@
 - **Later:** sinds 12 december 2026 is er weer een onderdeel `ShortMatch`, maar een ander: zonder datum, alleen voor gespeelde wedstrijden en voor een tabelcel.
   Zie _De korte wedstrijdregel is een eigen onderdeel, `ShortMatch`, naast `Match`_ in `designsysteem/`.
 - **Later:** zie _Records van wedstrijden tonen de korte wedstrijdregel_ (27 december 2026): Records, Uitschieters en de grootste zege en nederlaag op de pagina van een club tonen geen `Match` meer.
+- **Later:** zie _`Match` als de wedstrijd het onderwerp is, `ShortMatch` als hij zegt waar iets vandaan komt_ (28 december 2026): ook de lijsten van een speler, twee kaarten van Fjouwer en de lijst van de kaart Onderling tonen een `ShortMatch`.
