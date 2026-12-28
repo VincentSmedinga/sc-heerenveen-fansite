@@ -33,7 +33,7 @@ export function describeMailError({ code, responseCode }: MailError) {
   }
 
   if (code === 'EENVELOPE') {
-    return `the mail server refused an address (${codes}). Check ALERT_MAIL_TO and MAIL_FROM.`
+    return `the mail server or nodemailer refused an address (${codes}). Check ALERT_MAIL_TO and MAIL_FROM.`
   }
 
   return `there is no working connection to the mail server (${codes}). Check SMTP_HOST and SMTP_PORT.`

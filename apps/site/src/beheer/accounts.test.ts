@@ -42,6 +42,12 @@ describe('normaliseEmail', () => {
     'a@b.nl\nc@d.nl',
     'Jelle <a@b.nl>',
     'a b@c.nl',
+    'jelle(werk)@example.org',
+    '(werk)jelle@example.org',
+    'jelle@(werk)example.org',
+    'jelle@example.org(werk)',
+    'jelle(@example.org',
+    'jelle)@example.org',
   ])('refuses %j', (value) => {
     expect(normaliseEmail(value)).toBeUndefined()
   })

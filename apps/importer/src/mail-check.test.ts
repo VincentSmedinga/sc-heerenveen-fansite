@@ -163,7 +163,7 @@ describe('import.mjs --test-mail', () => {
 
     await expect(runTestMail({ env, write })).resolves.toBe(1)
     expect(lines).toEqual([
-      'Mail check: the mail server refused an address (EENVELOPE, 550). Check ALERT_MAIL_TO and MAIL_FROM.',
+      'Mail check: the mail server or nodemailer refused an address (EENVELOPE, 550). Check ALERT_MAIL_TO and MAIL_FROM.',
     ])
     expectNoValues(env)
   })
