@@ -191,6 +191,12 @@ describe('the lines between the rows of a list', () => {
       { property: 'padding-block-start', selector: openTop, value: '0' },
       { property: 'border-block-start-width', selector: `${holders}:first-child`, value: '0' },
       { property: 'padding-block-start', selector: `${holders}:first-child`, value: '0' },
+      // The list under the button that opens it keeps a step from that button.
+      {
+        property: 'padding-block-start',
+        selector: 'summary + .hf-disclosure-content > :is(ul, ol):first-child',
+        value: 'var(--hf-space-s)',
+      },
     ])
   })
 

@@ -122,4 +122,12 @@
       border-block-start-width: 0;
     }
   }
+
+  /*
+   * The button that opens a list is a target of its own, so a link in the first row keeps a
+   * step of space from it. The line still goes.
+   */
+  summary + .hf-disclosure-content > :is(ul, ol):first-child {
+    padding-block-start: var(--hf-space-s);
+  }
 }
