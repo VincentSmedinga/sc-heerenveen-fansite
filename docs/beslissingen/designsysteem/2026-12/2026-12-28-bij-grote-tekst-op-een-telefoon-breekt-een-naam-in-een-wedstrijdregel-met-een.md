@@ -2,7 +2,7 @@
 
 - **Datum:** 28 december 2026
 - **Besluit:** in een venster smaller dan 20em breken de clubs en de doelpuntenmakers in `Match` met een koppelteken af (`hyphens: auto`).
-  In de tabel van de stand (`StandingsTable`) blijft een clubnaam dan heel en schuift de tabel opzij in haar blok.
+  In de tabel van de stand (`StandingsTable`) blijft een clubnaam heel in een blok smaller dan 14em, zoals op een telefoon met grote tekst, en schuift de tabel opzij.
   Bij gewone tekst verandert er niets (#2823).
 - **Waarom:** bij 320 pixels met tekst op 200% is een wedstrijdregel 190 pixels breed, en "Helsingborgs" is daar net breder.
   De naam brak dan zonder streepje bij een willekeurige letter.
