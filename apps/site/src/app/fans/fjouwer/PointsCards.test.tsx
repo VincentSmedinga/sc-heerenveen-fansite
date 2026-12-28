@@ -15,15 +15,20 @@ const match = (id: number, more: Partial<PointsMatch> = {}): PointsMatch => ({
   clubSlug: 'fc-groningen',
   competition: 'Eredivisie',
   dateText: null,
+  extraTime: false,
   goalsAgainst: 1,
   goalsFor: 2,
   home: false,
   id,
   kickoffAt: new Date('2026-11-21T19:00:00Z'),
   matchDate: '2026-11-21',
+  neutral: false,
   opponent: 'FC Groningen',
+  penaltiesAgainst: null,
+  penaltiesFor: null,
   round: 'Speelronde 14',
   season: '2026/27',
+  stadium: 'Teststadion',
   status: 'played',
   ...more,
 })
@@ -59,7 +64,7 @@ const waiting = (id: number): FourPoints => ({
 const standing: MatchStanding = { counted: 87, places: new Map([[5, { place: 2, points: 40 }]]) }
 
 const render = (item: FourPoints, more: Partial<{ standing: MatchStanding }> = {}) =>
-  renderToStaticMarkup(<LastMatchCard item={item} now={now} standing={standing} supporterId={5} {...more} />)
+  renderToStaticMarkup(<LastMatchCard item={item} standing={standing} supporterId={5} {...more} />)
 
 describe('the card with the points of the last match', () => {
   it('has the heading, the match with its score, the key figures and the table of the four', () => {
@@ -78,6 +83,33 @@ describe('the card with the points of the last match', () => {
     expect(html).toMatch(/<tr class="hf-data-table-total">.*?Totaal/)
     // The points are numbers, so the header and the cells stand at the end.
     expect(html.match(/<(th|td) class="hf-numeric"/g)).toHaveLength(6)
+  })
+
+  it('names the match short, with the day, the competition and the round under it (#2830)', () => {
+    const html = render(finished(7))
+
+    expect(html).toContain('class="hf-short-match"')
+    expect(html).not.toContain('hf-match-clubs')
+    expect(html).toContain('href="/wedstrijden/2026-27/2026-11-21-fc-groningen"')
+    // The home club first: we played away, so their goal comes first.
+    expect(html).toContain('>1–2<')
+    expect(html).toContain('>, verslag, 21 nov 2026<')
+    expect(html).toMatch(/aria-hidden="true" dateTime="2026-11-21">21 nov 2026</)
+    expect(html).toContain('Eredivisie')
+    expect(html).toContain('Speelronde 14')
+  })
+
+  it('says the shoot-out and the stadium of neutral ground (#2830)', () => {
+    const html = render(finished(7, 40, { extraTime: true, neutral: true, penaltiesAgainst: 3, penaltiesFor: 4 }))
+
+    expect(html).toContain('FC Groningen (Teststadion)')
+    expect(html).toContain('title="Na strafschoppen"')
+  })
+
+  it('links to the match as a page without a report while the report is not finished', () => {
+    const html = render({ ...waiting(7), match: match(7) })
+
+    expect(html).toContain('>, wedstrijd, 21 nov 2026<')
   })
 
   it('writes a negative number with a real minus sign, and says why a player did not count', () => {

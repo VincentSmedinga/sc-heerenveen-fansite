@@ -9,3 +9,4 @@
 - **Waarom:** één vorm die je overal herkent.
 - **Alternatieven:** "uit" alleen bij een uitwedstrijd, zoals eerder op sommige kaarten.
 - **Later:** zie _Records is een eigen pagina onder Wedstrijden_ (26 december 2026): de zegereeksen en Mijlpalen staan niet meer op Historie maar op Records, in de kaarten Reeksen en Mijlpalen (#2702).
+- **Later:** zie _`Match` als de wedstrijd het onderwerp is, `ShortMatch` als hij zegt waar iets vandaan komt_ (28 december 2026): de regel geldt nu ook voor een lijst of kaart die over iets anders dan wedstrijden gaat.

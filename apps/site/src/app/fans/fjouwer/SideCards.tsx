@@ -4,7 +4,9 @@ import type { FourPoints, MatchStanding } from '#src/fans/fjouwer-points'
 
 import { fjouwerEarlierPath } from '#src/fans-paths'
 import { pointsText } from '#src/fans/fjouwer-form'
-import { LastRoundCard, MatchLine } from '#src/fans/GameCards'
+import { LastRoundCard } from '#src/fans/GameCards'
+import { reportAddress } from '#src/report-data'
+import { ShortMatchLines } from '#src/ShortMatchLines'
 
 /** The points of each fan at one match, by their number, for the column "Ronde" of "Stand". */
 export const roundPointsOf = (standing: MatchStanding | undefined): ReadonlyMap<number, number> =>
@@ -15,16 +17,15 @@ export const roundPointsOf = (standing: MatchStanding | undefined): ReadonlyMap<
  * what each of the four brought, and the link to the earlier matches when there are any. While
  * the report is not finished it says so.
  */
-export function LastRound({ earlier, item, now }: { earlier: boolean; item: FourPoints; now: Date }) {
+export function LastRound({ earlier, item }: { earlier: boolean; item: FourPoints }) {
   const { match } = item
 
   return (
     <LastRoundCard game="fjouwer">
       {match.status === 'played' && match.goalsFor !== null && match.goalsAgainst !== null ? (
-        <MatchLine
-          match={{ ...match, goalsAgainst: match.goalsAgainst, goalsFor: match.goalsFor }}
-          now={now}
-          played
+        <ShortMatchLines
+          href={reportAddress(match.season, match.matchDate, match.clubSlug)}
+          match={match}
           withoutReport={!item.ready}
         />
       ) : null}

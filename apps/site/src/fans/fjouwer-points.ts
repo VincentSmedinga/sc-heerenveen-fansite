@@ -12,6 +12,7 @@ import {
   supporters,
 } from '@fansite/db/schema'
 import { nameInFront, shownPlayerName } from '@fansite/db/shown-name'
+import { stadiumOnTheDay } from '@fansite/db/stadiums'
 import {
   type FantasyFacts,
   fantasyFacts,
@@ -219,15 +220,22 @@ export type PointsMatch = {
   clubSlug: string
   competition: string
   dateText: null | string
+  extraTime: boolean | null
   goalsAgainst: null | number
   goalsFor: null | number
   home: boolean
   id: number
   kickoffAt: Date | null
   matchDate: string
+  /** Whether the match was played on neutral ground (#1855). */
+  neutral: boolean
   opponent: string
+  penaltiesAgainst: null | number
+  penaltiesFor: null | number
   round: string
   season: string
+  /** The stadium, by its name on the day. */
+  stadium: null | string
   status: 'cancelled' | 'played' | 'postponed' | 'result_unknown' | 'scheduled'
 }
 
@@ -261,15 +269,20 @@ const matchColumns = {
   clubSlug: clubs.slug,
   competition: matches.competition,
   dateText: matches.dateText,
+  extraTime: matches.extraTime,
   goalsAgainst: matches.goalsAgainst,
   goalsFor: matches.goalsFor,
   home: matches.home,
   id: matches.id,
   kickoffAt: matches.kickoffAt,
   matchDate: matches.matchDate,
+  neutral: matches.neutral,
   opponent: matches.opponent,
+  penaltiesAgainst: matches.penaltiesAgainst,
+  penaltiesFor: matches.penaltiesFor,
   round: matches.round,
   season: matches.season,
+  stadium: stadiumOnTheDay,
   status: matches.status,
 }
 

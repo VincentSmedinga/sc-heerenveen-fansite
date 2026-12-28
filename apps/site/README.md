@@ -391,6 +391,7 @@ Het voorbeeld in een eigen venster (`/beheer/wedstrijden/<nummer>/verslag/voorbe
 In de lijst is de regel met de twee clubs en de uitslag de link naar die pagina (`Match` met `reportHref`); er is geen aparte regel meer met "Het verslag", "Voorbeschouwing" of "Live".
 Een schermlezer hoort waar de link heen gaat aan het einde van zijn naam: "verslag" met daarachter de dag van een gespeelde wedstrijd (#2667), "voorbeschouwing" of "live verslag" (`Match` met `preview` en `live`, de sleutels uit `getLiveReports`).
 Ook de lijst met wedstrijden op de pagina van een club en de eerdere ontmoetingen op de pagina van een Voorbeschouwing linken zo, met de adressen uit `getMatchPages`.
+Die eerdere ontmoetingen zijn een `ShortMatch` met de dag eronder, en daar is de hele regel de link (#2830).
 In de werkbalk (naast de kop vanaf 52 rem, op een telefoon eronder) staat de seizoenskiezer (`SeasonPicker` in `Page.Toolbar`), zolang er meer dan één seizoen is: een formulier dat zonder JavaScript met de knop "Toon" werkt, via `app/wedstrijden/kies`, die doorverwijst (303).
 Met JavaScript verdwijnen de knop en het zichtbare label en wisselt de pagina bij een keuze, en met het toetsenbord bevestig je een keuze met Enter; een verborgen regel legt dat aan een schermlezer uit.
 Kies je een seizoen voordat het script draait, dan gaat de pagina erheen zodra het start (#2658).
@@ -891,7 +892,7 @@ Wanneer hij scoort vraagt acht doelpunten met een minuut, en de balk van de uits
 `src/player-milestones.ts` kiest het debuut, het basisdebuut, het eerste doelpunt (keeper en verdediger: de eerste keer de nul) en de laatste wedstrijd, en alleen wat zeker is.
 De regels staan in `docs/beslissingen/site/`, en Loopbaan laat die momenten weg.
 Een speler met een bekend doelpunt voor ons heeft daarnaast de pagina `/spelers/<speler>/doelpunten` (`app/spelers/player-goals-page.tsx`, #2525), met onder Per seizoen een strook "Alle doelpunten".
-Per seizoen een kaart met zijn wedstrijden (`PlayerMatchSeasons`) en onder elke wedstrijd zijn minuten; `src/player-goal-list.ts` rekent uit wat erop staat.
+Per seizoen een kaart met zijn wedstrijden (`PlayerMatchSeasons`): elke wedstrijd is een `ShortMatch`, met in klein de dag, de competitie en de ronde, en daaronder zijn minuten (#2830); `src/player-goal-list.ts` rekent uit wat erop staat.
 Op dezelfde manier heeft hij `/assists`, `/kaarten` en, als doelman of verdediger, `/de-nul` (#2526), elk alleen bij een bekend geval.
 De kaartenpagina toont ook de kaarten van 2008/09 tot en met 2013/14 uit Wikipedia (`match_unreported_cards`, #2729, #2731), van wedstrijden zonder verslag, en noemt die pagina's in de bronvermelding (`cardPageOfSeason`).
 De cijfers van de kaarten tellen ze ook (#2730): Speeltijd, Alle spelers, alle cijfers, het kerngetal en Per seizoen, elk met de opmerking dat we niet van elke wedstrijd de kaarten kennen (`readUnreportedCards` in `@fansite/db/unreported-cards`).
