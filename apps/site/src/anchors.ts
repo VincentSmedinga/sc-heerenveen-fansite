@@ -55,6 +55,14 @@ export const seasonInvolvementAnchors: readonly string[] = ['assists', 'betrokke
 export const cupSeasonAnchors: readonly string[] = ['uitslagen-knvb-beker', 'speeltijd-per-speler']
 
 /**
+ * The anchor the page of a season of the cup has beside `cupSeasonAnchors` when we played for
+ * the Johan Cruijff Schaal that season, in 2009/10 (#2813). The made-up data has such a match
+ * only in 2004/05, a season without a match in the KNVB Beker, so its page has no card for it
+ * and the test of the page checks the anchor.
+ */
+export const cupShieldAnchor = 'uitslagen-johan-cruijff-schaal'
+
+/**
  * The anchors of the page of one European season (`/wedstrijden/europa/2004-05`): the matches
  * of its tournament, here the UEFA Cup, and the players. Each tournament has the anchor of its
  * card on Wedstrijden. The smoke test checks them on a season of the made-up old matches.

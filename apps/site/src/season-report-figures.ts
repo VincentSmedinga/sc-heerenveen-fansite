@@ -12,12 +12,9 @@ import { hasStatsApiReport } from './stats-api-credit'
 /** How long the figures of a season are kept: a report is saved by hand, so they can wait. */
 const keptFor = 5 * 60 * 1000
 
-/** What the figures are counted over: a choice of the switch, or the KNVB Beker alone. */
-type Scope = 'KNVB Beker' | CompetitionChoice
-
 async function loadFigures(key: string): Promise<ReportFigures> {
-  const [season = '', scope = 'all'] = key.split('|') as [string?, Scope?]
-  const only: readonly Competition[] | undefined = scope === 'KNVB Beker' ? [scope] : competitionMembers(scope)
+  const [season = '', competition = 'all'] = key.split('|') as [string?, CompetitionChoice?]
+  const only = competitionMembers(competition)
   const { db } = getDatabase()
   const [reports, reported, unreported] = await Promise.all([
     listSeasonReports(db, season),
@@ -51,14 +48,6 @@ async function loadFigures(key: string): Promise<ReportFigures> {
 }
 
 const seasonFigures = cacheForKey(keptFor, loadFigures)
-
-/**
- * The same figures over the KNVB Beker alone, without the Johan Cruijff Schaal that the choice
- * Beker counts too, for the page of a season of the cup.
- */
-export function getSeasonCupFigures(season: string): Promise<ReportFigures> {
-  return seasonFigures(`${season}|KNVB Beker`)
-}
 
 /**
  * The figures of the players of a season from the match reports that count

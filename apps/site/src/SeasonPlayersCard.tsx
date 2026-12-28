@@ -4,7 +4,7 @@ import { seasonOf } from '@fansite/db/season'
 import { Card, CardLink, DataTable, Heading, PlayerFiguresTable, Text } from '@fansite/design-system'
 
 import { allPlayersCardId } from './all-players-table'
-import { competitionQuery } from './competition'
+import { competitionQuery, competitionWords } from './competition'
 import { DataLine, missingData } from './DataLine'
 import { scorersCoverage } from './matches'
 import {
@@ -45,7 +45,7 @@ export function SeasonPlayersCard({
 }: {
   competition: 'cup' | 'europe'
   figures: ReportFigures
-  /** The matches of the competition in the season, with their goals. */
+  /** The matches of the competition in the season, the Schaal among the cup's, with goals. */
   matches: PublicMatch[]
   season: string
   /** The figures of the whole season; a nought of assists is judged on these. */
@@ -54,7 +54,10 @@ export function SeasonPlayersCard({
   const lineUps = figures.known > 0
   const without = lineUps ? undefined : playersWithoutLineUps(matches, figures.players, competition)
   const coverage = scorersCoverage(matches, competition)
-  const { inCompetition, limit } = words[competition]
+  const shield = matches.some((match) => match.competition === 'Johan Cruijff Schaal')
+  const { inCompetition, limit } = shield
+    ? { inCompetition: `in ${competitionWords('cup', [])}`, limit: `alleen ${competitionWords('cup', [])}` }
+    : words[competition]
   const caption = `Alle spelers die speelden voor sc Heerenveen ${inCompetition} van ${season}`
   const goalCaption = `De spelers van sc Heerenveen ${inCompetition} van ${season} met een doelpunt of een kaart`
 

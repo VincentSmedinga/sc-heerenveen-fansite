@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { Card, Heading } from '@fansite/design-system'
 
+import { countsFor } from '#src/competition'
 import {
   type CompetitionSeasonConfig,
   competitionSeasonMetadata,
@@ -11,32 +12,39 @@ import { type CupSeason, cupSeasonsOf, cupStageOf } from '#src/cup-europe-season
 import { resultsCardOf } from '#src/matchShortcuts'
 import { MatchLines } from '#src/MatchViews'
 import { cupPath } from '#src/season-page'
-import { getSeasonCupFigures } from '#src/season-report-figures'
+import { getSeasonReportFigures } from '#src/season-report-figures'
 import { cupSeasonKeyFigures } from '#src/statistics-key-figures'
 
 /** The title, description and canonical address of the cup of a season. */
 export const cupSeasonMetadata = (season: string): Promise<Metadata> =>
   competitionSeasonMetadata(season, { path: cupPath, subject: 'in de KNVB Beker van', title: 'KNVB Beker' })
 
-const card = resultsCardOf('KNVB Beker')
-
 const cup: CompetitionSeasonConfig<CupSeason> = {
-  cards: (matches, links) => (
-    <Card aria-labelledby={card.id}>
-      <Heading anchor id={card.id} level={2}>
-        {card.name}
-      </Heading>
-      <MatchLines {...links} matches={matches} now={new Date()} withCompetition={false} />
-    </Card>
-  ),
+  // The Schaal is played before the cup, so its card comes first.
+  cards: (matches, links) =>
+    (['Johan Cruijff Schaal', 'KNVB Beker'] as const).flatMap((competition) => {
+      const own = matches.filter((match) => match.competition === competition)
+      const { id, name } = resultsCardOf(competition)
+
+      return own.length === 0
+        ? []
+        : [
+            <Card aria-labelledby={id} key={id}>
+              <Heading anchor id={id} level={2}>
+                {name}
+              </Heading>
+              <MatchLines {...links} matches={own} now={new Date()} withCompetition={false} />
+            </Card>,
+          ]
+    }),
   competition: 'cup',
-  // The KNVB Beker alone: the choice "Beker" of the switch has the Johan Cruijff Schaal too.
-  counts: (match) => match.competition === 'KNVB Beker',
+  // As the choice "Beker" of the switch, so with the Johan Cruijff Schaal (#2813).
+  counts: (match) => countsFor(match.competition, 'cup'),
   figures: cupSeasonKeyFigures,
   noMatch: (season, current) =>
     current ? `Van ${season} hebben we nog geen bekerwedstrijden.` : `In ${season} speelden we niet in de beker.`,
   path: cupPath,
-  playerFigures: getSeasonCupFigures,
+  playerFigures: (season) => getSeasonReportFigures(season, 'cup'),
   seasonsOf: cupSeasonsOf,
   stageOf: cupStageOf,
   theme: 'Beker',
@@ -44,6 +52,8 @@ const cup: CompetitionSeasonConfig<CupSeason> = {
 
 /**
  * The cup of one season (#2805), `/wedstrijden/beker/2008-09` (see `CompetitionSeasonPage`).
+ * In a season we played for the Johan Cruijff Schaal, that match has a card of its own and
+ * counts in the goals and the players (#2813).
  */
 export function CupSeasonPage({ season }: { season: string }) {
   return CompetitionSeasonPage({ config: cup, season })

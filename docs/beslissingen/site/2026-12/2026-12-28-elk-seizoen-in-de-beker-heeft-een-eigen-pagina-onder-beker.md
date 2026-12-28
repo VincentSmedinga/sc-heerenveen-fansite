@@ -16,3 +16,5 @@
   - **Ontbrekende doelpuntenmakers:** zonder opstellingen zegt de regel onder de tabel ook van hoeveel wedstrijden we ze niet kennen.
   - **De tab Beker** leest de wedstrijden alleen als het adres een seizoen heeft.
     Lukt dat niet, dan opent hij alle seizoenen.
+- **Later:** zie _De Johan Cruijff Schaal hoort ook op de seizoenspagina van de beker_ (28 december 2026): de pagina toont en telt ook de Schaal.
+  Hoe ver we kwamen blijft alleen de KNVB Beker.

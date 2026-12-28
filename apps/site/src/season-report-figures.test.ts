@@ -18,7 +18,7 @@ import { fillLineUp, fillLineUps } from '@fansite/db/test-line-ups'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { figureRows, rankedPlaces } from './report-figures'
-import { getSeasonCupFigures, getSeasonReportFigures, seasonHasReports } from './season-report-figures'
+import { getSeasonReportFigures, seasonHasReports } from './season-report-figures'
 
 vi.mock('./database', () => ({ getDatabase: () => database }))
 // Nothing is kept between the tests: each one makes its own season.
@@ -173,7 +173,7 @@ describe('getSeasonReportFigures', () => {
     expect(byId.get(reserve)).toMatchObject({ matches: 0, minutes: 0, starts: 0 })
   })
 
-  it('leaves the Johan Cruijff Schaal out of the figures of the KNVB Beker', async () => {
+  it('counts the Johan Cruijff Schaal, with its line-ups and goals, in the figures of the choice Beker', async () => {
     const { oyen } = await aSeason()
     const shield = await match({ competition: 'Johan Cruijff Schaal', matchDate: '2026-08-01', round: 'Finale' })
 
@@ -186,11 +186,11 @@ describe('getSeasonReportFigures', () => {
       .values({ appearanceId: scored, matchId: shield, minute: 30, ours: true, sourceName: 'Oyen' })
     await fillLineUp(database.db, shield)
 
-    const cup = await getSeasonCupFigures(season)
+    // The card of the cup season page and the page behind "Alle cijfers" both read these.
+    const cup = await getSeasonReportFigures(season, 'cup')
 
-    expect(cup).toMatchObject({ known: 1, played: 1 })
-    expect(cup.players.find((stats) => stats.playerId === oyen)).toMatchObject({ goals: 0, matches: 1 })
-    expect(await getSeasonReportFigures(season, 'cup')).toMatchObject({ known: 2, played: 2 })
+    expect(cup).toMatchObject({ known: 2, played: 2 })
+    expect(cup.players.find((stats) => stats.playerId === oyen)).toMatchObject({ goals: 1, matches: 2 })
   })
 
   it('says how many of the played matches it rests on', async () => {

@@ -636,6 +636,9 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Zonder bekerwedstrijd staat er op Beker een zin in plaats van de kerngetallen en de kaart, en zonder Europese wedstrijd op Europa.
   Een Europese wedstrijd die nog moet komen, geeft een seizoen en nog geen land: dan heeft Europa geen tweede kolom.
 - **De seizoenspagina van de beker** (`app/wedstrijden/beker/[seizoen]`, #2805): twee kerngetallen (`cupSeasonKeyFigures`), links de kaart KNVB Beker met de wedstrijden en rechts Speeltijd per speler (`SeasonPlayersCard`), even breed.
+  In een seizoen waarin we om de Johan Cruijff Schaal speelden (2009/10), staat die wedstrijd in een eigen kaart boven de KNVB Beker (#2813).
+  De doelpunten en de spelerskaart tellen haar mee, zoals de keuze Beker, en de regel onder de tabel noemt dan beide.
+  Hoe ver we kwamen, de links naar de seizoenen ernaast en de seizoenskiezer gaan alleen over de KNVB Beker.
   Daaronder staan de links naar het vorige en volgende bekerseizoen en naar alle seizoenen (`SeasonNeighbours`).
   Zonder opstellingen heeft de tabel de doelpunten uit de wedstrijden en de kaarten (`src/season-players.ts`).
   Een seizoen zonder bekerwedstrijd zegt dat, met links naar de dichtstbijzijnde seizoenen met een bekerwedstrijd; een seizoen zonder enige wedstrijd is "niet gevonden".
