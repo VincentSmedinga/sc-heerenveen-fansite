@@ -10,3 +10,4 @@
   Daar horen het wachtwoord, het adres en de tekst van een bezoeker niet te staan.
 - **Alternatieven:** de nieuwe regels weghalen in plaats van weigeren; dat verbergt een fout van de aanroeper.
   Alleen een nieuwe regel weigeren, zoals het issue vraagt; dan blijven er meer ontvangers mogelijk via het antwoordadres.
+- **Later:** zie _Een e-mailadres met haakjes weigeren we_. Wat hier staat, blijft gelden.

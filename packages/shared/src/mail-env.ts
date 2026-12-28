@@ -3,13 +3,16 @@ import * as z from 'zod'
 import { parseEnv } from './env.ts'
 import { siteEnvSchema } from './site-env.ts'
 
-const address = String.raw`[^\s@<>,;:"\\]+@[^\s@<>,;:"\\]+\.[^\s@<>,;:"\\]+`
+// No brackets: nodemailer reads text between them as a comment, so the mail would go to another
+// address than the one we checked. The name in front of an address may have them.
+const address = String.raw`[^\s@<>(),;:"\\]+@[^\s@<>(),;:"\\]+\.[^\s@<>(),;:"\\]+`
 const mailbox = new RegExp(String.raw`^(?:${address}|[^<>,;:"\\\r\n]*<${address}>)$`)
 
 /**
  * Whether a string is exactly one mailbox: an address, or an address in angle brackets after a
  * name, as in `Naam <naam@example.org>`. A comma, a semicolon or a new line never passes, so
- * one value can't name a second recipient or start a second header.
+ * one value can't name a second recipient or start a second header. An address with `(` or `)`
+ * doesn't pass either.
  */
 export function isMailbox(value: string) {
   return mailbox.test(value)

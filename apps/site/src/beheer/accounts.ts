@@ -17,7 +17,7 @@ import { eq } from 'drizzle-orm'
 /** The longest an email address can be (RFC 5321). */
 const maxAddressLength = 254
 
-const address = /^[^\s@<>,;:"\\]+@[^\s@<>,;:"\\]+\.[^\s@<>,;:"\\]+$/
+const address = /^[^\s@<>(),;:"\\]+@[^\s@<>(),;:"\\]+\.[^\s@<>(),;:"\\]+$/
 
 /** What `createAccount` did. */
 export type CreateResult = 'changed' | 'created' | 'enabled' | 'exists' | 'needs-name'
@@ -66,7 +66,9 @@ export function isAdminRole(value: string): value is AdminRole {
 /**
  * The address as the accounts keep it: without spaces around it and in lowercase, or
  * `undefined` when it isn't exactly one email address. A comma, a semicolon or a new line never
- * passes, so one value can't name two recipients.
+ * passes, so one value can't name two recipients. Neither does `(` or `)`: nodemailer reads
+ * text between brackets as a comment, so two addresses that look different would reach one
+ * mailbox.
  */
 export function normaliseEmail(value: string) {
   const email = value.trim().toLowerCase()

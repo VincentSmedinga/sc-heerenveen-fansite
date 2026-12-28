@@ -20,14 +20,17 @@ describe('validateHelp', () => {
     expect(validateHelp({ bericht: ' ', 'e-mail': '', naam: '' })).toEqual({ bericht: 'Schrijf wat je weet.' })
   })
 
-  it.each(['jan', 'jan@example', 'Jan <jan@example.org>', 'jan@example.org\nBcc: a@example.org'])(
-    'refuses %j as an email address',
-    (mail) => {
-      expect(validateHelp({ ...valid, 'e-mail': mail })['e-mail']).toBe(
-        'Dit is geen e-mailadres. Schrijf het zo: naam@voorbeeld.nl.',
-      )
-    },
-  )
+  it.each([
+    'jan',
+    'jan@example',
+    'Jan <jan@example.org>',
+    'jan(werk)@example.org',
+    'jan@example.org\nBcc: a@example.org',
+  ])('refuses %j as an email address', (mail) => {
+    expect(validateHelp({ ...valid, 'e-mail': mail })['e-mail']).toBe(
+      'Dit is geen e-mailadres. Schrijf het zo: naam@voorbeeld.nl.',
+    )
+  })
 
   it('takes a name of one line of 100 characters at most', () => {
     expect(validateHelp({ ...valid, naam: 'a'.repeat(100) })).toEqual({})
