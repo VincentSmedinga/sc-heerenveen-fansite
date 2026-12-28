@@ -7,7 +7,7 @@ import type { ReportFigures } from '#src/report-figures'
 import { getAllMatches, getEditedMatches, getMatchData, getMatchSeasons } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
 import { getLiveReports, getPreviewAddresses, getReportAddresses } from '#src/report-data'
-import { getSeasonReportFigures } from '#src/season-report-figures'
+import { getSeasonCupFigures, getSeasonReportFigures } from '#src/season-report-figures'
 import { matchData } from '#src/test-matches'
 import { earlierResults } from '#src/test-results'
 import { withoutIcons } from '#src/without-icons'
@@ -31,7 +31,10 @@ vi.mock('#src/report-data', () => ({
   getPreviewAddresses: vi.fn(),
   getReportAddresses: vi.fn(),
 }))
-vi.mock('#src/season-report-figures', () => ({ getSeasonReportFigures: vi.fn() }))
+vi.mock('#src/season-report-figures', () => ({
+  getSeasonCupFigures: vi.fn(),
+  getSeasonReportFigures: vi.fn(),
+}))
 vi.mock('next/navigation', () => ({
   notFound: () => {
     throw new Error('not found')
@@ -131,6 +134,7 @@ beforeEach(() => {
   vi.mocked(getLiveReports).mockResolvedValue(new Set())
   vi.mocked(getPreviewAddresses).mockResolvedValue(new Map())
   vi.mocked(getSeasonReportFigures).mockResolvedValue(figures())
+  vi.mocked(getSeasonCupFigures).mockResolvedValue(figures())
 })
 
 afterEach(() => {
@@ -141,7 +145,7 @@ afterEach(() => {
 
 describe('the page of a season of the cup', () => {
   it('has the figures, the matches, the players, the season links and the credit, in this order', async () => {
-    vi.mocked(getSeasonReportFigures).mockResolvedValue(figures({ known: 1, players: [player] }))
+    vi.mocked(getSeasonCupFigures).mockResolvedValue(figures({ known: 1, players: [player] }))
 
     const html = await render('2001-02')
     const marks = [
@@ -237,7 +241,7 @@ describe('the page of a season of the cup', () => {
 
   it('shows the error page when the database cannot be read', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    vi.mocked(getSeasonReportFigures).mockRejectedValue(new Error('down'))
+    vi.mocked(getSeasonCupFigures).mockRejectedValue(new Error('down'))
 
     const html = await render('2001-02')
 

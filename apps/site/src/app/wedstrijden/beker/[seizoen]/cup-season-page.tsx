@@ -14,7 +14,7 @@ import { MatchLines, SourceCredit } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
 import { getLiveReports, getPreviewAddresses, getReportAddresses } from '#src/report-data'
 import { competitionSeasonAddress, cupPath, loadSeasonPage } from '#src/season-page'
-import { getSeasonReportFigures } from '#src/season-report-figures'
+import { getSeasonCupFigures, getSeasonReportFigures } from '#src/season-report-figures'
 import { ServerError } from '#src/ServerError'
 import { cupSeasonKeyFigures } from '#src/statistics-key-figures'
 import { errorMetadata, loadAllSeasons } from '#src/theme-data'
@@ -111,7 +111,7 @@ export async function CupSeasonPage({ season }: { season: string }) {
     players =
       figures.length === 0
         ? undefined
-        : await Promise.all([getSeasonReportFigures(season, 'cup'), getSeasonReportFigures(season, 'all')])
+        : await Promise.all([getSeasonCupFigures(season), getSeasonReportFigures(season, 'all')])
   } catch (error) {
     console.error(`Could not read the figures of the players for ${cupPath}: ${reasonOf(error)}`)
 

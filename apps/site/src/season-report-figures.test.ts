@@ -14,11 +14,11 @@ import {
   statsApiReportSource,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
-import { fillLineUps } from '@fansite/db/test-line-ups'
+import { fillLineUp, fillLineUps } from '@fansite/db/test-line-ups'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { figureRows, rankedPlaces } from './report-figures'
-import { getSeasonReportFigures, seasonHasReports } from './season-report-figures'
+import { getSeasonCupFigures, getSeasonReportFigures, seasonHasReports } from './season-report-figures'
 
 vi.mock('./database', () => ({ getDatabase: () => database }))
 // Nothing is kept between the tests: each one makes its own season.
@@ -171,6 +171,26 @@ describe('getSeasonReportFigures', () => {
     expect(byId.get(bank)).toMatchObject({ matches: 1, minutes: 30, substitutions: 1, yellowCards: 1 })
     // A player of the bench who did not come on is there, with zeros.
     expect(byId.get(reserve)).toMatchObject({ matches: 0, minutes: 0, starts: 0 })
+  })
+
+  it('leaves the Johan Cruijff Schaal out of the figures of the KNVB Beker', async () => {
+    const { oyen } = await aSeason()
+    const shield = await match({ competition: 'Johan Cruijff Schaal', matchDate: '2026-08-01', round: 'Finale' })
+
+    await database.db.insert(matchReports).values({ matchId: shield, status: 'klaar' })
+
+    const scored = await appearance(shield, 'Luca Oyen', oyen)
+
+    await database.db
+      .insert(matchGoals)
+      .values({ appearanceId: scored, matchId: shield, minute: 30, ours: true, sourceName: 'Oyen' })
+    await fillLineUp(database.db, shield)
+
+    const cup = await getSeasonCupFigures(season)
+
+    expect(cup).toMatchObject({ known: 1, played: 1 })
+    expect(cup.players.find((stats) => stats.playerId === oyen)).toMatchObject({ goals: 0, matches: 1 })
+    expect(await getSeasonReportFigures(season, 'cup')).toMatchObject({ known: 2, played: 2 })
   })
 
   it('says how many of the played matches it rests on', async () => {
