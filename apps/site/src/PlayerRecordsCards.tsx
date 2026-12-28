@@ -136,14 +136,7 @@ export function PlayerExtremesCard({
   const inYear = ({ id, scorer, year }: FeatEntry) => ({
     detail: `in ${year}`,
     key: `${id}-${year}`,
-    name:
-      scorer.href === undefined ? (
-        <Name scorer={scorer} />
-      ) : (
-        <Link href={scorer.href}>
-          <Name scorer={scorer} />
-        </Link>
-      ),
+    name: <Name scorer={scorer} />,
   })
   const rows: Row[] = [
     ...featRow('match', 'Meeste doelpunten in één wedstrijd', feats.mostInMatch, goals, inMatch(reportHrefs)),
@@ -400,9 +393,11 @@ function Day({ date, withYear = true }: { date: string; withYear?: boolean }) {
   )
 }
 
-/** The name of a scorer. */
+/** The name of a scorer, a link when the player has a page. */
 function Name({ scorer }: { scorer: FeatEntry['scorer'] }) {
-  return <PlayerName givenName={scorer.givenName} surname={scorer.surname} />
+  const name = <PlayerName givenName={scorer.givenName} surname={scorer.surname} />
+
+  return scorer.href === undefined ? name : <Link href={scorer.href}>{name}</Link>
 }
 
 /** The holder of a record of a match: the name, and under it the match and its day. */

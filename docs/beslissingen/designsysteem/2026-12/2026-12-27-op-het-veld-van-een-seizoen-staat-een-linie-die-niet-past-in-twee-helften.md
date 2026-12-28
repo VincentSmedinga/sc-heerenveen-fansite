@@ -17,3 +17,4 @@
   Een linie van drie kan niet in helften: met heel lange namen of grote tekst staat daar 2 en 1.
   Dat geldt ook voor een helft van drie die zelf niet past.
 - **Alternatieven:** een vaste breedte waarop een linie breekt (kent de namen niet, dus breekt te vroeg of laat een speler alleen staan); met een script meten (niet zonder JavaScript); een kleiner rondje (alleen niet genoeg) of kleinere letters (slechter leesbaar).
+- **Later:** zie _Op een smal seizoensveld staan twee namen minstens 4 pixels uit elkaar_ (28 december 2026, #2794): twee buren staan niet meer bijna tegen elkaar.

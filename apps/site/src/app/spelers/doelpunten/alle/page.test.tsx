@@ -294,7 +294,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     // The first five places stand above the sentence.
     expect(card.indexOf('Pier Drie')).toBeLessThan(card.indexOf('1 van de 82 doelpunten'))
     expect(card).toContain('Pier Drie')
-    expect(card).toContain('Van 1 van de 15 wedstrijden kennen we de doelpunten niet.')
+    expect(card).toContain('Van 1 van de 15 wedstrijden kennen we de doelpuntenmakers niet.')
   })
 
   it('follows the choice of competition in the cards', async () => {

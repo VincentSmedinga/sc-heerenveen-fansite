@@ -20,3 +20,4 @@
   Het veld houdt zijn verhouding 16 bij 9 (3 bij 2 bij een volle formatie).
 - **Alternatieven:** het veld over de volle breedte met de zijkolom eronder; een vaste hoogte van 400 pixels; rondjes van 48 pixels met een hoger veld; de tegenstander rechts op het halve veld; de rijen verder uit elkaar in plaats van een speler lager (de afstand is dan niet genoeg zonder het veld breder te maken); de namen afbreken.
 - **Later:** zie _De pagina van een wedstrijd heeft meer lucht, een lichter grijs en kleinere uitslagen_ (23 december 2026, #2476): onder de kop van de kaart staat evenveel wit als erboven.
+- **Later:** zie _Op het liggende veld breekt een achternaam niet_ (28 december 2026, #2794): de keeper, de rijen, de breedte van een naamvak en de grens bij vijf rijen zijn anders.

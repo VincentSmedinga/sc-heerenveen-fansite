@@ -121,7 +121,16 @@ describe('match-pitch.css', () => {
   it('gives a name on a lying pitch a box of at most 4.75 rem, with hardly any room beside it', () => {
     expect(screen).toContain('--hf-pitch-name-box: min(4.75rem, var(--hf-pitch-landscape-share));')
     expect(screen).toMatch(
-      /\.hf-match-pitch-field \.hf-pitch-player-surname \{\s*font-size: 0\.75em;\s*inline-size: auto;[^}]*overflow-wrap: anywhere;\s*padding-inline: 0;/u,
+      /\.hf-match-pitch-field \.hf-pitch-player-surname \{\s*font-size: 0\.75em;[^}]*inline-size: auto;[^}]*padding-inline: 0;/u,
+    )
+  })
+
+  it('never breaks a word of a name on a lying pitch, but for one longer than any name we have or with five rows', () => {
+    expect(screen).toMatch(
+      /\.hf-match-pitch-field \.hf-pitch-player-surname \{[^}]*hyphens: manual;[^}]*min-inline-size: min-content;\s*overflow-wrap: normal;/u,
+    )
+    expect(screen).toMatch(
+      /\.hf-pitch-player-surname-long,\s*\.hf-match-pitch-field \.hf-match-pitch-five-rows \.hf-pitch-player-surname \{\s*min-inline-size: 0;\s*overflow-wrap: anywhere;/u,
     )
   })
 
@@ -192,7 +201,12 @@ describe('match-pitch.css', () => {
 
   it('has nothing that scrolls sideways, and no minimum width but that of a name or a disc', () => {
     expect(pitch).not.toMatch(/overflow-x|scroll/u)
-    expect([...screen.matchAll(/min-inline-size: ([^;]+);/gu)].map(([, value]) => value)).toEqual(['min-content', '0'])
+    expect([...screen.matchAll(/min-inline-size: ([^;]+);/gu)].map(([, value]) => value)).toEqual([
+      'min-content',
+      '0',
+      'min-content',
+      '0',
+    ])
   })
 })
 

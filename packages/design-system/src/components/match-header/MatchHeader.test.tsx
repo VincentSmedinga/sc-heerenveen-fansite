@@ -242,6 +242,8 @@ describe('MatchHeader', () => {
     // On a narrow place neither is wider than its club, also with a word that fits nowhere.
     expect(declarationsOf('.hf-match-header-name')).toContain('max-inline-size: 100%')
     expect(declarationsOf('.hf-match-header-scorers')).toContain('min-inline-size: 0')
+    // Goals that go under the name stay at the end of the line, under those of the other club.
+    expect(declarationsOf('.hf-match-header-goals')).toContain('margin-inline-start: auto')
   })
 
   it('writes "str." and "e.d." as abbreviations, and in full for a screen reader', () => {

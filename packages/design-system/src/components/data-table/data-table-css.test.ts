@@ -89,7 +89,7 @@ describe('data-table.css', () => {
   it.each([
     ['.hf-data-table-group .hf-data-table :is(tbody th, thead th:first-child) {', true],
     [`${closedMore} .hf-data-table :is(tbody th, thead th:first-child) {`, true],
-    [`${closedMore} .hf-bar-table :is(tbody th, thead th:first-child) {`, false],
+    [`${closedMore} .hf-bar-table:not(.hf-player-figures *) :is(tbody th, thead th:first-child) {`, false],
   ])('lets a name break anywhere where a table has to fit: %s', (selector, hyphenates) => {
     // The small tables of a group have no block that scrolls, and a table with columns behind
     // the button fits its block.
@@ -105,7 +105,12 @@ describe('data-table.css', () => {
     const open = flat.indexOf('@container hf-data-table-more (inline-size < 25rem)')
 
     expect(flat.indexOf(`${closedMore} .hf-data-table :is(`)).toBeGreaterThan(open)
-    expect(flat.indexOf(`${closedMore} .hf-bar-table :is(`)).toBeGreaterThan(open)
+    expect(flat.indexOf(`${closedMore} .hf-bar-table:not(.hf-player-figures *) :is(`)).toBeGreaterThan(open)
+  })
+
+  it('keeps the names of the figures of the players whole before the script runs too', () => {
+    // Else a name would break until the script runs, and the table would jump (#2794).
+    expect(flat.match(/\.hf-bar-table:not\(\.hf-player-figures \*\) :is\(/gu)).toHaveLength(2)
   })
 
   it('keeps a name in the image of a card whole, however wide it is', () => {

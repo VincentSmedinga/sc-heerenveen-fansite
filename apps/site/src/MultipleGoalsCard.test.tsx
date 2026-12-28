@@ -52,9 +52,9 @@ describe('MultipleGoalsCard', () => {
 
     for (const allSeasons of [true, false]) {
       expect(text(card(times(2, 2), { allSeasons, coverage }))).toContain(
-        'Van 7 van de 10 wedstrijden kennen we de doelpunten niet.',
+        'Van 7 van de 10 wedstrijden kennen we de doelpuntenmakers niet.',
       )
-      expect(text(card(times(2, 2), { allSeasons }))).not.toContain('kennen we de doelpunten niet')
+      expect(text(card(times(2, 2), { allSeasons }))).not.toContain('kennen we de doelpuntenmakers niet')
     }
   })
 
@@ -126,7 +126,7 @@ describe('PenaltyTakersCard', () => {
     const html = takers(0)
 
     expect(html).toContain('>1 van de 9 doelpunten was een strafschop (11%)</p>')
-    expect(html).toContain('kennen we de doelpunten niet')
+    expect(html).toContain('kennen we de doelpuntenmakers niet')
     expect(takers(1, { goals: { ...goals, goals: 0 } })).toBe('')
   })
 

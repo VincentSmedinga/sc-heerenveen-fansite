@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   hasFiveInARow,
+  hasFiveRows,
   isCrowdedFormation,
   isPackedFormation,
   lineBreakOrder,
@@ -172,8 +173,8 @@ describe('pitchLayout', () => {
     expect(theirs[1]?.portrait.order).toBeGreaterThan(theirs[4]?.portrait.order ?? 0)
     expect(lyingTracks(theirs[1]!).first).toBeGreaterThan(lyingTracks(theirs[4]!).first)
     // Lying down each team has its own half: ours runs to the right, theirs to the left.
-    expect(ours[0]?.landscape.x).toBe(11.2)
-    expect(theirs[0]?.landscape.x).toBe(88.8)
+    expect(ours[0]?.landscape.x).toBe(13.6)
+    expect(theirs[0]?.landscape.x).toBe(86.4)
   })
 
   it('shares out the lying tracks so that every row of the formation fits them evenly', () => {
@@ -207,7 +208,7 @@ describe('pitchLayout', () => {
     // The narrowest pitch that lies down, its distance between two columns of five rows, and
     // the half of a disc of 40 pixels with a mark that sticks out 6,4 pixels, in pixels.
     const width = 640
-    const columns = (0.389 / 5) * width
+    const columns = (0.377 / 5) * width
     const discWithMark = 20 + 6.4
     const halfName = (((spotsOf('4-1-2-1-2', true)[0]?.landscapeShare ?? 0) / 100) * (width / 2)) / 2
 
@@ -285,9 +286,27 @@ describe('loweredSpots', () => {
     expect(lowered('3-4-2-1', 0, 2)).toEqual([0])
   })
 
+  it('lowers from fewer letters with five rows, where the columns are closest', () => {
+    const list = names()
+    // Two midfielders at the same height in neighbouring rows of two: 16 letters together.
+    list[4] = 'Kasprzak'
+    list[6] = 'Bergkamp'
+
+    expect([...loweredSpots('3-2-2-2-1', list)]).toEqual([6])
+    expect([...loweredSpots('4-2-2-2', list)]).toEqual([])
+  })
+
   it('lowers nobody with three rows or fewer, where the columns are far enough apart', () => {
     expect(lowered('3-5-2', ...Array(lineUpSize).keys())).toEqual([])
     expect(lowered('5-3-2', ...Array(lineUpSize).keys())).toEqual([])
     expect(lowered('4-4', 0)).toEqual([])
+  })
+})
+
+describe('hasFiveRows', () => {
+  it('is true only for a formation with five rows of outfield players', () => {
+    expect(hasFiveRows('4-1-2-1-2')).toBe(true)
+    expect(hasFiveRows('4-2-3-1')).toBe(false)
+    expect(hasFiveRows(null)).toBe(false)
   })
 })

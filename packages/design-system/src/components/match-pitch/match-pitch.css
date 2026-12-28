@@ -744,16 +744,29 @@
     }
 
     /*
-     * The label of a name keeps hardly any room beside it, so a long surname stays whole, and
-     * the names keep their size: the rows stand side by side (see `loweredSpots`). It fills the
-     * box of the player, and a name that does not fit it breaks.
+     * The label of a name keeps hardly any room beside it, and the names keep their size: the
+     * rows stand side by side (see `loweredSpots`). A name of more words breaks between them
+     * where it does not fit the box of the player. A word does not break: a longer one sticks
+     * out of the box, as far to each side, but for the cases below (#2794).
      */
     .hf-match-pitch-field .hf-pitch-player-surname {
       font-size: 0.75em;
+      hyphens: manual;
       inline-size: auto;
       max-inline-size: 100%;
-      overflow-wrap: anywhere;
+      min-inline-size: min-content;
+      overflow-wrap: normal;
       padding-inline: 0;
+    }
+
+    /*
+     * A word that fits nowhere breaks after all: one longer than any name we have, and any on a
+     * pitch of five rows, where the columns are closer. No match of ours has five rows (#2794).
+     */
+    .hf-match-pitch-field .hf-pitch-player-surname-long,
+    .hf-match-pitch-field .hf-match-pitch-five-rows .hf-pitch-player-surname {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
     }
 
     .hf-match-pitch-field .hf-pitch-player-word {
@@ -855,6 +868,18 @@
     .hf-match-pitch-field-ours .hf-match-pitch-line-second,
     .hf-match-pitch-field-theirs .hf-match-pitch-line-first {
       display: none;
+    }
+
+    /*
+     * On a half the attack stands at the halfway line, on the edge of the field: a little room
+     * there, so a surname of 92 pixels stays on the grass (#2794).
+     */
+    .hf-match-pitch-field-ours > .hf-match-pitch-team {
+      padding-inline-end: 3.5%;
+    }
+
+    .hf-match-pitch-field-theirs > .hf-match-pitch-team {
+      padding-inline-start: 3.5%;
     }
 
     .hf-match-pitch-field-half .hf-match-pitch-line-penalty-area {
@@ -1099,16 +1124,29 @@
       }
 
       /*
-       * The label of a name keeps hardly any room beside it, so a long surname stays whole, and
-       * the names keep their size: the rows stand side by side (see `loweredSpots`). It fills
-       * the box of the player, and a name that does not fit it breaks.
+       * The label of a name keeps hardly any room beside it, and the names keep their size: the
+       * rows stand side by side (see `loweredSpots`). A name of more words breaks between them
+       * where it does not fit the box of the player. A word does not break: a longer one
+       * sticks out of the box, as far to each side, but for the cases below (#2794).
        */
       .hf-match-pitch .hf-match-pitch-field .hf-pitch-player-surname {
         font-size: 0.75em;
+        hyphens: manual;
         inline-size: auto;
         max-inline-size: 100%;
-        overflow-wrap: anywhere;
+        min-inline-size: min-content;
+        overflow-wrap: normal;
         padding-inline: 0;
+      }
+
+      /*
+       * A word that fits nowhere breaks after all: one longer than any name we have, and any on a
+       * pitch of five rows, where the columns are closer. No match of ours has five rows (#2794).
+       */
+      .hf-match-pitch .hf-match-pitch-field .hf-pitch-player-surname-long,
+      .hf-match-pitch .hf-match-pitch-field .hf-match-pitch-five-rows .hf-pitch-player-surname {
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
       }
 
       .hf-match-pitch .hf-match-pitch-field .hf-pitch-player-word {
@@ -1146,6 +1184,14 @@
       .hf-match-pitch .hf-match-pitch-field-ours .hf-match-pitch-line-second,
       .hf-match-pitch .hf-match-pitch-field-theirs .hf-match-pitch-line-first {
         display: none;
+      }
+
+      .hf-match-pitch .hf-match-pitch-field-ours > .hf-match-pitch-team {
+        padding-inline-end: 3.5%;
+      }
+
+      .hf-match-pitch .hf-match-pitch-field-theirs > .hf-match-pitch-team {
+        padding-inline-start: 3.5%;
       }
 
       .hf-match-pitch .hf-match-pitch-field-half .hf-match-pitch-line-penalty-area {

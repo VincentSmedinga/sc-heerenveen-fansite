@@ -72,7 +72,7 @@ export const StreakTable = ({ caption, className, columns, rows, ...props }: Str
             <tbody key={row.header}>
               <tr>
                 <td className="hf-numeric hf-streak-table-figure" rowSpan={more ? 2 : undefined}>
-                  {formatNumber(row.figure)}
+                  <span className="hf-streak-table-number">{formatNumber(row.figure)}</span>
                 </td>
                 <th className="hf-streak-table-header" scope="row">
                   <span className="hf-streak-table-header-line">

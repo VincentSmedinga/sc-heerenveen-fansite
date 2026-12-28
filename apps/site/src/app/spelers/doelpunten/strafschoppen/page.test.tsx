@@ -114,7 +114,7 @@ describe('the page /spelers/doelpunten/strafschoppen', () => {
 
     expect(html).toContain('We kennen geen benutte strafschop in deze wedstrijden.')
     expect(html).toContain('Ons enige doelpunt was geen strafschop')
-    expect(html).toContain('Van 1 van de 2 wedstrijden kennen we de doelpunten niet.')
+    expect(html).toContain('Van 1 van de 2 wedstrijden kennen we de doelpuntenmakers niet.')
   })
 
   it('says so when a competition has no penalty', async () => {

@@ -93,7 +93,7 @@ describe('PlayerRecordsCard', () => {
 
   it('shows each figure with its word, and a match with its day', () => {
     expect(definitions.map(text)).toEqual([
-      '16 jaar en 1 dagTest SpelerProefclub uit 1–3, 1 tegen 3, gewonnen15 aug 1993',
+      '16 jaar en 1 dagTest SpelerProefclub uit 1–3, 1 tegen 3, gewonnen, 15 aug 199315 aug 1993',
       '1’minuut 1 Test SpelerTestclub uit 1–3, 1 tegen 3, gewonnen12 mrt 1994',
     ])
   })
@@ -105,7 +105,7 @@ describe('PlayerRecordsCard', () => {
     ])
 
     expect(links).toEqual([
-      ['Proefclub uit 1–3, 1 tegen 3, gewonnen', '/wedstrijden/x'],
+      ['Proefclub uit 1–3, 1 tegen 3, gewonnen, 15 aug 1993', '/wedstrijden/x'],
       ['Naar de records van wedstrijden', '/wedstrijden/records?competitie=eredivisie#uitschieters'],
     ])
   })

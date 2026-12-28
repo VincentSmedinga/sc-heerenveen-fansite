@@ -274,8 +274,8 @@ describe('the page /spelers/doelpunten/meerdere-doelpunten', () => {
   it('says under the table for how many matches we do not know the goals', async () => {
     const html = await render()
 
-    expect(text(html)).toContain('Van 1 van de 5 wedstrijden kennen we de doelpunten niet.')
-    expect(html.indexOf('</table>')).toBeLessThan(html.indexOf('kennen we de doelpunten niet'))
+    expect(text(html)).toContain('Van 1 van de 5 wedstrijden kennen we de doelpuntenmakers niet.')
+    expect(html.indexOf('</table>')).toBeLessThan(html.indexOf('kennen we de doelpuntenmakers niet'))
   })
 
   it('counts the chosen competition, with the choice on the way back', async () => {

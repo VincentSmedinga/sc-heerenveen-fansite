@@ -1028,7 +1028,7 @@ export function MatchFlowCard({
               `Van ${unknownFirstGoal === 1 ? '1 wedstrijd' : `${formatNumber(unknownFirstGoal)} wedstrijden`} kennen we het eerste doelpunt niet.`,
           ]}
           played={played}
-          what="de doelpunten"
+          what="de minuten van de doelpunten"
         />
       )}
     </Card>
