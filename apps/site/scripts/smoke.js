@@ -2450,9 +2450,15 @@ await withEmptyDatabase((database) =>
     }
     const allPlayersUnknownSort = await (await fetch(`${origin}/spelers/speeltijd/alle-spelers?sorteer=onzin`)).text()
     assert.deepEqual(sortedHeads(allPlayersUnknownSort), ['minuten descending'])
+    // Without a line-up it has the goals and the cards of whoever has one (#2824).
     const noReportAllPlayers = await (await fetch(`${origin}/spelers/speeltijd/${noReportSlug}/alle-spelers`)).text()
-    assert.ok(noReportAllPlayers.includes(`Van ${noReportSeason} hebben we geen opstellingen, minuten of assists.`))
-    assert.doesNotMatch(noReportAllPlayers, /<table/)
+    assert.ok(
+      noReportAllPlayers.includes(
+        `De spelers van sc Heerenveen in het seizoen ${noReportSeason} met een doelpunt of een kaart, in alle competities`,
+      ),
+    )
+    assert.ok(noReportAllPlayers.includes('Van deze wedstrijden hebben we geen opstellingen.'))
+    assert.deepEqual(sortedHeads(noReportAllPlayers), ['doelpunten descending'])
     const pickedAllPlayers = await fetch(
       `${origin}/spelers/speeltijd/alle-spelers/kies?seizoen=${noReportSlug}&competitie=eredivisie`,
       { redirect: 'manual' },
