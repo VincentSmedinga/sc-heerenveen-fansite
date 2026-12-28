@@ -51,6 +51,13 @@ describe('playersWithoutLineUps', () => {
     ])
   })
 
+  it('gives each row what its name is sorted on, without the prefix', () => {
+    const dutch = { ...match, goals: [goal('Joost van Aken', 5)] }
+    const { rows } = playersWithoutLineUps([dutch as never], [carded('Klaas de Boer', 0, 1)], 'all')
+
+    expect(rows.map(({ sortName }) => sortName)).toEqual(['Aken', 'Klaas de Boer'])
+  })
+
   it('counts the goals of the competition that is asked for alone', () => {
     const european = { ...match, competition: 'UEFA Cup' }
 
