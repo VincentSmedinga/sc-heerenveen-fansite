@@ -142,6 +142,7 @@ describe('neighbourOf', () => {
       club: expect.any(String),
       home: expect.any(Boolean),
       neutral: expect.any(Boolean),
+      stadium: null,
       state: 'Uitslag onbekend',
     })
   })

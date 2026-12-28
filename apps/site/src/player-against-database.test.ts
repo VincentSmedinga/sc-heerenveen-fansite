@@ -130,6 +130,7 @@ describe('readAgainstMatches (#1545)', () => {
         neutral: false,
         round: 'Speelronde 1',
         season: '2026/27',
+        stadium: null,
       },
     ])
   })
