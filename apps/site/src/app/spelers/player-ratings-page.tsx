@@ -102,9 +102,10 @@ const inChoice = ({ seasons }: PlayerRatingList, choice: CompetitionChoice) =>
   })
 
 /**
- * The page with every rating of a player (#2647), the newest first, per season, the grade first
- * and large (#2672). It names no fan: only the average of each match. A player whose card does
- * not link to it has no such page, and an old address leads to the address of now.
+ * The page with every rating of a player (#2647), per season, the grade first and large
+ * (#2672). The newest stands first, or the oldest for a player who has left (#2831). It names
+ * no fan: only the average of each match. A player whose card does not link to it has no such
+ * page, and an old address leads to the address of now.
  */
 export async function PlayerRatingsPageView({
   searchParams,
@@ -171,6 +172,7 @@ export async function PlayerRatingsPageView({
         choice={chosen}
         matchHref={({ competition, round, season }) => addresses.get(season)?.get(`${competition}|${round}`)}
         name={`De wedstrijden met cijfers van ${page.name}`}
+        oldestFirst={page.inSquadNow !== true}
         seasonLink={seasonLink}
         seasons={seasons}
       />

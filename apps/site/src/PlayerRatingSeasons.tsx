@@ -7,6 +7,7 @@ import { type CompetitionChoice } from './competition'
 import { formatShortDay } from './match-format'
 import { averageOf, gradeText, minimumMatches, type RatedMatch, type RatedSeason } from './player-ratings'
 import { seasonArea, seasonHeadingId, SeasonTitle } from './PlayerMatchSeasons'
+import { orderWords, seasonsInOrder } from './season-order'
 import { shortMatchProps } from './short-match-props'
 
 /** The competitions of which a match needs no name with its date. */
@@ -20,6 +21,7 @@ export function PlayerRatingSeasons({
   choice,
   matchHref,
   name,
+  oldestFirst = false,
   seasonLink,
   seasons,
 }: {
@@ -27,15 +29,17 @@ export function PlayerRatingSeasons({
   matchHref: (match: RatedMatch['match']) => string | undefined
   /** What the list is of, for a screen reader. */
   name: string
+  /** Whether he has left, so the oldest season and match stand first (#2831). */
+  oldestFirst?: boolean
   seasonLink: SubjectSeasonLink
   seasons: readonly RatedSeason[]
 }) {
-  return seasons.map((season, index) => (
+  return seasonsInOrder(seasons, oldestFirst).map((season, index) => (
     <Page.Cell area={seasonArea(index)} key={season.season}>
       <Card aria-labelledby={seasonHeadingId(season.season)}>
         <SeasonTitle amount={amountOf(season)} season={season.season} seasonLink={seasonLink} />
         <GradeList
-          aria-label={`${name} in ${season.season}, de nieuwste eerst`}
+          aria-label={`${name} in ${season.season}, ${orderWords(oldestFirst)}`}
           items={season.matches.map(({ average, match, winner }) => {
             const href = matchHref(match)
 

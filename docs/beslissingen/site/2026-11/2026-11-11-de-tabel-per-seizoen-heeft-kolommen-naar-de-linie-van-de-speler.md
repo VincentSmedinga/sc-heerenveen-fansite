@@ -18,3 +18,4 @@
 - **Later:** zie _De minuten staan direct na gespeeld in elke tabel met cijfers van spelers_ (21 december 2026): bij een veldspeler staan de minuten direct na gespeeld, vóór de basis.
 - **Later:** sinds 25 december 2026 staat de rij Totaal er alleen bij twee of meer seizoenen (#2608).
 - **Later:** zie _Een cijfertabel met hoogstens vier cijferkolommen zet niets achter "Toon meer"_ (28 december 2026): bij hoogstens vier cijferkolommen staan ze op een telefoon allemaal in de tabel, ook de kaarten.
+- **Later:** zie _Bij een speler die weg is, staat het oudste seizoen bovenaan_ (28 december 2026, #2831): bij een speler die weg is, staat het oudste seizoen bovenaan; Totaal blijft onderaan.

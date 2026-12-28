@@ -68,6 +68,8 @@ export function PlayerRatingsCard({
   const matches = shownMatches(ratings, inSquadNow)
   const title = inSquadNow ? 'De laatste wedstrijden' : 'De beste wedstrijden'
   const order = inSquadNow ? 'de nieuwste eerst' : 'het hoogste gemiddelde eerst'
+  // A player who has left is read from his first season to his last (#2831).
+  const seasons = inSquadNow ? ratings.seasons : ratings.seasons.toReversed()
 
   return (
     <Card aria-labelledby={playerRatingsCardId} game="uitblinker">
@@ -76,18 +78,18 @@ export function PlayerRatingsCard({
       </Heading>
       <Heading level={3}>Per seizoen</Heading>
       <DataTable
-        caption={`De cijfers die fans ${name} per seizoen gaven, het nieuwste seizoen eerst`}
+        caption={`De cijfers die fans ${name} per seizoen gaven, ${inSquadNow ? 'het nieuwste' : 'het oudste'} seizoen eerst`}
         columns={[
           'Seizoen',
           { abbreviation: 'W', name: 'Wedstrijden met cijfers' },
           { abbreviation: 'C', name: 'Aantal cijfers' },
           { abbreviation: 'Gem', key: true, name: 'Gemiddeld cijfer' },
         ]}
-        rows={ratings.seasons.map(({ average, count, matches, season }) => ({
+        rows={seasons.map(({ average, count, matches, season }) => ({
           cells: [matches ?? dash, count ?? dash, average],
           header: season,
         }))}
-        // The seasons stand in their own order, the newest first.
+        // The seasons stand in their own order, by year.
         sortable={false}
       />
       {matches.length === 0 ? null : (

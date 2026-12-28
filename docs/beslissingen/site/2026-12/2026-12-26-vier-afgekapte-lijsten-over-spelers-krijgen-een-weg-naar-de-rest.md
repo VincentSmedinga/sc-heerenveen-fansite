@@ -20,3 +20,4 @@
 - **Nadeel:** een zoekvraag van twee tekens kan honderden spelers geven.
 - **Later:** zie _Op de pagina met cijfers staat het cijfer vooraan en groot_ en _Op de pagina met cijfers staat de wedstrijd in de korte vorm_ (26 december 2026, #2672).
   De pagina met cijfers toont een wedstrijd niet meer zoals de andere lijsten van een speler.
+- **Later:** zie _Bij een speler die weg is, staat het oudste seizoen bovenaan_ (28 december 2026, #2831): op `/spelers/<speler>/cijfers` staat bij een speler die weg is het oudste eerst.

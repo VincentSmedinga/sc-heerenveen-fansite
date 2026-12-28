@@ -255,3 +255,23 @@ describe('the sentence above the career', () => {
     )
   })
 })
+
+describe('the career of a player who has left (#2831)', () => {
+  const periods = careerPeriods([seasonOf('2009/10'), seasonOf('2006/07'), seasonOf('2005/06'), seasonOf('2002/03')], {
+    current: '2026/27',
+    matchHref: () => undefined,
+    moments: new Map(),
+    oldestFirst: true,
+    seasonHref: (s) => `/${s}`,
+  })
+
+  it('has the oldest period and season first, with each gap between the periods it belongs to', () => {
+    expect(periods.map(({ years }) => years)).toEqual(['2002–2003', '2005–2007', '2009–2010'])
+    expect(periods.map(({ gap }) => gap)).toEqual([
+      '2003/04 tot en met 2004/05: niet in de selectie',
+      '2007/08 tot en met 2008/09: niet in de selectie',
+      undefined,
+    ])
+    expect(periods[1]?.seasons.map(({ season }) => season)).toEqual(['2005/06', '2006/07'])
+  })
+})

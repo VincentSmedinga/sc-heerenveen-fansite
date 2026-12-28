@@ -247,6 +247,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
               goalkeeper={page.line === 'doelman'}
               links={facts === undefined ? [] : playerListLinks(facts, page.line, page.slug, chosen)}
               name={page.name}
+              oldestFirst={page.inSquadNow !== true}
               seasons={tableSeasons ?? seasons}
             />
           </Page.Cell>
@@ -278,7 +279,11 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
         )}
         {seasons === undefined || career === undefined ? null : (
           <Page.Cell area="career">
-            <PlayerCareerCard hasChoice={hasChoice} options={career} seasons={seasons} />
+            <PlayerCareerCard
+              hasChoice={hasChoice}
+              options={{ ...career, oldestFirst: page.inSquadNow !== true }}
+              seasons={seasons}
+            />
           </Page.Cell>
         )}
         {against === undefined ? null : (

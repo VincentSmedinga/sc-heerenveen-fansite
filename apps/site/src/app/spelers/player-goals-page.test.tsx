@@ -38,6 +38,7 @@ const player: PlayerPage = {
   country: 'NL',
   deathYear: undefined,
   edited: false,
+  inSquadNow: true,
   line: 'aanvaller',
   name: 'Jan de Vries',
   nameParts: { givenName: 'Jan', surname: 'de Vries' },
@@ -383,5 +384,34 @@ describe('the matches behind what a season has on a list page (#2754)', () => {
 
     // The table of Wikipedia does not split the matches by competition.
     expect(await render({ competitie: 'beker' })).toContain('1 doelpunt<')
+  })
+})
+
+describe('the order of the seasons and matches (#2831)', () => {
+  const orderOf = async (page: PlayerPage) => {
+    vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'found', page })
+
+    return render()
+  }
+
+  it('has the newest season and match first for a player in the squad of now', async () => {
+    const html = await orderOf(player)
+
+    expect(html.indexOf('2003/04</a></h2>')).toBeLessThan(html.indexOf('2002/03</a></h2>'))
+    expect(html.indexOf('Testclub 2')).toBeLessThan(html.indexOf('Testclub 1'))
+    expect(html).toContain('aria-label="De doelpunten van Jan de Vries in 2003/04, de nieuwste eerst"')
+  })
+
+  it('has the oldest season and match first for a player who has left, whatever the competition', async () => {
+    const left = { ...player, inSquadNow: false }
+    const html = await orderOf(left)
+
+    expect(html.indexOf('2002/03</a></h2>')).toBeLessThan(html.indexOf('2003/04</a></h2>'))
+    expect(html.indexOf('Testclub 1')).toBeLessThan(html.indexOf('Testclub 2'))
+    expect(html).toContain('aria-label="De doelpunten van Jan de Vries in 2003/04, de oudste eerst"')
+
+    const league = await render({ competitie: 'eredivisie' })
+
+    expect(league.indexOf('2002/03</a></h2>')).toBeLessThan(league.indexOf('2003/04</a></h2>'))
   })
 })

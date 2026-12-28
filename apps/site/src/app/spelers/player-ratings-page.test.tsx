@@ -29,7 +29,7 @@ vi.mock('./player-page', () => ({
 }))
 
 // Every player and match is made up.
-const player = { name: 'Jan de Vries', personId: 1, slug: 'jan-de-vries' } as PlayerPage
+const player = { inSquadNow: true, name: 'Jan de Vries', personId: 1, slug: 'jan-de-vries' } as PlayerPage
 
 const match = (id: number, competition: 'Eredivisie' | 'KNVB Beker', season: string, matchDate: string) => ({
   competition,
@@ -154,5 +154,37 @@ describe('the page with every rating of a player (#2647)', () => {
     vi.mocked(readPlayerRatingList).mockRejectedValue(new Error('connect ECONNREFUSED'))
 
     await expect(loadRatingList('jan-de-vries')).resolves.toMatchObject({ kind: 'error' })
+  })
+})
+
+describe('the order of the ratings (#2831)', () => {
+  const older = {
+    matches: [graded('5,5', false, 9, 'Eredivisie', '2002/03', '2002-08-01')],
+    ratings: [{ average: 5.5, competition: 'Eredivisie' as const, ratingCount: 10 }],
+    season: '2002/03',
+  }
+  const textOf = async (page: PlayerPage) => {
+    vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'found', page })
+    vi.mocked(readPlayerRatingList).mockResolvedValue({ ...list, seasons: [...list.seasons, older] })
+
+    return (await render()).replace(/<[^>]+>/g, '')
+  }
+
+  it('has the newest season and match first for a player in the squad of now', async () => {
+    const text = await textOf(player)
+
+    expect(text.indexOf('2003/04')).toBeLessThan(text.indexOf('2002/03'))
+    expect(text.indexOf('Cijfer 8,1')).toBeLessThan(text.indexOf('Cijfer 6,4'))
+  })
+
+  it('has the oldest season and match first for a player who has left, and says so', async () => {
+    const left = { ...player, inSquadNow: false }
+    const text = await textOf(left)
+
+    expect(text.indexOf('2002/03')).toBeLessThan(text.indexOf('2003/04'))
+    expect(text.indexOf('Cijfer 6,4')).toBeLessThan(text.indexOf('Cijfer 8,1'))
+    expect(await render()).toContain(
+      'aria-label="De wedstrijden met cijfers van Jan de Vries in 2003/04, de oudste eerst"',
+    )
   })
 })

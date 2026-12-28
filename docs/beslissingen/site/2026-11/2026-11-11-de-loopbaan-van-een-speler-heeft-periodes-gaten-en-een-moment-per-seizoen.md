@@ -27,3 +27,4 @@
   De zin boven de lijst telt nu ook de seizoenen met een deel van de opstellingen.
 - **Later:** zie _De eerste keren en de laatste wedstrijd van een speler staan in de kaart Mijlpalen_ (23 december 2026).
 - **Later:** zie _Een wedstrijd als detail van een regel is een `ShortMatch`, altijd met "thuis" of "uit"_ (25 december 2026, #2643): het moment noemt de wedstrijd als `ShortMatch`, die ook met een link de uitslag toont.
+- **Later:** zie _Bij een speler die weg is, staat het oudste seizoen bovenaan_ (28 december 2026, #2831): bij een speler die weg is, staan de oudste periode en het oudste seizoen bovenaan.

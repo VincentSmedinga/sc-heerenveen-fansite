@@ -16,14 +16,14 @@ export type CareerMoment = {
   note: string
 }
 
-/** One period at the club, with the seasons in it, the newest first. */
+/** One period at the club, with the seasons in it. */
 export type CareerPeriod = {
   /**
-   * The line for the gap between this period and the one below it, the older one, such as
-   * `2010/11: niet in de selectie`. The page writes it. Leave it out for the oldest period.
+   * The line for the gap between this period and the one below it, such as
+   * `2010/11: niet in de selectie`. The page writes it. Leave it out for the bottom period.
    */
   gap?: string
-  /** The seasons of the period, the newest first. */
+  /** The seasons of the period, in the order of the page: the newest or the oldest first. */
   seasons: readonly CareerSeason[]
   /** The years of the period as they are shown, such as `2007–2010`. It is the heading. */
   years: string
@@ -52,7 +52,7 @@ export type CareerSeason = {
 export type CareerTimelineProps = Omit<ComponentPropsWithoutRef<'ol'>, 'children'> & {
   /** The level of the heading of a period (`h2` or `h3`). The seasons are a level below it. */
   level: 2 | 3
-  /** The periods, the newest first. */
+  /** The periods, in the order of the page: the newest or the oldest first. */
   periods: readonly CareerPeriod[]
 }
 

@@ -93,6 +93,22 @@ describe('CareerTimeline', () => {
     expect(moment?.textContent).toContain('Testclub thuis 2–1')
   })
 
+  it('puts the gap under its period, also when the oldest period is on top', () => {
+    const { container } = render(
+      <CareerTimeline
+        level={2}
+        periods={[
+          { gap: '2004/05: niet in de selectie', seasons: [{ href: '#a', season: '2003/04' }], years: '2003–2004' },
+          { seasons: [{ href: '#b', season: '2005/06' }], years: '2005–2006' },
+        ]}
+      />,
+    )
+    const text = container.textContent ?? ''
+
+    expect(text.indexOf('2003/04')).toBeLessThan(text.indexOf('niet in de selectie'))
+    expect(text.indexOf('niet in de selectie')).toBeLessThan(text.indexOf('2005–2006'))
+  })
+
   it('writes no decoration in the markup, so a screen reader reads only the list', () => {
     const { container } = render(<CareerTimeline level={2} periods={periods} />)
 

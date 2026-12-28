@@ -197,3 +197,40 @@ describe('the card with the grades of the fans', () => {
     expect(render(5)).not.toContain('/cijfers"')
   })
 })
+
+describe('the table Per seizoen of the grades (#2831)', () => {
+  const render = (inSquadNow: boolean) =>
+    renderToStaticMarkup(
+      <PlayerRatingsCard
+        allHref="/spelers/jan-proefman/cijfers"
+        inSquadNow={inSquadNow}
+        matchHref={() => undefined}
+        name="Jan Proefman"
+        ratings={{
+          best: [],
+          last: [],
+          oldSource: false,
+          seasonOnly: false,
+          seasons: [
+            { average: '7,0', count: 40, matches: 4, season: '2004/05' },
+            { average: '6,0', count: 30, matches: 3, season: '2003/04' },
+          ],
+          total: 0,
+        }}
+      />,
+    )
+
+  it('has the newest season on top for a player in the squad of now', () => {
+    const html = render(true)
+
+    expect(html).toContain('gaven, het nieuwste seizoen eerst')
+    expect(html.indexOf('2004/05')).toBeLessThan(html.indexOf('2003/04'))
+  })
+
+  it('has the oldest season on top for a player who has left', () => {
+    const html = render(false)
+
+    expect(html).toContain('gaven, het oudste seizoen eerst')
+    expect(html.indexOf('2003/04')).toBeLessThan(html.indexOf('2004/05'))
+  })
+})
