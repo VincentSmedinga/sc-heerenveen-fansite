@@ -1,6 +1,30 @@
 import { describe, expect, it } from 'vitest'
 
-import { readAlertEnv } from './mail-env.ts'
+import { isMailbox, readAlertEnv } from './mail-env.ts'
+
+describe('isMailbox', () => {
+  it.each([
+    'naam@example.org',
+    'naam+fansite@example.org',
+    'Naam <naam@example.org>',
+    'Fansite (1997) <naam@example.org>',
+  ])('takes %j', (value) => {
+    expect(isMailbox(value)).toBe(true)
+  })
+
+  it.each([
+    'naam(werk)@example.org',
+    '(werk)naam@example.org',
+    'naam@(werk)example.org',
+    'naam@example.org(werk)',
+    'naam(@example.org',
+    'naam)@example.org',
+    'Naam <naam(werk)@example.org>',
+    'Fansite (1997) <naam@example.org(werk)>',
+  ])('refuses brackets in the address: %j', (value) => {
+    expect(isMailbox(value)).toBe(false)
+  })
+})
 
 describe('readAlertEnv', () => {
   it('reads one address, or a name followed by an address', () => {

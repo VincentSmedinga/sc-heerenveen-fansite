@@ -137,6 +137,7 @@ describe('sendMail', () => {
     'a@example.net, b@example.net',
     'a@example.net;b@example.net',
     'geen adres',
+    'a(werk)@example.net',
     '<a@example.net> <b@example.net>',
     'a@example.net\n',
     ' a@example.net',
