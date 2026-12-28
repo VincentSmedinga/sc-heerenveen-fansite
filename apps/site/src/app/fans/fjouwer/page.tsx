@@ -97,8 +97,7 @@ const readFjouwerPage = cache(async (): Promise<PageContent> => {
   const figures = supporter === undefined ? await fourFigures(season) : undefined
 
   const side: GameSideCards = {
-    lastRound:
-      last === undefined ? null : <LastRound earlier={before.some((item) => item.ready)} item={last} now={now} />,
+    lastRound: last === undefined ? null : <LastRound earlier={before.some((item) => item.ready)} item={last} />,
     points: (
       <SeasonPointsCard
         game="fjouwer"
@@ -142,7 +141,7 @@ const readFjouwerPage = cache(async (): Promise<PageContent> => {
         </Page.Cell>
         <Page.Cell area="last">
           {supporter === undefined || last === undefined ? null : (
-            <LastMatchCard item={last} now={now} standing={standing} supporterId={supporter.id} />
+            <LastMatchCard item={last} standing={standing} supporterId={supporter.id} />
           )}
           {await seasonsCredit({ seasons: 'games' })}
         </Page.Cell>

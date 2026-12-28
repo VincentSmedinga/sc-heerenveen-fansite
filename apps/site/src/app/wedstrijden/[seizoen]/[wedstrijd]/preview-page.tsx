@@ -278,7 +278,6 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
             headToHead={headToHead}
             home={match.home}
             name={match.opponent}
-            now={now}
             pages={pages}
             place={place}
             slug={found.clubSlug}

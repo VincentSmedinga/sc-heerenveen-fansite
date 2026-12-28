@@ -27,15 +27,16 @@ import { formatNumber } from '@fansite/design-system/number'
 import type { ClubHeadline } from './opponents'
 
 import { formatTableDay } from './match-format'
-import { type MatchPage, matchPageKey, pageProps } from './match-pages'
+import { type MatchPage, matchPageKey } from './match-pages'
 import { letterOf } from './match-result'
 import { matchSearchPath } from './match-search'
-import { markOf, MatchLine } from './MatchViews'
+import { markOf } from './MatchViews'
 import { dateTimeOf, formatNewsTime } from './news'
 import { clubScorersAddress, opponentsPath } from './opponents'
 import { type HeadToHead } from './preview-head-to-head'
 import { type PreviewScorer, type PreviewScorers } from './preview-scorers'
 import { type ClubForm, standingRoundOf, standingSentenceOf, type StandingSliceItem } from './preview-standing'
+import { ShortMatchLines } from './ShortMatchLines'
 import { amountOf, restSentence } from './top-places'
 import { meetingScoreOf } from './upcoming-match'
 
@@ -177,7 +178,7 @@ export function PreviewHeader({
 /**
  * The card "Onderling in <plaats>": how the matches against the club went on the side where the
  * match to come is played, the last five of them as a row of marks, oldest first, and as
- * `Match` shows them, newest first, the last win and the
+ * `ShortMatch` shows them, newest first, the last win and the
  * biggest win, and the links to the matches and to the club. `place` is the place of the
  * ground of the opponent (the stadium of the match), and without it the card says "bij <club>".
  * A club we have not played on that side gives no card.
@@ -186,7 +187,6 @@ export function PreviewHeadToHeadCard({
   headToHead,
   home,
   name,
-  now,
   pages,
   place,
   slug,
@@ -194,7 +194,6 @@ export function PreviewHeadToHeadCard({
   headToHead: HeadToHead | undefined
   home: boolean
   name: string
-  now: Date
   /** The pages of the matches that have one (see `getMatchPages`): the lines link to them. */
   pages?: ReadonlyMap<string, MatchPage> | undefined
   place: string | undefined
@@ -246,11 +245,17 @@ export function PreviewHeadToHeadCard({
       <List
         aria-label="De laatste wedstrijden daar, de nieuwste eerst"
         className={facts.length > 0 ? 'hf-space-end-l' : undefined}
+        lines
         role="list"
       >
         {last.map((meeting) => (
           <List.Item key={meeting.id}>
-            <MatchLine {...pageProps(pages?.get(matchPageKey(meeting)))} match={meeting} now={now} />
+            <ShortMatchLines
+              details={[]}
+              href={pages?.get(matchPageKey(meeting))?.href}
+              match={meeting}
+              withoutReport={pages?.get(matchPageKey(meeting))?.withoutReport === true}
+            />
           </List.Item>
         ))}
       </List>

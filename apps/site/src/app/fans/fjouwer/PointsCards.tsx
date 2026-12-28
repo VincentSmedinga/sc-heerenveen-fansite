@@ -18,9 +18,11 @@ import type { FourPoints, MatchStanding, PointsMatch } from '#src/fans/fjouwer-p
 
 import { fjouwerRulesPath } from '#src/fans-paths'
 import { pointsText } from '#src/fans/fjouwer-form'
-import { RulesCard as GameRulesCard, MatchLine } from '#src/fans/GameCards'
+import { RulesCard as GameRulesCard } from '#src/fans/GameCards'
 import { clubsOf } from '#src/fans/prediction'
 import { rowMatchOf } from '#src/fans/prediction-words'
+import { reportAddress } from '#src/report-data'
+import { ShortMatchLines } from '#src/ShortMatchLines'
 
 // The cards of the points of the game Fjouwer (issue 1471): the four of the last match with
 // what each player did, the earlier matches, and the scoring.
@@ -39,12 +41,10 @@ const playedScore = (match: PointsMatch) =>
  */
 export function LastMatchCard({
   item,
-  now,
   standing,
   supporterId,
 }: {
   item: FourPoints
-  now: Date
   standing: MatchStanding | undefined
   supporterId: number
 }) {
@@ -62,7 +62,12 @@ export function LastMatchCard({
       {score === undefined ? (
         <Text>{`${clubsOf(match).home} – ${clubsOf(match).away}`}</Text>
       ) : (
-        <MatchLine match={{ ...match, ...score }} now={now} played withoutReport={!item.ready} />
+        <ShortMatchLines
+          details={[match.competition, match.round]}
+          href={reportAddress(match.season, match.matchDate, match.clubSlug)}
+          match={{ ...match, ...score }}
+          withoutReport={!item.ready}
+        />
       )}
       {item.ready && item.total !== undefined ? (
         <>

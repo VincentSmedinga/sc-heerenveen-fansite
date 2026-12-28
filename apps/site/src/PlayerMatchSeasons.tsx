@@ -1,14 +1,13 @@
 import type { ReactNode } from 'react'
 
-import { Card, dotted, Heading, Link, List, Match, Page, Text } from '@fansite/design-system'
+import { Card, dotted, Heading, Link, List, Page, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
 import type { PlayerListSeason } from './player-goal-list'
 import type { CareerMatch } from './player-seasons'
 import type { SubjectSeasonLink } from './season-subject'
 
-import { formatShortDay } from './match-format'
-import { shootOutOf } from './match-result'
+import { ShortMatchLines } from './ShortMatchLines'
 
 /** The area of a season on the grid of a list page, by its place in the list. */
 export const seasonArea = (index: number) => `season-${index}`
@@ -19,8 +18,8 @@ export const seasonHeadingId = (season: string) => `seizoen-${season.replace('/'
 /**
  * The seasons of a list of a player (#2525): a card per season with its heading, what the
  * season has at the right, its matches side by side and the line that says what we don't know.
- * The matches are the site's `Match`, always with the competition, the home club first, with
- * what he did under each (`extra`). The heading of a season links to its page about the list
+ * A match is a `ShortMatch` (#2830) with under it the day, the competition and the round, and
+ * then what he did in it (`events`). The heading of a season links to its page about the list
  * (#2649).
  */
 export function PlayerMatchSeasons<Event>({
@@ -53,7 +52,7 @@ export function PlayerMatchSeasons<Event>({
   played: (season: string) => number | undefined
   seasonLink: SubjectSeasonLink
   seasons: readonly PlayerListSeason<Event>[]
-  /** Whether the page of the match has no report (see `Match`). */
+  /** Whether the page of the match has no report: the name of its link says "wedstrijd". */
   withoutReport?: (match: CareerMatch) => boolean
 }) {
   return seasons.map((season, index) => {
@@ -71,26 +70,16 @@ export function PlayerMatchSeasons<Event>({
             <Text appearance="meta">{nothing}</Text>
           ) : (
             <>
-              <List across="short" aria-label={`${name} in ${season.season}, de nieuwste eerst`} plain role="list">
+              <List across="short" aria-label={`${name} in ${season.season}, de nieuwste eerst`} lines role="list">
                 {season.matches.map(({ events: done, match }) => (
                   <List.Item key={match.id}>
-                    <Match
-                      competition={match.competition}
-                      dateTime={match.matchDate}
-                      extra={events(done)}
-                      extraTime={match.extraTime === true}
-                      goalsAgainst={match.goalsAgainst}
-                      goalsFor={match.goalsFor}
-                      home={match.home}
-                      opponent={match.opponent}
-                      reportHref={matchHref(match)}
-                      round={match.round}
-                      stadium={match.neutral ? match.stadium : undefined}
-                      status="played"
-                      time={formatShortDay(match.matchDate)}
+                    <ShortMatchLines
+                      details={[match.competition, match.round]}
+                      href={matchHref(match)}
+                      match={match}
                       withoutReport={withoutReport?.(match) === true}
-                      {...shootOutOf(match)}
                     />
+                    {events(done)}
                   </List.Item>
                 ))}
               </List>

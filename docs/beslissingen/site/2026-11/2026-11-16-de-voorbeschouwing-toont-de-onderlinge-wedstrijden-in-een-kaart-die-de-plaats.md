@@ -11,3 +11,4 @@
   De aantallen volgen `resultOf`, zoals de pagina van de tegenstander.
 - **Alternatieven:** de plaats uit de naam van de club halen, wat voor "FC Groningen" werkt maar niet voor "sc Cambuur"; de balk als kop van de kaart.
 - **Later:** zie _De laatste wedstrijden van de kaart Onderling staan als rij met W, G en V boven de lijst_ (19 november 2026): de kop "De laatste vijf daar" is een rij geworden.
+- **Later:** zie _`Match` als de wedstrijd het onderwerp is, `ShortMatch` als hij zegt waar iets vandaan komt_ (28 december 2026): de laatste vijf staan als `ShortMatch`.

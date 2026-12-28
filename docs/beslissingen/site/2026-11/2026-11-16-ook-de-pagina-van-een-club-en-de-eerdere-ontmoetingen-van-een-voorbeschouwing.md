@@ -7,3 +7,4 @@
   De pagina van een club vraagt alleen de wedstrijden van de pagina die je ziet, en een seizoen dat niet te lezen is, staat zonder links in de lijst en in het log.
 - **Waarom:** dezelfde regel ziet er overal hetzelfde uit en doet overal hetzelfde.
 - **Alternatieven:** alleen de plekken die nu al een link hebben; een eigen lezing per wedstrijd (dubbel werk naast de lijsten van een seizoen).
+- **Later:** zie _`Match` als de wedstrijd het onderwerp is, `ShortMatch` als hij zegt waar iets vandaan komt_ (28 december 2026): de eerdere ontmoetingen van een Voorbeschouwing zijn een `ShortMatch`, en de hele regel is de link.
