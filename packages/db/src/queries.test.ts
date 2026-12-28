@@ -56,6 +56,7 @@ import {
   matchIncidents,
   matchPenaltyMisses,
   matchReports,
+  matchSubstitutions,
   persons,
   players,
   sourceClubs,
@@ -2089,6 +2090,38 @@ describe('the matches and the table of a season', () => {
       expect(played).toMatchObject({ goalsAgainst: 0, goalsFor: 6, home: true, status: 'played' })
       expect(planned).toMatchObject({ goalsAgainst: null, goalsFor: null, status: 'scheduled' })
       expect(planned?.kickoffAt).toEqual(new Date('2026-10-28T18:45:00Z'))
+    })
+
+    it('says when the scorer of a goal came on, known by the line-up of the report (#2801)', async () => {
+      await database.db.insert(matches).values(await withClubs(database.db, madeUpMatches(now)))
+
+      const rows = await database.db.select().from(matches)
+      const matchId = rows.find((row) => row.round === 'Speelronde 1')!.id
+
+      await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+
+      const [out, on] = await database.db
+        .insert(matchAppearances)
+        .values([
+          { matchId, ours: true, place: 1, sourceName: 'Basis', starter: true },
+          { matchId, ours: true, place: 2, sourceName: 'Bank', starter: false },
+        ])
+        .$returningId()
+
+      await database.db
+        .insert(matchSubstitutions)
+        .values({ appearanceInId: on!.id, appearanceOutId: out!.id, matchId, minute: 58, ours: true })
+      await database.db.insert(matchGoals).values([
+        { appearanceId: out!.id, matchId, minute: 12, ours: true, sourceName: 'Basis' },
+        { appearanceId: on!.id, matchId, minute: 82, ours: true, sourceName: 'Bank' },
+        { matchId, minute: 85, ours: true, sourceName: 'Onbekend' },
+      ])
+
+      for (const found of [await listSeasonMatches(database.db, '2026/27'), await listAllMatchGoals(database.db)]) {
+        const goals = found.find((match) => match.round === 'Speelronde 1')!.goals
+
+        expect(goals.map((goal) => goal.cameOn)).toEqual([undefined, { minute: 58, stoppageMinutes: null }, undefined])
+      }
     })
 
     it('gives a played match its missed penalties, from its report and else from Wikipedia', async () => {

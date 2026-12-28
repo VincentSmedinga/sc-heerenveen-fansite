@@ -87,10 +87,11 @@ export const scales: { description: string; label: string; name: ScaleName; step
     steps: [50, 200, 700, 800],
   },
   {
-    description: 'De blauwe balk onderaan een kaart (Card.Strip): de vulling en de lijn erboven.',
+    description:
+      'De lijn boven de blauwe balk onderaan een kaart (Card.Strip). De vulling is het blauw van de zachte kaart.',
     label: 'Balkblauw',
     name: 'strip-blue',
-    steps: [50, 200],
+    steps: [200],
   },
   {
     description: 'De rode balk onderaan een kaart voor een link die iets weghaalt: vulling, lijn en tekst.',

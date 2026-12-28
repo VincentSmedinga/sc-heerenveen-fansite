@@ -1,8 +1,15 @@
-import { ShortMatch, Time } from '@fansite/design-system'
+import { Link, PlayerName, ShortMatch, Time } from '@fansite/design-system'
 
 import { matchKey, type RecordEntry } from './all-time-players'
 import { formatShortDay } from './match-format'
 import { shortMatchProps } from './short-match-props'
+
+/** The name of a scorer who holds a record, a link when the player has a page. */
+export function HolderName({ scorer }: { scorer: RecordEntry['scorer'] }) {
+  const name = <PlayerName givenName={scorer.givenName} surname={scorer.surname} />
+
+  return scorer.href === undefined ? name : <Link href={scorer.href}>{name}</Link>
+}
 
 /**
  * What stands under the name of a holder of a record that was made in a match: the match in one

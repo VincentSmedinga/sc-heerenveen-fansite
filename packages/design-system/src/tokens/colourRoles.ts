@@ -23,7 +23,14 @@ export const scale = (name: string) => {
  * dark value may be a `color-mix(in srgb, …)` of two scale colours (the soft surface is one);
  * it comes back as the `#rrggbb` it makes, with the channels rounded as a browser does.
  */
-export const role = (name: string) => {
+export const role = (name: string): { dark: string; light: string } => {
+  // A role that is another role, such as the fill of the blue strip, has that role's colours.
+  const alias = colour.match(new RegExp(`^ {4}--hf-colour-${name}: var\\(--hf-colour-([a-z0-9-]+)\\);`, 'm'))?.[1]
+
+  if (alias !== undefined) {
+    return role(alias)
+  }
+
   const body = colour.match(new RegExp(`--hf-colour-${name}: light-dark\\(([^;]*)\\);`))?.[1] ?? ''
   const [, light = ''] = body.match(/^\s*var\(--hf-colour-([a-z0-9-]+)\),/) ?? []
   const [, first = '', share = '', second = ''] =
@@ -41,8 +48,12 @@ export const role = (name: string) => {
 }
 
 /** The colour a role has in a browser without light-dark(), as a scale colour. */
-export const fallback = (name: string) =>
-  scale(colour.match(new RegExp(`      --hf-colour-${name}: var\\(--hf-colour-([a-z0-9-]+)\\);`))?.[1] ?? '')
+export const fallback = (name: string): string => {
+  const target = colour.match(new RegExp(`      --hf-colour-${name}: var\\(--hf-colour-([a-z0-9-]+)\\);`))?.[1] ?? ''
+
+  // The target is a step of a scale, or another role with a fallback of its own.
+  return scale(target) === '#' ? fallback(target) : scale(target)
+}
 
 const channel = (value: number) =>
   value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4

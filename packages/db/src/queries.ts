@@ -29,6 +29,7 @@ import {
   matchPageKinds,
   matchPenaltyMisses,
   matchReports,
+  matchSubstitutions,
   persons,
   players,
   referees,
@@ -1677,6 +1678,8 @@ function omitId<T extends { id: number }>({ id, ...match }: T): Omit<T, 'id'> {
 async function withGoals<T extends { id: number }>(db: Database, rows: T[], where: SQL | undefined) {
   const scored = await db
     .select({
+      cameOnMinute: matchSubstitutions.minute,
+      cameOnStoppageMinutes: matchSubstitutions.stoppageMinutes,
       matchId: matchGoals.matchId,
       minute: matchGoals.minute,
       name: nameInFront(shownGoalName()),
@@ -1696,6 +1699,8 @@ async function withGoals<T extends { id: number }>(db: Database, rows: T[], wher
     .innerJoin(matches, eq(matchGoals.matchId, matches.id))
     .leftJoin(players, eq(matchGoals.playerId, players.id))
     .leftJoin(persons, eq(persons.id, sql`coalesce(${matchGoals.personId}, ${players.personId})`))
+    // The substitution that brought the scorer on, known by the line-up of a report.
+    .leftJoin(matchSubstitutions, eq(matchSubstitutions.appearanceInId, matchGoals.appearanceId))
     // The goals of a match that is still being played are those of its report: they are on the
     // page of the match and in no list, figure or table (#906).
     .where(and(eq(matches.status, 'played'), where))
@@ -1711,6 +1716,10 @@ async function withGoals<T extends { id: number }>(db: Database, rows: T[], wher
     goals: scored
       .filter((goal) => goal.matchId === match.id)
       .map((goal) => ({
+        // Only when the scorer came on: a starter and a match without a line-up have none.
+        ...(goal.cameOnMinute === null
+          ? {}
+          : { cameOn: { minute: goal.cameOnMinute, stoppageMinutes: goal.cameOnStoppageMinutes } }),
         minute: goal.minute,
         ours: goal.ours,
         ownGoal: goal.ownGoal,

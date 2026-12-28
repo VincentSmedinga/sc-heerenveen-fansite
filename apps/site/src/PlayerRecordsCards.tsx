@@ -27,7 +27,7 @@ import { type CompetitionChoice, competitionQuery } from './competition'
 import { counted, DataLine, missingData } from './DataLine'
 import { formatShortDay } from './match-format'
 import { imageCredit } from './MatchViews'
-import { recordMatch } from './record-holder'
+import { HolderName, recordMatch } from './record-holder'
 import { allMultipleGoalsPath, allPlayersPath, allScorersPath } from './season-page'
 
 // The cards of the page Records of Spelers (/spelers/records), over every season. Each record
@@ -130,13 +130,13 @@ export function PlayerExtremesCard({
           </Link>
         ),
       key: `${id}-${season}`,
-      name: <Name scorer={scorer} />,
+      name: <HolderName scorer={scorer} />,
     }
   }
   const inYear = ({ id, scorer, year }: FeatEntry) => ({
     detail: `in ${year}`,
     key: `${id}-${year}`,
-    name: <Name scorer={scorer} />,
+    name: <HolderName scorer={scorer} />,
   })
   const rows: Row[] = [
     ...featRow('match', 'Meeste doelpunten in één wedstrijd', feats.mostInMatch, goals, inMatch(reportHrefs)),
@@ -393,20 +393,13 @@ function Day({ date, withYear = true }: { date: string; withYear?: boolean }) {
   )
 }
 
-/** The name of a scorer, a link when the player has a page. */
-function Name({ scorer }: { scorer: FeatEntry['scorer'] }) {
-  const name = <PlayerName givenName={scorer.givenName} surname={scorer.surname} />
-
-  return scorer.href === undefined ? name : <Link href={scorer.href}>{name}</Link>
-}
-
 /** The holder of a record of a match: the name, and under it the match and its day. */
 const recordHolder =
   (reportHrefs: ReadonlyMap<string, string>) =>
   ({ id, match, scorer, season }: RecordEntry): RecordHolder => ({
     detail: match === undefined ? undefined : recordMatch(match, reportHrefs),
     key: `${id}-${match?.round ?? season}-${match?.date ?? ''}`,
-    name: <Name scorer={scorer} />,
+    name: <HolderName scorer={scorer} />,
   })
 
 const inMatch =
@@ -414,7 +407,7 @@ const inMatch =
   ({ id, match, scorer }: FeatEntry): RecordHolder => ({
     detail: match === undefined ? undefined : recordMatch(match, reportHrefs),
     key: `${id}-${match?.season}-${match?.date}-${match?.round}`,
-    name: <Name scorer={scorer} />,
+    name: <HolderName scorer={scorer} />,
   })
 
 /** The row of a record of `PlayerFeats`, or none when the data has nothing for it. */

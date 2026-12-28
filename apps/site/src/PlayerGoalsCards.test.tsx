@@ -99,14 +99,16 @@ describe('PlayerRecordsCard', () => {
     ])
   })
 
-  it('links the match when it has a page, and never the player', () => {
+  it('links the name of the holder, and the match when it has a page (#2801)', () => {
     const links = [...html.matchAll(/<a [^>]*href="([^"#][^"]*)"[^>]*>(.*?)<\/a>/g)].map(([, href, words = '']) => [
       text(words),
       href,
     ])
 
     expect(links).toEqual([
+      ['Test Speler', '/spelers/a'],
       ['Proefclub uit 1–3, 1 tegen 3, gewonnen, 15 aug 1993', '/wedstrijden/x'],
+      ['Test Speler', '/spelers/a'],
       ['Naar de records van wedstrijden', '/wedstrijden/records?competitie=eredivisie#uitschieters'],
     ])
   })

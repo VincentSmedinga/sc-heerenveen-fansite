@@ -2,9 +2,9 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import type { ClubTopScorerSeason } from './all-time-players'
+import type { ClubTopScorerSeason, PlayerRecords } from './all-time-players'
 
-import { ClubTopScorersCard, ClubTopScorersTable } from './AllTimePlayersCards'
+import { ClubTopScorersCard, ClubTopScorersTable, PlayerRecordsCard } from './AllTimePlayersCards'
 
 const scorer = (surname: string) => ({
   givenName: 'Pier',
@@ -122,5 +122,25 @@ describe('ClubTopScorersTable', () => {
     expect(rows().slice(0, 3)).toEqual(['2003/04', '1998/99', '2002/03'])
     // The bar stays with its number: 9 goals is the longest one.
     expect(document.querySelector<HTMLElement>('tbody .hf-bar')!.style.getPropertyValue('--hf-bar-share')).toBe('100')
+  })
+})
+
+describe('PlayerRecordsCard', () => {
+  afterEach(cleanup)
+
+  it('makes the name of a holder with a page a link, and only that one (#2801)', () => {
+    const entry = (surname: string, href?: string) => ({
+      id: surname,
+      scorer: { givenName: 'Pier', href, player: surname, surname },
+      season: '2004/05',
+    })
+    const records: PlayerRecords = {
+      fastest: { entries: [entry('Dijk', '/spelers/pier-dijk'), entry('Berg')], value: 1 },
+    }
+
+    render(<PlayerRecordsCard competition="all" matches={[]} records={records} reportHrefs={new Map()} />)
+
+    expect(screen.getByRole('link', { name: /Dijk/ }).getAttribute('href')).toBe('/spelers/pier-dijk')
+    expect(screen.queryByRole('link', { name: /Berg/ })).toBeNull()
   })
 })
