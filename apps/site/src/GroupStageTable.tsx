@@ -2,6 +2,8 @@ import type { PublicGroupStandingsRow } from '@fansite/db/queries'
 
 import { Heading, StandingsTable } from '@fansite/design-system'
 
+import type { MatchData } from './matches'
+
 /**
  * The table of the group stage of a European competition (#1405), under the matches of that
  * competition on the card: a heading with the group and the table with sc Heerenveen marked.
@@ -39,4 +41,22 @@ export function GroupStageTable({
       />
     </>
   )
+}
+
+/**
+ * The pages of the season with the page of each table of a group stage, which is credited under
+ * the whole page and not under its table (#2168).
+ */
+export function withGroupPages({ groupStandings, pages }: MatchData): MatchData['pages'] {
+  const listed = new Set(pages.map((page) => page.title))
+  const groups = new Map(
+    groupStandings
+      .filter((row) => !listed.has(row.sourcePage))
+      .map((row) => [
+        row.sourcePage,
+        { kind: 'matches' as const, language: row.language, readAt: row.readAt, title: row.sourcePage },
+      ]),
+  )
+
+  return [...pages, ...groups.values()]
 }

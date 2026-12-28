@@ -2,7 +2,7 @@ import type { PlayerReportStats } from '@fansite/db/match-reports'
 
 import { describe, expect, it } from 'vitest'
 
-import { cupPlayersWithoutLineUps } from './cup-season-players'
+import { playersWithoutLineUps } from './season-players'
 import { earlierResults } from './test-results'
 
 const cup = earlierResults[2]!
@@ -35,11 +35,12 @@ const carded = (name: string, redCards: number, yellowCards: number) =>
 
 const match = { ...cup, goals: [goal('Jan Jansen', 5), goal('Piet Pieters', 8), goal('Jan Jansen', 9)], goalsFor: 3 }
 
-describe('cupPlayersWithoutLineUps', () => {
+describe('playersWithoutLineUps', () => {
   it('puts the most goals first, gives a scorer his cards and adds a player with a card alone', () => {
-    const { cards, rows } = cupPlayersWithoutLineUps(
+    const { cards, rows } = playersWithoutLineUps(
       [match as never],
       [carded('Piet Pieters', 0, 1), carded('Klaas Klaassen', 1, 0), carded('Niemand', 0, 0)],
+      'cup',
     )
 
     expect(cards).toBe(true)
@@ -50,8 +51,15 @@ describe('cupPlayersWithoutLineUps', () => {
     ])
   })
 
+  it('counts the goals of the competition that is asked for alone', () => {
+    const european = { ...match, competition: 'UEFA Cup' }
+
+    expect(playersWithoutLineUps([european as never], [], 'cup').rows).toEqual([])
+    expect(playersWithoutLineUps([european as never], [], 'europe').rows).toHaveLength(2)
+  })
+
   it('has no columns for cards when nobody has one, and no rows without a scorer or a card', () => {
-    expect(cupPlayersWithoutLineUps([match as never], []).cards).toBe(false)
-    expect(cupPlayersWithoutLineUps([{ ...match, goals: [] } as never], []).rows).toEqual([])
+    expect(playersWithoutLineUps([match as never], [], 'cup').cards).toBe(false)
+    expect(playersWithoutLineUps([{ ...match, goals: [] } as never], [], 'cup').rows).toEqual([])
   })
 })

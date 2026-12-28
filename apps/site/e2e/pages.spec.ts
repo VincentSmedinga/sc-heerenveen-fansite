@@ -175,7 +175,15 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/wedstrijden/beker/onzin', status: 404 },
   { path: '/wedstrijden/europa', status: 200 },
   { path: '/wedstrijden/europa?competitie=onzin', status: 200 },
-  { path: '/wedstrijden/europa/2025-26', status: 404 },
+  // The page of a European season (#2806): a season of the made-up old matches of the UEFA Cup
+  // and one of the Intertoto Cup, the made-up earlier season without Europe, the route behind
+  // the season picker, and the addresses that say "niet gevonden".
+  { path: '/wedstrijden/europa/2004-05', status: 200 },
+  { path: '/wedstrijden/europa/1996-97', status: 200 },
+  { path: `/wedstrijden/europa/${earlierSeasonSlug()}`, status: 200 },
+  { path: '/wedstrijden/europa/kies?seizoen=2004-05', status: 200 },
+  { path: '/wedstrijden/europa/2099-00', status: 404 },
+  { path: '/wedstrijden/europa/onzin', status: 404 },
   { path: '/wedstrijden/beker-en-europa', status: 404 },
   // The old addresses of Cijfers are gone, without a redirect (#1208).
   { path: '/cijfers', status: 404 },

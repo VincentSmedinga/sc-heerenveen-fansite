@@ -54,6 +54,13 @@ export const seasonInvolvementAnchors: readonly string[] = ['assists', 'betrokke
  */
 export const cupSeasonAnchors: readonly string[] = ['uitslagen-knvb-beker', 'speeltijd-per-speler']
 
+/**
+ * The anchors of the page of one European season (`/wedstrijden/europa/2004-05`): the matches
+ * of its tournament, here the UEFA Cup, and the players. Each tournament has the anchor of its
+ * card on Wedstrijden. The smoke test checks them on a season of the made-up old matches.
+ */
+export const europeSeasonAnchors: readonly string[] = ['uitslagen-uefa-cup', 'speeltijd-per-speler']
+
 /** The anchors per page, as the address of the page without the part after the hash. */
 export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   '/bronnen': ['nieuws', 'podcasts', 'forum', 'wedstrijden-en-spelers', 'voorstellen', 'uitgever', 'nieuwsbrief-lc'],

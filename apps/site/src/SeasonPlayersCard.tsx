@@ -5,7 +5,6 @@ import { Card, CardLink, DataTable, Heading, PlayerFiguresTable, Text } from '@f
 
 import { allPlayersCardId } from './all-players-table'
 import { competitionQuery } from './competition'
-import { cupPlayersWithoutLineUps } from './cup-season-players'
 import { DataLine, missingData } from './DataLine'
 import { scorersCoverage } from './matches'
 import {
@@ -17,36 +16,47 @@ import {
   unknownCardsNote,
 } from './report-figures'
 import { allPlayersAddress } from './season-page'
+import { playersWithoutLineUps } from './season-players'
 
 const name = 'Speeltijd per speler'
 
 /** What the line under the table says when no match of the season has a line-up. */
 const noLineUps = 'Van deze wedstrijden hebben we geen opstellingen.'
 
+/** What the card calls each competition it counts. */
+const words = {
+  cup: { inCompetition: 'in de KNVB Beker', limit: 'alleen de beker' },
+  europe: { inCompetition: 'in Europa', limit: 'alleen Europa' },
+}
+
 /**
- * The card "Speeltijd per speler" of the page of a season of the cup (#2805): the table of
- * Speeltijd, counted over the cup matches of the season (`figures`), on a soft card. Without a
- * line-up of any of them, the table has the goals and the cards alone, from `matches`, and no
- * link to all figures. Without a scorer or a card either, the card is a sentence.
+ * The card "Speeltijd per speler" of the page of a season of the cup (#2805) or of Europa
+ * (#2806): the table of Speeltijd, counted over the matches of that competition in the season
+ * (`figures`), on a soft card. Without a line-up of any of them, the table has the goals and
+ * the cards alone, from `matches`, and no link to all figures. Without a scorer or a card
+ * either, the card is a sentence.
  */
-export function CupSeasonPlayersCard({
+export function SeasonPlayersCard({
+  competition,
   figures,
   matches,
   season,
   whole,
 }: {
+  competition: 'cup' | 'europe'
   figures: ReportFigures
-  /** The cup matches of the season, with their goals. */
+  /** The matches of the competition in the season, with their goals. */
   matches: PublicMatch[]
   season: string
   /** The figures of the whole season; a nought of assists is judged on these. */
   whole: ReportFigures
 }) {
   const lineUps = figures.known > 0
-  const without = lineUps ? undefined : cupPlayersWithoutLineUps(matches, figures.players)
-  const coverage = scorersCoverage(matches, 'cup')
-  const caption = `Alle spelers die speelden voor sc Heerenveen in de KNVB Beker van ${season}`
-  const goalCaption = `De spelers van sc Heerenveen in de KNVB Beker van ${season} met een doelpunt of een kaart`
+  const without = lineUps ? undefined : playersWithoutLineUps(matches, figures.players, competition)
+  const coverage = scorersCoverage(matches, competition)
+  const { inCompetition, limit } = words[competition]
+  const caption = `Alle spelers die speelden voor sc Heerenveen ${inCompetition} van ${season}`
+  const goalCaption = `De spelers van sc Heerenveen ${inCompetition} van ${season} met een doelpunt of een kaart`
 
   return (
     <Card aria-labelledby={allPlayersCardId} surface="soft">
@@ -61,9 +71,9 @@ export function CupSeasonPlayersCard({
               rows={figureRows(figures.players, assistsKnownEnough(assistCountsOf(whole)))}
             />
           </DataTable.More>
-          <DataLine limits={['alleen de beker']} missing={[missingData(figures.known, figures.played, 'de spelers')]} />
+          <DataLine limits={[limit]} missing={[missingData(figures.known, figures.played, 'de spelers')]} />
           {cardsPartly(figures) ? <DataLine missing={[unknownCardsNote]} /> : null}
-          <CardLink href={`${allPlayersAddress(season, seasonOf(new Date()))}${competitionQuery('cup')}`}>
+          <CardLink href={`${allPlayersAddress(season, seasonOf(new Date()))}${competitionQuery(competition)}`}>
             Alle cijfers
           </CardLink>
         </>
@@ -79,7 +89,7 @@ export function CupSeasonPlayersCard({
             )}
           </DataTable.More>
           <DataLine
-            limits={['alleen de beker']}
+            limits={[limit]}
             missing={[noLineUps, missingData(coverage.known, coverage.played, 'de doelpuntenmakers')]}
           />
           {without.cards && cardsPartly(figures) ? <DataLine missing={[unknownCardsNote]} /> : null}

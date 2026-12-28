@@ -76,6 +76,7 @@ describe('helpRouteOf', () => {
     ['/spelers/doelpunten', 'static'],
     ['/wedstrijden/2004-05', 'season'],
     ['/wedstrijden/beker/2004-05', 'season'],
+    ['/wedstrijden/europa/2004-05', 'season'],
     ['/spelers/2005-06', 'season'],
     ['/spelers/speeltijd/2004-05/alle-spelers', 'season'],
     ['/wedstrijden/2026-27/2026-11-01-fc-twente', 'match'],

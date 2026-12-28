@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
 
+import { CompetitionSeasonPicker } from '#src/CompetitionSeasonPicker'
 import { competitionTalliesOf } from '#src/competitionTally'
 import { cupEliminatedByOf } from '#src/cup-eliminated-by'
 import { cupEndingsOf } from '#src/cup-endings'
@@ -12,7 +13,6 @@ import { CupEliminatedByCard } from '#src/CupEliminatedByCard'
 import { CupEndingsCard } from '#src/CupEndingsCard'
 import { CupBySeasonCard } from '#src/CupEuropeSeasonCards'
 import { CupRoundsCard } from '#src/CupRoundsCard'
-import { CupSeasonPicker } from '#src/CupSeasonPicker'
 import { sourceOf } from '#src/match-sources'
 import { OpponentsCredit } from '#src/OpponentViews'
 import { getMatchPages } from '#src/report-data'
@@ -55,7 +55,7 @@ export async function CupPage() {
 
   return (
     <ThemePage
-      choices={<CupSeasonPicker seasons={cup.map(({ season }) => season)} />}
+      choices={<CompetitionSeasonPicker path={cupPath} seasons={cup.map(({ season }) => season)} />}
       credit={<OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={sourceOf(matches)} />}
       figures={cupKeyFigures({ competitions: competitionTalliesOf(matches), cupWins: cupFinalsWonOf(matches) }, since)}
       main={{

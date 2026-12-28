@@ -9,8 +9,9 @@ import type { HomeAwayTally } from './matches'
 import type { PlayerGoals } from './player-goals'
 
 import { type CompetitionChoice, leagueWords } from './competition'
-import { cupRunning, type CupSeason, cupStageOf, cupWon } from './cup-europe-seasons'
+import { cupRunning, type CupSeason, cupStageOf, cupWon, type EuropeSeason, europeStageOf } from './cup-europe-seasons'
 import { ourClub } from './match-page'
+import { listOf } from './match-search'
 import { type PointsCount, pointsOfSeason, pointsRule, threePoints } from './points'
 import {
   assistCountsOf,
@@ -33,6 +34,8 @@ const scopeOf = (choice: CompetitionChoice, competitions: Iterable<string>) =>
     league: `in ${leagueWords(competitions)}`,
     playoffs: 'in de play-offs',
   })[choice]
+
+type CompetitionMatch = Pick<PublicMatch, 'goalsAgainst' | 'goalsFor' | 'status'>
 
 type CupSeasonMatch = Pick<
   PublicMatch,
@@ -155,23 +158,15 @@ export function cupSeasonKeyFigures(
   matches: readonly CupSeasonMatch[],
   season: Pick<CupSeason, 'outIn' | 'progress'>,
 ): KeyFigure[] {
-  const played = matches.filter(
-    (match) => match.status === 'played' && match.goalsFor !== null && match.goalsAgainst !== null,
-  )
+  const played = playedWithResult(matches)
 
   if (played.length === 0) {
     return []
   }
 
-  const sum = (pick: (match: CupSeasonMatch) => null | number) =>
-    played.reduce((total, match) => total + (pick(match) ?? 0), 0)
   const matchWords = played.length === 1 ? 'wedstrijd' : 'wedstrijden'
   const stage = cupStageOf(season)
-  const goals: KeyFigure = {
-    figure: `${formatNumber(sum((match) => match.goalsFor))}–${formatNumber(sum((match) => match.goalsAgainst))}`,
-    label: 'doelpunten',
-    note: stage === undefined ? 'voor en tegen' : `voor en tegen in ${formatNumber(played.length)} ${matchWords}`,
-  }
+  const goals = seasonGoalsFigure(played, stage !== undefined)
 
   if (stage === undefined) {
     return [{ figure: formatNumber(played.length), label: matchWords, note: 'in de beker' }, goals]
@@ -217,6 +212,35 @@ export function europeKeyFigures(countries: readonly CountryTally[], since: stri
           },
         ]),
   ]
+}
+
+/**
+ * The two key figures of the page of one European season (#2806), as `cupSeasonKeyFigures`:
+ * how far we got, in the tournament of our last match, and the goals of all European matches.
+ * `season` is what `europeSeasonsOf` says of them. When we don't know the round, the first
+ * figure is the number of matches, in each tournament of the season.
+ */
+export function europeSeasonKeyFigures(
+  matches: readonly CompetitionMatch[],
+  season: Pick<EuropeSeason, 'progress' | 'tournaments'>,
+): KeyFigure[] {
+  const played = playedWithResult(matches)
+
+  if (played.length === 0) {
+    return []
+  }
+
+  const stage = europeStageOf(season)
+  const goals = seasonGoalsFigure(played, stage !== undefined)
+
+  if (stage === undefined) {
+    const label = played.length === 1 ? 'wedstrijd' : 'wedstrijden'
+    const note = `in ${listOf(season.tournaments.map((tournament) => `de ${tournament}`))}`
+
+    return [{ figure: formatNumber(played.length), label, note }, goals]
+  }
+
+  return [{ figure: stage, label: 'zo ver kwamen we', note: `in de ${season.tournaments.at(-1)!}` }, goals]
 }
 
 /**
@@ -367,6 +391,10 @@ function assistFigure(reports: Pick<ReportFigures, 'known' | 'played' | 'players
   }
 }
 
+/** The matches with a result, which the figures of a season count. */
+const playedWithResult = <Match extends CompetitionMatch>(matches: readonly Match[]) =>
+  matches.filter((match) => match.status === 'played' && match.goalsFor !== null && match.goalsAgainst !== null)
+
 /** How a won final was won. */
 function finalNoteOf({ extraTime, penaltiesAgainst, penaltiesFor }: CupSeasonMatch) {
   if (penaltiesFor !== null && penaltiesAgainst !== null) {
@@ -374,6 +402,22 @@ function finalNoteOf({ extraTime, penaltiesAgainst, penaltiesFor }: CupSeasonMat
   }
 
   return extraTime ? 'na verlenging in de finale' : 'in de finale'
+}
+
+/**
+ * The goals for and against of the matches of a season. With `counted` the note says how many
+ * matches they are of; without it the first figure says that.
+ */
+function seasonGoalsFigure(played: readonly CompetitionMatch[], counted: boolean): KeyFigure {
+  const sum = (pick: (match: CompetitionMatch) => null | number) =>
+    played.reduce((total, match) => total + (pick(match) ?? 0), 0)
+  const matchWords = played.length === 1 ? 'wedstrijd' : 'wedstrijden'
+
+  return {
+    figure: `${formatNumber(sum((match) => match.goalsFor))}–${formatNumber(sum((match) => match.goalsAgainst))}`,
+    label: 'doelpunten',
+    note: counted ? `voor en tegen in ${formatNumber(played.length)} ${matchWords}` : 'voor en tegen',
+  }
 }
 
 /** What the goals of `assistFigure` leave out, in the words of `partlyKnownAssists`. */
