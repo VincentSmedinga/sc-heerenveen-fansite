@@ -16,6 +16,7 @@ describe('match-penalty-series.css', () => {
 
   it('keeps the words of a cell whole at every width, so the table scrolls instead', () => {
     expect(css).toMatch(/\.hf-match-penalty-table \{\s*td,\s*th \{\s*overflow-wrap: break-word;/u)
+    expect(css).toMatch(/\.hf-match-penalty-table \{\s*td,\s*th \{[^}]*\* \{\s*overflow-wrap: inherit;/u)
     // `anywhere` would let a column get narrower than its longest word.
     expect(css).not.toContain('anywhere')
   })

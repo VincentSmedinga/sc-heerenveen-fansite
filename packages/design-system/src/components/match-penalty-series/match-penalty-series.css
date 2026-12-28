@@ -88,6 +88,11 @@
     th {
       overflow-wrap: break-word;
       padding-inline: var(--hf-space-xs);
+
+      /* What stands in the cell breaks the same way: PlayerName says `anywhere` itself. */
+      * {
+        overflow-wrap: inherit;
+      }
     }
 
     td > .hf-match-icon {
