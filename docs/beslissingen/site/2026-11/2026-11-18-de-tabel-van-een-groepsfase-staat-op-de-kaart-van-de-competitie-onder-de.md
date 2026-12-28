@@ -9,3 +9,4 @@
   Eén tabel voor alle standen houdt de koppen, de markering van onze club en de uitleg van de afkortingen gelijk.
 - **Alternatieven:** een eigen pagina (te veel voor zes wedstrijden); de wedstrijdpagina (de tabel hoort bij de competitie, niet bij één wedstrijd); een eigen component met alle kolommen (veel breedte voor een kaart die al smal is).
 - **Later:** de tabel heeft geen eigen bronvermelding meer: haar artikel staat in de uitklap van de pagina (24 december 2026, _Elke pagina met gegevens van Wikipedia noemt al haar artikelen_ in `redactie/`).
+- **Later:** de kop maakt alleen de eerste letter van de groepsnaam klein, dus "Tabel van groep D" (28 december 2026, #2806).

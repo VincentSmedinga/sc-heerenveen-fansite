@@ -16,9 +16,8 @@ import { type CupSeason, cupStageOf, type EuropeSeason, type SeasonProgress } fr
 import { DataLine } from './DataLine'
 import { matchPageKey } from './match-pages'
 import { listOf } from './match-search'
-import { bySeasonCard, resultsCardOf } from './matchShortcuts'
-import { competitionSeasonAddress, cupPath, matchesPath } from './season-page'
-import { seasonAddress } from './seasons'
+import { bySeasonCard } from './matchShortcuts'
+import { competitionSeasonAddress, cupPath, europePath } from './season-page'
 import { shortMatchProps } from './short-match-props'
 
 type Cell = DataTableTextRow['cells'][number]
@@ -40,6 +39,8 @@ const unknownDash = (
 
 /** What a dash for how far we got means, under the table. */
 const unknownProgressDash = 'Een streepje: hoe ver we kwamen weten we niet.'
+
+type ResultMatch = Pick<AllMatch, 'penaltiesAgainst' | 'penaltiesFor'>
 
 /**
  * The card "Per seizoen" of the theme page Beker: a row for each season with a cup match, the
@@ -101,12 +102,11 @@ export function CupBySeasonCard({
 /**
  * The card "Per seizoen" of the theme page Europa: a row for each season with a
  * European match, the newest first, with the tournament and how far we got. The season links
- * to the card with its European results on Wedstrijden, of the tournament we played first
- * (#2546). On most phones all three columns fit; where the card is too narrow for them, the
- * tournament waits behind the button Toon meer (#2721). Without a European match there is no
- * card.
+ * to the page of its European season (#2806). On most phones all three columns fit; where the
+ * card is too narrow for them, the tournament waits behind the button Toon meer (#2721).
+ * Without a European match there is no card.
  */
-export function EuropeBySeasonCard({ current, seasons }: { current: string; seasons: readonly EuropeSeason[] }) {
+export function EuropeBySeasonCard({ seasons }: { seasons: readonly EuropeSeason[] }) {
   if (seasons.length === 0) {
     return null
   }
@@ -125,7 +125,7 @@ export function EuropeBySeasonCard({ current, seasons }: { current: string; seas
             const row = {
               cells: [tournaments.join(', '), progressCell(progress)],
               header: season,
-              href: europeanResultsOf(season, current, tournaments[0]!),
+              href: competitionSeasonAddress(europePath, season),
             }
             const older = seasons[index + 1]?.season
 
@@ -145,19 +145,6 @@ export function EuropeBySeasonCard({ current, seasons }: { current: string; seas
     </Card>
   )
 }
-
-/** How far we got, as the cell of the card says it (see `cupStageOf`). */
-function stageProgressOf(season: CupSeason): SeasonProgress {
-  const text = cupStageOf(season)
-
-  return text === undefined ? season.progress : { kind: 'text', text }
-}
-
-/** The address of the card with our results of a European tournament on Wedstrijden. */
-const europeanResultsOf = (season: string, current: string, tournament: EuropeSeason['tournaments'][number]) =>
-  `${seasonAddress(matchesPath, season, current)}#${resultsCardOf(tournament).id}`
-
-type ResultMatch = Pick<AllMatch, 'penaltiesAgainst' | 'penaltiesFor'>
 
 /**
  * The last match of a season: a link to its page when it has one. A screen reader also hears
@@ -216,6 +203,13 @@ function skippedWords(older: string, newer: string) {
   const last = seasonAfter(newer, -1)
 
   return first === last ? `geen Europees voetbal in ${first}` : `geen Europees voetbal van ${first} tot en met ${last}`
+}
+
+/** How far we got, as the cell of the card says it (see `cupStageOf`). */
+function stageProgressOf(season: CupSeason): SeasonProgress {
+  const text = cupStageOf(season)
+
+  return text === undefined ? season.progress : { kind: 'text', text }
 }
 
 const hasShootOut = ({ penaltiesAgainst, penaltiesFor }: ResultMatch) =>

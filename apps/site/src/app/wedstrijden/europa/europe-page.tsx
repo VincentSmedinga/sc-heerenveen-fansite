@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 
-import { seasonOf } from '@fansite/db/season'
-
+import { CompetitionSeasonPicker } from '#src/CompetitionSeasonPicker'
 import { countryTalliesOf } from '#src/countryTally'
 import { CountryTallyCard } from '#src/CountryTallyCard'
 import { europeSeasonsOf } from '#src/cup-europe-seasons'
@@ -21,11 +20,11 @@ export const europeMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata(e
 
 /**
  * Europa, `/wedstrijden/europa`: our European seasons since 1990/91 and the countries of our
- * opponents there (#1938). It is a theme page (see ThemePage) without a choice, so it reads no
- * `?competitie=`, with two columns as wide as each other: Per seizoen on the left and Europa
- * per land on the right. A European match that is still to come gives a season, and no
- * country yet, so then there is no second column. Without a European match there is a sentence
- * in place of the figures and the cards.
+ * opponents there (#1938). It is a theme page (see ThemePage) whose only choice is the season,
+ * so it reads no `?competitie=`, with two columns as wide as each other: Per seizoen on the
+ * left and Europa per land on the right. A European match that is still to come gives a season,
+ * and no country yet, so then there is no second column. Without a European match there is a
+ * sentence in place of the figures and the cards.
  */
 export async function EuropePage() {
   const loaded = await loadAllSeasons(europePath)
@@ -47,11 +46,12 @@ export async function EuropePage() {
 
   return (
     <ThemePage
+      choices={<CompetitionSeasonPicker path={europePath} seasons={europe.map(({ season }) => season)} />}
       columns="equal"
       credit={<OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={sourceOf(matches)} />}
       figures={europeKeyFigures(countries, since)}
       main={{
-        cards: <EuropeBySeasonCard current={seasonOf(new Date())} seasons={europe} />,
+        cards: <EuropeBySeasonCard seasons={europe} />,
         label: 'De seizoenen',
       }}
       side={

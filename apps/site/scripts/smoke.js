@@ -22,6 +22,7 @@ import { lineUpSeasonSlug, seedSeasonLineUps } from '../e2e/season-line-ups.ts'
 import {
   anchorProblems,
   cupSeasonAnchors,
+  europeSeasonAnchors,
   matchPageAnchors,
   playerPageAnchors,
   publishedAnchors,
@@ -1753,7 +1754,9 @@ await withEmptyDatabase((database) =>
     assert.match(europeHtml, /<title>Europa sinds 1990\/91[^<]*<\/title>/)
     assert.match(europeHtml, /<h1 class="hf-heading-1">Europa<\/h1>/)
     assert.ok(barOf(europeHtml).includes('Europa /wedstrijden/europa (current)'))
-    assert.doesNotMatch(europeHtml, /<select|aria-label="Welke wedstrijden"|Op deze pagina/)
+    // The season picker is the only choice.
+    assert.match(europeHtml, /action="\/wedstrijden\/europa\/kies"/)
+    assert.doesNotMatch(europeHtml, /aria-label="Welke wedstrijden"|Op deze pagina/)
     assert.deepEqual(
       [...europeHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
       ['2 per-seizoen', '2 europa-per-land'],
@@ -1761,9 +1764,17 @@ await withEmptyDatabase((database) =>
     assert.match(europeHtml, /<span class="hf-key-figure-label">wedstrijd(?:en)? in Europa<\/span>/)
     assert.match(europeHtml, closedSourcesDisclosure)
     // The page Beker en Europa became Beker and Europa, without a redirect (#1938).
-    for (const old of ['/wedstrijden/beker-en-europa', '/wedstrijden/europa/2025-26']) {
-      assert.equal((await fetch(`${origin}${old}`, { redirect: 'manual' })).status, 404, old)
-    }
+    const old = '/wedstrijden/beker-en-europa'
+    assert.equal((await fetch(`${origin}${old}`, { redirect: 'manual' })).status, 404, old)
+    // The page of a European season (#2806), of the made-up old matches of 2004/05.
+    const europeSeason = `${origin}/wedstrijden/europa/2004-05`
+    const europeSeasonResponse = await fetch(europeSeason)
+    const europeSeasonHtml = await europeSeasonResponse.text()
+    assert.equal(europeSeasonResponse.status, 200)
+    assert.match(europeSeasonHtml, /<title>Europa 2004\/05[^<]*<\/title>/)
+    assert.ok(barOf(europeSeasonHtml).includes('Europa /wedstrijden/europa/2004-05 (current)'))
+    assert.match(europeSeasonHtml, /aria-label="Vorig en volgend seizoen"/)
+    assert.deepEqual(anchorProblems(europeSeason, europeSeasonHtml, europeSeasonAnchors), [])
     // Cijfers is gone, with no redirect (#1817), and so are the addresses of Statistieken, as
     // it was called before.
     for (const old of [

@@ -723,12 +723,12 @@ describe('the page /wedstrijden', () => {
 
       const card = section(await render(), 'uitslagen-europa-league')
 
-      expect(card).toContain('Tabel van groep d')
-      expect(card).toContain('Tabel van groep d in de Europa League van 2026/27')
+      expect(card).toContain('Tabel van groep D')
+      expect(card).toContain('Tabel van groep D in de Europa League van 2026/27')
       expect(card).toMatch(
         /<th scope="row">sc Heerenveen<span class="hf-visually-hidden"> \(onze club\)<\/span><\/th>/u,
       )
-      expect(card.indexOf('Groepsfase')).toBeLessThan(card.indexOf('Tabel van groep d'))
+      expect(card.indexOf('Groepsfase')).toBeLessThan(card.indexOf('Tabel van groep D'))
       // The page of the table is in the one fold of the page, not under the table (#2168).
       expect(card).not.toContain('hf-sources-disclosure')
       const html = await render()
@@ -746,7 +746,7 @@ describe('the page /wedstrijden', () => {
 
       const html = await render()
 
-      expect(html.match(/Tabel van groep d<\/h3>/gu)).toHaveLength(1)
+      expect(html.match(/Tabel van groep D<\/h3>/gu)).toHaveLength(1)
     })
 
     it('leaves the card as it was when there is no table', async () => {

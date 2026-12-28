@@ -75,8 +75,7 @@ const europeSeasons: EuropeSeason[] = [
   { progress: { kind: 'unnamed' }, season: '2000/01', tournaments: ['Champions League'] },
 ]
 
-const europeCard = () =>
-  withoutIcons(renderToStaticMarkup(<EuropeBySeasonCard current="2026/27" seasons={europeSeasons} />))
+const europeCard = () => withoutIcons(renderToStaticMarkup(<EuropeBySeasonCard seasons={europeSeasons} />))
 
 /** The text of each cell of each row of the table, as the eye and a screen reader get it. */
 const rowsOf = (html: string) =>
@@ -242,15 +241,12 @@ describe('the card Per seizoen on Beker', () => {
 })
 
 describe('the card Per seizoen on Europa', () => {
-  it('has the heading Per seizoen of level 2 with its anchor, and a link per season to the results of the tournament we played first', () => {
+  it('has the heading Per seizoen of level 2 with its anchor, and a link per season to its own page', () => {
     const html = europeCard()
 
     expect(html).toMatch(/<h2[^>]* id="per-seizoen"[^>]*>(?:<[^>]+>)*Per seizoen/)
     expect(html).toContain('<p class="hf-meta">Alleen Europa</p>')
-    expect(rowLinksOf(html)).toEqual([
-      '/wedstrijden/2008-09#uitslagen-intertoto-cup',
-      '/wedstrijden/2000-01#uitslagen-champions-league',
-    ])
+    expect(rowLinksOf(html)).toEqual(['/wedstrijden/europa/2008-09', '/wedstrijden/europa/2000-01'])
   })
 
   it('says the tournaments and how far we got, with the footnote for a round without a name', () => {
@@ -266,7 +262,6 @@ describe('the card Per seizoen on Europa', () => {
   it("says under the table what a dash means, for a season of which we don't know how far we got", () => {
     const html = renderToStaticMarkup(
       <EuropeBySeasonCard
-        current="2026/27"
         seasons={[{ progress: { kind: 'unknown' }, season: '2000/01', tournaments: ['Champions League'] }]}
       />,
     )
@@ -295,7 +290,6 @@ describe('the card Per seizoen on Europa', () => {
 
     const one = renderToStaticMarkup(
       <EuropeBySeasonCard
-        current="2026/27"
         seasons={[
           { progress: { kind: 'text', text: 'Groepsfase' }, season: '2010/11', tournaments: ['Europa League'] },
           { progress: { kind: 'text', text: 'Groepsfase' }, season: '2009/10', tournaments: ['Europa League'] },
@@ -310,6 +304,6 @@ describe('the card Per seizoen on Europa', () => {
   })
 
   it('is left out without a European match', () => {
-    expect(renderToStaticMarkup(<EuropeBySeasonCard current="2026/27" seasons={[]} />)).toBe('')
+    expect(renderToStaticMarkup(<EuropeBySeasonCard seasons={[]} />)).toBe('')
   })
 })

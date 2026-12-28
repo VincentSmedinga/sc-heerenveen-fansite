@@ -71,6 +71,13 @@ export const cupWon = 'Gewonnen'
 export const cupStageOf = ({ outIn, progress }: Pick<CupSeason, 'outIn' | 'progress'>) =>
   outIn ?? (progress.kind === 'text' ? progress.text : undefined)
 
+/**
+ * How far we got in a European season, in words, and undefined when we don't know the round, as
+ * with the old matches whose round is only a number.
+ */
+export const europeStageOf = ({ progress }: Pick<EuropeSeason, 'progress'>) =>
+  progress.kind === 'text' && progress.text !== '' ? progress.text : undefined
+
 /** The name of a round of the old matches, `Wedstrijd 6`, which is only a number. */
 const numberedRound = /^Wedstrijd \d+$/u
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { cupSeasonKeyFigures } from './statistics-key-figures'
+import { cupSeasonKeyFigures, europeSeasonKeyFigures } from './statistics-key-figures'
 
 const match = (own: object = {}) => ({
   extraTime: false,
@@ -55,5 +55,33 @@ describe('cupSeasonKeyFigures', () => {
 
   it('has no figures without a played match', () => {
     expect(cupSeasonKeyFigures([match({ status: 'scheduled' })], unknown)).toEqual([])
+  })
+})
+
+describe('europeSeasonKeyFigures', () => {
+  const european = (text: string | undefined, tournaments: ('Intertoto Cup' | 'UEFA Cup')[] = ['UEFA Cup']) => ({
+    progress: text === undefined ? ({ kind: 'unnamed' } as const) : ({ kind: 'text', text } as const),
+    tournaments,
+  })
+  const europeLines = (...args: Parameters<typeof europeSeasonKeyFigures>) =>
+    europeSeasonKeyFigures(...args).map(({ figure, label, note }) => [figure, label, note])
+
+  it('says how far we got in the tournament of the last match', () => {
+    expect(europeLines([match(), match()], european('Groepsfase', ['Intertoto Cup', 'UEFA Cup']))).toEqual([
+      ['Groepsfase', 'zo ver kwamen we', 'in de UEFA Cup'],
+      ['4–2', 'doelpunten', 'voor en tegen in 2 wedstrijden'],
+    ])
+  })
+
+  it('counts the matches of each tournament without the name of a round', () => {
+    expect(europeLines([match(), match()], european(undefined, ['Intertoto Cup', 'UEFA Cup']))).toEqual([
+      ['2', 'wedstrijden', 'in de Intertoto Cup en de UEFA Cup'],
+      ['4–2', 'doelpunten', 'voor en tegen'],
+    ])
+    expect(europeLines([match()], european(''))[0]).toEqual(['1', 'wedstrijd', 'in de UEFA Cup'])
+  })
+
+  it('has no figures without a played match', () => {
+    expect(europeSeasonKeyFigures([match({ status: 'scheduled' })], european('Groepsfase'))).toEqual([])
   })
 })
