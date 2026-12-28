@@ -52,10 +52,17 @@ describe('playersWithoutLineUps', () => {
   })
 
   it('gives each row what its name is sorted on, without the prefix', () => {
-    const dutch = { ...match, goals: [goal('Joost van Aken', 5)] }
+    // A given name of two words stays out of it when we know the family name.
+    const tomasson = {
+      ...goal('Jon Dahl Tomasson', 7),
+      personFamilyName: 'Tomasson',
+      personFamilyNamePrefix: null,
+      personGivenName: 'Jon Dahl',
+    }
+    const dutch = { ...match, goals: [goal('Joost van Aken', 5), tomasson] }
     const { rows } = playersWithoutLineUps([dutch as never], [carded('Klaas de Boer', 0, 1)], 'all')
 
-    expect(rows.map(({ sortName }) => sortName)).toEqual(['Aken', 'Klaas de Boer'])
+    expect(rows.map(({ sortName }) => sortName)).toEqual(['Aken', 'Tomasson', 'Klaas de Boer'])
   })
 
   it('counts the goals of the competition that is asked for alone', () => {

@@ -1486,6 +1486,47 @@ export function partlyKnownScorers(
 }
 
 /**
+ * `topScorersOf` with what puts the name of each in order (see `scorerSortName`), for a table
+ * that sorts on the names.
+ */
+export function sortedScorersOf(
+  matches: ScoredMatch[],
+  choice: CompetitionChoice = 'all',
+): (TopScorer & { sortName: string })[] {
+  const scorers = new Map<string, { row: Omit<TopScorer, 'position'>; sort: string }>()
+  const goals = matches
+    .filter((match) => matchCountsFor(match, choice) && isPlayedWithScore(match))
+    .flatMap((match) => match.goals)
+    .filter((goal) => goal.ours && !goal.ownGoal)
+
+  for (const goal of goals) {
+    const key = keyOf(goal)
+    const before = scorers.get(key)
+
+    // The name stays the one of the first goal: a goal without a person has the name of its
+    // match line, which can differ from goal to goal.
+    scorers.set(key, {
+      row: { ...(before?.row ?? { id: key, ...scorerLine(goal) }), goals: (before?.row.goals ?? 0) + 1 },
+      sort: before?.sort ?? scorerSortName(goal),
+    })
+  }
+
+  const sorted = [...scorers.values()]
+    .sort(
+      (a, b) =>
+        b.row.goals - a.row.goals ||
+        a.sort.localeCompare(b.sort, 'nl') ||
+        (a.row.givenName ?? '').localeCompare(b.row.givenName ?? '', 'nl'),
+    )
+    .map(({ row, sort }) => ({ ...row, sortName: sort }))
+
+  return sorted.map((scorer) => ({
+    ...scorer,
+    position: sorted.findIndex((other) => other.goals === scorer.goals) + 1,
+  }))
+}
+
+/**
  * Three clubs of a table for the card Stand of the homepage and the card of the added-up
  * standings on Historie: sc Heerenveen in the middle, with the club above it and the club below
  * it, so the real positions show. At the top or the bottom of the table sc Heerenveen can't be
@@ -1529,37 +1570,13 @@ export function standingsLag(matches: PublicMatch[], now: Date) {
  * are in order on the family name without its prefix (Joost van Aken stands under the A).
  */
 export function topScorersOf(matches: ScoredMatch[], choice: CompetitionChoice = 'all'): TopScorer[] {
-  const scorers = new Map<string, { row: Omit<TopScorer, 'position'>; sort: string }>()
-  const goals = matches
-    .filter((match) => matchCountsFor(match, choice) && isPlayedWithScore(match))
-    .flatMap((match) => match.goals)
-    .filter((goal) => goal.ours && !goal.ownGoal)
+  return sortedScorersOf(matches, choice).map((sorted) => {
+    const scorer: TopScorer & { sortName?: string } = { ...sorted }
 
-  for (const goal of goals) {
-    const key = keyOf(goal)
-    const before = scorers.get(key)
+    delete scorer.sortName
 
-    // The name stays the one of the first goal: a goal without a person has the name of its
-    // match line, which can differ from goal to goal.
-    scorers.set(key, {
-      row: { ...(before?.row ?? { id: key, ...scorerLine(goal) }), goals: (before?.row.goals ?? 0) + 1 },
-      sort: before?.sort ?? scorerSortName(goal),
-    })
-  }
-
-  const sorted = [...scorers.values()]
-    .sort(
-      (a, b) =>
-        b.row.goals - a.row.goals ||
-        a.sort.localeCompare(b.sort, 'nl') ||
-        (a.row.givenName ?? '').localeCompare(b.row.givenName ?? '', 'nl'),
-    )
-    .map(({ row }) => row)
-
-  return sorted.map((scorer) => ({
-    ...scorer,
-    position: sorted.findIndex((other) => other.goals === scorer.goals) + 1,
-  }))
+    return scorer
+  })
 }
 
 /**

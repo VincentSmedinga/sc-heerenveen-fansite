@@ -4,8 +4,7 @@ import type { PlayerGoalsRow } from '@fansite/design-system'
 
 import type { CompetitionChoice } from './competition'
 
-import { topScorersOf } from './matches'
-import { textSortName } from './player-name'
+import { sortedScorersOf } from './matches'
 import { cardsOf, hrefOf, nameOf, sortNameOf } from './report-figures'
 
 export type SeasonPlayerRow = PlayerGoalsRow & {
@@ -32,7 +31,7 @@ export function playersWithoutLineUps(
       .toSorted((a, b) => sortNameOf(a).localeCompare(sortNameOf(b), 'nl'))
       .map((stats) => [keyOf({ ...nameOf(stats), ...hrefOf(stats) }), stats]),
   )
-  const scorers = topScorersOf(matches, competition).map((scorer): SeasonPlayerRow => {
+  const scorers = sortedScorersOf(matches, competition).map((scorer): SeasonPlayerRow => {
     const key = keyOf(scorer)
     const found = carded.get(key)
 
@@ -43,8 +42,7 @@ export function playersWithoutLineUps(
       goals: scorer.goals,
       href: scorer.href,
       id: scorer.id,
-      sortName:
-        found === undefined ? textSortName(`${scorer.givenName ?? ''} ${scorer.surname}`.trim()) : sortNameOf(found),
+      sortName: scorer.sortName,
       surname: scorer.surname,
       ...(found === undefined ? { red: 0, yellow: 0 } : cardsOf(found)),
     }
