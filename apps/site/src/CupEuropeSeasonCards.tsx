@@ -1,4 +1,13 @@
-import { Card, DataTable, type DataTableTextRow, Heading, Link, ShortMatch, Text } from '@fansite/design-system'
+import {
+  Card,
+  DataTable,
+  type DataTableTextRow,
+  Heading,
+  Link,
+  ShortMatch,
+  shortMatchPlace,
+  Text,
+} from '@fansite/design-system'
 
 import type { CupSeason, EuropeSeason, SeasonProgress } from './cup-europe-seasons'
 import type { MatchPage } from './match-pages'
@@ -153,6 +162,8 @@ const cupResultsOf = ({ last, season }: CupSeason, current: string) =>
 const europeanResultsOf = (season: string, current: string, tournament: EuropeSeason['tournaments'][number]) =>
   `${seasonAddress(matchesPath, season, current)}#${resultsCardOf(tournament).id}`
 
+type ResultMatch = Pick<AllMatch, 'penaltiesAgainst' | 'penaltiesFor'>
+
 /**
  * The last match of a season: a link to its page when it has one. A screen reader also hears
  * which season it is of, because two seasons can end with the same words.
@@ -166,8 +177,8 @@ function lastMatchCell({ last, season }: CupSeason, matchPages: ReadonlyMap<stri
 
   // Without a score there is no `ShortMatch`: the words say it, with the link around them.
   if (last.goalsFor === null || last.goalsAgainst === null) {
-    const { opponent, venue } = { opponent: shortMatchProps(last).opponent, venue: venueOf(last) }
-    const words = `${opponent} ${venue}, uitslag onbekend`
+    const { opponent } = shortMatchProps(last)
+    const words = `${opponent}${shortMatchPlace(last)}, uitslag onbekend`
 
     return href === undefined ? (
       words
@@ -181,11 +192,6 @@ function lastMatchCell({ last, season }: CupSeason, matchPages: ReadonlyMap<stri
 
   return <ShortMatch {...shortMatchProps(last)} href={href} linkContext={`KNVB Beker ${season}`} />
 }
-
-/** Where we played, as `ShortMatch` says it. */
-const venueOf = ({ home, neutral }: AllMatch) => (neutral ? 'neutraal' : home ? 'thuis' : 'uit')
-
-type ResultMatch = Pick<AllMatch, 'penaltiesAgainst' | 'penaltiesFor'>
 
 /**
  * How far we got, as a cell: the quiet dash when we don't know it. A round without a name has

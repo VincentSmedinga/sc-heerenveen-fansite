@@ -22,6 +22,7 @@ const match = (fields: Partial<MatchInSequence>): MatchInSequence => ({
   penaltiesFor: null,
   round: '1',
   season: '2026/27',
+  stadium: null,
   status: 'played',
   ...fields,
 })
@@ -70,6 +71,7 @@ describe('neighbourOf', () => {
       home: false,
       href: '/wedstrijden/2026-27/x',
       neutral: false,
+      stadium: null,
     })
   })
 
@@ -103,6 +105,7 @@ describe('neighbourOf', () => {
       club: 'Testdorp FC',
       home: true,
       neutral: false,
+      stadium: null,
       state: 'zo 1 nov',
       stateDateTime: '2026-11-01',
     })
@@ -139,6 +142,7 @@ describe('neighbourOf', () => {
       club: expect.any(String),
       home: expect.any(Boolean),
       neutral: expect.any(Boolean),
+      stadium: null,
       state: 'Uitslag onbekend',
     })
   })

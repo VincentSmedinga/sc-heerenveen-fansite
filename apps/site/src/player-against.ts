@@ -3,6 +3,7 @@ import type { ShortGoalFacts } from '@fansite/design-system'
 
 import { readMatchReport, reportForRules } from '@fansite/db/match-reports'
 import { matchAppearances, matches, matchGoals } from '@fansite/db/schema'
+import { stadiumOnTheDay } from '@fansite/db/stadiums'
 import { playedMatch, playerMinutes, reportFinished } from '@fansite/shared/match-report'
 import { and, asc, eq, inArray, or, sql } from 'drizzle-orm'
 import { cache } from 'react'
@@ -39,6 +40,8 @@ export type AgainstMatch = ReturnType<typeof shootOutOf> & {
   neutral: boolean
   round: string
   season: string
+  /** The stadium, by its name on the day. */
+  stadium?: null | string
 }
 
 /**
@@ -69,6 +72,7 @@ const matchColumns = {
   penaltiesFor: matches.penaltiesFor,
   round: matches.round,
   season: matches.season,
+  stadium: stadiumOnTheDay,
 }
 
 /**
@@ -183,6 +187,7 @@ export async function readAgainstMatches(personId: number, db: Database = getDat
       ...(minutes === undefined ? {} : { minutes }),
       round: match.round,
       season: match.season,
+      stadium: match.stadium,
       ...shootOutOf(match),
     }
   })

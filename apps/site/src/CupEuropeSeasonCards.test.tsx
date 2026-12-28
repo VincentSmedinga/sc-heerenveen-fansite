@@ -125,7 +125,7 @@ describe('the card Per seizoen on Beker', () => {
     expect(rows[1]).toEqual(['Uitslagen in de beker van 2026/27', 'Nog bezig', 'Nog niet gespeeld'])
   })
 
-  it('puts the home club first for an away match, and says neutraal on neutral ground', () => {
+  it('puts the home club first for an away match, and names the stadium on neutral ground', () => {
     const away = (own: Partial<AllMatch>) => {
       const last = lastMatch('2008/09', { goalsAgainst: 0, goalsFor: 3, home: false, neutral: false, ...own })
       const season = { ...cupSeasons[0]!, last }
@@ -144,8 +144,8 @@ describe('the card Per seizoen on Beker', () => {
     expect(away({ opponent: 'Testdorp FC', ...shootOut })).toBe(
       'Testdorp FC uit 2–2, 2 tegen 2, na verlenging, na strafschoppen 4 tegen 5, gewonnen (4–5\u00a0n.s.), KNVB Beker 2008/09',
     )
-    expect(away({ neutral: true, opponent: 'Testdorp FC' })).toBe(
-      'Testdorp FC neutraalop neutraal terrein 0–3, 0 tegen 3, gewonnen, KNVB Beker 2008/09',
+    expect(away({ neutral: true, opponent: 'Testdorp FC', stadium: 'Teststadion' })).toBe(
+      'Testdorp FC (Teststadion) 0–3, 0 tegen 3, gewonnen, KNVB Beker 2008/09',
     )
   })
 

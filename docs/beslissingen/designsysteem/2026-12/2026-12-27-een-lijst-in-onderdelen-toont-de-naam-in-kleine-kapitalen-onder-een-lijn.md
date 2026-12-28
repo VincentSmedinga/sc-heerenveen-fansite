@@ -13,3 +13,4 @@
   De lijn hoort bij de lijst, niet bij de kaart.
 - **Alternatieven:** een grotere tussenkop, een ingesprongen waarde, een gekleurde band of dikke lijnen; een nieuwe variant naast `stacked` (dan blijven er twee bijna gelijke vormen); een los onderdeel voor records; een middelpunt tussen de wedstrijd en de dag van een houder (het ontwerp zet er alleen ruimte tussen).
 - **Later:** sinds 27 december 2026 staat het cijfer van een record op gewicht 600; zie _Elk cijfer staat op gewicht 600, ook in tabellen en wedstrijdlijsten_ (#2768).
+- **Later:** sinds 28 december 2026 heeft de eerste rij van een lijst onder die naam geen lijn als de naam een kop is; zie _Een lijst onder haar eigen kop of term begint zonder lijn_ (#2799).

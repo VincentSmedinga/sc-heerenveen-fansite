@@ -1,11 +1,16 @@
 /*
  * The thin line between the rows of a list, and the space around it. This is the one place
  * for both: the components keep the look of what is in a row. Every row has a line above it,
- * also the first, so a list shows where it starts, and the last row has no space under it,
- * because the card around the list pads there. The line takes the colour of the lines of a
- * card, and outside a card the default border colour. The one first row without a line is in
- * the tinted block under a top scorer: the block shows where that list starts. The holders of a
- * record have lines between two of them only.
+ * and the last row has no space under it, because the card around the list pads there. The
+ * line takes the colour of the lines of a card, and outside a card the default border colour.
+ *
+ * A list that belongs to what is right above it has no line and no space above its first row
+ * (#2799): right after a heading, a term or the button that opens it, or first in its card.
+ * With text, a figure, a chart or column headers in between, the line stays. A list in two
+ * columns or with items side by side keeps its lines, because only one of its top items would
+ * lose its own. Besides that, the first row under a top scorer has no line, as the tinted block
+ * shows where that list starts, and the holders of a record have lines between two of them
+ * only.
  *
  * There are two sizes. Matches, news items and discussions are roomy: the medium step.
  * A pair of a list in parts has a step between the two above its term, and the medium one
@@ -86,5 +91,43 @@
   .hf-match-pitch-roster-list > li:last-child,
   .hf-list-lines > li:last-child {
     padding-block-end: 0;
+  }
+
+  /*
+   * A list that starts under its heading (with the button of a shareable card in between), its
+   * term or the button that opens it, or at the top of its card: no line and no space above its
+   * first row (#2799).
+   */
+  :is(h1, h2, h3, h4, h5, h6, .hf-card-share) + *,
+  dt + dd > :first-child,
+  summary + .hf-disclosure-content > :first-child,
+  .hf-card > :first-child,
+  /* A ShowAll holds the list, and while it is closed its style stands in front of it. */
+  :is(h1, h2, h3, h4, h5, h6, .hf-card-share) + .hf-show-all > :first-child,
+  :is(h1, h2, h3, h4, h5, h6, .hf-card-share) + .hf-show-all > style:first-child + * {
+    &:is(.hf-prediction-list, .hf-figure-list, .hf-match-timeline-list) > li:first-child,
+    &:is(.hf-on-this-day-list, .hf-round-results-list, .hf-match-pitch-roster-list) > li:first-child,
+    &.hf-list-lines:not(.hf-list-across, .hf-list-columns) > li:first-child,
+    &:not(.hf-list-across, .hf-list-columns) > li:first-child > :is(.hf-match, .hf-news-item),
+    &:not(.hf-list-across, .hf-list-columns) > li:first-child > :is(.hf-discussion-item, .hf-short-line),
+    &:is(.hf-description-list-sections, .hf-description-list-aligned) > div:first-child,
+    &.hf-pick-list > .hf-pick-list-group:first-child,
+    &.hf-prediction-outcomes > .hf-prediction-outcomes-block:first-child {
+      border-block-start-width: 0;
+      padding-block-start: 0;
+    }
+
+    /* A table of series has its line on the tbody of each series, and no space of its own. */
+    &.hf-streak-table tbody:first-of-type {
+      border-block-start-width: 0;
+    }
+  }
+
+  /*
+   * The button that opens a list is a target of its own, so a link in the first row keeps a
+   * step of space from it. The line still goes.
+   */
+  summary + .hf-disclosure-content > :is(ul, ol):first-child {
+    padding-block-start: var(--hf-space-s);
   }
 }

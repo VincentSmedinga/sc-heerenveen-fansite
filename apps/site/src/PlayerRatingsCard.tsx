@@ -3,6 +3,7 @@ import {
   DataTable,
   Heading,
   ShortMatch,
+  shortMatchPlace,
   type ShortMatchProps,
   tableLegend,
   Tag,
@@ -32,8 +33,8 @@ export const playerRatingsCardId = 'cijfers-van-supporters'
 const dash = '–'
 
 /** The match as plain text, the row header behind what `ShortMatch` shows. */
-const labelOf = ({ goalsAgainst, goalsFor, home, neutral, opponent }: ShortMatchProps) =>
-  `${opponent} ${neutral ? 'neutraal' : home ? 'thuis' : 'uit'} ${homeFirst(home, goalsFor, goalsAgainst).join('–')}`
+const labelOf = ({ goalsAgainst, goalsFor, home, neutral, opponent, stadium }: ShortMatchProps) =>
+  `${opponent}${shortMatchPlace({ home, neutral, stadium })} ${homeFirst(home, goalsFor, goalsAgainst).join('–')}`
 
 /**
  * The card "Cijfers van de fans" on the page of a player (issue 1466): the table Per

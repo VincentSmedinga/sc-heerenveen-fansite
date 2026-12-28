@@ -65,6 +65,7 @@ describe('PlayerRecordsCard', () => {
     penaltiesFor: null,
     round,
     season: '1993/94',
+    stadium: null,
   })
   const entry = (id: string, surname: string, where?: ReturnType<typeof match>) => ({
     id,

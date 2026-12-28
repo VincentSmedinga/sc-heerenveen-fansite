@@ -89,6 +89,41 @@
     }
   }
 
+  /*
+   * Text that is larger without the window getting narrower in em, as with the text zoom of
+   * Safari or a root font size of 200%, doesn't reach the media queries above and in body.css.
+   * So a card also asks for its own width in its own text (#2799). Only a card in a cell, a
+   * section or a grid of cards is such a container: its width comes from outside, so it can't
+   * collapse, and not a card without a frame, whose own margins keep collapsing through it. At
+   * ordinary text size every card is wider than 12em, so nothing changes there. A
+   * title in a narrower card breaks a long word with a hyphen, and the title of a card with a
+   * button starts under the button.
+   */
+  :is(.hf-page-cell, .hf-page-section, .hf-page-flow-item, .hf-card-columns-grid, .hf-open-game-cards)
+    > .hf-card:not(.hf-card-transparent) {
+    container: hf-card / inline-size;
+  }
+
+  @container hf-card (width < 12em) {
+    .hf-card > :is(h1, h2, h3, h4, h5, h6) {
+      hyphens: auto;
+
+      @supports (hyphenate-limit-chars: 6 3 3) {
+        hyphenate-limit-chars: 6 3 3;
+      }
+    }
+
+    .hf-card-shareable > :first-child:is(h1, h2, h3, h4, h5, h6) {
+      margin-inline-end: calc(-1 * var(--hf-space-s));
+      padding-block-start: calc(var(--hf-space-xl) + var(--hf-space-xs));
+      padding-inline-end: 0;
+
+      &::before {
+        content: none;
+      }
+    }
+  }
+
   .hf-card-strong {
     background-color: var(--hf-colour-background-surface-strong);
     border-color: var(--hf-colour-border-surface-strong);

@@ -20,6 +20,7 @@ type Sheet = Pick<
   | 'penaltiesAgainst'
   | 'penaltiesFor'
   | 'round'
+  | 'stadium'
 >
 
 /**

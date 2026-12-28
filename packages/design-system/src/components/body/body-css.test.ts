@@ -60,7 +60,7 @@ describe('the one place for hyphens', () => {
     expect(read('heading/heading.css')).not.toContain('hyphens')
   })
 
-  it('has hyphens at every width only where a decision says so: a table, a part of a list and the pitch', () => {
+  it('has hyphens at every width only where a decision says so: a narrow card, a table, a list in parts and the pitch', () => {
     // Each file with `hyphens: auto` of its own, and how many times.
     const own = Object.fromEntries(
       readdirSync(components, { recursive: true })
@@ -72,6 +72,8 @@ describe('the one place for hyphens', () => {
 
     expect(own).toEqual({
       'body/body.css': 1,
+      // The title of a card narrower than 12em: large text that no media query sees (#2799).
+      'card/card.css': 1,
       // One of them is the closed table of "Toon meer" before the script has run.
       'data-table/data-table.css': 4,
       // The name of a part of a list in parts, which is in small capitals (#2760).

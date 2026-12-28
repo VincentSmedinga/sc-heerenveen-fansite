@@ -238,6 +238,7 @@ function multipleGoalsLine({ goals, id, match, scorer }: MultipleGoals, reportHr
             href={reportHrefs.get(matchKey(match.season, match.competition, match.round))}
             neutral={match.neutral}
             opponent={match.opponent}
+            stadium={match.stadium}
             {...shootOutOf(match)}
           />
         </MatchThenDay>

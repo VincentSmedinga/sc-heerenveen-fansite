@@ -181,6 +181,7 @@ export type MultipleGoals = {
     opponent: string
     round: string
     season: string
+    stadium?: null | string
   }
   scorer: ReturnType<typeof scorerLine>
   /** What a list is put in order by for the scorer (see `scorerSortName`). */
@@ -286,6 +287,7 @@ export function multipleGoalsOf(matches: readonly AllTimeMatch[], choice: Compet
           opponent: match.opponent,
           round: match.round,
           season: match.season,
+          stadium: match.stadium,
           ...shootOutOf(match),
         },
         scorer: scorerLine(goal),
@@ -380,6 +382,7 @@ export type RecordEntry = {
     | 'penaltiesFor'
     | 'round'
     | 'season'
+    | 'stadium'
   > & { competition: string; date: string }
   /** The minute, for the fastest goal. */
   minute?: number
@@ -408,6 +411,7 @@ const whereOf = (match: AllTimeMatch): NonNullable<RecordEntry['match']> => ({
   penaltiesFor: match.penaltiesFor,
   round: match.round,
   season: match.season,
+  stadium: match.stadium,
 })
 
 /** The age on a day, in whole years and the days since the last birthday. */

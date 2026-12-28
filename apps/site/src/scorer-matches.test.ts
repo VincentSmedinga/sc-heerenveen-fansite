@@ -37,6 +37,7 @@ const match = (round: string, matchDate: string, goals: Goal[], options: Partial
   penaltiesAgainst: null,
   penaltiesFor: null,
   round,
+  stadium: null,
   status: 'played',
   ...options,
 })
@@ -74,6 +75,7 @@ describe('scorerMatchesOf', () => {
         id: 'Eredivisie|Speelronde 2',
         neutral: false,
         opponent: 'Voorbeeld Boys',
+        stadium: null,
       },
       {
         date: '2026-08-01',
@@ -90,6 +92,7 @@ describe('scorerMatchesOf', () => {
         id: 'Eredivisie|Speelronde 1',
         neutral: false,
         opponent: 'Testclub',
+        stadium: null,
       },
     ])
     expect(result.get('name:Nepper')).toHaveLength(1)
@@ -312,6 +315,7 @@ describe('substituteMatchesOf', () => {
       id: 'Eredivisie|Speelronde 1',
       neutral: false,
       opponent: 'Testclub',
+      stadium: null,
     })
   })
 

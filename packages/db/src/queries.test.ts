@@ -2202,6 +2202,7 @@ describe('the matches and the table of a season', () => {
           'penaltiesFor',
           'round',
           'season',
+          'stadium',
           'status',
         ].sort(),
       )

@@ -363,6 +363,7 @@ export async function listAllMatchGoals(db: Database) {
       penaltiesFor: matches.penaltiesFor,
       round: matches.round,
       season: matches.season,
+      stadium: stadiumOnTheDay,
       status: matches.status,
     })
     .from(matches)
@@ -845,6 +846,7 @@ export async function listMatchSequence(db: Database) {
       penaltiesFor: matches.penaltiesFor,
       round: matches.round,
       season: matches.season,
+      stadium: stadiumOnTheDay,
       status: matches.status,
     })
     .from(matches)

@@ -36,6 +36,7 @@ export type ScorerMatch = Pick<
   | 'penaltiesAgainst'
   | 'penaltiesFor'
   | 'round'
+  | 'stadium'
   | 'status'
 >
 
@@ -127,6 +128,7 @@ export function scorerMatchesOf(
           id: `${match.competition}|${match.round}`,
           neutral: match.neutral,
           opponent: match.opponent,
+          stadium: match.stadium,
           ...shootOutOf(match),
         },
       ])
@@ -234,6 +236,7 @@ function reportMatchesOf<Report extends Pick<AssistMatch, 'competition' | 'round
               id: key,
               neutral: match.neutral,
               opponent: match.opponent,
+              stadium: match.stadium,
               ...shootOutOf(match),
             },
           ]

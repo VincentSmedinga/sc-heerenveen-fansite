@@ -33,3 +33,4 @@
     Chromium breekt zo'n adres op een telefoon met grote tekst met een koppelteken af, zoals "omrop-fryslan".
     Een adres dat de redactie typt, is bijna altijd een link.
 - **Later:** zie _Een rij van een tabel om in te vullen kan op één regel staan_ (19 december 2026): de kolomnamen boven zo'n tabel hebben bij elke breedte hun eigen koppeltekens, omdat de basis niet volstaat boven een smalle kolom.
+- **Later:** sinds 28 december 2026 breekt een kaarttitel ook met een koppelteken als de kaart smaller is dan 12em; zie _Een kaarttitel breekt bij grote tekst met een koppelteken, ook als het venster niet telt als smal_ (#2799).

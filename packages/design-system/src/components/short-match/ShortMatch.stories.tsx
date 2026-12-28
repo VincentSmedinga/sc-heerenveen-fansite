@@ -23,16 +23,17 @@ const meta = preview.meta({
     },
     neutral: {
       description:
-        'Of de wedstrijd op neutraal terrein was, zoals een finale. Er staat dan "neutraal" in plaats van "thuis" of "uit", en een schermlezer hoort "op neutraal terrein". De volgorde van de uitslag blijft die van `home`.',
+        'Of de wedstrijd op neutraal terrein was, zoals een finale. Er staat dan het stadion (`stadium`) tussen haakjes in plaats van "thuis" of "uit", of alleen de club als we het stadion niet kennen. De volgorde van de uitslag blijft die van `home`.',
     },
     opponent: { description: 'De club waartegen sc Heerenveen speelde, als gewone tekst.' },
+    stadium: { description: 'Het stadion, met de naam van die dag. Het staat er alleen bij een neutraal terrein.' },
   },
   component: ShortMatch,
   parameters: {
     docs: {
       description: {
         component: [
-          'Een gespeelde wedstrijd in één korte regel, zoals "Testclub thuis 2–0": voor een plek zonder ruimte voor de hele regel van `Match`, zoals een cel van een tabel. Een wedstrijd op neutraal terrein, zoals een finale, heet "Testclub neutraal 1–0".',
+          'Een gespeelde wedstrijd in één korte regel, zoals "Testclub thuis 2–0": voor een plek zonder ruimte voor de hele regel van `Match`, zoals een cel van een tabel. Bij een wedstrijd op neutraal terrein, zoals een finale, staat het stadion tussen haakjes: "Testclub (Teststadion) 1–0".',
           'De uitslag staat in de volgorde van de clubs, de thuisclub eerst, en heeft de kleur van de uitkomst voor sc Heerenveen. Een schermlezer hoort de uitkomst ook in woorden.',
         ].join('\n'),
       },
@@ -56,21 +57,29 @@ export const Loss = meta.story({
 })
 
 export const NeutralGround = meta.story({
-  args: { goalsAgainst: 1, goalsFor: 2, home: false, neutral: true, opponent: 'Testclub' },
-  name: 'Op neutraal terrein: er staat "neutraal", de volgorde blijft die van de bron',
+  args: { goalsAgainst: 1, goalsFor: 2, home: false, neutral: true, opponent: 'Testclub', stadium: 'Teststadion' },
+  name: 'Op neutraal terrein: het stadion staat tussen haakjes',
   parameters: {
     docs: {
       description: {
         story:
-          'Een schermlezer hoort "op neutraal terrein" in plaats van "neutraal". De uitslag begint met de club die in de bron eerst staat, hier de tegenstander.',
+          'Een schermlezer hoort hetzelfde: de club, het stadion en de uitslag. De uitslag begint met de club die in de bron eerst staat, hier de tegenstander.',
       },
     },
   },
   play: async ({ canvasElement }) => {
     const line = canvasElement.querySelector('.hf-short-match')
 
-    await expect(line?.textContent).toContain('op neutraal terrein')
-    await expect(line?.textContent).not.toMatch(/thuis|\buit\b/u)
+    await expect(line?.textContent).toContain('Testclub (Teststadion)')
+    await expect(line?.textContent).not.toMatch(/thuis|\buit\b|neutraal/u)
+  },
+})
+
+export const NeutralGroundUnknown = meta.story({
+  args: { goalsAgainst: 1, goalsFor: 2, home: false, neutral: true, opponent: 'Testclub' },
+  name: 'Op neutraal terrein zonder bekend stadion: alleen de club',
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('.hf-short-match')?.textContent).not.toMatch(/thuis|\buit\b|\(/u)
   },
 })
 

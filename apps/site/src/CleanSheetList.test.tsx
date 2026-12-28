@@ -58,12 +58,19 @@ describe('the list of De nul gehouden', () => {
     expect(render(sheets)).not.toContain('sc Heerenveen')
   })
 
-  it('calls a match on neutral ground neutraal (#1855)', () => {
+  it('names the stadium of a match on neutral ground (#2799)', () => {
     const html = render([
-      sheet({ competition: 'KNVB Beker', home: true, matchDate: '2026-05-01', neutral: true, opponent: 'Finalist' }),
+      sheet({
+        competition: 'KNVB Beker',
+        home: true,
+        matchDate: '2026-05-01',
+        neutral: true,
+        opponent: 'Finalist',
+        stadium: 'Teststadion',
+      }),
     ])
 
-    expect(itemsOf(html)[0]).toContain('Finalist neutraalop neutraal terrein 2–0')
+    expect(itemsOf(html)[0]).toContain('Finalist (Teststadion) 2–0')
   })
 
   it('make a line a link only when its match has a page, ending in "verslag"', () => {

@@ -59,10 +59,12 @@ export type TopScorersTableMatch = ShortMatchShootOut & {
   href?: string | undefined
   /** What tells the match from the others, such as its id: the key of the line. */
   id: number | string
-  /** Whether the match was played on neutral ground: the line says "neutraal". */
+  /** Whether the match was played on neutral ground: the line says the stadium. */
   neutral?: boolean | undefined
   /** The club sc Heerenveen played, as plain text. */
   opponent: string
+  /** The stadium, by its name on the day. The line only says it on neutral ground. */
+  stadium?: null | string | undefined
 }
 
 export type TopScorersTablePlayer = {
@@ -332,6 +334,7 @@ const ScorerMatches = ({
             href={match.href}
             neutral={match.neutral}
             opponent={match.opponent}
+            stadium={match.stadium}
             {...(match.penaltiesFor === undefined || match.penaltiesAgainst === undefined
               ? {}
               : { penaltiesAgainst: match.penaltiesAgainst, penaltiesFor: match.penaltiesFor })}

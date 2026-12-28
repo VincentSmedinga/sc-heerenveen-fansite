@@ -19,6 +19,7 @@ import {
 } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { nameInFront, shownAppearanceName } from '@fansite/db/shown-name'
+import { stadiumOnTheDay } from '@fansite/db/stadiums'
 import { tookPart } from '@fansite/db/took-part'
 import { cardsCounted, minutesPlayed } from '@fansite/shared/match-report'
 import { and, asc, count, countDistinct, eq, inArray, isNotNull, isNull, ne, not, or, sql } from 'drizzle-orm'
@@ -68,6 +69,8 @@ export type CareerMatch = {
   penaltiesFor?: number
   round: string
   season: string
+  /** The stadium, by its name on the day. */
+  stadium?: null | string
 }
 
 /**
@@ -729,6 +732,7 @@ export async function readPlayerSeasonFacts(
     penaltiesFor: matches.penaltiesFor,
     round: matches.round,
     season: matches.season,
+    stadium: stadiumOnTheDay,
   }
   // The goals belong to him by `person_id`, by `player_id` or by `appearance_id`.
   const hisGoal = or(
@@ -960,6 +964,7 @@ export async function readPlayerSeasonFacts(
     penaltiesFor: null | number
     round: string
     season: string
+    stadium: null | string
   }): CareerMatch => ({
     clubSlug: row.clubSlug,
     competition: row.competition,
@@ -976,6 +981,7 @@ export async function readPlayerSeasonFacts(
       : { penaltiesAgainst: row.penaltiesAgainst, penaltiesFor: row.penaltiesFor }),
     round: row.round,
     season: row.season,
+    stadium: row.stadium,
   })
 
   return {
