@@ -142,6 +142,19 @@ describe('the bar of the page of a player', () => {
     }
   })
 
+  it.each([
+    ['outside the squad', false, 'Wanneer hij scoorde'],
+    ['in the squad', true, 'Wanneer hij scoort'],
+  ])('names the card with the goals per quarter after a player %s, at one anchor', async (_, inSquadNow, title) => {
+    vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'found', page: { ...player, inSquadNow } })
+
+    const markup = await html()
+    const link = /<a [^>]*href="#wanneer-hij-scoort"[^>]*>(.*?)<\/a>/.exec(markup)?.[1]
+
+    expect(link?.replaceAll(/<[^>]*>/g, '')).toBe(title)
+    expect(await idsOnPage()).toContain('wanneer-hij-scoort')
+  })
+
   it('leaves out the link of a card he has no data for, and links only to ids on the page', async () => {
     vi.mocked(loadPlayerSeasons).mockResolvedValue([season({ goals: 0 })])
 

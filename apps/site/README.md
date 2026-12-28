@@ -860,6 +860,7 @@ Assists en Minuten staan er alleen als minstens de helft van de gespeelde wedstr
 Een verslag dat niet te lezen is, laat alleen die twee kaarten weg.
 `/spelers` en zijn seizoenen hebben de balk "Op deze pagina:" met een link naar elke kaart, vanaf vijf kaarten (`app/@shortcuts/spelers`, #2489).
 De pagina van een speler heeft die balk ook (`playerShortcutsOf` in `src/player-shortcuts.ts`, `app/@shortcuts/spelers/[seizoen]`): korte links naar Per seizoen, Mijlpalen, Loopbaan, Basis of bank, Uitslagen, de grafiek per seizoen en Wanneer hij scoort, voor de kaarten die er voor deze speler zijn; met minder dan twee links is er geen balk.
+Wanneer hij scoort heet Wanneer hij scoorde, op de kaart en in de balk, voor een speler die niet in de selectie van het lopende seizoen staat (#2807); het anker is bij beide `wanneer-hij-scoort`.
 De kaart Mijlpalen (`PlayerMilestonesCard`, #2475) staat na Per seizoen.
 Een rij zegt eerst de wedstrijd en dan de datum (`MatchThenDay` in `src/MatchThenDay.tsx`, #2722).
 Droeg een speler in een seizoen twee rugnummers, dan tonen Per seizoen en Loopbaan beide (`ShirtNumber`, #2493).

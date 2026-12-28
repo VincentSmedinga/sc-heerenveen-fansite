@@ -310,7 +310,13 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
                   seasonLink={seasonBars.kind === 'goals' ? subjectLink(playerGoalsPath, 'Doelpunten van') : timeLink}
                 />
               )}
-              {goalQuarters === undefined ? null : <PlayerQuartersCard hasChoice={hasChoice} quarters={goalQuarters} />}
+              {goalQuarters === undefined ? null : (
+                <PlayerQuartersCard
+                  hasChoice={hasChoice}
+                  inSquadNow={page.inSquadNow === true}
+                  quarters={goalQuarters}
+                />
+              )}
             </>
           }
           credit={credit}
@@ -358,7 +364,15 @@ export async function playerShortcuts({ searchParams, slug }: { searchParams: Pr
   const items =
     seasons === undefined
       ? []
-      : playerShortcutsOf(seasons, loaded.page.line, ratings !== undefined, against, how, milestones)
+      : playerShortcutsOf(
+          seasons,
+          loaded.page.line,
+          ratings !== undefined,
+          against,
+          how,
+          milestones,
+          loaded.page.inSquadNow === true,
+        )
 
   return items.length === 0 ? null : <Page.Shortcuts items={items} label="Op deze pagina:" />
 }

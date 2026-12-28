@@ -43,6 +43,13 @@ export const playerChartIds = {
 } as const
 const ids = playerChartIds
 
+/**
+ * The title of the card of the goals per quarter, on the card and in its link: in the past
+ * tense for a player who is not in the squad of the running season (#2807). The id is the same
+ * for both.
+ */
+export const goalQuartersTitle = (inSquadNow: boolean) => (inSquadNow ? 'Wanneer hij scoort' : 'Wanneer hij scoorde')
+
 /** The fewest matches that make the bar of the results: the lower limit of a split bar. */
 const fewestMatchesForBar = 4
 
@@ -142,18 +149,21 @@ export function PlayerHowCard({
 }
 
 /**
- * The card "Wanneer hij scoort": six bars, one per quarter of an hour, and the same numbers in
- * two tables under them, a half each, for everyone who wants the figures and for a screen
- * reader, which doesn't get the bars. On a narrow chart only every second or fourth quarter
- * has its minutes under it, and the tables have them all. A sentence says how many goals
- * have no minute, when there are some.
+ * The card "Wanneer hij scoort", or "scoorde" (see `goalQuartersTitle`): six bars, one per
+ * quarter of an hour, and the same numbers in two tables under them, a half each, for everyone
+ * who wants the figures and for a screen reader, which doesn't get the bars. On a narrow chart
+ * only every second or fourth quarter has its minutes under it, and the tables have them all.
+ * A sentence says how many goals have no minute, when there are some.
  */
 export function PlayerQuartersCard({
   hasChoice = false,
+  inSquadNow = false,
   quarters: goals,
 }: {
   /** Whether the page has a choice of competition, which this card does not follow. */
   hasChoice?: boolean
+  /** Whether he is in the squad of the running season, which decides the tense of the title. */
+  inSquadNow?: boolean
   quarters: GoalQuarters
 }) {
   const max = Math.max(1, ...goals.counts)
@@ -161,7 +171,7 @@ export function PlayerQuartersCard({
   return (
     <Card aria-labelledby={ids.quarters} surface="soft">
       <Heading id={ids.quarters} level={2}>
-        Wanneer hij scoort
+        {goalQuartersTitle(inSquadNow)}
       </Heading>
       <Text appearance="meta">Doelpunten per kwartier.</Text>
       <BarChart

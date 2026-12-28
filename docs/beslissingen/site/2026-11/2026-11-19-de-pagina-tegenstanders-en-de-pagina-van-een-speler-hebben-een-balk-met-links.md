@@ -16,3 +16,4 @@
 - **Alternatieven:** de volledige koptekst van elke kaart (bijvoorbeeld Loopbaan bij sc Heerenveen); elke link altijd tonen.
 - **Later:** sinds 25 december 2026 heet de kaart "Laatste zege", met het anker `laatste-zege` (#2590).
 - **Later:** zie _De kaarten heten Speeltijd per speler en Beslissing_.
+- **Later:** sinds 28 december 2026 heet de link "Wanneer hij scoorde" voor wie niet in de selectie van het lopende seizoen staat; zie _De kop over wanneer een speler scoort volgt de selectie van het lopende seizoen_.
