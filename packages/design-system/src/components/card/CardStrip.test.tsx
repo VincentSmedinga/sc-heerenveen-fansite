@@ -49,12 +49,12 @@ describe('Card.Strip', () => {
   it('has two links next to each other, each named by its own text', () => {
     render(
       <Card.Strip>
-        <CardLink href="/fans/fan-e-tribune">Schrijf een verhaal</CardLink>
-        <CardLink href="/fans/fan-e-tribune#je-verhalen">Je verhalen</CardLink>
+        <CardLink href="/fans/fan-e-tribune">Schrijf een stukje</CardLink>
+        <CardLink href="/fans/fan-e-tribune#je-stukjes">Je stukjes</CardLink>
       </Card.Strip>,
     )
 
-    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['Schrijf een verhaal', 'Je verhalen'])
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['Schrijf een stukje', 'Je stukjes'])
   })
 
   it('has no button, so a step that only goes to a page is a link', () => {

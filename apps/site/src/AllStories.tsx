@@ -50,7 +50,7 @@ export function AllStoriesPage({
       {stories === undefined ? (
         <Page.Cell area="stories">
           <Card as="div">
-            <Text>De verhalen kunnen we nu niet laten zien. Probeer het later nog eens.</Text>
+            <Text>De stukjes kunnen we nu niet laten zien. Probeer het later nog eens.</Text>
           </Card>
         </Page.Cell>
       ) : (
@@ -73,7 +73,7 @@ export function AllStoriesPage({
             )}
           </Page.Cell>
           <Page.Cell area="write">
-            <CardLink href={write}>{stories.length === 0 ? 'Schrijf het eerste' : 'Schrijf zelf een verhaal'}</CardLink>
+            <CardLink href={write}>{stories.length === 0 ? 'Schrijf het eerste' : 'Schrijf zelf een stukje'}</CardLink>
             {stories.length === 0 ? null : <RemoveStoryLine />}
           </Page.Cell>
         </>

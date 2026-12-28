@@ -34,7 +34,7 @@ const stories = [1, 2, 3, 4].map((number) => ({
   id: number,
   screenName: `Testfan ${number}`,
   submittedAt: new Date('2026-12-20T10:00:00Z'),
-  text: `Verhaal ${number}.`,
+  text: `Stukje ${number}.`,
 }))
 
 const params = () => Promise.resolve({ seizoen: '2026-27', wedstrijd: '2026-12-19-fc-twente' })
@@ -51,7 +51,7 @@ describe('the page with all stories at a match', () => {
     const html = await show()
 
     expect(html.match(/<blockquote/g)).toHaveLength(4)
-    expect(html.indexOf('Verhaal 1.')).toBeLessThan(html.indexOf('Verhaal 4.'))
+    expect(html.indexOf('Stukje 1.')).toBeLessThan(html.indexOf('Stukje 4.'))
     expect(html).toContain(dots('Testfan 1 · 20 december 2026'))
     expect(html).toContain('sc Heerenveen – FC Twente 2–1, 19 december 2026')
     expect(html).toContain('href="/wedstrijden/2026-27/2026-12-19-fc-twente"')
@@ -65,7 +65,7 @@ describe('the page with all stories at a match', () => {
 
     expect(html).toContain('hf-page-main-grid')
     expect(html.match(/class="hf-card-columns"/g)).toHaveLength(1)
-    expect(html.indexOf('hf-card-columns-grid')).toBeLessThan(html.indexOf('Verhaal 1.'))
+    expect(html.indexOf('hf-card-columns-grid')).toBeLessThan(html.indexOf('Stukje 1.'))
   })
 
   it('names the home club first in an away match, and no result when there is none', async () => {
@@ -100,7 +100,7 @@ describe('the page with all stories at a match', () => {
     vi.mocked(readStories).mockResolvedValue([])
     const html = await show()
 
-    expect(html).toContain('Nog geen verhalen bij deze wedstrijd.')
+    expect(html).toContain('Nog geen stukjes bij deze wedstrijd.')
     expect(html).toContain('Schrijf het')
     expect(html).toContain('href="/fans/fan-e-tribune/wedstrijden/2026-27/2026-12-19-fc-twente"')
     expect(html).not.toContain('weghalen')
@@ -110,14 +110,14 @@ describe('the page with all stories at a match', () => {
   it('says it when the stories can not be read', async () => {
     vi.mocked(readStories).mockResolvedValue(undefined)
 
-    expect(await show()).toContain('De verhalen kunnen we nu niet laten zien. Probeer het later nog eens.')
+    expect(await show()).toContain('De stukjes kunnen we nu niet laten zien. Probeer het later nog eens.')
   })
 
   it('says the same when the match can not be read', async () => {
     vi.mocked(findStoryMatch).mockRejectedValue(new Error('down'))
     const html = await show()
 
-    expect(html).toContain('De verhalen kunnen we nu niet laten zien.')
+    expect(html).toContain('De stukjes kunnen we nu niet laten zien.')
     expect(html).not.toContain('Terug naar de wedstrijd')
     expect(readStories).not.toHaveBeenCalled()
   })

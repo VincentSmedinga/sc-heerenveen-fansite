@@ -50,7 +50,7 @@ export function describeContents(contents: MatchContents): string {
     ...counted(contents.predictions, 'voorspelling', 'voorspellingen'),
     ...counted(contents.picks, 'keuze in Fjouwer', 'keuzes in Fjouwer'),
     ...counted(contents.grades, 'cijfer', 'cijfers'),
-    ...counted(contents.stories, 'verhaal van een fan', 'verhalen van fans'),
+    ...counted(contents.stories, 'stukje van een fan', 'stukjes van fans'),
     ...counted(contents.quotes, 'citaat van het forum', 'citaten van het forum'),
     ...(contents.report ? ['het verslag'] : []),
   ]

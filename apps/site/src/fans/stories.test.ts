@@ -209,7 +209,7 @@ describe('the stories the public pages show at a match (#2232)', () => {
       status: 'approved',
       submittedAt: now,
       supporterId: account.insertId,
-      text: `Het verhaal van ${name}.`,
+      text: `Het stukje van ${name}.`,
       ...values,
     })
 
@@ -309,7 +309,7 @@ describe('the stories of Fan ’e tribune as a whole (#2275)', () => {
       status: 'approved',
       submittedAt: now,
       supporterId: account.insertId,
-      text: `Het verhaal van ${name}.`,
+      text: `Het stukje van ${name}.`,
       ...values,
     })
 

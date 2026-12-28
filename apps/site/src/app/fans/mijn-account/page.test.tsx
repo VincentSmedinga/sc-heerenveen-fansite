@@ -223,7 +223,7 @@ describe('Mijn account, with the cards of #1454', () => {
     expect(html).toContain('hf-card-strip-red')
     expect(linkText(html, '/fans/mijn-account/opheffen')).toBe('Account opheffen')
     expect(html).toContain(
-      'Je naam, je e-mailadres en je verhalen gaan weg. Wat je speelde, blijft zonder naam in de cijfers.',
+      'Je naam, je e-mailadres en je stukjes gaan weg. Wat je speelde, blijft zonder naam in de cijfers.',
     )
     expect(html).toMatch(
       /href="\/fans\/mijn-account\/opheffen">Account <span class="hf-icon-word">opheffe<span class="hf-icon-tail">n</,
@@ -418,7 +418,7 @@ describe('the stories with the data, and no longer on Mijn account (issues 2230 
       publicPath: '/wedstrijden/2026-27/2026-12-19-testclub',
     },
     submittedAt: new Date('2026-12-20T10:00:00Z'),
-    text: 'Een verzonnen verhaal.',
+    text: 'Een verzonnen stukje.',
   }
 
   it('names a story at a player with "(speler)" behind his name (#2233)', async () => {
@@ -446,24 +446,24 @@ describe('the stories with the data, and no longer on Mijn account (issues 2230 
 
     const html = renderToStaticMarkup(await MyDataPage())
 
-    expect(html).toMatch(/<h2[^>]*>Je verhalen<\/h2>/)
+    expect(html).toMatch(/<h2[^>]*>Je stukjes<\/h2>/)
     expect(html).toContain('Wacht op de redactie')
     expect(html).toContain(`href="${story.path}">sc Heerenveen – Testclub<span`)
     expect(html).toContain(', 19 december 2026 · Eredivisie</span>')
-    expect(html).toMatch(/<blockquote[^>]*>[\s\S]*Een verzonnen verhaal\.[\s\S]*20 december 2026[\s\S]*<\/blockquote>/)
+    expect(html).toMatch(/<blockquote[^>]*>[\s\S]*Een verzonnen stukje\.[\s\S]*20 december 2026[\s\S]*<\/blockquote>/)
   })
 
-  it('has no card "Je verhalen" on Mijn account any more: the stories are on the page Fan ’e tribune', async () => {
+  it('has no card "Je stukjes" on Mijn account any more: the stories are on the page Fan ’e tribune', async () => {
     stories.value = [story]
 
     const html = await render()
 
-    expect(html).not.toContain('Je verhalen</h2>')
-    expect(html).not.toContain('Een verzonnen verhaal.')
+    expect(html).not.toContain('Je stukjes</h2>')
+    expect(html).not.toContain('Een verzonnen stukje.')
   })
 
   it('leaves the card off the page with the data when there is no story', async () => {
-    expect(renderToStaticMarkup(await MyDataPage())).not.toContain('Je verhalen</h2>')
+    expect(renderToStaticMarkup(await MyDataPage())).not.toContain('Je stukjes</h2>')
   })
 
   it('links in the bar to the stories and to each game of all the data, once something was played', async () => {
@@ -482,7 +482,7 @@ describe('the stories with the data, and no longer on Mijn account (issues 2230 
     stories.value = [story]
 
     expect(renderToStaticMarkup(await MyDataPage())).toContain(
-      '<dt class="hf-meta">Verhalen ingestuurd of gewijzigd</dt><dd>1 keer op 20 december 2026</dd>',
+      '<dt class="hf-meta">Stukjes ingestuurd of gewijzigd</dt><dd>1 keer op 20 december 2026</dd>',
     )
   })
 })

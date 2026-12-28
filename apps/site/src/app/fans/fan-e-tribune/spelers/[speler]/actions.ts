@@ -15,7 +15,7 @@ import { readPlayerPage } from '#src/player-page'
 // player with a page. A player renamed since the form was opened goes on under the name of now.
 
 /**
- * Deletes the story of the fan, from the page "Verhaal verwijderen?". A blocked account can do
+ * Deletes the story of the fan, from the page "Stukje verwijderen?". A blocked account can do
  * it too, and it works when the player has no page any more. The page of the story is gone then
  * too, so the fan goes to Mijn account.
  */
@@ -35,7 +35,7 @@ export async function deletePlayerStoryAction(slug: string) {
     await deleteStory(db, supporterId, { personId: story.subject.personId })
   }
 
-  redirect(`${signUpPaths.account}?melding=verhaal-verwijderd`)
+  redirect(`${signUpPaths.account}?melding=stukje-verwijderd`)
 }
 
 /** Sends or changes the story of the fan at the player, see `sendStory`. */

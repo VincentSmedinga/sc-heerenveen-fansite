@@ -230,7 +230,7 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
 
 Productie begint met een eenmalige kopie van de database van acceptatie.
 Daarin staan de wijzigingen van de redactie, de verborgen berichten, de artikelen, de accounts en de oudere koppen.
-De accounts van fans gaan mee, wat in de spellen is ingevuld en de verhalen van Fan 'e tribune niet: Fans begint op productie leeg, en alle spellen beginnen in 2027.
+De accounts van fans gaan mee, wat in de spellen is ingevuld en de stukjes van Fan 'e tribune niet: Fans begint op productie leeg, en alle spellen beginnen in 2027.
 
 **Wanneer:** vlak vóór het samenvoegen van de release-pull request, en zonder andere samenvoegingen ertussen.
 Zo kent de code van productie elke migratie uit de kopie.
@@ -254,7 +254,7 @@ De kopie komt vóór de eerste deploy, in de lege database van stap 1.
    Hij zegt hoeveel tabellen hij terugzette, en weigert een database die niet leeg is.
    De dump heeft geen sessies en inloglinks (zie [`back-ups.md`](back-ups.md)): iedereen logt op productie opnieuw in.
 
-3. Haal de inzendingen uit de spellen en de verhalen van fans weg.
+3. Haal de inzendingen uit de spellen en de stukjes van fans weg.
    Kies in phpMyAdmin de database van **productie** en niet die van acceptatie, en draai in het tabblad _SQL_ dit blok:
 
    ```sql
@@ -280,7 +280,7 @@ De kopie komt vóór de eerste deploy, in de lege database van stap 1.
 
 Draai het blok **op de dag van de lancering nog een keer**, en **daarna nooit meer**.
 Productie is vóór de lancering te bereiken, en wat daar dan is ingevuld, telt niet mee.
-Na de lancering zijn dit de echte inzendingen en verhalen van fans.
+Na de lancering zijn dit de echte inzendingen en stukjes van fans.
 
 ## Controleren
 

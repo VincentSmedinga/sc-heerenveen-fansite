@@ -316,7 +316,7 @@ function factsOf(match: ScheduledMatch['match']): MatchHeaderFact[] {
 
 /** The name of the narrow column for a screen reader: what stands in it. */
 function sideName(details: boolean, stories: boolean) {
-  const rest = stories ? 'stand, vorm, Foarsizzing en verhalen' : 'stand, vorm en Foarsizzing'
+  const rest = stories ? 'stand, vorm, Foarsizzing en stukjes' : 'stand, vorm en Foarsizzing'
 
   return details ? `Gegevens, ${rest}` : `${rest.charAt(0).toUpperCase()}${rest.slice(1)}`
 }

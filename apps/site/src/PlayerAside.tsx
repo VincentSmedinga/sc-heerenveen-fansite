@@ -73,7 +73,7 @@ export function PlayerAside({
   return (
     <Page.Section
       area="side"
-      aria-label={stories ? 'Meer cijfers en verhalen over deze speler' : 'Meer cijfers over deze speler'}
+      aria-label={stories ? 'Meer cijfers en stukjes over deze speler' : 'Meer cijfers over deze speler'}
     >
       {record}
       {charts}

@@ -34,7 +34,7 @@ const story: OwnStory = {
     publicPath: '/spelers/jan-de-vries',
   },
   submittedAt: new Date('2026-12-20T10:00:00Z'),
-  text: 'Een verzonnen verhaal.',
+  text: 'Een verzonnen stukje.',
 }
 
 const show = async (query: Record<string, string> = {}) =>
@@ -64,7 +64,7 @@ describe('the page of a story at a player (#2233)', () => {
   it('shows the name of the player, the field and the way back to him', async () => {
     const html = await show()
 
-    expect(html).toMatch(/<h1[^>]*>Jouw verhaal<\/h1>/)
+    expect(html).toMatch(/<h1[^>]*>Jouw stukje<\/h1>/)
     expect(html).toContain('Jan de Vries')
     expect(html).toMatch(/<a[^>]*href="\/spelers\/jan-de-vries"[^>]*>(<[^>]*>)*Jan de Vries/)
     expect(html).toContain('<textarea')
@@ -75,8 +75,8 @@ describe('the page of a story at a player (#2233)', () => {
 
     const html = await show({ melding: 'bestond' })
 
-    expect(html).toContain('Je had al een verhaal bij deze speler.')
-    expect(html).toContain('Een verzonnen verhaal.')
+    expect(html).toContain('Je had al een stukje bij deze speler.')
+    expect(html).toContain('Een verzonnen stukje.')
     expect(html).not.toContain('<textarea')
   })
 
@@ -86,7 +86,7 @@ describe('the page of a story at a player (#2233)', () => {
 
     const html = await show()
 
-    expect(html).toContain('Een verzonnen verhaal.')
+    expect(html).toContain('Een verzonnen stukje.')
     expect(html).toContain('>Verwijderen</button>')
     expect(html).not.toContain('>Wijzigen</button>')
     expect(html).not.toContain('href="/spelers/jan-de-vries"')

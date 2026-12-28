@@ -13,7 +13,7 @@ export function AboutPersonLine({ subject }: { subject: StorySubject }) {
         <Strong>Over een persoon.</Strong> Let extra op privéleven, gezondheid en beschuldigingen.
       </Text>
       {isAboutPlayerWithoutPage(subject) ? (
-        <Text>Deze speler heeft geen pagina op de site. Het verhaal is daarom niet te zien.</Text>
+        <Text>Deze speler heeft geen pagina op de site. Het stukje is daarom niet te zien.</Text>
       ) : null}
     </>
   ) : null

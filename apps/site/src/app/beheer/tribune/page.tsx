@@ -35,9 +35,9 @@ const viewLabels: Readonly<Record<StoryView, string>> = {
 }
 
 const emptyTexts: Readonly<Record<StoryView, string>> = {
-  'niet-geplaatst': 'Er zijn geen verhalen die niet geplaatst zijn.',
-  'op-de-site': 'Er staan geen verhalen op de site.',
-  wachtend: 'Er wachten geen verhalen.',
+  'niet-geplaatst': 'Er zijn geen stukjes die niet geplaatst zijn.',
+  'op-de-site': 'Er staan geen stukjes op de site.',
+  wachtend: 'Er wachten geen stukjes.',
 }
 
 const noticeId = 'melding'
@@ -54,7 +54,7 @@ const rowSpace = { display: 'grid', gap: 'var(--hf-space-s)' } as const
 export default async function TribunePage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireRole(...editorRoles)
 
-  const { gewijzigd, melding, toon, verhaal } = await searchParams
+  const { gewijzigd, melding, stukje, toon } = await searchParams
   const view = storyViewOf(toon)
   const { db } = getDatabase()
   const [totals, stories] = await Promise.all([countFanStories(db), listFanStories(db, view)])
@@ -65,7 +65,7 @@ export default async function TribunePage({ searchParams }: { searchParams: Prom
   const changed = typeof gewijzigd === 'string' ? parseItemId(Number(gewijzigd)) : undefined
   // The number of the story makes the notice a new one, so it gets the focus again after the
   // next decision.
-  const id = `${noticeId}-${typeof verhaal === 'string' ? verhaal : ''}`
+  const id = `${noticeId}-${typeof stukje === 'string' ? stukje : ''}`
   const options = views.map((value) => ({
     href: tribuneViewPath(value),
     label: `${viewLabels[value]} (${formatNumber(totals[value])})`,

@@ -28,7 +28,7 @@ beforeEach(() => {
   vi.mocked(readStories)
     .mockReset()
     .mockResolvedValue([
-      { id: 1, screenName: 'Testfan', submittedAt: new Date('2026-12-20T10:00:00Z'), text: 'Een verzonnen verhaal.' },
+      { id: 1, screenName: 'Testfan', submittedAt: new Date('2026-12-20T10:00:00Z'), text: 'Een verzonnen stukje.' },
     ])
 })
 
@@ -40,14 +40,14 @@ describe('the page with all stories at a player (#2233)', () => {
     expect(html).toContain('href="/spelers/jan-de-vries"')
     expect(html).toContain('Terug naar de speler')
     expect(html).toContain('Jan de Vries')
-    expect(html).toContain('Een verzonnen verhaal.')
+    expect(html).toContain('Een verzonnen stukje.')
     expect(html).toContain('href="/fans/fan-e-tribune/spelers/jan-de-vries"')
   })
 
   it('says there are none at this player', async () => {
     vi.mocked(readStories).mockResolvedValue([])
 
-    expect(await show()).toContain('Nog geen verhalen bij deze speler.')
+    expect(await show()).toContain('Nog geen stukjes bij deze speler.')
   })
 
   it('is never indexed, and has the name of the player in its title', async () => {

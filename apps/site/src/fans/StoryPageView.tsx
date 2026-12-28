@@ -119,7 +119,7 @@ export async function StoryPageView({
           <>
             {blocked ? null : <StoryState status={story.status} withoutPage={withoutPage} />}
             {mayWrite && story.status === 'rejected' ? (
-              <Text appearance="meta">Pas je verhaal aan, dan gaat het opnieuw naar de redactie.</Text>
+              <Text appearance="meta">Pas je stukje aan, dan gaat het opnieuw naar de redactie.</Text>
             ) : null}
             <Story screenName={supporter.screenName} submittedAt={story.submittedAt} text={story.text} />
             {withoutPage ? <Text>{noPlayerPageText}</Text> : null}
@@ -154,7 +154,7 @@ export async function StoryPageView({
     >
       {back === undefined ? null : <BackLink href={back.href}>{back.label}</BackLink>}
       <Page.Cell area="main">
-        <Heading level={1}>Jouw verhaal</Heading>
+        <Heading level={1}>Jouw stukje</Heading>
         {/* Always in the page, so a screen reader reads a message that changes. */}
         <Notice id={noticeId} tabIndex={-1}>
           {notice === undefined ? null : storyNoticeText(notice, kind)}
@@ -188,17 +188,17 @@ function ConfirmDelete({
     <Card aria-labelledby="verwijderen-kop">
       {intro}
       <Heading id="verwijderen-kop" level={2}>
-        Verhaal verwijderen?
+        Stukje verwijderen?
       </Heading>
       <Story screenName={screenName} submittedAt={story.submittedAt} text={story.text} />
       {isAboutPlayerWithoutPage(story.subject) ? (
         <>
           <Text>{noPlayerPageText}</Text>
-          <Text>Je verhaal gaat meteen weg.</Text>
+          <Text>Je stukje gaat meteen weg.</Text>
         </>
       ) : (
         <Text>
-          {`Je verhaal gaat meteen van de site.${mayWrite ? ' Daarna kun je een nieuw verhaal schrijven.' : ''}`}
+          {`Je stukje gaat meteen van de site.${mayWrite ? ' Daarna kun je een nieuw stukje schrijven.' : ''}`}
         </Text>
       )}
       <Form action={action}>

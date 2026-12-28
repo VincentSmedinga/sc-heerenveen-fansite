@@ -25,7 +25,7 @@ const found = { kind: 'found', page: { personId: 7, slug: 'jan-de-vries' } } as 
 const send = (text: string, slug = 'jan-de-vries') => {
   const data = new FormData()
 
-  data.set('verhaal', text)
+  data.set('stukje', text)
 
   return savePlayerStoryAction(slug, 'create', {}, data)
 }
@@ -70,7 +70,7 @@ describe('deletePlayerStoryAction', () => {
     vi.mocked(findOwnPlayerStory).mockResolvedValue({ subject: { kind: 'player', personId: 7 } } as never)
 
     await expect(deletePlayerStoryAction('jan-de-vries')).rejects.toThrow(
-      'redirect /fans/mijn-account?melding=verhaal-verwijderd',
+      'redirect /fans/mijn-account?melding=stukje-verwijderd',
     )
     expect(deleteStory).toHaveBeenCalledWith({}, 3, { personId: 7 })
   })

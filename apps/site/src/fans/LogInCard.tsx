@@ -16,7 +16,7 @@ export function LogInCard({ children, returnTo }: { children: ReactNode; returnT
     <Card>
       {children}
       <Heading level={2}>Log eerst in</Heading>
-      <Text>Met een account schrijf je een verhaal. Je krijgt een link en een code per mail, zonder wachtwoord.</Text>
+      <Text>Met een account schrijf je een stukje. Je krijgt een link en een code per mail, zonder wachtwoord.</Text>
       <LogInFields logIn={logIn} returnTo={returnTo} summaryLevel={3} />
       <CardLink href={signUpPaths.form}>Account maken</CardLink>
     </Card>

@@ -46,7 +46,7 @@ export const accountMessages = {
   'herinnering-uit': 'De herinnering staat uit.',
   schermnaam: 'Je schermnaam is gewijzigd.',
   // After deleting the story of a match that has no page to come back to (#2230).
-  'verhaal-verwijderd': storyNotices.verwijderd,
+  'stukje-verwijderd': storyNotices.verwijderd,
 } as const
 
 /** The message of a notice on Mijn account, or `undefined` for any other value. */

@@ -2023,7 +2023,7 @@ Daarna gebeurt een van deze dingen:
 Elke stap staat met de tijd in `decided_at`.
 
 Een wedstrijd met inbreng van fans haalt de import nooit zelf weg, ook niet bij de eerste lezing en niet na zeven dagen (#2431).
-Inbreng van fans is een voorspelling, een keuze in Fjouwer, een cijfer (ook uit het archief van de Fansite), een geteld antwoord van voorspellingen uit dat archief of een verhaal.
+Inbreng van fans is een voorspelling, een keuze in Fjouwer, een cijfer (ook uit het archief van de Fansite), een geteld antwoord van voorspellingen uit dat archief of een stukje.
 Een verstuurde herinnering telt niet.
 De wijziging wacht tot een mens besluit, en `mailConflicts` mailt de redacteuren er één keer over.
 Na zeven dagen telt ze niet meer mee voor _Veel wijzigingen tegelijk_, ook in een seizoen dat voorbij is.
@@ -2157,7 +2157,7 @@ Voor de import is zo'n wedstrijd eigen invoer, ook voor `pnpm run import:season`
 - De import schrijft `matches.forum_thread` en `match_quotes` nooit (#2187).
   Een wedstrijd met een link naar de draad of met een citaat blijft staan als hij van de pagina verdwijnt (`readQuoted` in `src/edited-matches.ts`), omdat de citaten met de wedstrijd zouden verdwijnen.
   Heeft hij ook inbreng van fans, dan wacht het weghalen wel op een mens (zie _Hoe betrouwbaar een wijziging is_).
-- De import haalt een wedstrijd met een verhaal van een fan niet weg, net als een wedstrijd met een citaat (#2230).
+- De import haalt een wedstrijd met een stukje van een fan niet weg, net als een wedstrijd met een citaat (#2230).
 - De doelpunten van een wedstrijd met een verslag (een rij in `match_reports`, bezig of klaar) zijn van het verslag, met of zonder markering (#1077).
   Een verslag koppelt elk doelpunt aan de opstelling en aan een assist, en Wikipedia heeft die niet.
   De import schrijft die doelpunten daarom nooit.

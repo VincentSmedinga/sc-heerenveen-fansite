@@ -83,7 +83,7 @@ export default async function MatchStoriesPage({ params }: { params: Promise<Par
       }
       credit={credit}
       line={found === undefined ? undefined : matchLine(found.match)}
-      nothing="Nog geen verhalen bij deze wedstrijd."
+      nothing="Nog geen stukjes bij deze wedstrijd."
       stories={found === undefined ? undefined : await readStories({ matchId: found.match.id })}
       write={storyPath(seizoen, wedstrijd)}
     />
