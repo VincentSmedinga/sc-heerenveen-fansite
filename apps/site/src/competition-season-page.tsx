@@ -5,8 +5,8 @@ import { type KeyFigure, SeasonNeighbours } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
 import type { AllMatch, MatchData } from './matches'
+import type { ReportFigures } from './report-figures'
 
-import { countsFor } from './competition'
 import { CompetitionSeasonPicker } from './CompetitionSeasonPicker'
 import { reasonOf } from './errors'
 import { seasonSourceOf, sourceName, sourceOf } from './match-sources'
@@ -28,11 +28,15 @@ export type CompetitionSeasonConfig<Season extends { season: string }> = {
   /** The cards with the matches of the season, the first match first. */
   cards: (matches: SeasonPageMatch[], links: MatchPageLinks, data: MatchData) => React.ReactNode
   competition: 'cup' | 'europe'
+  /** Whether a match is one of the matches of the page. */
+  counts: (match: SeasonPageMatch) => boolean
   figures: (matches: SeasonPageMatch[], season: Season) => KeyFigure[]
   /** The sentence of a season without a match of the competition. */
   noMatch: (season: string, current: boolean) => string
   /** The address of the page of all seasons. */
   path: CompetitionPath
+  /** The figures of the players of those matches of a season. */
+  playerFigures: (season: string) => Promise<ReportFigures>
   /** The seasons with a match of the competition, the newest first. */
   seasonsOf: (matches: AllMatch[], current: string) => Season[]
   /** The pages of the credit, when they are more than those of the season. */
@@ -143,9 +147,7 @@ export async function CompetitionSeasonPage<Season extends { season: string }>({
     )
   }
 
-  const matches = data.matches
-    .filter((match) => countsFor(match.competition, competition))
-    .toSorted((a, b) => a.matchDate.localeCompare(b.matchDate))
+  const matches = data.matches.filter(config.counts).toSorted((a, b) => a.matchDate.localeCompare(b.matchDate))
   const figures = config.figures(matches, own)
   // Without a played match there is nothing to count of the players either.
   let players
@@ -154,7 +156,7 @@ export async function CompetitionSeasonPage<Season extends { season: string }>({
     players =
       figures.length === 0
         ? undefined
-        : await Promise.all([getSeasonReportFigures(season, competition), getSeasonReportFigures(season, 'all')])
+        : await Promise.all([config.playerFigures(season), getSeasonReportFigures(season, 'all')])
   } catch (error) {
     console.error(`Could not read the figures of the players for ${path}: ${reasonOf(error)}`)
 

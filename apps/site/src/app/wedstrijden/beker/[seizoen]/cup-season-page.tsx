@@ -11,6 +11,7 @@ import { type CupSeason, cupSeasonsOf, cupStageOf } from '#src/cup-europe-season
 import { resultsCardOf } from '#src/matchShortcuts'
 import { MatchLines } from '#src/MatchViews'
 import { cupPath } from '#src/season-page'
+import { getSeasonCupFigures } from '#src/season-report-figures'
 import { cupSeasonKeyFigures } from '#src/statistics-key-figures'
 
 /** The title, description and canonical address of the cup of a season. */
@@ -29,10 +30,13 @@ const cup: CompetitionSeasonConfig<CupSeason> = {
     </Card>
   ),
   competition: 'cup',
+  // The KNVB Beker alone: the choice "Beker" of the switch has the Johan Cruijff Schaal too.
+  counts: (match) => match.competition === 'KNVB Beker',
   figures: cupSeasonKeyFigures,
   noMatch: (season, current) =>
     current ? `Van ${season} hebben we nog geen bekerwedstrijden.` : `In ${season} speelden we niet in de beker.`,
   path: cupPath,
+  playerFigures: getSeasonCupFigures,
   seasonsOf: cupSeasonsOf,
   stageOf: cupStageOf,
   theme: 'Beker',
