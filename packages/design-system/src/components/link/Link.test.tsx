@@ -98,6 +98,18 @@ describe('Link', () => {
     )
   })
 
+  it('puts the arrow up in front of the text, because it leads to the whole', () => {
+    render(
+      <Link href="/beker" icon="arrow-up">
+        Alle seizoenen
+      </Link>,
+    )
+
+    expect(screen.getByRole('link', { name: 'Alle seizoenen' }).innerHTML).toMatch(
+      /^<span class="hf-icon-word"><span class="hf-icon-head"><svg [^>]*class="hf-icon"/,
+    )
+  })
+
   it('is named by its text alone: the icon is hidden from assistive technology', () => {
     render(
       <Link href="https://forum.heerenveen.org" icon="external-link">
@@ -141,6 +153,7 @@ describe('Link', () => {
     expect(linkIcons).toEqual({
       'arrow-left': 'before',
       'arrow-right': 'after',
+      'arrow-up': 'before',
       envelope: 'before',
       'external-link': 'after',
       'person-plus': 'after',

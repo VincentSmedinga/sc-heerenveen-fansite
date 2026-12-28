@@ -104,6 +104,7 @@
 @import url('./components/table-columns.css');
 @import url('./components/match-header/match-header.css');
 @import url('./components/match-neighbours/match-neighbours.css');
+@import url('./components/season-neighbours/season-neighbours.css');
 @import url('./components/match-figures/match-figures.css');
 @import url('./components/match-penalty-series/match-penalty-series.css');
 @import url('./components/match-pitch/match-pitch.css');

@@ -22,3 +22,4 @@
   `Icon` exporteren zodat de site het los kan zetten; dat opent de weg naar een pictogram dat de enige aanwijzing is, terwijl `Link`, `Button` en `SegmentedControl` het pictogram altijd als tweede aanwijzing tekenen.
   Een `filled` als aparte naam (`sun-filled`); dat maakt de lijst langer en laat de twee tekeningen uit elkaar lopen.
 - **Later:** zie _Een link naar ons e-mailadres krijgt een envelop vóór de tekst_; `Link` heeft daarnaast `icon="envelope"`, ook vóór de tekst.
+- **Later:** zie _De pijl omhoog in een link staat vóór de tekst_ in `designsysteem/`; `Link` heeft daarnaast `icon="arrow-up"`.

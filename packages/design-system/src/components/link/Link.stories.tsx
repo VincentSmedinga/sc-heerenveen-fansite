@@ -52,7 +52,7 @@ export const Icons = meta.story({
       description: {
         story: [
           'Een pictogram staat achter de tekst, omdat het vooruit wijst, naar waar de link heen gaat: `arrow-right` voor meer of alles, `external-link` voor elke link die de site verlaat of een nieuw venster opent.',
-          'Er zijn drie uitzonderingen, die vóór de tekst staan: `arrow-left`, omdat hij achteruit wijst, en `envelope` en `plus`, omdat ze zeggen wat de link doet.',
+          'Er zijn vier uitzonderingen, die vóór de tekst staan: `arrow-left`, omdat hij achteruit wijst, `arrow-up`, omdat hij naar het geheel gaat waar de pagina bij hoort, en `envelope` en `plus`, omdat ze zeggen wat de link doet.',
         ].join(' '),
       },
     },
