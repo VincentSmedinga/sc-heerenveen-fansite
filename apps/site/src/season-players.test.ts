@@ -2,7 +2,9 @@ import type { PlayerReportStats } from '@fansite/db/match-reports'
 
 import { describe, expect, it } from 'vitest'
 
-import { playersWithoutLineUps } from './season-players'
+import type { ReportFigures } from './report-figures'
+
+import { partlyLineUpSentences, playersWithoutLineUps, withEveryGoal } from './season-players'
 import { earlierResults } from './test-results'
 
 const cup = earlierResults[2]!
@@ -75,5 +77,46 @@ describe('playersWithoutLineUps', () => {
   it('has no columns for cards when nobody has one, and no rows without a scorer or a card', () => {
     expect(playersWithoutLineUps([match as never], [], 'cup').cards).toBe(false)
     expect(playersWithoutLineUps([{ ...match, goals: [] } as never], [], 'cup').rows).toEqual([])
+  })
+})
+
+describe('withEveryGoal', () => {
+  const scored = (player: string, playerId: number) => ({ ...goal(player, 5), playerId })
+  const report = { goals: 1, matches: 1, name: 'Jan Jansen', personSlug: null, playerId: 7 } as PlayerReportStats
+  const figures = { known: 1, played: 2, players: [report] } as ReportFigures
+  const matches = [
+    { ...match, goals: [scored('Jan Jansen', 7), scored('Jan Jansen', 7)], goalsFor: 2 },
+    { ...match, goals: [scored('Piet Pieters', 8)], goalsFor: 1 },
+    { ...match, goals: [], goalsFor: 2 },
+  ] as never
+
+  it('counts the goals of every match, keeps the goals of the reports and adds a scorer without one', () => {
+    const counted = withEveryGoal(figures, matches, 'all')
+
+    expect([...counted.everyGoal!]).toEqual([
+      [7, 2],
+      [8, 1],
+    ])
+    expect(counted.players.map(({ goals, matches: played, playerId }) => [playerId, goals, played])).toEqual([
+      [7, 1, 1],
+      [8, 0, 0],
+    ])
+    expect(figures.players).toHaveLength(1)
+  })
+
+  it.each([
+    ['every match', 2],
+    ['no match', 0],
+  ])('leaves the figures as they are when %s has a line-up', (_case, known) => {
+    const same = { ...figures, known }
+
+    expect(withEveryGoal(same, matches, 'all')).toBe(same)
+  })
+
+  it('says what counts which matches, and of how many matches we miss the scorers', () => {
+    expect(partlyLineUpSentences(figures, matches, 'all')).toEqual([
+      'Doelpunten en kaarten tellen ook de wedstrijden zonder opstelling. De andere cijfers komen uit 1 van de 2 wedstrijden, die met een opstelling.',
+      'Van 1 van de 3 wedstrijden kennen we de doelpuntenmakers niet.',
+    ])
   })
 })

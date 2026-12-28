@@ -8,3 +8,4 @@
   Elk van die plekken zegt dat we niet van elke wedstrijd de kaarten kennen.
 - **Waarom:** een bezoeker krijgt anders twee verschillende antwoorden.
 - **Alternatieven:** ze alleen op de kaartenpagina van de speler tonen.
+- **Later:** zie _Met opstellingen van een deel van de wedstrijden tellen doelpunten en kaarten elke wedstrijd_ (29 december 2026, #2834): in zo'n keuze tellen ook de kaarten van een verslag zonder precies elf basisspelers, ook naast de losse kaarten.

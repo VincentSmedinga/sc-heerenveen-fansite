@@ -284,6 +284,18 @@ describe('the page of a season of the cup', () => {
     expect(html).not.toContain('minuten')
   })
 
+  it('counts every goal and gives a scorer without a line-up a row when only some matches have one (#2834)', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue(figures({ known: 1, played: 2, players: [] }))
+
+    const html = await render('2025-26')
+
+    expect(textOf(html)).toContain(
+      'Alleen de beker. Doelpunten en kaarten tellen ook de wedstrijden zonder opstelling. De andere cijfers komen uit 1 van de 2 wedstrijden, die met een opstelling.',
+    )
+    expect(textOf(html)).toContain('Jan Jansen')
+    expect(textOf(html)).toContain('niet bekend')
+  })
+
   it('says it in a sentence without line-ups, scorers or cards', async () => {
     vi.mocked(getAllMatches).mockResolvedValue([cup('2025/26', { goals: [] })])
     vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: [cup('2025/26', { goals: [] })] })

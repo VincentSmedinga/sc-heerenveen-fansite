@@ -18,8 +18,8 @@ import {
   assistsKnownEnough,
   cardsPartly,
   goalkeeperRows,
+  listedPlayers,
   type ReportFigures,
-  whoPlayed,
 } from './report-figures'
 
 /**
@@ -452,7 +452,7 @@ const assistGoalsWords = ({ players }: Pick<ReportFigures, 'players'>) =>
  * figure is left: it says that, and the other three would be zeros.
  */
 export function playerPlayingTimeKeyFigures(
-  figures: Pick<ReportFigures, 'known' | 'played' | 'players' | 'unreported'>,
+  figures: Pick<ReportFigures, 'everyGoal' | 'known' | 'played' | 'players' | 'unreported'>,
   choice: CompetitionChoice,
   competitions: Iterable<string>,
 ): KeyFigure[] {
@@ -462,7 +462,8 @@ export function playerPlayingTimeKeyFigures(
 
   const scope = scopeOf(choice, competitions)
   const { players } = figures
-  const played = whoPlayed(players).length
+  // The rows of the tables, so the two always say the same (#2834).
+  const played = listedPlayers(players, figures.everyGoal).length
   const sum = (count: (player: (typeof players)[number]) => number) =>
     players.reduce((total, player) => total + count(player), 0)
   // The clean sheets of the card Doelmannen, so the two always say the same.

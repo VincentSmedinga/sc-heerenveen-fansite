@@ -22,16 +22,19 @@ export type PlayerFiguresRow = {
   href?: string | undefined
   /** What tells the player from the others, such as his id: it is the key of the row. */
   id: number | string
-  /** The minutes he played. */
-  minutes: number
+  /**
+   * The minutes he played. Leave it out, with the line-ups and the substitutions, for a player
+   * of whom we have no line-up: each cell then has a quiet dash, as for the assists.
+   */
+  minutes?: number | undefined
   /** The matches with a red or a yellow-red card. */
   red: number
   /** The times he was in the line-up. */
-  started: number
+  started?: number | undefined
   /** The times he came on. */
-  substituted: number
+  substituted?: number | undefined
   /** The times he went off for another player. A red card is not a substitution. */
-  substitutedOff: number
+  substitutedOff?: number | undefined
   /** The surname of the player, in the stronger weight (see `PlayerName`). */
   surname: string
   /** The matches with a yellow card, also one that turned red later. */

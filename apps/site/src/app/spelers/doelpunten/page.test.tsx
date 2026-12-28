@@ -846,7 +846,7 @@ describe('the cards Records van spelers, Meerdere doelpunten and Strafschopnemer
 
     describe('the card Betrokken bij doelpunten (#2289)', () => {
       it('is there after Assists, white, with the goals, the assists and the bold total, when the season has the assists', async () => {
-        vi.mocked(getSeasonReportFigures).mockResolvedValue(withAssists)
+        vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...withAssists, known: 14 })
 
         const html = await render()
         const card = cardText(html, 'betrokken')
@@ -875,13 +875,23 @@ describe('the cards Records van spelers, Meerdere doelpunten and Strafschopnemer
       it('follows the choice of competition and not the other way round: the season decides', async () => {
         // The whole season has the assists, the league alone has none and no goal.
         vi.mocked(getSeasonReportFigures).mockImplementation((_season, competition) =>
-          Promise.resolve(competition === 'all' ? withAssists : { ...withAssists, players: [] }),
+          Promise.resolve(competition === 'all' ? withAssists : { ...withAssists, known: 14, players: [] }),
         )
 
         const html = await render({ competitie: 'eredivisie' })
 
         expect(getSeasonReportFigures).toHaveBeenCalledWith('2026/27', 'all')
         expect(cardText(html, 'betrokken')).toContain('Er is nog geen doelpunt of assist in de verslagen.')
+      })
+
+      it('counts the goals of every match when only some matches have a line-up (#2834)', async () => {
+        vi.mocked(getSeasonReportFigures).mockResolvedValue(withAssists)
+
+        const card = cardText(await render(), 'betrokken')
+
+        // Proefman scored 2 goals in a match without a line-up.
+        expect(card).toContain('Proefman 2 0 2')
+        expect(card).toContain('Van 2 van de 14 wedstrijden kennen we de assists niet.')
       })
 
       it('is not there for a league choice when the whole season has too few assists', async () => {

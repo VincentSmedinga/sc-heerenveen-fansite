@@ -227,7 +227,8 @@ describe('the page /spelers/speeltijd', () => {
 
   it('has the four key figures of the reports of the choice, and says how many of the played matches have one', async () => {
     expect(figuresOf(await render())).toEqual([
-      '4 spelers gespeeld, in alle competities',
+      // With the three who scored in a match without a line-up (#2834).
+      '7 spelers gespeeld, in alle competities',
       '4 keer de nul gehouden, in alle competities',
       '7 kaarten: 5 geel, 2 rood, in alle competities',
       '12 van 14 wedstrijden met een opstelling, in alle competities',
@@ -262,7 +263,10 @@ describe('the page /spelers/speeltijd', () => {
   it('says on every card of a season that is partly covered from how many matches it comes', async () => {
     const html = await render()
 
-    for (const id of ['speeltijd-per-speler', 'minuten', 'kaarten', 'doelmannen', 'negentig-minuten']) {
+    expect(cardText(html, 'speeltijd-per-speler')).toContain(
+      'De andere cijfers komen uit 12 van de 14 wedstrijden, die met een opstelling.',
+    )
+    for (const id of ['minuten', 'kaarten', 'doelmannen', 'negentig-minuten']) {
       expect(cardText(html, id)).toContain('Van 2 van de 14 wedstrijden kennen we')
     }
     expect(cardText(html, 'kaarten')).toContain('Van 2 van de 14 wedstrijden kennen we de kaarten niet.')

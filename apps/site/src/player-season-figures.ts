@@ -5,6 +5,7 @@ import {
   assistsKnownEnough,
   byName,
   cardsOf,
+  goalsOf,
   hasGoalInvolvement,
   hrefOf,
   minutesPerGoalOf,
@@ -83,7 +84,8 @@ const unknown: SeasonFigure = { status: 'unknown' }
  * it is there only when `hasGoalInvolvement(season)`. Minuten per doelpunt follows the choice
  * as the column of Doelpuntenmakers does (`reportsCoverSeason`), from 3 goals on
  * (`minutesPerGoalOf`). Rows are the most minutes
- * first, then by name, as the table has them now.
+ * first, then by name, as the table has them now. With `everyGoal` in `choice` (#2834) the
+ * goals are those of every match, and Totaal is the goals and the assists of the row.
  */
 export function seasonFigureTable(
   choice: ReportFigures,
@@ -114,8 +116,13 @@ export function seasonFigureTable(
       const figures: Record<SeasonFigureColumn, SeasonFigure> = {
         assists: stats.assists === 0 && !assistsKnown ? unknown : value(stats.assists),
         cleanSheets: stats.personLine === 'doelman' ? value(stats.cleanSheets) : { status: 'no-keeper' },
-        goalInvolvement: involvement && whole !== undefined ? value(whole.goals + whole.assists) : unknown,
-        goals: value(stats.goals),
+        goalInvolvement:
+          involvement && choice.everyGoal !== undefined
+            ? value(goalsOf(stats, choice.everyGoal) + stats.assists)
+            : involvement && whole !== undefined
+              ? value(whole.goals + whole.assists)
+              : unknown,
+        goals: value(goalsOf(stats, choice.everyGoal)),
         matches: value(stats.matches),
         minutes: value(stats.minutes),
         minutesPerGoal: covered ? minutesPerGoal(stats) : unknown,
@@ -132,11 +139,14 @@ export function seasonFigureTable(
         yellowCards: value(yellow),
       }
 
-      // A player with only cards of matches without a report: the other figures are unknown.
-      const cardsOnly = stats.matches === 0 && choice.unreported?.carded.has(stats.playerId) === true
+      // Without a match with a line-up we know his cards, and with `everyGoal` his goals,
+      // alone.
+      const lineless =
+        stats.matches === 0 &&
+        (choice.everyGoal !== undefined || choice.unreported?.carded.has(stats.playerId) === true)
 
       return {
-        figures: cardsOnly ? onlyCards(figures) : figures,
+        figures: lineless ? onlyKnown(figures, choice.everyGoal !== undefined) : figures,
         id: stats.playerId,
         name: stats.name,
         sortName: sortNameOf(stats),
@@ -148,12 +158,18 @@ export function seasonFigureTable(
   return { columns, rows }
 }
 
-/** The figures with every one but the cards unknown; a player who is no keeper stays one. */
-const onlyCards = (figures: SeasonFigureRow['figures']) =>
+/**
+ * The figures with every one but the cards, and the goals when `goals` says we count those,
+ * unknown; a player who is no keeper stays one.
+ */
+const onlyKnown = (figures: SeasonFigureRow['figures'], goals: boolean) =>
   Object.fromEntries(
     seasonFigureColumns.map((column) => [
       column,
-      column === 'yellowCards' || column === 'redCards' || figures[column].status === 'no-keeper'
+      column === 'yellowCards' ||
+      column === 'redCards' ||
+      (goals && column === 'goals') ||
+      figures[column].status === 'no-keeper'
         ? figures[column]
         : unknown,
     ]),

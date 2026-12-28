@@ -52,6 +52,13 @@ export type GoalkeeperRow = {
 
 /** The figures of the players of a season and a competition choice, and what they rest on. */
 export type ReportFigures = {
+  /**
+   * The goals of each player in every played match of the choice, by `playerId`. It is set only
+   * when the choice has a line-up of some of its matches and not of all of them (#2834, see
+   * `withEveryGoal`): the tables then count these, and `goals` of a player stays what the
+   * reports say.
+   */
+  everyGoal?: ReadonlyMap<number, number>
   /** Whether any of the `known` reports comes from TheStatsAPI, which the credit then says. */
   fromStatsApi?: boolean
   /**
@@ -307,26 +314,55 @@ export const withPlayingTimeShares = (rows: readonly TopScorersTableRow[], maxMi
  */
 export const whoPlayed = (players: readonly PlayerReportStats[]) => players.filter((stats) => stats.matches > 0)
 
+/** The goals of a player as a table shows them: of every match when we count those. */
+export const goalsOf = (stats: PlayerReportStats, everyGoal: ReportFigures['everyGoal']) =>
+  everyGoal === undefined ? stats.goals : (everyGoal.get(stats.playerId) ?? 0)
+
 /**
- * The rows of the table of all the players: everybody who played (`whoPlayed`), the most
- * minutes first and then by name. `assistsKnown` says whether a nought of assists is one.
+ * The players a table of the figures of a squad has a row for: who played (`whoPlayed`), and,
+ * when the goals of every match count (`everyGoal`, #2834), also who has a goal or a card and
+ * no match with a line-up.
  */
-export function figureRows(players: readonly PlayerReportStats[], assistsKnown: boolean): PlayerFiguresRow[] {
-  return whoPlayed(players)
+export const listedPlayers = (players: readonly PlayerReportStats[], everyGoal?: ReportFigures['everyGoal']) =>
+  everyGoal === undefined
+    ? whoPlayed(players)
+    : players.filter(
+        (stats) => stats.matches > 0 || goalsOf(stats, everyGoal) > 0 || stats.redCards + stats.yellowCards > 0,
+      )
+
+/**
+ * The rows of the table of all the players (`listedPlayers`), the most minutes first and then
+ * by name. `assistsKnown` says whether a nought of assists is one. A player without a match
+ * with a line-up has his goals and cards alone.
+ */
+export function figureRows(
+  players: readonly PlayerReportStats[],
+  assistsKnown: boolean,
+  everyGoal?: ReportFigures['everyGoal'],
+): PlayerFiguresRow[] {
+  return listedPlayers(players, everyGoal)
     .toSorted((a, b) => b.minutes - a.minutes || byName(a, b))
-    .map((stats) => ({
-      // A nought we may be wrong about is unknown (#2609).
-      assists: stats.assists === 0 && !assistsKnown ? undefined : stats.assists,
-      goals: stats.goals,
-      id: stats.playerId,
-      minutes: stats.minutes,
-      started: stats.starts,
-      substituted: stats.substitutions,
-      substitutedOff: stats.substitutedOff,
-      ...cardsOf(stats),
-      ...nameOf(stats),
-      ...hrefOf(stats),
-    }))
+    .map((stats) => {
+      const own = {
+        goals: goalsOf(stats, everyGoal),
+        id: stats.playerId,
+        ...cardsOf(stats),
+        ...nameOf(stats),
+        ...hrefOf(stats),
+      }
+
+      return stats.matches === 0
+        ? own
+        : {
+            ...own,
+            // A nought we may be wrong about is unknown (#2609).
+            assists: stats.assists === 0 && !assistsKnown ? undefined : stats.assists,
+            minutes: stats.minutes,
+            started: stats.starts,
+            substituted: stats.substitutions,
+            substitutedOff: stats.substitutedOff,
+          }
+    })
 }
 
 /**

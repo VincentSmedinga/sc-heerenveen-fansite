@@ -51,7 +51,7 @@ import { seasonFigureTable } from '#src/player-season-figures'
 import { playersWithoutMatches } from '#src/players-without-matches'
 import { loadSeasonRoster } from '#src/players-without-matches-data'
 import { PlayersWithoutMatches } from '#src/PlayersWithoutMatches'
-import { cardsPartly, unknownCardsNote } from '#src/report-figures'
+import { cardsPartly, listedPlayers, unknownCardsNote } from '#src/report-figures'
 import { noAssistListSentence } from '#src/ReportFiguresCards'
 import {
   allPlayersAddress,
@@ -62,7 +62,7 @@ import {
   playerPlayingTimePath,
   type SearchParams,
 } from '#src/season-page'
-import { playersWithoutLineUps, type SeasonPlayerRow } from '#src/season-players'
+import { partlyLineUpSentences, playersWithoutLineUps, type SeasonPlayerRow, withEveryGoal } from '#src/season-players'
 import { getSeasonReportFigures, seasonHasReports } from '#src/season-report-figures'
 import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
@@ -112,7 +112,9 @@ export async function allPlayersMetadata(season: string): Promise<Metadata> {
  * Under the link back to the card that leads here (see `cardOfSort`) stand the heading, the
  * choices of season (without all seasons) and competition, and one card with the table of
  * #2306, the fifteen figures of #2308 of everybody who played, and under it who did not play
- * (#2606). The table starts on the minutes, the most first, or on the column of `?sorteer=`
+ * (#2606). With line-ups of only some matches the goals and cards count every match, and who
+ * has none but a goal or a card has a row of dashes (#2834, see `withEveryGoal`). The table
+ * starts on the minutes, the most first, or on the column of `?sorteer=`
  * (see `startingOrder`), which a link from a card gives. A choice without any line-up has the
  * goals and the cards of whoever has one instead (#2824, see `GoalsAndCards`). A season without
  * reports and without those, one without a played match, a season that we have no matches of
@@ -250,19 +252,31 @@ export async function AllPlayersPage({
     )
   }
 
-  // Everybody who played, and who got a card in a match without a report (#2730).
-  const listed = figures.players.filter(
-    (player) => player.matches > 0 || figures.unreported?.carded.has(player.playerId) === true,
+  const counted = withEveryGoal(figures, data.matches, competition)
+  // Everybody with a row, and who got a card in a match without a report (#2730).
+  const rowed = new Set(listedPlayers(counted.players, counted.everyGoal))
+  const listed = counted.players.filter(
+    (player) => rowed.has(player) || counted.unreported?.carded.has(player.playerId) === true,
   )
-  const table = seasonFigureTable({ ...figures, players: listed }, whole)
+  const table = seasonFigureTable({ ...counted, players: listed }, whole)
   const count = table.rows.length
   const partly = cardsPartly(figures)
-  const sentences = [
-    // Without any report the sentence of the cards says it all.
-    figures.known === 0 && partly ? undefined : basedOnSentence(figures),
-    ...missingSentences(table.columns),
-    partly ? unknownCardsNote : undefined,
-  ].filter((sentence) => sentence !== undefined)
+  const sentences = (
+    counted.everyGoal === undefined
+      ? [
+          // Without any report the sentence of the cards says it all.
+          figures.known === 0 && partly ? undefined : basedOnSentence(figures),
+          ...missingSentences(table.columns),
+          partly ? unknownCardsNote : undefined,
+        ]
+      : [
+          ...partlyLineUpSentences(figures, data.matches, competition),
+          table.columns.minutesPerGoal.available
+            ? 'Minuten per doelpunt telt alleen de wedstrijden met een opstelling.'
+            : undefined,
+          ...missingSentences(table.columns),
+        ]
+  ).filter((sentence) => sentence !== undefined)
   const competitions = data.matches.map((match) => match.competition)
   const imageSeason = season === now ? undefined : season
   const roster = await loadSeasonRoster(allPlayersPath, season, competition)
@@ -273,7 +287,7 @@ export async function AllPlayersPage({
           competition,
           competitions,
           current: imageSeason === undefined,
-          figures,
+          figures: counted,
           roster,
           season: whole,
         })

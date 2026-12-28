@@ -4,7 +4,7 @@ import type { listSeasonRoster } from '@fansite/db/queries'
 import { type CompetitionChoice, competitionWords } from './competition'
 import { playerHref } from './player-address'
 import { compareByName, nameOrderOf, type NameParts } from './player-name'
-import { nameOf, type ReportFigures } from './report-figures'
+import { listedPlayers, nameOf, type ReportFigures } from './report-figures'
 import { shownPlayers, type SquadSources } from './season-squad'
 
 // Who did not play, for the sentence under the tables with the figures of a whole squad
@@ -38,11 +38,11 @@ const keysOf = ({ id, personSlug }: { id: number; personSlug: null | string }) =
 /**
  * The players of the season without a match in the competitions of the choice: the squad as the
  * card Selectie counts it (none when we don't know the squad) and everybody else in a report
- * that counts, in any competition. Somebody of whom we know a match or a goal in the choice is
- * left out, also a goal in a match without a line-up. `figures` are those of the choice and
- * `season` those of the whole season. It is undefined when nobody is left, and without a
- * line-up in the choice. With a line-up of every played match the sentence says they played no
- * match, otherwise that we don't know their matches.
+ * that counts, in any competition. Somebody of whom we know a match, a goal or a card in the
+ * choice is left out, also a goal in a match without a line-up. `figures` are those of the
+ * choice and `season` those of the whole season. It is undefined when nobody is left, and
+ * without a line-up in the choice. With a line-up of every played match the sentence says they
+ * played no match, otherwise that we don't know their matches.
  */
 export function playersWithoutMatches({
   competition,
@@ -58,7 +58,7 @@ export function playersWithoutMatches({
   competitions: readonly string[]
   /** Whether the season is the running one: then they have no match yet. */
   current: boolean
-  figures: Pick<ReportFigures, 'known' | 'played' | 'players' | 'unreported'>
+  figures: Pick<ReportFigures, 'everyGoal' | 'known' | 'played' | 'players' | 'unreported'>
   /** Only the goalkeepers, for the card Doelmannen. */
   keepersOnly?: boolean
   roster: SeasonRoster
@@ -83,11 +83,13 @@ export function playersWithoutMatches({
   const slugOf = new Map(roster.players.map((player) => [player.id, player.personSlug]))
   const seen = new Set([
     // A player with a card of a match without a report did play.
-    ...figures.players
-      .filter((player) => player.matches > 0 || figures.unreported?.carded.has(player.playerId) === true)
-      .flatMap((player) =>
-        keysOf({ id: player.playerId, personSlug: player.personSlug ?? slugOf.get(player.playerId) ?? null }),
-      ),
+    // So did one with a goal or a card in a match without a line-up (#2834).
+    ...[
+      ...listedPlayers(figures.players, figures.everyGoal),
+      ...figures.players.filter((player) => figures.unreported?.carded.has(player.playerId) === true),
+    ].flatMap((player) =>
+      keysOf({ id: player.playerId, personSlug: player.personSlug ?? slugOf.get(player.playerId) ?? null }),
+    ),
     ...roster.players.filter((player) => player.scored).flatMap(keysOf),
   ])
   const keepers = new Set(candidates.filter((player) => player.keeper).flatMap(keysOf))

@@ -15,7 +15,7 @@ import {
   unknownCardsNote,
 } from './report-figures'
 import { allPlayersAddress } from './season-page'
-import { playersWithoutLineUps } from './season-players'
+import { partlyLineUpSentences, playersWithoutLineUps, withEveryGoal } from './season-players'
 
 const name = 'Spelers'
 
@@ -34,9 +34,10 @@ const words = {
 /**
  * The card "Spelers" of the page of a season of the cup (#2805) or of Europa
  * (#2806): the table of Speeltijd, counted over the matches of that competition in the season
- * (`figures`), on a soft card. Without a line-up of any of them, the table has the goals and
- * the cards alone, from `matches`, and no link to all figures. Without a scorer or a card
- * either, the card is a sentence.
+ * (`figures`), on a soft card. With line-ups of only some of them, the goals and cards count
+ * all of them (#2834, see `withEveryGoal`). Without a line-up of any of them, the table has the
+ * goals and the cards alone, from `matches`, and no link to all figures. Without a scorer or a
+ * card either, the card is a sentence.
  */
 export function SeasonPlayersCard({
   competition,
@@ -56,6 +57,7 @@ export function SeasonPlayersCard({
   const lineUps = figures.known > 0
   const without = lineUps ? undefined : playersWithoutLineUps(matches, figures.players, competition)
   const coverage = scorersCoverage(matches, competition)
+  const counted = withEveryGoal(figures, matches, competition)
   const shield = matches.some((match) => match.competition === 'Johan Cruijff Schaal')
   const { inCompetition, limit } = shield
     ? { inCompetition: `in ${competitionWords('cup', [])}`, limit: `alleen ${competitionWords('cup', [])}` }
@@ -73,11 +75,17 @@ export function SeasonPlayersCard({
           <DataTable.More about={`kolommen van ${name}`}>
             <PlayerFiguresTable
               caption={caption}
-              rows={figureRows(figures.players, assistsKnownEnough(assistCountsOf(whole)))}
+              rows={figureRows(counted.players, assistsKnownEnough(assistCountsOf(whole)), counted.everyGoal)}
             />
           </DataTable.More>
-          <DataLine limits={[limit]} missing={[missingData(figures.known, figures.played, 'de spelers')]} />
-          {cardsPartly(figures) ? <DataLine missing={[unknownCardsNote]} /> : null}
+          {counted.everyGoal === undefined ? (
+            <>
+              <DataLine limits={[limit]} missing={[missingData(figures.known, figures.played, 'de spelers')]} />
+              {cardsPartly(figures) ? <DataLine missing={[unknownCardsNote]} /> : null}
+            </>
+          ) : (
+            <DataLine limits={[limit]} missing={partlyLineUpSentences(figures, matches, competition)} />
+          )}
           <CardLink href={`${allPlayersAddress(season, seasonOf(new Date()))}${competitionQuery(competition)}`}>
             Alle cijfers
           </CardLink>
