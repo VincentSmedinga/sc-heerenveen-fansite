@@ -17,6 +17,7 @@ const meta = preview.meta({
           'De pagina geeft het bijschrift en de rijen mee, in de volgorde waarin ze staan: het component sorteert niet.',
           'De eerste kolom nummert de rijen in die volgorde, met 1 voor de bovenste speler.',
           'Weten we de assists van een speler niet, laat `assists` dan weg: de cel toont het rustige streepje.',
+          'Hebben we van een seizoen geen opstellingen, geef dan `lineUps={false}`: de tabel heeft dan alleen de doelpunten en de kaarten, en met `cards={false}` alleen de doelpunten.',
           'Hij is gebouwd uit `DataTable`-kolommen uit `tableColumns` en `PlayerName`, in een `Card` onder een kop van niveau 2.',
         ].join('\n'),
       },
@@ -128,5 +129,48 @@ export const UnknownAssists = meta.story({
         />
       </DataTable.More>
     </Card>
+  ),
+})
+
+const goalRows = rows.map(({ givenName, goals, id, red, surname, yellow }) => ({
+  givenName,
+  goals,
+  id,
+  red,
+  surname,
+  yellow,
+}))
+
+const withoutLineUps = 'Alle spelers die speelden voor sc Heerenveen in de beker in het seizoen 2008/09'
+
+export const WithoutLineUps = meta.story({
+  name: 'Zonder opstellingen',
+  render: () => (
+    <div style={{ maxInlineSize: '40rem' }}>
+      <Card aria-labelledby="zonder-opstellingen-kop" surface="soft">
+        <Heading id="zonder-opstellingen-kop" level={2}>
+          Speeltijd per speler
+        </Heading>
+        <DataTable.More>
+          <PlayerFiguresTable caption={withoutLineUps} lineUps={false} rows={goalRows} />
+        </DataTable.More>
+      </Card>
+    </div>
+  ),
+})
+
+export const WithoutCards = meta.story({
+  name: 'Zonder opstellingen en zonder kaarten',
+  render: () => (
+    <div style={{ maxInlineSize: '40rem' }}>
+      <Card aria-labelledby="zonder-kaarten-kop" surface="soft">
+        <Heading id="zonder-kaarten-kop" level={2}>
+          Speeltijd per speler
+        </Heading>
+        <DataTable.More>
+          <PlayerFiguresTable caption={withoutLineUps} cards={false} lineUps={false} rows={goalRows} />
+        </DataTable.More>
+      </Card>
+    </div>
   ),
 })

@@ -1,0 +1,86 @@
+/*
+ * The links to the season before and after, with all seasons between them: under each other in
+ * a narrow place and side by side in a wide one.
+ */
+
+@layer hf.components {
+  /* The card is the container, and the list is what asks how wide it is. */
+  .hf-season-neighbours {
+    container: hf-season-neighbours / inline-size;
+  }
+
+  /* The gap keeps the links far enough apart for a finger (WCAG 2.5.8). */
+  .hf-season-neighbours-list {
+    display: grid;
+    gap: var(--hf-space-m) var(--hf-space-l);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    @container hf-season-neighbours (min-width: 30rem) {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+  }
+
+  .hf-season-neighbours-item {
+    min-inline-size: 0;
+  }
+
+  /*
+   * Each link keeps its own column, so "Alle seizoenen" stays in the middle and "Volgend" at
+   * the right, also when a side is not there. They share the row, in the order of the source.
+   */
+  .hf-season-neighbours-item[data-side='previous'] {
+    @container hf-season-neighbours (min-width: 30rem) {
+      grid-column: 1;
+      grid-row: 1;
+    }
+  }
+
+  .hf-season-neighbours-item[data-side='all'] {
+    @container hf-season-neighbours (min-width: 30rem) {
+      grid-column: 2;
+      grid-row: 1;
+      text-align: center;
+    }
+  }
+
+  .hf-season-neighbours-item[data-side='next'] {
+    @container hf-season-neighbours (min-width: 30rem) {
+      grid-column: 3;
+      grid-row: 1;
+      text-align: end;
+    }
+  }
+}
+
+/*
+ * Firefox does not lay paper out again after a container query: it gets the links side by side
+ * from the start on paper of 40 rem or more (see match-header.css).
+ */
+@layer hf.print {
+  @media print and (width >= 40rem) {
+    @supports (-moz-appearance: none) {
+      .hf-season-neighbours-list {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      }
+
+      .hf-season-neighbours-item[data-side='previous'] {
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      .hf-season-neighbours-item[data-side='all'] {
+        grid-column: 2;
+        grid-row: 1;
+        text-align: center;
+      }
+
+      .hf-season-neighbours-item[data-side='next'] {
+        grid-column: 3;
+        grid-row: 1;
+        text-align: end;
+      }
+    }
+  }
+}

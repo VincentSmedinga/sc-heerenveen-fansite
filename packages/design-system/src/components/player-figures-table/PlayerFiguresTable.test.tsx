@@ -152,3 +152,29 @@ it('shows a dash that reads as niet bekend for assists that are not known (#2609
 
   expect(screen.getByText('niet bekend').closest('td')?.className).toContain('hf-player-figures-missing')
 })
+
+describe('PlayerFiguresTable without line-ups (#2804)', () => {
+  const goalRows = [{ goals: 3, id: 1, red: 0, surname: 'Proefman', yellow: 1 }]
+  const heads = () => screen.getAllByRole('columnheader').map((head) => head.textContent)
+  const legend = (container: HTMLElement) => container.querySelector('.hf-bar-legend')?.textContent
+
+  it('has only the place, the player, the goals and the cards, with the goals as the key figure', () => {
+    const { container } = render(<PlayerFiguresTable caption="Alle spelers" lineUps={false} rows={goalRows} />)
+
+    expect(heads()).toEqual(['#plaats', 'Speler', 'doelpunten', 'geel', 'rood'])
+    expect([...container.querySelectorAll('tbody td.hf-key')].map((cell) => cell.textContent)).toEqual(['3'])
+    expect(legend(container)).not.toMatch(/minuten|basis|gewisseld|ingevallen|assists/u)
+    expect(legend(container)).toContain('geel')
+    expect(legend(container)).toContain('Twee keer geel')
+  })
+
+  it('leaves the cards out of the table and the legend when they are not known', () => {
+    const { container } = render(
+      <PlayerFiguresTable caption="Alle spelers" cards={false} lineUps={false} rows={goalRows} />,
+    )
+
+    expect(heads()).toEqual(['#plaats', 'Speler', 'doelpunten'])
+    expect(legend(container)).not.toMatch(/kaart|geel/u)
+    expect(container.querySelector('.hf-more-column')).toBeNull()
+  })
+})

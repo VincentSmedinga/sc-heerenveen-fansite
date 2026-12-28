@@ -38,18 +38,55 @@ export type PlayerFiguresRow = {
   yellow: number
 }
 
-export type PlayerFiguresTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
-  /**
-   * The text of the table's caption, which names the table and says which season and which
-   * competitions it counts, such as `Alle spelers die speelden voor sc Heerenveen in het
-   * seizoen 2026/27`. Only a screen reader gets it: the caption is not shown.
-   */
-  caption: string
-  /** A table of the figures of the players has no children: everything comes from the props. */
-  children?: never
-  /** The players, in the order they are shown: the page orders them, and the numbers follow. */
-  rows: PlayerFiguresRow[]
-}
+export type PlayerFiguresTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> &
+  PlayerFiguresContent & {
+    /**
+     * The text of the table's caption, which names the table and says which season and which
+     * competitions it counts, such as `Alle spelers die speelden voor sc Heerenveen in het
+     * seizoen 2026/27`. Only a screen reader gets it: the caption is not shown.
+     */
+    caption: string
+    /**
+     * A table of the figures of the players has no children: everything comes from the props.
+     *
+     */
+    children?: never
+  }
+
+/**
+ * A player of a season we have no line-ups of: his name and his goals, and the cards where we
+ * know them.
+ */
+export type PlayerGoalsRow = Partial<Pick<PlayerFiguresRow, 'red' | 'yellow'>> &
+  Pick<PlayerFiguresRow, 'givenName' | 'goals' | 'href' | 'id' | 'surname'>
+
+/**
+ * With line-ups, which is the usual table, or without them: then there are no minutes,
+ * line-ups, substitutions or assists, and without `cards` no cards either.
+ */
+type PlayerFiguresContent =
+  | {
+      /** Whether the cards are known, for the whole table. */
+      cards?: true
+      /** `false` when we have no line-ups: the table then has the goals and the cards. */
+      lineUps: false
+      rows: (Pick<PlayerFiguresRow, 'red' | 'yellow'> & PlayerGoalsRow)[]
+    }
+  | {
+      cards: false
+      lineUps: false
+      rows: PlayerGoalsRow[]
+    }
+  | {
+      cards?: never
+      /** Leave it out, unless we have no line-ups. */
+      lineUps?: true
+      /**
+       * The players, in the order they are shown: the page orders them, and the numbers follow.
+       *
+       */
+      rows: PlayerFiguresRow[]
+    }
 
 /** The columns of the figures, in the order they are shown. */
 const columns = [
@@ -75,67 +112,83 @@ const columns = [
  * minutes come first and are bold, because the page orders the list by them: they are the key
  * figure of the table. Under the table stand the icons with their words, and that two yellow
  * cards in one match count as one yellow and one red card.
+ * Without line-ups (`lineUps={false}`) the table has only the goals, the key figure then, and
+ * the cards; `cards={false}` leaves those out too, with the sentence about them.
  * The table has no bars: it is for looking a player up. Put it in `DataTable.More`: where it
  * has little room, the line-ups, the substitutions and the cards then wait behind the button.
  * The sentence about the two yellow cards stands on a line of its own under the legend.
  * player-figures.css gives the look.
  */
-export const PlayerFiguresTable = ({ caption, className, rows, ...props }: PlayerFiguresTableProps) => (
-  <div {...props} className={classNames('hf-player-figures hf-bar-place', className)}>
-    <TableScroll className="hf-table-block" label={caption}>
-      <table className="hf-bar-table">
-        <caption className="hf-visually-hidden">{caption}</caption>
-        <thead>
-          <tr>
-            <th className="hf-numeric" scope="col">
-              <abbr title="Plaats">
-                <span aria-hidden="true">#</span>
-                <span className="hf-visually-hidden">plaats</span>
-              </abbr>
-            </th>
-            <th scope="col">Speler</th>
-            {columns.map(({ column, id }) => (
-              <th className={classNames('hf-numeric', 'more' in column && 'hf-more-column')} key={id} scope="col">
-                <TableColumnHead icon={column.icon} name={column.name} />
+export const PlayerFiguresTable = ({
+  caption,
+  cards = true,
+  className,
+  lineUps = true,
+  rows,
+  ...props
+}: PlayerFiguresTableProps) => {
+  const shown = columns.filter(({ id }) => (id === 'yellow' || id === 'red' ? cards : lineUps || id === 'goals'))
+  const key = lineUps ? 'minutes' : 'goals'
+  // A row without line-ups has no other fields, and the columns that are shown never ask them.
+  const players: (Partial<PlayerFiguresRow> & PlayerGoalsRow)[] = rows
+
+  return (
+    <div {...props} className={classNames('hf-player-figures hf-bar-place', className)}>
+      <TableScroll className="hf-table-block" label={caption}>
+        <table className="hf-bar-table">
+          <caption className="hf-visually-hidden">{caption}</caption>
+          <thead>
+            <tr>
+              <th className="hf-numeric" scope="col">
+                <abbr title="Plaats">
+                  <span aria-hidden="true">#</span>
+                  <span className="hf-visually-hidden">plaats</span>
+                </abbr>
               </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, index) => (
-            <tr key={row.id}>
-              <PlaceCell position={index + 1} />
-              <th scope="row">
-                <PlayerName givenName={row.givenName} href={row.href} surname={row.surname} />
-              </th>
-              {columns.map(({ column, id }) => (
-                <td
-                  className={classNames(
-                    'hf-numeric',
-                    id === 'minutes' && 'hf-key',
-                    'more' in column && 'hf-more-column',
-                    row[id] === undefined && 'hf-player-figures-missing',
-                  )}
-                  key={id}
-                >
-                  {row[id] === undefined ? (
-                    <>
-                      <span aria-hidden="true">–</span>
-                      <span className="hf-visually-hidden">niet bekend</span>
-                    </>
-                  ) : (
-                    formatNumber(row[id])
-                  )}
-                </td>
+              <th scope="col">Speler</th>
+              {shown.map(({ column, id }) => (
+                <th className={classNames('hf-numeric', 'more' in column && 'hf-more-column')} key={id} scope="col">
+                  <TableColumnHead icon={column.icon} name={column.name} />
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </TableScroll>
-    <p className="hf-meta hf-bar-legend">
-      {tableLegend(columns.map(({ column }) => column))}
-      Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart.
-    </p>
-  </div>
-)
+          </thead>
+          <tbody>
+            {players.map((row, index) => (
+              <tr key={row.id}>
+                <PlaceCell position={index + 1} />
+                <th scope="row">
+                  <PlayerName givenName={row.givenName} href={row.href} surname={row.surname} />
+                </th>
+                {shown.map(({ column, id }) => (
+                  <td
+                    className={classNames(
+                      'hf-numeric',
+                      id === key && 'hf-key',
+                      'more' in column && 'hf-more-column',
+                      row[id] === undefined && 'hf-player-figures-missing',
+                    )}
+                    key={id}
+                  >
+                    {row[id] === undefined ? (
+                      <>
+                        <span aria-hidden="true">–</span>
+                        <span className="hf-visually-hidden">niet bekend</span>
+                      </>
+                    ) : (
+                      formatNumber(row[id])
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableScroll>
+      <p className="hf-meta hf-bar-legend">
+        {tableLegend(shown.map(({ column }) => column))}
+        {cards ? 'Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart.' : null}
+      </p>
+    </div>
+  )
+}

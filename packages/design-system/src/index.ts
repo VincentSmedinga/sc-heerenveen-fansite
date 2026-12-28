@@ -254,7 +254,11 @@ export type { PickListGroup, PickListOption, PickListProps } from './components/
 export { PlaceCell, sharedPlaces } from './components/place-cell/PlaceCell'
 export type { PlaceCellProps } from './components/place-cell/PlaceCell'
 export { PlayerFiguresTable } from './components/player-figures-table/PlayerFiguresTable'
-export type { PlayerFiguresRow, PlayerFiguresTableProps } from './components/player-figures-table/PlayerFiguresTable'
+export type {
+  PlayerFiguresRow,
+  PlayerFiguresTableProps,
+  PlayerGoalsRow,
+} from './components/player-figures-table/PlayerFiguresTable'
 export { PlayerList } from './components/player-list/PlayerList'
 export type { PlayerListItem, PlayerListProps } from './components/player-list/PlayerList'
 export { countryName } from './components/player-name/flags'
@@ -314,6 +318,8 @@ export { Rule } from './components/rule/Rule'
 export type { RuleProps } from './components/rule/Rule'
 export { scoreFields, ScoreGrid } from './components/score-grid/ScoreGrid'
 export type { ScoreField, ScoreGridProps, ScoreGridValues } from './components/score-grid/ScoreGrid'
+export { SeasonNeighbours } from './components/season-neighbours/SeasonNeighbours'
+export type { SeasonNeighbour, SeasonNeighboursProps } from './components/season-neighbours/SeasonNeighbours'
 export { choosesByKey, SeasonPicker } from './components/season-picker/SeasonPicker'
 export type { SeasonPickerOption, SeasonPickerProps } from './components/season-picker/SeasonPicker'
 export { SegmentedControl } from './components/segmented-control/SegmentedControl'
