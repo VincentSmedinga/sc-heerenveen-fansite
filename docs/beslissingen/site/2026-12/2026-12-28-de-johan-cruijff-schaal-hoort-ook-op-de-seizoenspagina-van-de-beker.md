@@ -14,4 +14,5 @@
   - **De regel onder de tabel en het bijschrift** noemen de Schaal alleen in een seizoen waarin we om haar speelden.
   - **Het eerste kerngetal zonder bekende ronde** telt de wedstrijden in de KNVB Beker.
     De regel bij de doelpunten noemt dan het aantal wedstrijden, als dat anders is.
-  - **Het anker van de nieuwe kaart** staat apart in `anchors.ts`: de verzonnen gegevens van de rooktest hebben geen wedstrijd om de Schaal.
+  - **Het anker van de nieuwe kaart** staat apart in `anchors.ts`: de verzonnen gegevens van de rooktest hebben alleen in 2004/05 een wedstrijd om de Schaal.
+    Dat seizoen heeft geen wedstrijd in de KNVB Beker, dus zijn pagina heeft er geen kaart voor.

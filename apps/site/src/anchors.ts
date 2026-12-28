@@ -56,8 +56,9 @@ export const cupSeasonAnchors: readonly string[] = ['uitslagen-knvb-beker', 'spe
 
 /**
  * The anchor the page of a season of the cup has beside `cupSeasonAnchors` when we played for
- * the Johan Cruijff Schaal that season, in 2009/10 (#2813). The made-up data has no such match,
- * so the test of the page checks it.
+ * the Johan Cruijff Schaal that season, in 2009/10 (#2813). The made-up data has such a match
+ * only in 2004/05, a season without a match in the KNVB Beker, so its page has no card for it
+ * and the test of the page checks the anchor.
  */
 export const cupShieldAnchor = 'uitslagen-johan-cruijff-schaal'
 
