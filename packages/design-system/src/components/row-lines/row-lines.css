@@ -9,7 +9,8 @@
  * With text, a figure, a chart or column headers in between, the line stays. A list in two
  * columns or with items side by side keeps its lines, because only one of its top items would
  * lose its own. Besides that, the first row under a top scorer has no line, as the tinted block
- * shows where that list starts, and the holders of a record have lines between two of them only.
+ * shows where that list starts, and the holders of a record have lines between two of them
+ * only.
  *
  * There are two sizes. Matches, news items and discussions are roomy: the medium step.
  * A pair of a list in parts has a step between the two above its term, and the medium one
