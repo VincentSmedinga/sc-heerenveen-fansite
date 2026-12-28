@@ -32,15 +32,15 @@ const written = (rules: Rule[]) =>
   rules.map(({ conditions, declaration, selector }) => [...conditions, selector, declaration].join(' | '))
 
 describe('the wide forms of a match on paper in Firefox', () => {
-  it.each([['match-neighbours/match-neighbours.css', '@container hf-match-neighbours (min-width: 30rem)']])(
-    'are the rules of the query in %s',
-    (file, query) => {
-      const queried = written(queriedIn(file, query))
+  it.each([
+    ['match-neighbours/match-neighbours.css', '@container hf-match-neighbours (min-width: 30rem)'],
+    ['season-neighbours/season-neighbours.css', '@container hf-season-neighbours (min-width: 30rem)'],
+  ])('are the rules of the query in %s', (file, query) => {
+    const queried = written(queriedIn(file, query))
 
-      expect(queried.length).toBeGreaterThan(0)
-      expect(written(copiesOf(file))).toEqual(queried)
-    },
-  )
+    expect(queried.length).toBeGreaterThan(0)
+    expect(written(copiesOf(file))).toEqual(queried)
+  })
 
   it('gives the head of a match the rules of its two queries, and no container of its own', () => {
     const file = 'match-header/match-header.css'

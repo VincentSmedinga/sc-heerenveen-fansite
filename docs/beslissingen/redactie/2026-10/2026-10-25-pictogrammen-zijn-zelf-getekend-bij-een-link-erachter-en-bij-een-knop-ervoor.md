@@ -12,3 +12,4 @@
 - **Alternatieven:** alle pictogrammen achter de tekst, ook bij knoppen (consistenter op papier, maar de envelop staat dan op een ongebruikelijke plek).
   Een pictogrammenset of lettertype van een derde partij, of losse tekeningen uit zo'n bibliotheek (een verzoek naar buiten of een dependency, en de stijl is van een ander).
 - **Later:** zie _Een link naar ons e-mailadres krijgt een envelop vóór de tekst_; bij een link staat de envelop ook vóór de tekst.
+- **Later:** zie _De pijl omhoog in een link staat vóór de tekst_ in `designsysteem/`; `Link` heeft daarnaast `icon="arrow-up"`.
