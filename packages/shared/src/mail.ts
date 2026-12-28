@@ -20,7 +20,8 @@ export type Mail = {
  * Why a mail was not sent. The message never holds the password, an address or any of the text,
  * because callers log it and the text may be a visitor's message. `code` is the code of the
  * mail library or the mail server, such as EAUTH for a wrong password, ECONNECTION for a server
- * that can't be reached, or EENVELOPE when the server refused an address.
+ * that can't be reached, or EENVELOPE when the mail server or the mail library refused an
+ * address.
  */
 export class MailError extends Error {
   readonly code: string | undefined

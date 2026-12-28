@@ -1006,7 +1006,7 @@ Kijk daarom na zo'n wijziging of de drie regels er nog staan, en zet ze terug al
   - `ESOCKET` of `ECONNECTION`: de server is niet bereikbaar. Controleer `SMTP_HOST` en `SMTP_PORT`.
   - `EAUTH`: het wachtwoord of de gebruiker klopt niet.
   - `ETLS`: de server kent geen TLS op die poort.
-  - `EENVELOPE`: de server weigerde de afzender of de ontvanger.
+  - `EENVELOPE`: de mailserver of nodemailer weigerde de afzender of de ontvanger.
 
   Het logboek en de melding bevatten nooit het wachtwoord of het adres.
 

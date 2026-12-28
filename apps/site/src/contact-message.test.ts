@@ -70,6 +70,7 @@ describe('validate', () => {
     'jan@example.org, piet@example.org',
     'Jan <jan@example.org>',
     'jan @example.org',
+    'jan(werk)@example.org',
   ])('refuses %j as an email address, and shows the way it should be written', (address) => {
     expect(validate({ ...valid, 'e-mail': address })['e-mail']).toBe(
       'Dit is geen e-mailadres. Schrijf het zo: naam@voorbeeld.nl.',
