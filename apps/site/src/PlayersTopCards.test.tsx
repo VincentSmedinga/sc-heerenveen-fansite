@@ -1,3 +1,4 @@
+import { shortMatchPlace } from '@fansite/design-system'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -127,10 +128,9 @@ describe('the small card De nul gehouden', () => {
     expect(html).not.toContain('<h3')
     expect(html.match(/<li/g) ?? []).toHaveLength(sheets.length)
     for (const sheet of sheets) {
-      const side = sheet.neutral ? 'neutraal' : sheet.home ? 'thuis' : 'uit'
       const score = sheet.home ? `${sheet.goalsFor}–0` : `0–${sheet.goalsFor}`
 
-      expect(plain(html)).toContain(`${sheet.opponent} ${side} ${score}`)
+      expect(plain(html)).toContain(`${sheet.opponent}${shortMatchPlace(sheet)} ${score}`)
     }
   })
 
