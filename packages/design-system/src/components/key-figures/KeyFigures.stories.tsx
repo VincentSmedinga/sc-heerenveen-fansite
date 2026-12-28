@@ -23,6 +23,7 @@ const meta = preview.meta({
           'Een rij kerngetallen zet twee tot vier grote getallen bovenaan een pagina, zoals bij een speler, zodat de bezoeker in één blik ziet waar het over gaat.',
           'Elk getal staat in een eigen kaart, met een woord en een korte regel die zegt wat het telt; een schermlezer leest elk getal als één zin. Voor feiten met een naam onder elkaar is een `DescriptionList` onder elkaar er.',
           'Een getal blijft op één regel: in een smalle kaart worden de cijfers kleiner.',
+          'Een getal dat een woord is, zoals "Achtste finale", krijgt in een smalle kolom de hele breedte, met het andere getal eronder.',
           'Zegt een getal hoeveel we van het geheel kennen, zoals "16 van de 104", dan is alleen het eerste getal groot.',
           'Met `compact` zijn de kaarten krapper, met alleen het woord onder het getal, voor een samenvatting boven tabellen. Zet dan onder de rij wat de telling beperkt.',
           'Hij is gebouwd uit `Card` en `Text`.',
@@ -239,6 +240,50 @@ export const FourInNarrowestColumn = meta.story({
       />
     </div>
   ),
+})
+
+export const Words = meta.story({
+  name: 'Een woord als getal, in een smalle en een brede kolom',
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+
+    const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+    const [narrow, wide] = [...canvasElement.querySelectorAll<HTMLElement>('.hf-key-figures')]
+
+    for (const list of [narrow!, wide!]) {
+      const number = list.querySelector<HTMLElement>('.hf-key-figure-number')!
+      const text = document.createRange()
+      text.selectNodeContents(number)
+
+      // One line at the full size of a large figure, at least 22 pixels.
+      await expect(text.getClientRects()).toHaveLength(1)
+      await expect(Number.parseFloat(getComputedStyle(number).fontSize)).toBeGreaterThanOrEqual(1.375 * rootSize)
+    }
+
+    const topsOf = (list: HTMLElement) =>
+      new Set([...list.querySelectorAll('.hf-key-figure')].map((card) => Math.round(card.getBoundingClientRect().top)))
+
+    // Under each other in the narrow column, side by side in the wide one.
+    await expect(topsOf(narrow!).size).toBe(2)
+    await expect(topsOf(wide!).size).toBe(1)
+  },
+  render: () => {
+    const figures = [
+      { figure: 'Achtste finale', label: 'zo ver kwamen we', note: 'in de beker' },
+      { figure: '17–6', label: 'doelpunten', note: 'voor en tegen' },
+    ]
+
+    return (
+      <>
+        <div style={{ maxInlineSize: '22rem' }}>
+          <KeyFigures figures={figures} />
+        </div>
+        <div style={{ inlineSize: '40rem' }}>
+          <KeyFigures figures={figures} />
+        </div>
+      </>
+    )
+  },
 })
 
 export const Compact = meta.story({

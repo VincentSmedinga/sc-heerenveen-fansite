@@ -3,7 +3,6 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { seasonOf } from '@fansite/db/season'
 import { Card, CardLink, DataTable, Heading, PlayerFiguresTable, Text } from '@fansite/design-system'
 
-import { allPlayersCardId } from './all-players-table'
 import { competitionQuery, competitionWords } from './competition'
 import { DataLine, missingData } from './DataLine'
 import { scorersCoverage } from './matches'
@@ -18,7 +17,10 @@ import {
 import { allPlayersAddress } from './season-page'
 import { playersWithoutLineUps } from './season-players'
 
-const name = 'Speeltijd per speler'
+const name = 'Spelers'
+
+/** The anchor of the card, which follows its name. */
+const cardId = 'spelers'
 
 /** What the line under the table says when no match of the season has a line-up. */
 const noLineUps = 'Van deze wedstrijden hebben we geen opstellingen.'
@@ -30,7 +32,7 @@ const words = {
 }
 
 /**
- * The card "Speeltijd per speler" of the page of a season of the cup (#2805) or of Europa
+ * The card "Spelers" of the page of a season of the cup (#2805) or of Europa
  * (#2806): the table of Speeltijd, counted over the matches of that competition in the season
  * (`figures`), on a soft card. Without a line-up of any of them, the table has the goals and
  * the cards alone, from `matches`, and no link to all figures. Without a scorer or a card
@@ -62,8 +64,8 @@ export function SeasonPlayersCard({
   const goalCaption = `De spelers van sc Heerenveen ${inCompetition} van ${season} met een doelpunt of een kaart`
 
   return (
-    <Card aria-labelledby={allPlayersCardId} surface="soft">
-      <Heading anchor id={allPlayersCardId} level={2}>
+    <Card aria-labelledby={cardId} surface="soft">
+      <Heading anchor id={cardId} level={2}>
         {name}
       </Heading>
       {without === undefined ? (

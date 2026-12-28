@@ -95,6 +95,18 @@
   }
 
   /*
+   * With large text on a phone, in a block under 14em, a club name in the standings is wider
+   * than the block. It then stays whole and the table scrolls in its block, rather than
+   * breaking in the middle (#2823).
+   */
+  @container hf-table (inline-size < 14em) {
+    .hf-standings-table.hf-bar-table tbody th[scope='row'] {
+      max-inline-size: none;
+      overflow-wrap: normal;
+    }
+  }
+
+  /*
    * A name never gets a hyphen, also where it breaks anywhere (#1960): a link, such as the name
    * of a club, or the name of a country in a row header. The name of a player has the same rule
    * in player-name.css. Other row headers, such as Doelpuntengemiddelde, keep their hyphens.

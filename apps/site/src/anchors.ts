@@ -52,13 +52,13 @@ export const seasonInvolvementAnchors: readonly string[] = ['assists', 'betrokke
  * The anchors of the page of one season of the cup (`/wedstrijden/beker/1992-93`): the matches
  * and the players. The smoke test checks them on a season of the made-up old matches.
  */
-export const cupSeasonAnchors: readonly string[] = ['uitslagen-knvb-beker', 'speeltijd-per-speler']
+export const cupSeasonAnchors: readonly string[] = ['uitslagen-knvb-beker', 'spelers']
 
 /**
  * The anchor the page of a season of the cup has beside `cupSeasonAnchors` when we played for
  * the Johan Cruijff Schaal that season, in 2009/10 (#2813). The made-up data has such a match
- * only in 2004/05, a season without a match in the KNVB Beker, so its page has no card for it
- * and the test of the page checks the anchor.
+ * only in 2004/05, a season without a match in the KNVB Beker, so the test of the page checks
+ * the anchor.
  */
 export const cupShieldAnchor = 'uitslagen-johan-cruijff-schaal'
 
@@ -67,7 +67,7 @@ export const cupShieldAnchor = 'uitslagen-johan-cruijff-schaal'
  * of its tournament, here the UEFA Cup, and the players. Each tournament has the anchor of its
  * card on Wedstrijden. The smoke test checks them on a season of the made-up old matches.
  */
-export const europeSeasonAnchors: readonly string[] = ['uitslagen-uefa-cup', 'speeltijd-per-speler']
+export const europeSeasonAnchors: readonly string[] = ['uitslagen-uefa-cup', 'spelers']
 
 /** The anchors per page, as the address of the page without the part after the hash. */
 export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {

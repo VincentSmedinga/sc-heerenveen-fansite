@@ -165,7 +165,7 @@ describe('the page of a European season', () => {
       'id="uitslagen-intertoto-cup"',
       'id="uitslagen-uefa-cup"',
       'Tabel van groep D',
-      'id="speeltijd-per-speler"',
+      'id="spelers"',
       'aria-label="Vorig en volgend seizoen"',
     ]
 

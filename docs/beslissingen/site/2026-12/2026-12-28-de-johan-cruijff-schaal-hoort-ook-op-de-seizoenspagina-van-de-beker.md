@@ -16,3 +16,5 @@
     De regel bij de doelpunten noemt dan het aantal wedstrijden, als dat anders is.
   - **Het anker van de nieuwe kaart** staat apart in `anchors.ts`: de verzonnen gegevens van de rooktest hebben alleen in 2004/05 een wedstrijd om de Schaal.
     Dat seizoen heeft geen wedstrijd in de KNVB Beker, dus zijn pagina heeft er geen kaart voor.
+- **Later:** sinds 28 december 2026 heeft ook een seizoen met alleen de Schaal haar kaart; zie _Een seizoen met alleen de Johan Cruijff Schaal toont die wedstrijd_ (#2823).
+  Het kerngetal telt dan de wedstrijden om de Schaal.

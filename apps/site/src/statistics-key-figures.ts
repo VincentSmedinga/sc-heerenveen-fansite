@@ -150,15 +150,16 @@ export function cupKeyFigures(
 /**
  * The two key figures of the page of one season of the cup (#2805): how far we got, and the
  * goals for and against. `matches` are the matches of the season that the choice Beker counts,
- * the first first: the KNVB Beker and the Johan Cruijff Schaal. `season` is what `cupSeasonsOf`
- * says of the KNVB Beker. The goals count both, and how far we got only the KNVB Beker (#2813).
- * A shoot-out counts for no goal. When we don't know how far we got, the first figure is the
- * number of matches in the KNVB Beker. Without a played match with a result there are no
- * figures.
+ * the first first: the KNVB Beker and the Johan Cruijff Schaal. `season` is what
+ * `cupSeasonsOf` says of the KNVB Beker. The goals count both, and how far we got only the
+ * KNVB Beker (#2813). A shoot-out counts for no goal. When we don't know how far we got, the
+ * first figure is the number of matches in the KNVB Beker. In a season with only the Schaal
+ * (`season` is then left out, or nothing of the KNVB Beker was played), it is the number of
+ * matches for the Schaal. Without a played match with a result there are no figures.
  */
 export function cupSeasonKeyFigures(
   matches: readonly CupSeasonMatch[],
-  season: Pick<CupSeason, 'outIn' | 'progress'>,
+  season: Pick<CupSeason, 'outIn' | 'progress'> | undefined,
 ): KeyFigure[] {
   const played = playedWithResult(matches)
 
@@ -168,6 +169,16 @@ export function cupSeasonKeyFigures(
 
   const cup = played.filter((match) => match.competition === 'KNVB Beker')
   const matchWords = (count: number) => (count === 1 ? 'wedstrijd' : 'wedstrijden')
+  // A season without a match in the KNVB Beker has no season of its own: only the Schaal.
+  if (season === undefined || cup.length === 0) {
+    const note = 'om de Johan Cruijff Schaal'
+
+    return [
+      { figure: formatNumber(played.length), label: matchWords(played.length), note },
+      seasonGoalsFigure(played, false),
+    ]
+  }
+
   const stage = cupStageOf(season)
   // The number of matches says nothing when the first figure has it already.
   const goals = seasonGoalsFigure(played, stage !== undefined || cup.length !== played.length)
@@ -226,11 +237,12 @@ export function europeKeyFigures(countries: readonly CountryTally[], since: stri
  */
 export function europeSeasonKeyFigures(
   matches: readonly CompetitionMatch[],
-  season: Pick<EuropeSeason, 'progress' | 'tournaments'>,
+  season: Pick<EuropeSeason, 'progress' | 'tournaments'> | undefined,
 ): KeyFigure[] {
   const played = playedWithResult(matches)
 
-  if (played.length === 0) {
+  // Every match of a European season is of a tournament of it, so `season` is there.
+  if (season === undefined || played.length === 0) {
     return []
   }
 

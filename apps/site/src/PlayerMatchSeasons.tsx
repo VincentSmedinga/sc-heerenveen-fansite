@@ -85,6 +85,7 @@ export function PlayerMatchSeasons<Event>({
                       opponent={match.opponent}
                       reportHref={matchHref(match)}
                       round={match.round}
+                      stadium={match.neutral ? match.stadium : undefined}
                       status="played"
                       time={formatShortDay(match.matchDate)}
                       withoutReport={withoutReport?.(match) === true}

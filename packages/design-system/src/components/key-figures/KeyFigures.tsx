@@ -37,9 +37,11 @@ export type KeyFiguresProps = Omit<ComponentPropsWithoutRef<'ul'>, 'children'> &
 /*
  * The width of the characters a figure is made of, in hundredths of an em of the text font at
  * the weight of a figure, rounded up. A figure that stands alone has digits of their own
- * width, so a "1" leaves no gap. A character that is not in the list counts as a whole em.
+ * width, so a "1" leaves no gap. The letters are those of a figure that is a word, such as
+ * "Achtste finale". A character that is not in the list counts as a whole em.
  */
 const characterWidths: Readonly<Record<string, number>> = {
+  ' ': 31,
   '0': 66,
   '1': 44,
   '2': 57,
@@ -58,7 +60,62 @@ const characterWidths: Readonly<Record<string, number>> = {
   '.': 26,
   '−': 60,
   '½': 85,
+  a: 55,
+  A: 67,
+  b: 59,
+  B: 64,
+  c: 51,
+  C: 66,
+  d: 59,
+  D: 69,
   e: 56,
+  E: 59,
+  é: 56,
+  ë: 56,
+  f: 35,
+  F: 57,
+  g: 59,
+  G: 72,
+  h: 57,
+  H: 70,
+  i: 29,
+  I: 42,
+  ï: 30,
+  j: 26,
+  J: 55,
+  k: 54,
+  K: 66,
+  l: 31,
+  L: 55,
+  m: 88,
+  M: 85,
+  n: 57,
+  N: 71,
+  o: 57,
+  O: 74,
+  ö: 57,
+  p: 59,
+  P: 62,
+  q: 60,
+  Q: 75,
+  r: 37,
+  R: 64,
+  s: 50,
+  S: 61,
+  t: 37,
+  T: 60,
+  u: 56,
+  U: 69,
+  v: 51,
+  V: 63,
+  w: 73,
+  W: 88,
+  x: 53,
+  X: 67,
+  y: 50,
+  Y: 63,
+  z: 50,
+  Z: 62,
 }
 
 /* A figure that says how much we know of the whole, such as `16 van de 104` or `19 van 19`. */
@@ -69,6 +126,9 @@ const unknownWidth = 100
 /** How wide a figure is, in em, so key-figures.css can fit it to its card. */
 const widthInEm = (figure: string) =>
   [...figure].reduce((width, character) => width + (characterWidths[character] ?? unknownWidth), 0) / 100
+
+/* A figure without a digit is a word, such as "Gewonnen" or "Achtste finale" (#2823). */
+const isWord = (figure: string) => !/\d/u.test(figure)
 
 /** The large number, which says how wide it is. */
 const largeNumber = (figure: string) => (
@@ -107,7 +167,9 @@ const numberOf = (figure: string) => {
  * large. Four stand two by two, at every width, unless the row is `across`: then they stand in
  * one row from 42rem of column, and in a column under 14rem they stand one under the other. Two
  * or three share the row when they fit, and otherwise wrap: three become two and one, never
- * three and one.
+ * three and one. A figure that is a word, without a digit, such as "Achtste finale", has the
+ * whole width in a column under 28rem, so it stays large, with the other card under it; in a
+ * wider column it stands beside it while the word fits at its full size.
  */
 export const KeyFigures = ({ across = false, className, compact = false, figures, ...props }: KeyFiguresProps) => (
   <ul
@@ -122,7 +184,16 @@ export const KeyFigures = ({ across = false, className, compact = false, figures
     role="list"
   >
     {figures.map(({ figure, label, note }) => (
-      <li className="hf-card hf-key-figure" key={`${figure} ${label}`}>
+      <li
+        key={`${figure} ${label}`}
+        // Of four cards or of a compact row, the cards keep their columns.
+        {...(figures.length < 4 && !compact && isWord(figure)
+          ? {
+              className: 'hf-card hf-key-figure hf-key-figure-word',
+              style: { '--hf-key-figure-width': widthInEm(figure) } as CSSProperties,
+            }
+          : { className: 'hf-card hf-key-figure' })}
+      >
         <div className="hf-key-figure-parts">
           {numberOf(figure)} <span className="hf-key-figure-label">{label}</span>
           {compact || note === undefined ? null : (

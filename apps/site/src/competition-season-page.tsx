@@ -30,7 +30,7 @@ export type CompetitionSeasonConfig<Season extends { season: string }> = {
   competition: 'cup' | 'europe'
   /** Whether a match is one of the matches of the page. */
   counts: (match: SeasonPageMatch) => boolean
-  figures: (matches: SeasonPageMatch[], season: Season) => KeyFigure[]
+  figures: (matches: SeasonPageMatch[], season: Season | undefined) => KeyFigure[]
   /** The sentence of a season without a match of the competition. */
   noMatch: (season: string, current: boolean) => string
   /** The address of the page of all seasons. */
@@ -127,7 +127,9 @@ export async function CompetitionSeasonPage<Season extends { season: string }>({
   const later = seasons.findLast((other) => other.season > season)
   const own = seasons.find((other) => other.season === season)
 
-  if (own === undefined) {
+  // A season can have matches of the page and no season of its own: the cup of a season with
+  // only the Johan Cruijff Schaal (#2823). It has its page like any other.
+  if (own === undefined && !data.matches.some((match) => match.status !== 'cancelled' && config.counts(match))) {
     const links = [
       ...[earlier, later].flatMap((other) =>
         other === undefined

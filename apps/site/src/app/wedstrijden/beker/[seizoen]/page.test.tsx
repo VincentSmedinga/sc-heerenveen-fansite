@@ -150,7 +150,7 @@ describe('the page of a season of the cup', () => {
     const marks = [
       'aria-label="Kerngetallen"',
       'id="uitslagen-knvb-beker"',
-      'id="speeltijd-per-speler"',
+      'id="spelers"',
       'aria-label="Vorig en volgend seizoen"',
       'Wikipedia',
     ]
@@ -304,7 +304,7 @@ describe('the page of a season of the cup', () => {
 
     expect(html).toContain('id="uitslagen-knvb-beker"')
     expect(html).not.toContain('Kerngetallen')
-    expect(html).not.toContain('speeltijd-per-speler')
+    expect(html).not.toContain('id="spelers"')
   })
 
   it.each([
@@ -317,6 +317,50 @@ describe('the page of a season of the cup', () => {
     expect(html).toContain('Beker van alle seizoenen')
     expect(html).not.toContain('uitslagen-knvb-beker')
     expect(textOf(html)).toContain(slug === '2010-11' ? 'Beker van 2001/02Beker van 2025/26' : 'Beker van 2025/26')
+  })
+
+  // Only the Schaal of the summer: no match of the KNVB Beker (#2823).
+  const shieldOnly = (season: string) => {
+    const only = [
+      ...matches,
+      cup(season, {
+        competition: 'Johan Cruijff Schaal',
+        matchDate: `${season.slice(0, 4)}-07-25`,
+        neutral: true,
+        round: 'Finale',
+        stadium: 'Teststadion',
+      }),
+    ]
+
+    vi.mocked(getAllMatches).mockResolvedValue(only)
+    vi.mocked(getMatchData).mockImplementation(async (wanted) => ({
+      ...matchData,
+      matches: only.filter((match) => match.season === wanted),
+      season: wanted!,
+    }))
+  }
+
+  it.each([
+    ['2010-11', '2010/11', 'In 2010/11 speelden we niet in de KNVB Beker.'],
+    ['2026-27', '2026/27', 'Van 2026/27 hebben we nog geen bekerwedstrijden.'],
+  ])('has the page of %s with only the Schaal, with a sentence for the cup', async (slug, season, sentence) => {
+    shieldOnly(season)
+    vi.mocked(getSeasonReportFigures).mockResolvedValue(figures({ known: 1, players: [player] }))
+
+    const html = await render(slug)
+
+    expect(textOf(html)).toContain('1 wedstrijd, om de Johan Cruijff Schaal')
+    expect(textOf(html)).toContain('voor en tegen')
+    expect(textOf(html)).toContain('Teststadion')
+    expect(html.indexOf(`id="${cupShieldAnchor}"`)).toBeLessThan(html.indexOf(sentence))
+    expect(html.indexOf(sentence)).toBeLessThan(html.indexOf('id="spelers"'))
+    expect(html).not.toContain('uitslagen-knvb-beker')
+    expect(html).not.toContain('Beker van alle seizoenen')
+    // The picker and the links between the seasons are of the KNVB Beker alone.
+    expect(html).not.toContain(`href="/wedstrijden/beker/${slug}"`)
+    expect([...html.matchAll(/<option[^>]*>([^<]*)<\/option>/g)].map(([, label]) => label)).not.toContain(
+      season === '2010/11' ? '2026/27' : '2010/11',
+    )
   })
 
   it.each(['onzin', '1980-81'])('is "niet gevonden" for %s', async (slug) => {

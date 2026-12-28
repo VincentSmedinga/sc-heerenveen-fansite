@@ -266,3 +266,47 @@ describe('the line of a match without a result (#1622)', () => {
     expect(html).not.toContain('<a')
   })
 })
+
+describe('a match on neutral ground (#2823)', () => {
+  const final: PublicMatch = {
+    afterNinetyAgainst: null,
+    afterNinetyFor: null,
+    attendance: 40_000,
+    competition: 'KNVB Beker',
+    dataSource: 'wikipedia',
+    dateText: null,
+    extraTime: false,
+    goals: [],
+    goalsAgainst: 0,
+    goalsFor: 1,
+    home: true,
+    kickoffAt: null,
+    matchDate: '2009-05-17',
+    neutral: true,
+    note: null,
+    opponent: 'Testclub',
+    penaltiesAgainst: null,
+    penaltiesFor: null,
+    referee: 'Test Fluit',
+    refereeCountry: null,
+    refereeFamilyName: null,
+    refereeGivenName: null,
+    round: 'Finale',
+    stadium: 'Teststadion',
+    status: 'played',
+  }
+  const now = new Date('2026-10-30T13:40:00Z')
+
+  it('has its stadium under the clubs once it is played, and nothing else of the details', () => {
+    const text = textOf(<MatchLines matches={[final]} now={now} />)
+
+    expect(text).toContain('Teststadion')
+    expect(text).not.toContain('40.000')
+    expect(text).not.toContain('Test Fluit')
+  })
+
+  it('leaves the stadium out of a played match that is not on neutral ground, or one we do not know', () => {
+    expect(textOf(<MatchLine match={{ ...final, neutral: false }} now={now} />)).not.toContain('Teststadion')
+    expect(textOf(<MatchLine match={{ ...final, stadium: null }} now={now} />)).not.toContain('null')
+  })
+})

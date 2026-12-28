@@ -527,3 +527,11 @@ describe('the table with the years of a referee on a narrow phone (#2747)', () =
     )
   })
 })
+
+describe('a club name in the standings', () => {
+  it('stays whole in a block under 14em, such as a phone with large text, so it scrolls (#2823)', () => {
+    expect(flat).toContain(
+      "@container hf-table (inline-size < 14em) { .hf-standings-table.hf-bar-table tbody th[scope='row'] { max-inline-size: none; overflow-wrap: normal; } }",
+    )
+  })
+})

@@ -18,3 +18,4 @@
     Lukt dat niet, dan opent hij alle seizoenen.
 - **Later:** zie _De Johan Cruijff Schaal hoort ook op de seizoenspagina van de beker_ (28 december 2026): de pagina toont en telt ook de Schaal.
   Hoe ver we kwamen blijft alleen de KNVB Beker.
+- **Later:** sinds 28 december 2026 heet de spelerskaart "Spelers" (`SeasonPlayersCard`); zie _De kaart met de spelers op de seizoenspagina's heet "Spelers"_ (#2823).
