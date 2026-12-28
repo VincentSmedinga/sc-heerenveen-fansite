@@ -38,7 +38,7 @@
     "@fansite/shared": "workspace:*",
     "drizzle-orm": "0.45.4",
     "entities": "9.0.0",
-    "fast-xml-parser": "5.12.1",
+    "fast-xml-parser": "5.12.2",
     "feedsmith": "3.1.0",
     "mysql2": "3.27.0",
     "undici": "8.14.1",

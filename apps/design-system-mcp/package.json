@@ -13,7 +13,7 @@
     "typecheck": "env -u PWD tsc -b"
   },
   "dependencies": {
-    "@storybook/mcp": "11.0.7"
+    "@storybook/mcp": "11.1.0"
   },
   "devDependencies": {
     "@types/node": "24.19.5",
