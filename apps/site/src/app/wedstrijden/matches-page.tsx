@@ -23,7 +23,7 @@ import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { openGameLinks } from '#src/fans/open-game-views'
 import { loadOpenGames } from '#src/fans/open-games'
-import { GroupStageTable } from '#src/GroupStageTable'
+import { GroupStageTable, withGroupPages } from '#src/GroupStageTable'
 import { lastFiveOf } from '#src/last-five'
 import { leagueGapsOf } from '#src/league-gaps'
 import { seasonSourceOf, sourceName, sourceOf } from '#src/match-sources'
@@ -450,22 +450,4 @@ function SeasonCourseLink({ href }: { href: string }) {
 /** The text with a capital at the start. */
 function sentenceStart(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1)
-}
-
-/**
- * The pages of the season with the page of each table of a group stage, which is credited under
- * the whole page and not under its table (#2168).
- */
-function withGroupPages({ groupStandings, pages }: MatchData): MatchData['pages'] {
-  const listed = new Set(pages.map((page) => page.title))
-  const groups = new Map(
-    groupStandings
-      .filter((row) => !listed.has(row.sourcePage))
-      .map((row) => [
-        row.sourcePage,
-        { kind: 'matches' as const, language: row.language, readAt: row.readAt, title: row.sourcePage },
-      ]),
-  )
-
-  return [...pages, ...groups.values()]
 }

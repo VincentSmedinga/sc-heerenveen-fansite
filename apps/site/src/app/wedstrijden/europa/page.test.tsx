@@ -118,11 +118,14 @@ describe('the page /wedstrijden/europa', () => {
     expect(html).not.toContain('id="hoe-ver-we-kwamen"')
   })
 
-  it('has no choice: no season picker and no switch of the competitions', async () => {
+  it('has a season picker with the European seasons, and no switch of the competitions', async () => {
     const html = await render()
 
-    expect(html).not.toContain('hf-page-toolbar')
-    expect(html).not.toContain('<select')
+    expect(html).toContain('action="/wedstrijden/europa/kies"')
+    expect([...html.matchAll(/<option[^>]*>([^<]*)<\/option>/g)].map(([, label]) => label)).toEqual([
+      'Alle seizoenen',
+      '2001/02',
+    ])
     expect(html).not.toContain('Welke wedstrijden')
   })
 
@@ -141,7 +144,7 @@ describe('the page /wedstrijden/europa', () => {
   })
 
   it('has our European seasons under Per seizoen', async () => {
-    expect(rowLinksOf(cardOf(await render(), 'per-seizoen'))).toEqual(['/wedstrijden/2001-02#uitslagen-uefa-cup'])
+    expect(rowLinksOf(cardOf(await render(), 'per-seizoen'))).toEqual(['/wedstrijden/europa/2001-02'])
   })
 
   it('has the seasons alone when no European match is played yet', async () => {

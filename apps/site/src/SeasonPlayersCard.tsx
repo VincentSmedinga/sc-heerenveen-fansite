@@ -5,7 +5,6 @@ import { Card, CardLink, DataTable, Heading, PlayerFiguresTable, Text } from '@f
 
 import { allPlayersCardId } from './all-players-table'
 import { competitionQuery, competitionWords } from './competition'
-import { cupPlayersWithoutLineUps } from './cup-season-players'
 import { DataLine, missingData } from './DataLine'
 import { scorersCoverage } from './matches'
 import {
@@ -17,40 +16,50 @@ import {
   unknownCardsNote,
 } from './report-figures'
 import { allPlayersAddress } from './season-page'
+import { playersWithoutLineUps } from './season-players'
 
 const name = 'Speeltijd per speler'
 
 /** What the line under the table says when no match of the season has a line-up. */
 const noLineUps = 'Van deze wedstrijden hebben we geen opstellingen.'
 
+/** What the card calls each competition it counts. */
+const words = {
+  cup: { inCompetition: 'in de KNVB Beker', limit: 'alleen de beker' },
+  europe: { inCompetition: 'in Europa', limit: 'alleen Europa' },
+}
+
 /**
- * The card "Speeltijd per speler" of the page of a season of the cup (#2805): the table of
- * Speeltijd, counted over the cup matches of the season (`figures`), the Johan Cruijff Schaal
- * among them (#2813), on a soft card. Without a
- * line-up of any of them, the table has the goals and the cards alone, from `matches`, and no
- * link to all figures. Without a scorer or a card either, the card is a sentence.
+ * The card "Speeltijd per speler" of the page of a season of the cup (#2805) or of Europa
+ * (#2806): the table of Speeltijd, counted over the matches of that competition in the season
+ * (`figures`), on a soft card. Without a line-up of any of them, the table has the goals and
+ * the cards alone, from `matches`, and no link to all figures. Without a scorer or a card
+ * either, the card is a sentence.
  */
-export function CupSeasonPlayersCard({
+export function SeasonPlayersCard({
+  competition,
   figures,
   matches,
   season,
   whole,
 }: {
+  competition: 'cup' | 'europe'
   figures: ReportFigures
-  /** The cup matches of the season and the Johan Cruijff Schaal, with their goals. */
+  /** The matches of the competition in the season, the Schaal among the cup's, with goals. */
   matches: PublicMatch[]
   season: string
   /** The figures of the whole season; a nought of assists is judged on these. */
   whole: ReportFigures
 }) {
   const lineUps = figures.known > 0
-  const without = lineUps ? undefined : cupPlayersWithoutLineUps(matches, figures.players)
-  const coverage = scorersCoverage(matches, 'cup')
+  const without = lineUps ? undefined : playersWithoutLineUps(matches, figures.players, competition)
+  const coverage = scorersCoverage(matches, competition)
   const shield = matches.some((match) => match.competition === 'Johan Cruijff Schaal')
-  const competitions = shield ? competitionWords('cup', []) : 'de KNVB Beker'
-  const limit = `alleen ${shield ? competitions : 'de beker'}`
-  const caption = `Alle spelers die speelden voor sc Heerenveen in ${competitions} van ${season}`
-  const goalCaption = `De spelers van sc Heerenveen in ${competitions} van ${season} met een doelpunt of een kaart`
+  const { inCompetition, limit } = shield
+    ? { inCompetition: `in ${competitionWords('cup', [])}`, limit: `alleen ${competitionWords('cup', [])}` }
+    : words[competition]
+  const caption = `Alle spelers die speelden voor sc Heerenveen ${inCompetition} van ${season}`
+  const goalCaption = `De spelers van sc Heerenveen ${inCompetition} van ${season} met een doelpunt of een kaart`
 
   return (
     <Card aria-labelledby={allPlayersCardId} surface="soft">
@@ -67,7 +76,7 @@ export function CupSeasonPlayersCard({
           </DataTable.More>
           <DataLine limits={[limit]} missing={[missingData(figures.known, figures.played, 'de spelers')]} />
           {cardsPartly(figures) ? <DataLine missing={[unknownCardsNote]} /> : null}
-          <CardLink href={`${allPlayersAddress(season, seasonOf(new Date()))}${competitionQuery('cup')}`}>
+          <CardLink href={`${allPlayersAddress(season, seasonOf(new Date()))}${competitionQuery(competition)}`}>
             Alle cijfers
           </CardLink>
         </>

@@ -190,13 +190,27 @@ describe('MatchesBar', () => {
     expect(linkTo(html, 'Records')).toBe('/wedstrijden/records')
   })
 
+  it('keeps the season on the tab Europa when it has a European match, from the cup too', async () => {
+    const european = { ...earlierResults[0]!, competition: 'UEFA Cup' as const }
+
+    vi.mocked(getAllMatches).mockResolvedValue([european, ...earlierResults])
+
+    const season = `${european.season.slice(0, 4)}-${european.season.slice(5)}`
+
+    expect(linkTo(await render({ current: 'europe', seasonSlug: season }), 'Europa')).toBe(
+      `/wedstrijden/europa/${season}`,
+    )
+    expect(linkTo(await render({ current: 'cup', seasonSlug: season }), 'Europa')).toBe(`/wedstrijden/europa/${season}`)
+    expect(linkTo(await render({ seasonSlug: '2023-24' }), 'Europa')).toBe('/wedstrijden/europa')
+  })
+
   it('opens all cup seasons when the matches cannot be read', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     vi.mocked(getAllMatches).mockRejectedValue(new Error('down'))
 
     expect(linkTo(await render({ seasonSlug: '2025-26' }), 'Beker')).toBe('/wedstrijden/beker')
-    expect(error).toHaveBeenCalledWith('Could not read the cup matches for the bar of Wedstrijden: down')
+    expect(error).toHaveBeenCalledWith('Could not read the cup and European matches for the bar of Wedstrijden: down')
   })
 
   it('is one list of ten links, with the current sub-page marked with aria-current="page"', async () => {

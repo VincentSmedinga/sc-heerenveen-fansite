@@ -69,8 +69,10 @@ const notInSitemap: string[] = [
   '/spelers/[seizoen]/de-nul',
   '/spelers/[seizoen]/cijfers',
   '/wedstrijden/[seizoen]/[wedstrijd]/tribune',
-  // The page of a season of the cup (#2805): as the other pages of a season, not listed.
+  // The pages of a season of the cup and of Europa (#2805, #2806): as the other pages of a
+  // season, not listed.
   '/wedstrijden/beker/[seizoen]',
+  '/wedstrijden/europa/[seizoen]',
   '/beheer',
   '/beheer/accounts',
   '/beheer/accounts/[id]',

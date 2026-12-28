@@ -78,7 +78,8 @@ export const competitionSeasonAddress = (path: string, season: string) => `${pat
 
 /**
  * The address of the theme page Europa: every European season and every country of our
- * opponents there. It is a page of all seasons too, without a season below it.
+ * opponents there. It is a page of all seasons too; each season has a page below it (see
+ * `competitionSeasonAddress`).
  */
 export const europePath = '/wedstrijden/europa'
 

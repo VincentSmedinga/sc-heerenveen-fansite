@@ -5,25 +5,26 @@ import type { PlayerGoalsRow } from '@fansite/design-system'
 import { topScorersOf } from './matches'
 import { cardsOf, hrefOf, nameOf, sortNameOf } from './report-figures'
 
-export type CupPlayerRow = PlayerGoalsRow & { red: number; yellow: number }
+export type SeasonPlayerRow = PlayerGoalsRow & { red: number; yellow: number }
 
 /**
- * The players of a season of the cup of which we have no line-ups: whoever scored, by the goals
- * of the matches, and whoever got a card (`players`, from the figures of the season, see
- * `withUnreportedCards`), the most goals first. `cards` says whether any of them has a card,
- * without which the table has no columns for them.
+ * The players of a season of the cup or of Europa of which we have no line-ups: whoever
+ * scored, by the goals of the matches, and whoever got a card (`players`, from the figures of
+ * the season, see `withUnreportedCards`), the most goals first. `cards` says whether any of
+ * them has a card, without which the table has no columns for them.
  */
-export function cupPlayersWithoutLineUps(
+export function playersWithoutLineUps(
   matches: PublicMatch[],
   players: readonly PlayerReportStats[],
-): { cards: boolean; rows: CupPlayerRow[] } {
+  competition: 'cup' | 'europe',
+): { cards: boolean; rows: SeasonPlayerRow[] } {
   const carded = new Map(
     players
       .filter((stats) => stats.redCards + stats.yellowCards > 0)
       .toSorted((a, b) => sortNameOf(a).localeCompare(sortNameOf(b), 'nl'))
       .map((stats) => [keyOf({ ...nameOf(stats), ...hrefOf(stats) }), stats]),
   )
-  const scorers = topScorersOf(matches, 'cup').map((scorer): CupPlayerRow => {
+  const scorers = topScorersOf(matches, competition).map((scorer): SeasonPlayerRow => {
     const key = keyOf(scorer)
     const found = carded.get(key)
 
@@ -38,7 +39,7 @@ export function cupPlayersWithoutLineUps(
       ...(found === undefined ? { red: 0, yellow: 0 } : cardsOf(found)),
     }
   })
-  const others = [...carded.values()].map((stats): CupPlayerRow => ({
+  const others = [...carded.values()].map((stats): SeasonPlayerRow => ({
     goals: 0,
     id: stats.playerId,
     ...cardsOf(stats),

@@ -40,6 +40,7 @@ test.describe('the menu and the bar of Wedstrijden without JavaScript', () => {
       await expect(menu(page).locator('.hf-navigation-bar').getByRole('link')).toHaveText(barNames)
       await expect(bar(page, 'Resultaten')).toHaveAttribute('href', results)
       await expect(bar(page, 'Beker')).toHaveAttribute('href', cup)
+      // It has no European match, so the tab Europa opens all seasons (#2806).
       await expect(bar(page, 'Europa')).toHaveAttribute('href', '/wedstrijden/europa')
       await expect(bar(page, 'Tegenstanders')).toHaveAttribute('href', '/tegenstanders')
       await expect(bar(page, 'Zoeken')).toHaveAttribute('href', '/wedstrijden/zoeken')
