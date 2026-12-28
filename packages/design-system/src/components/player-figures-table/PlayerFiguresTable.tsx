@@ -100,6 +100,9 @@ const columns = [
   { column: { ...tableColumns.red, more: true }, id: 'red' },
 ] as const
 
+/** The most columns of figures that fit a phone: with more, some wait behind the button. */
+const columnsThatFit = 4
+
 /**
  * The figures of every player of the match reports: a real `table` with a caption that is not
  * shown, column headers with `scope` and a row header for each player, whose name is a
@@ -116,6 +119,8 @@ const columns = [
  * the cards; `cards={false}` leaves those out too, with the sentence about them.
  * The table has no bars: it is for looking a player up. Put it in `DataTable.More`: where it
  * has little room, the line-ups, the substitutions and the cards then wait behind the button.
+ * A table with at most four columns of figures, as without line-ups, keeps them all and has no
+ * button (#2812).
  * The sentence about the two yellow cards stands on a line of its own under the legend.
  * player-figures.css gives the look.
  */
@@ -127,7 +132,9 @@ export const PlayerFiguresTable = ({
   rows,
   ...props
 }: PlayerFiguresTableProps) => {
-  const shown = columns.filter(({ id }) => (id === 'yellow' || id === 'red' ? cards : lineUps || id === 'goals'))
+  const counted = columns.filter(({ id }) => (id === 'yellow' || id === 'red' ? cards : lineUps || id === 'goals'))
+  // A few columns all fit, so then none of them is marked to go behind the button.
+  const shown = counted.length > columnsThatFit ? counted : counted.map(({ id }) => ({ column: tableColumns[id], id }))
   const key = lineUps ? 'minutes' : 'goals'
   // A row without line-ups has no other fields, and the columns that are shown never ask them.
   const players: (Partial<PlayerFiguresRow> & PlayerGoalsRow)[] = rows
