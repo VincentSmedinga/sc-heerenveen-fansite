@@ -17,3 +17,4 @@
 - **Later:** zie _De kaart Per seizoen toont ook de gele en rode kaarten_ (24 november 2026): zes kolommen per linie in plaats van vier, waarvan de laatste achter een knop op een telefoon.
 - **Later:** zie _De minuten staan direct na gespeeld in elke tabel met cijfers van spelers_ (21 december 2026): bij een veldspeler staan de minuten direct na gespeeld, vóór de basis.
 - **Later:** sinds 25 december 2026 staat de rij Totaal er alleen bij twee of meer seizoenen (#2608).
+- **Later:** zie _Een cijfertabel met hoogstens vier cijferkolommen zet niets achter "Toon meer"_ (28 december 2026): bij hoogstens vier cijferkolommen staan ze op een telefoon allemaal in de tabel, ook de kaarten.

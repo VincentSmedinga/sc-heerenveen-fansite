@@ -148,6 +148,17 @@ describe('the cards in the table Per seizoen', () => {
     expect(render([season('2004/05')])).toContain('hf-data-table-more')
   })
 
+  it('keeps four columns of figures in sight, without a button (#2812)', () => {
+    const four = season('2004/05', { assists: undefined, played: undefined, started: undefined })
+    const table = cards(false, [four])
+    const html = render([four])
+
+    expect(table.columns.map(({ id }) => id)).toEqual(['minutes', 'goals', 'yellow', 'red'])
+    expect(table.columns.map(({ more }) => more)).toEqual([undefined, undefined, undefined, undefined])
+    expect(html).not.toContain('hf-data-table-more')
+    expect(html).not.toContain('hf-more-')
+  })
+
   it('has no geel and rood for a player without a figure about cards in any season', () => {
     const table = cards(false, [season('2004/05', { red: undefined, yellow: undefined })])
 

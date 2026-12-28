@@ -168,6 +168,12 @@ describe('PlayerFiguresTable without line-ups (#2804)', () => {
     expect(legend(container)).toContain('Twee keer geel')
   })
 
+  it('keeps the goals and the cards on a narrow card: no column goes behind the button (#2812)', () => {
+    const { container } = render(<PlayerFiguresTable caption="Alle spelers" lineUps={false} rows={goalRows} />)
+
+    expect(container.querySelector('.hf-more-column')).toBeNull()
+  })
+
   it('leaves the cards out of the table and the legend when they are not known', () => {
     const { container } = render(
       <PlayerFiguresTable caption="Alle spelers" cards={false} lineUps={false} rows={goalRows} />,

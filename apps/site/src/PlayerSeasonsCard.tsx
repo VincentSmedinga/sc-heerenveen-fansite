@@ -34,11 +34,17 @@ const fieldColumns: readonly FigureId[] = ['played', 'minutes', 'started', 'goal
  * goalkeeper the yellow cards after them (#1851). Each goes only where it must: with the
  * seasons whole, a goalkeeper needs 322 pixels with the minutes and 250 without them, and
  * everyone else 276 and 204. The words are those of `DataTableColumn.more`.
+ *
+ * With at most `columnsThatFit` columns of figures none of them goes (#2812): they stand next
+ * to the season on a phone of 320 pixels, so the button would only hide figures that fit.
  */
 const moreColumns = (goalkeeper: boolean): Partial<Record<FigureId, MoreColumn>> =>
   goalkeeper
     ? { minutes: 'narrow', red: true, yellow: 'narrowest' }
     : { minutes: 'narrowest', red: true, started: true, yellow: true }
+
+/** The most columns of figures that stand next to the season on the narrowest phone. */
+const columnsThatFit = 4
 
 /** The id of the card, for the heading that names it. */
 export const playerSeasonsCardId = 'per-seizoen'
@@ -253,7 +259,7 @@ export function playerSeasonsTable(
   const known = (id: FigureId) => seasons.some((season) => season[id] !== undefined)
   const others = wanted.some((id) => id !== 'minutes' && known(id))
   const ids = wanted.filter((id) => known(id) || (id === 'minutes' && others))
-  const more = moreColumns(goalkeeper)
+  const more = ids.length > columnsThatFit ? moreColumns(goalkeeper) : {}
   const totals = (id: FigureId): DataTableCell => {
     const total = seasons.reduce((sum, season) => sum + (season[id] ?? 0), 0)
     // No assist known, and we may miss one in some season: the total is not a nought either.

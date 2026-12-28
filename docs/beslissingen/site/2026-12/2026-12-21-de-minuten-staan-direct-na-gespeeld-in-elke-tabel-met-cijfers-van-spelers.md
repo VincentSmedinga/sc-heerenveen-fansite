@@ -9,3 +9,4 @@
   - **De regel** staat bij `tableColumns`.
 - **Waarom:** gespeeld en minuten horen bij elkaar, en een lezer vindt de minuten in elke tabel op dezelfde plek.
 - **Alternatieven:** de minuten vóór gespeeld in elke tabel (gespeeld komt dan op de tweede plek, en dat verstoort de doelmannen die nu al goed staan); de minuten overal op de eerste plaats van de cijfers, ook vóór de wedstrijden.
+- **Later:** zie _Een cijfertabel met hoogstens vier cijferkolommen zet niets achter "Toon meer"_ (28 december 2026): bij hoogstens vier cijferkolommen gaat er in Per seizoen niets achter de knop.

@@ -18,3 +18,4 @@
 - **Later:** sinds 30 november 2026 staat bij een veldspeler ook B achter "Toon meer", zodat die dan G, de minuten, D en A ziet, en staan de kolommen op elke breedte even ruim uit elkaar (#1782); zie _Tussen twee cijferkolommen staat op elke breedte 16 pixels_ in `designsysteem/`.
 - **Later:** sinds 1 december 2026 gaan op een smalle kaart ook de minuten achter "Toon meer", en bij een doelman daarna de gele kaarten (#1851); zie _Per seizoen laat op een smalle kaart de minuten en de gele kaarten achter "Toon meer"_.
 - **Later:** zie _Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart_ (26 december 2026, #2638): geel en daarna geel-rood in een wedstrijd telt als 1 gele en 1 rode kaart, niet als 2 gele.
+- **Later:** zie _Een cijfertabel met hoogstens vier cijferkolommen zet niets achter "Toon meer"_ (28 december 2026): bij hoogstens vier cijferkolommen staan de kaarten ook op een telefoon meteen in de tabel.
