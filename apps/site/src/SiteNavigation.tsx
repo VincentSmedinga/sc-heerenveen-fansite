@@ -102,6 +102,7 @@ const seasonPages = [
   resultsPath,
   goalsPath,
   aroundPath,
+  cupPath,
   matchesPath,
 ]
 

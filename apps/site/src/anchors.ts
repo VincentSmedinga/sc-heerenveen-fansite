@@ -48,6 +48,12 @@ export const seasonPitchAnchors: readonly string[] = ['basisspelers-per-positie'
  */
 export const seasonInvolvementAnchors: readonly string[] = ['assists', 'betrokken']
 
+/**
+ * The anchors of the page of one season of the cup (`/wedstrijden/beker/1992-93`): the matches
+ * and the players. The smoke test checks them on a season of the made-up old matches.
+ */
+export const cupSeasonAnchors: readonly string[] = ['uitslagen-knvb-beker', 'speeltijd-per-speler']
+
 /** The anchors per page, as the address of the page without the part after the hash. */
 export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   '/bronnen': ['nieuws', 'podcasts', 'forum', 'wedstrijden-en-spelers', 'voorstellen', 'uitgever', 'nieuwsbrief-lc'],

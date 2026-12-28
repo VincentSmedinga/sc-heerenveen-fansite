@@ -19,3 +19,4 @@
     Doelpunten schuift door de kaart Doelpunten in een wedstrijd (#1823), die na de meting van 1 december 2026 kwam.
 - **Later:** zie _De kaarten per seizoen van Beker en Europa heten allebei Per seizoen, en schrijven n.v. en n.s. af_ (4 december 2026, #1944): De beker per seizoen en Europa per seizoen heten nu allebei Per seizoen.
   De brede kolom van Beker heet voor een schermlezer nog "De beker".
+- **Later:** zie _Elk seizoen in de beker heeft een eigen pagina onder Beker_ (28 december 2026, #2805): Beker heeft nu een seizoenskiezer en pagina's per seizoen; Beker zelf telt nog alle seizoenen en leest geen `?competitie=`.

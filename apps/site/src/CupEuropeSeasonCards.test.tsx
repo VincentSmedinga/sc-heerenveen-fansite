@@ -68,11 +68,7 @@ const matchPages = new Map([
 ])
 
 const cupCard = (without: string[] = ['2007/08', '2010/11']) =>
-  withoutIcons(
-    renderToStaticMarkup(
-      <CupBySeasonCard current="2026/27" matchPages={matchPages} seasons={cupSeasons} without={without} />,
-    ),
-  )
+  withoutIcons(renderToStaticMarkup(<CupBySeasonCard matchPages={matchPages} seasons={cupSeasons} without={without} />))
 
 const europeSeasons: EuropeSeason[] = [
   { progress: { kind: 'text', text: 'Groepsfase' }, season: '2008/09', tournaments: ['Intertoto Cup', 'UEFA Cup'] },
@@ -102,12 +98,12 @@ describe('the card Per seizoen on Beker', () => {
     expect(html).toContain('<p class="hf-meta">Alleen de beker')
   })
 
-  it('links each season to its cup results, without an anchor when none is played yet', () => {
+  it('links each season to its own page, the current one too', () => {
     expect(rowLinksOf(cupCard())).toEqual([
-      '/wedstrijden/2008-09#uitslagen-knvb-beker',
-      '/wedstrijden',
-      '/wedstrijden/2001-02#uitslagen-knvb-beker',
-      '/wedstrijden/1992-93#uitslagen-knvb-beker',
+      '/wedstrijden/beker/2008-09',
+      '/wedstrijden/beker/2026-27',
+      '/wedstrijden/beker/2001-02',
+      '/wedstrijden/beker/1992-93',
     ])
     // The link says where it goes, and the screen shows only the season.
     expect(cupCard()).toContain('<span class="hf-visually-hidden">Uitslagen in de beker van </span>')
@@ -131,11 +127,7 @@ describe('the card Per seizoen on Beker', () => {
       const season = { ...cupSeasons[0]!, last }
 
       return rowsOf(
-        withoutIcons(
-          renderToStaticMarkup(
-            <CupBySeasonCard current="2026/27" matchPages={new Map()} seasons={[season]} without={[]} />,
-          ),
-        ),
+        withoutIcons(renderToStaticMarkup(<CupBySeasonCard matchPages={new Map()} seasons={[season]} without={[]} />)),
       )[0]?.[2]
     }
     const shootOut = { extraTime: true, goalsAgainst: 2, goalsFor: 2, penaltiesAgainst: 4, penaltiesFor: 5 }
@@ -172,14 +164,14 @@ describe('the card Per seizoen on Beker', () => {
     expect(cupCard()).toContain('<p class="hf-meta">n.v. na verlenging, n.s. na strafschoppen</p>')
 
     const shootOutOnly = renderToStaticMarkup(
-      <CupBySeasonCard current="2026/27" matchPages={matchPages} seasons={cupSeasons.slice(0, 2)} without={[]} />,
+      <CupBySeasonCard matchPages={matchPages} seasons={cupSeasons.slice(0, 2)} without={[]} />,
     )
 
     expect(shootOutOnly).toContain('>n.s. na strafschoppen</p>')
     expect(shootOutOnly).not.toContain('n.v. na verlenging')
 
     const neither = renderToStaticMarkup(
-      <CupBySeasonCard current="2026/27" matchPages={matchPages} seasons={cupSeasons.slice(3)} without={[]} />,
+      <CupBySeasonCard matchPages={matchPages} seasons={cupSeasons.slice(3)} without={[]} />,
     )
 
     expect(neither).not.toMatch(/na verlenging|na strafschoppen/)
@@ -209,7 +201,6 @@ describe('the card Per seizoen on Beker', () => {
   it('says the result is unknown for a last match without one', () => {
     const html = renderToStaticMarkup(
       <CupBySeasonCard
-        current="2026/27"
         matchPages={new Map()}
         seasons={[
           {
@@ -246,9 +237,7 @@ describe('the card Per seizoen on Beker', () => {
   })
 
   it('is left out without a cup match', () => {
-    expect(
-      renderToStaticMarkup(<CupBySeasonCard current="2026/27" matchPages={new Map()} seasons={[]} without={[]} />),
-    ).toBe('')
+    expect(renderToStaticMarkup(<CupBySeasonCard matchPages={new Map()} seasons={[]} without={[]} />)).toBe('')
   })
 })
 

@@ -203,11 +203,17 @@ describe('the page /wedstrijden/beker', () => {
     expect(html).not.toContain('id="beslissing"')
   })
 
-  it('has no choice: no season picker and no switch of the competitions', async () => {
+  it('has a season picker with all seasons and the cup seasons, and no switch of competitions', async () => {
     const html = await render()
 
-    expect(html).not.toContain('hf-page-toolbar')
-    expect(html).not.toContain('<select')
+    expect(html).toContain('action="/wedstrijden/beker/kies"')
+    expect([...html.matchAll(/<option[^>]*>([^<]*)<\/option>/g)].map(([, label]) => label)).toEqual([
+      'Alle seizoenen',
+      '2025/26',
+      '2001/02',
+      '2000/01',
+    ])
+    expect(html).toMatch(/<option value="alle" selected="">/)
     expect(html).not.toContain('Welke wedstrijden')
   })
 
@@ -228,9 +234,9 @@ describe('the page /wedstrijden/beker', () => {
     const card = cardOf(await render(), 'per-seizoen')
 
     expect(rowLinksOf(card)).toEqual([
-      '/wedstrijden/2025-26#uitslagen-knvb-beker',
-      '/wedstrijden/2001-02#uitslagen-knvb-beker',
-      '/wedstrijden/2000-01#uitslagen-knvb-beker',
+      '/wedstrijden/beker/2025-26',
+      '/wedstrijden/beker/2001-02',
+      '/wedstrijden/beker/2000-01',
     ])
     expect(card).toContain('href="/wedstrijden/2001-02/finale"')
     // The pages are asked for the last match of each season.

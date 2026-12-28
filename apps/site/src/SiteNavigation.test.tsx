@@ -342,6 +342,7 @@ describe('the addresses of the main menu', () => {
     '/spelers/2023-24',
     '/spelers/doelpunten/2023-24',
     '/spelers/speeltijd/2023-24',
+    '/wedstrijden/beker/2023-24',
   ])('take the season of the page along on %s, in the HTML of the server', (path) => {
     expect(menuAddresses(path)).toEqual(inSeason)
   })

@@ -1,4 +1,4 @@
-import type { PublicStandingsRow } from '@fansite/db/queries'
+import type { PublicMatch, PublicStandingsRow } from '@fansite/db/queries'
 
 import { type KeyFigure, signedNumber } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
@@ -9,6 +9,7 @@ import type { HomeAwayTally } from './matches'
 import type { PlayerGoals } from './player-goals'
 
 import { type CompetitionChoice, leagueWords } from './competition'
+import { cupRunning, type CupSeason, cupStageOf, cupWon } from './cup-europe-seasons'
 import { ourClub } from './match-page'
 import { type PointsCount, pointsOfSeason, pointsRule, threePoints } from './points'
 import {
@@ -32,6 +33,11 @@ const scopeOf = (choice: CompetitionChoice, competitions: Iterable<string>) =>
     league: `in ${leagueWords(competitions)}`,
     playoffs: 'in de play-offs',
   })[choice]
+
+type CupSeasonMatch = Pick<
+  PublicMatch,
+  'extraTime' | 'goalsAgainst' | 'goalsFor' | 'penaltiesAgainst' | 'penaltiesFor' | 'status'
+>
 
 /**
  * The figures that count every season: the matches played, how many we won, drew and lost, and
@@ -136,6 +142,48 @@ export function cupKeyFigures(
           note: `de gewonnen finales sinds ${since}`,
         },
       ]
+}
+
+/**
+ * The two key figures of the page of one season of the cup (#2805): how far we got, and the
+ * goals for and against. `matches` are the cup matches of the season, the first first, and
+ * `season` is what `cupSeasonsOf` says of them. A shoot-out counts for no goal. When we don't
+ * know how far we got, the first figure is the number of matches. Without a played match with a
+ * result there are no figures.
+ */
+export function cupSeasonKeyFigures(
+  matches: readonly CupSeasonMatch[],
+  season: Pick<CupSeason, 'outIn' | 'progress'>,
+): KeyFigure[] {
+  const played = matches.filter(
+    (match) => match.status === 'played' && match.goalsFor !== null && match.goalsAgainst !== null,
+  )
+
+  if (played.length === 0) {
+    return []
+  }
+
+  const sum = (pick: (match: CupSeasonMatch) => null | number) =>
+    played.reduce((total, match) => total + (pick(match) ?? 0), 0)
+  const matchWords = played.length === 1 ? 'wedstrijd' : 'wedstrijden'
+  const stage = cupStageOf(season)
+  const goals: KeyFigure = {
+    figure: `${formatNumber(sum((match) => match.goalsFor))}–${formatNumber(sum((match) => match.goalsAgainst))}`,
+    label: 'doelpunten',
+    note: stage === undefined ? 'voor en tegen' : `voor en tegen in ${formatNumber(played.length)} ${matchWords}`,
+  }
+
+  if (stage === undefined) {
+    return [{ figure: formatNumber(played.length), label: matchWords, note: 'in de beker' }, goals]
+  }
+  if (stage === cupWon) {
+    return [{ figure: cupWon, label: 'de beker', note: finalNoteOf(played.at(-1)!) }, goals]
+  }
+  if (stage === cupRunning) {
+    return [{ figure: cupRunning, label: 'in de beker' }, goals]
+  }
+
+  return [{ figure: stage, label: 'zo ver kwamen we', note: 'in de beker' }, goals]
 }
 
 /**
@@ -317,6 +365,15 @@ function assistFigure(reports: Pick<ReportFigures, 'known' | 'played' | 'players
     figure: partly ? `${formatNumber(assists)} van de ${formatNumber(goals)}` : formatNumber(assists),
     label: counted === 1 ? 'doelpunt met een assist' : 'doelpunten met een assist',
   }
+}
+
+/** How a won final was won. */
+function finalNoteOf({ extraTime, penaltiesAgainst, penaltiesFor }: CupSeasonMatch) {
+  if (penaltiesFor !== null && penaltiesAgainst !== null) {
+    return 'na strafschoppen in de finale'
+  }
+
+  return extraTime ? 'na verlenging in de finale' : 'in de finale'
 }
 
 /** What the goals of `assistFigure` leave out, in the words of `partlyKnownAssists`. */

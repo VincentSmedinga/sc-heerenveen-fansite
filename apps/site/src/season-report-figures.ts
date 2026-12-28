@@ -1,8 +1,10 @@
+import type { Competition } from '@fansite/db/schema'
+
 import { listSeasonReports, readPlayerReportStats } from '@fansite/db/match-reports'
 import { readUnreportedCards } from '@fansite/db/unreported-cards'
 
 import { cacheForKey } from './cache'
-import { type CompetitionChoice, competitionMembers, countsFor } from './competition'
+import { type CompetitionChoice, competitionMembers } from './competition'
 import { getDatabase } from './database'
 import { type ReportFigures, withUnreportedCards } from './report-figures'
 import { hasStatsApiReport } from './stats-api-credit'
@@ -10,9 +12,12 @@ import { hasStatsApiReport } from './stats-api-credit'
 /** How long the figures of a season are kept: a report is saved by hand, so they can wait. */
 const keptFor = 5 * 60 * 1000
 
+/** What the figures are counted over: a choice of the switch, or the KNVB Beker alone. */
+type Scope = 'KNVB Beker' | CompetitionChoice
+
 async function loadFigures(key: string): Promise<ReportFigures> {
-  const [season = '', choice = 'all'] = key.split('|')
-  const only = competitionMembers(choice as CompetitionChoice)
+  const [season = '', scope = 'all'] = key.split('|') as [string?, Scope?]
+  const only: readonly Competition[] | undefined = scope === 'KNVB Beker' ? [scope] : competitionMembers(scope)
   const { db } = getDatabase()
   const [reports, reported, unreported] = await Promise.all([
     listSeasonReports(db, season),
@@ -21,7 +26,8 @@ async function loadFigures(key: string): Promise<ReportFigures> {
   ])
   const players = unreported === undefined ? reported : withUnreportedCards(reported, unreported)
   const played = reports.filter((report) => report.status === 'played')
-  const counted = played.filter((report) => countsFor(report.competition, choice as CompetitionChoice))
+  const counted =
+    only === undefined ? played : played.filter((report) => only.includes(report.competition as Competition))
 
   const known = counted.filter((report) => report.counted)
 
@@ -45,6 +51,14 @@ async function loadFigures(key: string): Promise<ReportFigures> {
 }
 
 const seasonFigures = cacheForKey(keptFor, loadFigures)
+
+/**
+ * The same figures over the KNVB Beker alone, without the Johan Cruijff Schaal that the choice
+ * Beker counts too, for the page of a season of the cup.
+ */
+export function getSeasonCupFigures(season: string): Promise<ReportFigures> {
+  return seasonFigures(`${season}|KNVB Beker`)
+}
 
 /**
  * The figures of the players of a season from the match reports that count

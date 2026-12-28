@@ -13,3 +13,4 @@
 - **Waarom:** je blijft bij wat je aan het lezen was.
 - **Alternatieven:** altijd de pagina Seizoen.
 - **Later:** zie _De reeksen staan in één kaart, en Verloop krijgt de Uitschieters_ (26 december 2026): de langste reeksen over alle seizoenen staan in Reeksen op Records, en hun seizoenen linken naar de Uitschieters op Verloop (#2702).
+- **Later:** in de kaart Per seizoen op Beker opent een seizoen nu de bekerpagina van dat seizoen, niet de uitslagen op Wedstrijden (zie [Elk seizoen in de beker heeft een eigen pagina onder Beker](2026-12-28-elk-seizoen-in-de-beker-heeft-een-eigen-pagina-onder-beker.md)).

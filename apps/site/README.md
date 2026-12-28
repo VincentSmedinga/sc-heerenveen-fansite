@@ -508,7 +508,8 @@ Wat uit veel wedstrijden volgt, een telling, een rangorde of een verloop, staat 
 Samen vervangen ze de pagina Cijfers: alles onder haar adres is "niet gevonden", zonder omleiding, omdat de site nog niet openbaar is (#1817).
 Resultaten, Doelpunten en Rondom staan op `/wedstrijden/<thema>` (het lopende seizoen), `/wedstrijden/<thema>/<seizoen>` en `/wedstrijden/<thema>/alle`, met `<thema>` `resultaten`, `doelpunten` of `rondom`.
 Verloop staat op `/wedstrijden/verloop` en `/wedstrijden/verloop/<seizoen>`, zonder `/alle`.
-Records, Historie, Beker en Europa tellen alle seizoenen en staan alleen op `/wedstrijden/records`, `/wedstrijden/historie`, `/wedstrijden/beker` en `/wedstrijden/europa`.
+Records, Historie en Europa tellen alle seizoenen en staan alleen op `/wedstrijden/records`, `/wedstrijden/historie` en `/wedstrijden/europa`.
+Beker telt op `/wedstrijden/beker` alle seizoenen en heeft daaronder een pagina per seizoen, `/wedstrijden/beker/<seizoen>`, ook voor het seizoen van nu (#2805).
 Tot 4 december 2026 waren Beker en Europa één pagina, op `/wedstrijden/beker-en-europa`.
 Dat adres is nu "niet gevonden", zonder omleiding (#1938).
 
@@ -604,7 +605,8 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Mist een ronde een uitslag, dan heeft haar rij in de tabel een sterretje, met één regel uitleg onder de tabellen.
   Dat is geen `footnote` van `DataTable`: die zet een regel onder elke tabel, en in een `DataTable.Group` schuift de tweede tabel dan weg.
   Een seizoen zonder stand, met afgetrokken punten of zonder één ronde met de uitslagen van alle clubs heeft de kaart niet.
-- **Beker** (`app/wedstrijden/beker`) en **Europa** (`app/wedstrijden/europa`): alle seizoenen, zonder keuze, en de pagina's lezen `?competitie=` niet (#1938).
+- **Beker** (`app/wedstrijden/beker`) en **Europa** (`app/wedstrijden/europa`): alle seizoenen, zonder keuze van competitie, en de pagina's lezen `?competitie=` niet (#1938).
+  Beker heeft een seizoenskiezer met "Alle seizoenen" en de seizoenen met een bekerwedstrijd (`CupSeasonPicker`, route `beker/kies`).
   Beker heeft Per seizoen in de brede kolom, en Hoe ver we kwamen (`CupRoundsCard`, #1939), Uitgeschakeld door (`CupEliminatedByCard`, #1944) en Beslissing (`CupEndingsCard`, #2020) in de smalle kolom Meer over de beker.
   Hoe ver we kwamen telt per ronde vanaf de achtste finale hoeveel seizoenen daar eindigden, en `src/cup-rounds.ts` rekent dat uit met de seizoenen van Per seizoen.
   Uitgeschakeld door telt per seizoen de club die ons als laatste versloeg, ook in de finale, en `src/cup-eliminated-by.ts` rekent dat uit met dezelfde seizoenen.
@@ -616,12 +618,17 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Zonder afgelopen bekerseizoen zijn er geen Hoe ver we kwamen en Uitgeschakeld door, en zonder gespeelde bekerwedstrijd is er geen smalle kolom.
   Europa heeft twee even brede kolommen: links Per seizoen en rechts Europa per land (`CountryTallyCard`), met alle Europese wedstrijden.
   De kaarten Per seizoen van Beker en Europa hebben allebei het anker `#per-seizoen`; ze staan in `src/CupEuropeSeasonCards.tsx` (#1819), het nieuwste seizoen bovenaan, en `src/cup-europe-seasons.ts` rekent ze uit.
-  Een seizoen linkt op Beker naar de kaart met de uitslagen in de beker van dat seizoen op Wedstrijden, of naar de pagina zonder anker als er nog geen gespeelde bekerwedstrijd is.
+  Een seizoen linkt op Beker naar zijn seizoenspagina.
   Op Europa linkt het naar de kaart met de uitslagen van dat toernooi op Wedstrijden, bij twee toernooien naar het eerst gespeelde.
   Per seizoen op Beker zegt alleen de ronde waarin we eruit gingen, zoals "Kwartfinale", of "Gewonnen", of "Nog bezig" voor het lopende seizoen (`cupRunningOf`), met de laatste gespeelde wedstrijd, die naar haar pagina linkt als die er is.
   De laatste wedstrijd schrijft "n.v." na verlenging en "(5–4 n.s.)" na strafschoppen, en een regel onder de tabel geeft de volle woorden van de afkortingen die erin staan.
   Die wedstrijd is een `ShortMatch`, zoals elke wedstrijd in een detailregel op Reeksen en Mijlpalen op Records en op Mijlpalen, Loopbaan en Cijfers van de fans op de pagina van een speler (#2643).
   Een zin onder de tabel noemt de eerdere seizoenen zonder bekerwedstrijden.
+- **De seizoenspagina van de beker** (`app/wedstrijden/beker/[seizoen]`, #2805): twee kerngetallen (`cupSeasonKeyFigures`), links de kaart KNVB Beker met de wedstrijden en rechts Speeltijd per speler (`CupSeasonPlayersCard`), even breed.
+  Daaronder staan de links naar het vorige en volgende bekerseizoen en naar alle seizoenen (`SeasonNeighbours`).
+  Zonder opstellingen heeft de tabel de doelpunten uit de wedstrijden en de kaarten (`src/cup-season-players.ts`).
+  Een seizoen zonder bekerwedstrijd zegt dat, met links naar de dichtstbijzijnde seizoenen met een bekerwedstrijd; een seizoen zonder enige wedstrijd is "niet gevonden".
+  De tab Beker in de balk opent de pagina van het seizoen waar je bent, als dat een bekerwedstrijd heeft.
   Per seizoen op Europa telt de Europese bekers van de schakelaar: het toernooi, en de ronde van de laatste wedstrijd zonder het deel na de komma.
   De bekerwedstrijden van 1990/91 tot en met 2006/07 hebben de naam van hun ronde (#1866).
   Een verloren finale is "Finale", en een seizoen dat eindigt in de Verliezersfinale van 1997/98 is "Halve finale", ook als we die wedstrijd wonnen; Beker zegt het in een zin (`cupOutcomeOf`), zoals "uitgeschakeld in de halve finale".

@@ -9,15 +9,15 @@ import {
   Text,
 } from '@fansite/design-system'
 
-import type { CupSeason, EuropeSeason, SeasonProgress } from './cup-europe-seasons'
 import type { MatchPage } from './match-pages'
 import type { AllMatch } from './matches'
 
+import { type CupSeason, cupStageOf, type EuropeSeason, type SeasonProgress } from './cup-europe-seasons'
 import { DataLine } from './DataLine'
 import { matchPageKey } from './match-pages'
 import { listOf } from './match-search'
 import { bySeasonCard, resultsCardOf } from './matchShortcuts'
-import { matchesPath } from './season-page'
+import { competitionSeasonAddress, cupPath, matchesPath } from './season-page'
 import { seasonAddress } from './seasons'
 import { shortMatchProps } from './short-match-props'
 
@@ -44,20 +44,18 @@ const unknownProgressDash = 'Een streepje: hoe ver we kwamen weten we niet.'
 /**
  * The card "Per seizoen" of the theme page Beker: a row for each season with a cup match, the
  * newest first, with how far we got and our last match. How far is the round alone, such as
- * "Kwartfinale" (#1944), as the column says the rest. The season links to the card with its
- * cup results on Wedstrijden, and the match to its own page, if it has one.
+ * "Kwartfinale" (#1944), as the column says the rest. The season links to the page of its
+ * cup season, and the match to its own page, if it has one.
  * Where the card is narrow, as on a phone, the last
  * match waits behind the button Toon meer. Under the table a line gives the full words of the
  * abbreviations in it, and a sentence names the seasons we have no cup match of. Without a cup
  * match there is no card.
  */
 export function CupBySeasonCard({
-  current,
   matchPages,
   seasons,
   without,
 }: {
-  current: string
   /** The pages of the last matches, by `matchPageKey`. */
   matchPages: ReadonlyMap<string, MatchPage>
   seasons: readonly CupSeason[]
@@ -79,12 +77,9 @@ export function CupBySeasonCard({
           caption="De seizoenen van sc Heerenveen in de KNVB Beker, het nieuwste bovenaan: hoe ver we kwamen en onze laatste wedstrijd"
           columns={['Seizoen', 'Hoe ver', { more: true, name: 'Laatste wedstrijd' }]}
           rows={seasons.map((season) => ({
-            cells: [
-              progressCell(season.outIn === undefined ? season.progress : { kind: 'text', text: season.outIn }),
-              lastMatchCell(season, matchPages),
-            ],
+            cells: [progressCell(stageProgressOf(season)), lastMatchCell(season, matchPages)],
             header: season.season,
-            href: cupResultsOf(season, current),
+            href: competitionSeasonAddress(cupPath, season.season),
             linkPrefix: 'Uitslagen in de beker van',
           }))}
           // The seasons stand in their order, the newest first.
@@ -151,12 +146,12 @@ export function EuropeBySeasonCard({ current, seasons }: { current: string; seas
   )
 }
 
-/**
- * The address of the card with our results in the cup of a season on Wedstrijden. A season
- * without a played cup match has no such card yet, so its link goes to the page.
- */
-const cupResultsOf = ({ last, season }: CupSeason, current: string) =>
-  `${seasonAddress(matchesPath, season, current)}${last === undefined ? '' : `#${resultsCardOf('KNVB Beker').id}`}`
+/** How far we got, as the cell of the card says it (see `cupStageOf`). */
+function stageProgressOf(season: CupSeason): SeasonProgress {
+  const text = cupStageOf(season)
+
+  return text === undefined ? season.progress : { kind: 'text', text }
+}
 
 /** The address of the card with our results of a European tournament on Wedstrijden. */
 const europeanResultsOf = (season: string, current: string, tournament: EuropeSeason['tournaments'][number]) =>
