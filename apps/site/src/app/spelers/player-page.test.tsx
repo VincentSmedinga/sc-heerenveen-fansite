@@ -597,6 +597,35 @@ describe('the page of a player', () => {
     expect(html).toContain(dots('10 april 2004 · eerste doelpunt'))
   })
 
+  it.each([
+    ['outside the squad', false, 'Wanneer hij scoorde'],
+    ['in the squad', true, 'Wanneer hij scoort'],
+  ])('gives the card of the quarters the tense of a player %s', async (_, inSquadNow, title) => {
+    const match = {
+      competition: 'Eredivisie',
+      goalsAgainst: 0,
+      goalsFor: 8,
+      home: true,
+      id: 13,
+      matchDate: '2003-10-11',
+      neutral: false,
+      opponent: 'Testclub',
+      round: '1',
+      season: '2003/04',
+    } as const
+
+    vi.mocked(loadPlayerSeasons).mockResolvedValue([
+      {
+        ...madeUpSeason,
+        goalMoments: [10, 20, 30, 40, 50, 60, 70, 80].map((minute) => ({ match, minute, stoppage: undefined })),
+      },
+    ])
+
+    const html = await render({ inSquadNow })
+
+    expect(html).toMatch(new RegExp(`<h2[^>]*id="wanneer-hij-scoort"[^>]*>${title}</h2>`))
+  })
+
   it('has the side column beside the main column, with the credit at the bottom of it and not in the main column', async () => {
     vi.mocked(loadPlayerSeasons).mockResolvedValue([twoCompetitions])
 

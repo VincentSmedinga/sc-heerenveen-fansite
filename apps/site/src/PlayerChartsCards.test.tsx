@@ -196,6 +196,19 @@ describe('PlayerChartsCards', () => {
     expect(html).toContain('Van 2 van de 52 doelpunten kennen we de minuut niet.')
   })
 
+  it.each([
+    ['outside the squad', false, 'Wanneer hij scoorde'],
+    ['in the squad', true, 'Wanneer hij scoort'],
+  ])('names the card of the quarters after a player %s, with one id', (_, inSquadNow, title) => {
+    const html = renderToStaticMarkup(
+      <PlayerQuartersCard inSquadNow={inSquadNow} quarters={{ counts: [1, 1, 1, 1, 1, 0], total: 5, unknown: 0 }} />,
+    )
+
+    // The card is named by its heading, so a screen reader hears the same title.
+    expect(html).toMatch(/^<section[^>]*aria-labelledby="wanneer-hij-scoort"/)
+    expect(html).toMatch(new RegExp(`<h2[^>]*id="wanneer-hij-scoort"[^>]*>${title}</h2>`))
+  })
+
   it('puts every card on the soft surface of the side column', () => {
     const cards = [
       <PlayerSeasonBarsCard
