@@ -7,3 +7,4 @@
   Speeltijd per speler staat er niet.
 - **Waarom:** die tabel gaat over speeltijd, en die kennen we niet.
 - **Alternatieven:** Speeltijd per speler met streepjes en alleen de kaarten.
+- **Later:** zie _Alle spelers, alle cijfers toont zonder opstellingen alleen doelpunten en kaarten_ (29 december 2026, #2824): die tabel heeft dan de doelpuntenmakers en de spelers met een kaart, met alleen die cijfers.

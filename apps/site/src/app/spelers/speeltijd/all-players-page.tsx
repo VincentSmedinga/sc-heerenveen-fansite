@@ -16,10 +16,12 @@ import {
 import { notFound } from 'next/navigation'
 
 import {
+  allPlayersCardId,
   allPlayersCardLinks,
   allPlayersGroups,
   allPlayersPickerId,
   cardOfSort,
+  goalsAndCardsTable,
   legendColumns,
   missingSentences,
   playerColumn,
@@ -38,9 +40,10 @@ import {
   parseCompetition,
 } from '#src/competition'
 import { CompetitionSwitch } from '#src/CompetitionSwitch'
+import { DataLine, missingData } from '#src/DataLine'
 import { reasonOf } from '#src/errors'
 import { seasonSourceOf, sourceName, sourceOf } from '#src/match-sources'
-import { choiceFor, getReportSeasons, homeAwayOf } from '#src/matches'
+import { choiceFor, getReportSeasons, homeAwayOf, scorersCoverage } from '#src/matches'
 import { SourceCredit } from '#src/MatchViews'
 import { pageMetadata, seasonPageMetadata } from '#src/metadata'
 import { basedOnSentence } from '#src/player-goals'
@@ -59,7 +62,8 @@ import {
   playerPlayingTimePath,
   type SearchParams,
 } from '#src/season-page'
-import { getSeasonReportFigures } from '#src/season-report-figures'
+import { playersWithoutLineUps, type SeasonPlayerRow } from '#src/season-players'
+import { getSeasonReportFigures, seasonHasReports } from '#src/season-report-figures'
 import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { errorMetadata } from '#src/theme-data'
@@ -68,6 +72,9 @@ import { NoMatchesYet, ThemeNotice } from '#src/ThemePage'
 import { noReportLinks } from './playing-time-page'
 
 const title = 'Alle spelers, alle cijfers'
+
+/** The card the link back goes to; without an anchor when the page has no card to go to. */
+type BackCard = { anchor?: string; page: 'goals' | 'playingTime' }
 
 /** The title, description and canonical address of the page of all players of a season. */
 export async function allPlayersMetadata(season: string): Promise<Metadata> {
@@ -79,11 +86,21 @@ export async function allPlayersMetadata(season: string): Promise<Metadata> {
 
   const current = seasonOf(new Date())
   const pageTitle = `${title} ${season}`
+  const data = loaded.kind === 'found' ? loaded.data : undefined
+  const source = `met de bron erbij: ${sourceName(seasonSourceOf(data))}.`
+
+  // A season without a line-up has goals and cards alone, so it promises no more (#2824).
+  if (data !== undefined && homeAwayOf(data.matches, 'all').total.played > 0 && !(await seasonHasReports(season))) {
+    return seasonPageMetadata(allPlayersPath, allPlayersAddress(season, current), {
+      description: `De spelers van sc Heerenveen 1 in ${season} met een doelpunt of een kaart, ${source}`,
+      title: pageTitle,
+    })
+  }
 
   return season === current
     ? pageMetadata(allPlayersPath, pageTitle)
     : seasonPageMetadata(allPlayersPath, allPlayersAddress(season, current), {
-        description: `Alle spelers van sc Heerenveen 1 in ${season} in één tabel, met hun wedstrijden, minuten, wissels, doelpunten, assists en kaarten, uit de wedstrijdverslagen, met de bron erbij: ${sourceName(seasonSourceOf(loaded.kind === 'found' ? loaded.data : undefined))}.`,
+        description: `Alle spelers van sc Heerenveen 1 in ${season} in één tabel, met hun wedstrijden, minuten, wissels, doelpunten, assists en kaarten, uit de wedstrijdverslagen, ${source}`,
         title: pageTitle,
       })
 }
@@ -96,9 +113,10 @@ export async function allPlayersMetadata(season: string): Promise<Metadata> {
  * choices of season (without all seasons) and competition, and one card with the table of
  * #2306, the fifteen figures of #2308 of everybody who played, and under it who did not play
  * (#2606). The table starts on the minutes, the most first, or on the column of `?sorteer=`
- * (see `startingOrder`), which a link from a card gives. A season without reports, one without
- * a played match, a season that we have no matches of and a `?competitie=` that is not known
- * or is given twice do what Speeltijd does.
+ * (see `startingOrder`), which a link from a card gives. A choice without any line-up has the
+ * goals and the cards of whoever has one instead (#2824, see `GoalsAndCards`). A season without
+ * reports and without those, one without a played match, a season that we have no matches of
+ * and a `?competitie=` that is not known or is given twice do what Speeltijd does.
  */
 export async function AllPlayersPage({
   searchParams,
@@ -130,20 +148,13 @@ export async function AllPlayersPage({
     children: ReactNode,
     {
       assistList = false,
-      // A season with only cards has no card Speeltijd per speler to go back to.
-      cardsOnly = false,
+      card = cardOfSort(sorteer),
       credit,
       sort = keptSort,
-    }: { assistList?: boolean; cardsOnly?: boolean; credit?: ReactNode; sort?: Record<string, string> } = {},
+    }: { assistList?: boolean; card?: BackCard; credit?: ReactNode; sort?: Record<string, string> } = {},
   ) => (
     <AllPlayersLayout
-      back={backTo(
-        cardsOnly && sorteer === undefined ? allPlayersCardLinks.cards : cardOfSort(sorteer),
-        season,
-        now,
-        competition,
-        assistList,
-      )}
+      back={backTo(card, season, now, competition, assistList)}
       competition={competition}
       credit={credit}
       matches={data.matches}
@@ -177,6 +188,55 @@ export async function AllPlayersPage({
     return retry
   }
 
+  const credit = (
+    <SourceCredit
+      edited={data.edited}
+      extraPages={figures.unreported === undefined ? [] : cardPagesOf([season])}
+      fromStatsApi={figures.fromStatsApi === true}
+      pages={data.pages}
+      season={data.season}
+      source={sourceOf(data.matches)}
+    />
+  )
+  const lineless = figures.known === 0 ? playersWithoutLineUps(data.matches, figures.players, competition) : undefined
+
+  if (lineless !== undefined && lineless.rows.length > 0) {
+    const coverage = scorersCoverage(data.matches, competition)
+    const competitions = data.matches.map((match) => match.competition)
+
+    return layout(
+      competition,
+      <Card as="div">
+        <GoalsAndCards
+          caption={`De spelers van sc Heerenveen in het seizoen ${season} met een doelpunt of een kaart, in ${competitionWords(competition, competitions)}`}
+          cards={lineless.cards}
+          direction={richting}
+          players={lineless.rows}
+          sort={sorteer}
+        />
+        <DataLine
+          missing={[
+            'Van deze wedstrijden hebben we geen opstellingen.',
+            missingData(coverage.known, coverage.played, 'de doelpuntenmakers'),
+            cardsPartly(figures) ? unknownCardsNote : undefined,
+          ]}
+        />
+      </Card>,
+      {
+        // Speeltijd has the card Kaarten with cards alone, and no card without a report.
+        card:
+          figures.seasonHasReports && sorteer !== allPlayersCardLinks.cards.slug
+            ? { anchor: allPlayersCardId, page: 'playingTime' }
+            : figures.seasonHasReports || figures.unreported !== undefined
+              ? allPlayersCardLinks.cards
+              : { page: 'playingTime' },
+        credit,
+        // A table with fewer than two rows does not sort, so it gives the picker nothing.
+        sort: lineless.rows.length < 2 ? keptSort : {},
+      },
+    )
+  }
+
   if (!figures.seasonHasReports && figures.unreported === undefined) {
     const reportSeasons = await loadReportSeasons()
 
@@ -185,6 +245,8 @@ export async function AllPlayersPage({
       <ThemeNotice links={noReportLinks(season, competitionQuery(competition), reportSeasons?.at(-1))}>
         {`Van ${season} hebben we geen opstellingen, minuten of assists.`}
       </ThemeNotice>,
+      // Speeltijd has no cards then.
+      { card: { page: 'playingTime' } },
     )
   }
 
@@ -253,17 +315,9 @@ export async function AllPlayersPage({
     </Card>,
     {
       assistList: noAssistListSentence({ competition, figures, whole }) === undefined,
-      cardsOnly: !figures.seasonHasReports,
-      credit: (
-        <SourceCredit
-          edited={data.edited}
-          extraPages={figures.unreported === undefined ? [] : cardPagesOf([season])}
-          fromStatsApi={figures.fromStatsApi === true}
-          pages={data.pages}
-          season={data.season}
-          source={sourceOf(data.matches)}
-        />
-      ),
+      // A season with only cards has no card Speeltijd per speler to go back to.
+      card: !figures.seasonHasReports && sorteer === undefined ? allPlayersCardLinks.cards : cardOfSort(sorteer),
+      credit,
       // A table with fewer than two rows does not sort, so it gives the picker nothing.
       sort: count < 2 ? keptSort : {},
     },
@@ -336,18 +390,49 @@ function AllPlayersLayout({
  * The link back: the page of the card, with the season, the competition and the anchor. A
  * season without a list of assists has no card Assists (#2707), so its link has no anchor.
  */
-function backTo(
-  card: ReturnType<typeof cardOfSort>,
-  season: string,
-  now: string,
-  competition: CompetitionChoice,
-  assistList: boolean,
-) {
+function backTo(card: BackCard, season: string, now: string, competition: CompetitionChoice, assistList: boolean) {
   const [path, page] = card.page === 'goals' ? [playerGoalsPath, 'Doelpunten'] : [playerPlayingTimePath, 'Speeltijd']
 
-  const anchor = card.anchor === allPlayersCardLinks.assists.anchor && !assistList ? '' : `#${card.anchor}`
+  const without = card.anchor === undefined || (card.anchor === allPlayersCardLinks.assists.anchor && !assistList)
+  const anchor = without ? '' : `#${card.anchor}`
 
   return { href: `${seasonAddress(path, season, now)}${competitionQuery(competition)}${anchor}`, page }
+}
+
+/**
+ * The table of a choice without a line-up (see `goalsAndCardsTable`), numbered as the table of
+ * all figures, with its legend under it.
+ */
+function GoalsAndCards({
+  caption,
+  cards,
+  direction,
+  players,
+  sort,
+}: {
+  caption: string
+  cards: boolean
+  direction: string | string[] | undefined
+  players: readonly SeasonPlayerRow[]
+  sort: string | string[] | undefined
+}) {
+  const table = goalsAndCardsTable(players, cards, sort, direction)
+
+  return (
+    <DataTable
+      caption={caption}
+      columns={[playerColumn, ...table.columns]}
+      defaultSort={table.defaultSort}
+      legend={tableLegend(table.columns)}
+      rowNumbers
+      rows={table.rows.map((row, index) => {
+        const { givenName, href, surname } = players[index]!
+
+        return { ...row, display: <PlayerName givenName={givenName} href={href} surname={surname} /> }
+      })}
+      sortFields={{ columns: table.sortFields, form: allPlayersPickerId }}
+    />
+  )
 }
 
 /**

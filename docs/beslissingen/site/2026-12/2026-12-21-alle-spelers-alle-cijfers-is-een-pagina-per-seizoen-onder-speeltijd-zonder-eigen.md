@@ -16,3 +16,4 @@
 - **Alternatieven:** de tabel op Speeltijd laten groeien (de pagina is al lang genoeg); een eigen item in de balk (de balk heeft al vijf); een pagina voor alle seizoenen (de verslagen dekken niet elk seizoen).
 - **Later:** zie _De tabellen van een selectie hebben geen rijen met alleen nullen: wie niet speelde, staat eronder_ (25 december 2026): onder de kop staat geen aantal spelers meer, en de tabel heeft alleen wie speelde.
 - **Later:** zie _Een link naar een kaart komt op die kaart uit en zegt wat je daar vindt_ (25 december 2026, #2588): de link terug volgt de sortering en komt uit op de kaart die erbij hoort, op Speeltijd of Doelpunten.
+- **Later:** zie _Alle spelers, alle cijfers toont zonder opstellingen alleen doelpunten en kaarten_ (29 december 2026, #2824): zonder enkele opstelling heeft de pagina een kleine tabel met alleen doelpunten en kaarten.

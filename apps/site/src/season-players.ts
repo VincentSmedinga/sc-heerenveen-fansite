@@ -2,21 +2,28 @@ import type { PlayerReportStats } from '@fansite/db/match-reports'
 import type { PublicMatch } from '@fansite/db/queries'
 import type { PlayerGoalsRow } from '@fansite/design-system'
 
-import { topScorersOf } from './matches'
+import type { CompetitionChoice } from './competition'
+
+import { sortedScorersOf } from './matches'
 import { cardsOf, hrefOf, nameOf, sortNameOf } from './report-figures'
 
-export type SeasonPlayerRow = PlayerGoalsRow & { red: number; yellow: number }
+export type SeasonPlayerRow = PlayerGoalsRow & {
+  red: number
+  /** What a table sorts the name on: the family name without its prefix. */
+  sortName: string
+  yellow: number
+}
 
 /**
- * The players of a season of the cup or of Europa of which we have no line-ups: whoever
- * scored, by the goals of the matches, and whoever got a card (`players`, from the figures of
- * the season, see `withUnreportedCards`), the most goals first. `cards` says whether any of
- * them has a card, without which the table has no columns for them.
+ * The players of a season of which we have no line-ups in the competitions of the choice:
+ * whoever scored, by the goals of the matches, and whoever got a card (`players`, from the
+ * figures of that choice, see `withUnreportedCards`), the most goals first. `cards` says
+ * whether any of them has a card, without which the table has no columns for them.
  */
 export function playersWithoutLineUps(
   matches: PublicMatch[],
   players: readonly PlayerReportStats[],
-  competition: 'cup' | 'europe',
+  competition: CompetitionChoice,
 ): { cards: boolean; rows: SeasonPlayerRow[] } {
   const carded = new Map(
     players
@@ -24,7 +31,7 @@ export function playersWithoutLineUps(
       .toSorted((a, b) => sortNameOf(a).localeCompare(sortNameOf(b), 'nl'))
       .map((stats) => [keyOf({ ...nameOf(stats), ...hrefOf(stats) }), stats]),
   )
-  const scorers = topScorersOf(matches, competition).map((scorer): SeasonPlayerRow => {
+  const scorers = sortedScorersOf(matches, competition).map((scorer): SeasonPlayerRow => {
     const key = keyOf(scorer)
     const found = carded.get(key)
 
@@ -35,6 +42,7 @@ export function playersWithoutLineUps(
       goals: scorer.goals,
       href: scorer.href,
       id: scorer.id,
+      sortName: scorer.sortName,
       surname: scorer.surname,
       ...(found === undefined ? { red: 0, yellow: 0 } : cardsOf(found)),
     }
@@ -42,6 +50,7 @@ export function playersWithoutLineUps(
   const others = [...carded.values()].map((stats): SeasonPlayerRow => ({
     goals: 0,
     id: stats.playerId,
+    sortName: sortNameOf(stats),
     ...cardsOf(stats),
     ...nameOf(stats),
     ...hrefOf(stats),

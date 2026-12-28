@@ -1,5 +1,7 @@
 import { type DataTableCell, type DataTableColumn, type DataTableRow, tableColumns } from '@fansite/design-system'
 
+import type { SeasonPlayerRow } from './season-players'
+
 import { scorersCard } from './matchShortcuts'
 import {
   type SeasonFigure,
@@ -143,7 +145,9 @@ export const allPlayersGroups = [
 ] as const
 
 /** The order the table starts in when the address says nothing: the minutes, the most first. */
-const startOrder = { column: 'minuten', direction: 'descending' } as const
+const startOrder: StartOrder = { column: 'minuten', direction: 'descending' }
+
+type StartOrder = { column: string; direction: 'ascending' | 'descending' }
 
 /** The header of the first column, with the names. */
 export const playerColumn = 'Speler'
@@ -182,13 +186,14 @@ export function sortFieldsOf(
  */
 export function startingOrder(
   sort: string | string[] | undefined,
-  columns: SeasonFigureTable['columns'],
+  columns: Partial<SeasonFigureTable['columns']>,
   direction?: string | string[],
-): { column: string; direction: 'ascending' | 'descending' } {
+  start: StartOrder = startOrder,
+): StartOrder {
   const found = sortColumnOf(sort)
 
-  if (found === undefined || (found.figure !== undefined && !columns[found.figure].available)) {
-    return startOrder
+  if (found === undefined || (found.figure !== undefined && columns[found.figure]?.available !== true)) {
+    return start
   }
 
   const other = found.first === 'ascending' ? 'descending' : 'ascending'
@@ -201,14 +206,14 @@ export function startingOrder(
  * `DataTable`). The order the table starts in without an address sends nothing, so that address
  * stays as it is, unless the address names it (`sort`), so the link back stays.
  */
-export function tableSortFields(sort: string | string[] | undefined) {
+export function tableSortFields(sort: string | string[] | undefined, start: StartOrder = startOrder) {
   const slugs = [{ slug: nameSlug }, ...allPlayersColumns]
 
   return Object.fromEntries(
     slugs.map(({ slug }) => {
       const { first, name } = sortColumnOf(slug)!
       const other = first === 'ascending' ? ('descending' as const) : ('ascending' as const)
-      const unsaid = name === startOrder.column && first === startOrder.direction && sort !== slug
+      const unsaid = name === start.column && first === start.direction && sort !== slug
 
       return [name, { [first]: unsaid ? {} : sortFieldsOf(slug, undefined), [other]: sortFieldsOf(slug, reversed) }]
     }),
@@ -265,3 +270,35 @@ export const missingSentences = (columns: SeasonFigureTable['columns']): string[
   allPlayersColumns.flatMap(({ figure, missing }) =>
     missing !== undefined && !columns[figure].available ? [missing] : [],
   )
+
+/**
+ * The table of a choice of which we have no line-ups (#2824): the goals and the cards, without
+ * the cards when nobody has one (see `playersWithoutLineUps`). It starts on the goals, the
+ * most first, or on the column of `?sorteer=`.
+ */
+export function goalsAndCardsTable(
+  players: readonly SeasonPlayerRow[],
+  cards: boolean,
+  sort: string | string[] | undefined,
+  direction: string | string[] | undefined,
+) {
+  const start: StartOrder = { column: tableColumns.goals.name, direction: 'descending' }
+  const columns = cards ? [tableColumns.goals, tableColumns.yellow, tableColumns.red] : [tableColumns.goals]
+  const available = { available: true as const }
+
+  return {
+    columns,
+    defaultSort: startingOrder(
+      sort,
+      { goals: available, ...(cards ? { redCards: available, yellowCards: available } : {}) },
+      direction,
+      start,
+    ),
+    rows: players.map((player): Omit<DataTableRow, 'display'> => ({
+      cells: cards ? [player.goals, player.yellow, player.red] : [player.goals],
+      header: [player.givenName, player.surname].filter(Boolean).join(' '),
+      sortHeader: player.sortName,
+    })),
+    sortFields: tableSortFields(sort, start),
+  }
+}

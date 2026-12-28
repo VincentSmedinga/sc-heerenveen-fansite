@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getMatchData, getMatchSeasons, getReportSeasons } from '#src/matches'
 import { loadSeasonRoster } from '#src/players-without-matches-data'
-import { getSeasonReportFigures } from '#src/season-report-figures'
+import { getSeasonReportFigures, seasonHasReports } from '#src/season-report-figures'
 import { matchData } from '#src/test-matches'
 import { figuresData, noReports, onlyCardFigures } from '#src/test-report-figures'
 import { withoutIcons } from '#src/without-icons'
@@ -29,6 +29,31 @@ const now = new Date('2026-10-23T13:40:00Z')
 const played = matchData.matches.find((item) => item.status === 'played')!
 
 type SearchParams = Record<string, string | string[] | undefined>
+
+const goal = (player: string, minute: number): PublicMatch['goals'][number] => ({
+  minute,
+  ours: true,
+  ownGoal: false,
+  penalty: false,
+  personFamilyName: null,
+  personFamilyNamePrefix: null,
+  personGivenName: null,
+  personId: null,
+  personSlug: null,
+  player,
+  playerId: null,
+  playerPage: null,
+  stoppageMinutes: null,
+})
+
+const ownGoal = { ...goal('Eigen Doelpunt', 10), ownGoal: true }
+
+/** The season 2026/27 with one played match, with these goals. */
+const withGoals = (goals: PublicMatch['goals']) => ({
+  ...matchData,
+  matches: [{ ...played, goals, goalsFor: goals.length }],
+  season: '2026/27',
+})
 
 const earlier = (season: string) => ({
   ...matchData,
@@ -76,6 +101,8 @@ beforeEach(() => {
   vi.mocked(getReportSeasons).mockResolvedValue(['2005/06', '2026/27'])
   vi.mocked(getSeasonReportFigures).mockReset()
   vi.mocked(getSeasonReportFigures).mockResolvedValue(figuresData)
+  vi.mocked(seasonHasReports).mockReset()
+  vi.mocked(seasonHasReports).mockResolvedValue(true)
   vi.mocked(loadSeasonRoster).mockReset()
   vi.mocked(loadSeasonRoster).mockResolvedValue({ completeness: undefined, players: [] })
 })
@@ -202,6 +229,8 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
   it('keeps the order for the next season on a page without a table', async () => {
     vi.mocked(getSeasonReportFigures).mockResolvedValue(noReports)
 
+    vi.mocked(getMatchData).mockResolvedValue(withGoals([]))
+
     const html = await render({ sorteer: 'assists' })
 
     expect(html).toMatch(/<input type="hidden" name="sorteer" value="assists"\/>/)
@@ -256,18 +285,92 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
     ).toMatch(/NEXT_HTTP_ERROR_FALLBACK;404/)
   })
 
-  it('says what Speeltijd says for a season without a report, with the two ways on', async () => {
+  it('says what Speeltijd says for a season without a report, a scorer or a card', async () => {
     vi.mocked(getSeasonReportFigures).mockResolvedValue(noReports)
+    vi.mocked(getMatchData).mockResolvedValue(withGoals([]))
 
     const html = await render()
 
     expect(html).toContain('Van 2026/27 hebben we geen opstellingen, minuten of assists.')
     expect(html).toContain('Doelpunten van 2026/27')
     expect(html).not.toContain('<table')
+    // Speeltijd has no card then, so the link back has no anchor (#2824).
+    expect(html).toContain('href="/spelers/speeltijd"')
+    expect(html).not.toContain('speeltijd#')
+  })
+
+  describe('for a choice without any line-up (#2824)', () => {
+    const scorers = () => {
+      vi.mocked(getMatchData).mockResolvedValue(
+        withGoals([goal('Jan Kaart', 3), goal('Piet Pieters', 8), goal('Piet Pieters', 9), ownGoal]),
+      )
+    }
+
+    it('has the scorers and the carded players, with goals and cards alone, the most goals first', async () => {
+      vi.mocked(getSeasonReportFigures).mockResolvedValue(onlyCardFigures)
+      scorers()
+
+      const html = await render()
+
+      expect(namesOf(html)).toEqual(['Piet Pieters', 'Jan Kaart'])
+      expect(html).toContain(
+        'De spelers van sc Heerenveen in het seizoen 2026/27 met een doelpunt of een kaart, in alle competities',
+      )
+      expect(html).not.toContain('Alle spelers die speelden')
+      expect(html.match(/<th [^>]*scope="col"/g)).toHaveLength(5)
+      expect(html).toMatch(/<th[^>]*aria-sort="descending"[^>]*>.*?doelpunten/s)
+      expect(html).toContain('Van deze wedstrijden hebben we geen opstellingen.')
+      expect(html).toContain('Niet van elke wedstrijd van dit seizoen kennen we de kaarten.')
+      expect(html).not.toContain('Eigen Doelpunt')
+      expect(html).toContain('href="/spelers/speeltijd#kaarten"')
+    })
+
+    it('sorts on the column of ?sorteer=', async () => {
+      vi.mocked(getSeasonReportFigures).mockResolvedValue(onlyCardFigures)
+      scorers()
+
+      const html = await render({ sorteer: 'geel' })
+
+      expect(namesOf(html)).toEqual(['Jan Kaart', 'Piet Pieters'])
+      expect(html).toMatch(/<th[^>]*aria-sort="descending"[^>]*>(?:(?!<\/th>).)*geel/s)
+    })
+
+    it('has the column of the goals alone without a card, and does not name who did not play', async () => {
+      vi.mocked(getSeasonReportFigures).mockResolvedValue(noReports)
+      scorers()
+
+      const html = await render({ sorteer: 'rood' })
+
+      expect(namesOf(html)).toEqual(['Piet Pieters', 'Jan Kaart'])
+      expect(html.match(/<th [^>]*scope="col"/g)).toHaveLength(3)
+      expect(html).not.toContain('kennen we de kaarten')
+      expect(html).not.toContain('geen wedstrijden')
+      expect(loadSeasonRoster).not.toHaveBeenCalled()
+      expect(html).not.toContain('speeltijd#')
+    })
+
+    it('says of how many matches we do not know the scorers', async () => {
+      vi.mocked(getSeasonReportFigures).mockResolvedValue(noReports)
+      const data = withGoals([goal('Jan Jansen', 5)])
+      vi.mocked(getMatchData).mockResolvedValue({
+        ...data,
+        matches: [...data.matches, { ...data.matches[0]!, goals: [], goalsFor: 2 }],
+      })
+
+      expect(await render()).toContain('Van 1 van de 2 wedstrijden kennen we de doelpuntenmakers niet.')
+    })
+
+    it('goes back to Speeltijd per speler when the season has line-ups elsewhere', async () => {
+      vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...noReports, seasonHasReports: true })
+      scorers()
+
+      expect(await render()).toContain('href="/spelers/speeltijd#speeltijd-per-speler"')
+    })
   })
 
   it('has the table with the cards, sorted on geel, for a season with only cards (#2730)', async () => {
     vi.mocked(getSeasonReportFigures).mockResolvedValue(onlyCardFigures)
+    vi.mocked(getMatchData).mockResolvedValue(withGoals([]))
 
     const html = await render({ sorteer: 'geel' })
 
@@ -321,6 +424,16 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
     vi.mocked(getSeasonReportFigures).mockRejectedValue(new Error('connect ECONNREFUSED'))
 
     expect(await render()).toContain('/spelers/speeltijd/alle-spelers')
+  })
+
+  it('promises goals and cards alone to search engines for a season without line-ups', async () => {
+    vi.mocked(seasonHasReports).mockResolvedValue(false)
+
+    const metadata = await seasonMetadata({ params: Promise.resolve({ seizoen: '2005-06' }) })
+
+    expect(metadata.description).toContain('De spelers van sc Heerenveen 1 in 2005/06 met een doelpunt of een kaart')
+    expect(metadata.description).not.toMatch(/minuten|wissels|assists/)
+    expect(metadata.openGraph?.description).toBe(metadata.description)
   })
 
   it('has the title, the description and the canonical address of the page', async () => {
