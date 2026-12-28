@@ -79,13 +79,19 @@ const matches: AllMatch[] = [
 const group = {
   club: 'sc Heerenveen',
   competition: 'UEFA Cup' as const,
+  drawn: 0,
+  goalDifference: -9,
+  goalsAgainst: 9,
+  goalsFor: 0,
   groupName: 'Groep D',
   language: 'nl' as const,
+  lost: 4,
   played: 4,
   points: 0,
   position: 5,
   readAt: new Date('2026-10-23T10:00:00Z'),
   sourcePage: 'UEFA Cup 2001/02 groepsfase',
+  won: 0,
 }
 
 const render = async (season: string) =>
@@ -102,7 +108,7 @@ beforeEach(() => {
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2010/11', '2001/02', '2000/01'])
   vi.mocked(getMatchData).mockImplementation(async (season) => ({
     ...matchData,
-    groupStandings: season === '2001/02' ? [{ ...group, season }] : [],
+    groupStandings: season === '2001/02' ? [group] : [],
     matches: matches.filter((match) => match.season === season),
     season: season!,
   }))
