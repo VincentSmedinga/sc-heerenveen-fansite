@@ -4,7 +4,7 @@ import { seasonOf } from '@fansite/db/season'
 import { Card, CardLink, DataTable, Heading, PlayerFiguresTable, Text } from '@fansite/design-system'
 
 import { allPlayersCardId } from './all-players-table'
-import { competitionQuery } from './competition'
+import { competitionQuery, competitionWords } from './competition'
 import { cupPlayersWithoutLineUps } from './cup-season-players'
 import { DataLine, missingData } from './DataLine'
 import { scorersCoverage } from './matches'
@@ -25,7 +25,8 @@ const noLineUps = 'Van deze wedstrijden hebben we geen opstellingen.'
 
 /**
  * The card "Speeltijd per speler" of the page of a season of the cup (#2805): the table of
- * Speeltijd, counted over the cup matches of the season (`figures`), on a soft card. Without a
+ * Speeltijd, counted over the cup matches of the season (`figures`), the Johan Cruijff Schaal
+ * among them (#2813), on a soft card. Without a
  * line-up of any of them, the table has the goals and the cards alone, from `matches`, and no
  * link to all figures. Without a scorer or a card either, the card is a sentence.
  */
@@ -36,7 +37,7 @@ export function CupSeasonPlayersCard({
   whole,
 }: {
   figures: ReportFigures
-  /** The cup matches of the season, with their goals. */
+  /** The cup matches of the season and the Johan Cruijff Schaal, with their goals. */
   matches: PublicMatch[]
   season: string
   /** The figures of the whole season; a nought of assists is judged on these. */
@@ -45,8 +46,11 @@ export function CupSeasonPlayersCard({
   const lineUps = figures.known > 0
   const without = lineUps ? undefined : cupPlayersWithoutLineUps(matches, figures.players)
   const coverage = scorersCoverage(matches, 'cup')
-  const caption = `Alle spelers die speelden voor sc Heerenveen in de KNVB Beker van ${season}`
-  const goalCaption = `De spelers van sc Heerenveen in de KNVB Beker van ${season} met een doelpunt of een kaart`
+  const shield = matches.some((match) => match.competition === 'Johan Cruijff Schaal')
+  const competitions = shield ? competitionWords('cup', []) : 'de KNVB Beker'
+  const limit = `alleen ${shield ? competitions : 'de beker'}`
+  const caption = `Alle spelers die speelden voor sc Heerenveen in ${competitions} van ${season}`
+  const goalCaption = `De spelers van sc Heerenveen in ${competitions} van ${season} met een doelpunt of een kaart`
 
   return (
     <Card aria-labelledby={allPlayersCardId} surface="soft">
@@ -61,7 +65,7 @@ export function CupSeasonPlayersCard({
               rows={figureRows(figures.players, assistsKnownEnough(assistCountsOf(whole)))}
             />
           </DataTable.More>
-          <DataLine limits={['alleen de beker']} missing={[missingData(figures.known, figures.played, 'de spelers')]} />
+          <DataLine limits={[limit]} missing={[missingData(figures.known, figures.played, 'de spelers')]} />
           {cardsPartly(figures) ? <DataLine missing={[unknownCardsNote]} /> : null}
           <CardLink href={`${allPlayersAddress(season, seasonOf(new Date()))}${competitionQuery('cup')}`}>
             Alle cijfers
@@ -79,7 +83,7 @@ export function CupSeasonPlayersCard({
             )}
           </DataTable.More>
           <DataLine
-            limits={['alleen de beker']}
+            limits={[limit]}
             missing={[noLineUps, missingData(coverage.known, coverage.played, 'de doelpuntenmakers')]}
           />
           {without.cards && cardsPartly(figures) ? <DataLine missing={[unknownCardsNote]} /> : null}

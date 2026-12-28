@@ -4,10 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AllMatch } from '#src/matches'
 import type { ReportFigures } from '#src/report-figures'
 
+import { anchorProblems, cupSeasonAnchors, cupShieldAnchor } from '#src/anchors'
+import AllPlayersRoute from '#src/app/spelers/speeltijd/[seizoen]/alle-spelers/page'
 import { getAllMatches, getEditedMatches, getMatchData, getMatchSeasons } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
 import { getLiveReports, getPreviewAddresses, getReportAddresses } from '#src/report-data'
-import { getSeasonCupFigures, getSeasonReportFigures } from '#src/season-report-figures'
+import { getSeasonReportFigures } from '#src/season-report-figures'
 import { matchData } from '#src/test-matches'
 import { earlierResults } from '#src/test-results'
 import { withoutIcons } from '#src/without-icons'
@@ -31,10 +33,8 @@ vi.mock('#src/report-data', () => ({
   getPreviewAddresses: vi.fn(),
   getReportAddresses: vi.fn(),
 }))
-vi.mock('#src/season-report-figures', () => ({
-  getSeasonCupFigures: vi.fn(),
-  getSeasonReportFigures: vi.fn(),
-}))
+vi.mock('#src/players-without-matches-data', () => ({ loadSeasonRoster: vi.fn() }))
+vi.mock('#src/season-report-figures', () => ({ getSeasonReportFigures: vi.fn() }))
 vi.mock('next/navigation', () => ({
   notFound: () => {
     throw new Error('not found')
@@ -134,7 +134,6 @@ beforeEach(() => {
   vi.mocked(getLiveReports).mockResolvedValue(new Set())
   vi.mocked(getPreviewAddresses).mockResolvedValue(new Map())
   vi.mocked(getSeasonReportFigures).mockResolvedValue(figures())
-  vi.mocked(getSeasonCupFigures).mockResolvedValue(figures())
 })
 
 afterEach(() => {
@@ -145,7 +144,7 @@ afterEach(() => {
 
 describe('the page of a season of the cup', () => {
   it('has the figures, the matches, the players, the season links and the credit, in this order', async () => {
-    vi.mocked(getSeasonCupFigures).mockResolvedValue(figures({ known: 1, players: [player] }))
+    vi.mocked(getSeasonReportFigures).mockResolvedValue(figures({ known: 1, players: [player] }))
 
     const html = await render('2001-02')
     const marks = [
@@ -165,6 +164,91 @@ describe('the page of a season of the cup', () => {
     expect(html).toContain('hf-card-soft')
     expect(textOf(html)).toContain('Alleen de beker')
     expect(html).toContain('href="/spelers/speeltijd/2001-02/alle-spelers?competitie=beker"')
+  })
+
+  // 2001/02 with the Johan Cruijff Schaal of the summer before it, lost 1-5.
+  const withShield = [
+    ...matches,
+    cup('2001/02', {
+      competition: 'Johan Cruijff Schaal',
+      goalsAgainst: 5,
+      goalsFor: 1,
+      matchDate: '2001-07-25',
+      round: 'Finale',
+    }),
+  ]
+  const playShield = () => {
+    vi.mocked(getAllMatches).mockResolvedValue(withShield)
+    vi.mocked(getMatchData).mockImplementation(async (season) => ({
+      ...matchData,
+      matches: withShield.filter((match) => match.season === season),
+      season: season!,
+    }))
+  }
+
+  it('shows the Johan Cruijff Schaal in a card of its own, before the KNVB Beker', async () => {
+    playShield()
+    vi.mocked(getSeasonReportFigures).mockResolvedValue(figures({ known: 1, played: 2, players: [player] }))
+
+    const html = await render('2001-02')
+
+    expect([...html.matchAll(/<h2[^>]*? id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
+      cupShieldAnchor,
+      ...cupSeasonAnchors,
+    ])
+    expect(anchorProblems('/wedstrijden/beker/2001-02', html, [cupShieldAnchor, ...cupSeasonAnchors])).toEqual([])
+    expect(textOf(html)).toContain('3–5')
+    expect(textOf(html)).toContain('voor en tegen in 2 wedstrijden')
+    // How far we got is the KNVB Beker alone.
+    expect(textOf(html)).toContain('Gewonnen de beker, in de finale')
+    expect(textOf(html)).toContain('Alleen de KNVB Beker en de Johan Cruijff Schaal.')
+    expect(textOf(html)).toContain(
+      'Alle spelers die speelden voor sc Heerenveen in de KNVB Beker en de Johan Cruijff Schaal van 2001/02',
+    )
+    expect(getSeasonReportFigures).toHaveBeenCalledWith('2001/02', 'cup')
+  })
+
+  it('counts the goal of the Schaal in a season without line-ups', async () => {
+    playShield()
+
+    const html = await render('2001-02')
+
+    expect(textOf(html)).toContain('Alleen de KNVB Beker en de Johan Cruijff Schaal. Van deze')
+    expect(textOf(html)).toContain(
+      'De spelers van sc Heerenveen in de KNVB Beker en de Johan Cruijff Schaal van 2001/02 met een doelpunt of een kaart',
+    )
+    // One goal in the cup and one in the Schaal.
+    expect(html).toMatch(/Jansen.*?<td[^>]*>2<\/td>/s)
+  })
+
+  it('has the same figures as the page behind "Alle cijfers"', async () => {
+    playShield()
+    // Other figures for the whole season, so a page that reads those shows other goals.
+    vi.mocked(getSeasonReportFigures).mockImplementation(async (_season, competition) =>
+      figures({
+        known: 2,
+        played: 2,
+        players: [{ ...player, goals: competition === 'cup' ? 7 : 9 }],
+        seasonHasReports: true,
+      }),
+    )
+
+    const card = await render('2001-02')
+    const all = withoutIcons(
+      renderToStaticMarkup(
+        await AllPlayersRoute({
+          params: Promise.resolve({ seizoen: '2001-02' }),
+          searchParams: Promise.resolve({ competitie: 'beker' }),
+        }),
+      ),
+    )
+
+    expect(card).toContain('href="/spelers/speeltijd/2001-02/alle-spelers?competitie=beker"')
+
+    for (const html of [card, all]) {
+      expect(html).toMatch(/<td[^>]*>7<\/td>/)
+      expect(html).not.toMatch(/<td[^>]*>9<\/td>/)
+    }
   })
 
   it('links to the seasons with a cup match before and after it, and to all seasons', async () => {
@@ -241,7 +325,7 @@ describe('the page of a season of the cup', () => {
 
   it('shows the error page when the database cannot be read', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    vi.mocked(getSeasonCupFigures).mockRejectedValue(new Error('down'))
+    vi.mocked(getSeasonReportFigures).mockRejectedValue(new Error('down'))
 
     const html = await render('2001-02')
 

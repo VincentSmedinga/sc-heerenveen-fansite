@@ -54,6 +54,13 @@ export const seasonInvolvementAnchors: readonly string[] = ['assists', 'betrokke
  */
 export const cupSeasonAnchors: readonly string[] = ['uitslagen-knvb-beker', 'speeltijd-per-speler']
 
+/**
+ * The anchor the page of a season of the cup has beside `cupSeasonAnchors` when we played for
+ * the Johan Cruijff Schaal that season, in 2009/10 (#2813). The made-up data has no such match,
+ * so the test of the page checks it.
+ */
+export const cupShieldAnchor = 'uitslagen-johan-cruijff-schaal'
+
 /** The anchors per page, as the address of the page without the part after the hash. */
 export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   '/bronnen': ['nieuws', 'podcasts', 'forum', 'wedstrijden-en-spelers', 'voorstellen', 'uitgever', 'nieuwsbrief-lc'],

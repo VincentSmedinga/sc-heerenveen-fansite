@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { cupSeasonKeyFigures } from './statistics-key-figures'
 
 const match = (own: object = {}) => ({
+  competition: 'KNVB Beker' as const,
   extraTime: false,
   goalsAgainst: 1,
   goalsFor: 2,
@@ -50,6 +51,25 @@ describe('cupSeasonKeyFigures', () => {
     expect(lines([match(), match(), match({ goalsFor: null, status: 'result_unknown' })], unknown)).toEqual([
       ['2', 'wedstrijden', 'in de beker'],
       ['4–2', 'doelpunten', 'voor en tegen'],
+    ])
+  })
+
+  it('counts the goals of the Johan Cruijff Schaal, but how far we got over the KNVB Beker alone', () => {
+    const shield = match({ competition: 'Johan Cruijff Schaal', goalsAgainst: 5, goalsFor: 1 })
+
+    expect(lines([shield, match()], said('Gewonnen'))).toEqual([
+      ['Gewonnen', 'de beker', 'in de finale'],
+      ['3–6', 'doelpunten', 'voor en tegen in 2 wedstrijden'],
+    ])
+    expect(lines([shield, match()], unknown)).toEqual([
+      ['1', 'wedstrijd', 'in de beker'],
+      ['3–6', 'doelpunten', 'voor en tegen in 2 wedstrijden'],
+    ])
+    // A final of the KNVB Beker stays the final when the Schaal comes after it in the list.
+    expect(lines([match({ extraTime: true }), shield], said('Gewonnen'))[0]).toEqual([
+      'Gewonnen',
+      'de beker',
+      'na verlenging in de finale',
     ])
   })
 

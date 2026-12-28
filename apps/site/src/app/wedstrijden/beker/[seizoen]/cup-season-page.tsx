@@ -1,9 +1,11 @@
+import type { PublicMatch } from '@fansite/db/queries'
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
 import { Card, Heading, SeasonNeighbours } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
+import { countsFor } from '#src/competition'
 import { type CupSeason, cupSeasonsOf, cupStageOf } from '#src/cup-europe-seasons'
 import { CupSeasonPicker } from '#src/CupSeasonPicker'
 import { CupSeasonPlayersCard } from '#src/CupSeasonPlayersCard'
@@ -14,7 +16,7 @@ import { MatchLines, SourceCredit } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
 import { getLiveReports, getPreviewAddresses, getReportAddresses } from '#src/report-data'
 import { competitionSeasonAddress, cupPath, loadSeasonPage } from '#src/season-page'
-import { getSeasonCupFigures, getSeasonReportFigures } from '#src/season-report-figures'
+import { getSeasonReportFigures } from '#src/season-report-figures'
 import { ServerError } from '#src/ServerError'
 import { cupSeasonKeyFigures } from '#src/statistics-key-figures'
 import { errorMetadata, loadAllSeasons } from '#src/theme-data'
@@ -40,9 +42,10 @@ export async function cupSeasonMetadata(season: string): Promise<Metadata> {
 /**
  * The cup of one season (#2805), `/wedstrijden/beker/2008-09`: how far we got and the goals,
  * the matches beside the players of those matches, the links to the season before and after it
- * with a cup match, and the credit. A season without a cup match says so and links to the
- * nearest seasons with one. A season without any match is the page "niet gevonden". The page
- * reads no `?competitie=`.
+ * with a cup match, and the credit. In a season we played for the Johan Cruijff Schaal, that
+ * match has a card of its own and counts in the goals and the players (#2813). A season without
+ * a cup match says so and links to the nearest seasons with one. A season without any match is
+ * the page "niet gevonden". The page reads no `?competitie=`.
  */
 export async function CupSeasonPage({ season }: { season: string }) {
   const [loaded, all] = await Promise.all([loadSeasonPage(season, cupPath), loadAllSeasons(cupPath)])
@@ -101,7 +104,7 @@ export async function CupSeasonPage({ season }: { season: string }) {
   }
 
   const matches = data.matches
-    .filter((match) => match.competition === 'KNVB Beker')
+    .filter((match) => countsFor(match.competition, 'cup'))
     .toSorted((a, b) => a.matchDate.localeCompare(b.matchDate))
   const figures = cupSeasonKeyFigures(matches, own)
   // Without a played match there is nothing to count of the players either.
@@ -111,7 +114,7 @@ export async function CupSeasonPage({ season }: { season: string }) {
     players =
       figures.length === 0
         ? undefined
-        : await Promise.all([getSeasonCupFigures(season), getSeasonReportFigures(season, 'all')])
+        : await Promise.all([getSeasonReportFigures(season, 'cup'), getSeasonReportFigures(season, 'all')])
   } catch (error) {
     console.error(`Could not read the figures of the players for ${cupPath}: ${reasonOf(error)}`)
 
@@ -119,7 +122,12 @@ export async function CupSeasonPage({ season }: { season: string }) {
   }
 
   const [addresses, live, previews] = await matchPagesOf(season)
-  const card = resultsCardOf('KNVB Beker')
+  // The Schaal is played before the cup, so its card comes first.
+  const cards = (['Johan Cruijff Schaal', 'KNVB Beker'] as const).flatMap((competition) => {
+    const own = matches.filter((match: PublicMatch) => match.competition === competition)
+
+    return own.length === 0 ? [] : [{ ...resultsCardOf(competition), matches: own }]
+  })
   const neighbour = (other: CupSeason | undefined) =>
     other === undefined
       ? undefined
@@ -137,21 +145,21 @@ export async function CupSeasonPage({ season }: { season: string }) {
       figures={figures}
       foot={<SeasonNeighbours allHref={cupPath} next={neighbour(later)} previous={neighbour(earlier)} />}
       main={{
-        cards: (
-          <Card aria-labelledby={card.id}>
+        cards: cards.map((card) => (
+          <Card aria-labelledby={card.id} key={card.id}>
             <Heading anchor id={card.id} level={2}>
               {card.name}
             </Heading>
             <MatchLines
               liveReports={live}
-              matches={matches}
+              matches={card.matches}
               now={new Date()}
               previewAddresses={previews}
               reportAddresses={addresses}
               withCompetition={false}
             />
           </Card>
-        ),
+        )),
         label: 'De wedstrijden',
       }}
       side={

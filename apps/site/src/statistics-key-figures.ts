@@ -36,7 +36,7 @@ const scopeOf = (choice: CompetitionChoice, competitions: Iterable<string>) =>
 
 type CupSeasonMatch = Pick<
   PublicMatch,
-  'extraTime' | 'goalsAgainst' | 'goalsFor' | 'penaltiesAgainst' | 'penaltiesFor' | 'status'
+  'competition' | 'extraTime' | 'goalsAgainst' | 'goalsFor' | 'penaltiesAgainst' | 'penaltiesFor' | 'status'
 >
 
 /**
@@ -146,10 +146,12 @@ export function cupKeyFigures(
 
 /**
  * The two key figures of the page of one season of the cup (#2805): how far we got, and the
- * goals for and against. `matches` are the cup matches of the season, the first first, and
- * `season` is what `cupSeasonsOf` says of them. A shoot-out counts for no goal. When we don't
- * know how far we got, the first figure is the number of matches. Without a played match with a
- * result there are no figures.
+ * goals for and against. `matches` are the matches of the season that the choice Beker counts,
+ * the first first: the KNVB Beker and the Johan Cruijff Schaal. `season` is what `cupSeasonsOf`
+ * says of the KNVB Beker. The goals count both, and how far we got only the KNVB Beker (#2813).
+ * A shoot-out counts for no goal. When we don't know how far we got, the first figure is the
+ * number of matches in the KNVB Beker. Without a played match with a result there are no
+ * figures.
  */
 export function cupSeasonKeyFigures(
   matches: readonly CupSeasonMatch[],
@@ -165,19 +167,24 @@ export function cupSeasonKeyFigures(
 
   const sum = (pick: (match: CupSeasonMatch) => null | number) =>
     played.reduce((total, match) => total + (pick(match) ?? 0), 0)
-  const matchWords = played.length === 1 ? 'wedstrijd' : 'wedstrijden'
+  const cup = played.filter((match) => match.competition === 'KNVB Beker')
+  const matchWords = (count: number) => (count === 1 ? 'wedstrijd' : 'wedstrijden')
   const stage = cupStageOf(season)
   const goals: KeyFigure = {
     figure: `${formatNumber(sum((match) => match.goalsFor))}–${formatNumber(sum((match) => match.goalsAgainst))}`,
     label: 'doelpunten',
-    note: stage === undefined ? 'voor en tegen' : `voor en tegen in ${formatNumber(played.length)} ${matchWords}`,
+    note:
+      // The number of matches says nothing when the first figure has it already.
+      stage === undefined && cup.length === played.length
+        ? 'voor en tegen'
+        : `voor en tegen in ${formatNumber(played.length)} ${matchWords(played.length)}`,
   }
 
   if (stage === undefined) {
-    return [{ figure: formatNumber(played.length), label: matchWords, note: 'in de beker' }, goals]
+    return [{ figure: formatNumber(cup.length), label: matchWords(cup.length), note: 'in de beker' }, goals]
   }
   if (stage === cupWon) {
-    return [{ figure: cupWon, label: 'de beker', note: finalNoteOf(played.at(-1)!) }, goals]
+    return [{ figure: cupWon, label: 'de beker', note: finalNoteOf(cup.at(-1)!) }, goals]
   }
   if (stage === cupRunning) {
     return [{ figure: cupRunning, label: 'in de beker' }, goals]

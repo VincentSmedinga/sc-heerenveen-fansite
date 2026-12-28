@@ -625,6 +625,9 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Die wedstrijd is een `ShortMatch`, zoals elke wedstrijd in een detailregel op Reeksen en Mijlpalen op Records en op Mijlpalen, Loopbaan en Cijfers van de fans op de pagina van een speler (#2643).
   Een zin onder de tabel noemt de eerdere seizoenen zonder bekerwedstrijden.
 - **De seizoenspagina van de beker** (`app/wedstrijden/beker/[seizoen]`, #2805): twee kerngetallen (`cupSeasonKeyFigures`), links de kaart KNVB Beker met de wedstrijden en rechts Speeltijd per speler (`CupSeasonPlayersCard`), even breed.
+  In een seizoen waarin we om de Johan Cruijff Schaal speelden (2009/10), staat die wedstrijd in een eigen kaart boven de KNVB Beker (#2813).
+  De doelpunten en de spelerskaart tellen haar mee, zoals de keuze Beker, en de regel onder de tabel noemt dan beide.
+  Hoe ver we kwamen, de links naar de seizoenen ernaast en de seizoenskiezer gaan alleen over de KNVB Beker.
   Daaronder staan de links naar het vorige en volgende bekerseizoen en naar alle seizoenen (`SeasonNeighbours`).
   Zonder opstellingen heeft de tabel de doelpunten uit de wedstrijden en de kaarten (`src/cup-season-players.ts`).
   Een seizoen zonder bekerwedstrijd zegt dat, met links naar de dichtstbijzijnde seizoenen met een bekerwedstrijd; een seizoen zonder enige wedstrijd is "niet gevonden".
