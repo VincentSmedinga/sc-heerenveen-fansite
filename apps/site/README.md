@@ -354,7 +354,7 @@ Onder de uitslag staan twee kolommen: links, 43,5 rem breed, Opstelling, Verloop
 Ze staan naast elkaar vanaf 66 rem breed en 32 rem hoog; smaller staat alles onder elkaar, vanaf 52 rem hoogstens 43,5 rem breed.
 De kaart Gegevens (`MatchFactsCard`) toont het stadion, de toeschouwers ("Zonder publiek" bij 0) en de scheidsrechter; een onbekend gegeven ontbreekt, en zonder gegevens is er geen kaart.
 De ruststand staat niet op de pagina.
-Onder de kolommen staan, over de volle breedte, de kaarten Útblinker, Foarsizzing en Fjouwer die er zijn, in de sectie "Van de fans" (`CardColumns`), en daaronder Fan ’e tribune met de verhalen naast elkaar (`List across`).
+Onder de kolommen staan, over de volle breedte, de kaarten Útblinker, Foarsizzing en Fjouwer die er zijn, in de sectie "Van de fans" (`CardColumns`), en daaronder Fan ’e tribune met de stukjes naast elkaar (`List across`).
 Drie kaarten van de fans staan vanaf 52 rem in drie kolommen en vanaf 28 rem in twee; een of twee kaarten staan vanaf 28 rem elk op de helft, en smaller staat alles onder elkaar.
 Heeft een redacteur bij de wedstrijd citaten van forumleden ingevoerd (#2187), dan staat onder Verloop en Strafschoppenserie de kaart "Wat fans ervan vonden" (`MatchQuotesCard`, #2188).
 De kaart staat buiten het deel dat een verversing vervangt, en bij een wedstrijd zonder citaat is er niets, ook geen lege kaart.
@@ -1754,7 +1754,7 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
   De kaart "Te doen" staat over de hele breedte in een sectie met een naam (`Page.Section`), vóór de kaarten van de groepen, en heeft drie delen, elk een lijst met zijn kopje als naam.
   Een leeg deel staat er niet, en zonder werk zegt de kaart "Niets te doen. Alles is bij."
   - **Nu:** de stap van de kaart Aan de beurt van de lijst, vet en met de wedstrijd erbij ("Verslag maken: sc Heerenveen - SC Cambuur").
-  - **Wacht op jouw besluit:** verhalen van Fan ’e tribune, afwijkingen van Wikipedia, vastgehouden wijzigingen (`countHeldChanges`), spelerscijfers en spelersgegevens die verschillen, en de open berichten van Lezerspost.
+  - **Wacht op jouw besluit:** stukjes van Fan ’e tribune, afwijkingen van Wikipedia, vastgehouden wijzigingen (`countHeldChanges`), spelerscijfers en spelersgegevens die verschillen, en de open berichten van Lezerspost.
   - **Aanvullen en verbeteren:** wedstrijden van het lopende seizoen waar een uitslag, een verslag, een ruststand of de toeschouwers ontbreken (`readStartWork` in `src/beheer/up-next.ts`, met `lacksOf`), en verslagen die klaar waren en niet meer kloppen (`countReportsToCheck`, alleen verslagen die een redacteur opsloeg).
     Is er een stap bij Nu, dan heet de eerste regel "n andere wedstrijden waar nog iets ontbreekt": hij telt de wedstrijd van de stap niet mee.
     Een volgend scherm voegt een regel toe door een item aan een deel in `src/app/beheer/page.tsx` toe te voegen.
@@ -1871,28 +1871,28 @@ Lokaal zie je de pagina na `pnpm run import` (of met `pnpm --filter site test-da
 
 ### Fan ’e tribune op de pagina van een wedstrijd en van een speler
 
-Vanaf de aftrap staat onder aan de pagina van een wedstrijd de kaart "Fan ’e tribune" (`src/TribuneCard.tsx`), met de drie nieuwste goedgekeurde verhalen (#2232).
+Vanaf de aftrap staat onder aan de pagina van een wedstrijd de kaart "Fan ’e tribune" (`src/TribuneCard.tsx`), met de drie nieuwste goedgekeurde stukjes (#2232).
 Op het verslag staat ze onder in de kolom van het verloop, op de voorbeschouwing onder in de smalle kolom, en bij "Uitslag onbekend" onder de tekst.
 Op de pagina van een speler van ons staat dezelfde kaart onder in de zijkolom, boven de bronregel (#2233).
-`/wedstrijden/<seizoen>/<wedstrijd>/tribune` en `/spelers/<naam>/tribune` tonen alle verhalen, elk op een eigen kaart, in twee even brede kolommen over de hele pagina (`CardColumns`).
+`/wedstrijden/<seizoen>/<wedstrijd>/tribune` en `/spelers/<naam>/tribune` tonen alle stukjes, elk op een eigen kaart, in twee even brede kolommen over de hele pagina (`CardColumns`).
 Beide pagina's hebben `noindex` en staan niet in de sitemap.
 Een oude naam in het adres van een speler leidt door.
 De kaarten en die pagina's lezen bij elk verzoek uit de database (`listPublicStories` in `src/fans/stories.ts`), zonder bewaren.
 Een goedkeuring of een blokkade geldt daardoor meteen.
-Lukt het lezen niet, dan laat de pagina van de wedstrijd of de speler de kaart weg, en zegt de pagina met alle verhalen dat ze ze niet kan laten zien.
+Lukt het lezen niet, dan laat de pagina van de wedstrijd of de speler de kaart weg, en zegt de pagina met alle stukjes dat ze ze niet kan laten zien.
 
 ### Fan ’e tribune
 
-`/beheer/tribune` (`src/app/beheer/tribune`) is voor de eigenaar en de redacteur: daar beoordelen ze de verhalen van fans (#2231).
+`/beheer/tribune` (`src/app/beheer/tribune`) is voor de eigenaar en de redacteur: daar beoordelen ze de stukjes van fans (#2231).
 De drie delen staan in het adres (`?toon=op-de-site` en `?toon=niet-geplaatst`, zonder `toon` wat wacht).
 
 - `src/beheer/fan-stories.ts` leest en beslist: `approveStory`, `rejectStory` en `removeStory` in `actions.ts` roepen `decideStory` aan.
 - De redactie kan de tekst niet wijzigen.
 - Elke knop krijgt een hash van de tekst mee.
   Heeft de fan de tekst intussen gewijzigd, dan gebeurt er niets en zegt de rij dat.
-- Elk besluit schrijft in dezelfde transactie `story.approve`, `story.reject` of `story.remove` in het logboek, met het nummer van het verhaal en niets van de tekst of de fan.
+- Elk besluit schrijft in dezelfde transactie `story.approve`, `story.reject` of `story.remove` in het logboek, met het nummer van het stukje en niets van de tekst of de fan.
   Uit die regels leest het scherm ook wie het wanneer besliste.
-- Verhalen van een geblokkeerd account staan niet in de wachtrij en tellen niet mee in Te doen.
+- Stukjes van een geblokkeerd account staan niet in de wachtrij en tellen niet mee in Te doen.
 
 ### De Fankwis van de redactie
 
@@ -2522,7 +2522,7 @@ Elke kaart heeft rechtsboven een Tag met de stand van het spel, en zegt wat je m
 Alleen Fan ’e tribune heeft geen Tag.
 Onderaan elke statuskaart staat een balk in de kleur van het spel met een link naar de pagina van het spel (`Card.Strip`, #2314), welke Tag de kaart ook heeft, en ook voor een bezoeker.
 De link is geen knop: een stap die alleen naar een pagina gaat, is een link.
-Fan ’e tribune heeft er twee in de balk, "Schrijf een verhaal" en "Je verhalen".
+Fan ’e tribune heeft er twee in de balk, "Schrijf een stukje" en "Je stukjes".
 Foarsizzing en Fjouwer zeggen er ook de punten van de vorige ronde bij.
 Er staat geen stand op de pagina.
 Vanaf 52 rem staat de pagina in twee gelijke kolommen, zoals Wedstrijden (#1948), en op een telefoon in één kolom, in dezelfde volgorde.
@@ -2648,7 +2648,7 @@ Lokaal, zonder mailserver, staat de mail met de link en de code in het logboek v
 De code staat in `src/fans`: de regels van de schermnaam in `screen-name.ts`, het aanmelden in `sign-up.ts`, het inloggen, het plafond van de mails en het adres om naar terug te gaan in `log-in.ts`, het wijzigen in `change-name.ts` en `change-email.ts`, de gegevens per spel in `my-data.ts`, het opheffen in `close-account.ts`, de keuze voor de standen in `rankings.ts`, de instelling voor de gedeelde code van het inloggen in `supporter-login.ts`, en `requireSupporter()` in `require-supporter.ts`.
 Elke persoonlijke pagina en actie onder `/fans` begint met `requireSupporter()`; `src/fans/routes.test.ts` faalt voor een die dat niet doet.
 De redactie beheert de accounts op `/beheer/supporters`, het scherm Fanaccounts (alleen eigenaar en redacteur): zoeken op schermnaam, een naam aanpassen, een account blokkeren of de blokkade opheffen.
-Op de pagina van een account staan de gegevens en de verhalen links, en de schermnaam en de blokkade in een kolom ernaast (#2423); op een telefoon komen die erna.
+Op de pagina van een account staan de gegevens en de stukjes links, en de schermnaam en de blokkade in een kolom ernaast (#2423); op een telefoon komen die erna.
 De code staat in `src/beheer/supporter-management.ts`; het adres van een fan ziet alleen de eigenaar, op de pagina van één account.
 Van een geblokkeerd account dat verdwijnt, bewaart `supporter_blocked_addresses` 12 maanden de hash van het adres, en `src/fans/take-part.ts` zegt of een account mag meedoen.
 De eigenaar laat een geblokkeerd adres eerder weer toe op `/beheer/supporters/adressen`; de lijst van accounts linkt ernaartoe.
@@ -2658,27 +2658,27 @@ De proxy geeft Mijn account en zijn pagina's de header `X-Robots-Tag: noindex, n
 
 ## Fan ’e tribune
 
-Een fan schrijft op `/fans/fan-e-tribune/wedstrijden/<seizoen>/<wedstrijd>` een verhaal bij een wedstrijd die een pagina heeft en is begonnen (`app/fans/fan-e-tribune`).
+Een fan schrijft op `/fans/fan-e-tribune/wedstrijden/<seizoen>/<wedstrijd>` een stukje bij een wedstrijd die een pagina heeft en is begonnen (`app/fans/fan-e-tribune`).
 Daar leest, wijzigt en verwijdert hij het ook; wie niet is ingelogd, vraagt er een inloglink.
 Op `/fans/fan-e-tribune/spelers/<naam>` doet een fan hetzelfde bij een speler van ons (`app/fans/fan-e-tribune/spelers`, #2233).
-Een fan heeft hoogstens één verhaal per wedstrijd en één per speler.
+Een fan heeft hoogstens één stukje per wedstrijd en één per speler.
 Beide formulieren delen `StoryPageView.tsx` en `story-send.ts`.
-Waar een verhaal bij hoort, leest `story-subject.ts`.
+Waar een stukje bij hoort, leest `story-subject.ts`.
 Bestaat `/spelers/<naam>` niet, omdat de speler niet meedeed of er geen speler uit een selectie meer aan de persoon hangt, dan heeft het onderwerp geen `publicPath` en houdt het formulier zijn adres (#2420).
-Zijn naam is dan overal gewone tekst, de fan kan het verhaal alleen lezen en verwijderen, en `stories.ts` laat het weg uit de nieuwste verhalen en uit "In cijfers".
-Het verhaal staat pas op de site als de redactie het op `/beheer/tribune` goedkeurt.
-Bij een verhaal over een speler zegt het beheer dat het over een persoon gaat (`src/beheer/StorySubjectLink.tsx`).
-Voegt de redactie twee personen samen, dan gaan de verhalen mee (zie het [databasepakket](../../packages/db/README.md)).
+Zijn naam is dan overal gewone tekst, de fan kan het stukje alleen lezen en verwijderen, en `stories.ts` laat het weg uit de nieuwste stukjes en uit "In cijfers".
+Het stukje staat pas op de site als de redactie het op `/beheer/tribune` goedkeurt.
+Bij een stukje over een speler zegt het beheer dat het over een persoon gaat (`src/beheer/StorySubjectLink.tsx`).
+Voegt de redactie twee personen samen, dan gaan de stukjes mee (zie het [databasepakket](../../packages/db/README.md)).
 De regels voor de tekst staan in `src/fans/story-text.ts`, het opslaan en de grens van 10 keer per dag in `stories.ts`.
-De verhalen staan in de tabel `supporter_stories`, op de pagina Fan ’e tribune (`/fans/fan-e-tribune`, hieronder) en bij "Jouw gegevens" (`StoryBits.tsx`).
+De stukjes staan in de tabel `supporter_stories`, op de pagina Fan ’e tribune (`/fans/fan-e-tribune`, hieronder) en bij "Jouw gegevens" (`StoryBits.tsx`).
 
 ### De pagina Fan ’e tribune
 
-`/fans/fan-e-tribune` (`app/fans/fan-e-tribune/page.tsx`, #2275) is de start van de verhalen en het vijfde onderdeel in de balk van Fans, met een eigen kleur: blauwgroen (`game="tribune"` op `Card`).
-Een bezoeker leest wat Fan ’e tribune is, kan inloggen (`PageLogIn`) en leest de drie nieuwste verhalen van iedereen, met links "In cijfers" en de spelregels.
-Een fan die is ingelogd, krijgt een kaart om te schrijven, "Je verhalen" met een kaart per verhaal (met de Tag en de link "Wijzigen" naar het formulier, of "Bekijken" bij een speler zonder pagina) en de nieuwste verhalen.
+`/fans/fan-e-tribune` (`app/fans/fan-e-tribune/page.tsx`, #2275) is de start van de stukjes en het vijfde onderdeel in de balk van Fans, met een eigen kleur: blauwgroen (`game="tribune"` op `Card`).
+Een bezoeker leest wat Fan ’e tribune is, kan inloggen (`PageLogIn`) en leest de drie nieuwste stukjes van iedereen, met links "In cijfers" en de spelregels.
+Een fan die is ingelogd, krijgt een kaart om te schrijven, "Je stukjes" met een kaart per stukje (met de Tag en de link "Wijzigen" naar het formulier, of "Bekijken" bij een speler zonder pagina) en de nieuwste stukjes.
 De kaart om te schrijven heeft twee links in een balk: "Over de laatste wedstrijd" gaat naar het formulier van de nieuwste gespeelde wedstrijd met een pagina (`latestStoryMatchPath`), "Over een speler" naar de lijst met spelers.
-Een geblokkeerd account ziet "Je verhalen" om ze te lezen en te verwijderen, en geen kaart om te schrijven.
+Een geblokkeerd account ziet "Je stukjes" om ze te lezen en te verwijderen, en geen kaart om te schrijven.
 De pagina is voor een bezoeker gelijk voor iedereen: hij staat in de sitemap en `robots.txt` staat hem toe, en voor een fan zegt hij `noindex`.
 De balk met spellen staat op de pagina en op de spelregels, en niet op de formulieren eronder (`isAccountPath`).
 

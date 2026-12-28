@@ -177,7 +177,7 @@ describe('the page Privacy', () => {
     expect(paragraphs).toHaveLength(27)
     expect(paragraphs[1]).toContain('We tellen hoeveel bezoekers')
     expect(paragraphs[6]).toContain('Met een account bewaren we')
-    expect(paragraphs[8]).toContain('Schrijf je een verhaal voor Fan ’e tribune')
+    expect(paragraphs[8]).toContain('Schrijf je een stukje voor Fan ’e tribune')
     expect(paragraphs[15]).toContain('herinnering voor de Foarsizzing')
     expect(paragraphs[16]).toContain('dan komt het in de mailbox van de redactie')
     expect(paragraphs[16]).toContain('bewaren het tot de zaak is afgehandeld, hoogstens een jaar')
@@ -295,10 +295,10 @@ describe('the part of the page Privacy about accounts', () => {
     expect(text).toContain('We bewaren geen IP-adres, geen gegevens over je browser, geen echte naam')
     expect(text).toContain('Andere fans zien je schermnaam en je punten in de standen, tenzij je dat uitzet.')
     expect(text).toContain(
-      'Een goedgekeurd verhaal staat met je schermnaam bij de wedstrijd of de speler, voor iedereen te zien.',
+      'Een goedgekeurd stukje staat met je schermnaam bij de wedstrijd of de speler, voor iedereen te zien.',
     )
     expect(text).toContain('Een account is een profiel dat je zelf maakt.')
-    expect(text).toContain('Dan verdwijnen je schermnaam, je e-mailadres en je verhalen')
+    expect(text).toContain('Dan verdwijnen je schermnaam, je e-mailadres en je stukjes')
     expect(text).toContain('vraag het dan de redactie voordat je opheft')
     expect(text).toContain('Het adres zelf bewaren we niet.')
     expect(text).toContain('één keer als je account twee jaar niet is gebruikt')

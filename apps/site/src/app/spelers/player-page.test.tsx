@@ -633,7 +633,7 @@ describe('the page of a player', () => {
     const main = html.slice(html.indexOf('<main'), html.indexOf('style="grid-area:side"'))
     const aside = html.slice(html.indexOf('style="grid-area:side"'), html.indexOf('</main>'))
 
-    expect(aside).toContain('aria-label="Meer cijfers en verhalen over deze speler"')
+    expect(aside).toContain('aria-label="Meer cijfers en stukjes over deze speler"')
     expect(main).not.toContain('Bronnen')
     expect(aside).toContain('Bronnen')
     expect(aside).toContain('>Doelpunten per competitie<')
@@ -795,7 +795,7 @@ describe('the card Fan ’e tribune (#2233)', () => {
     const html = await render()
 
     expect(readStories).toHaveBeenCalledWith({ personId: 7 })
-    expect(html).toContain('Nog geen verhalen bij deze speler.')
+    expect(html).toContain('Nog geen stukjes bij deze speler.')
     expect(html).toContain('href="/fans/fan-e-tribune/spelers/jan-de-vries"')
   })
 

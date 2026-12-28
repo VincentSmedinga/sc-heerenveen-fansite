@@ -62,7 +62,7 @@ const games: { body: string; game: CardGame; label: string; link: string }[] = [
   },
   { body: 'Jouw vier: Eerste, Tweede, Derde, Vierde.', game: 'fjouwer', label: 'Fjouwer', link: 'Wijzig je vier' },
   { body: 'De Fankwis van december: tien vragen.', game: 'fantest', label: 'Fankwis', link: 'Doe de Fankwis' },
-  { body: 'Je hebt 2 verhalen op de site.', game: 'tribune', label: 'Fan ’e tribune', link: 'Schrijf een verhaal' },
+  { body: 'Je hebt 2 stukjes op de site.', game: 'tribune', label: 'Fan ’e tribune', link: 'Schrijf een stukje' },
 ]
 
 // A card outside a game, with its title as the heading.
@@ -127,8 +127,8 @@ export const Tribune = meta.story({
       </Heading>
       <Text>{tribune.body}</Text>
       <Card.Strip>
-        <CardLink href="#schrijf">Schrijf een verhaal</CardLink>
-        <CardLink href="#verhalen">Je verhalen</CardLink>
+        <CardLink href="#schrijf">Schrijf een stukje</CardLink>
+        <CardLink href="#stukjes">Je stukjes</CardLink>
       </Card.Strip>
     </Card>
   ),
@@ -200,8 +200,8 @@ export const Wrapped = meta.story({
         </Heading>
         <Text>Op een smalle kaart past de tweede link niet naast de eerste.</Text>
         <Card.Strip>
-          <CardLink href="#schrijf">Schrijf een verhaal</CardLink>
-          <CardLink href="#verhalen">Je verhalen</CardLink>
+          <CardLink href="#schrijf">Schrijf een stukje</CardLink>
+          <CardLink href="#stukjes">Je stukjes</CardLink>
         </Card.Strip>
       </Card>
     </div>

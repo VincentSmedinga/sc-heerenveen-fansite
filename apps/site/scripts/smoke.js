@@ -3291,7 +3291,7 @@ await withEmptyDatabase((database) =>
 
     assert.match(tribuneHtml, /<h1[^>]*>Fan ’e tribune<\/h1>/)
     assert.match(tribuneHtml, /<h2[^>]*>Fan ’e tribune<\/h2>/)
-    assert.match(tribuneHtml, /<h2[^>]*>Nieuwste verhalen<\/h2>/)
+    assert.match(tribuneHtml, /<h2[^>]*>Nieuwste stukjes<\/h2>/)
     assert.match(tribuneHtml, /href="\/fans\/fan-e-tribune\/spelregels"/)
     assert.equal(tribune.headers.get('cache-control'), 'no-store')
     // The ranking per year is gone: the old address forwards for good, and no link leads there.

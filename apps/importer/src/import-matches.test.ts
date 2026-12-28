@@ -767,7 +767,7 @@ describe('a match with a quote of a forum member or a link to a thread (#2187)',
 
     await database.db
       .insert(supporterStories)
-      .values({ matchId: id, submittedAt: first, supporterId: fan!.id, text: 'Een verzonnen verhaal.' })
+      .values({ matchId: id, submittedAt: first, supporterId: fan!.id, text: 'Een verzonnen stukje.' })
 
     await importAt(server, first)
 
@@ -1000,7 +1000,7 @@ describe('a match the page calls by another round, and one with input of fans (#
 
     await database.db
       .insert(supporterStories)
-      .values({ matchId: id, submittedAt: first, supporterId: fan!.id, text: 'Een verzonnen verhaal.' })
+      .values({ matchId: id, submittedAt: first, supporterId: fan!.id, text: 'Een verzonnen stukje.' })
 
     expect(await decide(before)).toBe('needs-confirmation')
     expect(await decide(contentsToken((await readMatchContents(database.db, [id])).get(id)!))).toBe('done')
@@ -1008,7 +1008,7 @@ describe('a match the page calls by another round, and one with input of fans (#
 
     const [logged] = await database.db.select().from(auditLog).where(eq(auditLog.itemId, id))
 
-    expect(logged?.detail).toContain('1 voorspelling en 1 verhaal van een fan')
+    expect(logged?.detail).toContain('1 voorspelling en 1 stukje van een fan')
   })
 
   it('does not ask again once a person kept it', async () => {

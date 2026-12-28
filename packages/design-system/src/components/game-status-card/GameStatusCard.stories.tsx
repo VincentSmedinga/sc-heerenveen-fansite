@@ -91,11 +91,11 @@ export const Visitor = meta.story({
 
 export const Tribune = meta.story({
   args: {
-    action: { href: '/fans/fan-e-tribune', label: 'Schrijf een verhaal' },
-    children: <Text>Je hebt 2 verhalen op de site. 1 wacht op de redactie.</Text>,
+    action: { href: '/fans/fan-e-tribune', label: 'Schrijf een stukje' },
+    children: <Text>Je hebt 2 stukjes op de site. 1 wacht op de redactie.</Text>,
     game: 'tribune' as const,
     heading: 'Fan ’e tribune',
-    more: { href: '/fans/fan-e-tribune#je-verhalen', label: 'Je verhalen' },
+    more: { href: '/fans/fan-e-tribune#je-stukjes', label: 'Je stukjes' },
   },
   name: 'Fan ’e tribune, met een tweede link',
 })

@@ -22,7 +22,7 @@ const areas = pageAreas({ after: ['side'], main: ['tellen', 'account', 'bericht'
 const AccountText = () => (
   <>
     <Text>
-      Met een account bewaren we je schermnaam, je e-mailadres, wat je in de spellen invult en je verhalen. Ook bewaren
+      Met een account bewaren we je schermnaam, je e-mailadres, wat je in de spellen invult en je stukjes. Ook bewaren
       we de dag waarop je het account maakte en de dag van je laatste bezoek. Je keuzes staan erbij: of je naam in de
       standen staat, of je een herinnering per e-mail wilt, en wanneer je je schermnaam voor het laatst veranderde. Je
       schermnaam is voor de standen. Je e-mailadres is om in te loggen. Alleen de eigenaar van de site kan het zien, en
@@ -34,11 +34,11 @@ const AccountText = () => (
       een maand na die voorbij is, dan bewaren we niets.
     </Text>
     <Text>
-      Schrijf je een verhaal voor Fan ’e tribune, dan bewaren we de tekst, bij welke wedstrijd of speler het hoort, hoe
+      Schrijf je een stukje voor Fan ’e tribune, dan bewaren we de tekst, bij welke wedstrijd of speler het hoort, hoe
       het ervoor staat en wanneer je het instuurde. Ook tellen we hoe vaak je die dag instuurde. Keurt de redactie je
-      verhaal goed, dan kan het op de site staan, met je schermnaam erbij. Je haalt je eigen verhaal zelf weg bij{' '}
-      <Link href="/fans/mijn-account">Mijn account</Link>. Moet er een verhaal weg en kun je dat niet zelf, vraag het
-      dan met <Link href="/contact?onderwerp=verwijderen">het contactformulier</Link>.
+      stukje goed, dan kan het op de site staan, met je schermnaam erbij. Je haalt je eigen stukje zelf weg bij{' '}
+      <Link href="/fans/mijn-account">Mijn account</Link>. Moet er een stukje weg en kun je dat niet zelf, vraag het dan
+      met <Link href="/contact?onderwerp=verwijderen">het contactformulier</Link>.
     </Text>
     <Text>
       We bewaren geen IP-adres, geen gegevens over je browser, geen echte naam, geboortedatum of woonplaats, en geen
@@ -46,7 +46,7 @@ const AccountText = () => (
       onthouden we een kwartier lang een code van je adres. Het adres zelf zit er niet in.
     </Text>
     <Text>
-      Andere fans zien je schermnaam en je punten in de standen, tenzij je dat uitzet. Een goedgekeurd verhaal staat met
+      Andere fans zien je schermnaam en je punten in de standen, tenzij je dat uitzet. Een goedgekeurd stukje staat met
       je schermnaam bij de wedstrijd of de speler, voor iedereen te zien. Verder tonen we alleen cijfers van alle fans
       samen, zonder namen. Een account is een profiel dat je zelf maakt. Wij bouwen er geen over je en voegen het met
       niets samen.
@@ -59,9 +59,9 @@ const AccountText = () => (
     </Text>
     <Text>
       Op <Link href="/fans/mijn-account">Mijn account</Link> zie je alles wat we van je bewaren, en kun je het account
-      opheffen. Dan verdwijnen je schermnaam, je e-mailadres en je verhalen, en je sessies en links. Wat je in de
-      spellen invulde, blijft zonder naam meetellen in de cijfers van alle fans. Wil je ook dat niet, vraag het dan de
-      redactie voordat je opheft.
+      opheffen. Dan verdwijnen je schermnaam, je e-mailadres en je stukjes, en je sessies en links. Wat je in de spellen
+      invulde, blijft zonder naam meetellen in de cijfers van alle fans. Wil je ook dat niet, vraag het dan de redactie
+      voordat je opheft.
     </Text>
     <Text>
       Blokkeert de redactie een account, dan zie je dat op Mijn account, met de reden. Verdwijnt zo'n account, dan

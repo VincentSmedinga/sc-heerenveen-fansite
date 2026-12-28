@@ -20,7 +20,7 @@ export type TribunePlace = { player: string } | { season: string; slug: string }
 export function RemoveStoryLine() {
   return (
     <Text appearance="meta">
-      Wil je een verhaal laten weghalen? <Link href={removeQuoteHref}>Laat het ons weten</Link>.
+      Wil je een stukje laten weghalen? <Link href={removeQuoteHref}>Laat het ons weten</Link>.
     </Text>
   )
 }
@@ -50,7 +50,7 @@ export function TribuneCard({
       </Heading>
       {stories.length === 0 ? (
         <>
-          <Text>{`Nog geen verhalen bij deze ${player ? 'speler' : 'wedstrijd'}.`}</Text>
+          <Text>{`Nog geen stukjes bij deze ${player ? 'speler' : 'wedstrijd'}.`}</Text>
           <CardLink href={write}>Schrijf het eerste</CardLink>
         </>
       ) : (
@@ -62,8 +62,8 @@ export function TribuneCard({
               </List.Item>
             ))}
           </List>
-          {stories.length > storiesOnCard ? <CardLink href={all}>{`Alle ${stories.length} verhalen`}</CardLink> : null}
-          <CardLink href={write}>Schrijf zelf een verhaal</CardLink>
+          {stories.length > storiesOnCard ? <CardLink href={all}>{`Alle ${stories.length} stukjes`}</CardLink> : null}
+          <CardLink href={write}>Schrijf zelf een stukje</CardLink>
           <RemoveStoryLine />
         </>
       )}

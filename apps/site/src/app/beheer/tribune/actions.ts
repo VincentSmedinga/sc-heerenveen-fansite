@@ -65,5 +65,5 @@ async function decide(
   const hidden = notice === 'goedgekeurd' && result.answer === 'done' && (await isHiddenStory(getDatabase().db, id))
   const melding = hidden ? 'goedgekeurd-zonder-pagina' : notice
 
-  redirect(tribuneViewPath(back, { melding: result.answer === 'gone' ? 'weg' : melding, verhaal: id }))
+  redirect(tribuneViewPath(back, { melding: result.answer === 'gone' ? 'weg' : melding, stukje: id }))
 }

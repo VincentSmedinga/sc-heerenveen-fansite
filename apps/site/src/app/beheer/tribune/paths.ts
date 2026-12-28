@@ -5,12 +5,11 @@ export const tribunePath = '/beheer/tribune'
 
 /** What the screen says after a decision, by the value of `?melding=`. */
 export const decisionNotices = {
-  afgewezen: 'Afgewezen. Het verhaal komt niet op de site.',
+  afgewezen: 'Afgewezen. Het stukje komt niet op de site.',
   gehaald: 'Van de site gehaald. Het staat er binnen vijf minuten niet meer.',
   goedgekeurd: 'Goedgekeurd. Staat binnen vijf minuten op de site.',
-  'goedgekeurd-zonder-pagina':
-    'Goedgekeurd. Deze speler heeft geen pagina op de site, dus het verhaal is niet te zien.',
-  weg: 'Dit verhaal is al beoordeeld of er niet meer.',
+  'goedgekeurd-zonder-pagina': 'Goedgekeurd. Deze speler heeft geen pagina op de site, dus het stukje is niet te zien.',
+  weg: 'Dit stukje is al beoordeeld of er niet meer.',
 } as const
 
 export type DecisionNotice = keyof typeof decisionNotices
@@ -23,7 +22,7 @@ export const changedNotice = 'Deze tekst is gewijzigd terwijl je keek. Lees de t
  */
 export function tribuneViewPath(
   view: StoryView,
-  extra: { gewijzigd?: number; melding?: DecisionNotice; verhaal?: number } = {},
+  extra: { gewijzigd?: number; melding?: DecisionNotice; stukje?: number } = {},
 ) {
   const parameters = new URLSearchParams(view === 'wachtend' ? {} : { toon: view })
 

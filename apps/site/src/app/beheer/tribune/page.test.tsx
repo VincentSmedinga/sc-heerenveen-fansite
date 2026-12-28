@@ -134,14 +134,14 @@ describe('the screen of the stories of fans', () => {
 
   it('approves a story, logs it without its text or name, and says who did it and when', async () => {
     await expect(approveStory('wachtend', newer, await version(newer))).rejects.toThrow(
-      `redirect to /beheer/tribune?melding=goedgekeurd&verhaal=${newer}`,
+      `redirect to /beheer/tribune?melding=goedgekeurd&stukje=${newer}`,
     )
 
     expect(await statusOf(newer)).toBe('approved')
     expect(await log()).toEqual([
       expect.objectContaining({ action: 'story.approve', detail: null, itemId: newer, reason: null, userId: editor }),
     ])
-    expect(await page({ melding: 'goedgekeurd', verhaal: String(newer) })).toContain(
+    expect(await page({ melding: 'goedgekeurd', stukje: String(newer) })).toContain(
       'Goedgekeurd. Staat binnen vijf minuten op de site.',
     )
 
@@ -251,7 +251,7 @@ describe('the screen of the stories of fans', () => {
   it('says that nothing waits', async () => {
     await database.db.delete(supporterStories)
 
-    expect(await page()).toContain('Er wachten geen verhalen.')
+    expect(await page()).toContain('Er wachten geen stukjes.')
   })
 
   it('shows the stories of an account on its screen under Fans', async () => {
@@ -313,7 +313,7 @@ describe('a story about a player (#2233)', () => {
     )
 
     for (const html of [list, account]) {
-      expect(html).toContain('Deze speler heeft geen pagina op de site. Het verhaal is daarom niet te zien.')
+      expect(html).toContain('Deze speler heeft geen pagina op de site. Het stukje is daarom niet te zien.')
       expect(html).not.toContain('href="/spelers/')
     }
     expect(list).toContain('Van de site halen')
@@ -326,12 +326,12 @@ describe('a story about a player (#2233)', () => {
     const id = story!.id
 
     await expect(approveStory('wachtend', id, storyVersion(story!.text))).rejects.toThrow(
-      `redirect to /beheer/tribune?melding=goedgekeurd-zonder-pagina&verhaal=${id}`,
+      `redirect to /beheer/tribune?melding=goedgekeurd-zonder-pagina&stukje=${id}`,
     )
 
-    const html = await page({ melding: 'goedgekeurd-zonder-pagina', verhaal: String(id) })
+    const html = await page({ melding: 'goedgekeurd-zonder-pagina', stukje: String(id) })
 
-    expect(html).toContain('Goedgekeurd. Deze speler heeft geen pagina op de site, dus het verhaal is niet te zien.')
+    expect(html).toContain('Goedgekeurd. Deze speler heeft geen pagina op de site, dus het stukje is niet te zien.')
     expect(html).not.toContain('Staat binnen vijf minuten')
   })
 })

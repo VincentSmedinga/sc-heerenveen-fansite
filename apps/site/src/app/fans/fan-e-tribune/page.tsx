@@ -40,7 +40,7 @@ const blockedAreas = gameAreas(['own', 'latest'])
 const rules = (
   <RulesCard game="tribune" href={storyRulesPath}>
     <Text>
-      Schrijf kort over een wedstrijd of een speler. De redactie leest je verhaal eerst. Je schermnaam staat erbij.
+      Schrijf kort over een wedstrijd of een speler. De redactie leest je stukje eerst. Je schermnaam staat erbij.
       Schrijf niets over het privéleven van iemand.
     </Text>
   </RulesCard>
@@ -49,7 +49,7 @@ const rules = (
 /**
  * The page of Fan ’e tribune (#2275): the stories of fans at a match or a player. A visitor
  * reads what it is, can log in and reads the newest stories. A fan who is logged in can start a
- * story and finds "Je verhalen" here, one card for each story, and then the newest stories of
+ * story and finds "Je stukjes" here, one card for each story, and then the newest stories of
  * everybody. The stories that are shown are the same for everybody and name only the screen
  * name.
  */

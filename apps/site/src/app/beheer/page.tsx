@@ -58,7 +58,7 @@ const notes: Record<string, string> = {
   '/beheer/spelers': 'Selectie en gegevens',
   '/beheer/stadions': 'Namen, adressen, thuisvelden',
   '/beheer/supporters': 'Schermnamen en blokkades',
-  '/beheer/tribune': 'Verhalen goedkeuren',
+  '/beheer/tribune': 'Stukjes goedkeuren',
   '/beheer/wedstrijden': 'Uitslagen, verslagen, citaten',
 }
 
@@ -141,7 +141,7 @@ const readAdminPage = cache(async (): Promise<PageContent> => {
   if (waitingStories > 0) {
     decide.push({
       href: tribunePath,
-      text: plural(waitingStories, 'verhaal van Fan ’e tribune', 'verhalen van Fan ’e tribune'),
+      text: plural(waitingStories, 'stukje van Fan ’e tribune', 'stukjes van Fan ’e tribune'),
     })
   }
   if (openMessages > 0) {

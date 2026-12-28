@@ -192,7 +192,7 @@ describe('the page of one account', () => {
       personId: person.insertId,
       submittedAt: new Date('2026-11-22T10:00:00Z'),
       supporterId: rotzak,
-      text: 'Een verzonnen verhaal.',
+      text: 'Een verzonnen stukje.',
     })
 
     const html = await one()

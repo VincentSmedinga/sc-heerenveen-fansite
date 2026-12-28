@@ -10,14 +10,14 @@ describe('cleanStory', () => {
 
 describe('storyError', () => {
   it('asks for a story when there is nothing to read', () => {
-    expect(storyError('')).toBe('Vul je verhaal in.')
-    expect(storyError('\u200B\u200B')).toBe('Vul je verhaal in.')
+    expect(storyError('')).toBe('Vul je stukje in.')
+    expect(storyError('\u200B\u200B')).toBe('Vul je stukje in.')
   })
 
   it('takes 320 characters, an emoji being one, and says how many are over', () => {
     expect(storyError('a'.repeat(320))).toBeUndefined()
     expect(storyError('⚽'.repeat(319) + '🎉')).toBeUndefined()
-    expect(storyError('a'.repeat(321))).toBe('Je verhaal is 1 teken te lang.')
-    expect(storyError('a'.repeat(332))).toBe('Je verhaal is 12 tekens te lang.')
+    expect(storyError('a'.repeat(321))).toBe('Je stukje is 1 teken te lang.')
+    expect(storyError('a'.repeat(332))).toBe('Je stukje is 12 tekens te lang.')
   })
 })

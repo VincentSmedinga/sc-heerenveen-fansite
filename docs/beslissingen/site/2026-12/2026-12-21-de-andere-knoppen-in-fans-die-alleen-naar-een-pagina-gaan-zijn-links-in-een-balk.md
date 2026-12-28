@@ -17,3 +17,4 @@
   Een balk hoort bij een kaart, dus een pagina zonder kaart zet haar kop, uitleg en link in een kaart.
   De balk van "Account opheffen" is rood, ook op de bevestiging, omdat de stap iets weghaalt.
 - **Alternatieven:** de balk zonder kaart op de pagina (een balk tot de rand van een pagina is geen balk van een kaart); een gewone link in plaats van een balk op de pagina's zonder kaart.
+- **Later:** de site noemt een tekst van een fan nu een stukje: de koppen en links heten "Schrijf een stukje"; zie _Een tekst van een fan in Fan ’e tribune heet een stukje_ (28 december 2026, #2825).

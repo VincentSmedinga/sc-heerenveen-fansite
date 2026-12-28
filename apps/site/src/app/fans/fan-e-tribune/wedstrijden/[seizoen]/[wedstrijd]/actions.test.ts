@@ -27,7 +27,7 @@ const path = '/fans/fan-e-tribune/wedstrijden/2026-27/2026-12-19-fc-twente'
 const send = (text: string) => {
   const data = new FormData()
 
-  data.set('verhaal', text)
+  data.set('stukje', text)
 
   return saveStoryAction('2026-27', '2026-12-19-fc-twente', 'create', {}, data)
 }
@@ -49,7 +49,7 @@ describe('saveStoryAction', () => {
   it('keeps what was typed when the text is too long, and stores nothing', async () => {
     const text = 'a'.repeat(332)
 
-    expect(await send(text)).toEqual({ error: 'Je verhaal is 12 tekens te lang.', value: text })
+    expect(await send(text)).toEqual({ error: 'Je stukje is 12 tekens te lang.', value: text })
     expect(saveStory).not.toHaveBeenCalled()
   })
 
@@ -83,7 +83,7 @@ describe('deleteStoryAction', () => {
     vi.mocked(findStoryMatch).mockResolvedValue(undefined)
 
     await expect(deleteStoryAction('2026-27', '2026-12-19-fc-twente')).rejects.toThrow(
-      'redirect /fans/mijn-account?melding=verhaal-verwijderd',
+      'redirect /fans/mijn-account?melding=stukje-verwijderd',
     )
     expect(deleteStory).toHaveBeenCalledWith({}, 3, { matchId: 7 })
   })

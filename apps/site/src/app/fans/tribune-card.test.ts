@@ -9,11 +9,11 @@ vi.mock('#src/fans/stories', () => ({ listStories }))
 
 describe('what the card of Fan ’e tribune says', () => {
   it.each([
-    [[], 'Je hebt nog geen verhaal geschreven. Dat kan bij een wedstrijd of een speler.'],
-    [['approved'], 'Je hebt 1 verhaal op de site.'],
-    [['approved', 'approved', 'waiting'], 'Je hebt 2 verhalen op de site. 1 wacht op de redactie.'],
-    [['waiting', 'waiting'], 'Je hebt nog geen verhaal op de site. 2 wachten op de redactie.'],
-    [['rejected'], 'Je hebt nog geen verhaal geschreven. Dat kan bij een wedstrijd of een speler.'],
+    [[], 'Je hebt nog geen stukje geschreven. Dat kan bij een wedstrijd of een speler.'],
+    [['approved'], 'Je hebt 1 stukje op de site.'],
+    [['approved', 'approved', 'waiting'], 'Je hebt 2 stukjes op de site. 1 wacht op de redactie.'],
+    [['waiting', 'waiting'], 'Je hebt nog geen stukje op de site. 2 wachten op de redactie.'],
+    [['rejected'], 'Je hebt nog geen stukje geschreven. Dat kan bij een wedstrijd of een speler.'],
   ])('for the stories %j', (statuses, line) => {
     expect(storyLines(statuses.map((status) => ({ status, subject: { kind: 'match' } }) as never))).toEqual([line])
   })
@@ -24,14 +24,14 @@ describe('the card of Fan ’e tribune on the page Fans', () => {
     listStories.mockReset().mockResolvedValue([{ status: 'approved', subject: { kind: 'match' } }])
   })
 
-  it('has a soft button to write and a link to "Je verhalen", and no tag', async () => {
+  it('has a soft button to write and a link to "Je stukjes", and no tag', async () => {
     const card = await readTribuneCard({ disabledAt: null, id: 5 })
 
     expect(card).toMatchObject({
-      action: { href: '/fans/fan-e-tribune', label: 'Schrijf een verhaal' },
+      action: { href: '/fans/fan-e-tribune', label: 'Schrijf een stukje' },
       game: 'tribune',
       heading: 'Fan ’e tribune',
-      more: { href: '/fans/fan-e-tribune#je-verhalen', label: 'Je verhalen' },
+      more: { href: '/fans/fan-e-tribune#je-stukjes', label: 'Je stukjes' },
     })
     expect(card).not.toHaveProperty('tag')
   })
@@ -39,7 +39,7 @@ describe('the card of Fan ’e tribune on the page Fans', () => {
   it('has only the link to the stories for a blocked account', async () => {
     const card = await readTribuneCard({ disabledAt: new Date('2026-12-01T00:00:00Z'), id: 5 })
 
-    expect(card?.action).toMatchObject({ label: 'Je verhalen' })
+    expect(card?.action).toMatchObject({ label: 'Je stukjes' })
     expect(card).not.toHaveProperty('more')
   })
 

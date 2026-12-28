@@ -26,7 +26,7 @@ export type GameStatusCardProps = ComponentPropsWithoutRef<'section'> & {
    * in the ranking in words, such as `3e in de stand`. Without it the card has no such line.
    */
   lastRound?: { place?: string; points: string }
-  /** A second way on, as a second link in the strip next to the action: "Je verhalen". */
+  /** A second way on, as a second link in the strip next to the action: "Je stukjes". */
   more?: { href: string; label: string }
   /**
    * How the game stands, in words and in a tone: "Gesloten" is `closed`. A card for a visitor

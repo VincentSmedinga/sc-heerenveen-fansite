@@ -34,16 +34,16 @@ export const changeStep = 'wijzigen'
 export const deleteStep = 'verwijderen'
 
 /** The id of the textarea, which the summary of errors links to. */
-export const storyFieldId = 'verhaal'
+export const storyFieldId = 'stukje'
 
 export const limitMessage = `Je hebt vandaag ${storySendsPerDay} keer iets ingestuurd. Morgen kan het weer.`
 
 /** What the page says after an action, by the value of `?melding=`. */
 export const storyNotices = {
-  bestond: 'Je had al een verhaal bij deze wedstrijd. Dat staat hieronder.',
+  bestond: 'Je had al een stukje bij deze wedstrijd. Dat staat hieronder.',
   gelijk: 'Je hebt niets veranderd.',
-  ingestuurd: 'Ingestuurd. De redactie leest je verhaal eerst.',
-  verwijderd: 'Je verhaal is verwijderd.',
+  ingestuurd: 'Ingestuurd. De redactie leest je stukje eerst.',
+  verwijderd: 'Je stukje is verwijderd.',
 } as const
 
 export type StoryNotice = keyof typeof storyNotices
@@ -51,7 +51,7 @@ export type StoryNotice = keyof typeof storyNotices
 /** The words of a notice for a story at a match or at a player. */
 export const storyNoticeText = (notice: StoryNotice, kind: 'match' | 'player') =>
   notice === 'bestond' && kind === 'player'
-    ? 'Je had al een verhaal bij deze speler. Dat staat hieronder.'
+    ? 'Je had al een stukje bij deze speler. Dat staat hieronder.'
     : storyNotices[notice]
 
 /** The notice of `?melding=`, or nothing for another value. */
@@ -60,7 +60,7 @@ export function storyNoticeOf(value: unknown): StoryNotice | undefined {
 }
 
 /** What a fan reads with a story about a player whose page does not exist (issue 2420). */
-export const noPlayerPageText = 'Deze speler heeft nu geen pagina op de site. Je verhaal is daarom niet te zien.'
+export const noPlayerPageText = 'Deze speler heeft nu geen pagina op de site. Je stukje is daarom niet te zien.'
 
 /** How a story stands, in words: the colour of the tag only adds to them. */
 export const storyStates = {

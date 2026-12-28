@@ -46,7 +46,7 @@ export default async function CloseAccountPage({
           </Heading>
           <Heading level={3}>Dit gaat weg</Heading>
           <Text>
-            Je schermnaam en je e-mailadres, je naam in alle standen, je verhalen en je sessies op alle apparaten.
+            Je schermnaam en je e-mailadres, je naam in alle standen, je stukjes en je sessies op alle apparaten.
           </Text>
           <Heading level={3}>Dit blijft, zonder naam</Heading>
           <Text>

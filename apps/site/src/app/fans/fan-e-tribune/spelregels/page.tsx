@@ -20,7 +20,7 @@ export default function StoryRulesPage() {
   return (
     <RulesPage
       back={{ href: tribunePath, label: 'Fan ’e tribune' }}
-      intro={`Met een account schrijf je bij elke wedstrijd en elke speler één verhaal, van hoogstens ${storyMaxLength} tekens. De redactie leest het eerst. Je schermnaam staat erbij.`}
+      intro={`Met een account schrijf je bij elke wedstrijd en elke speler één stukje, van hoogstens ${storyMaxLength} tekens. De redactie leest het eerst. Je schermnaam staat erbij.`}
       title="Spelregels Fan ’e tribune"
     >
       <Card aria-labelledby="wat-mag">
@@ -31,7 +31,7 @@ export default function StoryRulesPage() {
           <List.Item>Schrijf over het voetbal, niet over iemands privéleven of gezondheid.</List.Item>
           <List.Item>Geen beschuldigingen, beledigingen of gegevens van anderen.</List.Item>
         </List>
-        <Text>{`Je kunt je verhaal wijzigen en verwijderen. Insturen en wijzigen kan ${storySendsPerDay} keer per dag.`}</Text>
+        <Text>{`Je kunt je stukje wijzigen en verwijderen. Insturen en wijzigen kan ${storySendsPerDay} keer per dag.`}</Text>
       </Card>
     </RulesPage>
   )

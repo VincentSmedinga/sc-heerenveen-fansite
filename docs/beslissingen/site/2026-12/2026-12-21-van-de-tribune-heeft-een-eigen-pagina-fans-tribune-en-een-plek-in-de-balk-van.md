@@ -21,3 +21,4 @@
 - **Keuze bij het bouwen:** "Over een speler" gaat naar de lijst met spelers, want een verhaal over een speler begint op de pagina van die speler.
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 - **Later:** zie _Een fan kan een verhaal over een speler zonder pagina lezen en verwijderen, niet wijzigen_ en _Bezoekers zien een verhaal over een speler zonder pagina nergens_ (23 december 2026, #2420).
+- **Later:** de site noemt een tekst van een fan nu een stukje: de koppen en links heten "Nieuwste stukjes" en "Je stukjes"; zie _Een tekst van een fan in Fan ’e tribune heet een stukje_ (28 december 2026, #2825).
