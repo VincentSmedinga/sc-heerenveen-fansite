@@ -19,10 +19,10 @@ export function cleanStory(value: string) {
 export function storyError(text: string): string | undefined {
   // A text of only invisible characters says nothing.
   if (!/[\p{L}\p{N}\p{P}\p{S}]/u.test(text)) {
-    return 'Vul je verhaal in.'
+    return 'Vul je stukje in.'
   }
 
   const over = Array.from(text).length - storyMaxLength
 
-  return over > 0 ? `Je verhaal is ${over} ${over === 1 ? 'teken' : 'tekens'} te lang.` : undefined
+  return over > 0 ? `Je stukje is ${over} ${over === 1 ? 'teken' : 'tekens'} te lang.` : undefined
 }

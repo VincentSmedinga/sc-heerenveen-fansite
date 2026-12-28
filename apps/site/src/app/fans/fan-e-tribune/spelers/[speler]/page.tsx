@@ -15,7 +15,7 @@ import { deletePlayerStoryAction, savePlayerStoryAction } from './actions'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Jouw verhaal' }
+export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Jouw stukje' }
 
 // The page of a fan's own story at one player of ours (#2233), see `StoryPageView`.
 export default async function PlayerStoryPage({

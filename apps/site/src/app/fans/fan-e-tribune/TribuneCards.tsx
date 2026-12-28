@@ -25,23 +25,23 @@ export function IntroCard() {
         Fan ’e tribune
       </Heading>
       <Text>
-        Fans schrijven een kort verhaal bij een wedstrijd of een speler. Staat het op de site, dan lees je het daar.
+        Fans schrijven een kort stukje bij een wedstrijd of een speler. Staat het op de site, dan lees je het daar.
       </Text>
       <PageLogIn level={3} message="Log in om te schrijven." returnTo={tribunePath} />
     </Card>
   )
 }
 
-/** "Nieuwste verhalen": the newest stories the editors approved, one card for each. */
+/** "Nieuwste stukjes": the newest stories the editors approved, one card for each. */
 export function LatestStories({ stories }: { stories: readonly LatestStory[] }) {
   return (
     <>
-      <Heading id="nieuwste-verhalen" level={2}>
-        Nieuwste verhalen
+      <Heading id="nieuwste-stukjes" level={2}>
+        Nieuwste stukjes
       </Heading>
       {stories.length === 0 ? (
         <Card as="div">
-          <Text>Nog geen verhalen op de site.</Text>
+          <Text>Nog geen stukjes op de site.</Text>
         </Card>
       ) : (
         <List loose plain role="list">
@@ -62,16 +62,16 @@ export function LatestStories({ stories }: { stories: readonly LatestStory[] }) 
   )
 }
 
-/** "Je verhalen": a card for each story of the fan, with how it stands and how to change it. */
+/** "Je stukjes": a card for each story of the fan, with how it stands and how to change it. */
 export function OwnStories({ stories }: { stories: readonly OwnStory[] }) {
   return (
     <>
-      <Heading id="je-verhalen" level={2}>
-        Je verhalen
+      <Heading id="je-stukjes" level={2}>
+        Je stukjes
       </Heading>
       {stories.length === 0 ? (
         <Card as="div">
-          <Text>Je hebt nog geen verhaal geschreven. Dat kan bij een wedstrijd of een speler.</Text>
+          <Text>Je hebt nog geen stukje geschreven. Dat kan bij een wedstrijd of een speler.</Text>
         </Card>
       ) : (
         <List loose plain role="list">
@@ -89,7 +89,7 @@ export function OwnStories({ stories }: { stories: readonly OwnStory[] }) {
                   <StoryState status={story.status} withoutPage={withoutPage} />
                   {withoutPage ? <Text>{noPlayerPageText}</Text> : null}
                   <CardLink
-                    aria-label={`${action}: het verhaal over ${storySubjectName(story.subject)}`}
+                    aria-label={`${action}: het stukje over ${storySubjectName(story.subject)}`}
                     href={story.path}
                   >
                     {action}
@@ -111,7 +111,7 @@ export function StoryStatisticsCard({ figures }: { figures: { matches: number; p
   return (
     <StatisticsCard
       figures={[
-        { figure: formatNumber(stories), label: stories === 1 ? 'verhaal van fans' : 'verhalen van fans' },
+        { figure: formatNumber(stories), label: stories === 1 ? 'stukje van fans' : 'stukjes van fans' },
         {
           figure: formatNumber(matches),
           label: `${matches === 1 ? 'wedstrijd' : 'wedstrijden'} en ${formatNumber(players)} ${players === 1 ? 'speler' : 'spelers'} waar fans over schreven`,
@@ -130,9 +130,9 @@ export function StoryStatisticsCard({ figures }: { figures: { matches: number; p
  */
 export function WriteCard({ matchPath, playersPath }: { matchPath: string | undefined; playersPath: string }) {
   return (
-    <Card aria-labelledby="schrijf-verhaal" game="tribune">
-      <Heading id="schrijf-verhaal" level={2}>
-        Schrijf een verhaal
+    <Card aria-labelledby="schrijf-stukje" game="tribune">
+      <Heading id="schrijf-stukje" level={2}>
+        Schrijf een stukje
       </Heading>
       <Text>Waarover wil je schrijven?</Text>
       <Card.Strip>

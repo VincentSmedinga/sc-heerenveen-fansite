@@ -5,7 +5,7 @@ import { StoryQuote } from './StoryQuote'
 
 const meta = preview.meta({
   argTypes: {
-    children: { description: 'Het verhaal zoals de fan het schreef, als platte tekst.' },
+    children: { description: 'Het stukje zoals de fan het schreef, als platte tekst.' },
     source: { description: 'Wat eronder staat, zoals de schermnaam en de datum.' },
   },
   component: StoryQuote,
@@ -13,7 +13,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'Een verhaal van een fan uit Fan ’e tribune, als citaat met een streep opzij.',
+          'Een stukje van een fan uit Fan ’e tribune, als citaat met een streep opzij.',
           'Kies dit voor een tekst die een fan op de site zelf schreef; een bericht van het forum is een `ForumQuote`, met een link naar de bron.',
         ].join('\n'),
       },
@@ -30,7 +30,7 @@ export const Default = meta.story({
     children: 'Die goal vlak voor tijd stonden we op de terugweg nog na te zingen.',
     source: 'Testfan · 1 november 2026',
   },
-  name: 'Verhaal',
+  name: 'Stukje',
   render: (args) => (
     <div style={{ maxInlineSize: '24rem' }}>
       <StoryQuote {...args} />

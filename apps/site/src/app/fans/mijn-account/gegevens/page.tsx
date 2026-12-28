@@ -61,7 +61,7 @@ const readMyDataPage = cache(async (): Promise<PageContent> => {
   return {
     cards: [
       { id: 'account-kop', label: 'Je account' },
-      ...(stories.length === 0 ? [] : [{ id: 'verhalen', label: 'Je verhalen' }]),
+      ...(stories.length === 0 ? [] : [{ id: 'stukjes', label: 'Je stukjes' }]),
       ...(played.length === 0
         ? [{ id: 'gespeeld-kop', label: 'Wat je speelde' }]
         : games.map(({ label }) => ({ id: slugOf(label), label }))),
@@ -99,7 +99,7 @@ const readMyDataPage = cache(async (): Promise<PageContent> => {
                 {account.screenNameChangedAt === null ? 'Nooit' : dateFormat.format(account.screenNameChangedAt)}
               </DescriptionList.Item>
               {account.storySendsOn === null ? null : (
-                <DescriptionList.Item term="Verhalen ingestuurd of gewijzigd">
+                <DescriptionList.Item term="Stukjes ingestuurd of gewijzigd">
                   {`${account.storySends} keer op ${dayFormat.format(new Date(account.storySendsOn))}`}
                 </DescriptionList.Item>
               )}

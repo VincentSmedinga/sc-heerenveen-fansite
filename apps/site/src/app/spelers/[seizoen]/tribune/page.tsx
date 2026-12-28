@@ -31,7 +31,7 @@ export default async function PlayerStoriesPage({ params }: { params: Promise<Pa
     <AllStoriesPage
       back={player === undefined ? undefined : { href: playerAddress(player.slug), label: 'Terug naar de speler' }}
       line={player?.name}
-      nothing="Nog geen verhalen bij deze speler."
+      nothing="Nog geen stukjes bij deze speler."
       stories={player === undefined ? undefined : await readStories({ personId: player.personId })}
       write={playerStoryPath(part)}
     />

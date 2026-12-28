@@ -110,7 +110,7 @@ async function outcome(run: () => Promise<unknown>) {
 const sendAtMatch = (text: string, mode: 'change' | 'create' = 'create') => {
   const data = new FormData()
 
-  data.set('verhaal', text)
+  data.set('stukje', text)
 
   return outcome(() => saveStoryAction(season, slug, mode, {}, data))
 }
@@ -233,7 +233,7 @@ describe('the road of a story of a fan', () => {
   it('does not let a blocked account send a new story', async () => {
     await database.db.update(supporters).set({ disabledAt: new Date() }).where(eq(supporters.id, fan))
 
-    expect(await sendAtMatch('Een nieuw verhaal.')).toEqual({ thrown: `redirect ${pagePath}` })
+    expect(await sendAtMatch('Een nieuw stukje.')).toEqual({ thrown: `redirect ${pagePath}` })
     expect(await database.db.select().from(supporterStories)).toEqual([])
   })
 
@@ -258,7 +258,7 @@ describe('the road of a story of a fan', () => {
     const playerPath = '/fans/fan-e-tribune/spelers/jan-de-vries'
     const data = new FormData()
 
-    data.set('verhaal', 'Een held.')
+    data.set('stukje', 'Een held.')
     vi.mocked(readPlayerPage)
       .mockReset()
       .mockResolvedValue({ kind: 'found', page: { personId, slug: 'jan-de-vries' } } as never)

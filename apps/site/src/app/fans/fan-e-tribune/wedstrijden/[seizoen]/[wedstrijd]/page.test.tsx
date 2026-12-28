@@ -117,7 +117,7 @@ describe('the page of a story at a match', () => {
   it('asks before it deletes', async () => {
     vi.mocked(findOwnStory).mockResolvedValue(story)
 
-    expect(await show({ stap: 'verwijderen' })).toContain('Verhaal verwijderen?')
+    expect(await show({ stap: 'verwijderen' })).toContain('Stukje verwijderen?')
   })
 
   it('lets a blocked fan read and delete, and not write', async () => {

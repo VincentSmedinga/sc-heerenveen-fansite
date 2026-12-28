@@ -43,7 +43,7 @@ let loose = 0
 let present = 0
 
 const formPath = (slug: string) => `/fans/fan-e-tribune/spelers/${slug}`
-const noPage = 'Deze speler heeft nu geen pagina op de site. Je verhaal is daarom niet te zien.'
+const noPage = 'Deze speler heeft nu geen pagina op de site. Je stukje is daarom niet te zien.'
 
 const person = async (slug: string, name: string, inSquad?: boolean) => {
   const [{ insertId }] = await database.db.insert(persons).values({ familyName: name, name, slug })
@@ -78,7 +78,7 @@ const story = (
 ) =>
   database.db
     .insert(supporterStories)
-    .values({ ...about, status, submittedAt: new Date(submittedAt), supporterId, text: 'Een verzonnen verhaal.' })
+    .values({ ...about, status, submittedAt: new Date(submittedAt), supporterId, text: 'Een verzonnen stukje.' })
 
 beforeAll(async () => {
   database = await createTestDatabase()
@@ -138,19 +138,19 @@ describe('the form page', () => {
   it.each(['bram-bank', 'kees-kuil-2'])('lets the fan read and delete the story at %s, not change it', async (slug) => {
     const html = await show(slug)
 
-    expect(html).toContain('Een verzonnen verhaal.')
+    expect(html).toContain('Een verzonnen stukje.')
     expect(html).toContain(noPage)
     expect(html).toContain('>Verwijderen</button>')
     expect(html).not.toContain('>Wijzigen</button>')
     expect(html).not.toContain('Staat op de site')
-    expect(html).not.toContain('Pas je verhaal aan')
+    expect(html).not.toContain('Pas je stukje aan')
     expect(html).not.toContain('href="/spelers/')
     expect(await show(slug, { stap: 'wijzigen' })).not.toContain('<textarea')
 
     const confirm = await show(slug, { stap: 'verwijderen' })
 
     expect(confirm).toContain(noPage)
-    expect(confirm).not.toContain('nieuw verhaal')
+    expect(confirm).not.toContain('nieuw stukje')
   })
 
   it('is "niet gevonden" for a fan without a story, who can not delete that of another', async () => {
@@ -164,16 +164,14 @@ describe('the form page', () => {
   it('refuses to save', async () => {
     const data = new FormData()
 
-    data.set('verhaal', 'Een nieuwe tekst.')
+    data.set('stukje', 'Een nieuwe tekst.')
 
     await expect(savePlayerStoryAction('bram-bank', 'change', {}, data)).rejects.toThrow('NEXT_NOT_FOUND')
-    expect((await storiesOf(fan)).map((row) => row.text)).toEqual(['Een verzonnen verhaal.', 'Een verzonnen verhaal.'])
+    expect((await storiesOf(fan)).map((row) => row.text)).toEqual(['Een verzonnen stukje.', 'Een verzonnen stukje.'])
   })
 
   it.each(['bram-bank', 'kees-kuil-2'])('deletes the story at %s', async (slug) => {
-    await expect(deletePlayerStoryAction(slug)).rejects.toThrow(
-      'redirect /fans/mijn-account?melding=verhaal-verwijderd',
-    )
+    await expect(deletePlayerStoryAction(slug)).rejects.toThrow('redirect /fans/mijn-account?melding=stukje-verwijderd')
     expect(await storiesOf(fan)).toHaveLength(1)
   })
 
@@ -214,17 +212,17 @@ describe('the form page', () => {
       )
 
     expect(await view()).toContain('Niet geplaatst')
-    expect(await view()).not.toContain('Pas je verhaal aan')
-    expect(await view('verwijderen')).toContain('Je verhaal gaat meteen van de site.')
-    expect(await view('verwijderen')).not.toContain('nieuw verhaal')
+    expect(await view()).not.toContain('Pas je stukje aan')
+    expect(await view('verwijderen')).toContain('Je stukje gaat meteen van de site.')
+    expect(await view('verwijderen')).not.toContain('nieuw stukje')
   })
 })
 
 describe('the lists of the fan', () => {
-  it('has the name as text and "Bekijken" in "Je verhalen"', async () => {
+  it('has the name as text and "Bekijken" in "Je stukjes"', async () => {
     const html = withoutIcons(renderToStaticMarkup(<OwnStories stories={await listStories(database.db, fan)} />))
 
-    expect(html).toContain('aria-label="Bekijken: het verhaal over Bram Bank"')
+    expect(html).toContain('aria-label="Bekijken: het stukje over Bram Bank"')
     expect(html).toContain(`href="${formPath('bram-bank')}"`)
     expect(html).toContain(noPage)
     expect(html).not.toContain('Wijzigen')
@@ -237,20 +235,20 @@ describe('the lists of the fan', () => {
 
     expect(html).toContain('Bram Bank (speler)')
     expect(html).toMatch(
-      new RegExp(`<a[^>]*href="${formPath('bram-bank')}"[^>]*>Bekijken<span[^>]*>: het verhaal over Bram Bank</span>`),
+      new RegExp(`<a[^>]*href="${formPath('bram-bank')}"[^>]*>Bekijken<span[^>]*>: het stukje over Bram Bank</span>`),
     )
     expect(html).not.toContain('Staat op de site')
     expect(html).not.toContain('href="/spelers/')
   })
 
   it('does not count the story as on the site, on the page Fans', async () => {
-    expect(storyLines(await listStories(database.db, fan))).toEqual(['Je hebt nog geen verhaal op de site.'])
-    expect(storyLines(await listStories(database.db, other))).toEqual(['Je hebt 1 verhaal op de site.'])
+    expect(storyLines(await listStories(database.db, fan))).toEqual(['Je hebt nog geen stukje op de site.'])
+    expect(storyLines(await listStories(database.db, other))).toEqual(['Je hebt 1 stukje op de site.'])
   })
 })
 
 describe('what visitors and editors see', () => {
-  it('leaves the story out of "Nieuwste verhalen" and "In cijfers" until the player is back', async () => {
+  it('leaves the story out of "Nieuwste stukjes" and "In cijfers" until the player is back', async () => {
     expect((await listLatestStories(database.db, 1)).map((row) => row.subject)).toMatchObject([
       { publicPath: '/spelers/lars-leen' },
     ])
@@ -276,6 +274,6 @@ describe('what visitors and editors see', () => {
     expect(html).toContain('Bram Bank')
     expect(html).not.toContain('<a ')
     expect(html).toContain('Over een persoon.')
-    expect(html).toContain('Deze speler heeft geen pagina op de site. Het verhaal is daarom niet te zien.')
+    expect(html).toContain('Deze speler heeft geen pagina op de site. Het stukje is daarom niet te zien.')
   })
 })

@@ -148,7 +148,7 @@ export async function fillFansInput(db: Database) {
     status: 'approved',
     submittedAt: new Date('2026-12-19T20:00:00Z'),
     supporterId,
-    text: 'Een verhaal.',
+    text: 'Een stukje.',
   })
   await db.insert(supporterReminders).values({ matchId, supporterId })
   // What stays.

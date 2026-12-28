@@ -222,7 +222,7 @@ export const pages = [
   },
   {
     description:
-      'Fan ’e tribune: de verhalen die fans schrijven bij een wedstrijd of een speler, de nieuwste bovenaan, en hoe je zelf een verhaal schrijft.',
+      'Fan ’e tribune: de stukjes die fans schrijven bij een wedstrijd of een speler, de nieuwste bovenaan, en hoe je zelf een stukje schrijft.',
     path: '/fans/fan-e-tribune',
   },
   {

@@ -55,7 +55,7 @@ const own: OwnStory[] = [
     status: 'waiting',
     subject,
     submittedAt: new Date('2026-11-23T12:00:00Z'),
-    text: 'Mijn verhaal.',
+    text: 'Mijn stukje.',
   },
 ]
 
@@ -81,7 +81,7 @@ describe('the page Fan ’e tribune without a login', () => {
     expect(headings(html)).toEqual([
       'h1: Fan ’e tribune',
       'h2: Fan ’e tribune',
-      'h2: Nieuwste verhalen',
+      'h2: Nieuwste stukjes',
       'h2: In cijfers',
       'h2: Spelregels',
     ])
@@ -89,10 +89,10 @@ describe('the page Fan ’e tribune without a login', () => {
     expect(html).toContain('Wat een middag.')
     expect(html).toContain('Pompebled')
     expect(html).toContain('href="/wedstrijden/2026-27/2026-11-22-fortuna-sittard"')
-    expect(html).toContain('verhalen van fans')
+    expect(html).toContain('stukjes van fans')
     expect(html).toContain('wedstrijden en 3 spelers waar fans over schreven')
     expect(html).toContain('href="/fans/fan-e-tribune/spelregels"')
-    expect(html).not.toContain('Je verhalen')
+    expect(html).not.toContain('Je stukjes')
   })
 
   it('has the colour of Fan ’e tribune on its cards, and shows only the screen name of a writer', async () => {
@@ -105,7 +105,7 @@ describe('the page Fan ’e tribune without a login', () => {
   it('says so when there is no story yet', async () => {
     reads.latest = []
 
-    expect(await render()).toContain('Nog geen verhalen op de site.')
+    expect(await render()).toContain('Nog geen stukjes op de site.')
   })
 })
 
@@ -114,16 +114,16 @@ describe('the page Fan ’e tribune with a login', () => {
     currentSupporter.mockResolvedValue({ disabledAt: null, id: 5 })
   })
 
-  it('has the card to write, "Je verhalen" and the newest stories, and only the rules beside', async () => {
+  it('has the card to write, "Je stukjes" and the newest stories, and only the rules beside', async () => {
     reads.own = own
 
     const html = await render()
 
     expect(headings(html)).toEqual([
       'h1: Fan ’e tribune',
-      'h2: Schrijf een verhaal',
-      'h2: Je verhalen',
-      'h2: Nieuwste verhalen',
+      'h2: Schrijf een stukje',
+      'h2: Je stukjes',
+      'h2: Nieuwste stukjes',
       'h2: Spelregels',
     ])
     expect(html).not.toContain('het formulier om in te loggen')
@@ -138,10 +138,10 @@ describe('the page Fan ’e tribune with a login', () => {
 
     const html = await render()
 
-    expect(html).toContain('Mijn verhaal.')
+    expect(html).toContain('Mijn stukje.')
     expect(html).toContain('Wacht op de redactie')
     expect(html).toContain(`href="${subject.formPath}"`)
-    expect(html).toContain('aria-label="Wijzigen: het verhaal over')
+    expect(html).toContain('aria-label="Wijzigen: het stukje over')
     expect(html).toContain('Jij')
   })
 
@@ -150,7 +150,7 @@ describe('the page Fan ’e tribune with a login', () => {
 
     const html = await render()
 
-    expect(html).toContain('Je hebt nog geen verhaal geschreven.')
+    expect(html).toContain('Je hebt nog geen stukje geschreven.')
     expect(html).not.toContain('Over de laatste wedstrijd')
     expect(linkText(html, '/spelers')).toBe('Over een speler')
   })
@@ -161,8 +161,8 @@ describe('the page Fan ’e tribune with a login', () => {
 
     const html = await render()
 
-    expect(html).toContain('Mijn verhaal.')
-    expect(html).not.toContain('Schrijf een verhaal')
+    expect(html).toContain('Mijn stukje.')
+    expect(html).not.toContain('Schrijf een stukje')
     expect(html).not.toContain('Over een speler')
   })
 })

@@ -524,7 +524,7 @@ Een mail die aankomt, controleer je zo: open de link naar alle regels, log in en
 
 ## De invoer van Fans verwijderen
 
-Op acceptatie vullen testaccounts voorspellingen, cijfers, teams, antwoorden en verhalen in.
+Op acceptatie vullen testaccounts voorspellingen, cijfers, teams, antwoorden en stukjes in.
 Voordat Fans openbaar wordt genoemd, moet die invoer weg.
 De workflow [`clear-fans.yml`](../.github/workflows/clear-fans.yml) doet dat, met de opdracht `packages/db/clear-fans.mjs` op de host (#2349).
 Gebruik hem alleen op acceptatie, en alleen als er echt testinvoer weg moet.

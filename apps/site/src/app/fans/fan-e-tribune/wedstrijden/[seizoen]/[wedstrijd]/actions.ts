@@ -15,7 +15,7 @@ import { seasonFromSlug } from '#src/seasons'
 // that has begun and has a page.
 
 /**
- * Deletes the story of the fan, from the page "Verhaal verwijderen?". A blocked account can do
+ * Deletes the story of the fan, from the page "Stukje verwijderen?". A blocked account can do
  * it too, and it works when the match has no page any more. The page of the story is gone then
  * too, so the fan goes to Mijn account.
  */
@@ -31,7 +31,7 @@ export async function deleteStoryAction(seasonSlug: string, matchSlug: string) {
   }
 
   if (season === undefined || (await findStoryMatch(season, matchSlug)) === undefined) {
-    redirect(`${signUpPaths.account}?melding=verhaal-verwijderd`)
+    redirect(`${signUpPaths.account}?melding=stukje-verwijderd`)
   }
 
   redirect(`${path}?melding=verwijderd`)

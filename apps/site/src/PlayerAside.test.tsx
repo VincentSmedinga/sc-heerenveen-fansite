@@ -44,9 +44,9 @@ const render = (aside: PlayerAsideData) =>
 
 describe('the side column of a player', () => {
   it('names the stories too when the card Fan ’e tribune is in it (#2233)', () => {
-    const html = renderToStaticMarkup(<PlayerAside aside={full} credit={null} stories={<p>Verhalen</p>} />)
+    const html = renderToStaticMarkup(<PlayerAside aside={full} credit={null} stories={<p>Stukjes</p>} />)
 
-    expect(html).toMatch(/^<section[^>]*aria-label="Meer cijfers en verhalen over deze speler"/)
+    expect(html).toMatch(/^<section[^>]*aria-label="Meer cijfers en stukjes over deze speler"/)
   })
 
   it('puts the card per competition right below the opponents, after the charts (#2796)', () => {

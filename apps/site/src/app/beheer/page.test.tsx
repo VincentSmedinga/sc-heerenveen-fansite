@@ -286,13 +286,13 @@ describe('the admin', () => {
   it('tells an editor how many stories of fans wait, and nobody else', async () => {
     requireRole.mockResolvedValue({ email: 'jelle@example.org', role: 'editor', userId: 1 })
     countFanStories.mockResolvedValue({ wachtend: 1 })
-    expect(renderToStaticMarkup(await AdminPage())).toContain('>1 verhaal van Fan ’e tribune</a>')
+    expect(renderToStaticMarkup(await AdminPage())).toContain('>1 stukje van Fan ’e tribune</a>')
 
     countFanStories.mockResolvedValue({ wachtend: 3 })
-    expect(renderToStaticMarkup(await AdminPage())).toContain('>3 verhalen van Fan ’e tribune</a>')
+    expect(renderToStaticMarkup(await AdminPage())).toContain('>3 stukjes van Fan ’e tribune</a>')
 
     requireRole.mockResolvedValue({ email: 'sanne@example.org', role: 'author', userId: 2 })
-    expect(renderToStaticMarkup(await AdminPage())).not.toContain('verhalen van')
+    expect(renderToStaticMarkup(await AdminPage())).not.toContain('stukjes van')
   })
 
   it('tells an editor how many differences with Wikipedia wait for a decision, and nobody else', async () => {

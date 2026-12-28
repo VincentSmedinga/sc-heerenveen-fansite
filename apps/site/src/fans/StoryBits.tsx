@@ -9,19 +9,19 @@ import { isAboutPlayerWithoutPage, storySubjectName } from './story-name'
 // The parts of a story of a fan that the form, Mijn account and the page with the data share.
 
 /**
- * The card "Je verhalen" on Mijn account and on the page with the data: each story with the way
+ * The card "Je stukjes" on Mijn account and on the page with the data: each story with the way
  * it stands, the match or the player as a link to its form, where the fan changes or deletes
  * it, and the quote. A player without a page is plain text, with a link "Bekijken" beside it,
  * since the fan can only delete that story (issue 2420).
  */
 export function StoriesCard({ stories }: { stories: readonly OwnStory[] }) {
   return (
-    <Card aria-labelledby="verhalen">
-      <Heading id="verhalen" level={2}>
-        Je verhalen
+    <Card aria-labelledby="stukjes">
+      <Heading id="stukjes" level={2}>
+        Je stukjes
       </Heading>
       {stories.length === 0 ? (
-        <Text>Je hebt nog geen verhaal geschreven. Dat kan bij een wedstrijd of een speler.</Text>
+        <Text>Je hebt nog geen stukje geschreven. Dat kan bij een wedstrijd of een speler.</Text>
       ) : (
         <List loose plain role="list">
           {stories.map((story) => {
@@ -56,7 +56,7 @@ export function StoriesCard({ stories }: { stories: readonly OwnStory[] }) {
                     <Text>
                       <Link href={story.path}>
                         Bekijken
-                        <Text as="span" className="hf-visually-hidden">{`: het verhaal over ${name}`}</Text>
+                        <Text as="span" className="hf-visually-hidden">{`: het stukje over ${name}`}</Text>
                       </Link>
                     </Text>
                   </>

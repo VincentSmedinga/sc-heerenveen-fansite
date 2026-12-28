@@ -13,7 +13,7 @@ const stories = (count: number) =>
     id: index + 1,
     screenName: `Testfan ${index + 1}`,
     submittedAt: new Date('2026-12-20T10:00:00Z'),
-    text: `Verhaal ${index + 1}.`,
+    text: `Stukje ${index + 1}.`,
   }))
 
 const match = { season: '2026-27', slug: '2026-12-19-fc-twente' }
@@ -29,7 +29,7 @@ describe('the card Fan ’e tribune', () => {
     const html = show(0)
 
     expect(html).toContain('Fan ’e tribune')
-    expect(html).toContain('Nog geen verhalen bij deze wedstrijd.')
+    expect(html).toContain('Nog geen stukjes bij deze wedstrijd.')
     expect(html).toContain('Schrijf het')
     expect(html).toContain(write)
     expect(html).not.toContain(all)
@@ -52,8 +52,8 @@ describe('the card Fan ’e tribune', () => {
     const html = show(7)
 
     expect(html.match(/<blockquote/g)).toHaveLength(3)
-    expect(html).toContain('Verhaal 3.')
-    expect(html).not.toContain('Verhaal 4.')
+    expect(html).toContain('Stukje 3.')
+    expect(html).not.toContain('Stukje 4.')
     expect(html).toContain('Alle 7')
     expect(html).toContain(all)
   })
@@ -61,7 +61,7 @@ describe('the card Fan ’e tribune', () => {
   it('speaks of the player on the page of a player, and leads to his pages (#2233)', () => {
     const none = show(0, { player: 'jan-de-vries' })
 
-    expect(none).toContain('Nog geen verhalen bij deze speler.')
+    expect(none).toContain('Nog geen stukjes bij deze speler.')
     expect(none).toContain('href="/fans/fan-e-tribune/spelers/jan-de-vries"')
     expect(show(4, { player: 'jan-de-vries' })).toContain('href="/spelers/jan-de-vries/tribune"')
   })

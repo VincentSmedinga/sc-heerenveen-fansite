@@ -189,7 +189,7 @@ const readMyAccountPage = cache(async (melding: string | string[] | undefined): 
               Account opheffen
             </Heading>
             <Text>
-              Je naam, je e-mailadres en je verhalen gaan weg. Wat je speelde, blijft zonder naam in de cijfers.
+              Je naam, je e-mailadres en je stukjes gaan weg. Wat je speelde, blijft zonder naam in de cijfers.
             </Text>
             <Card.Strip tone="red">
               <CardLink href={closePaths.form}>Account opheffen</CardLink>

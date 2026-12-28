@@ -56,12 +56,12 @@ export function StoryForm({
         id={summaryId}
         level={2}
         tabIndex={-1}
-        title="Je verhaal klopt nog niet"
+        title="Je stukje klopt nog niet"
       />
       <Card>
         {children.before}
         {stored === undefined ? null : (
-          <Notice>Na het opslaan leest de redactie je verhaal opnieuw. Tot dan staat het niet op de site.</Notice>
+          <Notice>Na het opslaan leest de redactie je stukje opnieuw. Tot dan staat het niet op de site.</Notice>
         )}
         <Notice id={failureId} tabIndex={-1}>
           {failure === 'limited' || limitReached ? limitMessage : null}
@@ -69,9 +69,9 @@ export function StoryForm({
         <Form action={action}>
           <Field
             error={error}
-            hint={`De redactie leest je verhaal eerst. Je schermnaam ${screenName} staat erbij. Hoogstens ${storyMaxLength} tekens.`}
+            hint={`De redactie leest je stukje eerst. Je schermnaam ${screenName} staat erbij. Hoogstens ${storyMaxLength} tekens.`}
             id={storyFieldId}
-            label="Je verhaal"
+            label="Je stukje"
           >
             <Textarea defaultValue={value ?? stored ?? ''} name={storyFieldId} rows={6} />
           </Field>

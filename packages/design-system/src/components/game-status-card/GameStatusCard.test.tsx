@@ -117,19 +117,17 @@ describe('GameStatusCard', () => {
   it('has a second link next to the first in the same strip, for the card of Fan ’e tribune', () => {
     const { container } = render(
       <GameStatusCard
-        action={{ href: '/fans/fan-e-tribune', label: 'Schrijf een verhaal' }}
+        action={{ href: '/fans/fan-e-tribune', label: 'Schrijf een stukje' }}
         game="tribune"
         heading="Fan ’e tribune"
-        more={{ href: '/fans/fan-e-tribune#je-verhalen', label: 'Je verhalen' }}
+        more={{ href: '/fans/fan-e-tribune#je-stukjes', label: 'Je stukjes' }}
       />,
     )
 
     const links = [...(container.querySelector('.hf-card-strip')?.querySelectorAll('a') ?? [])]
 
-    expect(links.map((link) => link.textContent)).toEqual(['Schrijf een verhaal', 'Je verhalen'])
-    expect(screen.getByRole('link', { name: 'Je verhalen' }).getAttribute('href')).toBe(
-      '/fans/fan-e-tribune#je-verhalen',
-    )
+    expect(links.map((link) => link.textContent)).toEqual(['Schrijf een stukje', 'Je stukjes'])
+    expect(screen.getByRole('link', { name: 'Je stukjes' }).getAttribute('href')).toBe('/fans/fan-e-tribune#je-stukjes')
     expect(container.querySelector('.hf-card-game-tribune')).not.toBeNull()
     expect(screen.queryByRole('button')).toBeNull()
   })

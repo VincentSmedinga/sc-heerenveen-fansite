@@ -28,7 +28,7 @@ describe('the page with what may be written in Fan ’e tribune (#2268)', () => 
     expect(html).toContain('Geen beschuldigingen, beledigingen of gegevens van anderen.')
     expect(html).toContain('hoogstens 320 tekens')
     expect(html).toContain('De redactie leest het eerst. Je schermnaam staat erbij.')
-    expect(html).toContain('Je kunt je verhaal wijzigen en verwijderen.')
+    expect(html).toContain('Je kunt je stukje wijzigen en verwijderen.')
     expect(html).not.toContain('hf-card-game')
   })
 })

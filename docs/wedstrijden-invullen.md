@@ -208,7 +208,7 @@ Dat geldt ook voor het seizoen dat net voorbij is, dat de import in juli en augu
 Alleen de eigenaar of een redacteur ziet deze schermen en kan beslissen.
 
 Een wedstrijd met inbreng van fans haalt de import nooit zelf weg, ook niet na zeven dagen.
-Inbreng van fans is een voorspelling, een keuze in Fjouwer, een cijfer, een geteld antwoord uit het archief van de Fansite of een verhaal.
+Inbreng van fans is een voorspelling, een keuze in Fjouwer, een cijfer, een geteld antwoord uit het archief van de Fansite of een stukje.
 De eigenaar en de redacteuren krijgen er één mail over, als zij de mail over afwijkingen van Wikipedia aan hebben.
 Een wedstrijd met een citaat, een link naar de draad, een verslag of eigen invoer haalt de import ook niet zelf weg.
 
