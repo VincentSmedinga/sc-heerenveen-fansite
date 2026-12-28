@@ -30,15 +30,16 @@ test.describe('the menu and the bar of Wedstrijden without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
   test('has the nine links on Wedstrijden, and on the page of a season the links of that season', async ({ page }) => {
-    for (const [path, results] of [
-      ['/wedstrijden', '/wedstrijden/resultaten'],
-      [`/wedstrijden/${slug}`, `/wedstrijden/resultaten/${slug}`],
+    for (const [path, results, cup] of [
+      ['/wedstrijden', '/wedstrijden/resultaten', '/wedstrijden/beker'],
+      // The season of the check has a cup match, so the tab Beker keeps it (#2805).
+      [`/wedstrijden/${slug}`, `/wedstrijden/resultaten/${slug}`, `/wedstrijden/beker/${slug}`],
     ] as const) {
       await page.goto(path)
 
       await expect(menu(page).locator('.hf-navigation-bar').getByRole('link')).toHaveText(barNames)
       await expect(bar(page, 'Resultaten')).toHaveAttribute('href', results)
-      await expect(bar(page, 'Beker')).toHaveAttribute('href', '/wedstrijden/beker')
+      await expect(bar(page, 'Beker')).toHaveAttribute('href', cup)
       await expect(bar(page, 'Europa')).toHaveAttribute('href', '/wedstrijden/europa')
       await expect(bar(page, 'Tegenstanders')).toHaveAttribute('href', '/tegenstanders')
       await expect(bar(page, 'Zoeken')).toHaveAttribute('href', '/wedstrijden/zoeken')
