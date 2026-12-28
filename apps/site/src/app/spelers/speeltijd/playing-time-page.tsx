@@ -160,7 +160,9 @@ const readPlayingTimePage = cache(
     const credit = (
       <SourceCredit
         edited={data.edited}
-        extraPages={figures.unreported === undefined ? [] : cardPagesOf([season])}
+        extraPages={
+          figures.unreported === undefined || figures.unreported.fromReportsOnly === true ? [] : cardPagesOf([season])
+        }
         fromStatsApi={figures.fromStatsApi === true}
         pages={data.pages}
         season={data.season}

@@ -44,6 +44,7 @@ async function loadFigures(key: string): Promise<ReportFigures> {
       : {
           unreported: {
             carded: new Set(unreported.players.map((player) => player.playerId)),
+            ...(unreported.fromReportsOnly === true ? { fromReportsOnly: true } : {}),
             unattributed: unreported.unattributed,
           },
         }),

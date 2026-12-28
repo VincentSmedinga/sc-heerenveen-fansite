@@ -9,8 +9,9 @@
     De andere cijfers zijn daar een streepje.
   - **Doelpunten** tellen zoals op de pagina's Doelpunten.
   - **Kaarten** tellen ook uit een verslag zonder precies elf basisspelers van ons.
-    Heeft een wedstrijd dat verslag én losse kaarten, dan telt per speler het grootste aantal.
-    Een naam van de losse kaarten die bij geen speler hoort, telt dan niet: het kan de kaart uit het verslag zijn.
+    Heeft een wedstrijd dat verslag én losse kaarten, dan telt de wedstrijd per kleur het grootste aantal van de twee.
+    Een speler krijgt het grootste aantal dat bij hem staat, en de rest hoort bij geen speler.
+    Zo telt een kaart één keer, ook als een van de twee niet zegt van wie hij is.
   - **Totaal** is in de rij de doelpunten plus de assists van de keuze.
   - **Minuten per doelpunt** telt alleen de doelpunten en minuten uit wedstrijden met een opstelling.
   - **De regel onder de tabel** zegt welke cijfers welke wedstrijden tellen.

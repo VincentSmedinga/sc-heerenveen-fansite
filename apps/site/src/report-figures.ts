@@ -83,7 +83,12 @@ export type ReportFigures = {
    * cards of the players in `players` include those of the choice. `carded` are the players who
    * got one of them, and `unattributed` the cards of a name that is no player of the season.
    */
-  unreported?: { carded: ReadonlySet<number>; unattributed: CardTotals }
+  unreported?: {
+    carded: ReadonlySet<number>
+    /** Set when none of them comes from the pages of the seasons (#2834). */
+    fromReportsOnly?: true
+    unattributed: CardTotals
+  }
 }
 
 /** The sentence of a figure of cards when we may miss some (#2526, #2730). */

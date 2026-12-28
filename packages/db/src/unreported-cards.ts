@@ -36,6 +36,8 @@ export type UnreportedCardPlayer = CardTotals & {
 }
 
 export type UnreportedSeasonCards = {
+  /** Set when no card comes from the pages of the seasons: all are of incomplete reports. */
+  fromReportsOnly?: true
   players: UnreportedCardPlayer[]
   /** The cards of a name that is in no player of the season: they count for the team only. */
   unattributed: CardTotals
@@ -47,9 +49,9 @@ export type UnreportedSeasonCards = {
  * nothing of its figures comes from the pages of the seasons.
  *
  * With `incompleteReports` the cards of a report that does not count, one without exactly our
- * eleven, are added (#2834). A card that both the report and the page have counts once: of a
- * player in a match the larger number counts, and a name of the page that is no player of ours
- * counts nothing when the report of the match has a card of ours.
+ * eleven, are added (#2834). A card that both the report and the page have counts once, also
+ * when one of the two does not say whose it is: a match has as many cards as the larger of the
+ * two has, of each colour. A player has the larger number of his, and the rest is of no player.
  */
 export async function readUnreportedCards(
   db: Database,
@@ -125,53 +127,71 @@ export async function readUnreportedCards(
   type Kind = (typeof rows)[number]['kind']
   // The kinds of one player in one match, of each source, so two yellow cards count as in a
   // report.
-  const inMatch = new Map<string, { matchId: number; page: Kind[]; personId: null | number; report: Kind[] }>()
+  type Sources = { page: Kind[]; personId: null | number; report: Kind[] }
+  const inMatches = new Map<number, Map<string, Sources>>()
   const add = (source: 'page' | 'report', row: (typeof rows)[number]) => {
     if (competitions !== undefined && !competitions.includes(row.competition)) {
       return
     }
 
-    const key = `${row.matchId}|${row.personId ?? row.name}`
-    const found = inMatch.get(key) ?? { matchId: row.matchId, page: [], personId: row.personId, report: [] }
+    const inMatch = inMatches.get(row.matchId) ?? new Map<string, Sources>()
+    const key = String(row.personId ?? row.name)
+    const found = inMatch.get(key) ?? { page: [], personId: row.personId, report: [] }
 
     found[source].push(row.kind)
     inMatch.set(key, found)
+    inMatches.set(row.matchId, inMatch)
   }
 
   rows.forEach((row) => add('page', row))
   // A report names no card: a player without a person is told by the line-up.
   reportRows.forEach(({ appearanceId, ...row }) => add('report', { ...row, name: `appearance ${appearanceId}` }))
 
-  const reported = new Set(reportRows.map((row) => row.matchId))
-
   const byPlayer = new Map<number, UnreportedCardPlayer>()
   const unattributed = { red: 0, yellow: 0 }
 
-  for (const { matchId, page, personId, report } of inMatch.values()) {
-    const player = personId === null ? undefined : playerOf.get(personId)
+  for (const inMatch of inMatches.values()) {
+    // The cards of the match by each source, and those that go to a player.
+    const onPage = { red: 0, yellow: 0 }
+    const inReport = { red: 0, yellow: 0 }
+    const attributed = { red: 0, yellow: 0 }
 
-    // It may well be a card of the report under another name.
-    if (player === undefined && report.length === 0 && reported.has(matchId)) {
-      continue
+    for (const { page, personId, report } of inMatch.values()) {
+      const player = personId === null ? undefined : playerOf.get(personId)
+      const ofPage = cardsCounted(page)
+      const ofReport = cardsCounted(report)
+
+      addCards(onPage, ofPage)
+      addCards(inReport, ofReport)
+
+      if (player !== undefined) {
+        const { personId: id, ...rest } = player
+        const found = byPlayer.get(id) ?? { ...rest, red: 0, yellow: 0 }
+        const counted = {
+          red: Math.max(ofPage.red, ofReport.red),
+          yellow: Math.max(ofPage.yellow, ofReport.yellow),
+        }
+
+        byPlayer.set(id, found)
+        addCards(found, counted)
+        addCards(attributed, counted)
+      }
     }
 
-    const onPage = cardsCounted(page)
-    const inReport = cardsCounted(report)
-    const red = Math.max(onPage.red, inReport.red)
-    const yellow = Math.max(onPage.yellow, inReport.yellow)
-    let target: CardTotals = unattributed
-
-    if (player !== undefined) {
-      const { personId: id, ...rest } = player
-      const found = byPlayer.get(id) ?? { ...rest, red: 0, yellow: 0 }
-
-      byPlayer.set(id, found)
-      target = found
-    }
-
-    target.red += red
-    target.yellow += yellow
+    addCards(unattributed, {
+      red: Math.max(0, Math.max(onPage.red, inReport.red) - attributed.red),
+      yellow: Math.max(0, Math.max(onPage.yellow, inReport.yellow) - attributed.yellow),
+    })
   }
 
-  return { players: [...byPlayer.values()], unattributed }
+  return {
+    ...(rows.length === 0 ? { fromReportsOnly: true as const } : {}),
+    players: [...byPlayer.values()],
+    unattributed,
+  }
+}
+
+function addCards(total: CardTotals, more: CardTotals) {
+  total.red += more.red
+  total.yellow += more.yellow
 }

@@ -153,6 +153,15 @@ it('shows a dash that reads as niet bekend for assists that are not known (#2609
   expect(screen.getByText('niet bekend').closest('td')?.className).toContain('hf-player-figures-missing')
 })
 
+it('shows a dash for each figure of a player we have no line-up of (#2834)', () => {
+  const row = { goals: 2, id: 1, red: 0, surname: 'Proefman', yellow: 1 }
+
+  render(<PlayerFiguresTable {...props} rows={[row]} />)
+
+  // Minutes, line-ups, times off, times on and assists.
+  expect(screen.getAllByText('niet bekend')).toHaveLength(5)
+})
+
 describe('PlayerFiguresTable without line-ups (#2804)', () => {
   const goalRows = [{ goals: 3, id: 1, red: 0, surname: 'Proefman', yellow: 1 }]
   const heads = () => screen.getAllByRole('columnheader').map((head) => head.textContent)
