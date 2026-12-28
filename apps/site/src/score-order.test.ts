@@ -58,6 +58,10 @@ const allowed: Record<string, { line: string; reason: string }[]> = {
     { line: '`${count.goalsFor}–${count.goalsAgainst}`', reason: 'a score counted over home and away' },
   ],
   'apps/site/src/statistics-key-figures.ts': [
+    {
+      line: '${formatNumber(sum((match) => match.goalsFor))}–${formatNumber(sum((match) => match.goalsAgainst))}',
+      reason: 'the goals of the cup matches of a season',
+    },
     { line: '${formatNumber(total.goalsFor)}–${formatNumber(total.goalsAgainst)}', reason: 'the goals of all matches' },
   ],
   'apps/site/src/table-values.ts': [

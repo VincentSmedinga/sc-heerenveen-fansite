@@ -38,6 +38,8 @@ type ThemePageProps = (
       credit?: ReactNode
       /** The key figures of the page. None means no row, unless there is a `line`. */
       figures?: readonly KeyFigure[]
+      /** What stands across the page under the columns, above the credit. */
+      foot?: ReactNode
       /** A card across the page, above the columns. */
       full?: ReactNode
       /** A line of text under the key figures, such as `sinceLine` of ThemeLinks.tsx. */
@@ -51,8 +53,9 @@ type ThemePageProps = (
     }
   | {
       columns?: never
-      credit?: never
+      credit?: ReactNode
       figures?: never
+      foot?: never
       full?: never
       line?: never
       main?: never
@@ -175,9 +178,9 @@ export function ThemeNotice({
 /**
  * The layout of a theme page. The source order is the order on a phone, in one column, and
  * the order of the keyboard: the heading, the choices, the key figures with the line under
- * them, the card across the page, the first column, the second column and the credit. On a
- * wide screen the choices stand beside the heading and the two columns beside each other.
- * Each card is a heading of level 2.
+ * them, the card across the page, the first column, the second column, the foot and the
+ * credit. On a wide screen the choices stand beside the heading and the two columns beside
+ * each other. Each card is a heading of level 2.
  */
 export function ThemePage({ choices, theme, ...content }: ThemePageProps) {
   const figures = content.figures ?? []
@@ -189,7 +192,7 @@ export function ThemePage({ choices, theme, ...content }: ThemePageProps) {
     ...(content.full === undefined ? [] : ['full']),
   ]
   const columns = content.main === undefined ? [] : ['main', ...(content.side === undefined ? [] : ['side'])]
-  const credit = content.credit === undefined ? [] : ['credit']
+  const credit = [...(content.foot === undefined ? [] : ['foot']), ...(content.credit === undefined ? [] : ['credit'])]
   const toolbar = choices === undefined ? [] : ['toolbar']
   const areas = {
     narrow: ['head', ...toolbar, ...rows, ...columns, ...credit],
@@ -226,6 +229,7 @@ export function ThemePage({ choices, theme, ...content }: ThemePageProps) {
           {content.side.cards}
         </Page.Section>
       )}
+      {content.foot === undefined ? null : <Page.Cell area="foot">{content.foot}</Page.Cell>}
       {content.credit === undefined ? null : <Page.Cell area="credit">{content.credit}</Page.Cell>}
     </Page.Main>
   )

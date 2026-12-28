@@ -12,6 +12,7 @@ import { CupEliminatedByCard } from '#src/CupEliminatedByCard'
 import { CupEndingsCard } from '#src/CupEndingsCard'
 import { CupBySeasonCard } from '#src/CupEuropeSeasonCards'
 import { CupRoundsCard } from '#src/CupRoundsCard'
+import { CupSeasonPicker } from '#src/CupSeasonPicker'
 import { sourceOf } from '#src/match-sources'
 import { OpponentsCredit } from '#src/OpponentViews'
 import { getMatchPages } from '#src/report-data'
@@ -26,9 +27,9 @@ export const cupMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata(cupP
 
 /**
  * Beker, `/wedstrijden/beker`: the KNVB Beker of every season since 1990/91 (#1938). It is a
- * theme page (see ThemePage) without a choice, so it reads no `?competitie=`. The card Per
- * seizoen is in the wide column, and Hoe ver we kwamen (#1939), Uitgeschakeld door (#1944) and
- * Beslissing (#2020) are in the narrow one, which is there as soon as one of
+ * theme page (see ThemePage) whose only choice is the season, so it reads no `?competitie=`.
+ * The card Per seizoen is in the wide column, and Hoe ver we kwamen (#1939), Uitgeschakeld
+ * door (#1944) and Beslissing (#2020) are in the narrow one, which is there as soon as one of
  * its cards is. Without a cup match there is a sentence in place of the figures and the cards.
  */
 export async function CupPage() {
@@ -54,16 +55,12 @@ export async function CupPage() {
 
   return (
     <ThemePage
+      choices={<CupSeasonPicker seasons={cup.map(({ season }) => season)} />}
       credit={<OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={sourceOf(matches)} />}
       figures={cupKeyFigures({ competitions: competitionTalliesOf(matches), cupWins: cupFinalsWonOf(matches) }, since)}
       main={{
         cards: (
-          <CupBySeasonCard
-            current={current}
-            matchPages={matchPages}
-            seasons={cup}
-            without={seasonsWithoutCup(seasons, cup, current)}
-          />
+          <CupBySeasonCard matchPages={matchPages} seasons={cup} without={seasonsWithoutCup(seasons, cup, current)} />
         ),
         label: 'De beker',
       }}

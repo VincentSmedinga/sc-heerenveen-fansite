@@ -5,7 +5,7 @@ import { cache } from 'react'
 import { competitionParam, competitionQuery, parseCompetition } from './competition'
 import { reasonOf } from './errors'
 import { getMatchData, getMatchSeasons } from './matches'
-import { pickedAddress, seasonFromSlug } from './seasons'
+import { pickedAddress, seasonFromSlug, seasonSlug } from './seasons'
 
 /**
  * What the pages of a season share: Wedstrijden, the theme pages below it and Spelers all show
@@ -65,9 +65,16 @@ export const seasonListPath = `${historyPath}/seizoenen`
 
 /**
  * The address of the theme page Beker: every season of the KNVB Beker. It is a page of all
- * seasons too, without a season below it.
+ * seasons; each season has a page below it (see `competitionSeasonAddress`).
  */
 export const cupPath = '/wedstrijden/beker'
+
+/**
+ * The address of the page of one season of a competition under its theme page, such as
+ * `/wedstrijden/beker/2025-26`. The theme page is the page of all seasons, so the current
+ * season has an address of its own too.
+ */
+export const competitionSeasonAddress = (path: string, season: string) => `${path}/${seasonSlug(season)}`
 
 /**
  * The address of the theme page Europa: every European season and every country of our
@@ -183,12 +190,18 @@ export const pickerPathOf = (path: string) => `${path}/kies`
  * back in the address it is sent to: `?competitie=eredivisie` stays, and anything else, such as
  * a value that is not known or one given twice, is left out, so the picker never sends a
  * visitor to the page "niet gevonden". A page that can count all seasons (`allSeasons`) sends
- * the value `alle` to `<path>/alle`.
+ * the value `alle` to `<path>/alle`. Where the base address is the page of all seasons
+ * (`seasonsBelow`), the current season has an address below it too, and `alle` goes to the
+ * base address.
  */
 export async function pickedSeasonResponse(
   request: Request,
   path: string,
-  { allSeasons = false, keepCompetition = false }: { allSeasons?: boolean; keepCompetition?: boolean } = {},
+  {
+    allSeasons = false,
+    keepCompetition = false,
+    seasonsBelow = false,
+  }: { allSeasons?: boolean; keepCompetition?: boolean; seasonsBelow?: boolean } = {},
 ) {
   const { searchParams } = new URL(request.url)
   const values = searchParams.getAll('seizoen')
@@ -202,7 +215,8 @@ export async function pickedSeasonResponse(
 
   const address = pickedAddress(path, values.length === 1 ? values[0] : undefined, {
     allSeasons,
-    current: seasonOf(new Date()),
+    // No season is the current one, so each has its own address.
+    current: seasonsBelow ? '' : seasonOf(new Date()),
     seasons,
   })
   const choices = searchParams.getAll(competitionParam)

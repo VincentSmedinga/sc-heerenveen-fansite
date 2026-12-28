@@ -4,10 +4,14 @@ import { seasonOf } from '@fansite/db/season'
 import { NavigationBar } from '@fansite/design-system'
 
 import { type CompetitionChoice, competitionQuery, parseCompetition } from './competition'
+import { cupSeasonsOf } from './cup-europe-seasons'
+import { reasonOf } from './errors'
 import { matchSearchPath } from './match-search'
+import { getAllMatches } from './matches'
 import { opponentsPath } from './opponents'
 import {
   aroundPath,
+  competitionSeasonAddress,
   cupPath,
   europePath,
   goalsPath,
@@ -33,15 +37,15 @@ export type MatchesSubpage =
   | 'season'
   | undefined
 
-/** The pages that count every season and have no season below them. */
+/** The pages that count every season, unless their address has a season. */
 const alwaysAllSeasons: readonly MatchesSubpage[] = ['cup', 'europe', 'history', 'records']
 
 /**
  * The bar of Wedstrijden for the page the visitor is on, built on the server from the address:
  * the choice in `?competitie=` and the season. A choice that the page does not know is the page
  * "niet gevonden", and then the links go to the default choice instead of repeating it. A page
- * without a choice gives no `searchParams`. It reads no data, so it costs nothing next to the
- * page.
+ * without a choice gives no `searchParams`. It reads data only when the address has a
+ * season: the matches, to know whether that season has a cup match (see `hasCupMatch`).
  */
 export async function MatchesBar({
   current,
@@ -55,9 +59,10 @@ export async function MatchesBar({
 }) {
   const competition = parseCompetition((await searchParams)?.['competitie']) ?? 'all'
   const season = slug === undefined ? undefined : seasonFromSlug(slug)
-  const allSeasons = slug === allSeasonsSlug || alwaysAllSeasons.includes(current)
+  const allSeasons = slug === allSeasonsSlug || (alwaysAllSeasons.includes(current) && season === undefined)
+  const cupSeason = season !== undefined && (await hasCupMatch(season)) ? season : undefined
 
-  return <NavigationBar subitems={matchesBarItems({ allSeasons, competition, current, season })} />
+  return <NavigationBar subitems={matchesBarItems({ allSeasons, competition, cupSeason, current, season })} />
 }
 
 /**
@@ -68,17 +73,21 @@ export async function MatchesBar({
  * of all seasons, Resultaten, Doelpunten and Rondom go to all seasons too, and Verloop, which
  * has no such page, to the current season. Resultaten, Doelpunten, Rondom, Records,
  * Historie and Tegenstanders keep the choice of competition, which is in the address of the
- * page (`?competitie=eredivisie`). Zoeken has its own filters and keeps nothing.
+ * page (`?competitie=eredivisie`). Beker keeps the season when it has a cup match
+ * (`cupSeason`). Zoeken has its own filters and keeps nothing.
  */
 export function matchesBarItems({
   allSeasons = false,
   competition,
+  cupSeason,
   current,
   season,
 }: {
   /** The visitor is on a page of all seasons. */
   allSeasons?: boolean
   competition: CompetitionChoice
+  /** The season of the page, when it has a cup match: the tab Beker goes to its page. */
+  cupSeason?: string | undefined
   current: MatchesSubpage
   season?: string | undefined
 }): NavigationSubitem[] {
@@ -93,11 +102,29 @@ export function matchesBarItems({
     { current: current === 'goals', href: ofScope(goalsPath), label: 'Doelpunten' },
     { current: current === 'records', href: `${recordsPath}${query}`, label: 'Records' },
     { current: current === 'history', href: `${historyPath}${query}`, label: 'Historie' },
-    { current: current === 'cup', href: cupPath, label: 'Beker' },
+    {
+      current: current === 'cup',
+      href: cupSeason === undefined ? cupPath : competitionSeasonAddress(cupPath, cupSeason),
+      label: 'Beker',
+    },
     { current: current === 'europe', href: europePath, label: 'Europa' },
     { current: current === 'around', href: ofScope(aroundPath), label: 'Rondom' },
     { current: current === 'opponents', href: `${opponentsPath}${query}`, label: 'Tegenstanders' },
     // The search keeps no choice of competition: it has filters of its own.
     { current: current === 'search', href: matchSearchPath, label: 'Zoeken' },
   ]
+}
+
+/**
+ * Whether the season has a cup match, so the tab Beker can go to its page. When the matches
+ * can't be read the tab goes to all seasons, and the error is logged.
+ */
+async function hasCupMatch(season: string) {
+  try {
+    return cupSeasonsOf(await getAllMatches(), seasonOf(new Date())).some((cup) => cup.season === season)
+  } catch (error) {
+    console.error(`Could not read the cup matches for the bar of Wedstrijden: ${reasonOf(error)}`)
+
+    return false
+  }
 }

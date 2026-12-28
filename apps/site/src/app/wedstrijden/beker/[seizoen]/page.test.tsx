@@ -1,0 +1,255 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { AllMatch } from '#src/matches'
+import type { ReportFigures } from '#src/report-figures'
+
+import { getAllMatches, getEditedMatches, getMatchData, getMatchSeasons } from '#src/matches'
+import { getSourcePages } from '#src/opponents'
+import { getLiveReports, getPreviewAddresses, getReportAddresses } from '#src/report-data'
+import { getSeasonReportFigures } from '#src/season-report-figures'
+import { matchData } from '#src/test-matches'
+import { earlierResults } from '#src/test-results'
+import { withoutIcons } from '#src/without-icons'
+
+import SeasonCupRoute, { generateMetadata } from './page'
+
+// Only the queries are replaced: the page and its counting are the real ones.
+vi.mock('#src/matches', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getAllMatches: vi.fn(),
+  getEditedMatches: vi.fn(),
+  getMatchData: vi.fn(),
+  getMatchSeasons: vi.fn(),
+}))
+vi.mock('#src/opponents', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getSourcePages: vi.fn(),
+}))
+vi.mock('#src/report-data', () => ({
+  getLiveReports: vi.fn(),
+  getPreviewAddresses: vi.fn(),
+  getReportAddresses: vi.fn(),
+}))
+vi.mock('#src/season-report-figures', () => ({ getSeasonReportFigures: vi.fn() }))
+vi.mock('next/navigation', () => ({
+  notFound: () => {
+    throw new Error('not found')
+  },
+  usePathname: () => '/wedstrijden/beker',
+}))
+
+const cupDefeat = earlierResults[2]!
+
+const goal = {
+  assistAppearanceId: null,
+  minute: 12,
+  ours: true,
+  ownGoal: false,
+  penalty: false,
+  personId: null,
+  player: 'Jan Jansen',
+  playerFamilyName: null,
+  playerGivenName: null,
+  playerId: null,
+  playerPage: null,
+  stoppageMinutes: null,
+} as unknown as AllMatch['goals'][number]
+
+const cup = (season: string, own: Partial<AllMatch> = {}): AllMatch => ({
+  ...cupDefeat,
+  goals: [goal],
+  goalsAgainst: 2,
+  goalsFor: 1,
+  matchDate: `${season.slice(0, 4)}-10-28`,
+  round: 'Tweede ronde',
+  season,
+  ...own,
+})
+
+// The cup of 2000/01, 2001/02 (won) and 2025/26; 2010/11 has only a league match.
+const matches: AllMatch[] = [
+  cup('2000/01'),
+  cup('2001/02', { goalsAgainst: 0, goalsFor: 2, round: 'Finale' }),
+  cup('2025/26'),
+  { ...cup('2010/11'), competition: 'Eredivisie' },
+]
+
+const figures = (own: Partial<ReportFigures> = {}): ReportFigures => ({
+  goalsFor: 0,
+  known: 0,
+  maxMinutes: 0,
+  played: 1,
+  players: [],
+  seasonHasReports: false,
+  ...own,
+})
+
+const player = {
+  assists: 0,
+  cleanSheets: 0,
+  goals: 1,
+  goalsWithoutAssist: 0,
+  matches: 1,
+  minutes: 90,
+  name: 'Jan Jansen',
+  penalties: 0,
+  personFamilyName: 'Jansen',
+  personFamilyNamePrefix: null,
+  personGivenName: 'Jan',
+  personLine: null,
+  personSlug: null,
+  playerId: 1,
+  redCards: 0,
+  starts: 1,
+  substitutedOff: 0,
+  substituteGoals: 0,
+  substitutions: 0,
+  wholeMatches: 1,
+  yellowCards: 0,
+} as unknown as ReportFigures['players'][number]
+
+const render = async (season: string) =>
+  withoutIcons(renderToStaticMarkup(await SeasonCupRoute({ params: Promise.resolve({ seizoen: season }) })))
+
+const textOf = (html: string) => html.replaceAll(/<[^>]*>/g, '')
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-10-23T13:40:00Z'))
+  vi.stubEnv('SITE_ENV', 'production')
+  vi.mocked(getAllMatches).mockResolvedValue(matches)
+  vi.mocked(getEditedMatches).mockResolvedValue(false)
+  vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2010/11', '2001/02', '2000/01'])
+  vi.mocked(getMatchData).mockImplementation(async (season) => ({
+    ...matchData,
+    matches: matches.filter((match) => match.season === season),
+    season: season!,
+  }))
+  vi.mocked(getSourcePages).mockResolvedValue([])
+  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
+  vi.mocked(getLiveReports).mockResolvedValue(new Set())
+  vi.mocked(getPreviewAddresses).mockResolvedValue(new Map())
+  vi.mocked(getSeasonReportFigures).mockResolvedValue(figures())
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  vi.unstubAllEnvs()
+})
+
+describe('the page of a season of the cup', () => {
+  it('has the figures, the matches, the players, the season links and the credit, in this order', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue(figures({ known: 1, players: [player] }))
+
+    const html = await render('2001-02')
+    const marks = [
+      'aria-label="Kerngetallen"',
+      'id="uitslagen-knvb-beker"',
+      'id="speeltijd-per-speler"',
+      'aria-label="Vorig en volgend seizoen"',
+      'Wikipedia',
+    ]
+
+    expect(marks.map((mark) => html.indexOf(mark)).toSorted((a, b) => a - b)).toEqual(
+      marks.map((mark) => html.indexOf(mark)),
+    )
+    expect(marks.every((mark) => html.includes(mark))).toBe(true)
+    expect(textOf(html)).toContain('Gewonnen de beker, in de finale')
+    expect(textOf(html)).toContain('voor en tegen in 1 wedstrijd')
+    expect(html).toContain('hf-card-soft')
+    expect(textOf(html)).toContain('Alleen de beker')
+    expect(html).toContain('href="/spelers/speeltijd/2001-02/alle-spelers?competitie=beker"')
+  })
+
+  it('links to the seasons with a cup match before and after it, and to all seasons', async () => {
+    const html = await render('2001-02')
+    const nav = html.match(/<nav aria-label="Vorig en volgend seizoen".*?<\/nav>/s)?.[0] ?? ''
+
+    expect([...nav.matchAll(/href="([^"]+)"/g)].map(([, href]) => href)).toEqual([
+      '/wedstrijden/beker/2000-01',
+      '/wedstrijden/beker',
+      '/wedstrijden/beker/2025-26',
+    ])
+    expect(textOf(nav)).toContain('2000/01\u00a0· Tweede ronde')
+  })
+
+  it('has the season in the picker, with all seasons and the seasons of the cup', async () => {
+    const html = await render('2010-11')
+
+    expect([...html.matchAll(/<option[^>]*>([^<]*)<\/option>/g)].map(([, label]) => label)).toEqual([
+      'Alle seizoenen',
+      '2025/26',
+      '2010/11',
+      '2001/02',
+      '2000/01',
+    ])
+  })
+
+  it('has the goals and the cards of a season without line-ups, without a link to all figures', async () => {
+    const html = await render('2025-26')
+
+    expect(textOf(html)).toContain('Alleen de beker. Van deze wedstrijden hebben we geen opstellingen.')
+    expect(textOf(html)).toContain('Jan Jansen')
+    expect(html).not.toContain('alle-spelers')
+    expect(html).not.toContain('minuten')
+  })
+
+  it('says it in a sentence without line-ups, scorers or cards', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue([cup('2025/26', { goals: [] })])
+    vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: [cup('2025/26', { goals: [] })] })
+
+    const html = await render('2025-26')
+
+    expect(textOf(html)).toContain('Van deze wedstrijden hebben we geen opstellingen en geen doelpuntenmakers.')
+    expect(html).not.toContain('<table')
+  })
+
+  it('has no figures and no players without a played match', async () => {
+    const coming = cup('2026/27', { goals: [], goalsAgainst: null, goalsFor: null, status: 'scheduled' })
+
+    vi.mocked(getAllMatches).mockResolvedValue([coming])
+    vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: [coming] })
+
+    const html = await render('2026-27')
+
+    expect(html).toContain('id="uitslagen-knvb-beker"')
+    expect(html).not.toContain('Kerngetallen')
+    expect(html).not.toContain('speeltijd-per-speler')
+  })
+
+  it.each([
+    ['2010-11', 'In 2010/11 speelden we niet in de beker.'],
+    ['2026-27', 'Van 2026/27 hebben we nog geen bekerwedstrijden.'],
+  ])('says that %s has no cup match, with the nearest seasons that have one', async (slug, sentence) => {
+    const html = await render(slug)
+
+    expect(textOf(html)).toContain(sentence)
+    expect(html).toContain('Beker van alle seizoenen')
+    expect(html).not.toContain('uitslagen-knvb-beker')
+    expect(textOf(html)).toContain(slug === '2010-11' ? 'Beker van 2001/02Beker van 2025/26' : 'Beker van 2025/26')
+  })
+
+  it.each(['onzin', '1980-81'])('is "niet gevonden" for %s', async (slug) => {
+    await expect(render(slug)).rejects.toThrow('not found')
+  })
+
+  it('shows the error page when the database cannot be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(getSeasonReportFigures).mockRejectedValue(new Error('down'))
+
+    const html = await render('2001-02')
+
+    expect(html).toContain('Er ging iets mis')
+    expect(html).toContain('href="/wedstrijden/beker/2001-02"')
+  })
+
+  it('has a title, a description and a canonical address of its own, for this season too', async () => {
+    const metadata = await generateMetadata({ params: Promise.resolve({ seizoen: '2025-26' }) })
+
+    expect(metadata.title).toBe('KNVB Beker 2025/26')
+    expect(metadata.description).toContain('KNVB Beker van 2025/26')
+    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/wedstrijden/beker/2025-26')
+  })
+})

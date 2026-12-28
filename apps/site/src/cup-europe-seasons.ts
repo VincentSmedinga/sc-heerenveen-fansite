@@ -61,6 +61,16 @@ export type SeasonProgress = { kind: 'text'; text: string } | { kind: 'unknown' 
 /** What Per seizoen on Beker says of the cup of the current season while it is still going. */
 export const cupRunning = 'Nog bezig'
 
+/** What Per seizoen on Beker says of a season whose cup we won. */
+export const cupWon = 'Gewonnen'
+
+/**
+ * How far we got in the cup of a season, in the words of the card Per seizoen of Beker: the
+ * round we went out in, "Gewonnen" or "Nog bezig", and undefined when we don't know.
+ */
+export const cupStageOf = ({ outIn, progress }: Pick<CupSeason, 'outIn' | 'progress'>) =>
+  outIn ?? (progress.kind === 'text' ? progress.text : undefined)
+
 /** The name of a round of the old matches, `Wedstrijd 6`, which is only a number. */
 const numberedRound = /^Wedstrijd \d+$/u
 
@@ -70,7 +80,7 @@ function cupProgressOf(
   current: boolean,
 ): SeasonProgress {
   if (outcome !== undefined) {
-    return { kind: 'text', text: outcome.kind === 'won' ? 'Gewonnen' : outcome.line }
+    return { kind: 'text', text: outcome.kind === 'won' ? cupWon : outcome.line }
   }
   if (current && cupRunningOf(matches)) {
     return { kind: 'text', text: cupRunning }

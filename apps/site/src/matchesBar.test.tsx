@@ -1,7 +1,14 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { getAllMatches } from './matches'
 import { MatchesBar, matchesBarItems, type MatchesSubpage } from './matchesBar'
+import { earlierResults } from './test-results'
+
+vi.mock('./matches', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getAllMatches: vi.fn().mockResolvedValue([]),
+}))
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -162,6 +169,34 @@ describe('MatchesBar', () => {
       expect(linkTo(html, 'Resultaten'), props.current).toBe('/wedstrijden/resultaten/alle')
       expect(linkTo(html, 'Verloop'), props.current).toBe('/wedstrijden/verloop')
     }
+  })
+
+  it('keeps the season on the tab Beker when it has a cup match, and no other', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue(earlierResults)
+
+    expect(linkTo(await render({ seasonSlug: '2025-26' }), 'Beker')).toBe('/wedstrijden/beker/2025-26')
+    expect(linkTo(await render({ seasonSlug: '2023-24' }), 'Beker')).toBe('/wedstrijden/beker')
+    expect(linkTo(await render(), 'Beker')).toBe('/wedstrijden/beker')
+  })
+
+  it('keeps the season on the other tabs from the page of a cup season', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue(earlierResults)
+
+    const html = await render({ current: 'cup', seasonSlug: '2025-26' })
+
+    expect(linkTo(html, 'Beker')).toBe('/wedstrijden/beker/2025-26')
+    expect(linkTo(html, 'Verloop')).toBe('/wedstrijden/verloop/2025-26')
+    expect(linkTo(html, 'Resultaten')).toBe('/wedstrijden/resultaten/2025-26')
+    expect(linkTo(html, 'Records')).toBe('/wedstrijden/records')
+  })
+
+  it('opens all cup seasons when the matches cannot be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    vi.mocked(getAllMatches).mockRejectedValue(new Error('down'))
+
+    expect(linkTo(await render({ seasonSlug: '2025-26' }), 'Beker')).toBe('/wedstrijden/beker')
+    expect(error).toHaveBeenCalledWith('Could not read the cup matches for the bar of Wedstrijden: down')
   })
 
   it('is one list of ten links, with the current sub-page marked with aria-current="page"', async () => {

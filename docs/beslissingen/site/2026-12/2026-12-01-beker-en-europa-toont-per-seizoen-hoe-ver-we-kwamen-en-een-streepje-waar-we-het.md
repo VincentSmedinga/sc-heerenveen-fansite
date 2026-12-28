@@ -26,3 +26,4 @@
 - **Later:** zie _Beker en Europa zijn twee themapagina's onder Wedstrijden_ (4 december 2026, #1938): De beker per seizoen staat nu op Beker en Europa per seizoen op Europa; wat de kaarten tonen, blijft.
 - **Later:** zie _De kaarten per seizoen van Beker en Europa heten allebei Per seizoen, en schrijven n.v. en n.s. af_ (4 december 2026, #1944): beide kaarten heten nu Per seizoen, met het anker `#per-seizoen`, en de laatste wedstrijd schrijft strafschoppen als "2–2 (5–4 n.s.)".
   Zie ook _Per seizoen zegt alleen de ronde_ (4 december 2026, #1944): Per seizoen op Beker zegt nu "Finale" of "Kwartfinale" in plaats van "Verloren in de finale" of "Uitgeschakeld in de kwartfinale".
+- **Later:** zie _Elk seizoen in de beker heeft een eigen pagina onder Beker_ (28 december 2026, #2805): op Beker opent een seizoen in Per seizoen nu zijn eigen pagina, niet de kaart op Wedstrijden.

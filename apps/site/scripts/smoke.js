@@ -21,6 +21,7 @@ import { seedLongScoreList } from '../e2e/long-score-list.ts'
 import { lineUpSeasonSlug, seedSeasonLineUps } from '../e2e/season-line-ups.ts'
 import {
   anchorProblems,
+  cupSeasonAnchors,
   matchPageAnchors,
   playerPageAnchors,
   publishedAnchors,
@@ -1712,7 +1713,9 @@ await withEmptyDatabase((database) =>
     assert.match(cupHtml, /<title>KNVB Beker sinds 1990\/91[^<]*<\/title>/)
     assert.match(cupHtml, /<h1 class="hf-heading-1">Beker<\/h1>/)
     assert.ok(barOf(cupHtml).includes('Beker /wedstrijden/beker (current)'))
-    assert.doesNotMatch(cupHtml, /<select|aria-label="Welke wedstrijden"|Op deze pagina/)
+    // The season picker is the only choice.
+    assert.match(cupHtml, /action="\/wedstrijden\/beker\/kies"/)
+    assert.doesNotMatch(cupHtml, /aria-label="Welke wedstrijden"|Op deze pagina/)
     assert.deepEqual(
       [...cupHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
       ['2 per-seizoen', '2 hoe-ver-we-kwamen', '2 uitgeschakeld-door', '2 beslissing'],
@@ -1735,6 +1738,15 @@ await withEmptyDatabase((database) =>
       /<span class="hf-key-figure-label">wedstrijd(?:en)? in de beker<\/span>.*?<span class="hf-key-figure-label">keer de beker gewonnen<\/span>/s,
     )
     assert.match(cupHtml, closedSourcesDisclosure)
+    // The page of a season of the cup (#2805), of the made-up old matches of 1992/93.
+    const cupSeason = `${origin}/wedstrijden/beker/1992-93`
+    const cupSeasonResponse = await fetch(cupSeason)
+    const cupSeasonHtml = await cupSeasonResponse.text()
+    assert.equal(cupSeasonResponse.status, 200)
+    assert.match(cupSeasonHtml, /<title>KNVB Beker 1992\/93[^<]*<\/title>/)
+    assert.ok(barOf(cupSeasonHtml).includes('Beker /wedstrijden/beker/1992-93 (current)'))
+    assert.match(cupSeasonHtml, /aria-label="Vorig en volgend seizoen"/)
+    assert.deepEqual(anchorProblems(cupSeason, cupSeasonHtml, cupSeasonAnchors), [])
     const europePage = await fetch(`${origin}/wedstrijden/europa`)
     const europeHtml = await europePage.text()
     assert.equal(europePage.status, 200)
@@ -1749,7 +1761,7 @@ await withEmptyDatabase((database) =>
     assert.match(europeHtml, /<span class="hf-key-figure-label">wedstrijd(?:en)? in Europa<\/span>/)
     assert.match(europeHtml, closedSourcesDisclosure)
     // The page Beker en Europa became Beker and Europa, without a redirect (#1938).
-    for (const old of ['/wedstrijden/beker-en-europa', '/wedstrijden/beker/2025-26', '/wedstrijden/europa/2025-26']) {
+    for (const old of ['/wedstrijden/beker-en-europa', '/wedstrijden/europa/2025-26']) {
       assert.equal((await fetch(`${origin}${old}`, { redirect: 'manual' })).status, 404, old)
     }
     // Cijfers is gone, with no redirect (#1817), and so are the addresses of Statistieken, as

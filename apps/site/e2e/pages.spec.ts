@@ -164,7 +164,15 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // `?competitie=`. The page Beker en Europa that they replaced is gone, without a redirect.
   { path: '/wedstrijden/beker', status: 200 },
   { path: '/wedstrijden/beker?competitie=onzin', status: 200 },
-  { path: '/wedstrijden/beker/2025-26', status: 404 },
+  // The page of a season of the cup (#2805): the made-up earlier season, the season with
+  // line-ups and one of the old matches, the route behind the season picker, and the addresses
+  // that say "niet gevonden".
+  { path: `/wedstrijden/beker/${earlierSeasonSlug()}`, status: 200 },
+  { path: `/wedstrijden/beker/${lineUpSeasonSlug}`, status: 200 },
+  { path: '/wedstrijden/beker/1992-93', status: 200 },
+  { path: `/wedstrijden/beker/kies?seizoen=${earlierSeasonSlug()}`, status: 200 },
+  { path: '/wedstrijden/beker/2099-00', status: 404 },
+  { path: '/wedstrijden/beker/onzin', status: 404 },
   { path: '/wedstrijden/europa', status: 200 },
   { path: '/wedstrijden/europa?competitie=onzin', status: 200 },
   { path: '/wedstrijden/europa/2025-26', status: 404 },
