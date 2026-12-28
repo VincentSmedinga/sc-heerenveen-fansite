@@ -26,6 +26,8 @@ import { cutTopPlaces } from './top-places'
 
 /** One win and the goal that decided it, by a player of ours. */
 export type DecidedWin = {
+  /** When the scorer came on, when we know the line-up and they did not start. */
+  cameOn?: ScorerGoal['cameOn']
   id: string
   match: {
     competition: string
@@ -72,19 +74,27 @@ export type WinMatch = Pick<
  * season gives its shared first five and no years. A win has the day with its year and
  * without the weekday, the competition, the match, with a link when it has a page
  * (`reportHrefs`, by season, competition and round), and the goal that decided it: its minute,
- * when we know it.
+ * when we know it. A player who came on also has the minute of that (`cameOn`).
  */
 export function matchWinnerRowsOf(
   { all, winsOf }: Pick<ReturnType<typeof matchWinnersOf>, 'all' | 'winsOf'>,
   seasonsOfPerson: ReadonlyMap<number, readonly string[]>,
   reportHrefs: ReadonlyMap<string, string>,
 ): TopScorersTableRow[] {
-  const matchOf = ({ match, minute, penalty, stoppage }: DecidedWin) => {
+  const matchOf = ({ cameOn, match, minute, penalty, stoppage }: DecidedWin) => {
     const { competition, date, extraTime, goalsAgainst, goalsFor, home, neutral, opponent, round, season, stadium } =
       match
     const id = matchKey(season, competition, round)
 
     return {
+      ...(cameOn === undefined
+        ? {}
+        : {
+            cameOn: {
+              minute: cameOn.minute,
+              ...(cameOn.stoppageMinutes === null ? {} : { stoppageMinutes: cameOn.stoppageMinutes }),
+            },
+          }),
       competition,
       date,
       dateText: formatShortDay(date),
@@ -184,6 +194,7 @@ export function matchWinnersOf(matches: readonly WinMatch[], choice: Competition
 
     perPlayer.set(key, { goal, times: (perPlayer.get(key)?.times ?? 0) + 1 })
     decided.push({
+      ...(goal.cameOn === undefined ? {} : { cameOn: goal.cameOn }),
       id: key,
       match: {
         competition: match.competition,

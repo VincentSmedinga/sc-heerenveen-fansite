@@ -9,17 +9,15 @@ describe('match-penalty-series.css', () => {
     expect(css).toMatch(/\.hf-match-penalty-total \{[^}]*font-family: var\(--hf-font-family-text\)/su)
   })
 
-  it('lets the kicks wrap and the words of a cell break, and leaves scrolling to TableScroll', () => {
+  it('lets the kicks wrap and leaves scrolling to TableScroll', () => {
     expect(css).toMatch(/\.hf-match-penalty-kicks \{[^}]*flex-wrap: wrap/su)
-    expect(css).toMatch(/overflow-wrap: anywhere/u)
     expect(css).not.toMatch(/overflow-x|scroll|min-inline-size|min-width/u)
   })
 
-  it('keeps the words of a cell whole where the card is narrow, so the table scrolls instead', () => {
-    expect(css).toMatch(/\.hf-match-penalty-series \{[^}]*container: hf-match-penalty-series \/ inline-size/su)
-    expect(css).toMatch(
-      /@container hf-match-penalty-series \(inline-size < 15rem\) \{\s*\.hf-match-penalty-table :is\(td, th\) \{[^}]*overflow-wrap: break-word;\s*\* \{\s*overflow-wrap: inherit/su,
-    )
+  it('keeps the words of a cell whole at every width, so the table scrolls instead', () => {
+    expect(css).toMatch(/\.hf-match-penalty-table \{\s*td,\s*th \{\s*overflow-wrap: break-word;/u)
+    // `anywhere` would let a column get narrower than its longest word.
+    expect(css).not.toContain('anywhere')
   })
 
   it('lets the total go under a name that needs the whole line, at the end of the line', () => {

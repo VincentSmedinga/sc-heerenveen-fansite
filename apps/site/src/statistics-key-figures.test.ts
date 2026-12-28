@@ -273,14 +273,14 @@ describe('cupKeyFigures', () => {
       ),
     ).toEqual([
       '1.110 wedstrijden in de beker, gespeeld sinds 1990/91',
-      '1 keer de beker gewonnen, de gewonnen finales die we kennen sinds 1990/91',
+      '1 keer de beker gewonnen, de gewonnen finales sinds 1990/91',
     ])
   })
 
   it('says one match in the singular, and that we never won the cup', () => {
     expect(text(cupKeyFigures({ competitions: [competition('knvb-beker', 1)], cupWins: 0 }, '1990/91'))).toEqual([
       '1 wedstrijd in de beker, gespeeld sinds 1990/91',
-      '0 keer de beker gewonnen, de gewonnen finales die we kennen sinds 1990/91',
+      '0 keer de beker gewonnen, de gewonnen finales sinds 1990/91',
     ])
   })
 

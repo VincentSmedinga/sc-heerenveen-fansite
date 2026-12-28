@@ -214,7 +214,7 @@ describe('the page /wedstrijden/beker', () => {
   it('has the cup matches and the cup wins since the first season, and nothing of Europe', async () => {
     expect(keyFiguresOf(await render())).toEqual([
       '3 wedstrijden in de beker, gespeeld sinds 2000/01',
-      '1 keer de beker gewonnen, de gewonnen finales die we kennen sinds 2000/01',
+      '1 keer de beker gewonnen, de gewonnen finales sinds 2000/01',
     ])
   })
 

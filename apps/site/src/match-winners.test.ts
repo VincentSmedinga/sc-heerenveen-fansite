@@ -295,6 +295,19 @@ describe('matchWinnerRowsOf', () => {
     expect(row!.players[0].matches?.[0]?.goals).toEqual([{ penalty: true }])
   })
 
+  it('says when a winner came on, and nothing for a starter (#2801)', () => {
+    const sub = goal('Invaller', 82, { cameOn: { minute: 58, stoppageMinutes: null } })
+    const late = goal('Toegift', 90, { cameOn: { minute: 90, stoppageMinutes: 2 } })
+    const [first, second] = rowsOf([played([sub]), played([late]), played([goal('Basis', 1)])])
+      .flatMap((row) => row.players)
+      .filter((player) => player.surname !== 'Basis')
+    const starter = rowsOf([played([goal('Basis', 1)])])[0]!.players[0]
+
+    expect(first!.matches?.[0]?.cameOn).toEqual({ minute: 58 })
+    expect(second!.matches?.[0]?.cameOn).toEqual({ minute: 90, stoppageMinutes: 2 })
+    expect(starter.matches?.[0]).not.toHaveProperty('cameOn')
+  })
+
   it('keeps players who share a place in one row, which the table then splits', () => {
     const rows = rowsOf([played([goal('Bakker', 1)]), played([goal('Zwart', 1)])])
 

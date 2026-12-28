@@ -133,7 +133,7 @@ export function cupKeyFigures(
         {
           figure: formatNumber(cupWins),
           label: 'keer de beker gewonnen',
-          note: `de gewonnen finales die we kennen sinds ${since}`,
+          note: `de gewonnen finales sinds ${since}`,
         },
       ]
 }
