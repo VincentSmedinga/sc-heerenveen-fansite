@@ -68,7 +68,9 @@ export function ContactForm({ subject = '' }: { subject?: string }) {
             />
           </Field>
           <Field error={errors.onderwerp} id="onderwerp" label="Onderwerp">
-            <Select defaultValue={values.onderwerp} name="onderwerp">
+            {/* React resets the form after a submit, and a list that is on the page keeps the
+                first choice it was drawn with. The key draws it anew for another subject. */}
+            <Select defaultValue={values.onderwerp} key={values.onderwerp} name="onderwerp">
               <Select.Option value="">Kies een onderwerp</Select.Option>
               {subjects.map(({ label, value }) => (
                 <Select.Option key={value} value={value}>

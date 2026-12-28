@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { type ContactState, emptyState } from '#src/contact-message'
+import { type ContactState, emptyState, readValues } from '#src/contact-message'
 
 import { ContactForm } from './ContactForm'
 
@@ -75,6 +75,29 @@ describe('ContactForm', () => {
     cleanup()
     render(<ContactForm />)
     expect(subject()).toBe('')
+  })
+
+  it.each([
+    ['an error at a field', '', { errors: { bericht: 'Schrijf je bericht.' } }],
+    ['an error after a subject that was chosen beforehand', 'bron', { errors: { bericht: 'Schrijf je bericht.' } }],
+    ['a mail that could not be sent', '', { errors: {}, failure: 'send' }],
+    ['too many messages', 'bron', { errors: {}, failure: 'limit' }],
+  ] as const)('keeps the chosen subject after %s, also a second and a third time', async (_, before, answer) => {
+    send.mockImplementation(async (_previous, formData) => ({ ...answer, values: readValues(formData) }))
+    render(<ContactForm subject={before} />)
+
+    const subject = () => screen.getByLabelText('Onderwerp') as HTMLSelectElement
+
+    fireEvent.change(subject(), { target: { value: 'fout' } })
+
+    for (const attempt of [1, 2, 3]) {
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Versturen' }))
+      })
+
+      expect(send).toHaveBeenCalledTimes(attempt)
+      expect(subject().value).toBe('fout')
+    }
   })
 
   it('moves the focus to the summary after a submit with errors', async () => {

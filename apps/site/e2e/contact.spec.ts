@@ -75,6 +75,15 @@ test.describe('without JavaScript', () => {
     expect(mailsWith('bronvoorstel-zonder-js')[0]).toMatch(/^Subject: Contact: Een bron voorstellen$/m)
   })
 
+  test('keeps another subject than the one of the link after an error', async ({ page }) => {
+    await page.goto('/contact?onderwerp=bron')
+    await page.getByLabel('Onderwerp').selectOption('anders')
+    await page.getByRole('button', { name: 'Versturen' }).click()
+
+    await expect(page.getByRole('region', { name: 'Er is iets mis' })).toBeVisible()
+    await expect(page.getByLabel('Onderwerp')).toHaveValue('anders')
+  })
+
   test('shows the errors in text, keeps what was filled in, and sends nothing', async ({ page }) => {
     await page.goto('/contact')
     await page.getByLabel('E-mailadres').fill('jan')
@@ -92,6 +101,26 @@ test.describe('without JavaScript', () => {
     await expect(page.getByLabel('Bericht', { exact: true })).toHaveValue('Dit is geen mail zonder-javascript-fout')
     expect(mailsWith('zonder-javascript-fout')).toEqual([])
   })
+})
+
+test('takes a link without https://, and keeps the link and the subject as they were after an error', async ({
+  page,
+}) => {
+  await page.goto('/contact')
+  await fillIn(page, 'link-zonder-schema')
+  await page.getByLabel('Link naar het bericht').fill('example.org/artikel')
+  await page.getByLabel('E-mailadres').fill('jan')
+  await page.getByRole('button', { name: 'Versturen' }).click()
+
+  await expect(page.getByRole('region', { name: 'Er is iets mis' })).toBeFocused()
+  await expect(page.getByLabel('Onderwerp')).toHaveValue('verwijderen')
+  await expect(page.getByLabel('Link naar het bericht')).toHaveValue('example.org/artikel')
+
+  await page.getByLabel('E-mailadres').fill('jan@example.org')
+  await page.getByRole('button', { name: 'Versturen' }).click()
+
+  await expect(page).toHaveURL(/\/contact\/verstuurd$/)
+  expect(mailsWith('link-zonder-schema')[0]).toContain('Link: https://example.org/artikel')
 })
 
 test('with JavaScript it sends the message and shows the confirmation', async ({ page }) => {

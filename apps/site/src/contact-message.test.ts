@@ -7,6 +7,8 @@ import {
   subjectFromParam,
   subjects,
   toMail,
+  toOwnMail,
+  toReaderMessage,
   validate,
 } from './contact-message'
 
@@ -94,12 +96,51 @@ describe('validate', () => {
     }
   })
 
-  it.each(['example.org', 'ftp://example.org/a', 'javascript:alert(1)', 'https://example.org/a b'])(
-    'refuses %j as a link, and shows the way it should be written',
-    (link) => {
-      expect(validate({ ...valid, link }).link).toBe('Dit is geen link. Schrijf het zo: https://voorbeeld.nl/bericht.')
-    },
-  )
+  it.each([
+    'voorbeeld.nl',
+    'www.voorbeeld.nl/bericht?id=1',
+    'Voorbeeld.nl/bericht',
+    'voorbeeld.nl?id=1',
+    'voorbeeld.nl#reacties',
+    'voorbeeld.nl/@naam',
+    ' voorbeeld.nl ',
+    'http://voorbeeld.nl',
+    'https://example.org/artikel',
+    'HTTPS://example.org',
+    'http://localhost',
+  ])('accepts %j as a link', (link) => {
+    expect(validate({ ...valid, link })).toEqual({})
+  })
+
+  it.each([
+    'voorbeeld',
+    '3.5',
+    '3.55',
+    'voorbeeld.n',
+    'voorbeeld.nl.',
+    '.nl',
+    'naam@voorbeeld.nl',
+    'javascript:alert(1)',
+    'mailto:naam@voorbeeld.nl',
+    'data:text/html,hallo',
+    'ftp://voorbeeld.nl/a',
+    'https:voorbeeld.nl',
+    'voorbeeld.nl:80',
+    '//voorbeeld.nl',
+    'http://',
+    'https://',
+    'voorbeeld.nl/een bericht',
+    'https://example.org/a b',
+  ])('refuses %j as a link, and shows the way it should be written', (link) => {
+    expect(validate({ ...valid, link }).link).toBe('Dit is geen link. Schrijf het zo: https://voorbeeld.nl/bericht.')
+  })
+
+  it('counts the 2000 characters of a link with the https:// that we put in front of it', () => {
+    const link = `voorbeeld.nl/${'a'.repeat(2000 - 'https://voorbeeld.nl/'.length)}`
+
+    expect(validate({ ...valid, link })).toEqual({})
+    expect(validate({ ...valid, link: `${link}a` }).link).toBeDefined()
+  })
 
   it('accepts a message of 2000 characters and refuses one of 2001, and says how long it is', () => {
     expect(validate({ ...valid, bericht: 'a'.repeat(2000) })).toEqual({})
@@ -141,6 +182,24 @@ describe('toMail', () => {
     expect(text).toContain('E-mailadres: jan@example.org\n')
     expect(text).toContain('Link: (niet ingevuld)')
     expect(text.endsWith('\n\nHallo')).toBe(true)
+  })
+})
+
+describe('the link that we keep', () => {
+  it.each([
+    [' voorbeeld.nl/bericht ', 'https://voorbeeld.nl/bericht'],
+    ['Voorbeeld.nl/bericht', 'https://Voorbeeld.nl/bericht'],
+    ['http://voorbeeld.nl', 'http://voorbeeld.nl'],
+    ['HTTPS://Voorbeeld.nl', 'HTTPS://Voorbeeld.nl'],
+  ])('turns %j into %j, in the database, the mail and the mail the visitor can send', (link, kept) => {
+    expect(toReaderMessage({ ...valid, link }).link).toBe(kept)
+    expect(toMail({ ...valid, link }).text).toContain(`Link: ${kept}\n`)
+    expect(toOwnMail({ ...valid, link }).text).toContain(`Link: ${kept}\n`)
+  })
+
+  it('is left out when the field is empty', () => {
+    expect(toReaderMessage({ ...valid, link: ' ' }).link).toBeNull()
+    expect(toOwnMail({ ...valid, link: '' }).text).not.toContain('Link:')
   })
 })
 
