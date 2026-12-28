@@ -13,3 +13,4 @@
 - **Waarom:** sinds een seizoen niet meer afbreekt (#1821) is de kolom Seizoen 83 pixels breed in plaats van 48.
   Op 320 pixels schoof de tabel daardoor op 80 pagina's van de 343 met een tabel in de kopie van acceptatie van 25 november (bij een doelman tot 83 pixels te breed), en viel een deel van een cijfer buiten beeld.
 - **Alternatieven:** het seizoen korter schrijven, zoals "08/09" (anders dan op de rest van de site); het opzij schuiven accepteren (cijfers vallen dan buiten beeld).
+- **Later:** zie _Een cijfertabel met hoogstens vier cijferkolommen zet niets achter "Toon meer"_ (28 december 2026): dit geldt alleen bij vijf cijferkolommen of meer.
