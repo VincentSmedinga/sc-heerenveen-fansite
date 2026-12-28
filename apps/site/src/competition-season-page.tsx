@@ -6,6 +6,20 @@ import { notFound } from 'next/navigation'
 
 import type { AllMatch, MatchData } from './matches'
 
+import { countsFor } from './competition'
+import { CompetitionSeasonPicker } from './CompetitionSeasonPicker'
+import { reasonOf } from './errors'
+import { seasonSourceOf, sourceName, sourceOf } from './match-sources'
+import { SourceCredit } from './MatchViews'
+import { seasonPageMetadata } from './metadata'
+import { getLiveReports, getPreviewAddresses, getReportAddresses } from './report-data'
+import { competitionSeasonAddress, type cupPath, type europePath, loadSeasonPage } from './season-page'
+import { getSeasonReportFigures } from './season-report-figures'
+import { SeasonPlayersCard } from './SeasonPlayersCard'
+import { ServerError } from './ServerError'
+import { errorMetadata, loadAllSeasons } from './theme-data'
+import { ThemeNotice, ThemePage } from './ThemePage'
+
 /**
  * What differs between the page of a season of the cup and of Europa. `Season` is what the
  * theme page of all seasons says of one season.
@@ -28,20 +42,6 @@ export type CompetitionSeasonConfig<Season extends { season: string }> = {
   /** The heading of the page. */
   theme: string
 }
-
-import { countsFor } from './competition'
-import { CompetitionSeasonPicker } from './CompetitionSeasonPicker'
-import { reasonOf } from './errors'
-import { seasonSourceOf, sourceName, sourceOf } from './match-sources'
-import { SourceCredit } from './MatchViews'
-import { seasonPageMetadata } from './metadata'
-import { getLiveReports, getPreviewAddresses, getReportAddresses } from './report-data'
-import { competitionSeasonAddress, type cupPath, type europePath, loadSeasonPage } from './season-page'
-import { getSeasonReportFigures } from './season-report-figures'
-import { SeasonPlayersCard } from './SeasonPlayersCard'
-import { ServerError } from './ServerError'
-import { errorMetadata, loadAllSeasons } from './theme-data'
-import { ThemeNotice, ThemePage } from './ThemePage'
 
 /** The links of the match lines to the pages of the matches, all left out when unknown. */
 export type MatchPageLinks = {

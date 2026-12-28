@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AllMatch } from '#src/matches'
+import type { ReportFigures } from '#src/report-figures'
 
 import { getAllMatches, getEditedMatches, getMatchData, getMatchSeasons } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
@@ -94,6 +95,30 @@ const group = {
   won: 0,
 }
 
+const player = {
+  assists: 0,
+  cleanSheets: 0,
+  goals: 1,
+  goalsWithoutAssist: 0,
+  matches: 1,
+  minutes: 90,
+  name: 'Jan Jansen',
+  penalties: 0,
+  personFamilyName: 'Jansen',
+  personFamilyNamePrefix: null,
+  personGivenName: 'Jan',
+  personLine: null,
+  personSlug: null,
+  playerId: 1,
+  redCards: 0,
+  starts: 1,
+  substitutedOff: 0,
+  substituteGoals: 0,
+  substitutions: 0,
+  wholeMatches: 1,
+  yellowCards: 0,
+} as unknown as ReportFigures['players'][number]
+
 const render = async (season: string) =>
   withoutIcons(renderToStaticMarkup(await SeasonEuropeRoute({ params: Promise.resolve({ seizoen: season }) })))
 
@@ -139,7 +164,7 @@ describe('the page of a European season', () => {
       'aria-label="Kerngetallen"',
       'id="uitslagen-intertoto-cup"',
       'id="uitslagen-uefa-cup"',
-      'Tabel van groep d',
+      'Tabel van groep D',
       'id="speeltijd-per-speler"',
       'aria-label="Vorig en volgend seizoen"',
     ]
@@ -148,10 +173,27 @@ describe('the page of a European season', () => {
     expect(marks.map((mark) => html.indexOf(mark)).toSorted((a, b) => a - b)).toEqual(
       marks.map((mark) => html.indexOf(mark)),
     )
-    expect(html).toContain('Tabel van groep d in de UEFA Cup van 2001/02')
+    expect(html).toContain('Tabel van groep D in de UEFA Cup van 2001/02')
     expect(textOf(html)).toContain('Groepsfase zo ver kwamen we, in de UEFA Cup')
     expect(textOf(html)).toContain('Alleen Europa. Van deze wedstrijden hebben we geen opstellingen.')
     expect(textOf(html)).toContain('UEFA Cup 2001/02 groepsfase')
+  })
+
+  it('counts the players over the European matches, with a link to all figures', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue({
+      goalsFor: 1,
+      known: 1,
+      maxMinutes: 90,
+      played: 1,
+      players: [player],
+      seasonHasReports: true,
+    })
+
+    const html = await render('2001-02')
+
+    expect(getSeasonReportFigures).toHaveBeenCalledWith('2001/02', 'europe')
+    expect(textOf(html)).toContain('Alleen Europa')
+    expect(html).toContain('href="/spelers/speeltijd/2001-02/alle-spelers?competitie=europa"')
   })
 
   it('counts the matches when the round has no name', async () => {

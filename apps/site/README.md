@@ -623,16 +623,6 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   De laatste wedstrijd schrijft "n.v." na verlenging en "(5–4 n.s.)" na strafschoppen, en een regel onder de tabel geeft de volle woorden van de afkortingen die erin staan.
   Die wedstrijd is een `ShortMatch`, zoals elke wedstrijd in een detailregel op Reeksen en Mijlpalen op Records en op Mijlpalen, Loopbaan en Cijfers van de fans op de pagina van een speler (#2643).
   Een zin onder de tabel noemt de eerdere seizoenen zonder bekerwedstrijden.
-- **De seizoenspagina van de beker** (`app/wedstrijden/beker/[seizoen]`, #2805): twee kerngetallen (`cupSeasonKeyFigures`), links de kaart KNVB Beker met de wedstrijden en rechts Speeltijd per speler (`SeasonPlayersCard`), even breed.
-  Daaronder staan de links naar het vorige en volgende bekerseizoen en naar alle seizoenen (`SeasonNeighbours`).
-  Zonder opstellingen heeft de tabel de doelpunten uit de wedstrijden en de kaarten (`src/season-players.ts`).
-  Een seizoen zonder bekerwedstrijd zegt dat, met links naar de dichtstbijzijnde seizoenen met een bekerwedstrijd; een seizoen zonder enige wedstrijd is "niet gevonden".
-  De tab Beker in de balk opent de pagina van het seizoen waar je bent, als dat een bekerwedstrijd heeft.
-- **De seizoenspagina van Europa** (`app/wedstrijden/europa/[seizoen]`, #2806): dezelfde pagina als die van de beker, en ze delen `src/competition-season-page.tsx`.
-  Links staat een kaart per toernooi, het eerst gespeelde eerst, met de tabel van de groepsfase onder de wedstrijden als we die hebben.
-  De Bronnen noemen dan ook de pagina van die tabel.
-  De kerngetallen komen uit `europeSeasonKeyFigures`: zonder de naam van de ronde telt de eerste het aantal wedstrijden.
-  Een seizoen zonder Europese wedstrijd zegt dat, en de tab Europa opent de pagina van een seizoen met een Europese wedstrijd.
   Per seizoen op Europa telt de Europese bekers van de schakelaar: het toernooi, en de ronde van de laatste wedstrijd zonder het deel na de komma.
   De bekerwedstrijden van 1990/91 tot en met 2006/07 hebben de naam van hun ronde (#1866).
   Een verloren finale is "Finale", en een seizoen dat eindigt in de Verliezersfinale van 1997/98 is "Halve finale", ook als we die wedstrijd wonnen; Beker zegt het in een zin (`cupOutcomeOf`), zoals "uitgeschakeld in de halve finale".
@@ -651,6 +641,16 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
 Tot en met 1994/95 gaf een zege 2 punten, en vanaf 1995/96 geeft ze er 3 (`pointsPerWinIn` in `@fansite/db/season`).
 `src/points.ts` zegt hoe een kaart telt (#1833):
 
+- **De seizoenspagina van de beker** (`app/wedstrijden/beker/[seizoen]`, #2805): twee kerngetallen (`cupSeasonKeyFigures`), links de kaart KNVB Beker met de wedstrijden en rechts Speeltijd per speler (`SeasonPlayersCard`), even breed.
+  Daaronder staan de links naar het vorige en volgende bekerseizoen en naar alle seizoenen (`SeasonNeighbours`).
+  Zonder opstellingen heeft de tabel de doelpunten uit de wedstrijden en de kaarten (`src/season-players.ts`).
+  Een seizoen zonder bekerwedstrijd zegt dat, met links naar de dichtstbijzijnde seizoenen met een bekerwedstrijd; een seizoen zonder enige wedstrijd is "niet gevonden".
+  De tab Beker in de balk opent de pagina van het seizoen waar je bent, als dat een bekerwedstrijd heeft.
+- **De seizoenspagina van Europa** (`app/wedstrijden/europa/[seizoen]`, #2806): dezelfde pagina als die van de beker, en ze delen `src/competition-season-page.tsx`.
+  Links staat een kaart per toernooi, het eerst gespeelde eerst, met de tabel van de groepsfase onder de wedstrijden als we die hebben.
+  De Bronnen noemen dan ook de pagina van die tabel.
+  De kerngetallen komen uit `europeSeasonKeyFigures`: zonder de naam van de ronde telt de eerste het aantal wedstrijden.
+  Een seizoen zonder Europese wedstrijd zegt dat, en de tab Europa opent de pagina van een seizoen met een Europese wedstrijd.
 - **Een kaart over één seizoen** telt zoals dat seizoen telde (`pointsOfSeason`).
   Tot en met 1994/95 zijn dat Vorm, met in de grafiek een schaal van 0 tot 2, Hoe de wedstrijden verlopen, de kerngetallen "punten" en "punten per wedstrijd", Thuis en uit en Scheidsrechters.
   Elke kaart zegt dan "2 voor winst en 1 voor gelijk": in de sleutel van de grafiek, in een regel onder haar tabel (`PointsLine`) of onder het kerngetal punten per wedstrijd van Resultaten (`resultsKeyFigures`).

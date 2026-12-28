@@ -27,11 +27,14 @@ export function GroupStageTable({
     return null
   }
 
+  // "Groep D" in a sentence is "groep D".
+  const group = first.groupName.charAt(0).toLowerCase() + first.groupName.slice(1)
+
   return (
     <>
-      <Heading level={headingLevel}>{`Tabel van ${first.groupName.toLowerCase()}`}</Heading>
+      <Heading level={headingLevel}>{`Tabel van ${group}`}</Heading>
       <StandingsTable
-        caption={`Tabel van ${first.groupName.toLowerCase()} in de ${first.competition} van ${season}`}
+        caption={`Tabel van ${group} in de ${first.competition} van ${season}`}
         rows={rows.map((row) => ({
           club: row.club,
           played: row.played,
