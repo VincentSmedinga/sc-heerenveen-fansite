@@ -137,12 +137,12 @@ export const releaseNotes: ReleaseNotes = {
     'Privacy: we tellen bezoeken zonder cookies en zonder je te volgen.',
   ],
   '0.14.0': [
-    'Beker en Europa: elk seizoen een eigen pagina, met de wedstrijden en de spelers. Bij een groepsfase ook de tabel.',
+    'Beker en Europa: elk seizoen een eigen pagina, met de wedstrijden en de spelers. Bij een Europese groepsfase ook de tabel.',
     'Nieuw: Records, bij Wedstrijden en bij Spelers, met de uitschieters sinds 1990/91.',
     'Elke gespeelde wedstrijd heeft nu een pagina, ook zonder verslag.',
     'Bij een speler: ook zijn kaarten uit wedstrijden zonder verslag, van 2008/09 tot en met 2013/14.',
     'Keeper of verdediger? Zie tegen wie en in welke competitie hij de nul hield.',
     'Op Doelpunten van Spelers: open bij assists of strafschoppen een naam en zie de wedstrijden.',
-    'Útblinker: de vijf hoogste cijfers van een wedstrijd zie je zonder in te loggen. Ook de trainer kan Uitblinker worden.',
+    'Útblinker: de vijf hoogste cijfers ooit voor één wedstrijd zie je zonder in te loggen. Ook de trainer kan Uitblinker worden.',
   ],
 }
