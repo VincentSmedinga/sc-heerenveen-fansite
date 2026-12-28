@@ -74,7 +74,7 @@ export function isAddress(value: string) {
 export function toMail(values: ContactValues): Mail {
   const subject = subjects.find(({ value }) => value === values.onderwerp)?.label ?? ''
   const naam = values.naam.trim()
-  const link = values.link.trim()
+  const link = toFullLink(values.link)
 
   return {
     replyTo: values['e-mail'].trim(),
@@ -97,7 +97,7 @@ export function toMail(values: ContactValues): Mail {
  * because their own mail already has them.
  */
 export function toOwnMail(values: ContactValues) {
-  const link = values.link.trim()
+  const link = toFullLink(values.link)
 
   return {
     subject: toMail(values).subject,
@@ -110,7 +110,7 @@ export function toReaderMessage(values: ContactValues) {
   return {
     email: values['e-mail'].trim(),
     form: 'contact' as const,
-    link: values.link.trim() || null,
+    link: toFullLink(values.link) || null,
     message: values.bericht.trim(),
     name: values.naam.trim() || null,
     subject: subjects.find(({ value }) => value === values.onderwerp)?.label ?? null,
@@ -142,7 +142,7 @@ export function validate(values: ContactValues): ContactErrors {
     errors.onderwerp = 'Kies een onderwerp uit de lijst.'
   }
 
-  if (link.trim() !== '' && (lengthOf(link.trim()) > maxLengths.link || !isLink(link.trim()))) {
+  if (link.trim() !== '' && (!isLink(link.trim()) || lengthOf(toFullLink(link)) > maxLengths.link)) {
     errors.link = 'Dit is geen link. Schrijf het zo: https://voorbeeld.nl/bericht.'
   }
 
@@ -155,18 +155,51 @@ export function validate(values: ContactValues): ContactErrors {
   return errors
 }
 
+/** Whether a link starts with the one scheme we keep: `http://` or `https://`. */
+const hasWebScheme = (value: string) => /^https?:\/\//i.test(value)
+
+/**
+ * Whether the value is a domain name, maybe with a path behind it, such as
+ * `voorbeeld.nl/bericht`: at least two names with a dot between them, the last one of two
+ * characters or more and not only digits. An address with another scheme, an email address and
+ * an address that starts with `//` are not.
+ */
+function isBareDomain(value: string) {
+  const [host = ''] = value.split(/[/?#]/)
+  const names = host.split('.')
+  const ending = names.at(-1) ?? ''
+
+  return (
+    names.length > 1 &&
+    names.every((name) => /^[\p{L}\p{M}\p{N}-]+$/u.test(name)) &&
+    [...ending].length > 1 &&
+    !/^\p{N}+$/u.test(ending)
+  )
+}
+
+/** Whether the value, without spaces around it, is a link that we can keep as a web address. */
 function isLink(value: string) {
-  if (/\s/.test(value)) {
+  if (/\s/.test(value) || !(hasWebScheme(value) || isBareDomain(value))) {
     return false
   }
 
   try {
-    const { protocol } = new URL(value)
+    new URL(toFullLink(value))
 
-    return protocol === 'http:' || protocol === 'https:'
+    return true
   } catch {
     return false
   }
+}
+
+/**
+ * The link as we keep and mail it: as typed, with `https://` in front of it when the visitor
+ * left out the scheme. An empty string stays empty. The value must be valid.
+ */
+function toFullLink(value: string) {
+  const link = value.trim()
+
+  return link === '' || hasWebScheme(link) ? link : `https://${link}`
 }
 
 /** The name of the Honeypot in the form. A robot fills it in, a visitor never sees it. */
