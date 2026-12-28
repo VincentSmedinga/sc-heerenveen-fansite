@@ -532,3 +532,34 @@ describe('a season with cards from the page of the season (#2730)', () => {
     expect(render([season('2011/12')])).not.toContain('kennen we de kaarten')
   })
 })
+
+describe('the table Per seizoen of a player who has left (#2831)', () => {
+  const seasons = [
+    season('2009/10', { matchesInSeason: 42, reportedMatches: 36, source: 'some-lineups' }),
+    season('2008/09'),
+    season('2004/05', { matchesInSeason: 41, reportedMatches: 8, source: 'some-lineups' }),
+  ]
+  const html = withoutIcons(
+    renderToStaticMarkup(
+      <PlayerSeasonsCard
+        address={(value) => `/spelers/${value.replace('/', '-')}`}
+        competitions={['Eredivisie']}
+        goalkeeper={false}
+        name="Test Speler"
+        oldestFirst
+        seasons={seasons}
+      />,
+    ),
+  )
+
+  it('has the oldest season on top, the gap between its two seasons and the total at the bottom', () => {
+    const rows = playerSeasonsTable(seasons, false, false, true).rows.map(({ header }) => header)
+
+    expect(rows).toEqual(['2004/05', 'niet bij sc Heerenveen', '2008/09', '2009/10', 'Totaal'])
+  })
+
+  it('names the order in its caption, and the seasons under it in the same order', () => {
+    expect(html).toContain('het oudste seizoen eerst, met het totaal onderaan')
+    expect(html).toContain('Opstellingen: 2004/05 (8 van 41), 2009/10 (36 van 42).')
+  })
+})

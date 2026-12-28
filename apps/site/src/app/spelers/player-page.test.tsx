@@ -285,8 +285,8 @@ describe('the switch of the table Per seizoen', () => {
     const league = await render({}, { competitie: 'eredivisie' })
 
     expect(all).toContain('Welke wedstrijden')
-    expect(all).not.toContain('alleen de Eredivisie, het nieuwste')
-    expect(league).toContain('per seizoen bij sc Heerenveen, alleen de Eredivisie, het nieuwste')
+    expect(all).not.toContain('alleen de Eredivisie')
+    expect(league).toContain('per seizoen bij sc Heerenveen, alleen de Eredivisie, het oudste')
     expect(league).toMatch(/<h2[^>]*id="per-seizoen"[^>]*>.*?Per seizoe.*?<\/h2>/)
   })
 
@@ -1156,5 +1156,39 @@ describe('the card Mijlpalen (#2475)', () => {
 
     expect(await render()).not.toContain('>Mijlpalen<')
     expect(await bar()).not.toContain('#mijlpalen')
+  })
+})
+
+describe('the order of the overviews over seasons (#2831)', () => {
+  beforeEach(() => {
+    vi.mocked(loadPlayerSeasons).mockResolvedValue([
+      { ...madeUpSeason, season: '2007/08' },
+      { ...madeUpSeason, season: '2003/04' },
+    ])
+  })
+
+  /** The table Per seizoen and the career, each on its own. */
+  const overviewsOf = async (page: Partial<PlayerPage>) => {
+    const html = await render(page)
+    const career = html.indexOf('Loopbaan bij sc Heerenveen</h2>')
+
+    return [html.slice(html.indexOf('id="per-seizoen"'), career), html.slice(career)] as const
+  }
+
+  it('has the newest first in the table and the career of a player in the squad of now', async () => {
+    const [table, career] = await overviewsOf({ inSquadNow: true })
+
+    expect(table).toContain('het nieuwste seizoen eerst')
+    expect(table.indexOf('2007/08')).toBeLessThan(table.indexOf('2003/04'))
+    expect(career.indexOf('2007–2008')).toBeLessThan(career.indexOf('2003–2004'))
+  })
+
+  it('has the oldest first in the table and the career of a player who has left', async () => {
+    const [table, career] = await overviewsOf({})
+
+    expect(table).toContain('het oudste seizoen eerst')
+    expect(table.indexOf('2003/04')).toBeLessThan(table.indexOf('2007/08'))
+    expect(career.indexOf('2003–2004')).toBeLessThan(career.indexOf('niet in de selectie'))
+    expect(career.indexOf('niet in de selectie')).toBeLessThan(career.indexOf('2007–2008'))
   })
 })

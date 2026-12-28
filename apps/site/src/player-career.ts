@@ -134,6 +134,8 @@ export type CareerOptions = {
   /** The page of a match, or `undefined` when it has none. */
   matchHref: (match: CareerMatch) => string | undefined
   moments: ReadonlyMap<string, CareerMomentChoice>
+  /** Whether he has left, so the oldest period and season stand first (#2831). */
+  oldestFirst?: boolean
   /** The page Spelers of a season. */
   seasonHref: (season: string) => string
 }
@@ -169,9 +171,10 @@ export function careerCoverage(seasons: readonly PlayerSeason[]) {
 }
 
 /**
- * The periods of the career for `CareerTimeline`, the newest first: seasons that follow each
- * other are one period with the years as its heading (`2007–2010`, or `2024–nu` when it has the
- * season that is running), and the seasons we have no row for are the gap under the period.
+ * The periods of the career for `CareerTimeline`, the newest first or with `oldestFirst` the
+ * oldest, and the seasons in each likewise: seasons that follow each other are one period with
+ * the years as its heading (`2007–2010`, or `2024–nu` when it has the season that is running),
+ * and the seasons we have no row for are the gap under the period that stands above them.
  */
 export function careerPeriods(seasons: readonly PlayerSeason[], options: CareerOptions): CareerPeriod[] {
   const oldestFirst = [...seasons].sort((first, second) => first.season.localeCompare(second.season))
@@ -187,26 +190,29 @@ export function careerPeriods(seasons: readonly PlayerSeason[], options: CareerO
     }
   }
 
-  return groups
-    .map((group, index): CareerPeriod => {
-      const first = group[0]?.season ?? ''
-      const last = group.at(-1)?.season ?? ''
-      const olderLast = groups[index - 1]?.at(-1)?.season
-      // The gap is written under the newer period: the seasons between it and the older one.
-      const gapFrom = olderLast === undefined ? undefined : nextSeason(olderLast)
-      const gapTo = previousSeason(first)
-      const gap =
-        gapFrom === undefined
-          ? undefined
-          : `${gapFrom === gapTo ? gapFrom : `${gapFrom} tot en met ${gapTo}`}: niet in de selectie`
+  const { oldestFirst: oldestOnTop = false } = options
+  const inOrder = <Item>(items: Item[]) => (oldestOnTop ? items : items.toReversed())
+  const ordered = inOrder(groups)
 
-      return {
-        ...(gap === undefined ? {} : { gap }),
-        seasons: group.map((season) => careerSeason(season, options)).reverse(),
-        years: `${first.slice(0, 4)}–${last === options.current ? 'nu' : Number(last.slice(0, 4)) + 1}`,
-      }
-    })
-    .reverse()
+  return ordered.map((group, index): CareerPeriod => {
+    const first = group[0]?.season ?? ''
+    const last = group.at(-1)?.season ?? ''
+    // The gap is written under a period: the seasons between it and the one below it.
+    const below = ordered[index + 1]
+    const [older, newer] = oldestOnTop ? [group, below] : [below, group]
+    const gapFrom = older === undefined || newer === undefined ? undefined : nextSeason(older.at(-1)?.season ?? '')
+    const gapTo = newer === undefined ? undefined : previousSeason(newer[0]?.season ?? '')
+    const gap =
+      gapFrom === undefined || gapTo === undefined
+        ? undefined
+        : `${gapFrom === gapTo ? gapFrom : `${gapFrom} tot en met ${gapTo}`}: niet in de selectie`
+
+    return {
+      ...(gap === undefined ? {} : { gap }),
+      seasons: inOrder(group.map((season) => careerSeason(season, options))),
+      years: `${first.slice(0, 4)}–${last === options.current ? 'nu' : Number(last.slice(0, 4)) + 1}`,
+    }
+  })
 }
 
 /** What happened in the match, with the minutes we know: "hattrick: 25’, 30’ en 32’". */

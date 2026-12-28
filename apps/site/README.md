@@ -881,6 +881,8 @@ De pagina van een speler heeft die balk ook (`playerShortcutsOf` in `src/player-
 Wanneer hij scoort heet Wanneer hij scoorde, op de kaart en in de balk, voor een speler die niet in de selectie van het lopende seizoen staat (#2807); het anker is bij beide `wanneer-hij-scoort`.
 De kaart Mijlpalen (`PlayerMilestonesCard`, #2475) staat na Per seizoen.
 Een rij zegt eerst de wedstrijd en dan de datum (`MatchThenDay` in `src/MatchThenDay.tsx`, #2722).
+Bij een speler die niet in de selectie van het lopende seizoen staat, staat in Per seizoen, Loopbaan, de tabel Per seizoen van Cijfers van de fans en op `/doelpunten`, `/assists`, `/kaarten`, `/de-nul` en `/cijfers` het oudste seizoen bovenaan, en op die vijf pagina's ook binnen een seizoen de oudste wedstrijd (#2831, `src/season-order.ts`).
+Bij een speler die er wel in staat, is dat het nieuwste; de grafiek per seizoen en Basis of bank beginnen bij iedereen met het oudste.
 Droeg een speler in een seizoen twee rugnummers, dan tonen Per seizoen en Loopbaan beide (`ShirtNumber`, #2493).
 De grafiek per seizoen toont achter elk getal de gespeelde wedstrijden, behalve bij een verdediger en bij de doelpunten van een seizoen met maar een deel van de opstellingen, en Wanneer hij scoort heeft een tabel per helft (#2493).
 De eerste kolom van die tabellen heet "Eerste helft" of "Tweede helft", ook bij Doelpunten per kwartier (#2498).
@@ -896,7 +898,7 @@ Per seizoen een kaart met zijn wedstrijden (`PlayerMatchSeasons`): elke wedstrij
 Op dezelfde manier heeft hij `/assists`, `/kaarten` en, als doelman of verdediger, `/de-nul` (#2526), elk alleen bij een bekend geval.
 De kaartenpagina toont ook de kaarten van 2008/09 tot en met 2013/14 uit Wikipedia (`match_unreported_cards`, #2729, #2731), van wedstrijden zonder verslag, en noemt die pagina's in de bronvermelding (`cardPageOfSeason`).
 De cijfers van de kaarten tellen ze ook (#2730): Speeltijd, Alle spelers, alle cijfers, het kerngetal en Per seizoen, elk met de opmerking dat we niet van elke wedstrijd de kaarten kennen (`readUnreportedCards` in `@fansite/db/unreported-cards`).
-Met genoeg cijfers van fans heeft hij ook `/cijfers` (#2647, `app/spelers/player-ratings-page.tsx`): elke wedstrijd met vijf cijfers of meer, per seizoen en de nieuwste eerst.
+Met genoeg cijfers van fans heeft hij ook `/cijfers` (#2647, `app/spelers/player-ratings-page.tsx`): elke wedstrijd met vijf cijfers of meer, per seizoen, in dezelfde volgorde als hieronder.
 De kaart Cijfers van de fans toont er vijf: voor een speler in de selectie van het lopende seizoen "De laatste wedstrijden", en voor elke andere speler "De beste wedstrijden", op gemiddelde, dan op aantal cijfers, dan de nieuwste (#2728).
 De kaart Cijfers van de fans linkt ernaar als er meer dan vijf zulke wedstrijden zijn, en de link terug gaat naar die kaart.
 De pagina is er alleen voor spelers bij wie de kaart ernaar linkt (`hasRatingList`), ook in de sitemap.

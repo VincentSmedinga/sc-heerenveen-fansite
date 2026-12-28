@@ -14,7 +14,7 @@ const meta = preview.meta({
     },
     periods: {
       description:
-        'De periodes, de nieuwste eerst. Elke periode heeft de jaren (`years`), de seizoenen (`seasons`) en eventueel een regel voor het gat erna (`gap`). Een seizoen heeft het seizoen (`season`) en het adres (`href`), en eventueel een rugnummer (`number`) met het nummer dat hij eerder dat seizoen droeg (`previousNumber`), `current`, de competities (`competitions`), een moment (`moment`) en een opmerking (`remark`).',
+        'De periodes, in de volgorde van het scherm: de nieuwste of de oudste eerst. Elke periode heeft de jaren (`years`), de seizoenen (`seasons`) in dezelfde volgorde en eventueel een regel voor het gat eronder (`gap`). Een seizoen heeft het seizoen (`season`) en het adres (`href`), en eventueel een rugnummer (`number`) met het nummer dat hij eerder dat seizoen droeg (`previousNumber`), `current`, de competities (`competitions`), een moment (`moment`) en een opmerking (`remark`).',
       table: { type: { summary: 'CareerPeriod[]' } },
     },
   },
@@ -24,6 +24,7 @@ const meta = preview.meta({
       description: {
         component: [
           'De loopbaan laat zien hoe een speler bij de club was, periode na periode en seizoen na seizoen, met een regel voor elk gat ertussen.',
+          'De pagina kiest de volgorde: bij een speler die nu in de selectie staat het nieuwste eerst, bij een speler die weg is het oudste eerst.',
           'Periodes en seizoenen zijn lijsten met een kop, zodat een schermlezer de tijdlijn als lijst leest; de lijn en de punten zijn versiering. De pagina geeft de koppen, de links en de tekst van een gat mee, en een deel dat ontbreekt laat geen lege regel achter.',
           'Hij is gebouwd uit `Heading`, `Link`, `ShortMatch` en `Tag`.',
         ].join('\n'),

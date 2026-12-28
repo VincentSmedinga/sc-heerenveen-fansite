@@ -71,8 +71,8 @@ export type PlayerSeasonsTable = {
   /** Whether a column adds up every season: the total is then complete. */
   complete: Record<FigureId, boolean>
   /**
-   * The seasons, the newest first, and with two or more seasons the total. A figure we do not
-   * have is a dash.
+   * The seasons, the newest or the oldest first, and with two or more seasons the total. A
+   * figure we do not have is a dash.
    */
   rows: {
     cells: DataTableCell[]
@@ -86,10 +86,11 @@ export type PlayerSeasonsTable = {
 
 /**
  * The card "Per seizoen" of the page of a player (#1082): a table with a row for each season,
- * the newest first, and with two or more seasons a row Totaal. The season is a link to its
- * page Spelers, with the shirt number under it. The columns follow his line (see
- * `playerSeasonsTable`), and under the table stand the icons with their words and the
- * sentences that say what a dash and the total mean (see `playerSeasonsNotes`).
+ * the newest first or for a player who has left the oldest (#2831), and with two or more
+ * seasons a row Totaal. The season is a link to its page Spelers, with the shirt number under
+ * it. The columns follow his line (see `playerSeasonsTable`), and under the table stand the
+ * icons with their words and the sentences that say what a dash and the total mean (see
+ * `playerSeasonsNotes`).
  */
 export function PlayerSeasonsCard({
   address,
@@ -98,6 +99,7 @@ export function PlayerSeasonsCard({
   goalkeeper,
   links = [],
   name,
+  oldestFirst = false,
   seasons,
 }: {
   /** The address of the page Spelers of a season, such as `/spelers/2025-26`. */
@@ -110,9 +112,12 @@ export function PlayerSeasonsCard({
   /** The list pages he has (#2525, #2526): the strip at the foot links to each. */
   links?: readonly { href: string; label: string }[]
   name: string
+  /** Whether he has left, so the oldest season stands first (#2831). */
+  oldestFirst?: boolean
+  /** His seasons, the newest first. */
   seasons: readonly PlayerSeason[]
 }) {
-  const table = playerSeasonsTable(seasons, goalkeeper, competition !== 'all')
+  const table = playerSeasonsTable(seasons, goalkeeper, competition !== 'all', oldestFirst)
   const hasTotal = table.rows.some((row) => row.season === undefined && row.gap !== true)
 
   if (seasons.length === 0 || table.columns.length === 0) {
@@ -124,7 +129,7 @@ export function PlayerSeasonsCard({
   const hasMore = table.columns.some(({ more }) => more === true)
   const dataTable = (
     <DataTable
-      caption={`De cijfers van ${name} per seizoen bij sc Heerenveen, ${competition === 'all' ? '' : `alleen ${competitionWords(competition, competitions)}, `}het nieuwste seizoen eerst${hasTotal ? ', met het totaal onderaan' : ''}`}
+      caption={`De cijfers van ${name} per seizoen bij sc Heerenveen, ${competition === 'all' ? '' : `alleen ${competitionWords(competition, competitions)}, `}${oldestFirst ? 'het oudste' : 'het nieuwste'} seizoen eerst${hasTotal ? ', met het totaal onderaan' : ''}`}
       columns={[
         'Seizoen',
         ...table.columns.map(({ icon, more, name: word }) => ({
@@ -136,7 +141,13 @@ export function PlayerSeasonsCard({
       legend={
         <>
           {tableLegend(table.columns)}
-          {playerSeasonsNotes(seasons, table, goalkeeper, competition !== 'all').join(' ')}
+          {playerSeasonsNotes(
+            // The notes that list single seasons name them in the order of the rows.
+            oldestFirst ? seasons.toReversed() : seasons,
+            table,
+            goalkeeper,
+            competition !== 'all',
+          ).join(' ')}
         </>
       }
       rows={table.rows.map((row) => ({
@@ -244,16 +255,18 @@ export function playerSeasonsNotes(
 
 /**
  * The columns by the line of the player, without the column that has no figure in any season,
- * and a row for each season, the newest first, and a row Totaal when two or more seasons count
- * (#2608). Under a chosen competition (`chosen`) a season in which we know he neither played
- * nor scored in it does not count. The total adds up the seasons that have a figure; `complete`
- * says for each column whether that is every season. The column of the minutes stands with the
- * others, also when no season has them, and its total is then a dash.
+ * and a row for each season, the newest first unless `oldestFirst`, and a row Totaal when two
+ * or more seasons count (#2608). Under a chosen competition (`chosen`) a season in which we
+ * know he neither played nor scored in it does not count. The total adds up the seasons that
+ * have a figure; `complete` says for each column whether that is every season. The column of
+ * the minutes stands with the others, also when no season has them, and its total is then a
+ * dash.
  */
 export function playerSeasonsTable(
   seasons: readonly PlayerSeason[],
   goalkeeper: boolean,
   chosen = false,
+  oldestFirst = false,
 ): PlayerSeasonsTable {
   const wanted = goalkeeper ? goalkeeperColumns : fieldColumns
   const known = (id: FigureId) => seasons.some((season) => season[id] !== undefined)
@@ -275,27 +288,30 @@ export function playerSeasonsTable(
     ? seasons.filter((season) => playedUnknown(season) || !(season.played === 0 && !season.goals))
     : seasons
 
+  // The row of a gap stands between its two seasons, so it holds in either order.
+  const rows = seasons.flatMap((season, index) => {
+    const older = seasons[index + 1]
+    const row = {
+      cells: ids.map((id) => cellOf(season, id)),
+      header: season.season,
+      season: season.season,
+      ...(season.shirtNumber === undefined ? {} : { shirtNumber: season.shirtNumber }),
+      ...(season.previousShirtNumber === undefined ? {} : { previousShirtNumber: season.previousShirtNumber }),
+    }
+
+    // A season that does not follow the one before it (they come newest first): he was away.
+    return older !== undefined && nextSeason(older.season) !== season.season
+      ? [row, { cells: [], gap: true as const, header: gapHeader }]
+      : [row]
+  })
+
   return {
     columns: ids.map((id) => ({ ...tableColumns[id], id, ...(more[id] === undefined ? {} : { more: more[id] }) })),
     complete: Object.fromEntries(
       wanted.map((id) => [id, seasons.every((season) => season[id] !== undefined)]),
     ) as Record<FigureId, boolean>,
     rows: [
-      ...seasons.flatMap((season, index) => {
-        const older = seasons[index + 1]
-        const row = {
-          cells: ids.map((id) => cellOf(season, id)),
-          header: season.season,
-          season: season.season,
-          ...(season.shirtNumber === undefined ? {} : { shirtNumber: season.shirtNumber }),
-          ...(season.previousShirtNumber === undefined ? {} : { previousShirtNumber: season.previousShirtNumber }),
-        }
-
-        // A season that does not follow the one before it (they run newest first): he was away.
-        return older !== undefined && nextSeason(older.season) !== season.season
-          ? [row, { cells: [], gap: true as const, header: gapHeader }]
-          : [row]
-      }),
+      ...(oldestFirst ? rows.toReversed() : rows),
       ...(counting.length < 2 ? [] : [{ cells: ids.map((id) => totals(id)), header: 'Totaal' }]),
     ],
   }

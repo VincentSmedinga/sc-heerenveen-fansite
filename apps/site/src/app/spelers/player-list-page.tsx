@@ -298,6 +298,7 @@ export async function PlayerListPageView({
         missing: list.missing,
         name: `${list.listName} ${page.name}`,
         nothing: list.missing,
+        oldestFirst: page.inSquadNow !== true,
         played: (season) => played.get(season),
         seasonLink,
         withoutReport: ({ competition, round, season }) =>

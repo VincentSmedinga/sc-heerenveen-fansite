@@ -7,6 +7,7 @@ import type { PlayerListSeason } from './player-goal-list'
 import type { CareerMatch } from './player-seasons'
 import type { SubjectSeasonLink } from './season-subject'
 
+import { orderWords, seasonsInOrder } from './season-order'
 import { ShortMatchLines } from './ShortMatchLines'
 
 /** The area of a season on the grid of a list page, by its place in the list. */
@@ -29,6 +30,7 @@ export function PlayerMatchSeasons<Event>({
   missing,
   name,
   nothing,
+  oldestFirst = false,
   played,
   seasonLink,
   seasons,
@@ -45,6 +47,8 @@ export function PlayerMatchSeasons<Event>({
   name: string
   /** What a season says instead of the matches when we know none of his in it. */
   nothing: string
+  /** Whether he has left, so the oldest season and match stand first (#2831). */
+  oldestFirst?: boolean
   /**
    * The matches he played in a season in the chosen competition, as "Per seizoen" on his page
    * counts them; undefined when we don't know.
@@ -55,7 +59,7 @@ export function PlayerMatchSeasons<Event>({
   /** Whether the page of the match has no report: the name of its link says "wedstrijd". */
   withoutReport?: (match: CareerMatch) => boolean
 }) {
-  return seasons.map((season, index) => {
+  return seasonsInOrder(seasons, oldestFirst).map((season, index) => {
     const id = seasonHeadingId(season.season)
 
     return (
@@ -70,7 +74,12 @@ export function PlayerMatchSeasons<Event>({
             <Text appearance="meta">{nothing}</Text>
           ) : (
             <>
-              <List across="short" aria-label={`${name} in ${season.season}, de nieuwste eerst`} lines role="list">
+              <List
+                across="short"
+                aria-label={`${name} in ${season.season}, ${orderWords(oldestFirst)}`}
+                lines
+                role="list"
+              >
                 {season.matches.map(({ events: done, match }) => (
                   <List.Item key={match.id}>
                     <ShortMatchLines
