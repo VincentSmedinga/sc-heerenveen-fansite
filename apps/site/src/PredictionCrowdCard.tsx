@@ -49,7 +49,7 @@ export function crowdProps({ crowd, reveal }: Pick<PredictionCrowdData, 'crowd' 
   // list only says how many predicted.
   const scores = [
     ...spread.scores.map((score) => ({ ...score, actual: score.label === spread.actual?.score })),
-    ...(spread.other > 0 ? [{ count: spread.other, label: 'anders' }] : []),
+    ...(spread.other > 0 ? [{ count: spread.other, label: 'anders', rest: true }] : []),
   ]
 
   return {
@@ -77,7 +77,7 @@ export function crowdProps({ crowd, reveal }: Pick<PredictionCrowdData, 'crowd' 
  * The card for an old match (issue 1457): what visitors of the old fansite predicted, from the
  * counts of the import. It is the card of `PredictionCrowdCard` after the match, without the
  * figures about points and the average, and with the source under it. It has no card without
- * counts.
+ * counts. It too is short, with the other scores behind a disclosure (issue 2891).
  */
 export async function loadOldPredictionCrowd(match: { id: number }): Promise<MatchCrowd | undefined> {
   return oldMatchCrowd(match.id)
@@ -115,16 +115,17 @@ export function OldPredictionCrowdCard({ crowd }: { crowd: MatchCrowd }) {
       <Heading appearance={3} level={3}>
         Wat fans toen voorspelden
       </Heading>
-      <PredictionCrowd {...crowdProps({ crowd, reveal: true })} headingLevel={3} />
+      <PredictionCrowd {...crowdProps({ crowd, reveal: true })} folded headingLevel={3} />
       <Text appearance="meta">Voorspellingen van bezoekers van de Fansite, 2001 tot 2007.</Text>
     </Card>
   )
 }
 
 /**
- * The card Foarsizzing: the heading with "Van de fans" beside it, and the figures. The link to
- * the card of this match on the page of the game stands there while its form is open: "Voorspel
- * als eerste" when nobody predicted, "Voorspel ook" after that. "Stand Foarsizzing" after the
+ * The card Foarsizzing: the heading with "Van de fans" beside it, and the figures in their
+ * short form, with the other scores behind a disclosure (issue 2891). The link to the card
+ * of this match on the page of the game stands there while its form is open: "Voorspel als
+ * eerste" when nobody predicted, "Voorspel ook" after that. "Stand Foarsizzing" after the
  * match goes to the ranking of this match.
  */
 export function PredictionCrowdCard({
@@ -141,7 +142,7 @@ export function PredictionCrowdCard({
       <GameHeading id="prognose-supporters" level={2} meta="Van de fans">
         Foarsizzing
       </GameHeading>
-      <PredictionCrowd {...crowdProps(data)} />
+      <PredictionCrowd {...crowdProps(data)} folded />
       {data.formOpen ? (
         <CardLink href={matchCardPath(matchId)}>
           {data.crowd.count === 0 ? 'Voorspel als eerste' : 'Voorspel ook'}

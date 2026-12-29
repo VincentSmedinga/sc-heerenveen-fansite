@@ -16,3 +16,4 @@
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de schakelaar is weg.
   Een wedstrijd zonder oude voorspellingen heeft nog steeds geen kaart.
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** de kaart toont de drie meest voorspelde eindstanden en de gespeelde, zonder de kop "Meest voorspelde eindstanden", en de rest achter "Alle eindstanden"; zie _Útblinker en Foarsizzing zijn op de wedstrijdpagina kort, met de rest achter een uitklapper_ (29 december 2026, #2891).
