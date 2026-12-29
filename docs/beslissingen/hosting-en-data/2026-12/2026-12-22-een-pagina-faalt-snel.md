@@ -12,3 +12,5 @@
   De wachtrij is op 50 gezet en niet op 8: een pagina stelt zelf al tot een stuk of tien queries tegelijk, dus bij 8 viel een pagina om bij twee gelijktijdige bezoekers (gezien in de e2e-tests van CI).
   De tijd om te wachten (3 seconden) is de eigenlijke bescherming.
 - **Later:** sinds 23 december 2026 is de wachtrij standaard 1000 (zie _De wachtrij van de database is 1000 en een appproces heeft één pool_): de grens van 50 was bij een handvol pagina's tegelijk al vol.
+- **Later:** sinds 29 december 2026 wacht een query standaard 10 seconden op een vrije verbinding (zie _Een query wacht tot 10 seconden op een vrije verbinding_).
+  De tijd om te verbinden blijft 3 seconden.
