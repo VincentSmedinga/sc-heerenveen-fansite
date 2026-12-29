@@ -64,7 +64,7 @@ describe('the page with all stories at a match', () => {
     const html = await show()
 
     expect(html).toContain('hf-page-main-grid')
-    expect(html.match(/class="hf-card-columns"/g)).toHaveLength(1)
+    expect(html.match(/class="hf-card-columns hf-cards"/g)).toHaveLength(1)
     expect(html.indexOf('hf-card-columns-grid')).toBeLessThan(html.indexOf('Stukje 1.'))
   })
 

@@ -435,7 +435,7 @@ describe('the page Zoeken in wedstrijden', () => {
       const html = await render()
 
       expect(html).toContain('<h2 class="hf-heading-2">Begin met een vraag</h2>')
-      expect(html).toMatch(/<ul class="hf-question-grid" role="list" aria-label="Begin met een vraag">/u)
+      expect(html).toMatch(/<ul class="hf-question-grid hf-cards" role="list" aria-label="Begin met een vraag">/u)
       expect(html).toContain('href="/wedstrijden/zoeken?uitslag=gewonnen&amp;volgorde=doelsaldo"')
       expect(html).toContain('>2–1</span>')
       expect(html).not.toContain('id="resultaten"')

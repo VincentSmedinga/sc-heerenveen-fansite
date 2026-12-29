@@ -37,7 +37,7 @@ export function OpenGameCards({ className, items, ...props }: OpenGameCardsProps
   }
 
   return (
-    <div className={classNames('hf-open-game-cards', className)} {...props}>
+    <div className={classNames('hf-open-game-cards hf-cards', className)} {...props}>
       {items.map((item) => (
         <Card aria-labelledby={`${id}-${item.game}`} className="hf-open-game-card" game={item.game} key={item.game}>
           <Heading id={`${id}-${item.game}`} level={2}>

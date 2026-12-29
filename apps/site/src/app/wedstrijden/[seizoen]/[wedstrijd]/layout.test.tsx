@@ -308,7 +308,7 @@ describe('the order of the page of a match', () => {
 
 describe('the cards of the fans on the page of a match', () => {
   /** The number of rows of cards in the section, and whether each is one row. */
-  const rows = (html: string) => html.match(/class="hf-card-columns hf-card-columns-row"/gu)?.length ?? 0
+  const rows = (html: string) => html.match(/class="hf-card-columns hf-cards hf-card-columns-row"/gu)?.length ?? 0
 
   it('are one section "Van de fans" with Útblinker, Foarsizzing and Fjouwer in one row', async () => {
     const html = await report()

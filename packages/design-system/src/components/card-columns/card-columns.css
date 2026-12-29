@@ -101,9 +101,6 @@
   .hf-card-columns-row > .hf-card-columns-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-
-    /* Under each other the cards are as close as the cards of a column of the page. */
-    row-gap: var(--hf-space-m);
   }
 
   @container hf-card-columns (width >= 40rem) {
@@ -128,6 +125,11 @@
     .hf-card-columns-compact > .hf-card-columns-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
+
+  /* Inside a card, the cards of a row are parts of that card, and stand closer together. */
+  .hf-card .hf-card-columns-row > .hf-card-columns-grid {
+    row-gap: var(--hf-space-m);
   }
 }
 

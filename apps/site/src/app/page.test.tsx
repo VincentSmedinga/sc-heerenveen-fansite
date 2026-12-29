@@ -1462,7 +1462,7 @@ describe('the cards of the open games on the homepage', () => {
 
   it('shows a card for each game under the forum, in order, without reading the visitor', async () => {
     const html = withoutIcons(await renderSidebar())
-    const cards = html.slice(html.indexOf('<div class="hf-open-game-cards">'))
+    const cards = html.slice(html.indexOf('<div class="hf-open-game-cards hf-cards">'))
 
     expect(html.indexOf('discussies')).toBeLessThan(html.indexOf('hf-open-game-cards'))
     expect([...cards.matchAll(/<h2 [^>]*>(.*?)<\/h2>/g)].map(([, name]) => name)).toEqual([

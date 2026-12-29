@@ -16,25 +16,29 @@ describe('CardColumns', () => {
     )
 
     expect(html).toBe(
-      '<div class="hf-card-columns"><div class="hf-card-columns-grid"><p>A</p><p>B</p><p>C</p></div></div>',
+      '<div class="hf-card-columns hf-cards"><div class="hf-card-columns-grid"><p>A</p><p>B</p><p>C</p></div></div>',
     )
   })
 
   it('has three columns only when asked, and two by default', () => {
     expect(renderToStaticMarkup(<CardColumns />)).not.toContain('hf-card-columns-three')
     expect(renderToStaticMarkup(<CardColumns columns={2} />)).not.toContain('hf-card-columns-three')
-    expect(renderToStaticMarkup(<CardColumns columns={3} />)).toContain('class="hf-card-columns hf-card-columns-three"')
+    expect(renderToStaticMarkup(<CardColumns columns={3} />)).toContain(
+      'class="hf-card-columns hf-cards hf-card-columns-three"',
+    )
   })
 
   it('is compact only when asked', () => {
     expect(renderToStaticMarkup(<CardColumns />)).not.toContain('hf-card-columns-compact')
-    expect(renderToStaticMarkup(<CardColumns compact />)).toContain('class="hf-card-columns hf-card-columns-compact"')
+    expect(renderToStaticMarkup(<CardColumns compact />)).toContain(
+      'class="hf-card-columns hf-cards hf-card-columns-compact"',
+    )
   })
 
   it('has cards of equal height only when asked', () => {
     expect(renderToStaticMarkup(<CardColumns />)).not.toContain('hf-card-columns-equal')
     expect(renderToStaticMarkup(<CardColumns columns={3} equal />)).toContain(
-      'class="hf-card-columns hf-card-columns-three hf-card-columns-equal"',
+      'class="hf-card-columns hf-cards hf-card-columns-three hf-card-columns-equal"',
     )
   })
 
@@ -47,14 +51,14 @@ describe('CardColumns', () => {
     )
 
     expect(html).toBe(
-      '<div class="hf-card-columns hf-card-columns-three"><div class="hf-card-columns-split"><p>A</p><div class="hf-card-columns-grid"><p>B</p><p>C</p></div></div></div>',
+      '<div class="hf-card-columns hf-cards hf-card-columns-three"><div class="hf-card-columns-split"><p>A</p><div class="hf-card-columns-grid"><p>B</p><p>C</p></div></div></div>',
     )
   })
 
   it('passes a class and attributes to the container', () => {
     const html = renderToStaticMarkup(<CardColumns className="extra" id="x" />)
 
-    expect(html).toContain('class="hf-card-columns extra"')
+    expect(html).toContain('class="hf-card-columns hf-cards extra"')
     expect(html).toContain('id="x"')
   })
 })
@@ -129,7 +133,9 @@ describe('CardColumns with wide', () => {
 
   it('marks the grid only when asked', () => {
     expect(renderToStaticMarkup(<CardColumns />)).not.toContain('hf-card-columns-wide')
-    expect(renderToStaticMarkup(<CardColumns wide />)).toContain('class="hf-card-columns hf-card-columns-wide"')
+    expect(renderToStaticMarkup(<CardColumns wide />)).toContain(
+      'class="hf-card-columns hf-cards hf-card-columns-wide"',
+    )
   })
 
   it('keeps wide cards under each other where the place is narrow', () => {
@@ -144,12 +150,21 @@ describe('CardColumns with row', () => {
 
   it('marks the grid only when asked', () => {
     expect(renderToStaticMarkup(<CardColumns />)).not.toContain('hf-card-columns-row')
-    expect(renderToStaticMarkup(<CardColumns row />)).toContain('class="hf-card-columns hf-card-columns-row"')
+    expect(renderToStaticMarkup(<CardColumns row />)).toContain('class="hf-card-columns hf-cards hf-card-columns-row"')
+  })
+
+  it('keeps the space of the grid under each other, and a smaller one only inside a card (#2901)', () => {
+    const css = readFileSync(join(import.meta.dirname, 'card-columns.css'), 'utf8').replaceAll(/\/\*[\s\S]*?\*\//gu, '')
+
+    expect(css).toMatch(/\.hf-card-columns-split \{[^}]*gap: var\(--hf-space-xl\);/u)
+    expect(css.match(/[^\n]*\{\s*row-gap: [^;]*/gu)).toEqual([
+      '  .hf-card .hf-card-columns-row > .hf-card-columns-grid {\n    row-gap: var(--hf-space-m)',
+    ])
   })
 
   it('is one column, and from 40rem one row of cards as tall as each other', () => {
     expect(css).toMatch(
-      /\n {2}\.hf-card-columns-row > \.hf-card-columns-grid \{\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\);[^}]*row-gap: var\(--hf-space-m\);/u,
+      /\n {2}\.hf-card-columns-row > \.hf-card-columns-grid \{\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\);\s*\}/u,
     )
     expect(css).toMatch(
       /@container hf-card-columns \(width >= 40rem\) \{\s*\.hf-card-columns-row > \.hf-card-columns-grid \{\s*align-items: stretch;\s*grid-auto-columns: minmax\(0, 1fr\);\s*grid-auto-flow: column;/u,

@@ -130,7 +130,7 @@ export function matchCards({
         ? null
         : {
             cards: linksOf(fans),
-            // A cell spaces these cards as closely as those of the other cells.
+            // A cell spaces these cards as it spaces those of the other cells.
             node: (
               <Page.Cell>
                 <CardRow cards={supporters} />

@@ -6,3 +6,4 @@
   De rij met kaarten van de fans onder de twee kolommen vervalt.
 - **Waarom:** wat van de fans komt, stond op een volle pagina te laag: op een telefoon pas na meer dan vijf schermen.
 - **Alternatieven:** een samenvatting "Van de fans" onder de uitslag, of een rij kaarten boven het veld.
+- **Later:** zie _Tussen twee kaarten staat overal de extra grote ruimte, onder en naast elkaar_ (29 december 2026): de kaarten in de rechterkolom staan even ver uit elkaar als de andere kaarten; hun plek blijft gelden.

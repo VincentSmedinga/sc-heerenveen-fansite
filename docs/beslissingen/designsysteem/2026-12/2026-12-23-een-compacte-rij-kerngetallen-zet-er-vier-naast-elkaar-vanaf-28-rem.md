@@ -6,3 +6,4 @@
   De korte regel per getal (`note`) is daarom niet meer verplicht.
 - **Waarom:** boven een tabel zijn de cijfers een samenvatting, en de kolom van een speler is hoogstens 38 rem, zodat `across` (42 rem) er nooit geldt.
 - **Alternatieven:** `across` een lagere grens geven (dat verandert de andere pagina's); een eigen component.
+- **Later:** zie _Tussen twee kaarten staat overal de extra grote ruimte, onder en naast elkaar_ (29 december 2026): de kaarten staan 2 rem uit elkaar en vier staan pas vanaf 32 rem op één rij.

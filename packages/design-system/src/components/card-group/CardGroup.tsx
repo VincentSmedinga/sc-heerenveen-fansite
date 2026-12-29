@@ -25,7 +25,7 @@ export const CardGroup = ({ area, children, className, id, style, title, ...prop
   <section
     {...props}
     aria-labelledby={id}
-    className={classNames('hf-card-group', className)}
+    className={classNames('hf-card-group hf-cards', className)}
     style={area === undefined ? style : { gridArea: area, ...style }}
   >
     <Heading anchor id={id} level={2}>

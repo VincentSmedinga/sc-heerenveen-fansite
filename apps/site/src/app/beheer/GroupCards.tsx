@@ -14,15 +14,17 @@ export type LinkRow = { href: string; name: string; note: string }
 /** A link of the start of the admin is at least 24 pixels high, so it is easy to hit. */
 export const linkStyle = { display: 'inline-block', minHeight: '1.5rem' } as const
 
+// Between two cards stands the extra large step, side by side and under each other. The gaps
+// make that space, so the cards and the pairs have none of the flow (hf-space-end-0).
 // Two pairs of cards side by side where there is room, and each pair two columns where there is
 // room: four columns on a wide screen, two on a tablet and one on a phone. Three never fit.
-const pairsStyle = { alignItems: 'start', display: 'flex', flexWrap: 'wrap', gap: 'var(--hf-space-m)' } as const
+const pairsStyle = { alignItems: 'start', display: 'flex', flexWrap: 'wrap', gap: 'var(--hf-space-xl)' } as const
 
 const pairStyle = {
   alignItems: 'start',
   display: 'grid',
   flex: '1 1 28rem',
-  gap: 'var(--hf-space-m)',
+  gap: 'var(--hf-space-xl)',
   gridTemplateColumns: 'repeat(auto-fit, minmax(min(13rem, 100%), 1fr))',
 } as const
 
@@ -45,12 +47,12 @@ export function GroupCards({ grouped, groups }: { grouped: boolean; groups: read
   return (
     <Page.Cell style={pairsStyle}>
       {[groups.slice(0, 2), groups.slice(2)].map((pair) => (
-        <Page.Cell key={pair[0]?.title} style={pairStyle}>
+        <Page.Cell className="hf-space-end-0" key={pair[0]?.title} style={pairStyle}>
           {pair.map(({ quality, rows, title }) => {
             const id = groupId(title)
 
             return (
-              <Card aria-labelledby={id} key={title}>
+              <Card aria-labelledby={id} className="hf-space-end-0" key={title}>
                 <Heading id={id} level={2}>
                   {title}
                 </Heading>

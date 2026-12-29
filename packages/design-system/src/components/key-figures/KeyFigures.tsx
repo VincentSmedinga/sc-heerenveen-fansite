@@ -25,7 +25,7 @@ export type KeyFiguresProps = Omit<ComponentPropsWithoutRef<'ul'>, 'children'> &
    */
   across?: boolean
   /**
-   * Narrow cards with only the word under each figure: four stand in one row from 28rem of
+   * Narrow cards with only the word under each figure: four stand in one row from 32rem of
    * column, and two by two below it. Such as on the page of a player, where the figures are a
    * summary above the tables.
    */
@@ -175,7 +175,7 @@ export const KeyFigures = ({ across = false, className, compact = false, figures
   <ul
     {...props}
     className={classNames(
-      'hf-key-figures',
+      'hf-key-figures hf-cards',
       figures.length === 4 && 'hf-key-figures-four',
       figures.length === 4 && across && 'hf-key-figures-across',
       compact && 'hf-key-figures-compact',

@@ -14,13 +14,22 @@ describe('the CSS of the container queries of #1421', () => {
     expect(css).not.toMatch(/@media \(width/u)
   })
 
-  it('puts four compact figures in one row from 28rem of the list', () => {
+  it('puts four compact figures in one row from 32rem of the list', () => {
     const css = read('key-figures.css')
 
-    expect(css).toContain('--hf-key-figures-row: 28rem;')
     expect(css).toMatch(
-      /@container hf-key-figures \(inline-size >= 28rem\) \{\s*\.hf-key-figures-compact\.hf-key-figures-four > /u,
+      /@container hf-key-figures \(inline-size >= 32rem\) \{\s*\.hf-key-figures-compact\.hf-key-figures-four > \.hf-key-figure \{\s*flex-basis: calc\(\(100% - 3 \* var\(--hf-space-xl\)\) \/ 4\);/u,
     )
+  })
+
+  it('keeps compact figures as far apart as other cards (#2901)', () => {
+    const css = read('key-figures.css')
+
+    expect(css).toMatch(/\.hf-key-figures \{[^}]*\sgap: var\(--hf-space-xl\);/u)
+    expect(css.match(/(?<![-\w])(?:column-|row-)?gap: [^;]*/gu)).toEqual([
+      'gap: var(--hf-space-xl)',
+      'gap: var(--hf-space-xs)',
+    ])
   })
 
   it('gives a card less padding at the sides in a narrow column (#2667)', () => {

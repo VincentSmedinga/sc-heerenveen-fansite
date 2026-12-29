@@ -47,7 +47,7 @@ describe('the card Mutaties', () => {
 
   it('puts the two parts in the columns that stand side by side when the card is wide enough', () => {
     expect(render()).toMatch(
-      /class="hf-card-columns"><div class="hf-card-columns-grid"><div class="hf-card hf-card-transparent"><h3[^>]*id="plus"/,
+      /class="hf-card-columns hf-cards"><div class="hf-card-columns-grid"><div class="hf-card hf-card-transparent"><h3[^>]*id="plus"/,
     )
   })
 

@@ -42,7 +42,7 @@ export type TileProps = Omit<ComponentPropsWithoutRef<'li'>, 'children' | 'title
  */
 const Grid = ({ className, ...props }: TileGridProps) => (
   // role="list" keeps the list for a screen reader when the list style is none (Safari).
-  <ul className={classNames('hf-tile-grid', className)} role="list" {...props} />
+  <ul className={classNames('hf-tile-grid hf-cards', className)} role="list" {...props} />
 )
 
 // The name in React's developer tools and in the code examples in Storybook.

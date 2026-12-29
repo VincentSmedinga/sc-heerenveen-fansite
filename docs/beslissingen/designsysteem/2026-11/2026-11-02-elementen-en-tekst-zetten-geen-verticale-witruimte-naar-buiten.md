@@ -22,3 +22,4 @@
   Een `dd` zonder marge, met een wrapper om elke term en beschrijving (de HTML wordt omslachtiger voor een lijst die de site niet gebruikt).
 - **Later:** zie _Onderdelen en formulieren zetten geen verticale witruimte naar buiten_ (3 november 2026).
   De marge van `input`, `select` en `textarea` in `base/forms.css` is weg; de ruimte onder een veld komt van het formulier of de groep, en de ruimte boven het veld van de `gap` van `Field`.
+- **Later:** zie _Tussen twee kaarten staat overal de extra grote ruimte, onder en naast elkaar_ (29 december 2026): een ruime lijst met kaarten buiten een kaart heeft de extra grote ruimte.
