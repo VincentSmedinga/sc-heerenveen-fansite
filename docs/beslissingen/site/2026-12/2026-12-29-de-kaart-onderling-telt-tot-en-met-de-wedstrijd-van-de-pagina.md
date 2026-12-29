@@ -5,3 +5,4 @@
   De telling is die van de pagina van de club (`meetingsOf` en `tallyOf`).
 - **Waarom:** een latere wedstrijd verandert de pagina van een oude wedstrijd dan niet.
 - **Alternatieven:** de totalen van nu.
+- **Later:** zie _De Voorbeschouwing toont de kleine kaart Onderling, met alle duels_ (29 december 2026): voor een wedstrijd die nog komt, telt de kaart alle duels tot nu toe.

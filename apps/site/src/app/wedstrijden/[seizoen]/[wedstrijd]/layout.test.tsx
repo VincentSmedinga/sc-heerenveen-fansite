@@ -6,9 +6,9 @@ import { getMatchNeighbours } from '#src/match-neighbours'
 import { readMatchQuotes } from '#src/match-quotes-read'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import { readNewMatchRatings, readOldMatchRatings } from '#src/MatchRatingsCard'
-import { getClubNews, getClubPage, getSquadPersonIds, getStadiumPlace } from '#src/opponents'
+import { getClubNews, getClubPage, getSquadPersonIds, getStadiumPlace, getStandingsPlaces } from '#src/opponents'
 import { readOldPredictionCrowd, readPredictionCrowd } from '#src/PredictionCrowdCard'
-import { getMatchPages, getPreviewMatch, getPublicReport } from '#src/report-data'
+import { getPreviewMatch, getPublicReport } from '#src/report-data'
 import { readStories } from '#src/stories-read'
 import { matchData } from '#src/test-matches'
 import { reportedMatch } from '#src/test-reports'
@@ -61,10 +61,10 @@ vi.mock('#src/opponents', async (importOriginal) => ({
   getSquadPersonIds: vi.fn(),
   getSquadSourcePages: vi.fn(async () => []),
   getStadiumPlace: vi.fn(),
+  getStandingsPlaces: vi.fn(),
 }))
 vi.mock('#src/report-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  getMatchPages: vi.fn(),
   getPreviewMatch: vi.fn(),
   getPublicReport: vi.fn(),
   getUnreportedMatch: vi.fn(() => Promise.resolve(undefined)),
@@ -133,7 +133,7 @@ const expectInOrder = (html: string, parts: readonly string[]) => {
 }
 
 const fansName = 'Van de fans'
-const sideName = 'Gegevens, stand, vorm en Foarsizzing'
+const sideName = 'Gegevens, onderling, stand, vorm en Foarsizzing'
 
 const prediction = { crowd: { count: 48 }, formOpen: false, reveal: true }
 const ratings = { players: [], supporters: 31 }
@@ -186,7 +186,11 @@ beforeEach(() => {
       round: 1,
     },
   ])
-  vi.mocked(getClubPage).mockResolvedValue({ matches: [earlier] } as never)
+  vi.mocked(getClubPage).mockResolvedValue({
+    club: { name: 'Testdorp FC', otherNames: [] },
+    matches: [earlier],
+    names: [],
+  } as never)
   vi.mocked(getClubNews).mockResolvedValue([
     {
       paywalled: false,
@@ -198,7 +202,7 @@ beforeEach(() => {
   ])
   vi.mocked(getSquadPersonIds).mockResolvedValue([])
   vi.mocked(getStadiumPlace).mockResolvedValue('Testdorp')
-  vi.mocked(getMatchPages).mockResolvedValue(new Map())
+  vi.mocked(getStandingsPlaces).mockReset()
   vi.mocked(getPreviewMatch).mockResolvedValue(scheduled())
   vi.mocked(getPublicReport).mockImplementation((_season, slug) =>
     Promise.resolve(slug === '2026-10-24-testdorp-fc' ? reportedMatch() : undefined),
@@ -486,7 +490,12 @@ describe('the parts of a live page of a match that a refresh replaces', () => {
 })
 
 describe('the narrow column of the Voorbeschouwing', () => {
-  it('is one section with Stand, Vorm, Onze schutters and Foarsizzing, before Onderling, Nieuws and the credit', async () => {
+  // Only here: without the tables the played matches above have no card Onderling.
+  beforeEach(() => {
+    vi.mocked(getStandingsPlaces).mockReset().mockResolvedValue([])
+  })
+
+  it('is one section with Onderling, Stand, Vorm, Onze schutters and Foarsizzing, before Nieuws and the credit', async () => {
     const html = await preview()
     const section = sectionOf(html, sideName)
 
@@ -494,28 +503,28 @@ describe('the narrow column of the Voorbeschouwing', () => {
     expect(html).not.toContain('hf-round-results')
     expect(headings(section)).toEqual([
       'Gegevens',
+      'Onderling',
       'Stand',
       'Vorm',
       expect.stringContaining('Onze schutters'),
       expect.stringContaining('Foarsizzing'),
     ])
     expect(section).not.toContain('hf-sources-disclosure')
-    expectInOrder(html, [
-      '<h1',
-      `aria-label="${sideName}"`,
-      'id="onderling"',
-      'Nieuws over Testdorp FC',
-      'aria-label="De bron"',
-    ])
+    expectInOrder(html, ['<h1', `aria-label="${sideName}"`, 'Nieuws over Testdorp FC', 'aria-label="De bron"'])
     expect(sectionOf(html, 'De bron')).toContain('hf-sources-disclosure')
   })
 
   it('holds what there is when cards are missing', async () => {
     vi.mocked(getPreviewMatch).mockResolvedValue(scheduled({ competition: 'KNVB Beker' }))
-    vi.mocked(getClubPage).mockResolvedValue({ matches: [] } as never)
+    vi.mocked(getClubPage).mockResolvedValue({
+      club: { name: 'Testdorp FC', otherNames: [] },
+      matches: [],
+      names: [],
+    } as never)
 
     expect(headings(sectionOf(await preview(), sideName))).toEqual([
       'Gegevens',
+      'Onderling',
       'Vorm',
       expect.stringContaining('Foarsizzing'),
     ])
@@ -527,14 +536,20 @@ describe('the narrow column of the Voorbeschouwing', () => {
     const html = await preview()
 
     expect(html).not.toContain('id="gegevens"')
-    expect(headings(sectionOf(html, 'Stand, vorm en Foarsizzing'))).not.toContain('Gegevens')
+    expect(headings(sectionOf(html, 'Onderling, stand, vorm en Foarsizzing'))).not.toContain('Gegevens')
   })
 
   it('has no section and no area for it without cards for the narrow column', async () => {
     vi.mocked(getPreviewMatch).mockResolvedValue(scheduled({ competition: 'KNVB Beker', referee: null, stadium: null }))
     vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: [] })
     vi.mocked(getLeagueResults).mockResolvedValue([])
-    vi.mocked(getClubPage).mockResolvedValue({ matches: [] } as never)
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.mocked(getStandingsPlaces).mockRejectedValue(new Error('boem'))
+    vi.mocked(getClubPage).mockResolvedValue({
+      club: { name: 'Testdorp FC', otherNames: [] },
+      matches: [],
+      names: [],
+    } as never)
     vi.mocked(readPredictionCrowd).mockResolvedValue(undefined)
 
     const html = await preview()
@@ -545,13 +560,13 @@ describe('the narrow column of the Voorbeschouwing', () => {
     expect(html).toContain('Nieuws over Testdorp FC')
   })
 
-  it('has no cell for Onderling and Nieuws without them', async () => {
+  it('has no card Onderling and no cell for Nieuws without the club', async () => {
     vi.mocked(getClubPage).mockResolvedValue(undefined)
 
     const html = await preview()
 
-    expect(html).not.toContain('headToHead')
+    expect(html).not.toContain('id="onderling"')
     expect(html).not.toContain('news')
-    expectInOrder(html, [`aria-label="${sideName}"`, 'aria-label="De bron"'])
+    expectInOrder(html, ['aria-label="Gegevens, stand, vorm en Foarsizzing"', 'aria-label="De bron"'])
   })
 })

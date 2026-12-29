@@ -8,3 +8,4 @@
   Een eerste bekende zege heeft ook dan geen extra regel.
 - **Waarom:** van dat seizoen hebben we 4 van de 38 competitiewedstrijden, dus de telling kan te laag zijn.
 - **Alternatieven:** geen zinnen voor die clubs, of niets over het gat zeggen.
+- **Later:** zie _De Voorbeschouwing toont de kleine kaart Onderling, met alle duels_ (29 december 2026): op de Voorbeschouwing vallen voor die clubs ook "nog geen zege" en "niet eerder" weg.

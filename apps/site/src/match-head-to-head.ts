@@ -19,7 +19,8 @@ import {
 
 // The card "Onderling" on the page of a played match (#2908): which of our matches against the
 // club it counts, and what it says about this result. `headToHeadOfMatch` takes plain data, so
-// a test needs no database. The card of the Voorbeschouwing can count with the same functions.
+// a test needs no database. The card of the Voorbeschouwing builds on the same counting
+// (`preview-head-to-head.ts`).
 
 /** What the card says. A part that is left out has no line. */
 export type HeadToHeadContent = {
@@ -44,7 +45,7 @@ const margin = (match: Counted) => match.goalsFor - match.goalsAgainst
 const onPenalties = ({ penaltiesFor }: CountableMatch) => penaltiesFor !== null && penaltiesFor !== undefined
 
 /** How many of the matches, from the newest on, pass the test. */
-const streakOf = (matches: readonly Counted[], test: (match: Counted) => boolean) => {
+export const streakOf = (matches: readonly Counted[], test: (match: Counted) => boolean) => {
   const end = matches.findIndex((match) => !test(match))
 
   return end === -1 ? matches.length : end

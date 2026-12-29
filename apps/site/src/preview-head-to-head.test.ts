@@ -2,11 +2,11 @@ import type { PublicClubMatch } from '@fansite/db/queries'
 
 import { describe, expect, it } from 'vitest'
 
-import { headToHeadOf } from './preview-head-to-head'
+import { headToHeadOfPreview } from './preview-head-to-head'
 
 let id = 0
 
-/** A played match in the Eredivisie, away unless `more` says otherwise. */
+/** A played away match in the Eredivisie, unless `more` says otherwise. */
 function match(ours: null | number, theirs: null | number, more: Partial<PublicClubMatch> = {}): PublicClubMatch {
   id += 1
 
@@ -24,99 +24,128 @@ function match(ours: null | number, theirs: null | number, more: Partial<PublicC
     home: false,
     id,
     kickoffAt: null,
-    matchDate: '2026-10-24',
+    matchDate: '2025-02-01',
     neutral: false,
     note: null,
     opponent: 'Testclub',
     penaltiesAgainst: null,
     penaltiesFor: null,
     round: `Speelronde ${id}`,
-    season: '2026/27',
+    season: '2024/25',
     stadium: null,
     status: 'played',
     ...more,
   }
 }
 
-/** The newest first, as `listClubMatches` gives them. */
-const matches: PublicClubMatch[] = [
-  match(null, null, { matchDate: '2026-11-21', status: 'scheduled' }),
-  match(1, 0, { home: true, matchDate: '2026-04-12', season: '2025/26' }),
-  match(0, 1, { matchDate: '2026-02-01', season: '2025/26' }),
-  match(5, 1, { matchDate: '2025-04-20', season: '2024/25' }),
-  match(3, 0, { competition: 'KNVB Beker', matchDate: '2024-12-18', season: '2024/25' }),
-  match(2, 2, { matchDate: '2024-09-01', season: '2024/25' }),
-  match(0, 2, { matchDate: '2023-10-01', season: '2023/24', status: 'cancelled' }),
-  match(4, 0, { home: true, matchDate: '2023-03-05', season: '2022/23' }),
-  match(1, 0, { matchDate: '2022-03-06', season: '2021/22' }),
-  match(4, 0, { matchDate: '2021-02-07', season: '2020/21' }),
-  match(3, 2, { matchDate: '2020-02-09', season: '2019/20' }),
-]
+const win = (more?: Partial<PublicClubMatch>) => match(2, 0, more)
+const draw = (more?: Partial<PublicClubMatch>) => match(1, 1, more)
+const loss = (more?: Partial<PublicClubMatch>) => match(0, 1, more)
 
-describe('headToHeadOf', () => {
-  it('counts only the played matches away for an away match, in every competition', () => {
-    const result = headToHeadOf(matches, false)
+const away = { home: false, neutral: false }
+const home = { home: true, neutral: false }
 
-    expect(result?.tally).toEqual({ drawn: 1, goalsAgainst: 6, goalsFor: 18, lost: 1, played: 7, won: 5 })
-    expect(result?.since).toBe('2019/20')
-  })
+const card = (matches: PublicClubMatch[], next = away, incomplete = false) =>
+  headToHeadOfPreview(matches, next, 'Testclub', incomplete)?.content
 
-  it('counts only the played home matches for a home match', () => {
-    const result = headToHeadOf(matches, true)
-
-    expect(result?.tally).toEqual({ drawn: 0, goalsAgainst: 0, goalsFor: 5, lost: 0, played: 2, won: 2 })
-    expect(result?.since).toBe('2022/23')
-  })
-
-  it('does not count a match that is not played, called off or without a score', () => {
-    const result = headToHeadOf(
-      [
-        match(null, null, { status: 'scheduled' }),
-        match(null, null, { status: 'postponed' }),
-        match(null, null, { status: 'played' }),
-        match(1, 0),
-      ],
-      false,
-    )
-
-    expect(result?.tally.played).toBe(1)
-  })
-
-  it('lists the newest five, newest first', () => {
-    expect(headToHeadOf(matches, false)?.last.map((meeting) => meeting.matchDate)).toEqual([
-      '2026-02-01',
-      '2025-04-20',
-      '2024-12-18',
-      '2024-09-01',
-      '2022-03-06',
+describe('headToHeadOfPreview', () => {
+  it('counts every played match so far, at home, away and on neutral ground', () => {
+    const content = card([
+      match(null, null, { status: 'scheduled' }),
+      win({ home: true }),
+      draw(),
+      loss({ competition: 'KNVB Beker', neutral: true }),
+      match(3, 0, { status: 'cancelled' }),
     ])
-    expect(headToHeadOf(matches, true)?.last).toHaveLength(2)
+
+    expect(content?.tally).toEqual({ drawn: 1, lost: 1, won: 1 })
+    expect(content?.sentence).toBe('Tot nu toe 1 zege op Testclub in 3 duels.')
   })
 
-  it('has the last win and the biggest win: most goals ahead, then most goals of ours, then the newest', () => {
-    const result = headToHeadOf(matches, false)
+  it('counts a match decided on penalties as a win or a loss', () => {
+    const content = card([
+      match(1, 1, { penaltiesAgainst: 3, penaltiesFor: 4 }),
+      match(0, 0, { penaltiesAgainst: 5, penaltiesFor: 4 }),
+    ])
 
-    expect(result?.lastWin?.matchDate).toBe('2025-04-20')
-    // 5–1 and 4–0 are 4 ahead; the one with the most goals of ours wins.
-    expect(result?.biggestWin?.matchDate).toBe('2025-04-20')
-
-    const level = headToHeadOf(
-      [match(4, 0, { matchDate: '2025-01-01' }), match(4, 0, { matchDate: '2024-01-01' })],
-      false,
-    )
-
-    expect(level?.biggestWin?.matchDate).toBe('2025-01-01')
+    expect(content?.tally).toEqual({ drawn: 0, lost: 1, won: 1 })
   })
 
-  it('has no win to show when there is none', () => {
-    const result = headToHeadOf([match(0, 1), match(2, 2)], false)
-
-    expect(result?.lastWin).toBeUndefined()
-    expect(result?.biggestWin).toBeUndefined()
+  it.each([
+    [[win(), win(), loss()], 'Tot nu toe 2 zeges op Testclub in 3 duels.'],
+    [[win()], 'Tot nu toe 1 zege op Testclub in 1 duel.'],
+    [[draw(), loss()], 'Tot nu toe nog geen zege op Testclub in 2 duels.'],
+  ])('says how it went until now, and nothing about what a win would mean', (matches, sentence) => {
+    expect(card(matches)?.sentence).toBe(sentence)
   })
 
-  it('gives nothing for a club that we have not played on that side', () => {
-    expect(headToHeadOf([match(1, 0, { home: true })], false)).toBeUndefined()
-    expect(headToHeadOf([], false)).toBeUndefined()
+  it.each([
+    ['three wins in a row', [win(), win(), win(), loss()], '3 zeges op rij.'],
+    ['two wins in a row', [win(), win(), loss()], undefined],
+    ['wins before unbeaten', [win(), win(), win(), draw(), draw()], '3 zeges op rij.'],
+    ['five unbeaten', [draw(), win(), draw(), draw(), win(), loss()], 'Al 5 duels ongeslagen.'],
+    ['four unbeaten', [draw(), draw(), draw(), win(), loss()], undefined],
+    ['five without a win', [loss(), draw(), loss(), loss(), loss(), win()], 'Al 5 duels wonnen we niet van Testclub.'],
+    ['four without a win', [loss(), loss(), loss(), loss(), win()], undefined],
+    ['unbeaten before without a win', [draw(), draw(), draw(), draw(), draw()], 'Al 5 duels ongeslagen.'],
+  ])('has the extra line of a run that is still going: %s', (_, matches, extra) => {
+    expect(card(matches)?.extra).toBe(extra)
+  })
+
+  it.each([
+    [away, [win(), loss(), win({ home: true })], 'Uit: 1 zege in 2 duels.'],
+    [home, [win({ home: true }), win({ home: true }), loss()], 'Thuis: 2 zeges in 2 duels.'],
+    [home, [loss({ home: true }), win()], 'Thuis: nog geen zege in 1 duel.'],
+    [home, [win()], ''],
+    [{ home: true, neutral: true }, [win({ home: true })], ''],
+    [away, [win({ neutral: true })], ''],
+  ])('adds the record on the side of the match to come (%o)', (next, matches, side) => {
+    expect(card(matches, next)?.meta).toBe(['Alle wedstrijden sinds 1990/91.', side].filter(Boolean).join(' '))
+  })
+
+  it('says that we never played the club, with no bar and nothing else', () => {
+    expect(headToHeadOfPreview([match(null, null, { status: 'scheduled' })], away, 'Testclub', false)).toEqual({
+      content: { sentence: 'Sinds 1990 speelden we niet eerder tegen Testclub.' },
+      counted: [],
+    })
+  })
+
+  it('has the bar and the counts only, when an earlier result is unknown', () => {
+    const content = card([win(), match(null, null, { status: 'result_unknown' })])
+
+    expect(content).toEqual({ note: undefined, tally: { drawn: 0, lost: 0, won: 1 } })
+  })
+
+  it('says nothing about a first time without a result that we know', () => {
+    expect(card([match(null, null, { status: 'result_unknown' })])).toEqual({ sentence: undefined })
+  })
+
+  describe('with matches of 1991/92 missing', () => {
+    const note = 'Van 1991/92 missen we wedstrijden.'
+
+    it('keeps the lines about what did happen', () => {
+      const content = card([win(), win(), win()], away, true)
+
+      expect(content).toMatchObject({
+        extra: '3 zeges op rij.',
+        meta: 'Alle wedstrijden sinds 1990/91. Uit: 3 zeges in 3 duels.',
+        note,
+        sentence: 'Tot nu toe 3 zeges op Testclub in 3 duels.',
+      })
+    })
+
+    it('leaves out every "nog geen zege"', () => {
+      const content = card([draw(), loss()], away, true)
+
+      expect(content).toEqual({
+        meta: 'Alle wedstrijden sinds 1990/91.',
+        note,
+        tally: { drawn: 1, lost: 1, won: 0 },
+      })
+    })
+
+    it('has no card for a club without a known match', () => {
+      expect(card([], away, true)).toBeUndefined()
+    })
   })
 })

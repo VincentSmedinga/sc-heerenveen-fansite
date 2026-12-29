@@ -6,7 +6,6 @@ import {
   CardLink,
   DataTable,
   type DataTableRow,
-  DescriptionList,
   dotted,
   Heading,
   List,
@@ -17,7 +16,6 @@ import {
   PlayerList,
   type PlayerListItem,
   PlayerName,
-  SplitBar,
   tableColumns,
   tableLegend,
   Text,
@@ -26,23 +24,16 @@ import { formatNumber } from '@fansite/design-system/number'
 
 import type { ClubHeadline } from './opponents'
 
-import { formatTableDay } from './match-format'
-import { type MatchPage, matchPageKey } from './match-pages'
-import { letterOf } from './match-result'
-import { matchSearchPath } from './match-search'
 import { markOf } from './MatchViews'
 import { dateTimeOf, formatNewsTime } from './news'
-import { clubScorersAddress, opponentsPath } from './opponents'
-import { type HeadToHead } from './preview-head-to-head'
+import { clubScorersAddress } from './opponents'
 import { type PreviewScorer, type PreviewScorers } from './preview-scorers'
 import { type ClubForm, standingRoundOf, standingSentenceOf, type StandingSliceItem } from './preview-standing'
-import { ShortMatchLines } from './ShortMatchLines'
 import { amountOf, restSentence } from './top-places'
-import { meetingScoreOf } from './upcoming-match'
 
 // The parts of the page of the Voorbeschouwing, a scheduled match: the header and the cards
-// Stand, Vorm, Oude bekenden, Onderling, Onze schutters and Nieuws. They take plain data, so
-// the page and its tests share them.
+// Stand, Vorm, Oude bekenden, Onze schutters and Nieuws. They take plain data, so the page and
+// its tests share them. The card Onderling is that of every page of a match.
 
 /** The id of the card Nieuws. */
 const newsId = 'nieuws'
@@ -56,17 +47,11 @@ const formId = 'vorm'
 /** The name of our own club in the table. */
 const ourClub = 'sc Heerenveen'
 
-/** The id of the card Onderling. */
-const headToHeadId = 'onderling'
-
 /** The id of the card Oude bekenden. */
 const acquaintancesId = 'oude-bekenden'
 
 /** The id of the card Onze schutters. */
 const scorersId = 'onze-schutters'
-
-/** The words for how many matches the row "De laatste ... daar" shows, from one to five. */
-const countWords = ['', '', 'twee', 'drie', 'vier', 'vijf']
 
 /** A goal difference with its sign, as a table shows it: `+8`, `−3` and `0`. */
 const signed = (difference: number) =>
@@ -176,107 +161,6 @@ export function PreviewHeader({
 }
 
 /**
- * The card "Onderling in <plaats>": how the matches against the club went on the side where the
- * match to come is played, the last five of them as a row of marks, oldest first, and as
- * `ShortMatch` shows them, newest first, the last win and the
- * biggest win, and the links to the matches and to the club. `place` is the place of the
- * ground of the opponent (the stadium of the match), and without it the card says "bij <club>".
- * A club we have not played on that side gives no card.
- */
-export function PreviewHeadToHeadCard({
-  headToHead,
-  home,
-  name,
-  pages,
-  place,
-  slug,
-}: {
-  headToHead: HeadToHead | undefined
-  home: boolean
-  name: string
-  /** The pages of the matches that have one (see `getMatchPages`): the lines link to them. */
-  pages?: ReadonlyMap<string, MatchPage> | undefined
-  place: string | undefined
-  slug: string
-}): null | ReactNode {
-  if (headToHead === undefined) {
-    return null
-  }
-
-  const { biggestWin, last, lastWin, since, tally } = headToHead
-  const where = home ? 'in Heerenveen' : place === undefined ? `bij ${name}` : `in ${place}`
-  const score = (meeting: NonNullable<typeof lastWin>) => {
-    const [first, second] = meetingScoreOf(meeting, meeting.home)
-
-    return `${formatTableDay(meeting.matchDate)}, ${first}–${second}`
-  }
-  const facts = [
-    ...(lastWin === undefined ? [] : [{ term: 'Laatste zege daar', text: score(lastWin) }]),
-    ...(biggestWin === undefined ? [] : [{ term: 'Grootste zege daar', text: score(biggestWin) }]),
-  ]
-
-  return (
-    <Card aria-labelledby={headToHeadId}>
-      <Heading id={headToHeadId} level={2}>
-        {`Onderling ${where}`}
-      </Heading>
-      <Heading appearance={3} level={3}>
-        {`${tally.played} keer ${home ? `thuis tegen ${name}` : where} sinds ${since}`}
-      </Heading>
-      <SplitBar
-        numbers
-        parts={[
-          { count: tally.won, tone: 'positive' },
-          { count: tally.drawn, tone: 'neutral' },
-          { count: tally.lost, tone: 'negative' },
-        ]}
-      />
-      <Text>
-        {dotted(
-          `${tally.won} gewonnen · ${tally.drawn} gelijk · ${tally.lost} verloren · doelpunten ${tally.goalsFor}–${tally.goalsAgainst}`,
-        )}
-      </Text>
-      {/* Oldest first, like Vorm; the list below is newest first. */}
-      <MarkRow
-        marks={last.toReversed().map((meeting) => markOf[letterOf(meeting)])}
-        title={last.length === 1 ? 'De laatste daar' : `De laatste ${countWords[last.length]} daar`}
-      />
-      {/* The two facts under the list stand apart from it, with the large step of space. */}
-      <List
-        aria-label="De laatste wedstrijden daar, de nieuwste eerst"
-        className={facts.length > 0 ? 'hf-space-end-l' : undefined}
-        lines
-        role="list"
-      >
-        {last.map((meeting) => (
-          <List.Item key={meeting.id}>
-            <ShortMatchLines
-              details={[]}
-              href={pages?.get(matchPageKey(meeting))?.href}
-              match={meeting}
-              withoutReport={pages?.get(matchPageKey(meeting))?.withoutReport === true}
-            />
-          </List.Item>
-        ))}
-      </List>
-      {facts.length > 0 && (
-        <DescriptionList>
-          {facts.map(({ term, text }) => (
-            <DescriptionList.Item key={term} term={term}>
-              <Text>{text}</Text>
-            </DescriptionList.Item>
-          ))}
-        </DescriptionList>
-      )}
-      <CardLink href={`${matchSearchPath}?tegen=${encodeURIComponent(slug)}&waar=${home ? 'thuis' : 'uit'}`}>
-        {tally.played === 1 ? `De wedstrijd ${where}` : `Alle ${tally.played} wedstrijden ${where}`}
-      </CardLink>
-      <CardLink href={`${opponentsPath}/${slug}`}>{`Alles over ${name}`}</CardLink>
-    </Card>
-  )
-}
-
-/**
  * The card "Nieuws over <club>": the newest headlines that name the club, as `NewsItem` shows
  * them everywhere, and the link to the news about it. Without a headline there is no card and
  * no sentence.
@@ -322,8 +206,8 @@ export function PreviewNewsCard({
  * The card "Onze schutters in <plaats>": who of ours scored on the side where the match to come
  * is played. First the scorers who are in the squad now, in a soft box of their own, then the
  * top five who scored most, with a sentence for a group on the edge that is too large. `place`
- * is the place of the ground of the opponent, and without it the card says "bij <club>", as the
- * card Onderling does. Without a goal of ours on that side there is no card.
+ * is the place of the ground of the opponent, and without it the card says "bij <club>".
+ * Without a goal of ours on that side there is no card.
  * The card ends with a link to every scorer against the club, when that page shows more.
  */
 export function PreviewScorersCard({

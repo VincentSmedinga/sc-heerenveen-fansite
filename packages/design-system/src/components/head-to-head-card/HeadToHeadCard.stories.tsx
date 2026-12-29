@@ -17,7 +17,7 @@ const meta = preview.meta({
     extra: { description: 'Hoogstens één extra regel, als iets opvalt.' },
     meta: { description: 'De kleine regel die zegt wat er is geteld.' },
     note: { description: 'Een tweede kleine regel, als er wedstrijden ontbreken.' },
-    sentence: { description: 'De ene vette zin over de uitslag.' },
+    sentence: { description: 'De ene vette zin, over de uitslag of over de duels tot nu toe.' },
     tally: { description: 'Gewonnen, gelijk en verloren. Zonder deze is er geen balk.' },
   },
   component: HeadToHeadCard,
@@ -69,6 +69,26 @@ export const ExtraLine = meta.story({
 export const MissingSeason = meta.story({
   args: { note: 'Van 1991/92 missen we wedstrijden.' },
   name: 'Met de regel over 1991/92',
+})
+
+export const Upcoming = meta.story({
+  args: {
+    extra: 'Al 6 duels ongeslagen.',
+    meta: 'Alle wedstrijden sinds 1990/91. Thuis: 8 zeges in 38 duels.',
+    sentence: 'Tot nu toe 11 zeges op Testclub in 81 duels.',
+    tally: { drawn: 13, lost: 57, won: 11 },
+  },
+  name: 'Komende wedstrijd',
+})
+
+export const NeverPlayed = meta.story({
+  args: {
+    clubHref: undefined,
+    meta: undefined,
+    sentence: 'Sinds 1990 speelden we niet eerder tegen Testclub.',
+    tally: undefined,
+  },
+  name: 'Nooit eerder gespeeld',
 })
 
 export const WithoutResult = meta.story({
