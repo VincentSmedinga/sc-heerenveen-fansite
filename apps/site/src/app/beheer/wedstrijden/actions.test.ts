@@ -25,6 +25,7 @@ import { createAccount } from '#src/beheer/accounts'
 import { emptyAddValues } from '#src/beheer/match-add-fields'
 import { type MatchFormState } from '#src/beheer/match-fields'
 import { emptyFields, emptyGoal } from '#src/beheer/match-fields'
+import { hideRecap, showRecap } from '#src/beheer/match-recaps'
 import { saveReport } from '#src/beheer/match-reports'
 import { report as reportOf, squadOf } from '#src/beheer/report-fixtures'
 import { checkReportForm } from '#src/beheer/report-form'
@@ -1114,8 +1115,56 @@ describe('submitHideRecap and submitShowRecap (issue 2873)', () => {
     redirect: `/beheer/wedstrijden/${matchId}?gedaan=${done}#geschreven-verslag-melding`,
   })
 
+  const log = async () => await database.db.select().from(auditLog).orderBy(auditLog.id)
+
   beforeEach(async () => {
     await database.db.insert(matchRecaps).values({ matchId, summary: 'Een verzonnen samenvatting.' })
+  })
+
+  it('writes who hid or showed the report of which match, and when, and nothing of the text', async () => {
+    const before = Date.now() - 1000
+
+    await hide(matchId)
+    await show(matchId)
+
+    const rows = await log()
+
+    expect(rows).toMatchObject([
+      { action: 'recap.hide', detail: null, itemId: matchId, reason: null, userId },
+      { action: 'recap.show', detail: null, itemId: matchId, reason: null, userId },
+    ])
+
+    for (const row of rows) {
+      expect(row.createdAt.getTime()).toBeGreaterThanOrEqual(before)
+      expect(row.createdAt.getTime()).toBeLessThanOrEqual(Date.now() + 1000)
+    }
+  })
+
+  it('writes nothing when nothing changes', async () => {
+    await show(matchId)
+    expect(await log()).toEqual([])
+
+    await hide(matchId)
+    await hide(matchId)
+    expect(await log()).toHaveLength(1)
+
+    await database.db.delete(matchRecaps)
+    await hide(matchId)
+    await show(matchId)
+    expect(await log()).toHaveLength(1)
+  })
+
+  it('changes nothing when the line cannot be written', async () => {
+    // An account that does not exist: the log refuses the line.
+    await expect(hideRecap(database.db, 999_999, matchId)).rejects.toThrow()
+    expect(await hiddenAt()).toBeNull()
+
+    const moment = new Date('2026-12-01T12:00:00Z')
+    await database.db.update(matchRecaps).set({ hiddenAt: moment })
+
+    await expect(showRecap(database.db, 999_999, matchId)).rejects.toThrow()
+    expect(await hiddenAt()).toEqual(moment)
+    expect(await log()).toEqual([])
   })
 
   it('hides the written report and shows it again, with a notice each time', async () => {
@@ -1161,6 +1210,7 @@ describe('submitHideRecap and submitShowRecap (issue 2873)', () => {
 
     await expect(show(matchId)).rejects.toThrow('not found')
     expect(await hiddenAt()).toEqual(moment)
+    expect(await log()).toEqual([])
   })
 
   it('sends a visitor without a session to the login page and changes nothing', async () => {
@@ -1168,5 +1218,6 @@ describe('submitHideRecap and submitShowRecap (issue 2873)', () => {
 
     expect(await hide(matchId)).toEqual({ redirect: '/beheer/inloggen' })
     expect(await hiddenAt()).toBeNull()
+    expect(await log()).toEqual([])
   })
 })

@@ -7,3 +7,5 @@
   Een nieuwe actie in het logboek vraagt een migratie, omdat `audit_log.action` een vaste lijst is.
 - **Nadeel:** niemand kan later zien wie een verslag verborg; `match_recaps.hidden_at` bewaart alleen het moment.
 - **Alternatieven:** `recap.hide` en `recap.show` in het logboek, met een migratie; een reden kiezen zoals bij een bericht.
+
+**Later:** verbergen en tonen komen wel in het logboek, als `recap.hide` en `recap.show` (#2881); zie _Verbergen en tonen van een geschreven verslag komen in het logboek_.

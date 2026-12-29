@@ -728,6 +728,8 @@ export const auditActions = [
   'story.remove',
   'referee.edit',
   'referee.merge',
+  'recap.hide',
+  'recap.show',
 ] as const
 
 export type AuditAction = (typeof auditActions)[number]
@@ -790,7 +792,10 @@ export const auditDetailMaxLength = 1000
  * `quote.remove` for each of its quotes too), and `forum-thread.set` an
  * editor setting, changing or emptying the link to the thread of a match, all with the match in
  * `item_id`. `detail` has the text, the screen name and the address of a quote, and for the
- * thread the address before and after, so a quote that is gone can be found.
+ * thread the address before and after, so a quote that is gone can be found. `recap.hide` and
+ * `recap.show` are an editor taking the written report of a match off the site or putting it
+ * there again (issue 2881), with the match in `item_id`, no reason and no `detail`: nothing of
+ * the text goes in the log.
  */
 export const auditLog = mysqlTable(
   'audit_log',

@@ -1,6 +1,6 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { matches, matchRecaps, matchReports } from '@fansite/db/schema'
+import { auditLog, matches, matchRecaps, matchReports } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { asc, eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -127,13 +127,14 @@ describe('the step recaps', () => {
     expect(await stored()).toMatchObject([{ firstHalf: 'Verbeterd.', hiddenAt }])
   })
 
-  it('removes a recap that the files no longer have', async () => {
+  it('removes a recap that the files no longer have, and writes no line in the log of the admin', async () => {
     await run([first, second])
 
     const result = await run([second])
 
     expect(result).toMatchObject({ changed: 1, unchanged: 1 })
     expect(await stored()).toMatchObject([{ summary: second.summary }])
+    expect(await database.db.select().from(auditLog)).toEqual([])
   })
 
   it('reports a recap without a match and goes on', async () => {
