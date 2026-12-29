@@ -10,7 +10,7 @@ import { readMatchQuotes } from '#src/match-quotes-read'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import { readNewMatchRatings } from '#src/MatchRatingsCard'
 import { readPredictionCrowd } from '#src/PredictionCrowdCard'
-import { getPublicReport } from '#src/report-data'
+import { getPublicReport, getResultGoals, getUnreportedMatch } from '#src/report-data'
 import { readStories } from '#src/stories-read'
 import { matchData } from '#src/test-matches'
 import { reportedMatch } from '#src/test-reports'
@@ -44,6 +44,8 @@ vi.mock('#src/matches', async (importOriginal) => ({
 vi.mock('#src/report-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPublicReport: vi.fn(),
+  getResultGoals: vi.fn(),
+  getUnreportedMatch: vi.fn(),
 }))
 
 const params = () => Promise.resolve({ seizoen: '2026-27', wedstrijd: '2026-10-24-testdorp-fc' })
@@ -96,5 +98,38 @@ describe('the bar "Op deze pagina:" of a match with all its cards', () => {
     ]) {
       expect(html).toContain(`href="#${id}"`)
     }
+  })
+
+  it('has the stories before the round on a played match without a report', async () => {
+    const { match } = reportedMatch()
+
+    vi.mocked(getPublicReport).mockResolvedValue(undefined)
+    vi.mocked(getResultGoals).mockResolvedValue([])
+    vi.mocked(getUnreportedMatch).mockResolvedValue({
+      clubSlug: 'testdorp-fc',
+      match: { ...match, competition: 'Eredivisie', round: 'Speelronde 16', status: 'played' },
+    })
+    vi.mocked(getLeagueResults).mockResolvedValue([
+      {
+        awayClub: 'Proefland',
+        awayGoals: 1,
+        homeClub: 'Voorbeeld United',
+        homeGoals: 2,
+        playedOn: match.matchDate,
+        round: 16,
+      },
+    ])
+
+    const page = renderToStaticMarkup(await MatchPage({ params: params() }))
+
+    expectShortcuts(await Shortcuts({ params: params() }), page)
+
+    // The narrow column comes first in the source, then the cards of the fans.
+    const places = ['gegevens', 'tribune', 'speelronde', 'uitblinker-supporters'].map((id) =>
+      page.indexOf(`id="${id}"`),
+    )
+
+    expect(places).not.toContain(-1)
+    expect(places).toEqual(places.toSorted((a, b) => a - b))
   })
 })
