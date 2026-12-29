@@ -449,7 +449,7 @@ for (const [name, javaScriptEnabled] of [
       await page.goto(address)
       await expect(page.getByRole('heading', { level: 1 })).toContainText('Wedstrijdgegevens: ')
       await expect(page.getByRole('link', { name: 'Terug naar de wedstrijd' })).toBeVisible()
-      await expect(page.getByRole('heading', { level: 2, name: 'Gegevens' })).toBeVisible()
+      await expect(page.getByRole('heading', { exact: true, level: 2, name: 'Gegevens' })).toBeVisible()
       await expect(page.locator('summary', { hasText: 'Wedstrijdgegevens weghalen' })).toHaveCount(0)
 
       // The source says in one sentence what belongs in it.
@@ -646,7 +646,7 @@ for (const [name, javaScriptEnabled] of [
       await expect(page.getByRole('heading', { level: 3, name: 'Niet gelezen' })).toBeVisible()
       await expect(page.getByText('Regel 4:', { exact: false })).toBeVisible()
       await expect(page.getByText('Er is nog niets bewaard.', { exact: false })).toBeVisible()
-      await expect(page.getByRole('heading', { level: 2, name: 'Gegevens' })).toBeVisible()
+      await expect(page.getByRole('heading', { exact: true, level: 2, name: 'Gegevens' })).toBeVisible()
 
       if (javaScriptEnabled) {
         // The result has the focus, and the page with the form passes the checks.
@@ -663,7 +663,7 @@ for (const [name, javaScriptEnabled] of [
       await page.getByRole('button', { exact: true, name: 'Opslaan' }).first().click()
       await expect(page.locator('#fouten')).toBeVisible()
       await expect(page.getByLabel('Tekst van de wedstrijdgegevens', { exact: true })).toHaveCount(0)
-      await expect(page.getByRole('heading', { level: 2, name: 'Gegevens' })).toBeVisible()
+      await expect(page.getByRole('heading', { exact: true, level: 2, name: 'Gegevens' })).toBeVisible()
 
       // Nothing was stored: the report screen still has no report.
       await page.goto(address)
