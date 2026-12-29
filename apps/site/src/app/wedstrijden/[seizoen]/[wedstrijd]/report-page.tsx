@@ -16,12 +16,12 @@ import { listedCredit } from '#src/listed-result-credit'
 import { LiveRefresh, LiveState } from '#src/LiveRefresh'
 import { readMatchFigures } from '#src/match-figures-read'
 import { matchMeta } from '#src/match-format'
+import { type MatchHeadToHead, readMatchHeadToHead } from '#src/match-head-to-head'
 import { MatchMetaLine } from '#src/match-meta-line'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { buildMatchPage } from '#src/match-page'
 import { readMatchQuotes } from '#src/match-quotes-read'
 import { readMatchRecap } from '#src/match-recap-read'
-import { sourceOf } from '#src/match-sources'
 import { getMatchData, type MatchData } from '#src/matches'
 import { MatchFiguresCard } from '#src/MatchFiguresCard'
 import { MatchCourseCards, MatchFactsCard, MatchLineupCard, MatchPageHeader } from '#src/MatchPageView'
@@ -40,7 +40,15 @@ import { readStories } from '#src/stories-read'
 import { withBranch } from '#src/title'
 import { TribuneCard } from '#src/TribuneCard'
 
-import { areasOf, factsOf, matchCards, readFanCards, readRoundResults } from './match-page-parts'
+import {
+  areasOf,
+  factsOf,
+  headToHeadCard,
+  headToHeadCredit,
+  matchCards,
+  readFanCards,
+  readRoundResults,
+} from './match-page-parts'
 import { previewMetadata, readPreviewPage } from './preview-page'
 import { unknownResultMetadata, UnknownResultPage } from './unknown-result-page'
 
@@ -217,9 +225,12 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
       <MatchFiguresCard home={reported.match.home} opponent={reported.match.opponent} rows={figures.rows} />
     )
   const liveState = <LiveState {...liveStateOf(reported, phase)} />
+  // The card Onderling (#2908): our matches against the club up to this one, once it is played.
+  const headToHead = await readMatchHeadToHead(reported.match, reported.clubSlug)
   const { fans, side } = matchCards({
     facts: page.facts.length === 0 ? null : <MatchFactsCard facts={page.facts} />,
     figures: figuresCard,
+    headToHead: headToHeadCard(reported.match.opponent, headToHead),
     quotes: quotes === undefined ? null : <MatchQuotesCard data={quotes} />,
     round:
       round === undefined
@@ -309,6 +320,7 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
           <ReportCredit
             data={data}
             figuresFromStatsApi={figures?.source === statsApiReportSource}
+            headToHead={headToHead}
             reported={reported}
           />
         </Page.Cell>
@@ -370,16 +382,18 @@ function liveStopAt({ kickoffAt, matchDate }: ReportedMatch['match']) {
 /**
  * The credit under the page: the source of the report when it is not ours, and Wikipedia. The
  * pages of the season include the one of the table, which the results of the card Speelronde
- * come from.
+ * come from, and the card Onderling adds those of the other seasons it counts.
  */
 function ReportCredit({
   data,
   figuresFromStatsApi,
+  headToHead,
   reported,
 }: {
   data: MatchData
   /** Whether the card Cijfers shows figures of TheStatsAPI, which the fold then names. */
   figuresFromStatsApi: boolean
+  headToHead: MatchHeadToHead | undefined
   reported: ReportedMatch
 }) {
   const { savedAt, savedBy, source } = reported.stored.report
@@ -400,6 +414,7 @@ function ReportCredit({
   const creditedBelow = [null, oldSiteReportSource, statsApiReportSource, wikipediaReportSource]
 
   const listed = listedCredit(reported.match, reported.stored.goals)
+  const counted = headToHeadCredit(reported.match, data.season, headToHead)
 
   return (
     <>
@@ -412,11 +427,11 @@ function ReportCredit({
         // The line-ups and the figures of TheStatsAPI are not under the licence of Wikipedia
         // (#2174, #2345), and the fold names it as the credit of the other pages do (#2177).
         {...statsApiMatchCreditProps({ figures: figuresFromStatsApi, report: source === statsApiReportSource })}
-        edited={data.edited}
+        edited={data.edited || counted.edited}
         {...listed}
-        pages={pages}
+        pages={[...pages, ...counted.pages]}
         season={data.season}
-        source={sourceOf([reported.match])}
+        source={counted.source}
       />
     </>
   )

@@ -6,11 +6,14 @@ import type { Match } from '@fansite/db/schema'
 import type { ComponentProps, ReactNode } from 'react'
 
 import { seasonOf } from '@fansite/db/season'
-import { CardColumns, type MatchHeaderFact, Page } from '@fansite/design-system'
+import { CardColumns, HeadToHeadCard, type MatchHeaderFact, Page } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
+
+import type { MatchHeadToHead } from '#src/match-head-to-head'
 
 import { reasonOf } from '#src/errors'
 import { FjouwerCrowdCard, readFjouwerCard } from '#src/FjouwerCrowdCard'
+import { type MatchSource, sourceOf } from '#src/match-sources'
 import { getLeagueResults, type MatchData } from '#src/matches'
 import {
   NewMatchRatingsCard,
@@ -86,6 +89,32 @@ export function factsOf(match: Pick<Match, 'attendance' | 'referee' | 'stadium'>
   return facts
 }
 
+/** The card Onderling of a match, or nothing without one (see `readMatchHeadToHead`). */
+export function headToHeadCard(opponent: string, headToHead: MatchHeadToHead | undefined) {
+  return headToHead === undefined ? null : (
+    <HeadToHeadCard club={opponent} clubHref={headToHead.href} headingId="onderling" {...headToHead.content} />
+  )
+}
+
+/**
+ * What the card Onderling adds to the credit of the page of a match of `season`: the pages of
+ * Wikipedia of the other seasons it counts, whether the matches it counts come from the archive
+ * of the old fansite, and whether the editors entered one of them.
+ */
+export function headToHeadCredit(
+  match: Pick<Match, 'dataSource'>,
+  season: string,
+  headToHead: MatchHeadToHead | undefined,
+): { edited: boolean; pages: MatchHeadToHead['pages']; source: MatchSource } {
+  const counted = headToHead?.counted ?? []
+
+  return {
+    edited: counted.some((meeting) => meeting.dataSource === 'redactie'),
+    pages: (headToHead?.pages ?? []).filter((page) => page.season !== season),
+    source: sourceOf([match, ...counted]),
+  }
+}
+
 /**
  * The cards of the page beside and above the column of the line-up: those of the fans, and
  * those with the facts, the figures and the round. Each card is there only when it has
@@ -95,6 +124,7 @@ export function factsOf(match: Pick<Match, 'attendance' | 'referee' | 'stadium'>
 export function matchCards({
   facts,
   figures,
+  headToHead,
   quotes,
   round,
   stories,
@@ -103,6 +133,8 @@ export function matchCards({
 }: {
   facts: ReactNode
   figures?: ReactNode
+  /** The card Onderling, for a match that was played. */
+  headToHead?: ReactNode
   quotes?: ReactNode
   round?: undefined | { node: ReactNode; round: number | string }
   /** Whether Fan ’e tribune has stories to show. */
@@ -114,7 +146,8 @@ export function matchCards({
   const quotesCard = pageCard('citaten', 'Van het forum', quotes)
   const tribuneWithFans = stories || supporters.length > 0 || quotesCard !== undefined
   const fans = pageCards(...supporters, tribuneWithFans && tribuneCard, quotesCard)
-  const empty = pageCards(!tribuneWithFans && tribuneCard)
+  // An empty Fan ’e tribune and Onderling stand above the row of the other cards.
+  const above = pageCards(!tribuneWithFans && tribuneCard, pageCard('onderling', 'Onderling', headToHead))
   const data = pageCards(
     pageCard('gegevens', 'Gegevens', facts),
     pageCard('cijfers', 'Cijfers', figures),
@@ -139,13 +172,13 @@ export function matchCards({
             ),
           },
     side:
-      empty.length + data.length === 0
+      above.length + data.length === 0
         ? null
         : {
-            cards: linksOf([...empty, ...data]),
+            cards: linksOf([...above, ...data]),
             node: (
               <>
-                {cardNodes(empty)}
+                {cardNodes(above)}
                 <CardRow cards={data} />
               </>
             ),

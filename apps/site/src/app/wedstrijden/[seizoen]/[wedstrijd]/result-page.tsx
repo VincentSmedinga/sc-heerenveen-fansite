@@ -18,10 +18,10 @@ import type { PageContent } from '#src/page-cards'
 import { reasonOf } from '#src/errors'
 import { listedCredit } from '#src/listed-result-credit'
 import { matchMeta } from '#src/match-format'
+import { type MatchHeadToHead, readMatchHeadToHead } from '#src/match-head-to-head'
 import { MatchMetaLine } from '#src/match-meta-line'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { readMatchRecap } from '#src/match-recap-read'
-import { sourceOf } from '#src/match-sources'
 import { getMatchData, type MatchData } from '#src/matches'
 import { MatchFactsCard, MatchPageHeader } from '#src/MatchPageView'
 import { MatchRecapCard } from '#src/MatchRecapCard'
@@ -36,7 +36,15 @@ import { ServerError } from '#src/ServerError'
 import { readStories } from '#src/stories-read'
 import { TribuneCard } from '#src/TribuneCard'
 
-import { areasOf, factsOf, matchCards, readFanCards, readRoundResults } from './match-page-parts'
+import {
+  areasOf,
+  factsOf,
+  headToHeadCard,
+  headToHeadCredit,
+  matchCards,
+  readFanCards,
+  readRoundResults,
+} from './match-page-parts'
 
 const longDay = new Intl.DateTimeFormat('nl-NL', { dateStyle: 'long', timeZone: 'UTC' })
 
@@ -55,7 +63,7 @@ export function resultMetadata(season: string, { clubSlug, match }: ScheduledMat
 }
 
 export async function ResultPage({
-  found: { match },
+  found: { clubSlug, match },
   season,
   seizoen,
   slug,
@@ -82,14 +90,16 @@ export async function ResultPage({
   }
 
   const [goals, neighbours, data, recap] = loaded
-  const [round, stories, supporters] = await Promise.all([
+  const [round, stories, supporters, headToHead] = await Promise.all([
     readRoundResults(match, data),
     readStories({ matchId: match.id }),
     readFanCards(match, new Map()),
+    readMatchHeadToHead(match, clubSlug),
   ])
   const facts = factsOf(match)
   const { fans, side } = matchCards({
     facts: facts.length === 0 ? null : <MatchFactsCard facts={facts} />,
+    headToHead: headToHeadCard(match.opponent, headToHead),
     round:
       round === undefined
         ? undefined
@@ -145,7 +155,7 @@ export async function ResultPage({
         <MatchNeighbours next={neighbours.next} previous={neighbours.previous} />
       </Page.Cell>
       <Page.Cell area="source">
-        <ResultCredit data={data} goals={goals} match={match} />
+        <ResultCredit data={data} goals={goals} headToHead={headToHead} match={match} />
       </Page.Cell>
     </Page.Main>
   )
@@ -215,23 +225,38 @@ function headerDataOf(match: ScheduledMatch['match'], goals: ResultGoal[], now: 
 function ResultCredit({
   data,
   goals,
+  headToHead,
   match,
 }: {
   data: MatchData
   goals: ResultGoal[]
+  headToHead: MatchHeadToHead | undefined
   match: ScheduledMatch['match']
 }) {
   const listed = listedCredit(match, goals)
+  const counted = headToHeadCredit(match, data.season, headToHead)
 
   if (listed.extraPages !== undefined) {
-    return <SourceCredit edited={false} pages={[]} season={data.season} {...listed} />
+    return (
+      <SourceCredit
+        edited={counted.edited}
+        pages={counted.pages}
+        season={data.season}
+        {...listed}
+        source={counted.source}
+      />
+    )
   }
 
-  if (data.pages.length === 0 && match.dataSource === 'oude-fansite') {
+  const pages = [...data.pages, ...counted.pages]
+
+  if (pages.length === 0 && match.dataSource === 'oude-fansite') {
     return <Text appearance="meta">Bron: sc Heerenveen Fansite.</Text>
   }
 
-  return <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source={sourceOf([match])} />
+  return (
+    <SourceCredit edited={data.edited || counted.edited} pages={pages} season={data.season} source={counted.source} />
+  )
 }
 
 /** The clubs in the order they are announced, and the score in the same order. */

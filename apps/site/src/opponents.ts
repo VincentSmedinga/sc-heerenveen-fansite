@@ -34,8 +34,9 @@ import {
   countsFor,
 } from './competition'
 import { getDatabase } from './database'
+import { reasonOf } from './errors'
 import { ownListPeriods, stadiumPeriods } from './match-format'
-import { letterOf, resultOf } from './match-result'
+import { letterOf, resultOf, type Scored } from './match-result'
 import { type Attendance, attendanceOf, type FinalPlace, getFinalPlaces, programmeOf } from './matches'
 import { scoreCountsCard } from './matchShortcuts'
 
@@ -60,6 +61,25 @@ export type ClubSummary = {
   neutral: number
   total: Tally
 }
+
+/** What of a match says whether it counts in a record, and when it was played. */
+export type CountableMatch = Pick<
+  PublicClubMatch,
+  | 'competition'
+  | 'dataSource'
+  | 'goalsAgainst'
+  | 'goalsFor'
+  | 'id'
+  | 'kickoffAt'
+  | 'matchDate'
+  | 'penaltiesAgainst'
+  | 'penaltiesFor'
+  | 'season'
+  | 'status'
+>
+
+/** A match that counts in a record, of whatever source it was read. */
+export type Counted<T extends CountableMatch = CountableMatch> = T & { goalsAgainst: number; goalsFor: number }
 
 /** A match that was played and has a score, so one that counts in a record. */
 export type Meeting = PublicClubMatch & { goalsAgainst: number; goalsFor: number }
@@ -90,9 +110,9 @@ const emptyTally = (): Tally => ({ drawn: 0, goalsAgainst: 0, goalsFor: 0, lost:
  * a score counts, and the score is the one after extra time, so a cup tie that a shoot-out
  * decided after a level score is a draw. The order stays as given.
  */
-export function meetingsOf(matches: readonly PublicClubMatch[], choice: CompetitionChoice): Meeting[] {
+export function meetingsOf<T extends CountableMatch>(matches: readonly T[], choice: CompetitionChoice): Counted<T>[] {
   return matches.filter(
-    (match): match is Meeting =>
+    (match): match is Counted<T> =>
       countsFor(match.competition, choice) &&
       match.status === 'played' &&
       match.goalsFor !== null &&
@@ -291,8 +311,24 @@ export const clubScorersAddress = (slug: string) => `${opponentsPath}/${slug}/do
 /** The address of the page with every score against a club (see `hasScoreList`). */
 export const clubScoresAddress = (slug: string) => `${opponentsPath}/${slug}/uitslagen`
 
+/**
+ * Our matches against a club up to and including `current`, in all competitions, the newest
+ * first: those that count (`meetingsOf`), and whether an earlier one was played without a known
+ * result. `current` is added from the page itself, so a result that the cached list of the club
+ * does not have yet counts as well. A later match never counts, so the page of an old match
+ * does not change.
+ */
+export function meetingsUpTo(matches: readonly CountableMatch[], current: CountableMatch) {
+  const earlier = matches.filter((match) => match.id !== current.id && byPlayedOrder(match, current) < 0)
+
+  return {
+    meetings: meetingsOf([current, ...earlier.toSorted((a, b) => byPlayedOrder(b, a))], 'all'),
+    unknown: earlier.some((match) => match.status === 'result_unknown'),
+  }
+}
+
 /** What a list of meetings comes to: how many were won, drawn and lost, and the goals. */
-export function tallyOf(meetings: readonly Meeting[]): Tally {
+export function tallyOf(meetings: readonly Scored[]): Tally {
   const tally = emptyTally()
 
   for (const meeting of meetings) {
@@ -314,6 +350,31 @@ export function tallyOf(meetings: readonly Meeting[]): Tally {
   }
 
   return tally
+}
+
+/** The season of which we have only a few of the league matches (issue 1921). */
+export const incompleteSeason = '1991/92'
+
+/**
+ * Whether our count against a club can be too low: the club was in the Eerste divisie of
+ * `incompleteSeason`, and we don't have both of the league matches against it of that season.
+ * `table` are the rows of the league tables and `keys` the names of the club (`clubKeysOf`).
+ * It follows from the data, so it is over once the season is complete.
+ */
+export function missesMeetings(
+  table: readonly { club: string; competition: StandingsCompetition; season: string }[],
+  keys: ReadonlySet<string>,
+  matches: readonly CountableMatch[],
+) {
+  const inTable = table.some(
+    (row) =>
+      row.season === incompleteSeason && row.competition === 'Eerste divisie' && keys.has(normaliseClubName(row.club)),
+  )
+  const counted = meetingsOf(matches, 'all').filter(
+    (match) => match.season === incompleteSeason && match.competition === 'Eerste divisie',
+  )
+
+  return inTable && counted.length < 2
 }
 
 /**
@@ -522,7 +583,10 @@ const stadiumKey = (name: string) =>
     .trim()
 
 /** The order the matches were played in: the day, then the kick-off, then the import order. */
-const byPlayedOrder = (a: PublicClubMatch, b: PublicClubMatch) =>
+const byPlayedOrder = (
+  a: Pick<PublicClubMatch, 'id' | 'kickoffAt' | 'matchDate'>,
+  b: Pick<PublicClubMatch, 'id' | 'kickoffAt' | 'matchDate'>,
+) =>
   a.matchDate.localeCompare(b.matchDate) || (a.kickoffAt?.getTime() ?? 0) - (b.kickoffAt?.getTime() ?? 0) || a.id - b.id
 
 /**
@@ -832,6 +896,23 @@ export function clubPlacesOf(
 }
 
 const standingsPlaces = cacheFor(period, () => listStandingsPlaces(getDatabase().db))
+
+/** The places of every club in every league table, kept for five minutes. */
+export const getStandingsPlaces = () => standingsPlaces()
+
+/**
+ * The address of the page of the club with that slug, or undefined when it has no page. A read
+ * that fails gives no link either, so the page that asks still comes.
+ */
+export async function clubPageAddress(slug: string): Promise<string | undefined> {
+  try {
+    return (await isClubSlug(slug)) ? `${opponentsPath}/${slug}` : undefined
+  } catch (error) {
+    console.error(`Could not read the clubs for ${opponentsPath}/${slug}: ${reasonOf(error)}`)
+
+    return undefined
+  }
+}
 
 /**
  * Every club we played, with its name, its other spellings and the day of our last win against

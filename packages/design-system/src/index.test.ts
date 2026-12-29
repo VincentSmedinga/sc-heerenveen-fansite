@@ -30,6 +30,7 @@ const components = [
   'ForumQuote',
   'FormChart',
   'FormTimeline',
+  'HeadToHeadCard',
   'Heading',
   'Honeypot',
   'Input',
