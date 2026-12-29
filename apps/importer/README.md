@@ -3448,7 +3448,7 @@ De opdracht kiest die volgorde voor onze elf basisspelers uit de wedstrijdgegeve
 - **Het logboek:** per wedstrijd één regel met de spelers die een plaats kregen zonder wedstrijdgegevens van de redactie.
 
 Het is een schatting: bij de proef zette de methode vier van de vijf spelers precies goed, en een speler die een linie zakte kan ze niet kennen.
-Daarom zegt het formulier in het beheer bij zulke gegevens dat de redacteur de plaatsen moet nakijken, tot hij het opslaat.
+Daarom zegt het formulier in het beheer bij zulke gegevens dat de redacteur de plaatsen moet nakijken, tot hij ze opslaat.
 De opdracht vervangt haar eigen wedstrijdgegevens bij een volgende run, dus draai haar opnieuw als de redactie meer gegevens heeft ingevuld.
 
 ## De statistieken per wedstrijd van TheStatsAPI
