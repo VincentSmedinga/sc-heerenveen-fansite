@@ -102,7 +102,7 @@ test('the pause and the deadline come from the environment, and the log never na
 test('the deploys put everything on the host through retry.sh, with a connect time-out of 30 seconds', () => {
   for (const [name, expected] of [
     // The steps of acceptance and production.
-    ['actions/deploy/action.yml', ['rsync', 'rsync', 'ssh']],
+    ['actions/deploy/action.yml', ['rsync', 'rsync', 'rsync']],
     ['workflows/storybook.yml', ['rsync', 'rsync', 'ssh']],
   ]) {
     const workflow = readFileSync(new URL(`../.github/${name}`, import.meta.url), 'utf8')
@@ -124,12 +124,18 @@ test('the deploys put everything on the host through retry.sh, with a connect ti
   }
 })
 
+test('the swap of the folders goes through retry.sh, with a connect time-out of 30 seconds', () => {
+  const script = readFileSync(new URL('swap-on-host.sh', import.meta.url), 'utf8').replaceAll(/\\\n\s*/gu, '')
+
+  assert.match(script, /^bash "\$\(dirname "\$0"\)\/retry\.sh" ssh .* -o ConnectTimeout=30 /mu)
+})
+
 test('the deploy jobs stop in time, so they outlast their retries and a hung job lets go of the queue', () => {
   // The deploys of the site back up first and then retry three steps, Storybook only the steps
   // that put something on the host.
   for (const [name, job, minutes] of [
-    ['acceptance.yml', 'deploy', 75],
-    ['production.yml', 'deploy', 75],
+    ['acceptance.yml', 'deploy', 90],
+    ['production.yml', 'deploy', 90],
     ['storybook.yml', 'deploy', 60],
   ]) {
     const workflow = readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), 'utf8')

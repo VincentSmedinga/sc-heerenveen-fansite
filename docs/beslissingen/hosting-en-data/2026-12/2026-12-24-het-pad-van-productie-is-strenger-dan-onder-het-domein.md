@@ -7,3 +7,4 @@
 - **Waarom:** de kopie verwijdert alles wat niet in de build zit.
   `private_html` is bij DirectAdmin een link naar `public_html`, en in `public_html` zou de code van de app openbaar zijn.
 - **Alternatieven:** alleen nagaan of het pad met `/domains/sc.heerenveen.org/` begint, zoals in het issue het minimum is.
+- **Later:** zie _Een deploy kopieert naar een aparte map en wisselt die in één opdracht om_: acceptatie volgt nu dezelfde regel voor `DEPLOY_PATH`, onder haar eigen domein.

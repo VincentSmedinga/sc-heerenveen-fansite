@@ -28,10 +28,12 @@ De stappen die hij met productie deelt, staan in [`.github/actions/deploy`](../.
    De dump komt in dezelfde map als de nachtelijke, en de samenvatting van de run noemt het bestand (zie [Back-ups](back-ups.md)).
    Mislukt de dump, ontbreekt `backup.mjs` bij een versie die er al staat of is de host niet te bereiken, dan kopieert hij niets en is de run rood.
    Alleen als er nog geen versie van de site op de host staat, slaat hij de dump over, en de samenvatting zegt dat.
-5. Hij kopieert de map met rsync over SSH, op poort 26, naar de map van de app op de host.
+5. Hij kopieert de map met rsync over SSH, op poort 26, naar een aparte map naast de map van de app: `<map van de app>.new`.
+   De draaiende app verandert dan nog niet.
+   Is de kopie klaar, dan zet hij er het bestand `.release` in, dat zegt dat de map compleet is.
    Daarna kopieert hij de storingspagina `storing.html` naar de documentroot (zie _De storingspagina_).
-6. Hij raakt `tmp/restart.txt` aan, zodat de host de app opnieuw start.
-   De twee kopieën van stap 5 en deze herstart probeert hij zo nodig nog eens (zie _Opnieuw proberen bij een haperende verbinding_).
+6. Hij wisselt op de host in één SSH-opdracht de mappen om en herstart de app (zie _De wissel_).
+   De kopieën van stap 5 en deze wissel probeert hij zo nodig nog eens (zie _Opnieuw proberen bij een haperende verbinding_).
 7. Hij vraagt <https://acc.sc.heerenveen.org/bronnen> op, tot een minuut lang.
    Hij faalt als de pagina niet met 200 antwoordt, geen echte bron toont (de link naar de site van de Leeuwarder Courant, `https://www.lc.nl`) of nog een testbron toont (Testkrant).
    Zo geeft een migratie die op de host mislukt, een rode run.
@@ -43,10 +45,63 @@ De stappen die hij met productie deelt, staan in [`.github/actions/deploy`](../.
    Er gaat geen mail weg.
    Zie _Een rode controle van de mail_.
 
+### De wissel
+
+De wissel staat in `scripts/release-swap.sh`, dat `scripts/swap-on-host.sh` als één opdracht naar de host stuurt.
+Hij doet dit:
+
+1. Hij controleert dat `<map van de app>.new` compleet is.
+   Is dat niet zo, dan verandert er niets en is de run rood.
+2. Hij neemt `stderr.log`, `tmp/` en een `.htaccess` uit de map van de app mee naar de nieuwe map.
+3. Hij verwijdert `<map van de app>.previous`, de versie van de deploy daarvoor.
+4. De map van de app wordt `<map van de app>.previous`, en de nieuwe map krijgt de plek van de app.
+5. Hij raakt `tmp/restart.txt` aan, zodat de host de app opnieuw start.
+
+Op de host staan zo hoogstens drie versies: de huidige, de vorige en tijdens een deploy de nieuwe.
+Houd dus ruimte op de schijf voor drie versies.
+Elke deploy kopieert de hele map opnieuw.
+
+Het adres van de app, de instellingen in DirectAdmin en de cronjobs veranderen niet, want het pad van de app blijft hetzelfde.
+Een verzoek dat precies tijdens de wissel loopt, kan nog een fout geven, omdat het oude proces dan nog niet gestopt is.
+
+De wissel mag twee keer draaien.
+Draait er al een, bijvoorbeeld na een weggevallen verbinding, dan wacht de tweede tot hij klaar is, hoogstens 5 minuten.
+Daarvoor maakt hij de map `<map van de app>.lock`, die hij na afloop weghaalt.
+Een slot van een gestopt script neemt hij pas na 15 minuten over.
+Zegt de run "Another swap is still running", wacht dan 15 minuten of verwijder de map op de host met `rmdir app.lock`.
+Is de nieuwe versie er al, dan herstart hij alleen.
+Brak hij tussen stap 4 en het einde af, dan maakt de volgende poging hem af.
+Lukt het niet om de nieuwe map te verplaatsen, dan zet hij de vorige terug.
+Wil je zien wat hij zou doen, zonder iets te veranderen, draai dan op de host `sh release-swap.sh --dry-run <map van de app> <inhoud van .release in de nieuwe map>`.
+Het script staat niet op de host: kopieer `scripts/release-swap.sh` er eerst heen.
+
+### Teruggaan naar de vorige versie
+
+Antwoordt de site na een deploy niet, of klopt hij niet, dan zet je de vorige map terug.
+Log in met SSH en draai op één regel:
+
+```sh
+cd $HOME/domains/acc.sc.heerenveen.org && test -d app.previous && test ! -e app.new && mv app app.new && mv app.previous app && mkdir -p app/tmp && touch app/tmp/restart.txt
+```
+
+- Vervang `app` door de naam van jouw map, als die anders heet (`DEPLOY_PATH`).
+- De versie die stuk was, staat daarna in `app.new`.
+  De volgende deploy schrijft die map opnieuw.
+- Doet de regel niets, dan is er geen `app.previous`, of staat er nog een `app.new` van een mislukte deploy.
+  Kijk met `ls`, en verwijder `app.new` met `rm -rf app.new`.
+- Staat er door een mislukte wissel geen `app`, dan is `mv app.previous app && touch app/tmp/restart.txt` genoeg.
+- Ga eerst terug en start de deploy pas daarna opnieuw.
+  Een nieuwe deploy maakt van de kapotte versie de vorige.
+- Heeft de nieuwe versie een migratie gedraaid, dan kent de oude code de database misschien niet.
+  Zie _Teruggaan_ in [`productie.md`](productie.md).
+- De volgende merge naar `main` zet de nieuwe code er weer op.
+  Draai de wijziging dus eerst terug.
+
 ### Opnieuw proberen bij een haperende verbinding
 
 De runner van GitHub bereikt de host soms niet.
-Daarom probeert elk van de drie stappen die iets op de host zetten, en de dump daarvoor, het om de 30 seconden opnieuw, tot 15 minuten na de eerste poging: _Back up the database on the host_, _Copy the folder to the host_, _Copy the error page to the document root_ en _Restart the app_.
+Daarom probeert elk van de drie stappen die iets op de host zetten, en de dump daarvoor, het om de 30 seconden opnieuw, tot 15 minuten na de eerste poging: _Back up the database on the host_, _Copy the folder to the host_, _Copy the error page to the document root_ en _Swap the folders and restart the app_.
+Het bestand `.release` en de controle van de mail proberen het tot 5 minuten.
 Een poging om te verbinden stopt na 30 seconden (`ConnectTimeout=30`).
 Ook een andere fout van `rsync` of `ssh` leidt tot een nieuwe poging, want beide opdrachten mogen zonder schade twee keer draaien.
 De dump probeert alleen een mislukte verbinding opnieuw: een dump die de host zelf afkeurt, is meteen rood.
@@ -55,12 +110,13 @@ Valt de verbinding tijdens een dump weg, dan kan er een dump extra in de map kom
 Het log zegt na elke mislukte poging welke het was en hoeveel seconden er nog zijn, bijvoorbeeld "Attempt 1 failed with exit code 255. Trying again in 30 seconds; 870 seconds left", en de run toont dat als waarschuwing.
 Zijn de 15 minuten om, dan is de stap rood en draaien de stappen erna niet.
 Start de run dan met de hand opnieuw met _Re-run failed jobs_.
-Valt een kopie halverwege uit en lukt geen enkele poging, dan staat er een mix van oude en nieuwe bestanden op de host tot een volgende deploy slaagt.
+Valt een kopie halverwege uit en lukt geen enkele poging, dan blijft de map van de app zoals hij was.
+Weigert de host de wissel zelf, dan is de run meteen rood en probeert hij niet opnieuw.
 
 De pogingen staan in `scripts/retry.sh`, dat ook `storybook.yml` gebruikt.
 De controle of de importer kan mailen probeert een mislukte verbinding ook opnieuw, tot 5 minuten.
 Een controle die iets afkeurt, probeert hij niet opnieuw.
-De taak _Deploy to acceptance_ stopt na 75 minuten (`timeout-minutes`): de dump en drie stappen van hoogstens 15 minuten, die controle van hoogstens 5 en ongeveer tien minuten gewoon werk.
+De taak _Deploy to acceptance_ stopt na 90 minuten (`timeout-minutes`): de dump en drie stappen van hoogstens 15 minuten, `.release` en die controle van hoogstens 5 en ongeveer tien minuten gewoon werk.
 De controles van de pagina's na de deploy proberen op hun eigen manier opnieuw.
 De workflows die met de hand gegevens importeren, proberen niet opnieuw.
 
@@ -572,6 +628,7 @@ Een agent heeft daar geen toegang.
    - Modus: Production.
    - Map van de app (_Application root_): een map buiten `public_html`, bijvoorbeeld `domains/acc.sc.heerenveen.org/app`.
      Het pad van deze map is straks `DEPLOY_PATH`.
+     De deploy zet er de mappen `app.new` en `app.previous` naast, en tijdens een wissel ook `app.lock` (zie _De wissel_).
    - Adres van de app (_Application URL_): `acc.sc.heerenveen.org`.
    - Startbestand (_Application startup file_): `apps/site/server.js`.
    - Omgevingsvariabelen: `SITE_ENV` met de waarde `acceptance`, `DATABASE_URL` met de database uit stap 3, als `mysql://gebruiker:wachtwoord@localhost:3306/database`, en de vijf variabelen voor de mail uit stap 11.
@@ -613,6 +670,8 @@ Een agent heeft daar geen toegang.
    | `SSH_USER`        | De gebruikersnaam voor SSH, dezelfde als die van DirectAdmin       |
    | `DEPLOY_PATH`     | Het volledige pad van de map van de app, zonder slash aan het eind |
    | `DOCUMENT_ROOT`   | Het volledige pad van `public_html`, zie _De storingspagina_       |
+
+   De deploy weigert een `DEPLOY_PATH` dat niet onder `/domains/acc.sc.heerenveen.org/` ligt, in `public_html` of `private_html` ligt of op een slash eindigt.
 
 7. **Eerste deploy.**
    Start de workflow met _Actions → Acceptance → Run workflow_, of voeg een wijziging samen met `main`.
@@ -891,7 +950,7 @@ Het bestand staat op zichzelf: het laadt geen ander bestand en gebruikt het lett
 
 Bij elke deploy kopieert de workflow alleen dat ene bestand naar de documentroot.
 Hij verwijdert daar niets en raakt de `.htaccess` nooit aan.
-Hij kopieert vóór de herstart, zodat de pagina er al staat als de nieuwe app niet opstart.
+Hij kopieert vóór de wissel, zodat de pagina er al staat als de nieuwe app niet opstart.
 Ontbreekt het geheim `DOCUMENT_ROOT`, dan slaat hij de stap over met de melding _Error page skipped_, en de run gaat door.
 Eindigt het pad niet op `/domains/acc.sc.heerenveen.org/public_html`, dan stopt de run al bij _Check the secrets_, vóór de eerste kopie naar de host.
 Zo stopt een fout pad de deploy nooit halverwege.
@@ -1217,7 +1276,8 @@ De eerste deploy, op 21 oktober 2026, en de eerste run van de importer, op 23 ok
 - Het pad van Node 24 is `/opt/alt/alt-nodejs24/root/usr/bin/node`: CloudLinux zet elke versie van Node in een eigen map onder `/opt/alt`.
   Dat bleek bij de eerste handmatige run van de importer (zie stap 9).
 - Op de host staat rsync (`/usr/bin/rsync`).
-  Met `--delete` en de uitzonderingen in de workflow bleven `tmp/` en `stderr.log` staan.
+  Toen kopieerde de deploy nog over de draaiende app, en bleven `tmp/` en `stderr.log` met uitzonderingen van rsync staan.
+  Nu neemt de wissel ze mee (zie _De wissel_).
 - De app start opnieuw zodra iemand `tmp/restart.txt` aanraakt.
 - Een map met symbolische links, zoals pnpm ze maakt, werkte niet.
   Node laadt op de host één bestand van Next.js via het pad van de link, en zoekt de pakketten naast Next.js dan op de verkeerde plek.

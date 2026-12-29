@@ -32,8 +32,9 @@ Hij weigert:
 - een tag die niet op `main` staat;
 - een tag met een andere versie dan `package.json`.
 
-Daarna doet hij wat acceptatie doet, met dezelfde stappen uit [`.github/actions/deploy`](../.github/actions/deploy/action.yml): bouwen, de map samenstellen, de rooktest, de importer één keer proberen, de geheimen controleren, kopiëren over SSH, de storingspagina in de documentroot zetten, de app herstarten, de site controleren en controleren of de importer kan mailen.
-De kopie laat `tmp/`, `.htaccess` en `stderr.log` staan.
+Daarna doet hij wat acceptatie doet, met dezelfde stappen uit [`.github/actions/deploy`](../.github/actions/deploy/action.yml): bouwen, de map samenstellen, de rooktest, de importer één keer proberen, de geheimen controleren, kopiëren over SSH naar een aparte map, de storingspagina in de documentroot zetten, de mappen omwisselen en de app herstarten, de site controleren en controleren of de importer kan mailen.
+De wissel neemt `tmp/`, `.htaccess` en `stderr.log` mee, en de vorige versie blijft staan in `app.previous`.
+Zo werkt ook acceptatie, zie _De wissel_ in [`acceptatieomgeving.md`](acceptatieomgeving.md).
 Wat er bij een haperende verbinding gebeurt, staat in _Opnieuw proberen bij een haperende verbinding_ in [`acceptatieomgeving.md`](acceptatieomgeving.md).
 
 Hij gebruikt de GitHub-omgeving `productie` met eigen geheimen.
@@ -44,7 +45,7 @@ Vóór de eerste kopie stopt hij als een pad niet klopt:
 - `DEPLOY_PATH` is een volledig pad onder `/domains/sc.heerenveen.org/`, niet in `public_html` of `private_html`, zonder slash aan het eind.
 - `DOCUMENT_ROOT` is een volledig pad dat eindigt op `/domains/sc.heerenveen.org/public_html`.
 
-Zo kan `rsync --delete` acceptatie en het forum niet raken.
+Zo kunnen `rsync --delete` en de wissel acceptatie en het forum niet raken.
 Er draait hoogstens één deploy van productie tegelijk, en een draaiende deploy wordt niet afgebroken.
 
 Na de deploy controleert hij de site (`apps/site/scripts/check-production.js`):
@@ -330,7 +331,19 @@ Dan kijkt niemand of er een deploy wacht.
 
 ## Teruggaan
 
-Is een nieuwe versie stuk, dan zijn er twee wegen.
+Is een nieuwe versie stuk, dan zijn er drie wegen.
+
+- **De vorige map terugzetten, met SSH.**
+  Dit is het snelst, en kan alleen als de nieuwe versie geen migratie had.
+  De map van de vorige versie staat naast de app tot de volgende deploy.
+  Draai op de host op één regel:
+
+  ```sh
+  cd $HOME/domains/sc.heerenveen.org && test -d app.previous && test ! -e app.new && mv app app.new && mv app.previous app && mkdir -p app/tmp && touch app/tmp/restart.txt
+  ```
+
+  Wat de regel doet en wat je doet als hij niets doet, staat in _Teruggaan naar de vorige versie_ in [`acceptatieomgeving.md`](acceptatieomgeving.md).
+  Start je daarna dezelfde tag opnieuw, dan komt die versie er weer op.
 
 - **Een oudere versie, met de hand.**
   Dit kan alleen als er sinds die tag geen migratie is bijgekomen.
