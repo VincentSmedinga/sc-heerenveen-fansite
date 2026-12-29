@@ -39,7 +39,7 @@ import { readStories } from '#src/stories-read'
 import { withBranch } from '#src/title'
 import { TribuneCard } from '#src/TribuneCard'
 
-import { areasOf, factsOf, FanCardColumns, readFanCards, readRoundResults } from './match-page-parts'
+import { areasOf, factsOf, matchCards, readFanCards, readRoundResults } from './match-page-parts'
 import { previewMetadata, readPreviewPage } from './preview-page'
 import { unknownResultMetadata, UnknownResultPage } from './unknown-result-page'
 
@@ -129,12 +129,13 @@ export async function reportMetadata(seizoen: string, wedstrijd: string): Promis
 /**
  * The page of one match, built from the data of the report with the parts of `MatchPageView`:
  * the line with the day and the competition, the clubs with the result, the scorers and the
- * score bar, then two columns (see `areasOf`) with the line-up on the pitch, the course of the
- * match, the quotes of forum members, when an editor entered any, and the written report of
- * the old fansite, when there is one, beside the facts, the stories of fans, the figures and
- * the round. Under them stand the cards of the fans. The line-up of the opponent is there when
- * its side of the report is complete, and otherwise one sentence says so. The credit closes
- * the page: it
+ * score bar, then two columns (see `areasOf`). The wide one has the line-up on the pitch, the
+ * course of the match and the written report of the old fansite, when there is one. The narrow
+ * one has the cards of the fans on top (the figures of supporters, the stories of fans and the
+ * quotes of forum members) and under them the facts, the figures and the round. On a phone the
+ * cards of the fans stand right under the result, except while the match has not ended: then
+ * the line-up and the course come first. The line-up of the opponent is there when its side of
+ * the report is complete, and otherwise one sentence says so. The credit closes the page: it
  * names Wikipedia for the result and the goals, and our own records for the rest. A match
  * without a page, and an address that is not one, are the page "niet gevonden".
  *
@@ -174,14 +175,14 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
   const { data, neighbours, recap, reported, season } = loaded
   const now = new Date()
   const phase = phaseOf(reported.match, now)
-  // The card "Wat fans ervan vonden" stands under the course, and only when an editor
+  // The card "Wat fans ervan vonden" is one of the cards of the fans, and only when an editor
   // entered a quote (#2188). It is read on every request, so a quote that is taken away is gone
   // at once, and it is outside the live region: it changes when the page is loaded again.
   const quotes = await readMatchQuotes(reported.match.id)
   // The stories of fans (#2232), from the kick-off on: only then can a fan write one. Like the
   // quotes they are read on every request, so what the editors approve or block shows at once.
   const stories = hasBegun(reported.match, now) ? await readStories({ matchId: reported.match.id }) : undefined
-  const storiesCard = stories === undefined ? null : <TribuneCard place={{ season: seizoen, slug }} stories={stories} />
+  const tribune = stories === undefined ? null : <TribuneCard place={{ season: seizoen, slug }} stories={stories} />
   const page = {
     ...matchPageDataOf(reported, factsOf(reported.match), isCompleteReport(reported), phase),
     meta: <MatchMetaLine meta={matchMeta(reported.match, now, phase === undefined)} />,
@@ -197,28 +198,51 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
       <MatchFiguresCard home={reported.match.home} opponent={reported.match.opponent} rows={figures.rows} />
     )
   const liveState = <LiveState {...liveStateOf(reported, phase)} />
-  const fanCards = await readFanCards(reported.match, reported.names)
-  // The links of the bar, in the order of a phone: the columns, then the cards of the fans.
-  const cards = [
+  const { fans, side } = matchCards({
+    facts: page.facts.length === 0 ? null : <MatchFactsCard facts={page.facts} />,
+    figures: figuresCard,
+    quotes: quotes === undefined ? null : <MatchQuotesCard data={quotes} />,
+    round:
+      round === undefined
+        ? undefined
+        : {
+            node: (
+              <RoundResults
+                headingId="speelronde"
+                matches={round.matches}
+                note={round.note}
+                title={`Speelronde ${round.round}`}
+              />
+            ),
+            round: round.round,
+          },
+    stories: (stories?.length ?? 0) > 0,
+    supporters: await readFanCards(reported.match, reported.names),
+    tribune,
+  })
+  // Until the match has ended, the line-up and the course stand above the cards of the fans.
+  const mainFirst = phase !== undefined
+  const columnCards = [
     { id: 'opstelling', label: 'Opstelling' },
     { id: 'verloop', label: 'Verloop' },
     ...(buildMatchPage(page).series.length === 0 ? [] : [{ id: 'strafschoppenserie', label: 'Strafschoppen' }]),
-    ...(quotes === undefined ? [] : [{ id: 'citaten', label: 'Van het forum' }]),
     ...(recap === undefined ? [] : [{ id: 'verslag', label: 'Verslag' }]),
-    ...(page.facts.length === 0 ? [] : [{ id: 'gegevens', label: 'Gegevens' }]),
-    ...(storiesCard === null ? [] : [{ id: 'tribune', label: 'Fan ’e tribune' }]),
-    ...(figuresCard === null ? [] : [{ id: 'cijfers', label: 'Cijfers' }]),
-    ...(round === undefined ? [] : [{ id: 'speelronde', label: `Speelronde ${round.round}` }]),
-    ...fanCards,
   ]
+  const fanCards = fans?.cards ?? []
+  // The links of the bar, in the order of a phone.
+  const cards = [...(mainFirst ? [...columnCards, ...fanCards] : [...fanCards, ...columnCards]), ...(side?.cards ?? [])]
 
-  // The narrow column: the facts, the stories of fans, the figures and the round, when there
-  // are any.
-  const sideCards = page.facts.length > 0 || storiesCard !== null || figuresCard !== null || round !== undefined
+  // Outside the live regions: these cards change when the page is loaded again.
+  const fansSection =
+    fans === null ? null : (
+      <Page.Section area="fans" aria-label="Van de fans">
+        {fans.node}
+      </Page.Section>
+    )
 
   const content = (
     <>
-      <Page.Main areas={areasOf({ fans: fanCards.length > 0, side: sideCards })} columns="wide-main">
+      <Page.Main areas={areasOf({ fans: fans !== null, mainFirst, side: side !== null })} columns="wide-main">
         <Page.Cell area="head">
           <Text>
             <Link href={seasonAddress(matchesPath, season, seasonOf(now))} icon="arrow-left">
@@ -244,9 +268,10 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
             />
           )}
         </Page.Cell>
-        {/* The line-up, the course, the quotes and the recap are one cell, so they stack by their
-            own height. The inner cells are the live parts, and the outer cell spaces them and
-            the other cards as it spaces cards. */}
+        {mainFirst ? null : fansSection}
+        {/* The line-up, the course and the recap are one cell, so they stack by their own
+            height. The inner cells are the live parts, and the outer cell spaces them and the
+            other cards as it spaces cards. */}
         <Page.Cell area="main">
           <Page.Cell data-live-region="lineup">
             <MatchLineupCard data={page} />
@@ -254,30 +279,10 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
           <Page.Cell data-live-region="course">
             <MatchCourseCards data={page} />
           </Page.Cell>
-          {quotes === undefined ? null : <MatchQuotesCard data={quotes} />}
           {recap === undefined ? null : <MatchRecapCard recap={recap} season={reported.match.season} />}
         </Page.Cell>
-        {/* Outside the live regions: these cards change when the page is loaded again. */}
-        {sideCards ? (
-          <Page.Cell area="side">
-            <MatchFactsCard facts={page.facts} />
-            {storiesCard}
-            {figuresCard}
-            {round === undefined ? null : (
-              <RoundResults
-                headingId="speelronde"
-                matches={round.matches}
-                note={round.note}
-                title={`Speelronde ${round.round}`}
-              />
-            )}
-          </Page.Cell>
-        ) : null}
-        {fanCards.length === 0 ? null : (
-          <Page.Section area="fans" aria-label="Van de fans">
-            <FanCardColumns cards={fanCards} />
-          </Page.Section>
-        )}
+        {mainFirst ? fansSection : null}
+        {side === null ? null : <Page.Cell area="side">{side.node}</Page.Cell>}
         <Page.Cell area="neighbours">
           <MatchNeighbours next={neighbours.next} previous={neighbours.previous} />
         </Page.Cell>

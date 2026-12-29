@@ -11,3 +11,4 @@
 - **Alternatieven:** een kaart die "Nog geen citaten" zegt.
 - **Later:** zie _De pagina van een wedstrijd heeft de opstelling en het Verloop links en de gegevens en cijfers rechts_ (23 december 2026): de citaten staan na Verloop en Strafschoppenserie.
 - **Later:** sinds 25 december 2026 heet de kaart "Wat fans ervan vonden" (#2590).
+- **Later:** zie _De kaarten van de fans staan boven in de rechterkolom van een wedstrijd, en in één kolom direct onder de uitslag_ (29 december 2026): de citaten staan bij de kaarten van de fans, onder Fan ’e tribune.

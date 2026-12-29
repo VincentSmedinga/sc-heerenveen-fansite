@@ -93,6 +93,25 @@
   }
 
   /*
+   * Row: every card in one row, each as wide as the others and as tall as the tallest, however
+   * many there are, from 40rem. A column of 43.5rem has room for three; the content column of a
+   * narrow screen (38rem) has not, and there they stand one under the other.
+   */
+  .hf-card-columns-row > .hf-card-columns-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @container hf-card-columns (width >= 40rem) {
+    .hf-card-columns-row > .hf-card-columns-grid {
+      align-items: stretch;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+      grid-template-columns: none;
+    }
+  }
+
+  /*
    * Compact: two short parts of one card side by side from 16rem, so also in a narrow card and
    * on a phone, with the medium space between them. Large text makes the rem larger, so the
    * parts stand one under the other again.

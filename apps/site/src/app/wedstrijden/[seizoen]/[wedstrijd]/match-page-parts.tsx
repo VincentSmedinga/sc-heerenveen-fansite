@@ -1,9 +1,9 @@
 // What the page of a match with a report and the page of one without share (#2744): the facts,
-// the round, the cards of the fans and the areas of the page.
+// the round, the cards beside the column of the line-up and the areas of the page.
 
 import type { ReportedPlayerName } from '@fansite/db/match-reports'
 import type { Match } from '@fansite/db/schema'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { seasonOf } from '@fansite/db/season'
 import { CardColumns, type MatchHeaderFact, type Page } from '@fansite/design-system'
@@ -18,7 +18,7 @@ import {
   readNewMatchRatings,
   readOldMatchRatings,
 } from '#src/MatchRatingsCard'
-import { cardNodes, pageCard, pageCards } from '#src/page-cards'
+import { cardNodes, type PageCard, pageCard, pageCards } from '#src/page-cards'
 import {
   OldPredictionCrowdCard,
   PredictionCrowdCard,
@@ -29,26 +29,38 @@ import { roundResultsOf } from '#src/round-results'
 import { matchesPath } from '#src/season-page'
 
 /**
- * The areas of the page, in the order of the source: the result, the column with the line-up,
- * the course and the quotes (or the sentence that says we have none), the narrow column with
- * the facts, the stories of fans, the figures and the round, the cards of the fans, the
- * previous and next match and the credit. From 66rem the two columns stand side by side
- * (`columns="wide-main"`), and the rest is as wide as the page. A row without a cell would
- * still take space, so a part that is not there has no row.
+ * The areas of the page, in the order of the source, which is the order on a phone: the
+ * result, the cards of the fans, the column with the line-up, the course and the recap (or the
+ * sentence that says we have none), the cards with the facts, the figures and the round, the
+ * previous and next match and the credit. With `mainFirst`, for a match that has not ended,
+ * the line-up and the course stand above the cards of the fans. From 66rem the column of the
+ * line-up stands beside the narrow column (`columns="wide-main"`), with the cards of the fans
+ * on top of it, and the rest is as wide as the page. The row under the cards of the fans takes
+ * the height of a tall column of the line-up, so there is no gap between them and the cards
+ * below. A row without a cell would still take space, so a part that is not there has no row.
  */
 export function areasOf({
   fans,
+  mainFirst = false,
   side,
 }: {
   fans: boolean
+  mainFirst?: boolean
   side: boolean
 }): NonNullable<ComponentProps<typeof Page.Main>['areas']> {
-  const columns = side ? ['main', 'side'] : ['main']
-  const under = [...(fans ? ['fans'] : []), 'neighbours']
+  const top = fans ? ['fans'] : []
+  const columns = mainFirst ? ['main', ...top] : [...top, 'main']
+  const beside = [...top, ...(side ? ['side'] : [])]
 
   return {
-    narrow: ['head', ...columns, ...under, 'source'],
-    wide: ['head head', side ? 'main side' : 'main .', ...under.map((area) => `${area} ${area}`), 'source .'],
+    fill: beside.length > 1 ? 2 : undefined,
+    narrow: ['head', ...columns, ...(side ? ['side'] : []), 'neighbours', 'source'],
+    wide: [
+      'head head',
+      ...(beside.length === 0 ? ['main .'] : beside.map((area) => `main ${area}`)),
+      'neighbours neighbours',
+      'source .',
+    ],
   }
 }
 
@@ -75,20 +87,75 @@ export function factsOf(match: Pick<Match, 'attendance' | 'referee' | 'stadium'>
 }
 
 /**
- * The row of the cards of the fans. Three cards side by side are as tall as each other (#2016).
+ * The cards of the page beside and above the column of the line-up: those of the fans, and
+ * those with the facts, the figures and the round. Each card is there only when it has
+ * something to show. An empty Fan ’e tribune without another card of the fans is not one of
+ * them but stands first of the other cards, so an empty card does not push the match away.
  */
-export function FanCardColumns({ cards }: { cards: Awaited<ReturnType<typeof readFanCards>> }) {
-  return (
-    <CardColumns columns={cards.length === 3 ? 3 : 2} equal={cards.length === 3}>
-      {cardNodes(cards)}
-    </CardColumns>
+export function matchCards({
+  facts,
+  figures,
+  quotes,
+  round,
+  stories,
+  supporters,
+  tribune,
+}: {
+  facts: ReactNode
+  figures?: ReactNode
+  quotes?: ReactNode
+  round?: undefined | { node: ReactNode; round: number | string }
+  /** Whether Fan ’e tribune has stories to show. */
+  stories: boolean
+  supporters: PageCard[]
+  tribune: ReactNode
+}) {
+  const tribuneCard = pageCard('tribune', 'Fan ’e tribune', tribune)
+  const quotesCard = pageCard('citaten', 'Van het forum', quotes)
+  const tribuneWithFans = stories || supporters.length > 0 || quotesCard !== undefined
+  const fans = pageCards(...supporters, tribuneWithFans && tribuneCard, quotesCard)
+  const empty = pageCards(!tribuneWithFans && tribuneCard)
+  const data = pageCards(
+    pageCard('gegevens', 'Gegevens', facts),
+    pageCard('cijfers', 'Cijfers', figures),
+    round !== undefined && pageCard('speelronde', `Speelronde ${round.round}`, round.node),
   )
+  const others = fans.filter((card) => !supporters.includes(card))
+  // What the bar needs of the cards.
+  const linksOf = (cards: PageCard[]) => cards.map(({ id, label }) => ({ id, label }))
+
+  return {
+    fans:
+      fans.length === 0
+        ? null
+        : {
+            cards: linksOf(fans),
+            node: (
+              <>
+                <CardRow cards={supporters} />
+                {cardNodes(others)}
+              </>
+            ),
+          },
+    side:
+      empty.length + data.length === 0
+        ? null
+        : {
+            cards: linksOf([...empty, ...data]),
+            node: (
+              <>
+                {cardNodes(empty)}
+                <CardRow cards={data} />
+              </>
+            ),
+          },
+  }
 }
 
 /**
- * The cards of the fans that are there, in the order of the row: Uitblinker, Foarsizzing and
- * Fjouwer. Their number sets the columns of the row. `names` are those of the players of the
- * report, and none for a match without one.
+ * The cards with the figures of supporters that are there, in the order of the page:
+ * Uitblinker, Foarsizzing and Fjouwer. `names` are those of the players of the report, and
+ * none for a match without one.
  */
 export async function readFanCards(match: Match, names: ReadonlyMap<number, ReportedPlayerName>) {
   // Foarsizzing is not there without figures, unless the form of the match is open (issue
@@ -140,4 +207,9 @@ export async function readRoundResults(match: Pick<Match, 'competition' | 'round
 
     return undefined
   }
+}
+
+/** Short cards that stand in one row where there is room for it, or nothing without cards. */
+function CardRow({ cards }: { cards: PageCard[] }) {
+  return cards.length === 0 ? null : <CardColumns row>{cardNodes(cards)}</CardColumns>
 }

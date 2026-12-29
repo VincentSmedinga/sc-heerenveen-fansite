@@ -260,11 +260,11 @@ describe('the card Foarsizzing on the page of a match with a report', () => {
     expect(headings(html)).toContain('Foarsizzing')
   })
 
-  it('stands after the line-ups, and has the h2 under the h1', async () => {
+  it('stands above the line-ups, and has the h2 under the h1', async () => {
     const found = headings(await render('2026-27', '2026-10-24-testdorp-fc')) ?? []
 
     expect(found.indexOf('Foarsizzing')).toBeGreaterThanOrEqual(0)
-    expect(found.indexOf('Foarsizzing')).toBeGreaterThan(found.indexOf('Opstelling'))
+    expect(found.indexOf('Foarsizzing')).toBeLessThan(found.indexOf('Opstelling'))
     expect(found.filter((heading) => heading === 'Foarsizzing')).toHaveLength(1)
   })
 
@@ -353,11 +353,11 @@ describe('the card Foarsizzing on the page of an old match (issue 1457)', () => 
     expect(matchCrowd).not.toHaveBeenCalled()
   })
 
-  it('stands after the line-ups, once', async () => {
+  it('stands above the line-ups, once', async () => {
     const found = headings(await render('2026-27', '2026-10-24-testdorp-fc')) ?? []
 
     expect(found.indexOf('Foarsizzing')).toBeGreaterThanOrEqual(0)
-    expect(found.indexOf('Foarsizzing')).toBeGreaterThan(found.indexOf('Opstelling'))
+    expect(found.indexOf('Foarsizzing')).toBeLessThan(found.indexOf('Opstelling'))
     expect(found.filter((heading) => heading === 'Foarsizzing')).toHaveLength(1)
   })
 
