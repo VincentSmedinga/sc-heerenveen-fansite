@@ -216,8 +216,8 @@
     /*
      * The mark of an Uitblinker (Winner): a leaf in the red of the crest with a white rim and a
      * white average, the same in light and dark, so the rim carries the leaf on a dark surface,
-     * where the red stays under 3:1. The beams round it are blue, lighter in dark, and reach 3:1
-     * on every surface the mark stands on (Winner.test.tsx).
+     * where the red stays under 3:1. The beams round it are blue, lighter in dark, and reach
+     * 3:1 on every surface the mark stands on (Winner.test.tsx).
      */
     --hf-colour-background-badge: var(--hf-colour-red-600);
     --hf-colour-badge-beam: light-dark(var(--hf-colour-blue-700), var(--hf-colour-blue-300));

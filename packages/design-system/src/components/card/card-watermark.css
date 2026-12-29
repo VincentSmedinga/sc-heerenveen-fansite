@@ -79,7 +79,7 @@
     --hf-card-watermark-y: 6%;
   }
 
-  /* The mark of an Uitblinker, large, in one colour and without the rim (winnerMarkPaths.ts). */
+  /* The large mark of an Uitblinker, in one colour, without the rim (winnerMarkPaths.ts). */
   .hf-card-game-uitblinker {
     --hf-card-heading-colour: var(--hf-colour-text-heading-uitblinker);
     --hf-card-watermark-colour: var(--hf-colour-watermark-uitblinker);
