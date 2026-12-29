@@ -9,7 +9,7 @@ import { getDatabase } from '#src/database'
 import { originOf } from '#src/env'
 import { land } from '#src/fans/land'
 import { handleLogIn, logInPaths, returnPathOf } from '#src/fans/log-in'
-import { logInErrorMessages, returnParameter } from '#src/fans/log-in-form'
+import { invalidAddressMessage, logInErrorMessages, returnParameter } from '#src/fans/log-in-form'
 import { type ConfirmResult, confirmWithCode, confirmWithLink } from '#src/fans/sign-up'
 import { sendLogInMail, sendMailCeilingMail } from '#src/fans/sign-up-mail'
 
@@ -65,7 +65,7 @@ export async function requestLogIn(_previous: LogInState, formData: FormData): P
     case 'limited':
       return { failure: result.answer, value }
     case 'invalid':
-      return { error: logInErrorMessages[result.error], value }
+      return { error: result.error === 'invalid' ? invalidAddressMessage(value) : logInErrorMessages.empty, value }
     case 'sent':
       redirect(sentPath(result.ref, back, false))
   }

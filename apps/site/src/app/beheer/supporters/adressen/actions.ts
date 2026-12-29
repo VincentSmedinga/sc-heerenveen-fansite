@@ -4,6 +4,7 @@ import { requireRole } from '#src/beheer/require-role'
 import { type ForgetFormState } from '#src/beheer/supporter-fields'
 import { forgetBlockedAddress } from '#src/beheer/supporter-management'
 import { getDatabase } from '#src/database'
+import { invalidAddressMessage } from '#src/fans/log-in-form'
 
 // The action of the owner to let a blocked address sign up again before the 12 months are over
 // (issue 1458). Only the owner may do it, so the file asks for that role and no other.
@@ -17,7 +18,7 @@ export async function forgetAddress(_previous: ForgetFormState, formData: FormDa
   const result = await forgetBlockedAddress(getDatabase().db, userId, value)
 
   if (result === 'invalid') {
-    return { error: 'Dit e-mailadres klopt niet. Kijk of er een @ in staat.', value }
+    return { error: invalidAddressMessage(value), value }
   }
 
   return { done: result, value: '' }

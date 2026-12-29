@@ -21,6 +21,13 @@ export const logInErrorMessages = {
   invalid: 'Dit e-mailadres klopt niet. Kijk of er een @ in staat.',
 } as const
 
+/**
+ * The words for an address that is not one. An address with brackets has an @, so it says what
+ * is wrong with it: nodemailer would read the text between them as a comment.
+ */
+export const invalidAddressMessage = (address: string) =>
+  /[()]/u.test(address) ? 'Dit e-mailadres klopt niet. Haakjes mogen er niet in.' : logInErrorMessages.invalid
+
 /** The words of the limit of one address: 3 mails in 15 minutes. */
 export const limitedMessage =
   'Je hebt al 3 keer een link gevraagd. Probeer het over een kwartier opnieuw, of gebruik de laatste mail.'
