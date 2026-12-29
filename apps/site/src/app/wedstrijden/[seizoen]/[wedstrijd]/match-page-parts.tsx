@@ -6,7 +6,7 @@ import type { Match } from '@fansite/db/schema'
 import type { ComponentProps, ReactNode } from 'react'
 
 import { seasonOf } from '@fansite/db/season'
-import { CardColumns, type MatchHeaderFact, type Page } from '@fansite/design-system'
+import { CardColumns, type MatchHeaderFact, Page } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
 import { reasonOf } from '#src/errors'
@@ -130,11 +130,12 @@ export function matchCards({
         ? null
         : {
             cards: linksOf(fans),
+            // A cell spaces these cards as closely as those of the other cells.
             node: (
-              <>
+              <Page.Cell>
                 <CardRow cards={supporters} />
                 {cardNodes(others)}
-              </>
+              </Page.Cell>
             ),
           },
     side:

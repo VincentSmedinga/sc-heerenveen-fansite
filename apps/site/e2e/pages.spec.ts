@@ -91,7 +91,7 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '{report}/tribune', status: 200 },
   { path: '{cupReport}', status: 200 },
   // The made-up match with a report and two quotes of forum members: the card "Wat fans
-  // ervan vonden" under the line-up (#2188).
+  // ervan vonden" with the cards of the fans (#2188).
   { path: '{quotedReport}', status: 200 },
   // The made-up report that is still being filled in: the page with the notice (#857).
   { path: '{incompleteReport}', status: 200 },

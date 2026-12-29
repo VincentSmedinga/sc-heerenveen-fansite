@@ -15,7 +15,7 @@ import { withoutIcons } from '#src/without-icons'
 import MatchPage from './page'
 
 // The card "Wat fans ervan vonden" on the page of a match (#2188): quotes of forum
-// members that an editor entered, under the line-up, and nothing without a quote.
+// members that an editor entered, with the cards of the fans, and nothing without a quote.
 
 vi.mock('#src/match-recap-read', () => ({ readMatchRecap: vi.fn() }))
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))

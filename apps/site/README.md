@@ -360,7 +360,7 @@ Daaronder staan Gegevens, Cijfers en Speelronde.
 Onder elkaar komen de kaarten van de fans direct na de uitslag, dan de linkerkolom en dan de rest; zo staat het ook in de code, en de balk "Op deze pagina:" volgt die volgorde.
 Is de wedstrijd nog niet afgelopen (nog niet begonnen of live), dan staat de linkerkolom boven de kaarten van de fans.
 Heeft Fan ’e tribune geen stukjes en is er geen andere kaart van de fans, dan staat ze direct vóór Gegevens.
-Ze staan naast elkaar vanaf 66 rem breed en 32 rem hoog; smaller staat alles onder elkaar, vanaf 52 rem hoogstens 43,5 rem breed.
+De twee kolommen staan naast elkaar vanaf 66 rem breed en 32 rem hoog; smaller staat alles onder elkaar, vanaf 52 rem hoogstens 43,5 rem breed.
 De kaart Gegevens (`MatchFactsCard`) toont het stadion, de toeschouwers ("Zonder publiek" bij 0) en de scheidsrechter; een onbekend gegeven ontbreekt, en zonder gegevens is er geen kaart.
 De ruststand staat niet op de pagina.
 De kaarten van de fans staan in de sectie "Van de fans".

@@ -1,5 +1,6 @@
 /*
- * Cards in one, two or three columns (three only with `columns={3}`).
+ * Cards in one, two or three columns (three only with `columns={3}`), or all in one row
+ * with `row`.
  * The width that counts is the one of the place they stand in, not
  * of the screen: from 28rem there are two columns, each a little under half. The base is a grid
  * with a pair of cards on each row, so the order of the code is the order of reading. A browser
@@ -100,6 +101,9 @@
   .hf-card-columns-row > .hf-card-columns-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+
+    /* Under each other the cards are as close as the cards of a column of the page. */
+    row-gap: var(--hf-space-m);
   }
 
   @container hf-card-columns (width >= 40rem) {
