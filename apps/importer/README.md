@@ -3020,6 +3020,7 @@ De tekst was Windows-1252 en komt als UTF-8 in de bestanden.
 Van een koppeling blijven de zichtbare woorden over, een afbeelding verdwijnt met haar adres en onderschrift, en elke andere code tussen vierkante haken verdwijnt.
 Regeleinden blijven, met hoogstens één lege regel achter elkaar.
 Een tekst die alleen uit een adres bestaat, is leeg: dat zijn vier samenvattingen met een video.
+Ook de samenvatting van NEC uit in 1995/96 gaat niet mee: die is alleen de naam van de scheidsrechter.
 Negen wedstrijden staan in `excludedRecaps`, omdat hun verslag zelf een bron buiten de Fansite noemt: daarvan komt geen deel in de bestanden.
 
 De bestanden leggen niets uit.
