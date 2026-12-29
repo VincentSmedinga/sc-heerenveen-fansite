@@ -386,7 +386,7 @@ export type {
   TopScorersTableProps,
   TopScorersTableRow,
 } from './components/top-scorers-table/TopScorersTable'
-export { Winner } from './components/winner/Winner'
+export { Winner, winnerAppearances } from './components/winner/Winner'
 export type { WinnerProps } from './components/winner/Winner'
 export { YearCards } from './components/year-cards/YearCards'
 export type { YearCardItem, YearCardsProps } from './components/year-cards/YearCards'

@@ -6,7 +6,8 @@
  * soft edge in the darker blue so it stands out across the facets. In forced colours the
  * fills go and the number remains. Next to the star stand a label, the name and a line. Where
  * the box is narrow, the text goes under the star: a container query, so it follows the width
- * of the card and not of the screen.
+ * of the card and not of the screen. The compact look has a small star that stays beside the
+ * text at every width.
  */
 
 @layer hf.components {
@@ -130,6 +131,26 @@
     hyphens: manual;
     line-height: 1.2;
     overflow-wrap: anywhere;
+  }
+
+  /*
+   * The compact star: small, so the name keeps the room beside it, also in a narrow card. The
+   * text never goes under it.
+   */
+  .hf-winner-compact {
+    .hf-winner-body {
+      align-items: center;
+      flex-direction: row;
+      gap: var(--hf-space-s);
+    }
+
+    .hf-winner-star {
+      --hf-winner-star-size: 3.5rem;
+    }
+
+    .hf-winner-average {
+      inset-block-start: 0.25rem;
+    }
   }
 
   @media (forced-colors: active) {

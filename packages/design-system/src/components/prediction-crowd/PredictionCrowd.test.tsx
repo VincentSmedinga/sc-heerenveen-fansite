@@ -83,4 +83,85 @@ describe('PredictionCrowd', () => {
     expect(screen.getByText('1,9–0,8')).toBeTruthy()
     expect(screen.getByRole('heading', { level: 4, name: 'Meest voorspelde eindstanden' })).toBeTruthy()
   })
+
+  const scores = [
+    { count: 15, label: '2–1' },
+    { count: 11, label: '2–2' },
+    { count: 9, label: '1–2' },
+    { count: 6, label: '3–1' },
+    { actual: true, count: 4, label: '3–0' },
+    { count: 27, label: 'anders', rest: true },
+  ]
+  const figures = [{ figure: '14', label: 'precies goed' }]
+  const rowsOf = (name: string) =>
+    within(screen.getByRole('list', { hidden: true, name }))
+      .getAllByRole('listitem', { hidden: true })
+      .map((row) => row.textContent)
+
+  it('shows in the short form three scores and the one that was played, and folds the rest away', () => {
+    const { container } = render(
+      <PredictionCrowd folded scores={scores}>
+        76 fans voorspelden deze wedstrijd.
+      </PredictionCrowd>,
+    )
+
+    expect(rowsOf('Meest voorspelde eindstanden, met hoe vaak')).toEqual(['2–115', '2–211', '1–29', '3–0 (uitslag)4'])
+    expect(rowsOf('Andere voorspelde eindstanden, met hoe vaak')).toEqual(['3–16', 'anders27'])
+    expect(container.querySelector('details summary')?.textContent).toBe('Alle eindstanden van de voorspellingen')
+    expect(container.querySelector('details .hf-bar-list')).not.toBeNull()
+    expect(screen.queryByRole('heading')).toBeNull()
+  })
+
+  it('draws both lists to the same measure', () => {
+    const { container } = render(
+      <PredictionCrowd folded scores={scores}>
+        76 fans voorspelden deze wedstrijd.
+      </PredictionCrowd>,
+    )
+    const [shown, hidden] = [...container.querySelectorAll('.hf-bar-list')]
+
+    // "anders" is the largest, in the fold, so the first row is 15 of 27 and not full.
+    expect(shown?.innerHTML).not.toContain('share: 100;')
+    expect(hidden?.innerHTML).toContain('share: 100;')
+  })
+
+  it('folds the figures away too, and says so in the summary', () => {
+    const { container } = render(
+      <PredictionCrowd figures={figures} folded scores={scores}>
+        76 fans voorspelden deze wedstrijd.
+      </PredictionCrowd>,
+    )
+
+    expect(container.querySelector('details .hf-key-figures')).not.toBeNull()
+    expect(container.querySelector('details summary')?.textContent).toBe(
+      'Alle eindstanden en cijfers van de voorspellingen',
+    )
+  })
+
+  it('always folds the row of the other scores away, also among fewer than three', () => {
+    render(
+      <PredictionCrowd
+        folded
+        scores={[
+          { count: 3, label: '1–0' },
+          { count: 9, label: 'anders', rest: true },
+        ]}
+      >
+        12 fans voorspelden deze wedstrijd.
+      </PredictionCrowd>,
+    )
+
+    expect(rowsOf('Meest voorspelde eindstanden, met hoe vaak')).toEqual(['1–03'])
+    expect(rowsOf('Andere voorspelde eindstanden, met hoe vaak')).toEqual(['anders9'])
+  })
+
+  it('has no disclosure when there is nothing more', () => {
+    const { container } = render(
+      <PredictionCrowd folded scores={scores.slice(0, 3)}>
+        35 fans voorspelden deze wedstrijd.
+      </PredictionCrowd>,
+    )
+
+    expect(container.querySelector('details')).toBeNull()
+  })
 })

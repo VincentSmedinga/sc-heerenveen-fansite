@@ -5,6 +5,8 @@ import {
   CardLink,
   DataTable,
   type DataTableRow,
+  DescriptionList,
+  Disclosure,
   GameHeading,
   PlayerName,
   tableLegend,
@@ -16,6 +18,7 @@ import { formatNumber } from '@fansite/design-system/number'
 import { cacheFor, cacheForKey } from '#src/cache'
 import { getDatabase } from '#src/database'
 import { reasonOf } from '#src/errors'
+import { ForScreenReaders } from '#src/fans/ForScreenReaders'
 import {
   fansMatchRatings,
   loadRunningRatings,
@@ -47,9 +50,8 @@ export async function loadOldMatchRatings(match: { id: number }): Promise<MatchR
 }
 
 /**
- * The card Uitblinker of an old match: the heading with "Van de fans" beside it, the star of
- * the Uitblinker of the match (not when nobody has enough ratings), the table of the players by
- * average (`orderRatings`), and the source.
+ * The card Uitblinker of an old match: the heading with "Van de fans" beside it, the short form
+ * of the ratings (`ShortRatings`) and the source.
  */
 export function OldMatchRatingsCard({
   names,
@@ -63,7 +65,7 @@ export function OldMatchRatingsCard({
       <GameHeading id="uitblinker-supporters" level={2} meta="Van de fans">
         Útblinker
       </GameHeading>
-      <RatingsTable names={names} ratings={ratings} />
+      <ShortRatings names={names} ratings={ratings} />
       <Text appearance="meta">Cijfers van bezoekers van de Fansite, 2001 tot 2007.</Text>
     </Card>
   )
@@ -74,9 +76,9 @@ export const supportersText = (count: number, already = false) =>
   `${count === 1 ? '1 fan gaf' : `${formatNumber(count)} fans gaven`}${already ? ' al' : ''} cijfers`
 
 /**
- * The card Uitblinker of a new match. Once the window is closed: the star, the table and the
- * number of supporters, and with fewer than five supporters only the number. While it is open:
- * the number, when the result comes, and the way to give the grades.
+ * The card Uitblinker of a new match. Once the window is closed: the short form of the ratings
+ * and the number of supporters, and with fewer than five supporters only the number. While it
+ * is open: the number, when the result comes, and the way to give the grades.
  */
 export function NewMatchRatingsCard({
   data,
@@ -99,7 +101,7 @@ export function NewMatchRatingsCard({
         </>
       ) : (
         <>
-          {data.ratings.supporters < ratingMinimum ? null : <RatingsTable names={names} ratings={data.ratings} />}
+          {data.ratings.supporters < ratingMinimum ? null : <ShortRatings names={names} ratings={data.ratings} />}
           <Text appearance="meta">{supportersText(data.ratings.supporters)}.</Text>
         </>
       )}
@@ -107,11 +109,13 @@ export function NewMatchRatingsCard({
   )
 }
 
+/** The number of players under the star on the page of a match. */
+const runnersUpShown = 2
+
 /**
- * The star of the Uitblinker of a match, and under it the table of the players with their
- * average and the number of ratings, in the order of `ratings`. A player with fewer than
- * `ratingMinimum` ratings has no average. `names` gives the players their name as the report
- * writes it; without it the name stands as it is.
+ * The star of the Uitblinker of a match, and under it the table of the players, for the page of
+ * the game. `names` gives the players their name as the report writes it; without it the name
+ * stands as it is.
  */
 export function RatingsTable({
   names,
@@ -120,7 +124,7 @@ export function RatingsTable({
   names?: ReadonlyMap<number, ReportedPlayerName> | undefined
   ratings: MatchRatings
 }) {
-  const { coach, players, winner } = ratings
+  const { winner } = ratings
 
   return (
     <>
@@ -132,29 +136,99 @@ export function RatingsTable({
           name={winner.name}
         />
       )}
-      <DataTable
-        caption="Cijfers van de fans per speler"
-        columns={['Speler', { key: true, name: 'Gem' }, { name: 'Cijfers' }]}
-        legend={tableLegend([{ abbreviation: 'Gem', name: 'gemiddeld cijfer' }])}
-        rows={[
-          ...players.map((player) => rowOf(player, winner, names)),
-          // The head coach is the last row, as the total row, also when he is the winner.
-          ...(coach === undefined
-            ? []
-            : [
-                {
-                  cells: [
-                    coach.count >= ratingMinimum ? gradeText(coach.average) : 'nog te weinig cijfers',
-                    coach.count,
-                  ],
-                  header: coachRow(coach.name),
-                  ...(winner?.trainer === true ? { secondary: 'Uitblinker' } : {}),
-                  total: true,
-                },
-              ]),
-        ]}
-        sortable={false}
-      />
+      <RatingsData names={names} ratings={ratings} />
+    </>
+  )
+}
+
+/**
+ * The table of the players with their average and the number of ratings, in the order of
+ * `ratings`. A player with fewer than `ratingMinimum` ratings has no average.
+ */
+function RatingsData({
+  names,
+  ratings,
+}: {
+  names: ReadonlyMap<number, ReportedPlayerName> | undefined
+  ratings: MatchRatings
+}) {
+  const { coach, players, winner } = ratings
+
+  return (
+    <DataTable
+      caption="Cijfers van de fans per speler"
+      columns={['Speler', { key: true, name: 'Gem' }, { name: 'Cijfers' }]}
+      legend={tableLegend([{ abbreviation: 'Gem', name: 'gemiddeld cijfer' }])}
+      rows={[
+        ...players.map((player) => rowOf(player, winner, names)),
+        // The head coach is the last row, as the total row, also when he is the winner.
+        ...(coach === undefined
+          ? []
+          : [
+              {
+                cells: [coach.count >= ratingMinimum ? gradeText(coach.average) : 'nog te weinig cijfers', coach.count],
+                header: coachRow(coach.name),
+                ...(winner?.trainer === true ? { secondary: 'Uitblinker' } : {}),
+                total: true,
+              },
+            ]),
+      ]}
+      sortable={false}
+    />
+  )
+}
+
+/**
+ * The ratings in the card on the page of a match (issue 2891), short: the compact star of the
+ * Uitblinker, the next two players with their average, and the whole table behind a disclosure.
+ * Without an Uitblinker a line says so, and only the disclosure follows. A table with no row
+ * beyond those above has no disclosure.
+ */
+function ShortRatings({ names, ratings }: { names: ReadonlyMap<number, ReportedPlayerName>; ratings: MatchRatings }) {
+  const { coach, players, winner } = ratings
+  const runnersUp =
+    winner === undefined
+      ? []
+      : players
+          .filter((player) => player.count >= ratingMinimum && player.playerId !== winner.playerId)
+          .slice(0, runnersUpShown)
+  const shown = winner === undefined ? 0 : 1 + runnersUp.length
+  const rows = players.length + (coach === undefined ? 0 : 1)
+
+  return (
+    <>
+      {winner === undefined ? (
+        <Text>Nog geen speler heeft genoeg cijfers voor een gemiddelde.</Text>
+      ) : (
+        <Winner
+          appearance="compact"
+          average={gradeText(winner.average)}
+          label="Uitblinker van de wedstrijd"
+          line={`Gemiddelde van ${formatNumber(winner.count)} cijfers`}
+          name={winner.name}
+        />
+      )}
+      {runnersUp.length === 0 ? null : (
+        <DescriptionList aligned stacked>
+          {runnersUp.map((player) => (
+            <DescriptionList.Item key={player.playerId} term={<PlayerName {...shownName(player, names)} />}>
+              <ForScreenReaders>gemiddeld </ForScreenReaders>
+              {gradeText(player.average)}
+            </DescriptionList.Item>
+          ))}
+        </DescriptionList>
+      )}
+      {rows > shown ? (
+        <Disclosure
+          summary={
+            <>
+              Alle cijfers<ForScreenReaders> van de fans per speler</ForScreenReaders>
+            </>
+          }
+        >
+          <RatingsData names={names} ratings={ratings} />
+        </Disclosure>
+      ) : null}
     </>
   )
 }
@@ -214,8 +288,7 @@ function rowOf(
   winner: Uitblinker | undefined,
   names: ReadonlyMap<number, ReportedPlayerName> | undefined,
 ): DataTableRow {
-  const known = player.appearanceId === null ? undefined : names?.get(player.appearanceId)
-  const name = nameOfPlayer(player.name, known)
+  const name = shownName(player, names)
 
   return {
     cells: [player.count >= ratingMinimum ? gradeText(player.average) : 'nog te weinig cijfers', player.count],
@@ -224,4 +297,11 @@ function rowOf(
     // In words and on a line of its own: a label in the cell is too wide for a narrow card.
     ...(winner?.playerId === player.playerId ? { secondary: 'Uitblinker' } : {}),
   }
+}
+
+/** The name of a player as the report writes it, and else as it stands. */
+function shownName(player: RatedPlayer, names: ReadonlyMap<number, ReportedPlayerName> | undefined) {
+  const known = player.appearanceId === null ? undefined : names?.get(player.appearanceId)
+
+  return nameOfPlayer(player.name, known)
 }

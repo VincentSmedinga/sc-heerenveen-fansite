@@ -335,6 +335,18 @@ describe('the card Útblinker on the page of a new match', () => {
     expect(oldMatchRatings).not.toHaveBeenCalled()
   })
 
+  it('has the short form: the compact star and the table behind "Alle cijfers" (issue 2891)', async () => {
+    vi.mocked(fansMatchRatings).mockResolvedValue(ratings())
+
+    const html = await render()
+    const fold = html.match(/<details class="hf-disclosure"[\s\S]*?<\/details>/)?.[0] ?? ''
+
+    expect(html).toContain('hf-winner-compact')
+    expect(plain(fold)).toContain('Alle cijfers van de fans per speler')
+    expect(fold).toContain('<table')
+    expect(html.match(/<table/g)).toHaveLength(fold.match(/<table/g)?.length ?? 0)
+  })
+
   it('says "nog te weinig cijfers" for a player with fewer than five ratings', async () => {
     vi.mocked(fansMatchRatings).mockResolvedValue(ratings())
 
@@ -413,5 +425,72 @@ describe('the card Útblinker on the page of a new match', () => {
 
     expect(fansMatchRatings).toHaveBeenCalledWith(matchId)
     expect(loadRunningRatings).not.toHaveBeenCalled()
+  })
+})
+
+describe('the short card Útblinker on the page of a match (issue 2891)', () => {
+  const more = () => {
+    const brandsma = player(1, 'Tjerk Brandsma', 8.4, 31)
+
+    return ratings({
+      players: [
+        brandsma,
+        player(2, 'Speler 2', 7.9, 30),
+        player(3, 'Speler 3', 7.6, 30),
+        player(4, 'Speler 4', 7.4, 29),
+      ],
+      winner: brandsma,
+    })
+  }
+  const nextTwo = (html: string) =>
+    html.match(/<dl class="hf-description-list hf-description-list-stacked[\s\S]*?<\/dl>/)?.[0] ?? ''
+  const fold = (html: string) => html.match(/<details class="hf-disclosure"[\s\S]*?<\/details>/)?.[0] ?? ''
+
+  it('has the compact star, the next two players with their average, and the table behind "Alle cijfers"', async () => {
+    vi.mocked(oldMatchRatings).mockResolvedValue(more())
+
+    const html = await render()
+
+    expect(html).toContain('hf-winner-compact')
+    expect(html).not.toContain('hf-winner-label')
+    expect(plain(nextTwo(html))).toBe('Speler 2 gemiddeld 7,9 Speler 3 gemiddeld 7,6')
+    expect(plain(fold(html))).toContain('Alle cijfers van de fans per speler')
+    expect(fold(html)).toContain('<table')
+    expect(plain(fold(html))).toContain('Ruben ten Hove 7,4 29')
+    expect(html.indexOf('</details>')).toBeLessThan(html.indexOf('Cijfers van bezoekers van de Fansite'))
+  })
+
+  it('has the trainer at the star when he wins, and the two best players after him', async () => {
+    vi.mocked(oldMatchRatings).mockResolvedValue({
+      ...more(),
+      coach: { average: 9.4, count: 27, name: 'Robin Veldman' },
+      winner: { average: 9.4, count: 27, name: 'Robin Veldman (trainer)', trainer: true },
+    })
+
+    const html = await render()
+
+    expect(html).toMatch(/hf-winner-name">Robin Veldman \(trainer\)</)
+    expect(plain(nextTwo(html))).toBe('Tjerk Brandsma gemiddeld 8,4 Speler 2 gemiddeld 7,9')
+  })
+
+  it('has no disclosure when the table has no row beyond those above', async () => {
+    const brandsma = player(1, 'Tjerk Brandsma', 8.4, 31)
+    vi.mocked(oldMatchRatings).mockResolvedValue(
+      ratings({ players: [brandsma, player(2, 'Speler 2', 7.9, 30)], winner: brandsma }),
+    )
+
+    const html = await render()
+
+    expect(html).toContain('hf-winner-compact')
+    expect(fold(html)).toBe('')
+  })
+
+  it('says that nobody has enough ratings, with the table behind the disclosure', async () => {
+    vi.mocked(oldMatchRatings).mockResolvedValue({ players: [player(3, 'Speler 3', 8.9, 3)], supporters: 3 })
+
+    const html = await render()
+
+    expect(plain(html)).toContain('Nog geen speler heeft genoeg cijfers voor een gemiddelde.')
+    expect(fold(html)).toContain('<table')
   })
 })
