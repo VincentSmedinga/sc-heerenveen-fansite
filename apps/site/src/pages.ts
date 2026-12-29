@@ -19,7 +19,7 @@ export const pages = [
   },
   {
     description:
-      'Het programma, de uitslagen en de stand van sc Heerenveen 1 dit seizoen, met de bron erbij: de Nederlandse Wikipedia.',
+      'Het programma, de uitslagen en de stand van sc Heerenveen dit seizoen, met de bron erbij: de Nederlandse Wikipedia.',
     path: '/wedstrijden',
   },
   {
@@ -29,12 +29,12 @@ export const pages = [
   },
   {
     description:
-      'De grootste uitslagen, de langste reeksen en de mijlpalen van sc Heerenveen 1. Bron: Wikipedia en het archief van de Fansite.',
+      'De grootste uitslagen, de langste reeksen en de mijlpalen van sc Heerenveen. Bron: Wikipedia en het archief van de Fansite.',
     path: '/wedstrijden/records',
   },
   {
     description:
-      'Elk seizoen van sc Heerenveen 1 sinds 1990/91 naast elkaar, met de hoofdtrainers. Bron: Wikipedia en het archief van de Fansite.',
+      'Elk seizoen van sc Heerenveen sinds 1990/91 naast elkaar, met de hoofdtrainers. Bron: Wikipedia en het archief van de Fansite.',
     path: '/wedstrijden/historie',
   },
   {
@@ -44,17 +44,17 @@ export const pages = [
   },
   {
     description:
-      'Elk seizoen van sc Heerenveen 1 sinds 1990/91: de plek, winst, gelijk, verlies en doelpunten. Bron: Wikipedia en het archief van de Fansite.',
+      'Elk seizoen van sc Heerenveen sinds 1990/91: de plek, winst, gelijk, verlies en doelpunten. Bron: Wikipedia en het archief van de Fansite.',
     path: '/wedstrijden/historie/seizoenen',
   },
   {
     description:
-      'Hoe ver sc Heerenveen 1 sinds 1990/91 kwam in de KNVB Beker, seizoen voor seizoen. Bron: Wikipedia en het archief van de Fansite.',
+      'Hoe ver sc Heerenveen sinds 1990/91 kwam in de KNVB Beker, seizoen voor seizoen. Bron: Wikipedia en het archief van de Fansite.',
     path: '/wedstrijden/beker',
   },
   {
     description:
-      'De Europese seizoenen van sc Heerenveen 1 sinds 1990/91, en onze uitslagen per land. Bron: Wikipedia en het archief van de Fansite.',
+      'De Europese seizoenen van sc Heerenveen sinds 1990/91, en onze uitslagen per land. Bron: Wikipedia en het archief van de Fansite.',
     path: '/wedstrijden/europa',
   },
   {
@@ -64,91 +64,91 @@ export const pages = [
   },
   {
     description:
-      'De uitslagen van sc Heerenveen 1 sinds 1990/91: gewonnen, gelijk en verloren, thuis en uit. Bron: Wikipedia en het archief van de Fansite.',
+      'De uitslagen van sc Heerenveen sinds 1990/91: gewonnen, gelijk en verloren, thuis en uit. Bron: Wikipedia en het archief van de Fansite.',
     path: '/wedstrijden/resultaten/alle',
   },
   {
     description:
-      'Elke uitslag van sc Heerenveen 1 sinds 1990/91, met hoe vaak die voorkwam. Bron: Wikipedia en het archief van de Fansite.',
+      'Elke uitslag van sc Heerenveen sinds 1990/91, met hoe vaak die voorkwam. Bron: Wikipedia en het archief van de Fansite.',
     path: '/wedstrijden/resultaten/alle/uitslagen',
   },
   {
     description:
-      'Wanneer sc Heerenveen 1 dit seizoen scoorde, hoe vaak we de nul hielden en de strafschoppen. Bron: de Nederlandse Wikipedia.',
+      'Wanneer sc Heerenveen dit seizoen scoorde, hoe vaak we de nul hielden en de strafschoppen. Bron: de Nederlandse Wikipedia.',
     path: '/wedstrijden/doelpunten',
   },
   {
     description:
-      'De doelpunten van sc Heerenveen 1 sinds 1990/91 per kwartier, de nul en de strafschoppen. Bron: Wikipedia en het archief van de Fansite.',
+      'De doelpunten van sc Heerenveen sinds 1990/91 per kwartier, de nul en de strafschoppen. Bron: Wikipedia en het archief van de Fansite.',
     path: '/wedstrijden/doelpunten/alle',
   },
   {
     description:
-      'De toeschouwers en de scheidsrechters van sc Heerenveen 1 dit seizoen, met de bron erbij: de Nederlandse Wikipedia.',
+      'De toeschouwers en de scheidsrechters van sc Heerenveen dit seizoen, met de bron erbij: de Nederlandse Wikipedia.',
     path: '/wedstrijden/rondom',
   },
   {
     description:
-      'De toeschouwers en de scheidsrechters van sc Heerenveen 1 sinds 1990/91. Bron: Wikipedia en het archief van de Fansite.',
+      'De toeschouwers en de scheidsrechters van sc Heerenveen sinds 1990/91. Bron: Wikipedia en het archief van de Fansite.',
     path: '/wedstrijden/rondom/alle',
   },
   {
     description:
-      'De scheidsrechters van de wedstrijden van sc Heerenveen 1 in Nederland sinds 1990/91. Bron: Wikipedia en het archief van de Fansite.',
+      'De scheidsrechters van de wedstrijden van sc Heerenveen in Nederland sinds 1990/91. Bron: Wikipedia en het archief van de Fansite.',
     path: '/wedstrijden/rondom/scheidsrechters/nederland',
   },
   {
     description:
-      'De scheidsrechters van de Europese wedstrijden van sc Heerenveen 1 sinds 1990/91. Bron: Wikipedia en het archief van de Fansite.',
+      'De scheidsrechters van de Europese wedstrijden van sc Heerenveen sinds 1990/91. Bron: Wikipedia en het archief van de Fansite.',
     path: '/wedstrijden/rondom/scheidsrechters/europa',
   },
   {
     description:
-      'De stadions waar sc Heerenveen 1 sinds 1990/91 niet thuis speelde, met het aantal wedstrijden. Bron: Wikipedia en het archief van de Fansite.',
+      'De stadions waar sc Heerenveen sinds 1990/91 niet thuis speelde, met het aantal wedstrijden. Bron: Wikipedia en het archief van de Fansite.',
     path: '/wedstrijden/rondom/stadions',
   },
   {
-    description: 'De selectie van sc Heerenveen 1 dit seizoen, met de spelers per positie en de bron erbij: Wikipedia.',
+    description: 'De selectie van sc Heerenveen dit seizoen, met de spelers per positie en de bron erbij: Wikipedia.',
     path: '/spelers',
   },
   {
     description:
-      'De doelpuntenmakers, assists en invallers van sc Heerenveen 1 dit seizoen, met de bron erbij: de Nederlandse Wikipedia.',
+      'De doelpuntenmakers, assists en invallers van sc Heerenveen dit seizoen, met de bron erbij: de Nederlandse Wikipedia.',
     path: '/spelers/doelpunten',
   },
   {
     description:
-      'De records van de spelers van sc Heerenveen 1 sinds 1990/91: uitschieters, leeftijd en snelheid. Bron: Wikipedia en het archief van de Fansite.',
+      'De records van de spelers van sc Heerenveen sinds 1990/91: uitschieters, leeftijd en snelheid. Bron: Wikipedia en het archief van de Fansite.',
     path: '/spelers/records',
   },
   {
     description:
-      'De doelpuntenmakers van sc Heerenveen 1 sinds 1990/91, met de doelpunten per land. Bron: Wikipedia en het archief van de Fansite.',
+      'De doelpuntenmakers van sc Heerenveen sinds 1990/91, met de doelpunten per land. Bron: Wikipedia en het archief van de Fansite.',
     path: '/spelers/doelpunten/alle',
   },
   {
     description:
-      'Iedereen die sinds 1990/91 voor sc Heerenveen 1 scoorde, met de jaren bij de club. Bron: Wikipedia en het archief van de Fansite.',
+      'Iedereen die sinds 1990/91 voor sc Heerenveen scoorde, met de jaren bij de club. Bron: Wikipedia en het archief van de Fansite.',
     path: '/spelers/doelpunten/doelpuntenmakers',
   },
   {
     description:
-      'Elke keer dat een speler van sc Heerenveen 1 sinds 1990/91 twee keer of vaker scoorde. Bron: Wikipedia en het archief van de Fansite.',
+      'Elke keer dat een speler van sc Heerenveen sinds 1990/91 twee keer of vaker scoorde. Bron: Wikipedia en het archief van de Fansite.',
     path: '/spelers/doelpunten/meerdere-doelpunten',
   },
   {
     description:
-      'Iedereen die sinds 1990/91 een strafschop benutte voor sc Heerenveen 1, met het aantal. Bron: Wikipedia en het archief van de Fansite.',
+      'Iedereen die sinds 1990/91 een strafschop benutte voor sc Heerenveen, met het aantal. Bron: Wikipedia en het archief van de Fansite.',
     path: '/spelers/doelpunten/strafschoppen',
   },
   {
     description:
-      'De doelpunten van sc Heerenveen 1 sinds 1990/91 per land van de doelpuntenmaker. Bron: Wikipedia en het archief van de Fansite.',
+      'De doelpunten van sc Heerenveen sinds 1990/91 per land van de doelpuntenmaker. Bron: Wikipedia en het archief van de Fansite.',
     path: '/spelers/doelpunten/landen',
   },
   {
     description:
-      'Iedereen die sinds 1990/91 een zege van sc Heerenveen 1 besliste, met die wedstrijden. Bron: Wikipedia en het archief van de Fansite.',
+      'Iedereen die sinds 1990/91 een zege van sc Heerenveen besliste, met die wedstrijden. Bron: Wikipedia en het archief van de Fansite.',
     path: '/spelers/doelpunten/matchwinnaars',
   },
   {
@@ -158,12 +158,12 @@ export const pages = [
   },
   {
     description:
-      'De clubtopscorer van sc Heerenveen 1 in elk seizoen sinds 1990/91, het nieuwste bovenaan. Bron: Wikipedia en het archief van de Fansite.',
+      'De clubtopscorer van sc Heerenveen in elk seizoen sinds 1990/91, het nieuwste bovenaan. Bron: Wikipedia en het archief van de Fansite.',
     path: '/spelers/selecties/clubtopscorers',
   },
   {
     description:
-      'Iedereen die sinds 1990/91 in de selectie van sc Heerenveen 1 stond, met de meeste seizoenen bovenaan. Bron: Wikipedia en het archief van de Fansite.',
+      'Iedereen die sinds 1990/91 in de selectie van sc Heerenveen stond, met de meeste seizoenen bovenaan. Bron: Wikipedia en het archief van de Fansite.',
     path: '/spelers/selecties/seizoenen',
   },
   {
@@ -173,12 +173,12 @@ export const pages = [
   },
   {
     description:
-      'De minuten, opstellingen, wissels en kaarten van de spelers van sc Heerenveen 1 dit seizoen, uit de wedstrijdverslagen.',
+      'De minuten, opstellingen, wissels en kaarten van de spelers van sc Heerenveen dit seizoen, uit de wedstrijdverslagen.',
     path: '/spelers/speeltijd',
   },
   {
     description:
-      'Alle spelers van sc Heerenveen 1 dit seizoen in één tabel, met hun wedstrijden, minuten, wissels, doelpunten, assists en kaarten, uit de wedstrijdverslagen.',
+      'Alle spelers van sc Heerenveen dit seizoen in één tabel, met hun wedstrijden, minuten, wissels, doelpunten, assists en kaarten, uit de wedstrijdverslagen.',
     path: '/spelers/speeltijd/alle-spelers',
   },
   {
