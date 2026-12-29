@@ -230,6 +230,11 @@ export type DataTableRow = {
    * sorted table moves the row.
    */
   total?: boolean
+  /**
+   * Each figure of the row in words, such as `gemiddeld 6,8` and `5 cijfers`, for a table with
+   * `stack`: they stand under the row header where the table does not fit.
+   */
+  words?: readonly string[]
 }
 
 /** What a form takes along of the order of a table (see `sortFields` of `DataTable`). */
