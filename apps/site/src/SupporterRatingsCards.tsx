@@ -115,8 +115,8 @@ const seasonHeadingId = (season: string) => `uitblinker-${season.replace('/', '-
  * newest first, with the mark for the winner or for both players on an equal rating. The
  * running season has a card without a mark that says "Na het seizoen" until it is over. The
  * card of the best season of all is soft, and its winners are the "Útblinker van de útblinkers"
- * (issue 1667). The Uitblinker is named in text, so no colour carries it. Without a season
- * there is one card that says so.
+ * (issue 1667), with gold beams round the mark. The Uitblinker is named in text, so no colour
+ * carries it. Without a season there is one card that says so.
  */
 export function YearWinnerCards({ winners }: { winners: readonly YearWinner[] }) {
   if (winners.length === 0) {
@@ -151,6 +151,7 @@ export function YearWinnerCards({ winners }: { winners: readonly YearWinner[] })
             winner.players.map((player, index) => (
               <Winner
                 average={gradeText(winner.average as number)}
+                gold={best.has(winner.season)}
                 key={`${index}-${player.name}`}
                 label={best.has(winner.season) ? 'Útblinker van de útblinkers' : 'Útblinker van het jaar'}
                 line={ratingsLine(player.ratings)}

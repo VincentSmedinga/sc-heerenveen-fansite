@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { contrast, role, scale } from '../../tokens/colourRoles'
+import { contrast, fallback, role, scale } from '../../tokens/colourRoles'
 import { pompebledPath, pompebledRotation } from '../logo/Pompebled'
 import { Winner } from './Winner'
 import { winnerMarks } from './winnerMarkPaths'
@@ -55,6 +55,16 @@ describe('Winner', () => {
     expect(container.querySelector('.hf-winner-text .hf-visually-hidden')?.textContent).toBe(
       'Uitblinker van de wedstrijd',
     )
+  })
+
+  it('is gold only when asked, with the same content', () => {
+    const { container, rerender } = render(<Winner average="7,8" label="Útblinker" name="Testspeler A" />)
+    const plain = container.innerHTML
+
+    expect(container.querySelector('.hf-winner-gold')).toBeNull()
+    rerender(<Winner average="7,8" gold label="Útblinker" name="Testspeler A" />)
+    expect(container.querySelector('.hf-winner-gold')).not.toBeNull()
+    expect(container.innerHTML.replace(' hf-winner-gold', '')).toBe(plain)
   })
 
   it('passes other props to the outer element', () => {
@@ -132,10 +142,20 @@ describe('the look of a Winner', () => {
   it('draws a red leaf with a white rim and blue beams, the leaf the same in both themes', () => {
     expect(css).toMatch(/\.hf-winner-mark-leaf \{\s*fill: var\(--hf-colour-background-badge\);/)
     expect(css).toMatch(/\.hf-winner-mark-rim \{[^}]*stroke: var\(--hf-colour-text-on-badge\);/)
-    expect(css).toMatch(/\.hf-winner-mark-beams \{[^}]*stroke: var\(--hf-colour-badge-beam\);/)
+    expect(css).toMatch(
+      /\.hf-winner-mark-beams \{[^}]*stroke: var\(--hf-winner-beam-colour, var\(--hf-colour-badge-beam\)\);/,
+    )
     expect(tokens).toContain('--hf-colour-background-badge: var(--hf-colour-red-600);')
     expect(tokens).toContain('--hf-colour-text-on-badge: var(--hf-colour-white);')
     expect(role('badge-beam')).toEqual({ dark: scale('blue-300'), light: scale('blue-700') })
+  })
+
+  it('draws gold beams for a gold Winner, a brighter yellow in dark, and leaves the rest', () => {
+    expect(css).toMatch(/\.hf-winner-gold \{\s*--hf-winner-beam-colour: var\(--hf-colour-badge-beam-gold\);\s*\}/)
+    expect(role('badge-beam-gold')).toEqual({ dark: scale('yellow-400'), light: scale('yellow-600') })
+    expect(fallback('badge-beam-gold')).toBe(scale('yellow-600'))
+    // Forced colours set the stroke itself, so gold looks like blue there.
+    expect(css.slice(css.indexOf('@media (forced-colors: active)'))).not.toContain('gold')
   })
 
   it('draws an outline of the large leaf and a solid small one in forced colours', () => {
@@ -150,16 +170,18 @@ describe('the look of a Winner', () => {
     expect(contrast(scale('white'), scale('red-600'))).toBeGreaterThanOrEqual(4.5)
   })
 
-  it.each(['surface', 'surface-strong', 'surface-soft', 'surface-warm', 'zebra', 'pitch'])(
-    'has beams that reach 3:1 on the %s background, in light and in dark',
-    (surface) => {
-      const beam = role('badge-beam')
-      const background = role(`background-${surface}`)
+  describe.each(['badge-beam', 'badge-beam-gold'])('%s', (colour) => {
+    it.each(['surface', 'surface-strong', 'surface-soft', 'surface-warm', 'zebra', 'pitch'])(
+      'reaches 3:1 on the %s background, in light and in dark',
+      (surface) => {
+        const beam = role(colour)
+        const background = role(`background-${surface}`)
 
-      expect(contrast(beam.light, background.light)).toBeGreaterThanOrEqual(3)
-      expect(contrast(beam.dark, background.dark)).toBeGreaterThanOrEqual(3)
-    },
-  )
+        expect(contrast(beam.light, background.light)).toBeGreaterThanOrEqual(3)
+        expect(contrast(beam.dark, background.dark)).toBeGreaterThanOrEqual(3)
+      },
+    )
+  })
 
   it('has a leaf that reaches 3:1 on the light surfaces, and a rim that does where the leaf does not', () => {
     for (const surface of ['surface', 'surface-strong', 'surface-soft', 'surface-warm', 'zebra', 'pitch']) {

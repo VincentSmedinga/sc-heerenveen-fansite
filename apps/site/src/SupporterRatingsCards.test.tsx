@@ -142,6 +142,18 @@ describe('the cards of the Útblinkers van het jaar', () => {
     expect(`${best}${other}`).toContain('Speler A')
   })
 
+  it('gives gold beams to the marks labelled "Útblinker van de útblinkers", and to no other', () => {
+    const marks = [
+      ...html.matchAll(/<div[^>]*class="(hf-winner(?:| [^"]*))"[\s\S]*?Útblinker van (de útblinkers|het jaar)/g),
+    ]
+
+    expect(marks.map(([, classes, label]) => [classes.includes('hf-winner-gold'), label])).toEqual([
+      [true, 'de útblinkers'],
+      [true, 'de útblinkers'],
+      [false, 'het jaar'],
+    ])
+  })
+
   it('says "Na het seizoen" for the season that has no winner yet, without a mark', () => {
     expect(html).toContain('Na het seizoen')
     expect(html.match(/hf-winner-badge/g)).toHaveLength(3)

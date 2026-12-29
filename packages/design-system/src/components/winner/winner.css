@@ -2,7 +2,7 @@
  * The player graded highest: the mark of an Uitblinker, which is the pompeblêd of the crest,
  * red with a white rim, with blue beams round it (winnerMarkPaths.ts), and the average in white
  * in the lower half of the leaf. The leaf looks the same in light and in dark; the beams are a
- * lighter blue in dark. The drawing is decoration and the average stays text. In forced colours
+ * lighter blue in dark. The beams of the Útblinker van de útblinkers are gold. The drawing is decoration and the average stays text. In forced colours
  * the large leaf is an outline and the small one is solid, all in the text colour. Next to the
  * mark stand a label, the name and a line. Where the box is narrow, the text goes under the
  * mark: a container query, so it follows the width of the card and not of the screen. The
@@ -37,8 +37,13 @@
 
   .hf-winner-mark-beams {
     fill: none;
-    stroke: var(--hf-colour-badge-beam);
+    stroke: var(--hf-winner-beam-colour, var(--hf-colour-badge-beam));
     stroke-linecap: round;
+  }
+
+  /* Gold beams: only the colour differs, so forced colours still draw them in the text colour. */
+  .hf-winner-gold {
+    --hf-winner-beam-colour: var(--hf-colour-badge-beam-gold);
   }
 
   .hf-winner-mark-rim {

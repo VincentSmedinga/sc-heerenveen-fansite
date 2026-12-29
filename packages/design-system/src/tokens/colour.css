@@ -67,6 +67,7 @@
     --hf-colour-yellow-200: #fbe27a;
     --hf-colour-yellow-300: #f5cd2e;
     --hf-colour-yellow-400: #f2c200;
+    --hf-colour-yellow-600: #9a7400;
     --hf-colour-yellow-800: #5e4400;
     --hf-colour-yellow-900: #3a2b00;
     --hf-colour-grey-50: #faf8f4;
@@ -217,10 +218,12 @@
      * The mark of an Uitblinker (Winner): a leaf in the red of the crest with a white rim and a
      * white average, the same in light and dark, so the rim carries the leaf on a dark surface,
      * where the red stays under 3:1. The beams round it are blue, lighter in dark, and reach
-     * 3:1 on every surface the mark stands on (Winner.test.tsx).
+     * 3:1 on every surface the mark stands on (Winner.test.tsx). Those of the Útblinker van de
+     * útblinkers are gold, a brighter yellow in dark.
      */
     --hf-colour-background-badge: var(--hf-colour-red-600);
     --hf-colour-badge-beam: light-dark(var(--hf-colour-blue-700), var(--hf-colour-blue-300));
+    --hf-colour-badge-beam-gold: light-dark(var(--hf-colour-yellow-600), var(--hf-colour-yellow-400));
     --hf-colour-background-hover: light-dark(var(--hf-colour-grey-50), var(--hf-colour-blue-950));
 
     /*
@@ -732,6 +735,7 @@
       --hf-colour-shadow-thumb: color-mix(in srgb, var(--hf-colour-grey-900) 22%, transparent);
       --hf-colour-background-zebra: var(--hf-colour-grey-50);
       --hf-colour-badge-beam: var(--hf-colour-blue-700);
+      --hf-colour-badge-beam-gold: var(--hf-colour-yellow-600);
       --hf-colour-background-bar-track: var(--hf-colour-grey-200);
       --hf-colour-background-bar-unknown: var(--hf-colour-grey-300);
       --hf-colour-background-highlight: var(--hf-colour-blue-100);
