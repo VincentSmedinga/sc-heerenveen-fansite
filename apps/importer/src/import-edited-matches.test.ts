@@ -1,6 +1,7 @@
 import type { AlertMail } from '@fansite/db/alerts'
 import type { TestDatabase } from '@fansite/db/test-database'
 
+import { conflictRows } from '@fansite/db/conflict-rows'
 import { decideConflict, sourceDifferenceReasons } from '@fansite/db/match-conflicts'
 import { encodeGoals, encodeMatch, type MatchPart } from '@fansite/db/match-edits'
 import {
@@ -1148,6 +1149,12 @@ describe('a name that is only shorter (issue 2158)', () => {
     expect(await changes()).toMatchObject([
       { part: 'goals', status: 'pending' },
       { part: 'facts', status: 'pending' },
+    ])
+    // The table of what differs (#2851) writes the shorter name of Wikipedia as the entry does.
+    const [goalsChange] = await changes()
+
+    expect(conflictRows(goalsChange!).rows).toEqual([
+      ['Minuut', `89’ ${full} (tegenstander)`, `88’ ${full} (tegenstander)`],
     ])
     expect((await log()).map((line) => line.action)).toEqual(['match.differs', 'match.differs'])
   })

@@ -12,3 +12,4 @@
   Of `sendmail` op de server: geen dependency, maar afhankelijk van hoe de hosting het instelt, en zonder foutmeldingen.
 - **Later:** zie _De importer mailt de projecteigenaar als dezelfde import drie runs achter elkaar faalt_.
   `sendMail` staat nu in `packages/shared/src/mail.ts`, en de site importeert hem nog uit `apps/site/src/mail.ts`; de rest blijft zoals het was.
+- **Later:** zie _Elke mail krijgt een rustig kader in HTML, met platte tekst ernaast_: "platte tekst" is vervangen.

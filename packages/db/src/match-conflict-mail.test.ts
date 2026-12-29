@@ -206,6 +206,88 @@ describe('the mail about a difference', () => {
   })
 })
 
+/** A difference in the goals as the importer keeps it, with the pair to compare. */
+const goalsDiffer = (entry: string, wikipedia: string) => {
+  const goal = (player: string) => ({
+    minute: 71,
+    ours: true,
+    ownGoal: false,
+    penalty: false,
+    player,
+    playerId: null,
+    stoppageMinutes: null,
+  })
+
+  return {
+    changed: 'doelpunten',
+    newValue: `71’ ${wikipedia}`,
+    oldValue: `71’ ${entry}`,
+    part: 'goals' as const,
+    proposal: JSON.stringify({
+      compare: { entry: [goal(entry)], part: 'goals', wikipedia: [goal(wikipedia)] },
+      goals: [],
+      part: 'goals',
+    }),
+  }
+}
+
+describe('the table of what differs (issue 2851)', () => {
+  it('is in the HTML and in the plain text of both mails, above the full lines', async () => {
+    await waits(goalsDiffer('Sem de Vries', 'Tom Jansen'))
+    await run()
+
+    const [mail] = mails
+
+    expect(mail?.html).toContain('<th class="m-quiet m-line" scope="row"')
+    expect(mail?.html).toContain('>Doelpuntenmaker</th>')
+    expect(mail?.html).toContain('>Alle doelpunten</h2>')
+    expect(mail?.text).toContain(
+      'WAT ER VERSCHILT\n\nDoelpuntenmaker\nOnze invoer: 71’ Sem de Vries\nWikipedia: 71’ Tom Jansen\n\n',
+    )
+    expect(mail?.text).toContain('ALLE DOELPUNTEN\nOnze invoer: 71’ Sem de Vries\nWikipedia: 71’ Tom Jansen')
+    expect(mail?.attachments).toHaveLength(1)
+
+    mails = []
+    await database.db
+      .update(matchChanges)
+      .set({ decidedAt: seen, mailedAt: seen, resolution: 'stood', status: 'accepted' })
+    await run()
+
+    expect(mails[0]?.html).toContain('>Doelpuntenmaker</th>')
+    expect(mails[0]?.text).toContain('De wedstrijd in het beheer:\n')
+  })
+
+  it('escapes the names of Wikipedia and of the editors in the HTML', async () => {
+    await waits(goalsDiffer('Sem <b> de Vries', 'Tom & <script>'))
+    await run()
+
+    expect(mails[0]?.html).toContain('Sem &#60;b&#62; de Vries')
+    expect(mails[0]?.html).toContain('Tom &#38; &#60;script&#62;')
+    expect(mails[0]?.html).not.toContain('<script>')
+    expect(mails[0]?.text).toContain('Tom & <script>')
+  })
+
+  it('is one row with both full values for a difference from before, without the pair to compare', async () => {
+    await waits({ changed: 'doelpunten', newValue: '13’ Oyen', oldValue: '12’ Oyen', part: 'goals' })
+    await run()
+
+    expect(mails[0]?.text).toContain('Doelpunten\nOnze invoer: 12’ Oyen\nWikipedia: 13’ Oyen')
+  })
+
+  it('names the environment outside production only', async () => {
+    await waits()
+    await run()
+
+    expect(mails[0]?.text).toContain('Omgeving: acceptatie (https://acc.sc.heerenveen.org).')
+
+    mails = []
+    await database.db.update(matchChanges).set({ mailedAt: null })
+    await run({ env: { ...settings, SITE_ENV: 'production' } })
+
+    expect(mails[0]?.text).not.toContain('Omgeving')
+  })
+})
+
 describe('the mail about a difference in a season that is over (issue 1025)', () => {
   it('promises no take-over', async () => {
     await waits({ season: '2025/26' })

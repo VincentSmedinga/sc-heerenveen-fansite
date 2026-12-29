@@ -6,10 +6,9 @@
 // `mailCheckPrefix`, because that script shows no other line of the host.
 import type { Mail } from '@fansite/shared/mail'
 
-import { environmentNames } from '@fansite/db/alerts'
 import { MailError, sendMail, verifyMail } from '@fansite/shared/mail'
 import { readMailCheckEnv } from '@fansite/shared/mail-env'
-import { siteOrigins } from '@fansite/shared/site-env'
+import { environmentNames, siteOrigins } from '@fansite/shared/site-env'
 
 export const mailCheckPrefix = 'Mail check: '
 

@@ -1,6 +1,7 @@
 import { sendMail } from '@fansite/shared/mail'
 import { readMailEnv } from '@fansite/shared/mail-env'
-import { siteOrigins } from '@fansite/shared/site-env'
+import { frameMail, type MailBlock } from '@fansite/shared/mail-frame'
+import { environmentNames, siteOrigins } from '@fansite/shared/site-env'
 import { and, asc, eq, inArray, isNotNull, isNull, notInArray, or } from 'drizzle-orm'
 
 // The mails to the editors about a difference between Wikipedia and an entry of the editors
@@ -12,7 +13,8 @@ import type { AlertOptions } from './alerts.ts'
 import type { Database } from './client.ts'
 import type { Match, MatchChange } from './schema.ts'
 
-import { describeProblem, environmentNames, formatDateTime } from './alerts.ts'
+import { describeProblem, formatDateTime } from './alerts.ts'
+import { conflictColumns, conflictRows } from './conflict-rows.ts'
 import { partLabels, quietReasons, takenOverAt } from './match-conflicts.ts'
 import { hasFanInput, readMatchContents } from './match-contents.ts'
 import { adminUsers, editorRoles, matchChanges, matches, matchReports } from './schema.ts'
@@ -66,14 +68,7 @@ export async function mailConflicts(db: Pick<Database, 'select' | 'update'>, opt
     const now = (options.clock ?? (() => new Date()))()
 
     for (const { change, hasReport, kind, match } of waiting) {
-      const mail = compose(
-        kind,
-        change,
-        match,
-        { address: siteOrigins[SITE_ENV], environment: environmentNames[SITE_ENV] },
-        now,
-        hasReport,
-      )
+      const mail = compose(kind, change, match, SITE_ENV, now, hasReport)
       let sent = 0
 
       for (const to of recipients) {
@@ -101,62 +96,78 @@ function compose(
   kind: Kind,
   change: MatchChange,
   match: Match,
-  context: { address: string; environment: string },
+  siteEnv: keyof typeof siteOrigins,
   now: Date,
   hasReport: boolean,
 ) {
   const clubs = match.home ? `sc Heerenveen - ${match.opponent}` : `${match.opponent} - sc Heerenveen`
   const title = `${match.round} (${match.competition}): ${clubs}`
-  const part = change.part === null ? '' : partLabels[change.part]
-  const link = `${context.address}/beheer/wedstrijden/${match.id}`
-  const values = [`Onze invoer: ${change.oldValue}`, `Wikipedia: ${change.newValue ?? 'niets'}`]
-  const footer = ['', `Omgeving: ${context.environment} (${context.address}).`, '']
-  const takenOver = takenOverAt(change, now)
+  const address = siteOrigins[siteEnv]
+  const environment = environmentNames[siteEnv]
+  const link = `${address}/beheer/wedstrijden/${match.id}`
 
   if (kind === 'missing') {
     return {
-      subject: `[${context.environment}] Wikipedia noemt een wedstrijd niet meer: ${title}`,
+      subject: `[${environment}] Wikipedia noemt een wedstrijd niet meer: ${title}`,
       text: [
         `${title} staat niet meer op de pagina van Wikipedia. Er hangt inbreng van fans aan, dus de import haalt de wedstrijd niet weg.`,
         '',
         'De wedstrijd blijft staan tot iemand beslist.',
         `Beslis op de pagina van de wedstrijd: ${link}`,
-        ...footer,
-      ].join('\n'),
-    }
-  }
-  if (kind === 'taken-over') {
-    return {
-      subject: `[${context.environment}] De import nam Wikipedia over: ${title}`,
-      text: [
-        `Niemand besliste in zeven dagen over de ${part} van ${title}, dus de import heeft de waarde van Wikipedia overgenomen.`,
         '',
-        ...values,
+        `Omgeving: ${environment} (${address}).`,
         '',
-        `De wedstrijd in het beheer: ${link}`,
-        ...footer,
       ].join('\n'),
     }
   }
 
-  return {
-    subject: `[${context.environment}] Wikipedia wijkt af van onze invoer: ${title}`,
-    text: [
-      `Wikipedia zegt iets anders dan onze redactie over de ${part} van ${title}.`,
-      '',
-      ...values,
-      '',
-      'Onze invoer blijft staan tot iemand beslist.',
-      `Beslis op de pagina van de wedstrijd: ${link}`,
-      // The goals of a match with a report are the report's (issue 1077).
-      hasReport && change.part === 'goals'
-        ? 'De doelpunten zijn van het verslag, dus de import neemt de waarde van Wikipedia nooit over. Heeft Wikipedia gelijk? Pas dan het verslag aan.'
-        : takenOver === undefined
-          ? 'Het seizoen is voorbij of bijna voorbij, dus de import neemt de waarde van Wikipedia niet vanzelf over.'
-          : `Beslist niemand, dan neemt de import de waarde van Wikipedia over vanaf ${formatDateTime(takenOver)}, als Wikipedia die dan nog zegt.`,
-      ...footer,
-    ].join('\n'),
+  const part = change.part === null ? '' : partLabels[change.part]
+  const { lines, rows } = conflictRows(change)
+  const table: MailBlock = { columns: [...conflictColumns], name: 'Wat er verschilt', rows, type: 'table' }
+  const full: MailBlock[] =
+    lines === undefined
+      ? []
+      : [
+          { text: `Alle ${part}`, type: 'heading' },
+          { text: `Onze invoer: ${lines.entry}\nWikipedia: ${lines.wikipedia}`, type: 'paragraph' },
+        ]
+
+  if (kind === 'taken-over') {
+    return frameMail({
+      blocks: [
+        {
+          text: `Niemand besliste in zeven dagen over de ${part} van ${title}, dus de import heeft de waarde van Wikipedia overgenomen.`,
+          type: 'paragraph',
+        },
+        table,
+        { href: link, text: 'De wedstrijd in het beheer', type: 'link' },
+        ...full,
+      ],
+      environment: siteEnv,
+      subject: `[${environment}] De import nam Wikipedia over: ${title}`,
+    })
   }
+
+  const takenOver = takenOverAt(change, now)
+  // The goals of a match with a report are the report's (issue 1077).
+  const later =
+    hasReport && change.part === 'goals'
+      ? 'De doelpunten zijn van het verslag, dus de import neemt de waarde van Wikipedia nooit over. Heeft Wikipedia gelijk? Pas dan het verslag aan.'
+      : takenOver === undefined
+        ? 'Het seizoen is voorbij of bijna voorbij, dus de import neemt de waarde van Wikipedia niet vanzelf over.'
+        : `Beslist niemand, dan neemt de import de waarde van Wikipedia over vanaf ${formatDateTime(takenOver)}, als Wikipedia die dan nog zegt.`
+
+  return frameMail({
+    blocks: [
+      { text: `Wikipedia zegt iets anders dan onze redactie over de ${part} van ${title}.`, type: 'paragraph' },
+      table,
+      { text: `Onze invoer blijft staan tot iemand beslist. ${later}`, type: 'paragraph' },
+      { href: link, text: 'Beslis op de pagina van de wedstrijd', type: 'link' },
+      ...full,
+    ],
+    environment: siteEnv,
+    subject: `[${environment}] Wikipedia wijkt af van onze invoer: ${title}`,
+  })
 }
 
 /** The differences nobody was mailed about yet, oldest first. */

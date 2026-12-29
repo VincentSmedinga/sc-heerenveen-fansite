@@ -2,7 +2,7 @@ import type { Mail } from '@fansite/shared/mail'
 
 import { sendMail } from '@fansite/shared/mail'
 import { readMailEnv } from '@fansite/shared/mail-env'
-import { siteOrigins } from '@fansite/shared/site-env'
+import { environmentNames, siteOrigins } from '@fansite/shared/site-env'
 import { and, asc, eq, gte, inArray, isNotNull, isNull, notExists, sql } from 'drizzle-orm'
 
 // The mail about doubtful items (issue 2091), a step of the run that cron starts every quarter
@@ -12,7 +12,6 @@ import { and, asc, eq, gte, inArray, isNotNull, isNull, notExists, sql } from 'd
 // a button after logging in decides; the link itself gives no right.
 import type { Database } from './client.ts'
 
-import { environmentNames } from './alerts.ts'
 import { adminUsers, doubtfulMailItems, doubtfulMails, editorRoles, items, sources } from './schema.ts'
 import { amsterdamTime } from './send-reminders.ts'
 

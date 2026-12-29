@@ -1,0 +1,222 @@
+// The frame in the house style around a mail: one calm column in HTML, and the same words in
+// plain text. A caller gives the subject and the blocks of the body, and spreads the result
+// into `sendMail`, with `to` added. Mail programs know little CSS, so the styles are inline,
+// the colours are fixed values (mail-frame.test.ts keeps them equal to the design tokens) and
+// tables do the layout. Nothing in a mail asks another server for anything.
+import type { Mail } from './mail.ts'
+
+import { shieldPng } from './mail-shield.ts'
+import { environmentNames, siteOrigins } from './site-env.ts'
+
+/**
+ * A part of the body. A `paragraph` keeps its line breaks, and `quiet` makes it lighter. A
+ * `link` shows its text in HTML; in plain text the address follows on a line of its own. A
+ * `table` has a head for each column and for the first cell of each row; in plain text a row is
+ * a short block under `name`, which HTML only gives to a screen reader.
+ */
+export type MailBlock =
+  | { columns: string[]; name: string; rows: string[][]; type: 'table' }
+  | { href: string; text: string; type: 'link' }
+  | { quiet?: boolean; text: string; type: 'paragraph' }
+  | { text: string; type: 'heading' }
+
+/** The colours in light and in dark: the roles of the design tokens with these names. */
+export const mailColours = {
+  heading: { dark: '#eff6ff', light: '#04214e', token: 'text-heading' },
+  line: { dark: '#07458e', light: '#e3dfd7', token: 'border-default' },
+  link: { dark: '#8fbbf0', light: '#07458e', token: 'text-link' },
+  page: { dark: '#041433', light: '#faf8f4', token: 'background-page' },
+  secondary: { dark: '#bbd7f8', light: '#635e54', token: 'text-secondary' },
+  text: { dark: '#faf8f4', light: '#211e18', token: 'text-default' },
+} as const
+
+/** The space tokens, in pixels. */
+export const mailSpace = { l: 24, m: 16, s: 8, xs: 4 } as const
+
+/**
+ * The sizes of the letters in pixels, after the type tokens: `body`, `name` (the headline),
+ * `small` (meta) and `table` (heading 4). `title` lies in the range of heading 2.
+ */
+export const mailSizes = { body: 16, name: 18, small: 14, table: 15, title: 21 } as const
+
+const font = "system-ui, -apple-system, 'Segoe UI', sans-serif"
+const shieldId = 'schild@fansite'
+
+const { l, m, s, xs } = mailSpace
+const light = <Name extends keyof typeof mailColours>(name: Name) => mailColours[name].light
+
+/** The dark colours, for a mail program that has a dark view and keeps the style block. */
+const darkStyle = (() => {
+  const dark = (name: keyof typeof mailColours) => mailColours[name].dark
+
+  return [
+    `.m-page { background-color: ${dark('page')} !important; }`,
+    `.m-text { color: ${dark('text')} !important; }`,
+    `.m-heading { color: ${dark('heading')} !important; }`,
+    `.m-quiet { color: ${dark('secondary')} !important; }`,
+    `.m-link { color: ${dark('link')} !important; }`,
+    `.m-line { border-color: ${dark('line')} !important; }`,
+  ].join('\n')
+})()
+
+const escape = (text: string) => text.replace(/[&<>"']/gu, (sign) => `&#${sign.codePointAt(0)};`)
+
+const lines = (text: string) => escape(text).replaceAll('\n', '<br>')
+
+function anchor(href: string, text: string, style = '') {
+  if (!/^https?:\/\//u.test(href)) {
+    throw new Error('A link in a mail needs an http or https address')
+  }
+
+  return `<a class="m-link" href="${escape(href)}" style="color:${light('link')};${style}">${escape(text)}</a>`
+}
+
+const paragraph = (content: string, quiet = false) =>
+  `<p class="${quiet ? 'm-quiet' : 'm-text'}" style="margin:0 0 ${m}px;${
+    quiet ? `font-size:${mailSizes.small}px;color:${light('secondary')}` : `color:${light('text')}`
+  }">${content}</p>`
+
+/**
+ * The mail with the frame of the house style: `subject` as it is, `html` and `text` with the
+ * blocks between the shield and the signature, and the shield as an inline image. The heading
+ * of the HTML is the subject without the environment in square brackets. Outside production a
+ * line says which environment sent the mail.
+ */
+export function frameMail({
+  blocks,
+  environment,
+  subject,
+}: {
+  blocks: MailBlock[]
+  environment: keyof typeof siteOrigins
+  subject: string
+}): Pick<Mail, 'attachments' | 'html' | 'subject' | 'text'> {
+  const address = siteOrigins[environment]
+  const host = new URL(address).host
+  const where = environment === 'production' ? undefined : environmentNames[environment]
+  const heading = subject.replace(/^\[[^\]]*\]\s*/u, '')
+
+  const text = [
+    textOf([
+      ...blocks,
+      ...(where === undefined ? [] : [{ text: `Omgeving: ${where} (${address}).`, type: 'paragraph' as const }]),
+    ]),
+    '',
+    '--',
+    'sc Heerenveen Fansite',
+    address,
+    '',
+  ].join('\n')
+
+  const content = [
+    ...blocks.map(htmlOf),
+    ...(where === undefined ? [] : [paragraph(`Omgeving: ${where} (${escape(host)}).`, true)]),
+  ].join('\n')
+
+  const html = `<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>${escape(heading)}</title>
+<style>
+:root { color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+${darkStyle}
+}
+</style>
+</head>
+<body class="m-page m-text" style="margin:0;padding:0;background-color:${light('page')};color:${light('text')}">
+<table role="presentation" class="m-page" width="100%" cellpadding="0" cellspacing="0" style="background-color:${light('page')}">
+<tr><td align="center" style="padding:${l}px ${m}px">
+<table role="presentation" class="m-text" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;text-align:left;font-family:${font};font-size:${mailSizes.body}px;line-height:1.5;color:${light('text')};overflow-wrap:anywhere;word-break:break-word">
+<tr><td>
+<div class="m-line" style="border-bottom:1px solid ${light('line')};padding-bottom:${s + xs}px;margin-bottom:${l}px">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td style="padding-right:${s}px;vertical-align:middle"><img src="cid:${shieldId}" width="32" height="32" alt="" style="display:block;border:0"></td>
+<td class="m-heading" style="vertical-align:middle;font-size:${mailSizes.name}px;font-weight:700;line-height:1.15;color:${light('heading')}">sc Heerenveen Fansite</td>
+</tr></table>
+</div>
+<h1 class="m-heading" style="margin:0 0 ${m}px;font-size:${mailSizes.title}px;line-height:1.15;font-weight:700;color:${light('heading')}">${escape(heading)}</h1>
+${content}
+<div class="m-line m-quiet" style="border-top:1px solid ${light('line')};margin-top:${s}px;padding-top:${s + xs}px;font-size:${mailSizes.small}px;color:${light('secondary')}">
+<div>sc Heerenveen Fansite</div>
+<div>${anchor(address, host)}</div>
+</div>
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>
+`
+
+  return {
+    attachments: [{ cid: shieldId, content: shieldPng, contentType: 'image/png', filename: 'schild.png' }],
+    html,
+    subject,
+    text,
+  }
+}
+
+function htmlOf(block: MailBlock): string {
+  switch (block.type) {
+    case 'heading':
+      return `<h2 class="m-heading" style="margin:${l}px 0 ${xs}px;font-size:${mailSizes.name}px;line-height:1.15;font-weight:700;color:${light('heading')}">${escape(block.text)}</h2>`
+    case 'link':
+      return paragraph(anchor(block.href, block.text, 'font-weight:700'))
+    case 'paragraph':
+      return paragraph(lines(block.text), block.quiet)
+    case 'table':
+      return table(block)
+  }
+}
+
+function table({ columns, name, rows }: Extract<MailBlock, { type: 'table' }>) {
+  const cell = `text-align:left;vertical-align:top;padding:${s}px ${s}px ${s}px 0;border-bottom:`
+  const line = (width: number) => `${cell}${width}px solid ${light('line')}`
+  const head = columns
+    .map(
+      (column) =>
+        `<th class="m-quiet m-line" scope="col" style="${line(2)};font-size:${mailSizes.small}px;color:${light('secondary')}">${escape(column)}</th>`,
+    )
+    .join('')
+  const body = rows
+    .map(([first = '', ...rest]) => {
+      const cells = rest.map((value) => `<td class="m-text m-line" style="${line(1)}">${escape(value)}</td>`).join('')
+
+      return `<tr><th class="m-quiet m-line" scope="row" style="${line(1)};font-weight:400;color:${light('secondary')}">${escape(first)}</th>${cells}</tr>`
+    })
+    .join('')
+
+  return `<table aria-label="${escape(name)}" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:0 0 ${m}px;font-size:${mailSizes.table}px"><tr>${head}</tr>${body}</table>`
+}
+
+/** The blocks as plain text. A heading sits directly on the block under it. */
+function textOf(blocks: MailBlock[]): string {
+  const upper = (text: string) => text.toLocaleUpperCase('nl')
+
+  return blocks
+    .map((block, at) => {
+      const gap = at === blocks.length - 1 ? '' : block.type === 'heading' ? '\n' : '\n\n'
+
+      switch (block.type) {
+        case 'heading':
+          return upper(block.text) + gap
+        case 'link':
+          return `${block.text}:\n${block.href}${gap}`
+        case 'paragraph':
+          return block.text + gap
+        case 'table': {
+          const rows = block.rows.map(([first = '', ...rest]) =>
+            [first, ...rest.map((value, index) => `${block.columns[index + 1]}: ${value}`)].join('\n'),
+          )
+
+          return [upper(block.name), ...rows].join('\n\n') + gap
+        }
+      }
+    })
+    .join('')
+}

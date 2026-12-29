@@ -34,7 +34,13 @@ import type { Database } from '@fansite/db/client'
 import type { Match, MatchEdit, MatchGoal } from '@fansite/db/schema'
 
 import { recordAction } from '@fansite/db/audit-log'
-import { decideConflict, encodePartProposal, quietReasons, resultReadings } from '@fansite/db/match-conflicts'
+import {
+  type Comparison,
+  decideConflict,
+  encodePartProposal,
+  quietReasons,
+  resultReadings,
+} from '@fansite/db/match-conflicts'
 import {
   clearParts,
   describeEntryFacts,
@@ -201,7 +207,15 @@ export async function importEditedMatch(
         await decide(db, pending, 'rejected', 'reverted', now)
       }
     } else if (found.verdict === 'different') {
-      const proposal = encodePartProposal(part, { goals: snapshotsOf(wikipediaGoals), match: wikipedia })
+      const proposal = encodePartProposal(
+        part,
+        { goals: snapshotsOf(wikipediaGoals), match: wikipedia },
+        part === 'goals'
+          ? compareGoals(storedGoals.map(goalFieldsOf), goalsOfWikipedia)
+          : part === 'facts'
+            ? compareFacts(before, wikipedia)
+            : undefined,
+      )
 
       const reading = pending && resultReadings(pending).find(({ newValue }) => newValue === found.wikipedia)
 
@@ -510,6 +524,52 @@ function capital(text: string): string {
 /** A text for the log: no control characters, one line. */
 function clean(text: string): string {
   return text.replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ').trim()
+}
+
+/**
+ * The facts of both sides for the table of what differs, with the referee as the entry has it.
+ */
+function compareFacts(entry: FactsFields, wikipedia: FactsFields): Comparison {
+  const pick = ({ attendance, note, referee, stadium }: FactsFields) => ({ attendance, note, referee, stadium })
+  const sameReferee =
+    entry.referee !== null && wikipedia.referee !== null && isSameName(entry.referee, wikipedia.referee)
+
+  return {
+    entry: pick(entry),
+    part: 'facts',
+    wikipedia: { ...pick(wikipedia), ...(sameReferee ? { referee: entry.referee } : {}) },
+  }
+}
+
+/**
+ * The goals of both sides for the table of what differs (#2851). A scorer of Wikipedia who is
+ * the same player as one of the entry is written as the entry writes it.
+ */
+function compareGoals(entry: GoalFields[], wikipedia: GoalFields[]): Comparison {
+  const trimmed = (goal: GoalFields): GoalFields => ({
+    minute: goal.minute,
+    ours: goal.ours,
+    ownGoal: goal.ownGoal,
+    penalty: goal.penalty,
+    player: goal.player,
+    playerId: goal.playerId,
+    stoppageMinutes: goal.stoppageMinutes,
+  })
+  const same = (one: GoalFields, other: GoalFields) =>
+    one.playerId !== null && other.playerId !== null
+      ? one.playerId === other.playerId
+      : isSameName(one.player, other.player)
+
+  return {
+    entry: entry.map(trimmed),
+    part: 'goals',
+    wikipedia: wikipedia.map((goal) => {
+      const ours =
+        entry.find((one) => one.minute === goal.minute && same(one, goal)) ?? entry.find((one) => same(one, goal))
+
+      return ours === undefined ? trimmed(goal) : { ...trimmed(goal), player: ours.player }
+    }),
+  }
 }
 
 /** Whether a change for this part and this value of Wikipedia exists, decided or not. */

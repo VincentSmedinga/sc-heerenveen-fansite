@@ -12,3 +12,6 @@ export const siteOrigins = {
   local: 'http://localhost:3000',
   production: 'https://sc.heerenveen.org',
 } as const
+
+/** The environment in the words of a mail. */
+export const environmentNames = { acceptance: 'acceptatie', local: 'lokaal', production: 'productie' } as const
