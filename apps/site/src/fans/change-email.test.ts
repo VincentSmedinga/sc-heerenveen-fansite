@@ -19,7 +19,7 @@ import {
   handleChangeEmail,
 } from './change-email'
 import { handleLogIn } from './log-in'
-import { changeEmailMailText, emailChangedMailText } from './sign-up-mail'
+import { changeEmailMail, emailChangedMail } from './sign-up-mail'
 import { supporterKind } from './supporter-login'
 
 const minute = 60 * 1000
@@ -289,17 +289,18 @@ describe('using the link or the code', () => {
 
 describe('the mails', () => {
   it('give the link and the code to the new address', () => {
-    const text = changeEmailMailText({ code: '482190', url: 'https://example.org/x?token=t' })
+    const { text } = changeEmailMail({ code: '482190', url: 'https://example.org/x?token=t' }, 'production')
 
     expect(text).toContain('https://example.org/x?token=t')
     expect(text).toContain('482190')
   })
 
   it('tell the old address without naming the new one, and say what to do', () => {
-    const text = emailChangedMailText()
+    const { text } = emailChangedMail('production')
 
     expect(text).toContain('is gewijzigd')
     expect(text).toContain('Deed je dit niet zelf?')
     expect(text.match(/@/g)).toHaveLength(1)
+    expect(text).not.toContain('Omgeving')
   })
 })

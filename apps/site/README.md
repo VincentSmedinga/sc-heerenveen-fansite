@@ -1652,7 +1652,7 @@ Lukt het niet, bijvoorbeeld omdat de database niet bereikbaar is, dan staat de r
 ## Mail versturen
 
 `sendMail` verstuurt een mail via de mailserver van de hosting, met TLS.
-Elke mail heeft platte tekst, en een mail in de huisstijl ook HTML (zie `frameMail` in de [README van `@fansite/shared`](../../packages/shared/README.md)).
+Elke mail staat in het kader van de huisstijl, met HTML en platte tekst die hetzelfde zegt (zie `frameMail` in de [README van `@fansite/shared`](../../packages/shared/README.md)).
 De code staat in `@fansite/shared` (`packages/shared/src/mail.ts`), zodat de importer er ook mee mailt; `src/mail.ts` geeft hem door.
 De pagina's die het nodig hebben (het contactformulier en het inloggen voor het beheer) roepen het aan:
 

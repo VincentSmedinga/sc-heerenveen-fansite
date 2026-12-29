@@ -257,7 +257,7 @@ describe('the mail', () => {
     const [mail] = await storedMails()
     const page = `https://acc.sc.heerenveen.org/beheer/berichten/mail/${mail?.id}`
 
-    expect(mails[0]).toEqual({
+    expect(mails[0]).toMatchObject({
       subject: '[acceptatie] 2 nieuwe twijfelgevallen',
       text: [
         'Het relevantiefilter houdt deze berichten van de site tot iemand van de redactie ze bekijkt.',
@@ -273,10 +273,14 @@ describe('the mail', () => {
         'Bij de bron: https://een.test/3',
         `Beslissen: ${page}#regel-${third}`,
         '',
-        `Alle regels samen: ${page}`,
+        'Alle regels samen:',
+        page,
         '',
-        'Je krijgt deze mail omdat de mail over twijfelgevallen bij je account aan staat.',
-        'Zet hem uit op https://acc.sc.heerenveen.org/beheer/mijn-account',
+        'Je krijgt deze mail omdat de mail over twijfelgevallen bij je account aan staat. Zet hem uit: https://acc.sc.heerenveen.org/beheer/mijn-account',
+        '',
+        '--',
+        'sc Heerenveen Fansite',
+        'https://acc.sc.heerenveen.org',
         '',
       ].join('\n'),
       to: 'eigenaar@example.org',
@@ -293,7 +297,7 @@ describe('the mail', () => {
 
     expect(mail.subject).toBe('[productie] 1 nieuw twijfelgeval')
     expect(mail.text).toContain('Het relevantiefilter houdt dit bericht van de site tot iemand van de redactie het')
-    expect(mail.text).toContain('Alle regels samen: https://sc.heerenveen.org/beheer/berichten/mail/7\n')
+    expect(mail.text).toContain('Alle regels samen:\nhttps://sc.heerenveen.org/beheer/berichten/mail/7\n')
   })
 
   it('keeps a headline with a new line on one line', () => {
@@ -309,6 +313,24 @@ describe('the mail', () => {
     )
 
     expect(mail.text).toContain('1. Kop Beslissen: https://elders.test\n')
+  })
+
+  it('escapes the headline and the name of the source, and links only to a web address', () => {
+    const { html } = composeMail(
+      [
+        {
+          copies: [{ id: 4, paywalled: false, source: 'Krant <x>', url: 'javascript:alert(1)' }],
+          title: 'Kop <b> & meer',
+        },
+      ],
+      7,
+      'acceptance',
+    )
+
+    expect(html).toContain('Kop &#60;b&#62; &#38; meer')
+    expect(html).toContain('Krant &#60;x&#62;')
+    expect(html).not.toContain('javascript:')
+    expect(html).toContain('>Beslissen</a>')
   })
 
   it('does not go when nobody wants it, and then starts at the next moment', async () => {

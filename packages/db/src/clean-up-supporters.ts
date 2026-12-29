@@ -2,6 +2,7 @@ import type { Mail } from '@fansite/shared/mail'
 
 import { parseEnv } from '@fansite/shared/env'
 import { sendMail } from '@fansite/shared/mail'
+import { frameMail } from '@fansite/shared/mail-frame'
 import { siteEnvSchema, siteOrigins } from '@fansite/shared/site-env'
 import { and, asc, gte, isNotNull, isNull, lt, or, sql } from 'drizzle-orm'
 
@@ -97,7 +98,7 @@ export async function cleanUpSupporters(
     return report
   }
 
-  const origin = siteOrigins[parseEnv(siteEnvSchema, env).SITE_ENV]
+  const environment = parseEnv(siteEnvSchema, env).SITE_ENV
   const unused = await db
     .select({ email: supporters.email, id: supporters.id })
     .from(supporters)
@@ -112,7 +113,7 @@ export async function cleanUpSupporters(
 
   for (const { email, id } of unused) {
     try {
-      await send({ subject: 'Je account bij Fans verdwijnt over 30 dagen', text: unusedMailText(origin), to: email })
+      await send({ ...unusedMail(environment), to: email })
     } catch {
       report.failed += 1
 
@@ -153,22 +154,30 @@ export async function removeExpiredSignUps(db: Database, now: Date) {
   return result.affectedRows
 }
 
-/** The text of the mail: what goes, what stays without a name, and how to keep the account. */
-export function unusedMailText(origin: string) {
-  return [
-    'Je account bij Fans op de sc Heerenveen Fansite is twee jaar niet gebruikt.',
-    'Over 30 dagen verdwijnt het.',
-    '',
-    `Wil je het houden? Log dan één keer in: ${origin}/fans/inloggen`,
-    '',
-    'Dan blijft je account en begint er een nieuwe termijn van twee jaar.',
-    '',
-    'Wat er verdwijnt: je schermnaam, je e-mailadres, je stukjes en je sessies.',
-    'Wat je in de spellen hebt ingevuld, blijft staan zonder je naam of je adres erbij.',
-    '',
-    'Dit is het enige bericht hierover.',
-    '',
-  ].join('\n')
+/** The mail: what goes, what stays without a name, and how to keep the account. */
+export function unusedMail(environment: keyof typeof siteOrigins) {
+  const address = `${siteOrigins[environment]}/fans/inloggen`
+
+  return frameMail({
+    blocks: [
+      {
+        text: 'Je account bij Fans op de sc Heerenveen Fansite is twee jaar niet gebruikt.\nOver 30 dagen verdwijnt het.',
+        type: 'paragraph',
+      },
+      { text: 'Wil je het houden? Log dan één keer in.', type: 'paragraph' },
+      { href: address, text: 'Inloggen bij Fans', type: 'button' },
+      { text: 'Dan blijft je account en begint er een nieuwe termijn van twee jaar.', type: 'paragraph' },
+      {
+        text: 'Wat er verdwijnt: je schermnaam, je e-mailadres, je stukjes en je sessies.\nWat je in de spellen hebt ingevuld, blijft staan zonder je naam of je adres erbij.',
+        type: 'paragraph',
+      },
+      { text: 'Dit is het enige bericht hierover.', type: 'paragraph' },
+      { href: address, type: 'address' },
+    ],
+    environment,
+    environmentLine: false,
+    subject: 'Je account bij Fans verdwijnt over 30 dagen',
+  })
 }
 
 /** The day that is `months` months before `now`, as `YYYY-MM-DD`. */

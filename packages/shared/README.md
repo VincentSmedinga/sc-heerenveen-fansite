@@ -58,8 +58,16 @@ await sendMail({
 })
 ```
 
-Er zijn vier soorten blokken: `paragraph` (met `quiet` voor een bijzaak), `heading`, `link` en `table`.
-Buiten productie komt de regel "Omgeving: …" er vanzelf bij.
+De blokken zijn:
+
+- `paragraph`, met `quiet` voor een bijzaak, `lead` voor een vette eerste zin en `link` erachter;
+- `heading`, `link` en `table`;
+- `button` met `address` erna: de knop, en het volledige adres als tekst voor als de knop niet werkt;
+- `code`, `fields` (wat een bezoeker invulde) en `list` (een genummerde lijst).
+
+`plain` geeft een `paragraph` of `button` in platte tekst andere woorden, waar die geen knop heeft.
+De kop is het onderwerp zonder de omgeving, of `heading`.
+Buiten productie komt de regel "Omgeving: …" er vanzelf bij, behalve met `environmentLine: false`.
 Het kader escapet alle tekst.
 De kleuren staan als vaste waarden in `mail-frame.ts`, en een test houdt ze gelijk aan de design tokens.
 

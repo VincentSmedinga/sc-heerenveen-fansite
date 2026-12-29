@@ -23,7 +23,7 @@ import {
   signUpLinkState,
   signUpsPerHour,
 } from './sign-up'
-import { signUpMailText } from './sign-up-mail'
+import { signUpMail } from './sign-up-mail'
 import { supporterKind } from './supporter-login'
 
 const minute = 60 * 1000
@@ -392,11 +392,10 @@ describe('the log', () => {
 
 describe('the mail', () => {
   it('has the link, the code, how long they work and that you need not do anything', () => {
-    const text = signUpMailText({
-      code: '012345',
-      kind: 'sign-up',
-      url: 'https://example.org/fans/aanmelden/bevestigen?token=t',
-    })
+    const { text } = signUpMail(
+      { code: '012345', kind: 'sign-up', url: 'https://example.org/fans/aanmelden/bevestigen?token=t' },
+      'production',
+    )
 
     expect(text).toContain('https://example.org/fans/aanmelden/bevestigen?token=t')
     expect(text).toContain('012345')

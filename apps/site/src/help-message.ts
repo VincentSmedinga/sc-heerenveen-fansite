@@ -1,8 +1,5 @@
 import { formatNumber } from '@fansite/design-system/number'
 
-import type { Mail } from './mail'
-
-import { email } from './contact'
 import { isAddress, lengthOf, maxLengths, newLine } from './contact-message'
 
 /** The names of the fields, which are also their `id`: an error links to the field with it. */
@@ -17,6 +14,11 @@ export type HelpValues = Record<(typeof helpFieldNames)[number], string>
 
 export const emptyHelpState: HelpState = { errors: {}, values: { bericht: '', 'e-mail': '', naam: '' } }
 
+/** The subject of the mail about a message. A name from the database can't add a line to it. */
+export function helpSubject(page: undefined | { name: string }) {
+  return page === undefined ? 'Help mee' : `Help mee: ${page.name.replaceAll(new RegExp(newLine, 'g'), ' ')}`
+}
+
 export function readHelpValues(formData: FormData): HelpValues {
   const text = (name: string) => {
     const value = formData.get(name)
@@ -25,30 +27,6 @@ export function readHelpValues(formData: FormData): HelpValues {
   }
 
   return { bericht: text('bericht').replaceAll('\r\n', '\n'), 'e-mail': text('e-mail'), naam: text('naam') }
-}
-
-/**
- * The mail for the editors. `page` is the page the message is about, with its name (or its
- * address) and its full address, and undefined when it is not known. Values must be valid.
- */
-export function toHelpMail(values: HelpValues, page: undefined | { address: string; name: string }): Mail {
-  const naam = values.naam.trim()
-  const replyTo = values['e-mail'].trim()
-
-  return {
-    ...(replyTo !== '' && { replyTo }),
-    // A name from the database can't add a line to the headers.
-    subject: page === undefined ? 'Help mee' : `Help mee: ${page.name.replaceAll(new RegExp(newLine, 'g'), ' ')}`,
-    text: [
-      `Pagina: ${page?.name ?? 'onbekend'}`,
-      `Adres: ${page?.address ?? 'onbekend'}`,
-      `Naam: ${naam === '' ? '(niet ingevuld)' : naam}`,
-      `E-mailadres: ${replyTo === '' ? '(niet ingevuld)' : replyTo}`,
-      '',
-      values.bericht.trim(),
-    ].join('\n'),
-    to: email,
-  }
 }
 
 /** What the database keeps of a message. Values must be valid. */
@@ -69,7 +47,7 @@ export function toHelpReaderMessage(values: HelpValues, page: undefined | { name
  */
 export function toOwnHelpMail(values: HelpValues, page: undefined | { address: string; name: string }) {
   return {
-    subject: toHelpMail(values, page).subject,
+    subject: helpSubject(page),
     text: [
       ...(page === undefined ? [] : [`Pagina: ${page.name}`, `Adres: ${page.address}`, '']),
       values.bericht.trim(),

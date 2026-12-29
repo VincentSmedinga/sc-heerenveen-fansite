@@ -1,10 +1,6 @@
 import { formatNumber } from '@fansite/design-system/number'
 import { isMailbox } from '@fansite/shared/mail-env'
 
-import type { Mail } from './mail'
-
-import { email } from './contact'
-
 /**
  * The answers of the Onderwerp list, with the value the form sends and the words the visitor
  * and the editors read.
@@ -59,36 +55,17 @@ export function readValues(formData: FormData): ContactValues {
 export const newLine = /[\r\n\u2028\u2029]/
 export const lengthOf = (value: string) => [...value].length
 
+/** The subject of the mail about a message. */
+export function contactSubject({ onderwerp }: Pick<ContactValues, 'onderwerp'>) {
+  return `Contact: ${subjects.find(({ value }) => value === onderwerp)?.label ?? ''}`
+}
+
 /**
  * An address, without a name in front of it: the visitor gives their address, and nobody
  * else's.
  */
 export function isAddress(value: string) {
   return isMailbox(value) && !/[<>]/.test(value)
-}
-
-/**
- * The mail for the editors: the visitor's address as the reply address, and their answers in
- * the text. Values must be valid.
- */
-export function toMail(values: ContactValues): Mail {
-  const subject = subjects.find(({ value }) => value === values.onderwerp)?.label ?? ''
-  const naam = values.naam.trim()
-  const link = toFullLink(values.link)
-
-  return {
-    replyTo: values['e-mail'].trim(),
-    subject: `Contact: ${subject}`,
-    text: [
-      `Naam: ${naam === '' ? '(niet ingevuld)' : naam}`,
-      `E-mailadres: ${values['e-mail'].trim()}`,
-      `Onderwerp: ${subject}`,
-      `Link: ${link === '' ? '(niet ingevuld)' : link}`,
-      '',
-      values.bericht.trim(),
-    ].join('\n'),
-    to: email,
-  }
 }
 
 /**
@@ -100,7 +77,7 @@ export function toOwnMail(values: ContactValues) {
   const link = toFullLink(values.link)
 
   return {
-    subject: toMail(values).subject,
+    subject: contactSubject(values),
     text: [...(link === '' ? [] : [`Link: ${link}`, '']), values.bericht.trim()].join('\n'),
   }
 }
@@ -159,6 +136,16 @@ export function validate(values: ContactValues): ContactErrors {
 const hasWebScheme = (value: string) => /^https?:\/\//i.test(value)
 
 /**
+ * The link as we keep and mail it: as typed, with `https://` in front of it when the visitor
+ * left out the scheme. An empty string stays empty. The value must be valid.
+ */
+export function toFullLink(value: string) {
+  const link = value.trim()
+
+  return link === '' || hasWebScheme(link) ? link : `https://${link}`
+}
+
+/**
  * Whether the value is a domain name, maybe with a path behind it, such as
  * `voorbeeld.nl/bericht`: at least two names with a dot between them, the last one of two
  * characters or more and not only digits. An address with another scheme, an email address and
@@ -190,16 +177,6 @@ function isLink(value: string) {
   } catch {
     return false
   }
-}
-
-/**
- * The link as we keep and mail it: as typed, with `https://` in front of it when the visitor
- * left out the scheme. An empty string stays empty. The value must be valid.
- */
-function toFullLink(value: string) {
-  const link = value.trim()
-
-  return link === '' || hasWebScheme(link) ? link : `https://${link}`
 }
 
 /** The name of the Honeypot in the form. A robot fills it in, a visitor never sees it. */
