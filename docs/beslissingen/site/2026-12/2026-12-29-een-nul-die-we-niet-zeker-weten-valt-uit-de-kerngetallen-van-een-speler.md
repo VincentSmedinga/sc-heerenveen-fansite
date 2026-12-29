@@ -4,7 +4,7 @@
 - **Besluit:** in de rij kerngetallen van een speler staat een 0 alleen als we zeker weten dat het er 0 zijn (#2911).
   Anders valt het cijfer weg, op de spelerspagina, op zijn deelafbeelding en in de tekst bij die afbeelding.
   - **Wedstrijden, keer de nul, assists en tegendoelpunten per wedstrijd:** we hebben van elke gespeelde wedstrijd in al zijn seizoenen een opstelling die meetelt, en van elke wedstrijd de uitslag.
-    Bij assists blijft daarnaast gelden dat niet alle assists bekend mogen zijn.
+    Voor assists blijft de oude regel gelden: zijn niet alle assists bekend, dan is 0 niet zeker.
   - **Doelpunten:** we weten van elk doelpunt van ons in al zijn seizoenen de maker.
   - **Een cijfer boven 0** verandert niet, ook niet als het wedstrijden mist.
 - **Waarom:** een onbekend cijfer is nooit 0, en bij assists deed de site dit al.
