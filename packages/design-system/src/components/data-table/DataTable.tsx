@@ -163,6 +163,8 @@ export type DataTableProps =
        * only the form that is shown. It is for a table that does not sort, with `words` in
        * every row and without places, row numbers, footnotes, links, highlights, notes,
        * asides, gap rows or `others`, and it throws otherwise.
+       * A name in the list has no weight of its own: give the row a `display`, such as a
+       * `PlayerName`, or the name stands in the weight of the other text.
        */
       stack?: boolean | undefined
       /**
