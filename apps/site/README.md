@@ -2310,7 +2310,7 @@ Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hi
 
 `/beheer/wedstrijden/kwaliteit` (`src/app/beheer/wedstrijden/kwaliteit`, onder Wedstrijden sinds #1304) is alleen voor de eigenaar en de redacteuren: een auteur krijgt "niet gevonden".
 De adressen staan als constanten in `src/beheer/quality.ts` (`matchQualityPath`), `quality-table.ts` (`seasonTablePath`) en `formations.ts` (`unusualFormationsPath`); `playerQualityPath` (`quality.ts`) is het begin van de kwaliteit van spelers en personen (#1305), en `clubCountryListPath` (`club-country.ts`) is die van de clubs zonder land (#1306).
-Bovenaan de lijst van wedstrijden staat een link naar deze pagina, en de startpagina heeft onder Voetbal, Kwaliteit een link erheen met het aantal ontbrekende gegevens.
+De zijbalk van de lijst van wedstrijden heeft een link naar deze pagina, en de startpagina heeft onder Voetbal, Kwaliteit een link erheen met het aantal ontbrekende gegevens.
 De link terug naar Wedstrijden staat boven de titel, en onder de inleiding staat de link "Afwijkende formaties".
 De pagina toont een tabel met een rij per seizoen sinds 1990/91, het nieuwste bovenaan, en een kolom voor elk deel van een wedstrijd (#1163): Uitslag, Aftrap, Doelpunten, Opstelling, Plaatsen, Verslag, Gegevens, Stadion en Wacht.
 Plaatsen (P) is een `!` bij een gespeelde wedstrijd met een verslag dat de redactie niet opsloeg en waarvan de plaatsen een schatting zijn: een verslag van TheStatsAPI (`reportPlacesUnknown`) of een formatie die uit het archief van de Fansite is afgeleid (`reportFormationDerived`) (#2201).
