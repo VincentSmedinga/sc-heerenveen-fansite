@@ -220,6 +220,35 @@ Hun stille verbindingen sluiten na de tijd van `DATABASE_IDLE_TIMEOUT_MS`.
 
 Wat de bezoeker ziet als er toch geen verbinding vrij is: de foutpagina "Er ging iets mis", met de status die Next.js geeft (200), en een antwoord dat een cache niet bewaart (`Cache-Control: no-store`).
 
+### De deelafbeeldingen van spelers
+
+Elke spelerspagina heeft een eigen afbeelding voor bij het delen, die de app tekent als iemand ze opvraagt.
+Op 29 december 2026 hebben we op acceptatie gemeten of de host dat aankan.
+In twee runs vroegen we elk dertig spelersafbeeldingen op, na elkaar.
+Run 2 liep op een vers appproces.
+In beide runs kwamen alle dertig binnen als eigen afbeelding: PNG's van 1200 bij 630 pixels, van 38 tot 49 kB.
+
+|               | Run 1 (22.49 uur) | Run 2 (23.07 uur) |
+| ------------- | ----------------- | ----------------- |
+| Eerste        | 0,28 s            | 0,53 s            |
+| Traagste      | 0,36 s            | 0,53 s            |
+| Mediaan       | 0,26 s            | 0,27 s            |
+| Alle 30 samen | 7,8 s             | 8,3 s             |
+
+- Er draaide één appproces.
+- Vóór run 1 gebruikte een proces dat 36 minuten draaide 283.372 KB.
+- Vóór run 2 gebruikte het proces 181.680 KB, en dertien seconden erna 233.124 KB.
+  De grens van issue #2902 is 700 MB per appproces.
+- _Resource Usage_ in DirectAdmin meldde op 29 december tot 23.10 uur geen geraakte grens.
+- Het logboek van de app had geen regel over geheugen of een gestopt proces.
+- De link van een speler, geplakt in een chat, toonde de kaart met de naam en de cijfers.
+
+Niet gemeten:
+
+- een koude start van de app (in beide runs was ze wakker);
+- afbeeldingen die op hetzelfde moment worden opgevraagd;
+- meerdere appprocessen tegelijk.
+
 ## Wat de host toestaat
 
 Dit zei mijn.host op 22 december 2026.
