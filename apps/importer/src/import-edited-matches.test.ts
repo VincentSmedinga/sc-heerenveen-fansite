@@ -454,7 +454,7 @@ describe('Wikipedia has something else', () => {
     expect(await log()).toHaveLength(1)
   })
 
-  it('keeps the goals of a match report with the players they point to when the result changes (issue 829)', async () => {
+  it('keeps the goals of a match record with the players they point to when the result changes (issue 829)', async () => {
     const { pages, server } = await serve()
 
     await importAt(server, first)
@@ -462,7 +462,7 @@ describe('Wikipedia has something else', () => {
     const before = await row(roundOne)
     const matchId = before?.id ?? 0
 
-    // The report is saved: it has the player, and the goals of the match are the report's and
+    // The record is saved: it has the player, and the goals of the match are the record's and
     // marked, as the admin does it.
     await database.db.insert(matchRecords).values({ matchId, savedBy: adminId, status: 'klaar' })
 
@@ -1217,8 +1217,8 @@ describe('a match that is being played (issue 906)', () => {
   }
 
   /**
-   * The editors fill in a report while the match is played, as the admin does: the match stays
-   * `scheduled` without a result, the report is bezig and the goals are marked as the editors'.
+   * The editors fill in a record while the match is played, as the admin does: the match stays
+   * `scheduled` without a result, the record is bezig and the goals are marked as the editors'.
    */
   async function playLive() {
     await enter(roundEleven, {}, ['goals'], elevenGoals)
@@ -1239,7 +1239,7 @@ describe('a match that is being played (issue 906)', () => {
     await database.db.update(matchEdits).set({ resultEdited: true }).where(eq(matchEdits.matchId, matchId))
   }
 
-  it('keeps the match without a result and the goals of the report while Wikipedia has nothing, run after run', async () => {
+  it('keeps the match without a result and the goals of the record while Wikipedia has nothing, run after run', async () => {
     const { server } = await serve()
 
     await importAt(server, first)
@@ -1257,7 +1257,7 @@ describe('a match that is being played (issue 906)', () => {
     expect(await log()).toEqual([])
   })
 
-  it("stops being live when the import is first: the result follows Wikipedia, and the goals stay the report's (#1077)", async () => {
+  it("stops being live when the import is first: the result follows Wikipedia, and the goals stay the record's (#1077)", async () => {
     const { pages, server } = await serve()
 
     await importAt(server, first)
@@ -1271,7 +1271,7 @@ describe('a match that is being played (issue 906)', () => {
     expect(await database.db.select().from(matchRecords)).toMatchObject([{ status: 'bezig' }])
   })
 
-  it('follows the existing handling when the import is first and the goals differ from the report', async () => {
+  it('follows the existing handling when the import is first and the goals differ from the record', async () => {
     const { pages, server } = await serve()
 
     await importAt(server, first)
@@ -1307,7 +1307,7 @@ describe('a match that is being played (issue 906)', () => {
     await importAt(server, later(afterMatch, 2))
 
     expect(await row(roundEleven)).toMatchObject({ goalsAgainst: 1, goalsFor: 2, status: 'played' })
-    // The result caught up; the goals are the report's and keep their marker (#1077).
+    // The result caught up; the goals are the record's and keep their marker (#1077).
     expect(await edits()).toMatchObject([{ goalsEdited: true, resultEdited: false }])
     expect((await log()).map((line) => line.action)).toEqual(['match.caught-up'])
   })
@@ -1333,12 +1333,12 @@ describe('a match that is being played (issue 906)', () => {
   })
 })
 
-describe('a match with a report (issue 1077)', () => {
+describe('a match with a record (issue 1077)', () => {
   const days = (count: number) => count * 24 * hours(1)
   const changes = () => database.db.select().from(matchChanges).orderBy(asc(matchChanges.id))
 
   /**
-   * Round 1 gets a report as the admin saves it: the goal of Oyen points to his place in the
+   * Round 1 gets a record as the admin saves it: the goal of Oyen points to his place in the
    * line-up and has an assist. With `marked` the goals are marked as the editors'; without it
    * the marker is gone, as after an import that cleared it. Wikipedia has the goal in minute
    * 52.
@@ -1386,7 +1386,7 @@ describe('a match with a report (issue 1077)', () => {
     expect(await changes()).toEqual([])
   })
 
-  it('keeps the link and the assist of a report whose marker is gone', async () => {
+  it('keeps the link and the assist of a record whose marker is gone', async () => {
     const { server } = await serve()
 
     await importAt(server, first)
@@ -1419,7 +1419,7 @@ describe('a match with a report (issue 1077)', () => {
     expect(await changes()).toMatchObject([{ matchId, part: 'goals', status: 'pending', timesSeen: 2 }])
     expect((await log()).map((line) => line.action)).toEqual(['match.differs'])
 
-    // An editor keeps the report, and the import does not ask again.
+    // An editor keeps the record, and the import does not ask again.
     await database.db.transaction(async (transaction) => {
       const [change] = await transaction.select().from(matchChanges)
 
@@ -1454,7 +1454,7 @@ describe('a match with a report (issue 1077)', () => {
     expect((await log()).filter((line) => line.action === 'match.take-over')).toEqual([])
   })
 
-  it("mails that the goals are the report's and are never taken over", async () => {
+  it("mails that the goals are the record's and are never taken over", async () => {
     const { server } = await serve()
     const mails: AlertMail[] = []
     const run = (at: Date) =>
@@ -1485,7 +1485,7 @@ describe('a match with a report (issue 1077)', () => {
     expect(mails[0]?.text).not.toContain('Beslist niemand')
   })
 
-  it('lets a change that waits lapse when Wikipedia gets the goals of the report', async () => {
+  it('lets a change that waits lapse when Wikipedia gets the goals of the record', async () => {
     const { pages, server } = await serve()
 
     await importAt(server, first)

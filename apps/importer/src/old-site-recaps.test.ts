@@ -179,7 +179,7 @@ describe('the step recaps', () => {
     expect(await stored()).toMatchObject([{ summary: first.summary }])
   })
 
-  it('leaves the match report with the line-up as it is', async () => {
+  it('leaves the match record with the line-up as it is', async () => {
     const match = await matchOn('2001-09-01')
 
     await database.db.insert(matchRecords).values({ matchId: match.id, status: 'klaar' })

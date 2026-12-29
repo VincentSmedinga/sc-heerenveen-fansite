@@ -1108,7 +1108,7 @@ describe('the steps spelers and doelpunten', () => {
     expect(await goalRows()).toHaveLength(0)
   })
 
-  it('leaves a match with goals of the editors or a saved report alone, and a match of another source', async () => {
+  it('leaves a match with goals of the editors or a saved record alone, and a match of another source', async () => {
     const list = [
       oldMatch({ events: winGoals }),
       oldMatch({ code: 'ajax.thuis', dateTime: '2001-09-08 20:00:00', events: winGoals }),
@@ -1145,7 +1145,7 @@ describe('the steps spelers and doelpunten', () => {
     expect(await goalRows()).toMatchObject([{ matchId: edited!.id, sourceName: 'Handmatig' }])
   })
 
-  it('makes a goal list for a match with a report that has no editor yet', async () => {
+  it('makes a goal list for a match with a record that has no editor yet', async () => {
     const list = [oldMatch({ events: winGoals })]
 
     await importOldSiteClubs(database.db, oldClubs)

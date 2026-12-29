@@ -124,7 +124,7 @@ async function ourPlayer(name: string, position: 'aanvaller' | 'doelman' | 'midd
   return inserted!.id
 }
 
-/** A played match that began `ago` before `now`, with a match after it, and its report. */
+/** A played match that began `ago` before `now`, with a match after it, and its record. */
 async function playedAndNext({
   ago = day,
   nextIn = 6 * day,
@@ -180,7 +180,7 @@ describe('the window of the Útblinker', () => {
     expect(await findRatingWindow(database.db)).toEqual({ beforeStart: true, state: 'none' })
   })
 
-  it('waits while the report is not finished, and says when the next match is', async () => {
+  it('waits while the record is not finished, and says when the next match is', async () => {
     const { matchId } = await playedAndNext({ status: 'bezig' })
     const window = await findRatingWindow(database.db)
 
@@ -406,7 +406,7 @@ describe('saving the grades', () => {
     expect(await database.db.select().from(playerRatings)).toHaveLength(0)
   })
 
-  it('does not open for a match whose report is not finished', async () => {
+  it('does not open for a match whose record is not finished', async () => {
     const { matchId } = await playedAndNext({ status: 'bezig' })
     const { keeper } = await lineUp(matchId)
     const fan = await supporter()
@@ -670,7 +670,7 @@ describe('the head coach in the Útblinker', () => {
     expect(await findRatingWindow(database.db)).toMatchObject({ coach: null, state: 'open' })
   })
 
-  it('is nobody when two coaches surely hold the day, as with an interim, because the report does not name one', async () => {
+  it('is nobody when two coaches surely hold the day, as with an interim, because the record does not name one', async () => {
     await openWindow()
     await coach('Interim Trainer', '2020-06-01', { interim: true })
 
