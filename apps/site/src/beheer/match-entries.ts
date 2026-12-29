@@ -378,7 +378,7 @@ export async function saveEntry(
 
       if (entry.goals.length > 0) {
         await transaction.insert(matchGoals).values(
-          keepStoredLinks(goals, entry.goals).map(({ player, ...goal }) => ({
+          withNoAssists(keepStoredLinks(goals, entry.goals)).map(({ player, ...goal }) => ({
             ...goal,
             matchId: id,
             sourceName: player,
@@ -749,7 +749,8 @@ function keepStoredLinks(stored: ReportGoal[], entry: EntryGoal[]): EntryGoal[] 
           ...goal,
           appearanceId: kept.appearanceId,
           assistAppearanceId: kept.assistAppearanceId,
-          noAssist: kept.noAssist,
+          // A penalty that becomes a normal goal drops the mark: nobody chose it (#2842).
+          noAssist: kept.penalty && !goal.penalty ? false : kept.noAssist,
           // The person the import stored, or else the person of the player the editor chose.
           personId: kept.personId ?? goal.personId ?? null,
           player: kept.sourceName,
@@ -794,4 +795,11 @@ async function stadiumLabels(db: Pick<Database, 'select'>, match: Match) {
   }
 
   return { after: await named(after?.stadiumId ?? null), before: await named(match.stadiumId) }
+}
+
+/** The goals with "Geen assist" at every penalty and own goal, which have none (#2842). */
+function withNoAssists(goals: EntryGoal[]): EntryGoal[] {
+  return goals.map((goal) =>
+    goal.penalty || goal.ownGoal ? { ...goal, assistAppearanceId: null, noAssist: true } : goal,
+  )
 }
