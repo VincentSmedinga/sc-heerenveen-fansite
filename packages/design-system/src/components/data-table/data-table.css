@@ -1268,6 +1268,11 @@
     }
   }
 
+  /* A row header is a name: it breaks at a space or a hyphen, not where a dictionary would. */
+  .hf-data-table-stack-table .hf-data-table tbody th {
+    hyphens: manual;
+  }
+
   .hf-data-table-stack-list {
     list-style: none;
     margin: 0;

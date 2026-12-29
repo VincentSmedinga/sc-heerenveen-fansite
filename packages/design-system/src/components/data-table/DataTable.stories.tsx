@@ -2830,7 +2830,7 @@ const ratedPlayers: DataTableRow[] = [
 
 // The card on the page of a match has the table behind a disclosure, which takes room too.
 const renderRatings = (width: string) => (
-  <div style={{ maxInlineSize: width }}>
+  <div style={{ flex: `0 1 ${width}` }}>
     <Card aria-label={`Cijfers, ${width}`}>
       <Disclosure open summary="Alle cijfers">
         <DataTable
@@ -2862,9 +2862,9 @@ export const NarrowRatings = meta.story({
     await expect(brokenWords(wide?.querySelectorAll('tbody th') ?? [])).toEqual([])
   },
   render: () => (
-    <>
+    <div style={{ alignItems: 'start', display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
       {renderRatings('13.1875rem')}
       {renderRatings('28rem')}
-    </>
+    </div>
   ),
 })
