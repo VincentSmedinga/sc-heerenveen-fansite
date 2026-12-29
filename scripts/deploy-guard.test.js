@@ -90,6 +90,29 @@ describe('the paths of a deploy to acceptance', () => {
     })
   }
 
+  it('takes a folder of its own below the domain as DEPLOY_PATH', () => {
+    assert.equal(pathProblem({ deployPath: `${acceptance}/app`, environment: 'acceptatie' }), undefined)
+  })
+
+  for (const [what, deployPath] of [
+    ['nothing', ''],
+    ['the folder of production', `${production}/app`],
+    ['the folder of the domain itself', acceptance],
+    ['a slash at the end', `${acceptance}/app/`],
+    ['a way up', `${acceptance}/app/..`],
+    ['a relative path', 'domains/acc.sc.heerenveen.org/app'],
+    ['public_html', `${acceptance}/public_html`],
+    ['private_html', `${acceptance}/private_html`],
+    ['a second line', `${acceptance}/app\n/`],
+  ]) {
+    it(`refuses ${what} as DEPLOY_PATH`, () => {
+      assert.match(
+        pathProblem({ deployPath, environment: 'acceptatie' }),
+        /^DEPLOY_PATH in the environment acceptatie /u,
+      )
+    })
+  }
+
   it('refuses an environment it does not know', () => {
     assert.match(pathProblem({ deployPath: `${production}/app`, environment: 'test' }), /no environment/u)
   })
@@ -304,6 +327,7 @@ describe('the workflows of the deploys', () => {
       'rsync -',
       'ssh -p',
       'back-up-host.sh',
+      'swap-on-host.sh',
       'check-sources.js h',
       'check-production.js h',
       'check-host-mail.sh',

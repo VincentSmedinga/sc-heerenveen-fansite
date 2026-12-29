@@ -23,3 +23,5 @@
 - **Later:** sinds 25 december 2026 (#347) maakt elke deploy van de site eerst een dump, en die probeert een mislukte verbinding ook opnieuw, tot 15 minuten.
   De taken van `acceptance.yml` en `production.yml` stoppen daarom na 75 minuten; die van `storybook.yml` blijft 60.
   Zie _De dump voor een deploy en voor een import is één script, en alleen de deploy slaat over en probeert opnieuw_.
+- **Later:** zie _Een deploy kopieert naar een aparte map en wisselt die in één opdracht om_: de herstart is nu de wissel van de mappen, en die mag ook twee keer draaien.
+  De pogingen blijven zoals ze zijn, en de taken van `acceptance.yml` en `production.yml` stoppen na 90 minuten.
