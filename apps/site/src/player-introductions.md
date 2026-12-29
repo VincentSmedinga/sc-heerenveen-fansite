@@ -272,7 +272,7 @@ De zes dingen van _Toon_ werken zo:
 - **Ritme:** na een langere zin mag een korte komen.
 - **Fries:** heel soms, en meestal niet.
 
-Een knipoog, lof of een "minder ging" voegt nooit een feit of oordeel toe dat niet op het blad staat.
+Een knipoog, lof of een "minder ging" voegt nooit een feit of oordeel toe dat niet op het blad staat, behalve wat _De waardering van toen_ toestaat.
 Een gemaakte tekst neemt geen zinnen over uit de oude verslagen van de Fansite.
 
 ## Het verhaal van de club
