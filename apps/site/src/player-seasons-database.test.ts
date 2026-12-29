@@ -519,6 +519,27 @@ describe('reading the cards of a season for the figures (#2730)', () => {
     expect((await readUnreportedCards(database.db, '2006/07'))?.unattributed).toEqual({ red: 0, yellow: 1 })
   })
 
+  it('says that no card comes from the page of the season, for its credit (#2834)', async () => {
+    const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Eigen' })
+    const [{ insertId: playerId }] = await database.db
+      .insert(players)
+      .values({ personId, searchTerm: 'eigen', season: '2008/09', sourceName: 'Verzonnen Eigen' })
+    const full = await match('2008/09', 1, 0)
+    const partly = await match('2008/09', 2, 0)
+
+    short.push(partly)
+    await appear(full, playerId, 1)
+    const appearanceId = await appear(partly, playerId, 1)
+
+    await database.db.insert(matchCards).values({ appearanceId, kind: 'geel', matchId: partly, minute: 10, ours: true })
+    await fillLineUps(database.db, short)
+
+    const cards = await readUnreportedCards(database.db, '2008/09', undefined, { incompleteReports: true })
+
+    expect(cards?.fromReportsOnly).toBe(true)
+    expect((await getSeasonReportFigures('2008/09', 'all')).unreported?.fromReportsOnly).toBe(true)
+  })
+
   it.each([
     ['the report', false, true],
     ['the page', true, false],

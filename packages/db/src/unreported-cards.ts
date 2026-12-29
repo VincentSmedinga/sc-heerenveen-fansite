@@ -52,6 +52,8 @@ export type UnreportedSeasonCards = {
  * eleven, are added (#2834). A card that both the report and the page have counts once, also
  * when one of the two does not say whose it is: a match has as many cards as the larger of the
  * two has, of each colour. A player has the larger number of his, and the rest is of no player.
+ * The exception: when the report and the page name two different players of ours for one card,
+ * both get it.
  */
 export async function readUnreportedCards(
   db: Database,

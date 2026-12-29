@@ -12,6 +12,7 @@
     Heeft een wedstrijd dat verslag én losse kaarten, dan telt de wedstrijd per kleur het grootste aantal van de twee.
     Een speler krijgt het grootste aantal dat bij hem staat, en de rest hoort bij geen speler.
     Zo telt een kaart één keer, ook als een van de twee niet zegt van wie hij is.
+    De uitzondering: noemen de twee voor één kaart twee verschillende spelers van ons, dan krijgen beiden hem.
   - **Totaal** is in de rij de doelpunten plus de assists van de keuze.
   - **Minuten per doelpunt** telt alleen de doelpunten en minuten uit wedstrijden met een opstelling.
   - **De regel onder de tabel** zegt welke cijfers welke wedstrijden tellen.

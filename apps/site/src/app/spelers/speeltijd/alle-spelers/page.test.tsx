@@ -436,6 +436,15 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
     expect(await render()).toContain('href="/spelers/speeltijd#kaarten"')
   })
 
+  it('credits no page of Wikipedia when every card comes from a report (#2834)', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue({
+      ...figuresData,
+      unreported: { carded: new Set(), fromReportsOnly: true, unattributed: { red: 0, yellow: 0 } },
+    })
+
+    expect(await render()).not.toContain('Sc_Heerenveen_in_het_seizoen_2026/27_(mannen)')
+  })
+
   it('says the sentence of the theme pages for a season without a played match', async () => {
     vi.mocked(getMatchData).mockResolvedValue({
       ...matchData,

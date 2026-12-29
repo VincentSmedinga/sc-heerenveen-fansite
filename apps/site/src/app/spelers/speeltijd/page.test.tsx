@@ -459,6 +459,15 @@ describe('the page /spelers/speeltijd', () => {
     expect(html).toContain('Sc_Heerenveen_in_het_seizoen_2026/27_(mannen)')
   })
 
+  it('credits no page of Wikipedia when every card comes from a report (#2834)', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue({
+      ...figuresData,
+      unreported: { carded: new Set(), fromReportsOnly: true, unattributed: { red: 0, yellow: 0 } },
+    })
+
+    expect(await render()).not.toContain('Sc_Heerenveen_in_het_seizoen_2026/27_(mannen)')
+  })
+
   it('has no figure of nought cards in a choice of which we know none (#2730)', async () => {
     vi.mocked(getSeasonReportFigures).mockResolvedValue({
       ...onlyCardFigures,
