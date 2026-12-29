@@ -28,3 +28,4 @@
   Een team dat niet op het veld staat, heeft zijn zin, kop en spelers direct onder het veld.
 - **Later:** zie _Elke rij op het veld is even hoog als eerst, en groeit alleen als een naam meer vraagt_ (30 november 2026): de functie heet nu `pitchLayout` en heeft geen waarde `half` meer, want de indeling van een team is op het hele en het halve veld dezelfde.
 - **Later:** zie _Het liggende veld loopt in een kaart tot de randen en toont namen in vakken van 76 pixels_ (23 december 2026): liggend staat het halve veld links tegen de rand, met de wissels ernaast.
+- **Later:** zie _De uitleg van de merken noemt de uitblinker, ook zonder team op het veld_ (29 december 2026, #2914): met een uitblinker staat er ook zonder veld een uitleg, met alleen die regel.

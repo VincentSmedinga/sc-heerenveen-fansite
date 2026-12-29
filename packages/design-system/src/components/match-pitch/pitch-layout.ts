@@ -57,6 +57,9 @@ const lyingNameRoom = 1 - 2 * (lyingKeeperDepth + lyingRowsDepth)
 const lettersThatTouch = 19
 const lettersThatTouchInFiveRows = 16
 
+/** What the mark of an Uitblinker takes beside a name, as letters for `loweredSpots`. */
+export const markLetters = 'mmm'
+
 /** About as many letters as fit on one line of a name box of 76 pixels. */
 const lettersPerLine = 11
 

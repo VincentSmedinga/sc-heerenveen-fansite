@@ -515,3 +515,90 @@ describe('the short card Útblinker on the page of a match (issue 2891)', () => 
     expect(plain(list)).toContain('Robin Veldman (trainer)')
   })
 })
+
+describe('the Uitblinker in the line-up (issue 2914)', () => {
+  /**
+   * What the card Opstelling has of the mark: the sentences of the players who have it, how
+   * often it is drawn, and whether the explanation names it. The card ends where the card of
+   * the course of the match begins.
+   */
+  const lineUp = async () => {
+    const html = await markup()
+    const card = html.slice(html.indexOf('id="opstelling"'), html.indexOf('id="verloop"'))
+    const legend = card.match(/<ul aria-label="Uitleg van de merken"[\s\S]*?<\/ul>/)?.[0] ?? ''
+    const items = card.split('<li').filter((item) => item.includes('hf-visually-hidden'))
+
+    return {
+      legend: plain(legend),
+      marked: items
+        .filter((item) => item.split('</li>')[0]!.includes('hf-winner-mark'))
+        .map((item) => plain(item.match(/<span class="hf-visually-hidden">([\s\S]*?)<\/span>/)?.[1] ?? '')),
+      marks: card.match(/<svg[^>]*hf-winner-mark-small/g)?.length ?? 0,
+    }
+  }
+  const winnerOf = (id: number, name: string) => {
+    const winner = player(id, name, 8.1, 31)
+
+    return ratings({ players: [winner, player(2, 'Speler 2', 6.4, 29)], winner })
+  }
+
+  it('marks the player of the card on the pitch of an old match, and explains the mark', async () => {
+    const found = await lineUp()
+
+    expect(found.marked).toEqual([expect.stringContaining('Tjerk Brandsma, rugnummer 1, uitblinker')])
+    expect(found.legend).toContain('Uitblinker')
+  })
+
+  it('marks him among the substitutes when he came on', async () => {
+    vi.mocked(oldMatchRatings).mockResolvedValue(winnerOf(12, 'Gerrit Nepper'))
+
+    const found = await lineUp()
+
+    expect(found.marked).toEqual([expect.stringMatching(/^Gerrit Nepper, rugnummer 12, uitblinker, .*erin in/)])
+    // The mark before his name and the one of the explanation.
+    expect(found.marks).toBe(2)
+    expect(found.legend).toContain('Uitblinker')
+  })
+
+  it('marks the player of a new match once the window closed', async () => {
+    vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
+    vi.mocked(fansMatchRatings).mockResolvedValue(ratings())
+
+    expect((await lineUp()).marked).toHaveLength(1)
+  })
+
+  const without: [string, () => void][] = [
+    [
+      'while the window is open',
+      () => {
+        vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
+        vi.mocked(findRatingWindow).mockResolvedValue(openWindow(7))
+        vi.mocked(loadRunningRatings).mockResolvedValue([{ count: 4 } as never])
+      },
+    ],
+    [
+      'when nobody has enough ratings',
+      () => vi.mocked(oldMatchRatings).mockResolvedValue(ratings({ winner: undefined as never })),
+    ],
+    [
+      'when the head coach is the Uitblinker',
+      () =>
+        vi
+          .mocked(oldMatchRatings)
+          .mockResolvedValue(
+            ratings({ winner: { average: 9, count: 27, name: 'Robin Veldman (trainer)', trainer: true } }),
+          ),
+    ],
+    ['when the ratings can not be read', () => vi.mocked(oldMatchRatings).mockRejectedValue(new Error('broken'))],
+  ]
+
+  it.each(without)('has no mark and no entry %s', async (_case, arrange) => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    arrange()
+
+    const found = await lineUp()
+
+    expect(found.marks).toBe(0)
+    expect(found.legend).not.toContain('Uitblinker')
+  })
+})

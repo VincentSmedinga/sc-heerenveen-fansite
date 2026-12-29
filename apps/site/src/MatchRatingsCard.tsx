@@ -292,6 +292,22 @@ export async function readOldMatchRatings(match: { id: number }) {
 /** The second line of the row of the Uitblinker: the mark, and the word that says it. */
 const uitblinkerLine = { secondary: 'Uitblinker', secondaryMark: <Winner.Mark /> }
 
+/**
+ * The player of the line-up whom the card Útblinker shows as the Uitblinker, as the id of his
+ * place in the report, or nothing: while the window is open, without enough ratings, when the
+ * head coach is it, or when the report does not have him.
+ */
+export function uitblinkerAppearance(oldRatings: MatchRatings | undefined, newRatings: NewMatchRatings | undefined) {
+  const ratings =
+    oldRatings ??
+    (newRatings?.state === 'closed' && newRatings.ratings.supporters >= ratingMinimum ? newRatings.ratings : undefined)
+  const playerId = ratings?.winner?.playerId
+
+  return playerId === undefined
+    ? undefined
+    : (ratings?.players.find((player) => player.playerId === playerId)?.appearanceId ?? undefined)
+}
+
 /** The average in the table, or why there is none. */
 function averageText({ average, count }: { average: number; count: number }) {
   return count >= ratingMinimum ? gradeText(average) : 'nog te weinig cijfers'

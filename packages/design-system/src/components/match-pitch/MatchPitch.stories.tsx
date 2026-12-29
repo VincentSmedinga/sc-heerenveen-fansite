@@ -32,6 +32,9 @@ const meta = preview.meta({
         'De tegenstander: bovenaan op een rechtop veld, rechts op een liggend veld. Laat je hem weg, dan staat alleen sc Heerenveen op het veld, en zegt het onderdeel niets over hem.',
     },
     ours: { description: 'sc Heerenveen: onderaan op een rechtop veld, links op een liggend veld.' },
+    uitblinkerAmongSubstitutes: {
+      description: 'Of de uitblinker een van de wissels onder het veld is. De uitleg van de merken noemt hem dan.',
+    },
   },
   component: MatchPitch,
   decorators: [
@@ -60,6 +63,7 @@ const meta = preview.meta({
           'Achter een naam in die lijst staan zijn doelpunten en kaarten, zoals bij de wissels; een benutte strafschop heeft "str.".',
           'Ging een basisspeler uit die lijst eruit, dan staat achter zijn doelpunten en kaarten de rode pijl met de minuut.',
           '"aanvoerder" staat onder de naam.',
+          'De uitblinker van de fans heeft zijn teken voor zijn naam, op het veld en in de lijst, en de uitleg van de merken noemt hem. Een wissel krijgt het teken in `MatchSubstitutes`.',
           'Hij is gebouwd uit `PitchPlayer`, `PlayerName`, `MatchIcon`, `Heading` en `Tag`.',
         ].join('\n'),
       },
@@ -985,4 +989,59 @@ export const HalfPitchInCard = meta.story({
       </MatchSubstitutes.Group>
     </MatchPitch>
   ),
+})
+
+// A back line of five, with the longest names, on the narrowest phone.
+const fiveInARow = (): PitchPlayerData[] =>
+  storySurnames.map((surname, index) =>
+    player(index + 1, surname, 'Test', index === 1 ? { captain: true, uitblinker: true } : {}),
+  )
+
+export const UitblinkerOnThePitch = meta.story({
+  args: { headingLevel: 3, ours: ours('5-3-2', fiveInARow()) },
+  decorators: [
+    (Story: () => React.JSX.Element) => (
+      <div style={{ inlineSize: '20rem', maxInlineSize: '100%' }}>
+        <Story />
+      </div>
+    ),
+  ],
+  name: 'De uitblinker op het veld, met vijf op een rij',
+  play: async ({ canvasElement }) => {
+    await expectWholeWords(canvasElement, wholeWordParts)
+
+    const names = [...canvasElement.querySelectorAll('.hf-match-pitch-field .hf-pitch-player-surname')].map((name) =>
+      name.getBoundingClientRect(),
+    )
+
+    const overlapping = names.filter((first, index) =>
+      names
+        .slice(index + 1)
+        .some(
+          (second) =>
+            first.right > second.left + 0.5 &&
+            second.right > first.left + 0.5 &&
+            first.bottom > second.top + 0.5 &&
+            second.bottom > first.top + 0.5,
+        ),
+    )
+
+    await expect(overlapping).toHaveLength(0)
+
+    const marked = canvasElement.querySelector('.hf-pitch-player-marked')
+    const mark = marked?.querySelector('svg')?.getBoundingClientRect()
+    const word = marked?.querySelector('.hf-pitch-player-word')?.getBoundingClientRect()
+
+    await expect(mark?.width).toBeCloseTo(20, 0)
+    await expect((mark?.top ?? 0) < (word?.bottom ?? 0) && (mark?.bottom ?? 0) > (word?.top ?? 0)).toBe(true)
+  },
+})
+
+export const UitblinkerInAList = meta.story({
+  args: {
+    headingLevel: 3,
+    ours: { ...ours('4-2-3-1', ourPlayers({ 8: { uitblinker: true } })), placesUnknown: true },
+  },
+  decorators: [phone],
+  name: 'De uitblinker in de lijst onder het veld',
 })

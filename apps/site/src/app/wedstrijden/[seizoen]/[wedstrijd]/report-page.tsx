@@ -210,9 +210,12 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
   // quotes they are read on every request, so what the editors approve or block shows at once.
   const stories = hasBegun(reported.match, now) ? await readStories({ matchId: reported.match.id }) : undefined
   const tribune = stories === undefined ? null : <TribuneCard place={{ season: seizoen, slug }} stories={stories} />
+  // Read before the line-up, which marks the Uitblinker of the card.
+  const fanCardsOfMatch = await readFanCards(reported.match, reported.names)
   const page = {
     ...matchPageDataOf(reported, factsOf(reported.match), isCompleteReport(reported), phase),
     meta: <MatchMetaLine meta={matchMeta(reported.match, now, phase === undefined)} />,
+    uitblinkerId: fanCardsOfMatch.uitblinkerId,
   }
   const live = phase === 'live'
   // The other results of the round, from the kick-off on: the Voorbeschouwing has none.
@@ -247,7 +250,7 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
             round: round.round,
           },
     stories: (stories?.length ?? 0) > 0,
-    supporters: await readFanCards(reported.match, reported.names),
+    supporters: fanCardsOfMatch.cards,
     tribune,
   })
   // Until the match has ended, the line-up and the course stand above the cards of the fans.

@@ -90,7 +90,7 @@ export async function ResultPage({
   }
 
   const [goals, neighbours, data, recap] = loaded
-  const [round, stories, supporters, headToHead] = await Promise.all([
+  const [round, stories, { cards: supporters }, headToHead] = await Promise.all([
     readRoundResults(match, data),
     readStories({ matchId: match.id }),
     readFanCards(match, new Map()),

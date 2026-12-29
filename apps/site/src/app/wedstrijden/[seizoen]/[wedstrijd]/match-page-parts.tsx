@@ -20,6 +20,7 @@ import {
   OldMatchRatingsCard,
   readNewMatchRatings,
   readOldMatchRatings,
+  uitblinkerAppearance,
 } from '#src/MatchRatingsCard'
 import { cardNodes, type PageCard, pageCard, pageCards } from '#src/page-cards'
 import {
@@ -189,7 +190,8 @@ export function matchCards({
 /**
  * The cards with the figures of supporters that are there, in the order of the page:
  * Uitblinker, Foarsizzing and Fjouwer. `names` are those of the players of the report, and
- * none for a match without one.
+ * none for a match without one. Beside the cards it gives the Uitblinker that the first card
+ * shows, for the line-up (`uitblinkerAppearance`).
  */
 export async function readFanCards(match: Match, names: ReadonlyMap<number, ReportedPlayerName>) {
   // Foarsizzing is not there without figures, unless the form of the match is open (issue
@@ -205,7 +207,7 @@ export async function readFanCards(match: Match, names: ReadonlyMap<number, Repo
   const oldRatings = oldMatch ? await readOldMatchRatings(match) : undefined
   const newRatings = oldMatch ? undefined : await readNewMatchRatings(match)
 
-  return pageCards(
+  const cards = pageCards(
     oldRatings !== undefined &&
       pageCard('uitblinker-supporters', 'Útblinker', <OldMatchRatingsCard names={names} ratings={oldRatings} />),
     newRatings !== undefined &&
@@ -220,6 +222,8 @@ export async function readFanCards(match: Match, names: ReadonlyMap<number, Repo
       pageCard('prognose-supporters', 'Foarsizzing', <OldPredictionCrowdCard crowd={oldPrediction} />),
     fjouwer !== undefined && pageCard('fjouwer-supporters', 'Fjouwer', <FjouwerCrowdCard crowd={fjouwer} />),
   )
+
+  return { cards, uitblinkerId: uitblinkerAppearance(oldRatings, newRatings) }
 }
 
 /**

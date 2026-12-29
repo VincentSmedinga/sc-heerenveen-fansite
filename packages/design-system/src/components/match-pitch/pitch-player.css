@@ -246,6 +246,36 @@
   }
 
   /*
+   * The mark of the Uitblinker before the first word of the name: one box, so they stay on one
+   * line. A word wider than the pitch still breaks, beside the mark.
+   */
+  .hf-pitch-player-marked {
+    align-items: center;
+    display: inline-flex;
+    gap: 0.125rem;
+    max-inline-size: 100cqw;
+
+    > .hf-pitch-player-word {
+      min-inline-size: 0;
+    }
+  }
+
+  /*
+   * In a list the name runs in a line of text: the mark stands in the padding at the start of
+   * the name, which stays with its first word.
+   */
+  .hf-uitblinker-name {
+    padding-inline-start: 1.5rem;
+    position: relative;
+
+    > .hf-winner-mark {
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      position: absolute;
+    }
+  }
+
+  /*
    * A player with a page: the disc and the name are one link, in the colour of the text, because
    * the colour of a link does not reach enough contrast on the grass. Only the name is
    * underlined, always, and thicker under the mouse and with the focus, as every link in the

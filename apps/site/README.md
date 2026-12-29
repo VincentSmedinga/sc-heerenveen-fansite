@@ -356,6 +356,7 @@ De kaart met de uitslag zegt bovenaan "datum · competitie, ronde", met de ronde
 Zij heeft geen lijst met feiten; alleen de pagina zonder uitslag houdt die nog.
 Onder de uitslag staan twee kolommen (`columns="wide-main"`, met eigen gebieden in `match-page-parts.tsx`).
 Links, 43,5 rem breed, staan Opstelling, Verloop, de Strafschoppenserie en het geschreven verslag.
+In Opstelling staat het kleine teken van de uitblinker voor de naam van de speler die de kaart Útblinker als uitblinker toont, niet bij de trainer (`uitblinkerAppearance`, #2914).
 Rechts, 18,5 rem breed, staan bovenaan de kaarten van de fans: Útblinker, Foarsizzing, Fjouwer, Fan ’e tribune en "Wat fans ervan vonden".
 Daaronder staan Onderling, Gegevens, Cijfers en Speelronde.
 Onder elkaar komen de kaarten van de fans direct na de uitslag, dan de linkerkolom en dan de rest; zo staat het ook in de code, en de balk "Op deze pagina:" volgt die volgorde.

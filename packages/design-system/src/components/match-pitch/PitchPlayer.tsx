@@ -3,6 +3,7 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import { classNames } from '../classNames'
 import { MatchIcon, type MatchIconName } from '../match-icon/MatchIcon'
 import { type MatchPlayerName } from '../match-timeline/MatchTimeline'
+import { WinnerMark } from '../winner/WinnerMark'
 import { PitchSurname } from './PitchSurname'
 import { PlayerDisc } from './PlayerDisc'
 
@@ -51,6 +52,11 @@ export type PitchPlayerData = {
    * who stayed on or was sent off.
    */
   substitutedOffAt?: null | number | undefined
+  /**
+   * Whether the supporters graded him the Uitblinker of the match: the mark stands before his
+   * name and the sentence has the word.
+   */
+  uitblinker?: boolean | undefined
 }
 
 /** A goal of the player. `ownGoal` is a goal against his own team. */
@@ -187,6 +193,10 @@ export function pitchPlayerSentence(player: PitchPlayerData, shownName?: string 
     parts.push(`rugnummer ${player.shirtNumber}`)
   }
 
+  if (player.uitblinker === true) {
+    parts.push('uitblinker')
+  }
+
   if (player.captain === true) {
     parts.push('aanvoerder')
   }
@@ -252,7 +262,8 @@ const Target = ({ children, href }: { children: ReactNode; href: string | undefi
  * ball and their own mark, and a player with both kinds has the two marks side by side above
  * the disc), the heaviest card
  * (top left), being substituted (bottom right) and the captain (an "A", bottom left), and his
- * surname in small letters under it (`PitchSurname`). A long surname is never cut off, and a
+ * surname in small letters under it (`PitchSurname`), with the mark of an Uitblinker before
+ * it for the player with `uitblinker`. A long surname is never cut off, and a
  * word of it breaks only when it is wider than the pitch. It is a list item with one sentence
  * for a screen reader (`pitchPlayerSentence`); everything drawn is hidden from it. A player
  * whose `name` has an `href` is one link, named by that sentence, with only the name
@@ -276,6 +287,7 @@ export const PitchPlayer = ({
   shortName,
   style,
   substitutedOffAt,
+  uitblinker,
   ...props
 }: PitchPlayerProps) => {
   const player: PitchPlayerData = {
@@ -289,6 +301,7 @@ export const PitchPlayer = ({
     shirtNumber,
     shortName,
     substitutedOffAt,
+    uitblinker,
   }
   const arc = pitchRingArc(player, extraTime)
   const shownName = pitchShownName(name, lead, shortName)
@@ -333,7 +346,7 @@ export const PitchPlayer = ({
             {captain === true ? <span className="hf-pitch-player-mark hf-pitch-player-mark-captain">A</span> : null}
           </PlayerDisc>
           <span className="hf-pitch-player-name">
-            <PitchSurname name={shownName} />
+            <PitchSurname mark={uitblinker === true ? <WinnerMark /> : undefined} name={shownName} />
           </span>
         </span>
       </Target>
