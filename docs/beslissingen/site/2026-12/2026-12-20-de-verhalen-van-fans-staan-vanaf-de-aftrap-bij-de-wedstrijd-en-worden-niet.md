@@ -12,3 +12,4 @@
 - **Later:** de kaart staat ook op de pagina van een speler, ook zonder bewaren; zie _Een fan schrijft ook bij een speler, in dezelfde tabel en op dezelfde pagina's_ (20 december 2026).
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 - **Later:** zie _De pagina van een wedstrijd heeft de opstelling en het Verloop links en de gegevens en cijfers rechts_ (23 december 2026): op de pagina van een wedstrijd met een verslag staan de verhalen over de volle breedte.
+- **Later:** zie _Fan ’e tribune staat op de pagina van een wedstrijd in de rechterkolom onder Gegevens_ (29 december 2026): bij een gespeelde wedstrijd staan de verhalen niet meer over de volle breedte.

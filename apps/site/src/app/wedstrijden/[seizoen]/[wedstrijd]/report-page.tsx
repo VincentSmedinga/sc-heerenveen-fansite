@@ -128,8 +128,8 @@ export async function reportMetadata(seizoen: string, wedstrijd: string): Promis
  * the line with the day and the competition, the clubs with the result, the scorers and the
  * score bar, then two columns (see `areasOf`)
  * with the line-up on the pitch, the course of the match and the quotes of forum members, when
- * an editor entered any, beside the facts, the figures and the round. Under them stand the
- * cards of the fans and their stories. The line-up of the opponent is there when its side of
+ * an editor entered any, beside the facts, the stories of fans, the figures and the round.
+ * Under them stand the cards of the fans. The line-up of the opponent is there when its side of
  * the report is complete, and otherwise one sentence says so. The credit closes the page: it
  * names Wikipedia for the result and the goals, and our own records for the rest. A match
  * without a page, and an address that is not one, are the page "niet gevonden".
@@ -177,8 +177,7 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
   // The stories of fans (#2232), from the kick-off on: only then can a fan write one. Like the
   // quotes they are read on every request, so what the editors approve or block shows at once.
   const stories = hasBegun(reported.match, now) ? await readStories({ matchId: reported.match.id }) : undefined
-  const storiesCard =
-    stories === undefined ? null : <TribuneCard across place={{ season: seizoen, slug }} stories={stories} />
+  const storiesCard = stories === undefined ? null : <TribuneCard place={{ season: seizoen, slug }} stories={stories} />
   const page = {
     ...matchPageDataOf(reported, factsOf(reported.match), isCompleteReport(reported), phase),
     meta: <MatchMetaLine meta={matchMeta(reported.match, now, phase === undefined)} />,
@@ -195,28 +194,26 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
     )
   const liveState = <LiveState {...liveStateOf(reported, phase)} />
   const fanCards = await readFanCards(reported.match, reported.names)
-  // The links of the bar, in the order of a phone: the columns, the fans and their stories.
+  // The links of the bar, in the order of a phone: the columns, then the cards of the fans.
   const cards = [
     { id: 'opstelling', label: 'Opstelling' },
     { id: 'verloop', label: 'Verloop' },
     ...(buildMatchPage(page).series.length === 0 ? [] : [{ id: 'strafschoppenserie', label: 'Strafschoppen' }]),
     ...(quotes === undefined ? [] : [{ id: 'citaten', label: 'Van het forum' }]),
     ...(page.facts.length === 0 ? [] : [{ id: 'gegevens', label: 'Gegevens' }]),
+    ...(storiesCard === null ? [] : [{ id: 'tribune', label: 'Fan ’e tribune' }]),
     ...(figuresCard === null ? [] : [{ id: 'cijfers', label: 'Cijfers' }]),
     ...(round === undefined ? [] : [{ id: 'speelronde', label: `Speelronde ${round.round}` }]),
     ...fanCards,
-    ...(storiesCard === null ? [] : [{ id: 'tribune', label: 'Fan ’e tribune' }]),
   ]
 
-  // The narrow column: the facts, the figures and the round, when there are any.
-  const sideCards = page.facts.length > 0 || figuresCard !== null || round !== undefined
+  // The narrow column: the facts, the stories of fans, the figures and the round, when there
+  // are any.
+  const sideCards = page.facts.length > 0 || storiesCard !== null || figuresCard !== null || round !== undefined
 
   const content = (
     <>
-      <Page.Main
-        areas={areasOf({ fans: fanCards.length > 0, side: sideCards, stories: storiesCard !== null })}
-        columns="wide-main"
-      >
+      <Page.Main areas={areasOf({ fans: fanCards.length > 0, side: sideCards })} columns="wide-main">
         <Page.Cell area="head">
           <Text>
             <Link href={seasonAddress(matchesPath, season, seasonOf(now))} icon="arrow-left">
@@ -258,6 +255,7 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
         {sideCards ? (
           <Page.Cell area="side">
             <MatchFactsCard facts={page.facts} />
+            {storiesCard}
             {figuresCard}
             {round === undefined ? null : (
               <RoundResults
@@ -274,7 +272,6 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
             <FanCardColumns cards={fanCards} />
           </Page.Section>
         )}
-        {storiesCard === null ? null : <Page.Cell area="stories">{storiesCard}</Page.Cell>}
         <Page.Cell area="neighbours">
           <MatchNeighbours next={neighbours.next} previous={neighbours.previous} />
         </Page.Cell>

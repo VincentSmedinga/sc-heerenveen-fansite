@@ -31,23 +31,20 @@ import { matchesPath } from '#src/season-page'
 /**
  * The areas of the page, in the order of the source: the result, the column with the line-up,
  * the course and the quotes (or the sentence that says we have none), the narrow column with
- * the facts, the figures and the round, the cards of the fans, their stories, the previous and
- * next match and the credit. From 66rem the two columns stand side by side
+ * the facts, the stories of fans, the figures and the round, the cards of the fans, the
+ * previous and next match and the credit. From 66rem the two columns stand side by side
  * (`columns="wide-main"`), and the rest is as wide as the page. A row without a cell would
- * still
- * take space, so a part that is not there has no row.
+ * still take space, so a part that is not there has no row.
  */
 export function areasOf({
   fans,
   side,
-  stories,
 }: {
   fans: boolean
   side: boolean
-  stories: boolean
 }): NonNullable<ComponentProps<typeof Page.Main>['areas']> {
   const columns = side ? ['main', 'side'] : ['main']
-  const under = [...(fans ? ['fans'] : []), ...(stories ? ['stories'] : []), 'neighbours']
+  const under = [...(fans ? ['fans'] : []), 'neighbours']
 
   return {
     narrow: ['head', ...columns, ...under, 'source'],

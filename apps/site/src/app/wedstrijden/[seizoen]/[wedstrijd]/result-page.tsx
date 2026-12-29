@@ -1,5 +1,5 @@
 // The page of a played match without a report (#2744): the clubs, the score and the scorers,
-// the facts and the other results of the round, the cards of the fans and their stories, the
+// the facts, the stories of fans and the other results of the round, the cards of the fans, the
 // match before and after it, and the sources. There is no line-up and no course, so one
 // sentence says so. It is at the address of the match, so a report that comes later takes the
 // address over (see `ReportPage`).
@@ -81,22 +81,18 @@ export async function ResultPage({
     readFanCards(match, new Map()),
   ])
   const facts = factsOf(match)
-  const storiesCard =
-    stories === undefined ? null : <TribuneCard across place={{ season: seizoen, slug }} stories={stories} />
-  // The links of the bar, in the order of a phone: the columns, the fans and their stories.
+  const storiesCard = stories === undefined ? null : <TribuneCard place={{ season: seizoen, slug }} stories={stories} />
+  // The links of the bar, in the order of a phone: the columns, then the cards of the fans.
   const cards = [
     ...(facts.length === 0 ? [] : [{ id: 'gegevens', label: 'Gegevens' }]),
+    ...(storiesCard === null ? [] : [{ id: 'tribune', label: 'Fan ’e tribune' }]),
     ...(round === undefined ? [] : [{ id: 'speelronde', label: `Speelronde ${round.round}` }]),
     ...fanCards,
-    ...(storiesCard === null ? [] : [{ id: 'tribune', label: 'Fan ’e tribune' }]),
   ]
-  const sideCards = facts.length > 0 || round !== undefined
+  const sideCards = facts.length > 0 || storiesCard !== null || round !== undefined
 
   const page = (
-    <Page.Main
-      areas={areasOf({ fans: fanCards.length > 0, side: sideCards, stories: storiesCard !== null })}
-      columns="wide-main"
-    >
+    <Page.Main areas={areasOf({ fans: fanCards.length > 0, side: sideCards })} columns="wide-main">
       <Page.Cell area="head">
         <Text>
           <Link href={seasonAddress(matchesPath, season, seasonOf(now))} icon="arrow-left">
@@ -113,6 +109,7 @@ export async function ResultPage({
       {sideCards ? (
         <Page.Cell area="side">
           <MatchFactsCard facts={facts} />
+          {storiesCard}
           {round === undefined ? null : (
             <RoundResults
               headingId="speelronde"
@@ -128,7 +125,6 @@ export async function ResultPage({
           <FanCardColumns cards={fanCards} />
         </Page.Section>
       )}
-      {storiesCard === null ? null : <Page.Cell area="stories">{storiesCard}</Page.Cell>}
       <Page.Cell area="neighbours">
         <MatchNeighbours next={neighbours.next} previous={neighbours.previous} />
       </Page.Cell>
