@@ -20,7 +20,7 @@ export type WinnerMarkProps = Omit<ComponentPropsWithoutRef<'svg'>, 'children' |
  * round it. It is decoration, hidden from a screen reader, so it never stands without a word or
  * a name beside it that says the same. winner.css gives it its colours and its size.
  */
-export const WinnerMark = ({ appearance = 'small', className, ...props }: WinnerMarkProps) => {
+export function WinnerMark({ appearance = 'small', className, ...props }: WinnerMarkProps) {
   const { beams, beamWidth, viewBox } = winnerMarks[appearance]
 
   return (
