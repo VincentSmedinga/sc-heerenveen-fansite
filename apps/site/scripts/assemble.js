@@ -129,6 +129,9 @@ mkdirSync(path.join(siteFolder, '.next'), { recursive: true })
 cpSync(path.resolve(import.meta.dirname, '../.next/static'), path.join(siteFolder, '.next/static'), { recursive: true })
 // The standalone folder leaves out public as well: the picture for shared links is in it.
 cpSync(path.resolve(import.meta.dirname, '../public'), path.join(siteFolder, 'public'), { recursive: true })
+// The fonts of the share images, which the server reads from this folder (see
+// src/share-card-font.ts).
+cpSync(path.resolve(import.meta.dirname, '../share-fonts'), path.join(siteFolder, 'share-fonts'), { recursive: true })
 // The server runs the migrations when it starts. It looks for them in packages/db/drizzle, two
 // folders above apps/site, as in the repository (see migrationsFolder in
 // src/instrumentation-node.ts).

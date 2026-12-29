@@ -49,6 +49,7 @@ import {
   type PlayerSeason,
   playerSeasonsOf,
 } from '#src/player-seasons'
+import { playerShareImage } from '#src/player-share-image'
 import { playerShortcutsOf } from '#src/player-shortcuts'
 import { PlayerAgainstCard } from '#src/PlayerAgainstCard'
 import { PlayerAside as PlayerAsideColumn } from '#src/PlayerAside'
@@ -83,11 +84,14 @@ export async function playerMetadata(slug: string): Promise<Metadata> {
   }
 
   const { page } = loaded
-
-  return seasonPageMetadata(playersPath, playerAddress(page.slug), {
+  const metadata = seasonPageMetadata(playersPath, playerAddress(page.slug), {
     description: playerDescription(page, await readCompleteGoals(page)),
     title: `${page.name} – Spelers`,
   })
+  // A shared link shows his own picture (#2902), or the shield when we can't say what is on it.
+  const image = await playerShareImage(page)
+
+  return image === undefined ? metadata : { ...metadata, openGraph: { ...metadata.openGraph, images: [image] } }
 }
 
 /**

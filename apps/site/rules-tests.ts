@@ -36,6 +36,7 @@ export const rulesTests = [
   'src/rules-tests.test.ts',
   'src/score-order.test.ts',
   'src/search-descriptions.test.ts',
+  'src/share-card.test.ts',
   'src/stats-script.test.ts',
   'src/sw.test.ts',
   'src/table-column-order.test.ts',

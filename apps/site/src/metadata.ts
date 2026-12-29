@@ -6,8 +6,9 @@ import { type PagePath, pages, shareImage, siteName } from './pages'
 /**
  * The same for an article of our own editors: its title, the intro as the description, the
  * address of its page as the canonical URL, and Open Graph tags of the type `article` with the
- * time of publication. The picture is the shield of the site, as on every page; an article has
- * none of its own yet. Like `pageMetadata`, it needs a page that renders on each request.
+ * time of publication. The picture is the shield of the site, as on every page but that of a
+ * player; an article has none of its own yet.
+ * Like `pageMetadata`, it needs a page that renders on each request.
  */
 export function articleMetadata({
   intro,

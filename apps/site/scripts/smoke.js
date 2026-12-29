@@ -736,6 +736,30 @@ async function checkMetaTags(path, html, siteOrigin) {
   assert.deepEqual(content('property', 'og:image:alt'), [shareImage.alt], path)
 }
 
+/**
+ * Checks the share image of a player from the assembled folder (#2902): the page names it, with
+ * the address of production, and the server draws it with the fonts and the shield of that
+ * folder. A drawing that fails answers with the shield, which is kept a short time only.
+ */
+async function checkPlayerShareImage(html) {
+  const address = /<meta property="og:image" content="([^"]*)"/.exec(html)?.[1] ?? ''
+  const { pathname, search } = new URL(address)
+
+  assert.equal(pathname, '/deelafbeelding/speler/wouter-proefman')
+  assert.match(html, /<meta property="og:image:alt" content="Wouter Proefman, aanvaller, [^"]*sc\.heerenveen\.org"/)
+
+  const image = await fetch(origin + pathname + search)
+  const bytes = new Uint8Array(await image.arrayBuffer())
+  const view = new DataView(bytes.buffer)
+
+  assert.equal(image.status, 200)
+  assert.equal(image.headers.get('content-type'), 'image/png')
+  assert.equal(image.headers.get('cache-control'), 'public, max-age=31536000, immutable', 'the card was not drawn')
+  assert.deepEqual([view.getUint32(16), view.getUint32(20)], [shareImage.width, shareImage.height])
+  assert.ok(bytes.length < 600_000, `the card is ${bytes.length} bytes`)
+  assert.equal((await fetch(`${origin}/deelafbeelding/speler/niemand`)).status, 404)
+}
+
 /** Checks that the site serves the picture for shared links itself, as a PNG. */
 async function checkShareImage() {
   const image = await fetch(origin + shareImage.path)
@@ -1809,6 +1833,7 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(playerHtml, /1990-03-14|14 maart 1990/)
     assert.match(playerHtml, /<a aria-current="page" class="hf-navigation-link" href="\/spelers">Spelers<\/a>/)
     assertOneCredit(playerHtml, 'the page of a player')
+    await checkPlayerShareImage(playerHtml)
 
     // The page with all his goals (#2525), linked from the foot of Per seizoen.
     assert.match(playerHtml, /href="\/spelers\/wouter-proefman\/doelpunten"/)

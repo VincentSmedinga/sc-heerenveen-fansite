@@ -144,7 +144,7 @@ describe('the key figures of a player', () => {
         [season('2001/02', { assists: undefined, goals: undefined, played: undefined, source: 'none' })],
         undefined,
       ),
-    ).toEqual({ figures: [], note: '' })
+    ).toEqual({ figures: [], note: '', shortLimits: [] })
   })
 })
 
