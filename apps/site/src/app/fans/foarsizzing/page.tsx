@@ -18,6 +18,7 @@ import { matchRanking, placeText, rankedMatches, rowOf, seasonRanking } from '#s
 import { crowdFigures, scoredPredictions, totalsOf } from '#src/fans/prediction-results'
 import { outcomeBlockOf } from '#src/fans/prediction-words'
 import { currentSupporter } from '#src/fans/require-supporter'
+import { gameMetadata } from '#src/metadata'
 import { contentPage, contentShortcuts, type PageContent } from '#src/page-cards'
 import { readPredictionCrowd } from '#src/PredictionCrowdCard'
 
@@ -34,7 +35,12 @@ const areas = gameAreas(['next'])
 // time, and the page must never be cached or indexed.
 export const dynamic = 'force-dynamic'
 
-export const generateMetadata = (): Metadata => ({ robots: { follow: false, index: false }, title: 'Foarsizzing' })
+export const generateMetadata = (): Metadata =>
+  gameMetadata(
+    `${fansPath}/foarsizzing`,
+    'Foarsizzing',
+    'Foarsizzing: voorspel de rust- en eindstand van de komende wedstrijden van sc Heerenveen.',
+  )
 
 /**
  * The page of the game Foarsizzing: the next match to come with a card of its own, and for a

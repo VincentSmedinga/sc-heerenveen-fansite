@@ -128,7 +128,9 @@ export function MatchFactsCard({ facts, preview = false }: { facts: readonly Mat
 /**
  * The card Opstelling: the pitch, the explanation of the marks, the list of a team that is not
  * on the pitch and the substitutes. A team that is not complete has no line-up and no
- * substitutes on the page: one sentence says so.
+ * substitutes on the page: one sentence says so. The notes about what we know are in a `span`
+ * with `data-nosnippet`, so that a search engine doesn't make them the text of its result
+ * (#2898); Google reads it on a `span`, not on a `p`.
  */
 export function MatchLineupCard({ data, preview = false }: PartProps) {
   const built = buildMatchPage(data)
@@ -153,7 +155,11 @@ export function MatchLineupCard({ data, preview = false }: PartProps) {
         headingLevel={below}
         note={
           data.formationOursDerived ? (
-            <Text>De formatie is afgeleid uit de linie van de spelers en kan afwijken van wat er is gespeeld.</Text>
+            <Text>
+              <Text as="span" data-nosnippet>
+                De formatie is afgeleid uit de linie van de spelers en kan afwijken van wat er is gespeeld.
+              </Text>
+            </Text>
           ) : null
         }
         opponent={built.pitch.opponent}
@@ -161,7 +167,11 @@ export function MatchLineupCard({ data, preview = false }: PartProps) {
       >
         <Substitutes built={built} data={data} headingLevel={below} />
       </MatchPitch>
-      {data.opponentComplete ? null : <Text>{`De opstelling van ${data.opponent} hebben we niet.`}</Text>}
+      {data.opponentComplete ? null : (
+        <Text>
+          <Text as="span" data-nosnippet>{`De opstelling van ${data.opponent} hebben we niet.`}</Text>
+        </Text>
+      )}
     </Card>
   )
 }

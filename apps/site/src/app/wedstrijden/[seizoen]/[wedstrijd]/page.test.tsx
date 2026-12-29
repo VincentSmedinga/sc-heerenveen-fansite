@@ -646,6 +646,49 @@ describe('the metadata of the page of a match', () => {
     expect(metadata.description).toContain('2–1')
   })
 
+  const contents = async (change: (reported: ReturnType<typeof reportedMatch>) => void) => {
+    const reported = reportedMatch()
+
+    change(reported)
+    vi.mocked(getPublicReport).mockResolvedValue(reported)
+
+    return (await generateMetadata({ params: params() })).description?.split(/de uitslag was \d+–\d+/u)[1]
+  }
+
+  it('names the course, the substitutions, the cards and both line-ups of a report that has them', async () => {
+    expect(await contents(() => undefined)).toBe(', met het verloop, de wissels, de kaarten en de opstellingen.')
+  })
+
+  it('promises only our line-up when we do not have that of the opponent', async () => {
+    expect(
+      await contents((reported) => {
+        reported.stored.report.opponentComplete = false
+      }),
+    ).toBe(', met het verloop, de wissels, de kaarten en de opstelling van sc Heerenveen.')
+  })
+
+  it('promises no cards or substitutions when there are none', async () => {
+    expect(
+      await contents((reported) => {
+        reported.stored.cards = []
+        reported.stored.substitutions = []
+      }),
+    ).toBe(', met het verloop en de opstellingen.')
+  })
+
+  it('promises no course for a match in which nothing happened', async () => {
+    expect(
+      await contents((reported) => {
+        reported.match.goalsFor = 0
+        reported.match.goalsAgainst = 0
+        reported.stored.goals = []
+        reported.stored.incidents = []
+        reported.stored.cards = []
+        reported.stored.substitutions = []
+      }),
+    ).toBe(', met de opstellingen.')
+  })
+
   it('has no noindex for a report that is klaar', async () => {
     expect((await generateMetadata({ params: params() })).robots).toBeUndefined()
   })

@@ -2524,7 +2524,11 @@ Zonder geldige `SITE_ENV` start de server niet.
 
 Op `production` verwijst `/robots.txt` naar `/sitemap.xml`.
 De sitemap, de canonieke URL's en de Open Graph-tags beginnen met het adres van de omgeving (`originOf()` in `src/env.ts`).
-Elke pagina staat met zijn beschrijving in `src/pages.ts`, en haalt zijn metadata uit `pageMetadata()` in `src/metadata.ts`.
+Een pagina die een zoekmachine mag vinden, staat met zijn beschrijving in `src/pages.ts`, en haalt zijn metadata uit `pageMetadata()` in `src/metadata.ts`.
+Het nieuws van gekozen bronnen en een volgende pagina van het nieuws krijgen een eigen beschrijving (`archiveDescription` in `src/archive-query.ts`).
+De beschrijving van een wedstrijd met een volledig verslag noemt alleen wat op de pagina staat.
+De spellen Foarsizzing, Útblinker en Fjouwer zijn `noindex`, maar hebben wel een beschrijving en deelgegevens (`gameMetadata`).
+De opmerkingen bij de opstelling over wat we niet weten, staan in een `span` met `data-nosnippet`, zodat ze niet het fragment in de zoekresultaten worden.
 Zo'n pagina rendert bij elk verzoek (`dynamic = 'force-dynamic'`), omdat een statische pagina het adres van de build zou bewaren.
 Een nieuwe pagina komt in de lijst, of in de uitzonderingen van `src/app/sitemap.test.ts`: die test faalt anders.
 De afbeelding bij het delen van links is `public/share-image.png`, het schild van de site.

@@ -21,6 +21,7 @@ import { fansMatchRatings, loadOwnGrades, seasonWinners } from '#src/fans/match-
 import { readPlayerNames } from '#src/fans/player-names'
 import { chosenOf, findOwnCoachRating, findOwnRatings, findRatingWindow, ratingPath } from '#src/fans/rating'
 import { currentSupporter } from '#src/fans/require-supporter'
+import { gameMetadata } from '#src/metadata'
 import { contentPage, contentShortcuts, type PageCardLink, type PageContent } from '#src/page-cards'
 import { hasStatsApiReport } from '#src/stats-api-credit'
 
@@ -48,7 +49,12 @@ const areas = gameAreas(['rate'])
 // the page must never be cached or indexed.
 export const dynamic = 'force-dynamic'
 
-export const generateMetadata = (): Metadata => ({ robots: { follow: false, index: false }, title: 'Útblinker' })
+export const generateMetadata = (): Metadata =>
+  gameMetadata(
+    `${fansPath}/utblinker`,
+    'Útblinker',
+    'Útblinker: geef de spelers en de trainer van sc Heerenveen na een wedstrijd een cijfer.',
+  )
 
 /**
  * The page of the game Uitblinker: the last match, with the form for a supporter who is logged

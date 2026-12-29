@@ -35,7 +35,7 @@ describe('the sentence under the pitch about a formation that was derived', () =
   it('is there for a report of the old fansite with a formation that the editors did not save', () => {
     const html = pageOf({ savedBy: null, source: oldSiteReportSource })
 
-    expect(html).toContain(`<p>${derived}</p>`)
+    expect(html).toContain(`<p><span data-nosnippet="true">${derived}</span></p>`)
     // In the reading order: after the pitch and before the substitutes.
     expect(html.indexOf(derived)).toBeGreaterThan(html.indexOf('Uitleg van de merken'))
     expect(html.indexOf(derived)).toBeLessThan(html.indexOf('hf-match-substitutes-group'))
@@ -64,6 +64,14 @@ describe('the sentence under the pitch about a formation that was derived', () =
   it('is not there for a report of another source', () => {
     expect(pageOf({ savedBy: null, source: 'het wedstrijdformulier' })).not.toContain(derived)
     expect(pageOf({ savedBy: null, source: null })).not.toContain(derived)
+  })
+})
+
+describe('the sentence about a line-up of the opponent that we do not have', () => {
+  it('stays out of the text of a search result, in a span that Google reads', () => {
+    expect(pageOf({ opponentComplete: false })).toContain(
+      '<p><span data-nosnippet="true">De opstelling van Testdorp FC hebben we niet.</span></p>',
+    )
   })
 })
 
