@@ -68,7 +68,7 @@ docker compose exec -T mariadb mariadb oldsite_fansitedb -e "SELECT code, voorna
 docker compose exec -T mariadb mariadb oldsite_fansitedb -e "SELECT bio FROM speler WHERE code='<code>'"
 ```
 
-For every player, look up his career in his article on the Dutch Wikipedia: which club he came from, how long he stayed with us, what he did with us and where he went.
+For every player, look up his career in his article on the Dutch Wikipedia: where he came from, how long he stayed with us, what he did with us and where he went.
 A fact may come from that article alone, with `source` `Wikipedia` and the title of the article as `article` (_Vaste voetbalfeiten_ says which facts may).
 Lay counts of matches and goals beside our data first; a contradiction leaves the text.
 Take single lasting football facts, in your own words, and check each fact of the archive against the Dutch Wikipedia too.
