@@ -310,6 +310,17 @@
     display: block;
   }
 
+  /* A mark before the second line (secondaryMark), on the same line as its first word. */
+  .hf-data-table-marked {
+    white-space: nowrap;
+
+    > svg {
+      display: inline-block;
+      margin-inline-end: 0.25em;
+      vertical-align: -0.3em;
+    }
+  }
+
   /*
    * A column that folds (`fold` in a column of a table with text) is a column where the table
    * has room, and a line under the row header where it has not. The room is that of the table

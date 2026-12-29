@@ -178,6 +178,17 @@ const Secondary = ({ text }: { text: ReactNode }) =>
     wholeSeasons(text)
   )
 
+/** The second line of a row header with its mark, which never stands on a line without it. */
+export const Marked = ({ children, mark }: { children: ReactNode; mark: ReactNode }) =>
+  mark === undefined ? (
+    children
+  ) : (
+    <span className="hf-data-table-marked">
+      {mark}
+      {children}
+    </span>
+  )
+
 /**
  * The text of the columns that fold, in one line under the row header, which is only there
  * where the columns are gone.
@@ -314,7 +325,9 @@ export const TableRows = ({
               {row.note === undefined ? null : <span className="hf-visually-hidden">{`, ${row.note}`}</span>}
               {row.secondary === undefined ? null : (
                 <span className="hf-meta hf-data-table-secondary">
-                  <Secondary text={row.secondary} />
+                  <Marked mark={row.secondaryMark}>
+                    <Secondary text={row.secondary} />
+                  </Marked>
                 </span>
               )}
               <Folded

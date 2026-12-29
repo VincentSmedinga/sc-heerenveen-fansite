@@ -18,7 +18,7 @@ describe('Icon', () => {
       const icon = container.querySelector('svg')
 
       expect(container.children).toHaveLength(1)
-      expect(icon?.getAttribute('class')).toBe('hf-icon')
+      expect(icon?.getAttribute('class')).toBe(name === 'winner-mark' ? 'hf-icon hf-icon-winner-mark' : 'hf-icon')
       expect(icon?.getAttribute('aria-hidden')).toBe('true')
       expect(icon?.getAttribute('focusable')).toBe('false')
       expect(icon?.getAttribute('stroke')).toBe('currentColor')
@@ -82,6 +82,10 @@ describe('Icon', () => {
     // The body and the window in one path: even-odd leaves the window out of the fill.
     expect(filled[0]?.getAttribute('fill-rule')).toBe('evenodd')
     expect(draw(<Icon appearance="filled" name="bus" />)?.getAttribute('fill')).toBe('currentColor')
+  })
+
+  it('never draws the mark of an Uitblinker under 1rem, where its dots would run together', () => {
+    expect(css).toMatch(/\.hf-icon-winner-mark \{\s*min-block-size: 1rem;\s*min-inline-size: 1rem;/)
   })
 
   it('keeps the roof of the house a line in the filled drawing', () => {

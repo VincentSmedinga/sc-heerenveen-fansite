@@ -39,6 +39,12 @@
     overflow-wrap: anywhere;
   }
 
+  /* The dots of the mark of an Uitblinker run together under 1rem, so it is never smaller. */
+  .hf-icon-winner-mark {
+    min-block-size: 1rem;
+    min-inline-size: 1rem;
+  }
+
   /* The text of a button is bold, so its icon is a little larger to stand next to it. The line stays as thick. */
   button .hf-icon {
     --hf-icon-size: 1;

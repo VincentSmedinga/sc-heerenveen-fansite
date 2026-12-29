@@ -60,7 +60,7 @@ describe('the Útblinker of the running season', () => {
     expect(await readSeasonUitblinker('2026/27', now)).toEqual({
       kind: 'last-match',
       result: {
-        star: {
+        entry: {
           average: '7,8',
           label: 'Uitblinker vorige wedstrijd',
           line: 'Thuis tegen Ajax, 3–1',
@@ -113,8 +113,7 @@ describe('the Útblinker of the running season', () => {
 describe('the Útblinker of a season that is over', () => {
   it('is the Útblinker of the year, without a source line for our own fans', async () => {
     expect(await readSeasonUitblinker('2025/26', now)).toEqual({
-      kind: 'year',
-      stars: [
+      entries: [
         {
           average: '7,5',
           label: 'Útblinker van het jaar',
@@ -122,6 +121,7 @@ describe('the Útblinker of a season that is over', () => {
           name: 'Speler B',
         },
       ],
+      kind: 'year',
     })
     expect(findRatingWindow).not.toHaveBeenCalled()
   })

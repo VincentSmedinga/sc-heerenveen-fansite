@@ -11,3 +11,4 @@
 - **Waarom:** voor één wedstrijd krijgt iedereen die een cijfer krijgt dezelfde kans, en voor het jaar heeft een trainer geen seizoencijfer.
   "(trainer)" in de naam is zichtbaar voor iedereen, en een schermlezer hoort het overal, zonder een aparte vorm van de ster.
 - **Alternatieven:** ook de jaartitel (vraagt een seizoencijfer voor trainers); alleen de zin "De trainer is nooit de uitblinker." weghalen (de trainer wint dan nog steeds nooit); het woord trainer alleen voor een schermlezer (vraagt een wijziging van de ster in het designsysteem).
+- **Later:** sinds 29 december 2026 is het teken van de uitblinker niet meer een ster maar het pompeblêd met stralen; zie _Het teken van de uitblinker is het pompeblêd van ons embleem met stralen_ in `designsysteem/` (#2913).

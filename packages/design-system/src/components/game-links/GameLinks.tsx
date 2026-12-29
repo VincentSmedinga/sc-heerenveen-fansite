@@ -21,7 +21,7 @@ export type GameLinkItem = {
 const icons = {
   fjouwer: 'tactics-board',
   prognose: 'crystal-ball',
-  uitblinker: 'star',
+  uitblinker: 'winner-mark',
 } as const satisfies Record<GameLinkItem['game'], IconName>
 
 export type GameLinksProps = Omit<ComponentPropsWithoutRef<'ul'>, 'children'> & {

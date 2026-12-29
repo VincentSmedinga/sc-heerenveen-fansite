@@ -219,6 +219,13 @@ export type DataTableRow = {
    */
   secondary?: ReactNode
   /**
+   * A small mark before the text of `secondary`, on the same line, such as the mark of an
+   * Uitblinker (`Winner.Mark`). It is decoration: the text beside it says what it means.
+   * Without `secondary` there is no line for it. Only a table of numbers has it, and a line
+   * with a mark does not wrap, so keep the text to one short word.
+   */
+  secondaryMark?: ReactNode
+  /**
    * What the row header sorts on, when that is not the header itself, such as `Basten, van` for
    * `van Basten`, so he stands under the B. The header is shown as it is.
    */

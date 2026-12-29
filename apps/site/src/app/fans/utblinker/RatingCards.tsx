@@ -37,8 +37,8 @@ import { nameOfPlayer } from '#src/report-view'
 // that gets what it shows; the form is a client component of its own (RatingForm).
 
 /**
- * The card of a match whose window is closed, for everyone: the star, the averages and the
- * number of supporters. It has nothing for a match that no supporter rated.
+ * The card of a match whose window is closed, for everyone: the Uitblinker, the averages and
+ * the number of supporters. It has nothing for a match that no supporter rated.
  */
 export function ClosedResultCard({ match, now, ratings }: { match: RatingMatch; now: Date; ratings: MatchRatings }) {
   return (

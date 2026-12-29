@@ -2,6 +2,7 @@ import type { DataTableColumn, DataTableRow } from './dataTableTypes'
 
 import { formatNumber } from '../../number'
 import { classNames } from '../classNames'
+import { Marked } from './dataTableParts'
 
 /** The widths in em that data-table.css has a container query for. */
 export const stackWidths = { from: 12, to: 24 }
@@ -35,6 +36,9 @@ const widestWord = (text: string) =>
     ),
   )
 
+/** A mark beside the second line, with the space after it (data-table.css). */
+const markWidth = 1.75
+
 /** The space beside the text of a cell, both sides together. */
 const cellPadding = 1
 
@@ -54,7 +58,17 @@ export const stackWidth = (columns: readonly DataTableColumn[], rows: readonly D
             return typeof cell === 'number' ? formatNumber(cell) : typeof cell === 'string' ? cell : ''
           })
 
-    return sum + Math.max(...[column.name, ...texts].map((text) => widestWord(String(text)))) + cellPadding
+    // A mark stands on one line with the first word of its text.
+    const marked =
+      index === 0
+        ? rows.map((row) =>
+            row.secondaryMark === undefined || typeof row.secondary !== 'string'
+              ? 0
+              : widestWord(row.secondary) + markWidth,
+          )
+        : []
+
+    return sum + Math.max(...marked, ...[column.name, ...texts].map((text) => widestWord(String(text)))) + cellPadding
   }, 0)
   const width = Math.max(stackWidths.from, Math.ceil(total))
 
@@ -71,7 +85,9 @@ export const StackedRows = ({ caption, rows }: { caption: string; rows: readonly
       <li className={classNames(row.total === true && 'hf-data-table-total')} key={row.header}>
         <span>{row.display ?? row.header}</span>
         {row.secondary === undefined ? null : (
-          <span className="hf-meta hf-data-table-stack-secondary">{row.secondary}</span>
+          <span className="hf-meta hf-data-table-stack-secondary">
+            <Marked mark={row.secondaryMark}>{row.secondary}</Marked>
+          </span>
         )}
         <span className="hf-data-table-stack-words">
           {row.words?.map((words) => (

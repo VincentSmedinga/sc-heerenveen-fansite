@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
 
+import { classNames } from '../classNames'
 import { Football } from '../football/Football'
+import { pompebledPath, pompebledRotation } from '../logo/Pompebled'
+import { winnerMarks } from '../winner/winnerMarkPaths'
 
 /** The icons of the design system, by name. */
 export const iconNames = [
@@ -26,10 +29,10 @@ export const iconNames = [
   'search',
   'spark',
   'speech',
-  'star',
   'sun',
   'tactics-board',
   'trash',
+  'winner-mark',
 ] as const
 
 /** The icons that have two drawings, a line and a filled one. */
@@ -65,6 +68,10 @@ export type IconProps =
 // (match-icon.css), in their own drawing: the other icons stand upright.
 const turned = 'rotate(8 8 8)'
 
+// The view box of the small mark of an Uitblinker, scaled and moved into the 16 by 16 square.
+const [markX = 0, markY = 0, markSize = 16] = winnerMarks.small.viewBox.split(' ').map(Number)
+const winnerMarkTransform = `scale(${16 / markSize}) translate(${-markX} ${-markY})`
+
 // A bus from the front: the body with its window, which stays open in the filled drawing, and
 // below it the wheels and at the sides the mirrors. Only the line drawing has the two lights,
 // which would not show in a filled body.
@@ -77,10 +84,11 @@ const Bus = ({ lights }: { lights: boolean }) => (
 )
 
 // The drawings share one style: a line of the same width with round ends and round corners, no
-// fill (only the football has filled pentagons), and nothing that reaches the edge of the
-// square they are drawn in. The filled drawing of the sun, the moon, the house and the bus is
-// the same paths with a fill. Lines without an area, such as the rays of the sun, stay lines;
-// the roof of the house has no fill, and the filled bus has no lights.
+// fill (only the football has filled pentagons, and the mark of an Uitblinker is a filled leaf
+// with dots), and nothing that reaches the edge of the square they are drawn in. The filled
+// drawing of the sun, the moon, the house and the bus is the same paths with a fill. Lines
+// without an area, such as the rays of the sun, stay lines; the roof of the house has no fill,
+// and the filled bus has no lights.
 const drawings: Record<Exclude<IconName, 'ball' | 'bus'>, ReactNode> = {
   'arrow-down': (
     <>
@@ -220,8 +228,6 @@ const drawings: Record<Exclude<IconName, 'ball' | 'bus'>, ReactNode> = {
       <path d="M5 8h3.5" />
     </>
   ),
-  // A star of five points: the game Uitblinker.
-  star: <path d="M8 2.5l1.7 3.5 3.8.55-2.75 2.7.65 3.8L8 11.25l-3.4 1.8.65-3.8L2.5 6.55l3.8-.55Z" />,
   sun: (
     <>
       <circle cx="8" cy="8" r="3" />
@@ -255,6 +261,15 @@ const drawings: Record<Exclude<IconName, 'ball' | 'bus'>, ReactNode> = {
       <path d="M9.25 7v4" />
     </>
   ),
+  // The pompeblêd with eleven dots, the mark of an Uitblinker (winnerMarkPaths.ts), filled and
+  // without the rim, in the colour of the text: the game Uitblinker. Its own coordinates are
+  // scaled into the square of the icons.
+  'winner-mark': (
+    <g transform={winnerMarkTransform}>
+      <path d={winnerMarks.small.beams} strokeWidth={winnerMarks.small.beamWidth} />
+      <path d={pompebledPath} fill="currentColor" stroke="none" transform={`rotate(${pompebledRotation})`} />
+    </g>
+  ),
 }
 
 /**
@@ -272,7 +287,7 @@ const drawings: Record<Exclude<IconName, 'ball' | 'bus'>, ReactNode> = {
 export const Icon = ({ appearance = 'line', name }: IconProps) => (
   <svg
     aria-hidden="true"
-    className="hf-icon"
+    className={classNames('hf-icon', name === 'winner-mark' && 'hf-icon-winner-mark')}
     fill={appearance === 'filled' ? 'currentColor' : 'none'}
     focusable="false"
     height="1em"
