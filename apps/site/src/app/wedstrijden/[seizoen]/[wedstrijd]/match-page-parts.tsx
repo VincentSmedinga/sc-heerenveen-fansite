@@ -190,8 +190,8 @@ export function matchCards({
 /**
  * The cards with the figures of supporters that are there, in the order of the page:
  * Uitblinker, Foarsizzing and Fjouwer. `names` are those of the players of the report, and
- * none for a match without one. Beside the cards it gives the Uitblinker that the first card
- * shows, for the line-up (`uitblinkerAppearance`).
+ * none for a match without one. Beside the cards it gives the Uitblinker that the first
+ * card shows, for the line-up (`uitblinkerAppearance`).
  */
 export async function readFanCards(match: Match, names: ReadonlyMap<number, ReportedPlayerName>) {
   // Foarsizzing is not there without figures, unless the form of the match is open (issue
