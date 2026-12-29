@@ -127,7 +127,8 @@ export const recapNoticeAnchor = 'geschreven-verslag-melding'
 
 /**
  * The address of the page of a match after its written report was hidden or shown (issue
- * 2873): the fragment puts the focus on the notice in the card.
+ * 2873): the fragment scrolls to the notice in the card, which takes the focus itself
+ * (`FocusOnLoad`).
  */
 export function recapPath(id: number, done: string) {
   return `${matchPath(id, done)}#${recapNoticeAnchor}`

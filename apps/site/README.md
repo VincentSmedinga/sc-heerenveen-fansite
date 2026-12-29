@@ -2012,7 +2012,7 @@ Wat een redacteur ziet en verwacht, staat in [`docs/wedstrijden-invullen.md`](..
 
 Heeft de wedstrijd een geschreven verslag uit het archief van de Fansite (`match_recaps`), dan staat op de pagina van de hele wedstrijd ook de kaart "Geschreven verslag" (`RecapCard.tsx`): de hele tekst, of die op de site staat, en de knop "Geschreven verslag verbergen" of "Geschreven verslag tonen".
 De knop zet `hidden_at` (`src/beheer/match-recaps.ts`); de import blijft daarvan af.
-Na de actie staat de melding in de kaart en krijgt ze de focus.
+Na de actie staat de melding in de kaart, en `FocusOnLoad` geeft haar de focus, zodat een schermlezer haar voorleest.
 Een reden en een regel in `audit_log` zijn er niet.
 Dit is niet het verslag met de opstellingen en de gebeurtenissen.
 

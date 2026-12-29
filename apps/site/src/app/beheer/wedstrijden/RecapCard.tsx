@@ -3,6 +3,8 @@ import { Fragment } from 'react'
 
 import type { findRecap } from '#src/beheer/match-recaps'
 
+import { FocusOnLoad } from '#src/FocusOnLoad'
+
 import { recapNoticeAnchor } from './paths'
 
 /** What the card says after an action, by the word in the address. */
@@ -36,9 +38,12 @@ export function RecapCard({ action, done, recap, title }: Props) {
         Geschreven verslag
       </Heading>
       {notice === undefined ? null : (
-        <Notice id={recapNoticeAnchor} tabIndex={-1}>
-          <Strong>{notice.title}.</Strong> {notice.text}
-        </Notice>
+        <>
+          <Notice id={recapNoticeAnchor} tabIndex={-1}>
+            <Strong>{notice.title}.</Strong> {notice.text}
+          </Notice>
+          <FocusOnLoad id={recapNoticeAnchor} />
+        </>
       )}
       <Text>
         <Strong>{recap.hidden ? 'Verborgen: het staat niet op de site.' : 'Staat op de site.'}</Strong>

@@ -37,6 +37,8 @@ const noFacts = { attendance: null, neutral: false, note: null, referee: null, s
 const { requireRole } = vi.hoisted(() => ({ requireRole: vi.fn() }))
 
 vi.mock('#src/database', () => ({ getDatabase: () => database }))
+// `FocusOnLoad` shows nothing, so the tests look for a mark of what it was asked to focus.
+vi.mock('#src/FocusOnLoad', () => ({ FocusOnLoad: ({ id }: { id: string }) => <i data-focus={id} /> }))
 vi.mock('#src/beheer/require-role', () => ({ requireRole }))
 vi.mock('next/navigation', () => ({
   notFound: () => {
@@ -1865,6 +1867,14 @@ describe('the written report on the page of a match (issue 2873)', () => {
     expect(notice).toContain('role="status"')
     expect(notice).toContain('tabindex="-1"')
     expect(notice).toContain(text)
+    expect(html).toContain('data-focus="geschreven-verslag-melding"')
+  })
+
+  it('moves the focus to the notice that the written report is gone', async () => {
+    const html = await form(await addMatch(), { gedaan: 'geen-geschreven-verslag' })
+
+    expect(html).toMatch(/<p[^>]*id="geschreven-verslag-melding"[^>]*tabindex="-1"/i)
+    expect(html).toContain('data-focus="geschreven-verslag-melding"')
   })
 
   it('has nothing on a match without a written report, and nothing on a part of the form', async () => {

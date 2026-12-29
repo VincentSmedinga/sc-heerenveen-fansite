@@ -39,6 +39,7 @@ import {
   matchPartPath,
   matchPath,
   quotesPath,
+  recapNoticeAnchor,
   reportPath,
 } from '#src/app/beheer/wedstrijden/paths'
 import { RecapCard } from '#src/app/beheer/wedstrijden/RecapCard'
@@ -60,6 +61,7 @@ import { requireRole } from '#src/beheer/require-role'
 import { SaveButtons } from '#src/beheer/SaveButtons'
 import { copyForWikipedia } from '#src/beheer/wikipedia-copy'
 import { getDatabase } from '#src/database'
+import { FocusOnLoad } from '#src/FocusOnLoad'
 import { wikipediaUrl } from '#src/match-format'
 import { describeShowDelay, lacksResult } from '#src/matches'
 import { formatVersionTime } from '#src/news'
@@ -225,6 +227,9 @@ export default async function MatchPage({ params, searchParams }: Props) {
       : typeof gedaan === 'string'
         ? notices[gedaan]
         : undefined
+  // The written report is gone, so there is no card: its notice stands at the top and takes
+  // the focus itself (issue 2873).
+  const recapGone = gedaan === 'geen-geschreven-verslag'
   const clubs = match.home ? `sc Heerenveen - ${match.opponent}` : `${match.opponent} - sc Heerenveen`
   const title = `${match.round} (${match.competition}): ${clubs}`
   const now = new Date()
@@ -347,10 +352,11 @@ export default async function MatchPage({ params, searchParams }: Props) {
         <Page.Cell area="main">
           <MatchErrorSummary part={formPart} />
           {notice === undefined ? null : (
-            <Notice>
+            <Notice id={recapGone ? recapNoticeAnchor : undefined} tabIndex={recapGone ? -1 : undefined}>
               <Strong>{notice.title}.</Strong> {notice.text}
             </Notice>
           )}
+          {recapGone ? <FocusOnLoad id={recapNoticeAnchor} /> : null}
           {!shows('wijzigingen')
             ? null
             : differences.map((difference) => {
