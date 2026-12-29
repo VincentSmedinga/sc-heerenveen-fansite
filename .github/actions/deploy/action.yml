@@ -4,8 +4,8 @@
 # the build over SSH to a folder beside the app, puts the error page storing.html in the
 # document root, swaps the folders and restarts the app, checks the site and checks that the
 # importer can mail. The workflow checks out the code first, and gives the job a MariaDB and
-# DATABASE_URL for the smoke test. Until the secrets are there, it builds and checks, and
-# skips the copy and the steps after it with a notice.
+# DATABASE_URL for the smoke test. Until the secrets are there, it builds and checks, and skips
+# the copy and the steps after it with a notice.
 
 name: Deploy the site
 description: Build the site, check it and put it on the host.
@@ -123,14 +123,15 @@ runs:
         SSH_USER: ${{ inputs.ssh-user }}
       run: bash scripts/back-up-host.sh
 
-    # The dump above and the three steps that put something on the host try again every 30 seconds for 15
-    # minutes at most, with scripts/retry.sh, and an attempt to connect stops after 30
-    # seconds: the runner sometimes can't reach the host for about five minutes. The step is
-    # red after the last attempt, and the steps after it don't run.
+    # The dump above and the three steps that put something on the host try again every 30
+    # seconds for 15 minutes at most, with scripts/retry.sh, and an attempt to connect stops
+    # after 30 seconds: the runner sometimes can't reach the host for about five minutes. The
+    # step is red after the last attempt, and the steps after it don't run.
     #
-    # The copy goes to a folder beside the folder of the app, so the running app doesn't change while it runs, and a
-    # copy that fails changes nothing that a visitor sees (#2850). --delete removes what is left of an earlier copy.
-    # The file `.release` comes last and only after the copy succeeded: it says that the folder is complete.
+    # The copy goes to a folder beside the folder of the app, so the running app doesn't change
+    # while it runs, and a copy that fails changes nothing that a visitor sees (#2850). --delete
+    # removes what is left of an earlier copy. The file `.release` comes last and only after the
+    # copy succeeded: it says that the folder is complete.
     - name: Copy the folder to the host
       if: steps.secrets.outputs.ready == 'true'
       shell: bash
@@ -177,10 +178,11 @@ runs:
           -e "ssh -p 26 -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30" \
           apps/site/public/storing.html "$SSH_USER@$SSH_HOST:$DOCUMENT_ROOT/storing.html"
 
-    # One SSH command, scripts/release-swap.sh on the host: the folder of the app becomes `<folder>.previous`, the new
-    # folder takes its path, and the host starts the app again because tmp/restart.txt changes. stderr.log, tmp/ and
-    # a .htaccess go along. The file with DATABASE_URL for cron and the log of the import are in the home folder,
-    # outside these folders, so a deploy doesn't touch them.
+    # One SSH command, scripts/release-swap.sh on the host: the folder of the app becomes
+    # `<folder>.previous`, the new folder takes its path, and the host starts the app again
+    # because tmp/restart.txt changes. stderr.log, tmp/ and a .htaccess go along. The file with
+    # DATABASE_URL for cron and the log of the import are in the home folder, outside these
+    # folders, so a deploy doesn't touch them.
     - name: Swap the folders and restart the app
       if: steps.secrets.outputs.ready == 'true'
       shell: bash

@@ -4,7 +4,8 @@
 - **Besluit:** de deploy van de site kopieert de build naar `<map van de app>.new` en wisselt daarna op de host in één SSH-opdracht de mappen om (`scripts/release-swap.sh`), met een herstart erachter (#2850).
   - De vorige versie blijft staan als `<map van de app>.previous` tot de volgende deploy.
   - `stderr.log` en `.htaccess` gaan mee als harde link, `tmp/` als kopie.
-  - Het bestand `.release` komt als laatste in de nieuwe map. Zonder dat bestand, met de waarde van deze run, wisselt de host niet.
+  - Het bestand `.release` komt als laatste in de nieuwe map.
+    Zonder dat bestand, met de waarde van deze run, wisselt de host niet.
   - Er is geen storingspagina tijdens de wissel.
   - `DEPLOY_PATH` van acceptatie volgt nu dezelfde regel als dat van productie, onder `/domains/acc.sc.heerenveen.org/`.
 - **Waarom:** `rsync --delete` verving bestanden onder de draaiende app, en bezoekers konden fouten krijgen.
