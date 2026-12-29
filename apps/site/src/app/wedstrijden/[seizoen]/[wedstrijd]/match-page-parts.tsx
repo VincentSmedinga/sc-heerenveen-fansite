@@ -68,7 +68,7 @@ export function areasOf({
   }
 }
 
-/** The facts of the card Gegevens: the stadium, the crowd and the referee, as far as known. */
+/** The facts of the card Details: the stadium, the crowd and the referee, as far as known. */
 export function factsOf(match: Pick<Match, 'attendance' | 'referee' | 'stadium'>): MatchHeaderFact[] {
   const facts: MatchHeaderFact[] = []
 
@@ -150,7 +150,7 @@ export function matchCards({
   // An empty Fan ’e tribune and Onderling stand above the row of the other cards.
   const above = pageCards(!tribuneWithFans && tribuneCard, pageCard('onderling', 'Onderling', headToHead))
   const data = pageCards(
-    pageCard('gegevens', 'Gegevens', facts),
+    pageCard('details', 'Details', facts),
     pageCard('cijfers', 'Cijfers', figures),
     round !== undefined && pageCard('speelronde', `Speelronde ${round.round}`, round.node),
   )

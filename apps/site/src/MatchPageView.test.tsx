@@ -230,10 +230,10 @@ describe('the preview in the admin with the facts of a match', () => {
     expect(html.indexOf('speelronde 1')).toBeLessThan(html.indexOf('id="voorbeeld-opstelling"'))
   })
 
-  it('ends with the card Gegevens, its heading a level lower and no anchor', () => {
-    expect(html).toMatch(/<h3[^>]*id="voorbeeld-gegevens"[^>]*>Gegevens<\/h3>/)
-    expect(html).not.toContain('href="#voorbeeld-gegevens"')
+  it('ends with the card Details, its heading a level lower and no anchor', () => {
+    expect(html).toMatch(/<h3[^>]*id="voorbeeld-details"[^>]*>Details<\/h3>/)
+    expect(html).not.toContain('href="#voorbeeld-details"')
     expect(html).toContain('Stadion Proeflaan')
-    expect(html.indexOf('id="voorbeeld-gegevens"')).toBeGreaterThan(html.indexOf('id="voorbeeld-verloop"'))
+    expect(html.indexOf('id="voorbeeld-details"')).toBeGreaterThan(html.indexOf('id="voorbeeld-verloop"'))
   })
 })

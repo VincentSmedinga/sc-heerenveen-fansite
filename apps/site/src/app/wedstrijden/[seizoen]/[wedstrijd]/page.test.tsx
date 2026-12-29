@@ -80,7 +80,7 @@ describe('the page of a match', () => {
       'Verloop',
       'Eerste helft',
       'Tweede helft',
-      'Gegevens',
+      'Details',
     ])
     expect(html.match(/<h1/g)).toHaveLength(1)
     // The h1 is for a screen reader: the clubs and the result are what the eye sees.
@@ -153,9 +153,9 @@ describe('the page of a match', () => {
     expect(plain(await render())).not.toContain('Ruststand')
   })
 
-  it('has the card Gegevens with the stadium, the crowd and the referee, and none without them', async () => {
+  it('has the card Details with the stadium, the crowd and the referee, and none without them', async () => {
     const html = await render()
-    const card = html.slice(html.indexOf('aria-labelledby="gegevens"'))
+    const card = html.slice(html.indexOf('aria-labelledby="details"'))
 
     expect(plain(card.slice(card.indexOf('<dl'), card.indexOf('</dl>')))).toMatch(
       /Stadion .+ Toeschouwers .+ Scheidsrechter /u,
@@ -170,7 +170,7 @@ describe('the page of a match', () => {
     Object.assign(recorded.match, { attendance: null, referee: null, stadium: null })
     vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
-    expect(await render()).not.toContain('id="gegevens"')
+    expect(await render()).not.toContain('id="details"')
   })
 
   it('leaves out the facts that are not known', async () => {
@@ -1007,7 +1007,7 @@ describe('the written record of the archive on the page of a match (#2872)', () 
     const html = await render()
 
     expect(html.indexOf('id="verslag"')).toBeGreaterThan(html.indexOf('id="verloop"'))
-    expect(html.indexOf('id="verslag"')).toBeLessThan(html.indexOf('id="gegevens"'))
+    expect(html.indexOf('id="verslag"')).toBeLessThan(html.indexOf('id="details"'))
     expect(plain(html)).toContain('Uit het archief van de Fansite, seizoen 2026/27.')
   })
 

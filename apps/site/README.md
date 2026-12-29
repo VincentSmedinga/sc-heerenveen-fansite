@@ -343,7 +343,7 @@ Een wedstrijd met gegevens die `bezig` zijn of niet kloppen, heeft een pagina me
 Een gespeelde wedstrijd zonder wedstrijdgegevens heeft een kleine pagina (`result-page.tsx`, #2744); komen er later gegevens, dan neemt de pagina daarvan het adres over.
 Ze toont de clubs, de uitslag en de doelpuntenmakers, de balk Wedstrijdverloop als de doelpunten met een minuut samen de uitslag zijn, en de zin "Van deze wedstrijd hebben we geen opstellingen en geen andere wedstrijdgegevens.".
 Heeft de wedstrijd een geschreven verslag, dan zegt de zin alleen dat we de opstellingen niet hebben, en staat de kaart Verslag eronder (#2872).
-De kaarten staan zoals op de pagina met wedstrijdgegevens: die van de fans waar cijfers of stukjes voor zijn boven, dan Onderling, Gegevens en, met de andere uitslagen van de ronde, Speelronde.
+De kaarten staan zoals op de pagina met wedstrijdgegevens: die van de fans waar cijfers of stukjes voor zijn boven, dan Onderling, Details en, met de andere uitslagen van de ronde, Speelronde.
 Daaronder staan de wedstrijd ervoor en erna en "Bronnen".
 De bron volgt `matches.data_source`; bij een wedstrijd van de lijst `listedResults` van `@fansite/db` (#2725) staan Wikipedia en RSSSF erbij.
 De pagina staat in de sitemap, na de pagina's met wedstrijdgegevens, en wordt bij elk verzoek gemaakt, niet bij de build.
@@ -358,7 +358,7 @@ Onder de uitslag staan twee kolommen (`columns="wide-main"`, met eigen gebieden 
 Links, 43,5 rem breed, staan Opstelling, Verloop, de Strafschoppenserie en het geschreven verslag.
 In Opstelling staat het kleine teken van de uitblinker voor de naam van de speler die de kaart Útblinker als uitblinker toont, niet bij de trainer (`uitblinkerAppearance`, #2914).
 Rechts, 18,5 rem breed, staan bovenaan de kaarten van de fans: Útblinker, Foarsizzing, Fjouwer, Fan ’e tribune en "Wat fans ervan vonden".
-Daaronder staan Onderling, Gegevens, Cijfers en Speelronde.
+Daaronder staan Onderling, Details, Cijfers en Speelronde.
 Onder elkaar komen de kaarten van de fans direct na de uitslag, dan de linkerkolom en dan de rest; zo staat het ook in de code, en de balk "Op deze pagina:" volgt die volgorde.
 Is de wedstrijd nog niet afgelopen (nog niet begonnen of live), dan staat de linkerkolom boven de kaarten van de fans.
 Heeft Fan ’e tribune geen stukjes en is er geen andere kaart van de fans, dan staat ze direct vóór Onderling.
@@ -371,11 +371,11 @@ Een club zonder pagina krijgt geen link, en kan de club niet gelezen worden, dan
 Is van een eerdere wedstrijd de uitslag onbekend, dan staan er alleen de balk, de aantallen en de link.
 Mist van 1991/92 een wedstrijd tegen die club (`missesMeetings`), dan zegt de kaart dat en noemt ze niets de eerste keer.
 "Bronnen" noemt ook de pagina's van Wikipedia van de seizoenen die de kaart telt.
-De kaart Gegevens (`MatchFactsCard`) toont het stadion, de toeschouwers ("Zonder publiek" bij 0) en de scheidsrechter; een onbekend gegeven ontbreekt, en zonder gegevens is er geen kaart.
+De kaart Details (`MatchFactsCard`) toont het stadion, de toeschouwers ("Zonder publiek" bij 0) en de scheidsrechter; een onbekend gegeven ontbreekt, en zonder gegevens is er geen kaart.
 De paren staan onder elkaar (`DescriptionList stacked`, #2925).
 De ruststand staat niet op de pagina.
 De kaarten van de fans staan in de sectie "Van de fans".
-Útblinker, Foarsizzing en Fjouwer staan, waar de plek 40 rem breed is, naast elkaar en even hoog (`CardColumns` met `row`), en Gegevens, Cijfers en Speelronde ook.
+Útblinker, Foarsizzing en Fjouwer staan, waar de plek 40 rem breed is, naast elkaar en even hoog (`CardColumns` met `row`), en Details, Cijfers en Speelronde ook.
 Dat is bij een venster van 52 tot 66 rem; in de smalle kolom en op een smaller venster staan ze onder elkaar.
 Heeft een redacteur bij de wedstrijd citaten van forumleden ingevoerd (#2187), dan staat bij de kaarten van de fans, onder Fan ’e tribune, de kaart "Wat fans ervan vonden" (`MatchQuotesCard`, #2188).
 De kaart staat buiten het deel dat een verversing vervangt, en bij een wedstrijd zonder citaat is er niets, ook geen lege kaart.
@@ -385,7 +385,7 @@ Een verborgen verslag toont de pagina niet, en kan de tekst niet gelezen worden,
 `readMatchQuotes` in `src/match-quotes-read.ts` leest de citaten bij elk verzoek, zonder geheugen, zodat een citaat dat een redacteur weghaalt meteen van de pagina is.
 Een citaat zonder adres van een bericht op `https://forum.heerenveen.org/` komt er niet op, er staan er hoogstens drie, en de pagina laadt niets van het forum: de links zijn gewone links.
 Onder de citaten staat de link naar de draad, als die er is, en een zin met een link naar het contactformulier voor wie zijn bericht weg wil (`/contact?onderwerp=verwijderen`).
-De voorvertoning van de wedstrijdgegevens in Beheer toont dezelfde kaart onder Verloop, met daaronder de kaart Gegevens (`MatchPageData.quotes`).
+De voorvertoning van de wedstrijdgegevens in Beheer toont dezelfde kaart onder Verloop, met daaronder de kaart Details (`MatchPageData.quotes`).
 Onder de kolommen staan de vorige en volgende wedstrijd, en de bronvermelding sluit de pagina af, op een breed scherm in de linkerkolom.
 Een wedstrijd die nog `scheduled` is, heeft een pagina zodra hij wedstrijdgegevens heeft (`getPublicRecords`): vanaf de aftrap zegt de kop "Live" met de stand uit de doelpunten uit die gegevens (`phaseOf` van `@fansite/db/match-records`, `MatchPageData.phase`), ervoor staat "Nog niet begonnen", de titel en de beschrijving noemen geen stand, en zijn doelpunten tellen nergens mee.
 Een pagina van een wedstrijd die live is, ververst zichzelf (`LiveRefresh` in `src/LiveRefresh.tsx`): elke 60 seconden vraagt hij de pagina aan onze eigen server, met `Accept: */*` en zonder cookies, en vervangt hij de delen met `data-live-region` als ze veranderd zijn.
@@ -400,7 +400,7 @@ Op een telefoon heeft de pagina van een wedstrijd, met of zonder wedstrijdgegeve
 Een live verversing laat de balk staan, dus een kaart die erbij komt, krijgt haar link na opnieuw laden.
 Een wedstrijd die `scheduled` is, een club heeft en geen wedstrijdgegevens, heeft de Voorbeschouwing op hetzelfde adres, tot er uitslaggegevens zijn (wedstrijdgegevens, of een andere status), dus ook na de aftrap (`getPreviewMatch` in `src/record-data.ts`, `listScheduledMatches` van `@fansite/db/match-records`, de pagina in `preview-page.tsx`).
 De kop is `MatchHeader` met fase `upcoming` en de pil "Voorbeschouwing", in een witte kaart zoals de kop van elke wedstrijd, daaronder staat de kaart Nieuws over de tegenstander (hoogstens drie koppen uit `getClubNews`) en de Bron.
-Direct na Gegevens staat de kaart Onderling (#2909), met alle duels tot nu toe (`src/preview-head-to-head.ts`).
+Direct na Details staat de kaart Onderling (#2909), met alle duels tot nu toe (`src/preview-head-to-head.ts`).
 Ze zegt hoe het ging, noemt een reeks die nog loopt, en zegt wat er is geteld, met het resultaat thuis of uit.
 Hebben we de club nooit getroffen, dan staat er alleen dat, zonder link.
 Mist van 1991/92 een wedstrijd tegen die club, dan zegt de kaart niet dat iets nooit gebeurde, en zonder bekend duel is er geen kaart.

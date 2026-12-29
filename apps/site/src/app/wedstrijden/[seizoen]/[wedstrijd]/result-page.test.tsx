@@ -129,7 +129,7 @@ describe('the page of a played match without a record (#2744)', () => {
     expect(plain(html)).toContain('Van deze wedstrijd hebben we geen opstellingen.')
     expect(plain(html)).not.toContain('geen verslag')
     expect(html.indexOf('id="verslag"')).toBeGreaterThan(html.indexOf('geen opstellingen'))
-    expect(html.indexOf('id="verslag"')).toBeLessThan(html.indexOf('id="gegevens"'))
+    expect(html.indexOf('id="verslag"')).toBeLessThan(html.indexOf('id="details"'))
     expect(plain(html)).toContain('Uit het archief van de Fansite, seizoen 2009/10.')
   })
 
@@ -152,7 +152,7 @@ describe('the page of a played match without a record (#2744)', () => {
 
     expect(content?.cards.slice(0, 2)).toEqual([
       { id: 'verslag', label: 'Verslag' },
-      { id: 'gegevens', label: 'Gegevens' },
+      { id: 'details', label: 'Details' },
     ])
   })
 
@@ -164,10 +164,10 @@ describe('the page of a played match without a record (#2744)', () => {
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('verzonnen storing'))
   })
 
-  it('leaves out the card Gegevens when nothing of it is known', async () => {
+  it('leaves out the card Details when nothing of it is known', async () => {
     const html = await page({ attendance: null, referee: null, stadium: null })
 
-    expect(html).not.toContain('id="gegevens"')
+    expect(html).not.toContain('id="details"')
   })
 
   it('has the other results of the round', async () => {

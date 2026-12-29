@@ -153,7 +153,7 @@ const clubsOf = (match: ScheduledMatch['match']) =>
  * The page of the Voorbeschouwing: the header, the facts, the earlier matches, the table, the
  * form, the old acquaintances, our scorers against the opponent on this side, the prediction,
  * the news about the opponent and the credit. On a phone the cards stand under each other in
- * that order, and on a wide screen the section from Gegevens to Foarsizzing is the narrow
+ * that order, and on a wide screen the section from Details to Foarsizzing is the narrow
  * column beside Nieuws and the credit. Any other address is "niet gevonden".
  */
 export async function PreviewPage({ season: seizoen, slug }: { season: string; slug: string }) {
@@ -196,7 +196,7 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
 
   // The links of the bar, in the order of the source, which is the order on a phone.
   const cards = [
-    ...(facts.length === 0 ? [] : [{ id: 'gegevens', label: 'Gegevens' }]),
+    ...(facts.length === 0 ? [] : [{ id: 'details', label: 'Details' }]),
     ...(together ? [{ id: 'onderling', label: 'Onderling' }] : []),
     ...(standing ? [{ id: 'stand', label: 'Stand' }] : []),
     ...(form ? [{ id: 'vorm', label: 'Vorm' }] : []),
@@ -279,7 +279,7 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
   return { cards, page }
 })
 
-/** The facts of the card Gegevens: the stadium and the referee, when we have them. */
+/** The facts of the card Details: the stadium and the referee, when we have them. */
 function factsOf(match: ScheduledMatch['match']): MatchHeaderFact[] {
   const facts: MatchHeaderFact[] = []
 
@@ -299,5 +299,5 @@ function sideName(details: boolean, together: boolean, stories: boolean) {
   const table = stories ? 'stand, vorm, Foarsizzing en stukjes' : 'stand, vorm en Foarsizzing'
   const rest = together ? `onderling, ${table}` : table
 
-  return details ? `Gegevens, ${rest}` : `${rest.charAt(0).toUpperCase()}${rest.slice(1)}`
+  return details ? `Details, ${rest}` : `${rest.charAt(0).toUpperCase()}${rest.slice(1)}`
 }

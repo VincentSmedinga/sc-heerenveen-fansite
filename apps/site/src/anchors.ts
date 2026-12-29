@@ -17,13 +17,13 @@
 
 /**
  * The anchors of the page of a match (`/wedstrijden/2026-27/2026-10-24-testdorp-fc`), which
- * every such page has, but for "Gegevens". The address of a match depends on its day, so the
+ * every such page has, but for "Details". The address of a match depends on its day, so the
  * smoke test takes it from the sitemap and checks these on it. The card "Fan ’e tribune"
  * (#2232) is there from the kick-off, and every match page in the sitemap is of a match that
- * was played. The card "Gegevens" (#2453) is left out without a stadium, a crowd and a
+ * was played. The card "Details" (#2453) is left out without a stadium, a crowd and a
  * referee; the match of the smoke test has them.
  */
-export const matchPageAnchors: readonly string[] = ['verloop', 'opstelling', 'gegevens', 'tribune']
+export const matchPageAnchors: readonly string[] = ['verloop', 'opstelling', 'details', 'tribune']
 
 /**
  * The anchors of the page of a player (`/spelers/jan-de-vries`): the card Per seizoen (#2588),

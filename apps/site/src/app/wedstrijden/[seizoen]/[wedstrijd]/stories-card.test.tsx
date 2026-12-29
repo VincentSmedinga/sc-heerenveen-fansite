@@ -137,13 +137,13 @@ describe('the card Fan ’e tribune on the pages of a match', () => {
     expect(sideOf(html)).not.toContain('id="tribune"')
   })
 
-  it('stands before Gegevens on a played match without a record, without stories or other cards of fans', async () => {
+  it('stands before Details on a played match without a record, without stories or other cards of fans', async () => {
     vi.mocked(getUnrecordedMatch).mockResolvedValue(unrecorded())
     vi.mocked(readStories).mockResolvedValue([])
     const side = sideOf(await render())
 
     expect(side.indexOf('id="tribune"')).toBeGreaterThan(-1)
-    expect(side.indexOf('id="tribune"')).toBeLessThan(side.indexOf('id="gegevens"'))
+    expect(side.indexOf('id="tribune"')).toBeLessThan(side.indexOf('id="details"'))
     expect(side).toContain('Nog geen stukjes bij deze wedstrijd.')
   })
 
@@ -153,7 +153,7 @@ describe('the card Fan ’e tribune on the pages of a match', () => {
     const html = await render()
 
     expect(sideOf(html)).toContain('id="tribune"')
-    expect(sideOf(html)).not.toContain('id="gegevens"')
+    expect(sideOf(html)).not.toContain('id="details"')
     expect(html).toContain('main side')
   })
 

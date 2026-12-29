@@ -52,7 +52,7 @@ export const previewCardsOf = (data: MatchPageData): PageCardLink[] => [
   { id: 'voorbeeld-verloop', label: 'Verloop' },
   ...(buildMatchPage(data).series.length === 0 ? [] : [{ id: 'voorbeeld-strafschoppenserie', label: 'Strafschoppen' }]),
   ...(data.quotes === undefined ? [] : [{ id: 'voorbeeld-citaten', label: 'Van het forum' }]),
-  ...(data.facts.length === 0 ? [] : [{ id: 'voorbeeld-gegevens', label: 'Gegevens' }]),
+  ...(data.facts.length === 0 ? [] : [{ id: 'voorbeeld-details', label: 'Details' }]),
 ]
 
 /**
@@ -97,21 +97,21 @@ export function MatchCourseCards({ data, preview = false }: PartProps) {
   )
 }
 
-/** The card Gegevens: the stadium, the crowd and the referee. Without any there is no card. */
+/** The card Details: the stadium, the crowd and the referee. Without any there is no card. */
 export function MatchFactsCard({ facts, preview = false }: { facts: readonly MatchHeaderFact[]; preview?: boolean }) {
   if (facts.length === 0) {
     return null
   }
 
   return (
-    <Card aria-labelledby={preview ? 'voorbeeld-gegevens' : 'gegevens'}>
+    <Card aria-labelledby={preview ? 'voorbeeld-details' : 'details'}>
       {preview ? (
-        <Heading id="voorbeeld-gegevens" level={levelOf(2, preview)}>
-          Gegevens
+        <Heading id="voorbeeld-details" level={levelOf(2, preview)}>
+          Details
         </Heading>
       ) : (
-        <Heading anchor id="gegevens" level={2}>
-          Gegevens
+        <Heading anchor id="details" level={2}>
+          Details
         </Heading>
       )}
       <DescriptionList stacked>

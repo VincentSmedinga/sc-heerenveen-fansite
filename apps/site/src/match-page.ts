@@ -79,7 +79,7 @@ export type MatchPageData = {
   complete: boolean
   extraTime: boolean
   /**
-   * The facts of the card Gegevens: the stadium, the crowd and the referee, as far as known.
+   * The facts of the card Details: the stadium, the crowd and the referee, as far as known.
    */
   facts: MatchHeaderFact[]
   /**

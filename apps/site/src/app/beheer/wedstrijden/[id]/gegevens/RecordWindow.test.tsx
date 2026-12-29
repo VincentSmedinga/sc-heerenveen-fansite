@@ -299,7 +299,7 @@ describe('the bar "Op deze pagina:" of the window of the preview', () => {
       '#voorbeeld-verloop',
       '#voorbeeld-strafschoppenserie',
       '#voorbeeld-citaten',
-      '#voorbeeld-gegevens',
+      '#voorbeeld-details',
     ])
 
     for (const link of links(view)) {

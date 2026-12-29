@@ -90,7 +90,7 @@ describe('the bar "Op deze pagina:" of a match with all its cards', () => {
 
     const html = bar === null ? '' : renderToStaticMarkup(bar)
     // The cards of the fans come first, then the column of the line-up and then the others.
-    const places = ['uitblinker-supporters', 'tribune', 'citaten', 'opstelling', 'gegevens', 'cijfers'].map((id) =>
+    const places = ['uitblinker-supporters', 'tribune', 'citaten', 'opstelling', 'details', 'cijfers'].map((id) =>
       html.indexOf(`href="#${id}"`),
     )
 
@@ -135,7 +135,7 @@ describe('the bar "Op deze pagina:" of a match with all its cards', () => {
     expectShortcuts(await Shortcuts({ params: params() }), page)
 
     // The cards of the fans come first in the source, then the others.
-    const places = ['uitblinker-supporters', 'gegevens', 'speelronde'].map((id) => page.indexOf(`id="${id}"`))
+    const places = ['uitblinker-supporters', 'details', 'speelronde'].map((id) => page.indexOf(`id="${id}"`))
 
     expect(places).not.toContain(-1)
     expect(places).toEqual(places.toSorted((a, b) => a - b))

@@ -89,12 +89,12 @@ describe.each([
 ])('the card Onderling of a played match $kind (#2908)', ({ setUp }) => {
   beforeEach(setUp)
 
-  it('stands before Gegevens and names the sources of what it counts', async () => {
+  it('stands before Details and names the sources of what it counts', async () => {
     const html = await render()
 
     expect(html).toContain('href="/tegenstanders/testdorp-fc"')
     expect(html.indexOf('id="onderling"')).toBeGreaterThan(-1)
-    expect(html.indexOf('id="onderling"')).toBeLessThan(html.indexOf('id="gegevens"'))
+    expect(html.indexOf('id="onderling"')).toBeLessThan(html.indexOf('id="details"'))
     expect(html).toContain('seizoen_1999/00')
     expect(html).toContain('sc Heerenveen Fansite')
   })
@@ -107,7 +107,7 @@ describe.each([
 })
 
 describe('the bar of the page of a match (#2908)', () => {
-  it('links to the card Onderling, after the recap and before Gegevens', async () => {
+  it('links to the card Onderling, after the recap and before Details', async () => {
     vi.mocked(readMatchRecap).mockResolvedValue({
       conclusion: null,
       firstHalf: null,
@@ -120,7 +120,7 @@ describe('the bar of the page of a match (#2908)', () => {
 
     expect(bar.indexOf('href="#verslag"')).toBeGreaterThan(-1)
     expect(bar.indexOf('href="#onderling"')).toBeGreaterThan(bar.indexOf('href="#verslag"'))
-    expect(bar.indexOf('href="#onderling"')).toBeLessThan(bar.indexOf('href="#gegevens"'))
+    expect(bar.indexOf('href="#onderling"')).toBeLessThan(bar.indexOf('href="#details"'))
   })
 })
 

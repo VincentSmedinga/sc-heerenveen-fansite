@@ -133,7 +133,7 @@ const expectInOrder = (html: string, parts: readonly string[]) => {
 }
 
 const fansName = 'Van de fans'
-const sideName = 'Gegevens, onderling, stand, vorm en Foarsizzing'
+const sideName = 'Details, onderling, stand, vorm en Foarsizzing'
 
 const prediction = { crowd: { count: 48 }, formOpen: false, reveal: true }
 const ratings = { players: [], supporters: 31 }
@@ -266,7 +266,7 @@ describe('the order of the page of a match', () => {
       'id="opstelling"',
       'id="verloop"',
       'Strafschoppenserie',
-      'id="gegevens"',
+      'id="details"',
       'hf-round-results',
       'aria-label="Vorige en volgende wedstrijd"',
       'Bron: het wedstrijdformulier.',
@@ -291,8 +291,8 @@ describe('the order of the page of a match', () => {
     const html = await record()
 
     expectInOrder(cellOf(html, 'main'), ['id="opstelling"', 'id="verloop"', 'Strafschoppenserie'])
-    expectInOrder(cellOf(html, 'side'), ['id="gegevens"', 'hf-round-results'])
-    expect(cellOf(html, 'main')).not.toContain('id="gegevens"')
+    expectInOrder(cellOf(html, 'side'), ['id="details"', 'hf-round-results'])
+    expect(cellOf(html, 'main')).not.toContain('id="details"')
     expect(cellOf(html, 'source')).toContain('Bron: het wedstrijdformulier.')
     expect(cellOf(html, 'source')).toContain('hf-sources-disclosure')
   })
@@ -359,7 +359,7 @@ describe('the cards of the fans on the page of a match', () => {
     expect(rows(section)).toBe(0)
   })
 
-  it('leaves an empty Fan ’e tribune without another card of the fans right before Gegevens', async () => {
+  it('leaves an empty Fan ’e tribune without another card of the fans right before Details', async () => {
     vi.mocked(readNewMatchRatings).mockResolvedValue(undefined)
     vi.mocked(readPredictionCrowd).mockResolvedValue(undefined)
     vi.mocked(readFjouwerCard).mockResolvedValue(undefined)
@@ -368,8 +368,8 @@ describe('the cards of the fans on the page of a match', () => {
     const html = await record()
 
     expect(html).not.toContain(fansName)
-    expectInOrder(cellOf(html, 'side'), ['id="tribune"', 'id="gegevens"'])
-    expectInOrder(html, ['id="verloop"', 'id="tribune"', 'id="gegevens"'])
+    expectInOrder(cellOf(html, 'side'), ['id="tribune"', 'id="details"'])
+    expectInOrder(html, ['id="verloop"', 'id="tribune"', 'id="details"'])
   })
 
   it('has no section and no area without cards', async () => {
@@ -394,7 +394,7 @@ describe('the cards of the fans on the page of a match', () => {
     expect(sourceAreas(html)).toEqual(['head', 'main', 'fans', 'side', 'neighbours', 'source'])
     expect(rowsOf(html, 'narrow')).toEqual(sourceAreas(html))
     expect(rowsOf(html, 'wide')).toEqual(['head head', 'main fans', 'main side', 'neighbours neighbours', 'source .'])
-    expectInOrder(html, ['id="opstelling"', 'id="verloop"', 'id="uitblinker-supporters"', 'id="gegevens"'])
+    expectInOrder(html, ['id="opstelling"', 'id="verloop"', 'id="uitblinker-supporters"', 'id="details"'])
   })
 })
 
@@ -502,7 +502,7 @@ describe('the narrow column of the Voorbeschouwing', () => {
     // The results of the round are there from the kick-off on, not in the Voorbeschouwing.
     expect(html).not.toContain('hf-round-results')
     expect(headings(section)).toEqual([
-      'Gegevens',
+      'Details',
       'Onderling',
       'Stand',
       'Vorm',
@@ -523,7 +523,7 @@ describe('the narrow column of the Voorbeschouwing', () => {
     } as never)
 
     expect(headings(sectionOf(await preview(), sideName))).toEqual([
-      'Gegevens',
+      'Details',
       'Onderling',
       'Vorm',
       expect.stringContaining('Foarsizzing'),
@@ -535,8 +535,8 @@ describe('the narrow column of the Voorbeschouwing', () => {
 
     const html = await preview()
 
-    expect(html).not.toContain('id="gegevens"')
-    expect(headings(sectionOf(html, 'Onderling, stand, vorm en Foarsizzing'))).not.toContain('Gegevens')
+    expect(html).not.toContain('id="details"')
+    expect(headings(sectionOf(html, 'Onderling, stand, vorm en Foarsizzing'))).not.toContain('Details')
   })
 
   it('has no section and no area for it without cards for the narrow column', async () => {
@@ -567,6 +567,6 @@ describe('the narrow column of the Voorbeschouwing', () => {
 
     expect(html).not.toContain('id="onderling"')
     expect(html).not.toContain('news')
-    expectInOrder(html, ['aria-label="Gegevens, stand, vorm en Foarsizzing"', 'aria-label="De bron"'])
+    expectInOrder(html, ['aria-label="Details, stand, vorm en Foarsizzing"', 'aria-label="De bron"'])
   })
 })

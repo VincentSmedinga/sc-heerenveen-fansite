@@ -195,7 +195,7 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
 
     expect(html.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)?.map((heading) => plain(heading))).toEqual([
       'Testdorp FC – sc Heerenveen',
-      'Gegevens',
+      'Details',
       'Onderling',
       'Stand',
       'Vorm',
@@ -314,7 +314,7 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(plain(await render())).not.toContain('Na speelronde')
   })
 
-  it('shows the card Onderling with every meeting, after Gegevens and before Stand', async () => {
+  it('shows the card Onderling with every meeting, after Details and before Stand', async () => {
     vi.mocked(getClubPage).mockResolvedValue(
       clubPage([
         playedAway(2, 1, '2026-02-01'),
@@ -330,7 +330,7 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(card).toContain('Tot nu toe 1 zege op Testdorp FC in 3 duels.')
     expect(card).toContain('Alle wedstrijden sinds 1990/91. Uit: 1 zege in 2 duels.')
     expect(card).toContain('Alles over Testdorp FC')
-    expect(html.indexOf('id="gegevens"')).toBeLessThan(html.indexOf('id="onderling"'))
+    expect(html.indexOf('id="details"')).toBeLessThan(html.indexOf('id="onderling"'))
     expect(html.indexOf('id="onderling"')).toBeLessThan(html.indexOf('id="stand"'))
     expect(html).toContain('href="/tegenstanders/testdorp-fc"')
     expect(html).not.toContain('/wedstrijden/zoeken')
@@ -510,7 +510,7 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
 
 describe('the bar "Op deze pagina:"', () => {
   it('is not there with four cards', async () => {
-    // Without the card Onderling: Gegevens, Stand, Vorm and In het nieuws.
+    // Without the card Onderling: Details, Stand, Vorm and In het nieuws.
     vi.spyOn(console, 'error').mockImplementation(() => {})
     vi.mocked(getStandingsPlaces).mockRejectedValue(new Error('boem'))
 
@@ -560,7 +560,7 @@ describe('the card Oude bekenden (#2586)', () => {
   it('has its link in the bar Op deze pagina', async () => {
     vi.mocked(getOldAcquaintances).mockResolvedValue(card)
 
-    // Gegevens, Onderling, Stand, Vorm, Oude bekenden and In het nieuws: the bar links to each.
+    // Details, Onderling, Stand, Vorm, Oude bekenden and In het nieuws: the bar links to each.
     expect(expectShortcuts(await Shortcuts({ params: params() }), await render())).toBe(6)
   })
 })

@@ -54,7 +54,7 @@ export type RecordPreviewMatch = {
   /** The score after 90 minutes of a match with extra time. */
   afterNinety: null | { against: number; for: number }
   extraTime: boolean
-  /** The facts of the card Gegevens, in the order they are shown. */
+  /** The facts of the card Details, in the order they are shown. */
   facts: { label: string; value: string }[]
   home: boolean
   /** The line above the result (see `matchMeta`). */
