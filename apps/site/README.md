@@ -1627,7 +1627,8 @@ Een link in het contactformulier mag zonder `https://`: de site zet die er zelf 
 Op de site staat ons e-mailadres voor bezoekers alleen in die foutmelding, ook als er te veel berichten binnenkomen (`SendFailure.tsx`); de andere pagina's wijzen naar het contactformulier, en `mail-links.test.ts` let daarop.
 De link daar opent een mail die al is ingevuld: het onderwerp van de mail van het formulier, en het bericht met de link of de pagina, zonder naam en e-mailadres (`mailto.ts`).
 Is de link dan langer dan 2000 tekens, dan staat alleen het onderwerp erin.
-`/beheer/lezerspost` is voor de eigenaar en de redacteuren: de open berichten bovenaan, met een notitie en de knoppen "Afgehandeld" en "Verwijderen".
+`/beheer/lezerspost` is voor de eigenaar en de redacteuren: de open berichten bovenaan, elk op een eigen kaart.
+Op een kaart staan het formulier en de tijd, de gegevens als lijst, het bericht en een notitie, met de knoppen "Opslaan", "Afhandelen" en "Verwijderen".
 "Kopieer de open berichten" geeft een tekst voor een sessie met een agent, zonder naam en e-mailadres.
 Wat een bezoeker typte, staat daarin achter "> ".
 

@@ -86,6 +86,19 @@ export const Disabled = meta.story({
 export const WithIcon = meta.story({
   args: { children: 'Opslaan', icon: 'save', type: 'button' },
   name: 'Met pictogram',
+  render: () => (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--hf-space-s)' }}>
+      <Button appearance="soft" icon="save" type="button">
+        Opslaan
+      </Button>
+      <Button icon="check" type="button">
+        Afhandelen
+      </Button>
+      <Button appearance="danger" icon="trash" type="button">
+        Verwijderen
+      </Button>
+    </div>
+  ),
 })
 
 export const Small = meta.story({

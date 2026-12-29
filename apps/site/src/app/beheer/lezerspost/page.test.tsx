@@ -50,6 +50,12 @@ async function add(values: Partial<typeof readerMessages.$inferInsert> = {}) {
 const render = async (search: Record<string, string> = {}) =>
   renderToStaticMarkup(await ReaderMessagesPage({ searchParams: Promise.resolve(search) }))
 
+/** The terms and descriptions of the cards, as `term: description` without markup. */
+const facts = (html: string) =>
+  [...html.matchAll(/<dt[^>]*>(.*?)<\/dt><dd[^>]*>(.*?)<\/dd>/g)].map(
+    ([, term, value]) => `${term}: ${value!.replaceAll(/<[^>]*>/g, '')}`,
+  )
+
 const note = (text: string) => {
   const formData = new FormData()
   formData.set('notitie', text)
@@ -87,25 +93,59 @@ describe('the page Lezerspost', () => {
     const html = await render()
 
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;\nhttps://evil.example.org')
-    expect(html).toContain('Link: https://evil.example.org/&lt;b&gt;')
     expect(html).not.toContain('<script>alert')
     expect(html).not.toMatch(/href="https:\/\/evil/)
-    expect(html).toContain('Naam: Jan Proef')
-    expect(html).toContain('E-mailadres: (niet ingevuld)')
+    expect(facts(html)).toContain('Link: https://evil.example.org/&lt;b&gt;')
   })
 
-  it('names the message at every button and field, and gives a handled one no Afgehandeld', async () => {
+  it('heads each card with the form and the time, and lists what was sent along', async () => {
+    const contact = await add()
+    const help = await add({
+      email: 'piet@example.org',
+      form: 'help',
+      handledAt: new Date('2026-12-25T14:00:00Z'),
+      link: null,
+      name: null,
+      pageName: 'Proefpagina',
+      pagePath: '/spelers/zoeken',
+      sentAt: new Date('2026-12-24T13:03:00Z'),
+      subject: null,
+    })
+    const html = await render()
+
+    expect(html).toMatch(/<h3[^>]*>Contact · 25 december 2026 om 14:03<\/h3>/)
+    expect(html).toMatch(/<h3[^>]*>Help mee · 24 december 2026 om 14:03<\/h3>/)
+    expect(facts(html)).toEqual([
+      `Nummer: ${contact}`,
+      'Onderwerp: Iets anders',
+      'Link: https://evil.example.org/&lt;b&gt;',
+      'Naam: Jan Proef',
+      'E-mailadres: (niet ingevuld)',
+      `Nummer: ${help}`,
+      'Pagina: Proefpagina (/spelers/zoeken)',
+      'Naam: (niet ingevuld)',
+      'E-mailadres: piet@example.org',
+      'Afgehandeld op: 25 december 2026 om 15:00',
+    ])
+  })
+
+  it('names the message at every button and field, and gives a handled one no Afhandelen', async () => {
     const open = await add()
     const handled = await add({ handledAt: new Date('2026-12-25T14:00:00Z') })
-    const html = await render()
+    // Without the icon of a button and the spans that keep it with the first word.
+    const html = (await render())
+      .replaceAll(/<svg.*?<\/svg>|<span class="hf-icon-(?:word|head)">/g, '')
+      .replaceAll(/<\/span>([a-z]+)<\/span>/g, '$1')
     const which = (id: number) => `, bericht ${id} van 25 december 2026 om 14:03</span>`
 
-    for (const text of ['Notitie opslaan', 'Verwijderen', 'Notitie']) {
+    for (const text of ['Opslaan', 'Verwijderen', 'Notitie']) {
       expect(html).toContain(`${text}<span class="hf-visually-hidden">${which(open)}`)
       expect(html).toContain(`${text}<span class="hf-visually-hidden">${which(handled)}`)
     }
 
-    expect(html.match(/>Afgehandeld</g)).toHaveLength(1)
+    expect(html.match(/>Afhandelen</g)).toHaveLength(1)
+    expect(html).toContain(`Afhandelen<span class="hf-visually-hidden">${which(open)}`)
+    expect(html.match(/Afhandelen bewaart de notitie ook\./g)).toHaveLength(1)
     expect(html.indexOf(`id="bericht-${open}"`)).toBeLessThan(html.indexOf(`id="bericht-${handled}"`))
   })
 
@@ -116,6 +156,10 @@ describe('the page Lezerspost', () => {
     expect(html).toContain(`Verwijder je bericht ${id} met zijn notitie? Dat kan niet terug.`)
     expect(html).toContain('Annuleren')
     expect(html).not.toContain('<textarea id=')
+    // The heading, the facts and the quote stay.
+    expect(html).toContain('<h3')
+    expect(facts(html)).toContain(`Nummer: ${id}`)
+    expect(html).toContain('<blockquote')
   })
 
   it('says what a button did', async () => {

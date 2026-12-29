@@ -31,6 +31,7 @@ const labels: Record<IconName, string> = {
   bus: 'Bus',
   camera: 'Camera',
   chart: 'Staafdiagram',
+  check: 'Vinkje',
   'crystal-ball': 'Glazen bol',
   document: 'Pagina met tekst',
   envelope: 'Envelop',
