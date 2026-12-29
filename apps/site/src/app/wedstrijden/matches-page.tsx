@@ -89,7 +89,7 @@ export async function matchesMetadata(season: string): Promise<Metadata> {
   return season === current
     ? pageMetadata(matchesPath, 'Wedstrijden')
     : seasonPageMetadata(matchesPath, seasonAddress(matchesPath, season, current), {
-        description: `De uitslagen en de eindstand van sc Heerenveen 1 in het seizoen ${season}, met de bron erbij: ${sourceName(seasonSourceOf(loaded.data))}.`,
+        description: `De uitslagen en de eindstand van sc Heerenveen in het seizoen ${season}, met de bron erbij: ${sourceName(seasonSourceOf(loaded.data))}.`,
         title: `Wedstrijden ${season}`,
       })
 }

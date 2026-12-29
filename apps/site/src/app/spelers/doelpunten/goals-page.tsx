@@ -40,7 +40,7 @@ import { NoMatchesYet, ThemeChoices, ThemePage } from '#src/ThemePage'
 export const playerGoalsMetadata = (season: string): Promise<Metadata> =>
   themeSeasonMetadata({
     description: (source) =>
-      `De doelpuntenmakers, assists en invallers van sc Heerenveen 1 in ${season}, met de bron erbij: ${source}.`,
+      `De doelpuntenmakers, assists en invallers van sc Heerenveen in ${season}, met de bron erbij: ${source}.`,
     path: playerGoalsPath,
     season,
     theme: 'Doelpunten',

@@ -92,7 +92,7 @@ export async function allPlayersMetadata(season: string): Promise<Metadata> {
   // A season without a line-up has goals and cards alone, so it promises no more (#2824).
   if (data !== undefined && homeAwayOf(data.matches, 'all').total.played > 0 && !(await seasonHasReports(season))) {
     return seasonPageMetadata(allPlayersPath, allPlayersAddress(season, current), {
-      description: `De spelers van sc Heerenveen 1 in ${season} met een doelpunt of een kaart, ${source}`,
+      description: `De spelers van sc Heerenveen in ${season} met een doelpunt of een kaart, ${source}`,
       title: pageTitle,
     })
   }
@@ -100,7 +100,7 @@ export async function allPlayersMetadata(season: string): Promise<Metadata> {
   return season === current
     ? pageMetadata(allPlayersPath, pageTitle)
     : seasonPageMetadata(allPlayersPath, allPlayersAddress(season, current), {
-        description: `Alle spelers van sc Heerenveen 1 in ${season} in één tabel, met hun wedstrijden, minuten, wissels, doelpunten, assists en kaarten, uit de wedstrijdverslagen, ${source}`,
+        description: `Alle spelers van sc Heerenveen in ${season} in één tabel, met hun wedstrijden, minuten, wissels, doelpunten, assists en kaarten, uit de wedstrijdverslagen, ${source}`,
         title: pageTitle,
       })
 }

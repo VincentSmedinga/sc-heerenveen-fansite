@@ -497,7 +497,7 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
 
     const metadata = await seasonMetadata({ params: Promise.resolve({ seizoen: '2005-06' }) })
 
-    expect(metadata.description).toContain('De spelers van sc Heerenveen 1 in 2005/06 met een doelpunt of een kaart')
+    expect(metadata.description).toContain('De spelers van sc Heerenveen in 2005/06 met een doelpunt of een kaart')
     expect(metadata.description).not.toMatch(/minuten|wissels|assists/)
     expect(metadata.openGraph?.description).toBe(metadata.description)
   })
@@ -507,7 +507,7 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
 
     expect(metadata.title).toBe('Alle spelers, alle cijfers 2026/27')
     expect(metadata.alternates?.canonical).toMatch(/\/spelers\/speeltijd\/alle-spelers$/)
-    expect(metadata.description).toContain('Alle spelers van sc Heerenveen 1')
+    expect(metadata.description).toContain('Alle spelers van sc Heerenveen')
   })
 })
 

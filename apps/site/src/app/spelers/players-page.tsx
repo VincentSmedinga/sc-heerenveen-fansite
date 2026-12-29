@@ -60,7 +60,7 @@ export async function playersMetadata(season: string): Promise<Metadata> {
   return season === current
     ? pageMetadata(playersPath, 'Spelers')
     : seasonPageMetadata(playersPath, seasonAddress(playersPath, season, current), {
-        description: `De selectie van sc Heerenveen 1 in het seizoen ${season}, met de spelers per positie en de bron erbij: ${source === 'wikipedia' ? 'Wikipedia' : sourceName(source)}.`,
+        description: `De selectie van sc Heerenveen in het seizoen ${season}, met de spelers per positie en de bron erbij: ${source === 'wikipedia' ? 'Wikipedia' : sourceName(source)}.`,
         title: `Spelers ${season}`,
       })
 }
