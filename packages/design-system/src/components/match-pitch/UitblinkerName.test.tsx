@@ -121,6 +121,27 @@ describe('the Uitblinker in the line-up', () => {
     expect(loweredSpots('4-2-3-1', marked).size).toBeGreaterThan(loweredSpots('4-2-3-1', names).size)
   })
 
+  it('stands a marked name a line lower where only the mark makes it touch its neighbour', () => {
+    // As in the test above: the attacking midfielder and the striker of a 4-2-3-1.
+    const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'Voorbeeld', 'J', 'Testnaam']
+    const pitch = (marked: boolean) =>
+      render(
+        <MatchPitch
+          headingLevel={3}
+          ours={{
+            ...ours(undefined, '4-2-3-1'),
+            players: squad(marked ? 10 : undefined).map((player, index) => ({
+              ...player,
+              name: { surname: names[index]! },
+            })),
+          }}
+        />,
+      ).container.querySelectorAll('.hf-match-pitch-lowered').length
+
+    expect(pitch(false)).toBe(0)
+    expect(pitch(true)).toBe(1)
+  })
+
   it('has a mark of 1.25rem beside the name, in one box with the first word', () => {
     const css = readFileSync(join(import.meta.dirname, 'pitch-player.css'), 'utf8')
 
