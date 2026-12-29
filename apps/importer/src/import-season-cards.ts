@@ -1,5 +1,5 @@
 // Stores the cards of our players in the matches without a record (#2729, #2731), from the
-// pages of the seasons 2008/09 to 2013/14 in `match_unreported_cards`: the Dutch Wikipedia,
+// pages of the seasons 2008/09 to 2013/14 in `match_unrecorded_cards`: the Dutch Wikipedia,
 // and the English one for 2009/10 (`cardPageOfSeason`). A match whose record counts for our
 // players has its cards in `match_cards`, and keeps none here. The rows of a match are what its
 // page says now: a second run changes nothing, and a card that Wikipedia takes away or changes

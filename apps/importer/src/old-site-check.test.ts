@@ -144,7 +144,7 @@ const tables = [
   'match_edits',
   'match_statistics',
   'match_goals',
-  'match_reports',
+  'match_records',
   'match_appearances',
   'match_cards',
   'match_substitutions',

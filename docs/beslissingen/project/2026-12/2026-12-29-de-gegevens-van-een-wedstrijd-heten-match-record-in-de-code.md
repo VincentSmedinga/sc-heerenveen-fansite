@@ -11,3 +11,4 @@
   - Opgeslagen waarden blijven, zoals `reports` in `player_stat_differences.compared_with`.
 - **Waarom:** "report" betekent dan niet meer twee dingen, en is vrij voor de geschreven tekst.
 - **Alternatieven:** "report" houden voor de gegevens en de geschreven tekst "recap" laten heten.
+- **Later:** de tabellen `match_reports` en `match_unreported_cards` en de optie `--match-reports` kregen met #2919 hun nieuwe naam; `match_reported_assists` houdt zijn naam. Zie _De tabellen van de wedstrijdgegevens krijgen in één keer hun nieuwe naam_.

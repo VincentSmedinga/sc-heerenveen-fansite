@@ -9,7 +9,7 @@
  * Unlike the lists of dates and results, a line can't go once the run on production has made
  * it: the step works the substitutions out again in every run and replaces them when they
  * differ, so without the line the substitution goes again. A line can go once the editors have
- * saved the record of its match (`match_reports.saved_by`), because the step then leaves it.
+ * saved the record of its match (`match_records.saved_by`), because the step then leaves it.
  */
 export type OldSiteSubstitutionCorrection = {
   /** The code of the match in the files, such as `nec.uit`. */

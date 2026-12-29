@@ -162,7 +162,7 @@ const goalFields = ['minute', 'ours', 'ownGoal', 'penalty', 'sourceName', 'playe
  * with the part `goals` (`oldSiteGoalsReason`), once for the same list (issue 973). The step
  * leaves the goals alone once the editors took that list over.
  * A match whose goals the editors filled in (`match_edits.goals_edited`), or whose record they
- * saved (`match_reports.saved_by`), is left as it is, and so is a match from another source.
+ * saved (`match_records.saved_by`), is left as it is, and so is a match from another source.
  * A goal that exists is updated in place, so the links to a record (#879) stay.
  */
 export async function importOldSiteGoals(

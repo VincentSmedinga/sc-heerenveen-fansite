@@ -183,10 +183,10 @@ describe('the tables of a record', () => {
     const matchId = await playedMatch()
 
     await expect(
-      database.pool.query(`INSERT INTO match_reports (match_id, status) VALUES (${matchId}, 'af')`),
+      database.pool.query(`INSERT INTO match_records (match_id, status) VALUES (${matchId}, 'af')`),
     ).rejects.toThrow()
     await expect(
-      database.pool.query(`INSERT INTO match_reports (match_id, status, source) VALUES (${matchId}, 'bezig', '')`),
+      database.pool.query(`INSERT INTO match_records (match_id, status, source) VALUES (${matchId}, 'bezig', '')`),
     ).rejects.toThrow()
     await database.db.insert(matchRecords).values({ matchId, source: 'Wedstrijdformulier', status: 'bezig' })
     expect(await database.db.select().from(matchRecords)).toMatchObject([
@@ -321,7 +321,7 @@ describe('what goes with what', () => {
     await database.db.delete(matches).where(eq(matches.id, matchId))
 
     for (const table of [
-      'match_reports',
+      'match_records',
       'match_appearances',
       'match_substitutions',
       'match_cards',
@@ -1236,7 +1236,7 @@ describe('the made-up record of the seed', () => {
     await seedMatches(database.db)
     await seedSquad(database.db)
 
-    expect(await count('match_reports')).toBe(2)
+    expect(await count('match_records')).toBe(2)
     expect(await count('match_appearances')).toBe(67)
     expect(await count('match_shootout_kicks')).toBe(10)
   })

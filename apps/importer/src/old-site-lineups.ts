@@ -41,14 +41,14 @@ type StoredRecord = {
 
 /**
  * The step `opstellingen`: makes the record of every match with the source `oude-fansite` that
- * has a line-up in the files (566 of 671): a row in `match_reports` with the source 'Oude
+ * has a line-up in the files (566 of 671): a row in `match_records` with the source 'Oude
  * fansite', the players of both teams in `match_appearances`, the substitutions, the cards, and
  * the links from the goals and the assists to the players, and the formation of our team when
  * the order of the starters and their lines agree (#899). Needs the matches, the players and
  * the goals of the steps before it. The status is `klaar` when the rules of
  * `@fansite/shared/match-record` find no error and nothing in the line-up is left out or
  * doubtful, else `bezig`; a match without a line-up gets no record. A match whose record the
- * editors saved (`match_reports.saved_by`) or whose goals they filled in (`goals_edited`) is
+ * editors saved (`match_records.saved_by`) or whose goals they filled in (`goals_edited`) is
  * left as it is, and so is a match from another source. A second run changes nothing.
  * `corrections` say who went off where the files don't (#1915); a line whose match is not
  * in the files with a line-up is a line in the log.

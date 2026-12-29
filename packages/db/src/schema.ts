@@ -1903,7 +1903,7 @@ export type MatchQuote = typeof matchQuotes.$inferSelect
 
 /**
  * The written report of a match from the archive of the Fansite of 1997 to 2006 (issue 2871):
- * the "recap", not to be confused with `match_reports`, which holds line-ups and events. The
+ * the "recap", not to be confused with `match_records`, which holds line-ups and events. The
  * import writes the five parts from the files of the old site, as plain text with line breaks
  * and without a writer, and removes a row that the files no longer have. `hidden_at` is filled
  * when the editors have hidden the recap (issue 2873): the import never touches it. A recap
@@ -2212,7 +2212,7 @@ export const matchPenaltyMissReasonMaxLength = 100
  * a record, and a deleted appearance leaves the goal itself behind. `no_assist` is true when
  * an editor chose "Geen assist" (#2300): where it is false, an empty assist means that we
  * don't know it. The imports never set it and never give such a goal an assist. A record is
- * stored with the goals of the match (see `match_reports`), and then `match_edits` marks the
+ * stored with the goals of the match (see `match_records`), and then `match_edits` marks the
  * goals as the editors', so the import leaves them alone.
  *
  * The importer stores the rows in the order they are shown, so the order of `id` breaks a tie
@@ -2341,7 +2341,7 @@ export const matchSourceAssists = mysqlTable(
  * site shows those only.
  */
 export const matchUnrecordedCards = mysqlTable(
-  'match_unreported_cards',
+  'match_unrecorded_cards',
   {
     id: int('id', { unsigned: true }).autoincrement().primaryKey(),
     matchId: int('match_id', { unsigned: true }).notNull(),
@@ -2357,17 +2357,17 @@ export const matchUnrecordedCards = mysqlTable(
     foreignKey({
       columns: [table.matchId],
       foreignColumns: [matches.id],
-      name: 'match_unreported_cards_match_fk',
+      name: 'match_unrecorded_cards_match_fk',
     }).onDelete('cascade'),
     foreignKey({
       columns: [table.personId],
       foreignColumns: [persons.id],
-      name: 'match_unreported_cards_person_fk',
+      name: 'match_unrecorded_cards_person_fk',
     }).onDelete('set null'),
-    index('match_unreported_cards_match_id_idx').on(table.matchId),
-    index('match_unreported_cards_person_id_idx').on(table.personId),
+    index('match_unrecorded_cards_match_id_idx').on(table.matchId),
+    index('match_unrecorded_cards_person_id_idx').on(table.personId),
     check(
-      'match_unreported_cards_stoppage_needs_minute',
+      'match_unrecorded_cards_stoppage_needs_minute',
       sql`${table.stoppageMinutes} is null or ${table.minute} is not null`,
     ),
   ],
@@ -2776,7 +2776,7 @@ export const playerNameMaxLength = 100
  * (a table with the whole squad), `statistieken` (a table of who played), `engels` (a squad or
  * transfers on the English Wikipedia), `transfers`, `doelpunten` and `wikidata`. `verslag` is a
  * player that the editors added in a match record because the squad of Wikipedia did not have
- * him yet (see `match_reports`). `redactie` is a player the editors added to the squad of a
+ * him yet (see `match_records`). `redactie` is a player the editors added to the squad of a
  * season in the admin (issue 1020); it is the last one, so a season is never called after it
  * while another source has players. It says how complete a season is, so a page can tell when
  * a list may be missing players.
@@ -3113,7 +3113,7 @@ export function recordPlacesUnknown({ savedBy, source }: { savedBy: null | numbe
  * from the events.
  */
 export const matchRecords = mysqlTable(
-  'match_reports',
+  'match_records',
   {
     matchId: int('match_id', { unsigned: true })
       .primaryKey()
@@ -3129,7 +3129,7 @@ export const matchRecords = mysqlTable(
       .default(sql`(UTC_TIMESTAMP())`),
   },
   (table) => [
-    check('match_reports_source_not_empty', sql`${table.source} is null or char_length(${table.source}) > 0`),
+    check('match_records_source_not_empty', sql`${table.source} is null or char_length(${table.source}) > 0`),
   ],
 )
 

@@ -1,8 +1,8 @@
 import { lockNameFor, withLock } from '@fansite/db/lock'
 // The command that reads the files of TheStatsAPI of 2020/21 to 2025/26 and writes a match
 // record for each match that has none (#2174, #2338):
-// `pnpm --filter @fansite/importer import:match-reports`, and on the host
-// `import.mjs --match-reports`. The files are in the folder of the variable
+// `pnpm --filter @fansite/importer import:match-records`, and on the host
+// `import.mjs --match-records`. The files are in the folder of the variable
 // `THESTATSAPI_FOLDER`, outside the repository; the command never asks the API. It takes the
 // lock of the import and runs in one transaction, so an error leaves nothing behind. With
 // `--dry-run` that transaction is rolled back. A record that somebody else made stays as it is.
@@ -59,7 +59,7 @@ export const lockBusy =
   'An import is still running on this database, so this command does nothing. Try again in a few minutes.'
 
 /** What the command says when it gets a wrong argument. */
-export const matchRecordsUsage = 'Usage: pnpm run import:match-reports [--dry-run]'
+export const matchRecordsUsage = 'Usage: pnpm run import:match-records [--dry-run]'
 
 /** Where the files are. Empty switches the step off. */
 export const statsApiFolderSchema = z.object({

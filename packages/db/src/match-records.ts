@@ -47,7 +47,7 @@ import { shownAppearanceName, shownGoalName, shownPlayerName, shownSearchTerm } 
 import { readExtraAssists } from './source-assists.ts'
 import { publicSlug, tookPart } from './took-part.ts'
 
-// What the pages read of the match records (see `match_reports` in schema.ts). Writing a record
+// What the pages read of the match records (see `match_records` in schema.ts). Writing a record
 // is the work of the admin, and the rules that say whether a record is right are in
 // `@fansite/shared/match-record`.
 
@@ -77,7 +77,7 @@ export type LineUpMatch = {
   placesUnknown: boolean
   /** Our starters in the order of the record; empty without a record. */
   players: LineUpPlayer[]
-  /** Where the record comes from (`match_reports.source`), or null. */
+  /** Where the record comes from (`match_records.source`), or null. */
   source: null | string
 }
 

@@ -1,5 +1,5 @@
 // The cards of our players in matches without a record that counts, from the pages of the
-// seasons on the Dutch Wikipedia (`match_unreported_cards`, #2729), for the figures of a season
+// seasons on the Dutch Wikipedia (`match_unrecorded_cards`, #2729), for the figures of a season
 // (#2730). A match with a record has its cards in `match_cards`, and only those count.
 
 import { cardsCounted } from '@fansite/shared/match-record'

@@ -40,7 +40,7 @@ beforeEach(async () => {
     'match_edits',
     'match_goals',
     'match_appearances',
-    'match_reports',
+    'match_records',
     'matches',
     'players',
     'person_pages',

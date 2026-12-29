@@ -21,7 +21,7 @@
 // The parts without a marker follow Wikipedia as for any match, without the judgement of
 // `classify-change.ts`.
 //
-// The goals of a match with a record (a row in `match_reports`, bezig or klaar) are the
+// The goals of a match with a record (a row in `match_records`, bezig or klaar) are the
 // record's, with or without a marker (issue 1077): a record links each goal to the line-up and
 // to an assist, and Wikipedia has neither. So the import never writes them:
 //

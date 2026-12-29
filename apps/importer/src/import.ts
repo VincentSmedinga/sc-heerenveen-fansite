@@ -52,8 +52,8 @@
 // TheStatsAPI (`pnpm run import:match-statistics`); `--dry-run` writes nothing.
 // With `--match-assists` it stores the assists of the files of TheStatsAPI per player and
 // match (`pnpm run import:match-assists`); `--dry-run` writes nothing.
-// With `--match-reports` it writes match records of 2025/26 from the files of TheStatsAPI in
-// the folder of `THESTATSAPI_FOLDER` (`pnpm run import:match-reports`); `--dry-run` writes
+// With `--match-records` it writes match records of 2025/26 from the files of TheStatsAPI in
+// the folder of `THESTATSAPI_FOLDER` (`pnpm run import:match-records`); `--dry-run` writes
 // nothing.
 //
 // With `--changes` it lists the changes of a match that wait for a decision, and with
@@ -94,7 +94,7 @@ const { positionals, values } = parseArgs({
     'from-squad': { type: 'boolean' },
     'item-clubs': { type: 'boolean' },
     'match-assists': { type: 'boolean' },
-    'match-reports': { type: 'boolean' },
+    'match-records': { type: 'boolean' },
     'match-statistics': { type: 'boolean' },
     'no-wikipedia': { type: 'boolean' },
     'old-site': { type: 'boolean' },
@@ -120,7 +120,7 @@ const modes = [
   fromSquad,
   values['item-clubs'],
   values['match-assists'],
-  values['match-reports'],
+  values['match-records'],
   values['match-statistics'],
   values['old-site'],
   values.season,
@@ -136,7 +136,7 @@ const wrongArguments =
   (values['dry-run'] === true &&
     values['old-site'] !== true &&
     values['match-assists'] !== true &&
-    values['match-reports'] !== true &&
+    values['match-records'] !== true &&
     values['match-statistics'] !== true) ||
   (values.report === true && (values['old-site'] !== true || values['dry-run'] === true)) ||
   (values.season === true ||
@@ -208,7 +208,7 @@ process.exitCode = values.tables
                           ? await runItemClubsCommand(DATABASE_URL)
                           : values['match-assists']
                             ? await runMatchAssistsImport(DATABASE_URL, { dryRun: values['dry-run'] === true })
-                            : values['match-reports']
+                            : values['match-records']
                               ? await runMatchRecordsImport(DATABASE_URL, { dryRun: values['dry-run'] === true })
                               : values['match-statistics']
                                 ? await runMatchStatisticsImport(DATABASE_URL, { dryRun: values['dry-run'] === true })

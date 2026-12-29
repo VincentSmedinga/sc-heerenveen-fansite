@@ -943,7 +943,7 @@ De regels staan in `docs/beslissingen/site/`, en Loopbaan laat die momenten weg.
 Een speler met een bekend doelpunt voor ons heeft daarnaast de pagina `/spelers/<speler>/doelpunten` (`app/spelers/player-goals-page.tsx`, #2525), met onder Per seizoen een strook "Alle doelpunten".
 Per seizoen een kaart met zijn wedstrijden (`PlayerMatchSeasons`): elke wedstrijd is een `ShortMatch`, met in klein de dag, de competitie en de ronde, en daaronder zijn minuten (#2830); `src/player-goal-list.ts` rekent uit wat erop staat.
 Op dezelfde manier heeft hij `/assists`, `/kaarten` en, als doelman of verdediger, `/de-nul` (#2526), elk alleen bij een bekend geval.
-De kaartenpagina toont ook de kaarten van 2008/09 tot en met 2013/14 uit Wikipedia (`match_unreported_cards`, #2729, #2731), van wedstrijden zonder wedstrijdgegevens, en noemt die pagina's in de bronvermelding (`cardPageOfSeason`).
+De kaartenpagina toont ook de kaarten van 2008/09 tot en met 2013/14 uit Wikipedia (`match_unrecorded_cards`, #2729, #2731), van wedstrijden zonder wedstrijdgegevens, en noemt die pagina's in de bronvermelding (`cardPageOfSeason`).
 De cijfers van de kaarten tellen ze ook (#2730): Speeltijd, Alle spelers, alle cijfers, het kerngetal en Per seizoen, elk met de opmerking dat we niet van elke wedstrijd de kaarten kennen (`readUnrecordedCards` in `@fansite/db/unrecorded-cards`).
 Met genoeg cijfers van fans heeft hij ook `/cijfers` (#2647, `app/spelers/player-ratings-page.tsx`): elke wedstrijd met vijf cijfers of meer, per seizoen, in dezelfde volgorde als hieronder.
 De kaart Cijfers van de fans toont er vijf: voor een speler in de selectie van het lopende seizoen "Laatste wedstrijden", en voor elke andere speler "Beste wedstrijden", op gemiddelde, dan op aantal cijfers, dan de nieuwste (#2728).
@@ -2109,7 +2109,7 @@ Het volledige formulier draagt `recordBasis` mee en weigert te bewaren als de we
 - Heeft een wedstrijd gegevens, dan toont het formulier van de wedstrijd de doelpunten als tekst met een link naar de wedstrijdgegevens, en bewaart het de doelpunten zoals ze zijn (`storedEntryGoals`).
 - Elk team heeft in het formulier een formatie (`formatie-wij` en `formatie-zij`): een keuzelijst met de gebruikelijke formaties (`formationChoices`), "Geen formatie" en "Anders", en een tekstveld voor een eigen formatie (`formatie-wij-eigen`) dat alleen bij "Anders" telt.
   `formationProblem` uit `@fansite/shared/match-record` keurt de tekst; `formationValueOf` zet een bewaarde formatie terug als keuze of als "Anders" met zijn tekst.
-  De formatie staat in `match_reports` en op de pagina van de wedstrijd bij de naam van het team boven het veld (`MatchPitch`).
+  De formatie staat in `match_records` en op de pagina van de wedstrijd bij de naam van het team boven het veld (`MatchPitch`).
   Een formatie die de import van de oude fansite afleidde en de redactie niet opsloeg (bron `Oude fansite`, `saved_by` leeg), krijgt onder het veld één zin die zegt dat ze is afgeleid en kan afwijken (`formationOursDerived`).
 - `/beheer/wedstrijden/<nummer>/gegevens/plakken` (`src/app/beheer/wedstrijden/[id]/gegevens/plakken`) leest een tekst in een eenvoudig formaat in de waarden van dit formulier.
   `readPastedRecord` in `src/beheer/record-paste.ts` heeft geen database en geeft de waarden, wat het las, de keuzes bij een twijfel en de regels die het niet las.

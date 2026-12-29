@@ -1300,7 +1300,7 @@ De site toont ze nog niet; dat is #2190.
 ### De kaarten van de seizoenspagina's
 
 Van 2008/09 tot en met 2013/14 hebben we geen wedstrijdgegevens.
-_Import seasons_ bewaart de kaarten van onze spelers uit Wikipedia in `match_unreported_cards` (#2729, #2731), na de opstellingen (`importSeasonCards` in [`src/import-season-cards.ts`](src/import-season-cards.ts)).
+_Import seasons_ bewaart de kaarten van onze spelers uit Wikipedia in `match_unrecorded_cards` (#2729, #2731), na de opstellingen (`importSeasonCards` in [`src/import-season-cards.ts`](src/import-season-cards.ts)).
 De pagina's staan in `cardPageOfSeason` van `@fansite/db/season`; de bronvermelding op de site leest die ook.
 
 | Seizoen                    | Pagina                                                                            | Kaarten                                                    | Minuut |
@@ -1732,7 +1732,7 @@ Een foute koppeling of een naamgenoot herstelt de redactie met een keuze in het 
 Daarnaast houdt `opponentPersonExceptions` in `packages/db/src/persons.ts` (naam en club) nieuwe koppelingen van een naam tegen; een bestaande koppeling haalt die lijst niet weg, tot de import de gegevens van die wedstrijd opnieuw opslaat (#2395).
 De stap staat in `src/link-opponent-persons.ts`, en het logboek zegt hoeveel regels via een doelpunt, via de naam, via dezelfde naam bij de club, via een naam zonder tussennaam, via het begin van een naam, via één letter verschil, niet (de naam past bij niemand) en niet (de naam past bij meer dan één persoon) een persoon kregen: `Opponents' players: N got a person through a goal, M through the name, …`.
 Elke koppeling via dezelfde naam bij de club, een naam zonder tussennaam, het begin van een naam of één letter verschil krijgt een eigen regel, met de naam in de opstelling, de naam van de persoon en de club, zodat een verkeerde koppeling te vinden is: `Opponents' players: 'Jan Pieter Jansen' of N.E.C. got the person 'Jan Jansen' through a name without a middle name.`
-`pnpm run import:match-reports` schrijft die regels ook.
+`pnpm run import:match-records` schrijft die regels ook.
 Een tweede run wijzigt niets en zegt alleen hoeveel regels leeg bleven.
 
 ### Een doelpuntenmaker zonder opstelling
@@ -2168,7 +2168,7 @@ Voor de import is zo'n wedstrijd eigen invoer, ook voor `pnpm run import:season`
   Een wedstrijd met een link naar de draad of met een citaat blijft staan als hij van de pagina verdwijnt (`readQuoted` in `src/edited-matches.ts`), omdat de citaten met de wedstrijd zouden verdwijnen.
   Heeft hij ook inbreng van fans, dan wacht het weghalen wel op een mens (zie _Hoe betrouwbaar een wijziging is_).
 - De import haalt een wedstrijd met een stukje van een fan niet weg, net als een wedstrijd met een citaat (#2230).
-- De doelpunten van een wedstrijd met wedstrijdgegevens (een rij in `match_reports`, bezig of klaar) zijn van die gegevens, met of zonder markering (#1077).
+- De doelpunten van een wedstrijd met wedstrijdgegevens (een rij in `match_records`, bezig of klaar) zijn van die gegevens, met of zonder markering (#1077).
   De wedstrijdgegevens koppelen elk doelpunt aan de opstelling en aan een assist, en Wikipedia heeft die niet.
   De import schrijft die doelpunten daarom nooit.
   Heeft Wikipedia hetzelfde, dan gebeurt er niets: de markering blijft staan en er komt geen `match.caught-up`.
@@ -3208,7 +3208,7 @@ De redenen staan in [`docs/beslissingen/importer/`](../../docs/beslissingen/impo
 
 #### De stap opstellingen
 
-De stap `opstellingen` ([`src/old-site-lineups.ts`](src/old-site-lineups.ts)) maakt van elke wedstrijd met een opstelling wedstrijdgegevens met de bron `Oude fansite`: een rij in `match_reports`, de spelers van beide teams in `match_appearances`, de wissels, de kaarten en de koppeling van doelpunten en assists aan de spelers.
+De stap `opstellingen` ([`src/old-site-lineups.ts`](src/old-site-lineups.ts)) maakt van elke wedstrijd met een opstelling wedstrijdgegevens met de bron `Oude fansite`: een rij in `match_records`, de spelers van beide teams in `match_appearances`, de wissels, de kaarten en de koppeling van doelpunten en assists aan de spelers.
 Wat de gegevens worden, rekent [`src/old-site-record.ts`](src/old-site-record.ts) uit zonder database, zodat een test en het controleverslag hetzelfde resultaat kunnen lezen (`judgeStoredOldSiteMatch` in `src/old-site-lineups.ts` zet het samen met de bewaarde doelpunten).
 
 - De wissels volgen uit de minuut erin en de minuut eruit: een invaller vervangt een speler van zijn team die op dezelfde minuut eruit gaat.
@@ -3274,7 +3274,7 @@ De stap zet alleen `person_id`.
 - Een gelijke naam bewijst niet dat het dezelfde man is.
   `opponentGoalNamesakes` in `packages/db/src/persons.ts` is de uitzonderingslijst voor een tegenstander die een naamgenoot is.
   Zet een naam erin, en de volgende import haalt de koppeling weg.
-- Eigen doelpunten, doelpunten van ons en doelpunten in een wedstrijd waarvan de redactie de doelpunten invulde of de wedstrijdgegevens bewaarde (`match_edits`, `match_reports.saved_by`), verandert de stap niet.
+- Eigen doelpunten, doelpunten van ons en doelpunten in een wedstrijd waarvan de redactie de doelpunten invulde of de wedstrijdgegevens bewaarde (`match_edits`, `match_records.saved_by`), verandert de stap niet.
 - Een tweede run verandert niets.
   De stap `doelpunten` laat `person_id` staan, en een samenvoeging van personen in het beheer zet de koppeling mee om.
 - `pnpm run import:status` toont onder `Goals against us linked to a person (old seasons)` per seizoen hoeveel doelpunten een persoon kregen en hoeveel een naam hebben die bij meer dan één persoon past.
@@ -3314,7 +3314,7 @@ De andere twee bronnen van #1052, de lijst van spelers en de selectielijsten, vu
 #### De stap recaps
 
 De stap `recaps` ([`src/old-site-recaps.ts`](src/old-site-recaps.ts)) zet de geschreven verslagen in `match_recaps`.
-Die tabel staat los van `match_reports`, de wedstrijdgegevens met opstellingen en gebeurtenissen.
+Die tabel staat los van `match_records`, de wedstrijdgegevens met opstellingen en gebeurtenissen.
 De wedstrijd is die tegen dezelfde club binnen een dag, uit welke bron ook.
 Vindt de stap er zo niet precies één, dan neemt hij de wedstrijd van de oude fansite in dezelfde competitie en ronde.
 Een verslag zonder wedstrijd komt als regel in het logboek en in het controleverslag, en de stap gaat door.
@@ -3362,7 +3362,7 @@ Op acceptatie start je de opdracht in GitHub met de workflow _Import old site_, 
 
 ## De wedstrijdgegevens van TheStatsAPI
 
-`pnpm --filter @fansite/importer import:match-reports` (op de host `import.mjs --match-reports`) geeft de wedstrijden van 2020/21 tot en met 2025/26 zonder wedstrijdgegevens gegevens met opstelling, wissels, kaarten en gemiste strafschoppen.
+`pnpm --filter @fansite/importer import:match-records` (op de host `import.mjs --match-records`) geeft de wedstrijden van 2020/21 tot en met 2025/26 zonder wedstrijdgegevens gegevens met opstelling, wissels, kaarten en gemiste strafschoppen.
 Wikipedia heeft die gegevens niet, en TheStatsAPI is hiervoor eenmalig de bron.
 De service heeft sc Heerenveen pas vanaf september 2020, dus eerdere seizoenen kunnen hier niet bij.
 De beslissingen staan in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/).
@@ -3519,7 +3519,7 @@ De mail gebruikt dezelfde `SMTP_*` en `MAIL_FROM` als de alerts; `SITE_ENV` bepa
   De workflow _Import old site_ met de keuze `status` draait het op de host en zet de uitvoer in de samenvatting van de run.
 - Met `--season <seizoen>` leest hetzelfde bestand een afgelopen seizoen, eenmalig, en met `--from-season <seizoen>` alle afgelopen seizoenen vanaf dat seizoen (zie _Een afgelopen seizoen_).
 - Met `--old-site` leest het de wedstrijdgegevens van de oude fansite uit de bestanden naast `import.mjs` (zie _De opdracht die de bestanden importeert_), en met `--old-site --dry-run` laat het zien wat het zou doen, en met `--old-site --report` schrijft het het controleverslag.
-- Met `--match-reports` schrijft het de wedstrijdgegevens uit de bestanden van TheStatsAPI (zie _De wedstrijdgegevens van TheStatsAPI_), en met `--match-statistics` de statistieken per wedstrijd (zie _De statistieken per wedstrijd van TheStatsAPI_).
+- Met `--match-records` schrijft het de wedstrijdgegevens uit de bestanden van TheStatsAPI (zie _De wedstrijdgegevens van TheStatsAPI_), en met `--match-statistics` de statistieken per wedstrijd (zie _De statistieken per wedstrijd van TheStatsAPI_).
 - Met `--squad <seizoen>` leest het de selectie van een afgelopen seizoen, en met `--from-squad <seizoen>` die van alle afgelopen seizoenen vanaf dat seizoen (zie _De selectie van afgelopen seizoenen_).
 
 Wat de eigenaar daarvoor eenmalig instelt, hoe je controleert dat de import werkt en wat je doet als hij niet werkt, staat in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md).

@@ -269,7 +269,7 @@ async function addProefkeeper(database) {
       [seasonsAgo(1), keeper],
     )
 
-    await pool.query("INSERT INTO match_reports (match_id, status) VALUES (?, 'klaar')", [id])
+    await pool.query("INSERT INTO match_records (match_id, status) VALUES (?, 'klaar')", [id])
 
     const [{ insertId: appearance }] = await pool.query(
       "INSERT INTO match_appearances (match_id, ours, player_id, name, starter, place) VALUES (?, 1, ?, 'Wouter Proefkeeper', 1, 1)",

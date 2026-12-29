@@ -328,7 +328,7 @@ describe('the overview', () => {
       )
     }
     await database.pool.query(
-      `INSERT INTO match_reports (match_id, status, formation_ours, formation_opponent)
+      `INSERT INTO match_records (match_id, status, formation_ours, formation_opponent)
        VALUES (1, 'klaar', '4-3-3', '4-4-2'), (2, 'klaar', '4-3-3', NULL), (3, 'klaar', NULL, NULL), (4, 'bezig', '4-3-3', NULL)`,
     )
     await database.pool.query(
