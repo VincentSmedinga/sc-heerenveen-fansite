@@ -221,7 +221,8 @@ export type DataTableRow = {
   /**
    * A small mark before the text of `secondary`, on the same line, such as the mark of an
    * Uitblinker (`Winner.Mark`). It is decoration: the text beside it says what it means.
-   * Without `secondary` there is no line for it.
+   * Without `secondary` there is no line for it. Only a table of numbers has it, and a line
+   * with a mark does not wrap, so keep the text to one short word.
    */
   secondaryMark?: ReactNode
   /**

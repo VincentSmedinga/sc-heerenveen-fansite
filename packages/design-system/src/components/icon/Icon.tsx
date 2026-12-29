@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { classNames } from '../classNames'
 import { Football } from '../football/Football'
 import { pompebledPath, pompebledRotation } from '../logo/Pompebled'
 import { winnerMarks } from '../winner/winnerMarkPaths'
@@ -286,7 +287,7 @@ const drawings: Record<Exclude<IconName, 'ball' | 'bus'>, ReactNode> = {
 export const Icon = ({ appearance = 'line', name }: IconProps) => (
   <svg
     aria-hidden="true"
-    className="hf-icon"
+    className={classNames('hf-icon', name === 'winner-mark' && 'hf-icon-winner-mark')}
     fill={appearance === 'filled' ? 'currentColor' : 'none'}
     focusable="false"
     height="1em"
