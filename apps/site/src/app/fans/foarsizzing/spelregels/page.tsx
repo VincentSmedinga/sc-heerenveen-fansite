@@ -46,6 +46,7 @@ export default function PredictionRulesPage() {
                 { abbreviation: 'E', name: 'punten voor de eindstand' },
                 { ...tableColumns.points, key: true },
               ]}
+              contextRowHeaders
               legend={tableLegend([
                 { abbreviation: 'Jij:', name: 'je voorspelling, rust en eind' },
                 { abbreviation: 'R:', name: 'punten voor de rust' },

@@ -77,6 +77,7 @@ export function CupBySeasonCard({
           appearance="text"
           caption="De seizoenen van sc Heerenveen in de KNVB Beker, het nieuwste bovenaan: hoe ver we kwamen en onze laatste wedstrijd"
           columns={['Seizoen', 'Hoe ver', { more: true, name: 'Laatste wedstrijd' }]}
+          contextRowHeaders
           rows={seasons.map((season) => ({
             cells: [progressCell(stageProgressOf(season)), lastMatchCell(season, matchPages)],
             header: season.season,
@@ -121,6 +122,7 @@ export function EuropeBySeasonCard({ seasons }: { seasons: readonly EuropeSeason
           appearance="text"
           caption="De Europese seizoenen van sc Heerenveen, het nieuwste bovenaan: het toernooi en hoe ver we kwamen"
           columns={['Seizoen', { more: 'narrowest', name: 'Toernooi' }, 'Hoe ver']}
+          contextRowHeaders
           rows={seasons.flatMap(({ progress, season, tournaments }, index): DataTableTextRow[] => {
             const row = {
               cells: [tournaments.join(', '), progressCell(progress)],

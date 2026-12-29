@@ -62,6 +62,14 @@ describe('data-table.css', () => {
     expect(header).toMatch(/hyphens: manual/u)
   })
 
+  it('gives a context row header the weight of the other cells, but not in the total row', () => {
+    const rule = ruleOf(".hf-data-table-context tbody tr:not(.hf-data-table-total) > th[scope='row'] {")
+
+    expect(rule).toMatch(/font-weight: var\(--hf-body-font-weight\)/u)
+    // Nothing else changes: the size and the colour stay those of the other cells.
+    expect(rule).not.toMatch(/color|font-size/u)
+  })
+
   it.each([
     // A table with the place of a bar: the standings and the lists of players.
     ".hf-bar-table tbody th[scope='row'],",

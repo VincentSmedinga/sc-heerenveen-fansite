@@ -452,6 +452,7 @@ export function SeasonsCard(props: SeasonsProps) {
         <DataTable
           caption={seasonsCaption(choice, competitions)}
           columns={columns}
+          contextRowHeaders
           legend={legend}
           rows={rows}
           // The latest five in their order: sorting them would say which is the best of five.
@@ -485,6 +486,7 @@ export function SeasonsList(props: SeasonsProps) {
       <DataTable
         caption={seasonsCaption(choice, competitions)}
         columns={listColumns}
+        contextRowHeaders
         legend={listLegend}
         rows={rows}
         stickyColumns

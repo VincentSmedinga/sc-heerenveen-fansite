@@ -28,3 +28,4 @@
 - **Later:** op 9 november 2026 is het menu in de header lichter: `--hf-menu-font-weight` 500 en `--hf-menu-current-font-weight` 700, nog steeds 200 verschil (zie _Koppen op gewicht 700, een steilere schaal en een lichter menu_).
 - **Later:** zie _Een kleine titel bij een grafiek of formulier is halfvet_: ook de titel van een `DonutChart` en een `MarkRow` en de legenda van `ScoreGrid`, `PickList` en `RatingScale` zijn nu 600.
 - **Later:** sinds 27 december 2026 is `--hf-figure-font-weight` 600; zie _Elk cijfer staat op gewicht 600, ook in tabellen en wedstrijdlijsten_ (#2768).
+- **Later:** sinds 29 december 2026 is een rijkop die alleen context is niet halfvet; zie _Een rijkop die alleen context is, is niet halfvet_ (#2859).

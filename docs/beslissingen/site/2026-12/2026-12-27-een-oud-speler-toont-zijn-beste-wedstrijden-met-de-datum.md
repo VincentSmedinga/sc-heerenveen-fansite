@@ -11,3 +11,4 @@
 - **Waarom:** zijn beste wedstrijden zeggen meer dan vijf willekeurige aan het eind van zijn tijd.
   Een top vijf loopt over meerdere seizoenen, en zonder datum weet je niet om welke wedstrijd het gaat.
 - **Alternatieven:** de wedstrijden waarin hij het hoogst stond tussen de spelers; de kop "De vijf beste wedstrijden" of "Zijn hoogste cijfers"; alleen bij de beste wedstrijden een datum.
+- **Later:** zie _De kopjes heten "Beste wedstrijden" en "Laatste wedstrijden"_ (29 december 2026, #2859).

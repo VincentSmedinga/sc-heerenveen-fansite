@@ -294,6 +294,7 @@ function CrowdBySeason({
           caption={`Het gemiddelde aantal toeschouwers bij de thuiswedstrijden van sc Heerenveen per seizoen${inCompetition}`}
           // The seasons sort from old to new, not on the letters of the row.
           columns={[{ date: true, name: 'Seizoen' }, 'Gemiddeld']}
+          contextRowHeaders
           rows={rows
             .filter(({ played }) => played > 0)
             .toReversed()

@@ -77,7 +77,7 @@ export type RatedSeason = {
   season: string
 }
 
-/** One match of the list "De laatste wedstrijden" or "De beste wedstrijden". */
+/** One match of the list "Laatste wedstrijden" or "Beste wedstrijden". */
 export type RatingMatch = {
   average: string
   competition: Competition

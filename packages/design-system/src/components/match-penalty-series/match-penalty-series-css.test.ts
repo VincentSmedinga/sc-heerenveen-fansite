@@ -34,6 +34,10 @@ describe('match-penalty-series.css', () => {
     expect(css).toMatch(/forced-colors: active[\s\S]*\.hf-match-penalty-kick \{\s*border-color: CanvasText;/u)
   })
 
+  it('gives the number of a round, which is only context, the weight of the other cells (#2859)', () => {
+    expect(css).toMatch(/th\[scope='row'\] \{\s*font-weight: var\(--hf-body-font-weight\);/u)
+  })
+
   it('leaves an open space before the deciding rounds', () => {
     expect(css).toMatch(/\.hf-match-penalty-deciding \{\s*margin-inline-start: var\(--hf-space-s\)/u)
   })
