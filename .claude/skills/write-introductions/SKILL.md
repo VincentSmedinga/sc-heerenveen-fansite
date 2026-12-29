@@ -106,7 +106,7 @@ DATABASE_URL=mysql://root@127.0.0.1:3306/fansite_acc pnpm --silent --filter site
 It exits with an error for a finding and for a changed sheet alike.
 A word it takes for a name: rewrite the sentence, or add the word to the lists in `introduction-check.ts`.
 
-- Keep the fixed order of _Regels voor de tekst_: who he is and where he came from, how long he was with us, what he did with us and where he played after.
+- Keep the fixed order of _Regels voor de tekst_: who he is and which club he came from, how long he was with us, what he did with us and where he played after.
   Tell of his time with us: what stood out, a special match now and then, and where it fits the story of the club.
   When a writer or a subagent gets a group, give it that section of the rules and the approved texts as examples.
 - The openings need not differ in structure, but they do in words, those of earlier rounds too.

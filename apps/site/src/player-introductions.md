@@ -181,7 +181,7 @@ Een tekst vertelt over de tijd van de speler bij ons (#2553), en plaatst hem in 
 
 - Zes of zeven zinnen.
   Weten we weinig, dan twee of drie.
-- De volgorde: wie hij is en waar hij vandaan kwam, hoe lang hij bij ons was, wat hij bij ons deed en waar hij daarna speelde.
+- De volgorde: wie hij is en van welke club hij kwam, hoe lang hij bij ons was, wat hij bij ons deed en waar hij daarna speelde.
 - Eén alinea, zonder regeleinde.
 - Alleen feiten van het blad.
 - Geef het meeste gewicht aan zijn tijd bij ons.
@@ -192,9 +192,10 @@ Een tekst vertelt over de tijd van de speler bij ons (#2553), en plaatst hem in 
 - Wat de club in die jaren was, mag de tekst kleuren (zie _Het verhaal van de club_).
   Een beetje verwondering mag, als het feit haar draagt: "zowaar op huurbasis van het grote Real Madrid".
   Geen oordeel over hoe goed iemand was dat niet uit een feit volgt.
-- Noem de geboorteplaats als ze opvalt: in een ander land dan je verwacht, een hoofdstad, een bekende of juist heel onbekende plaats, of bij een Fries.
-  Anders niet: de geboorteplaats staat al in de regel erboven.
-  Wissel af: "uit Sneek", "de in Dronten geboren" of "Brusselaar" (de namen staan in `demonyms.ts`).
+- Noem de geboorteplaats zelden: ze staat al in de regel erboven.
+  Alleen bij een Fries, of bij iemand die in een ander land is geboren dan je verwacht, kan ze het vertellen waard zijn.
+  Ook dan hoeft het niet.
+  Noem je haar, wissel dan af: "uit Sneek", "de in Dronten geboren" of "Brusselaar" (de namen staan in `demonyms.ts`).
 - Kwam hij van SC Cambuur, onze rivaal, dan zegt de tekst dat.
 - Gebruik "ons" niet in twee zinnen achter elkaar.
 - Geen datum tot op de dag.
@@ -215,6 +216,34 @@ De namen uit _Het verhaal van de club_, zoals Huntelaar en Tomasson, neemt de co
 Dat een medespeler echt met hem speelde, moet de lezer van de tekst dus zelf nakijken.
 Staat er een woord bij de bevindingen dat geen naam is, herschrijf de zin dan.
 Of voeg het woord toe aan de lijst in `introduction-check.ts`.
+
+## De stijl van de Fansite
+
+Een inleiding volgt de stijl uit _Toon_ in het hoofdstuk Redactie van Storybook.
+De regels hierboven gaan altijd voor.
+
+Vertel een verhaal:
+
+- Een inleiding is een korte levensloop bij ons, geen rij feiten.
+  Verbind de zinnen met tijd en gevolg, zoals "daarna" en "in die jaren".
+- Kies wat hem kenmerkte en zeg dat: aanvoerder, jaren trouw, de voorzetten of de doelpunten.
+  Gaf hij in veel wedstrijden de assist, dan is dat zijn verhaal, in woorden en zonder totaal.
+- Staat een lied van de tribune of een bijnaam bij de vaste feiten, dan hoort die erin.
+- Houd de eerste zin eenvoudig: wie hij is en van welke club hij kwam.
+
+De zes dingen van _Toon_ werken zo:
+
+- **Eerlijk:** we mogen warm zijn en trots, zeker over iemand die lang bleef of aanvoerder was.
+  Ging het minder, dan mag dat erin als het bij het verhaal hoort.
+  Zoek het niet op.
+- **Knipoog:** liefst aan het eind, klein en niet ten koste van iemand.
+- **Geheugen:** vergelijk alleen als het blad beide kanten zeker maakt.
+- **Werkwoorden:** hij kopte, schoot, redde of viel in.
+- **Ritme:** na een langere zin mag een korte komen.
+- **Fries:** heel soms, en meestal niet.
+
+Een knipoog, lof of een "minder ging" voegt nooit een feit of oordeel toe dat niet op het blad staat.
+Een gemaakte tekst neemt geen zinnen over uit de oude verslagen van de Fansite.
 
 ## Het verhaal van de club
 
