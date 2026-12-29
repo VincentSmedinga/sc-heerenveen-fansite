@@ -8,7 +8,7 @@ import { expectShortcuts } from '#src/expect-shortcuts'
 import { getSearchWorld } from '#src/match-search-data'
 import { getAllMatches, getEditedMatches, getMatchSeasons } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
-import { getMatchPages } from '#src/report-data'
+import { getMatchPages } from '#src/record-data'
 import { earlierResults } from '#src/test-results'
 import { withoutIcons } from '#src/without-icons'
 
@@ -21,7 +21,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getEditedMatches: vi.fn(),
   getMatchSeasons: vi.fn(),
 }))
-vi.mock('#src/report-data', () => ({ getMatchPages: vi.fn() }))
+vi.mock('#src/record-data', () => ({ getMatchPages: vi.fn() }))
 vi.mock('#src/match-search-data', () => ({ getSearchWorld: vi.fn() }))
 vi.mock('#src/opponents', async (importOriginal) => ({
   ...(await importOriginal<object>()),

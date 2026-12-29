@@ -7,9 +7,9 @@ import { matchCrowd, oldMatchCrowd } from '#src/fans/prediction-crowd'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import { getClubNews, getClubPage, getSquadPersonIds, getStadiumPlace } from '#src/opponents'
-import { getPreviewMatch, getPublicReport } from '#src/report-data'
+import { getPreviewMatch, getPublicRecord } from '#src/record-data'
 import { matchData } from '#src/test-matches'
-import { reportedMatch } from '#src/test-reports'
+import { recordedMatch } from '#src/test-records'
 import { withoutIcons } from '#src/without-icons'
 
 import MatchPage from './page'
@@ -45,11 +45,11 @@ vi.mock('#src/opponents', async (importOriginal) => ({
   getSquadPersonIds: vi.fn(),
   getStadiumPlace: vi.fn(),
 }))
-vi.mock('#src/report-data', async (importOriginal) => ({
+vi.mock('#src/record-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPreviewMatch: vi.fn(),
-  getPublicReport: vi.fn(),
-  getUnreportedMatch: vi.fn(() => Promise.resolve(undefined)),
+  getPublicRecord: vi.fn(),
+  getUnrecordedMatch: vi.fn(() => Promise.resolve(undefined)),
 }))
 
 // The afternoon of Friday 20 November 2026, the day before the match of the preview.
@@ -69,7 +69,7 @@ const headings = (html: string) => html.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)?.ma
 const preview = (values = {}) => ({
   clubSlug: 'testdorp-fc',
   match: {
-    ...reportedMatch().match,
+    ...recordedMatch().match,
     attendance: null,
     goalsAgainst: null,
     goalsFor: null,
@@ -96,7 +96,7 @@ const crowd = {
   ],
 }
 
-const played = () => reportedMatch()
+const played = () => recordedMatch()
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -110,7 +110,7 @@ beforeEach(() => {
   vi.mocked(getSquadPersonIds).mockResolvedValue([])
   vi.mocked(getStadiumPlace).mockResolvedValue('Testdorp')
   vi.mocked(getPreviewMatch).mockResolvedValue(preview())
-  vi.mocked(getPublicReport).mockImplementation((season, slug) =>
+  vi.mocked(getPublicRecord).mockImplementation((season, slug) =>
     Promise.resolve(season === '2026/27' && slug === '2026-10-24-testdorp-fc' ? played() : undefined),
   )
   vi.mocked(predictionMatches).mockResolvedValue({ next: { id: 1 }, upcoming: [{ id: 1 }] } as never)
@@ -124,11 +124,11 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-const report = () => render('2026-27', '2026-10-24-testdorp-fc')
+const record = () => render('2026-27', '2026-10-24-testdorp-fc')
 
 describe('the card Fjouwer on the page of a match', () => {
   it('shows the most chosen players with their share, and how many fans chose, from the kick-off', async () => {
-    const html = await report()
+    const html = await record()
     const text = plain(html)
 
     expect(headings(html)).toContain('Fjouwer')
@@ -153,7 +153,7 @@ describe('the card Fjouwer on the page of a match', () => {
   it('shows only the count and a sentence under five fans', async () => {
     vi.mocked(fjouwerCrowd).mockResolvedValue({ count: 4 })
 
-    const html = await report()
+    const html = await record()
 
     expect(plain(html)).toContain('4 fans kozen hun vier. Er deden te weinig fans mee om de keuzes te laten zien.')
     expect(html).not.toContain('hf-bar-list')
@@ -162,13 +162,13 @@ describe('the card Fjouwer on the page of a match', () => {
   it('has no card for a match without a four', async () => {
     vi.mocked(fjouwerCrowd).mockResolvedValue(undefined)
 
-    expect(headings(await report())).not.toContain('Fjouwer')
+    expect(headings(await record())).not.toContain('Fjouwer')
   })
 
   it('stands after Foarsizzing and before the credit, and keeps the page when the figures cannot be read', async () => {
     vi.mocked(matchCrowd).mockResolvedValue({ count: 54 })
 
-    const found = headings(await report()) ?? []
+    const found = headings(await record()) ?? []
 
     expect(found.indexOf('Fjouwer')).toBeGreaterThan(found.indexOf('Foarsizzing'))
     expect(found.filter((heading) => heading === 'Fjouwer')).toHaveLength(1)
@@ -176,7 +176,7 @@ describe('the card Fjouwer on the page of a match', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     vi.mocked(fjouwerCrowd).mockRejectedValue(new Error('database away'))
 
-    const html = await report()
+    const html = await record()
 
     expect(headings(html)).not.toContain('Fjouwer')
     expect(headings(html)).toContain('Verloop')

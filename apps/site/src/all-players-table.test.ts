@@ -11,10 +11,10 @@ import {
   tableSortFields,
 } from './all-players-table'
 import { seasonFigureColumns, seasonFigureTable } from './player-season-figures'
-import { figuresData } from './test-report-figures'
+import { figuresData } from './test-record-figures'
 
 const table = seasonFigureTable(figuresData, figuresData)
-// Fewer reports than half of the matches: Minuten per doelpunt is missing too.
+// Fewer records than half of the matches: Minuten per doelpunt is missing too.
 const thin = seasonFigureTable({ ...figuresData, known: 3 }, figuresData)
 const complete = { ...table.columns, goalInvolvement: { available: true } } as const
 

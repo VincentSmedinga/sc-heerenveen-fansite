@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PlayerPageView } from '#src/app/spelers/player-page'
 import { loadPlayerPage, type PlayerPage } from '#src/player-page'
 import { loadPlayerSeasonFacts, loadPlayerSeasons, type PlayerSeason } from '#src/player-seasons'
-import { getReportAddresses } from '#src/report-data'
+import { getRecordAddresses } from '#src/record-data'
 
 import PlayerShortcuts from './page'
 
@@ -17,7 +17,7 @@ vi.mock('#src/player-seasons', async (importOriginal) => ({
   loadPlayerSeasonFacts: vi.fn(),
   loadPlayerSeasons: vi.fn(),
 }))
-vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
+vi.mock('#src/record-data', () => ({ getRecordAddresses: vi.fn() }))
 
 const match = {
   competition: 'Eredivisie' as const,
@@ -45,8 +45,8 @@ const season = (extra: Partial<PlayerSeason> = {}): PlayerSeason => ({
   minutes: 2500,
   played: 30,
   playedHow: undefined,
+  recordedMatches: 34,
   red: 0,
-  reportedMatches: 34,
   season: '2003/04',
   shirtNumber: 9,
   source: 'lineups',
@@ -91,7 +91,7 @@ beforeEach(() => {
     players: [],
     tables: [],
   })
-  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
+  vi.mocked(getRecordAddresses).mockResolvedValue(new Map())
 })
 
 afterEach(() => {

@@ -35,7 +35,7 @@ import {
   madeUpMatches,
   madeUpOldMatches,
   madeUpPlayerStats,
-  madeUpReportMatch,
+  madeUpRecordMatch,
   madeUpSquad,
   realSources,
   removeTestSources,
@@ -949,7 +949,7 @@ describe('the made-up matches', () => {
     const [match] = await database.db
       .select()
       .from(matches)
-      .where(and(eq(matches.competition, madeUpReportMatch.competition), eq(matches.round, madeUpReportMatch.round)))
+      .where(and(eq(matches.competition, madeUpRecordMatch.competition), eq(matches.round, madeUpRecordMatch.round)))
     const quotes = await database.db.select().from(matchQuotes).orderBy(asc(matchQuotes.id))
 
     expect(match?.forumThread).toBe(madeUpForumThread)

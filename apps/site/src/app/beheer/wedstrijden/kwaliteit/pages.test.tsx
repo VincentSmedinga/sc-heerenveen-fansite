@@ -1,6 +1,6 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { matches, matchReports, persons, statsApiReportSource } from '@fansite/db/schema'
+import { matches, matchRecords, persons, statsApiRecordSource } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq, like } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -196,10 +196,10 @@ describe('the table of a season (#1163)', () => {
     expect(html).toContain('1 van de 6 wedstrijden mist gegevens in de kolom Wacht.')
   })
 
-  it('has ! for places to check, with a link to the report and a count for the season (#2201)', async () => {
-    const report = eq(matchReports.matchId, ids.complete)
+  it('has ! for places to check, with a link to the record and a count for the season (#2201)', async () => {
+    const record = eq(matchRecords.matchId, ids.complete)
 
-    await database.db.update(matchReports).set({ source: statsApiReportSource }).where(report)
+    await database.db.update(matchRecords).set({ source: statsApiRecordSource }).where(record)
 
     try {
       const html = await seasonPage('2005-06', { kolom: 'plaatsen' })
@@ -212,7 +212,7 @@ describe('the table of a season (#1163)', () => {
       )
       expect(rowOf(renderToStaticMarkup(await QualityPage()), '2005/06')).toContain('?kolom=plaatsen')
     } finally {
-      await database.db.update(matchReports).set({ source: null }).where(report)
+      await database.db.update(matchRecords).set({ source: null }).where(record)
     }
   })
 

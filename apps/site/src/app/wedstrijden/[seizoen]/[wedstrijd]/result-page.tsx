@@ -1,10 +1,10 @@
-// The page of a played match without a report (#2744): the clubs, the score and the scorers,
+// The page of a played match without a record (#2744): the clubs, the score and the scorers,
 // the cards of the fans, the facts and the other results of the round, the match before and
 // after it, and the sources. There is no line-up and no course, so one sentence says so. The
 // written report of the old fansite stands under it, when there is one. It is at the address
-// of the match, so a report that comes later takes the address over (see `ReportPage`).
+// of the match, so a record that comes later takes the address over (see `RecordPage`).
 
-import type { ResultGoal, ScheduledMatch } from '@fansite/db/match-reports'
+import type { ResultGoal, ScheduledMatch } from '@fansite/db/match-records'
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
@@ -28,8 +28,8 @@ import { MatchRecapCard } from '#src/MatchRecapCard'
 import { SourceCredit } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
 import { withoutCards } from '#src/page-cards'
-import { getResultGoals, reportAddress } from '#src/report-data'
-import { nameOfPlayer } from '#src/report-view'
+import { getResultGoals, recordAddress } from '#src/record-data'
+import { nameOfPlayer } from '#src/record-view'
 import { matchesPath } from '#src/season-page'
 import { seasonAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
@@ -56,7 +56,7 @@ const goalsOf = cache(getResultGoals)
 export function resultMetadata(season: string, { clubSlug, match }: ScheduledMatch): Metadata {
   const { day, first, score, second } = summaryOf(match)
 
-  return seasonPageMetadata(matchesPath, reportAddress(season, match.matchDate, clubSlug), {
+  return seasonPageMetadata(matchesPath, recordAddress(season, match.matchDate, clubSlug), {
     description: `${first} – ${second} op ${day}, ${match.competition}: de uitslag was ${score}.`,
     title: `${first} ${score} ${second}, ${day}`,
   })
@@ -163,7 +163,7 @@ export async function ResultPage({
   return { cards, page }
 }
 
-/** The result and the scorers, in the shape of the header of a page of a report. */
+/** The result and the scorers, in the shape of the header of a page of a record. */
 function headerDataOf(match: ScheduledMatch['match'], goals: ResultGoal[], now: Date): MatchPageData {
   return {
     afterNinety:
@@ -171,7 +171,7 @@ function headerDataOf(match: ScheduledMatch['match'], goals: ResultGoal[], now: 
         ? { against: match.afterNinetyAgainst, for: match.afterNinetyFor }
         : null,
     cards: [],
-    // There is no report, so there is nothing to fill in and no notice says so.
+    // There is no record, so there is nothing to fill in and no notice says so.
     complete: true,
     extraTime: match.extraTime,
     facts: [],
@@ -211,7 +211,7 @@ function headerDataOf(match: ScheduledMatch['match'], goals: ResultGoal[], now: 
     placesUnknown: false,
     players: [],
     substitutions: [],
-    withoutReport: true,
+    withoutRecord: true,
   }
 }
 

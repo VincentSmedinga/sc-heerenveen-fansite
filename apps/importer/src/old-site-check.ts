@@ -15,7 +15,7 @@ import { and, asc, eq, isNull } from 'drizzle-orm'
 import type { OldSiteCrossTable } from './old-site-cross-tables.ts'
 import type { OldSiteData } from './old-site-file.ts'
 import type { OldSiteNameSpelling } from './old-site-name-clusters.ts'
-import type { OldSiteReportAbout, OldSiteReportAnomalyCode, OldSiteReportNoteCode } from './old-site-report.ts'
+import type { OldSiteReportAbout, OldSiteReportAnomalyCode, OldSiteReportNoteCode } from './old-site-record.ts'
 import type { OldSiteDatabase } from './old-site-step.ts'
 import type { OldSiteSubstitutionCorrection } from './old-site-substitution-corrections.ts'
 
@@ -30,7 +30,7 @@ import { oldSiteSubstitutionCorrections } from './old-site-substitution-correcti
 
 /** Everything the report says. */
 export type OldSiteCheck = {
-  /** Assists the report left empty. */
+  /** Assists the record left empty. */
   assists: OldSiteCheckItem[]
   /** Cards and line-ups the import left out (no minute or place), and yellow cards it added. */
   cards: OldSiteCheckItem[]
@@ -57,17 +57,17 @@ export type OldSiteCheck = {
   players: OldSiteCheckPlayer[]
   /** The written reports (issue 2871): in the files and in the database. */
   recaps: OldSiteCheckRecaps
+  /** Reports that are `bezig`, each with the reasons. */
+  recordsBezig: OldSiteCheckItem[]
   /** The remarks of the old editors, with whether the import copied them. */
   remarks: (OldSiteCheckItem & { copied: boolean })[]
-  /** Reports that are `bezig`, each with the reasons. */
-  reportsBezig: OldSiteCheckItem[]
   /** Rounds that have another number than the old fansite gave them. */
   rounds: OldSiteCheckItem[]
   /** Scorers who are not in the line-up of their team. */
   scorers: OldSiteCheckItem[]
   seasons: OldSiteCheckSeason[]
   total: OldSiteCheckSeason
-  /** Yellow cards the report has with an empty minute. */
+  /** Yellow cards the record has with an empty minute. */
   yellowWithoutMinute: number
 }
 
@@ -109,8 +109,8 @@ export type OldSiteCheckSeason = {
   inDatabase: number
   /** Matches in the files. */
   inFile: number
-  reportsBezig: number
-  reportsKlaar: number
+  recordsBezig: number
+  recordsKlaar: number
   season: string
   withAttendance: number
   withLineup: number
@@ -205,7 +205,7 @@ export function describeNotice(
   }
 }
 
-/** The text of a rule of `@fansite/shared/match-report`, without its closing full stop. */
+/** The text of a rule of `@fansite/shared/match-record`, without its closing full stop. */
 const ruleText = (code: string, message: string) =>
   `regel \`${code}\`: ${message
     .replace(/\s+/gu, ' ')
@@ -220,8 +220,8 @@ const emptySeason = (season: string): OldSiteCheckSeason => ({
   goalsPartial: 0,
   inDatabase: 0,
   inFile: 0,
-  reportsBezig: 0,
-  reportsKlaar: 0,
+  recordsBezig: 0,
+  recordsKlaar: 0,
   season,
   withAttendance: 0,
   withLineup: 0,
@@ -279,8 +279,8 @@ export async function buildOldSiteCheck(
     personless: [],
     players: [],
     recaps: { inDatabase: 0, withHalves: 0, withoutHalves: 0, withoutMatch: [] },
+    recordsBezig: [],
     remarks: [],
-    reportsBezig: [],
     rounds: [],
     scorers: [],
     seasons: [],
@@ -394,10 +394,10 @@ export async function buildOldSiteCheck(
     )
 
     if (verdict.status === 'klaar') {
-      season.reportsKlaar += 1
+      season.recordsKlaar += 1
     } else {
-      season.reportsBezig += 1
-      check.reportsBezig.push({
+      season.recordsBezig += 1
+      check.recordsBezig.push({
         match: label,
         text: [
           ...wanted.anomalies.map((anomaly) => describeNotice(anomaly.code, anomaly.about)),
@@ -525,8 +525,8 @@ const tableColumns: readonly [header: string, value: (season: OldSiteCheckSeason
   ['Geen goals', (season) => season.goalsNone],
   ['Deel van goals', (season) => season.goalsPartial],
   ['Opstelling', (season) => season.withLineup],
-  ['Klaar', (season) => season.reportsKlaar],
-  ['Bezig', (season) => season.reportsBezig],
+  ['Klaar', (season) => season.recordsKlaar],
+  ['Bezig', (season) => season.recordsBezig],
   ['Scheids', (season) => season.withReferee],
   ['Publiek', (season) => season.withAttendance],
   ['Cijfers', (season) => season.withStatistics],
@@ -671,7 +671,7 @@ export function formatOldSiteCheck(
       'Wedstrijdgegevens zijn klaar als de regels geen fout vinden en er niets is weggelaten of twijfelachtig is.',
       'Anders is het bezig, met de reden hier.',
     ],
-    check.reportsBezig.map(itemText),
+    check.recordsBezig.map(itemText),
   )
   section(
     'Spelers van wie de code geen rij in de oude tabel had',

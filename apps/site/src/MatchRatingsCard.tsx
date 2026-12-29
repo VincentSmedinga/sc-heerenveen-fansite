@@ -1,4 +1,4 @@
-import type { ReportedPlayerName } from '@fansite/db/match-reports'
+import type { RecordedPlayerName } from '@fansite/db/match-records'
 
 import {
   Card,
@@ -32,7 +32,7 @@ import {
   type Uitblinker,
 } from '#src/fans/match-ratings'
 import { closingText, coachRow, findRatingWindow, ratingPath } from '#src/fans/rating'
-import { nameOfPlayer } from '#src/report-view'
+import { nameOfPlayer } from '#src/record-view'
 
 // The card Uitblinker on the page of a match: for an old match (issue 1467) the ratings that
 // visitors of the old fansite gave, for a new one (issue 1472) what supporters gave, with the
@@ -60,7 +60,7 @@ export function OldMatchRatingsCard({
   names,
   ratings,
 }: {
-  names: ReadonlyMap<number, ReportedPlayerName>
+  names: ReadonlyMap<number, RecordedPlayerName>
   ratings: MatchRatings
 }) {
   return (
@@ -88,7 +88,7 @@ export function NewMatchRatingsCard({
   names,
 }: {
   data: NewMatchRatings
-  names: ReadonlyMap<number, ReportedPlayerName>
+  names: ReadonlyMap<number, RecordedPlayerName>
 }) {
   return (
     <Card aria-labelledby="uitblinker-supporters" game="uitblinker">
@@ -117,14 +117,14 @@ const runnersUpShown = 2
 
 /**
  * The Uitblinker of a match with the mark, and under it the table of the players, for the page
- * of the game. `names` gives the players their name as the report writes it; without it the
+ * of the game. `names` gives the players their name as the record writes it; without it the
  * name stands as it is.
  */
 export function RatingsTable({
   names,
   ratings,
 }: {
-  names?: ReadonlyMap<number, ReportedPlayerName> | undefined
+  names?: ReadonlyMap<number, RecordedPlayerName> | undefined
   ratings: MatchRatings
 }) {
   const { winner } = ratings
@@ -152,7 +152,7 @@ function RatingsData({
   names,
   ratings,
 }: {
-  names: ReadonlyMap<number, ReportedPlayerName> | undefined
+  names: ReadonlyMap<number, RecordedPlayerName> | undefined
   ratings: MatchRatings
 }) {
   const { coach, players, winner } = ratings
@@ -188,7 +188,7 @@ function RatingsData({
  * player with the same average and as many ratings. Without an Uitblinker a line says so, and
  * the button shows the whole list. A list with no row beyond those shown has no button.
  */
-function ShortRatings({ names, ratings }: { names: ReadonlyMap<number, ReportedPlayerName>; ratings: MatchRatings }) {
+function ShortRatings({ names, ratings }: { names: ReadonlyMap<number, RecordedPlayerName>; ratings: MatchRatings }) {
   const { coach, players, winner } = ratings
   const others = orderRatings([
     ...players.map((player) => ({ ...player, trainer: false })),
@@ -260,7 +260,7 @@ const getRunningSupporters = cacheForKey(60 * 1000, async (key) =>
 
 /**
  * The ratings of a new match for its card, or nothing: when the window has not closed and is
- * not open for this match, when the report has none, or when nobody rated yet.
+ * not open for this match, when the record has none, or when nobody rated yet.
  */
 export async function loadNewMatchRatings(match: { id: number }): Promise<NewMatchRatings | undefined> {
   const ratings = await fansMatchRatings(match.id)
@@ -307,8 +307,8 @@ const uitblinkerLine = { secondary: 'Uitblinker', secondaryMark: <Winner.Mark />
 
 /**
  * The player of the line-up whom the card Útblinker shows as the Uitblinker, as the id of his
- * place in the report, or nothing: while the window is open, without enough ratings, when the
- * head coach is it, or when the report does not have him.
+ * place in the record, or nothing: while the window is open, without enough ratings, when the
+ * head coach is it, or when the record does not have him.
  */
 export function uitblinkerAppearance(oldRatings: MatchRatings | undefined, newRatings: NewMatchRatings | undefined) {
   const ratings =
@@ -329,7 +329,7 @@ function averageText({ average, count }: { average: number; count: number }) {
 function rowOf(
   player: RatedPlayer,
   winner: Uitblinker | undefined,
-  names: ReadonlyMap<number, ReportedPlayerName> | undefined,
+  names: ReadonlyMap<number, RecordedPlayerName> | undefined,
 ): DataTableRow {
   const name = shownName(player, names)
 
@@ -343,8 +343,8 @@ function rowOf(
   }
 }
 
-/** The name of a player as the report writes it, and else as it stands. */
-function shownName(player: RatedPlayer, names: ReadonlyMap<number, ReportedPlayerName> | undefined) {
+/** The name of a player as the record writes it, and else as it stands. */
+function shownName(player: RatedPlayer, names: ReadonlyMap<number, RecordedPlayerName> | undefined) {
   const known = player.appearanceId === null ? undefined : names?.get(player.appearanceId)
 
   return nameOfPlayer(player.name, known)

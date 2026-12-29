@@ -120,18 +120,18 @@ describe('squadChanges', () => {
     expect(changes.departed).toEqual([])
   })
 
-  it('leaves a player who is only in our reports in one season out of both lists', () => {
-    const report = { source: 'verslag' } as const
+  it('leaves a player who is only in our records in one season out of both lists', () => {
+    const record = { source: 'verslag' } as const
     const changes = squadChanges(
       compared('2026/27', [
         ['Basis', 1],
-        ['Alleen Verslag', 2, report],
+        ['Alleen Verslag', 2, record],
         ['Terug In Verslag', 3],
       ]),
       compared('2025/26', [
         ['Basis', 1],
         ['Alleen Verslag', 2],
-        ['Terug In Verslag', 3, report],
+        ['Terug In Verslag', 3, record],
       ]),
     )
 

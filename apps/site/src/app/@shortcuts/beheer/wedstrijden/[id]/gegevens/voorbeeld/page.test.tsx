@@ -1,17 +1,17 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import ReportPreviewPage from '#src/app/beheer/wedstrijden/[id]/gegevens/voorbeeld/page'
-import { emptyRow, emptySide, noFormation } from '#src/beheer/report-fields'
+import RecordPreviewPage from '#src/app/beheer/wedstrijden/[id]/gegevens/voorbeeld/page'
+import { emptyRow, emptySide, noFormation } from '#src/beheer/record-fields'
 
 import PreviewShortcuts from './page'
 
-const { findReportScreen, requireRole } = vi.hoisted(() => ({ findReportScreen: vi.fn(), requireRole: vi.fn() }))
+const { findRecordScreen, requireRole } = vi.hoisted(() => ({ findRecordScreen: vi.fn(), requireRole: vi.fn() }))
 
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
-vi.mock('#src/beheer/match-reports', () => ({
-  findReportScreen,
-  valuesOfReport: () => ({
+vi.mock('#src/beheer/match-records', () => ({
+  findRecordScreen,
+  valuesOfRecord: () => ({
     bron: '',
     formatie: { wij: noFormation(), zij: noFormation() },
     ruststand: { wij: '', zij: '' },
@@ -23,7 +23,7 @@ vi.mock('#src/beheer/match-reports', () => ({
 }))
 // A match with quotes and facts: with the line-up and the course that makes four cards, and the
 // shoot-out the fifth.
-vi.mock('#src/beheer/report-preview-match', () => ({
+vi.mock('#src/beheer/record-preview-match', () => ({
   previewMatchOf: () => ({
     afterNinety: null,
     extraTime: false,
@@ -43,7 +43,7 @@ vi.mock('#src/beheer/require-role', () => ({ requireRole, sessionToken: () => Pr
 vi.mock('#src/beheer/AdminBar', () => ({ AdminBar: () => null }))
 
 beforeEach(() => {
-  findReportScreen.mockReset()
+  findRecordScreen.mockReset()
   requireRole.mockReset()
 })
 
@@ -56,14 +56,14 @@ describe('the bar of the window of the preview', () => {
 
     expect(await bar('5')).toBeNull()
     expect(requireRole).toHaveBeenCalledWith('owner', 'editor')
-    expect(findReportScreen).not.toHaveBeenCalled()
+    expect(findRecordScreen).not.toHaveBeenCalled()
   })
 
-  it('links to each card of the saved report', async () => {
-    findReportScreen.mockResolvedValue({ goals: [], match: { id: 5 }, report: {}, squad: [] })
+  it('links to each card of the saved record', async () => {
+    findRecordScreen.mockResolvedValue({ goals: [], match: { id: 5 }, record: {}, squad: [] })
     const params = Promise.resolve({ id: '5' })
 
-    const page = renderToStaticMarkup(await ReportPreviewPage({ params }))
+    const page = renderToStaticMarkup(await RecordPreviewPage({ params }))
 
     // The headings of a preview are not h2 elements, so `expectShortcuts` does not see them.
     const links = [...renderToStaticMarkup(await bar('5')).matchAll(/<a [^>]*?href="#([^"]+)"/g)].map(([, id]) => id!)

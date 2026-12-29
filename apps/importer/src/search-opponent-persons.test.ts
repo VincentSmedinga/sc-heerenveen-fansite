@@ -9,7 +9,7 @@ import {
   matchAppearances,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   persons,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
@@ -78,7 +78,7 @@ async function addClub(name: string, wikidataId: null | string) {
   return club!.id
 }
 
-/** A played match against a club, with a report and these opponents on the pitch. */
+/** A played match against a club, with a record and these opponents on the pitch. */
 async function addMatch(clubId: number, season: string, ...names: string[]) {
   matchCount += 1
 
@@ -101,7 +101,7 @@ async function addMatch(clubId: number, season: string, ...names: string[]) {
     .$returningId()
   const matchId = match!.id
 
-  await connection.db.insert(matchReports).values({ matchId, status: 'klaar' })
+  await connection.db.insert(matchRecords).values({ matchId, status: 'klaar' })
 
   if (names.length > 0) {
     await connection.db

@@ -4,8 +4,8 @@ import {
   clubs,
   matchAppearances,
   matches,
-  matchReports,
-  matchUnreportedCards,
+  matchRecords,
+  matchUnrecordedCards,
   persons,
   players,
 } from '@fansite/db/schema'
@@ -102,7 +102,7 @@ async function serve(text: string) {
   return server
 }
 
-const cards = () => database.db.select().from(matchUnreportedCards).orderBy(asc(matchUnreportedCards.id))
+const cards = () => database.db.select().from(matchUnrecordedCards).orderBy(asc(matchUnrecordedCards.id))
 
 const shown = async () => (await cards()).map((card) => [card.name, card.kind, card.minute, card.personId])
 
@@ -185,11 +185,11 @@ describe('the cards of a season page', () => {
     expect(lines.join('\n')).toContain('the cards we have stay')
   })
 
-  it('takes the cards of a match away once it has a report with our line-up', async () => {
+  it('takes the cards of a match away once it has a record with our line-up', async () => {
     const matchId = await addMatch('2010-10-27', 'Ajax', false)
 
     await run()
-    await database.db.insert(matchReports).values({ matchId, source: 'redactie', status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId, source: 'redactie', status: 'klaar' })
     await database.db.insert(matchAppearances).values(
       Array.from({ length: 11 }, (_, index) => ({
         matchId,

@@ -16,7 +16,7 @@ import {
 import { notFound, permanentRedirect } from 'next/navigation'
 import { type ReactNode } from 'react'
 
-import type { ReportAddresses } from '#src/report-data'
+import type { RecordAddresses } from '#src/record-data'
 
 import { cardPagesOf } from '#src/card-pages'
 import { competitionMembers, competitionParam, leagueLabel, parseCompetition } from '#src/competition'
@@ -58,7 +58,7 @@ import { PlayerHowCard, PlayerQuartersCard, PlayerRecordCard, PlayerSeasonBarsCa
 import { PlayerMilestonesCard } from '#src/PlayerMilestonesCard'
 import { PlayerRatingsCard } from '#src/PlayerRatingsCard'
 import { PlayerSeasonsCard } from '#src/PlayerSeasonsCard'
-import { getReportAddressesInTurn } from '#src/report-addresses-in-turn'
+import { getRecordAddressesInTurn } from '#src/record-addresses-in-turn'
 import { playerGoalsPath, playerPlayingTimePath, playersPath, type SearchParams } from '#src/season-page'
 import { subjectSeasonHref } from '#src/season-subject'
 import { seasonAddress } from '#src/seasons'
@@ -157,8 +157,8 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
   const againstAddresses = await readMatchAddresses(against?.map(({ season }) => season) ?? [])
   const stories = await readFanStories({ personId: page.personId })
   const aside = playerAsideOf(seasons ?? [], facts ?? {}, page.line)
-  // His cards of matches without a report come from the pages of those seasons (#2730).
-  const cardArticles = cardPagesOf(facts?.unreportedCards?.map(({ match }) => match.season) ?? [])
+  // His cards of matches without a record come from the pages of those seasons (#2730).
+  const cardArticles = cardPagesOf(facts?.unrecordedCards?.map(({ match }) => match.season) ?? [])
   const credit = await readPlayerCredit(page, against, facts?.fromStatsApi === true, factsArticleOf(page), cardArticles)
 
   // The choice between all the matches and the Eredivisie, only where there is one to make.
@@ -391,12 +391,12 @@ export async function playerShortcuts({ searchParams, slug }: { searchParams: Pr
  * read has none, so its matches show without a link (the error is logged).
  */
 export async function readMatchAddresses(seasons: Iterable<string>) {
-  const addresses = new Map<string, ReportAddresses>()
+  const addresses = new Map<string, RecordAddresses>()
 
   await Promise.all(
     [...new Set(seasons)].map(async (season) => {
       try {
-        addresses.set(season, await getReportAddressesInTurn(season))
+        addresses.set(season, await getRecordAddressesInTurn(season))
       } catch (error) {
         console.error(`Could not read the matches of ${season} for the page of a player: ${reasonOf(error)}`)
       }
@@ -410,7 +410,7 @@ export async function readMatchAddresses(seasons: Iterable<string>) {
  * The credit: Wikipedia with his article and the pages of the matches and the squads of his
  * seasons, and of the seasons he played against us (#2168), with the licence of our data and
  * the sc Heerenveen Fansite when one of them is up to 2006/07. For a player whose article was
- * not read yet the time of reading is that of the other pages. When he stood in a report of
+ * not read yet the time of reading is that of the other pages. When he stood in a record of
  * TheStatsAPI the credit names it, and the licence is only for the results and goals (#2177).
  * Without an article the seasons alone are credited, and without any page there is no credit.
  * When the pages of the seasons can't be read, his article is credited and the log says so.

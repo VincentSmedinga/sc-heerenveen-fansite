@@ -7,7 +7,7 @@ import {
   matchAppearances,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   persons,
   players,
   squadCompleteMarks,
@@ -299,7 +299,7 @@ describe('submitPlayer', () => {
   it('asks for the day when the number of a player in a saved line-up changes, and fills in the old number (#1076)', async () => {
     const id = await firstId()
 
-    await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId, status: 'klaar' })
     await database.db.insert(matchAppearances).values({
       matchId,
       ours: true,

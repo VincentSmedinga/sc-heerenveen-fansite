@@ -10,7 +10,7 @@ import { playedMatchesOf } from './matches'
  * do: a goal that came from a penalty (`penalty`), by the side `ours` says. A penalty shoot-out
  * is not in the goals, so it is not counted.
  * `missed` holds the missed and stopped penalties we know (`missedPenalties`, #2190), of every
- * played match of the choice. We only know those that a report or Wikipedia names, so there
+ * played match of the choice. We only know those that a record or Wikipedia names, so there
  * are more in reality.
  * `played` is the number of played matches of the choice, `known` how many of them have their
  * goals: a match with a score and no goals has no penalties we can count.

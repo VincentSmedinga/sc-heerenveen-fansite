@@ -50,7 +50,7 @@ import {
 import { pageMetadata, seasonPageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
 import { placeLines } from '#src/placeHistory'
-import { getLiveReports, getPreviewAddresses, getReportAddresses } from '#src/report-data'
+import { getLiveRecords, getPreviewAddresses, getRecordAddresses } from '#src/record-data'
 import { getNameBook } from '#src/season-names'
 import {
   loadSeasonPage,
@@ -169,9 +169,9 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
     ...(standoutRows === undefined ? [] : [`de ${standoutResultsCard.name.toLowerCase()}`]),
   ]
   // The matches that have a page of their own: their line links to it.
-  const reportAddresses = await reportAddressesOf(season)
-  const liveReports = reportAddresses === undefined ? undefined : await getLiveReports(season, now)
-  const previewAddresses = reportAddresses === undefined ? undefined : await getPreviewAddresses(season)
+  const recordAddresses = await recordAddressesOf(season)
+  const liveRecords = recordAddresses === undefined ? undefined : await getLiveRecords(season, now)
+  const previewAddresses = recordAddresses === undefined ? undefined : await getPreviewAddresses(season)
   // The games of Fans that are open, under their match. Only the current season has them.
   const gameLinks = current
     ? openGameLinks(await loadOpenGames(now, ['prognose', 'uitblinker', 'fjouwer']), season)
@@ -298,10 +298,10 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
               </Heading>
               <MatchLines
                 gameLinks={gameLinks}
-                liveReports={liveReports}
+                liveRecords={liveRecords}
                 matches={matches}
                 now={now}
-                reportAddresses={reportAddresses}
+                recordAddresses={recordAddresses}
                 withCompetition={false}
               />
               <GroupStageTable
@@ -346,7 +346,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
                     matches={programme}
                     now={now}
                     previewAddresses={previewAddresses}
-                    reportAddresses={reportAddresses}
+                    recordAddresses={recordAddresses}
                   />
                 )}
               </Card>
@@ -432,11 +432,11 @@ function listOf(parts: readonly string[]) {
  * is more than a link: when they can't be read, the results are shown without links and the
  * error is logged.
  */
-async function reportAddressesOf(season: string) {
+async function recordAddressesOf(season: string) {
   try {
-    return await getReportAddresses(season)
+    return await getRecordAddresses(season)
   } catch (error) {
-    console.error(`Could not read the match reports for ${matchesPath}: ${reasonOf(error)}`)
+    console.error(`Could not read the match records for ${matchesPath}: ${reasonOf(error)}`)
 
     return undefined
   }

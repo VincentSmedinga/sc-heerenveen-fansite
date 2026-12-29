@@ -1,18 +1,17 @@
 import type { Database } from '@fansite/db/client'
 import type { Competition, MatchStatus } from '@fansite/db/schema'
-import type { MatchReport } from '@fansite/shared/match-report'
+import type { MatchRecord } from '@fansite/shared/match-record'
 
-import { countsForPlayers } from '@fansite/db/counted-reports'
-import { readExtraAssists } from '@fansite/db/reported-assists'
+import { countsForPlayers } from '@fansite/db/counted-records'
 import {
   clubs,
   matchAppearances,
   matchCards,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   matchSubstitutions,
-  matchUnreportedCards,
+  matchUnrecordedCards,
   persons,
   players,
   playerSeasonStats,
@@ -20,9 +19,10 @@ import {
 } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { nameInFront, shownAppearanceName } from '@fansite/db/shown-name'
+import { readExtraAssists } from '@fansite/db/source-assists'
 import { stadiumOnTheDay } from '@fansite/db/stadiums'
 import { tookPart } from '@fansite/db/took-part'
-import { cardsCounted, minutesPlayed } from '@fansite/shared/match-report'
+import { cardsCounted, minutesPlayed } from '@fansite/shared/match-record'
 import { and, asc, count, countDistinct, eq, inArray, isNotNull, isNull, ne, not, or, sql } from 'drizzle-orm'
 import { cache } from 'react'
 
@@ -30,12 +30,12 @@ import { cacheFor } from './cache'
 import { type CompetitionChoice, countsFor, optionsOf } from './competition'
 import { getDatabase } from './database'
 import { playerCache } from './player-cache'
-import { assistsKnownEnough } from './report-figures'
-import { hasStatsApiReport } from './stats-api-credit'
+import { assistsKnownEnough } from './record-figures'
+import { hasStatsApiRecord } from './stats-api-credit'
 
 /** A card of an appearance, with the minute when we know it. */
 export type AppearanceCard = {
-  kind: MatchReport['cards'][number]['kind']
+  kind: MatchRecord['cards'][number]['kind']
   minute: null | number
   stoppage: null | number
 }
@@ -76,11 +76,11 @@ export type CareerMatch = {
 
 /**
  * A played match of the club in a season of the player, for the card Basis of bank
- * (#2008): whether it went to extra time, and whether its report counts.
+ * (#2008): whether it went to extra time, and whether its record counts.
  */
 export type ClubMatch = {
   competition: Competition
-  /** Whether its report counts (`countsForPlayers`): only then does its line-up count. */
+  /** Whether its record counts (`countsForPlayers`): only then does its line-up count. */
   counted: boolean
   extraTime: boolean
   id: number
@@ -116,7 +116,7 @@ export type PlayedHow = { cameOn: number; sentOff: number; substituted: number; 
 
 const ourClub = 'sc Heerenveen'
 
-/** The first season of which the reports name who of ours stayed on the bench. */
+/** The first season of which the records name who of ours stayed on the bench. */
 export const benchKnownFrom = '2020/21'
 
 /** One of the four parts of `PlayedHow`. */
@@ -146,10 +146,10 @@ export type PlayerSeason = {
   cleanSheets: number | undefined
   /**
    * The matches of the club that season (see `ClubSeason`), and of those how many have a
-   * report that counts and in how many of those he was not on the pitch (`absent`). Only over
+   * record that counts and in how many of those he was not on the pitch (`absent`). Only over
    * all competitions.
    */
-  club?: (ClubSeason & { absent: number; reported: number }) | undefined
+  club?: (ClubSeason & { absent: number; recorded: number }) | undefined
   /** The goals he conceded in the matches in which he played from start to end. */
   conceded: number | undefined
   /** His goals for us in the season, the first first, with the match and the minute. */
@@ -163,7 +163,7 @@ export type PlayerSeason = {
   /** The matches played in the season, all competitions, as the line-ups are compared with. */
   matchesInSeason: number
   /**
-   * The minutes he played. Only for a season in which the report of every played match counts
+   * The minutes he played. Only for a season in which the record of every played match counts
    * (`countsForPlayers`): a lower number would look like little playing time.
    */
   minutes: number | undefined
@@ -176,15 +176,15 @@ export type PlayerSeason = {
   playedHow: PlayedHow | undefined
   /** The number he wore before `shirtNumber`, when it changed during the season. */
   previousShirtNumber?: number | undefined
-  /** The matches in which he got a red or a yellow-red card. */
-  red: number | undefined
-  /** The matches of the season that have a report with a line-up. */
-  reportedMatches: number
+  /** The matches of the season that have a record with a line-up. */
+  recordedMatches: number
   /**
-   * Not every match of the season has a report that counts and a result (`everyReport`): a
+   * Not every match of the season has a record that counts and a result (`everyRecord`): a
    * nought of a figure from the line-ups is then unknown.
    */
-  reportsPartly?: true
+  recordsPartly?: true
+  /** The matches in which he got a red or a yellow-red card. */
+  red: number | undefined
   /**
    * We don't know the maker of every goal of ours in the season (`everyScorer`): a nought of
    * his goals is then unknown.
@@ -207,11 +207,11 @@ export type PlayerSeasonFacts = {
   appearances: readonly SeasonAppearance[]
   /**
    * Who gave him an assist: one row for each goal of his with a known assist, with the name in
-   * the report and the slug of the page of the player when he has one (`persons.slug`).
+   * the record and the slug of the page of the player when he has one (`persons.slug`).
    */
   assistGivers?: readonly { name: string; slug: null | string }[]
   /**
-   * His assists in the reports, by season: the goals he gave an assist for
+   * His assists in the records, by season: the goals he gave an assist for
    * (`assist_appearance_id`), and those of which we don't know the goal (`unplaced`, #2840).
    */
   assists: readonly {
@@ -231,7 +231,7 @@ export type PlayerSeasonFacts = {
   clubMatches?: readonly ClubMatch[]
   /** The matches of the club in the seasons he has a row in (see `ClubSeason`). */
   clubSeasons?: readonly ClubSeason[]
-  /** Whether any of his appearances in a report comes from a report of TheStatsAPI. */
+  /** Whether any of his appearances in a record comes from a record of TheStatsAPI. */
   fromStatsApi?: boolean
   /** His goals for us, without own goals: each goal once, whichever way it belongs to him. */
   goals: readonly {
@@ -244,8 +244,8 @@ export type PlayerSeasonFacts = {
     stoppage: null | number
   }[]
   /**
-   * The played matches of the seasons he has a row in, and how many have a report that counts
-   * (`countsForPlayers`, `reported`). For the fact sheet and the description of his page
+   * The played matches of the seasons he has a row in, and how many have a record that counts
+   * (`countsForPlayers`, `recorded`). For the fact sheet and the description of his page
    * (#2444) also what we miss: the played matches in
    * which not every goal of ours has a maker (`unknownScorers`), and the matches that were
    * played without a known result (`unknownResults`).
@@ -254,31 +254,31 @@ export type PlayerSeasonFacts = {
     /** The competitions of the matches in `unknownScorers` and `unknownResults`. */
     gapCompetitions?: readonly Competition[]
     played: number
-    reported: number
+    recorded: number
     season: string
     unknownResults?: number
     unknownScorers?: number
   }[]
-  /** His minutes in each appearance in a report that counts (see `minutesPlayed`). */
+  /** His minutes in each appearance in a record that counts (see `minutesPlayed`). */
   minutes: readonly { competition: Competition; matchId: number; minutes: number; season: string }[]
   /** His rows in `players`: the season, the shirt number and the one before it that season. */
   players: readonly { previousShirtNumber?: null | number; season: string; shirtNumber: null | number }[]
   /** The table of the Dutch Wikipedia: the matches and assists, over its competitions. */
   tables: readonly { appearances: number; assists: number; season: string }[]
   /**
-   * What the reports know of the assists of the whole team (#2526), per season and
-   * competition: of the reports that count, the goals with an assist (`known`), the goals of
+   * What the records know of the assists of the whole team (#2526), per season and
+   * competition: of the records that count, the goals with an assist (`known`), the goals of
    * ours that are no own goal, no penalty and not marked "Geen assist" (`goals`, #2300) and
    * how many of those have an assist (`assisted`). A test that doesn't need it leaves it out.
    */
   teamAssists?: readonly TeamAssists[]
   /**
-   * His cards in matches without a report (see `UnreportedCard`); left out when he has none.
+   * His cards in matches without a record (see `UnrecordedCard`); left out when he has none.
    */
-  unreportedCards?: readonly UnreportedCard[]
+  unrecordedCards?: readonly UnrecordedCard[]
 }
 
-/** One appearance of the player in a match whose report counts (`countsForPlayers`). */
+/** One appearance of the player in a match whose record counts (`countsForPlayers`). */
 export type SeasonAppearance = {
   /** Whether he came on as a substitute (he is the player coming in of a substitution). */
   cameOn: boolean
@@ -300,13 +300,13 @@ export type SeasonAppearance = {
 }
 
 /**
- * Where the figures of a season come from, for the figures that only a report or a table has
+ * Where the figures of a season come from, for the figures that only a record or a table has
  * (matches, line-ups, assists, cards and, for a goalkeeper, the clean sheets):
  *
- * - `lineups`: every match played in the season has a report that counts (`countsForPlayers`);
+ * - `lineups`: every match played in the season has a record that counts (`countsForPlayers`);
  * - `wikipedia`: the table of the Dutch Wikipedia (`player_season_stats`), which counts only
  *   the competitions of that table;
- * - `some-lineups`: only some matches have such a report, so the figures count those;
+ * - `some-lineups`: only some matches have such a record, so the figures count those;
  * - `none`: nothing of the sort.
  *
  * The rule is in #785: the line-ups first, then the table, then the line-ups that there are.
@@ -323,10 +323,10 @@ export type TeamAssists = {
 }
 
 /**
- * A card of a match without a report that counts, from the page of its season on Wikipedia
+ * A card of a match without a record that counts, from the page of its season on Wikipedia
  * (#2729). The list of cards has it, and the figures of the cards count it (#2730).
  */
-export type UnreportedCard = AppearanceCard & { match: CareerMatch }
+export type UnrecordedCard = AppearanceCard & { match: CareerMatch }
 
 /** His goals for us over all his seasons, or undefined when we may miss one (#2444). */
 export function completeGoalsOf({ goals, matchCounts, players: rows }: PlayerSeasonFacts): number | undefined {
@@ -338,12 +338,12 @@ export function completeGoalsOf({ goals, matchCounts, players: rows }: PlayerSea
 }
 
 /**
- * Whether a report of every match of a season counts (`countsForPlayers`), so the matches,
+ * Whether a record of every match of a season counts (`countsForPlayers`), so the matches,
  * line-ups, cards and clean sheets of a player are complete (#2444).
  */
-export function everyReport(counts: PlayerSeasonFacts['matchCounts'][number] | undefined) {
+export function everyRecord(counts: PlayerSeasonFacts['matchCounts'][number] | undefined) {
   return (
-    counts !== undefined && counts.played > 0 && counts.reported >= counts.played && (counts.unknownResults ?? 0) === 0
+    counts !== undefined && counts.played > 0 && counts.recorded >= counts.played && (counts.unknownResults ?? 0) === 0
   )
 }
 
@@ -383,7 +383,7 @@ export type ClubRecordMatch = ClubMatch & {
 
 /** What the records over every player need: the matches, and what `playerSeasonsOf` reads. */
 export type EveryPlayerFacts = {
-  /** Whether a report that counts comes from TheStatsAPI (see `hasStatsApiReport`). */
+  /** Whether a record that counts comes from TheStatsAPI (see `hasStatsApiRecord`). */
   fromStatsApi: boolean
   matches: readonly ClubRecordMatch[]
   /** The facts of each person in a squad. They have no goals, assists or minutes. */
@@ -412,13 +412,13 @@ export function assistsKnownInSeason(facts: PlayerSeasonFacts, season: string, o
 
 /**
  * The played matches of a season in the competitions `only` (all without it), how many have a
- * report that counts, and whether that is every one.
+ * record that counts, and whether that is every one.
  */
 export function coverage(facts: PlayerSeasonFacts, season: string, only?: readonly Competition[]) {
   const counts = facts.matchCounts.find((row) => row.season === season)
 
   if (only === undefined) {
-    return { complete: everyReport(counts), known: counts?.reported ?? 0, played: counts?.played ?? 0 }
+    return { complete: everyRecord(counts), known: counts?.recorded ?? 0, played: counts?.played ?? 0 }
   }
 
   const matches = (facts.clubMatches ?? []).filter(
@@ -453,7 +453,7 @@ export function playerCompetitionOptions(facts: PlayerSeasonFacts): CompetitionC
   const played = [
     ...facts.appearances.filter(({ cameOn, starter }) => starter || cameOn).map(({ match }) => match.competition),
     ...facts.goals.map(({ competition }) => competition),
-    ...(facts.unreportedCards ?? []).map(({ match }) => match.competition),
+    ...(facts.unrecordedCards ?? []).map(({ match }) => match.competition),
   ]
 
   return optionsOf(
@@ -477,23 +477,23 @@ export function playerSeasonsOf(allFacts: PlayerSeasonFacts, only?: readonly Com
   return seasons.map((season) => {
     const counts = facts.matchCounts.find((row) => row.season === season)
     const matchesInSeason = counts?.played ?? 0
-    const reportedMatches = counts?.reported ?? 0
+    const recordedMatches = counts?.recorded ?? 0
     const table = facts.tables.find((row) => row.season === season)
     const lineups = facts.appearances.filter((appearance) => appearance.season === season)
     const goals = facts.goals.filter((goal) => goal.season === season)
-    const loose = unreportedCardsIn(facts, season)
+    const loose = unrecordedCardsIn(facts, season)
     // Some of his cards of the season come from its page on Wikipedia, so we may miss some.
-    const carded = (allFacts.unreportedCards ?? []).some(({ match }) => match.season === season)
+    const carded = (allFacts.unrecordedCards ?? []).some(({ match }) => match.season === season)
     const numbered = facts.players.find((row) => row.season === season && row.shirtNumber !== null)
     const shirtNumber = numbered?.shirtNumber
     const previous = numbered?.previousShirtNumber
 
     const source: SeasonSource =
-      reportedMatches > 0 && reportedMatches >= matchesInSeason
+      recordedMatches > 0 && recordedMatches >= matchesInSeason
         ? 'lineups'
         : table !== undefined
           ? 'wikipedia'
-          : reportedMatches > 0
+          : recordedMatches > 0
             ? 'some-lineups'
             : 'none'
     const fromLineups = source === 'lineups' || source === 'some-lineups'
@@ -520,7 +520,7 @@ export function playerSeasonsOf(allFacts: PlayerSeasonFacts, only?: readonly Com
           : fromLineups
             ? facts.assists.filter((assist) => assist.season === season).length
             : undefined,
-      // The figures of Wikipedia are not judged: only what we counted in the reports.
+      // The figures of Wikipedia are not judged: only what we counted in the records.
       ...(fromLineups && !assistsKnownInSeason(allFacts, season, only) ? { assistsPartly: true as const } : {}),
       benched:
         fromLineups && season >= benchKnownFrom
@@ -528,7 +528,7 @@ export function playerSeasonsOf(allFacts: PlayerSeasonFacts, only?: readonly Com
           : undefined,
       cleanSheetMatches: cleanSheetMatches.map(({ match }) => match),
       cleanSheets: fromLineups ? cleanSheetMatches.length : undefined,
-      club: only === undefined ? clubSeasonOf(facts, season, reportedMatches, onPitch.length) : undefined,
+      club: only === undefined ? clubSeasonOf(facts, season, recordedMatches, onPitch.length) : undefined,
       conceded: fromLineups
         ? wholeMatches.reduce((total, appearance) => total + appearance.goalsAgainst, 0)
         : undefined,
@@ -540,7 +540,7 @@ export function playerSeasonsOf(allFacts: PlayerSeasonFacts, only?: readonly Com
       lineupMatches: onPitch.map(({ match }) => match).sort(byDay),
       matchesInSeason,
       minutes:
-        matchesInSeason > 0 && reportedMatches >= matchesInSeason
+        matchesInSeason > 0 && recordedMatches >= matchesInSeason
           ? facts.minutes
               .filter((appearance) => appearance.season === season)
               .reduce((total, appearance) => total + appearance.minutes, 0)
@@ -549,12 +549,12 @@ export function playerSeasonsOf(allFacts: PlayerSeasonFacts, only?: readonly Com
       playedHow: fromLineups ? playedHowOf(onPitch) : undefined,
       previousShirtNumber: previous === shirtNumber ? undefined : (previous ?? undefined),
       ...(carded ? { cardsPartly: true as const } : {}),
+      recordedMatches,
       red:
         fromLineups || loose.length > 0
           ? sum(lineups, (appearance) => fromLineups && appearance.red) + loose.filter(({ red }) => red).length
           : undefined,
-      reportedMatches,
-      ...(everyReport(counts) ? {} : { reportsPartly: true as const }),
+      ...(everyRecord(counts) ? {} : { recordsPartly: true as const }),
       ...(everyScorer(counts) ? {} : { scorersPartly: true as const }),
       season,
       shirtNumber: shirtNumber ?? undefined,
@@ -606,12 +606,12 @@ export async function readEveryPlayerFacts(db: Database = getDatabase().db): Pro
         matchId: matches.id,
         personId: players.personId,
         season: matches.season,
-        source: matchReports.source,
+        source: matchRecords.source,
         starter: matchAppearances.starter,
       })
       .from(matchAppearances)
       .innerJoin(matches, eq(matches.id, matchAppearances.matchId))
-      .innerJoin(matchReports, eq(matchReports.matchId, matchAppearances.matchId))
+      .innerJoin(matchRecords, eq(matchRecords.matchId, matchAppearances.matchId))
       .innerJoin(players, eq(players.id, matchAppearances.playerId))
       .where(and(countsForPlayers(), isNotNull(players.personId), tookPart())),
     db
@@ -639,7 +639,7 @@ export async function readEveryPlayerFacts(db: Database = getDatabase().db): Pro
   const played = clubMatches.filter((match) => match.status === 'played')
   const matchCounts = [...groupBy(played, (match) => match.season)].map(([season, inSeason]) => ({
     played: inSeason.length,
-    reported: inSeason.filter((match) => match.counted).length,
+    recorded: inSeason.filter((match) => match.counted).length,
     season,
   }))
   const appearancesOf = groupBy(appearances, (appearance) => appearance.personId)
@@ -688,7 +688,7 @@ export async function readEveryPlayerFacts(db: Database = getDatabase().db): Pro
   }
 
   return {
-    fromStatsApi: hasStatsApiReport(appearances.map((appearance) => appearance.source)),
+    fromStatsApi: hasStatsApiRecord(appearances.map((appearance) => appearance.source)),
     matches: clubMatches,
     persons,
   }
@@ -696,7 +696,7 @@ export async function readEveryPlayerFacts(db: Database = getDatabase().db): Pro
 
 /**
  * Reads what the seasons of a person need, in a few queries: his rows in `players`, the played
- * matches of those seasons, his appearances in the reports that count (`countsForPlayers`) with
+ * matches of those seasons, his appearances in the records that count (`countsForPlayers`) with
  * their cards and substitutions, the goals, and
  * the table of Wikipedia. The goals belong to him by `person_id`, by `player_id` or by
  * `appearance_id`; one query with `or` returns a goal once, whichever of the three ways it
@@ -783,13 +783,13 @@ export async function readPlayerSeasonFacts(
     goals,
     assists,
     playedCounts,
-    reportedCounts,
+    recordedCounts,
     tables,
     assistGivers,
     clubMatches,
     gaps,
     teamGoals,
-    unreported,
+    unrecorded,
     fixtures,
     leagueTables,
   ] = await Promise.all([
@@ -797,13 +797,13 @@ export async function readPlayerSeasonFacts(
       .select({
         ...matchColumns,
         id: matchAppearances.id,
-        source: matchReports.source,
+        source: matchRecords.source,
         starter: matchAppearances.starter,
       })
       .from(matchAppearances)
       .innerJoin(matches, eq(matches.id, matchAppearances.matchId))
       .innerJoin(clubs, eq(clubs.id, matches.clubId))
-      .innerJoin(matchReports, eq(matchReports.matchId, matchAppearances.matchId))
+      .innerJoin(matchRecords, eq(matchRecords.matchId, matchAppearances.matchId))
       .where(and(played, countsForPlayers(), inArray(matchAppearances.playerId, playerIds))),
     db
       .select({
@@ -867,7 +867,7 @@ export async function readPlayerSeasonFacts(
       ),
     db.select({ played: count(), season: matches.season }).from(matches).where(played).groupBy(matches.season),
     db
-      .select({ reported: countDistinct(matches.id), season: matches.season })
+      .select({ recorded: countDistinct(matches.id), season: matches.season })
       .from(matches)
       .where(and(played, countsForPlayers()))
       .groupBy(matches.season),
@@ -887,7 +887,7 @@ export async function readPlayerSeasonFacts(
       .leftJoin(players, eq(players.id, matchAppearances.playerId))
       .leftJoin(persons, eq(persons.id, players.personId))
       .where(and(countsForPlayers(), eq(matchGoals.ours, true), eq(matchGoals.ownGoal, false), hisGoal)),
-    // The played matches of his seasons, with whether the report counts, for Wedstrijd voor
+    // The played matches of his seasons, with whether the record counts, for Wedstrijd voor
     // wedstrijd.
     db
       .select({
@@ -932,26 +932,26 @@ export async function readPlayerSeasonFacts(
       .from(matchGoals)
       .innerJoin(matches, eq(matches.id, matchGoals.matchId))
       .where(and(played, countsForPlayers(), eq(matchGoals.ours, true), eq(matchGoals.ownGoal, false))),
-    // His cards in the matches without a report that counts; a match with one has them there.
+    // His cards in the matches without a record that counts; a match with one has them there.
     db
       .select({
         ...matchColumns,
-        kind: matchUnreportedCards.kind,
-        minute: matchUnreportedCards.minute,
-        stoppage: matchUnreportedCards.stoppageMinutes,
+        kind: matchUnrecordedCards.kind,
+        minute: matchUnrecordedCards.minute,
+        stoppage: matchUnrecordedCards.stoppageMinutes,
       })
-      .from(matchUnreportedCards)
-      .innerJoin(matches, eq(matches.id, matchUnreportedCards.matchId))
+      .from(matchUnrecordedCards)
+      .innerJoin(matches, eq(matches.id, matchUnrecordedCards.matchId))
       .innerJoin(clubs, eq(clubs.id, matches.clubId))
       .where(
         and(
           played,
           not(countsForPlayers()),
-          eq(matchUnreportedCards.ours, true),
-          eq(matchUnreportedCards.personId, personId),
+          eq(matchUnrecordedCards.ours, true),
+          eq(matchUnrecordedCards.personId, personId),
         ),
       )
-      .orderBy(asc(matchUnreportedCards.id)),
+      .orderBy(asc(matchUnrecordedCards.id)),
     // Every match of the club in his seasons that was or is to be played.
     db
       .select({ competition: matches.competition, season: matches.season, status: matches.status })
@@ -1058,7 +1058,7 @@ export async function readPlayerSeasonFacts(
     ],
     clubMatches,
     clubSeasons: clubSeasonsOf(seasons, fixtures, leagueTables, seasonOf(new Date())),
-    fromStatsApi: ownExtra.length > 0 || hasStatsApiReport(appearances.map((appearance) => appearance.source)),
+    fromStatsApi: ownExtra.length > 0 || hasStatsApiRecord(appearances.map((appearance) => appearance.source)),
     goals: goals.map((goal) => ({
       competition: goal.competition,
       match: matchOf(goal),
@@ -1072,7 +1072,7 @@ export async function readPlayerSeasonFacts(
         ? { gapCompetitions: [...new Set(gaps.filter((row) => row.season === season).map((row) => row.competition))] }
         : {}),
       played: total,
-      reported: reportedCounts.find((row) => row.season === season)?.reported ?? 0,
+      recorded: recordedCounts.find((row) => row.season === season)?.recorded ?? 0,
       season,
       unknownResults: gaps.filter((row) => row.season === season && row.goalsFor === null).length,
       unknownScorers: gaps.filter((row) => row.season === season && row.goalsFor !== null).length,
@@ -1097,10 +1097,10 @@ export async function readPlayerSeasonFacts(
         return { assists: number, competition, season }
       }),
     ),
-    ...(unreported.length === 0
+    ...(unrecorded.length === 0
       ? {}
       : {
-          unreportedCards: unreported.map((card) => ({
+          unrecordedCards: unrecorded.map((card) => ({
             kind: card.kind,
             match: matchOf(card),
             minute: card.minute,
@@ -1129,7 +1129,7 @@ function groupBy<Key, Item>(items: readonly Item[], keyOf: (item: Item) => Key) 
 }
 
 /**
- * `readEveryPlayerFacts`, kept for five minutes, as a report is saved by hand.
+ * `readEveryPlayerFacts`, kept for five minutes, as a record is saved by hand.
  */
 export const getEveryPlayerFacts = cacheFor(5 * 60 * 1000, () => readEveryPlayerFacts())
 
@@ -1137,12 +1137,12 @@ export const getEveryPlayerFacts = cacheFor(5 * 60 * 1000, () => readEveryPlayer
 function clubSeasonOf(
   { clubSeasons }: PlayerSeasonFacts,
   season: string,
-  reported: number,
+  recorded: number,
   onPitch: number,
 ): PlayerSeason['club'] {
   const club = clubSeasons?.find((row) => row.season === season)
 
-  return club === undefined ? undefined : { ...club, absent: Math.max(0, reported - onPitch), reported }
+  return club === undefined ? undefined : { ...club, absent: Math.max(0, recorded - onPitch), recorded }
 }
 
 /**
@@ -1184,21 +1184,21 @@ function inCompetition(facts: PlayerSeasonFacts, only: readonly Competition[]): 
     assists: facts.assists.filter((assist) => assist.competition !== undefined && only.includes(assist.competition)),
     goals: facts.goals.filter((goal) => goal.competition !== undefined && only.includes(goal.competition)),
     minutes: facts.minutes.filter(({ competition }) => only.includes(competition)),
-    ...(facts.unreportedCards === undefined
+    ...(facts.unrecordedCards === undefined
       ? {}
-      : { unreportedCards: facts.unreportedCards.filter(({ match }) => only.includes(match.competition)) }),
+      : { unrecordedCards: facts.unrecordedCards.filter(({ match }) => only.includes(match.competition)) }),
   }
 }
 
 /**
  * The minutes of one appearance, by `minutesPlayed`, the calculation of Spelers › Cijfers. The
- * rules of a report need only his own part of it: his place in the line-up, the substitutions
+ * rules of a record need only his own part of it: his place in the line-up, the substitutions
  * that take him off or bring him on, with the other player of each, and his cards.
  */
 function minutesOf(
   appearance: { extraTime: boolean; id: number; starter: boolean },
-  substitutions: readonly MatchReport['substitutions'][number][],
-  cards: readonly MatchReport['cards'][number][],
+  substitutions: readonly MatchRecord['substitutions'][number][],
+  cards: readonly MatchRecord['cards'][number][],
 ) {
   const own = substitutions.filter(({ inId, outId }) => inId === appearance.id || outId === appearance.id)
   const others = new Set(own.flatMap(({ inId, outId }) => [inId, outId]).filter((id) => id !== appearance.id))
@@ -1279,13 +1279,13 @@ function teamAssistsOf(
 }
 
 /**
- * His cards in the matches of a season without a report that counts, one entry for each such
+ * His cards in the matches of a season without a record that counts, one entry for each such
  * match, as `cardsCounted` counts them.
  */
-function unreportedCardsIn({ unreportedCards = [] }: PlayerSeasonFacts, season: string) {
+function unrecordedCardsIn({ unrecordedCards = [] }: PlayerSeasonFacts, season: string) {
   const kinds = new Map<number, AppearanceCard['kind'][]>()
 
-  for (const { kind, match } of unreportedCards) {
+  for (const { kind, match } of unrecordedCards) {
     if (match.season === season) {
       kinds.set(match.id, [...(kinds.get(match.id) ?? []), kind])
     }

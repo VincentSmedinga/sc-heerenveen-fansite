@@ -6,7 +6,7 @@ import {
   matchAppearances,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   opponentPersonChoices,
   opponentScorerChoices,
   persons,
@@ -100,7 +100,7 @@ beforeEach(async () => {
   const [match] = await database.db.insert(matches).values(values!).$returningId()
 
   matchId = match!.id
-  await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+  await database.db.insert(matchRecords).values({ matchId, status: 'klaar' })
   const [person] = await database.db.insert(persons).values({ name: 'Jan de Vries' }).$returningId()
 
   personId = person!.id
@@ -197,7 +197,7 @@ describe('the actions of the screen with the opponent’s players (#2356)', () =
     expect(await to(submitChoice(matchId, rowId, {}, form('999999')))).toBe(`${path()}?gedaan=weg#resultaat`)
   })
 
-  it('is only for who may edit the report', async () => {
+  it('is only for who may edit the record', async () => {
     await logIn('author')
 
     await expect(submitChoice(matchId, rowId, {}, form(String(personId)))).rejects.toThrow('not found')
@@ -209,7 +209,7 @@ describe('the actions of the screen with the opponent’s players (#2356)', () =
 
 describe('the actions for a scorer without a line-up (#2392)', () => {
   const addScorer = async () => {
-    await database.db.delete(matchReports)
+    await database.db.delete(matchRecords)
     await database.db.delete(matchAppearances)
     const [goal] = await database.db
       .insert(matchGoals)
@@ -236,7 +236,7 @@ describe('the actions for a scorer without a line-up (#2392)', () => {
     ])
   })
 
-  it('keeps the choice without a report, shows the match under Tegen ons, and takes it away', async () => {
+  it('keeps the choice without a record, shows the match under Tegen ons, and takes it away', async () => {
     await logIn('editor')
     const goalId = await addScorer()
 
@@ -361,7 +361,7 @@ describe('a new profile made while linking (#2397)', () => {
 
   it('links a scorer without a line-up', async () => {
     await logIn('editor')
-    await database.db.delete(matchReports)
+    await database.db.delete(matchRecords)
     await database.db.delete(matchAppearances)
     const [goal] = await database.db
       .insert(matchGoals)
@@ -399,7 +399,7 @@ describe('a new profile made while linking (#2397)', () => {
     expect(await profiles()).toHaveLength(1)
   })
 
-  it('says so when the row is gone, and is only for who may edit the report', async () => {
+  it('says so when the row is gone, and is only for who may edit the record', async () => {
     await logIn('editor')
 
     expect(await to(submitNewProfile(matchId, 999_999, start, fill({ achternaam: 'Smit' })))).toBe(

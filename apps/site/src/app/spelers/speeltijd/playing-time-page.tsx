@@ -26,9 +26,9 @@ import {
 } from '#src/page-cards'
 import { playersWithoutMatches } from '#src/players-without-matches'
 import { loadSeasonRoster } from '#src/players-without-matches-data'
-import { cardsPartly, unknownCardsNote } from '#src/report-figures'
-import { loadReportFigures, loadReportSeasons } from '#src/report-page-data'
-import { AllPlayersCard, GoalkeepersCard, RankingCard } from '#src/ReportFiguresCards'
+import { cardsPartly, unknownCardsNote } from '#src/record-figures'
+import { loadRecordFigures, loadRecordSeasons } from '#src/record-page-data'
+import { AllPlayersCard, GoalkeepersCard, RankingCard } from '#src/RecordFiguresCards'
 import { loadSeasonPage, playerGoalsPath, playerPlayingTimePath, type SearchParams } from '#src/season-page'
 import { seasonPitchFigures } from '#src/season-pitch'
 import { getSeasonLineUps } from '#src/season-pitch-data'
@@ -52,10 +52,10 @@ export const playerPlayingTimeMetadata = (season: string): Promise<Metadata> =>
   })
 
 /**
- * The ways on from a season without a match report: its goals, and the latest season that has
+ * The ways on from a season without a match record: its goals, and the latest season that has
  * line-ups. Each says where it goes, and both keep the choice of competition.
  */
-export function noReportLinks(season: string, query: string, latest: string | undefined) {
+export function noRecordLinks(season: string, query: string, latest: string | undefined) {
   const now = seasonOf(new Date())
 
   return [
@@ -69,19 +69,19 @@ export function noReportLinks(season: string, query: string, latest: string | un
 /**
  * Speeltijd of the players of a season: `/spelers/speeltijd` for the current season and
  * `/spelers/speeltijd/2025-26` for another, which is what the two routes render. It is a theme
- * page (see ThemePage), the second of Spelers, for what only the seasons with match reports
+ * page (see ThemePage), the second of Spelers, for what only the seasons with match records
  * have. The choices are the season, without "Alle seizoenen" because only some seasons have
  * line-ups, and the competition. The key figures count the players who played, how often a
- * goalkeeper kept a clean sheet, the cards and how many played matches have a report; the line
+ * goalkeeper kept a clean sheet, the cards and how many played matches have a record; the line
  * under them says which seasons have line-ups. The wide column has Speeltijd per speler,
  * Basisspelers per positie for a season with at least five line-ups, Formaties for a season
  * with a formation and, for a season with ratings and for the running one, Cijfers van de fans,
  * which count all matches and say so. The side column has Minuten, Doelmannen, Kaarten,
  * Negentig minuten, Starters and Finishers. Assists, Betrokken bij doelpunten, Invallers die
- * scoorden and the minutes per goal are on Doelpunten (#2311). A season that has some reports
- * shows what they count, and every card says of how many matches it misses the report;
+ * scoorden and the minutes per goal are on Doelpunten (#2311). A season that has some records
+ * shows what they count, and every card says of how many matches it misses the record;
  * Speeltijd per speler counts the goals and cards of every match then (#2834, see
- * `withEveryGoal`). A season without a report has a sentence and two ways on in place of the
+ * `withEveryGoal`). A season without a record has a sentence and two ways on in place of the
  * figures and the cards, with Formaties under it when we have a formation. A season without a
  * played match has the sentence of the theme pages. A season that we have no matches of, and a
  * `?competitie=` that is not known or is given twice, are the page "niet gevonden".
@@ -148,20 +148,20 @@ const readPlayingTimePage = cache(
 
     const competition = choiceFor(data.matches, chosen)
     const competitions = data.matches.map((match) => match.competition)
-    const figures = await loadReportFigures(playerPlayingTimePath, season, competition)
+    const figures = await loadRecordFigures(playerPlayingTimePath, season, competition)
 
     if (figures === undefined) {
       return withoutCards(retry)
     }
 
-    const reportSeasons = await loadReportSeasons(playerPlayingTimePath)
+    const recordSeasons = await loadRecordSeasons(playerPlayingTimePath)
     const formations = formationsOf(data.matches, await readFormations(season), competition)
     const formationsCard = pageCard('formaties', 'Formaties', FormationsCard(formations))
     const credit = (
       <SourceCredit
         edited={data.edited}
         extraPages={
-          figures.unreported === undefined || figures.unreported.fromReportsOnly === true ? [] : cardPagesOf([season])
+          figures.unrecorded === undefined || figures.unrecorded.fromRecordsOnly === true ? [] : cardPagesOf([season])
         }
         fromStatsApi={figures.fromStatsApi === true}
         pages={data.pages}
@@ -170,9 +170,9 @@ const readPlayingTimePage = cache(
       />
     )
 
-    // A season without a report can have cards, from the page of the season (#2730).
-    if (!figures.seasonHasReports && figures.unreported === undefined) {
-      // A season can have formations without a report: its card stands under the sentence.
+    // A season without a record can have cards, from the page of the season (#2730).
+    if (!figures.seasonHasRecords && figures.unrecorded === undefined) {
+      // A season can have formations without a record: its card stands under the sentence.
       const cards = pageCards(formationsCard)
 
       return {
@@ -182,7 +182,7 @@ const readPlayingTimePage = cache(
             choices={choices(competition)}
             {...(cards.length === 0 ? {} : { credit, main: { cards: cardNodes(cards), label: 'De formaties' } })}
             notice={
-              <ThemeNotice links={noReportLinks(season, competitionQuery(competition), reportSeasons?.at(-1))}>
+              <ThemeNotice links={noRecordLinks(season, competitionQuery(competition), recordSeasons?.at(-1))}>
                 {`Van ${season} hebben we geen opstellingen of minuten.`}
               </ThemeNotice>
             }
@@ -196,7 +196,7 @@ const readPlayingTimePage = cache(
     const imageSeason = season === seasonOf(new Date()) ? undefined : season
     const ratings = await loadRatings(season)
     const pitch = await loadPitch(season, competition)
-    const whole = competition === 'all' ? figures : await loadReportFigures(playerPlayingTimePath, season, 'all')
+    const whole = competition === 'all' ? figures : await loadRecordFigures(playerPlayingTimePath, season, 'all')
     const roster = await loadSeasonRoster(playerPlayingTimePath, season, competition)
     // Who did not play, under the tables of all the players and of the goalkeepers. Without
     // the squad or the figures of the whole season the page has no sentence.
@@ -215,10 +215,10 @@ const readPlayingTimePage = cache(
     const ranking = (figure: Parameters<typeof RankingCard>[0]['figure']) =>
       RankingCard({ competition, competitions, figure, figures, season, seasonOnImage: imageSeason })
     const line =
-      reportSeasons === undefined && !cardsPartly(figures) ? undefined : (
+      recordSeasons === undefined && !cardsPartly(figures) ? undefined : (
         <Text appearance="meta">
           {[
-            reportSeasons === undefined ? undefined : lineupLine(reportSeasons, seasonOf(new Date())),
+            recordSeasons === undefined ? undefined : lineupLine(recordSeasons, seasonOf(new Date())),
             cardsPartly(figures) ? unknownCardsNote : undefined,
           ]
             .filter((sentence) => sentence !== undefined)
@@ -227,7 +227,7 @@ const readPlayingTimePage = cache(
       )
 
     // With only cards, the page has their figures and card, and Formaties.
-    if (!figures.seasonHasReports) {
+    if (!figures.seasonHasRecords) {
       const cards = pageCards(pageCard('kaarten', 'Kaarten', ranking('cards')), formationsCard)
 
       return {
@@ -243,7 +243,7 @@ const readPlayingTimePage = cache(
               label: formationsCard === undefined ? 'De kaarten' : 'De kaarten en de formaties',
             }}
             notice={
-              <ThemeNotice links={noReportLinks(season, competitionQuery(competition), reportSeasons?.at(-1))}>
+              <ThemeNotice links={noRecordLinks(season, competitionQuery(competition), recordSeasons?.at(-1))}>
                 {`Van ${season} hebben we geen opstellingen of minuten.`}
               </ThemeNotice>
             }

@@ -1,5 +1,5 @@
 // The step `recaps` of the import of the old fansite (issue 2871): the written report of a
-// match, in `match_recaps`. It is apart from the match report with line-ups and events
+// match, in `match_recaps`. It is apart from the match record with line-ups and events
 // (`match_reports`), which this file never touches.
 import type { Match } from '@fansite/db/schema'
 

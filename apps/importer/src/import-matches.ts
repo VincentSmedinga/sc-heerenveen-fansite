@@ -51,7 +51,7 @@ import {
 } from './classify-change.ts'
 import { clubFullNames } from './club-names.ts'
 import { lookUpClubPages, repairClubPagesFromWikipedia } from './club-pages.ts'
-import { importEditedMatch, mergeEntry, readEdits, readQuoted, readReported } from './edited-matches.ts'
+import { importEditedMatch, mergeEntry, readEdits, readQuoted, readRecorded } from './edited-matches.ts'
 import { matchClubNames, playedWarning, storeResults } from './league-results.ts'
 import { isGoalOfOurPlayer, keepSpelledLinks, playerLinker } from './link-players.ts'
 import {
@@ -116,7 +116,7 @@ export type MatchImportOptions = {
 }
 
 /** What came of the import of the matches. Like a feed report, every result is a value. */
-export type MatchReport =
+export type MatchImportReport =
   | {
       /**
        * Nothing changed in the database: the reason says which check failed or what
@@ -180,7 +180,7 @@ type Origins = { english: string; nl: string }
 
 type PageRead = { kind: WikipediaPageKind; text: string; title: string; version: null | string }
 
-type Problem = Exclude<MatchReport, { kind: 'imported' | 'postponed' }>
+type Problem = Exclude<MatchImportReport, { kind: 'imported' | 'postponed' }>
 
 /** What came of asking for one title: the page, that it does not exist, or why it failed. */
 type TitleRead = Problem | { kind: 'missing'; message: string } | { kind: 'page'; text: string; version: null | string }
@@ -209,7 +209,7 @@ export function cancelledOf(found: ReadMatch[], pastSeason: boolean): ReadMatch[
 }
 
 /** Writes a report as lines of text: one for the import, and one for each warning. */
-export function formatMatchReport(report: MatchReport): string {
+export function formatMatchImportReport(report: MatchImportReport): string {
   const head = `Matches ${report.season}`
 
   switch (report.kind) {
@@ -316,7 +316,7 @@ export async function importMatches(
     englishOrigin = englishWikipediaOrigin,
     origin = wikipediaOrigin,
   }: MatchImportOptions = {},
-): Promise<MatchReport> {
+): Promise<MatchImportReport> {
   const season = seasonOf(clock())
   const [before] = await db.select().from(matchImports).where(eq(matchImports.season, season))
 
@@ -347,7 +347,7 @@ export async function importPastSeason(
     englishOrigin = englishWikipediaOrigin,
     origin = wikipediaOrigin,
   }: MatchImportOptions = {},
-): Promise<MatchReport> {
+): Promise<MatchImportReport> {
   if (!isPastSeason(season, clock())) {
     return {
       kind: 'error',
@@ -981,7 +981,7 @@ async function readAndStore(
   origins: Origins,
   clock: () => Date,
   previousReadAt: Date | null,
-): Promise<MatchReport> {
+): Promise<MatchImportReport> {
   if (footballBoxPages(season).length > 0) {
     return readAndStoreFootballBoxes(db, fetcher, season, origins, clock, previousReadAt)
   }
@@ -1179,7 +1179,7 @@ async function readAndStoreFootballBoxes(
   origins: Origins,
   clock: () => Date,
   previousReadAt: Date | null,
-): Promise<MatchReport> {
+): Promise<MatchImportReport> {
   const pages: (PageRead & { language: string })[] = []
   const found: ReadMatch[] = []
   const problems: string[] = []
@@ -1357,8 +1357,8 @@ async function readSeason(
   before: MatchImport | undefined,
   origins: Origins,
   clock: () => Date,
-): Promise<MatchReport> {
-  let report: MatchReport
+): Promise<MatchImportReport> {
+  let report: MatchImportReport
 
   try {
     report = await readAndStore(db, fetcher, season, origins, clock, before?.lastSuccessAt ?? null)
@@ -1511,8 +1511,8 @@ async function storeMatches(
   }
 
   const edits = await readEdits(db, season)
-  // The goals of a match with a report are the report's, with or without a marker (#1077).
-  const reported = await readReported(db, season)
+  // The goals of a match with a record are the record's, with or without a marker (#1077).
+  const recorded = await readRecorded(db, season)
   // A match with a quote of a forum member or a link to its thread stays (#2187): the quotes
   // would go with it.
   const quoted = await readQuoted(db, season)
@@ -1625,16 +1625,16 @@ async function storeMatches(
       ...(held.includes('result') ? { home: before.home } : {}),
     })
 
-    const hasReport = reported.has(before.id)
+    const hasRecord = recorded.has(before.id)
 
-    if (edit !== undefined || hasReport) {
-      // The editors filled in a part of this match, or it has a report: see
+    if (edit !== undefined || hasRecord) {
+      // The editors filled in a part of this match, or it has a record: see
       // `edited-matches.ts`. What stays theirs stays, and the rest follows the page without the
       // judgement of `classify-change.ts`.
       const stored = storedGoals.get(before.id) ?? []
       const outcome = await importEditedMatch(
         db,
-        { before, edit, hasReport, storedGoals: stored, wikipedia: match, wikipediaGoals: scorers.goals },
+        { before, edit, hasRecord, storedGoals: stored, wikipedia: match, wikipediaGoals: scorers.goals },
         now,
       )
       const merged = mergeKept(outcome.keep)
@@ -1745,8 +1745,8 @@ async function storeMatches(
     // person decides, however long it waits (#2431).
     const fansStay = found !== undefined && hasFanInput(found)
 
-    if (!fansStay && (edits.has(row.id) || reported.has(row.id) || quoted.has(row.id))) {
-      // A match the editors filled in, wrote a report of or gave a quote of the forum stays,
+    if (!fansStay && (edits.has(row.id) || recorded.has(row.id) || quoted.has(row.id))) {
+      // A match the editors filled in, wrote a record of or gave a quote of the forum stays,
       // whether the page still has it or not.
       counts.unchanged++
       continue
@@ -1918,7 +1918,7 @@ async function storeMatches(
         season,
         squad,
         spelled,
-        new Set([...reported, ...[...edits].flatMap(([matchId, edit]) => (edit.goalsEdited ? [matchId] : []))]),
+        new Set([...recorded, ...[...edits].flatMap(([matchId, edit]) => (edit.goalsEdited ? [matchId] : []))]),
       )
 
   // A season whose players come from goals has no page of the squad to rate it, so the rating

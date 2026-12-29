@@ -4,7 +4,7 @@ import { adminCookie } from './admin'
 import { articleIdOf, testArticles } from './articles'
 import { checkPage } from './check-page'
 import { earlierSeasonSlug } from './earlier-season'
-import { liveReportMatchId } from './live-report'
+import { liveRecordMatchId } from './live-record'
 import { matchId, playedMatchId } from './matches'
 import { spellingPerson } from './persons'
 import { addPreviousLineUp, lineUpNames, opponentNames, previousLabel } from './previous-lineup'
@@ -419,7 +419,7 @@ for (const [name, javaScriptEnabled] of [
         await expect(page.getByRole('button', { name: 'Doelpunt toevoegen' })).toBeFocused()
       }
 
-      // The group Te doen has the match, which lacks its report now, as the link of its row.
+      // The group Te doen has the match, which lacks its record now, as the link of its row.
       await page.goto('/beheer/wedstrijden')
       await expect(
         page.getByRole('table', { name: /^Te doen in het seizoen/u }).locator(`a[href^="${address}"]`),
@@ -440,7 +440,7 @@ for (const [name, javaScriptEnabled] of [
   ['with JavaScript', true],
   ['without JavaScript', false],
 ] as const) {
-  test.describe(`a match report ${name}`, () => {
+  test.describe(`a match record ${name}`, () => {
     test.use({ javaScriptEnabled })
 
     test(`is filled in, saved as bezig and taken away ${name}`, async ({ page }) => {
@@ -477,7 +477,7 @@ for (const [name, javaScriptEnabled] of [
         await expect(page.locator('#fouten')).toBeFocused()
       }
 
-      // With the name, the report is saved as bezig. The rules still find the line-up of sc
+      // With the name, the record is saved as bezig. The rules still find the line-up of sc
       // Heerenveen short, which the page says.
       await page.getByLabel('Naam, speler 1', { exact: true }).fill('Verzonnen Tegenstander')
       if (javaScriptEnabled) {
@@ -491,13 +491,13 @@ for (const [name, javaScriptEnabled] of [
       await expect(page.getByRole('heading', { name: 'Dit is nog niet af' })).toBeVisible()
       await expect(page.locator('summary', { hasText: 'Wedstrijdgegevens weghalen' })).toBeVisible()
 
-      // "Klaar" does not work yet: the report stays bezig, and says why.
+      // "Klaar" does not work yet: the record stays bezig, and says why.
       await page.getByLabel('Status', { exact: true }).selectOption('klaar')
       await page.getByRole('button', { exact: true, name: 'Opslaan' }).first().click()
       await expect(page).toHaveURL(/\/gegevens\?gedaan=nog-niet-klaar$/u)
       await expect(page.getByRole('status').filter({ hasText: 'Bewaard als bezig.' })).toBeVisible()
 
-      // The list says so in words, and the name of the match links to the report.
+      // The list says so in words, and the name of the match links to the record.
       await page.goto(`/beheer/wedstrijden?seizoen=${earlierSeasonSlug()}`)
       await expect(page.locator(`a[href="${address}"]`).first()).toBeVisible()
       await expect(page.locator('tr', { has: page.locator(`a[href="${address}"]`) }).first()).toContainText('Niet af')
@@ -507,7 +507,7 @@ for (const [name, javaScriptEnabled] of [
       await page.getByRole('button', { name: 'Speler 1 weghalen' }).last().click()
       await expect(page.locator('#speler-zij-1-naam')).toHaveCount(0)
 
-      // Taking the report away takes a reason, and brings the goals back.
+      // Taking the record away takes a reason, and brings the goals back.
       await page.goto(address)
       await page.locator('summary', { hasText: 'Wedstrijdgegevens weghalen' }).click()
       await expect(page.locator('#gegevens-weghalen-reden')).not.toHaveAttribute('required')
@@ -523,13 +523,13 @@ for (const [name, javaScriptEnabled] of [
   ['with JavaScript', true],
   ['without JavaScript', false],
 ] as const) {
-  test.describe(`keeping a match report up to date ${name}`, () => {
+  test.describe(`keeping a match record up to date ${name}`, () => {
     test.use({ javaScriptEnabled })
 
     test(`shows Blessuretijd and the bar of the page ${name}`, async ({ page }) => {
       // The bar is for a phone: it is gone where the cards sit side by side.
       await page.setViewportSize({ height: 800, width: 390 })
-      await page.goto(`/beheer/wedstrijden/${await liveReportMatchId()}/gegevens/live`)
+      await page.goto(`/beheer/wedstrijden/${await liveRecordMatchId()}/gegevens/live`)
 
       const goal = page.locator('form').filter({ has: page.getByRole('button', { name: 'Doelpunt opslaan' }) })
       const stoppage = goal.getByLabel('Blessuretijd', { exact: false })
@@ -560,7 +560,7 @@ for (const [name, javaScriptEnabled] of [
     })
 
     test(`adds a goal and takes it away again ${name}`, async ({ page }) => {
-      await page.goto(`/beheer/wedstrijden/${await liveReportMatchId()}/gegevens/live`)
+      await page.goto(`/beheer/wedstrijden/${await liveRecordMatchId()}/gegevens/live`)
       await expect(page.getByRole('heading', { level: 1 })).toContainText('Bijhouden: ')
       await expect(page.getByRole('heading', { level: 2, name: 'Stand 1–0' })).toBeVisible()
 
@@ -610,7 +610,7 @@ for (const [name, javaScriptEnabled] of [
   ['with JavaScript', true],
   ['without JavaScript', false],
 ] as const) {
-  test.describe(`pasting a match report ${name}`, () => {
+  test.describe(`pasting a match record ${name}`, () => {
     test.use({ javaScriptEnabled })
 
     test(`reads a text into the form, with what was not read, and stores nothing ${name}`, async ({ page }) => {
@@ -665,7 +665,7 @@ for (const [name, javaScriptEnabled] of [
       await expect(page.getByLabel('Tekst van de wedstrijdgegevens', { exact: true })).toHaveCount(0)
       await expect(page.getByRole('heading', { exact: true, level: 2, name: 'Gegevens' })).toBeVisible()
 
-      // Nothing was stored: the report screen still has no report.
+      // Nothing was stored: the record screen still has no record.
       await page.goto(address)
       await expect(page.getByText('Nog geen gegevens')).toBeVisible()
     })
@@ -676,7 +676,7 @@ for (const [name, javaScriptEnabled] of [
   ['with JavaScript', true],
   ['without JavaScript', false],
 ] as const) {
-  test.describe(`the formation of a match report ${name}`, () => {
+  test.describe(`the formation of a match record ${name}`, () => {
     test.use({ javaScriptEnabled })
 
     test(`is chosen, refused when it is wrong, stored and shown again ${name}`, async ({ page }) => {
@@ -704,7 +704,7 @@ for (const [name, javaScriptEnabled] of [
         expect(await checkPage(page)).toEqual([])
       }
 
-      // With a formation that follows the rule the report is stored, and comes back as it was.
+      // With a formation that follows the rule the record is stored, and comes back as it was.
       await page.locator('#formatie-zij-eigen').fill('4-1-2-1-2')
       await page.getByRole('button', { exact: true, name: 'Opslaan' }).first().click()
       await expect(page).toHaveURL(/\/gegevens\?gedaan=opgeslagen$/u)
@@ -712,7 +712,7 @@ for (const [name, javaScriptEnabled] of [
       await expect(page.locator('#formatie-zij')).toHaveValue('anders')
       await expect(page.locator('#formatie-zij-eigen')).toHaveValue('4-1-2-1-2')
 
-      // Taking the report away takes the formations with it.
+      // Taking the record away takes the formations with it.
       await page.locator('summary', { hasText: 'Wedstrijdgegevens weghalen' }).click()
       await page.getByLabel('Reden om de gegevens weg te halen').fill('Het was een test')
       await page.getByRole('button', { name: /^Gegevens weghalen voor/u }).click()
@@ -722,7 +722,7 @@ for (const [name, javaScriptEnabled] of [
   })
 }
 
-test.describe('the input of a match report that the browser keeps', () => {
+test.describe('the input of a match record that the browser keeps', () => {
   test('comes back with Herstel after the page is opened again, and is gone after a save', async ({ page }) => {
     const address = `/beheer/wedstrijden/${await playedMatchId()}/gegevens`
 
@@ -744,7 +744,7 @@ test.describe('the input of a match report that the browser keeps', () => {
       await page.evaluate(() => Object.keys(localStorage).filter((key) => /^fansite-verslag-\d+$/u.test(key))),
     ).toEqual([])
 
-    // Take the report away again, so the other tests start from a match without a report.
+    // Take the record away again, so the other tests start from a match without a record.
     await page.goto(address)
     await page.locator('summary', { hasText: 'Wedstrijdgegevens weghalen' }).click()
     await page.getByLabel('Reden om de gegevens weg te halen').fill('Het was een test')

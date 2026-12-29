@@ -260,7 +260,7 @@ describe('the shoot-out under a top scorer', () => {
 })
 
 describe('substituteMatchesOf', () => {
-  const reported = (round: string, goals: Parameters<typeof substituteMatchesOf>[0][number]['goals']) => ({
+  const recorded = (round: string, goals: Parameters<typeof substituteMatchesOf>[0][number]['goals']) => ({
     cameOn: { minute: 70, stoppageMinutes: null },
     competition: 'Eredivisie' as const,
     goals,
@@ -279,7 +279,7 @@ describe('substituteMatchesOf', () => {
 
   it('keeps whether the match of a substitute went to extra time (#2644)', () => {
     const [line] = substituteMatchesOf(
-      [reported('Speelronde 1', [told(105)])],
+      [recorded('Speelronde 1', [told(105)])],
       [{ ...result('Speelronde 1', '2026-08-01', 1, 0), extraTime: true }],
       noLinks,
     )
@@ -287,11 +287,11 @@ describe('substituteMatchesOf', () => {
     expect(line?.extraTime).toBe(true)
   })
 
-  it('lists only the matches of the report, the newest first, with when he came on and the score after his goal', () => {
+  it('lists only the matches of the record, the newest first, with when he came on and the score after his goal', () => {
     const lines = substituteMatchesOf(
       [
-        reported('Speelronde 1', [told(12, { ours: false, scored: false }), told(78)]),
-        reported('Speelronde 3', [told(80)]),
+        recorded('Speelronde 1', [told(12, { ours: false, scored: false }), told(78)]),
+        recorded('Speelronde 3', [told(80)]),
       ],
       [
         result('Speelronde 1', '2026-08-01', 1, 1),
@@ -323,7 +323,7 @@ describe('substituteMatchesOf', () => {
     const [line] = substituteMatchesOf(
       [
         {
-          ...reported('Speelronde 1', [told(60), told(null, { ours: false, scored: false })]),
+          ...recorded('Speelronde 1', [told(60), told(null, { ours: false, scored: false })]),
           cameOn: { minute: 45, stoppageMinutes: 2 },
         },
       ],
@@ -337,7 +337,7 @@ describe('substituteMatchesOf', () => {
 
   it('gives the shoot-out of a match that had one, won or lost', () => {
     const lines = substituteMatchesOf(
-      [reported('Finale', [told(60)]), reported('Halve finale', [told(60)])],
+      [recorded('Finale', [told(60)]), recorded('Halve finale', [told(60)])],
       [
         { ...result('Halve finale', '2027-04-01', 1, 1), penaltiesAgainst: 4, penaltiesFor: 2 },
         { ...result('Finale', '2027-05-01', 2, 2), penaltiesAgainst: 4, penaltiesFor: 5 },
@@ -351,9 +351,9 @@ describe('substituteMatchesOf', () => {
     ])
   })
 
-  it('says nothing about coming on when the report has no substitution', () => {
+  it('says nothing about coming on when the record has no substitution', () => {
     const [line] = substituteMatchesOf(
-      [{ ...reported('Speelronde 1', [told(60)]), cameOn: null }],
+      [{ ...recorded('Speelronde 1', [told(60)]), cameOn: null }],
       [result('Speelronde 1', '2026-08-01', 1, 0)],
       noLinks,
     )

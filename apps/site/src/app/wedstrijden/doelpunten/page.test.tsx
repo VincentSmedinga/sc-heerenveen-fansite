@@ -13,7 +13,7 @@ import { withoutIcons } from '#src/without-icons'
 import CurrentGoalsPage, { generateMetadata } from './page'
 
 // The pages of the matches come from the database; a test that needs one gives it.
-vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
+vi.mock('#src/record-data', () => ({ getRecordAddresses: vi.fn() }))
 
 // Only the queries are replaced: the page and its counting are the real ones.
 vi.mock('#src/matches', async (importOriginal) => ({

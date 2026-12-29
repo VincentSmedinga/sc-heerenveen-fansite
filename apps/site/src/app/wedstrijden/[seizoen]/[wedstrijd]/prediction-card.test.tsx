@@ -7,14 +7,14 @@ import { getMatchNeighbours } from '#src/match-neighbours'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import { getClubNews, getClubPage, getSquadPersonIds, getStadiumPlace } from '#src/opponents'
 import { loadPredictionCrowd, PredictionCrowdCard } from '#src/PredictionCrowdCard'
-import { getPreviewMatch, getPublicReport } from '#src/report-data'
+import { getPreviewMatch, getPublicRecord } from '#src/record-data'
 import { matchData } from '#src/test-matches'
-import { reportedMatch } from '#src/test-reports'
+import { recordedMatch } from '#src/test-records'
 import { withoutIcons } from '#src/without-icons'
 
 import MatchPage from './page'
 
-// The card Foarsizzing on the page of a match (issue 1453), on the report and on the preview.
+// The card Foarsizzing on the page of a match (issue 1453), on the record and on the preview.
 // While the form of a match is open, the preview has the card without predictions too (issue
 // 1906).
 
@@ -43,11 +43,11 @@ vi.mock('#src/opponents', async (importOriginal) => ({
   getSquadPersonIds: vi.fn(),
   getStadiumPlace: vi.fn(),
 }))
-vi.mock('#src/report-data', async (importOriginal) => ({
+vi.mock('#src/record-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPreviewMatch: vi.fn(),
-  getPublicReport: vi.fn(),
-  getUnreportedMatch: vi.fn(() => Promise.resolve(undefined)),
+  getPublicRecord: vi.fn(),
+  getUnrecordedMatch: vi.fn(() => Promise.resolve(undefined)),
 }))
 
 // The afternoon of Friday 20 November 2026, the day before the match of the preview.
@@ -68,7 +68,7 @@ const headings = (html: string) => html.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)?.ma
 const preview = (values = {}) => ({
   clubSlug: 'testdorp-fc',
   match: {
-    ...reportedMatch().match,
+    ...recordedMatch().match,
     attendance: null,
     goalsAgainst: null,
     goalsFor: null,
@@ -109,7 +109,7 @@ beforeEach(() => {
   vi.mocked(getClubNews).mockResolvedValue([])
   vi.mocked(getSquadPersonIds).mockResolvedValue([])
   vi.mocked(getStadiumPlace).mockResolvedValue('Testdorp')
-  vi.mocked(getPublicReport).mockResolvedValue(undefined)
+  vi.mocked(getPublicRecord).mockResolvedValue(undefined)
   vi.mocked(getPreviewMatch).mockResolvedValue(preview())
   // The form is open for match 1, the next match, with the kick-off of the preview.
   vi.mocked(predictionMatches).mockResolvedValue({
@@ -232,8 +232,8 @@ describe('the card Foarsizzing on the Voorbeschouwing', () => {
   })
 })
 
-describe('the card Foarsizzing on the page of a match with a report', () => {
-  const played = () => reportedMatch()
+describe('the card Foarsizzing on the page of a match with a record', () => {
+  const played = () => recordedMatch()
   const crowd: MatchCrowd = {
     after: { average: '1,9–0,8', exact: 14, outcome: 38 },
     count: 54,
@@ -241,7 +241,7 @@ describe('the card Foarsizzing on the page of a match with a report', () => {
   }
 
   beforeEach(() => {
-    vi.mocked(getPublicReport).mockImplementation((season, slug) =>
+    vi.mocked(getPublicRecord).mockImplementation((season, slug) =>
       Promise.resolve(season === '2026/27' && slug === '2026-10-24-testdorp-fc' ? played() : undefined),
     )
     vi.mocked(matchCrowd).mockResolvedValue(crowd)
@@ -284,16 +284,16 @@ describe('the card Foarsizzing on the page of a match with a report', () => {
     expect(html).not.toContain('hf-split-bar')
   })
 
-  it('invites to be the first on the report of a match to come, while its form is open', async () => {
-    const reported = played()
+  it('invites to be the first on the record of a match to come, while its form is open', async () => {
+    const recorded = played()
 
-    vi.mocked(getPublicReport).mockImplementation((season, slug) =>
+    vi.mocked(getPublicRecord).mockImplementation((season, slug) =>
       Promise.resolve(
         season === '2026/27' && slug === '2026-10-24-testdorp-fc'
           ? {
-              ...reported,
+              ...recorded,
               match: {
-                ...reported.match,
+                ...recorded.match,
                 goalsAgainst: null,
                 goalsFor: null,
                 id: 1,
@@ -316,9 +316,9 @@ describe('the card Foarsizzing on the page of a match with a report', () => {
 
 describe('the card Foarsizzing on the page of an old match (issue 1457)', () => {
   const old = () => {
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
-    return { ...reported, match: { ...reported.match, dataSource: 'oude-fansite' as const } }
+    return { ...recorded, match: { ...recorded.match, dataSource: 'oude-fansite' as const } }
   }
   // The old match was played 1–3 and few predicted it: its row comes last, marked (issue 1946).
   const crowd: MatchCrowd = {
@@ -334,7 +334,7 @@ describe('the card Foarsizzing on the page of an old match (issue 1457)', () => 
   }
 
   beforeEach(() => {
-    vi.mocked(getPublicReport).mockImplementation((season, slug) =>
+    vi.mocked(getPublicRecord).mockImplementation((season, slug) =>
       Promise.resolve(season === '2026/27' && slug === '2026-10-24-testdorp-fc' ? old() : undefined),
     )
     vi.mocked(oldMatchCrowd).mockResolvedValue(crowd)

@@ -289,7 +289,7 @@ describe('backUp', () => {
     expect(structure).not.toContain('stadium_names')
   })
 
-  it('takes the tables of the match reports along with their rows, as they hold the work of the editors', async () => {
+  it('takes the tables of the match records along with their rows, as they hold the work of the editors', async () => {
     await backUp(env(), now)
 
     const record = process.env['FAKE_RECORD'] ?? ''

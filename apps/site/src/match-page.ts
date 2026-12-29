@@ -12,7 +12,7 @@ import type {
 } from '@fansite/design-system'
 import type { ReactNode } from 'react'
 
-import { type MatchReport, minutesPlayed } from '@fansite/shared/match-report'
+import { type MatchRecord, minutesPlayed } from '@fansite/shared/match-record'
 import { capitaliseName } from '@fansite/shared/player-name'
 
 import type { MatchQuotes } from './MatchQuotesCard'
@@ -20,9 +20,9 @@ import type { MatchQuotes } from './MatchQuotesCard'
 import { byClock, goalsAddUp, isScoreCertain, scoresAfter } from './goal-score'
 import { type PersonName, shortOpponentNames } from './player-name'
 
-// What the page of a match shows, worked out from plain data: the data of the report with the
+// What the page of a match shows, worked out from plain data: the data of the record with the
 // names of the players, and nothing of the database. The page of a match builds it from a
-// stored report (`matchPageDataOf` in report-view.ts), and the preview in the admin (#851)
+// stored record (`matchPageDataOf` in record-view.ts), and the preview in the admin (#851)
 // builds it from the form. `buildMatchPage` makes the properties of the components from it, so
 // the two show the same page.
 
@@ -33,18 +33,18 @@ export const ourClub = 'sc Heerenveen'
 export type BuiltMatchPage = {
   /**
    * The players on the bench who did not come on, for each team, on shirt number. The opponent
-   * is undefined when his side of the report is not complete, like his substitutes.
+   * is undefined when his side of the record is not complete, like his substitutes.
    */
   bench: { opponent: MatchBenchPlayer[] | undefined; ours: MatchBenchPlayer[] }
   events: MatchTimelineEvent[]
-  /** The pitch: our team, and the opponent's when his side of the report is complete. */
+  /** The pitch: our team, and the opponent's when his side of the record is complete. */
   pitch: { opponent: MatchPitchTeam | undefined; ours: MatchPitchTeam }
   /** The goals of the score bar. */
   scoreBar: MatchScoreBarGoal[]
   /**
-   * Whether the bar may be shown: the report is complete, or its goals add up to the result of
-   * the match. A report that is not complete may have fewer goals than the result, and so may a
-   * match without a report: a bar that says 0–0 over a match that ended 2–0 would say something
+   * Whether the bar may be shown: the record is complete, or its goals add up to the result of
+   * the match. A record that is not complete may have fewer goals than the result, and so may a
+   * match without a record: a bar that says 0–0 over a match that ended 2–0 would say something
    * false, so the page leaves it out then.
    */
   scoreBarAgrees: boolean
@@ -69,17 +69,17 @@ export type MatchPageCard = {
 export type MatchPageData = {
   /** The score after 90 minutes of a match with extra time. */
   afterNinety: null | { against: number; for: number }
-  /** Whether we don't know who of ours stayed on the bench (`reportBenchUnknown`). */
+  /** Whether we don't know who of ours stayed on the bench (`recordBenchUnknown`). */
   benchUnknown?: boolean
   cards: readonly MatchPageCard[]
   /**
-   * Whether the report is complete: `klaar` and without an error of the rules. A report that is
+   * Whether the record is complete: `klaar` and without an error of the rules. A record that is
    * not shows a notice that it is still being filled in, and what is missing is left out.
    */
   complete: boolean
   extraTime: boolean
   /**
-   * The facts of the card Gegevens: the stadium, the crowd and the referee, as far as known.
+   * The facts of the card Details: the stadium, the crowd and the referee, as far as known.
    */
   facts: MatchHeaderFact[]
   /**
@@ -107,12 +107,12 @@ export type MatchPageData = {
   /**
    * Where the match stands when it has no result: `live` while it is being played, and
    * `upcoming` before its kick-off. Leave it out for a match that was played. The goals of
-   * `goalsFor` and `goalsAgainst` are then the stand so far, counted from the report.
+   * `goalsFor` and `goalsAgainst` are then the stand so far, counted from the record.
    */
   phase?: 'live' | 'upcoming'
   /**
    * True when the order of the players says nothing about where they stood
-   * (`reportPlacesUnknown`): the teams are then listed and not drawn on the pitch.
+   * (`recordPlacesUnknown`): the teams are then listed and not drawn on the pitch.
    */
   placesUnknown: boolean
   /** The players of both teams, in the order of the form. */
@@ -129,10 +129,10 @@ export type MatchPageData = {
    */
   uitblinkerId?: number | undefined
   /**
-   * Whether the page is of a played match without a report (#2744): nothing says that its
+   * Whether the page is of a played match without a record (#2744): nothing says that its
    * goals are all of them, so the bar needs them to add up to the result.
    */
-  withoutReport?: boolean
+  withoutRecord?: boolean
 }
 
 export type MatchPageGoal = {
@@ -148,7 +148,7 @@ export type MatchPageGoal = {
   penalty: boolean
   /**
    * The player who scored, or null for a goal of which only the name of the scorer is known
-   * (#1934): a goal of an opponent whose line-up the report doesn't have.
+   * (#1934): a goal of an opponent whose line-up the record doesn't have.
    */
   playerId: null | number
   /**
@@ -177,7 +177,7 @@ export type MatchPageKick = {
   round: number
 }
 
-/** A player of the report. The list of players is in the order of the form. */
+/** A player of the record. The list of players is in the order of the form. */
 export type MatchPagePlayer = {
   captain: boolean
   /** Any number that is unique in the data: the other lists point to a player by it. */
@@ -236,7 +236,7 @@ export function pitchNameOf({ lead, name, shortName }: Pick<ShownPlayer, 'lead' 
 
 /**
  * The players with the short names of the opponent (see `shortOpponentNames`): all of his
- * players in the report are one line-up, so the names on the pitch are told apart over all of
+ * players in the record are one line-up, so the names on the pitch are told apart over all of
  * them, the substitutes too.
  */
 function withShortOpponentNames(players: readonly MatchPagePlayer[]): ShownPlayer[] {
@@ -351,9 +351,9 @@ function eventsOf(
 }
 
 /**
- * The scorer of a goal as the page shows him: the player in the report, or the name of a goal
+ * The scorer of a goal as the page shows him: the player in the record, or the name of a goal
  * without a player (#1934), whose team is the one that does not gain from an own goal.
- * Undefined for a goal whose player is not in the report.
+ * Undefined for a goal whose player is not in the record.
  */
 function scorerOf(
   goal: MatchPageGoal,
@@ -424,9 +424,9 @@ const added = (stoppageMinutes: null | number) => (stoppageMinutes === null ? un
  */
 function teamOf(data: MatchPageData, byId: ReadonlyMap<number, ShownPlayer>, ours: boolean) {
   const players = [...byId.values()].filter((player) => player.ours === ours)
-  // The minutes follow the rules of the report form, in `@fansite/shared`. A page shows the
-  // minutes of a report that is not finished too, so only the lists of the page go in.
-  const report: MatchReport = {
+  // The minutes follow the rules of the record form, in `@fansite/shared`. A page shows the
+  // minutes of a record that is not finished too, so only the lists of the page go in.
+  const record: MatchRecord = {
     appearances: data.players.map((player) => ({
       captain: player.captain,
       id: player.id,
@@ -454,7 +454,7 @@ function teamOf(data: MatchPageData, byId: ReadonlyMap<number, ShownPlayer>, our
   }
   const minutesOf = (player: MatchPagePlayer) => ({
     off: data.substitutions.find((substitution) => substitution.outId === player.id)?.minute,
-    played: Math.max(1, minutesPlayed(report, data, player.id)),
+    played: Math.max(1, minutesPlayed(record, data, player.id)),
   })
   // Only ours have the mark: the supporters grade our players.
   const uitblinkerOf = (player: MatchPagePlayer) =>
@@ -487,7 +487,7 @@ function teamOf(data: MatchPageData, byId: ReadonlyMap<number, ShownPlayer>, our
 
     return heaviest === undefined ? undefined : shownCard(heaviest)
   }
-  // The pitch needs the shirt number of a player to be his alone in his team: a report that is
+  // The pitch needs the shirt number of a player to be his alone in his team: a record that is
   // not finished may have a number twice, and then the first is on the pitch. Players without a
   // number are all on the pitch.
   const shirts = new Set<number>()
@@ -543,7 +543,7 @@ function teamOf(data: MatchPageData, byId: ReadonlyMap<number, ShownPlayer>, our
   })
 
   const cameOn = new Set(data.substitutions.map((substitution) => substitution.inId))
-  // Shirt numbers from low to high, a player without one last, equal numbers as in the report.
+  // Shirt numbers from low to high, a player without one last, equal numbers as in the record.
   const bench = players
     .filter((player) => !player.starter && !cameOn.has(player.id))
     .toSorted((a, b) => (a.shirtNumber ?? Infinity) - (b.shirtNumber ?? Infinity))
@@ -565,10 +565,10 @@ export function buildMatchPage(data: MatchPageData): BuiltMatchPage {
     goal.minute === null ? [] : [{ minute: goal.minute, ours: goal.ours, stoppageMinutes: goal.stoppageMinutes }],
   )
 
-  // A report that is complete passed the rules, so its goals make the result: a goal of an
+  // A record that is complete passed the rules, so its goals make the result: a goal of an
   // opponent without a line-up counts too, by the name of its scorer (#1934).
   const scoreBarAgrees =
-    scoreBar.length === known.length && ((data.complete && data.withoutReport !== true) || goalsAddUp(scoreBar, data))
+    scoreBar.length === known.length && ((data.complete && data.withoutRecord !== true) || goalsAddUp(scoreBar, data))
 
   return {
     bench: { opponent: data.opponentComplete ? theirs.bench : undefined, ours: ours.bench },

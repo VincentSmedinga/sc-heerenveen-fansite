@@ -14,7 +14,7 @@ import {
   listPersonBirthDates,
   listPersonSeasons,
   listPersonTraits,
-  listReportSeasons,
+  listRecordSeasons,
   listSeasonAnnouncements,
   listSeasonFormations,
   listSeasonMatches,
@@ -349,7 +349,7 @@ export function getLeagueResults(season: string): Promise<PublicLeagueResult[]> 
 }
 
 /**
- * Our formation in each played match of a season that has a finished report with one, for the
+ * Our formation in each played match of a season that has a finished record with one, for the
  * card Formaties. Kept like the data of the season. The caller asks for a season of
  * `getMatchSeasons` only.
  */
@@ -584,10 +584,10 @@ export const getPersonBirthDates = cacheFor(
 )
 
 /**
- * The seasons whose line-ups we have (a report of theirs counts), the oldest first. A
- * report is saved by hand, so the list is kept for five minutes.
+ * The seasons whose line-ups we have (a record of theirs counts), the oldest first. A
+ * record is saved by hand, so the list is kept for five minutes.
  */
-export const getReportSeasons = cacheFor(currentSeasonPeriod, () => listReportSeasons(getDatabase().db))
+export const getRecordSeasons = cacheFor(currentSeasonPeriod, () => listRecordSeasons(getDatabase().db))
 
 const allMatchSources = cacheFor(pastSeasonPeriod, () => listMatchDataSources(getDatabase().db))
 

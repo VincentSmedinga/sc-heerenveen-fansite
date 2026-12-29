@@ -11,7 +11,7 @@ import { reasonOf } from '#src/errors'
 import { findStoryMatch } from '#src/fans/stories'
 import { storyPath } from '#src/fans/stories-form'
 import { storyMatchDay, storyMatchName } from '#src/fans/story-match'
-import { reportAddress } from '#src/report-data'
+import { recordAddress } from '#src/record-data'
 import { seasonFromSlug } from '#src/seasons'
 import { readStories } from '#src/stories-read'
 
@@ -79,7 +79,7 @@ export default async function MatchStoriesPage({ params }: { params: Promise<Par
       back={
         found === undefined
           ? undefined
-          : { href: reportAddress(found.season, found.match.matchDate, clubSlug), label: 'Terug naar de wedstrijd' }
+          : { href: recordAddress(found.season, found.match.matchDate, clubSlug), label: 'Terug naar de wedstrijd' }
       }
       credit={credit}
       line={found === undefined ? undefined : matchLine(found.match)}

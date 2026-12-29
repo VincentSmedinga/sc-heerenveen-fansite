@@ -21,12 +21,12 @@ import {
   type PageContent,
   withoutCards,
 } from '#src/page-cards'
-import { keyedBySeason, readBirthDates, readSeasonReportHrefs } from '#src/player-goal-data'
+import { keyedBySeason, readBirthDates, readSeasonRecordHrefs } from '#src/player-goal-data'
 import { basedOnSentence, playerGoalsOf } from '#src/player-goals'
 import { MultipleGoalsCard, multipleGoalsCard, PenaltyTakersCard, penaltyTakersCard } from '#src/PlayerGoalsCards'
-import { hasGoalInvolvement, reportsCoverSeason } from '#src/report-figures'
-import { loadReportFigures, loadReportSeasons } from '#src/report-page-data'
-import { noAssistListSentence, RankingCard } from '#src/ReportFiguresCards'
+import { hasGoalInvolvement, recordsCoverSeason } from '#src/record-figures'
+import { loadRecordFigures, loadRecordSeasons } from '#src/record-page-data'
+import { noAssistListSentence, RankingCard } from '#src/RecordFiguresCards'
 import { scorerMatchesOf } from '#src/scorer-matches'
 import { loadSeasonPage, playerGoalsPath, playerPlayingTimePath, type SearchParams } from '#src/season-page'
 import { withEveryGoal } from '#src/season-players'
@@ -62,14 +62,14 @@ export const playerGoalsMetadata = (season: string): Promise<Metadata> =>
  * season counts them all. A season that is over has its cards put the season on the image.
  *
  * Assists, Betrokken bij doelpunten, Invallers die scoorden and the column minutes per goal of
- * Doelpuntenmakers come from the match reports of the season, which the page reads once more.
+ * Doelpuntenmakers come from the match records of the season, which the page reads once more.
  * Assists is there for a season with a list: under the limit of the assists (#2609), or without
  * an assist in the choice, the page has no card and says why at the bottom (#2707). Invallers
- * die scoorden is there for a season with a report that counts;
+ * die scoorden is there for a season with a record that counts;
  * Betrokken bij doelpunten for a season with enough assists (`hasGoalInvolvement`), judged on
- * the whole season; the minutes per goal when the reports cover half of the matches of the
- * choice. A season without a report says so in a line under the key figures, with a link to the
- * latest season with line-ups. When the reports can't be read (the error is logged) the page
+ * the whole season; the minutes per goal when the records cover half of the matches of the
+ * choice. A season without a record says so in a line under the key figures, with a link to the
+ * latest season with line-ups. When the records can't be read (the error is logged) the page
  * has none of these, no such line and the key figures of before: they are an extra.
  *
  * We know the scorers of some matches only, in some seasons: a line under the key figures says
@@ -140,23 +140,23 @@ const readPlayerGoalsPage = cache(
     const imageSeason = season === seasonOf(new Date()) ? undefined : season
     const [birthDates, matchHrefs] = await Promise.all([
       readBirthDates(playerGoalsPath),
-      readSeasonReportHrefs(playerGoalsPath, data.season),
+      readSeasonRecordHrefs(playerGoalsPath, data.season),
     ])
-    // The cards with the assists and the substitutes come from the match reports (#2311). They
-    // are an extra: when the reports can't be read, the page has the cards it had without them.
-    const figures = await loadReportFigures(playerGoalsPath, season, competition)
-    const withReports = figures !== undefined && figures.seasonHasReports
+    // The cards with the assists and the substitutes come from the match records (#2311). They
+    // are an extra: when the records can't be read, the page has the cards it had without them.
+    const figures = await loadRecordFigures(playerGoalsPath, season, competition)
+    const withRecords = figures !== undefined && figures.seasonHasRecords
     // The cards that judge the assists take the whole season, whatever the reader chose.
     const whole =
-      !withReports || competition === 'all' ? figures : await loadReportFigures(playerGoalsPath, season, 'all')
-    const involvement = withReports && whole !== undefined && hasGoalInvolvement(whole)
-    const reportSeasons =
-      figures !== undefined && !figures.seasonHasReports ? await loadReportSeasons(playerGoalsPath) : undefined
+      !withRecords || competition === 'all' ? figures : await loadRecordFigures(playerGoalsPath, season, 'all')
+    const involvement = withRecords && whole !== undefined && hasGoalInvolvement(whole)
+    const recordSeasons =
+      figures !== undefined && !figures.seasonHasRecords ? await loadRecordSeasons(playerGoalsPath) : undefined
     // The most goals in a season is the first place of Doelpuntenmakers: not a record here.
     const seasonMatches = data.matches.map((match) => ({ ...match, season: data.season }))
     const records = playerRecordsOf(seasonMatches, competition, birthDates, 'season')
     const winners = matchWinnersOf(seasonMatches, competition)
-    const reportHrefs = keyedBySeason(data.season, matchHrefs)
+    const recordHrefs = keyedBySeason(data.season, matchHrefs)
     const multipleGoals = multipleGoalsOf(seasonMatches, competition).list
     const coverage = { known: goals.known, played: goals.played }
     const ranking = (figure: Parameters<typeof RankingCard>[0]['figure'], surface: 'default' | 'soft') =>
@@ -167,7 +167,7 @@ const readPlayerGoalsPage = cache(
             competitions,
             figure,
             figures: withEveryGoal(figures, data.matches, competition),
-            rowMatches: { matches: data.matches, reportHrefs: matchHrefs },
+            rowMatches: { matches: data.matches, recordHrefs: matchHrefs },
             season,
             seasonOnImage: imageSeason,
             surface,
@@ -175,14 +175,14 @@ const readPlayerGoalsPage = cache(
           })
     // Without the figures of the whole season nobody can say whether there is a list.
     const assists =
-      withReports && whole !== undefined
+      withRecords && whole !== undefined
         ? {
             without: noAssistListSentence({ competition, figures, seasonOnImage: imageSeason, whole }),
           }
         : undefined
     const hasAssistList = assists !== undefined && assists.without === undefined
     const hasRecords = Object.keys(records).length > 0
-    const withMinutes = withReports && reportsCoverSeason(figures)
+    const withMinutes = withRecords && recordsCoverSeason(figures)
     const left = [
       'de doelpuntenmakers',
       ...(hasAssistList ? ['de assists'] : []),
@@ -193,7 +193,7 @@ const readPlayerGoalsPage = cache(
       ...(hasRecords ? ['de records'] : []),
       ...(multipleGoals.length > 0 ? ['meerdere doelpunten'] : []),
       ...(goals.goals > 0 ? ['de strafschopnemers'] : []),
-      ...(withReports ? ['de invallers die scoorden'] : []),
+      ...(withRecords ? ['de invallers die scoorden'] : []),
     ]
 
     const main = pageCards(
@@ -220,7 +220,7 @@ const readPlayerGoalsPage = cache(
         MatchWinnersCard({
           competition,
           matches: data.matches,
-          reportHrefs,
+          recordHrefs,
           seasonOnImage: imageSeason,
           surface: 'soft',
           winners,
@@ -234,8 +234,8 @@ const readPlayerGoalsPage = cache(
               competition,
               coverage,
               matches: seasonMatches,
+              recordHrefs,
               records,
-              reportHrefs,
               seasonOnImage: imageSeason,
             })
           : null,
@@ -248,7 +248,7 @@ const readPlayerGoalsPage = cache(
           coverage: goals,
           list: multipleGoals,
           matches: data.matches,
-          reportHrefs,
+          recordHrefs,
           season,
           seasonOnImage: imageSeason,
         }),
@@ -267,7 +267,7 @@ const readPlayerGoalsPage = cache(
           seasonOnImage: imageSeason,
         }),
       ),
-      pageCard('invallers-die-scoorden', 'Invallers', withReports ? ranking('substituteGoals', 'soft') : null),
+      pageCard('invallers-die-scoorden', 'Invallers', withRecords ? ranking('substituteGoals', 'soft') : null),
     )
     const page = (
       <ThemePage
@@ -298,8 +298,8 @@ const readPlayerGoalsPage = cache(
         line={
           <>
             {basedOn === undefined ? null : <Text appearance="meta">{basedOn}</Text>}
-            {figures === undefined || figures.seasonHasReports ? null : (
-              <NoReportsLine competition={competition} latest={reportSeasons?.at(-1)} season={season} />
+            {figures === undefined || figures.seasonHasRecords ? null : (
+              <NoRecordsLine competition={competition} latest={recordSeasons?.at(-1)} season={season} />
             )}
           </>
         }
@@ -320,11 +320,11 @@ const listOf = (words: readonly string[]) =>
 const capitalised = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`
 
 /**
- * The line of a season without a match report: we have no line-ups, so the page has no assists
+ * The line of a season without a match record: we have no line-ups, so the page has no assists
  * and no substitutes. It links to Speeltijd of the latest season that has them, with the choice
  * of competition kept, or has no link when there is none or the seasons could not be read.
  */
-function NoReportsLine({
+function NoRecordsLine({
   competition,
   latest,
   season,

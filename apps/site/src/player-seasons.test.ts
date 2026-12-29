@@ -72,15 +72,15 @@ describe('the seasons of a player', () => {
     const flagsOf = (counts: Partial<PlayerSeasonFacts['matchCounts'][number]>) => {
       const [season] = playerSeasonsOf({
         ...none,
-        matchCounts: [{ played: 3, reported: 3, season: '2003/04', ...counts }],
+        matchCounts: [{ played: 3, recorded: 3, season: '2003/04', ...counts }],
         players: [{ season: '2003/04', shirtNumber: 9 }],
       })
 
-      return [season?.reportsPartly ?? false, season?.scorersPartly ?? false]
+      return [season?.recordsPartly ?? false, season?.scorersPartly ?? false]
     }
 
     expect(flagsOf({})).toEqual([false, false])
-    expect(flagsOf({ reported: 2 })).toEqual([true, false])
+    expect(flagsOf({ recorded: 2 })).toEqual([true, false])
     expect(flagsOf({ unknownScorers: 1 })).toEqual([false, true])
     expect(flagsOf({ unknownResults: 1 })).toEqual([true, true])
     expect(flagsOf({ season: '2004/05' })).toEqual([true, true])
@@ -96,7 +96,7 @@ describe('the seasons of a player', () => {
       ],
       assists: [{ season: '2003/04' }],
       goals: [goal('2003/04'), goal('2003/04', 'KNVB Beker')],
-      matchCounts: [{ played: 3, reported: 3, season: '2003/04' }],
+      matchCounts: [{ played: 3, recorded: 3, season: '2003/04' }],
       minutes: [],
       players: [{ season: '2003/04', shirtNumber: 9 }],
       tables: [{ appearances: 99, assists: 99, season: '2003/04' }],
@@ -119,7 +119,7 @@ describe('the seasons of a player', () => {
       ...none,
       appearances: [appearance('2026/27')],
       goals: [goal('2026/27')],
-      matchCounts: [{ played: 12, reported: 1, season: '2026/27' }],
+      matchCounts: [{ played: 12, recorded: 1, season: '2026/27' }],
       minutes: [],
       players: [{ season: '2026/27', shirtNumber: 35 }],
       tables: [{ appearances: 11, assists: 3, season: '2026/27' }],
@@ -135,7 +135,7 @@ describe('the seasons of a player', () => {
     const [season] = playerSeasonsOf({
       ...none,
       appearances: [appearance('2007/08'), appearance('2007/08', { cameOn: true, starter: false })],
-      matchCounts: [{ played: 41, reported: 8, season: '2007/08' }],
+      matchCounts: [{ played: 41, recorded: 8, season: '2007/08' }],
       minutes: [],
       players: [{ season: '2007/08', shirtNumber: null }],
     })
@@ -143,7 +143,7 @@ describe('the seasons of a player', () => {
     expect(season).toMatchObject({
       matchesInSeason: 41,
       played: 2,
-      reportedMatches: 8,
+      recordedMatches: 8,
       source: 'some-lineups',
       started: 1,
     })
@@ -152,7 +152,7 @@ describe('the seasons of a player', () => {
   it('has dashes for a season without anything, and no nought for goals we cannot know', () => {
     const [season] = playerSeasonsOf({
       ...none,
-      matchCounts: [{ played: 30, reported: 0, season: '1990/91' }],
+      matchCounts: [{ played: 30, recorded: 0, season: '1990/91' }],
       minutes: [],
       players: [{ season: '1990/91', shirtNumber: null }],
     })
@@ -175,7 +175,7 @@ describe('the seasons of a player', () => {
         appearance('2003/04', { cameOn: true, goalsAgainst: 0, starter: false }),
         appearance('2003/04', { goalsAgainst: 0, red: true }),
       ],
-      matchCounts: [{ played: 5, reported: 5, season: '2003/04' }],
+      matchCounts: [{ played: 5, recorded: 5, season: '2003/04' }],
       minutes: [],
       players: [{ season: '2003/04', shirtNumber: 1 }],
     })
@@ -192,7 +192,7 @@ describe('the seasons of a player', () => {
         appearance('2003/04', { cameOn: true, match: matchOf('2003/04', 2), starter: false }),
         appearance('2003/04', { match: matchOf('2003/04', 3) }),
       ],
-      matchCounts: [{ played: 3, reported: 3, season: '2003/04' }],
+      matchCounts: [{ played: 3, recorded: 3, season: '2003/04' }],
       minutes: [],
       players: [{ season: '2003/04', shirtNumber: 1 }],
     })
@@ -215,8 +215,8 @@ describe('the seasons of a player', () => {
         appearance('2020/21', { match: matchOf('2020/21', 5) }),
       ],
       matchCounts: [
-        { played: 1, reported: 1, season: '2019/20' },
-        { played: 4, reported: 4, season: '2020/21' },
+        { played: 1, recorded: 1, season: '2019/20' },
+        { played: 4, recorded: 4, season: '2020/21' },
       ],
       players: [
         { season: '2019/20', shirtNumber: 1 },
@@ -247,8 +247,8 @@ describe('the seasons of a player', () => {
       ],
       goals: [goal('2003/04'), goal('2003/04', 'KNVB Beker')],
       matchCounts: [
-        { played: 2, reported: 2, season: '2003/04' },
-        { played: 34, reported: 0, season: '2004/05' },
+        { played: 2, recorded: 2, season: '2003/04' },
+        { played: 34, recorded: 0, season: '2004/05' },
       ],
       minutes: [],
       players: [
@@ -289,8 +289,8 @@ describe('the minutes of a season', () => {
     ...none,
     matchCounts: [
       // Every match of one season counts; the other season misses one.
-      { played: 2, reported: 2, season: '2003/04' },
-      { played: 2, reported: 1, season: '2004/05' },
+      { played: 2, recorded: 2, season: '2003/04' },
+      { played: 2, recorded: 1, season: '2004/05' },
     ],
     minutes: [minutes('2003/04', 90), minutes('2003/04', 25, 'KNVB Beker'), minutes('2004/05', 90)],
     players: [
@@ -322,11 +322,11 @@ describe('the minutes of a season', () => {
 
 describe('how he played his matches (#1880)', () => {
   const players = [{ season: '2003/04', shirtNumber: 9 }]
-  const lineups = (appearances: SeasonAppearance[], reported = appearances.length) =>
+  const lineups = (appearances: SeasonAppearance[], recorded = appearances.length) =>
     playerSeasonsOf({
       ...none,
       appearances,
-      matchCounts: [{ played: reported, reported, season: '2003/04' }],
+      matchCounts: [{ played: recorded, recorded, season: '2003/04' }],
       players,
     })[0]
 
@@ -357,8 +357,8 @@ describe('how he played his matches (#1880)', () => {
       ...none,
       appearances: [appearance('2004/05')],
       matchCounts: [
-        { played: 34, reported: 1, season: '2004/05' },
-        { played: 34, reported: 0, season: '2003/04' },
+        { played: 34, recorded: 1, season: '2004/05' },
+        { played: 34, recorded: 0, season: '2003/04' },
       ],
       players: [
         { season: '2004/05', shirtNumber: 9 },
@@ -378,7 +378,7 @@ describe('the assists of a season under the limit (#2609)', () => {
     playerSeasonsOf({
       ...none,
       appearances: [appearance('2003/04')],
-      matchCounts: [{ played: 1, reported: 1, season: '2003/04' }],
+      matchCounts: [{ played: 1, recorded: 1, season: '2003/04' }],
       players: [{ season: '2003/04', shirtNumber: 1 }],
       teamAssists: [{ assisted, competition: 'Eredivisie', goals: 10, known: assisted, season: '2003/04' }],
     })[0]

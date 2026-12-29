@@ -23,11 +23,11 @@ import { fillResultsFromCrossTables, hasCrossTable } from './fill-results-from-c
 import { groupStagesOf, importGroupStages } from './import-group-standings.ts'
 import {
   englishWikipediaOrigin,
-  formatMatchReport,
+  formatMatchImportReport,
   importPastSeason,
   isPastSeason,
   isSeason,
-  type MatchReport,
+  type MatchImportReport,
   repairKnownClubs,
   wikipediaOrigin,
 } from './import-matches.ts'
@@ -319,10 +319,10 @@ function checkSeason(argument: string | undefined): Checked {
 }
 
 /** The line of the log for a report: a season of the old fansite without a page is no fault. */
-function describeReport(report: MatchReport): string {
+function describeReport(report: MatchImportReport): string {
   return isArchiveGap(report)
     ? `Matches ${report.season}: no matches page for this season, the matches come from the archive of the Fansite`
-    : formatMatchReport(report)
+    : formatMatchImportReport(report)
 }
 
 /**
@@ -330,7 +330,7 @@ function describeReport(report: MatchReport): string {
  * and for 2006/07 the results and goals from the programme of the season (#1623), for a season
  * of the old fansite, after the matches of the season. It costs no request for any
  * other season. Then the line-ups on the page of the season of 2014/15 to 2016/17 become match
- * reports (#2203). Last, a goal of an opponent and a missed penalty with a page but no person
+ * records (#2203). Last, a goal of an opponent and a missed penalty with a page but no person
  * get the person of that page (#918), for any season. A failure is a line in the log and
  * nothing more: the season was stored.
  */
@@ -371,15 +371,15 @@ async function fillResults(
   }
 
   // When the goals have their players (#2203): the line-ups of 2014/15 to 2016/17 become
-  // match reports.
+  // match records.
   try {
     lines.push(...(await importWikipediaLineups(db, fetcher, season, { origin })))
   } catch (error) {
     lines.push(`Line-ups ${season}: not stored. ${describeError(error)}`)
   }
 
-  // The cards of the matches without a report, from the page of the season (#2729). After the
-  // line-ups, so a match that got a report this run keeps none.
+  // The cards of the matches without a record, from the page of the season (#2729). After the
+  // line-ups, so a match that got a record this run keeps none.
   try {
     lines.push(...(await importSeasonCards(db, fetcher, season, { englishOrigin, origin })))
   } catch (error) {
@@ -402,7 +402,7 @@ async function fillResults(
  * Wikipedia has no such page for 1990/91 to 2006/07, and the matches come from the files. Any
  * other fault stays one, also a 404 for a season outside that range.
  */
-function isArchiveGap(report: MatchReport): boolean {
+function isArchiveGap(report: MatchImportReport): boolean {
   return report.kind === 'error' && report.missing === true && hasCrossTable(report.season)
 }
 

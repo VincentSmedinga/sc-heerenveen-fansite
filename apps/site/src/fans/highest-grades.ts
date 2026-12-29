@@ -8,8 +8,8 @@ import { eq, gte } from 'drizzle-orm'
 
 import { cacheFor } from '#src/cache'
 import { getDatabase } from '#src/database'
-import { getReportAddresses } from '#src/report-data'
-import { nameOfPlayer } from '#src/report-view'
+import { getRecordAddresses } from '#src/record-data'
+import { nameOfPlayer } from '#src/record-view'
 
 import { coachCandidate, ratingMinimum } from './match-ratings'
 import { readPlayerNames } from './player-names'
@@ -158,7 +158,7 @@ export async function readHighestGradeRows(db: Database): Promise<HighestGradeRo
   )
   const seasons = [...new Set(grades.map((grade) => grade.season))]
   const addresses = new Map(
-    await Promise.all(seasons.map(async (season) => [season, await getReportAddresses(season)] as const)),
+    await Promise.all(seasons.map(async (season) => [season, await getRecordAddresses(season)] as const)),
   )
 
   return grades.map((grade) => ({

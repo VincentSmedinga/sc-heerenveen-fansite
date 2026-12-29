@@ -20,7 +20,7 @@ import {
 import { formatNumber } from '@fansite/design-system/number'
 import { createContext, type ReactNode, use, useActionState, useEffect } from 'react'
 
-import { pasteFormId, reportFormId } from '#src/beheer/form-ids'
+import { pasteFormId, recordFormId } from '#src/beheer/form-ids'
 import {
   firstPasteState,
   type PasteAsk,
@@ -28,10 +28,10 @@ import {
   pasteMaxLength,
   type PasteRead_,
   type PasteState,
-} from '#src/beheer/report-paste-state'
+} from '#src/beheer/record-paste-state'
 import { SaveButtons } from '#src/beheer/SaveButtons'
 
-import { type ReportChoices, ReportErrorSummary, ReportFields, ReportFormShell, ReportSavePanel } from '../ReportForm'
+import { type RecordChoices, RecordErrorSummary, RecordFields, RecordFormShell, RecordSavePanel } from '../RecordForm'
 
 /** The `id` of the card with what the reading says, which gets the focus after a paste. */
 const outcomeId = 'plakresultaat'
@@ -60,7 +60,7 @@ const formatRules = [
 
 type PasteContext = {
   cancelHref: string
-  /** What the report has now, in words, or `undefined` for a match without a report. */
+  /** What the record has now, in words, or `undefined` for a match without a record. */
   existing: string | undefined
   formAction: (formData: FormData) => void
   pending: boolean
@@ -143,7 +143,7 @@ const PasteContext = createContext<PasteContext | undefined>(undefined)
 
 /**
  * The main column: the field for the text and the format before the text is read, and after it
- * what the reading says above the form of the report.
+ * what the reading says above the form of the record.
  */
 export function PasteBody() {
   const { cancelHref, existing, formAction, pending, state } = usePaste()
@@ -152,9 +152,9 @@ export function PasteBody() {
     return (
       <>
         <PasteOutcome state={state} />
-        <ReportErrorSummary />
-        <ReportFields />
-        <ReportSavePanel cancelHref={cancelHref} />
+        <RecordErrorSummary />
+        <RecordFields />
+        <RecordSavePanel cancelHref={cancelHref} />
       </>
     )
   }
@@ -229,8 +229,8 @@ export function PasteBody() {
 
 /**
  * The state of the screen "Tekst plakken", shared by its body and its toolbar: the answer of
- * the server to the text, and, once the text is read, the form of the report with the values
- * filled in. The page puts the two in the areas of the page, as the screen of the report
+ * the server to the text, and, once the text is read, the form of the record with the values
+ * filled in. The page puts the two in the areas of the page, as the screen of the record
  * does, so they sit in this provider. Nothing is stored until the form is saved. Without
  * JavaScript it is two plain posts: the text, then the form.
  */
@@ -244,7 +244,7 @@ export function PasteProvider({
   action: (previous: PasteState, formData: FormData) => Promise<PasteState>
   cancelHref: string
   children: ReactNode
-  choices: ReportChoices
+  choices: RecordChoices
   existing: string | undefined
 }) {
   const [state, formAction, pending] = useActionState(action, firstPasteState)
@@ -253,7 +253,7 @@ export function PasteProvider({
   if (state.kind === 'read') {
     return (
       <PasteContext value={context}>
-        <ReportFormShell
+        <RecordFormShell
           choices={choices}
           formAction={formAction}
           key={state.version}
@@ -262,7 +262,7 @@ export function PasteProvider({
           title="Controleer de wedstrijdgegevens"
         >
           {children}
-        </ReportFormShell>
+        </RecordFormShell>
       </PasteContext>
     )
   }
@@ -280,7 +280,7 @@ export function PasteToolbar() {
   return (
     <Page.Toolbar>
       {state.kind === 'read' ? (
-        <SaveButtons buttons={[{ label: 'Opslaan', value: 'opslaan' }]} cancelHref={cancelHref} formId={reportFormId} />
+        <SaveButtons buttons={[{ label: 'Opslaan', value: 'opslaan' }]} cancelHref={cancelHref} formId={recordFormId} />
       ) : (
         <SaveButtons buttons={[{ label: 'Tekst lezen', noIcon: true }]} cancelHref={cancelHref} formId={pasteFormId} />
       )}

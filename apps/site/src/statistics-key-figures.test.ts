@@ -8,7 +8,7 @@ import type { HomeAwayTally } from './matches'
 import type { PlayerGoals } from './player-goals'
 import type { PointsCount } from './points'
 
-import { goalkeeperRows } from './report-figures'
+import { goalkeeperRows } from './record-figures'
 import {
   allSeasonsKeyFigures,
   aroundKeyFigures,
@@ -22,7 +22,7 @@ import {
   resultsKeyFigures,
   seasonKeyFigures,
 } from './statistics-key-figures'
-import { reportPlayer, reportPlayers } from './test-report-figures'
+import { recordPlayer, recordPlayers } from './test-record-figures'
 
 const row = (
   club: string,
@@ -363,12 +363,12 @@ describe('playerGoalsKeyFigures', () => {
     expect(playerGoalsKeyFigures(goals({ played: 0 }), 'all', league)).toEqual([])
   })
 
-  describe('with the figures of the match reports (#2311)', () => {
+  describe('with the figures of the match records (#2311)', () => {
     it('has the goals with an assist in place of the penalties, and says from how many matches', () => {
       // The made-up players have 10 assists.
       expect(
         text(
-          playerGoalsKeyFigures(goals(), 'league', league, undefined, { known: 7, played: 35, players: reportPlayers }),
+          playerGoalsKeyFigures(goals(), 'league', league, undefined, { known: 7, played: 35, players: recordPlayers }),
         ),
       ).toEqual([
         '2.123 doelpunten van spelers, in de Eredivisie',
@@ -379,7 +379,7 @@ describe('playerGoalsKeyFigures', () => {
     })
 
     it('says one in the singular', () => {
-      const [player] = reportPlayers
+      const [player] = recordPlayers
 
       expect(
         text(
@@ -392,9 +392,9 @@ describe('playerGoalsKeyFigures', () => {
       ).toBe('1 doelpunt met een assist, in alle competities, uit 1 van 1 wedstrijd met een opstelling')
     })
 
-    it('keeps the penalties without a report, without an assist in the reports, and without reports at all', () => {
+    it('keeps the penalties without a record, without an assist in the records, and without records at all', () => {
       const penalties = '129 strafschoppen benut, in alle competities'
-      const noAssists = reportPlayers.map((player) => ({ ...player, assists: 0 }))
+      const noAssists = recordPlayers.map((player) => ({ ...player, assists: 0 }))
 
       expect(
         text(playerGoalsKeyFigures(goals(), 'all', league, undefined, { known: 0, played: 35, players: [] }))[2],
@@ -409,12 +409,12 @@ describe('playerGoalsKeyFigures', () => {
 
 describe('playerPlayingTimeKeyFigures', () => {
   const keeper = (id: number, cleanSheets: number) =>
-    reportPlayer(id, `Doelman ${id}`, { cleanSheets, matches: 5, minutes: 450, personLine: 'doelman' })
+    recordPlayer(id, `Doelman ${id}`, { cleanSheets, matches: 5, minutes: 450, personLine: 'doelman' })
 
-  it('has the players who played, the clean sheets, the cards and how many matches have a report', () => {
+  it('has the players who played, the clean sheets, the cards and how many matches have a record', () => {
     // The made-up players have 5 yellow and 2 red cards: a yellow-red card is both. A field
     // player's clean sheets are not counted, the goalkeepers' are (the made-up ones have 4).
-    const players = [...reportPlayers, reportPlayer(9, 'Veld Speler', { cleanSheets: 4, personLine: 'verdediger' })]
+    const players = [...recordPlayers, recordPlayer(9, 'Veld Speler', { cleanSheets: 4, personLine: 'verdediger' })]
 
     expect(text(playerPlayingTimeKeyFigures({ known: 7, played: 35, players }, 'all', league))).toEqual([
       '4 spelers gespeeld, in alle competities',
@@ -425,7 +425,7 @@ describe('playerPlayingTimeKeyFigures', () => {
   })
 
   it('counts the clean sheets as the card Doelmannen does, with two goalkeepers in a season', () => {
-    const players = [keeper(1, 4), keeper(2, 3), reportPlayer(3, 'Veld Speler', { cleanSheets: 5 })]
+    const players = [keeper(1, 4), keeper(2, 3), recordPlayer(3, 'Veld Speler', { cleanSheets: 5 })]
     const figures = { known: 8, played: 10, players }
     const sheets = goalkeeperRows(players).reduce((total, row) => total + row.cleanSheets, 0)
 
@@ -445,7 +445,7 @@ describe('playerPlayingTimeKeyFigures', () => {
   })
 
   it('names the choice of competition and says one in the singular', () => {
-    const [player] = reportPlayers
+    const [player] = recordPlayers
 
     expect(
       text(
@@ -467,7 +467,7 @@ describe('playerPlayingTimeKeyFigures', () => {
     ])
   })
 
-  it('keeps only how many matches have a report when none of them has', () => {
+  it('keeps only how many matches have a record when none of them has', () => {
     expect(text(playerPlayingTimeKeyFigures({ known: 0, played: 5, players: [] }, 'cup', league))).toEqual([
       '0 van 5 wedstrijden met een opstelling, in de Beker',
     ])
@@ -527,35 +527,35 @@ describe('playerGoalsKeyFigures of totals we know only part of (#2610)', () => {
     played: 34,
     scorers: 9,
   }
-  const reports = (assists: number, without = 0) => ({
+  const records = (assists: number, without = 0) => ({
     known: 34,
     played: 34,
     players: [
-      reportPlayer(1, 'Pier Proef', { assists, goals: 52 + without, goalsWithoutAssist: without, penalties: 2 }),
+      recordPlayer(1, 'Pier Proef', { assists, goals: 52 + without, goalsWithoutAssist: without, penalties: 2 }),
     ],
   })
-  const figures = (figure: ReturnType<typeof reports>, whole = figure) =>
+  const figures = (figure: ReturnType<typeof records>, whole = figure) =>
     playerGoalsKeyFigures(goals, 'all', ['Eredivisie'], undefined, figure, whole)
 
   it('says out of how many goals the goals of the players are', () => {
-    expect(figures(reports(6))[0]).toMatchObject({ figure: '16 van de 104', label: 'doelpunten van spelers' })
+    expect(figures(records(6))[0]).toMatchObject({ figure: '16 van de 104', label: 'doelpunten van spelers' })
     expect(playerGoalsKeyFigures({ ...goals, goals: 104 }, 'all', [])[0]!.figure).toBe('104')
   })
 
   it('counts the assists out of the goals that can have one, under the limit', () => {
-    expect(figures(reports(6))[2]).toEqual({
+    expect(figures(records(6))[2]).toEqual({
       figure: '6 van de 50',
       label: 'doelpunten met een assist',
       note: 'zonder strafschoppen, in alle competities, uit 34 van 34 wedstrijden met een opstelling',
     })
-    expect(figures(reports(6, 3))[2]!.note).toMatch(/^van de doelpunten die een assist kunnen hebben, /)
+    expect(figures(records(6, 3))[2]!.note).toMatch(/^van de doelpunten die een assist kunnen hebben, /)
   })
 
   it('has only the number at exactly 70% and above, and judges on the whole season', () => {
-    expect(figures(reports(35))[2]!.figure).toBe('35')
-    expect(figures(reports(34))[2]!.figure).toBe('34 van de 50')
+    expect(figures(records(35))[2]!.figure).toBe('35')
+    expect(figures(records(34))[2]!.figure).toBe('34 van de 50')
     // The choice has every assist, the season does not.
-    expect(figures(reports(50), reports(6))[2]!.figure).toBe('50 van de 50')
-    expect(figures(reports(6), reports(35))[2]!.figure).toBe('6')
+    expect(figures(records(50), records(6))[2]!.figure).toBe('50 van de 50')
+    expect(figures(records(6), records(35))[2]!.figure).toBe('6')
   })
 })

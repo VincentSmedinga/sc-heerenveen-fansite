@@ -1,4 +1,4 @@
-import type { Match, MatchReportStatus } from '@fansite/db/schema'
+import type { Match, MatchRecordStatus } from '@fansite/db/schema'
 
 import { lacksResult } from '../matches'
 
@@ -21,7 +21,7 @@ export const matchLacks = [
 export type MatchLack = (typeof matchLacks)[number]
 
 /**
- * What a match lacks that is the work of every day in the current season: a result, a report,
+ * What a match lacks that is the work of every day in the current season: a result, a record,
  * a half-time score and the attendance. The start page counts the matches with one of them.
  */
 export const workLacks: ReadonlySet<MatchLack> = new Set(['gegevens', 'ruststand', 'toeschouwers', 'uitslag'])
@@ -46,10 +46,10 @@ export type LackFacts = Pick<
   differsElsewhere: number
   /** How many changes of Wikipedia the importer holds back. */
   held: number
-  /** The status of the report, or null when the match has none. */
-  reportStatus: MatchReportStatus | null
-  /** A report that was `klaar` and is not right any more ("Klopt niet"). */
-  reportToCheck: boolean
+  /** The status of the record, or null when the match has none. */
+  recordStatus: MatchRecordStatus | null
+  /** A record that was `klaar` and is not right any more ("Klopt niet"). */
+  recordToCheck: boolean
 }
 
 /**
@@ -60,11 +60,11 @@ const cupCompetitions: ReadonlySet<string> = new Set(['Johan Cruijff Schaal', 'K
 
 /**
  * What a match lacks at `now`, in the order of `matchLacks`. In every season: a result (as
- * `lacksResult`), a report that is not right any more, and a change of Wikipedia or a
+ * `lacksResult`), a record that is not right any more, and a change of Wikipedia or a
  * difference that waits, also before the match is played. Only in the current season
- * (`current`), where the editors work every day: a report that is missing or not done for a
+ * (`current`), where the editors work every day: a record that is missing or not done for a
  * match that is over, and the half-time score and the attendance of a match that was played
- * with a score. The older seasons have almost no reports; their gaps stay on Kwaliteit van
+ * with a score. The older seasons have almost no records; their gaps stay on Kwaliteit van
  * wedstrijden.
  */
 export function lacksOf(match: LackFacts, { current, now }: { current: boolean; now: Date }): MatchLack[] {
@@ -72,8 +72,8 @@ export function lacksOf(match: LackFacts, { current, now }: { current: boolean; 
   const scored = match.status === 'played' && match.goalsFor !== null && match.goalsAgainst !== null
   const over = match.status === 'played' || withoutResult
   const lacks: Record<MatchLack, boolean> = {
-    gegevens: current && over && (match.reportStatus === null || match.reportStatus === 'bezig'),
-    'gegevens-nakijken': match.reportToCheck,
+    gegevens: current && over && (match.recordStatus === null || match.recordStatus === 'bezig'),
+    'gegevens-nakijken': match.recordToCheck,
     ruststand: current && scored && (match.halfTimeFor === null || match.halfTimeAgainst === null),
     toeschouwers:
       current && match.status === 'played' && match.attendance === null && !cupCompetitions.has(match.competition),

@@ -10,7 +10,7 @@ import type { FinishFormState } from '../actions'
 const summaryId = 'afgelopen-fouten'
 
 /**
- * The confirmation that ends a match: the score the goals of the report give, in two fields the
+ * The confirmation that ends a match: the score the goals of the record give, in two fields the
  * editor can change, and the button that writes it. The fields come in the order of the match,
  * the home club first, as the title has the clubs. A score that is wrong comes back as an error
  * at its field and in a list that gets the focus. Without JavaScript the server shows the same.
@@ -24,7 +24,7 @@ export function FinishForm({
 }: {
   action: (previous: FinishFormState, formData: FormData) => Promise<FinishFormState>
   cancelHref: string
-  /** The goals of the report for each team. */
+  /** The goals of the record for each team. */
   counted: { against: number; for: number }
   home: boolean
   opponent: string

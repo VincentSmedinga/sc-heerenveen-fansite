@@ -1,9 +1,9 @@
-// The likely order of our eleven starters in a report of the files of TheStatsAPI (#2175). The
+// The likely order of our eleven starters in a record of the files of TheStatsAPI (#2175). The
 // files say who started but not where each one stood, so the step puts the eleven in the order
-// that fits best with where the editors put the same players in the reports they saved. The
+// that fits best with where the editors put the same players in the records they saved. The
 // editor then only corrects what is wrong. It is pure: it reads no database, so the tests can
 // cover every rule.
-import { formationProblem } from '@fansite/shared/match-report'
+import { formationProblem } from '@fansite/shared/match-record'
 
 /** A fixed place for a season, by the name in `players` of a player the editors are sure of. */
 export type FixedPlaces = Readonly<Record<string, Place>>
@@ -13,11 +13,11 @@ export type OrderPlayer = { id: number; name: string; position: Position | undef
 
 /**
  * A place on the pitch: `depth` runs from the goal (0) to the attack (1), `side` from the left
- * (0) to the right (1), as the report is read.
+ * (0) to the right (1), as the record is read.
  */
 export type Place = { depth: number; side: number }
 
-/** The editors' reports of the season, as the places each player stood in. */
+/** The editors' records of the season, as the places each player stood in. */
 export type PlaceMemory = ReadonlyMap<number, readonly Place[]>
 
 /** The line of a player as the files give it: goalkeeper, defender, midfielder or forward. */
@@ -44,12 +44,12 @@ export const statsApiFixedPlaces: FixedPlaces = {
  * Puts our eleven starters on the places of the formation, in one distribution for all of them,
  * so no two get the same place. The best one is the one where the players together stand
  * closest to where the editors put them, and the line of the files counts a little for every
- * player, so it settles a player whose reports differ and places a player no report knows. A
+ * player, so it settles a player whose records differ and places a player no record knows. A
  * player with a fixed place and the keeper count first. Equal scores are settled
  * by the order of the files, so the same input always gives the same order.
  *
  * Returns `order`, the index into `players` of the player for each place of the formation, and
- * `unreported`, the names of the players without a report of the editors. Undefined when the
+ * `unrecorded`, the names of the players without a record of the editors. Undefined when the
  * formation is not one of ten field players or there are not eleven players.
  */
 export function arrangeStarters(
@@ -57,7 +57,7 @@ export function arrangeStarters(
   formation: null | string | undefined,
   memory: PlaceMemory,
   fixed: FixedPlaces = statsApiFixedPlaces,
-): undefined | { order: number[]; unreported: string[] } {
+): undefined | { order: number[]; unrecorded: string[] } {
   const places = placesOfFormation(formation)
 
   if (places === undefined || players.length !== places.length) {
@@ -144,12 +144,12 @@ export function arrangeStarters(
 
   return {
     order,
-    unreported: players.filter((_, index) => known[index]!.length === 0).map((player) => player.name),
+    unrecorded: players.filter((_, index) => known[index]!.length === 0).map((player) => player.name),
   }
 }
 
 /**
- * The places of a formation in the order of a report: the keeper, then each row from the back
+ * The places of a formation in the order of a record: the keeper, then each row from the back
  * to the front, and each row from the left to the right. Undefined when it is no formation of
  * ten field players.
  */
@@ -171,16 +171,16 @@ export function placesOfFormation(formation: null | string | undefined): Place[]
 }
 
 /**
- * Remembers where each player stood: the places of the starters of ours of the reports that an
- * editor saved, each in the order of the report and its formation. A report without a formation
+ * Remembers where each player stood: the places of the starters of ours of the records that an
+ * editor saved, each in the order of the record and its formation. A record without a formation
  * of ten field players, or without eleven starters, says nothing about places and is left out.
  */
 export function rememberPlaces(
-  reports: readonly { formation: null | string; starters: readonly (null | number)[] }[],
+  records: readonly { formation: null | string; starters: readonly (null | number)[] }[],
 ): PlaceMemory {
   const memory = new Map<number, Place[]>()
 
-  for (const { formation, starters } of reports) {
+  for (const { formation, starters } of records) {
     const places = placesOfFormation(formation)
 
     if (places === undefined || starters.length !== places.length) {

@@ -42,7 +42,7 @@ import { describeClubStadiums, readClubStadiums } from './import-club-stadiums.t
 import { importEndedSeason } from './import-ended-season.ts'
 import {
   englishWikipediaOrigin,
-  formatMatchReport,
+  formatMatchImportReport,
   importMatches,
   repairKnownClubs,
   wikipediaOrigin,
@@ -900,7 +900,7 @@ async function importWikipedia(
     const report = await importMatches(db, fetcher, { clock, origin })
 
     if (report.kind !== 'postponed') {
-      lines.push(formatMatchReport(report))
+      lines.push(formatMatchImportReport(report))
     }
 
     await recordWikipediaRun(db, matchesSubject(report.season), report, alerts)

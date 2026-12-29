@@ -110,7 +110,7 @@ export function readLineups(text: string): ReadLineups {
     const cardsStart = lineupCell.search(/\{\{\s*(?:gele|rode)[ _]kaart/iu)
     const lineupText = cardsStart === -1 ? lineupCell : lineupCell.slice(0, cardsStart)
 
-    // A match without a line-up, such as one that is still to be played, has no report.
+    // A match without a line-up, such as one that is still to be played, has no record.
     if (!lineupText.includes(';')) {
       continue
     }

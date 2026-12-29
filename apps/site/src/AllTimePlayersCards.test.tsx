@@ -138,7 +138,7 @@ describe('PlayerRecordsCard', () => {
       fastest: { entries: [entry('Dijk', '/spelers/pier-dijk'), entry('Berg')], value: 1 },
     }
 
-    render(<PlayerRecordsCard competition="all" matches={[]} records={records} reportHrefs={new Map()} />)
+    render(<PlayerRecordsCard competition="all" matches={[]} recordHrefs={new Map()} records={records} />)
 
     expect(screen.getByRole('link', { name: /Dijk/ }).getAttribute('href')).toBe('/spelers/pier-dijk')
     expect(screen.queryByRole('link', { name: /Berg/ })).toBeNull()

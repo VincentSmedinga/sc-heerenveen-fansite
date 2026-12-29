@@ -4,20 +4,20 @@ import { Page } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
-import { reportPath } from '#src/app/beheer/wedstrijden/paths'
+import { recordPath } from '#src/app/beheer/wedstrijden/paths'
 import { adminAreas } from '#src/beheer/areas'
 import { findClubColour } from '#src/beheer/club-colour'
 import { compact } from '#src/beheer/density'
 import { parseItemId } from '#src/beheer/items'
-import { findReportScreen, valuesOfReport } from '#src/beheer/match-reports'
-import { previewMatchOf } from '#src/beheer/report-preview-match'
+import { findRecordScreen, valuesOfRecord } from '#src/beheer/match-records'
+import { previewMatchOf } from '#src/beheer/record-preview-match'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 import { readMatchQuotes } from '#src/match-quotes-read'
 
-import { ReportWindowPreview, ReportWindowShortcuts } from '../ReportWindow'
+import { RecordWindowPreview, RecordWindowShortcuts } from '../RecordWindow'
 
-// Render on each request: the saved report changes with every entry and every import.
+// Render on each request: the saved record changes with every entry and every import.
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
@@ -25,11 +25,11 @@ export const metadata: Metadata = {
   title: 'Voorbeeld van de wedstrijdgegevens',
 }
 
-// The preview of the report of one match in a window of its own (issue 2219), with the same
-// login and roles as the form. The server renders the saved report; with JavaScript the window
+// The preview of the record of one match in a window of its own (issue 2219), with the same
+// login and roles as the form. The server renders the saved record; with JavaScript the window
 // then follows the form of this match that is open in the same browser.
-export default async function ReportPreviewPage({ params }: { params: Promise<{ id: string }> }) {
-  const props = await readReportPreview((await params).id)
+export default async function RecordPreviewPage({ params }: { params: Promise<{ id: string }> }) {
+  const props = await readRecordPreview((await params).id)
 
   if (props === undefined) {
     notFound()
@@ -37,41 +37,41 @@ export default async function ReportPreviewPage({ params }: { params: Promise<{ 
 
   return (
     <Page.Main areas={adminAreas} className={compact}>
-      <ReportWindowPreview {...props} />
+      <RecordWindowPreview {...props} />
     </Page.Main>
   )
 }
 
 /**
- * The bar of the preview (see `ReportWindowShortcuts`), after the same check of the role as
+ * The bar of the preview (see `RecordWindowShortcuts`), after the same check of the role as
  * the page. Without a login, for another role, without the match or without the data there is
  * no bar: the page says which of them it is.
  */
-export async function reportPreviewShortcuts(param: string) {
+export async function recordPreviewShortcuts(param: string) {
   try {
-    const props = await readReportPreview(param)
+    const props = await readRecordPreview(param)
 
-    return props === undefined ? null : <ReportWindowShortcuts {...props} />
+    return props === undefined ? null : <RecordWindowShortcuts {...props} />
   } catch {
     return null
   }
 }
 
 /** What the window shows, or `undefined` for no match. Read once per request. */
-const readReportPreview = cache(async (param: string) => {
+const readRecordPreview = cache(async (param: string) => {
   await requireRole('owner', 'editor')
 
   const id = parseItemId(param)
-  const screen = id === undefined ? undefined : await findReportScreen(getDatabase().db, id)
+  const screen = id === undefined ? undefined : await findRecordScreen(getDatabase().db, id)
 
   if (id === undefined || screen === undefined) {
     return undefined
   }
 
-  const { goals, match, report, squad } = screen
+  const { goals, match, record, squad } = screen
 
   return {
-    formHref: reportPath(match.id),
+    formHref: recordPath(match.id),
     match: previewMatchOf(
       match,
       new Date(),
@@ -79,7 +79,7 @@ const readReportPreview = cache(async (param: string) => {
       await readMatchQuotes(match.id),
     ),
     matchId: match.id,
-    saved: valuesOfReport(report, goals, squad, match),
+    saved: valuesOfRecord(record, goals, squad, match),
     squad,
   }
 })

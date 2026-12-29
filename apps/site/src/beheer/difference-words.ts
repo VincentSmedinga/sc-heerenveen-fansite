@@ -33,7 +33,7 @@ export function differenceWords(
   difference: Pick<MatchChange, 'firstSeenAt' | 'reason' | 'season'> & { part: NonNullable<MatchChange['part']> },
   match: Pick<Match, 'dataSource'>,
   now: Date,
-  hasReport = false,
+  hasRecord = false,
 ): DifferenceWords {
   if (difference.reason === oldSiteGoalsReason) {
     return {
@@ -54,7 +54,7 @@ export function differenceWords(
       heading: `Wikipedia wijkt af: ${partLabels[difference.part]}`,
       keep: 'Houd onze invoer',
       note:
-        hasReport && difference.part === 'goals'
+        hasRecord && difference.part === 'goals'
           ? 'De doelpunten zijn van de wedstrijdgegevens en blijven staan. De import neemt Wikipedia hier nooit over. Heeft Wikipedia gelijk? Pas dan de gegevens aan.'
           : takenOver === undefined
             ? 'Onze invoer blijft staan tot je beslist. Het seizoen is voorbij of bijna voorbij, dus de import neemt Wikipedia niet vanzelf over.'

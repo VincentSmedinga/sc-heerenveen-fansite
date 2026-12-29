@@ -169,7 +169,7 @@ type Writer = Pick<Database, 'delete' | 'insert' | 'select' | 'update'>
  * empty; keeping it leaves the match. Either way the change is decided, with the account and
  * the moment, and `match.take-over` or `match.keep` with the reason goes in the log, in the
  * same transaction. A change that is decided already, or whose match is gone, changes nothing.
- * A removal of a match with fans' input, quotes or a report changes nothing either unless the
+ * A removal of a match with fans' input, quotes or a record changes nothing either unless the
  * decision confirms exactly what there is now (issue 2431), and the log says what went.
  */
 export async function decideChange(

@@ -8,9 +8,9 @@ import { shownAppearanceName, shownClubPlayerName } from './shown-name.ts'
 /**
  * The names a form offers for a player of this club (#1542): first the squad of the club
  * (#1541), in the order of the shirt numbers and then by name, and after it the names of its
- * players in earlier reports, also when they have no person, each name once. A name that only
+ * players in earlier records, also when they have no person, each name once. A name that only
  * differs in capitals or spaces from one that is already in the list is left out. Without a
- * squad that was read, the list is the names from earlier reports.
+ * squad that was read, the list is the names from earlier records.
  */
 export async function readOpponentNames(db: Pick<Database, 'select'>, clubId: number): Promise<string[]> {
   const squad = await db

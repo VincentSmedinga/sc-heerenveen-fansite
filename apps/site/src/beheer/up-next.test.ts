@@ -30,8 +30,8 @@ function row(now: Date, overrides: Partial<LackFacts & UpNextRow> = {}): UpNextR
     kickoffAt: new Date('2026-11-29T13:30:00Z'),
     matchDate: '2026-11-29',
     opponent: 'SC Cambuur',
-    reportStatus: 'klaar' as const,
-    reportToCheck: false,
+    recordStatus: 'klaar' as const,
+    recordToCheck: false,
     round: 'Speelronde 14',
     status: 'played' as const,
     ...overrides,
@@ -59,15 +59,15 @@ const fixture = (now: Date, kickoff: string, overrides: Partial<LackFacts & UpNe
     kickoffAt: new Date(kickoff),
     matchDate: kickoff.slice(0, 10),
     opponent: 'Go Ahead Eagles',
-    reportStatus: null,
+    recordStatus: null,
     status: 'scheduled',
     ...overrides,
   })
 
 describe('upNextOf', () => {
-  it('keeps up a match that is being played, with the score from the report', () => {
+  it('keeps up a match that is being played, with the score from the record', () => {
     const played = row(sunday)
-    const live = fixture(sunday, '2026-12-06T13:30:00Z', { home: false, opponent: 'PEC Zwolle', reportStatus: 'bezig' })
+    const live = fixture(sunday, '2026-12-06T13:30:00Z', { home: false, opponent: 'PEC Zwolle', recordStatus: 'bezig' })
     const next = fixture(sunday, '2026-12-12T17:45:00Z')
     const upNext = upNextOf([played, live, next], sunday, { opponent: 1, ours: 0 })
 
@@ -98,9 +98,9 @@ describe('upNextOf', () => {
     })
   })
 
-  it('asks for the result of a match that is over without one, with the report it lacks too', () => {
+  it('asks for the result of a match that is over without one, with the record it lacks too', () => {
     const now = new Date('2026-12-06T17:00:00Z')
-    const over = fixture(now, '2026-12-06T13:30:00Z', { reportStatus: 'bezig' })
+    const over = fixture(now, '2026-12-06T13:30:00Z', { recordStatus: 'bezig' })
     const next = fixture(now, '2026-12-12T17:45:00Z')
 
     expect(upNextOf([over, next], now)).toMatchObject({
@@ -112,8 +112,8 @@ describe('upNextOf', () => {
     })
   })
 
-  it('asks for a report that is missing, with everything else the match lacks', () => {
-    const played = row(sunday, { attendance: null, halfTimeFor: null, reportStatus: null })
+  it('asks for a record that is missing, with everything else the match lacks', () => {
+    const played = row(sunday, { attendance: null, halfTimeFor: null, recordStatus: null })
 
     expect(upNextOf([played], sunday)).toMatchObject({
       action: { href: `/beheer/wedstrijden/${played.id}/gegevens`, label: 'Gegevens invullen' },
@@ -123,8 +123,8 @@ describe('upNextOf', () => {
     })
   })
 
-  it('asks to finish a report that is not done', () => {
-    const played = row(sunday, { home: false, reportStatus: 'bezig' })
+  it('asks to finish a record that is not done', () => {
+    const played = row(sunday, { home: false, recordStatus: 'bezig' })
 
     expect(upNextOf([played], sunday)).toMatchObject({
       action: { href: `/beheer/wedstrijden/${played.id}/gegevens`, label: 'Gegevens afmaken' },
@@ -133,8 +133,8 @@ describe('upNextOf', () => {
     })
   })
 
-  it('asks to check a report that is not right any more', () => {
-    const played = row(sunday, { reportToCheck: true })
+  it('asks to check a record that is not right any more', () => {
+    const played = row(sunday, { recordToCheck: true })
 
     expect(upNextOf([played], sunday)).toMatchObject({
       action: { href: `/beheer/wedstrijden/${played.id}/gegevens`, label: 'Gegevens nakijken' },
@@ -143,7 +143,7 @@ describe('upNextOf', () => {
     })
   })
 
-  it('asks for the half-time score in the report when only that and the attendance lack', () => {
+  it('asks for the half-time score in the record when only that and the attendance lack', () => {
     const played = row(sunday, { attendance: null, halfTimeAgainst: null })
 
     expect(upNextOf([played], sunday)).toMatchObject({
@@ -213,8 +213,8 @@ describe('upNextOf', () => {
 
     // After both: the last that is over.
     const night = new Date('2026-12-16T23:30:00Z')
-    const cupOver = row(night, { ...cup, attendance: 4000, reportStatus: 'klaar', status: 'played' })
-    const leagueOver = row(night, { ...league, goalsAgainst: 0, goalsFor: 1, reportStatus: null, status: 'played' })
+    const cupOver = row(night, { ...cup, attendance: 4000, recordStatus: 'klaar', status: 'played' })
+    const leagueOver = row(night, { ...league, goalsAgainst: 0, goalsFor: 1, recordStatus: null, status: 'played' })
 
     expect(upNextOf([cupOver, leagueOver], night)).toMatchObject({
       action: { label: 'Gegevens invullen' },

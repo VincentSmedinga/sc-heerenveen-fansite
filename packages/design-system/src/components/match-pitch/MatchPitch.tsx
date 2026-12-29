@@ -71,7 +71,7 @@ export type MatchPitchTeam = {
    */
   colour?: string | undefined
   /**
-   * The formation, such as `4-3-3`. Leave it out when the report has none: the team is then not
+   * The formation, such as `4-3-3`. Leave it out when the record has none: the team is then not
    * on the pitch, and a list under the pitch names its players.
    */
   formation?: null | string | undefined

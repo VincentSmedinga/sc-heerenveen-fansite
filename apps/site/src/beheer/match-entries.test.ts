@@ -13,7 +13,7 @@ import {
   matchEdits,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   type NewMatch,
   persons,
   players,
@@ -1079,7 +1079,7 @@ describe('undoEntry', () => {
 
 describe('readStartWork', () => {
   it('names the step of the card and counts the other matches of the current season that lack work', async () => {
-    // Played and complete: a half-time score, the attendance and a report that is done.
+    // Played and complete: a half-time score, the attendance and a record that is done.
     const complete = await addMatch({
       attendance: 26_100,
       goalsAgainst: 0,
@@ -1093,8 +1093,8 @@ describe('readStartWork', () => {
       status: 'played',
     })
 
-    await database.db.insert(matchReports).values({ matchId: complete, status: 'klaar' })
-    // Played, without a half-time score, the attendance or a report: one match, counted once.
+    await database.db.insert(matchRecords).values({ matchId: complete, status: 'klaar' })
+    // Played, without a half-time score, the attendance or a record: one match, counted once.
     await addMatch({
       goalsAgainst: 1,
       goalsFor: 1,
@@ -1106,7 +1106,7 @@ describe('readStartWork', () => {
     // Without a result two hours after the kick-off.
     await addMatch({ kickoffAt: new Date('2026-10-31T17:45:00Z'), round: 'Speelronde 11' })
     await addMatch({ kickoffAt: new Date('2026-11-01T09:00:00Z'), matchDate: '2026-11-01', round: 'Speelronde 12' })
-    // Being played at noon, with a report and the goals so far; in the future; another season.
+    // Being played at noon, with a record and the goals so far; in the future; another season.
     const live = await addMatch({
       home: false,
       kickoffAt: new Date('2026-11-01T11:00:00Z'),
@@ -1115,7 +1115,7 @@ describe('readStartWork', () => {
       round: 'Speelronde 13',
     })
 
-    await database.db.insert(matchReports).values({ matchId: live, status: 'bezig' })
+    await database.db.insert(matchRecords).values({ matchId: live, status: 'bezig' })
     await database.db.insert(matchGoals).values([
       { matchId: live, minute: 12, ours: false, sourceName: 'Thy' },
       { matchId: live, minute: 30, ours: true, sourceName: 'Van Persie' },

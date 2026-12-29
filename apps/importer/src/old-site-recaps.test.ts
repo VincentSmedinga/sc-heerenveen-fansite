@@ -1,6 +1,6 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { auditLog, matches, matchRecaps, matchReports } from '@fansite/db/schema'
+import { auditLog, matches, matchRecaps, matchRecords } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { asc, eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -179,16 +179,16 @@ describe('the step recaps', () => {
     expect(await stored()).toMatchObject([{ summary: first.summary }])
   })
 
-  it('leaves the match report with the line-up as it is', async () => {
+  it('leaves the match record with the line-up as it is', async () => {
     const match = await matchOn('2001-09-01')
 
-    await database.db.insert(matchReports).values({ matchId: match.id, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId: match.id, status: 'klaar' })
 
-    const before = await database.db.select().from(matchReports)
+    const before = await database.db.select().from(matchRecords)
 
     await run([first])
     await run([])
 
-    expect(await database.db.select().from(matchReports)).toEqual(before)
+    expect(await database.db.select().from(matchRecords)).toEqual(before)
   })
 })

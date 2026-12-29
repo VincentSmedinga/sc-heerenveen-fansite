@@ -1,4 +1,4 @@
-import type { PlayerReportStats } from '@fansite/db/match-reports'
+import type { PlayerRecordStats } from '@fansite/db/match-records'
 
 import {
   assistCountsOf,
@@ -11,10 +11,10 @@ import {
   minutesPerGoalOf,
   nameOf,
   playingTimeShare,
-  type ReportFigures,
-  reportsCoverSeason,
+  type RecordFigures,
+  recordsCoverSeason,
   sortNameOf,
-} from './report-figures'
+} from './record-figures'
 
 // The fifteen figures of each player of a season for the table of all the players (#2308). The
 // figures are those the cards of Speeltijd and Doelpunten count; this file only gathers them
@@ -82,17 +82,17 @@ const unknown: SeasonFigure = { status: 'unknown' }
  * season:
  * the column Totaal follows it, because the card Betrokken bij doelpunten does (#2289), so
  * it is there only when `hasGoalInvolvement(season)`. Minuten per doelpunt follows the choice
- * as the column of Doelpuntenmakers does (`reportsCoverSeason`), from 3 goals on
+ * as the column of Doelpuntenmakers does (`recordsCoverSeason`), from 3 goals on
  * (`minutesPerGoalOf`). Rows are the most minutes
  * first, then by name, as the table has them now. With `everyGoal` in `choice` (#2834) the
  * goals are those of every match, and Totaal is the goals and the assists of the row.
  */
 export function seasonFigureTable(
-  choice: ReportFigures,
-  season: Pick<ReportFigures, 'known' | 'played' | 'players'>,
+  choice: RecordFigures,
+  season: Pick<RecordFigures, 'known' | 'played' | 'players'>,
 ): SeasonFigureTable {
   const involvement = hasGoalInvolvement(season)
-  const covered = reportsCoverSeason(choice)
+  const covered = recordsCoverSeason(choice)
   // A nought of assists is unknown when the season misses some (#2609), whatever the choice.
   const assistsKnown = assistsKnownEnough(assistCountsOf(season))
   const columns = Object.fromEntries(seasonFigureColumns.map((column) => [column, { available: true }])) as Record<
@@ -143,7 +143,7 @@ export function seasonFigureTable(
       // alone.
       const lineless =
         stats.matches === 0 &&
-        (choice.everyGoal !== undefined || choice.unreported?.carded.has(stats.playerId) === true)
+        (choice.everyGoal !== undefined || choice.unrecorded?.carded.has(stats.playerId) === true)
 
       return {
         figures: lineless ? onlyKnown(figures, choice.everyGoal !== undefined) : figures,
@@ -176,7 +176,7 @@ const onlyKnown = (figures: SeasonFigureRow['figures'], goals: boolean) =>
   ) as SeasonFigureRow['figures']
 
 /** The minutes per goal of a player, as the card has them. */
-function minutesPerGoal(stats: PlayerReportStats): SeasonFigure {
+function minutesPerGoal(stats: PlayerRecordStats): SeasonFigure {
   const minutes = minutesPerGoalOf(stats)
 
   return minutes === undefined ? unknown : value(minutes)

@@ -25,9 +25,9 @@ import {
   matchGoals,
   matchPenaltyMisses,
   matchPlayerRatings,
-  matchReportedAssists,
-  matchReports,
-  matchUnreportedCards,
+  matchRecords,
+  matchSourceAssists,
+  matchUnrecordedCards,
   oldSeasonRatings,
   personNationalities,
   personPages,
@@ -396,12 +396,12 @@ describe('mergePersons', () => {
       { matchId: one, minute: 10, ours: true, personId: other, playerId: double, sourceName: 'Schippers' },
       { matchId: two, minute: 20, ours: true, personId: kept, playerId: stays, sourceName: 'Schippers' },
     ])
-    await database.db.insert(matchReports).values([
+    await database.db.insert(matchRecords).values([
       { matchId: one, status: 'klaar' },
       { matchId: two, status: 'klaar' },
     ])
     // The first match has the other row only, so the line-up moves. The second has both: one
-    // row for each player and match, so the other stays in the report without a player.
+    // row for each player and match, so the other stays in the record without a player.
     await database.db.insert(matchAppearances).values([
       { matchId: one, ours: true, place: 1, playerId: double, sourceName: 'Jan-Harm Schippers', starter: true },
       { matchId: two, ours: true, place: 1, playerId: double, sourceName: 'Jan-Harm Schippers', starter: false },
@@ -847,7 +847,7 @@ describe('mergeChosenPersons', () => {
     const later = await addPlayer({ personId: renamed, season: '2004/05', sourceName: 'Nieuwe Naam' })
     const matchId = await addMatch('2003-10-24')
 
-    await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId, status: 'klaar' })
     await database.db
       .insert(matchAppearances)
       .values({ matchId, ours: true, place: 1, playerId: first, sourceName: 'Oude Naam', starter: true })
@@ -1028,11 +1028,11 @@ describe('what hangs at a player and a person who go (#2430)', () => {
     ])
   })
 
-  it('takes the reported assists along, and keeps those of the row that stays (#2840)', async () => {
+  it('takes the source assists along, and keeps those of the row that stays (#2840)', async () => {
     const { goes, gone, kept, stays } = await doubled()
     const [first, second] = [await addMatch('2004-10-01'), await addMatch('2004-10-08')]
 
-    await database.db.insert(matchReportedAssists).values([
+    await database.db.insert(matchSourceAssists).values([
       { assists: 2, matchId: first, playerId: goes },
       { assists: 1, matchId: second, playerId: stays },
       { assists: 3, matchId: second, playerId: goes },
@@ -1040,7 +1040,7 @@ describe('what hangs at a player and a person who go (#2430)', () => {
 
     await merge(kept, gone)
 
-    const rows = await database.db.select().from(matchReportedAssists).orderBy(asc(matchReportedAssists.matchId))
+    const rows = await database.db.select().from(matchSourceAssists).orderBy(asc(matchSourceAssists.matchId))
 
     expect(rows.map((row) => [row.matchId, row.playerId, row.assists])).toEqual([
       [first, stays, 2],
@@ -1103,12 +1103,12 @@ describe('what hangs at a player and a person who go (#2430)', () => {
       .insert(clubSquadPlayers)
       .values({ clubId: club!.id, personId: gone, readAt: new Date(), sourceName: 'Johan Testman' })
     await database.db
-      .insert(matchUnreportedCards)
+      .insert(matchUnrecordedCards)
       .values({ createdAt: new Date(), kind: 'geel', matchId, name: 'Testman', ours: true, personId: gone })
 
     await merge(kept, gone)
 
-    expect(await database.db.select().from(matchUnreportedCards)).toMatchObject([{ personId: kept }])
+    expect(await database.db.select().from(matchUnrecordedCards)).toMatchObject([{ personId: kept }])
 
     expect(await database.db.select().from(matchPenaltyMisses)).toMatchObject([{ personId: kept }])
     expect(await database.db.select().from(clubSquadPlayers)).toMatchObject([{ personId: kept }])

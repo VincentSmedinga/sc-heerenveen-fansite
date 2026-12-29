@@ -12,7 +12,7 @@ import { findChosenScorerGoals } from '@fansite/db/opponent-choices'
 // with the same name. A second run changes nothing: the gaps are filled by then.
 import { readSpelledPersons } from '@fansite/db/person-spellings'
 import { createPersonBook } from '@fansite/db/persons'
-import { matchEdits, matches, matchGoals, matchReports, players } from '@fansite/db/schema'
+import { matchEdits, matches, matchGoals, matchRecords, players } from '@fansite/db/schema'
 import { readNamedPlayers } from '@fansite/db/shown-name'
 import { isNeutralMatch } from '@fansite/db/stadiums'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
@@ -321,7 +321,7 @@ function isoDate(season: string, row: Pick<ProgrammeRow, 'day' | 'month'>): stri
 
 /**
  * Whether the old fansite recorded nothing of a match but the result: no referee, audience,
- * half-time, note or report. Only such a match gets goals from the page, because the step of
+ * half-time, note or record. Only such a match gets goals from the page, because the step of
  * the goals of the old fansite takes the goals away again from a match whose files have none,
  * unless the files have nothing at all of it (see `importOldSiteGoals`).
  */
@@ -336,10 +336,10 @@ async function recordedNothing(db: Database, match: Match): Promise<boolean> {
     return false
   }
 
-  const reports = await db
+  const records = await db
     .select()
-    .from(matchReports)
-    .where(inArray(matchReports.matchId, [match.id]))
+    .from(matchRecords)
+    .where(inArray(matchRecords.matchId, [match.id]))
 
-  return reports.length === 0
+  return records.length === 0
 }

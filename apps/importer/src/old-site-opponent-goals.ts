@@ -10,7 +10,7 @@ import { impossibleAge } from '@fansite/db/impossible-ages'
 import { findChosenScorerGoals } from '@fansite/db/opponent-choices'
 import { readSpelledPersons, readSpellings } from '@fansite/db/person-spellings'
 import { isEditorsSurname, opponentGoalNamesakes, personsWhoDiffer } from '@fansite/db/persons'
-import { matchEdits, matches, matchGoals, matchReports, persons, players } from '@fansite/db/schema'
+import { matchEdits, matches, matchGoals, matchRecords, persons, players } from '@fansite/db/schema'
 import { nameKey } from '@fansite/shared/player-name'
 import { and, asc, eq, inArray, isNotNull, isNull } from 'drizzle-orm'
 
@@ -84,7 +84,7 @@ export function decideName(
  * name). A second person with the name takes no link away: the goal keeps its person, and no
  * new goal of that name gets one (#2395). It makes no new link to a person whose age cannot
  * be on the day of the match, and takes no link away for that (#2396). A goal of a match the
- * editors filled in or reported is skipped. A second run changes nothing.
+ * editors filled in or recorded is skipped. A second run changes nothing.
  */
 export async function importOldSiteOpponentGoals(
   db: OldSiteDatabase,
@@ -271,7 +271,7 @@ export function personIdsByName(rows: readonly { id: number; name: null | string
 
 /**
  * The goals of the opponents in the matches of the old fansite, minus the matches whose goals
- * the editors filled in or whose report they saved: those stay as they are. An own goal is the
+ * the editors filled in or whose record they saved: those stay as they are. An own goal is the
  * goal of the player of ours who scored it, so it is not here. A goal with a `wikipedia_page`
  * is not here either: the season programme linked it through Wikipedia, so its name may differ.
  */
@@ -281,7 +281,7 @@ export async function readOpponentGoals(db: Reader): Promise<OpponentGoal[]> {
   for (const row of await db.select().from(matchEdits).where(eq(matchEdits.goalsEdited, true))) {
     edited.add(row.matchId)
   }
-  for (const row of await db.select().from(matchReports).where(isNotNull(matchReports.savedBy))) {
+  for (const row of await db.select().from(matchRecords).where(isNotNull(matchRecords.savedBy))) {
     edited.add(row.matchId)
   }
 

@@ -1,4 +1,4 @@
-import type { LineUpMatch, SeasonLineUps } from '@fansite/db/match-reports'
+import type { LineUpMatch, SeasonLineUps } from '@fansite/db/match-records'
 
 // Made-up line-ups for the tests of the card "Basisspelers per positie": `count` matches in
 // 4-2-3-1 with the same eleven, and in the last two of them another left winger.

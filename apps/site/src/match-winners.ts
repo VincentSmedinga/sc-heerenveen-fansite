@@ -17,9 +17,9 @@ import { cutTopPlaces } from './top-places'
  * draw and not a win. Only a win by exactly one goal can have a match winner: the player who
  * scored the last goal of the match while the score was level. So our goal has to be the last
  * of all goals, put in the order of the minute (then the added time, then the order of the
- * report). A goal in extra time counts.
+ * record). A goal in extra time counts.
  *
- * Such a win counts only when we can follow it: the goals of both clubs in the report add up to
+ * Such a win counts only when we can follow it: the goals of both clubs in the record add up to
  * the result, and in a result other than 1–0 every goal has a minute. When the decisive goal
  * was an own goal of the opponent, there is no player of ours.
  */
@@ -73,13 +73,13 @@ export type WinMatch = Pick<
  * years with the club (`seasonsOfPerson`, as the list of all scorers has them). The card of a
  * season gives its shared first five and no years. A win has the day with its year and
  * without the weekday, the competition, the match, with a link when it has a page
- * (`reportHrefs`, by season, competition and round), and the goal that decided it: its minute,
+ * (`recordHrefs`, by season, competition and round), and the goal that decided it: its minute,
  * when we know it. A player who came on also has the minute of that (`cameOn`).
  */
 export function matchWinnerRowsOf(
   { all, winsOf }: Pick<ReturnType<typeof matchWinnersOf>, 'all' | 'winsOf'>,
   seasonsOfPerson: ReadonlyMap<number, readonly string[]>,
-  reportHrefs: ReadonlyMap<string, string>,
+  recordHrefs: ReadonlyMap<string, string>,
 ): TopScorersTableRow[] {
   const matchOf = ({ cameOn, match, minute, penalty, stoppage }: DecidedWin) => {
     const { competition, date, extraTime, goalsAgainst, goalsFor, home, neutral, opponent, round, season, stadium } =
@@ -109,7 +109,7 @@ export function matchWinnerRowsOf(
       goalsAgainst,
       goalsFor,
       home,
-      href: reportHrefs.get(id),
+      href: recordHrefs.get(id),
       id,
       neutral,
       opponent,
@@ -237,6 +237,6 @@ function goalsInOrder(match: WinMatch): ScorerGoal[] | undefined {
   const followable = isScoreCertain(match.goals, match) || (match.goals.length === 1 && goalsAddUp(match.goals, match))
 
   // The sort is stable, so goals at the same minute and added time stay in the order of the
-  // report.
+  // record.
   return followable ? match.goals.toSorted(byClock) : undefined
 }

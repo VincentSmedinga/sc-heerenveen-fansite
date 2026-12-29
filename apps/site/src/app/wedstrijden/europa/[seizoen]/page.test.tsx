@@ -2,12 +2,12 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AllMatch } from '#src/matches'
-import type { ReportFigures } from '#src/report-figures'
+import type { RecordFigures } from '#src/record-figures'
 
 import { getAllMatches, getEditedMatches, getMatchData, getMatchSeasons } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
-import { getLiveReports, getPreviewAddresses, getReportAddresses } from '#src/report-data'
-import { getSeasonReportFigures } from '#src/season-report-figures'
+import { getLiveRecords, getPreviewAddresses, getRecordAddresses } from '#src/record-data'
+import { getSeasonRecordFigures } from '#src/season-record-figures'
 import { matchData } from '#src/test-matches'
 import { earlierResults } from '#src/test-results'
 import { withoutIcons } from '#src/without-icons'
@@ -26,12 +26,12 @@ vi.mock('#src/opponents', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getSourcePages: vi.fn(),
 }))
-vi.mock('#src/report-data', () => ({
-  getLiveReports: vi.fn(),
+vi.mock('#src/record-data', () => ({
+  getLiveRecords: vi.fn(),
   getPreviewAddresses: vi.fn(),
-  getReportAddresses: vi.fn(),
+  getRecordAddresses: vi.fn(),
 }))
-vi.mock('#src/season-report-figures', () => ({ getSeasonReportFigures: vi.fn() }))
+vi.mock('#src/season-record-figures', () => ({ getSeasonRecordFigures: vi.fn() }))
 vi.mock('next/navigation', () => ({
   notFound: () => {
     throw new Error('not found')
@@ -117,7 +117,7 @@ const player = {
   substitutions: 0,
   wholeMatches: 1,
   yellowCards: 0,
-} as unknown as ReportFigures['players'][number]
+} as unknown as RecordFigures['players'][number]
 
 const render = async (season: string) =>
   withoutIcons(renderToStaticMarkup(await SeasonEuropeRoute({ params: Promise.resolve({ seizoen: season }) })))
@@ -138,16 +138,16 @@ beforeEach(() => {
     season: season!,
   }))
   vi.mocked(getSourcePages).mockResolvedValue([])
-  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
-  vi.mocked(getLiveReports).mockResolvedValue(new Set())
+  vi.mocked(getRecordAddresses).mockResolvedValue(new Map())
+  vi.mocked(getLiveRecords).mockResolvedValue(new Set())
   vi.mocked(getPreviewAddresses).mockResolvedValue(new Map())
-  vi.mocked(getSeasonReportFigures).mockResolvedValue({
+  vi.mocked(getSeasonRecordFigures).mockResolvedValue({
     goalsFor: 0,
     known: 0,
     maxMinutes: 0,
     played: 1,
     players: [],
-    seasonHasReports: false,
+    seasonHasRecords: false,
   })
 })
 
@@ -180,18 +180,18 @@ describe('the page of a European season', () => {
   })
 
   it('counts the players over the European matches, with a link to all figures', async () => {
-    vi.mocked(getSeasonReportFigures).mockResolvedValue({
+    vi.mocked(getSeasonRecordFigures).mockResolvedValue({
       goalsFor: 1,
       known: 1,
       maxMinutes: 90,
       played: 1,
       players: [player],
-      seasonHasReports: true,
+      seasonHasRecords: true,
     })
 
     const html = await render('2001-02')
 
-    expect(getSeasonReportFigures).toHaveBeenCalledWith('2001/02', 'europe')
+    expect(getSeasonRecordFigures).toHaveBeenCalledWith('2001/02', 'europe')
     expect(textOf(html)).toContain('Alleen Europa')
     expect(html).toContain('href="/spelers/speeltijd/2001-02/alle-spelers?competitie=europa"')
   })

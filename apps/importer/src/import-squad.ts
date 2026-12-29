@@ -133,7 +133,7 @@ export function formatSquadReport(report: SquadReport): string {
  * all at once in one transaction. Otherwise nothing changes: the last good squad stays, and
  * the report says why. A number we cannot read or link to a player is a warning and a skipped
  * row: they never stop the import. A player whose goals in the table differ from the goals in
- * the matches or the match reports is kept for the editors (`player_stat_differences`).
+ * the matches or the match records is kept for the editors (`player_stat_differences`).
  *
  * It reads the current season only, unless `endedSeason` names the season that has just ended:
  * the hourly import reads that one in July and August, from the same page and with the same
@@ -398,13 +398,13 @@ async function readAndStore(
 
   warnings.push(...guessedNameWarnings(personNames.guessed))
 
-  // The goals of the table against the matches and the match reports: a difference is kept for
+  // The goals of the table against the matches and the match records: a difference is kept for
   // the editors, once, until they decide or it is gone (#974). A failure to keep it is a
   // warning that undoes nothing.
   try {
     await db.transaction((transaction) => comparePlayerGoals(transaction, season, now))
   } catch (error) {
-    warnings.push(`the goals of the table are not compared with the matches and the reports: ${describeError(error)}`)
+    warnings.push(`the goals of the table are not compared with the matches and the records: ${describeError(error)}`)
   }
 
   // The chance that the list is whole is a result of its own: a failure to store it is a

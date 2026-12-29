@@ -1,12 +1,12 @@
 import type { Database } from '@fansite/db/client'
 
-import { readStoredReports, reportForRules } from '@fansite/db/match-reports'
+import { readStoredRecords, recordForRules } from '@fansite/db/match-records'
 import {
   clubs,
   fantasyPicks,
   fantasyPlayerLines,
   matches,
-  matchReports,
+  matchRecords,
   persons,
   players,
   supporters,
@@ -21,7 +21,7 @@ import {
   type FantasyPoints,
   fantasySummary,
 } from '@fansite/shared/fantasy-points'
-import { reportFinished } from '@fansite/shared/match-report'
+import { recordFinished } from '@fansite/shared/match-record'
 import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm'
 
 import { cacheForKey } from '#src/cache'
@@ -30,13 +30,13 @@ import { getDatabase } from '#src/database'
 import { closesAt, type Four, fourOf, usesBefore, usesLeft } from './fjouwer-rules'
 
 // The points of the game Fjouwer (issue 1471): what each of our players scored in a match with
-// a finished report, what the four of a supporter came to, and the place of a supporter among
+// a finished record, what the four of a supporter came to, and the place of a supporter among
 // all who had a four. The points are never kept in a table. They are worked out from the
-// report each time they are read, by `fantasyPoints` of `@fansite/shared`, so a corrected
-// report corrects everybody's points at once; the pages read them through a cache of a minute
+// record each time they are read, by `fantasyPoints` of `@fansite/shared`, so a corrected
+// record corrects everybody's points at once; the pages read them through a cache of a minute
 // (`cachedResults`), so a busy page works them out once.
 
-/** The result of every player of ours who is in the report of a match, by id of the player. */
+/** The result of every player of ours who is in the record of a match, by id of the player. */
 export type MatchResults = ReadonlyMap<number, PlayerResult>
 
 /** What one of our players scored in one match. */
@@ -49,7 +49,7 @@ export type PlayerResult = {
 }
 
 /**
- * Reads the results of a match. It is `undefined` while the match has no report, or its report
+ * Reads the results of a match. It is `undefined` while the match has no record, or its record
  * is not finished: the points come when it is. The pages pass the cached reader, and a test
  * passes `matchResults`.
  */
@@ -58,9 +58,9 @@ export type ResultsReader = (matchId: number) => Promise<MatchResults | undefine
 const minute = 60 * 1000
 
 /**
- * The results of a match, from its report: one entry for each player of ours who is in the
- * report, whether he played or not, since a player who stayed on the bench scores 0. It is
- * `undefined` for a match without a finished report.
+ * The results of a match, from its record: one entry for each player of ours who is in the
+ * record, whether he played or not, since a player who stayed on the bench scores 0. It is
+ * `undefined` for a match without a finished record.
  */
 export async function matchResults(db: Database, matchId: number): Promise<MatchResults | undefined> {
   return (await resultsOfMatches(db, [matchId])).get(matchId)
@@ -92,7 +92,7 @@ async function linesOf(db: Database, playerIds: readonly number[]): Promise<Map<
 /**
  * The results of several matches (see `matchResults`), by id of the match, with a number of
  * queries that doesn't grow with the number of matches (#2406). A match without a finished
- * report is not in it.
+ * record is not in it.
  */
 async function resultsOfMatches(db: Database, matchIds: readonly number[]): Promise<Map<number, MatchResults>> {
   const all = new Map<number, MatchResults>()
@@ -102,7 +102,7 @@ async function resultsOfMatches(db: Database, matchIds: readonly number[]): Prom
   }
 
   const [stored, found] = await Promise.all([
-    readStoredReports(db, matchIds),
+    readStoredRecords(db, matchIds),
     db
       .select({ extraTime: matches.extraTime, goalsAgainst: matches.goalsAgainst, id: matches.id })
       .from(matches)
@@ -115,9 +115,9 @@ async function resultsOfMatches(db: Database, matchIds: readonly number[]): Prom
       return []
     }
 
-    const report = reportForRules(own)
+    const record = recordForRules(own)
 
-    if (!reportFinished(report)) {
+    if (!recordFinished(record)) {
       return []
     }
 
@@ -125,11 +125,11 @@ async function resultsOfMatches(db: Database, matchIds: readonly number[]): Prom
       appearance.ours && appearance.playerId !== null ? [{ id: appearance.id, playerId: appearance.playerId }] : [],
     )
 
-    return [{ match, ours, report }]
+    return [{ match, ours, record }]
   })
   const lines = await linesOf(db, [...new Set(finished.flatMap((item) => item.ours.map((one) => one.playerId)))])
 
-  for (const { match, ours, report } of finished) {
+  for (const { match, ours, record } of finished) {
     const results = new Map<number, PlayerResult>()
 
     for (const appearance of ours) {
@@ -139,7 +139,7 @@ async function resultsOfMatches(db: Database, matchIds: readonly number[]): Prom
         continue
       }
 
-      const facts = fantasyFacts(report, match, appearance.id, line)
+      const facts = fantasyFacts(record, match, appearance.id, line)
       const points = fantasyPoints(facts)
 
       if (points !== undefined) {
@@ -188,12 +188,12 @@ function gathered(load: (matchIds: number[]) => Promise<Map<number, MatchResults
 /** The results of a match, kept a minute. The caller asks for a match of the database. */
 export const cachedResults: ResultsReader = (matchId) => readCached(String(matchId))
 
-/** The points of a player in a match: 0 for a player who is not in the report. */
+/** The points of a player in a match: 0 for a player who is not in the record. */
 export const pointsOf = (results: MatchResults, playerId: number) => results.get(playerId)?.points.total ?? 0
 
 /**
  * What a supporter's four came to in one match that has closed. `names` are the names in the
- * order of the form; `rows` and `total` are there when the report is finished, and `ready`
+ * order of the form; `rows` and `total` are there when the record is finished, and `ready`
  * says so.
  */
 export type FourPoints = {
@@ -240,7 +240,7 @@ export type PointsMatch = {
 }
 
 /**
- * What each player of a season scored over all matches with a finished report, by id of the
+ * What each player of a season scored over all matches with a finished record, by id of the
  * player. It is the same for every supporter, and is what the form shows next to a name.
  */
 export async function seasonPoints(
@@ -251,8 +251,8 @@ export async function seasonPoints(
   const finished = await db
     .select({ id: matches.id })
     .from(matches)
-    .innerJoin(matchReports, eq(matchReports.matchId, matches.id))
-    .where(and(eq(matches.season, season), eq(matchReports.status, 'klaar')))
+    .innerJoin(matchRecords, eq(matchRecords.matchId, matches.id))
+    .where(and(eq(matches.season, season), eq(matchRecords.status, 'klaar')))
   const all = await Promise.all(finished.map((match) => read(match.id)))
   const totals = new Map<number, number>()
 
@@ -308,7 +308,7 @@ export async function closingOrder(db: Database, season: string): Promise<Points
 /**
  * The ranking of a match: everybody who had a four for it (saved or inherited) and whose
  * account is not blocked, ranked on the points of their four. A closed account has no
- * supporter any more and is not in it. Equal points share a place. `undefined` while the report
+ * supporter any more and is not in it. Equal points share a place. `undefined` while the record
  * is not finished.
  */
 export async function matchStanding(
@@ -362,7 +362,7 @@ export async function matchStanding(
  * The points of a four in a match: the four players with their results, in the order of the
  * four. A player who was already chosen ten times before the match does not count and scores 0.
  * A player who is in the four twice, after two rows of him were merged, has one row and counts
- * once. `results` is `undefined` while the report is not finished.
+ * once. `results` is `undefined` while the record is not finished.
  */
 export function pointsOfFour(
   four: Four,
@@ -421,7 +421,7 @@ export async function savedFoursOf(db: Database, supporterIds: readonly number[]
  * What a supporter's fours came to: a row for each match that has closed and for which the
  * supporter had a four (saved or inherited), the newest first, in every season they chose in.
  * Matches in the future, or that have not begun, are not in it. The points are there for a
- * match with a finished report; for another the row has the names only.
+ * match with a finished record; for another the row has the names only.
  */
 export async function supporterFours(
   db: Database,

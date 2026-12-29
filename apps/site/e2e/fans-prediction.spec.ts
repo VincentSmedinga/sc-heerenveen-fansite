@@ -5,7 +5,7 @@ import { checkPage } from './check-page'
 import { sentMails } from './fake-mail'
 
 // A supporter predicts the half-time and the full-time score of the matches to come (#1447,
-// #1907, #2272). The made-up data has a match that began an hour ago (the live report, Testdorp
+// #1907, #2272). The made-up data has a match that began an hour ago (the live record, Testdorp
 // FC), and then three to come: Proefstad SV in three days, SV Proefdorp in five, and Nepstad
 // Rangers without a known kick-off. The page shows the first as closed, and under it a card for
 // the first, Proefstad SV, and one card for the other two, with the form of SV Proefdorp open

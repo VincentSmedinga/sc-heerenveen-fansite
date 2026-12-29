@@ -4,7 +4,7 @@ import {
   clubs,
   matchAppearances,
   matches,
-  matchReports,
+  matchRecords,
   persons,
   playerFieldDifferences,
   playerListTitles,
@@ -311,7 +311,7 @@ describe('the page with the ages that cannot be (#2396)', () => {
         status: 'played',
       })
       .$returningId()
-    await database.db.insert(matchReports).values({ matchId: match!.id, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId: match!.id, status: 'klaar' })
     const [person] = await database.db
       .insert(persons)
       .values({ birthDate: '1980-01-01', birthDatePrecision: 'year', name: 'Jan Proefman' })

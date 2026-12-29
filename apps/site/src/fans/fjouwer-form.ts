@@ -57,7 +57,7 @@ export type FormPlayer = {
   id: number
   line: FjouwerLine
   name: string
-  /** What he scored this season in all matches with a finished report, for everybody alike. */
+  /** What he scored this season in all matches with a finished record, for everybody alike. */
   points: number
   /** The number he wears on the day of the match, or `null` when he has none. */
   shirtNumber: null | number

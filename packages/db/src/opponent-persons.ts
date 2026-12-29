@@ -329,9 +329,9 @@ export async function linkOpponentGoals(
 }
 
 /**
- * Gives the players of the opponent in the match reports their person (#1544), and never
+ * Gives the players of the opponent in the match records their person (#1544), and never
  * changes a row that has one, except for a choice of an editor. `matchId` limits the run to
- * one match: the save of a report does that, the import runs without it.
+ * one match: the save of a record does that, the import runs without it.
  *
  * A choice of an editor for the club and name goes before every rule (#2356): first
  * `applyOpponentChoices` gives those rows their person, or none, and no rule looks at them.

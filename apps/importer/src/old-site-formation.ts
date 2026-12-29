@@ -22,7 +22,7 @@ const startersOfATeam = 11
  * pitch needs at least two rows.
  *
  * This function moves no player. The import turns each line of a formation around after it
- * (`setPlaces` in `old-site-report.ts`).
+ * (`setPlaces` in `old-site-record.ts`).
  */
 export function deriveOldSiteFormation(lines: readonly (null | OldSiteLine)[]): null | string {
   if (lines.length !== startersOfATeam || lines[0] !== 'doelman') {

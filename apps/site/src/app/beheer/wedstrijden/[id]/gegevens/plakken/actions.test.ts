@@ -6,7 +6,7 @@ import {
   matchAppearances,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   matchShootoutKicks,
   type NewMatch,
   players,
@@ -16,10 +16,10 @@ import { asc } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createAccount } from '#src/beheer/accounts'
-import { saveReport } from '#src/beheer/match-reports'
-import { report as baseReport, formDataOf, squadOf } from '#src/beheer/report-fixtures'
-import { checkReportForm } from '#src/beheer/report-form'
-import { firstPasteState, pasteMaxLength, type PasteState } from '#src/beheer/report-paste-state'
+import { saveRecord } from '#src/beheer/match-records'
+import { record as baseRecord, formDataOf, squadOf } from '#src/beheer/record-fixtures'
+import { checkRecordForm } from '#src/beheer/record-form'
+import { firstPasteState, pasteMaxLength, type PasteState } from '#src/beheer/record-paste-state'
 import { sessionCookieName } from '#src/beheer/require-role'
 import { startSession } from '#src/beheer/sessions'
 
@@ -159,7 +159,7 @@ async function resultOf<T>(action: () => Promise<T>): Promise<T | { redirect: st
   }
 }
 
-/** How many rows every table of the report and its neighbours has: plakken must change none. */
+/** How many rows every table of the record and its neighbours has: plakken must change none. */
 async function rowCounts() {
   const counts: Record<string, number> = {}
 
@@ -219,7 +219,7 @@ describe('submitPaste', () => {
     expect(Object.keys(result.form.errors).length).toBeGreaterThan(0)
   })
 
-  it('writes nothing: not the report, not the goals, not the squad and not the log', async () => {
+  it('writes nothing: not the record, not the goals, not the squad and not the log', async () => {
     const before = await rowCounts()
 
     await paste({ tekst: text })
@@ -317,7 +317,7 @@ describe('submitPaste for the post of the form after the text was read', () => {
     return result
   }
 
-  it('answers with the screen of the report, in the same state, so a post without JavaScript keeps its form', async () => {
+  it('answers with the screen of the record, in the same state, so a post without JavaScript keeps its form', async () => {
     const read = await readState()
     const result = await submitPaste(matchId, undefined, read, formDataOf(read.form.values, 'speler-zij-toevoegen'))
 
@@ -347,14 +347,14 @@ describe('submitPaste for the post of the form after the text was read', () => {
     expect(await rowCounts()).toEqual(before)
   })
 
-  it('saves a form that can be stored as the screen of the report does, and leads to its notice', async () => {
+  it('saves a form that can be stored as the screen of the record does, and leads to its notice', async () => {
     const read = await readState()
-    const values = { ...baseReport(squad), status: 'bezig' }
+    const values = { ...baseRecord(squad), status: 'bezig' }
 
     expect(await resultOf(() => submitPaste(matchId, undefined, read, formDataOf(values, 'opslaan')))).toEqual({
       redirect: `/beheer/wedstrijden/${matchId}/gegevens?gedaan=opgeslagen`,
     })
-    expect(await database.db.select().from(matchReports)).toHaveLength(1)
+    expect(await database.db.select().from(matchRecords)).toHaveLength(1)
   })
 
   it('has no form to post when no text was read: it gives the screen as it opens', async () => {
@@ -362,9 +362,9 @@ describe('submitPaste for the post of the form after the text was read', () => {
   })
 })
 
-describe('submitPaste for a match that has a report', () => {
+describe('submitPaste for a match that has a record', () => {
   beforeEach(async () => {
-    const checked = checkReportForm(baseReport(squad), {
+    const checked = checkRecordForm(baseRecord(squad), {
       match: {
         afterNinetyAgainst: null,
         afterNinetyFor: null,
@@ -381,10 +381,10 @@ describe('submitPaste for a match that has a report', () => {
       squad,
     })
 
-    await saveReport(database.db, userId, matchId, { ...checked.plan!, status: 'klaar' })
+    await saveRecord(database.db, userId, matchId, { ...checked.plan!, status: 'klaar' })
   })
 
-  it('asks first whether the report in the form may be replaced', async () => {
+  it('asks first whether the record in the form may be replaced', async () => {
     const result = await paste({ tekst: text })
 
     expect(result).toMatchObject({
@@ -419,7 +419,7 @@ describe('submitPaste for a match that has a report', () => {
     expect(result.form.values.ruststand).toEqual({ wij: '1', zij: '0' })
   })
 
-  it('keeps the source of the report it replaces in the form', async () => {
+  it('keeps the source of the record it replaces in the form', async () => {
     const result = await paste({ tekst: text, vervangen: 'ja' })
 
     if ('redirect' in result || result.kind !== 'read') {
@@ -456,7 +456,7 @@ describe('submitPaste for a match that has a report', () => {
     expect(await database.db.select().from(matchShootoutKicks)).toHaveLength(3)
   })
 
-  it('has no kicks in the form of a report that has none', async () => {
+  it('has no kicks in the form of a record that has none', async () => {
     const result = await paste({ tekst: text, vervangen: 'ja' })
 
     if ('redirect' in result || result.kind !== 'read') {

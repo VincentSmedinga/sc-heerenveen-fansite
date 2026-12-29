@@ -19,7 +19,7 @@ import { type AgainstMatch, againstNewestFirst, readAgainstMatches } from './pla
 import { readBiographyHints } from './player-hints'
 import { findPlayerPage } from './player-page'
 import {
-  everyReport,
+  everyRecord,
   everyScorer,
   type PlayerSeason,
   type PlayerSeasonFacts,
@@ -33,7 +33,7 @@ export const club = 'sc Heerenveen'
 export type FactSheet = {
   /** The matches against us in which he played for another club or scored. */
   against: readonly (SheetMatch & { club: string; goals: readonly string[]; minutes?: number })[]
-  /** Whether we have the report of every match of his seasons. */
+  /** Whether we have the record of every match of his seasons. */
   allReports: boolean
   /** Whether we know the maker of every goal of ours in his seasons. */
   allScorers: boolean
@@ -61,7 +61,7 @@ export type FactSheet = {
   seasons: readonly (SheetFigures & {
     /** Where we ended in the league, for a season that is over (#2553). */
     finish?: { competition: string; position: number }
-    /** The matches of the season without a report: the figures can miss them. */
+    /** The matches of the season without a record: the figures can miss them. */
     missingReports: number
     season: string
     shirtNumber?: number
@@ -73,7 +73,7 @@ export type FactSheet = {
 
 /**
  * The figures of a season or of all seasons. A figure we do not have completely is left out:
- * the goals without the maker of every goal of ours, the others without every report. Assists
+ * the goals without the maker of every goal of ours, the others without every record. Assists
  * are never here, for we can't know that we have them all.
  */
 export type SheetFigures = {
@@ -138,8 +138,8 @@ export function factSheetOf(
     )
   const country = page.country === undefined ? undefined : countryName(page.country)
   const countsOf = (season: string) => facts.matchCounts.find((row) => row.season === season)
-  // A season of which we know no match has not every report or scorer either.
-  const allReports = seasons.length > 0 && seasons.every(({ season }) => everyReport(countsOf(season)))
+  // A season of which we know no match has not every record or scorer either.
+  const allReports = seasons.length > 0 && seasons.every(({ season }) => everyRecord(countsOf(season)))
   const allScorers = seasons.length > 0 && seasons.every(({ season }) => everyScorer(countsOf(season)))
   /** The figure of a season, when it is complete. */
   const complete = (season: PlayerSeason, key: (typeof figureNames)[number][1]) => {
@@ -148,7 +148,7 @@ export function factSheetOf(
       return everyScorer(countsOf(season.season)) ? season.goalMoments.length : undefined
     }
 
-    return everyReport(countsOf(season.season)) ? season[key] : undefined
+    return everyRecord(countsOf(season.season)) ? season[key] : undefined
   }
 
   const finishOf = (season: string) => {
@@ -184,7 +184,7 @@ export function factSheetOf(
     seasons: seasons.map((season) => ({
       ...(season.season === running ? {} : figures((key) => complete(season, key))),
       ...finishOf(season.season),
-      missingReports: Math.max(season.matchesInSeason - season.reportedMatches, 0),
+      missingReports: Math.max(season.matchesInSeason - season.recordedMatches, 0),
       season: season.season,
       ...(season.shirtNumber === undefined ? {} : { shirtNumber: season.shirtNumber }),
       source: season.source,

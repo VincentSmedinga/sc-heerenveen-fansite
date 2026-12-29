@@ -6,7 +6,7 @@ import {
   matchAppearances,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   persons,
   personSlugs,
   players,
@@ -18,12 +18,12 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 import { createAccount } from '#src/beheer/accounts'
 import { emptyPlayerValues } from '#src/beheer/player-fields'
-import { formDataOf, report, squadOf } from '#src/beheer/report-fixtures'
+import { formDataOf, record, squadOf } from '#src/beheer/record-fixtures'
 import { sessionCookieName } from '#src/beheer/require-role'
 import { startSession } from '#src/beheer/sessions'
 
 import { submitPlayer } from './app/beheer/spelers/actions'
-import { submitReport } from './app/beheer/wedstrijden/[id]/gegevens/actions'
+import { submitRecord } from './app/beheer/wedstrijden/[id]/gegevens/actions'
 import { playerMetadata, PlayerPageView } from './app/spelers/player-page'
 import { forgetPlayerPages, playerCacheMilliseconds } from './player-cache'
 import { loadPlayerPage } from './player-page'
@@ -126,9 +126,9 @@ beforeEach(async () => {
   const ids = await database.db.insert(matches).values(values).$returningId()
   const his = await database.db.select().from(players).where(eq(players.personId, personId))
 
-  // The first two matches have a report with him, and a goal of his. The third has none yet.
+  // The first two matches have a record with him, and a goal of his. The third has none yet.
   for (const [index, { id }] of ids.slice(0, 2).entries()) {
-    await database.db.insert(matchReports).values({ matchId: id, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId: id, status: 'klaar' })
     await database.db.insert(matchAppearances).values({
       matchId: id,
       ours: true,
@@ -213,17 +213,17 @@ describe('the kept page of a player', () => {
     await expect(loadPlayerPage('jan-voorbeeld')).resolves.toMatchObject({ kind: 'found' })
   })
 
-  it('shows a report an editor saves on the next view', async () => {
+  it('shows a record an editor saves on the next view', async () => {
     const before = await render()
     const squad = (await database.db.select().from(players).where(eq(players.season, season))).map((player) => ({
       id: player.id,
       name: player.sourceName,
       shirtNumber: player.shirtNumber,
     }))
-    const values = report(squad.toSorted((a, b) => (a.shirtNumber ?? 0) - (b.shirtNumber ?? 0)))
+    const values = record(squad.toSorted((a, b) => (a.shirtNumber ?? 0) - (b.shirtNumber ?? 0)))
 
     await expect(
-      submitReport(matchId, undefined, { errors: {}, values, version: 0, warnings: {} }, formDataOf(values)),
+      submitRecord(matchId, undefined, { errors: {}, values, version: 0, warnings: {} }, formDataOf(values)),
     ).rejects.toThrow('gedaan=')
 
     const after = await render()

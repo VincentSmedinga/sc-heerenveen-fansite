@@ -10,7 +10,7 @@ import {
   matchEdits,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   matchStatistics,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
@@ -1385,28 +1385,28 @@ describe('a date that changes (#1631)', () => {
   /** What hangs on each stored match, by its opponent, home or away, and round. */
   async function children() {
     const rows = await database.db.select().from(matches).orderBy(asc(matches.id))
-    const result: Record<string, { cards: number; goals: number; lineup: number; reports: number }> = {}
+    const result: Record<string, { cards: number; goals: number; lineup: number; records: number }> = {}
 
     for (const row of rows) {
       const count = async (
-        table: typeof matchAppearances | typeof matchCards | typeof matchGoals | typeof matchReports,
+        table: typeof matchAppearances | typeof matchCards | typeof matchGoals | typeof matchRecords,
       ) => (await database.db.select().from(table).where(eq(table.matchId, row.id))).length
 
       result[`${row.opponent} ${row.home ? 'thuis' : 'uit'}`] = {
         cards: await count(matchCards),
         goals: await count(matchGoals),
         lineup: await count(matchAppearances),
-        reports: await count(matchReports),
+        records: await count(matchRecords),
       }
     }
 
     return result
   }
 
-  /** A report, line-up, goal and card for each stored match, as many goals as the id says. */
+  /** A record, line-up, goal and card for each stored match, as many goals as the id says. */
   async function fillIn() {
     for (const row of await database.db.select().from(matches).orderBy(asc(matches.id))) {
-      await database.db.insert(matchReports).values({ matchId: row.id, status: 'klaar' })
+      await database.db.insert(matchRecords).values({ matchId: row.id, status: 'klaar' })
       await database.db
         .insert(matchAppearances)
         .values({ matchId: row.id, ours: true, place: 1, sourceName: `Speler ${row.id}`, starter: true })
@@ -1432,7 +1432,7 @@ describe('a date that changes (#1631)', () => {
       ]),
     )
 
-  it('keeps the report, line-up, goals and cards with their own match when a date moves the rounds', async () => {
+  it('keeps the record, line-up, goals and cards with their own match when a date moves the rounds', async () => {
     await run(file('2001-09-01'))
     await fillIn()
 

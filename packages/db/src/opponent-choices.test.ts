@@ -20,7 +20,7 @@ import {
   matchEdits,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   opponentNameSearches,
   opponentPersonChoices,
   persons,
@@ -74,7 +74,7 @@ const addMatch = async (day: string, club = clubId) => {
     })
     .$returningId()
 
-  await database.db.insert(matchReports).values({ matchId: match?.id ?? 0, status: 'klaar' })
+  await database.db.insert(matchRecords).values({ matchId: match?.id ?? 0, status: 'klaar' })
 
   return match?.id ?? 0
 }

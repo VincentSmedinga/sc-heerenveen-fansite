@@ -106,7 +106,7 @@ describe('the card with the points of the last match', () => {
     expect(html).toContain('title="Na strafschoppen"')
   })
 
-  it('links to the match as a page without a report while the report is not finished', () => {
+  it('links to the match as a page without a record while the record is not finished', () => {
     const html = render({ ...waiting(7), match: match(7) })
 
     expect(html).toContain('>, wedstrijd, 21 nov 2026<')
@@ -120,7 +120,7 @@ describe('the card with the points of the last match', () => {
     expect(html).toContain('Telde niet mee: al 10 keer gekozen')
   })
 
-  it('has the legend of the points column and the line about the report', () => {
+  it('has the legend of the points column and the line about the record', () => {
     const html = render(finished(7))
 
     expect(html).toContain('hf-table-legend')
@@ -132,7 +132,7 @@ describe('the card with the points of the last match', () => {
     expect(render(finished(7))).toContain('hf-card-game-fjouwer')
   })
 
-  it('shows only the names and a sentence while the report is not finished', () => {
+  it('shows only the names and a sentence while the record is not finished', () => {
     const html = render(waiting(7))
 
     // The two sentences stand in one paragraph.
@@ -157,7 +157,7 @@ describe('the card Eerdere wedstrijden', () => {
       finished(10 + index, 10 + index, { matchDate: `2026-11-${String(20 - index).padStart(2, '0')}` }),
     )
 
-  it('says so in one sentence without an earlier match with a finished report', () => {
+  it('says so in one sentence without an earlier match with a finished record', () => {
     for (const items of [[], [waiting(1)]]) {
       const html = renderToStaticMarkup(<EarlierMatchesCard items={items} now={now} />)
 

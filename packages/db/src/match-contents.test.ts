@@ -10,7 +10,7 @@ import {
   matches,
   matchPlayerRatings,
   matchPredictionCounts,
-  matchReports,
+  matchRecords,
   players,
   staff,
 } from './schema.ts'
@@ -80,7 +80,7 @@ describe('what goes with a match (#2431)', () => {
   })
 
   it('counts the grades of the archive, and the fans’ grades once: live or as an average', async () => {
-    await database.db.insert(matchReports).values({ matchId, opponentComplete: true, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId, opponentComplete: true, status: 'klaar' })
 
     const [appearance] = await database.db
       .insert(matchAppearances)

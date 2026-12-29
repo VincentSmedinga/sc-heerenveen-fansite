@@ -8,7 +8,7 @@ import { penaltiesCard } from './matchShortcuts'
  * scored and how many the opponents scored against us, in the choice of competition and in the
  * season or in all seasons. It is a `DescriptionList` of two short pairs next to each other,
  * the name above the number. Under it, the same pairs for the missed penalties we know (#2190),
- * only when there is at least one. We know a missed penalty only when a report or Wikipedia
+ * only when there is at least one. We know a missed penalty only when a record or Wikipedia
  * names it, so the card shows no share of the penalties that went in, and a line says that
  * there are more. Another line says of how many played matches we do not know the goals. A
  * shoot-out penalty is not a match penalty and is not counted. Without a penalty there is no

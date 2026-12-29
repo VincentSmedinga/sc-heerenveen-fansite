@@ -5,9 +5,9 @@ import {
   adminUsers,
   matchAppearances,
   matches,
-  matchReports,
+  matchRecords,
   type NewMatch,
-  statsApiReportSource,
+  statsApiRecordSource,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -100,7 +100,7 @@ describe('the line-ups in a 4-3-3 from the database', () => {
     status: 'played',
   }
 
-  async function addReport(
+  async function addRecord(
     formation: null | string,
     starters: number,
     bench = 0,
@@ -110,7 +110,7 @@ describe('the line-ups in a 4-3-3 from the database', () => {
     const [{ insertId }] = await database.db.insert(matches).values(row!)
 
     await database.db
-      .insert(matchReports)
+      .insert(matchRecords)
       .values({ formationOurs: formation, matchId: insertId, status: 'klaar', ...origin })
     // Added from the last to the first, so the ids say the opposite of the places (#1937).
     await database.db.insert(matchAppearances).values([
@@ -134,10 +134,10 @@ describe('the line-ups in a 4-3-3 from the database', () => {
     return insertId
   }
 
-  it('has only the starters of ours of a report with a 4-3-3, in the order they were saved', async () => {
-    await addReport('4-4-2', 11)
-    await addReport(null, 11)
-    await addReport('4-3-3', 11, 3)
+  it('has only the starters of ours of a record with a 4-3-3, in the order they were saved', async () => {
+    await addRecord('4-4-2', 11)
+    await addRecord(null, 11)
+    await addRecord('4-3-3', 11, 3)
 
     const lineUps = await readLineUpsInCountedFormation(database.db)
 
@@ -147,16 +147,16 @@ describe('the line-ups in a 4-3-3 from the database', () => {
     )
   })
 
-  it('leaves out a report of TheStatsAPI until an editor has saved it', async () => {
+  it('leaves out a record of TheStatsAPI until an editor has saved it', async () => {
     const [{ insertId: editor }] = await database.db
       .insert(adminUsers)
       .values({ email: 'redactie@example.com', role: 'owner' })
 
-    await addReport('4-3-3', 11, 0, { source: statsApiReportSource })
+    await addRecord('4-3-3', 11, 0, { source: statsApiRecordSource })
 
     expect(await readLineUpsInCountedFormation(database.db)).toEqual([])
 
-    await addReport('4-3-3', 11, 0, { savedBy: editor, source: statsApiReportSource })
+    await addRecord('4-3-3', 11, 0, { savedBy: editor, source: statsApiRecordSource })
 
     expect(await readLineUpsInCountedFormation(database.db)).toHaveLength(1)
   })

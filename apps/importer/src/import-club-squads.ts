@@ -3,7 +3,7 @@
 // the opponent can be completed and recognised later. One request for the article of each club,
 // at most once in seven days; the players with an article get a person, as the players of our
 // own squad do. Beheer uses the rows to complete the names of opponents and to tie a line of a
-// match report to the right person. Only the importer asks Wikipedia.
+// match record to the right person. Only the importer asks Wikipedia.
 import type { Database } from '@fansite/db/client'
 import type { ClubSquadImport } from '@fansite/db/schema'
 

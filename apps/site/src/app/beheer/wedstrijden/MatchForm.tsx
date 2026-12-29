@@ -84,16 +84,16 @@ export type MatchFormChoices = {
   opponent: string
   /**
    * The names the field Andere speler offers for a player of the opponent (#1542): the squad of
-   * the club, then the names from earlier reports.
+   * the club, then the names from earlier records.
    */
   opponentNames?: readonly string[] | undefined
+  /**
+   * The match has a record, and the goals are the record's: the form shows them in words with a
+   * link to the record, and has no fields for them.
+   */
+  record?: undefined | { goals: readonly string[]; href: string }
   /** The names of the known referees, offered at the referee; a new name can be typed. */
   referees?: readonly string[] | undefined
-  /**
-   * The match has a report, and the goals are the report's: the form shows them in words with a
-   * link to the report, and has no fields for them.
-   */
-  report?: undefined | { goals: readonly string[]; href: string }
   /** How soon what is saved shows on the site, as "binnen vijf minuten". */
   showDelay: string
   squad: readonly { id: number; name: string }[]
@@ -205,7 +205,7 @@ export function MatchFields({ part }: { part?: FormPart | undefined }) {
   // The form tells how many goals it has and who scored, from what is in it now. The goals only
   // change with the end result: a goal that was added with the button stays.
   const follow = (event: ChangeEvent<HTMLFormElement>) => {
-    if (choices.report !== undefined) {
+    if (choices.record !== undefined) {
       return
     }
 
@@ -511,20 +511,20 @@ export function MatchFields({ part }: { part?: FormPart | undefined }) {
           </Field>
         </Card>
       ) : null}
-      {!shows('doelpunten') || choices.report === undefined ? null : (
+      {!shows('doelpunten') || choices.record === undefined ? null : (
         <Card aria-labelledby="doelpunten">
           <Heading id="doelpunten" level={2} tabIndex={-1}>
             Doelpunten
           </Heading>
           <Text>
             De doelpunten van deze wedstrijd staan in de wedstrijdgegevens. Pas ze daar aan:{' '}
-            <Link href={choices.report.href}>naar de wedstrijdgegevens</Link>.
+            <Link href={choices.record.href}>naar de wedstrijdgegevens</Link>.
           </Text>
-          {choices.report.goals.length === 0 ? (
+          {choices.record.goals.length === 0 ? (
             <Text>Er zijn geen doelpunten.</Text>
           ) : (
             <List role="list">
-              {choices.report.goals.map((goal) => (
+              {choices.record.goals.map((goal) => (
                 <List.Item key={goal}>
                   <Text>{goal}</Text>
                 </List.Item>
@@ -533,7 +533,7 @@ export function MatchFields({ part }: { part?: FormPart | undefined }) {
           )}
         </Card>
       )}
-      {!shows('doelpunten') || choices.report !== undefined ? null : (
+      {!shows('doelpunten') || choices.record !== undefined ? null : (
         <Card aria-labelledby="doelpunten">
           <Heading id="doelpunten" level={2} tabIndex={-1}>
             Doelpunten

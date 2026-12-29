@@ -245,7 +245,7 @@ async function addProefdorpStadiums(database) {
 }
 
 /**
- * A report of the match of last season that ended without a goal against, with eleven made-up
+ * A record of the match of last season that ended without a goal against, with eleven made-up
  * starters, so it counts for our players. One of them is a made-up goalkeeper who played it
  * whole, got a yellow card and gave an assist, so he has the pages with assists, cards and
  * clean sheets (#2526). He is new, so the site has not read his seasons before.
@@ -513,7 +513,7 @@ async function checkAnchors() {
     '/updates': [...new Set([...(publishedAnchors['/updates'] ?? []), ...versions])],
   }
   // The page of a match has the same anchors whatever its address, and its address depends on
-  // the day, so it comes from the sitemap: the first match, which has a report.
+  // the day, so it comes from the sitemap: the first match, which has a record.
   const sitemap = await (await fetch(`${origin}/sitemap.xml`)).text()
   const matchPage = [...sitemap.matchAll(/<loc>[^<]*?(\/wedstrijden\/\d{4}-\d{2}\/[^<]+)<\/loc>/g)][0]?.[1]
 
@@ -776,7 +776,7 @@ async function checkShareImage() {
 
 /**
  * Fetches the sitemap and checks it: the pages of the site, then the page of each club and the
- * page of each match with a report and of each played match without one, each with the address
+ * page of each match with a record and of each played match without one, each with the address
  * of `siteOrigin` (the clubs only when
  * the database has matches), and nothing
  * but the addresses (no lastmod, changefreq or priority). The feed of Updates is not a page, so
@@ -791,17 +791,17 @@ async function checkSitemap(siteOrigin, { clubs: hasClubs }) {
   const listed = pages.map(({ path }) => `${siteOrigin}${path}`)
   assert.deepEqual(locations.slice(0, listed.length), listed)
   // Then the page of each club the made-up matches have, then the page of each match that has
-  // a report that is klaar or was played without one, then the page of each player with an
+  // a record that is klaar or was played without one, then the page of each player with an
   // address, and nothing else.
   const rest = locations.slice(listed.length)
   const clubs = rest.filter((location) => location.startsWith(`${siteOrigin}/tegenstanders/`))
-  const reports = rest.filter((location) => location.startsWith(`${siteOrigin}/wedstrijden/`))
+  const records = rest.filter((location) => location.startsWith(`${siteOrigin}/wedstrijden/`))
   const players = rest.filter((location) => /\/spelers\/[a-z0-9-]+$/u.test(location))
   const goalPages = rest.filter((location) => /\/spelers\/[a-z0-9-]+\/doelpunten$/u.test(location))
   const listPages = rest.filter((location) =>
     /\/spelers\/[a-z0-9-]+\/(assists|cijfers|kaarten|de-nul)$/u.test(location),
   )
-  assert.equal(rest.length, clubs.length + reports.length + players.length + goalPages.length + listPages.length)
+  assert.equal(rest.length, clubs.length + records.length + players.length + goalPages.length + listPages.length)
   assert.equal(
     clubs.includes(`${siteOrigin}/tegenstanders/testdorp-fc`),
     hasClubs,
@@ -814,7 +814,7 @@ async function checkSitemap(siteOrigin, { clubs: hasClubs }) {
     'the page of the scorers against a club is listed for a club with five played matches',
   )
   assert.ok(
-    reports.every((location) => /\/wedstrijden\/\d{4}-\d{2}\/\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/u.test(location)),
+    records.every((location) => /\/wedstrijden\/\d{4}-\d{2}\/\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/u.test(location)),
     'the page of a match is the season, the day and the club',
   )
   assert.doesNotMatch(xml, /lastmod|changefreq|priority|feed\.xml/)
@@ -1191,7 +1191,7 @@ await withEmptyDatabase((database) =>
     assert.match(matchesHtml, closedSourcesDisclosure)
     assert.doesNotMatch(matchesHtml, /action=history/)
 
-    // A match that has not begun and has no report has the line with its clubs as the link to
+    // A match that has not begun and has no record has the line with its clubs as the link to
     // the page of its Voorbeschouwing (#1316, #1332): the clubs with dashes, the news about the
     // opponent and the credit. Search engines do not index it, and the sitemap leaves it out.
     const previewAddress =
@@ -1199,8 +1199,8 @@ await withEmptyDatabase((database) =>
         matchesHtml,
       )?.[1]
 
-    assert.ok(previewAddress, 'a match that has not begun and has no report must link to its Voorbeschouwing')
-    assert.doesNotMatch(matchesHtml, /hf-match-report|>Voorbeschouwing<\/a>|>Het verslag<\/a>/)
+    assert.ok(previewAddress, 'a match that has not begun and has no record must link to its Voorbeschouwing')
+    assert.doesNotMatch(matchesHtml, /hf-match-record|>Voorbeschouwing<\/a>|>Het verslag<\/a>/)
 
     const previewResponse = await fetch(origin + previewAddress)
     const previewHtml = await previewResponse.text()
@@ -2018,12 +2018,12 @@ await withEmptyDatabase((database) =>
 
     // The theme page Doelpunten of Spelers (#1886). The heading is the only h1, and the bar "Op
     // deze pagina" comes from five cards. The columns are as wide as each other (#2311). The
-    // made-up season has a match report, but too few assists for the card Assists (#2707), so
+    // made-up season has a match record, but too few assists for the card Assists (#2707), so
     // the left column has Doelpuntenmakers, white, and the right one Matchwinnaars, Records van
     // spelers, Meerdere doelpunten, Strafschopnemers and Invallers die scoorden, soft. All have
     // an anchor; the old anchor
     // `topscorers` is not on this new page. Betrokken bij doelpunten and the minutes per goal
-    // need more reports than the made-up season has. The four key figures count the goals of
+    // need more records than the made-up season has. The four key figures count the goals of
     // the players, and the route behind the season picker keeps the choice of competition.
     const keyFiguresOf = (html) =>
       [...(/<ul aria-label="Kerngetallen".*?<\/ul>/s.exec(html)?.[0] ?? '').matchAll(/<li[^>]*>(.*?)<\/li>/gs)].map(
@@ -2064,7 +2064,7 @@ await withEmptyDatabase((database) =>
       /style="grid-area:side" aria-label="De matchwinnaars, de records, meerdere doelpunten, de strafschopnemers en de invallers die scoorden"><section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="matchwinnaars">/,
     )
     // Betrokken bij doelpunten is not there, nor the minutes per goal of Doelpuntenmakers, and
-    // no season without reports has the line. The reports cover too little of the made-up
+    // no season without records has the line. The records cover too little of the made-up
     // season for a ranking of assists (#2609): no card Assists, but one sentence below the
     // columns (#2707).
     assert.ok(!playerGoalsHtml.includes('aria-labelledby="assists"'))
@@ -2125,7 +2125,7 @@ await withEmptyDatabase((database) =>
       /^\d+(?: van de \d+)? (?:doelpunt|doelpunten) van spelers, in alle competities$/,
     )
     assert.match(playerGoalsFigures[1], /^\d+ spelers? scoorde[n]?, in alle competities$/)
-    // The third figure comes from the reports (#2311), so its note says from how many matches.
+    // The third figure comes from the records (#2311), so its note says from how many matches.
     assert.match(
       playerGoalsFigures[2],
       /^\d+(?: van de \d+)? (?:doelpunt|doelpunten) met een assist, (?:zonder strafschoppen, |van de doelpunten die een assist kunnen hebben, )?in alle competities, uit \d+ van \d+ wedstrijden? met een opstelling$/,
@@ -2279,8 +2279,8 @@ await withEmptyDatabase((database) =>
     }
 
     // The theme page Speeltijd of Spelers (#1888), for a season with line-ups. The made-up
-    // season has one match report that is klaar, so the heading is the only h1, the cards of
-    // the reports are there (Speeltijd per speler and Formaties white in the wide column;
+    // season has one match record that is klaar, so the heading is the only h1, the cards of
+    // the records are there (Speeltijd per speler and Formaties white in the wide column;
     // Minuten, Kaarten (#1893), Doelmannen (#1894), Negentig minuten, Starters and Finishers
     // soft in the side column), the bar "Op deze pagina" links to them, and the season picker
     // has no "Alle seizoenen". Assists, Betrokken bij doelpunten, Invallers die scoorden and
@@ -2314,7 +2314,7 @@ await withEmptyDatabase((database) =>
       playingTimeHtml,
       /style="grid-area:side" aria-label="De minuten, doelmannen, kaarten en wissels"><section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="minuten">/,
     )
-    // Kaarten (#1893): the made-up report has a yellow and a yellow-red card of one player, so
+    // Kaarten (#1893): the made-up record has a yellow and a yellow-red card of one player, so
     // the list has the columns Geel and Rood, his row, and the sentence on the yellow-red card.
     const cardsCard = playingTimeHtml.slice(
       playingTimeHtml.indexOf('aria-labelledby="kaarten"'),
@@ -2364,50 +2364,50 @@ await withEmptyDatabase((database) =>
     assert.match(playingTimeHtml, closedSourcesDisclosure)
     const playingTimeLeague = await (await fetch(`${origin}/spelers/speeltijd?competitie=eredivisie`)).text()
     assert.match(keyFiguresOf(playingTimeLeague)[0], /^\d+ spelers? gespeeld, in de Eredivisie$/)
-    // A season without a match report (the seed has matches of earlier seasons) keeps the
+    // A season without a match record (the seed has matches of earlier seasons) keeps the
     // heading and the choices, and says so in one sentence with two links that say where they
     // go: the goals of that season, and the latest season with line-ups, which is the current
     // one.
-    const noReportSeason = seasonsAgo(1)
-    const noReportSlug = noReportSeason.replace('/', '-')
-    const noReportPage = await fetch(`${origin}/spelers/speeltijd/${noReportSlug}`)
-    const noReportHtml = await noReportPage.text()
-    assert.equal(noReportPage.status, 200)
-    assert.deepEqual(noReportHtml.match(/<h1[^>]*>.*?<\/h1>/g), ['<h1 class="hf-heading-1">Speeltijd</h1>'])
-    assert.match(noReportHtml, new RegExp(`<title>Speeltijd ${noReportSeason.replace('/', '\\/')}[^<]*</title>`))
-    assert.ok(noReportHtml.includes(`Van ${noReportSeason} hebben we geen opstellingen of minuten.`))
+    const noRecordSeason = seasonsAgo(1)
+    const noRecordSlug = noRecordSeason.replace('/', '-')
+    const noRecordPage = await fetch(`${origin}/spelers/speeltijd/${noRecordSlug}`)
+    const noRecordHtml = await noRecordPage.text()
+    assert.equal(noRecordPage.status, 200)
+    assert.deepEqual(noRecordHtml.match(/<h1[^>]*>.*?<\/h1>/g), ['<h1 class="hf-heading-1">Speeltijd</h1>'])
+    assert.match(noRecordHtml, new RegExp(`<title>Speeltijd ${noRecordSeason.replace('/', '\\/')}[^<]*</title>`))
+    assert.ok(noRecordHtml.includes(`Van ${noRecordSeason} hebben we geen opstellingen of minuten.`))
     // A link of the notice has the icon of a card link inside it, so match on the address and
     // the text without the markup. The bar of Spelers has a link to the same address, so there
     // can be two: the notice is the last.
     const linkText = (href) =>
-      [...noReportHtml.matchAll(new RegExp(`<a [^>]*href="${href}"[^>]*>(.*?)</a>`, 'gs'))]
+      [...noRecordHtml.matchAll(new RegExp(`<a [^>]*href="${href}"[^>]*>(.*?)</a>`, 'gs'))]
         .map((link) => link[1].replaceAll(/<[^>]*>/g, ''))
         .at(-1)
-    assert.equal(linkText(`/spelers/doelpunten/${noReportSlug}`), `Doelpunten van ${noReportSeason}`)
+    assert.equal(linkText(`/spelers/doelpunten/${noRecordSlug}`), `Doelpunten van ${noRecordSeason}`)
     assert.equal(linkText('/spelers/speeltijd'), `Speeltijd van ${seasonOf(new Date())}`)
-    assert.doesNotMatch(noReportHtml, /<h2|aria-label="Kerngetallen"/)
-    assert.match(noReportHtml, /<form [^>]*action="\/spelers\/speeltijd\/kies"/)
+    assert.doesNotMatch(noRecordHtml, /<h2|aria-label="Kerngetallen"/)
+    assert.match(noRecordHtml, /<form [^>]*action="\/spelers\/speeltijd\/kies"/)
     // Doelpunten of that season has no assists and no substitutes, and says so in one line with
     // a link to Speeltijd of the latest season with line-ups (#2311), which keeps the choice.
-    const noReportGoals = await (await fetch(`${origin}/spelers/doelpunten/${noReportSlug}`)).text()
-    const noReportGoalsText = noReportGoals.replaceAll('<!-- -->', '').replaceAll(/<[^>]*>/g, '')
+    const noRecordGoals = await (await fetch(`${origin}/spelers/doelpunten/${noRecordSlug}`)).text()
+    const noRecordGoalsText = noRecordGoals.replaceAll('<!-- -->', '').replaceAll(/<[^>]*>/g, '')
     assert.ok(
-      noReportGoalsText.includes(
-        `Van ${noReportSeason} hebben we geen opstellingen, dus er staan geen assists en invallers. Bekijk Speeltijd van ${seasonOf(new Date())}.`,
+      noRecordGoalsText.includes(
+        `Van ${noRecordSeason} hebben we geen opstellingen, dus er staan geen assists en invallers. Bekijk Speeltijd van ${seasonOf(new Date())}.`,
       ),
     )
-    assert.ok(noReportGoals.includes('<a href="/spelers/speeltijd">Bekijk Speeltijd van '))
+    assert.ok(noRecordGoals.includes('<a href="/spelers/speeltijd">Bekijk Speeltijd van '))
     assert.ok(
-      (await (await fetch(`${origin}/spelers/doelpunten/${noReportSlug}?competitie=eredivisie`)).text()).includes(
+      (await (await fetch(`${origin}/spelers/doelpunten/${noRecordSlug}?competitie=eredivisie`)).text()).includes(
         '<a href="/spelers/speeltijd?competitie=eredivisie">Bekijk Speeltijd van ',
       ),
     )
     assert.doesNotMatch(
-      noReportGoals,
+      noRecordGoals,
       /aria-labelledby="(?:assists|betrokken|minuten-per-doelpunt|invallers-die-scoorden)"/,
     )
-    assert.equal(keyFiguresOf(noReportGoals)[2]?.includes('strafschop'), true, 'the figures of before')
-    // All seasons reads no reports, so it has none of the four cards and no such line.
+    assert.equal(keyFiguresOf(noRecordGoals)[2]?.includes('strafschop'), true, 'the figures of before')
+    // All seasons reads no records, so it has none of the four cards and no such line.
     assert.doesNotMatch(
       allGoalsHtml,
       /aria-labelledby="(?:assists|betrokken|minuten-per-doelpunt|invallers-die-scoorden)"/,
@@ -2428,7 +2428,7 @@ await withEmptyDatabase((database) =>
     // All players, all figures (#2309), a child of Speeltijd: the heading is the only h1,
     // Speeltijd stays the current item of the bar, the table has the number, the name and
     // fifteen columns, and starts on the minutes, the most first. `?sorteer=assists` starts on
-    // the assists, drawn by the server. A season without a report says what Speeltijd says, and
+    // the assists, drawn by the server. A season without a record says what Speeltijd says, and
     // the fixed address
     // goes before the season: `/spelers/speeltijd/alle` is still "niet gevonden".
     const allPlayersPage = await fetch(`${origin}/spelers/speeltijd/alle-spelers`)
@@ -2479,22 +2479,22 @@ await withEmptyDatabase((database) =>
     const allPlayersUnknownSort = await (await fetch(`${origin}/spelers/speeltijd/alle-spelers?sorteer=onzin`)).text()
     assert.deepEqual(sortedHeads(allPlayersUnknownSort), ['minuten descending'])
     // Without a line-up it has the goals and the cards of whoever has one (#2824).
-    const noReportAllPlayers = await (await fetch(`${origin}/spelers/speeltijd/${noReportSlug}/alle-spelers`)).text()
+    const noRecordAllPlayers = await (await fetch(`${origin}/spelers/speeltijd/${noRecordSlug}/alle-spelers`)).text()
     assert.ok(
-      noReportAllPlayers.includes(
-        `De spelers van sc Heerenveen in het seizoen ${noReportSeason} met een doelpunt of een kaart, in alle competities`,
+      noRecordAllPlayers.includes(
+        `De spelers van sc Heerenveen in het seizoen ${noRecordSeason} met een doelpunt of een kaart, in alle competities`,
       ),
     )
-    assert.ok(noReportAllPlayers.includes('Van deze wedstrijden hebben we geen opstellingen.'))
-    assert.deepEqual(sortedHeads(noReportAllPlayers), ['doelpunten descending'])
+    assert.ok(noRecordAllPlayers.includes('Van deze wedstrijden hebben we geen opstellingen.'))
+    assert.deepEqual(sortedHeads(noRecordAllPlayers), ['doelpunten descending'])
     const pickedAllPlayers = await fetch(
-      `${origin}/spelers/speeltijd/alle-spelers/kies?seizoen=${noReportSlug}&competitie=eredivisie`,
+      `${origin}/spelers/speeltijd/alle-spelers/kies?seizoen=${noRecordSlug}&competitie=eredivisie`,
       { redirect: 'manual' },
     )
     assert.equal(pickedAllPlayers.status, 303)
     assert.equal(
       pickedAllPlayers.headers.get('location'),
-      `/spelers/speeltijd/${noReportSlug}/alle-spelers?competitie=eredivisie`,
+      `/spelers/speeltijd/${noRecordSlug}/alle-spelers?competitie=eredivisie`,
     )
     assert.equal((await fetch(`${origin}/spelers/speeltijd/alle`)).status, 404)
     assert.equal((await fetch(`${origin}/spelers/speeltijd/alle-spelers?competitie=onzin`)).status, 404)
@@ -2892,7 +2892,7 @@ await withEmptyDatabase((database) =>
     assert.match(missingHtml, /Pagina niet gevonden/)
     assert.doesNotMatch(missingHtml, /could not be found/)
 
-    // The pages with assists, cards and clean sheets (#2526). Their made-up report comes last:
+    // The pages with assists, cards and clean sheets (#2526). Their made-up record comes last:
     // the checks above count on a season without one.
     await addProefkeeper(database)
     for (const [address, heading] of [
@@ -2988,7 +2988,7 @@ await withEmptyDatabase((database) =>
     }
 
     // The three cards of the goals are on Doelpunten of that season (#2311), whose anchors are
-    // every season with reports, and the one that needs more reports.
+    // every season with records, and the one that needs more records.
     const goalsPage = `${origin}/spelers/doelpunten/${lineUpSeasonSlug}`
     const goalsHtml = await (await fetch(goalsPage)).text()
     // With enough assists the card Assists has its list, and the link to all players.
@@ -3029,7 +3029,7 @@ await withEmptyDatabase((database) =>
     assert.match(involvementCard, /Spits.*?Tussenin.*?Balafpakker.*?Voorbeeldstraat/s)
     assert.match(involvementCard, /Een doelpunt telt voor wie scoorde en een assist voor wie hem gaf/)
     // Minuten per doelpunt (#2484): a column of Doelpuntenmakers, whose card says nothing about
-    // missing goals because the reports have all 12, and links to all the players.
+    // missing goals because the records have all 12, and links to all the players.
     const scorersCard = goalsHtml.slice(
       goalsHtml.indexOf('aria-labelledby="doelpuntenmakers"'),
       goalsHtml.indexOf('aria-labelledby="assists"'),

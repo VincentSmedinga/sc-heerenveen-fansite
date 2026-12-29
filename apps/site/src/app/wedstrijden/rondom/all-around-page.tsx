@@ -13,7 +13,7 @@ import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
 import { attendanceRecordsOf, choiceFor } from '#src/matches'
 import { OpponentsCredit } from '#src/OpponentViews'
-import { readReportHrefs } from '#src/player-goal-data'
+import { readRecordHrefs } from '#src/player-goal-data'
 import { dutchRefereesOf, refereeCountOf, topRefereeCount } from '#src/referees'
 import { RefereesCard } from '#src/RefereesCard'
 import { aroundPath, type SearchParams } from '#src/season-page'
@@ -72,7 +72,7 @@ export async function AllAroundPage({ searchParams }: { searchParams: Promise<Se
   const referees = dutchRefereesOf(matches, competition, { top: topRefereeCount })
   const search = matchLinksOf(await readSearchableMatches(allAroundPath), { competition })
   const europe = europeanRefereesOf(matches, competition)
-  const reportHrefs = await readReportHrefs(
+  const recordHrefs = await readRecordHrefs(
     allAroundPath,
     {},
     europe.referees.slice(0, recentRefereeCount).flatMap((referee) => referee.matches.map((match) => ({ match }))),
@@ -80,7 +80,7 @@ export async function AllAroundPage({ searchParams }: { searchParams: Promise<Se
   const crowds = (
     <AttendanceRecordsCard competition={competition} current={seasonOf(new Date())} matches={matches} since={since} />
   )
-  const europeCard = <EuropeanRefereesCard {...europe} reportHrefs={reportHrefs} top />
+  const europeCard = <EuropeanRefereesCard {...europe} recordHrefs={recordHrefs} top />
 
   const awayMatches = await readAwayStadiumMatches(allAroundPath)
   const stadiums = awayStadiumsOf(awayMatches, competition, { top: topStadiumCount })

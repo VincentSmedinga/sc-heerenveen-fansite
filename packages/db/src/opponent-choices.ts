@@ -32,8 +32,8 @@ export type OpponentChoice = { clubId: number; nameKey: string; personId: null |
  * Gives every row of the opponent with a choice the person of that choice, also when it has
  * another one, and the goals that point to such a row the same person. So a choice goes before
  * whatever wrote the row: a rule, the search on Wikipedia or an import that made the rows
- * again. It only writes rows and goals, never the report, so it does not change who saved the
- * report last.
+ * again. It only writes rows and goals, never the record, so it does not change who saved the
+ * record last.
  *
  * After those it gives the goals with a choice for their match and scorer (#2392) that person,
  * and so the row that such a goal points to, unless the row has a choice of its own. So every

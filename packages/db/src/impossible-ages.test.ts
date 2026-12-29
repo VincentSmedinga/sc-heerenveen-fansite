@@ -13,7 +13,7 @@ import {
   matchAppearances,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   persons,
   players,
 } from './schema.ts'
@@ -52,7 +52,7 @@ const addMatch = async (matchDate: string) => {
     })
     .$returningId()
 
-  await database.db.insert(matchReports).values({ matchId: match?.id ?? 0, status: 'klaar' })
+  await database.db.insert(matchRecords).values({ matchId: match?.id ?? 0, status: 'klaar' })
 
   return match?.id ?? 0
 }

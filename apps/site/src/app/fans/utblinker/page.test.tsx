@@ -43,9 +43,9 @@ const {
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof React>()), useActionState }))
 vi.mock('./actions', () => ({ saveRatingsAction: vi.fn() }))
 vi.mock('#src/all-seasons-credit', () => ({ seasonsCredit }))
-vi.mock('@fansite/db/match-reports', async (importOriginal) => ({
+vi.mock('@fansite/db/match-records', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  readMatchReport: vi.fn(async () => undefined),
+  readMatchRecord: vi.fn(async () => undefined),
 }))
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('#src/fans/match-ratings', async (importOriginal) => ({
@@ -284,7 +284,7 @@ describe('the page of the Útblinker', () => {
     expect(findOwnCoachRating).not.toHaveBeenCalled()
   })
 
-  it('has no form and the tag "Nog niet open" while the report is not finished', async () => {
+  it('has no form and the tag "Nog niet open" while the record is not finished', async () => {
     currentSupporter.mockResolvedValue(supporter)
     findRatingWindow.mockResolvedValue({ ...base, state: 'waiting' })
 

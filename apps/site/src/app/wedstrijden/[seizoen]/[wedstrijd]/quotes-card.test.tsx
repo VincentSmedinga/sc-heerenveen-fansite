@@ -7,9 +7,9 @@ import { getMatchNeighbours } from '#src/match-neighbours'
 import { readMatchQuotes } from '#src/match-quotes-read'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import { getClubNews, getClubPage, getSquadPersonIds, getStadiumPlace } from '#src/opponents'
-import { getPreviewMatch, getPublicReport } from '#src/report-data'
+import { getPreviewMatch, getPublicRecord } from '#src/record-data'
 import { matchData } from '#src/test-matches'
-import { reportedMatch } from '#src/test-reports'
+import { recordedMatch } from '#src/test-records'
 import { withoutIcons } from '#src/without-icons'
 
 import MatchPage from './page'
@@ -43,11 +43,11 @@ vi.mock('#src/opponents', async (importOriginal) => ({
   getSquadPersonIds: vi.fn(),
   getStadiumPlace: vi.fn(),
 }))
-vi.mock('#src/report-data', async (importOriginal) => ({
+vi.mock('#src/record-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPreviewMatch: vi.fn(),
-  getPublicReport: vi.fn(),
-  getUnreportedMatch: vi.fn(() => Promise.resolve(undefined)),
+  getPublicRecord: vi.fn(),
+  getUnrecordedMatch: vi.fn(() => Promise.resolve(undefined)),
 }))
 
 // The afternoon of Friday 20 November 2026, the day before the match of the preview.
@@ -67,7 +67,7 @@ const headings = (html: string) => html.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)?.ma
 const preview = (values = {}) => ({
   clubSlug: 'testdorp-fc',
   match: {
-    ...reportedMatch().match,
+    ...recordedMatch().match,
     attendance: null,
     goalsAgainst: null,
     goalsFor: null,
@@ -97,7 +97,7 @@ const quotes = {
   thread: 'https://forum.heerenveen.org/discussion/1/x',
 }
 
-const played = () => reportedMatch()
+const played = () => recordedMatch()
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -111,7 +111,7 @@ beforeEach(() => {
   vi.mocked(getSquadPersonIds).mockResolvedValue([])
   vi.mocked(getStadiumPlace).mockResolvedValue('Testdorp')
   vi.mocked(getPreviewMatch).mockResolvedValue(preview())
-  vi.mocked(getPublicReport).mockImplementation((season, slug) =>
+  vi.mocked(getPublicRecord).mockImplementation((season, slug) =>
     Promise.resolve(season === '2026/27' && slug === '2026-10-24-testdorp-fc' ? played() : undefined),
   )
   vi.mocked(predictionMatches).mockResolvedValue({ next: { id: 1 }, upcoming: [{ id: 1 }] } as never)
@@ -125,11 +125,11 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-const report = () => render('2026-27', '2026-10-24-testdorp-fc')
+const record = () => render('2026-27', '2026-10-24-testdorp-fc')
 
 describe('the card of quotes of forum members on the page of a match', () => {
   it('shows each quote with its source, above the line-up and before the credit', async () => {
-    const html = await report()
+    const html = await record()
     const found = headings(html) ?? []
 
     expect(found).toContain('Wat fans ervan vonden')
@@ -140,7 +140,7 @@ describe('the card of quotes of forum members on the page of a match', () => {
   })
 
   it('has the quotes in a list, in the order they were entered, each link named after its member', async () => {
-    const html = await report()
+    const html = await record()
     const list = html.match(/<ul[^>]*role="list"[^>]*>(?:(?!<\/ul>).)*Zuidtribune(?:(?!<\/ul>).)*<\/ul>/s)?.[0] ?? ''
 
     expect(list.match(/<li/g)).toHaveLength(2)
@@ -151,16 +151,16 @@ describe('the card of quotes of forum members on the page of a match', () => {
   })
 
   it('links to the thread when there is one, and has no such link without it', async () => {
-    expect(plain(await report())).toContain('Lees de hele draad op het forum')
-    expect(await report()).toContain('href="https://forum.heerenveen.org/discussion/1/x"')
+    expect(plain(await record())).toContain('Lees de hele draad op het forum')
+    expect(await record()).toContain('href="https://forum.heerenveen.org/discussion/1/x"')
 
     vi.mocked(readMatchQuotes).mockResolvedValue({ ...quotes, thread: null })
 
-    expect(plain(await report())).not.toContain('Lees de hele draad')
+    expect(plain(await record())).not.toContain('Lees de hele draad')
   })
 
   it('says how to have a quote taken away, with the contact form on the subject of removing', async () => {
-    const html = await report()
+    const html = await record()
 
     expect(plain(html)).toContain(
       'Staat jouw bericht hier en wil je dat het weg is? Laat het ons weten via het contactformulier .',
@@ -171,7 +171,7 @@ describe('the card of quotes of forum members on the page of a match', () => {
   it('has no card, not even an empty one, for a match without a quote', async () => {
     vi.mocked(readMatchQuotes).mockResolvedValue(undefined)
 
-    const html = await report()
+    const html = await record()
 
     expect(headings(html)).not.toContain('Wat fans ervan vonden')
     expect(plain(html)).not.toContain('contactformulier')
@@ -190,7 +190,7 @@ describe('the card of quotes of forum members on the page of a match', () => {
       thread: null,
     })
 
-    const html = await report()
+    const html = await record()
 
     expect(html).not.toContain('<script>alert(1)')
     expect(html).not.toContain('<b>vet</b>')
@@ -198,7 +198,7 @@ describe('the card of quotes of forum members on the page of a match', () => {
   })
 
   it('loads nothing from the forum: its addresses are links only', async () => {
-    const html = await report()
+    const html = await record()
     const forum = html.match(/[^"'(]*forum\.heerenveen\.org[^"')]*/g) ?? []
 
     expect(forum.length).toBeGreaterThan(0)
@@ -209,6 +209,6 @@ describe('the card of quotes of forum members on the page of a match', () => {
   it('keeps the page when the quotes cannot be read', async () => {
     vi.mocked(readMatchQuotes).mockResolvedValue(undefined)
 
-    expect(headings(await report())).toContain('Verloop')
+    expect(headings(await record())).toContain('Verloop')
   })
 })

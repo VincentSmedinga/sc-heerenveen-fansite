@@ -340,7 +340,7 @@ const recordNames = [
  * (PlayerRecordsCards.tsx). Each record is a part of the card (see `DescriptionList.Record`):
  * its figure with the word it counts, and under it those who hold it, each with the match in
  * one short line and its day. The name has a link when the player has a page, and the match has
- * one when it has a page (`reportHrefs`, by season, competition and round). Players who share a
+ * one when it has a page (`recordHrefs`, by season, competition and round). Players who share a
  * record are all in its list. A record the data has nothing for is left out.
  *
  * It is soft, at the top of the right column of the theme page. A line under it says for how
@@ -352,8 +352,8 @@ export function PlayerRecordsCard({
   competition,
   coverage,
   matches,
+  recordHrefs,
   records,
-  reportHrefs,
   seasonOnImage,
 }: {
   /** The choice of the page, which the link to the records of the matches keeps. */
@@ -361,13 +361,13 @@ export function PlayerRecordsCard({
   /** The played matches of the card, and of them the ones whose goals we know. */
   coverage?: { known: number; played: number }
   matches: readonly AllTimeMatch[]
+  recordHrefs: ReadonlyMap<string, string>
   records: PlayerRecords
-  reportHrefs: ReadonlyMap<string, string>
   /** The season that the image of a season that is over says it is about. */
   seasonOnImage?: string | undefined
 }) {
   const holder = ({ id, match, scorer, season }: RecordEntry) => ({
-    detail: match === undefined ? undefined : recordMatch(match, reportHrefs),
+    detail: match === undefined ? undefined : recordMatch(match, recordHrefs),
     key: `${id}-${match?.date ?? season}`,
     name: <HolderName scorer={scorer} />,
   })

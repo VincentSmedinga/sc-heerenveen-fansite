@@ -6,7 +6,7 @@ import sitemap from './sitemap'
 
 const {
   getAllMatches,
-  getAllReportAddresses,
+  getAllRecordAddresses,
   getClubRecords,
   getPlayerAssistSlugs,
   getPlayerCardSlugs,
@@ -18,7 +18,7 @@ const {
   loadArchive,
 } = vi.hoisted(() => ({
   getAllMatches: vi.fn(),
-  getAllReportAddresses: vi.fn(),
+  getAllRecordAddresses: vi.fn(),
   getClubRecords: vi.fn(),
   getPlayerAssistSlugs: vi.fn(),
   getPlayerCardSlugs: vi.fn(),
@@ -41,7 +41,7 @@ vi.mock('../opponents', () => ({
   getClubRecords,
   opponentsPath: '/tegenstanders',
 }))
-vi.mock('../report-data', () => ({ getAllReportAddresses }))
+vi.mock('../record-data', () => ({ getAllRecordAddresses }))
 vi.mock('../player-page', () => ({
   getPlayerAssistSlugs,
   getPlayerCardSlugs,
@@ -200,7 +200,7 @@ const notInSitemap: string[] = [
   '/spelers/speeltijd/[seizoen]/alle-spelers',
   // The matches of a season that is over: only the current season, /wedstrijden, is listed.
   '/wedstrijden/[seizoen]',
-  // One page for every match with a report that is klaar: the sitemap lists them from the
+  // One page for every match with a record that is klaar: the sitemap lists them from the
   // database.
   '/wedstrijden/[seizoen]/[wedstrijd]',
 ]
@@ -228,8 +228,8 @@ beforeEach(() => {
   getAllMatches.mockResolvedValue([])
   getClubRecords.mockReset()
   getClubRecords.mockResolvedValue([])
-  getAllReportAddresses.mockReset()
-  getAllReportAddresses.mockResolvedValue([])
+  getAllRecordAddresses.mockReset()
+  getAllRecordAddresses.mockResolvedValue([])
   getPlayerSlugs.mockReset()
   getPlayerSlugs.mockResolvedValue([])
   const lists = [getPlayerGoalSlugs, getPlayerAssistSlugs, getPlayerCardSlugs, getPlayerCleanSheetSlugs]
@@ -356,7 +356,7 @@ describe('sitemap', () => {
 
   it('lists the page of each match that has one, as the address and nothing else', async () => {
     vi.stubEnv('SITE_ENV', 'production')
-    getAllReportAddresses.mockResolvedValue([
+    getAllRecordAddresses.mockResolvedValue([
       '/wedstrijden/2026-27/2026-10-24-testdorp-fc',
       '/wedstrijden/2025-26/2025-11-01-fc-twente',
     ])
@@ -420,13 +420,13 @@ describe('sitemap', () => {
 
   it('still lists the pages, and says why in the log, when the database cannot give the matches', async () => {
     vi.stubEnv('SITE_ENV', 'local')
-    getAllReportAddresses.mockRejectedValue(new Error('connect ECONNREFUSED 127.0.0.1:3306'))
+    getAllRecordAddresses.mockRejectedValue(new Error('connect ECONNREFUSED 127.0.0.1:3306'))
 
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     expect(await sitemap()).toEqual(pages.map(({ path }) => ({ url: `http://localhost:3000${path}` })))
     expect(error).toHaveBeenCalledWith(
-      'Could not read the match reports for the sitemap: connect ECONNREFUSED 127.0.0.1:3306',
+      'Could not read the match records for the sitemap: connect ECONNREFUSED 127.0.0.1:3306',
     )
   })
 

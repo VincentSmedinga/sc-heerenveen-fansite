@@ -17,8 +17,8 @@ const season = (name: string, extra: Partial<PlayerSeason> = {}): PlayerSeason =
   minutes: 2500,
   played: 30,
   playedHow: undefined,
+  recordedMatches: 34,
   red: 0,
-  reportedMatches: 34,
   season: name,
   shirtNumber: undefined,
   source: 'lineups',
@@ -173,7 +173,7 @@ describe('a nought we do not know for sure (#2911)', () => {
     text(playerKeyFigures(seasons, line))
 
   it('leaves out no matches and no assists without every line-up, and keeps sure goals', () => {
-    const seasons = [season('2003/04', nought), season('2002/03', { ...nought, reportsPartly: true })]
+    const seasons = [season('2003/04', nought), season('2002/03', { ...nought, recordsPartly: true })]
 
     expect(rowOf(seasons, 'aanvaller')).toEqual(['2 seizoenen', '0 doelpunten'])
     expect(lineOf(seasons, 'aanvaller')).toBe('Tussen 2002 en 2004.')
@@ -197,7 +197,7 @@ describe('a nought we do not know for sure (#2911)', () => {
   it('leaves out no clean sheets and no goals against without every line-up or result', () => {
     const keeper = { cleanSheets: 0, conceded: 0, played: 3 } as const
 
-    expect(rowOf([season('2003/04', { ...keeper, reportsPartly: true })], 'doelman')).toEqual([
+    expect(rowOf([season('2003/04', { ...keeper, recordsPartly: true })], 'doelman')).toEqual([
       '1 seizoen',
       '3 wedstrijden',
     ])
@@ -210,14 +210,14 @@ describe('a nought we do not know for sure (#2911)', () => {
   })
 
   it('keeps a figure above nought from a part of the matches, with its line', () => {
-    const seasons = [season('2003/04', { reportsPartly: true, scorersPartly: true, source: 'some-lineups' })]
+    const seasons = [season('2003/04', { recordsPartly: true, scorersPartly: true, source: 'some-lineups' })]
 
     expect(rowOf(seasons, 'aanvaller')).toEqual(['1 seizoen', '30 wedstrijden', '4 doelpunten', '1 assist'])
     expect(lineOf(seasons, 'aanvaller')).toBe('In 2003/04. Uit de wedstrijden met een opstelling.')
   })
 
   it('has no row and no line when only the seasons are left', () => {
-    const seasons = [season('2003/04', { ...nought, reportsPartly: true, scorersPartly: true })]
+    const seasons = [season('2003/04', { ...nought, recordsPartly: true, scorersPartly: true })]
 
     expect(playerKeyFigures(seasons, 'aanvaller')).toEqual({ figures: [], note: '', shortLimits: [] })
   })

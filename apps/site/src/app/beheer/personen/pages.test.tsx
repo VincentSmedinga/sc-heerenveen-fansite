@@ -6,7 +6,7 @@ import {
   auditLog,
   matchAppearances,
   matches,
-  matchReports,
+  matchRecords,
   persons,
   personSpellings,
   players,
@@ -457,7 +457,7 @@ describe('the shirt numbers of all seasons', () => {
       ]),
     )
 
-    await database.db.insert(matchReports).values({ matchId: insertId, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId: insertId, status: 'klaar' })
     await database.db.insert(matchAppearances).values({
       matchId: insertId,
       ours: true,

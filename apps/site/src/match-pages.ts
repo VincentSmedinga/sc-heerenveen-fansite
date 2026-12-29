@@ -1,7 +1,7 @@
 /**
  * The page of a match for the line of it in a list that runs over seasons, such as the
  * matches against a club: where it is, and whether it is the page of a match that is live or
- * of its Voorbeschouwing (see `getMatchPages` in `report-data.ts`).
+ * of its Voorbeschouwing (see `getMatchPages` in `record-data.ts`).
  */
 export type MatchPage = { href: string; live: boolean; preview: boolean }
 
@@ -18,5 +18,5 @@ export const pageProps = (page: MatchPage | undefined) =>
     : {
         live: page.live,
         preview: page.preview,
-        reportHref: page.href,
+        recordHref: page.href,
       }

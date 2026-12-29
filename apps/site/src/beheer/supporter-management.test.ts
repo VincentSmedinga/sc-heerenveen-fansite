@@ -7,7 +7,7 @@ import {
   matchAppearances,
   matches,
   matchPlayerRatings,
-  matchReports,
+  matchRecords,
   playerRatings,
   players,
   supporterBlockedAddresses,
@@ -233,7 +233,7 @@ describe('the grades of a blocked account (issue 1476)', () => {
       },
     ])
     const [match] = await database.db.insert(matches).values(row!).$returningId()
-    await database.db.insert(matchReports).values({ matchId: match!.id, opponentComplete: true, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId: match!.id, opponentComplete: true, status: 'klaar' })
 
     const [player] = await database.db
       .insert(players)

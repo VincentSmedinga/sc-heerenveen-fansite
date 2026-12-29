@@ -32,7 +32,7 @@ export const lastTwoPointSeason = '1994/95'
 export type PointsPerWin = 2 | 3
 
 /**
- * The Wikipedia page that names the cards of the matches of a season without a report, or
+ * The Wikipedia page that names the cards of the matches of a season without a record, or
  * undefined for a season we read no cards of this way (#2729, #2731). The site credits it. The
  * page of 2009/10 is the English one: the Dutch page of that season names far fewer matches.
  */

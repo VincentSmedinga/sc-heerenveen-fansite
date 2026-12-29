@@ -42,8 +42,8 @@ afterEach(async () => {
   await database?.drop()
 })
 
-/** A played match with a report and two players of ours, and no events yet. */
-async function insertReport() {
+/** A played match with a record and two players of ours, and no events yet. */
+async function insertRecord() {
   await database.pool.query("INSERT INTO clubs (name, slug) VALUES ('Testdorp FC', 'testdorp-fc')")
   await database.pool.query(
     "INSERT INTO matches (season, competition, round, opponent, club_id, home, status, goals_for, goals_against, match_date, date_text) VALUES ('2026/27', 'KNVB Beker', 'Tweede ronde', 'Testdorp FC', 1, 1, 'played', 1, 1, '2026-10-28', 'x')",
@@ -77,7 +77,7 @@ const card = (kind: string, minute: null | number, stoppage: null | number = nul
 describe(`the migration ${migration}`, () => {
   it('refuses a goal and a card without a minute before it, and keeps the events that were there', async () => {
     await prepareDatabase({ migrationsFolder: oldFolder, seed: false, url: database.url })
-    await insertReport()
+    await insertRecord()
     await goal(12)
     await card('geel', 30)
 
@@ -92,7 +92,7 @@ describe(`the migration ${migration}`, () => {
 
   it('can run twice', async () => {
     await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
-    await insertReport()
+    await insertRecord()
     await goal(null)
     await card('geel', null)
 
@@ -107,9 +107,9 @@ describe(`the migration ${migration}`, () => {
     expect(await rows('SELECT minute FROM match_cards')).toEqual([{ minute: null }])
   })
 
-  it('lets a goal and a yellow card be without a minute, as often as the report needs', async () => {
+  it('lets a goal and a yellow card be without a minute, as often as the record needs', async () => {
     await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
-    await insertReport()
+    await insertRecord()
 
     await expect(goal(null)).resolves.toBeDefined()
     await expect(goal(null)).resolves.toBeDefined()
@@ -119,7 +119,7 @@ describe(`the migration ${migration}`, () => {
 
   it('keeps the minute of a red card and of a yellow-red card', async () => {
     await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
-    await insertReport()
+    await insertRecord()
 
     await expect(card('rood', null)).rejects.toThrow()
     await expect(card('geel-rood', null)).rejects.toThrow()
@@ -129,7 +129,7 @@ describe(`the migration ${migration}`, () => {
 
   it('lets added time go with a minute only', async () => {
     await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
-    await insertReport()
+    await insertRecord()
 
     await expect(goal(null, 2)).rejects.toThrow()
     await expect(card('geel', null, 2)).rejects.toThrow()
@@ -141,7 +141,7 @@ describe(`the migration ${migration}`, () => {
 
   it('keeps the minute of a substitution, a missed penalty and a kick of the series', async () => {
     await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
-    await insertReport()
+    await insertRecord()
 
     await expect(
       database.pool.query(

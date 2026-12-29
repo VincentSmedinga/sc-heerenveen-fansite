@@ -91,7 +91,7 @@ describe('the state of the card of the Útblinker on Fans', () => {
     expect(state.tag.tone).toBe('open')
   })
 
-  it('is grey when the window is closed or no match was played, and says when it waits for the report', () => {
+  it('is grey when the window is closed or no match was played, and says when it waits for the record', () => {
     expect(uitblinkerCardState({ ...open, state: 'closed' }).tag).toEqual({ text: 'Gesloten', tone: 'closed' })
     expect(uitblinkerCardState({ state: 'none' }).tag.tone).toBe('neutral')
     expect(

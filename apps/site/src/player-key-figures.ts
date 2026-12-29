@@ -46,17 +46,17 @@ type Figure = KeyFigure & { limit: string | undefined; name: string; shortLimit?
  */
 export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerPage['line']): PlayerKeyFigures {
   // Whether a nought is a fact: every line-up and result, or every maker of a goal.
-  const reportsKnown = !seasons.some((season) => season.reportsPartly)
+  const recordsKnown = !seasons.some((season) => season.recordsPartly)
   const scorersKnown = !seasons.some((season) => season.scorersPartly)
   const figures = (figuresByLine[line ?? 'none'] as readonly FigureId[]).flatMap((id): Figure[] => {
     switch (id) {
       case 'assists':
-        return assistsFigure(seasons, reportsKnown)
+        return assistsFigure(seasons, recordsKnown)
       case 'cleanSheets':
         return counted(
           seasons,
           (season) => season.cleanSheets,
-          reportsKnown,
+          recordsKnown,
           'keer de nul',
           'keer de nul',
           'keer de nul',
@@ -67,7 +67,7 @@ export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerP
         const matches = sumOf(both, (season) => season.played)
         const conceded = sumOf(both, (season) => season.conceded)
 
-        return matches === undefined || matches === 0 || conceded === undefined || (conceded === 0 && !reportsKnown)
+        return matches === undefined || matches === 0 || conceded === undefined || (conceded === 0 && !recordsKnown)
           ? []
           : [
               {
@@ -83,7 +83,7 @@ export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerP
       case 'goals':
         return counted(seasons, (season) => season.goals, scorersKnown, 'doelpunt', 'doelpunten', 'doelpunten')
       case 'matches':
-        return counted(seasons, (season) => season.played, reportsKnown, 'wedstrijd', 'wedstrijden', 'wedstrijden')
+        return counted(seasons, (season) => season.played, recordsKnown, 'wedstrijd', 'wedstrijden', 'wedstrijden')
       case 'seasons':
         return seasons.length === 0
           ? []
@@ -111,9 +111,9 @@ export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerP
  * The assists we know, over all seasons (#2609). When we may miss one in a season, the line
  * says so, and then a nought is no figure.
  */
-function assistsFigure(seasons: readonly PlayerSeason[], reportsKnown: boolean): Figure[] {
+function assistsFigure(seasons: readonly PlayerSeason[], recordsKnown: boolean): Figure[] {
   const partly = seasons.some((season) => season.assistsPartly)
-  const figures = counted(seasons, (season) => season.assists, reportsKnown && !partly, 'assist', 'assists', 'assists')
+  const figures = counted(seasons, (season) => season.assists, recordsKnown && !partly, 'assist', 'assists', 'assists')
 
   return partly
     ? figures.map((figure) => ({ ...figure, limit: 'niet allemaal bekend', shortLimit: 'niet allemaal bekend' }))

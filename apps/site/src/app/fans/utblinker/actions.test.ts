@@ -5,7 +5,7 @@ import {
   coachRatings,
   matchAppearances,
   matches,
-  matchReports,
+  matchRecords,
   playerRatings,
   players,
   staff,
@@ -149,7 +149,7 @@ beforeEach(async () => {
     status: 'scheduled',
   })
   matchId = played?.id ?? 0
-  await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+  await database.db.insert(matchRecords).values({ matchId, status: 'klaar' })
   appearances = []
 
   for (const [index, name] of ['Anne Spits', 'Bas Keeper', 'Cor Back'].entries()) {
@@ -315,8 +315,8 @@ describe('the action of the grades', () => {
     expect(await database.db.select().from(playerRatings)).toEqual([])
   })
 
-  it('refuses while the report is not finished', async () => {
-    await database.db.update(matchReports).set({ status: 'bezig' })
+  it('refuses while the record is not finished', async () => {
+    await database.db.update(matchRecords).set({ status: 'bezig' })
 
     expect(await saveRatingsAction(empty, form(all('7')))).toMatchObject({ failure: 'closed' })
   })

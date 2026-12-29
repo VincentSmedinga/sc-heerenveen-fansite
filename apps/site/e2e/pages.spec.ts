@@ -7,17 +7,17 @@ import { clubPair } from './club-pair'
 import { earlierSeasonSlug } from './earlier-season'
 import { editorsQuizId } from './fantest'
 import { heldMatchId, statSeasonSlug } from './held-changes'
-import { incompleteReportPath } from './incomplete-report'
-import { liveReportMatchId, liveReportPath } from './live-report'
+import { incompleteRecordPath } from './incomplete-record'
+import { liveRecordMatchId, liveRecordPath } from './live-record'
 import {
-  cupReportMatchId,
-  cupReportPath,
+  cupRecordMatchId,
+  cupRecordPath,
   matchId,
   playedMatchId,
   previewPath,
   quotedMatchId,
-  quotedReportPath,
-  reportPath,
+  quotedRecordPath,
+  recordPath,
 } from './matches'
 import { mergePair, playerPages } from './persons'
 import { squadPlayerId } from './players'
@@ -33,15 +33,15 @@ import { lineUpSeasonSlug } from './season-line-ups'
 // made-up published article, and `{match}` for the first made-up match of this season that
 // is still to be played, which the database gives, and `{held}` for the match of the season
 // before it that has a made-up change of Wikipedia that is held back (see held-changes.ts), and
-// `{report}` for the page of the made-up match that has a report, and `{cupReport}` for the one
+// `{record}` for the page of the made-up match that has a record, and `{cupRecord}` for the one
 // with extra time and a shoot-out (see matches.ts), and `{cupMatch}` for the number of that
-// match, for the screen of its report in the admin, and `{incompleteReport}` for the page of
-// the report that is still being filled in (see incomplete-report.ts), and `{liveReport}` and
+// match, for the screen of its record in the admin, and `{incompleteRecord}` for the page of
+// the record that is still being filled in (see incomplete-record.ts), and `{liveRecord}` and
 // `{liveMatch}` for the page and the number of the made-up match that is being played (see
-// live-report.ts), and `{preview}` for the page of the made-up match that has not begun and has
-// no report, the Voorbeschouwing (see matches.ts), and `{quotedMatch}` for the number of the
+// live-record.ts), and `{preview}` for the page of the made-up match that has not begun and has
+// no record, the Voorbeschouwing (see matches.ts), and `{quotedMatch}` for the number of the
 // made-up match that has a link to a forum thread and two made-up quotes (see matches.ts), and
-// `{quotedReport}` for the page of that match.
+// `{quotedRecord}` for the page of that match.
 const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/', status: 200 },
   // The news archive: all sources, one source, more sources, the second page (the made-up
@@ -80,24 +80,24 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/wedstrijden/2004-05', status: 200 },
   { path: '/wedstrijden/2099-00', status: 404 },
   { path: '/wedstrijden/onzin', status: 404 },
-  // The page of a match: the made-up match with a report that is klaar, the made-up cup match
+  // The page of a match: the made-up match with a record that is klaar, the made-up cup match
   // with extra time and a shoot-out (#844), and the addresses that say "niet gevonden": another
   // day, a part that is no match, and a season without matches.
-  { path: '{report}', status: 200 },
-  // A made-up match of the old fansite that was played and has no report: the small page with
+  { path: '{record}', status: 200 },
+  // A made-up match of the old fansite that was played and has no record: the small page with
   // the score (#2744).
   { path: '/wedstrijden/1992-93/1992-11-21-oudstad-fc', status: 200 },
   // All stories of fans at that match (#2232), here without any.
-  { path: '{report}/tribune', status: 200 },
-  { path: '{cupReport}', status: 200 },
-  // The made-up match with a report and two quotes of forum members: the card "Wat fans
+  { path: '{record}/tribune', status: 200 },
+  { path: '{cupRecord}', status: 200 },
+  // The made-up match with a record and two quotes of forum members: the card "Wat fans
   // ervan vonden" with the cards of the fans (#2188).
-  { path: '{quotedReport}', status: 200 },
-  // The made-up report that is still being filled in: the page with the notice (#857).
-  { path: '{incompleteReport}', status: 200 },
+  { path: '{quotedRecord}', status: 200 },
+  // The made-up record that is still being filled in: the page with the notice (#857).
+  { path: '{incompleteRecord}', status: 200 },
   // The made-up match that is being played: the page with "Live" (#906).
-  { path: '{liveReport}', status: 200 },
-  // The made-up match that has not begun and has no report: the Voorbeschouwing (#1316).
+  { path: '{liveRecord}', status: 200 },
+  // The made-up match that has not begun and has no record: the Voorbeschouwing (#1316).
   { path: '{preview}', status: 200 },
   { path: `/wedstrijden/${earlierSeasonSlug()}/2000-01-01-testdorp-fc`, status: 404 },
   { path: '/wedstrijden/2026-27/onzin', status: 404 },
@@ -246,7 +246,7 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/spelers/doelpunten/2099-00', status: 404 },
   { path: '/spelers/doelpunten/onzin', status: 404 },
   // The theme page Speeltijd of Spelers (#1888): the current season, which has a made-up match
-  // report, an earlier season and a season of the old matches (both without a report in the
+  // record, an earlier season and a season of the old matches (both without a record in the
   // seed, so the sentence with two ways on), the route behind the season picker, the choice of
   // competition and the addresses that say "niet gevonden", `/alle` among them.
   { path: '/spelers/speeltijd', status: 200 },
@@ -264,7 +264,7 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/spelers/speeltijd/2099-00', status: 404 },
   { path: '/spelers/speeltijd/onzin', status: 404 },
   // All players, all figures (#2309), a child of Speeltijd: the current season, an earlier
-  // season without a report (the notice), the season of the made-up line-ups, the start orders
+  // season without a record (the notice), the season of the made-up line-ups, the start orders
   // of `?sorteer=`, the route behind its season picker and the addresses that say "niet
   // gevonden".
   { path: '/spelers/speeltijd/alle-spelers', status: 200 },
@@ -517,7 +517,7 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/fans/geblokkeerd', status: 200 },
   // The story of a fan at a match (#2230), as a visitor sees it: the match and the card to log
   // in. A match that does not exist is "niet gevonden".
-  { path: '/fans/fan-e-tribune{report}', status: 200 },
+  { path: '/fans/fan-e-tribune{record}', status: 200 },
   // A match that has not begun takes no story yet.
   { path: '/fans/fan-e-tribune{preview}', status: 404 },
   { path: '/fans/fan-e-tribune/wedstrijden/2099-00/2099-01-01-testdorp-fc', status: 404 },
@@ -650,28 +650,28 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { admin: 'editor', path: '/beheer/wedstrijden/{played}/doelpunten?gedaan=opgeslagen', status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/{held}/wijzigingen', status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/{played}/iets', status: 404 },
-  // The report of a match: a played match has one, and the notice after an action. A match that
+  // The record of a match: a played match has one, and the notice after an action. A match that
   // was not played or does not exist says "niet gevonden".
   { admin: 'editor', path: '/beheer/wedstrijden/{played}', status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/{played}/gegevens', status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/{played}/gegevens?gedaan=opgeslagen', status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/{played}/gegevens/voorbeeld', status: 200 },
-  // The screen with the opponent's players of the report and their persons (#2356).
+  // The screen with the opponent's players of the record and their persons (#2356).
   { admin: 'editor', path: '/beheer/wedstrijden/{played}/tegenstander', status: 200 },
   { admin: 'author', path: '/beheer/wedstrijden/{played}/tegenstander', status: 404 },
   // The cup tie with a shoot-out has the lists of the kicks, and the series in the preview.
   { admin: 'editor', path: '/beheer/wedstrijden/{cupMatch}/gegevens', status: 200 },
-  // The match that is being played: its report with the link "Wedstrijd afgelopen", and the
+  // The match that is being played: its record with the link "Wedstrijd afgelopen", and the
   // confirmation with the stand.
   { admin: 'editor', path: '/beheer/wedstrijden/{liveMatch}/gegevens', status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/{liveMatch}/gegevens/afgelopen', status: 200 },
   { admin: 'author', path: '/beheer/wedstrijden/{liveMatch}/gegevens/afgelopen', status: 404 },
-  // The quick screen that keeps a report up to date during the match (#907).
+  // The quick screen that keeps a record up to date during the match (#907).
   { admin: 'editor', path: '/beheer/wedstrijden/{liveMatch}/gegevens/live', status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/{played}/gegevens/live', status: 200 },
   { admin: 'author', path: '/beheer/wedstrijden/{liveMatch}/gegevens/live', status: 404 },
   { admin: 'editor', path: '/beheer/wedstrijden/{match}/gegevens/live', status: 404 },
-  // The screen that reads a pasted text into the form of the report.
+  // The screen that reads a pasted text into the form of the record.
   { admin: 'editor', path: '/beheer/wedstrijden/{played}/gegevens/plakken', status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/{match}/gegevens/plakken', status: 404 },
   { admin: 'author', path: '/beheer/wedstrijden/{played}/gegevens/plakken', status: 404 },
@@ -885,17 +885,17 @@ async function withNumbers(path: string) {
         .replace('{match}', path.includes('{match}') ? String(await matchId()) : '{match}')
         .replace('{held}', path.includes('{held}') ? String(await heldMatchId()) : '{held}')
         .replace('{played}', path.includes('{played}') ? String(await playedMatchId()) : '{played}')
-        .replace('{report}', path.includes('{report}') ? await reportPath() : '{report}')
-        .replace('{cupReport}', path.includes('{cupReport}') ? await cupReportPath() : '{cupReport}')
-        .replace('{quotedReport}', path.includes('{quotedReport}') ? await quotedReportPath() : '{quotedReport}')
+        .replace('{record}', path.includes('{record}') ? await recordPath() : '{record}')
+        .replace('{cupRecord}', path.includes('{cupRecord}') ? await cupRecordPath() : '{cupRecord}')
+        .replace('{quotedRecord}', path.includes('{quotedRecord}') ? await quotedRecordPath() : '{quotedRecord}')
         .replace(
-          '{incompleteReport}',
-          path.includes('{incompleteReport}') ? await incompleteReportPath() : '{incompleteReport}',
+          '{incompleteRecord}',
+          path.includes('{incompleteRecord}') ? await incompleteRecordPath() : '{incompleteRecord}',
         )
         .replace('{preview}', path.includes('{preview}') ? await previewPath() : '{preview}')
-        .replace('{liveReport}', path.includes('{liveReport}') ? await liveReportPath() : '{liveReport}')
-        .replace('{liveMatch}', path.includes('{liveMatch}') ? String(await liveReportMatchId()) : '{liveMatch}')
-        .replace('{cupMatch}', path.includes('{cupMatch}') ? String(await cupReportMatchId()) : '{cupMatch}')
+        .replace('{liveRecord}', path.includes('{liveRecord}') ? await liveRecordPath() : '{liveRecord}')
+        .replace('{liveMatch}', path.includes('{liveMatch}') ? String(await liveRecordMatchId()) : '{liveMatch}')
+        .replace('{cupMatch}', path.includes('{cupMatch}') ? String(await cupRecordMatchId()) : '{cupMatch}')
         .replace('{quotedMatch}', path.includes('{quotedMatch}') ? String(await quotedMatchId()) : '{quotedMatch}')
         .replace('{player}', path.includes('{player}') ? String(await squadPlayerId()) : '{player}')
         .replaceAll('{person}', path.includes('{person}') ? String((await mergePair()).person) : '{person}')

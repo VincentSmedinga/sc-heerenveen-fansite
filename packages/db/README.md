@@ -394,7 +394,7 @@ De import wist een markering als Wikipedia hetzelfde heeft, en de rij als er gee
 De wedstrijdgegevens van een gespeelde wedstrijd: wie speelde, wie viel in en uit, de kaarten, de gemiste strafschoppen, de assists en de schoten van een strafschoppenserie.
 We houden het zelf bij, want de Nederlandse Wikipedia heeft het niet.
 Het wordt ingevuld in het beheer (#829), geplakt (#830) en getoond op de pagina van de wedstrijd (#831) en bij de spelers (#832).
-De regels die zeggen of wedstrijdgegevens kloppen, staan in `@fansite/shared/match-report`, niet in de database.
+De regels die zeggen of wedstrijdgegevens kloppen, staan in `@fansite/shared/match-record`, niet in de database.
 
 | Tabel                    | Wat een rij is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -419,7 +419,7 @@ Er is geen kolom voor de minuten die een speler speelde: `minutesPlayed` rekent 
 De uitslag van de serie blijft `penalties_for` en `penalties_against` van de wedstrijd; de regels van de wedstrijdgegevens controleren dat het aantal raak geschoten ballen per team daarmee klopt.
 Een schot in de serie is geen doelpunt en telt niet bij de minuten, en de wedstrijdgegevens opnieuw opslaan bewaart de schoten.
 De formatie is een tekst van getallen met een koppelteken ertussen (`4-3-3`): de database houdt alleen die vorm vast (twee checks).
-Dat de getallen samen tien zijn, de veldspelers zonder de keeper, is een regel van de wedstrijdgegevens (`formationProblem` in `@fansite/shared/match-report`).
+Dat de getallen samen tien zijn, de veldspelers zonder de keeper, is een regel van de wedstrijdgegevens (`formationProblem` in `@fansite/shared/match-record`).
 
 Wat de database afdwingt:
 
@@ -435,22 +435,22 @@ Wat de database afdwingt:
 `appearance_id` en `assist_appearance_id` verwijzen naar `match_appearances` met `ON DELETE SET NULL`: het doelpunt blijft staan zonder speler.
 MariaDB laat geen check toe op een kolom die zo op leeg gaat, dus dat een speler van de tegenstander geen `player_id` heeft en dat een assist niet van de scorer is, controleren de regels.
 
-`@fansite/db/match-reports` leest ze:
+`@fansite/db/match-records` leest ze:
 
-- `readMatchReport(db, matchId)` geeft de wedstrijdgegevens met de spelers en gebeurtenissen op volgorde van de klok (minuut, blessuretijd, dan `id`), of niets;
-- `listSeasonReports(db, season)` geeft de wedstrijden van een seizoen met de status van hun gegevens (`bezig`, `klaar` of leeg) en of ze tellen (`counted`);
+- `readMatchRecord(db, matchId)` geeft de wedstrijdgegevens met de spelers en gebeurtenissen op volgorde van de klok (minuut, blessuretijd, dan `id`), of niets;
+- `listSeasonRecords(db, season)` geeft de wedstrijden van een seizoen met de status van hun gegevens (`bezig`, `klaar` of leeg) en of ze tellen (`counted`);
 - `listScheduledMatches(db, seizoen)` geeft de wedstrijden van een seizoen die nog `scheduled` zijn, een club hebben en geen wedstrijdgegevens: de wedstrijden met een Voorbeschouwing tot de aftrap;
-- `mayHaveReport(match, now)` zegt of een wedstrijd wedstrijdgegevens kan hebben: hij is gespeeld, of hij is nog `scheduled` en zijn dag (Nederlandse tijd) is gekomen, en `phaseOf(match, now)` zegt of zo'n wedstrijd `live` is (vanaf de aftrap, zonder aftrap vanaf de dag) of `upcoming`;
-- `readPlayerReportStats(db, season, competition?)` geeft per speler de optredens, basisplaatsen, invalbeurten, de keren dat hij werd gewisseld (`substitutedOff`), minuten, doelpunten, assists en kaarten uit de wedstrijdgegevens die tellen.
-  Wedstrijdgegevens tellen als de wedstrijd is gespeeld en ze precies elf basisspelers van ons hebben, `klaar` of `bezig` (`countsForPlayers` uit `@fansite/db/counted-reports`, #2574).
+- `mayHaveRecord(match, now)` zegt of een wedstrijd wedstrijdgegevens kan hebben: hij is gespeeld, of hij is nog `scheduled` en zijn dag (Nederlandse tijd) is gekomen, en `phaseOf(match, now)` zegt of zo'n wedstrijd `live` is (vanaf de aftrap, zonder aftrap vanaf de dag) of `upcoming`;
+- `readPlayerRecordStats(db, season, competition?)` geeft per speler de optredens, basisplaatsen, invalbeurten, de keren dat hij werd gewisseld (`substitutedOff`), minuten, doelpunten, assists en kaarten uit de wedstrijdgegevens die tellen.
+  Wedstrijdgegevens tellen als de wedstrijd is gespeeld en ze precies elf basisspelers van ons hebben, `klaar` of `bezig` (`countsForPlayers` uit `@fansite/db/counted-records`, #2574).
   Een speler van de bank die niet inviel, heeft een rij met nullen, en een speler met een persoon heeft de delen van zijn naam (`personGivenName` en de twee andere).
-- `findReportGoalDifferences(db, season)` vergelijkt de doelpunten per speler uit de wedstrijdgegevens met die van `player_season_stats`, alleen voor een competitie waarvan elke gespeelde wedstrijd gegevens heeft die `klaar` zijn (#832).
-  `compareReportGoals` in `@fansite/db/player-stat-differences` bewaart elk verschil als een rij in `player_stat_differences` (#974).
+- `findRecordGoalDifferences(db, season)` vergelijkt de doelpunten per speler uit de wedstrijdgegevens met die van `player_season_stats`, alleen voor een competitie waarvan elke gespeelde wedstrijd gegevens heeft die `klaar` zijn (#832).
+  `compareRecordGoals` in `@fansite/db/player-stat-differences` bewaart elk verschil als een rij in `player_stat_differences` (#974).
 
 De seed zet bij de eerste wedstrijd van de Eredivisie (`Speelronde 1`) verzonnen wedstrijdgegevens voor beide teams, die zonder fout of waarschuwing door de regels komen.
 Een tweede set verzonnen gegevens hoort bij de bekerwedstrijd van de achtste finale: met verlenging, wissels en kaarten tot minuut 120 en een strafschoppenserie die we met 4–3 wonnen.
 Vier spelers van ons staan er zonder rugnummer in, twee in de basis en twee op de bank, zoals in de oude opstellingen.
-`readMatchReport` geeft de schoten van de serie mee als `shootout`, en `listReportedMatches` en `findReportedMatch` ook, voor de pagina van de wedstrijd.
+`readMatchRecord` geeft de schoten van de serie mee als `shootout`, en `listRecordedMatches` en `findRecordedMatch` ook, voor de pagina van de wedstrijd.
 Die twee geven met `opponentPersons` ook de naam van de persoon van elke gekoppelde speler van de tegenstander, op het id van zijn regel in de wedstrijdgegevens.
 Die twee geven ook een wedstrijd die nog `scheduled` is, als hij wedstrijdgegevens heeft (zie _Een wedstrijd die nog wordt gespeeld blijft "gepland", met een verslag dat `bezig` is_ in `docs/beslissingen/hosting-en-data/`).
 De doelpunten van zo'n wedstrijd staan in `match_goals` en in de wedstrijdgegevens, maar de lijsten van de site lezen alleen de doelpunten van een gespeelde wedstrijd (`withGoals` in `queries.ts`).
@@ -799,7 +799,7 @@ De importer vergelijkt de doelpunten met die in `match_goals` en bewaart een ver
 | `first_seen_at`, `last_seen_at` | De eerste en de laatste vergelijking die dit verschil zag, in UTC                                  |
 | `decided_at`                    | Wanneer het verschil werd beslist of verviel, in UTC                                               |
 
-`@fansite/db/player-stat-differences` heeft de code: `comparePlayerGoals` en `compareReportGoals` vergelijken en bewaren, `decidePlayerStatDifference` beslist, en `listWaitingStatDifferences` en `countWaitingStatDifferences` lezen voor het beheer.
+`@fansite/db/player-stat-differences` heeft de code: `comparePlayerGoals` en `compareRecordGoals` vergelijken en bewaren, `decidePlayerStatDifference` beslist, en `listWaitingStatDifferences` en `countWaitingStatDifferences` lezen voor het beheer.
 Hetzelfde verschil komt er één keer, en een verschil dat een mens afwees komt niet terug zolang beide aantallen gelijk blijven.
 
 `players.editors_fields` zegt welke velden van een speler de redactie in het beheer zette (#1022): `name`, `shirt_number`, `position` en `wikipedia_page`, als een `SET` van MariaDB.
@@ -1370,7 +1370,7 @@ De exports zijn TypeScript-bronnen, zoals bij de andere packages:
 - `@fansite/db/club-name-periods`: `listClubNamePeriods`, `listClubsWithNamePeriods`, `listClubsWithNames`, `replaceClubNamePeriods`, `removeClubNamePeriods`, `nameOnDay` en `withSeasonNames` voor de lijsten van namen (zie _De tabel `club_name_periods`_);
 - `@fansite/db/persons`: `createPersonBook(db, { aliases, redirects })` geeft `resolve(titel)`, dat de persoon van een titel vindt of maakt en zijn titels in `person_pages` zet, met `knownPersonPages` en `rememberedPersonArticles` voor de titels in `person_pages`;
 - `@fansite/db/clubs`: `createClubBook(db, { fullNames, redirects })` geeft `resolve({ name, page, season })`, dat de club van een tegenstander vindt of maakt en de regels voor het logboek geeft, en een naam uit de lijst met volledige namen eerst als de volledige naam neemt, en een titel die een doorverwijzing is als het artikel waar hij naartoe gaat; `repairClubs(db, fullNames)` voegt een club uit die lijst samen die er twee keer staat; `repairClubPages(db, doorverwijzingen)` voegt clubs samen die op hetzelfde artikel uitkomen, met `knownClubPages`, `rememberedClubArticles` en `unrememberedClubPages` voor de titels in `club_pages`; `withClubs(db, wedstrijden)` zet de club bij wedstrijden die er nog geen hebben; `clubSlug(naam)` en `normaliseClubName(naam)` rekenen de slug en de vergelijkingsvorm uit;
-- `@fansite/db/match-reports`: `readMatchReport`, `listScheduledMatches`, `listSeasonReports`, `readPlayerReportStats`, `readStoredReports`, `reportForRules`, `matchForRules`, `mayHaveReport` en `phaseOf` voor de wedstrijdgegevens (zie _De tabellen van de wedstrijdgegevens_);
+- `@fansite/db/match-records`: `readMatchRecord`, `listScheduledMatches`, `listSeasonRecords`, `readPlayerRecordStats`, `readStoredRecords`, `recordForRules`, `matchForRules`, `mayHaveRecord` en `phaseOf` voor de wedstrijdgegevens (zie _De tabellen van de wedstrijdgegevens_);
 - `@fansite/db/season`: `seasonOf(moment)` geeft het seizoen waarin een moment valt, zoals `2026/27`, en `seasonStart(season)` de eerste dag;
 - `@fansite/db/client`: `connect(url, settings?)` geeft een Drizzle-verbinding en een functie om hem te sluiten; met `settings` uit `poolSettingsFor` (`@fansite/db/env`) blijft de pool binnen het aantal verbindingen dat de host toestaat (zie _De verbindingen met de database_ in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md));
 - `@fansite/db/queries`: `listEnabledSources(db)` geeft de bronnen die aanstaan, op naam, met hun beschrijving en zonder het beleid of de toestemming;

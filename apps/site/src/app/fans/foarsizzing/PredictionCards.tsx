@@ -13,7 +13,7 @@ import {
   type PredictionValues,
 } from '#src/fans/prediction'
 import { crowdProps, type PredictionCrowdData } from '#src/PredictionCrowdCard'
-import { reportAddress } from '#src/report-data'
+import { recordAddress } from '#src/record-data'
 
 import { PageLogIn } from '../inloggen/PageLogIn'
 import { AheadForm, type AheadItem } from './AheadForm'
@@ -114,7 +114,7 @@ export function ClosedCard({
         )
       ) : null}
       {crowd === undefined ? null : <PredictionCrowd {...crowdProps(crowd)} headingLevel={3} />}
-      <CardLink href={reportAddress(match.season, match.matchDate, match.clubSlug)}>Naar de wedstrijd</CardLink>
+      <CardLink href={recordAddress(match.season, match.matchDate, match.clubSlug)}>Naar de wedstrijd</CardLink>
     </Card>
   )
 }

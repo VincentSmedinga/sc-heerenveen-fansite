@@ -4,15 +4,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { readMatchRecap } from '#src/match-recap-read'
 import { getLeagueResults, getMatchData } from '#src/matches'
-import { getPreviewMatch, getPublicReport, getResultGoals, getUnreportedMatch } from '#src/report-data'
+import { getPreviewMatch, getPublicRecord, getResultGoals, getUnrecordedMatch } from '#src/record-data'
 import { matchData } from '#src/test-matches'
-import { reportedMatch } from '#src/test-reports'
+import { recordedMatch } from '#src/test-records'
 import { withoutIcons } from '#src/without-icons'
 
 import MatchPage, { generateMetadata } from './page'
 import { ResultPage } from './result-page'
 
-// The page of a played match without a report (#2744).
+// The page of a played match without a record (#2744).
 
 vi.mock('#src/match-recap-read', () => ({ readMatchRecap: vi.fn() }))
 vi.mock('#src/matches', async (importOriginal) => ({
@@ -21,18 +21,18 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchData: vi.fn(),
 }))
 vi.mock('#src/match-neighbours', () => ({ getMatchNeighbours: vi.fn() }))
-vi.mock('#src/report-data', async (importOriginal) => ({
+vi.mock('#src/record-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPreviewMatch: vi.fn(),
-  getPublicReport: vi.fn(),
+  getPublicRecord: vi.fn(),
   getResultGoals: vi.fn(),
-  getUnreportedMatch: vi.fn(),
+  getUnrecordedMatch: vi.fn(),
 }))
 
 const found = (changes: object = {}) => ({
   clubSlug: 'testdorp-fc',
   match: {
-    ...reportedMatch().match,
+    ...recordedMatch().match,
     afterNinetyAgainst: null,
     afterNinetyFor: null,
     attendance: 12_000,
@@ -71,7 +71,7 @@ const goalOf = (sourceName: string, minute: null | number, ours: boolean) => ({
 const params = () => Promise.resolve({ seizoen: '2009-10', wedstrijd: '2009-12-12-testdorp-fc' })
 
 const page = async (changes: object = {}, goals: ReturnType<typeof goalOf>[] = []) => {
-  vi.mocked(getUnreportedMatch).mockResolvedValue(found(changes))
+  vi.mocked(getUnrecordedMatch).mockResolvedValue(found(changes))
   vi.mocked(getResultGoals).mockResolvedValue(goals)
 
   return withoutIcons(renderToStaticMarkup(await MatchPage({ params: params() })))
@@ -92,15 +92,15 @@ beforeEach(() => {
   vi.mocked(getMatchData).mockResolvedValue({ ...matchData, season: '2009/10' })
   vi.mocked(getLeagueResults).mockReset()
   vi.mocked(getLeagueResults).mockResolvedValue([])
-  vi.mocked(getPublicReport).mockReset()
-  vi.mocked(getPublicReport).mockResolvedValue(undefined)
+  vi.mocked(getPublicRecord).mockReset()
+  vi.mocked(getPublicRecord).mockResolvedValue(undefined)
   vi.mocked(getPreviewMatch).mockReset()
   vi.mocked(getPreviewMatch).mockResolvedValue(undefined)
   vi.mocked(getMatchNeighbours).mockReset()
   vi.mocked(getMatchNeighbours).mockResolvedValue({ next: undefined, previous: undefined })
 })
 
-describe('the page of a played match without a report (#2744)', () => {
+describe('the page of a played match without a record (#2744)', () => {
   it('has the score, the scorers, the facts and the sentence, and no card without data', async () => {
     const html = await page({}, [goalOf('Berg', 12, false), goalOf('Vos', 40, true)])
     const text = plain(html)
@@ -129,7 +129,7 @@ describe('the page of a played match without a report (#2744)', () => {
     expect(plain(html)).toContain('Van deze wedstrijd hebben we geen opstellingen.')
     expect(plain(html)).not.toContain('geen verslag')
     expect(html.indexOf('id="verslag"')).toBeGreaterThan(html.indexOf('geen opstellingen'))
-    expect(html.indexOf('id="verslag"')).toBeLessThan(html.indexOf('id="gegevens"'))
+    expect(html.indexOf('id="verslag"')).toBeLessThan(html.indexOf('id="details"'))
     expect(plain(html)).toContain('Uit het archief van de Fansite, seizoen 2009/10.')
   })
 
@@ -152,7 +152,7 @@ describe('the page of a played match without a report (#2744)', () => {
 
     expect(content?.cards.slice(0, 2)).toEqual([
       { id: 'verslag', label: 'Verslag' },
-      { id: 'gegevens', label: 'Gegevens' },
+      { id: 'details', label: 'Details' },
     ])
   })
 
@@ -164,10 +164,10 @@ describe('the page of a played match without a report (#2744)', () => {
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('verzonnen storing'))
   })
 
-  it('leaves out the card Gegevens when nothing of it is known', async () => {
+  it('leaves out the card Details when nothing of it is known', async () => {
     const html = await page({ attendance: null, referee: null, stadium: null })
 
-    expect(html).not.toContain('id="gegevens"')
+    expect(html).not.toContain('id="details"')
   })
 
   it('has the other results of the round', async () => {
@@ -217,7 +217,7 @@ describe('the page of a played match without a report (#2744)', () => {
   })
 
   it('names the clubs, the score, the day and the competition, and may be indexed', async () => {
-    vi.mocked(getUnreportedMatch).mockResolvedValue(found())
+    vi.mocked(getUnrecordedMatch).mockResolvedValue(found())
 
     const metadata = await generateMetadata({ params: params() })
 

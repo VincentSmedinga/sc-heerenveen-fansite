@@ -1,7 +1,7 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
-import { adminUsers, matchAppearances, matches, matchGoals, matchReports, type NewMatch } from '@fansite/db/schema'
+import { adminUsers, matchAppearances, matches, matchGoals, matchRecords, type NewMatch } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -9,7 +9,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { createAccount } from '#src/beheer/accounts'
 import { withoutIcons } from '#src/without-icons'
 
-import LiveReportPage, { metadata } from './page'
+import LiveRecordPage, { metadata } from './page'
 
 const { requireRole } = vi.hoisted(() => ({ requireRole: vi.fn() }))
 
@@ -64,9 +64,9 @@ beforeEach(async () => {
   matchId = inserted?.id ?? 0
 })
 
-/** A report with two players of ours (one on the bench), one of the opponent, and two goals. */
-async function addReport() {
-  await database.db.insert(matchReports).values({ matchId, opponentComplete: false, status: 'bezig' })
+/** A record with two players of ours (one on the bench), one of the opponent, and two goals. */
+async function addRecord() {
+  await database.db.insert(matchRecords).values({ matchId, opponentComplete: false, status: 'bezig' })
   await database.db.insert(matchAppearances).values([
     { captain: false, matchId, ours: true, place: 1, shirtNumber: 9, sourceName: 'Speler 9', starter: true },
     { captain: false, matchId, ours: true, place: 2, shirtNumber: 12, sourceName: 'Speler 12', starter: false },
@@ -79,11 +79,11 @@ async function addReport() {
 }
 
 const page = async (id: number | string) =>
-  renderToStaticMarkup(await LiveReportPage({ params: Promise.resolve({ id: String(id) }) }))
+  renderToStaticMarkup(await LiveRecordPage({ params: Promise.resolve({ id: String(id) }) }))
 
 describe('the screen "Gegevens bijhouden"', () => {
   it('is for the editor, is not indexed, and is not found for another match', async () => {
-    await addReport()
+    await addRecord()
     requireRole.mockRejectedValue(new Error('not found'))
     await expect(page(matchId)).rejects.toThrow('not found')
     expect(metadata.robots).toEqual({ follow: false, index: false })
@@ -94,7 +94,7 @@ describe('the screen "Gegevens bijhouden"', () => {
   })
 
   it('has one h1, the stand in the order of the match, and the link "Wedstrijd afgelopen" in a strip', async () => {
-    await addReport()
+    await addRecord()
 
     const html = await page(matchId)
 
@@ -112,7 +112,7 @@ describe('the screen "Gegevens bijhouden"', () => {
   })
 
   it('has a form for a goal, a card and a substitution, each with labelled fields', async () => {
-    await addReport()
+    await addRecord()
 
     const html = await page(matchId)
 
@@ -136,7 +136,7 @@ describe('the screen "Gegevens bijhouden"', () => {
   })
 
   it('lists the events from the last to the first, each with a question before it goes', async () => {
-    await addReport()
+    await addRecord()
 
     const html = await page(matchId)
 
@@ -149,7 +149,7 @@ describe('the screen "Gegevens bijhouden"', () => {
   })
 
   it('has no breadcrumb or link back, the bar of the admin and the jumps are in the slot', async () => {
-    await addReport()
+    await addRecord()
 
     const html = await page(matchId)
 
@@ -159,7 +159,7 @@ describe('the screen "Gegevens bijhouden"', () => {
     }
   })
 
-  it('asks for the line-up first when the match has no report', async () => {
+  it('asks for the line-up first when the match has no record', async () => {
     const html = await page(matchId)
 
     expect(html).toContain('Eerst de opstelling')

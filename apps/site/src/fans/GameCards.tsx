@@ -19,7 +19,7 @@ import {
 import { formatNumber } from '@fansite/design-system/number'
 
 import { matchMoment } from '#src/match-format'
-import { reportAddress } from '#src/report-data'
+import { recordAddress } from '#src/record-data'
 
 // The cards that more than one game of Fans shows (issue 1660). Each game gives its own words,
 // columns and links.
@@ -123,7 +123,7 @@ export function LastRoundCard({
 
 /**
  * The match of a card, in the look of the lists: the day and the competition small above. With
- * `played` it shows the result and links to the report, and without it the match to come.
+ * `played` it shows the result and links to the record, and without it the match to come.
  */
 export function MatchLine({ match, now, played = false }: { match: GameMatch; now: Date; played?: boolean }) {
   const shared = { competition: match.competition, home: match.home, opponent: match.opponent, round: match.round }
@@ -135,7 +135,7 @@ export function MatchLine({ match, now, played = false }: { match: GameMatch; no
       {...(match.extraTime === undefined ? {} : { extraTime: match.extraTime })}
       goalsAgainst={match.goalsAgainst ?? 0}
       goalsFor={match.goalsFor ?? 0}
-      reportHref={reportAddress(match.season, match.matchDate, match.clubSlug)}
+      recordHref={recordAddress(match.season, match.matchDate, match.clubSlug)}
       status="played"
     />
   ) : (

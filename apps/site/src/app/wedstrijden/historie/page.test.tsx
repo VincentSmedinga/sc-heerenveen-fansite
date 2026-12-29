@@ -19,7 +19,7 @@ import {
   getMatchSeasons,
 } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
-import { getMatchPages } from '#src/report-data'
+import { getMatchPages } from '#src/record-data'
 import { dots } from '#src/test-dots'
 import { legendsOf } from '#src/test-legend'
 import { coachResultData, matchData } from '#src/test-matches'
@@ -41,7 +41,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
 vi.mock('#src/alltime-eredivisie-data', () => ({ getAllTimeEredivisie: vi.fn() }))
 vi.mock('#src/match-search-data', () => ({ getSearchWorld: vi.fn() }))
 vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
-vi.mock('#src/report-data', () => ({ getMatchPages: vi.fn() }))
+vi.mock('#src/record-data', () => ({ getMatchPages: vi.fn() }))
 
 // The three matches of 2025/26, a match of the current season and one of the Eerste divisie
 // from the archive of the old fansite.

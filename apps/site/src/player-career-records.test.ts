@@ -95,7 +95,7 @@ function factsOf(clubMatches: ClubRecordMatch[], onPitch: Record<number, number[
   const counts = [
     {
       played: clubMatches.length,
-      reported: clubMatches.filter((item) => item.counted).length,
+      recorded: clubMatches.filter((item) => item.counted).length,
       season: '2001/02',
     },
   ]

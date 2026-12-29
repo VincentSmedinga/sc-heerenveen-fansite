@@ -1,10 +1,10 @@
 import type { Database } from '@fansite/db/client'
 import type { ShortGoalFacts } from '@fansite/design-system'
 
-import { readMatchReport, reportForRules } from '@fansite/db/match-reports'
+import { readMatchRecord, recordForRules } from '@fansite/db/match-records'
 import { matchAppearances, matches, matchGoals } from '@fansite/db/schema'
 import { stadiumOnTheDay } from '@fansite/db/stadiums'
-import { playedMatch, playerMinutes, reportFinished } from '@fansite/shared/match-report'
+import { playedMatch, playerMinutes, recordFinished } from '@fansite/shared/match-record'
 import { and, asc, eq, inArray, or, sql } from 'drizzle-orm'
 import { cache } from 'react'
 
@@ -15,7 +15,7 @@ import { toldGoals } from './scorer-matches'
 
 // What a player did in the matches against us (issue 1545), for the card "Tegen ons" on his
 // page. It comes from our own matches: the rows of the opponent that have his person in a
-// finished report (#1544), and the goals he scored against us, with or without such a row
+// finished record (#1544), and the goals he scored against us, with or without such a row
 // (#2099).
 
 /** One match of the card: what he did for the other club against us. */
@@ -34,7 +34,7 @@ export type AgainstMatch = ReturnType<typeof shootOutOf> & {
   /** Whether we played at home: the order of the clubs. `neutral` says another word. */
   home: boolean
   id: number
-  /** The minutes he played, when a finished report of the match says so. */
+  /** The minutes he played, when a finished record of the match says so. */
   minutes?: number
   /** Whether the match was played on neutral ground (#1855). */
   neutral: boolean
@@ -77,9 +77,9 @@ const matchColumns = {
 
 /**
  * The matches of a person against us, each once: the played matches in which a row of the
- * opponent has his person, the report is finished (`reportFinished`) and he played
+ * opponent has his person, the record is finished (`recordFinished`) and he played
  * (`playedMatch`: a substitute who stayed on the bench does not count), and the played matches
- * in which he scored against us, whether or not we know the line-up or the report is finished.
+ * in which he scored against us, whether or not we know the line-up or the record is finished.
  * A goal is his by its `person_id` or by the row of the opponent that has his person; an own
  * goal is not. The score after a goal follows the rule under a top scorer (`toldGoals`). It
  * throws when the database fails, and the block that asks logs it and leaves the card out.
@@ -110,19 +110,19 @@ export async function readAgainstMatches(personId: number, db: Database = getDat
   const found = new Map<number, (typeof scoredIn)[number]>()
 
   for (const row of lineups) {
-    const stored = await readMatchReport(db, row.id)
+    const stored = await readMatchRecord(db, row.id)
 
     if (stored === undefined) {
       continue
     }
 
-    const report = reportForRules(stored)
+    const record = recordForRules(stored)
 
-    if (!reportFinished(report) || !playedMatch(report, row.appearanceId)) {
+    if (!recordFinished(record) || !playedMatch(record, row.appearanceId)) {
       continue
     }
 
-    const minutes = playerMinutes(report, row, row.appearanceId)
+    const minutes = playerMinutes(record, row, row.appearanceId)
 
     if (minutes === undefined) {
       continue
@@ -141,7 +141,7 @@ export async function readAgainstMatches(personId: number, db: Database = getDat
   }
 
   // The goals of both clubs, which the score after a goal needs, in the order of the page of a
-  // match (`findReportedMatch`, `selectPublicMatches`).
+  // match (`findRecordedMatch`, `selectPublicMatches`).
   const goals = await db
     .select({
       appearanceId: matchGoals.appearanceId,

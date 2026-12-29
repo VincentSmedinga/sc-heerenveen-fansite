@@ -1,5 +1,5 @@
 // What goes with a match when it is deleted and does not come back (issue 2431): what fans
-// filled in, the quotes of the forum and the report. The importer, the mail about a match that
+// filled in, the quotes of the forum and the record. The importer, the mail about a match that
 // left Wikipedia, the admin and the command `import:changes` all ask here, so they agree on
 // which match a person has to decide about.
 import { count, eq, inArray, sum } from 'drizzle-orm'
@@ -14,7 +14,7 @@ import {
   matchPlayerRatings,
   matchPredictionCounts,
   matchQuotes,
-  matchReports,
+  matchRecords,
   playerRatings,
   predictions,
   supporterStories,
@@ -29,17 +29,17 @@ export type MatchContents = {
   picks: number
   predictions: number
   quotes: number
-  report: boolean
+  record: boolean
   stories: number
 }
 
-const none: MatchContents = { grades: 0, picks: 0, predictions: 0, quotes: 0, report: false, stories: 0 }
+const none: MatchContents = { grades: 0, picks: 0, predictions: 0, quotes: 0, record: false, stories: 0 }
 
 /** What a person has to confirm before the match goes, as one line to compare. */
 export function contentsToken(contents: MatchContents): string {
-  const { grades, picks, predictions: predicted, quotes, report, stories } = contents
+  const { grades, picks, predictions: predicted, quotes, record, stories } = contents
 
-  return [predicted, picks, grades, stories, quotes, report ? 1 : 0].join('-')
+  return [predicted, picks, grades, stories, quotes, record ? 1 : 0].join('-')
 }
 
 /** The counts in Dutch, such as "2 voorspellingen en de wedstrijdgegevens". Empty for none. */
@@ -52,7 +52,7 @@ export function describeContents(contents: MatchContents): string {
     ...counted(contents.grades, 'cijfer', 'cijfers'),
     ...counted(contents.stories, 'stukje van een fan', 'stukjes van fans'),
     ...counted(contents.quotes, 'citaat van het forum', 'citaten van het forum'),
-    ...(contents.report ? ['de wedstrijdgegevens'] : []),
+    ...(contents.record ? ['de wedstrijdgegevens'] : []),
   ]
   const last = parts.pop()
 
@@ -66,7 +66,7 @@ export function hasFanInput(contents: MatchContents): boolean {
 
 /** Whether taking the match away needs a confirmation in the admin. */
 export function needsConfirmation(contents: MatchContents): boolean {
-  return hasFanInput(contents) || contents.quotes > 0 || contents.report
+  return hasFanInput(contents) || contents.quotes > 0 || contents.record
 }
 
 /** The counts of these matches, each of them in the map, also one with nothing. */
@@ -180,11 +180,11 @@ export async function readMatchContents(
   )
   add(
     await db
-      .select({ id: matchReports.matchId, total: count() })
-      .from(matchReports)
-      .where(inArray(matchReports.matchId, matchIds))
-      .groupBy(matchReports.matchId),
-    (of, total) => (of.report = total > 0),
+      .select({ id: matchRecords.matchId, total: count() })
+      .from(matchRecords)
+      .where(inArray(matchRecords.matchId, matchIds))
+      .groupBy(matchRecords.matchId),
+    (of, total) => (of.record = total > 0),
   )
 
   return found

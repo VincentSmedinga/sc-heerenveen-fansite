@@ -57,7 +57,7 @@ const clubMatch = (of: CareerMatch, counted: boolean) => ({
   season: of.season,
 })
 
-const counts = (season: string, reported: number, played = 2) => ({ played, reported, season })
+const counts = (season: string, recorded: number, played = 2) => ({ played, recorded, season })
 
 const team = (over: Partial<TeamAssists> = {}): TeamAssists => ({
   assisted: 7,
@@ -110,7 +110,7 @@ describe('cardSeasonsOf', () => {
     ])
   })
 
-  it('is unknown without a finished report, and says so with only some of them', () => {
+  it('is unknown without a finished record, and says so with only some of them', () => {
     const seasons = cardSeasonsOf(
       facts({
         matchCounts: [counts('2023/24', 1), counts('2022/23', 0), counts('2021/22', 2)],
@@ -160,7 +160,7 @@ describe('cleanSheetSeasonsOf', () => {
 describe('assistSeasonsOf', () => {
   const both = [clubMatch(match(1), true), clubMatch(match(2), true)]
 
-  it('is whole with the reports and at least 70% of the goals assisted', () => {
+  it('is whole with the records and at least 70% of the goals assisted', () => {
     const at = (assisted: number) =>
       summary(
         assistSeasonsOf(facts({ assists: [assist(match(1))], clubMatches: both, teamAssists: [team({ assisted })] })),
@@ -170,7 +170,7 @@ describe('assistSeasonsOf', () => {
     expect(at(6)).toEqual([['2023/24', 1, true]])
   })
 
-  it('is not whole when the reports do not cover the season', () => {
+  it('is not whole when the records do not cover the season', () => {
     const seasons = assistSeasonsOf(
       facts({
         assists: [assist(match(1))],

@@ -1,12 +1,12 @@
 import { connect, type Database } from '@fansite/db/client'
 import { withClubs } from '@fansite/db/clubs'
 import { readDatabaseEnv } from '@fansite/db/env'
-import { matchAppearances, matches, matchGoals, matchReports, players } from '@fansite/db/schema'
+import { matchAppearances, matches, matchGoals, matchRecords, players } from '@fansite/db/schema'
 import { and, eq, inArray } from 'drizzle-orm'
 import path from 'node:path'
 
 // Made-up line-ups for the card "Basisspelers per positie" of Spelers › Speeltijd (#2074): a
-// season of its own with six league matches and one cup match, with a report that is klaar. In
+// season of its own with six league matches and one cup match, with a record that is klaar. In
 // two of the league matches another player is our left winger, so that place has a second name,
 // and the cup has too few matches for a pitch. The first three league matches have four goals
 // each, nine of the twelve with an assist, which is enough for the card "Betrokken bij
@@ -76,7 +76,7 @@ export async function addSeasonLineUps() {
     const connection = connectToDatabase()
 
     try {
-      // The reports and their line-ups go with the matches.
+      // The records and their line-ups go with the matches.
       await connection.db.delete(matches).where(and(eq(matches.season, lineUpSeason), eq(matches.opponent, opponent)))
       await connection.db.delete(players).where(
         and(
@@ -94,7 +94,7 @@ export async function addSeasonLineUps() {
 }
 
 /**
- * Puts the matches, the players and the reports in the database, unless the season has a match
+ * Puts the matches, the players and the records in the database, unless the season has a match
  * already (a development database that imported one).
  */
 export async function seedSeasonLineUps(db: Database) {
@@ -133,7 +133,7 @@ export async function seedSeasonLineUps(db: Database) {
     const [inserted] = await db.insert(matches).values(fixture).$returningId()
     const matchId = inserted!.id
 
-    await db.insert(matchReports).values({
+    await db.insert(matchRecords).values({
       formationOurs: '4-2-3-1',
       matchId,
       opponentComplete: false,

@@ -1,7 +1,7 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
-import { readPlayerReportStats } from '@fansite/db/match-reports'
+import { readPlayerRecordStats } from '@fansite/db/match-records'
 import {
   adminUsers,
   matchAppearances,
@@ -10,7 +10,7 @@ import {
   matchGoals,
   matchIncidents,
   matchPenaltyMisses,
-  matchReports,
+  matchRecords,
   matchSubstitutions,
   players,
 } from '@fansite/db/schema'
@@ -148,8 +148,8 @@ const dordrecht = () =>
     season: '2014/15',
   })
 
-const reportOf = async (matchId: number) =>
-  (await database.db.select().from(matchReports).where(eq(matchReports.matchId, matchId)))[0]
+const recordOf = async (matchId: number) =>
+  (await database.db.select().from(matchRecords).where(eq(matchRecords.matchId, matchId)))[0]
 
 const appearancesOf = (matchId: number) =>
   database.db
@@ -177,14 +177,14 @@ describe('the line-ups of Wikipedia (#2203)', () => {
     expect(asked).toEqual([])
   })
 
-  it('writes a report with our side from left to right, the shirt numbers and the goals', async () => {
+  it('writes a record with our side from left to right, the shirt numbers and the goals', async () => {
     await addSquad('2014/15', squad1415)
     const matchId = await dordrecht()
 
     const lines = await run('2014/15')
 
     expect(lines).toContain('Line-ups 2014/15: 1 written, 0 unchanged, 1 skipped, 1 klaar, 0 bezig.')
-    expect(await reportOf(matchId)).toMatchObject({
+    expect(await recordOf(matchId)).toMatchObject({
       formationOpponent: null,
       formationOurs: '4-3-3',
       opponentComplete: false,
@@ -220,8 +220,8 @@ describe('the line-ups of Wikipedia (#2203)', () => {
     expect(await database.db.select().from(matchSubstitutions)).toHaveLength(3)
     expect(await database.db.select().from(matchCards)).toHaveLength(2)
 
-    // A report that is `klaar` counts in the figures of a player.
-    const stats = await readPlayerReportStats(database.db, '2014/15')
+    // A record that is `klaar` counts in the figures of a player.
+    const stats = await readPlayerRecordStats(database.db, '2014/15')
 
     expect(stats.find((one) => one.name === 'Mark Uth')?.minutes).toBe(54)
     expect(stats.find((one) => one.name === 'Thomas Dalgaard')?.minutes).toBe(36)
@@ -239,7 +239,7 @@ describe('the line-ups of Wikipedia (#2203)', () => {
     expect(await appearancesOf(matchId)).toEqual(before)
   })
 
-  it('writes a report again when only a place differs (#1937)', async () => {
+  it('writes a record again when only a place differs (#1937)', async () => {
     await addSquad('2014/15', squad1415)
     const matchId = await dordrecht()
 
@@ -251,7 +251,7 @@ describe('the line-ups of Wikipedia (#2203)', () => {
     expect((await appearancesOf(matchId)).map((one) => one.place)).not.toContain(99)
   })
 
-  it('leaves a report of the editors and one of another source as they are', async () => {
+  it('leaves a record of the editors and one of another source as they are', async () => {
     await addSquad('2014/15', squad1415)
     const matchId = await dordrecht()
 
@@ -261,15 +261,15 @@ describe('the line-ups of Wikipedia (#2203)', () => {
       .values({ email: 'redactie@example.org', role: 'owner' })
       .$returningId()
 
-    await database.db.update(matchReports).set({ savedBy: editor!.id, status: 'bezig' })
+    await database.db.update(matchRecords).set({ savedBy: editor!.id, status: 'bezig' })
     expect(await run('2014/15')).toContain(
-      'Line-ups 2014/15: 2014-08-09 against FC Dordrecht: skipped, it has a report already',
+      'Line-ups 2014/15: 2014-08-09 against FC Dordrecht: skipped, it has a record already',
     )
-    expect(await reportOf(matchId)).toMatchObject({ savedBy: editor!.id, status: 'bezig' })
+    expect(await recordOf(matchId)).toMatchObject({ savedBy: editor!.id, status: 'bezig' })
 
-    await database.db.update(matchReports).set({ savedBy: null, source: 'het wedstrijdformulier' })
+    await database.db.update(matchRecords).set({ savedBy: null, source: 'het wedstrijdformulier' })
     await run('2014/15')
-    expect(await reportOf(matchId)).toMatchObject({ source: 'het wedstrijdformulier', status: 'bezig' })
+    expect(await recordOf(matchId)).toMatchObject({ source: 'het wedstrijdformulier', status: 'bezig' })
   })
 
   const feyenoord = () =>
@@ -282,7 +282,7 @@ describe('the line-ups of Wikipedia (#2203)', () => {
       season: '2014/15',
     })
 
-  it('gives no report to a match with a name that fits nobody, names them and goes on', async () => {
+  it('gives no record to a match with a name that fits nobody, names them and goes on', async () => {
     // Thorsby came on against Dordrecht only.
     await addSquad(
       '2014/15',
@@ -293,31 +293,31 @@ describe('the line-ups of Wikipedia (#2203)', () => {
 
     const lines = await run('2014/15')
 
-    expect(await reportOf(skipped)).toBeUndefined()
+    expect(await recordOf(skipped)).toBeUndefined()
     expect(lines.join('\n')).toContain("'Thorsby' does not fit one player of the season")
-    expect(await reportOf(written)).toBeDefined()
+    expect(await recordOf(written)).toBeDefined()
   })
 
-  it('gives no report to a match with a name that fits two players', async () => {
+  it('gives no record to a match with a name that fits two players', async () => {
     await addSquad('2014/15', [...squad1415, 'Joris van den Berg'])
     const matchId = await dordrecht()
 
     expect((await run('2014/15')).join('\n')).toContain("'van den Berg' does not fit one player of the season")
-    expect(await reportOf(matchId)).toBeUndefined()
+    expect(await recordOf(matchId)).toBeUndefined()
   })
 
-  it('keeps a report without the minute of a red card as bezig', async () => {
+  it('keeps a record without the minute of a red card as bezig', async () => {
     await addSquad('2014/15', squad1415)
     const matchId = await dordrecht()
     const text = page('2014-15').replace('{{Gele kaart|37}} de Roon', '{{Rode kaart|0|}} de Roon')
 
     const lines = await run('2014/15', text)
 
-    expect(await reportOf(matchId)).toMatchObject({ status: 'bezig' })
+    expect(await recordOf(matchId)).toMatchObject({ status: 'bezig' })
     expect(lines.join('\n')).toContain('the rood card of de Roon is left out')
   })
 
-  it('stores our missed penalty in the report and not beside it, with the first name Reza', async () => {
+  it('stores our missed penalty in the record and not beside it, with the first name Reza', async () => {
     await addSquad('2016/17', [
       'Erwin Mulder',
       'Stefano Marzo',
@@ -365,7 +365,7 @@ describe('the line-ups of Wikipedia (#2203)', () => {
 
   const missRows = () => database.db.select().from(matchPenaltyMisses).orderBy(asc(matchPenaltyMisses.id))
 
-  it('stores the missed penalties of the opponent beside the report, and nothing twice (#2209)', async () => {
+  it('stores the missed penalties of the opponent beside the record, and nothing twice (#2209)', async () => {
     await addSquad('2014/15', squad1415)
     const matchId = await dordrecht()
 
@@ -391,7 +391,7 @@ describe('the line-ups of Wikipedia (#2203)', () => {
     expect(await missRows()).toEqual(rows)
   })
 
-  it('stores them beside a report of the editors too, and not beside one with players of the opponent', async () => {
+  it('stores them beside a record of the editors too, and not beside one with players of the opponent', async () => {
     await addSquad('2014/15', squad1415)
     const matchId = await dordrecht()
 
@@ -401,7 +401,7 @@ describe('the line-ups of Wikipedia (#2203)', () => {
       .values({ email: 'redactie@example.org', role: 'owner' })
       .$returningId()
 
-    await database.db.update(matchReports).set({ savedBy: editor!.id })
+    await database.db.update(matchRecords).set({ savedBy: editor!.id })
     await run('2014/15', theirMiss())
 
     expect(await missRows()).toHaveLength(2)

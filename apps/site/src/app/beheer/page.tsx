@@ -13,7 +13,7 @@ import { clubCountryListPath, countClubsWithoutCountry } from '#src/beheer/club-
 import { compact } from '#src/beheer/density'
 import { countFanStories } from '#src/beheer/fan-stories'
 import { countHeldChanges, countWaitingDifferences } from '#src/beheer/match-entries'
-import { countReportsToCheck } from '#src/beheer/match-reports'
+import { countRecordsToCheck } from '#src/beheer/match-records'
 import { personQualityPath, readPersonGaps } from '#src/beheer/person-table'
 import { plural } from '#src/beheer/plural'
 import { fieldDifferencesPath, matchQualityPath, stadiumQualityPath, statDifferencesPath } from '#src/beheer/quality'
@@ -101,10 +101,10 @@ const readAdminPage = cache(async (): Promise<PageContent> => {
   const { seasons: heldSeasons, total: held } = editor ? await countHeldChanges(db) : { seasons: [], total: 0 }
   const heldSeason = heldSeasons.includes(current) ? current : heldSeasons[0]
   // The step of the card Aan de beurt, and the other matches of this season that lack a result,
-  // a report, a half-time score or the attendance.
+  // a record, a half-time score or the attendance.
   const { others, step } = editor ? await readStartWork(db, now) : { others: 0, step: undefined }
-  // The reports that were klaar and are no longer right, which the list shows as "Klopt niet".
-  const { seasons: wrongSeasons, total: wrong } = editor ? await countReportsToCheck(db) : { seasons: [], total: 0 }
+  // The records that were klaar and are no longer right, which the list shows as "Klopt niet".
+  const { seasons: wrongSeasons, total: wrong } = editor ? await countRecordsToCheck(db) : { seasons: [], total: 0 }
   const wrongSeason = wrongSeasons.includes(current) ? current : wrongSeasons[0]
   // What the table of the quality of the matches counts: the matches with a gap, and the gaps.
   const gapMatches = editor ? (await readMatchGaps(db)).filter((match) => Object.keys(match.gaps).length > 0) : []

@@ -1,6 +1,6 @@
 import type { MatchFiguresRow } from '@fansite/design-system'
 
-import { statsApiReportSource } from '@fansite/db/schema'
+import { statsApiRecordSource } from '@fansite/db/schema'
 import { homeFirst } from '@fansite/design-system/score'
 
 // The rows of the card Cijfers of a match (#2345): which figures the match has, in which order,
@@ -68,7 +68,7 @@ export function figuresOf(statistics: MatchStatisticsNumbers, home: boolean): Ma
     { against: statistics.foulsAgainst, label: 'Overtredingen', ours: statistics.foulsFor },
     { against: statistics.offsidesAgainst, label: 'Buitenspel', ours: statistics.offsidesFor },
   ]
-  const old = statistics.source !== statsApiReportSource
+  const old = statistics.source !== statsApiRecordSource
 
   return figures.flatMap(({ against, label, ours, unit }): MatchFiguresRow[] => {
     if (ours === null || against === null) {

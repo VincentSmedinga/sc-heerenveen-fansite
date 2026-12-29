@@ -13,12 +13,12 @@ export function HolderName({ scorer }: { scorer: RecordEntry['scorer'] }) {
 
 /**
  * What stands under the name of a holder of a record that was made in a match: the match in one
- * short line, with a link when it has a page (`reportHrefs`, by season, competition and round),
+ * short line, with a link when it has a page (`recordHrefs`, by season, competition and round),
  * and the day after it. The name of a link ends on the day, so two matches against the same
  * club are not called the same; a screen reader then does not hear the day a second time.
  */
-export function recordMatch(match: NonNullable<RecordEntry['match']>, reportHrefs: ReadonlyMap<string, string>) {
-  const href = reportHrefs.get(matchKey(match.season, match.competition, match.round))
+export function recordMatch(match: NonNullable<RecordEntry['match']>, recordHrefs: ReadonlyMap<string, string>) {
+  const href = recordHrefs.get(matchKey(match.season, match.competition, match.round))
   const day = formatShortDay(match.date)
 
   return (

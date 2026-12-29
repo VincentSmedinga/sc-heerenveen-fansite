@@ -6,7 +6,7 @@ import {
   matchEdits,
   matches,
   matchPenaltyMisses,
-  matchReports,
+  matchRecords,
   persons,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
@@ -203,15 +203,15 @@ describe('the missed penalties of a played match', () => {
   })
 })
 
-/** The match gets a report with a player, as the editors save one. */
-async function addReport(id: number) {
-  await database.db.insert(matchReports).values({ matchId: id, savedBy: adminId, status: 'klaar' })
+/** The match gets a record with a player, as the editors save one. */
+async function addRecord(id: number) {
+  await database.db.insert(matchRecords).values({ matchId: id, savedBy: adminId, status: 'klaar' })
   await database.db
     .insert(matchAppearances)
     .values({ matchId: id, ours: true, place: 1, shirtNumber: 9, sourceName: 'Oyen', starter: true })
 }
 
-describe('the missed penalties of a match with a report', () => {
+describe('the missed penalties of a match with a record', () => {
   const addOpponent = (id: number) =>
     database.db
       .insert(matchAppearances)
@@ -226,14 +226,14 @@ describe('the missed penalties of a match with a report', () => {
 
     const id = await matchId(roundOne)
 
-    await addReport(id)
+    await addRecord(id)
     await addOpponent(id)
     await importAt(server, later(2))
 
     expect(await misses()).toEqual([])
   })
 
-  it('keeps the rows of the opponent beside a report without players of them (#2209)', async () => {
+  it('keeps the rows of the opponent beside a record without players of them (#2209)', async () => {
     const { pages, server } = await serve()
 
     pages.programme = withMisses()
@@ -241,7 +241,7 @@ describe('the missed penalties of a match with a report', () => {
     const before = await misses()
     const id = await matchId(roundOne)
 
-    await addReport(id)
+    await addRecord(id)
     await importAt(server, later(1))
 
     const theirs = before.filter((row) => row.matchId === id && !row.ours)
@@ -250,13 +250,13 @@ describe('the missed penalties of a match with a report', () => {
     expect((await misses()).filter((row) => row.matchId === id)).toEqual(theirs)
   })
 
-  it('does not get them when the report was there before the first read of the page', async () => {
+  it('does not get them when the record was there before the first read of the page', async () => {
     const { pages, server } = await serve()
 
     await importAt(server, first)
     const id = await matchId(roundOne)
 
-    await addReport(id)
+    await addRecord(id)
     await addOpponent(id)
     pages.programme = withMisses()
     await importAt(server, later(2))

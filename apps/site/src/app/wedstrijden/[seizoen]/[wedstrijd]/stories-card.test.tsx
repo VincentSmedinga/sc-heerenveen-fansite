@@ -4,10 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import { getClubNews, getClubPage, getSquadPersonIds, getStadiumPlace } from '#src/opponents'
-import { getPreviewMatch, getPublicReport, getResultGoals, getUnreportedMatch } from '#src/report-data'
+import { getPreviewMatch, getPublicRecord, getResultGoals, getUnrecordedMatch } from '#src/record-data'
 import { readStories } from '#src/stories-read'
 import { matchData } from '#src/test-matches'
-import { reportedMatch } from '#src/test-reports'
+import { recordedMatch } from '#src/test-records'
 import { withoutIcons } from '#src/without-icons'
 
 import MatchPage, { generateMetadata } from './page'
@@ -38,12 +38,12 @@ vi.mock('#src/opponents', async (importOriginal) => ({
   getSquadPersonIds: vi.fn(),
   getStadiumPlace: vi.fn(),
 }))
-vi.mock('#src/report-data', async (importOriginal) => ({
+vi.mock('#src/record-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPreviewMatch: vi.fn(),
-  getPublicReport: vi.fn(),
+  getPublicRecord: vi.fn(),
   getResultGoals: vi.fn(),
-  getUnreportedMatch: vi.fn(),
+  getUnrecordedMatch: vi.fn(),
 }))
 
 const story = {
@@ -56,7 +56,7 @@ const story = {
 const scheduled = (kickoff: string) => ({
   clubSlug: 'testdorp-fc',
   match: {
-    ...reportedMatch().match,
+    ...recordedMatch().match,
     attendance: null,
     goalsAgainst: null,
     goalsFor: null,
@@ -85,9 +85,9 @@ beforeEach(() => {
   vi.mocked(getClubNews).mockResolvedValue([])
   vi.mocked(getSquadPersonIds).mockResolvedValue([])
   vi.mocked(getStadiumPlace).mockResolvedValue('Testdorp')
-  vi.mocked(getPublicReport).mockReset().mockResolvedValue(undefined)
+  vi.mocked(getPublicRecord).mockReset().mockResolvedValue(undefined)
   vi.mocked(getPreviewMatch).mockReset().mockResolvedValue(undefined)
-  vi.mocked(getUnreportedMatch).mockReset().mockResolvedValue(undefined)
+  vi.mocked(getUnrecordedMatch).mockReset().mockResolvedValue(undefined)
   vi.mocked(getResultGoals).mockReset().mockResolvedValue([])
   vi.mocked(readStories).mockReset().mockResolvedValue([story])
 })
@@ -103,8 +103,8 @@ const sideOf = (html: string) => /style="grid-area:side">(.*?)<div[^>]*style="gr
 /** The section of the cards of the fans, up to the next cell, or an empty string. */
 const fansOf = (html: string) => /aria-label="Van de fans">(.*?)<div[^>]*style="grid-area:/su.exec(html)?.[1] ?? ''
 
-/** A played match without a report, of which the page is small (#2744). */
-const unreported = (values: object = {}) => ({
+/** A played match without a record, of which the page is small (#2744). */
+const unrecorded = (values: object = {}) => ({
   ...scheduled('2026-11-01T13:00:00Z'),
   match: {
     ...scheduled('2026-11-01T13:00:00Z').match,
@@ -118,8 +118,8 @@ const unreported = (values: object = {}) => ({
 const noFacts = { attendance: null, referee: null, stadium: null }
 
 describe('the card Fan ’e tribune on the pages of a match', () => {
-  it('is on the report, above the line-up, with no story in the title or description', async () => {
-    vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
+  it('is on the record, above the line-up, with no story in the title or description', async () => {
+    vi.mocked(getPublicRecord).mockResolvedValue(recordedMatch())
     const html = await render()
 
     expect(html).toContain('Wat een middag op de tribune.')
@@ -128,7 +128,7 @@ describe('the card Fan ’e tribune on the pages of a match', () => {
   })
 
   it('is with the cards of the fans when it has stories, in a list of three', async () => {
-    vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
+    vi.mocked(getPublicRecord).mockResolvedValue(recordedMatch())
     const html = await render()
 
     expect(fansOf(html)).toContain('id="tribune"')
@@ -137,28 +137,28 @@ describe('the card Fan ’e tribune on the pages of a match', () => {
     expect(sideOf(html)).not.toContain('id="tribune"')
   })
 
-  it('stands before Gegevens on a played match without a report, without stories or other cards of fans', async () => {
-    vi.mocked(getUnreportedMatch).mockResolvedValue(unreported())
+  it('stands before Details on a played match without a record, without stories or other cards of fans', async () => {
+    vi.mocked(getUnrecordedMatch).mockResolvedValue(unrecorded())
     vi.mocked(readStories).mockResolvedValue([])
     const side = sideOf(await render())
 
     expect(side.indexOf('id="tribune"')).toBeGreaterThan(-1)
-    expect(side.indexOf('id="tribune"')).toBeLessThan(side.indexOf('id="gegevens"'))
+    expect(side.indexOf('id="tribune"')).toBeLessThan(side.indexOf('id="details"'))
     expect(side).toContain('Nog geen stukjes bij deze wedstrijd.')
   })
 
   it('is in the narrow column when there is nothing else for it', async () => {
-    vi.mocked(getUnreportedMatch).mockResolvedValue(unreported({ ...noFacts, competition: 'KNVB Beker' }))
+    vi.mocked(getUnrecordedMatch).mockResolvedValue(unrecorded({ ...noFacts, competition: 'KNVB Beker' }))
     vi.mocked(readStories).mockResolvedValue([])
     const html = await render()
 
     expect(sideOf(html)).toContain('id="tribune"')
-    expect(sideOf(html)).not.toContain('id="gegevens"')
+    expect(sideOf(html)).not.toContain('id="details"')
     expect(html).toContain('main side')
   })
 
-  it('leaves the report as it was when the stories can not be read', async () => {
-    vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
+  it('leaves the record as it was when the stories can not be read', async () => {
+    vi.mocked(getPublicRecord).mockResolvedValue(recordedMatch())
     vi.mocked(readStories).mockResolvedValue(undefined)
     const html = await render()
 
@@ -180,7 +180,7 @@ describe('the card Fan ’e tribune on the pages of a match', () => {
   })
 
   it('is on the page of a match without a result', async () => {
-    vi.mocked(getUnreportedMatch).mockResolvedValue({
+    vi.mocked(getUnrecordedMatch).mockResolvedValue({
       ...scheduled('2026-11-01T13:00:00Z'),
       match: { ...scheduled('2026-11-01T13:00:00Z').match, status: 'result_unknown' },
     })

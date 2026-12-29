@@ -6,7 +6,7 @@ import { ListPage } from '#src/ListPage'
 import { sourceOf } from '#src/match-sources'
 import { europeanRefereesCard } from '#src/matchShortcuts'
 import { OpponentsCredit } from '#src/OpponentViews'
-import { readReportHrefs } from '#src/player-goal-data'
+import { readRecordHrefs } from '#src/player-goal-data'
 import { aroundPath, europeRefereesPath } from '#src/season-page'
 import { allSeasonsAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
@@ -35,7 +35,7 @@ export default async function EuropeanRefereesPage() {
 
   const { edited, matches, pages, seasons } = loaded
   const europe = europeanRefereesOf(matches, 'all')
-  const reportHrefs = await readReportHrefs(
+  const recordHrefs = await readRecordHrefs(
     europeRefereesPath,
     {},
     europe.referees.flatMap((referee) => referee.matches.map((match) => ({ match }))),
@@ -48,7 +48,7 @@ export default async function EuropeanRefereesPage() {
       credit={<OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={sourceOf(matches)} />}
       title={title}
     >
-      <EuropeanRefereesList {...europe} reportHrefs={reportHrefs} />
+      <EuropeanRefereesList {...europe} recordHrefs={recordHrefs} />
     </ListPage>
   )
 }

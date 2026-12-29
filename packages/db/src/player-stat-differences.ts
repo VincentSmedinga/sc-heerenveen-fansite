@@ -1,21 +1,21 @@
 import { and, asc, count, eq, inArray, isNotNull } from 'drizzle-orm'
 
 // The differences in the goals of a player between the squad table and the matches or the
-// match reports (`player_stat_differences`, issue 974): finding them, keeping them once, and
+// match records (`player_stat_differences`, issue 974): finding them, keeping them once, and
 // the decision of an editor. The importer compares when it reads the squad, the admin when a
-// report is saved as `klaar`.
+// record is saved as `klaar`.
 import type { Database } from './client.ts'
 import type { PlayerStatDifference, PlayerStatSource, StatsCompetition } from './schema.ts'
 
 import { recordAction } from './audit-log.ts'
-import { findReportGoalDifferences } from './match-reports.ts'
+import { findRecordGoalDifferences } from './match-records.ts'
 import { matches, matchGoals, players, playerSeasonStats, playerStatDifferences } from './schema.ts'
 import { shownPlayerName } from './shown-name.ts'
 
 /** A difference as a comparison found it. */
 export type FoundStatDifference = {
   competition: StatsCompetition
-  /** The goals counted from the matches or the reports. */
+  /** The goals counted from the matches or the records. */
   otherGoals: number
   playerId: number
   /** The goals in the squad table. */
@@ -43,21 +43,21 @@ export const statSourceLabels: Record<PlayerStatSource, string> = {
 
 /**
  * Compares the goals of the squad table of a season with the matches and with the match
- * reports, and keeps what differs (`keepPlayerStatDifferences`). Returns how many differences
+ * records, and keeps what differs (`keepPlayerStatDifferences`). Returns how many differences
  * are new.
  */
 export async function comparePlayerGoals(db: Writer, season: string, now: Date): Promise<number> {
   return (
     (await keepPlayerStatDifferences(db, season, 'matches', await findMatchGoalDifferences(db, season), now)) +
-    (await compareReportGoals(db, season, now))
+    (await compareRecordGoals(db, season, now))
   )
 }
 
-/** Compares the goals of the squad table of a season with the match reports only. */
-export async function compareReportGoals(db: Writer, season: string, now: Date): Promise<number> {
-  const found = (await findReportGoalDifferences(db, season)).map((difference) => ({
+/** Compares the goals of the squad table of a season with the match records only. */
+export async function compareRecordGoals(db: Writer, season: string, now: Date): Promise<number> {
+  const found = (await findRecordGoalDifferences(db, season)).map((difference) => ({
     competition: difference.competition,
-    otherGoals: difference.fromReports,
+    otherGoals: difference.fromRecords,
     playerId: difference.playerId,
     tableGoals: difference.fromWikipedia,
   }))
@@ -78,7 +78,7 @@ export async function countWaitingStatDifferences(db: Reader): Promise<Map<strin
 
 /**
  * Decides a difference that waits, in the transaction the caller opened. `take-over` puts the
- * number of the matches or the reports in the squad table and remembers what the table said
+ * number of the matches or the records in the squad table and remembers what the table said
  * (`player_season_stats.table_goals`), so the importer leaves the number alone while Wikipedia
  * says the same; `keep` leaves the table. Either way the difference is decided, with a line in
  * the log of the admin for the player.

@@ -1,13 +1,13 @@
 /*
  * The scoring of the game Fjouwer: the points of one player in one match, with the reason for
- * each part. The facts of a player come from a finished match report (`fantasyFacts`), and
+ * each part. The facts of a player come from a finished match record (`fantasyFacts`), and
  * `fantasyPoints` turns them into points. The numbers stand in one place, `fantasyScoring`,
  * which the card "Punten" and the rules page show, so the table and the sum cannot drift apart.
  * It needs no database. The decisions are in docs/beslissingen/site/, under _De punten van
  * Fjouwer worden bij het lezen berekend_.
  */
 
-import { type MatchReport, minutesPlayed, playedMatch, reportFinished, type ReportMatch } from './match-report.ts'
+import { type MatchRecord, minutesPlayed, playedMatch, recordFinished, type RecordMatch } from './match-record.ts'
 
 /** What a player did in a match, as `fantasyPoints` needs it. */
 export type FantasyFacts = {
@@ -20,7 +20,7 @@ export type FantasyFacts = {
   /** The line the player was chosen in. */
   line: FantasyLine
   /**
-   * The minutes played, or `undefined` while they are not known (the report is not finished).
+   * The minutes played, or `undefined` while they are not known (the record is not finished).
    * Then `fantasyPoints` gives nothing.
    */
   minutes: number | undefined
@@ -69,41 +69,41 @@ export const fantasyLineWords: Record<FantasyLine, string> = {
 const times = (count: number, one: string, many: string) => (count === 1 ? one : `${count} ${many}`)
 
 /**
- * The facts of one player of ours in a match, from its report. `appearanceId` is the player in
- * the report and `line` the line he was chosen in. A player who is not in the report did not
- * play. The facts have `minutes: undefined` while the report is not finished.
+ * The facts of one player of ours in a match, from its record. `appearanceId` is the player in
+ * the record and `line` the line he was chosen in. A player who is not in the record did not
+ * play. The facts have `minutes: undefined` while the record is not finished.
  *
- * What counts: the goals in the report, in the regular time and in extra time. A kick in the
+ * What counts: the goals in the record, in the regular time and in extra time. A kick in the
  * shoot-out is kept apart from the goals, so it never counts, as a goal or as an assist. A goal
  * against us is a goal of a team that is not ours or an own goal of one of ours: both have
  * `ours` false, so the clean sheet looks at the whole match, also for a player who went off.
  */
 export function fantasyFacts(
-  report: MatchReport,
-  match: Pick<ReportMatch, 'extraTime' | 'goalsAgainst'>,
+  record: MatchRecord,
+  match: Pick<RecordMatch, 'extraTime' | 'goalsAgainst'>,
   appearanceId: number | undefined,
   line: FantasyLine,
 ): FantasyFacts {
-  const finished = reportFinished(report)
-  const conceded = Math.max(report.goals.filter((goal) => !goal.ours).length, match.goalsAgainst ?? 0)
+  const finished = recordFinished(record)
+  const conceded = Math.max(record.goals.filter((goal) => !goal.ours).length, match.goalsAgainst ?? 0)
   const base = { cleanSheet: conceded === 0, line }
 
   if (!finished) {
     return { ...base, assists: 0, goals: 0, minutes: undefined, ownGoals: 0, red: false, yellow: false }
   }
 
-  if (appearanceId === undefined || !playedMatch(report, appearanceId)) {
+  if (appearanceId === undefined || !playedMatch(record, appearanceId)) {
     return { ...base, assists: 0, goals: 0, minutes: 0, ownGoals: 0, red: false, yellow: false }
   }
 
-  const cards = report.cards.filter((card) => card.appearanceId === appearanceId)
+  const cards = record.cards.filter((card) => card.appearanceId === appearanceId)
 
   return {
     ...base,
-    assists: report.goals.filter((goal) => goal.assistId === appearanceId && !goal.ownGoal).length,
-    goals: report.goals.filter((goal) => goal.appearanceId === appearanceId && !goal.ownGoal).length,
-    minutes: minutesPlayed(report, match, appearanceId),
-    ownGoals: report.goals.filter((goal) => goal.appearanceId === appearanceId && goal.ownGoal).length,
+    assists: record.goals.filter((goal) => goal.assistId === appearanceId && !goal.ownGoal).length,
+    goals: record.goals.filter((goal) => goal.appearanceId === appearanceId && !goal.ownGoal).length,
+    minutes: minutesPlayed(record, match, appearanceId),
+    ownGoals: record.goals.filter((goal) => goal.appearanceId === appearanceId && goal.ownGoal).length,
     red: cards.some((card) => card.kind === 'rood' || card.kind === 'geel-rood'),
     yellow: cards.some((card) => card.kind === 'geel'),
   }
@@ -111,7 +111,7 @@ export function fantasyFacts(
 
 /**
  * The points of one player in one match, with the reason per part. A player who did not play
- * gets 0 and no lines. It returns `undefined` when the minutes are not known: the report is not
+ * gets 0 and no lines. It returns `undefined` when the minutes are not known: the record is not
  * finished, and the points come when it is. The rules:
  *
  * - played up to and including 59 minutes: 2; 60 minutes or more: 5;

@@ -30,7 +30,7 @@ import {
   listPodcastEpisodes,
   listPodcasts,
   listRecentItems,
-  listReportSeasons,
+  listRecordSeasons,
   listSeasonFormations,
   listSeasonMatches,
   listSeasonStandings,
@@ -55,7 +55,7 @@ import {
   matchGoals,
   matchIncidents,
   matchPenaltyMisses,
-  matchReports,
+  matchRecords,
   matchSubstitutions,
   persons,
   players,
@@ -2092,13 +2092,13 @@ describe('the matches and the table of a season', () => {
       expect(planned?.kickoffAt).toEqual(new Date('2026-10-28T18:45:00Z'))
     })
 
-    it('says when the scorer of a goal came on, known by the line-up of the report (#2801)', async () => {
+    it('says when the scorer of a goal came on, known by the line-up of the record (#2801)', async () => {
       await database.db.insert(matches).values(await withClubs(database.db, madeUpMatches(now)))
 
       const rows = await database.db.select().from(matches)
       const matchId = rows.find((row) => row.round === 'Speelronde 1')!.id
 
-      await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+      await database.db.insert(matchRecords).values({ matchId, status: 'klaar' })
 
       const [out, on] = await database.db
         .insert(matchAppearances)
@@ -2124,46 +2124,46 @@ describe('the matches and the table of a season', () => {
       }
     })
 
-    it('gives a played match its missed penalties, from its report and else from Wikipedia', async () => {
+    it('gives a played match its missed penalties, from its record and else from Wikipedia', async () => {
       await database.db.insert(matches).values(await withClubs(database.db, madeUpMatches(now)))
 
       const rows = await database.db.select().from(matches)
       const idOf = (round: string) => rows.find((row) => row.round === round)!.id
-      const reported = idOf('Speelronde 1')
-      const unreported = idOf('Eerste ronde')
+      const recorded = idOf('Speelronde 1')
+      const unrecorded = idOf('Eerste ronde')
       const unplayed = idOf('Speelronde 3')
 
-      await database.db.insert(matchReports).values({ matchId: reported, status: 'klaar' })
+      await database.db.insert(matchRecords).values({ matchId: recorded, status: 'klaar' })
 
       const [taker] = await database.db
         .insert(matchAppearances)
-        .values({ matchId: reported, ours: false, place: 1, sourceName: 'Testnemer', starter: true })
+        .values({ matchId: recorded, ours: false, place: 1, sourceName: 'Testnemer', starter: true })
         .$returningId()
 
       const [ourTaker] = await database.db
         .insert(matchAppearances)
-        .values({ matchId: reported, ours: true, place: 1, sourceName: 'Eigen nemer', starter: true })
+        .values({ matchId: recorded, ours: true, place: 1, sourceName: 'Eigen nemer', starter: true })
         .$returningId()
 
       await database.db.insert(matchIncidents).values([
-        { appearanceId: taker!.id, kind: 'strafschop-gestopt', matchId: reported, minute: 12, ours: false },
-        { appearanceId: ourTaker!.id, kind: 'strafschop-gemist', matchId: reported, minute: 34, ours: true },
+        { appearanceId: taker!.id, kind: 'strafschop-gestopt', matchId: recorded, minute: 12, ours: false },
+        { appearanceId: ourTaker!.id, kind: 'strafschop-gemist', matchId: recorded, minute: 34, ours: true },
       ])
       await database.db.insert(matchPenaltyMisses).values(
         [
-          { matchId: reported, ours: true },
-          { matchId: unreported, ours: true },
-          { matchId: unreported, ours: false },
+          { matchId: recorded, ours: true },
+          { matchId: unrecorded, ours: true },
+          { matchId: unrecorded, ours: false },
           { matchId: unplayed, ours: true },
-          // Their row beside a report with players of them does not count.
-          { matchId: reported, ours: false },
+          // Their row beside a record with players of them does not count.
+          { matchId: recorded, ours: false },
         ].map((miss) => ({ ...miss, createdAt: now, name: 'Testnemer' })),
       )
 
       const season = await listSeasonMatches(database.db, '2026/27')
       const missedOf = (round: string) => season.find((match) => match.round === round)?.missedPenalties
 
-      // The row of Wikipedia of the match with a report does not count: only the report does.
+      // The row of Wikipedia of the match with a record does not count: only the record does.
       expect(missedOf('Speelronde 1')).toHaveLength(2)
       expect(missedOf('Speelronde 1')).toEqual(expect.arrayContaining([{ ours: true }, { ours: false }]))
       expect(missedOf('Eerste ronde')).toHaveLength(2)
@@ -2173,13 +2173,13 @@ describe('the matches and the table of a season', () => {
       expect((await listAllMatches(database.db)).flatMap((match) => match.missedPenalties)).toHaveLength(4)
     })
 
-    it('counts the rows of the opponent beside a report without players of them (#2209)', async () => {
+    it('counts the rows of the opponent beside a record without players of them (#2209)', async () => {
       await database.db.insert(matches).values(await withClubs(database.db, madeUpMatches(now)))
 
       const rows = await database.db.select().from(matches)
       const matchId = rows.find((row) => row.round === 'Speelronde 1')!.id
 
-      await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+      await database.db.insert(matchRecords).values({ matchId, status: 'klaar' })
       await database.db
         .insert(matchAppearances)
         .values({ matchId, ours: true, place: 1, sourceName: 'Eigen speler', starter: true })
@@ -2189,7 +2189,7 @@ describe('the matches and the table of a season', () => {
 
       const season = await listSeasonMatches(database.db, '2026/27')
 
-      // Ours is only in the report, which names none.
+      // Ours is only in the record, which names none.
       expect(season.find((match) => match.round === 'Speelronde 1')?.missedPenalties).toEqual([{ ours: false }])
     })
 
@@ -2256,7 +2256,7 @@ describe('the matches and the table of a season', () => {
         { searchTerm: 'Zonder', season: '2010/11', sourceName: 'Zonder Persoon' },
       ])
 
-      // Two titles from one source are one row; a row from the reports is its own (#1954).
+      // Two titles from one source are one row; a row from the records is its own (#1954).
       expect(await listPersonSeasons(database.db)).toEqual([
         { personId: personId, season: '2010/11', source: 'selectie' },
         { personId: personId, season: '2010/11', source: 'verslag' },
@@ -2308,7 +2308,7 @@ describe('the matches and the table of a season', () => {
       expect(await listPersonBirthDates(database.db)).toEqual([{ birthDate: '1999-03-04', personId: day }])
     })
 
-    it('gives the seasons of the played matches whose report has our eleven, oldest first', async () => {
+    it('gives the seasons of the played matches whose record has our eleven, oldest first', async () => {
       const [first, second] = madeUpMatches(now)
       const earlier = { ...second!, season: '2010/11' }
 
@@ -2317,18 +2317,18 @@ describe('the matches and the table of a season', () => {
       const rows = await database.db.select({ id: matches.id, season: matches.season }).from(matches)
       const idOf = (season: string) => rows.find((row) => row.season === season)?.id ?? 0
 
-      expect(await listReportSeasons(database.db)).toEqual([])
+      expect(await listRecordSeasons(database.db)).toEqual([])
 
-      // A report without the eleven of ours counts for nothing, also when it is finished.
-      await database.db.insert(matchReports).values({ matchId: idOf(first!.season), status: 'klaar' })
-      await database.db.insert(matchReports).values({ matchId: idOf('2010/11'), status: 'bezig' })
-      expect(await listReportSeasons(database.db)).toEqual([])
+      // A record without the eleven of ours counts for nothing, also when it is finished.
+      await database.db.insert(matchRecords).values({ matchId: idOf(first!.season), status: 'klaar' })
+      await database.db.insert(matchRecords).values({ matchId: idOf('2010/11'), status: 'bezig' })
+      expect(await listRecordSeasons(database.db)).toEqual([])
 
       await fillLineUps(database.db, [idOf(first!.season)])
-      expect(await listReportSeasons(database.db)).toEqual(['2010/11'])
+      expect(await listRecordSeasons(database.db)).toEqual(['2010/11'])
     })
 
-    it('gives the formation of ours of each played match of the season that has a finished report with one', async () => {
+    it('gives the formation of ours of each played match of the season that has a finished record with one', async () => {
       const [first, second] = madeUpMatches(now)
       const played = (match: typeof first, extra = {}) => ({
         ...match!,
@@ -2366,7 +2366,7 @@ describe('the matches and the table of a season', () => {
 
       expect(await listSeasonFormations(database.db, first!.season)).toEqual([])
 
-      await database.db.insert(matchReports).values([
+      await database.db.insert(matchRecords).values([
         { formationOurs: '4-3-3', matchId: idOf('Een'), status: 'klaar' },
         { formationOurs: '4-2-3-1', matchId: idOf('Twee'), status: 'bezig' },
         { formationOurs: null, matchId: idOf('Drie'), status: 'klaar' },

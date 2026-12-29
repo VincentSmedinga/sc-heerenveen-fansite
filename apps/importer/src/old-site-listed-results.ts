@@ -6,7 +6,7 @@
 import { hasListedScore, type ListedResult, listedResultFor, listedResults } from '@fansite/db/listed-results'
 import { lockedFields } from '@fansite/db/match-edits'
 import { readSpelledPersons } from '@fansite/db/person-spellings'
-import { matchEdits, matches, matchGoals, matchReports, players } from '@fansite/db/schema'
+import { matchEdits, matches, matchGoals, matchRecords, players } from '@fansite/db/schema'
 import { readNamedPlayers } from '@fansite/db/shown-name'
 import { and, eq, isNull } from 'drizzle-orm'
 
@@ -84,7 +84,7 @@ export async function importListedResults(
 
 /**
  * Stores the goals of a line on a match that has none, unless the editors filled in its goals
- * or saved a report. A goal of ours is linked to the player of the season, by `playerLinker`.
+ * or saved a record. A goal of ours is linked to the player of the season, by `playerLinker`.
  */
 async function storeListedGoals(
   db: OldSiteDatabase,
@@ -97,9 +97,9 @@ async function storeListedGoals(
   }
 
   const [stored] = await db.select().from(matchGoals).where(eq(matchGoals.matchId, matchId)).limit(1)
-  const [report] = await db.select().from(matchReports).where(eq(matchReports.matchId, matchId))
+  const [record] = await db.select().from(matchRecords).where(eq(matchRecords.matchId, matchId))
 
-  if (stored !== undefined || (report !== undefined && report.savedBy !== null)) {
+  if (stored !== undefined || (record !== undefined && record.savedBy !== null)) {
     return false
   }
 

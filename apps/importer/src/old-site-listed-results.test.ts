@@ -36,7 +36,7 @@ afterAll(async () => {
 /** The steps of the import of the old site that bear on the listed results, in their order. */
 async function runImport() {
   await importOldSiteClubs(database.db, data.clubs)
-  const matchReport = await importOldSiteMatches(
+  const matchRecord = await importOldSiteMatches(
     database.db,
     data.matches,
     data.clubs,
@@ -45,7 +45,7 @@ async function runImport() {
   await importOldSitePlayers(database.db, data.matches, data.players)
   await importOldSiteGoals(database.db, data.matches, data.players)
 
-  return { listed: await importListedResults(database.db, data.matches), matches: matchReport }
+  return { listed: await importListedResults(database.db, data.matches), matches: matchRecord }
 }
 
 const stored = async () =>

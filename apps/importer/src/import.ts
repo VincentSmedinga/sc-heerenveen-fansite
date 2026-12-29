@@ -52,7 +52,7 @@
 // TheStatsAPI (`pnpm run import:match-statistics`); `--dry-run` writes nothing.
 // With `--match-assists` it stores the assists of the files of TheStatsAPI per player and
 // match (`pnpm run import:match-assists`); `--dry-run` writes nothing.
-// With `--match-reports` it writes match reports of 2025/26 from the files of TheStatsAPI in
+// With `--match-reports` it writes match records of 2025/26 from the files of TheStatsAPI in
 // the folder of `THESTATSAPI_FOLDER` (`pnpm run import:match-reports`); `--dry-run` writes
 // nothing.
 //
@@ -69,7 +69,7 @@ import { runClubNumbersCommand } from './import-club-search.ts'
 import { runStadiumsCommand } from './import-club-stadiums.ts'
 import { runImport } from './import-feeds.ts'
 import { matchAssistsUsage, runMatchAssistsImport } from './import-match-assists.ts'
-import { matchReportsUsage, runMatchReportsImport } from './import-match-reports.ts'
+import { matchRecordsUsage, runMatchRecordsImport } from './import-match-records.ts'
 import { matchStatisticsUsage, runMatchStatisticsImport } from './import-match-statistics.ts'
 import { oldSiteUsage, runOldSiteImport, runOldSiteReport } from './import-old-site.ts'
 import { fromSeasonUsage, runSeasonImport, runSeasonsImport, seasonUsage } from './import-season.ts'
@@ -149,7 +149,7 @@ const wrongArguments =
 
 if (wrongArguments) {
   console.error(
-    `Wrong arguments. ${seasonUsage}\n${fromSeasonUsage}\n${squadUsage}\n${fromSquadUsage}\n${tablesUsage}\n${oldSiteUsage}\n${matchAssistsUsage}\n${matchReportsUsage}\n${matchStatisticsUsage}\nOr use --status alone, --old-site (alone, or with --dry-run or --report) alone, --completeness alone, --club-numbers alone, --fill-stadiums alone, --item-clubs alone, --check-mail alone, --test-mail alone, --changes, or no argument for the hourly import, which --no-wikipedia keeps off Wikipedia and Wikidata.`,
+    `Wrong arguments. ${seasonUsage}\n${fromSeasonUsage}\n${squadUsage}\n${fromSquadUsage}\n${tablesUsage}\n${oldSiteUsage}\n${matchAssistsUsage}\n${matchRecordsUsage}\n${matchStatisticsUsage}\nOr use --status alone, --old-site (alone, or with --dry-run or --report) alone, --completeness alone, --club-numbers alone, --fill-stadiums alone, --item-clubs alone, --check-mail alone, --test-mail alone, --changes, or no argument for the hourly import, which --no-wikipedia keeps off Wikipedia and Wikidata.`,
   )
   process.exit(2)
 }
@@ -209,7 +209,7 @@ process.exitCode = values.tables
                           : values['match-assists']
                             ? await runMatchAssistsImport(DATABASE_URL, { dryRun: values['dry-run'] === true })
                             : values['match-reports']
-                              ? await runMatchReportsImport(DATABASE_URL, { dryRun: values['dry-run'] === true })
+                              ? await runMatchRecordsImport(DATABASE_URL, { dryRun: values['dry-run'] === true })
                               : values['match-statistics']
                                 ? await runMatchStatisticsImport(DATABASE_URL, { dryRun: values['dry-run'] === true })
                                 : values['old-site']

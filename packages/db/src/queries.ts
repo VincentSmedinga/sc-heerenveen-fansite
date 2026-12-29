@@ -8,7 +8,7 @@ import type { Database } from './client.ts'
 import type { Competition, MatchPageKind, PlayerPosition, StaffRole } from './schema.ts'
 
 import { listClubNamePeriods, nameOnDay, withSeasonNames } from './club-name-periods.ts'
-import { countsForPlayers } from './counted-reports.ts'
+import { countsForPlayers } from './counted-records.ts'
 import { refereeNameColumns, withRefereeName } from './referees.ts'
 import {
   articles,
@@ -28,7 +28,7 @@ import {
   matchIncidents,
   matchPageKinds,
   matchPenaltyMisses,
-  matchReports,
+  matchRecords,
   matchSubstitutions,
   persons,
   players,
@@ -904,7 +904,7 @@ export async function listPersonBirthDates(db: Database) {
 /**
  * The seasons in which each person was in the squad, for the years a player was with the club,
  * with the source of the row, so the cards on Selecties of Spelers can leave out the players
- * from our reports as the card Selectie does (#1954): one row per person, season and source, in
+ * from our records as the card Selectie does (#1954): one row per person, season and source, in
  * the order of the season. A player without a person has no row, and a season in which the
  * person has more than one title from one source is one row.
  */
@@ -1041,10 +1041,10 @@ export function listRecentItems(db: Database, { limit, until }: { limit: number;
 }
 
 /**
- * The seasons with a match whose report counts for our players (`countsForPlayers`), which are
+ * The seasons with a match whose record counts for our players (`countsForPlayers`), which are
  * the seasons whose line-ups we have. The oldest first.
  */
-export async function listReportSeasons(db: Database) {
+export async function listRecordSeasons(db: Database) {
   const rows = await db
     .selectDistinct({ season: matches.season })
     .from(matches)
@@ -1077,31 +1077,31 @@ export async function listSeasonAnnouncements(db: Database, season: string) {
 
 /**
  * The formation of ours in each played match of a season, such as `2026/27`, that has a
- * finished report (`klaar`) with one, for the card Formaties of the theme page Speeltijd
+ * finished record (`klaar`) with one, for the card Formaties of the theme page Speeltijd
  * (#1216): the formation, the competition and the score, with the shoot-out when there was one,
- * so the card can count how the matches ended. A match without a finished report or without a
+ * so the card can count how the matches ended. A match without a finished record or without a
  * formation has no row.
  */
 export function listSeasonFormations(db: Database, season: string) {
   return db
     .select({
       competition: matches.competition,
-      formation: sql<string>`${matchReports.formationOurs}`,
+      formation: sql<string>`${matchRecords.formationOurs}`,
       goalsAgainst: sql<number>`${matches.goalsAgainst}`,
       goalsFor: sql<number>`${matches.goalsFor}`,
       penaltiesAgainst: matches.penaltiesAgainst,
       penaltiesFor: matches.penaltiesFor,
     })
-    .from(matchReports)
-    .innerJoin(matches, eq(matchReports.matchId, matches.id))
+    .from(matchRecords)
+    .innerJoin(matches, eq(matchRecords.matchId, matches.id))
     .where(
       and(
         eq(matches.season, season),
         eq(matches.status, 'played'),
         isNotNull(matches.goalsFor),
         isNotNull(matches.goalsAgainst),
-        eq(matchReports.status, 'klaar'),
-        isNotNull(matchReports.formationOurs),
+        eq(matchRecords.status, 'klaar'),
+        isNotNull(matchRecords.formationOurs),
       ),
     )
     .orderBy(asc(matches.matchDate), asc(matches.id))
@@ -1254,7 +1254,7 @@ export function listSeasonPlayers(db: Database, season: string) {
  * did not play (#2606): the name and the line as `listSeasonPlayers` gives them, whether the
  * row took part in the season (`tookPart`, what the card Selectie shows), and `scored`,
  * whether we know a goal of the player in a match of the season in `competitions` (all of them
- * without it). That goal may stand in a match without a line-up or a report. An own goal does
+ * without it). That goal may stand in a match without a line-up or a record. An own goal does
  * not count.
  */
 export async function listSeasonRoster(db: Database, season: string, competitions?: readonly Competition[]) {
@@ -1673,7 +1673,7 @@ function omitId<T extends { id: number }>({ id, ...match }: T): Omit<T, 'id'> {
  * Gives each of `rows` its `goals`, found by its `id`: the scorers of the match in the order
  * of the clock, both clubs together. `where` picks the matches the rows are of, so one query
  * reads the goals of all of them, and a match without a goal gets an empty list. A match that
- * is not played has none, whatever its report holds: its goals do not count anywhere.
+ * is not played has none, whatever its record holds: its goals do not count anywhere.
  */
 async function withGoals<T extends { id: number }>(db: Database, rows: T[], where: SQL | undefined) {
   const scored = await db
@@ -1699,9 +1699,9 @@ async function withGoals<T extends { id: number }>(db: Database, rows: T[], wher
     .innerJoin(matches, eq(matchGoals.matchId, matches.id))
     .leftJoin(players, eq(matchGoals.playerId, players.id))
     .leftJoin(persons, eq(persons.id, sql`coalesce(${matchGoals.personId}, ${players.personId})`))
-    // The substitution that brought the scorer on, known by the line-up of a report.
+    // The substitution that brought the scorer on, known by the line-up of a record.
     .leftJoin(matchSubstitutions, eq(matchSubstitutions.appearanceInId, matchGoals.appearanceId))
-    // The goals of a match that is still being played are those of its report: they are on the
+    // The goals of a match that is still being played are those of its record: they are on the
     // page of the match and in no list, figure or table (#906).
     .where(and(eq(matches.status, 'played'), where))
     .orderBy(
@@ -1741,8 +1741,8 @@ async function withGoals<T extends { id: number }>(db: Database, rows: T[], wher
 /**
  * Gives each of `rows` its `missedPenalties`, found by its `id`: the side (`ours`) of every
  * penalty of the match that was missed or stopped, as far as we know them. A match with a
- * report (a line-up in `match_appearances`) has those of the report, in `match_incidents`, and
- * a match without one has those that Wikipedia names, in `match_penalty_misses`. A report
+ * record (a line-up in `match_appearances`) has those of the record, in `match_incidents`, and
+ * a match without one has those that Wikipedia names, in `match_penalty_misses`. A record
  * without players of the opponent can't hold theirs, so their rows count beside it too (#2209).
  * No penalty is counted twice. A shot of a shoot-out is in neither. As with the goals, a match
  * that is not played has none, and `where` picks the matches the rows are of.
@@ -1753,7 +1753,7 @@ async function withMissedPenalties<T extends { id: number }>(
   where: SQL | undefined,
 ): Promise<(T & { missedPenalties?: { ours: boolean }[] })[]> {
   const played = and(eq(matches.status, 'played'), where)
-  const [reported, named] = await Promise.all([
+  const [recorded, named] = await Promise.all([
     db
       .select({ matchId: matchIncidents.matchId, ours: matchIncidents.ours })
       .from(matchIncidents)
@@ -1763,7 +1763,7 @@ async function withMissedPenalties<T extends { id: number }>(
       .select({ matchId: matchPenaltyMisses.matchId, ours: matchPenaltyMisses.ours })
       .from(matchPenaltyMisses)
       .innerJoin(matches, eq(matchPenaltyMisses.matchId, matches.id))
-      // Ours don't count beside a report, theirs don't beside one with players of the opponent.
+      // Ours don't count beside a record, theirs don't beside one with players of the opponent.
       // The import takes such rows away, but only at its next run.
       .where(
         and(
@@ -1782,7 +1782,7 @@ async function withMissedPenalties<T extends { id: number }>(
         ),
       ),
   ])
-  const misses = [...reported, ...named]
+  const misses = [...recorded, ...named]
 
   return rows.map((match) => ({
     ...match,

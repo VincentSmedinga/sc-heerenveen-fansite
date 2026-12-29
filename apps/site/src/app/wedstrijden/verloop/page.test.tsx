@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Shortcuts from '#src/app/@shortcuts/wedstrijden/verloop/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
 import { getMatchData, getMatchSeasons, getPlacePerRound, leagueResultsOf } from '#src/matches'
-import { getReportAddresses } from '#src/report-data'
+import { getRecordAddresses } from '#src/record-data'
 import { matchData } from '#src/test-matches'
 import { withoutIcons } from '#src/without-icons'
 
@@ -21,7 +21,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getPlacePerRound: vi.fn(),
 }))
 
-vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
+vi.mock('#src/record-data', () => ({ getRecordAddresses: vi.fn() }))
 
 // The afternoon of Friday 23 October 2026 in the Netherlands, in the season 2026/27.
 const now = new Date('2026-10-23T13:40:00Z')
@@ -43,8 +43,8 @@ beforeEach(() => {
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2024/25'])
   vi.mocked(getPlacePerRound).mockReset()
   vi.mocked(getPlacePerRound).mockResolvedValue(undefined)
-  vi.mocked(getReportAddresses).mockReset()
-  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
+  vi.mocked(getRecordAddresses).mockReset()
+  vi.mocked(getRecordAddresses).mockResolvedValue(new Map())
 })
 
 afterEach(() => {

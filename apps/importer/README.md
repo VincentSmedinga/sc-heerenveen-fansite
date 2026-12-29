@@ -1473,7 +1473,7 @@ De tweede regel staat er alleen als de run een linie of een land veranderde, en 
 Een run zonder nieuwe personen en zonder zo'n wijziging schrijft niets over de personen en vraagt niets.
 `pnpm run import:status` toont hoeveel personen zijn gelezen en wat ze hebben, en hoeveel personen er per linie zijn (`persons per line`).
 De regel `country` zegt hoeveel personen een land hebben, per bron, en hoeveel geen.
-Daaronder staat per seizoen hoeveel wedstrijden met gegevens een opstelling van ons hebben en hoeveel daarvan een formatie voor ons en voor de tegenstander (`Formations of match reports`).
+Daaronder staat per seizoen hoeveel wedstrijden met gegevens een opstelling van ons hebben en hoeveel daarvan een formatie voor ons en voor de tegenstander (`Formations of match records`).
 Op acceptatie lees je dat zonder SSH met de workflow _Import old site_ en de keuze `status`: de uitvoer staat in de samenvatting van de run.
 
 #### Het land waarvoor een speler sport, en zijn geboorteland (#1289)
@@ -1724,7 +1724,7 @@ Het logboek telt wie om zijn leeftijd open bleef, met `left without (their age c
 De zoekactie op Wikipedia zoekt zo'n naam niet.
 Bestaande koppelingen haalt de import niet weg: die staan in het beheer op `/beheer/spelers/kwaliteit/leeftijd`.
 
-Slaat de import veranderde wedstrijdgegevens opnieuw op, dan maakt `storeReport` (`src/store-match-report.ts`) de regels van de opstelling nieuw (#2395).
+Slaat de import veranderde wedstrijdgegevens opnieuw op, dan maakt `storeRecord` (`src/store-match-record.ts`) de regels van de opstelling nieuw (#2395).
 Een speler die er al stond, houdt zijn persoon, op kant en naam (`nameKey`), ook als intussen een tweede persoon zo heet.
 Bij twee spelers met één naam gaan eerst die met hetzelfde rugnummer samen, en de rest in de volgorde van de gegevens.
 Alleen een paar op `opponentPersonExceptions` houdt hem niet, en een keuze van de redactie gaat voor.
@@ -2158,7 +2158,7 @@ Voor de import is zo'n wedstrijd eigen invoer, ook voor `pnpm run import:season`
   Het is niet "hetzelfde": de markering blijft, dus de import vervangt de naam van de redactie niet.
   Een wijziging die alleen om zulke namen wachtte, vervalt bij de volgende import van het seizoen.
 - Een verschil staat één keer in het logboek (`audit_log`, zonder account, dus "de import") en één keer in de waarschuwing van het seizoen, met beide waarden: "held, Speelronde 1 (Eredivisie): Wikipedia differs from the entry of the editors in the result: ours sc Heerenveen 2–0 FC Twente, Wikipedia sc Heerenveen 1–0 FC Twente".
-  `match_edits.reported_*` bewaart wat Wikipedia zei, zodat de volgende run zwijgt zolang Wikipedia hetzelfde zegt.
+  `match_edits.recorded_*` bewaart wat Wikipedia zei, zodat de volgende run zwijgt zolang Wikipedia hetzelfde zegt.
   Zegt Wikipedia iets anders dan de vorige keer, dan is het weer nieuws.
   De afwijking wordt ook een wachtende wijziging in `match_changes`, per onderdeel (zie _Een afwijking met de invoer van de redactie_ hieronder).
 - De onderdelen zonder markering volgen Wikipedia zoals bij elke wedstrijd, zonder de beoordeling van _Hoe betrouwbaar een wijziging is_.
@@ -2173,7 +2173,7 @@ Voor de import is zo'n wedstrijd eigen invoer, ook voor `pnpm run import:season`
   De import schrijft die doelpunten daarom nooit.
   Heeft Wikipedia hetzelfde, dan gebeurt er niets: de markering blijft staan en er komt geen `match.caught-up`.
   Heeft Wikipedia iets anders, dan wacht de afwijking zoals hieronder, maar de import neemt haar nooit over, ook niet na zeven dagen.
-  `decideConflict` weigert "Wikipedia overnemen" voor die doelpunten: `pnpm run import:changes accept` meldt `the match has a report` en eindigt met code 1.
+  `decideConflict` weigert "Wikipedia overnemen" voor die doelpunten: `pnpm run import:changes accept` meldt `the match has a record` en eindigt met code 1.
   Een redacteur houdt de invoer (`reject`) of past de wedstrijdgegevens aan.
   De wedstrijd blijft ook staan als hij van de pagina verdwijnt.
 
@@ -3209,7 +3209,7 @@ De redenen staan in [`docs/beslissingen/importer/`](../../docs/beslissingen/impo
 #### De stap opstellingen
 
 De stap `opstellingen` ([`src/old-site-lineups.ts`](src/old-site-lineups.ts)) maakt van elke wedstrijd met een opstelling wedstrijdgegevens met de bron `Oude fansite`: een rij in `match_reports`, de spelers van beide teams in `match_appearances`, de wissels, de kaarten en de koppeling van doelpunten en assists aan de spelers.
-Wat de gegevens worden, rekent [`src/old-site-report.ts`](src/old-site-report.ts) uit zonder database, zodat een test en het controleverslag hetzelfde resultaat kunnen lezen (`judgeStoredOldSiteMatch` in `src/old-site-lineups.ts` zet het samen met de bewaarde doelpunten).
+Wat de gegevens worden, rekent [`src/old-site-record.ts`](src/old-site-record.ts) uit zonder database, zodat een test en het controleverslag hetzelfde resultaat kunnen lezen (`judgeStoredOldSiteMatch` in `src/old-site-lineups.ts` zet het samen met de bewaarde doelpunten).
 
 - De wissels volgen uit de minuut erin en de minuut eruit: een invaller vervangt een speler van zijn team die op dezelfde minuut eruit gaat.
   Op het einde van de wedstrijd gaat iedereen die uitspeelde op die minuut eruit.
@@ -3232,9 +3232,9 @@ Wat de gegevens worden, rekent [`src/old-site-report.ts`](src/old-site-report.ts
 - Een kaart zonder minuut krijgt bij geel een lege minuut en bij rood de minuut waarop de speler eruit ging.
   Een geel-rode kaart voor een speler zonder gele kaart in die wedstrijd krijgt een gele kaart zonder minuut, want de oude fansite schreef de twee als één kaart.
   Een kaart voor de trainer staat in de log.
-- `checkMatchReport` beslist over de status.
+- `checkMatchRecord` beslist over de status.
   De gegevens zijn `klaar` als de regels geen fout vinden en de stap niets wegliet; anders zijn ze `bezig`, en de log noemt per wedstrijd de reden.
-  De eerste regel van de stap telt de wedstrijden met gegevens: `566 reports: 505 klaar, 61 bezig`.
+  De eerste regel van de stap telt de wedstrijden met gegevens: `566 records: 505 klaar, 61 bezig`.
 - De stap raakt alleen wedstrijden met de bron `oude-fansite`, en laat gegevens die de redactie opsloeg zoals ze zijn.
   Een tweede run verandert niets.
 
@@ -3425,7 +3425,7 @@ Een gespeelde wedstrijd van ons in een seizoen met een lijst in de map die de li
 Ook met `--dry-run`.
 Een wedstrijd die nog niet is gespeeld telt niet mee, een wedstrijd met wedstrijdgegevens van de redactie wel, en een wedstrijd die de lijst met een andere uitslag heeft, staat al als `skipped` en krijgt deze regel niet.
 De opdracht doet niets met zulke wedstrijden: de regel meldt alleen.
-De laatste regel telt ze: `Match reports: 3 linked, 2 written, 0 unchanged, 1 skipped, 2 klaar, 0 bezig, 9 not in the files.`
+De laatste regel telt ze: `Match records: 3 linked, 2 written, 0 unchanged, 1 skipped, 2 klaar, 0 bezig, 9 not in the files.`
 
 ### De volgorde van onze basisspelers
 
@@ -3486,7 +3486,7 @@ De beslissingen staan in [`docs/beslissingen/importer/`](../../docs/beslissingen
 `pnpm --filter @fansite/importer import:match-assists` (op de host `import.mjs --match-assists`) bewaart per wedstrijd hoeveel assists elke speler van ons gaf, uit de bestanden `<id>-player-stats.json` (#2840).
 De bestanden zeggen niet bij welk doelpunt, dus de wedstrijdgegevens blijven zoals ze zijn, ook die een redacteur opsloeg.
 De aantallen staan in `match_reported_assists`, per wedstrijd en speler, en blijven staan als iemand de gegevens opslaat.
-Hoeveel ervan meetellen naast de assists bij de doelpunten, rekent de site uit bij het lezen ([`reported-assists.ts`](../../packages/db/src/reported-assists.ts)).
+Hoeveel ervan meetellen naast de assists bij de doelpunten, rekent de site uit bij het lezen ([`source-assists.ts`](../../packages/db/src/source-assists.ts)).
 
 - De opdracht leest dezelfde map als die van de wedstrijdgegevens (`THESTATSAPI_FOLDER`, buiten `public_html`) en vraagt de API nooit iets.
   Is de variabele leeg, dan doet ze niets en zegt ze dat.

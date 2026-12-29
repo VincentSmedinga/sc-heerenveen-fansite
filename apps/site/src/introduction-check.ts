@@ -1,6 +1,6 @@
 // The check of an introduction against the fact sheet of the player (#2434): every number,
 // date, score and name in a text has to stand on the sheet or follow from it, and a count only
-// when it is complete (#2444). It reports what it cannot find, and a person decides. A report
+// when it is complete (#2444). It reports what it cannot find, and a person decides. A record
 // that is wrong is solved by another wording, or by a word added to the lists below when it is
 // no name.
 import type { PlayerFixedFacts } from './player-fixed-facts'
@@ -148,7 +148,7 @@ function numbersOf(sheet: FactSheet) {
   const substitutes = matches.filter((match) => match.start === 'invaller')
   const minutes = [...matches, ...against].flatMap((match) => match.goals.flatMap((goal) => goal.split('+')))
 
-  // A count over the lists is a total too: it is only complete with every report, or for his
+  // A count over the lists is a total too: it is only complete with every record, or for his
   // goals with every maker of ours. A count of matches or goals against us never is. For a
   // player of the current squad the lists still grow, so they are not counted at all (#2506).
   const growing = sheet.runningSeason !== undefined
@@ -252,7 +252,7 @@ const doubtWords =
  */
 const ratingWords = /(?<!\p{L})\p{L}*(?:(?:ui|ú|u)tblinker|cijfer)\p{L}*/giu
 
-/** Words that need every report of his seasons, unless a fixed fact says them. */
+/** Words that need every record of his seasons, unless a fixed fact says them. */
 const completeWords = /(?<!\p{L})(?:meestal|vaak|altijd|laatste|eerst|eerste|enige|nooit)(?!\p{L})/giu
 
 /** Words that say when "now" is, which a text of the current squad may not use (#2506). */
@@ -261,7 +261,7 @@ const nowWords = /(?<!\p{L})(?:tot\s+nu\s+toe|dit\s+seizoen|nu)(?!\p{L})/giu
 /** Words that stop being true when a player of the current squad plays again. */
 const ageingWords = /(?<!\p{L})(?:meestal|vaak|altijd|laatste|enige|nooit)(?!\p{L})/giu
 
-/** Set phrases that say nothing about the player that the reports could miss. */
+/** Set phrases that say nothing about the player that the records could miss. */
 const setPhrases =
   /(?<!\p{L})(?:eerste\s+(?:divisie|helft|klasse|ronde|speeldag|speelronde|minuut)|zijn\s+eerste\s+seizoen|laatste\s+(?:speeldag|speelronde|minuut|minuten))(?!\p{L})/giu
 
@@ -279,7 +279,7 @@ const hasOnsTwice = (text: string) => {
   return ons.some((found, index) => found && ons[index + 1])
 }
 
-/** What a text says that the sheet doesn't have, in words of the report. */
+/** What a text says that the sheet doesn't have, in words of the record. */
 function findingsOf(sheet: FactSheet, text: string): string[] {
   const findings: string[] = []
   const all = matchesOf(sheet)
@@ -408,7 +408,7 @@ function findingsOf(sheet: FactSheet, text: string): string[] {
 
     for (const [word] of unknowable.replaceAll(setPhrases, '').matchAll(completeWords)) {
       if (!new RegExp(String.raw`(?<!\p{L})${word}(?!\p{L})`, 'iu').test(facts)) {
-        findings.push(`"${word}" can't be said: we don't have every report of his seasons`)
+        findings.push(`"${word}" can't be said: we don't have every record of his seasons`)
       }
     }
   }

@@ -35,9 +35,9 @@ import SeasonThemeRoute from './verloop/[seizoen]/page'
  */
 
 // The pages of the matches come from the database; a test that needs one gives it.
-vi.mock('#src/report-data', () => ({
+vi.mock('#src/record-data', () => ({
   getMatchPages: vi.fn().mockResolvedValue(new Map()),
-  getReportAddresses: vi.fn(),
+  getRecordAddresses: vi.fn(),
 }))
 
 // Only the queries are replaced: the pages and their cards are the real ones.

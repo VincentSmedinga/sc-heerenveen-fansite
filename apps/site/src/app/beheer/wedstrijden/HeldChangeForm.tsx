@@ -10,7 +10,7 @@ import type { HeldChangeFormState } from './actions'
  * that takes Wikipedia over and one that rejects the change. Every button names the match and
  * what changes, so a page with several changes still tells them apart. A reason that is
  * too long comes back as an error with the focus on the list of errors. Taking away a match
- * with fans' input, quotes or a report comes back first with what is lost, which gets the
+ * with fans' input, quotes or a record comes back first with what is lost, which gets the
  * focus, and a red button that confirms it. The form is a plain POST that works without
  * JavaScript.
  */

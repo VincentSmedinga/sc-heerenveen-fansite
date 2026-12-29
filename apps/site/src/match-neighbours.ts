@@ -1,14 +1,14 @@
 import type { MatchInSequence } from '@fansite/db/queries'
 import type { MatchNeighbour } from '@fansite/design-system'
 
-import { phaseOf } from '@fansite/db/match-reports'
+import { phaseOf } from '@fansite/db/match-records'
 import { listMatchSequence } from '@fansite/db/queries'
 
 import { cacheFor } from './cache'
 import { getDatabase } from './database'
 import { matchMoment } from './match-format'
 import { getMatchSeasons } from './matches'
-import { getPublicReports, getUnreportedMatches, reportAddress } from './report-data'
+import { getPublicRecords, getUnrecordedMatches, recordAddress } from './record-data'
 
 // The links at the bottom of the page of a match: the match before it and the match after it in
 // the order of play over all competitions and seasons (see `listMatchSequence`). A match with a
@@ -28,12 +28,12 @@ export async function getMatchNeighbours(id: number, now: Date) {
 
   for (const season of new Set([next?.season, previous?.season])) {
     if (season !== undefined && seasons.has(season)) {
-      // A match without a report has a page of its own too (#2744).
-      for (const { clubSlug, match } of await getUnreportedMatches(season)) {
-        links.set(match.id, reportAddress(season, match.matchDate, clubSlug))
+      // A match without a record has a page of its own too (#2744).
+      for (const { clubSlug, match } of await getUnrecordedMatches(season)) {
+        links.set(match.id, recordAddress(season, match.matchDate, clubSlug))
       }
-      for (const reported of await getPublicReports(season)) {
-        links.set(reported.match.id, reportAddress(season, reported.match.matchDate, reported.clubSlug))
+      for (const recorded of await getPublicRecords(season)) {
+        links.set(recorded.match.id, recordAddress(season, recorded.match.matchDate, recorded.clubSlug))
       }
     }
   }

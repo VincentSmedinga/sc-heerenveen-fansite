@@ -42,7 +42,7 @@ const sheet: FactSheet = {
   totals: { seasons: 1 },
 }
 
-/** The same player with every report and every scorer. */
+/** The same player with every record and every scorer. */
 const complete: FactSheet = {
   ...sheet,
   allReports: true,
@@ -132,12 +132,12 @@ describe('checkIntroduction', () => {
     ['Van dat jaar kennen we de 4–3.', 'kennen we'],
     ['Meer weten we niet.', 'weten we'],
     ['In onze gegevens staat de 4–3.', 'In onze gegevens'],
-  ])('refuses the doubt in "%s", also with every report', (text, word) => {
+  ])('refuses the doubt in "%s", also with every record', (text, word) => {
     expect(check(text, complete)).toContainEqual(expect.stringContaining(`"${word}" can't be said`))
   })
 
   it.each(['meestal', 'vaak', 'altijd', 'laatste', 'eerst', 'eerste', 'enige', 'nooit'])(
-    'refuses "%s" without every report',
+    'refuses "%s" without every record',
     (word) => {
       expect(check(`Hij scoorde ${word}.`)).toEqual([expect.stringContaining(`"${word}" can't be said`)])
       expect(check(`Hij scoorde ${word}.`, complete)).toEqual([])
@@ -279,7 +279,7 @@ describe('the rules of the introductions of #2553', () => {
     ])
   })
 
-  it('takes his first season without every report, and no other first season', () => {
+  it('takes his first season without every record, and no other first season', () => {
     expect(check('In zijn eerste seizoen speelde hij in de KNVB Beker.')).toEqual([])
     expect(check('Het was het eerste seizoen in de KNVB Beker.')).toEqual([
       expect.stringContaining(`"eerste" can't be said`),

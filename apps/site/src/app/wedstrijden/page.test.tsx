@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadOpenGames, type OpenMatch } from '#src/fans/open-games'
 import { getAllMatches, getLeagueResults, getMatchData, getMatchSeasons } from '#src/matches'
 import { matchShortcutsOf } from '#src/matchShortcuts'
-import { getLiveReports, getPreviewAddresses, getReportAddresses } from '#src/report-data'
+import { getLiveRecords, getPreviewAddresses, getRecordAddresses } from '#src/record-data'
 import { legendsOf } from '#src/test-legend'
 import { allMatchesOf, leagueResultsData, leagueRoundOf, matchData } from '#src/test-matches'
 import { withoutIcons } from '#src/without-icons'
@@ -44,11 +44,11 @@ vi.mock('next/headers', () => ({
   },
 }))
 
-vi.mock('#src/report-data', async (importOriginal) => ({
+vi.mock('#src/record-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  getLiveReports: vi.fn(),
+  getLiveRecords: vi.fn(),
   getPreviewAddresses: vi.fn(),
-  getReportAddresses: vi.fn(),
+  getRecordAddresses: vi.fn(),
 }))
 
 // A first round with all nine matches, of 18 clubs, so Verloop has Verloop op de ranglijst.
@@ -95,10 +95,10 @@ beforeEach(() => {
   vi.mocked(getLeagueResults).mockResolvedValue([])
   vi.mocked(getMatchData).mockResolvedValue(matchData)
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27'])
-  vi.mocked(getReportAddresses).mockReset()
-  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
-  vi.mocked(getLiveReports).mockReset()
-  vi.mocked(getLiveReports).mockResolvedValue(new Set())
+  vi.mocked(getRecordAddresses).mockReset()
+  vi.mocked(getRecordAddresses).mockResolvedValue(new Map())
+  vi.mocked(getLiveRecords).mockReset()
+  vi.mocked(getLiveRecords).mockResolvedValue(new Set())
   vi.mocked(getPreviewAddresses).mockReset()
   vi.mocked(getPreviewAddresses).mockResolvedValue(new Map())
   vi.mocked(loadOpenGames).mockReset()
@@ -117,7 +117,7 @@ describe('the links to the pages of the matches', () => {
   })
 
   it('makes the line with the clubs the link to the page of a match, and leaves the other lines plain of a match that has a page with a link to it, and leaves the other lines plain', async () => {
-    vi.mocked(getReportAddresses).mockResolvedValue(
+    vi.mocked(getRecordAddresses).mockResolvedValue(
       new Map([['Eredivisie|Speelronde 7', '/wedstrijden/2026-27/2026-09-20-oud-resultaat']]),
     )
 
@@ -130,7 +130,7 @@ describe('the links to the pages of the matches', () => {
   })
 
   it('shows the referee under the clubs in Programma, and not in the results', async () => {
-    vi.mocked(getReportAddresses).mockResolvedValue(
+    vi.mocked(getRecordAddresses).mockResolvedValue(
       new Map([['Eredivisie|Speelronde 7', '/wedstrijden/2026-27/2026-09-20-oud-resultaat']]),
     )
     vi.mocked(getMatchData).mockResolvedValue({
@@ -147,12 +147,12 @@ describe('the links to the pages of the matches', () => {
   it('shows the results without links, and says why in the log, when the pages cannot be read', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
-    vi.mocked(getReportAddresses).mockRejectedValue(new Error('boem'))
+    vi.mocked(getRecordAddresses).mockRejectedValue(new Error('boem'))
 
     const html = await render()
 
     expect(resultCards(html)).not.toContain('hf-match-link')
-    expect(error).toHaveBeenCalledWith(expect.stringContaining('Could not read the match reports'))
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('Could not read the match records'))
   })
 })
 
@@ -451,7 +451,7 @@ describe('the page /wedstrijden', () => {
       const key = 'KNVB Beker|Achtste finale'
 
       vi.mocked(getMatchData).mockResolvedValue({ ...withAnnouncement, matches: [] })
-      vi.mocked(getReportAddresses).mockResolvedValue(new Map([[key, '/wedstrijden/2026-27/aankondiging']]))
+      vi.mocked(getRecordAddresses).mockResolvedValue(new Map([[key, '/wedstrijden/2026-27/aankondiging']]))
       vi.mocked(getPreviewAddresses).mockResolvedValue(new Map([[key, '/wedstrijden/2026-27/aankondiging']]))
       vi.mocked(loadOpenGames).mockResolvedValue([
         {
@@ -1456,7 +1456,7 @@ describe('the cards of the current season', () => {
   })
 
   it('makes the line of the match the link to its page, named wedstrijd', async () => {
-    vi.mocked(getReportAddresses).mockResolvedValue(new Map([[key, '/wedstrijden/2026-27/2026-10-20-sv-proefdorp']]))
+    vi.mocked(getRecordAddresses).mockResolvedValue(new Map([[key, '/wedstrijden/2026-27/2026-10-20-sv-proefdorp']]))
 
     expect(card(await render())).toMatch(/, wedstrijd, [^<]+<\/span><\/a>/)
   })
@@ -1476,11 +1476,11 @@ describe('the cards of the current season', () => {
     expect(programme).not.toContain('Het verslag')
   })
 
-  it('leaves the link to a report as it is when a match has both a report and a Voorbeschouwing', async () => {
+  it('leaves the link to a record as it is when a match has both a record and a Voorbeschouwing', async () => {
     const programmeKey = 'Eredivisie|Speelronde 10'
 
     vi.mocked(getPreviewAddresses).mockResolvedValue(new Map([[programmeKey, '/voorbeschouwing']]))
-    vi.mocked(getReportAddresses).mockResolvedValue(new Map([[programmeKey, '/wedstrijd']]))
+    vi.mocked(getRecordAddresses).mockResolvedValue(new Map([[programmeKey, '/wedstrijd']]))
 
     const programme = section(await render(), 'programma')
 
@@ -1489,8 +1489,8 @@ describe('the cards of the current season', () => {
   })
 
   it('names the link of a match that is live "live verslag", without a result', async () => {
-    vi.mocked(getReportAddresses).mockResolvedValue(new Map([[key, '/wedstrijden/2026-27/2026-10-20-sv-proefdorp']]))
-    vi.mocked(getLiveReports).mockResolvedValue(new Set([key]))
+    vi.mocked(getRecordAddresses).mockResolvedValue(new Map([[key, '/wedstrijden/2026-27/2026-10-20-sv-proefdorp']]))
+    vi.mocked(getLiveRecords).mockResolvedValue(new Set([key]))
     vi.mocked(getMatchData).mockResolvedValue({
       ...matchData,
       matches: matchData.matches.map((match) =>

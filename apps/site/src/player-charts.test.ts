@@ -46,8 +46,8 @@ const season = (name: string, extra: Partial<PlayerSeason> = {}): PlayerSeason =
   minutes: 2500,
   played: 20,
   playedHow: undefined,
+  recordedMatches: 34,
   red: 0,
-  reportedMatches: 34,
   season: name,
   shirtNumber: undefined,
   source: 'lineups',
@@ -142,24 +142,24 @@ describe('seasonBarsOf', () => {
   })
 
   describe('the matches of a defender against the season of the club (#2784)', () => {
-    const club = { absent: 0, played: 36, reported: 28, season: '2003/04', toPlay: 0 }
+    const club = { absent: 0, played: 36, recorded: 28, season: '2003/04', toPlay: 0 }
     const rowsOf = (extra: Partial<PlayerSeason>) =>
       seasonBarsOf([season('2003/04', { played: 3, ...extra })], 'verdediger')?.rows
 
     it('has all the matches the club played behind his, and apart those without a line-up', () => {
       expect(rowsOf({ club: { ...club, absent: 25 } })).toStrictEqual([
-        { matches: 36, noLineUp: 8, reported: 28, season: '2003/04', toPlay: 0, value: 3 },
+        { matches: 36, noLineUp: 8, recorded: 28, season: '2003/04', toPlay: 0, value: 3 },
       ])
     })
 
     it('does not count a match of his from the table of Wikipedia as one without a line-up', () => {
-      const [row] = rowsOf({ club: { ...club, absent: 20, reported: 20 }, played: 10, source: 'wikipedia' }) ?? []
+      const [row] = rowsOf({ club: { ...club, absent: 20, recorded: 20 }, played: 10, source: 'wikipedia' }) ?? []
 
       expect(row?.noLineUp).toBe(6)
     })
 
     it('has the matches still to play of the season that is going on', () => {
-      const [row] = rowsOf({ club: { ...club, played: 19, reported: 19, toPlay: 18 }, played: 19 }) ?? []
+      const [row] = rowsOf({ club: { ...club, played: 19, recorded: 19, toPlay: 18 }, played: 19 }) ?? []
 
       expect(row).toMatchObject({ matches: 19, noLineUp: 0, toPlay: 18, value: 19 })
     })
@@ -309,7 +309,7 @@ describe('howHePlayedOf', () => {
 describe('howPerMatchOf', () => {
   /**
    * A made-up player: the club's matches, his appearances with their minutes, and the seasons
-   * he has a row in. A season whose every match has a report that is `klaar` has its figures
+   * he has a row in. A season whose every match has a record that is `klaar` has its figures
    * from the line-ups; `table` gives a season the figures of Wikipedia.
    */
   type Played = { cameOn?: boolean; minutes: number; red?: boolean; starter?: boolean; substituted?: boolean }
@@ -358,7 +358,7 @@ describe('howPerMatchOf', () => {
 
         return {
           played: inSeason.length,
-          reported: inSeason.filter(({ counted }) => counted).length,
+          recorded: inSeason.filter(({ counted }) => counted).length,
           season: name,
         }
       }),
@@ -415,10 +415,10 @@ describe('howPerMatchOf', () => {
     ])
   })
 
-  it('has the bench and not in the squad as not played, and a match without a finished report as no line-up', () => {
+  it('has the bench and not in the squad as not played, and a match without a finished record as no line-up', () => {
     const facts = factsOf([
       { him: whole, season: '2003/04' },
-      // On the bench: in the report, but not in the line-up and he didn't come on.
+      // On the bench: in the record, but not in the line-up and he didn't come on.
       { him: { minutes: 0, starter: false }, season: '2003/04' },
       { season: '2003/04' },
       { counted: false, him: whole, season: '2003/04' },

@@ -10,7 +10,7 @@ import { matchPath, opponentsPath } from '#src/app/beheer/wedstrijden/paths'
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { parseItemId, parseSearch, searchMaxLength } from '#src/beheer/items'
-import { describeMinute } from '#src/beheer/live-report'
+import { describeMinute } from '#src/beheer/live-record'
 import {
   findOtherMatches,
   type FoundPerson,

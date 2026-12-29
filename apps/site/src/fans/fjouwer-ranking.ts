@@ -1,6 +1,6 @@
 import type { Database } from '@fansite/db/client'
 
-import { fantasyPicks, matches, matchReports, supporters } from '@fansite/db/schema'
+import { fantasyPicks, matches, matchRecords, supporters } from '@fansite/db/schema'
 import { and, desc, eq, inArray, isNull } from 'drizzle-orm'
 
 import { cacheForKey } from '#src/cache'
@@ -10,8 +10,8 @@ import { cachedResults, closingOrder, pointsOfFour, type ResultsReader, savedFou
 import { fourOf, usesBefore } from './fjouwer-rules'
 
 // The ranking of the game Fjouwer per season (issue 1473). Like the points (issue 1471) it is
-// never stored: it is worked out from the fours and the finished reports each time it is read,
-// so a corrected report corrects the ranking within the five minutes it is kept.
+// never stored: it is worked out from the fours and the finished records each time it is read,
+// so a corrected record corrects the ranking within the five minutes it is kept.
 
 /** The name shown for an account that was closed: the figures stay, the name is gone. */
 export const formerSupporter = 'Voormalige fan'
@@ -19,7 +19,7 @@ export const formerSupporter = 'Voormalige fan'
 /**
  * A ranking of a season. `rows` are the supporters who have a row, in order. `hidden` are the
  * supporters who left their name out: they are not in `rows`, but know their own place.
- * `matchCount` is the number of matches with a finished report.
+ * `matchCount` is the number of matches with a finished record.
  */
 export type FourRanking = {
   hidden: ReadonlyMap<number, RankedFour>
@@ -52,21 +52,21 @@ type Entry = { matches: number; name: string; supporterId: null | number; total:
 /** The place of an entry among points: one more than the number of entries with more. */
 const placeOf = (totals: readonly number[], points: number) => totals.filter((other) => other > points).length + 1
 
-/** The seasons that have a match with a finished report and a four, the newest first. */
+/** The seasons that have a match with a finished record and a four, the newest first. */
 export async function loadRankedSeasons(db: Database): Promise<string[]> {
   const rows = await db
     .selectDistinct({ season: matches.season })
     .from(fantasyPicks)
     .innerJoin(matches, eq(matches.id, fantasyPicks.matchId))
-    .innerJoin(matchReports, eq(matchReports.matchId, matches.id))
-    .where(eq(matchReports.status, 'klaar'))
+    .innerJoin(matchRecords, eq(matchRecords.matchId, matches.id))
+    .where(eq(matchRecords.status, 'klaar'))
     .orderBy(desc(matches.season))
 
   return rows.map((row) => row.season)
 }
 
 /**
- * The ranking of a season, read without the cache: for every match with a finished report, the
+ * The ranking of a season, read without the cache: for every match with a finished record, the
  * points of the four each supporter had (saved or inherited), added up. A blocked account is
  * not in it. A closed account keeps its saved fours without a name: each of them is a row of
  * "Voormalige fan", because the fours of one closed account can't be told apart.
@@ -79,8 +79,8 @@ export async function loadSeasonRanking(
   const finished = await db
     .select({ id: matches.id })
     .from(matches)
-    .innerJoin(matchReports, eq(matchReports.matchId, matches.id))
-    .where(and(eq(matches.season, season), eq(matchReports.status, 'klaar')))
+    .innerJoin(matchRecords, eq(matchRecords.matchId, matches.id))
+    .where(and(eq(matches.season, season), eq(matchRecords.status, 'klaar')))
   const resultsBy = new Map(
     (await Promise.all(finished.map(async (match) => [match.id, await read(match.id)] as const))).filter(
       (pair) => pair[1] !== undefined,

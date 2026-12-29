@@ -109,7 +109,7 @@ describe('the admin', () => {
     expect(routes).toContain('app/beheer/berichten/page.tsx')
     // The articles: the actions that write them and the pages that show a draft.
     expect(actionFiles).toContain('app/beheer/artikelen/actions.ts')
-    // The matches and the report of a match: the actions that write them and the screens.
+    // The matches and the record of a match: the actions that write them and the screens.
     expect(actionFiles).toEqual(
       expect.arrayContaining([
         'app/beheer/wedstrijden/actions.ts',

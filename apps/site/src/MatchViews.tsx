@@ -34,7 +34,7 @@ import { type CSSProperties, type ReactNode } from 'react'
 
 import type { MatchLinks } from './match-links'
 import type { FlowRow, HomeAwayTally, MatchData } from './matches'
-import type { ReportAddresses } from './report-data'
+import type { RecordAddresses } from './record-data'
 
 import { CleanSheetList } from './CleanSheetList'
 import { type CompetitionChoice, competitionWords, countsFor } from './competition'
@@ -82,8 +82,8 @@ import { cleanSheetsSentence, noCleanSheetSentence } from './players-top'
 import { type PointsCount, threePoints } from './points'
 import { PointsLine } from './PointsLine'
 import { quarterHalves } from './quarter-halves'
-import { minutesPerGoalSentence, type ReportFigures } from './report-figures'
-import { AllPlayersLink } from './ReportFiguresCards'
+import { minutesPerGoalSentence, type RecordFigures } from './record-figures'
+import { AllPlayersLink } from './RecordFiguresCards'
 import { scorerMinutesOf } from './scorer-minutes'
 import { comparisonSentence, type SeasonComparison } from './season-comparison'
 import { recordsPath } from './season-page'
@@ -228,7 +228,7 @@ const goallessSentence = (count: number) =>
 export function CleanSheetsCard({
   competition,
   matches,
-  reportAddresses,
+  recordAddresses,
   search,
   season,
   since,
@@ -236,7 +236,7 @@ export function CleanSheetsCard({
   competition: CompetitionChoice
   matches: PublicMatch[]
   /** The addresses of the pages of the matches of the season, by `<competition>|<round>`. */
-  reportAddresses?: ReportAddresses | undefined
+  recordAddresses?: RecordAddresses | undefined
   /** The links to the matches behind the figure, in the search of matches. */
   search?: MatchLinks | undefined
   season?: string | undefined
@@ -276,7 +276,7 @@ export function CleanSheetsCard({
       ) : (
         <>
           <Text>{sentenceOf(cleanSheetsSentence({ played, sheets: sheets.length }))}</Text>
-          <CleanSheetList id="de-nul-gehouden" reportAddresses={reportAddresses} sheets={sheets} />
+          <CleanSheetList id="de-nul-gehouden" recordAddresses={recordAddresses} sheets={sheets} />
         </>
       )}
     </Card>
@@ -336,7 +336,7 @@ export function ExtremesCard({
   competition,
   gaps = noLeagueGaps,
   matches,
-  reportAddresses,
+  recordAddresses,
   season,
 }: {
   competition: CompetitionChoice
@@ -344,7 +344,7 @@ export function ExtremesCard({
   gaps?: LeagueGaps | undefined
   matches: PublicMatch[]
   /** The pages of the season's matches, by `<competition>|<round>`: the lines link to them. */
-  reportAddresses?: ReportAddresses | undefined
+  recordAddresses?: RecordAddresses | undefined
   season?: string | undefined
 }) {
   const { biggestLoss, biggestWin, earliestGoal, known, latestGoal, mostGoals, played } = extremesOf(
@@ -371,7 +371,7 @@ export function ExtremesCard({
         <>
           <DescriptionList stacked>
             {shown.map(({ goal, match, name }) => {
-              const page = reportAddresses?.get(`${match.competition}|${match.round}`)
+              const page = recordAddresses?.get(`${match.competition}|${match.round}`)
               const line = <MatchWithDay href={page} match={match} />
 
               if (goal !== undefined) {
@@ -872,19 +872,19 @@ export function HomeAwayCard({
  */
 export function MatchesCard({
   data,
-  liveReports,
+  liveRecords,
   now,
   previewAddresses,
-  reportAddresses,
+  recordAddresses,
 }: {
   data: MatchData
   /** The matches that are live (see `MatchLines`). */
-  liveReports?: ReadonlySet<string> | undefined
+  liveRecords?: ReadonlySet<string> | undefined
   now: Date
   /** The addresses of the Voorbeschouwing of the matches still scheduled (see `MatchLines`). */
   previewAddresses?: ReadonlyMap<string, string> | undefined
   /** The addresses of the pages of the matches that have one (see `MatchLines`). */
-  reportAddresses?: ReportAddresses | undefined
+  recordAddresses?: RecordAddresses | undefined
 }) {
   const { next, previous } = overviewOf(data.matches, now)
   const shown = [previous, next].filter((match) => match !== undefined)
@@ -898,11 +898,11 @@ export function MatchesCard({
         <Text>We hebben het programma nog niet gevonden. Kijk straks nog eens.</Text>
       ) : (
         <MatchLines
-          liveReports={liveReports}
+          liveRecords={liveRecords}
           matches={shown}
           now={now}
           previewAddresses={previewAddresses}
-          reportAddresses={reportAddresses}
+          recordAddresses={recordAddresses}
         />
       )}
       <CardLink href="/wedstrijden">Alle wedstrijden</CardLink>
@@ -1067,11 +1067,11 @@ export function MatchLegend({ matches }: { matches: readonly MatchLineMatch[] })
 export function MatchLines({
   announcements = [],
   gameLinks,
-  liveReports,
+  liveRecords,
   matches,
   now,
   previewAddresses,
-  reportAddresses,
+  recordAddresses,
   withCompetition = true,
 }: {
   /**
@@ -1085,30 +1085,30 @@ export function MatchLines({
    */
   gameLinks?: ReadonlyMap<string, readonly GameLinkItem[]> | undefined
   /**
-   * The matches that are live, by `<competition>|<round>` (see `getLiveReports`): the link of
+   * The matches that are live, by `<competition>|<round>` (see `getLiveRecords`): the link of
    * their line is named "live verslag" for a screen reader.
    */
-  liveReports?: ReadonlySet<string> | undefined
+  liveRecords?: ReadonlySet<string> | undefined
   matches: PublicMatch[]
   now: Date
   /**
    * The addresses of the Voorbeschouwing of the matches that are still scheduled, by
    * `<competition>|<round>` (see `getPreviewAddresses`). The line of a match in it is the link
-   * to the Voorbeschouwing, unless the match has a report: its page is then the report's.
+   * to the Voorbeschouwing, unless the match has a record: its page is then the record's.
    */
   previewAddresses?: ReadonlyMap<string, string> | undefined
   /**
    * The addresses of the pages of the matches that have one, by `<competition>|<round>` (see
-   * `getReportAddresses`). The line with the clubs of a match in it is the link to its page;
+   * `getRecordAddresses`). The line with the clubs of a match in it is the link to its page;
    * the others are plain text.
    */
-  reportAddresses?: ReportAddresses | undefined
+  recordAddresses?: RecordAddresses | undefined
   withCompetition?: boolean
 }) {
   const lines = matches.map((match) => {
     const key = `${match.competition}|${match.round}`
-    const reportHref = reportAddresses?.get(key)
-    const previewHref = reportHref === undefined ? previewAddresses?.get(key) : undefined
+    const recordHref = recordAddresses?.get(key)
+    const previewHref = recordHref === undefined ? previewAddresses?.get(key) : undefined
     const withDetails = !hasBegun(match, now)
 
     return {
@@ -1117,12 +1117,12 @@ export function MatchLines({
         <List.Item key={`${match.competition}-${match.round}`}>
           <MatchLine
             attendance={withDetails ? match.attendance : undefined}
-            live={liveReports?.has(key) === true}
+            live={liveRecords?.has(key) === true}
             match={match}
             now={now}
             preview={previewHref !== undefined}
+            recordHref={recordHref ?? previewHref}
             referee={withDetails ? match.referee : undefined}
-            reportHref={reportHref ?? previewHref}
             withCompetition={withCompetition}
             withStadium={withDetails}
           />
@@ -1616,7 +1616,7 @@ export function SourceCredit({
    */
   extraPages?: { href: string; name: string }[]
   /**
-   * Whether the page adds up figures from a report of TheStatsAPI (see `hasStatsApiReport`).
+   * Whether the page adds up figures from a record of TheStatsAPI (see `hasStatsApiRecord`).
    * The credit then names it, and the licence is for the results and goals alone.
    */
   fromStatsApi?: boolean
@@ -1939,8 +1939,8 @@ export function MatchLine({
   match,
   now,
   preview = false,
+  recordHref,
   referee,
-  reportHref,
   withCompetition = true,
   withStadium = false,
 }: {
@@ -1949,21 +1949,21 @@ export function MatchLine({
   /** Small lines under the clubs, such as the previous meeting. */
   extra?: ReactNode
   /**
-   * Whether the match is being played and has a page with its report: the line has no result,
-   * and the name of the link says "live verslag". It needs `reportHref`.
+   * Whether the match is being played and has a page with its record: the line has no result,
+   * and the name of the link says "live verslag". It needs `recordHref`.
    */
   live?: boolean
   match: MatchLineMatch
   now: Date
   /**
-   * Whether the page at `reportHref` is the Voorbeschouwing of a match that is still scheduled:
-   * link then says so. It needs `reportHref`.
+   * Whether the page at `recordHref` is the Voorbeschouwing of a match that is still scheduled:
+   * link then says so. It needs `recordHref`.
    */
   preview?: boolean
+  /** The address of the page of the match, when it has one: the line then links to it. */
+  recordHref?: string | undefined
   /** The referee, for the line under the clubs, after the stadium; detail lists pass it. */
   referee?: null | string | undefined
-  /** The address of the page of the match, when it has one: the line then links to it. */
-  reportHref?: string | undefined
   withCompetition?: boolean
   /**
    * Whether the line under the clubs names the stadium, when it is known. A played match on
@@ -1991,7 +1991,7 @@ export function MatchLine({
       <Match
         {...common}
         {...matchMoment(match, now)}
-        {...(reportHref === undefined ? {} : { reportHref })}
+        {...(recordHref === undefined ? {} : { recordHref })}
         status="result_unknown"
       />
     )
@@ -2005,7 +2005,7 @@ export function MatchLine({
       goals: match.goals,
       goalsAgainst: match.goalsAgainst,
       goalsFor: match.goalsFor,
-      ...(reportHref === undefined ? {} : { reportHref }),
+      ...(recordHref === undefined ? {} : { recordHref }),
       status: 'played',
     } as const
 
@@ -2027,7 +2027,7 @@ export function MatchLine({
     <Match
       {...common}
       {...matchMoment(match, now)}
-      {...(reportHref === undefined ? {} : { live, preview, reportHref })}
+      {...(recordHref === undefined ? {} : { live, preview, recordHref })}
       resultMissing={lacksResult(match, now)}
       status="scheduled"
     />
@@ -2050,10 +2050,10 @@ export function TopScorersCard({
 }: {
   competition: CompetitionChoice
   /**
-   * The figures of the match reports, when they cover enough of the matches of the choice
-   * (`reportsCoverSeason`): the card then has the minutes per goal.
+   * The figures of the match records, when they cover enough of the matches of the choice
+   * (`recordsCoverSeason`): the card then has the minutes per goal.
    */
-  figures?: ReportFigures | undefined
+  figures?: RecordFigures | undefined
   matches: PublicMatch[]
   /** The matches each scorer scored in, for the rows that open (see `TopScorers`). */
   scorerMatches?: ReadonlyMap<string, TopScorersTableMatch[]> | undefined

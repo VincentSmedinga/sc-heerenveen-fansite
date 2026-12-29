@@ -33,7 +33,7 @@ import {
   matchGoals,
   matchIncidents,
   matchQuotes,
-  matchReports,
+  matchRecords,
   matchShootoutKicks,
   matchStatistics,
   matchSubstitutions,
@@ -1326,7 +1326,7 @@ export async function seedMatches(db: Database, now: Date = new Date()): Promise
       await transaction.insert(matchGoals).values(goals)
     }
     await linkMadeUpGoals(transaction, season)
-    await seedMadeUpReport(transaction, season, now)
+    await seedMadeUpRecord(transaction, season, now)
     await seedMadeUpQuotes(transaction, season, now)
     await seedMadeUpStatistics(transaction, season)
     await transaction.insert(standings).values(madeUpTable(now))
@@ -1374,7 +1374,7 @@ export async function seedSquad(db: Database, now: Date = new Date()): Promise<b
 
     await transaction.insert(players).values(squad)
     await linkMadeUpGoals(transaction, season)
-    await seedMadeUpReport(transaction, season, now)
+    await seedMadeUpRecord(transaction, season, now)
 
     const seasonPlayers = await transaction
       .select({ id: players.id, page: players.wikipediaPage })
@@ -1420,17 +1420,17 @@ export async function seedSquad(db: Database, now: Date = new Date()): Promise<b
   })
 }
 
-/** The match that has the made-up report: the home win in the first round of the Eredivisie. */
-export const madeUpReportMatch = { competition: 'Eredivisie', round: 'Speelronde 1' } as const
+/** The match that has the made-up record: the home win in the first round of the Eredivisie. */
+export const madeUpRecordMatch = { competition: 'Eredivisie', round: 'Speelronde 1' } as const
 
 /**
- * The cup tie that has the second made-up report: the home draw in the round of 16 of the cup,
+ * The cup tie that has the second made-up record: the home draw in the round of 16 of the cup,
  * with extra time, decided 4–3 on penalties (#844).
  */
-export const madeUpCupReportMatch = { competition: 'KNVB Beker', round: 'Achtste finale' } as const
+export const madeUpCupRecordMatch = { competition: 'KNVB Beker', round: 'Achtste finale' } as const
 
 /**
- * The made-up quotes of forum members (#2187) that the made-up match with the report has, so
+ * The made-up quotes of forum members (#2187) that the made-up match with the record has, so
  * the screen of the quotes and the pages show some in development. The names and the texts are
  * made up, and the addresses point at a thread that doesn't exist. No account added them.
  */
@@ -1452,7 +1452,7 @@ export const madeUpForumThread = 'https://forum.heerenveen.org/discussion/1/verz
 
 /**
  * Puts the made-up link to the thread and the two made-up quotes at the match with the made-up
- * report. A match that already has a quote is left alone, and so is one that isn't there.
+ * record. A match that already has a quote is left alone, and so is one that isn't there.
  */
 async function seedMadeUpQuotes(db: Pick<Database, 'insert' | 'select' | 'update'>, season: string, now: Date) {
   const [match] = await db
@@ -1461,8 +1461,8 @@ async function seedMadeUpQuotes(db: Pick<Database, 'insert' | 'select' | 'update
     .where(
       and(
         eq(matches.season, season),
-        eq(matches.competition, madeUpReportMatch.competition),
-        eq(matches.round, madeUpReportMatch.round),
+        eq(matches.competition, madeUpRecordMatch.competition),
+        eq(matches.round, madeUpRecordMatch.round),
       ),
     )
 
@@ -1481,17 +1481,17 @@ async function seedMadeUpQuotes(db: Pick<Database, 'insert' | 'select' | 'update
 }
 
 /**
- * The made-up statistics of two made-up matches with a report, for the card Cijfers (#2345):
+ * The made-up statistics of two made-up matches with a record, for the card Cijfers (#2345):
  * the first round of the Eredivisie has all the numbers of TheStatsAPI, and the cup match has
  * them without xG and offsides, with a big chance of 0 for the opponent. A row of the old
- * fansite is put in by the check of the report that is still being filled in (see
- * `apps/site/e2e/incomplete-report.ts`). A match that already has a row, or isn't there, is
+ * fansite is put in by the check of the record that is still being filled in (see
+ * `apps/site/e2e/incomplete-record.ts`). A match that already has a row, or isn't there, is
  * left alone.
  */
 async function seedMadeUpStatistics(db: Pick<Database, 'insert' | 'select'>, season: string) {
   const statistics = [
     {
-      match: madeUpReportMatch,
+      match: madeUpRecordMatch,
       numbers: {
         bigChancesAgainst: 1,
         bigChancesFor: 4,
@@ -1512,7 +1512,7 @@ async function seedMadeUpStatistics(db: Pick<Database, 'insert' | 'select'>, sea
       },
     },
     {
-      match: madeUpCupReportMatch,
+      match: madeUpCupRecordMatch,
       numbers: {
         bigChancesAgainst: 0,
         bigChancesFor: 2,
@@ -1548,8 +1548,8 @@ async function seedMadeUpStatistics(db: Pick<Database, 'insert' | 'select'>, sea
   }
 }
 
-/** The name that the made-up reports give as their source. */
-const madeUpReportSource = 'Verzonnen wedstrijdformulier'
+/** The name that the made-up records give as their source. */
+const madeUpRecordSource = 'Verzonnen wedstrijdformulier'
 
 type MadeUpMoment = {
   appearanceId: number
@@ -1559,12 +1559,12 @@ type MadeUpMoment = {
   stoppageMinutes: null | number
 }
 
-/** What a made-up report needs to be written down, apart from the events (see `events`). */
-type MadeUpReport = {
+/** What a made-up record needs to be written down, apart from the events (see `events`). */
+type MadeUpRecord = {
   /** The captain of sc Heerenveen, by name. */
   captain: string
-  /** The events, written with the helpers of `seedMadeUpReport`. */
-  events: (helpers: MadeUpReportHelpers) => MadeUpReportEvents
+  /** The events, written with the helpers of `seedMadeUpRecord`. */
+  events: (helpers: MadeUpRecordHelpers) => MadeUpRecordEvents
   formations: { opponent: string; ours: string }
   /**
    * The goals of the match by their minute (`unknown` for a goal without one): the scorer and
@@ -1580,20 +1580,20 @@ type MadeUpReport = {
   /** The line-up and the bench of sc Heerenveen, by the name in the made-up squad. */
   ours: [name: string, starter: boolean][]
   /**
-   * The players of ours who have no shirt number in this report, like the old line-ups, by the
+   * The players of ours who have no shirt number in this record, like the old line-ups, by the
    * name in the made-up squad. The squad keeps his number.
    */
   withoutShirtNumber?: string[]
 }
 
-type MadeUpReportEvents = {
+type MadeUpRecordEvents = {
   cards: NewMatchCard[]
   incidents: NewMatchIncident[]
   shootout: NewMatchShootoutKick[]
   substitutions: NewMatchSubstitution[]
 }
 
-type MadeUpReportHelpers = {
+type MadeUpRecordHelpers = {
   /** A card or an incident of a player at a minute. */
   at: (player: { id: number; ours: boolean }, minute: number, stoppageMinutes?: null | number) => MadeUpMoment
   /** A kick in the shoot-out. */
@@ -1609,14 +1609,14 @@ type MadeUpReportHelpers = {
   unknownMinute: (player: { id: number; ours: boolean }) => Omit<MadeUpMoment, 'minute'> & { minute: null }
 }
 
-/** A player in a made-up report: one of ours by name, or the opponent's by shirt number. */
+/** A player in a made-up record: one of ours by name, or the opponent's by shirt number. */
 type MadeUpWho = number | string
 
 /**
- * The line-up and the bench of sc Heerenveen in the first made-up report, by the name in the
+ * The line-up and the bench of sc Heerenveen in the first made-up record, by the name in the
  * made-up squad: `true` for the line-up. The shirt number is the one in `players`.
  */
-const madeUpReportOurs: [name: string, starter: boolean][] = [
+const madeUpRecordOurs: [name: string, starter: boolean][] = [
   ['Tjerk Brandsma', true],
   ['Daan Boerema', true],
   ['Jurre van der Kooi', true],
@@ -1638,10 +1638,10 @@ const madeUpReportOurs: [name: string, starter: boolean][] = [
 ]
 
 /**
- * The line-up and the bench of the opponent, Testdorp FC, in the first made-up report: shirt
+ * The line-up and the bench of the opponent, Testdorp FC, in the first made-up record: shirt
  * number, name and whether the player is in the line-up. The names are made up, like the club.
  */
-const madeUpReportOpponent: MadeUpReport['opponent'] = [
+const madeUpRecordOpponent: MadeUpRecord['opponent'] = [
   [1, 'Ruud Oefenman', true],
   [2, 'Kees Teststraat', true],
   [3, 'Dirk Proefland', true],
@@ -1661,7 +1661,7 @@ const madeUpReportOpponent: MadeUpReport['opponent'] = [
 ]
 
 /**
- * The made-up reports: the home win in the first round of the Eredivisie, with a line-up, a
+ * The made-up records: the home win in the first round of the Eredivisie, with a line-up, a
  * bench, three substitutions of ours and two of theirs, a yellow card and a yellow-red card, a
  * red card for the opponent, a penalty that the opponent took and our goalkeeper stopped, a
  * penalty of ours that was missed, and the assist for every goal; and the draw in the round of
@@ -1670,7 +1670,7 @@ const madeUpReportOpponent: MadeUpReport['opponent'] = [
  * They are the made-up data of the pages of a match and of their checks. The names are made up,
  * like the clubs.
  */
-const madeUpReports: MadeUpReport[] = [
+const madeUpRecords: MadeUpRecord[] = [
   {
     captain: 'Milan Reitsma',
     events: ({ at, ours, swap, theirs }) => ({
@@ -1702,10 +1702,10 @@ const madeUpReports: MadeUpReport[] = [
       77: ['Gerrit Nepper', 'Lennart Probeer'],
       83: ['Rick Demo', 'Gerrit Nepper'],
     },
-    match: madeUpReportMatch,
-    opponent: madeUpReportOpponent,
+    match: madeUpRecordMatch,
+    opponent: madeUpRecordOpponent,
     opponentCaptain: 5,
-    ours: madeUpReportOurs,
+    ours: madeUpRecordOurs,
   },
   {
     captain: 'Milan Reitsma',
@@ -1741,7 +1741,7 @@ const madeUpReports: MadeUpReport[] = [
     }),
     formations: { opponent: '4-4-2', ours: '4-2-3-1' },
     goals: { 30: ['Jan van der Voorbeeldstraat-Proefmans', 'Thijs Idzenga'], unknown: [9, null] },
-    match: madeUpCupReportMatch,
+    match: madeUpCupRecordMatch,
     opponent: [
       [1, 'Jaap Keepertest', true],
       [2, 'Nico Rechtsachter', true],
@@ -1889,32 +1889,32 @@ async function personsForMadeUpPlayers(db: Pick<Database, 'insert' | 'select' | 
 }
 
 /**
- * Puts the made-up reports (`madeUpReports`) at their made-up matches: a line-up and a bench
+ * Puts the made-up records (`madeUpRecords`) at their made-up matches: a line-up and a bench
  * for sc Heerenveen and for the opponent, and the events. They pass the rules in
- * `@fansite/shared/match-report` without an error or a warning.
+ * `@fansite/shared/match-record` without an error or a warning.
  *
- * A report needs its match, its goals and the made-up players, and the seeds of the matches
- * and of the squad each call this when they are done, so a report is there whichever of the
- * two runs last. A report is skipped when its match already has one, and when its match or a
+ * A record needs its match, its goals and the made-up players, and the seeds of the matches
+ * and of the squad each call this when they are done, so a record is there whichever of the
+ * two runs last. A record is skipped when its match already has one, and when its match or a
  * player is not there. The goals are not marked as the editors' (`match_edits`): the import
  * replaces the made-up matches with the real ones at its first read. Returns whether it put a
- * report in.
+ * record in.
  */
-async function seedMadeUpReport(db: Pick<Database, 'insert' | 'select' | 'update'>, season: string, now: Date) {
+async function seedMadeUpRecord(db: Pick<Database, 'insert' | 'select' | 'update'>, season: string, now: Date) {
   let seeded = false
 
-  for (const report of madeUpReports) {
-    seeded = (await seedOneMadeUpReport(db, season, now, report)) || seeded
+  for (const record of madeUpRecords) {
+    seeded = (await seedOneMadeUpRecord(db, season, now, record)) || seeded
   }
 
   return seeded
 }
 
-async function seedOneMadeUpReport(
+async function seedOneMadeUpRecord(
   db: Pick<Database, 'insert' | 'select' | 'update'>,
   season: string,
   now: Date,
-  report: MadeUpReport,
+  record: MadeUpRecord,
 ) {
   const [match] = await db
     .select({ id: matches.id })
@@ -1922,8 +1922,8 @@ async function seedOneMadeUpReport(
     .where(
       and(
         eq(matches.season, season),
-        eq(matches.competition, report.match.competition),
-        eq(matches.round, report.match.round),
+        eq(matches.competition, record.match.competition),
+        eq(matches.round, record.match.round),
       ),
     )
 
@@ -1932,50 +1932,50 @@ async function seedOneMadeUpReport(
   }
 
   const [existing] = await db
-    .select({ id: matchReports.matchId })
-    .from(matchReports)
-    .where(eq(matchReports.matchId, match.id))
+    .select({ id: matchRecords.matchId })
+    .from(matchRecords)
+    .where(eq(matchRecords.matchId, match.id))
   const squad = await db.select().from(players).where(eq(players.season, season))
   const playerNamed = new Map(squad.map((player) => [player.sourceName, player]))
   const goals = await db.select().from(matchGoals).where(eq(matchGoals.matchId, match.id))
 
   if (
     existing !== undefined ||
-    goals.length !== Object.keys(report.goals).length ||
-    report.ours.some(
+    goals.length !== Object.keys(record.goals).length ||
+    record.ours.some(
       ([name]) =>
-        !(report.withoutShirtNumber ?? []).includes(name) && (playerNamed.get(name)?.shirtNumber ?? null) === null,
+        !(record.withoutShirtNumber ?? []).includes(name) && (playerNamed.get(name)?.shirtNumber ?? null) === null,
     )
   ) {
     return false
   }
 
-  await db.insert(matchReports).values({
-    formationOpponent: report.formations.opponent,
-    formationOurs: report.formations.ours,
+  await db.insert(matchRecords).values({
+    formationOpponent: record.formations.opponent,
+    formationOurs: record.formations.ours,
     matchId: match.id,
     opponentComplete: true,
     savedAt: now,
-    source: madeUpReportSource,
+    source: madeUpRecordSource,
     status: 'klaar',
   })
   await db.insert(matchAppearances).values([
-    ...report.ours.map(([name, starter], index) => {
+    ...record.ours.map(([name, starter], index) => {
       const player = playerNamed.get(name)!
 
       return {
-        captain: name === report.captain,
+        captain: name === record.captain,
         matchId: match.id,
         ours: true,
         place: index + 1,
         playerId: player.id,
-        shirtNumber: (report.withoutShirtNumber ?? []).includes(name) ? null : player.shirtNumber!,
+        shirtNumber: (record.withoutShirtNumber ?? []).includes(name) ? null : player.shirtNumber!,
         sourceName: name,
         starter,
       }
     }),
-    ...report.opponent.map(([shirtNumber, name, starter], index) => ({
-      captain: shirtNumber === report.opponentCaptain,
+    ...record.opponent.map(([shirtNumber, name, starter], index) => ({
+      captain: shirtNumber === record.opponentCaptain,
       matchId: match.id,
       ours: false,
       place: index + 1,
@@ -1991,7 +1991,7 @@ async function seedOneMadeUpReport(
   const theirs = (shirtNumber: number) =>
     appearances.find((player) => !player.ours && player.shirtNumber === shirtNumber)!
   const who = (person: MadeUpWho) => (typeof person === 'string' ? ours(person) : theirs(person))
-  const events = report.events({
+  const events = record.events({
     at: (player, minute, stoppageMinutes = null) => ({
       appearanceId: player.id,
       matchId: match.id,
@@ -2036,7 +2036,7 @@ async function seedOneMadeUpReport(
   }
 
   for (const goal of goals) {
-    const people = report.goals[goal.minute ?? 'unknown']
+    const people = record.goals[goal.minute ?? 'unknown']
 
     if (people !== undefined) {
       await db

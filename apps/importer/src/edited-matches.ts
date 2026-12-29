@@ -21,15 +21,15 @@
 // The parts without a marker follow Wikipedia as for any match, without the judgement of
 // `classify-change.ts`.
 //
-// The goals of a match with a report (a row in `match_reports`, bezig or klaar) are the
-// report's, with or without a marker (issue 1077): a report links each goal to the line-up and
+// The goals of a match with a record (a row in `match_reports`, bezig or klaar) are the
+// record's, with or without a marker (issue 1077): a record links each goal to the line-up and
 // to an assist, and Wikipedia has neither. So the import never writes them:
 //
 // - Wikipedia has the same goals: nothing happens. The marker stays and no `match.caught-up` is
 //   written. A change that waited lapses.
 // - Wikipedia has other goals: the difference waits as a change, with the line in the log and
 //   the mail, and it is never taken over after seven days. Only a person decides, and only to
-//   keep the report (`decideConflict` refuses the other way); the editors change the report.
+//   keep the record (`decideConflict` refuses the other way); the editors change the record.
 import type { Database } from '@fansite/db/client'
 import type { Match, MatchEdit, MatchGoal } from '@fansite/db/schema'
 
@@ -56,7 +56,7 @@ import {
   type MatchPart,
   type ResultFields,
 } from '@fansite/db/match-edits'
-import { matchChanges, matchEdits, matches, matchQuotes, matchReports, supporterStories } from '@fansite/db/schema'
+import { matchChanges, matchEdits, matches, matchQuotes, matchRecords, supporterStories } from '@fansite/db/schema'
 import { and, eq, inArray, isNotNull, notInArray } from 'drizzle-orm'
 
 import type { LinkedGoal } from './match-changes.ts'
@@ -85,11 +85,11 @@ const otherPrefixes = new Set(["'s", "'t", 'aan', 'bij', 'het', 'in', 'op', 'uit
 type Word = { initial: boolean; key: string; prefix: boolean }
 
 /**
- * Handles one match with an entry or a report: judges its four parts, writes what the log and
+ * Handles one match with an entry or a record: judges its four parts, writes what the log and
  * the warning need and clears the markers of the parts Wikipedia caught up with. The caller
  * makes the match the entry where a marker stays and Wikipedia where there is none
  * (`mergeEntry`). It returns the parts that stay the entry's, and the warnings for the import.
- * With `hasReport` the goals are judged and kept whatever the marker says, and `edit` may be
+ * With `hasRecord` the goals are judged and kept whatever the marker says, and `edit` may be
  * missing.
  */
 export async function importEditedMatch(
@@ -97,14 +97,14 @@ export async function importEditedMatch(
   {
     before,
     edit,
-    hasReport,
+    hasRecord,
     storedGoals,
     wikipedia,
     wikipediaGoals,
   }: {
     before: Match
     edit: MatchEdit | undefined
-    hasReport: boolean
+    hasRecord: boolean
     storedGoals: MatchGoal[]
     wikipedia: ReadMatch
     wikipediaGoals: LinkedGoal[]
@@ -136,14 +136,14 @@ export async function importEditedMatch(
       wikipedia: describeEntryFacts(wikipedia),
     }
   }
-  if (edit?.goalsEdited || hasReport) {
+  if (edit?.goalsEdited || hasRecord) {
     const stored = storedGoals.map(goalFieldsOf)
     const verdict = judgeGoals(stored, goalsOfWikipedia)
 
     judged.goals = {
       entry: describeEntryGoals(stored),
-      // The goals of a report never follow Wikipedia, so the same goals are no news either.
-      verdict: hasReport && verdict === 'same' ? 'nothing' : verdict,
+      // The goals of a record never follow Wikipedia, so the same goals are no news either.
+      verdict: hasRecord && verdict === 'same' ? 'nothing' : verdict,
       wikipedia: describeEntryGoals(goalsOfWikipedia),
     }
   }
@@ -184,8 +184,8 @@ export async function importEditedMatch(
             kickoff: edit.reportedKickoff,
             result: edit.reportedResult,
           }[part]
-    // The goals of a report are never taken over by the import.
-    const ofReport = part === 'goals' && hasReport
+    // The goals of a record are never taken over by the import.
+    const ofRecord = part === 'goals' && hasRecord
     const pending = waiting.get(part)
 
     if (found.verdict === 'same') {
@@ -230,7 +230,7 @@ export async function importEditedMatch(
         await noteSeen(db, pending, now)
 
         if (
-          !ofReport &&
+          !ofRecord &&
           hasStood(pending, now) &&
           (await decideConflict(
             db,
@@ -318,7 +318,7 @@ export async function importEditedMatch(
   }
 
   const marked = edit === undefined ? [] : markedParts(edit)
-  const kept: MatchPart[] = hasReport && !marked.includes('goals') ? [...marked, 'goals'] : marked
+  const kept: MatchPart[] = hasRecord && !marked.includes('goals') ? [...marked, 'goals'] : marked
 
   return { keep: kept.filter((part) => !caughtUp.includes(part) && !takenOver.includes(part)), warnings }
 }
@@ -506,12 +506,12 @@ export async function readQuoted(db: Pick<Database, 'select'>, season: string): 
   return new Set([...withQuotes, ...withStories, ...withThread].map((row) => row.id))
 }
 
-/** The matches of this season that have a report, bezig or klaar. */
-export async function readReported(db: Pick<Database, 'select'>, season: string): Promise<Set<number>> {
+/** The matches of this season that have a record, bezig or klaar. */
+export async function readRecorded(db: Pick<Database, 'select'>, season: string): Promise<Set<number>> {
   const rows = await db
-    .select({ id: matchReports.matchId })
-    .from(matchReports)
-    .innerJoin(matches, eq(matchReports.matchId, matches.id))
+    .select({ id: matchRecords.matchId })
+    .from(matchRecords)
+    .innerJoin(matches, eq(matchRecords.matchId, matches.id))
     .where(eq(matches.season, season))
 
   return new Set(rows.map((row) => row.id))

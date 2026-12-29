@@ -1,11 +1,11 @@
-import { minutesPlayed, reportFinished } from '@fansite/shared/match-report'
+import { minutesPlayed, recordFinished } from '@fansite/shared/match-record'
 import { capitaliseName } from '@fansite/shared/player-name'
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm'
 
 import type { Database } from './client.ts'
 import type { PlayerPosition } from './schema.ts'
 
-import { readMatchReport, reportForRules } from './match-reports.ts'
+import { readMatchRecord, recordForRules } from './match-records.ts'
 import { ratingStartDate } from './rating-start.ts'
 import {
   clubs,
@@ -60,7 +60,7 @@ export type RatingMatch = {
   status: 'cancelled' | 'played' | 'postponed' | 'result_unknown' | 'scheduled'
 }
 
-/** A player a supporter can rate: the rating belongs to the appearance in the report. */
+/** A player a supporter can rate: the rating belongs to the appearance in the record. */
 export type RatingPlayer = {
   appearanceId: number
   assist: boolean
@@ -75,7 +75,7 @@ export type RatingPlayer = {
 /**
  * Where the game stands for the last played match. `closed` is a window that closed (by the
  * start of the next match or after seven days), `open` one that supporters can rate in, and
- * `waiting` a match whose report is not finished yet, so the minutes are not known. `next` is
+ * `waiting` a match whose record is not finished yet, so the minutes are not known. `next` is
  * the next match that has not been played, whether or not its kick-off is known. A match before
  * `ratingStartDate` is never rated: until one from that day on is played the state is `none`,
  * with `beforeStart`, and `next` is the first match from that day on.
@@ -288,8 +288,8 @@ export async function findRatingWindow(db: Database, now = new Date()): Promise<
 }
 
 /**
- * The window of one played match, at `now`. It is `waiting` until the report of the match is
- * finished (`reportFinished`): a form that asks for ratings needs the minutes.
+ * The window of one played match, at `now`. It is `waiting` until the record of the match is
+ * finished (`recordFinished`): a form that asks for ratings needs the minutes.
  */
 export async function ratingWindowOf(db: Database, match: RatingMatch, now = new Date()): Promise<RatingWindow> {
   if (match.matchDate < ratingStartDate) {
@@ -304,15 +304,15 @@ export async function ratingWindowOf(db: Database, match: RatingMatch, now = new
     later.flatMap((candidate) => (candidate.kickoffAt === null ? [] : [candidate.kickoffAt])),
   )
   const base = { closesAt: closing, match, startsAt, ...(next === undefined ? {} : { next }) }
-  const stored = await readMatchReport(db, match.id)
+  const stored = await readMatchRecord(db, match.id)
 
   if (stored === undefined) {
     return { ...base, state: 'waiting' }
   }
 
-  const report = reportForRules(stored)
+  const record = recordForRules(stored)
 
-  if (!reportFinished(report)) {
+  if (!recordFinished(record)) {
     return { ...base, state: 'waiting' }
   }
 
@@ -337,7 +337,7 @@ export async function ratingWindowOf(db: Database, match: RatingMatch, now = new
         return []
       }
 
-      const minutes = minutesPlayed(report, { extraTime: match.extraTime }, appearance.id)
+      const minutes = minutesPlayed(record, { extraTime: match.extraTime }, appearance.id)
 
       return minutes < ratingMinimumMinutes
         ? []

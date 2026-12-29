@@ -14,7 +14,7 @@ import { eq } from 'drizzle-orm'
 import type { Fetcher } from './fetcher.ts'
 import type { MatchImportOptions } from './import-matches.ts'
 
-import { formatMatchReport, importPastSeason } from './import-matches.ts'
+import { formatMatchImportReport, importPastSeason } from './import-matches.ts'
 import { formatSquadReport, importSquad } from './import-squad.ts'
 import { describeError } from './text.ts'
 
@@ -76,7 +76,7 @@ export async function importEndedSeason(
     if (!isPaused(before, clock())) {
       const report = await importPastSeason(db, fetcher, season, options)
 
-      lines.push(formatMatchReport(report))
+      lines.push(formatMatchImportReport(report))
       if (report.kind === 'imported' || report.kind === 'error') {
         const retryAt = new Date(clock().getTime() + rereadEveryMs)
 

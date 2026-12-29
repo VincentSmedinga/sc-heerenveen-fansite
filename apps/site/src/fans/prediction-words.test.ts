@@ -91,14 +91,14 @@ describe('a row of a list', () => {
   const now = new Date('2026-11-22T10:00:00Z')
   const row = (extra: Partial<ScoredMatch> = {}) => rowMatchOf(match(extra), extra.state ?? 'played', now)
 
-  it('has the clubs and the score of a match that was played, with the link to its report', () => {
+  it('has the clubs and the score of a match that was played, with the link to its record', () => {
     expect(row({ goalsAgainst: 3, goalsFor: 0, home: false })).toMatchObject({
       competition: 'Eredivisie',
       goalsAgainst: 3,
       goalsFor: 0,
       home: false,
       opponent: 'FC Twente',
-      reportHref: expect.stringContaining('/wedstrijden/'),
+      recordHref: expect.stringContaining('/wedstrijden/'),
       status: 'played',
     })
   })

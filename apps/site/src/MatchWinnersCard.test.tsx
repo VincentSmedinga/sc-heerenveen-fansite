@@ -26,7 +26,7 @@ const followed: Winners = { ...noPlayer, followed: 2 }
 
 const textOf = (props: Partial<Parameters<typeof MatchWinnersCard>[0]>, winners: Winners = noPlayer) =>
   renderToStaticMarkup(
-    <MatchWinnersCard competition="all" matches={[]} reportHrefs={new Map()} winners={winners} {...props} />,
+    <MatchWinnersCard competition="all" matches={[]} recordHrefs={new Map()} winners={winners} {...props} />,
   )
     .replaceAll(/<[^>]*>/g, ' ')
     .replaceAll(/\s+/g, ' ')
@@ -46,7 +46,7 @@ describe('MatchWinnersCard', () => {
           allSeasons={allSeasons}
           competition="all"
           matches={[]}
-          reportHrefs={new Map()}
+          recordHrefs={new Map()}
           winners={noPlayer}
         />,
       )
@@ -156,7 +156,7 @@ describe('MatchWinnersCard', () => {
     }
 
     return renderToStaticMarkup(
-      <MatchWinnersCard allSeasons competition={competition} matches={[]} reportHrefs={new Map()} winners={winners} />,
+      <MatchWinnersCard allSeasons competition={competition} matches={[]} recordHrefs={new Map()} winners={winners} />,
     )
   }
 
@@ -177,7 +177,7 @@ describe('MatchWinnersCard', () => {
 
   it('has no link when the card of all seasons shows no player', () => {
     const html = renderToStaticMarkup(
-      <MatchWinnersCard allSeasons competition="all" matches={[]} reportHrefs={new Map()} winners={noPlayer} />,
+      <MatchWinnersCard allSeasons competition="all" matches={[]} recordHrefs={new Map()} winners={noPlayer} />,
     )
 
     expect(html).not.toContain('/matchwinnaars')
@@ -187,7 +187,7 @@ describe('MatchWinnersCard', () => {
     const all = Array.from({ length: 6 }, (_, index) => placeOf(`player:${index}`))
     const winners = { ...followed, all, top: { left: all, shown: [] } }
     const html = renderToStaticMarkup(
-      <MatchWinnersCard allSeasons competition="all" matches={[]} reportHrefs={new Map()} winners={winners} />,
+      <MatchWinnersCard allSeasons competition="all" matches={[]} recordHrefs={new Map()} winners={winners} />,
     )
 
     expect(html).toContain('6 spelers met één beslissende zege')
@@ -204,13 +204,13 @@ describe('MatchWinnersCard', () => {
       scorer: { givenName: 'Wouter', href: '/spelers/wouter-proefman', player: 'Wouter Proefman', surname: 'Proefman' },
       stoppage: 2,
     }
-    const listOf = (wins: Win[], reportHrefs = new Map<string, string>()) =>
+    const listOf = (wins: Win[], recordHrefs = new Map<string, string>()) =>
       withoutIcons(
         renderToStaticMarkup(
           <MatchWinnersCard
             competition="all"
             matches={[]}
-            reportHrefs={reportHrefs}
+            recordHrefs={recordHrefs}
             winners={{
               ...followed,
               all: [placeOf('name:dader')],
@@ -255,7 +255,7 @@ describe('MatchWinnersCard', () => {
         <MatchWinnersCard
           competition="all"
           matches={[]}
-          reportHrefs={new Map()}
+          recordHrefs={new Map()}
           winners={{
             ...followed,
             all: places,
@@ -332,7 +332,7 @@ describe('MatchWinnersCard', () => {
 
   // The last word of a button stands in a box with its arrow, so tags are taken out first.
   const cardOf = (winners: Winners) =>
-    renderToStaticMarkup(<MatchWinnersCard competition="all" matches={[]} reportHrefs={new Map()} winners={winners} />)
+    renderToStaticMarkup(<MatchWinnersCard competition="all" matches={[]} recordHrefs={new Map()} winners={winners} />)
       .replaceAll(/<svg.*?<\/svg>/g, '')
       .replaceAll(/<\/?span[^>]*>/g, '')
 

@@ -1,7 +1,7 @@
-// What the page of a match with a report and the page of one without share (#2744): the facts,
+// What the page of a match with a record and the page of one without share (#2744): the facts,
 // the round, the cards beside the column of the line-up and the areas of the page.
 
-import type { ReportedPlayerName } from '@fansite/db/match-reports'
+import type { RecordedPlayerName } from '@fansite/db/match-records'
 import type { Match } from '@fansite/db/schema'
 import type { ComponentProps, ReactNode } from 'react'
 
@@ -68,7 +68,7 @@ export function areasOf({
   }
 }
 
-/** The facts of the card Gegevens: the stadium, the crowd and the referee, as far as known. */
+/** The facts of the card Details: the stadium, the crowd and the referee, as far as known. */
 export function factsOf(match: Pick<Match, 'attendance' | 'referee' | 'stadium'>): MatchHeaderFact[] {
   const facts: MatchHeaderFact[] = []
 
@@ -150,7 +150,7 @@ export function matchCards({
   // An empty Fan ’e tribune and Onderling stand above the row of the other cards.
   const above = pageCards(!tribuneWithFans && tribuneCard, pageCard('onderling', 'Onderling', headToHead))
   const data = pageCards(
-    pageCard('gegevens', 'Gegevens', facts),
+    pageCard('details', 'Details', facts),
     pageCard('cijfers', 'Cijfers', figures),
     round !== undefined && pageCard('speelronde', `Speelronde ${round.round}`, round.node),
   )
@@ -189,11 +189,11 @@ export function matchCards({
 
 /**
  * The cards with the figures of supporters that are there, in the order of the page:
- * Uitblinker, Foarsizzing and Fjouwer. `names` are those of the players of the report, and
+ * Uitblinker, Foarsizzing and Fjouwer. `names` are those of the players of the record, and
  * none for a match without one. Beside the cards it gives the Uitblinker that the first
  * card shows, for the line-up (`uitblinkerAppearance`).
  */
-export async function readFanCards(match: Match, names: ReadonlyMap<number, ReportedPlayerName>) {
+export async function readFanCards(match: Match, names: ReadonlyMap<number, RecordedPlayerName>) {
   // Foarsizzing is not there without figures, unless the form of the match is open (issue
   // 1906): then it invites to be the first. An old match has the counts of the old fansite
   // instead (see `OldPredictionCrowdCard`).

@@ -82,7 +82,7 @@ describe('SourceCredit', () => {
     ).toContain('href="https://en.wikipedia.org/wiki/2009%E2%80%9310_SC_Heerenveen_season"')
   })
 
-  it('names TheStatsAPI in its own sentence and narrows the licence when a report of it counts', () => {
+  it('names TheStatsAPI in its own sentence and narrows the licence when a record of it counts', () => {
     const text = credit({ fromStatsApi: true, pages: [page] })
 
     expect(text).toContain('Opstellingen, wissels, kaarten en assists komen deels van TheStatsAPI.')
@@ -160,7 +160,7 @@ describe('the line of a match that is being played', () => {
     goalsAgainst: null,
     goalsFor: null,
     home: true,
-    // More than two hours ago: without a report the line says the data is not there.
+    // More than two hours ago: without a record the line says the data is not there.
     kickoffAt: new Date('2026-10-30T10:00:00Z'),
     matchDate: '2026-10-30',
     neutral: false,
@@ -179,10 +179,10 @@ describe('the line of a match that is being played', () => {
   const address = '/wedstrijden/2026-27/2026-10-30-testdorp-fc'
 
   it('links to its page, named live verslag, in place of the result, and no stand', () => {
-    const html = renderToStaticMarkup(<MatchLine live match={live} now={now} reportHref={address} />)
+    const html = renderToStaticMarkup(<MatchLine live match={live} now={now} recordHref={address} />)
 
     expect(html).toContain(`href="${address}"`)
-    expect(textOf(<MatchLine live match={live} now={now} reportHref={address} />)).toMatch(/, live verslag$/)
+    expect(textOf(<MatchLine live match={live} now={now} recordHref={address} />)).toMatch(/, live verslag$/)
     expect(html).not.toMatch(/>Live<|Het verslag/)
     expect(html).not.toContain('Gegevens nog niet beschikbaar')
     expect(html).not.toMatch(/\d–\d/u)
@@ -195,9 +195,9 @@ describe('the line of a match that is being played', () => {
     expect(html).toContain('Gegevens nog niet beschikbaar')
   })
 
-  it('links a match before its kick-off with the report to its page as a report, not as live', () => {
+  it('links a match before its kick-off with the record to its page as a record, not as live', () => {
     const upcoming = { ...live, kickoffAt: new Date('2026-10-30T18:30:00Z') }
-    const html = renderToStaticMarkup(<MatchLine match={upcoming} now={now} reportHref={address} />)
+    const html = renderToStaticMarkup(<MatchLine match={upcoming} now={now} recordHref={address} />)
 
     expect(html).toContain(', wedstrijd</span>')
     expect(html).not.toContain('live verslag')
@@ -207,10 +207,10 @@ describe('the line of a match that is being played', () => {
     const other = { ...live, opponent: 'Andere Club', round: 'Speelronde 11' }
     const html = renderToStaticMarkup(
       <MatchLines
-        liveReports={new Set(['Eredivisie|Speelronde 12'])}
+        liveRecords={new Set(['Eredivisie|Speelronde 12'])}
         matches={[other, live]}
         now={now}
-        reportAddresses={
+        recordAddresses={
           new Map([
             ['Eredivisie|Speelronde 11', '/wedstrijden/2026-27/2026-10-29-andere-club'],
             ['Eredivisie|Speelronde 12', address],

@@ -21,13 +21,13 @@ import { eq } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import ReportPage from '#src/app/beheer/wedstrijden/[id]/gegevens/page'
+import RecordPage from '#src/app/beheer/wedstrijden/[id]/gegevens/page'
 import { createAccount } from '#src/beheer/accounts'
 import { saveEntry } from '#src/beheer/match-entries'
 import { whenOf } from '#src/beheer/match-line'
-import { saveReport } from '#src/beheer/match-reports'
-import { report as reportOf, squadOf } from '#src/beheer/report-fixtures'
-import { checkReportForm } from '#src/beheer/report-form'
+import { saveRecord } from '#src/beheer/match-records'
+import { record as recordOf, squadOf } from '#src/beheer/record-fixtures'
+import { checkRecordForm } from '#src/beheer/record-form'
 import { undots } from '#src/test-dots'
 
 import MatchPage, { generateMetadata as matchMetadataOf } from './[id]/[[...deel]]/page'
@@ -173,7 +173,7 @@ const playedAway = {
 
 /** A match of the current season that was played and lacks nothing. Returns its number. */
 async function addCompleteMatch(overrides: Partial<Omit<NewMatch, 'clubId'>> = {}) {
-  const id = await withReport('klaar')
+  const id = await withRecord('klaar')
 
   await database.db
     .update(matches)
@@ -183,8 +183,8 @@ async function addCompleteMatch(overrides: Partial<Omit<NewMatch, 'clubId'>> = {
   return id
 }
 
-/** A match that was played 2-1, with a squad and a report of this status. */
-async function withReport(status: 'bezig' | 'klaar') {
+/** A match that was played 2-1, with a squad and a record of this status. */
+async function withRecord(status: 'bezig' | 'klaar') {
   const id = await addMatch({ goalsAgainst: 1, goalsFor: 2, status: 'played' })
 
   await database.db.insert(players).values(
@@ -201,7 +201,7 @@ async function withReport(status: 'bezig' | 'klaar') {
     name: player.sourceName,
     shirtNumber: player.shirtNumber,
   }))
-  const checked = checkReportForm(reportOf(squad), {
+  const checked = checkRecordForm(recordOf(squad), {
     match: {
       afterNinetyAgainst: null,
       afterNinetyFor: null,
@@ -218,7 +218,7 @@ async function withReport(status: 'bezig' | 'klaar') {
     squad,
   })
 
-  await saveReport(database.db, userId, id, { ...checked.plan!, status })
+  await saveRecord(database.db, userId, id, { ...checked.plan!, status })
 
   return id
 }
@@ -362,7 +362,7 @@ describe('the list', () => {
     expect(html).not.toContain('hf-tag')
   })
 
-  it('tags what a played match lacks in words, and a missing report as work to do', async () => {
+  it('tags what a played match lacks in words, and a missing record as work to do', async () => {
     await addMatch(playedAway)
     await addMatch()
 
@@ -395,7 +395,7 @@ describe('the list', () => {
     expect(html).not.toContain('id="te-doen"')
   })
 
-  it('asks in an older season only for a result, a report that is not right and Wikipedia', async () => {
+  it('asks in an older season only for a result, a record that is not right and Wikipedia', async () => {
     await addMatch({ ...playedAway, season: '2025/26' })
     await addMatch({ season: '2025/26' })
 
@@ -405,7 +405,7 @@ describe('the list', () => {
     expect(html).toContain('Uitslag ontbreekt')
     expect(html).not.toContain('Ruststand ontbreekt')
     expect(html).not.toContain('Toeschouwers ontbreken')
-    // A report that is missing is a plain word there.
+    // A record that is missing is a plain word there.
     expect(html).not.toContain('hf-tag-todo')
     expect(html).toContain('>Geen<')
   })
@@ -1685,7 +1685,7 @@ describe('the parts of the form of a match (#1162)', () => {
     // The folder `gegevens` is the screen of the match data, which wins from the catch-all.
     await expect(partForm(id, 'gegevens')).rejects.toThrow('not found')
 
-    const data = await ReportPage({ params: Promise.resolve({ id: String(id) }), searchParams: Promise.resolve({}) })
+    const data = await RecordPage({ params: Promise.resolve({ id: String(id) }), searchParams: Promise.resolve({}) })
 
     expect(renderToStaticMarkup(data)).toMatch(/<h1[^>]*>Wedstrijdgegevens: /u)
   })
@@ -1723,24 +1723,24 @@ describe('the parts of the form of a match (#1162)', () => {
   })
 })
 
-describe('the report in the list and on the match', () => {
+describe('the record in the list and on the match', () => {
   it('has a column Gegevens with one word, and a dash for a match that was not played', async () => {
     await addMatch(playedAway)
-    // A match of a later day has no report yet; one of today or before can have one.
+    // A match of a later day has no record yet; one of today or before can have one.
     await addMatch({ matchDate: '2099-01-01' })
 
     const html = await list()
 
     expect(html).toContain('scope="col">Gegevens</th>')
-    // A played match of the current season without a report: work to do.
+    // A played match of the current season without a record: work to do.
     expect(html).toContain('<td><span class="hf-meta hf-tag hf-tag-todo">Geen</span></td>')
     expect(html).toContain('Geen gegevens: de wedstrijd is niet gespeeld')
     // The name of the match is the only link in a row.
     expect(html).not.toMatch(/>(Invullen|Openen|Bijhouden)</u)
   })
 
-  it('says in words if the report is not finished, done or does not fit', async () => {
-    const id = await withReport('klaar')
+  it('says in words if the record is not finished, done or does not fit', async () => {
+    const id = await withRecord('klaar')
 
     expect(await list()).toMatch(/<td>Klaar<\/td>/u)
 
@@ -1751,12 +1751,12 @@ describe('the report in the list and on the match', () => {
     await database.pool.query("UPDATE match_reports SET status = 'bezig'")
     expect(await list()).toContain('<td><span class="hf-meta hf-tag hf-tag-todo">Niet af</span></td>')
 
-    // In an older season a report that is not done is a plain word.
+    // In an older season a record that is not done is a plain word.
     await database.db.update(matches).set({ season: '2025/26' }).where(eq(matches.id, id))
     expect(await list({ seizoen: '2025-26' })).toMatch(/<td>Niet af<\/td>/u)
   })
 
-  it('sends the link of a match to Bijhouden while it is played, to the report when it can have one, and else to the match', async () => {
+  it('sends the link of a match to Bijhouden while it is played, to the record when it can have one, and else to the match', async () => {
     const live = await addMatch({ kickoffAt: new Date(Date.now() - 30 * 60 * 1000) })
     const played = await addMatch({ goalsAgainst: 1, goalsFor: 2, round: 'Speelronde 12', status: 'played' })
     const planned = await addMatch({ matchDate: '2099-01-01', round: 'Speelronde 13' })
@@ -1772,8 +1772,8 @@ describe('the report in the list and on the match', () => {
     expect(html).toMatch(/<td>Live<\/td>/u)
   })
 
-  it('links the match to its report, and shows the goals of a match with a report without fields', async () => {
-    const id = await withReport('klaar')
+  it('links the match to its record, and shows the goals of a match with a record without fields', async () => {
+    const id = await withRecord('klaar')
     const html = await form(id)
 
     expect(html).toMatch(new RegExp(`href="/beheer/wedstrijden/${id}/gegevens"[^>]*>Wedstrijdgegevens</a>`, 'u'))
@@ -1786,7 +1786,7 @@ describe('the report in the list and on the match', () => {
     expect(html).toContain('id="uitslag-wij"')
   })
 
-  it('links a match that was played to its report when it has none, and a match that was not played has no link', async () => {
+  it('links a match that was played to its record when it has none, and a match that was not played has no link', async () => {
     const played = await addMatch({ goalsAgainst: 1, goalsFor: 2, status: 'played' })
     const planned = await addMatch({ matchDate: '2099-01-01', round: 'Speelronde 12' })
     const today = await addMatch({ round: 'Speelronde 13' })
@@ -1796,7 +1796,7 @@ describe('the report in the list and on the match', () => {
     )
     expect(await form(played)).toContain('value="doelpunt-toevoegen"')
     expect(await form(planned)).not.toContain('/gegevens')
-    // A match that is still being played, from its day on, can have a report too.
+    // A match that is still being played, from its day on, can have a record too.
     expect(await form(today)).toMatch(
       new RegExp(`href="/beheer/wedstrijden/${today}/gegevens"[^>]*>Wedstrijdgegevens</a>`, 'u'),
     )
@@ -1866,7 +1866,7 @@ describe('the written report on the page of a match (issue 2873)', () => {
     expect(html).not.toContain('Geschreven verslag tonen')
   })
 
-  it('says a hidden report is off the site and offers to show it', async () => {
+  it('says a hidden record is off the site and offers to show it', async () => {
     const html = card(await form(await withRecap(new Date())))
 
     expect(html).toContain('Verborgen: het staat niet op de site.')

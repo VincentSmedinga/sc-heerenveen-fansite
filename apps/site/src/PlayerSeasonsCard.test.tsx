@@ -22,17 +22,17 @@ const season = (name: string, extra: Partial<PlayerSeason> = {}): PlayerSeason =
   minutes: 2500,
   played: 30,
   playedHow: undefined,
+  recordedMatches: 34,
   red: 0,
-  reportedMatches: 34,
   season: name,
   shirtNumber: undefined,
   source: 'lineups',
   started: 28,
   yellow: 2,
   ...extra,
-  // Only a season whose every match counts has minutes, and one without any report none.
+  // Only a season whose every match counts has minutes, and one without any record none.
   ...(extra.source !== undefined && !('minutes' in extra) ? { minutes: undefined } : {}),
-  ...(extra.source === 'none' && !('reportedMatches' in extra) ? { reportedMatches: 0 } : {}),
+  ...(extra.source === 'none' && !('recordedMatches' in extra) ? { recordedMatches: 0 } : {}),
 })
 
 const render = (seasons: PlayerSeason[], goalkeeper = false) =>
@@ -280,7 +280,7 @@ describe('the table Per seizoen', () => {
   it('has one short line for each kind of gap, with the seasons as ranges', () => {
     const html = render([
       season('2026/27', { source: 'wikipedia', started: undefined, yellow: undefined }),
-      season('2007/08', { matchesInSeason: 41, reportedMatches: 8, source: 'some-lineups' }),
+      season('2007/08', { matchesInSeason: 41, recordedMatches: 8, source: 'some-lineups' }),
     ])
 
     expect(html).toContain('Cijfers van Wikipedia: 2026/27.')
@@ -381,8 +381,8 @@ describe('the lines under the table for a season with only some line-ups', () =>
 
   it('says how many of the matches have our line-up', () => {
     const html = render([
-      season('2001/02', { matchesInSeason: 42, reportedMatches: 36, source: 'some-lineups' }),
-      season('2000/01', { matchesInSeason: 41, reportedMatches: 8, source: 'some-lineups' }),
+      season('2001/02', { matchesInSeason: 42, recordedMatches: 36, source: 'some-lineups' }),
+      season('2000/01', { matchesInSeason: 41, recordedMatches: 8, source: 'some-lineups' }),
     ])
 
     expect(html).toContain('Opstellingen: 2001/02 (36 van 42), 2000/01 (8 van 41).')
@@ -390,7 +390,7 @@ describe('the lines under the table for a season with only some line-ups', () =>
 
   it('does not deny the line-ups of a season of Wikipedia that has some', () => {
     const html = render([
-      season('2001/02', { ...withoutFigures, reportedMatches: 3, source: 'wikipedia' }),
+      season('2001/02', { ...withoutFigures, recordedMatches: 3, source: 'wikipedia' }),
       season('2000/01'),
     ])
 
@@ -528,16 +528,16 @@ describe('a season with cards from the page of the season (#2730)', () => {
     expect(html).toContain('Alleen de doelpunten en kaarten: 2010/11 t/m 2011/12.')
   })
 
-  it('says nothing about cards for a season with every report', () => {
+  it('says nothing about cards for a season with every record', () => {
     expect(render([season('2011/12')])).not.toContain('kennen we de kaarten')
   })
 })
 
 describe('the table Per seizoen of a player who has left (#2831)', () => {
   const seasons = [
-    season('2009/10', { matchesInSeason: 42, reportedMatches: 36, source: 'some-lineups' }),
+    season('2009/10', { matchesInSeason: 42, recordedMatches: 36, source: 'some-lineups' }),
     season('2008/09'),
-    season('2004/05', { matchesInSeason: 41, reportedMatches: 8, source: 'some-lineups' }),
+    season('2004/05', { matchesInSeason: 41, recordedMatches: 8, source: 'some-lineups' }),
   ]
   const html = withoutIcons(
     renderToStaticMarkup(

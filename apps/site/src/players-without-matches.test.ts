@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { playersWithoutMatches, type RosterPlayer, type SeasonRoster } from './players-without-matches'
-import { reportPlayer } from './test-report-figures'
+import { recordPlayer } from './test-record-figures'
 
 const row = (id: number, given: string, family: string, values: Partial<RosterPlayer> = {}): RosterPlayer => ({
   id,
@@ -25,9 +25,9 @@ const roster = (
   players,
 })
 
-// Played, on the bench and, only in the squad, in no report.
-const played = reportPlayer(1, 'Anna Speler', { matches: 3, personFamilyName: 'Speler', personSlug: 'anna-speler' })
-const benched = reportPlayer(2, 'Bram Bank', {
+// Played, on the bench and, only in the squad, in no record.
+const played = recordPlayer(1, 'Anna Speler', { matches: 3, personFamilyName: 'Speler', personSlug: 'anna-speler' })
+const benched = recordPlayer(2, 'Bram Bank', {
   personFamilyName: 'Bank',
   personGivenName: 'Bram',
   personSlug: 'bram-bank',
@@ -48,7 +48,7 @@ const sentence = (values: Partial<Parameters<typeof playersWithoutMatches>[0]> =
 const names = (result: ReturnType<typeof playersWithoutMatches>) => result?.players.map((player) => player.surname)
 
 describe('playersWithoutMatches', () => {
-  it('names the player on the bench and the one in no report, on family name, with a link', () => {
+  it('names the player on the bench and the one in no record, on family name, with a link', () => {
     const result = sentence()
 
     expect(result?.start).toBe('Geen wedstrijden:')
@@ -67,13 +67,13 @@ describe('playersWithoutMatches', () => {
     expect(sentence({ current: true, figures })?.start).toBe('Van deze spelers kennen we nog geen wedstrijden:')
   })
 
-  it('leaves out a player with a card of a match without a report (#2730)', () => {
+  it('leaves out a player with a card of a match without a record (#2730)', () => {
     const result = sentence({
       figures: {
         known: 8,
         played: 10,
         players: [played, benched],
-        unreported: { carded: new Set([2]), unattributed: { red: 0, yellow: 0 } },
+        unrecorded: { carded: new Set([2]), unattributed: { red: 0, yellow: 0 } },
       },
     })
 
@@ -95,13 +95,13 @@ describe('playersWithoutMatches', () => {
     expect(names(result)).toEqual(['Afwezig', 'Bank'])
   })
 
-  it('leaves out the players of the reports with another source when a better one has the season', () => {
-    const report = row(4, 'Dirk', 'Verslag', { source: 'verslag' })
+  it('leaves out the players of the records with another source when a better one has the season', () => {
+    const record = row(4, 'Dirk', 'Verslag', { source: 'verslag' })
 
-    expect(names(sentence({ roster: roster([...squad, report]) }))).toEqual(['Afwezig', 'Bank'])
+    expect(names(sentence({ roster: roster([...squad, record]) }))).toEqual(['Afwezig', 'Bank'])
   })
 
-  it('names only the players of the reports when we do not know the squad', () => {
+  it('names only the players of the records when we do not know the squad', () => {
     expect(names(sentence({ roster: roster(squad, { level: 'onbekend' }) }))).toEqual(['Bank'])
   })
 

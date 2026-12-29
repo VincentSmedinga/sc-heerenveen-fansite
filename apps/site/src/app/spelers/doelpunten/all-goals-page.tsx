@@ -35,7 +35,7 @@ import {
   type PageContent,
   withoutCards,
 } from '#src/page-cards'
-import { readReportHrefs } from '#src/player-goal-data'
+import { readRecordHrefs } from '#src/player-goal-data'
 import { basedOnSentence, playerGoalsOf } from '#src/player-goals'
 import { MultipleGoalsCard, multipleGoalsCard, PenaltyTakersCard, penaltyTakersCard } from '#src/PlayerGoalsCards'
 import { playerGoalsPath, playerRecordsPath, type SearchParams } from '#src/season-page'
@@ -135,7 +135,7 @@ const readAllPlayerGoalsPage = cache(async (chosen: CompetitionChoice | undefine
   const multipleGoals = multipleGoalsOf(matches, competition)
   const penalties = penaltiesOf(matches, competition)
   const winners = matchWinnersOf(matches, competition)
-  const reportHrefs = await readReportHrefs(allPlayerGoalsPath, {}, multipleGoals.list)
+  const recordHrefs = await readRecordHrefs(allPlayerGoalsPath, {}, multipleGoals.list)
   const goalsPerCountry = goalsByCountryOf(matches, competition, traits)
   const main = pageCards(
     scorers.total > 0
@@ -144,7 +144,7 @@ const readAllPlayerGoalsPage = cache(async (chosen: CompetitionChoice | undefine
     pageCard(
       'matchwinnaars',
       'Matchwinnaars',
-      MatchWinnersCard({ allSeasons: true, competition, matches, reportHrefs, winners }),
+      MatchWinnersCard({ allSeasons: true, competition, matches, recordHrefs, winners }),
     ),
   )
   const side = pageCards(
@@ -157,7 +157,7 @@ const readAllPlayerGoalsPage = cache(async (chosen: CompetitionChoice | undefine
         coverage: goals,
         list: multipleGoals.list,
         matches,
-        reportHrefs,
+        recordHrefs,
       }),
     ),
     pageCard(

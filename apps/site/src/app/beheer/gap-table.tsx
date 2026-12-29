@@ -3,7 +3,7 @@ import type { DataTableTextColumn, DataTableTextRow } from '@fansite/design-syst
 import { DataTable, tableLegend } from '@fansite/design-system'
 
 import { personPartPath } from '#src/app/beheer/personen/paths'
-import { matchPartPath, reportPath } from '#src/app/beheer/wedstrijden/paths'
+import { matchPartPath, recordPath } from '#src/app/beheer/wedstrijden/paths'
 import { personColumnParts, type PersonGapColumn, personGapColumns, type PersonGaps } from '#src/beheer/person-table'
 import {
   columnParts,
@@ -147,10 +147,10 @@ export function matchGapRow(match: MatchGaps, back: string): DataTableTextRow {
   }
 }
 
-/** Where a gap of a match is filled in: the part of the form, or the report. */
+/** Where a gap of a match is filled in: the part of the form, or the record. */
 function gapPath(match: MatchGaps, column: GapColumn, back: string) {
   if (column === 'opstelling' || column === 'plaatsen' || column === 'gegevens') {
-    return reportPath(match.id)
+    return recordPath(match.id)
   }
   if (column === 'wacht') {
     return matchPartPath(match.id, 'wijzigingen', { back })

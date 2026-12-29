@@ -3,8 +3,7 @@ import { QueryBuilder, union } from 'drizzle-orm/mysql-core'
 
 import type { Database } from './client.ts'
 
-import { countsForPlayers } from './counted-reports.ts'
-import { readExtraAssists } from './reported-assists.ts'
+import { countsForPlayers } from './counted-records.ts'
 import {
   matchAppearances,
   matchCards,
@@ -12,7 +11,7 @@ import {
   matchGoals,
   matchPlayerRatings,
   matchSubstitutions,
-  matchUnreportedCards,
+  matchUnrecordedCards,
   oldSeasonRatings,
   type Person,
   persons,
@@ -21,6 +20,7 @@ import {
   players,
 } from './schema.ts'
 import { foldLetters } from './slug-letters.ts'
+import { readExtraAssists } from './source-assists.ts'
 import { neverTookPart, tookPart } from './took-part.ts'
 
 /** A person with a page, as `findPlayerBySlug` finds him. */
@@ -155,7 +155,7 @@ export type FoundPlayer = {
 
 /**
  * The slugs of now of every person with a page of assists (#2526): at least one assist in a
- * goal that is no own goal, in a match whose report counts for our players
+ * goal that is no own goal, in a match whose record counts for our players
  * (`countsForPlayers`). One query, for the sitemap.
  */
 export async function playerAssistSlugs(db: Pick<Database, 'select'>): Promise<string[]> {
@@ -189,8 +189,8 @@ export async function playerAssistSlugs(db: Pick<Database, 'select'>): Promise<s
 
 /**
  * The slugs of now of every person with a page of cards (#2526): at least one card in a match
- * whose report counts for our players (`countsForPlayers`), or in a played match without such
- * a report (#2729). Two queries, for the sitemap.
+ * whose record counts for our players (`countsForPlayers`), or in a played match without such
+ * a record (#2729). Two queries, for the sitemap.
  */
 export async function playerCardSlugs(db: Pick<Database, 'select'>): Promise<string[]> {
   const rows = await db
@@ -201,23 +201,23 @@ export async function playerCardSlugs(db: Pick<Database, 'select'>): Promise<str
     .innerJoin(players, and(eq(players.id, matchAppearances.playerId), eq(players.season, matches.season)))
     .innerJoin(persons, eq(persons.id, players.personId))
     .where(and(isNotNull(persons.slug), tookPart()))
-  const unreported = await db
+  const unrecorded = await db
     .select({ slug: persons.slug })
-    .from(matchUnreportedCards)
+    .from(matchUnrecordedCards)
     .innerJoin(
       matches,
-      and(eq(matches.id, matchUnreportedCards.matchId), eq(matches.status, 'played'), not(countsForPlayers())),
+      and(eq(matches.id, matchUnrecordedCards.matchId), eq(matches.status, 'played'), not(countsForPlayers())),
     )
-    .innerJoin(persons, eq(persons.id, matchUnreportedCards.personId))
+    .innerJoin(persons, eq(persons.id, matchUnrecordedCards.personId))
     .innerJoin(players, and(eq(players.personId, persons.id), eq(players.season, matches.season)))
-    .where(and(eq(matchUnreportedCards.ours, true), isNotNull(persons.slug), tookPart()))
+    .where(and(eq(matchUnrecordedCards.ours, true), isNotNull(persons.slug), tookPart()))
 
-  return slugsOf([...rows, ...unreported])
+  return slugsOf([...rows, ...unrecorded])
 }
 
 /**
  * The slugs of now of every goalkeeper and defender with a page of clean sheets (#2526): at
- * least one match whose report counts for our players (`countsForPlayers`) in which we
+ * least one match whose record counts for our players (`countsForPlayers`) in which we
  * conceded no goal and he played from start to end. One query, for the sitemap.
  */
 export async function playerCleanSheetSlugs(db: Pick<Database, 'select'>): Promise<string[]> {

@@ -5,7 +5,7 @@ import { checkPage } from './check-page'
 import { sentMails } from './fake-mail'
 
 // A supporter gives the players of the last match a grade (#1470), from 3 to 9½ (#1956). The
-// match is put in the database with a finished report of three players, because the made-up
+// match is put in the database with a finished record of three players, because the made-up
 // data has no played match that is the last one. The account is made older than the match by
 // the same helper. Each test makes an account of its own.
 

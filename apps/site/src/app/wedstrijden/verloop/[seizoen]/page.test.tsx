@@ -8,7 +8,7 @@ import type { PlaceInRound } from '#src/matches'
 import Shortcuts from '#src/app/@shortcuts/wedstrijden/verloop/[seizoen]/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
 import { getMatchData, getMatchSeasons, getPlacePerRound } from '#src/matches'
-import { getReportAddresses } from '#src/report-data'
+import { getRecordAddresses } from '#src/record-data'
 import { matchData } from '#src/test-matches'
 import { earlierResults } from '#src/test-results'
 import { withoutIcons } from '#src/without-icons'
@@ -23,7 +23,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getPlacePerRound: vi.fn(),
 }))
 
-vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
+vi.mock('#src/record-data', () => ({ getRecordAddresses: vi.fn() }))
 
 // The afternoon of Friday 23 October 2026 in the Netherlands, in the season 2026/27.
 const now = new Date('2026-10-23T13:40:00Z')
@@ -78,8 +78,8 @@ const cardOf = (html: string, id: string) => {
 }
 
 beforeEach(() => {
-  vi.mocked(getReportAddresses).mockReset()
-  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
+  vi.mocked(getRecordAddresses).mockReset()
+  vi.mocked(getRecordAddresses).mockResolvedValue(new Map())
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
@@ -290,10 +290,10 @@ describe('the card Uitschieters of a season and the pages of the matches', () =>
   const linked = () => earlierResults.map((match) => [`${match.competition}|${match.round}`, href] as const)
 
   it('links every match that has a page, by its competition and round, of the season of the page', async () => {
-    vi.mocked(getReportAddresses).mockResolvedValue(new Map(linked()))
+    vi.mocked(getRecordAddresses).mockResolvedValue(new Map(linked()))
     const card = cardOf(await render(), 'uitschieters')
 
-    expect(vi.mocked(getReportAddresses)).toHaveBeenCalledWith('2025/26')
+    expect(vi.mocked(getRecordAddresses)).toHaveBeenCalledWith('2025/26')
     expect(card.match(/<a class="hf-short-match-link"/g)).toHaveLength(
       card.match(/<span class="hf-short-match"/g)!.length,
     )
@@ -308,7 +308,7 @@ describe('the card Uitschieters of a season and the pages of the matches', () =>
 
   it('is there without links when the pages can not be read', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    vi.mocked(getReportAddresses).mockRejectedValue(new Error('no database'))
+    vi.mocked(getRecordAddresses).mockRejectedValue(new Error('no database'))
     const card = cardOf(await render(), 'uitschieters')
 
     expect(card).toContain('hf-short-match')

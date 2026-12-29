@@ -82,7 +82,7 @@ describe('the page with the rules of Fjouwer (#2268)', () => {
     expect(html).toContain('Dat kan negatief zijn.')
   })
 
-  it('says that the report decides, and when the points come', () => {
+  it('says that the record decides, and when the points come', () => {
     const html = render()
 
     expect(html).toContain('De punten komen uit de wedstrijdgegevens die de redactie invult.')

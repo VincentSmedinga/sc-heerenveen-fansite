@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest'
 
-import type { ReportFigures } from './report-figures'
+import type { RecordFigures } from './record-figures'
 
 import { seasonFigureTable } from './player-season-figures'
-import { figuresData, noReports, onlyCardFigures, reportPlayer } from './test-report-figures'
+import { figuresData, noRecords, onlyCardFigures, recordPlayer } from './test-record-figures'
 
 const value = (figure: unknown) => (figure as { value?: number }).value
-const rowOf = (figures: ReportFigures, id: number, season: ReportFigures = figures) =>
+const rowOf = (figures: RecordFigures, id: number, season: RecordFigures = figures) =>
   seasonFigureTable(figures, season).rows.find((row) => row.id === id)!
 
 /** Ten goals of the season and `assists` of them with an assist, over 10 of 10 matches. */
-const season = (assists: number, known = 10, played = 10): ReportFigures => ({
+const season = (assists: number, known = 10, played = 10): RecordFigures => ({
   ...figuresData,
   known,
   played,
-  players: [reportPlayer(1, 'Jan Aal', { assists, goals: 10, minutes: 900, personFamilyName: 'Aal' })],
+  players: [recordPlayer(1, 'Jan Aal', { assists, goals: 10, minutes: 900, personFamilyName: 'Aal' })],
 })
 
 describe('the figures per player', () => {
@@ -79,8 +79,8 @@ describe('the figures per player', () => {
     expect(rowOf(figuresData, 1).figures.cleanSheets).toEqual({ status: 'no-keeper' })
   })
 
-  it('has no rows for a season without reports', () => {
-    expect(seasonFigureTable(noReports, noReports).rows).toEqual([])
+  it('has no rows for a season without records', () => {
+    expect(seasonFigureTable(noRecords, noRecords).rows).toEqual([])
   })
 })
 
@@ -100,7 +100,7 @@ describe('the column Totaal', () => {
   })
 
   it('follows the whole season and not the chosen competition', () => {
-    const league = { ...season(0), players: [reportPlayer(1, 'Jan Aal', { assists: 1, goals: 2, minutes: 90 })] }
+    const league = { ...season(0), players: [recordPlayer(1, 'Jan Aal', { assists: 1, goals: 2, minutes: 90 })] }
     const table = seasonFigureTable(league, season(7))
 
     expect(table.columns.goalInvolvement).toEqual({ available: true })
@@ -114,9 +114,9 @@ describe('the column Totaal', () => {
 describe('the column Assists (#2609)', () => {
   const choice = {
     ...season(0),
-    players: [reportPlayer(1, 'Jan Aal', { minutes: 90 }), reportPlayer(2, 'Piet Boom', { assists: 2, minutes: 80 })],
+    players: [recordPlayer(1, 'Jan Aal', { minutes: 90 }), recordPlayer(2, 'Piet Boom', { assists: 2, minutes: 80 })],
   }
-  const assists = (whole: ReportFigures) => seasonFigureTable(choice, whole).rows.map((row) => row.figures.assists)
+  const assists = (whole: RecordFigures) => seasonFigureTable(choice, whole).rows.map((row) => row.figures.assists)
 
   it('has a nought when the assists of the whole season are known well enough', () => {
     expect(assists(season(7))).toEqual([
@@ -132,9 +132,9 @@ describe('the column Assists (#2609)', () => {
 
 describe('the column Minuten per doelpunt', () => {
   const players = [
-    reportPlayer(1, 'Jan Drie', { goals: 3, minutes: 1000, personFamilyName: 'Drie' }),
-    reportPlayer(2, 'Jan Twee', { goals: 2, minutes: 500, personFamilyName: 'Twee' }),
-    reportPlayer(3, 'Jan Nul', { goals: 0, minutes: 500, personFamilyName: 'Nul' }),
+    recordPlayer(1, 'Jan Drie', { goals: 3, minutes: 1000, personFamilyName: 'Drie' }),
+    recordPlayer(2, 'Jan Twee', { goals: 2, minutes: 500, personFamilyName: 'Twee' }),
+    recordPlayer(3, 'Jan Nul', { goals: 0, minutes: 500, personFamilyName: 'Nul' }),
   ]
   const covered = { ...figuresData, known: 5, played: 10, players }
 
@@ -147,7 +147,7 @@ describe('the column Minuten per doelpunt', () => {
     expect(table.rows.find((row) => row.id === 3)?.figures.minutesPerGoal).toEqual({ status: 'unknown' })
   })
 
-  it('is missing as a whole when the reports cover just under half of the matches', () => {
+  it('is missing as a whole when the records cover just under half of the matches', () => {
     const thin = { ...covered, known: 4 }
     const table = seasonFigureTable(thin, thin)
 
@@ -159,7 +159,7 @@ describe('the column Minuten per doelpunt', () => {
   })
 })
 
-describe('a player with only cards of matches without a report (#2730)', () => {
+describe('a player with only cards of matches without a record (#2730)', () => {
   it('has his cards and no other figure', () => {
     const { figures } = rowOf(onlyCardFigures, 9)
 

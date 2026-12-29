@@ -25,7 +25,7 @@ type Props = {
 
 /**
  * The written report of a match in the admin (issue 2873): the whole text, whether it is on
- * the site, and one button that changes that. It is not the report with the line-ups and the
+ * the site, and one button that changes that. It is not the record with the line-ups and the
  * events.
  */
 export function RecapCard({ action, done, recap, title }: Props) {

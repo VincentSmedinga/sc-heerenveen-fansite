@@ -7,34 +7,34 @@ import {
   matches,
   matchGoals,
   matchQuotes,
-  matchReports,
+  matchRecords,
   type NewMatch,
-  oldSiteReportSource,
+  oldSiteRecordSource,
   players,
-  statsApiReportSource,
+  statsApiRecordSource,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { asc, eq } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as PreviewMatch from '#src/beheer/report-preview-match'
+import type * as PreviewMatch from '#src/beheer/record-preview-match'
 
 import { createAccount } from '#src/beheer/accounts'
-import { saveReport } from '#src/beheer/match-reports'
-import { emptyRow, type Row } from '#src/beheer/report-fields'
-import { report as baseReport, goal, squadOf, substitution } from '#src/beheer/report-fixtures'
-import { checkReportForm } from '#src/beheer/report-form'
-import { previewMatchOf } from '#src/beheer/report-preview-match'
+import { saveRecord } from '#src/beheer/match-records'
+import { emptyRow, type Row } from '#src/beheer/record-fields'
+import { record as baseRecord, goal, squadOf, substitution } from '#src/beheer/record-fixtures'
+import { checkRecordForm } from '#src/beheer/record-form'
+import { previewMatchOf } from '#src/beheer/record-preview-match'
 
-import ReportPage, { metadata } from './page'
-import ReportPreviewPage, { metadata as previewMetadata } from './voorbeeld/page'
+import RecordPage, { metadata } from './page'
+import RecordPreviewPage, { metadata as previewMetadata } from './voorbeeld/page'
 
 const { requireRole } = vi.hoisted(() => ({ requireRole: vi.fn() }))
 
 vi.mock('#src/database', () => ({ getDatabase: () => database }))
 vi.mock('#src/beheer/require-role', () => ({ requireRole }))
-vi.mock('#src/beheer/report-preview-match', async (importOriginal) => {
+vi.mock('#src/beheer/record-preview-match', async (importOriginal) => {
   const original = await importOriginal<typeof PreviewMatch>()
 
   return { ...original, previewMatchOf: vi.fn(original.previewMatchOf) }
@@ -111,7 +111,7 @@ beforeEach(async () => {
 
 const page = async (id: number | string, searchParams: Record<string, string> = {}) =>
   renderToStaticMarkup(
-    await ReportPage({ params: Promise.resolve({ id: String(id) }), searchParams: Promise.resolve(searchParams) }),
+    await RecordPage({ params: Promise.resolve({ id: String(id) }), searchParams: Promise.resolve(searchParams) }),
   )
 const headings = (html: string, level: number) =>
   [...html.matchAll(new RegExp(`<h${level}[^>]*>(.*?)</h${level}>`, 'g'))].map(([, text]) => text)
@@ -131,9 +131,9 @@ async function makeCup() {
   await database.db.insert(matchGoals).values({ matchId, minute: 100, ours: false, sourceName: 'Sibbing' })
 }
 
-async function store(overrides: Parameters<typeof baseReport>[1] = {}, status = 'klaar') {
-  const checked = checkReportForm(
-    { ...baseReport(squad, overrides), status },
+async function store(overrides: Parameters<typeof baseRecord>[1] = {}, status = 'klaar') {
+  const checked = checkRecordForm(
+    { ...baseRecord(squad, overrides), status },
     {
       match: {
         afterNinetyAgainst: null,
@@ -152,10 +152,10 @@ async function store(overrides: Parameters<typeof baseReport>[1] = {}, status = 
     },
   )
 
-  await saveReport(database.db, userId, matchId, { ...checked.plan!, status: status === 'klaar' ? 'klaar' : 'bezig' })
+  await saveRecord(database.db, userId, matchId, { ...checked.plan!, status: status === 'klaar' ? 'klaar' : 'bezig' })
 }
 
-describe('the report screen', () => {
+describe('the record screen', () => {
   it('tells search engines to stay away, and is for the editor and not for the author', async () => {
     expect(metadata.robots).toEqual({ follow: false, index: false })
 
@@ -187,7 +187,7 @@ describe('the report screen', () => {
     expect(away).not.toContain('Uitslag 0–3')
   })
 
-  it('has a card with a link to the screen that reads a pasted text, for a new report and for one that is stored', async () => {
+  it('has a card with a link to the screen that reads a pasted text, for a new record and for one that is stored', async () => {
     const card = (html: string) => html.match(/<section[^>]*aria-labelledby="plakken-kop".*?<\/section>/su)?.[0] ?? ''
 
     expect(card(await page(matchId))).toContain(`href="/beheer/wedstrijden/${matchId}/gegevens/plakken"`)
@@ -198,7 +198,7 @@ describe('the report screen', () => {
     expect(card(await page(matchId))).toContain(`href="/beheer/wedstrijden/${matchId}/gegevens/plakken"`)
   })
 
-  it('opens a new report with a title, the data, and for each team the five parts under a heading', async () => {
+  it('opens a new record with a title, the data, and for each team the five parts under a heading', async () => {
     const html = await page(matchId)
 
     expect(headings(html, 1)).toEqual(['Wedstrijdgegevens: sc Heerenveen - N.E.C.'])
@@ -263,7 +263,7 @@ describe('the report screen', () => {
     expect(html).toContain('>14 Speler 14</option>')
   })
 
-  it('opens a report that is klaar and right with its status, the button that takes it away, and no errors', async () => {
+  it('opens a record that is klaar and right with its status, the button that takes it away, and no errors', async () => {
     await store({ wij: { wissel: [substitution({ erin: '12', eruit: '11', minuut: '60' })] } })
 
     const html = await page(matchId)
@@ -274,16 +274,16 @@ describe('the report screen', () => {
     expect(html).not.toContain('Controleer')
   })
 
-  it('says that the order of our starters is an estimate until an editor saves a report of TheStatsAPI', async () => {
+  it('says that the order of our starters is an estimate until an editor saves a record of TheStatsAPI', async () => {
     await store()
     await database.db
-      .update(matchReports)
-      .set({ savedBy: null, source: statsApiReportSource })
-      .where(eq(matchReports.matchId, matchId))
+      .update(matchRecords)
+      .set({ savedBy: null, source: statsApiRecordSource })
+      .where(eq(matchRecords.matchId, matchId))
 
     expect(await page(matchId)).toContain('De volgorde van onze basisspelers is een schatting')
 
-    await database.db.update(matchReports).set({ savedBy: userId }).where(eq(matchReports.matchId, matchId))
+    await database.db.update(matchRecords).set({ savedBy: userId }).where(eq(matchRecords.matchId, matchId))
 
     expect(await page(matchId)).not.toContain('is een schatting')
   })
@@ -291,18 +291,18 @@ describe('the report screen', () => {
   it('says to check the places of a derived formation of the archive until an editor saves (#2201)', async () => {
     await store()
     await database.db
-      .update(matchReports)
-      .set({ formationOurs: '4-3-3', savedBy: null, source: oldSiteReportSource })
-      .where(eq(matchReports.matchId, matchId))
+      .update(matchRecords)
+      .set({ formationOurs: '4-3-3', savedBy: null, source: oldSiteRecordSource })
+      .where(eq(matchRecords.matchId, matchId))
 
     expect(await page(matchId)).toContain('De formatie is afgeleid uit het archief van de Fansite')
 
-    await database.db.update(matchReports).set({ savedBy: userId }).where(eq(matchReports.matchId, matchId))
+    await database.db.update(matchRecords).set({ savedBy: userId }).where(eq(matchRecords.matchId, matchId))
 
     expect(await page(matchId)).not.toContain('Plaatsen nakijken')
   })
 
-  it('says "Controleer" and shows the error when the result changed after the report was klaar', async () => {
+  it('says "Controleer" and shows the error when the result changed after the record was klaar', async () => {
     await store()
     await database.db.update(matches).set({ goalsFor: 3 })
 
@@ -313,8 +313,8 @@ describe('the report screen', () => {
     expect(html).toMatch(/<a href="#doelpunt-wij">De doelpunten geven/u)
   })
 
-  it('shows what is still to do when the report is bezig, and the warnings at their list', async () => {
-    await store({ wij: { speler: baseReport(squad).wij.speler.slice(0, 13) } }, 'bezig')
+  it('shows what is still to do when the record is bezig, and the warnings at their list', async () => {
+    await store({ wij: { speler: baseRecord(squad).wij.speler.slice(0, 13) } }, 'bezig')
 
     const html = await page(matchId)
 
@@ -360,9 +360,9 @@ describe('the report screen', () => {
   })
 })
 
-describe('the preview of the report in a window of its own', () => {
+describe('the preview of the record in a window of its own', () => {
   const window_ = async (id: number | string) =>
-    renderToStaticMarkup(await ReportPreviewPage({ params: Promise.resolve({ id: String(id) }) }))
+    renderToStaticMarkup(await RecordPreviewPage({ params: Promise.resolve({ id: String(id) }) }))
 
   it('has the same login and roles as the form, and tells search engines to stay away', async () => {
     expect(previewMetadata.robots).toEqual({ follow: false, index: false })
@@ -383,7 +383,7 @@ describe('the preview of the report in a window of its own', () => {
     await expect(window_('x')).rejects.toThrow('not found')
   })
 
-  it('shows the saved report under one heading, with a link to the form and no form of its own', async () => {
+  it('shows the saved record under one heading, with a link to the form and no form of its own', async () => {
     await store()
 
     const html = await window_(matchId)
@@ -396,7 +396,7 @@ describe('the preview of the report in a window of its own', () => {
   })
 })
 
-describe('the quotes of forum members in the preview of the report', () => {
+describe('the quotes of forum members in the preview of the record', () => {
   it('gives the preview the quotes of the match when it has some, and none when it has none', async () => {
     await page(matchId)
 
@@ -499,13 +499,13 @@ describe('the choices of the line-up, the bench and the substitutes', () => {
   })
 })
 
-describe('the report screen of a match decided on penalties', () => {
+describe('the record screen of a match decided on penalties', () => {
   const kick = (fields: Row): Row => ({ ...emptyRow('serie'), ...fields })
 
   async function storeSeries() {
     await makeCup()
 
-    const values = baseReport(squad, {
+    const values = baseRecord(squad, {
       wij: {
         serie: [kick({ speler: '9', uitkomst: 'raak' }), kick({ speler: '10', uitkomst: 'raak' })],
       },
@@ -517,10 +517,10 @@ describe('the report screen of a match decided on penalties', () => {
     await database.db.update(matches).set({ penaltiesAgainst: 1, penaltiesFor: 2 }).where(eq(matches.id, matchId))
 
     const [match] = await database.db.select().from(matches).where(eq(matches.id, matchId))
-    const checked = checkReportForm(values, { match: match!, squad })
+    const checked = checkRecordForm(values, { match: match!, squad })
 
     expect(checked.errors).toEqual({})
-    await saveReport(database.db, userId, matchId, checked.plan!)
+    await saveRecord(database.db, userId, matchId, checked.plan!)
   }
 
   it('has a list of kicks for each team under the missed penalties, with the result of the series', async () => {
@@ -566,16 +566,16 @@ describe('the report screen of a match decided on penalties', () => {
   })
 })
 
-describe('the report screen of a match that is being played', () => {
-  /** The match is being played: scheduled, no result, with a report that is bezig. */
-  async function beginMatch(withReport = true) {
+describe('the record screen of a match that is being played', () => {
+  /** The match is being played: scheduled, no result, with a record that is bezig. */
+  async function beginMatch(withRecord = true) {
     await database.db
       .update(matches)
       .set({ goalsAgainst: null, goalsFor: null, status: 'scheduled' })
       .where(eq(matches.id, matchId))
 
-    if (withReport) {
-      await database.db.insert(matchReports).values({ matchId, opponentComplete: false, status: 'bezig' })
+    if (withRecord) {
+      await database.db.insert(matchRecords).values({ matchId, opponentComplete: false, status: 'bezig' })
     }
   }
 
@@ -598,12 +598,12 @@ describe('the report screen of a match that is being played', () => {
     expect(html).not.toContain('>Wedstrijd afgelopen</button>')
   })
 
-  it('has no button before there is a report, and none for a match that was played', async () => {
+  it('has no button before there is a record, and none for a match that was played', async () => {
     await beginMatch(false)
     expect(await page(matchId)).not.toContain('Wedstrijd afgelopen')
 
     await database.db.update(matches).set({ goalsAgainst: 1, goalsFor: 2, status: 'played' })
-    await database.db.insert(matchReports).values({ matchId, opponentComplete: false, status: 'bezig' })
+    await database.db.insert(matchRecords).values({ matchId, opponentComplete: false, status: 'bezig' })
 
     const html = await page(matchId)
 
@@ -632,7 +632,7 @@ describe('the report screen of a match that is being played', () => {
   })
 })
 
-describe('the report screen and the button for the line-up of the previous match', () => {
+describe('the record screen and the button for the line-up of the previous match', () => {
   async function previousWithLineUp() {
     const [values] = await withClubs(database.db, [
       {
@@ -644,8 +644,8 @@ describe('the report screen and the button for the line-up of the previous match
       },
     ])
     const [inserted] = await database.db.insert(matches).values(values!).$returningId()
-    const checked = checkReportForm(
-      { ...baseReport(squad, {}), status: 'bezig' },
+    const checked = checkRecordForm(
+      { ...baseRecord(squad, {}), status: 'bezig' },
       {
         match: {
           afterNinetyAgainst: null,
@@ -664,7 +664,7 @@ describe('the report screen and the button for the line-up of the previous match
       },
     )
 
-    await saveReport(database.db, userId, inserted?.id ?? 0, checked.plan!)
+    await saveRecord(database.db, userId, inserted?.id ?? 0, checked.plan!)
   }
 
   it('has the button with an empty line-up when an earlier match has one, and no button without', async () => {
@@ -679,7 +679,7 @@ describe('the report screen and the button for the line-up of the previous match
     expect(html).toContain('form="gegevens"')
   })
 
-  it('does not have the button once this match has a report of its own with a line-up', async () => {
+  it('does not have the button once this match has a record of its own with a line-up', async () => {
     await previousWithLineUp()
     await store({}, 'bezig')
 
@@ -687,7 +687,7 @@ describe('the report screen and the button for the line-up of the previous match
   })
 })
 
-describe('the card with the opponent’s players on the report (#2392)', () => {
+describe('the card with the opponent’s players on the record (#2392)', () => {
   it('is there for a scorer of the opponent without a line-up of theirs, and not without one', async () => {
     const link = `href="/beheer/wedstrijden/${matchId}/tegenstander"`
 

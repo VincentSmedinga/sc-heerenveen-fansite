@@ -120,8 +120,8 @@ describe('PlayerChartsCards', () => {
           seasonLink={goalsLink}
         />,
       )
-    const gapped = { matches: 36, noLineUp: 8, reported: 28, season: '1993/94', toPlay: 0, value: 3 }
-    const going = { matches: 19, noLineUp: 0, reported: 19, season: '2026/27', toPlay: 18, value: 19 }
+    const gapped = { matches: 36, noLineUp: 8, recorded: 28, season: '1993/94', toPlay: 0, value: 3 }
+    const going = { matches: 19, noLineUp: 0, recorded: 19, season: '2026/27', toPlay: 18, value: 19 }
 
     it('reads the number, the matches and what we miss or what is to come as one sentence', () => {
       const html = card([gapped, going])
@@ -145,7 +145,7 @@ describe('PlayerChartsCards', () => {
     })
 
     it('counts per season under the card what the two parts of the tracks show (#2795)', () => {
-      const early = { matches: 40, noLineUp: 3, reported: 37, season: '1994/95', toPlay: 0, value: 20 }
+      const early = { matches: 40, noLineUp: 3, recorded: 37, season: '1994/95', toPlay: 0, value: 20 }
       const html = card([gapped, early, going])
 
       expect(html).toContain('Geen opstelling: 8 in 1993/94 en 3 in 1994/95. Nog te spelen: 18 in 2026/27.')

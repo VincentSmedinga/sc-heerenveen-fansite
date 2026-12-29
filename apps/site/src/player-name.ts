@@ -45,7 +45,7 @@ const collator = new Intl.Collator('nl')
 /** What puts a name in a list by name: the family name without prefix, and the given name. */
 export type NameOrder = { givenName: string; sortName: string }
 
-/** A player of the opponent in a report: the name as text, and the person if he is linked. */
+/** A player of the opponent in a record: the name as text, and the person if he is linked. */
 export type OpponentPlayer = { name: string; person?: PersonName | undefined }
 
 /** The order of a list by name: family name without prefix, then given name. */

@@ -3,7 +3,7 @@ import type { SearchableMatch } from '@fansite/db/match-search'
 import { describe, expect, it } from 'vitest'
 
 import { matchKey } from './all-time-players'
-import { amsterdamToday, onThisDayOf, questionsOf, withReports } from './match-search-start'
+import { amsterdamToday, onThisDayOf, questionsOf, withRecords } from './match-search-start'
 
 // Every match and club is made up.
 let nextId = 1
@@ -260,7 +260,7 @@ describe('onThisDayOf', () => {
   it('links a match to its page when it has one, and not otherwise', () => {
     const card = onThisDayOf(all, now)!
     const [first] = card.matches
-    const linked = withReports(
+    const linked = withRecords(
       card,
       new Map([[matchKey(first!.season, first!.competition, first!.round), '/wedstrijden/een']]),
     )

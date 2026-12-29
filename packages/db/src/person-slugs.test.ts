@@ -27,9 +27,9 @@ import {
   matches,
   matchGoals,
   matchPlayerRatings,
-  matchReports,
+  matchRecords,
   matchSubstitutions,
-  matchUnreportedCards,
+  matchUnrecordedCards,
   oldSeasonRatings,
   persons,
   personSlugs,
@@ -198,7 +198,7 @@ describe('playerGoalSlugs', () => {
     let appearanceId: number | undefined
 
     if (inLineUpAs !== undefined) {
-      await database.db.insert(matchReports).values({ matchId: match!.id, status: 'klaar' })
+      await database.db.insert(matchRecords).values({ matchId: match!.id, status: 'klaar' })
       const [appearance] = await database.db
         .insert(matchAppearances)
         .values({ matchId: match!.id, ours: true, place: 1, playerId: inLineUpAs, sourceName: 'Vries', starter: true })
@@ -226,7 +226,7 @@ describe('playerGoalSlugs', () => {
     await addGoal(season, { personId: jan })
     await addGoal(season, { playerId: row!.id })
     await addGoal(season, { ownGoal: true, personId: kees })
-    // Only by his appearance in the report.
+    // Only by his appearance in the record.
     await addGoal(season, {}, lineUpRow!.id)
 
     expect(await playerGoalSlugs(database.db)).toEqual(['jan-de-vries', 'klaas-kuipers', 'piet-pietersen'])
@@ -242,7 +242,7 @@ describe('the list pages besides the goals (#2526)', () => {
     }
   })
 
-  /** A played match of 2004/05 with a report, and the appearance of each player in it. */
+  /** A played match of 2004/05 with a record, and the appearance of each player in it. */
   async function addMatch(playerIds: number[], { goalsAgainst = 0, status = 'klaar' as 'bezig' | 'klaar' } = {}) {
     clubNumber += 1
     const [club] = await database.db
@@ -267,7 +267,7 @@ describe('the list pages besides the goals (#2526)', () => {
       .$returningId()
     const matchId = match!.id
 
-    await database.db.insert(matchReports).values({ matchId, status })
+    await database.db.insert(matchRecords).values({ matchId, status })
 
     const appearances = []
 
@@ -291,7 +291,7 @@ describe('the list pages besides the goals (#2526)', () => {
     return { appearances, matchId }
   }
 
-  /** Every made-up report gets its eleven starters, but those of `short`. */
+  /** Every made-up record gets its eleven starters, but those of `short`. */
   const fill = (...short: number[]) => fillLineUps(database.db, short)
 
   async function addPlayer(name: string, line: 'aanvaller' | 'verdediger') {
@@ -304,7 +304,7 @@ describe('the list pages besides the goals (#2526)', () => {
     return row!.id
   }
 
-  it('lists who gave an assist, and who has a card in a report with our eleven, finished or not', async () => {
+  it('lists who gave an assist, and who has a card in a record with our eleven, finished or not', async () => {
     const jan = await addPlayer('Jan de Vries', 'aanvaller')
     const piet = await addPlayer('Piet Pietersen', 'aanvaller')
     const open = await addPlayer('Kees Keizer', 'aanvaller')
@@ -327,28 +327,28 @@ describe('the list pages besides the goals (#2526)', () => {
     expect(await playerAssistSlugs(database.db)).toEqual(['jan-de-vries'])
     expect(await playerCardSlugs(database.db)).toEqual(['piet-pietersen'])
 
-    // The unfinished report counts too once it has our eleven.
+    // The unfinished record counts too once it has our eleven.
     await fill()
     expect(await playerAssistSlugs(database.db)).toEqual(['jan-de-vries', 'kees-keizer'])
     expect(await playerCardSlugs(database.db)).toEqual(['kees-keizer', 'piet-pietersen'])
   })
 
-  it('lists who has a card of a season page in a match without a report that counts (#2729)', async () => {
+  it('lists who has a card of a season page in a match without a record that counts (#2729)', async () => {
     const jan = await addPlayer('Jan de Vries', 'aanvaller')
     const piet = await addPlayer('Piet Pietersen', 'aanvaller')
 
     await updatePlayerAddresses(database.db)
 
     const bare = await addMatch([], { status: 'bezig' })
-    const reported = await addMatch([jan, piet])
+    const recorded = await addMatch([jan, piet])
     const personOf = async (playerId: number) =>
       (await database.db.select().from(players).where(eq(players.id, playerId)))[0]!.personId
     const card = { createdAt: new Date(), kind: 'geel' as const, name: 'Speler', ours: true }
 
-    await database.db.insert(matchUnreportedCards).values([
+    await database.db.insert(matchUnrecordedCards).values([
       { ...card, matchId: bare.matchId, personId: await personOf(jan) },
-      // The match has a report that counts: its cards are the ones of the report.
-      { ...card, matchId: reported.matchId, personId: await personOf(piet) },
+      // The match has a record that counts: its cards are the ones of the record.
+      { ...card, matchId: recorded.matchId, personId: await personOf(piet) },
     ])
     await fill(bare.matchId)
 

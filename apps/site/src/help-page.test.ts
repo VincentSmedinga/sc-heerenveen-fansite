@@ -5,8 +5,8 @@ const {
   getClubPage,
   getMatchSeasons,
   getPreviewMatch,
-  getPublicReport,
-  getUnreportedMatch,
+  getPublicRecord,
+  getUnrecordedMatch,
   loadList,
   loadPlayerPage,
 } = vi.hoisted(() => ({
@@ -14,8 +14,8 @@ const {
   getClubPage: vi.fn(),
   getMatchSeasons: vi.fn(),
   getPreviewMatch: vi.fn(),
-  getPublicReport: vi.fn(),
-  getUnreportedMatch: vi.fn(),
+  getPublicRecord: vi.fn(),
+  getUnrecordedMatch: vi.fn(),
   loadList: vi.fn(),
   loadPlayerPage: vi.fn(),
 }))
@@ -25,7 +25,7 @@ vi.mock('./fans/stories', () => ({ findStoryMatch }))
 vi.mock('./matches', () => ({ getMatchSeasons }))
 vi.mock('./opponents', () => ({ getClubPage, hasClubScorers: (matches: unknown[]) => matches.length > 0 }))
 vi.mock('./player-page', () => ({ loadPlayerPage }))
-vi.mock('./report-data', () => ({ getPreviewMatch, getPublicReport, getUnreportedMatch }))
+vi.mock('./record-data', () => ({ getPreviewMatch, getPublicRecord, getUnrecordedMatch }))
 
 const { findHelpPage } = await import('./help-page')
 
@@ -49,14 +49,14 @@ describe('findHelpPage', () => {
   })
 
   it('names a match with the home club first and the day', async () => {
-    getPublicReport.mockResolvedValue({ match: { home: false, matchDate: '2026-11-01', opponent: 'FC Twente' } })
+    getPublicRecord.mockResolvedValue({ match: { home: false, matchDate: '2026-11-01', opponent: 'FC Twente' } })
 
     await expect(findHelpPage('/wedstrijden/2026-27/2026-11-01-fc-twente')).resolves.toMatchObject({
       name: 'FC Twente – sc Heerenveen, 1 november 2026',
     })
   })
 
-  it('names a match that has no report yet', async () => {
+  it('names a match that has no record yet', async () => {
     getPreviewMatch.mockResolvedValue({ match: { home: true, matchDate: '2026-12-27', opponent: 'AZ' } })
 
     await expect(findHelpPage('/wedstrijden/2026-27/2026-12-27-az')).resolves.toMatchObject({

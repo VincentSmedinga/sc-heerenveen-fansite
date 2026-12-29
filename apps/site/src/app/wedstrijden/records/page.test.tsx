@@ -9,7 +9,7 @@ import Shortcuts from '#src/app/@shortcuts/wedstrijden/records/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
 import { getAllMatches, getEditedMatches, getFinalPlaces, getLeagueTotals, getMatchSeasons } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
-import { getMatchPages } from '#src/report-data'
+import { getMatchPages } from '#src/record-data'
 import { matchData } from '#src/test-matches'
 import { earlierResults } from '#src/test-results'
 import { withoutIcons } from '#src/without-icons'
@@ -26,7 +26,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchSeasons: vi.fn(),
 }))
 vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
-vi.mock('#src/report-data', () => ({ getMatchPages: vi.fn() }))
+vi.mock('#src/record-data', () => ({ getMatchPages: vi.fn() }))
 
 // The three matches of 2025/26, a match of the current season and one of the Eerste divisie
 // from the archive of the old fansite.

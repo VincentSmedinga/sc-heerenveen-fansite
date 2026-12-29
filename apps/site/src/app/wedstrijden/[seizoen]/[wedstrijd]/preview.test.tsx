@@ -15,10 +15,10 @@ import {
   getStadiumPlace,
   getStandingsPlaces,
 } from '#src/opponents'
-import { getPreviewMatch, getPublicReport } from '#src/report-data'
+import { getPreviewMatch, getPublicRecord } from '#src/record-data'
 import { legendsOf } from '#src/test-legend'
 import { matchData } from '#src/test-matches'
-import { reportedMatch } from '#src/test-reports'
+import { recordedMatch } from '#src/test-records'
 import { withoutIcons } from '#src/without-icons'
 
 import MatchPage, { generateMetadata } from './page'
@@ -64,11 +64,11 @@ vi.mock('#src/opponents', async (importOriginal) => ({
   getStadiumPlace: vi.fn(),
   getStandingsPlaces: vi.fn(),
 }))
-vi.mock('#src/report-data', async (importOriginal) => ({
+vi.mock('#src/record-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPreviewMatch: vi.fn(),
-  getPublicReport: vi.fn(),
-  getUnreportedMatch: vi.fn(() => Promise.resolve(undefined)),
+  getPublicRecord: vi.fn(),
+  getUnrecordedMatch: vi.fn(() => Promise.resolve(undefined)),
 }))
 
 // The afternoon of Friday 20 November 2026 in the Netherlands.
@@ -85,11 +85,11 @@ const plain = (html: string) =>
     .replaceAll(/\s+/g, ' ')
     .trim()
 
-/** An away match of the next day at 20:00 Dutch time, without a report. */
-const scheduled = (values: Partial<ReturnType<typeof reportedMatch>['match']> = {}) => ({
+/** An away match of the next day at 20:00 Dutch time, without a record. */
+const scheduled = (values: Partial<ReturnType<typeof recordedMatch>['match']> = {}) => ({
   clubSlug: 'testdorp-fc',
   match: {
-    ...reportedMatch().match,
+    ...recordedMatch().match,
     attendance: null,
     goalsAgainst: null,
     goalsFor: null,
@@ -123,7 +123,7 @@ const playedAway = (
   goals: unknown[] = [],
   more: Record<string, unknown> = {},
 ) => ({
-  ...reportedMatch().match,
+  ...recordedMatch().match,
   afterNinetyAgainst: null,
   afterNinetyFor: null,
   competition: 'Eredivisie',
@@ -159,8 +159,8 @@ beforeEach(() => {
     { ...leagueResult, awayClub: 'Testdorp FC', awayGoals: 0, homeClub: 'Voorbeeld United', homeGoals: 2 },
     { ...leagueResult, awayClub: 'Voorbeeld United', awayGoals: 1, homeClub: 'Testdorp FC', homeGoals: 1, round: 2 },
   ])
-  vi.mocked(getPublicReport).mockReset()
-  vi.mocked(getPublicReport).mockResolvedValue(undefined)
+  vi.mocked(getPublicRecord).mockReset()
+  vi.mocked(getPublicRecord).mockResolvedValue(undefined)
   vi.mocked(getPreviewMatch).mockReset()
   vi.mocked(getPreviewMatch).mockImplementation((season, slug) =>
     Promise.resolve(season === '2026/27' && slug === '2026-11-21-testdorp-fc' ? scheduled() : undefined),
@@ -195,7 +195,7 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
 
     expect(html.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)?.map((heading) => plain(heading))).toEqual([
       'Testdorp FC – sc Heerenveen',
-      'Gegevens',
+      'Details',
       'Onderling',
       'Stand',
       'Vorm',
@@ -314,7 +314,7 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(plain(await render())).not.toContain('Na speelronde')
   })
 
-  it('shows the card Onderling with every meeting, after Gegevens and before Stand', async () => {
+  it('shows the card Onderling with every meeting, after Details and before Stand', async () => {
     vi.mocked(getClubPage).mockResolvedValue(
       clubPage([
         playedAway(2, 1, '2026-02-01'),
@@ -330,7 +330,7 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(card).toContain('Tot nu toe 1 zege op Testdorp FC in 3 duels.')
     expect(card).toContain('Alle wedstrijden sinds 1990/91. Uit: 1 zege in 2 duels.')
     expect(card).toContain('Alles over Testdorp FC')
-    expect(html.indexOf('id="gegevens"')).toBeLessThan(html.indexOf('id="onderling"'))
+    expect(html.indexOf('id="details"')).toBeLessThan(html.indexOf('id="onderling"'))
     expect(html.indexOf('id="onderling"')).toBeLessThan(html.indexOf('id="stand"'))
     expect(html).toContain('href="/tegenstanders/testdorp-fc"')
     expect(html).not.toContain('/wedstrijden/zoeken')
@@ -483,8 +483,8 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(await generateMetadata({ params: params('2026-27', '2026-11-22-testdorp-fc') })).toEqual({})
   })
 
-  it('goes to the report when the match has one, whatever its phase', async () => {
-    vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
+  it('goes to the record when the match has one, whatever its phase', async () => {
+    vi.mocked(getPublicRecord).mockResolvedValue(recordedMatch())
     vi.mocked(getMatchNeighbours).mockResolvedValue({ next: undefined, previous: undefined })
 
     expect(plain(await render())).toContain('Eindstand')
@@ -510,7 +510,7 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
 
 describe('the bar "Op deze pagina:"', () => {
   it('is not there with four cards', async () => {
-    // Without the card Onderling: Gegevens, Stand, Vorm and In het nieuws.
+    // Without the card Onderling: Details, Stand, Vorm and In het nieuws.
     vi.spyOn(console, 'error').mockImplementation(() => {})
     vi.mocked(getStandingsPlaces).mockRejectedValue(new Error('boem'))
 
@@ -560,7 +560,7 @@ describe('the card Oude bekenden (#2586)', () => {
   it('has its link in the bar Op deze pagina', async () => {
     vi.mocked(getOldAcquaintances).mockResolvedValue(card)
 
-    // Gegevens, Onderling, Stand, Vorm, Oude bekenden and In het nieuws: the bar links to each.
+    // Details, Onderling, Stand, Vorm, Oude bekenden and In het nieuws: the bar links to each.
     expect(expectShortcuts(await Shortcuts({ params: params() }), await render())).toBe(6)
   })
 })

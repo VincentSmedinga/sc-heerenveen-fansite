@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { partLabels } from '@fansite/db/match-conflicts'
 import { describeContents, needsConfirmation } from '@fansite/db/match-contents'
 import { describeEntryGoals, describeEntryKickoff, markedParts } from '@fansite/db/match-edits'
-import { mayHaveReport } from '@fansite/db/match-reports'
+import { mayHaveRecord } from '@fansite/db/match-records'
 import { readOpponentNames } from '@fansite/db/opponent-names'
 import { programmeResultsSeasons } from '@fansite/db/schema'
 import { Card, Filter, Heading, Link, List, Notice, Page, Strong, Tag, Text } from '@fansite/design-system'
@@ -40,7 +40,7 @@ import {
   matchPath,
   quotesPath,
   recapNoticeAnchor,
-  reportPath,
+  recordPath,
 } from '#src/app/beheer/wedstrijden/paths'
 import { RecapCard } from '#src/app/beheer/wedstrijden/RecapCard'
 import { RemoveEntryForm } from '#src/app/beheer/wedstrijden/RemoveEntryForm'
@@ -198,7 +198,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
     notFound()
   }
 
-  const { contents, differences, edit, goals, hasReport, held, match, pages, referees, squad } = found
+  const { contents, differences, edit, goals, hasRecord, held, match, pages, referees, squad } = found
   const { stadiumBesideText, stadiums } = found
   // The import never takes such a match away by itself (#2431).
   const kept = contents !== undefined && needsConfirmation(contents) ? describeContents(contents) : undefined
@@ -253,7 +253,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
       href: matchPartPath(match.id, shown, { back }),
       label: pageLabels[shown],
     })),
-    ...(mayHaveReport(match, now) ? [{ href: reportPath(match.id), label: 'Wedstrijdgegevens' }] : []),
+    ...(mayHaveRecord(match, now) ? [{ href: recordPath(match.id), label: 'Wedstrijdgegevens' }] : []),
     { href: quotesPath(match.id), label: 'Citaten van het forum' },
     ...(waiting
       ? [
@@ -284,13 +284,13 @@ export default async function MatchPage({ params, searchParams }: Props) {
         knockout: isKnockout(match.competition),
         opponent: match.opponent,
         opponentNames: await readOpponentNames(getDatabase().db, match.clubId),
-        referees,
-        report: hasReport
+        record: hasRecord
           ? {
               goals: goals.map((goal) => describeEntryGoals([{ ...goal, player: goal.name }])),
-              href: reportPath(match.id),
+              href: recordPath(match.id),
             }
           : undefined,
+        referees,
         showDelay,
         squad,
         stadiums,
@@ -298,7 +298,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
         timeOptional: match.dataSource === 'oude-fansite',
       }}
       initial={
-        hasReport
+        hasRecord
           ? { ...valuesOf(match, [], stadiumBesideText), doelpunten: [] }
           : valuesOf(match, goals, stadiumBesideText)
       }
@@ -360,7 +360,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
           {!shows('wijzigingen')
             ? null
             : differences.map((difference) => {
-                const words = differenceWords(difference, match, now, hasReport)
+                const words = differenceWords(difference, match, now, hasRecord)
                 const copy = copyForWikipedia(difference, match, goals)
                 const page = pages.find((candidate) => candidate.kind === pageKindOf(match))
 

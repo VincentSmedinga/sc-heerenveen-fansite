@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { matchPageKey } from '#src/match-pages'
 import { getMatchSeasons } from '#src/matches'
 import { type ClubPage, getClubNews, getClubPage, getClubPlaces, getSourcePages } from '#src/opponents'
-import { getMatchPages } from '#src/report-data'
+import { getMatchPages } from '#src/record-data'
 import { legendsOf } from '#src/test-legend'
 import { beker, komend, matchSeasons, promovendus, sourcePages, testclub } from '#src/test-opponents'
 import { readSearchableMatches } from '#src/theme-data'
@@ -25,7 +25,7 @@ vi.mock('#src/opponents', async (importOriginal) => ({
   getSourcePages: vi.fn(),
 }))
 
-vi.mock('#src/report-data', () => ({ getMatchPages: vi.fn() }))
+vi.mock('#src/record-data', () => ({ getMatchPages: vi.fn() }))
 vi.mock('#src/theme-data', () => ({ readSearchableMatches: vi.fn() }))
 
 // The afternoon of Friday 30 October 2026 in the Netherlands.

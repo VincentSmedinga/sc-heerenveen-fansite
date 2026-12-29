@@ -31,7 +31,7 @@ import {
   waitingText,
 } from '#src/fans/rating'
 import { gradeText, RatingsTable, supportersText } from '#src/MatchRatingsCard'
-import { nameOfPlayer } from '#src/report-view'
+import { nameOfPlayer } from '#src/record-view'
 
 // The cards of the page of the game Uitblinker (issue 1470). Each one is a server component
 // that gets what it shows; the form is a client component of its own (RatingForm).
@@ -231,7 +231,7 @@ export function SavedView({
   )
 }
 
-/** The card of a match whose report is not finished: no form yet, and what to wait for. */
+/** The card of a match whose record is not finished: no form yet, and what to wait for. */
 export function WaitingCard({ match, now }: { match: RatingMatch; now: Date }) {
   return (
     <Card aria-labelledby="geef-je-cijfers" game="uitblinker">

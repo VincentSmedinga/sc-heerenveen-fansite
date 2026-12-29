@@ -31,7 +31,7 @@ export function listPath(season?: string, { todo = false }: { todo?: boolean } =
   return todo ? `${path}#${todoAnchor}` : path
 }
 
-/** The address of the quick screen that keeps a report up to date during the match. */
+/** The address of the quick screen that keeps a record up to date during the match. */
 export function livePath(id: number) {
   return `${matchesPath}/${id}/gegevens/live`
 }
@@ -109,7 +109,7 @@ export function opponentsPath(
   return query.size === 0 ? path : `${path}?${query}${done === undefined ? '' : '#resultaat'}`
 }
 
-/** The address of the screen that reads a pasted text into the report of a match. */
+/** The address of the screen that reads a pasted text into the record of a match. */
 export function pastePath(id: number) {
   return `${matchesPath}/${id}/gegevens/plakken`
 }
@@ -134,12 +134,12 @@ export function recapPath(id: number, done: string) {
   return `${matchPath(id, done)}#${recapNoticeAnchor}`
 }
 
-/** The address of the report screen of a match, with what the last action left to say. */
-export function reportPath(id: number, done?: string) {
+/** The address of the record screen of a match, with what the last action left to say. */
+export function recordPath(id: number, done?: string) {
   return done === undefined ? `${matchesPath}/${id}/gegevens` : `${matchesPath}/${id}/gegevens?gedaan=${done}`
 }
 
-/** The address of the preview of the report of a match in a window of its own. */
-export function reportPreviewPath(id: number) {
+/** The address of the preview of the record of a match in a window of its own. */
+export function recordPreviewPath(id: number) {
   return `${matchesPath}/${id}/gegevens/voorbeeld`
 }

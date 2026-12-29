@@ -7,8 +7,8 @@ import {
   matches,
   matchGoals,
   matchPlayerRatings,
-  matchReportedAssists,
-  matchReports,
+  matchRecords,
+  matchSourceAssists,
   matchSubstitutions,
   persons,
   personSlugs,
@@ -67,8 +67,8 @@ export async function addPersons() {
     try {
       const names = people.map(({ name }) => name)
 
-      // The reports of his line-ups take their appearances, substitutions and cards with them.
-      await db.delete(matchReports).where(eq(matchReports.source, lineupReportSource))
+      // The records of his line-ups take their appearances, substitutions and cards with them.
+      await db.delete(matchRecords).where(eq(matchRecords.source, lineupRecordSource))
       await db.delete(matchGoals).where(eq(matchGoals.sourceName, forwardGoalName))
       await db.delete(matchAppearances).where(eq(matchAppearances.sourceName, forwardOpponentName))
       await db.delete(players).where(inArray(players.sourceName, names))
@@ -164,7 +164,7 @@ export async function spellingPerson() {
 /**
  * The table of Wikipedia for 2002/03 for the goalkeeper and the forward, so their pages have a
  * table Per seizoen with figures (#1082). It adds no match, and so no season to the pickers of
- * the site; 2001/02 has nothing, so it is a row of dashes. The lines of the match reports are
+ * the site; 2001/02 has nothing, so it is a row of dashes. The lines of the match records are
  * tested with a database in `player-seasons-database.test.ts`.
  */
 async function addFigures(db: ReturnType<typeof connect>['db']) {
@@ -193,7 +193,7 @@ async function addFigures(db: ReturnType<typeof connect>['db']) {
 const forwardGoalName = 'Verzonnen Aanvaller (doelpunt)'
 
 /**
- * A report of one played match of last season without a goal against, with the defender from
+ * A record of one played match of last season without a goal against, with the defender from
  * start to end, so he has the page of clean sheets (#2526). Nothing is added when no such match
  * is free, as in a development database without the made-up season.
  */
@@ -205,13 +205,13 @@ async function addCleanSheet(db: ReturnType<typeof connect>['db']) {
   const [match] = await db
     .select({ id: matches.id })
     .from(matches)
-    .leftJoin(matchReports, eq(matchReports.matchId, matches.id))
+    .leftJoin(matchRecords, eq(matchRecords.matchId, matches.id))
     .where(
       and(
         eq(matches.season, season),
         eq(matches.status, 'played'),
         eq(matches.goalsAgainst, 0),
-        isNull(matchReports.matchId),
+        isNull(matchRecords.matchId),
       ),
     )
     .orderBy(asc(matches.id))
@@ -226,7 +226,7 @@ async function addCleanSheet(db: ReturnType<typeof connect>['db']) {
     .values({ personId: person.id, searchTerm: 'verdediger', season, sourceName: 'Verzonnen Verdediger' })
     .$returningId()
 
-  await db.insert(matchReports).values({ matchId: match.id, source: lineupReportSource, status: 'klaar' })
+  await db.insert(matchRecords).values({ matchId: match.id, source: lineupRecordSource, status: 'klaar' })
   await db.insert(matchAppearances).values({
     matchId: match.id,
     ours: true,
@@ -303,26 +303,26 @@ const forwardOpponentName = 'Verzonnen Aanvaller (tegenstander)'
 
 /**
  * A row of the opponent with the person of the forward in up to six matches of this season that
- * have a finished report, so his page has the card Tegen ons (#1545) to check, with its list of
+ * have a finished record, so his page has the card Tegen ons (#1545) to check, with its list of
  * matches. Nothing is added when no such match exists, as in a development database without
- * made-up reports.
+ * made-up records.
  */
 async function addAgainst(db: ReturnType<typeof connect>['db']) {
-  const reports = await db
+  const records = await db
     .select({ matchId: matches.id })
     .from(matches)
-    .innerJoin(matchReports, eq(matchReports.matchId, matches.id))
-    .where(and(eq(matches.season, seasonOf(new Date())), eq(matchReports.status, 'klaar')))
+    .innerJoin(matchRecords, eq(matchRecords.matchId, matches.id))
+    .where(and(eq(matches.season, seasonOf(new Date())), eq(matchRecords.status, 'klaar')))
     .orderBy(asc(matches.id))
     .limit(6)
   const [person] = await db.select({ id: persons.id }).from(persons).where(eq(persons.name, 'Verzonnen Aanvaller'))
 
-  if (reports.length === 0 || person === undefined) {
+  if (records.length === 0 || person === undefined) {
     return
   }
 
   await db.insert(matchAppearances).values(
-    reports.map(({ matchId }) => ({
+    records.map(({ matchId }) => ({
       matchId,
       ours: false,
       personId: person.id,
@@ -371,16 +371,16 @@ async function addRatings(db: ReturnType<typeof connect>['db']) {
   )
 }
 
-/** The source of the made-up reports with the forward in our line-up, to remove them. */
-const lineupReportSource = 'Verzonnen opstellingen van de aanvaller'
+/** The source of the made-up records with the forward in our line-up, to remove them. */
+const lineupRecordSource = 'Verzonnen opstellingen van de aanvaller'
 
 /**
- * Reports with the forward in our line-up, in five played matches of the season before the
- * current one that have no report, so his page has the card Basis of bank
+ * Records with the forward in our line-up, in five played matches of the season before the
+ * current one that have no record, so his page has the card Basis of bank
  * (#1880) with every part: two whole matches, one substituted, one came on and one sent off.
- * The last played match of that season stays without a report: the checks of the match report
+ * The last played match of that season stays without a record: the checks of the match record
  * fill it in (`playedMatchId` in matches.ts).
- * A report holds only him and the player he changed places with, which is not a line-up of
+ * A record holds only him and the player he changed places with, which is not a line-up of
  * eleven, so the pages of those matches show no pitch. Nothing is added when there are fewer
  * than five such matches, as in a development database without the made-up season.
  */
@@ -410,12 +410,12 @@ async function addLineups(db: ReturnType<typeof connect>['db']) {
   const free = await db
     .select({ id: matches.id })
     .from(matches)
-    .leftJoin(matchReports, eq(matchReports.matchId, matches.id))
+    .leftJoin(matchRecords, eq(matchRecords.matchId, matches.id))
     .where(
       and(
         eq(matches.season, season),
         eq(matches.status, 'played'),
-        isNull(matchReports.matchId),
+        isNull(matchRecords.matchId),
         notInArray(matches.id, against),
         notInArray(matches.id, [last?.id ?? 0]),
       ),
@@ -432,7 +432,7 @@ async function addLineups(db: ReturnType<typeof connect>['db']) {
   for (const [index, { id: matchId }] of free.entries()) {
     const way = ways[index]
 
-    await db.insert(matchReports).values({ matchId, source: lineupReportSource, status: 'klaar' })
+    await db.insert(matchRecords).values({ matchId, source: lineupRecordSource, status: 'klaar' })
 
     const [forward] = await db
       .insert(matchAppearances)
@@ -461,7 +461,7 @@ async function addLineups(db: ReturnType<typeof connect>['db']) {
     // An assist of which we don't know the goal (#2840): a line without a minute in his list.
     if (index === 1) {
       await db.insert(matchGoals).values({ matchId, minute: 40, ours: true, sourceName: 'Verzonnen Wissel' })
-      await db.insert(matchReportedAssists).values({ assists: 1, matchId, playerId: player.id })
+      await db.insert(matchSourceAssists).values({ assists: 1, matchId, playerId: player.id })
     }
     if (way === 'sent-off') {
       await db.insert(matchCards).values({ appearanceId: forward.id, kind: 'rood', matchId, minute: 70, ours: true })

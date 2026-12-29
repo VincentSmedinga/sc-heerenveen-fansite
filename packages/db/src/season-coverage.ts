@@ -3,7 +3,7 @@ import { and, count, eq, gt, isNull, sql } from 'drizzle-orm'
 import type { Database } from './client.ts'
 import type { MatchDataSource, PlayerSource, SquadCompletenessLevel } from './schema.ts'
 
-import { matchDataSources, matches, matchGoals, matchReports, players, squadCompleteness, standings } from './schema.ts'
+import { matchDataSources, matches, matchGoals, matchRecords, players, squadCompleteness, standings } from './schema.ts'
 import { seasonOf } from './season.ts'
 
 /** The first season the old fansite and the site have data for. */
@@ -25,9 +25,9 @@ export type SeasonCoverage = {
   playedWithoutGoalList: number
   /** The players of the season, and what `squad_completeness` says of the squad, if it does. */
   playerCount: number
-  /** Match reports, and how many of them are finished (`klaar`). */
-  reports: number
-  reportsDone: number
+  /** Match records, and how many of them are finished (`klaar`). */
+  records: number
+  recordsDone: number
   season: string
   squad: null | { bestSource: PlayerSource; level: SquadCompletenessLevel }
   /** Matches with an attendance and with a referee. */
@@ -66,8 +66,8 @@ export async function readSeasonCoverage(db: Database, now: Date = new Date()): 
         played: 0,
         playedWithoutGoalList: 0,
         playerCount: 0,
-        reports: 0,
-        reportsDone: 0,
+        records: 0,
+        recordsDone: 0,
         season,
         squad: null,
         withAttendance: 0,
@@ -111,14 +111,14 @@ export async function readSeasonCoverage(db: Database, now: Date = new Date()): 
       ),
     )
     .groupBy(matches.season)
-  const reportRows = await db
+  const recordRows = await db
     .select({
-      done: sql<number>`sum(${matchReports.status} = 'klaar')`.mapWith(Number),
+      done: sql<number>`sum(${matchRecords.status} = 'klaar')`.mapWith(Number),
       season: matches.season,
       total: count(),
     })
-    .from(matchReports)
-    .innerJoin(matches, eq(matches.id, matchReports.matchId))
+    .from(matchRecords)
+    .innerJoin(matches, eq(matches.id, matchRecords.matchId))
     .groupBy(matches.season)
   const playerRows = await db.select({ season: players.season, total: count() }).from(players).groupBy(players.season)
   const squadRows = await db.select().from(squadCompleteness)
@@ -138,12 +138,12 @@ export async function readSeasonCoverage(db: Database, now: Date = new Date()): 
       coverage.playedWithoutGoalList = row.total
     }
   }
-  for (const row of reportRows) {
+  for (const row of recordRows) {
     const coverage = bySeason.get(row.season)
 
     if (coverage !== undefined) {
-      coverage.reports = row.total
-      coverage.reportsDone = row.done
+      coverage.records = row.total
+      coverage.recordsDone = row.done
     }
   }
   for (const row of playerRows) {
@@ -209,9 +209,9 @@ export const seasonCoverageColumns: SeasonCoverageColumn[] = [
   counted('nolist', 'matches played with goals, without a goal list', (row) => row.playedWithoutGoalList),
   {
     align: 'right',
-    cell: (row) => `${row.reportsDone}/${row.reports}`,
-    header: 'reports',
-    meaning: 'match reports: done / all',
+    cell: (row) => `${row.recordsDone}/${row.records}`,
+    header: 'records',
+    meaning: 'match records: done / all',
   },
   counted('att', 'matches with an attendance', (row) => row.withAttendance),
   counted('ref', 'matches with a referee', (row) => row.withReferee),

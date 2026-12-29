@@ -1,5 +1,5 @@
 // The step `selecties` of the import of the old site (#935): stores the completeness of the
-// squad of every season that has players from our match reports (the source `verslag`). The
+// squad of every season that has players from our match records (the source `verslag`). The
 // step `spelers` makes those rows, but nobody else works out the completeness for a season
 // without a better source, so the card Selectie on the site would stay empty. The calculation
 // is the one of every other import (`storeCompleteness`): the site reads the row and never

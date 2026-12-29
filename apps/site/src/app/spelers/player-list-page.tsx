@@ -41,7 +41,7 @@ import { loadPlayerSeasonFacts, type PlayerSeasonFacts, playerSeasonsOf } from '
 import { PlayerEventLine, PlayerGoalLine } from '#src/PlayerGoalLine'
 import { PlayerMatchSeasons, seasonArea } from '#src/PlayerMatchSeasons'
 import { playerSeasonsCardId } from '#src/PlayerSeasonsCard'
-import { unknownCardsNote } from '#src/report-figures'
+import { unknownCardsNote } from '#src/record-figures'
 import { playerGoalsPath, playerPlayingTimePath, playersPath, type SearchParams } from '#src/season-page'
 import { subjectSeasonHref } from '#src/season-subject'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
@@ -232,7 +232,7 @@ export async function PlayerListPageView({
   const shown = new Set(seasons.filter(({ matches }) => matches.length > 0).map(({ season }) => season))
   const cardArticles =
     kind === 'cards'
-      ? [...new Set((facts.unreportedCards ?? []).map(({ match }) => match.season))]
+      ? [...new Set((facts.unrecordedCards ?? []).map(({ match }) => match.season))]
           .filter((season) => shown.has(season))
           .sort()
           .flatMap((season) => {
@@ -256,7 +256,7 @@ export async function PlayerListPageView({
   const competitions = [
     ...facts.goals.map(({ competition }) => competition),
     ...facts.appearances.map(({ match }) => match.competition),
-    ...(facts.unreportedCards ?? []).map(({ match }) => match.competition),
+    ...(facts.unrecordedCards ?? []).map(({ match }) => match.competition),
   ]
 
   return (

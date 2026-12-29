@@ -76,7 +76,7 @@ export function nameKey(name: string): string {
 export const sourceCeilings: Record<PlayerSource, number> = {
   doelpunten: 30,
   engels: 70,
-  // A player the editors added says as little about the whole squad as one from a report.
+  // A player the editors added says as little about the whole squad as one from a record.
   redactie: 30,
   selectie: 95,
   statistieken: 60,

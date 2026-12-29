@@ -1,16 +1,16 @@
-// Stores the cards of our players in the matches without a report (#2729, #2731), from the
+// Stores the cards of our players in the matches without a record (#2729, #2731), from the
 // pages of the seasons 2008/09 to 2013/14 in `match_unreported_cards`: the Dutch Wikipedia,
-// and the English one for 2009/10 (`cardPageOfSeason`). A match whose report counts for our
+// and the English one for 2009/10 (`cardPageOfSeason`). A match whose record counts for our
 // players has its cards in `match_cards`, and keeps none here. The rows of a match are what its
 // page says now: a second run changes nothing, and a card that Wikipedia takes away or changes
 // follows. A match that the page does not name this run, or whose cell cannot be read, keeps
 // its rows.
 import type { Database } from '@fansite/db/client'
-import type { MatchUnreportedCard, NewMatchUnreportedCard } from '@fansite/db/schema'
+import type { MatchUnrecordedCard, NewMatchUnrecordedCard } from '@fansite/db/schema'
 
-import { countsForPlayers } from '@fansite/db/counted-reports'
+import { countsForPlayers } from '@fansite/db/counted-records'
 import { readSpelledPersons } from '@fansite/db/person-spellings'
-import { matches, matchUnreportedCards, players } from '@fansite/db/schema'
+import { matches, matchUnrecordedCards, players } from '@fansite/db/schema'
 import { cardPageOfSeason } from '@fansite/db/season'
 import { readNamedPlayers } from '@fansite/db/shown-name'
 import { and, asc, eq, inArray } from 'drizzle-orm'
@@ -38,9 +38,9 @@ const isRepeated = (season: string, row: CardRow) =>
       one.season === season && one.competition === row.competition && one.day === row.day && one.month === row.month,
   )
 
-type NewRow = Omit<NewMatchUnreportedCard, 'createdAt' | 'matchId'>
+type NewRow = Omit<NewMatchUnrecordedCard, 'createdAt' | 'matchId'>
 
-const sameRow = (stored: MatchUnreportedCard, read: NewRow) =>
+const sameRow = (stored: MatchUnrecordedCard, read: NewRow) =>
   stored.ours === read.ours &&
   stored.name === read.name &&
   stored.personId === read.personId &&
@@ -100,10 +100,10 @@ export async function importSeasonCards(
       ? []
       : await db
           .select()
-          .from(matchUnreportedCards)
-          .where(inArray(matchUnreportedCards.matchId, ids))
-          .orderBy(asc(matchUnreportedCards.id))
-  const reported = new Set(
+          .from(matchUnrecordedCards)
+          .where(inArray(matchUnrecordedCards.matchId, ids))
+          .orderBy(asc(matchUnrecordedCards.id))
+  const recorded = new Set(
     (
       await db
         .select({ id: matches.id })
@@ -123,12 +123,12 @@ export async function importSeasonCards(
   const unmatched: string[] = []
   let written = 0
 
-  const gone = stored.filter((row) => reported.has(row.matchId))
+  const gone = stored.filter((row) => recorded.has(row.matchId))
 
   if (gone.length > 0) {
-    await db.delete(matchUnreportedCards).where(
+    await db.delete(matchUnrecordedCards).where(
       inArray(
-        matchUnreportedCards.id,
+        matchUnrecordedCards.id,
         gone.map((row) => row.id),
       ),
     )
@@ -152,7 +152,7 @@ export async function importSeasonCards(
       }
       continue
     }
-    if (reported.has(match.id)) {
+    if (recorded.has(match.id)) {
       continue
     }
     if (row.problem !== null) {
@@ -192,10 +192,10 @@ export async function importSeasonCards(
 
     // In one transaction, so a match never stands without its cards when storing them fails.
     await db.transaction(async (tx) => {
-      await tx.delete(matchUnreportedCards).where(eq(matchUnreportedCards.matchId, match.id))
+      await tx.delete(matchUnrecordedCards).where(eq(matchUnrecordedCards.matchId, match.id))
 
       if (rows.length > 0) {
-        await tx.insert(matchUnreportedCards).values(rows.map((one) => ({ ...one, createdAt: now, matchId: match.id })))
+        await tx.insert(matchUnrecordedCards).values(rows.map((one) => ({ ...one, createdAt: now, matchId: match.id })))
       }
     })
 
@@ -208,7 +208,7 @@ export async function importSeasonCards(
     )
   }
   if (written > 0 || gone.length > 0) {
-    lines.unshift(`Cards ${season}: ${written} stored, ${gone.length} removed for a report.`)
+    lines.unshift(`Cards ${season}: ${written} stored, ${gone.length} removed for a record.`)
   }
 
   return lines

@@ -25,7 +25,7 @@ import {
   refreshSnapshot,
   removeEntry,
 } from '@fansite/db/match-edits'
-import { mayHaveReport, phaseOf, type ReportGoal, selectReportGoals } from '@fansite/db/match-reports'
+import { mayHaveRecord, phaseOf, type RecordGoal, selectRecordGoals } from '@fansite/db/match-records'
 import { applyOpponentChoices } from '@fansite/db/opponent-choices'
 import { listWikipediaPages } from '@fansite/db/queries'
 import { linkMatchToReferee } from '@fansite/db/referees'
@@ -35,7 +35,7 @@ import {
   matchEdits,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   players,
   stadiumNames,
 } from '@fansite/db/schema'
@@ -52,7 +52,7 @@ import { lacksResult } from '../matches'
 import { accountName } from './account-name'
 import { recordAction } from './audit-log'
 import { lacksOf } from './match-lacks'
-import { listReportsToCheck } from './match-reports'
+import { listRecordsToCheck } from './match-records'
 import { listAdminReferees } from './referees'
 import { stadiumChoices } from './stadiums'
 
@@ -200,7 +200,7 @@ export async function findMatch(db: Pick<Database, 'select'>, id: number) {
     return undefined
   }
 
-  const goals = await selectReportGoals(db).where(eq(matchGoals.matchId, id)).orderBy(asc(matchGoals.id))
+  const goals = await selectRecordGoals(db).where(eq(matchGoals.matchId, id)).orderBy(asc(matchGoals.id))
   const [edit] = await db
     .select({ editedByName: accountName(adminUsers), row: matchEdits })
     .from(matchEdits)
@@ -218,18 +218,18 @@ export async function findMatch(db: Pick<Database, 'select'>, id: number) {
     .where(eq(players.season, match.season))
     .orderBy(asc(shownPlayerName()))
 
-  const [report] = await db
-    .select({ status: matchReports.status })
-    .from(matchReports)
-    .where(eq(matchReports.matchId, id))
+  const [record] = await db
+    .select({ status: matchRecords.status })
+    .from(matchRecords)
+    .where(eq(matchRecords.matchId, id))
 
   return {
     contents: (await readMatchContents(db, [id])).get(id),
     differences: await waitingDifferences(db, id),
     edit: edit === undefined ? undefined : { ...edit.row, editedByName: edit.editedByName },
     goals,
-    // A match with a report has its goals in the report: the form of the match shows them only.
-    hasReport: report !== undefined,
+    // A match with a record has its goals in the record: the form of the match shows them only.
+    hasRecord: record !== undefined,
     held: await waitingHeldChanges(db, id),
     match,
     pages: await listWikipediaPages(db, match.season),
@@ -250,9 +250,9 @@ const isFromFansite = (reason: string) => reason === oldSiteGoalsReason || secon
  * `edited` says which parts the editors hold. Of the differences that wait for a decision,
  * `differs` counts those where Wikipedia says something else and `differsElsewhere` those from
  * the archive of the Fansite of 1997 to 2006 (issue 2856). `held` says how many changes
- * of Wikipedia the importer holds back for the match. `reportStatus` is the status of its
- * match report (none for a match without one), `reportable` that the match can have a report,
- * `live` that the match is being played, and `reportToCheck` that a report
+ * of Wikipedia the importer holds back for the match. `recordStatus` is the status of its
+ * match record (none for a match without one), `recordable` that the match can have a record,
+ * `live` that the match is being played, and `recordToCheck` that a record
  * that is `klaar` is not right any more.
  */
 export async function listAdminMatches(db: Database, season: string, now: Date) {
@@ -275,12 +275,12 @@ export async function listAdminMatches(db: Database, season: string, now: Date) 
       opponent: matches.opponent,
       penaltiesAgainst: matches.penaltiesAgainst,
       penaltiesFor: matches.penaltiesFor,
-      reportStatus: matchReports.status,
+      recordStatus: matchRecords.status,
       round: matches.round,
       status: matches.status,
     })
     .from(matches)
-    .leftJoin(matchReports, eq(matchReports.matchId, matches.id))
+    .leftJoin(matchRecords, eq(matchRecords.matchId, matches.id))
     .where(eq(matches.season, season))
     .orderBy(asc(matches.matchDate), asc(matches.kickoffAt), asc(matches.id))
   const edits = new Map((await db.select().from(matchEdits)).map((edit) => [edit.matchId, edit]))
@@ -292,7 +292,7 @@ export async function listAdminMatches(db: Database, season: string, now: Date) 
     .select({ matchId: matchChanges.matchId })
     .from(matchChanges)
     .where(and(eq(matchChanges.season, season), eq(matchChanges.status, 'pending'), isNull(matchChanges.part)))
-  const checking = await listReportsToCheck(db, found)
+  const checking = await listRecordsToCheck(db, found)
   const current = season === seasonOf(now)
   const rows = found.map((match) => {
     const waiting = differing.filter((change) => change.matchId === match.id)
@@ -302,8 +302,8 @@ export async function listAdminMatches(db: Database, season: string, now: Date) 
       differs: waiting.length - elsewhere,
       differsElsewhere: elsewhere,
       held: holding.filter((change) => change.matchId === match.id).length,
-      // A report that was `klaar` and is not right any more, such as after a new result.
-      reportToCheck: checking.has(match.id),
+      // A record that was `klaar` and is not right any more, such as after a new result.
+      recordToCheck: checking.has(match.id),
     }
 
     return {
@@ -315,8 +315,8 @@ export async function listAdminMatches(db: Database, season: string, now: Date) 
       // From the kick-off until the match lacks its result (two hours on), so an old match that
       // was never filled in is not "live" for ever.
       live: phaseOf(match, now) === 'live' && !lacksResult(match, now),
-      // A match that is being played can have a report, and says "Live" from its kick-off.
-      reportable: mayHaveReport(match, now),
+      // A match that is being played can have a record, and says "Live" from its kick-off.
+      recordable: mayHaveRecord(match, now),
     }
   })
 
@@ -346,7 +346,7 @@ export async function saveEntry(
       return { status: 'missing' } as const
     }
 
-    const goals = await selectReportGoals(transaction).where(eq(matchGoals.matchId, id)).orderBy(asc(matchGoals.id))
+    const goals = await selectRecordGoals(transaction).where(eq(matchGoals.matchId, id)).orderBy(asc(matchGoals.id))
     const [edit] = await transaction.select().from(matchEdits).where(eq(matchEdits.matchId, id)).for('update')
     const stadiumBesideText = await hasStadiumBesideText(transaction, id)
     const parts = changedParts(match, goals, entry, stadiumBesideText)
@@ -423,7 +423,7 @@ export async function saveEntry(
       kickoffEdited: parts.includes('kickoff') || edit?.kickoffEdited === true,
       resultEdited: parts.includes('result') || edit?.resultEdited === true,
     }
-    // A part that is entered again is judged again: what Wikipedia was last reported to say
+    // A part that is entered again is judged again: what Wikipedia was last recorded to say
     // about it no longer counts.
     const forgotten = {
       ...(parts.includes('facts') ? { reportedFacts: null } : {}),
@@ -489,10 +489,10 @@ export async function saveEntry(
 }
 
 /**
- * The stored goals as the entry of a match holds them. The form of a match with a report has no
+ * The stored goals as the entry of a match holds them. The form of a match with a record has no
  * goals of its own, so its entry keeps these (see `submitMatch`).
  */
-export function storedEntryGoals(goals: ReportGoal[]): EntryGoal[] {
+export function storedEntryGoals(goals: RecordGoal[]): EntryGoal[] {
   return goals.map((goal) => ({
     appearanceId: goal.appearanceId,
     assistAppearanceId: goal.assistAppearanceId,
@@ -539,22 +539,22 @@ export async function undoEntry(
       return 'none'
     }
 
-    // The goals of a match with a report are the report's: taking the entry away puts the
+    // The goals of a match with a record are the record's: taking the entry away puts the
     // kick-off and the result back, and leaves the goals and their marker, which only taking
-    // the report away undoes (see `removeReport`).
-    const [report] = await transaction
-      .select({ matchId: matchReports.matchId })
-      .from(matchReports)
-      .where(eq(matchReports.matchId, id))
-    const parts = markedParts(edit).filter((part) => report === undefined || part !== 'goals')
+    // the record away undoes (see `removeRecord`).
+    const [record] = await transaction
+      .select({ matchId: matchRecords.matchId })
+      .from(matchRecords)
+      .where(eq(matchRecords.matchId, id))
+    const parts = markedParts(edit).filter((part) => record === undefined || part !== 'goals')
 
     if (parts.length === 0) {
       return 'none'
     }
 
-    await removeEntry(transaction, report === undefined ? edit : { ...edit, goalsEdited: false })
+    await removeEntry(transaction, record === undefined ? edit : { ...edit, goalsEdited: false })
 
-    if (report !== undefined && edit.goalsEdited) {
+    if (record !== undefined && edit.goalsEdited) {
       await transaction.insert(matchEdits).values({
         ...edit,
         factsEdited: false,
@@ -617,7 +617,7 @@ export async function waitingHeldChanges(db: Pick<Database, 'select'>, matchId: 
 const minuteOf = (moment: Date | null) => (moment === null ? null : Math.floor(moment.getTime() / 60_000))
 
 /** The parts of the entry that differ from what is stored. */
-function changedParts(match: Match, goals: ReportGoal[], entry: MatchEntry, stadiumBesideText: boolean): MatchPart[] {
+function changedParts(match: Match, goals: RecordGoal[], entry: MatchEntry, stadiumBesideText: boolean): MatchPart[] {
   const parts: MatchPart[] = []
   const { kickoff, result } = entry
 
@@ -700,7 +700,7 @@ function describeChanges(
 /** Whether a stored goal is the goal of the entry: its scorer, its time and its kind. */
 function isSameGoal(
   stored: Pick<
-    ReportGoal,
+    RecordGoal,
     'minute' | 'name' | 'ours' | 'ownGoal' | 'penalty' | 'playerId' | 'sourceName' | 'stoppageMinutes'
   >,
   entry: EntryGoal,
@@ -720,7 +720,7 @@ function isSameGoal(
  * player, and any other scorer by his name in any case.
  */
 function isSameScorer(
-  stored: Pick<ReportGoal, 'name' | 'ours' | 'ownGoal' | 'playerId' | 'sourceName'>,
+  stored: Pick<RecordGoal, 'name' | 'ours' | 'ownGoal' | 'playerId' | 'sourceName'>,
   entry: EntryGoal,
 ) {
   return (
@@ -739,14 +739,14 @@ function isSameScorer(
 /**
  * The goals of the entry, where a goal keeps what the import stored of it while its scorer, its
  * team and whether it is an own goal stay: the link to the page of its scorer, his person and
- * his name as Wikipedia writes it, and the players of its match report (`appearance_id` and
+ * his name as Wikipedia writes it, and the players of its match record (`appearance_id` and
  * `assist_appearance_id`), and the choice "Geen assist" of the editors (#2300). The minute, the
  * added time and a penalty may change. A goal that did
  * not change at all gets its own data first, so two goals of one scorer don't swap.
  */
-function keepStoredLinks(stored: ReportGoal[], entry: EntryGoal[]): EntryGoal[] {
+function keepStoredLinks(stored: RecordGoal[], entry: EntryGoal[]): EntryGoal[] {
   const left = [...stored]
-  const found = new Map<EntryGoal, ReportGoal>()
+  const found = new Map<EntryGoal, RecordGoal>()
 
   for (const isMatch of [isSameGoal, isSameScorer]) {
     for (const goal of entry) {
@@ -778,7 +778,7 @@ function keepStoredLinks(stored: ReportGoal[], entry: EntryGoal[]): EntryGoal[] 
 }
 
 /** Whether the goals of the entry are the stored goals, in the same order. */
-function sameGoals(stored: ReportGoal[], entry: EntryGoal[]) {
+function sameGoals(stored: RecordGoal[], entry: EntryGoal[]) {
   return stored.length === entry.length && stored.every((goal, index) => isSameGoal(goal, entry[index]!))
 }
 

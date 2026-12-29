@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { Heading, Page, Text } from '@fansite/design-system'
 import { cache } from 'react'
 
-import type { ReportAddresses } from '#src/report-data'
+import type { RecordAddresses } from '#src/record-data'
 
 import { seasonsCredit } from '#src/all-seasons-credit'
 import { matchKey } from '#src/all-time-players'
@@ -12,11 +12,11 @@ import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { matchSearchPath, parseFilters, viewOf } from '#src/match-search'
 import { findScorerMatches, getSearchWorld } from '#src/match-search-data'
-import { onThisDayOf, questionsOf, withReports } from '#src/match-search-start'
+import { onThisDayOf, questionsOf, withRecords } from '#src/match-search-start'
 import { getAllTimeMatches, scorersCoverage } from '#src/matches'
 import { MatchSearchFilters, MatchSearchResults, MatchSearchStart } from '#src/MatchSearchViews'
 import { pageAreas } from '#src/page-areas'
-import { getReportAddressesInTurn } from '#src/report-addresses-in-turn'
+import { getRecordAddressesInTurn } from '#src/record-addresses-in-turn'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { withBranch } from '#src/title'
 
@@ -78,7 +78,7 @@ const loadSearch = cache(async (query: string) => {
 
     await Promise.all(
       shownSeasons.map(async (season) => {
-        const found = await getReportAddressesInTurn(season)
+        const found = await getRecordAddressesInTurn(season)
 
         for (const [key, href] of found) {
           const [competition = '', round = ''] = key.split('|')
@@ -88,12 +88,12 @@ const loadSearch = cache(async (query: string) => {
       }),
     )
 
-    const reportAddresses: ReportAddresses = addresses
+    const recordAddresses: RecordAddresses = addresses
 
     const start = view.chosen
       ? undefined
       : {
-          onThisDay: onThisDay && withReports(onThisDay, reportAddresses),
+          onThisDay: onThisDay && withRecords(onThisDay, recordAddresses),
           questions: questionsOf(matches, seasons[0] ?? ''),
         }
 
@@ -102,12 +102,12 @@ const loadSearch = cache(async (query: string) => {
       allReferees: referees.length,
       filters,
       matches: matches.length,
+      recordAddresses,
       refereesMissing: missingData(
         matches.filter((match) => match.referee !== null).length,
         matches.length,
         'de scheidsrechter',
       ),
-      reportAddresses,
       scorers: scorersCoverage(allMatches, 'all'),
       seasons,
       start,
@@ -138,7 +138,7 @@ export default async function MatchSearchPage({ searchParams }: { searchParams: 
     return <ServerError retryHref={query === '' ? matchSearchPath : `${matchSearchPath}?${query}`} />
   }
 
-  const { allClubs, allReferees, filters, refereesMissing, reportAddresses, scorers, seasons, start, view } = loaded
+  const { allClubs, allReferees, filters, recordAddresses, refereesMissing, scorers, seasons, start, view } = loaded
   const credit = await seasonsCredit({ seasons, squadSeasons: [] })
 
   return (
@@ -165,7 +165,7 @@ export default async function MatchSearchPage({ searchParams }: { searchParams: 
         </Page.Section>
         <Page.Section area="main" aria-label={start === undefined ? 'Resultaten' : 'Vragen en deze dag'}>
           {start === undefined ? (
-            <MatchSearchResults filters={filters} now={new Date()} reportAddresses={reportAddresses} view={view} />
+            <MatchSearchResults filters={filters} now={new Date()} recordAddresses={recordAddresses} view={view} />
           ) : (
             <MatchSearchStart onThisDay={start.onThisDay} questions={start.questions} />
           )}

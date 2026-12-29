@@ -22,7 +22,7 @@ const match = (id: number, season: string, matchDate: string, change: Partial<Ca
 
 const counts = (season: string, change: Partial<PlayerSeasonFacts['matchCounts'][number]> = {}) => ({
   played: 34,
-  reported: 34,
+  recorded: 34,
   season,
   ...change,
 })
@@ -112,7 +112,7 @@ describe('playerMilestonesOf', () => {
 
   it('leaves out what an earlier season without every line-up leaves open, and says why', () => {
     const found = playerMilestonesOf(
-      facts({ matchCounts: [counts('1998/99', { reported: 33 }), counts('1999/00')] }),
+      facts({ matchCounts: [counts('1998/99', { recorded: 33 }), counts('1999/00')] }),
       'aanvaller',
       current,
       false,
@@ -126,7 +126,7 @@ describe('playerMilestonesOf', () => {
   it('leaves out the last match when a later season misses a line-up', () => {
     const found = playerMilestonesOf(
       facts({
-        matchCounts: [counts('1998/99'), counts('1999/00'), counts('2000/01', { reported: 0 })],
+        matchCounts: [counts('1998/99'), counts('1999/00'), counts('2000/01', { recorded: 0 })],
         players: [...facts().players, { season: '2000/01', shirtNumber: null }],
       }),
       'aanvaller',
@@ -142,7 +142,7 @@ describe('playerMilestonesOf', () => {
     const early = ['1994/95', '1995/96', '1996/97', '1997/98']
     const found = playerMilestonesOf(
       facts({
-        matchCounts: [...facts().matchCounts, ...early.map((season) => counts(season, { reported: 1 }))],
+        matchCounts: [...facts().matchCounts, ...early.map((season) => counts(season, { recorded: 1 }))],
         players: [...facts().players, ...early.map((season) => ({ season, shirtNumber: null }))],
       }),
       'aanvaller',
@@ -201,7 +201,7 @@ describe('playerMilestonesOf', () => {
   it('leaves the clean sheet out and names the missing line-ups', () => {
     const found = playerMilestonesOf(
       facts({
-        matchCounts: [counts('1998/99', { reported: 30 }), counts('1999/00')],
+        matchCounts: [counts('1998/99', { recorded: 30 }), counts('1999/00')],
       }),
       'doelman',
       current,
@@ -216,7 +216,7 @@ describe('playerMilestonesOf', () => {
   it('has no card without a row, even with something to explain', () => {
     expect(
       playerMilestonesOf(
-        facts({ goals: [], matchCounts: [counts('1998/99', { reported: 1 }), counts('1999/00', { reported: 1 })] }),
+        facts({ goals: [], matchCounts: [counts('1998/99', { recorded: 1 }), counts('1999/00', { recorded: 1 })] }),
         'aanvaller',
         current,
         false,

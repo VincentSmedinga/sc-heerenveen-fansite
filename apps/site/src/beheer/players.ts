@@ -65,7 +65,7 @@ export type AddPlayerOutcome = { errors: PlayerErrors; status: 'refused' } | { i
 
 /** The player an editor opens: the row, his person, and what holds him in the squad. */
 export type AdminPlayer = {
-  /** How many appearances in our reports and rows of the squad table with a match or a goal. */
+  /** How many appearances in our records and rows of the squad table with a match or a goal. */
   appearances: number
   /** How many goals in the matches point at him. */
   goals: number

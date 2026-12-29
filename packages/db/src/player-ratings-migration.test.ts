@@ -78,7 +78,7 @@ describe(`the migration ${migration}`, () => {
     await expect(rate(supporterId, appearanceId, 9.5)).rejects.toThrow(/Duplicate entry/)
   })
 
-  it('keeps the grade without a link when the account goes, and loses it with the player of the report', async () => {
+  it('keeps the grade without a link when the account goes, and loses it with the player of the record', async () => {
     const { appearanceId, supporterId } = await addAppearanceAndSupporter()
 
     await rate(supporterId, appearanceId, 7)

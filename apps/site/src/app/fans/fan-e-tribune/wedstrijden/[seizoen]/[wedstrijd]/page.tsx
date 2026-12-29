@@ -11,7 +11,7 @@ import { findOwnStory, findStoryMatch } from '#src/fans/stories'
 import { stepParameter, storyPath } from '#src/fans/stories-form'
 import { storyMatchMoment, storyMatchResult } from '#src/fans/story-match'
 import { StoryPageView } from '#src/fans/StoryPageView'
-import { reportAddress } from '#src/report-data'
+import { recordAddress } from '#src/record-data'
 import { seasonFromSlug } from '#src/seasons'
 
 import { deleteStoryAction, saveStoryAction } from './actions'
@@ -52,7 +52,7 @@ export default async function StoryPage({
 
   return StoryPageView({
     back:
-      open === undefined ? undefined : { href: reportAddress(season, match.matchDate, clubSlug), label: 'Wedstrijd' },
+      open === undefined ? undefined : { href: recordAddress(season, match.matchDate, clubSlug), label: 'Wedstrijd' },
     credit: await seasonsCredit({ seasons: [season], squadSeasons: [] }),
     deleteAction: deleteStoryAction.bind(null, seizoen, wedstrijd),
     intro: <MatchIntro match={match} />,

@@ -10,7 +10,7 @@ import {
   matches,
   matchGoalPlayerMaxLength,
   matchGoals,
-  matchReports,
+  matchRecords,
 } from '@fansite/db/schema'
 import { and, asc, eq, inArray } from 'drizzle-orm'
 
@@ -140,7 +140,7 @@ function goalOf(
 /**
  * The goal events of a match in the order the goals are stored, so the goal at a place in
  * `DerivedOldSiteGoals.goals` of a match whose goals add up is the event at that place here.
- * The report (#879) needs the event for the assist.
+ * The record (#879) needs the event for the assist.
  */
 export const orderedOldSiteGoalEvents = (match: OldSiteMatch): OldSiteEvent[] =>
   match.events
@@ -161,9 +161,9 @@ const goalFields = ['minute', 'ours', 'ownGoal', 'penalty', 'sourceName', 'playe
  * away: the list of the files and the goals the match had wait for the editors as a change
  * with the part `goals` (`oldSiteGoalsReason`), once for the same list (issue 973). The step
  * leaves the goals alone once the editors took that list over.
- * A match whose goals the editors filled in (`match_edits.goals_edited`), or whose report they
+ * A match whose goals the editors filled in (`match_edits.goals_edited`), or whose record they
  * saved (`match_reports.saved_by`), is left as it is, and so is a match from another source.
- * A goal that exists is updated in place, so the links to a report (#879) stay.
+ * A goal that exists is updated in place, so the links to a record (#879) stay.
  */
 export async function importOldSiteGoals(
   db: Pick<OldSiteDatabase, 'delete' | 'insert' | 'select' | 'update'>,
@@ -191,7 +191,7 @@ export async function importOldSiteGoals(
     for (const row of await db.select().from(matchEdits).where(eq(matchEdits.goalsEdited, true))) {
       editors.add(row.matchId)
     }
-    for (const row of await db.select().from(matchReports).where(inArray(matchReports.matchId, ids))) {
+    for (const row of await db.select().from(matchRecords).where(inArray(matchRecords.matchId, ids))) {
       if (row.savedBy !== null) {
         editors.add(row.matchId)
       }
@@ -234,7 +234,7 @@ export async function importOldSiteGoals(
     }
     if (editors.has(before.id)) {
       report.skipped += 1
-      report.lines.push(`skipped the goals of ${label}: the editors filled them in or saved a report, so they stay`)
+      report.lines.push(`skipped the goals of ${label}: the editors filled them in or saved a record, so they stay`)
       continue
     }
 
@@ -361,7 +361,7 @@ export async function importOldSiteGoals(
   return report
 }
 
-/** A goal as a proposal keeps it: the row of `match_goals` without the links to a report. */
+/** A goal as a proposal keeps it: the row of `match_goals` without the links to a record. */
 function snapshotOf(goal: NewMatchGoal): GoalFields & GoalSnapshot {
   return {
     minute: goal.minute ?? null,

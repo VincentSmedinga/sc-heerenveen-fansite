@@ -1,4 +1,4 @@
-import type { PlayerReportStats } from '@fansite/db/match-reports'
+import type { PlayerRecordStats } from '@fansite/db/match-records'
 import type { PublicMatch } from '@fansite/db/queries'
 import type { PlayerGoalsRow } from '@fansite/design-system'
 
@@ -13,10 +13,10 @@ import {
   cardsPartly,
   hrefOf,
   nameOf,
-  type ReportFigures,
+  type RecordFigures,
   sortNameOf,
   unknownCardsNote,
-} from './report-figures'
+} from './record-figures'
 
 export type SeasonPlayerRow = PlayerGoalsRow & {
   red: number
@@ -28,12 +28,12 @@ export type SeasonPlayerRow = PlayerGoalsRow & {
 /**
  * The players of a season of which we have no line-ups in the competitions of the choice:
  * whoever scored, by the goals of the matches, and whoever got a card (`players`, from the
- * figures of that choice, see `withUnreportedCards`), the most goals first. `cards` says
+ * figures of that choice, see `withUnrecordedCards`), the most goals first. `cards` says
  * whether any of them has a card, without which the table has no columns for them.
  */
 export function playersWithoutLineUps(
   matches: PublicMatch[],
-  players: readonly PlayerReportStats[],
+  players: readonly PlayerRecordStats[],
   competition: CompetitionChoice,
 ): { cards: boolean; rows: SeasonPlayerRow[] } {
   const carded = new Map(
@@ -72,14 +72,14 @@ export function playersWithoutLineUps(
 }
 
 /** Whether the choice has a line-up of some of its played matches and not of all (#2834). */
-export const lineUpsPartly = ({ known, played }: Pick<ReportFigures, 'known' | 'played'>) => known > 0 && known < played
+export const lineUpsPartly = ({ known, played }: Pick<RecordFigures, 'known' | 'played'>) => known > 0 && known < played
 
 /**
  * The sentences under a table that counts the goals and cards of every match and the other
  * figures of the matches with a line-up (#2834): what counts what, and what we don't know.
  */
 export function partlyLineUpSentences(
-  figures: Pick<ReportFigures, 'known' | 'played' | 'unreported'>,
+  figures: Pick<RecordFigures, 'known' | 'played' | 'unrecorded'>,
   matches: PublicMatch[],
   competition: CompetitionChoice,
 ): string[] {
@@ -95,14 +95,14 @@ export function partlyLineUpSentences(
 /**
  * The figures with the goals of every match of the choice (`everyGoal`, #2834), counted as the
  * pages Doelpunten count them (`topScorersOf`), when the choice has line-ups of only some of
- * its matches; otherwise the figures as they are. A scorer without a report gets an entry
- * without a match, a goal of the reports or a minute, so no figure of the reports changes.
+ * its matches; otherwise the figures as they are. A scorer without a record gets an entry
+ * without a match, a goal of the records or a minute, so no figure of the records changes.
  */
 export function withEveryGoal(
-  figures: ReportFigures,
+  figures: RecordFigures,
   matches: PublicMatch[],
   competition: CompetitionChoice,
-): ReportFigures {
+): RecordFigures {
   if (!lineUpsPartly(figures)) {
     return figures
   }
@@ -134,7 +134,7 @@ export function withEveryGoal(
       const goal = goalsByKey.get(scorer.id)!
 
       // Below zero is no `playerId`, for a goal without one.
-      found = scorerWithoutReport(goal, goal.playerId ?? -1 - index)
+      found = scorerWithoutRecord(goal, goal.playerId ?? -1 - index)
       players.push(found)
     }
 
@@ -144,7 +144,7 @@ export function withEveryGoal(
   return { ...figures, everyGoal, players }
 }
 
-const scorerWithoutReport = (goal: ScorerGoal, playerId: number): PlayerReportStats => ({
+const scorerWithoutRecord = (goal: ScorerGoal, playerId: number): PlayerRecordStats => ({
   assistMatches: [],
   assists: 0,
   cleanSheets: 0,

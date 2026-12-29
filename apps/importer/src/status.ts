@@ -15,7 +15,7 @@ import {
   matchImports,
   matchPageKinds,
   matchPenaltyMisses,
-  matchReports,
+  matchRecords,
   players,
   sources,
   squadCompleteness,
@@ -244,43 +244,43 @@ async function showDoublePlayers(db: Database, write: (line: string) => void): P
 }
 
 /**
- * Shows, for each season with a match report that has a line-up of ours, how many such reports
+ * Shows, for each season with a match record that has a line-up of ours, how many such records
  * there are and how many of them have a formation for sc Heerenveen and for the opponent. The
  * newest season comes first. It is information and no fault.
  */
 async function showFormations(db: Database, write: (line: string) => void): Promise<void> {
   const rows = await db
     .select({
-      formationOpponent: matchReports.formationOpponent,
-      formationOurs: matchReports.formationOurs,
+      formationOpponent: matchRecords.formationOpponent,
+      formationOurs: matchRecords.formationOurs,
       season: matches.season,
     })
-    .from(matchReports)
-    .innerJoin(matches, eq(matches.id, matchReports.matchId))
+    .from(matchRecords)
+    .innerJoin(matches, eq(matches.id, matchRecords.matchId))
     .where(
-      sql`exists (select 1 from ${matchAppearances} where ${matchAppearances.matchId} = ${matchReports.matchId} and ${matchAppearances.ours} = true and ${matchAppearances.starter} = true)`,
+      sql`exists (select 1 from ${matchAppearances} where ${matchAppearances.matchId} = ${matchRecords.matchId} and ${matchAppearances.ours} = true and ${matchAppearances.starter} = true)`,
     )
-  const seasons = new Map<string, { opponent: number; ours: number; reports: number }>()
+  const seasons = new Map<string, { opponent: number; ours: number; records: number }>()
 
   for (const row of rows) {
-    const counts = seasons.get(row.season) ?? { opponent: 0, ours: 0, reports: 0 }
+    const counts = seasons.get(row.season) ?? { opponent: 0, ours: 0, records: 0 }
 
-    counts.reports++
+    counts.records++
     counts.ours += row.formationOurs === null ? 0 : 1
     counts.opponent += row.formationOpponent === null ? 0 : 1
     seasons.set(row.season, counts)
   }
 
   if (seasons.size === 0) {
-    write('Formations of match reports: no report has a line-up yet')
+    write('Formations of match records: no record has a line-up yet')
 
     return
   }
 
-  write('Formations of match reports, by season, of the reports with a line-up:')
+  write('Formations of match records, by season, of the records with a line-up:')
   for (const [season, counts] of [...seasons].sort((a, b) => b[0].localeCompare(a[0]))) {
     write(
-      `  ${season}: ${counts.reports} with a line-up, ${counts.ours} with a formation for us, ${counts.opponent} for the opponent`,
+      `  ${season}: ${counts.records} with a line-up, ${counts.ours} with a formation for us, ${counts.opponent} for the opponent`,
     )
   }
 }

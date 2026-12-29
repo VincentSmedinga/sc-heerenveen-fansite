@@ -15,7 +15,7 @@ import {
   Select,
   Text,
 } from '@fansite/design-system'
-import { squadAt } from '@fansite/shared/match-report'
+import { squadAt } from '@fansite/shared/match-record'
 import {
   createContext,
   type ReactNode,
@@ -27,9 +27,9 @@ import {
   useSyncExternalStore,
 } from 'react'
 
-import type { LiveEventInput, LiveEventRow, LiveKind, LiveMoves, LivePlayer } from '#src/beheer/live-report'
+import type { LiveEventInput, LiveEventRow, LiveKind, LiveMoves, LivePlayer } from '#src/beheer/live-record'
 
-import { assistChoices, cardKindChoices, goalKindChoices, hasNoAssist, noAssistChoice } from '#src/beheer/report-fields'
+import { assistChoices, cardKindChoices, goalKindChoices, hasNoAssist, noAssistChoice } from '#src/beheer/record-fields'
 
 import type { LiveFormState, LiveRemoveState } from './actions'
 
@@ -377,7 +377,7 @@ export function LiveEventForm({
   )
 }
 
-/** The minutes that have added time, as `checkReportForm` allows. */
+/** The minutes that have added time, as `checkRecordForm` allows. */
 const stoppageMinutes = new Set([45, 90, 105, 120])
 
 /** Whether the page runs JavaScript: false on the server and in the first render. */
@@ -388,7 +388,7 @@ const useScripted = () =>
     () => false,
   )
 
-/** The events of the report from the last to the first, each with "Haal weg" and a question. */
+/** The events of the record from the last to the first, each with "Haal weg" and a question. */
 export function LiveEvents({
   events,
 }: {

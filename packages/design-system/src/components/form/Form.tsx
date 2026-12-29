@@ -38,7 +38,7 @@ Buttons.displayName = 'Form.Buttons'
 
 /**
  * Short fields of one subject side by side, as long as they fit, such as the source, the status
- * and the score of a report. What does not fit goes to the next line.
+ * and the score of a record. What does not fit goes to the next line.
  */
 const Row = ({ className, ...props }: FormRowProps) => (
   <div className={classNames('hf-form-row', className)} {...props} />

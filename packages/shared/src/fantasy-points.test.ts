@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { MatchReport, ReportGoal } from './match-report.ts'
+import type { MatchRecord, RecordGoal } from './match-record.ts'
 
 import { cardExamples, exampleFacts, fullMatchExample, fullMatchTotal, minutesExamples } from './fantasy-examples.ts'
 import {
@@ -116,7 +116,7 @@ describe('the examples of the rules page', () => {
   })
 })
 
-describe('the facts of a report', () => {
+describe('the facts of a record', () => {
   // Player 1 is the goalkeeper, 2 a defender, 3 a midfielder, 4 an attacker; 12 and 13 are on
   // the bench; 21 is a player of the opponent.
   const player = (id: number, ours: boolean, starter: boolean) => ({
@@ -127,7 +127,7 @@ describe('the facts of a report', () => {
     shirtNumber: id,
     starter,
   })
-  const goal = (more: Partial<ReportGoal>): ReportGoal => ({
+  const goal = (more: Partial<RecordGoal>): RecordGoal => ({
     appearanceId: null,
     assistId: null,
     minute: 10,
@@ -137,7 +137,7 @@ describe('the facts of a report', () => {
     stoppageMinutes: null,
     ...more,
   })
-  const report = (more: Partial<MatchReport> = {}): MatchReport => ({
+  const record = (more: Partial<MatchRecord> = {}): MatchRecord => ({
     appearances: [
       player(1, true, true),
       player(2, true, true),
@@ -157,27 +157,27 @@ describe('the facts of a report', () => {
   })
   const match = { extraTime: false, goalsAgainst: null }
   const pointsOf = (
-    r: MatchReport,
+    r: MatchRecord,
     id: number,
     line: FantasyLine,
     m: { extraTime: boolean; goalsAgainst: null | number } = match,
   ) => fantasyPoints(fantasyFacts(r, m, id, line))?.total
 
   it('counts a goal, an assist and the minutes', () => {
-    const r = report({ goals: [goal({ appearanceId: 4, assistId: 3 })] })
+    const r = record({ goals: [goal({ appearanceId: 4, assistId: 3 })] })
 
     expect(pointsOf(r, 4, 'aanvaller')).toBe(15)
     expect(pointsOf(r, 3, 'middenvelder')).toBe(13)
   })
 
   it('counts a penalty as a goal', () => {
-    const r = report({ goals: [goal({ appearanceId: 4, penalty: true })] })
+    const r = record({ goals: [goal({ appearanceId: 4, penalty: true })] })
 
     expect(pointsOf(r, 4, 'aanvaller')).toBe(15)
   })
 
   it('counts a goal in extra time and gives 120 minutes of play', () => {
-    const r = report({ goals: [goal({ appearanceId: 4, minute: 105 })] })
+    const r = record({ goals: [goal({ appearanceId: 4, minute: 105 })] })
     const extra = { extraTime: true, goalsAgainst: null }
 
     expect(fantasyFacts(r, extra, 4, 'aanvaller').minutes).toBe(120)
@@ -185,7 +185,7 @@ describe('the facts of a report', () => {
   })
 
   it('counts a kick in a shoot-out as nothing: no goal and no assist', () => {
-    const r = report({
+    const r = record({
       shootout: [
         { appearanceId: 4, ours: true, outcome: 'raak', round: 1 },
         { appearanceId: 3, ours: true, outcome: 'raak', round: 2 },
@@ -197,20 +197,20 @@ describe('the facts of a report', () => {
   })
 
   it('counts an own goal of a player of ours against him, and no goal for him', () => {
-    const r = report({ goals: [goal({ appearanceId: 2, ours: false, ownGoal: true })] })
+    const r = record({ goals: [goal({ appearanceId: 2, ours: false, ownGoal: true })] })
 
     expect(fantasyFacts(r, match, 2, 'verdediger')).toMatchObject({ cleanSheet: false, goals: 0, ownGoals: 1 })
     expect(pointsOf(r, 2, 'verdediger')).toBe(0)
   })
 
   it('does not give an assist for an own goal of the opponent', () => {
-    const r = report({ goals: [goal({ appearanceId: 21, assistId: 3, ownGoal: true })] })
+    const r = record({ goals: [goal({ appearanceId: 21, assistId: 3, ownGoal: true })] })
 
     expect(fantasyFacts(r, match, 3, 'middenvelder').assists).toBe(0)
   })
 
   it('takes the whole match for no goal against, also for a player who had gone off', () => {
-    const r = report({
+    const r = record({
       goals: [goal({ appearanceId: null, minute: 80, ours: false })],
       substitutions: [{ inId: 12, minute: 60, outId: 1, stoppageMinutes: null }],
     })
@@ -222,25 +222,25 @@ describe('the facts of a report', () => {
     expect(pointsOf(r, 12, 'doelman')).toBe(2)
   })
 
-  it('also looks at the score of the match for a goal against that the report does not have', () => {
-    expect(fantasyFacts(report(), { extraTime: false, goalsAgainst: 1 }, 1, 'doelman').cleanSheet).toBe(false)
+  it('also looks at the score of the match for a goal against that the record does not have', () => {
+    expect(fantasyFacts(record(), { extraTime: false, goalsAgainst: 1 }, 1, 'doelman').cleanSheet).toBe(false)
   })
 
   it('takes the second yellow card and the red card as one red card', () => {
-    const second = report({
+    const second = record({
       cards: [
         { appearanceId: 3, kind: 'geel', minute: 20, stoppageMinutes: null },
         { appearanceId: 3, kind: 'geel-rood', minute: 70, stoppageMinutes: null },
       ],
     })
-    const direct = report({ cards: [{ appearanceId: 3, kind: 'rood', minute: 30, stoppageMinutes: null }] })
+    const direct = record({ cards: [{ appearanceId: 3, kind: 'rood', minute: 30, stoppageMinutes: null }] })
 
     expect(pointsOf(second, 3, 'middenvelder')).toBe(5 - 8)
     expect(pointsOf(direct, 3, 'middenvelder')).toBe(2 - 8)
   })
 
   it('works out the minutes of a substitute who is himself substituted', () => {
-    const r = report({
+    const r = record({
       substitutions: [
         { inId: 12, minute: 46, outId: 2, stoppageMinutes: null },
         { inId: 13, minute: 70, outId: 12, stoppageMinutes: null },
@@ -251,18 +251,18 @@ describe('the facts of a report', () => {
     expect(pointsOf(r, 12, 'verdediger')).toBe(2)
   })
 
-  it('gives a player of the bench who did not come on, or who is not in the report, 0', () => {
-    expect(pointsOf(report(), 13, 'aanvaller')).toBe(0)
-    expect(pointsOf(report(), 99, 'aanvaller')).toBe(0)
-    expect(fantasyFacts(report(), match, undefined, 'aanvaller').minutes).toBe(0)
+  it('gives a player of the bench who did not come on, or who is not in the record, 0', () => {
+    expect(pointsOf(record(), 13, 'aanvaller')).toBe(0)
+    expect(pointsOf(record(), 99, 'aanvaller')).toBe(0)
+    expect(fantasyFacts(record(), match, undefined, 'aanvaller').minutes).toBe(0)
   })
 
-  it('gives nothing while the report is not finished', () => {
-    expect(fantasyPoints(fantasyFacts(report({ status: 'bezig' }), match, 4, 'aanvaller'))).toBeUndefined()
+  it('gives nothing while the record is not finished', () => {
+    expect(fantasyPoints(fantasyFacts(record({ status: 'bezig' }), match, 4, 'aanvaller'))).toBeUndefined()
   })
 
   it('gives nothing when the minute of a red card is missing', () => {
-    const r = report({ cards: [{ appearanceId: 3, kind: 'rood', minute: null, stoppageMinutes: null }] })
+    const r = record({ cards: [{ appearanceId: 3, kind: 'rood', minute: null, stoppageMinutes: null }] })
 
     expect(fantasyPoints(fantasyFacts(r, match, 3, 'middenvelder'))).toBeUndefined()
   })

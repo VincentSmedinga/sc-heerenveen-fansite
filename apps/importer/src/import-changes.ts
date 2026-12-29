@@ -27,7 +27,7 @@ export type ChangesRequest =
 /**
  * The lines that show a change that waits: the two values and when it is taken over, or that
  * it waits for a person. A change of a season that is over is never taken over (`takenOverAt`),
- * and neither is the removal of a match that `kept` says has input of fans, quotes or a report.
+ * and neither is the removal of a match that `kept` says has input of fans, quotes or a record.
  */
 export function describeWaitingChange(change: MatchChange, now: Date, kept = false): string[] {
   const takenOver = kept ? undefined : takenOverAt(change, now)
@@ -45,7 +45,7 @@ export function describeWaitingChange(change: MatchChange, now: Date, kept = fal
   }
 
   const stays = kept
-    ? 'the match has input of fans, quotes or a report, so it waits until a person decides in the admin'
+    ? 'the match has input of fans, quotes or a record, so it waits until a person decides in the admin'
     : 'the season is over or nearly over, so it waits until a person decides'
 
   return [
@@ -58,7 +58,7 @@ export function describeWaitingChange(change: MatchChange, now: Date, kept = fal
 
 /**
  * The numbers of the waiting removals the import never takes over, because the match has input
- * of fans, quotes or a report (issue 2431).
+ * of fans, quotes or a record (issue 2431).
  */
 export async function keptRemovals(db: Pick<Database, 'select'>, waiting: MatchChange[]): Promise<Set<number>> {
   const removals = waiting.filter((change) => change.part === null && change.newValue === null)

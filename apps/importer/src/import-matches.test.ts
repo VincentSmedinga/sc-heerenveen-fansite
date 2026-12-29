@@ -44,7 +44,7 @@ import { describeWaitingChange } from './import-changes.ts'
 import { runImport } from './import-feeds.ts'
 import {
   cancelledOf,
-  formatMatchReport,
+  formatMatchImportReport,
   importMatches,
   importPastSeason,
   repairKnownClubs,
@@ -232,7 +232,7 @@ describe('the first import, into an empty database', () => {
       validOn: '2026-10-24',
       warnings: [],
     })
-    expect(formatMatchReport(report).split('\n')[0]).toBe(
+    expect(formatMatchImportReport(report).split('\n')[0]).toBe(
       'Matches 2026/27: 35 new, 0 updated, 0 unchanged, 0 removed; table of 18 clubs for 2026-10-24',
     )
 
@@ -569,7 +569,7 @@ describe('a match of another source that Wikipedia has differently', () => {
     const [match] = await database.db.select().from(matches).where(eq(matches.dataSource, 'oude-fansite'))
 
     expect(report).toMatchObject({ kind: 'imported' })
-    expect(formatMatchReport(report)).not.toContain('match difference:')
+    expect(formatMatchImportReport(report)).not.toContain('match difference:')
     expect(match).toMatchObject({ referee: 'Iemand Anders', stadium: 'Elders' })
     expect(await waiting()).toMatchObject([
       {
@@ -1195,7 +1195,7 @@ describe('the results of every club in the league', () => {
     const report = await importAt(server, later)
 
     expect(report).toMatchObject({ results: { added: 0, removed: 0, unchanged: 90, updated: 0 } })
-    expect(formatMatchReport(report).split('\n')[1]).toBe(
+    expect(formatMatchImportReport(report).split('\n')[1]).toBe(
       'Matches 2026/27: league results of all clubs: 0 new, 0 updated, 90 unchanged, 0 removed',
     )
     expect((await snapshot()).leagueResults).toEqual(before.leagueResults)
@@ -1263,7 +1263,7 @@ describe('the results of every club in the league', () => {
       const warning = `${missing}SC Cambuur 9 results against 10 played, Excelsior Rotterdam 9 results against 10 played`
 
       expect(report).toMatchObject({ kind: 'imported', results: { added: 89 }, warnings: [warning] })
-      expect(formatMatchReport(report).split('\n')).toContain(`Matches 2026/27: warning, ${warning}`)
+      expect(formatMatchImportReport(report).split('\n')).toContain(`Matches 2026/27: warning, ${warning}`)
       expect(await health()).toMatchObject({
         failuresInARow: 0,
         lastError: null,
@@ -1366,7 +1366,7 @@ describe('a cup round with days instead of a day', () => {
     const report = await importAt(server, first)
 
     expect(played).toContain('|score = 2 – 0\n|team2 = [[De Treffers]]')
-    expect(formatMatchReport(report)).toContain(
+    expect(formatMatchImportReport(report)).toContain(
       "Matches 2026/27: warning, nothing changed and the last good copy stays: Tweede ronde (KNVB Beker) has a date we do not know: 'begin december'",
     )
     expect(await database.db.select().from(matches)).toEqual([])
@@ -1401,7 +1401,7 @@ describe('a match without a score that the reader cannot read (#1979)', () => {
     const report = await importAt(server, new Date(first.getTime() + hours(1)))
 
     expect(report).toMatchObject({ kind: 'imported', warnings: expect.arrayContaining([warning]) })
-    expect(formatMatchReport(report)).toContain(`Matches 2026/27: warning, ${warning}`)
+    expect(formatMatchImportReport(report)).toContain(`Matches 2026/27: warning, ${warning}`)
     expect(await health()).toMatchObject({
       failuresInARow: 0,
       lastOutcome: 'imported',
@@ -1779,7 +1779,7 @@ describe('extra time and a shoot-out in the cup', () => {
     const report = await importAt(server, new Date(first.getTime() + hours(1)))
 
     expect(report.kind).toBe('error')
-    expect(formatMatchReport(report)).toContain(reason)
+    expect(formatMatchImportReport(report)).toContain(reason)
     expect(await snapshot()).toEqual(before)
   })
 })
@@ -1841,7 +1841,7 @@ describe('the goal scorers', () => {
       matches: { added: 35 },
       warnings: ['no scorers: Speelronde 2 (Eredivisie): the scorers are 1-2, the result is 2-2'],
     })
-    expect(formatMatchReport(report)).toContain(
+    expect(formatMatchImportReport(report)).toContain(
       'Matches 2026/27: warning, no scorers: Speelronde 2 (Eredivisie): the scorers are 1-2, the result is 2-2',
     )
     expect(await database.db.select().from(matches).where(eq(matches.round, 'Speelronde 2'))).toMatchObject([
@@ -1939,7 +1939,7 @@ describe('the goal scorers', () => {
 
 describe('the clubs of the opponents', () => {
   const clubLines = (report: Awaited<ReturnType<typeof importAt>>) =>
-    formatMatchReport(report)
+    formatMatchImportReport(report)
       .split('\n')
       .filter((line) => line.includes(': new club '))
 
@@ -2134,7 +2134,7 @@ describe('the clubs of the opponents', () => {
       )
       expect(found.names.filter((row) => row.club === 'Excelsior Rotterdam')).toHaveLength(2)
       expect(clubLines(report)).toHaveLength(18)
-      expect(formatMatchReport(report)).toContain("new name 'SBV Excelsior' for club 'Excelsior Rotterdam'")
+      expect(formatMatchImportReport(report)).toContain("new name 'SBV Excelsior' for club 'Excelsior Rotterdam'")
     })
 
     it('keeps Excelsior Maassluis apart from Excelsior Rotterdam', async () => {
@@ -2419,7 +2419,7 @@ describe('the lines of a report', () => {
   it('cleans text from Wikipedia of control characters, in a warning as in an error', () => {
     const counts = { added: 0, held: 0, removed: 0, unchanged: 1, updated: 1 }
     const warning = 'the result of Speelronde 1 (Eredivisie) changed\u001b[31m from x\nto y'
-    const imported = formatMatchReport({
+    const imported = formatMatchImportReport({
       clubs: [],
       kind: 'imported',
       matches: counts,
@@ -2430,7 +2430,7 @@ describe('the lines of a report', () => {
       validOn: '2026-10-24',
       warnings: [warning],
     })
-    const failed = formatMatchReport({ kind: 'error', message: 'a\u001bb\nc', season })
+    const failed = formatMatchImportReport({ kind: 'error', message: 'a\u001bb\nc', season })
 
     expect(imported.split('\n')).toHaveLength(3)
     expect(imported).not.toContain('\u001b')
@@ -2481,7 +2481,7 @@ describe('a result that changes', () => {
         'Speelronde 1 (Eredivisie): the result changed after 3 hours, from sc Heerenveen 1-0 FC Twente to sc Heerenveen 1-1 FC Twente',
       ],
     })
-    expect(formatMatchReport(report)).toContain('Matches 2026/27: warning, Speelronde 1 (Eredivisie): the result')
+    expect(formatMatchImportReport(report)).toContain('Matches 2026/27: warning, Speelronde 1 (Eredivisie): the result')
     expect(await roundOneRow()).toMatchObject({ goalsAgainst: 1, goalsFor: 1, resultSetAt: at })
     expect(await changes()).toMatchObject([
       {
@@ -2545,8 +2545,8 @@ describe('a result that changes', () => {
         'held, Speelronde 1 (Eredivisie): the result changed after 4 days, from sc Heerenveen 1-0 FC Twente to sc Heerenveen 1-1 FC Twente',
       ],
     })
-    expect(formatMatchReport(report)).toContain('1 held;')
-    expect(formatMatchReport(report)).toContain('warning, held, Speelronde 1 (Eredivisie)')
+    expect(formatMatchImportReport(report)).toContain('1 held;')
+    expect(formatMatchImportReport(report)).toContain('warning, held, Speelronde 1 (Eredivisie)')
     expect(await roundOneRow()).toMatchObject({ goalsAgainst: 0, goalsFor: 1, resultSetAt: roundOne })
     expect(await scorersOf('Speelronde 1')).toHaveLength(1)
     expect(await changes()).toMatchObject([
@@ -3025,10 +3025,10 @@ describe('a read that fails a check or a page that has changed', () => {
       const report = await importAt(server, new Date(first.getTime() + hours(1)))
 
       expect(report.kind).toBe('error')
-      expect(formatMatchReport(report)).toContain(
+      expect(formatMatchImportReport(report)).toContain(
         `Matches 2026/27: warning, nothing changed and the last good copy stays: `,
       )
-      expect(formatMatchReport(report)).toContain(reason)
+      expect(formatMatchImportReport(report)).toContain(reason)
       expect(await snapshot()).toEqual(before)
       expect((await database.db.select().from(matchImports))[0]).toMatchObject({
         failuresInARow: 1,
@@ -3155,7 +3155,7 @@ describe('a read that fails a check or a page that has changed', () => {
     const report = await importAt(busy, first)
 
     expect(report).toMatchObject({ kind: 'wait', retryAfterSeconds: 120 })
-    expect(formatMatchReport(report)).toBe('Matches 2026/27: not read, Wikipedia asks us to wait 120 seconds')
+    expect(formatMatchImportReport(report)).toBe('Matches 2026/27: not read, Wikipedia asks us to wait 120 seconds')
     expect((await database.db.select().from(matchImports))[0]).toMatchObject({
       failuresInARow: 0,
       lastOutcome: 'wait',
@@ -3681,7 +3681,7 @@ describe('linking the goals to the players of the squad', () => {
     // squad, not those of a scorer with a page, who becomes a player, and not Ouazane (the
     // opponent's).
     expect(warning).toBe('4 goals of ours have no player in the squad table: Braude, Courtens')
-    expect(formatMatchReport(report)).toContain('Matches 2026/27: warning, ')
+    expect(formatMatchImportReport(report)).toContain('Matches 2026/27: warning, ')
     expect((await database.db.select().from(matchImports))[0]).toMatchObject({
       failuresInARow: 0,
       lastOutcome: 'imported',
@@ -3738,7 +3738,9 @@ describe('linking the goals to the players of the squad', () => {
 
       expect(report).toMatchObject({ kind: 'imported', matches: { added: 35 }, warnings: [] })
       expect(report.kind === 'imported' && report.persons).toContain('1 player added from a goal: Pelle van Amersfoort')
-      expect(formatMatchReport(report)).toContain('Matches 2026/27: 1 player added from a goal: Pelle van Amersfoort')
+      expect(formatMatchImportReport(report)).toContain(
+        'Matches 2026/27: 1 player added from a goal: Pelle van Amersfoort',
+      )
 
       const [person] = await database.db.select().from(persons).where(eq(persons.wikipediaPage, 'Pelle van Amersfoort'))
       const [pelle] = await ofPelle()
@@ -4225,7 +4227,7 @@ describe('the play-offs for the Conference League', () => {
         const report = await importAt(server, new Date(first.getTime() + hours(1)))
 
         expect(report.kind).toBe('error')
-        expect(formatMatchReport(report)).toContain(reason)
+        expect(formatMatchImportReport(report)).toContain(reason)
         expect(await snapshot()).toEqual(before)
         expect(await health()).toMatchObject({ failuresInARow: 1, lastOutcome: 'error' })
       },
@@ -4388,7 +4390,7 @@ describe('the persons of the scorers', () => {
       new Set(pageRows.filter((row) => row.page.startsWith('Maxence Rivera')).map((row) => row.personId)).size,
     ).toBe(1)
     expect(await database.db.select().from(persons)).toHaveLength(new Set(pageRows.map((row) => row.personId)).size)
-    expect(formatMatchReport(report)).toMatch(
+    expect(formatMatchImportReport(report)).toMatch(
       /Matches 2026\/27: persons: \d+ titles asked, \d+ new persons, \d+ titles remembered/u,
     )
   })
@@ -4465,7 +4467,7 @@ describe('the persons of the scorers', () => {
     expect(await personsOf('Speelronde 2')).toContainEqual(['Ouazane', 'Abdellah Ouazane', null])
     expect(await personsOf('Speelronde 2')).toContainEqual(['Trenskow', 'Jacob Trenskow', 'Jacob Trenskow'])
     expect(await database.db.select().from(personPages).where(eq(personPages.page, 'Abdellah Ouazane'))).toEqual([])
-    expect(formatMatchReport(report)).toContain('Matches 2026/27: warning, Persons: 1 title could not be asked')
+    expect(formatMatchImportReport(report)).toContain('Matches 2026/27: warning, Persons: 1 title could not be asked')
 
     status = 200
 
@@ -4661,10 +4663,10 @@ describe('the two cup matches of 2010/11, from a cup page with tables per round 
     expect(await database.db.select().from(matches).where(eq(matches.season, season))).toEqual([])
 
     const { server: unknown } = await serveSeason(cup.replace('| 1 – 3 (0 – 0)', '| 1 – 3 n.v. (0 – 0)'))
-    const unknownReport = await importOver(unknown)
+    const unknownRecord = await importOver(unknown)
 
-    expect(unknownReport).toMatchObject({ kind: 'error' })
-    expect(unknownReport.kind === 'error' ? unknownReport.message : '').toContain(titles.cup)
+    expect(unknownRecord).toMatchObject({ kind: 'error' })
+    expect(unknownRecord.kind === 'error' ? unknownRecord.message : '').toContain(titles.cup)
     expect(await database.db.select().from(matches).where(eq(matches.season, season))).toEqual([])
   })
 })

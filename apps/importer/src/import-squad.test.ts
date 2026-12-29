@@ -8,7 +8,7 @@ import {
   matchAppearances,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   personPages,
   persons,
   personSpellings,
@@ -1475,7 +1475,7 @@ describe('the numbers of the players', () => {
     expect(await league()).toMatchObject({ goals: tabled + 1, tableGoals: null })
   })
 
-  it('keeps a difference with the goals of the match reports for the editors, and never as a warning (#974)', async () => {
+  it('keeps a difference with the goals of the match records for the editors, and never as a warning (#974)', async () => {
     const { server } = await serve()
 
     await importAt(server, first)
@@ -1483,8 +1483,8 @@ describe('the numbers of the players', () => {
     const matchId = await playMatchWithTheGoalsOfTheTable()
     const [oyen] = await database.db.select().from(players).where(eq(players.sourceName, 'Luca Oyen'))
 
-    // The report of the only match is klaar and gives Oyen one goal, where the table says two.
-    await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+    // The record of the only match is klaar and gives Oyen one goal, where the table says two.
+    await database.db.insert(matchRecords).values({ matchId, status: 'klaar' })
 
     const [appearance] = await database.db
       .insert(matchAppearances)
@@ -1503,14 +1503,14 @@ describe('the numbers of the players', () => {
       appearance?.id,
       oyen?.id,
     ])
-    // A report that is klaar has our eleven; only then do its goals count.
+    // A record that is klaar has our eleven; only then do its goals count.
     await fillLineUp(database.db, matchId)
 
     const later = new Date(first.getTime() + hours(1))
 
     expect(await importAt(server, later)).toMatchObject({ kind: 'imported', warnings: [] })
 
-    // Every other scorer of the table has goals the one report does not have; Oyen is one row.
+    // Every other scorer of the table has goals the one record does not have; Oyen is one row.
     const kept = () =>
       database.db
         .select()

@@ -3,7 +3,7 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { describe, expect, it } from 'vitest'
 
 import { scorerMinutesOf } from './scorer-minutes'
-import { reportPlayer } from './test-report-figures'
+import { recordPlayer } from './test-record-figures'
 
 type Goal = PublicMatch['goals'][number]
 
@@ -28,10 +28,10 @@ const matchOf = (competition: PublicMatch['competition'], goals: Goal[]) =>
   ({ competition, goals, goalsAgainst: 0, goalsFor: goals.length, status: 'played' }) as const
 
 const stats = (id: number, goals: number, minutes: number, personSlug: null | string = null) =>
-  reportPlayer(id, 'Jan', { goals, minutes, personSlug })
+  recordPlayer(id, 'Jan', { goals, minutes, personSlug })
 
 describe('scorerMinutesOf', () => {
-  it('gives each scorer the minutes per goal of the reports, also with one goal', () => {
+  it('gives each scorer the minutes per goal of the records, also with one goal', () => {
     const matches = [matchOf('Eredivisie', [goal('Proefman', 1), goal('Nepper', 2)])]
 
     expect(scorerMinutesOf(matches, 'all', [stats(1, 3, 261), stats(2, 1, 90)])).toEqual(
@@ -42,7 +42,7 @@ describe('scorerMinutesOf', () => {
     )
   })
 
-  it('leaves out a scorer without a goal or minutes in the reports, or with an unlinked goal', () => {
+  it('leaves out a scorer without a goal or minutes in the records, or with an unlinked goal', () => {
     const matches = [matchOf('Eredivisie', [goal('A', 1), goal('B', 2), goal('C', null)])]
 
     expect(scorerMinutesOf(matches, 'all', [stats(1, 0, 90), stats(2, 1, 0)])).toEqual(new Map())

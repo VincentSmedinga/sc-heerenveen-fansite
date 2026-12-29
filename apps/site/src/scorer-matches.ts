@@ -1,4 +1,4 @@
-import type { AssistMatch, SubstituteMatch } from '@fansite/db/match-reports'
+import type { AssistMatch, SubstituteMatch } from '@fansite/db/match-records'
 import type { PublicMatch } from '@fansite/db/queries'
 import type { TopScorersTableGoal, TopScorersTableMatch } from '@fansite/design-system'
 
@@ -45,22 +45,22 @@ type ScorerGoalOfMatch = ScorerMatch['goals'][number]
 /** What a goal needs for its line: the clock, who gets it and whether it was a penalty. */
 type ToldGoal = Pick<ScorerGoalOfMatch, 'minute' | 'ours' | 'penalty' | 'stoppageMinutes'>
 
-/** What the report of a player adds to the line of a match. */
+/** What the record of a player adds to the line of a match. */
 type ToldMatch = Pick<TopScorersTableMatch, 'cameOn' | 'goals' | 'unplaced'>
 
 /**
  * The matches in which a player gave an assist, the newest first, with the goals of those
  * assists as `substituteMatchesOf` gives the goals of a substitute. `assistMatches` are those
- * of the report figures, so the assists add up to the number on the card. Who scored is not
+ * of the record figures, so the assists add up to the number on the card. Who scored is not
  * said, and an assist of which we don't know the goal (`unplaced`) has no goal at all.
  */
 export function assistMatchesOf(
   assistMatches: readonly AssistMatch[],
   matches: readonly ScorerMatch[],
-  reportHrefs: ReadonlyMap<string, string>,
+  recordHrefs: ReadonlyMap<string, string>,
 ): TopScorersTableMatch[] {
-  return reportMatchesOf(assistMatches, matches, reportHrefs, (match, report) => {
-    const inOrder = report.goals.toSorted(byClock)
+  return recordMatchesOf(assistMatches, matches, recordHrefs, (match, record) => {
+    const inOrder = record.goals.toSorted(byClock)
 
     return {
       goals: toldGoals(
@@ -68,7 +68,7 @@ export function assistMatchesOf(
         inOrder,
         inOrder.filter((goal) => goal.assisted),
       ),
-      ...(report.unplaced === undefined ? {} : { unplaced: report.unplaced }),
+      ...(record.unplaced === undefined ? {} : { unplaced: record.unplaced }),
     }
   })
 }
@@ -77,7 +77,7 @@ export function assistMatchesOf(
  * The matches in which each scorer scored, by the id of the scorer (`keyOf`). An own goal is no
  * goal of the player, and a goal of the opponent is not his. A match that is not played or has
  * no score is left out (`isPlayedWithScore`), so these are the goals `topScorersOf` counts. The
- * address of a match comes from `reportHrefs`, by competition and round, and is left out when
+ * address of a match comes from `recordHrefs`, by competition and round, and is left out when
  * the match has no page.
  *
  * The day has no weekday and always its year, also under a season that the page names.
@@ -88,7 +88,7 @@ export function assistMatchesOf(
 export function scorerMatchesOf(
   matches: readonly ScorerMatch[],
   choice: CompetitionChoice,
-  reportHrefs: ReadonlyMap<string, string>,
+  recordHrefs: ReadonlyMap<string, string>,
   { penaltiesOnly = false }: { penaltiesOnly?: boolean } = {},
 ): Map<string, TopScorersTableMatch[]> {
   const perScorer = new Map<string, TopScorersTableMatch[]>()
@@ -110,7 +110,7 @@ export function scorerMatchesOf(
       goalsOf.set(keyOf(goal), [...(goalsOf.get(keyOf(goal)) ?? []), goal])
     }
 
-    const href = reportHrefs.get(`${match.competition}|${match.round}`)
+    const href = recordHrefs.get(`${match.competition}|${match.round}`)
 
     for (const [id, goals] of goalsOf) {
       perScorer.set(id, [
@@ -141,18 +141,18 @@ export function scorerMatchesOf(
 
 /**
  * The matches in which a player scored after coming on, the newest first. `substituteMatches`
- * are those of the report figures of the player (`readPlayerReportStats`), so the goals add up
+ * are those of the record figures of the player (`readPlayerRecordStats`), so the goals add up
  * to the number on the card; `matches` are the matches of the season, which give the day, the
  * opponent and the score. The score after a goal follows the same rule as under a top scorer.
  */
 export function substituteMatchesOf(
   substituteMatches: readonly SubstituteMatch[],
   matches: readonly ScorerMatch[],
-  reportHrefs: ReadonlyMap<string, string>,
+  recordHrefs: ReadonlyMap<string, string>,
 ): TopScorersTableMatch[] {
-  return reportMatchesOf(substituteMatches, matches, reportHrefs, (match, report) => {
-    const inOrder = report.goals.toSorted(byClock)
-    const { cameOn } = report
+  return recordMatchesOf(substituteMatches, matches, recordHrefs, (match, record) => {
+    const inOrder = record.goals.toSorted(byClock)
+    const { cameOn } = record
 
     return {
       ...(cameOn === null
@@ -206,34 +206,34 @@ export function toldGoals<Goal extends ToldGoal>(
   })
 }
 
-/** The lines of the matches of a player that the reports name, the newest first. */
-function reportMatchesOf<Report extends Pick<AssistMatch, 'competition' | 'round'>>(
-  reports: readonly Report[],
+/** The lines of the matches of a player that the records name, the newest first. */
+function recordMatchesOf<MatchData extends Pick<AssistMatch, 'competition' | 'round'>>(
+  records: readonly MatchData[],
   matches: readonly ScorerMatch[],
-  reportHrefs: ReadonlyMap<string, string>,
-  told: (match: ScorerMatch & { goalsAgainst: number; goalsFor: number }, report: Report) => ToldMatch,
+  recordHrefs: ReadonlyMap<string, string>,
+  told: (match: ScorerMatch & { goalsAgainst: number; goalsFor: number }, record: MatchData) => ToldMatch,
 ): TopScorersTableMatch[] {
-  const perKey = new Map(reports.map((report) => [`${report.competition}|${report.round}`, report]))
+  const perKey = new Map(records.map((record) => [`${record.competition}|${record.round}`, record]))
 
   return matches
     .filter(isPlayedWithScore)
     .toSorted((a, b) => b.matchDate.localeCompare(a.matchDate))
     .flatMap((match) => {
       const key = `${match.competition}|${match.round}`
-      const report = perKey.get(key)
+      const record = perKey.get(key)
 
-      return report === undefined
+      return record === undefined
         ? []
         : [
             {
-              ...told(match, report),
+              ...told(match, record),
               date: match.matchDate,
               dateText: formatShortDay(match.matchDate),
               extraTime: match.extraTime,
               goalsAgainst: match.goalsAgainst,
               goalsFor: match.goalsFor,
               home: match.home,
-              href: reportHrefs.get(key),
+              href: recordHrefs.get(key),
               id: key,
               neutral: match.neutral,
               opponent: match.opponent,

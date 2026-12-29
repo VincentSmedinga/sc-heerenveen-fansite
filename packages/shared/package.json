@@ -19,7 +19,7 @@
     "./reminder-code": "./src/reminder-code.ts",
     "./mail-env": "./src/mail-env.ts",
     "./half-time-from-goals": "./src/half-time-from-goals.ts",
-    "./match-report": "./src/match-report.ts",
+    "./match-record": "./src/match-record.ts",
     "./player-name": "./src/player-name.ts",
     "./prediction-points": "./src/prediction-points.ts",
     "./quiz-score": "./src/quiz-score.ts",

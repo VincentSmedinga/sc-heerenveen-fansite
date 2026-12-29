@@ -83,7 +83,7 @@ const oldClubs = [
   { code: 'cambuurleeuwarden', country: 'NL', name: 'Cambuur Lwd.' },
 ]
 
-/** Four matches: a good report, a report with ten players, a score without goals, a trainer. */
+/** Four matches: a good record, a record with ten players, a score without goals, a trainer. */
 const matchesOfTheSeason = [
   oldMatch({
     attendance: 12_000,
@@ -190,8 +190,8 @@ describe('the check report', () => {
         goalsPartial: 0,
         inDatabase: 4,
         inFile: 4,
-        reportsBezig: 1,
-        reportsKlaar: 2,
+        recordsBezig: 1,
+        recordsKlaar: 2,
         season: '2001/02',
         withAttendance: 1,
         withLineup: 3,
@@ -199,15 +199,15 @@ describe('the check report', () => {
         withStatistics: 1,
       },
     ])
-    expect(check.total).toMatchObject({ inFile: 4, reportsBezig: 1, reportsKlaar: 2, season: 'Totaal' })
+    expect(check.total).toMatchObject({ inFile: 4, recordsBezig: 1, recordsKlaar: 2, season: 'Totaal' })
   })
 
-  it('lists the reports that are bezig with the reason of the rule', async () => {
+  it('lists the records that are bezig with the reason of the rule', async () => {
     await importAll(dataOf(matchesOfTheSeason))
 
     const check = await buildOldSiteCheck(database.db, dataOf(matchesOfTheSeason))
 
-    expect(check.reportsBezig).toEqual([
+    expect(check.recordsBezig).toEqual([
       {
         match: { competition: 'Eredivisie', date: '2001-09-08', opponent: 'Ajax', season: '2001/02' },
         text: expect.stringContaining('regel `lineup-size`: De opstelling van sc Heerenveen heeft 10 spelers'),

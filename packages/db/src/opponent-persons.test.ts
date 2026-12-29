@@ -14,7 +14,7 @@ import {
   matches,
   matchGoals,
   matchPenaltyMisses,
-  matchReports,
+  matchRecords,
   personPages,
   persons,
   personSpellings,
@@ -73,7 +73,7 @@ beforeEach(async () => {
     .$returningId()
 
   matchId = match?.id ?? 0
-  await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+  await database.db.insert(matchRecords).values({ matchId, status: 'klaar' })
 })
 
 const addPerson = async (name: string) => {
@@ -281,7 +281,7 @@ describe('linkOpponentPersons (#1544)', () => {
       })
       .$returningId()
 
-    await database.db.insert(matchReports).values({ matchId: other?.id ?? 0, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId: other?.id ?? 0, status: 'klaar' })
 
     const second = await addAppearance('Jan de Vries', { matchId: other?.id ?? 0 })
 
@@ -640,7 +640,7 @@ describe('linkOpponentGoals for the missed penalties of Wikipedia (#408)', () =>
 })
 
 describe('linkOpponentPersons beyond the whole name (#2355)', () => {
-  /** A match against a club in a season, with a report, and its id. */
+  /** A match against a club in a season, with a record, and its id. */
   const addMatch = async (club: number, season: string, day: string) => {
     const [match] = await database.db
       .insert(matches)
@@ -659,7 +659,7 @@ describe('linkOpponentPersons beyond the whole name (#2355)', () => {
       })
       .$returningId()
 
-    await database.db.insert(matchReports).values({ matchId: match?.id ?? 0, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId: match?.id ?? 0, status: 'klaar' })
 
     return match?.id ?? 0
   }

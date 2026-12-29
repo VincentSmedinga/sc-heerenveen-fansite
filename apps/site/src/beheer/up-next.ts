@@ -6,7 +6,7 @@ import { homeFirst } from '@fansite/design-system/score'
 import { formatTime } from '@fansite/shared/time'
 import { eq } from 'drizzle-orm'
 
-import { livePath, matchPartPath, reportPath } from '#src/app/beheer/wedstrijden/paths'
+import { livePath, matchPartPath, recordPath } from '#src/app/beheer/wedstrijden/paths'
 
 import type { MatchLack } from './match-lacks'
 
@@ -20,7 +20,7 @@ import { clubsOf } from './match-line'
 // Both ask `upNextOf`, which reads what a match lacks from `lacksOf` (in `lacks`), so the card,
 // the group Te doen and the start page never say something else about the same match.
 
-/** The score of a match being played, from the goals in its report. */
+/** The score of a match being played, from the goals in its record. */
 export type LiveScore = { opponent: number; ours: number }
 
 /**
@@ -55,8 +55,8 @@ export type UpNextRow = Pick<
   | 'live'
   | 'matchDate'
   | 'opponent'
-  | 'reportStatus'
-  | 'reportToCheck'
+  | 'recordStatus'
+  | 'recordToCheck'
   | 'round'
   | 'status'
 >
@@ -90,7 +90,7 @@ const scoreOf = (match: Pick<UpNextRow, 'home'>, ours: number, opponent: number)
 
 /**
  * What the start page of the admin tells about the matches of the current season: the step of
- * the card, and how many other matches lack a result, a report, a half-time score or the
+ * the card, and how many other matches lack a result, a record, a half-time score or the
  * attendance (`workLacks`). The match of a card with a step is not one of the others.
  */
 export async function readStartWork(db: Database, now: Date): Promise<{ others: number; step?: UpNextAction }> {
@@ -109,7 +109,7 @@ export async function readStartWork(db: Database, now: Date): Promise<{ others: 
 
 /**
  * The card of the rows of the current season, with the score of a match being played read from
- * its goals when it has a report (as the screen Bijhouden shows it). An older season has none.
+ * its goals when it has a record (as the screen Bijhouden shows it). An older season has none.
  */
 export async function readUpNext<Row extends UpNextRow>(
   db: Pick<Database, 'select'>,
@@ -118,7 +118,7 @@ export async function readUpNext<Row extends UpNextRow>(
 ): Promise<undefined | UpNext<Row>> {
   const live = rows.findLast((row) => row.live)
 
-  if (live === undefined || live.reportStatus === null) {
+  if (live === undefined || live.recordStatus === null) {
     return upNextOf(rows, now)
   }
 
@@ -134,10 +134,10 @@ export async function readUpNext<Row extends UpNextRow>(
  * The match that is up at `now` in the rows of the current season (in the order of the
  * season, as `listAdminMatches` gives them), and its one step. In this order:
  *
- * 1. a match being played (`live`): "Bijhouden", with the score from its report if it has one;
+ * 1. a match being played (`live`): "Bijhouden", with the score from its record if it has one;
  * 2. the match of today (in Dutch time) before its kick-off: "Opstelling klaarzetten";
- * 3. the latest match that is over, when it lacks a result, a report, a half-time score or the
- *    attendance, or its report is not right any more: the step for the first of them;
+ * 3. the latest match that is over, when it lacks a result, a record, a half-time score or the
+ *    attendance, or its record is not right any more: the step for the first of them;
  * 4. otherwise a calm card with the next match, "Alles is bij" when nothing of the season is in
  *    Te doen and "Volgende wedstrijd" when something is.
  *
@@ -174,7 +174,7 @@ export function upNextOf<Row extends UpNextRow>(
   if (matchDay !== undefined) {
     const state = matchDay.kickoffAt === null ? 'Aftrap vandaag' : `Aftrap vandaag om ${formatTime(matchDay.kickoffAt)}`
 
-    return at(matchDay, { href: reportPath(matchDay.id), label: 'Opstelling klaarzetten' }, state)
+    return at(matchDay, { href: recordPath(matchDay.id), label: 'Opstelling klaarzetten' }, state)
   }
 
   const over = rows.findLast((row) => row.status === 'played' || row.lacksResult)
@@ -183,7 +183,7 @@ export function upNextOf<Row extends UpNextRow>(
   if (over !== undefined && lacks.length > 0) {
     const scored = over.status === 'played' && over.goalsFor !== null && over.goalsAgainst !== null
     const result = scored ? `Uitslag ${scoreOf(over, over.goalsFor ?? 0, over.goalsAgainst ?? 0)}` : 'Uitslag ontbreekt'
-    const done = scored && over.reportStatus === 'klaar' && !over.reportToCheck
+    const done = scored && over.recordStatus === 'klaar' && !over.recordToCheck
 
     return at(
       over,
@@ -214,13 +214,13 @@ function actionOf(lack: MatchLack, match: UpNextRow): UpNextAction {
   switch (lack) {
     case 'gegevens': {
       return {
-        href: reportPath(match.id),
-        label: match.reportStatus === null ? 'Gegevens invullen' : 'Gegevens afmaken',
+        href: recordPath(match.id),
+        label: match.recordStatus === null ? 'Gegevens invullen' : 'Gegevens afmaken',
       }
     }
     case 'ruststand': {
-      // The half-time score is in the report.
-      return { href: reportPath(match.id), label: 'Ruststand invullen' }
+      // The half-time score is in the record.
+      return { href: recordPath(match.id), label: 'Ruststand invullen' }
     }
     case 'toeschouwers': {
       return { href: matchPartPath(match.id, 'details'), label: 'Toeschouwers invullen' }
@@ -229,7 +229,7 @@ function actionOf(lack: MatchLack, match: UpNextRow): UpNextAction {
       return { href: matchPartPath(match.id, 'uitslag'), label: 'Uitslag invullen' }
     }
     default: {
-      return { href: reportPath(match.id), label: 'Gegevens nakijken' }
+      return { href: recordPath(match.id), label: 'Gegevens nakijken' }
     }
   }
 }
@@ -237,7 +237,7 @@ function actionOf(lack: MatchLack, match: UpNextRow): UpNextAction {
 /** What a lack is called in the sentence "Nog te doen: …". */
 function lackWordOf(lack: MatchLack, match: UpNextRow) {
   if (lack === 'gegevens') {
-    return match.reportStatus === null ? 'gegevens (nog niet begonnen)' : 'gegevens (niet af)'
+    return match.recordStatus === null ? 'gegevens (nog niet begonnen)' : 'gegevens (niet af)'
   }
 
   return lack === 'gegevens-nakijken' ? 'gegevens nakijken' : lack

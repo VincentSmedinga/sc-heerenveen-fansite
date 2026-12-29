@@ -31,8 +31,8 @@ import {
   type PageContent,
   withoutCards,
 } from '#src/page-cards'
+import { getMatchPages } from '#src/record-data'
 import { RecordStreaksCard } from '#src/RecordStreaksCard'
-import { getMatchPages } from '#src/report-data'
 import { playerRecordsPath, recordsPath, type SearchParams } from '#src/season-page'
 import { ServerError } from '#src/ServerError'
 import { loadAllSeasons, readFinalPlaces, themeAllSeasonsMetadata } from '#src/theme-data'

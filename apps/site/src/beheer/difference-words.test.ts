@@ -25,14 +25,14 @@ describe('the words of a difference', () => {
     })
   })
 
-  it('promises no take-over for the goals of a match with a report, and points to the report (#1077)', () => {
+  it('promises no take-over for the goals of a match with a record, and points to the record (#1077)', () => {
     const difference = { firstSeenAt, reason: 'wijkt af van de invoer van de redactie', season }
     const goals = differenceWords({ ...difference, part: 'goals' }, { dataSource: 'wikipedia' }, now, true)
 
     expect(goals.note).toBe(
       'De doelpunten zijn van de wedstrijdgegevens en blijven staan. De import neemt Wikipedia hier nooit over. Heeft Wikipedia gelijk? Pas dan de gegevens aan.',
     )
-    // The other parts of the match are not the report's.
+    // The other parts of the match are not the record's.
     expect(differenceWords({ ...difference, part: 'result' }, { dataSource: 'wikipedia' }, now, true).note).toMatch(
       /Beslist niemand, .* 9 nov/,
     )

@@ -298,7 +298,7 @@ export function PlayerSeasonBarsCard({
 }) {
   // The rows with a track of the season of the club, which the line about line-ups counts.
   const clubRows = bars.rows.filter(({ noLineUp }) => noLineUp !== undefined)
-  const sum = (figure: 'matches' | 'noLineUp' | 'reported' | 'toPlay') =>
+  const sum = (figure: 'matches' | 'noLineUp' | 'recorded' | 'toPlay') =>
     clubRows.reduce((total, row) => total + (row[figure] ?? 0), 0)
   const legend = [
     ...(sum('noLineUp') > 0 ? [{ label: 'Geen opstelling', part: 'no-line-up' } as const] : []),
@@ -350,7 +350,7 @@ export function PlayerSeasonBarsCard({
       <DataLine
         limits={hasChoice ? whateverChosen('alle competities') : []}
         missing={[
-          missingData(sum('reported'), sum('matches'), 'de opstelling'),
+          missingData(sum('recorded'), sum('matches'), 'de opstelling'),
           partSentence('Geen opstelling', clubRows, withoutLineUp),
           partSentence('Nog te spelen', clubRows, ({ toPlay }) => toPlay),
           ...bars.rows.map(

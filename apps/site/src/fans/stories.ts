@@ -1,13 +1,13 @@
 import type { Database } from '@fansite/db/client'
 
-import { phaseOf } from '@fansite/db/match-reports'
+import { phaseOf } from '@fansite/db/match-records'
 import { clubs, type Match, matches, players, type StoryStatus, supporters, supporterStories } from '@fansite/db/schema'
 import { utcToAmsterdam } from '@fansite/db/season'
 import { tookPart } from '@fansite/db/took-part'
 import { and, count, countDistinct, desc, eq, exists, inArray, isNull, or, sql } from 'drizzle-orm'
 import { QueryBuilder } from 'drizzle-orm/mysql-core'
 
-import { getPreviewMatch, getPublicReport, getUnreportedMatch, parseReportSlug } from '../report-data'
+import { getPreviewMatch, getPublicRecord, getUnrecordedMatch, parseRecordSlug } from '../record-data'
 import { seasonSlug } from '../seasons'
 import { playerStoryPath, storyPath, storySendsPerDay } from './stories-form'
 import { readStorySubjects, type StoryAbout, type StorySubject } from './story-subject'
@@ -76,7 +76,7 @@ export async function findOwnPlayerStory(db: Database, supporterId: number, slug
  * match still has a page, so a fan can always see and delete what they wrote.
  */
 export async function findOwnStory(db: Database, supporterId: number, season: string, slug: string) {
-  const address = parseReportSlug(slug)
+  const address = parseRecordSlug(slug)
 
   if (address === undefined) {
     return undefined
@@ -89,12 +89,12 @@ export async function findOwnStory(db: Database, supporterId: number, season: st
 
 /**
  * The match of the address when a fan can write a story at it: it has a page on the site (a
- * report, a Voorbeschouwing, "Uitslag onbekend" or a result without a report) and it has begun.
+ * record, a Voorbeschouwing, "Uitslag onbekend" or a result without a record) and it has begun.
  */
 export async function findStoryMatch(season: string, slug: string, now = new Date()): Promise<Match | undefined> {
   const found =
-    (await getPublicReport(season, slug)) ??
-    (await getUnreportedMatch(season, slug)) ??
+    (await getPublicRecord(season, slug)) ??
+    (await getUnrecordedMatch(season, slug)) ??
     (await getPreviewMatch(season, slug))
 
   return found !== undefined && hasBegun(found.match, now) ? found.match : undefined

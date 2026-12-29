@@ -1,10 +1,10 @@
-import type { LineUpMatch, ReportedPlayerName, SeasonLineUps } from '@fansite/db/match-reports'
+import type { LineUpMatch, RecordedPlayerName, SeasonLineUps } from '@fansite/db/match-records'
 import type { Competition } from '@fansite/db/schema'
 
-import { oldSiteReportSource, wikipediaReportSource } from '@fansite/db/schema'
+import { oldSiteRecordSource, wikipediaRecordSource } from '@fansite/db/schema'
 import { describe, expect, it } from 'vitest'
 
-import { centenaryBookReportSource, placeLabels, seasonPitchFigures } from './season-pitch'
+import { centenaryBookRecordSource, placeLabels, seasonPitchFigures } from './season-pitch'
 
 // Made-up players: place 0 is the goalkeeper. A player is a number, his row in `players`.
 const eleven = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
@@ -12,8 +12,8 @@ const eleven = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 type MadeUp = Partial<Omit<LineUpMatch, 'id' | 'players'>> & { lineUp?: number[] }
 
 /** Line-ups of matches in the order they were played, with a name for each player. */
-function lineUpsOf(matches: MadeUp[], known: Record<number, Partial<ReportedPlayerName>> = {}): SeasonLineUps {
-  const names = new Map<number, ReportedPlayerName>()
+function lineUpsOf(matches: MadeUp[], known: Record<number, Partial<RecordedPlayerName>> = {}): SeasonLineUps {
+  const names = new Map<number, RecordedPlayerName>()
   const found = matches.map(({ lineUp = eleven, ...match }, index): LineUpMatch => {
     const id = index + 1
 
@@ -108,7 +108,7 @@ describe('seasonPitchFigures', () => {
   })
 
   it.each([
-    ['the centenary book', { source: centenaryBookReportSource }],
+    ['the centenary book', { source: centenaryBookRecordSource }],
     ['places that are not known, as of TheStatsAPI', { placesUnknown: true }],
     ['a formation the pitch can’t draw', { formation: '4-4' }],
     ['no formation', { formation: null }],
@@ -120,12 +120,12 @@ describe('seasonPitchFigures', () => {
     expect(figures.line).toBe('2026/27: 5 wedstrijden met een opstelling, van de 6 gespeelde.')
   })
 
-  it.each(['Wedstrijdverslag VI', oldSiteReportSource])('counts a line-up with the source %s', (source) => {
+  it.each(['Wedstrijdverslag VI', oldSiteRecordSource])('counts a line-up with the source %s', (source) => {
     expect(figuresOf(times(5, { source }))!.pitch!.matches).toBe(5)
   })
 
   it('has no card for a season with fewer than five counted matches', () => {
-    expect(figuresOf([...times(4), ...times(3, { source: centenaryBookReportSource })])).toBeUndefined()
+    expect(figuresOf([...times(4), ...times(3, { source: centenaryBookRecordSource })])).toBeUndefined()
     // Five in two formations are not five that count.
     expect(figuresOf([...times(4), ...times(4, { formation: '4-3-3' })])).toBeUndefined()
     expect(figuresOf(times(5))).toBeDefined()
@@ -280,7 +280,7 @@ describe('placeLabels', () => {
 
 describe('the line-ups of Wikipedia (#2203)', () => {
   it('count in "Basisspelers per positie", as their lines run from left to right', () => {
-    const found = figuresOf(times(5, { formation: '4-3-3', source: wikipediaReportSource }))
+    const found = figuresOf(times(5, { formation: '4-3-3', source: wikipediaRecordSource }))
 
     expect(found?.pitch).toBeDefined()
   })

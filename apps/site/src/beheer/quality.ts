@@ -51,7 +51,7 @@ export async function seasonHasPlayers(db: Pick<Database, 'select'>, season: str
 
 /**
  * The address of the page with the players of a season whose numbers differ between the squad
- * table and the matches or the reports: `/beheer/spelers/kwaliteit/spelerscijfers/2026-27`.
+ * table and the matches or the records: `/beheer/spelers/kwaliteit/spelerscijfers/2026-27`.
  */
 export function statDifferencesPath(season: string) {
   return `${playerQualityPath}/spelerscijfers/${seasonSlug(season)}`

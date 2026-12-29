@@ -23,7 +23,7 @@ import {
 import { matchPenaltiesOf } from '#src/penalties'
 import { PenaltiesCard } from '#src/PenaltiesCard'
 import { goalsPath, loadSeasonPage, type SearchParams } from '#src/season-page'
-import { readReportAddresses } from '#src/season-report-addresses'
+import { readRecordAddresses } from '#src/season-record-addresses'
 import { seasonAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { goalsKeyFigures } from '#src/statistics-key-figures'
@@ -105,9 +105,9 @@ const readGoalsPage = cache(async (season: string, chosen: CompetitionChoice | u
   const competition = choiceFor(data.matches, chosen)
   // The cards of a season that is over say which one on their image.
   const imageSeason = season === seasonOf(now) ? undefined : season
-  const [allMatches, reportAddresses, traits] = await Promise.all([
+  const [allMatches, recordAddresses, traits] = await Promise.all([
     readAllMatches(goalsPath),
-    readReportAddresses(goalsPath, season),
+    readRecordAddresses(goalsPath, season),
     readPersonTraits(goalsPath),
   ])
   const main = pageCards(
@@ -138,7 +138,7 @@ const readGoalsPage = cache(async (season: string, chosen: CompetitionChoice | u
     pageCard(
       'de-nul-gehouden',
       'De nul gehouden',
-      CleanSheetsCard({ competition, matches: data.matches, reportAddresses, season: imageSeason }),
+      CleanSheetsCard({ competition, matches: data.matches, recordAddresses, season: imageSeason }),
     ),
     pageCard(penaltiesCard.id, penaltiesCard.name, PenaltiesCard(matchPenaltiesOf(data.matches, competition))),
     pageCard('wie-scoorden', 'Wie scoorden?', ScorersLinkCard({ competition, now, season })),

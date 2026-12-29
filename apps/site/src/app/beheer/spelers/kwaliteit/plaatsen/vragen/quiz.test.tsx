@@ -6,7 +6,7 @@ import {
   auditLog,
   matchAppearances,
   matches,
-  matchReports,
+  matchRecords,
   type NewMatch,
   persons,
   players,
@@ -76,7 +76,7 @@ async function addMatch(starters: string[]) {
   const found = await database.db.select({ id: players.id, name: players.sourceName }).from(players)
   const idOf = new Map(found.map((one) => [one.name, one.id]))
 
-  await database.db.insert(matchReports).values({ formationOurs: '4-3-3', matchId: insertId, status: 'klaar' })
+  await database.db.insert(matchRecords).values({ formationOurs: '4-3-3', matchId: insertId, status: 'klaar' })
   await database.db.insert(matchAppearances).values(
     starters.map((name) => ({
       matchId: insertId,

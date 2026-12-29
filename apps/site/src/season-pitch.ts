@@ -1,14 +1,14 @@
-import type { LineUpMatch, LineUpPlayer, SeasonLineUps } from '@fansite/db/match-reports'
+import type { LineUpMatch, LineUpPlayer, SeasonLineUps } from '@fansite/db/match-records'
 import type { Competition } from '@fansite/db/schema'
 import type { SeasonPitchPlace, SeasonPitchStarter, SeasonPitchTablePlace } from '@fansite/design-system'
 
 import { parseFormation } from '@fansite/design-system'
-import { lineUpSize } from '@fansite/shared/match-report'
+import { lineUpSize } from '@fansite/shared/match-record'
 
 import { type CompetitionChoice, competitionChoices, countsFor, leagueLabel } from './competition'
 import { pitchNameOf } from './match-page'
 import { leadOfNamesake } from './player-name'
-import { nameOfPlayer } from './report-view'
+import { nameOfPlayer } from './record-view'
 
 // What the card "Basisspelers per positie" of Spelers › Speeltijd shows (#2074): who began a
 // match at each place of the formation, counted from the line-ups of one season.
@@ -17,7 +17,7 @@ import { nameOfPlayer } from './report-view'
  * The line-ups of the book for the centenary of the club (#1919). They give the line of a
  * player, not whether he stood left or right, so they don't count.
  */
-export const centenaryBookReportSource = '100 jaar vv & sc Heerenveen (2020)'
+export const centenaryBookRecordSource = '100 jaar vv & sc Heerenveen (2020)'
 
 /** With fewer counted matches than this there is no pitch. */
 export const fewestMatches = 5
@@ -52,7 +52,7 @@ function counted(match: LineUpMatch): CountedMatch[] {
   return !match.placesUnknown &&
     rows !== null &&
     match.players.length === lineUpSize &&
-    match.source !== centenaryBookReportSource
+    match.source !== centenaryBookRecordSource
     ? [{ ...match, formation: rows.join('-') }]
     : []
 }

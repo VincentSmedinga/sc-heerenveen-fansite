@@ -10,7 +10,7 @@
 // leaves open stays empty.
 import type { Competition } from '@fansite/db/schema'
 
-import { matchGoalPlayerMaxLength, matchUnreportedCardNameMaxLength } from '@fansite/db/schema'
+import { matchGoalPlayerMaxLength, matchUnrecordedCardNameMaxLength } from '@fansite/db/schema'
 
 import type { CardRow, ReadCard, ReadCards } from './read-season-cards.ts'
 import type { ReadGoal, ReadMatch, ReadProgramme, Template } from './read-wikipedia.ts'
@@ -459,7 +459,7 @@ const englishCardTemplate = /\{\{\s*(yel|sent off)\s*(\|[^{}]*)?\}\}/giu
 
 /**
  * The cards of our players in the blocks of an English page of `footballBoxPages`, a row per
- * block of a match of ours, for the matches without a report (#2731). A block under a heading
+ * block of a match of ours, for the matches without a record (#2731). A block under a heading
  * we do not know, or with a date or opponent we do not know, is a problem.
  */
 export function readBoxCards(text: string, page: FootballBoxPage): ReadCards {
@@ -550,7 +550,7 @@ function boxCards(value: string): { cards: ReadCard[] } | { problem: string } {
       .replace(/[,;]$/u, '')
       .trim()
 
-    if (name === '' || name.length > matchUnreportedCardNameMaxLength) {
+    if (name === '' || name.length > matchUnrecordedCardNameMaxLength) {
       return { problem: `a card has no usable name: '${short}'` }
     }
 

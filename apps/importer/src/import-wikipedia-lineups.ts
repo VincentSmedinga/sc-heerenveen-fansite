@@ -1,16 +1,16 @@
-// Writes the match reports of 2014/15 to 2016/17 from our line-ups on the page of the season
+// Writes the match records of 2014/15 to 2016/17 from our line-ups on the page of the season
 // on the Dutch Wikipedia (#2203), as part of the import of a season (`import:season`). A match
-// is found by its day and its opponent. A report that somebody else made or that an editor
+// is found by its day and its opponent. A record that somebody else made or that an editor
 // saved stays as it is; one the step made itself is replaced when the page says something else,
 // so a second run changes nothing. A match whose line-up cannot be read or whose names don't
-// each fit one player of the season gets no report, with a line in the log. Each report is
+// each fit one player of the season gets no record, with a line in the log. Each record is
 // stored in a transaction of its own.
 import type { Database } from '@fansite/db/client'
 import type { Match, Player } from '@fansite/db/schema'
-import type { CardKind, IncidentKind, MatchReport, ReportMatch } from '@fansite/shared/match-report'
+import type { CardKind, IncidentKind, MatchRecord, RecordMatch } from '@fansite/shared/match-record'
 
-import { matches, matchGoals, matchReports, players, wikipediaReportSource } from '@fansite/db/schema'
-import { checkMatchReport, formationProblem } from '@fansite/shared/match-report'
+import { matches, matchGoals, matchRecords, players, wikipediaRecordSource } from '@fansite/db/schema'
+import { checkMatchRecord, formationProblem } from '@fansite/shared/match-record'
 import { asc, eq } from 'drizzle-orm'
 
 import type { Fetcher } from './fetcher.ts'
@@ -21,10 +21,10 @@ import { wikipediaOrigin } from './import-matches.ts'
 import { isGoalOfOurPlayer } from './link-players.ts'
 import { clubFinder } from './old-site-clubs.ts'
 import { fetchCrossTables } from './old-site-cross-tables.ts'
-import { looseNameKey } from './old-site-report.ts'
+import { looseNameKey } from './old-site-record.ts'
 import { readLineups } from './read-lineups.ts'
 import { transfersPageTitle } from './read-transfers.ts'
-import { type ReportLink, type StorableReport, storeReport } from './store-match-report.ts'
+import { type RecordLink, type StorableRecord, storeRecord } from './store-match-record.ts'
 import { storeLineupMisses } from './store-penalty-misses.ts'
 import { describeError } from './text.ts'
 
@@ -39,10 +39,10 @@ const opponentAliases: Readonly<Record<string, string>> = { 'NEC Nijmegen': 'N.E
 
 export type LineupCounts = { bezig: number; klaar: number; skipped: number; unchanged: number; written: number }
 
-type Appearance = StorableReport['appearances'][number] & { playerId: number }
+type Appearance = StorableRecord['appearances'][number] & { playerId: number }
 
-/** A report that was derived, with what was left out of it, each a sentence for the log. */
-type Derived = StorableReport & { appearances: Appearance[]; omitted: string[] }
+/** A record that was derived, with what was left out of it, each a sentence for the log. */
+type Derived = StorableRecord & { appearances: Appearance[]; omitted: string[] }
 
 /** The line for the log with the numbers. */
 export function formatLineupCounts(season: string, counts: LineupCounts): string {
@@ -52,7 +52,7 @@ export function formatLineupCounts(season: string, counts: LineupCounts): string
 }
 
 /**
- * Asks Wikipedia for the page of the season and writes the reports of its line-ups, with the
+ * Asks Wikipedia for the page of the season and writes the records of its line-ups, with the
  * penalties that the opponent missed beside them (`storeLineupMisses`, #2209). It costs no
  * request for any other season. It never throws for a page that cannot be read: that is a line
  * in the log and nothing else. Returns the lines for the log.
@@ -117,19 +117,19 @@ export async function importWikipediaLineups(
 
       lines.push(...lineup.theirProblems.map((problem) => `${label}: of ${lineup.opponent}, ${problem}`))
 
-      // Their missed penalties are beside the report, so also a report that stays as it is, or
+      // Their missed penalties are beside the record, so also a record that stays as it is, or
       // one that we made before and can't derive now, gets them.
       const theirs = lineup.theirMisses.map((miss) => theirMissOf(miss, row.extraTime))
       const keepMisses = () => db.transaction((transaction) => storeLineupMisses(transaction, row.id, theirs, now))
-      const [existing] = await db.select().from(matchReports).where(eq(matchReports.matchId, row.id))
+      const [existing] = await db.select().from(matchRecords).where(eq(matchRecords.matchId, row.id))
 
-      if (existing !== undefined && (existing.source !== wikipediaReportSource || existing.savedBy !== null)) {
+      if (existing !== undefined && (existing.source !== wikipediaRecordSource || existing.savedBy !== null)) {
         await keepMisses()
-        skip('it has a report already')
+        skip('it has a record already')
         continue
       }
 
-      const derived = deriveReport(lineup, row, squad, aliases)
+      const derived = deriveRecord(lineup, row, squad, aliases)
 
       if ('problem' in derived) {
         await keepMisses()
@@ -143,26 +143,26 @@ export async function importWikipediaLineups(
           .from(matchGoals)
           .where(eq(matchGoals.matchId, row.id))
           .orderBy(asc(matchGoals.id))
-        const links: ReportLink[] = goals.map((goal) => {
+        const links: RecordLink[] = goals.map((goal) => {
           const found = isGoalOfOurPlayer(goal)
-            ? derived.report.appearances.findIndex((one) =>
+            ? derived.record.appearances.findIndex((one) =>
                 goal.playerId === null ? fits(goal.sourceName, one.name, aliases) : one.playerId === goal.playerId,
               )
             : -1
 
           return { appearance: found === -1 ? null : found, assist: null, goalId: goal.id }
         })
-        const { reasons, status } = judgeReport(derived.report, row, goals, links)
-        const { outcome: stored } = await storeReport(
+        const { reasons, status } = judgeRecord(derived.record, row, goals, links)
+        const { outcome: stored } = await storeRecord(
           transaction,
           row.id,
-          wikipediaReportSource,
-          derived.report,
+          wikipediaRecordSource,
+          derived.record,
           status,
           links,
         )
 
-        // Our missed penalties are in the report; theirs stay beside it.
+        // Our missed penalties are in the record; theirs stay beside it.
         await storeLineupMisses(transaction, row.id, theirs, now)
 
         return { reasons, status, stored }
@@ -172,7 +172,7 @@ export async function importWikipediaLineups(
       counts[outcome.stored] += 1
 
       if (outcome.status === 'bezig') {
-        lines.push(`${label}: the report is bezig: ${outcome.reasons.join('; ')}`)
+        lines.push(`${label}: the record is bezig: ${outcome.reasons.join('; ')}`)
       }
     } catch (error) {
       skip(describeError(error))
@@ -192,17 +192,17 @@ function dateOf(season: string, { day, month }: Pick<ReadLineup, 'day' | 'month'
 }
 
 /**
- * The report of a line-up: our starters, keeper first and each line from left to right, the
+ * The record of a line-up: our starters, keeper first and each line from left to right, the
  * players who came on, the substitutions, the cards and the missed penalties. A name that
  * doesn't fit one player of the season, or a player who is twice in the match, gives a problem
- * and no report. What can't be stored is left out and said in `omitted`.
+ * and no record. What can't be stored is left out and said in `omitted`.
  */
-function deriveReport(
+function deriveRecord(
   lineup: ReadLineup,
   match: Match,
   squad: readonly Player[],
   aliases: Readonly<Record<string, string>>,
-): { problem: string } | { report: Derived } {
+): { problem: string } | { record: Derived } {
   const unfit: string[] = []
   const omitted: string[] = [...lineup.problems]
   const appearances: Appearance[] = []
@@ -319,7 +319,7 @@ function deriveReport(
     .join('-')
 
   return {
-    report: {
+    record: {
       appearances,
       cards,
       formationOpponent: null,
@@ -341,24 +341,24 @@ function fits(name: string, fullName: string, aliases: Readonly<Record<string, s
 }
 
 /**
- * Whether the report is `klaar`: the rules of a report find no error and nothing was left out.
+ * Whether the record is `klaar`: the rules of a record find no error and nothing was left out.
  * The rules ask a player for each of our goals. `reasons` say why not.
  */
-function judgeReport(
-  report: Derived,
-  match: ReportMatch,
+function judgeRecord(
+  record: Derived,
+  match: RecordMatch,
   goals: readonly (typeof matchGoals.$inferSelect)[],
-  links: readonly ReportLink[],
+  links: readonly RecordLink[],
 ): { reasons: string[]; status: 'bezig' | 'klaar' } {
-  const toCheck: MatchReport = {
-    appearances: report.appearances.map((one, id) => ({ ...one, captain: one.captain === true, id })),
-    cards: report.cards.map((card) => ({
+  const toCheck: MatchRecord = {
+    appearances: record.appearances.map((one, id) => ({ ...one, captain: one.captain === true, id })),
+    cards: record.cards.map((card) => ({
       appearanceId: card.appearance,
       kind: card.kind,
       minute: card.minute,
       stoppageMinutes: card.stoppage,
     })),
-    formations: { opponent: null, ours: report.formationOurs },
+    formations: { opponent: null, ours: record.formationOurs },
     goals: goals.map((goal, index) => ({
       appearanceId: links[index]!.appearance,
       assistId: null,
@@ -368,7 +368,7 @@ function judgeReport(
       penalty: goal.penalty,
       stoppageMinutes: goal.stoppageMinutes,
     })),
-    incidents: report.incidents.map((incident) => ({
+    incidents: record.incidents.map((incident) => ({
       appearanceId: incident.appearance,
       kind: incident.kind,
       minute: incident.minute,
@@ -376,15 +376,15 @@ function judgeReport(
     })),
     opponentComplete: false,
     status: 'klaar',
-    substitutions: report.substitutions.map((one) => ({
+    substitutions: record.substitutions.map((one) => ({
       inId: one.in,
       minute: one.minute,
       outId: one.out,
       stoppageMinutes: one.stoppage,
     })),
   }
-  const { errors } = checkMatchReport(toCheck, match)
-  const reasons = [...report.omitted, ...[...new Set(errors.map((issue) => issue.code))].map((code) => `rule ${code}`)]
+  const { errors } = checkMatchRecord(toCheck, match)
+  const reasons = [...record.omitted, ...[...new Set(errors.map((issue) => issue.code))].map((code) => `rule ${code}`)]
 
   return { reasons, status: reasons.length === 0 ? 'klaar' : 'bezig' }
 }
@@ -406,7 +406,7 @@ function momentOf({ minute, stoppage }: LineupMoment, extraTime: boolean): Lineu
 
 /**
  * A missed penalty of the opponent as `match_penalty_misses` keeps it. A minute after the 90th
- * is added time, as in the report; a minute that can't be stored is left empty.
+ * is added time, as in the record; a minute that can't be stored is left empty.
  */
 function theirMissOf(miss: LineupMiss, extraTime: boolean): ReadPenaltyMiss {
   const moment =

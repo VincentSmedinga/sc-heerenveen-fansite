@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 
-import { oldSiteReportSource } from '@fansite/db/schema'
+import { oldSiteRecordSource } from '@fansite/db/schema'
 import { Card, Heading, Link, List, Page, Text } from '@fansite/design-system'
 
 import { longDayOf, placeLetter } from '#src/app/beheer/gap-table'
-import { reportPath } from '#src/app/beheer/wedstrijden/paths'
+import { recordPath } from '#src/app/beheer/wedstrijden/paths'
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { readUnusualFormations, usualFormations } from '#src/beheer/formations'
@@ -19,13 +19,13 @@ export const dynamic = 'force-dynamic'
 const title = 'Afwijkende formaties'
 
 // The stored value stays as it is; the editors read the name of the archive.
-const sourceLabel = (source: string) => (source === oldSiteReportSource ? 'het archief van de Fansite' : source)
+const sourceLabel = (source: string) => (source === oldSiteRecordSource ? 'het archief van de Fansite' : source)
 
 export const metadata: Metadata = { robots: { follow: false, index: false }, title }
 
 /**
  * The matches whose formation of ours is not 4-3-3 or 4-2-3-1 (issue 1191), a list to read and
- * check, a season at a time. A line leads to the report of the match, where the formation is
+ * check, a season at a time. A line leads to the record of the match, where the formation is
  * changed.
  */
 export default async function UnusualFormationsPage() {
@@ -64,7 +64,7 @@ export default async function UnusualFormationsPage() {
                   .filter((match) => match.season === season)
                   .map((match) => (
                     <List.Item key={match.id}>
-                      <Link href={reportPath(match.id)}>
+                      <Link href={recordPath(match.id)}>
                         {match.formation}: {match.opponent}{' '}
                         {match.neutral ? (
                           <>

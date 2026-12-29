@@ -42,8 +42,8 @@ afterEach(async () => {
   await database?.drop()
 })
 
-/** A played match with a report: two players of each team, added in a mixed order. */
-async function insertReport() {
+/** A played match with a record: two players of each team, added in a mixed order. */
+async function insertRecord() {
   await database.pool.query("INSERT INTO clubs (name, slug) VALUES ('Testdorp FC', 'testdorp-fc')")
   await database.pool.query(
     "INSERT INTO matches (season, competition, round, opponent, club_id, home, status, goals_for, goals_against, match_date, date_text) VALUES ('2026/27', 'KNVB Beker', 'Tweede ronde', 'Testdorp FC', 1, 1, 'played', 1, 1, '2026-10-28', 'x')",
@@ -72,7 +72,7 @@ const wanted = [
 describe(`the migration ${migration}`, () => {
   it('numbers the players of each team in the order of their ids', async () => {
     await prepareDatabase({ migrationsFolder: oldFolder, seed: false, url: database.url })
-    await insertReport()
+    await insertRecord()
 
     await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
 
@@ -81,7 +81,7 @@ describe(`the migration ${migration}`, () => {
 
   it('can run twice, and keeps a place that was given since', async () => {
     await prepareDatabase({ migrationsFolder: oldFolder, seed: false, url: database.url })
-    await insertReport()
+    await insertRecord()
     await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
     await database.pool.query("UPDATE match_appearances SET place = 3 WHERE name = 'Eerste'")
 

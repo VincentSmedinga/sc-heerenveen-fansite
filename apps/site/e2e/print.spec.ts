@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 
 import { hydrated } from './hydrated'
-import { reportPath } from './matches'
+import { recordPath } from './matches'
 
 // The rules for paper only work in a browser that applies them: jsdom has no print medium and
 // no cascade layers, and axe checks the screen. So this check reads the styles with print as
@@ -25,8 +25,8 @@ const containers = [
 const displays = (page: Page) =>
   page.locator(containers).evaluateAll((elements) => elements.map((element) => getComputedStyle(element).display))
 
-/** The homepage and a match with a report: charts, the pitch and cards in columns. */
-const paths = async () => ['/', await reportPath()]
+/** The homepage and a match with a record: charts, the pitch and cards in columns. */
+const paths = async () => ['/', await recordPath()]
 
 test.describe('a printed page', () => {
   test('keeps its colours, without the reader ticking the backgrounds', async ({ page }) => {

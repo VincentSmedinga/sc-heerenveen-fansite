@@ -1,7 +1,7 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
-import { adminUsers, matches, matchGoals, matchReports, type NewMatch } from '@fansite/db/schema'
+import { adminUsers, matches, matchGoals, matchRecords, type NewMatch } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -60,7 +60,7 @@ beforeEach(async () => {
   const [inserted] = await database.db.insert(matches).values(values!).$returningId()
 
   matchId = inserted?.id ?? 0
-  await database.db.insert(matchReports).values({ matchId, opponentComplete: false, status: 'bezig' })
+  await database.db.insert(matchRecords).values({ matchId, opponentComplete: false, status: 'bezig' })
   // Two goals for us and one for N.E.C.
   await database.db.insert(matchGoals).values([
     { matchId, minute: 12, ours: true, sourceName: 'Speler 9' },
@@ -80,7 +80,7 @@ describe('the screen "Wedstrijd afgelopen"', () => {
     expect(metadata.robots).toEqual({ follow: false, index: false })
   })
 
-  it('has one h1 with the clubs, a link back to the report, and a card with the question', async () => {
+  it('has one h1 with the clubs, a link back to the record, and a card with the question', async () => {
     const html = await page(matchId)
 
     expect(html.match(/<h1[^>]*>(.*?)<\/h1>/u)?.[1]).toBe('Wedstrijd afgelopen: N.E.C. - sc Heerenveen')
@@ -88,7 +88,7 @@ describe('the screen "Wedstrijd afgelopen"', () => {
     expect(html).toContain('Is de wedstrijd afgelopen?')
   })
 
-  it('shows the stand counted from the goals of the report in two fields, in the order of the match', async () => {
+  it('shows the stand counted from the goals of the record in two fields, in the order of the match', async () => {
     const html = await page(matchId)
     const fields = [...html.matchAll(/<label[^>]*for="([^"]+)"[^>]*>(.*?)<\/label>/gu)].map(([, id, label]) => [
       id,
@@ -115,7 +115,7 @@ describe('the screen "Wedstrijd afgelopen"', () => {
     expect(html).toContain('Verlenging en strafschoppen')
   })
 
-  it('goes back to the report for a match that was played, or has no report, and is not found otherwise', async () => {
+  it('goes back to the record for a match that was played, or has no record, and is not found otherwise', async () => {
     await database.db
       .update(matches)
       .set({ goalsAgainst: 1, goalsFor: 2, status: 'played' })
@@ -128,7 +128,7 @@ describe('the screen "Wedstrijd afgelopen"', () => {
       .update(matches)
       .set({ goalsAgainst: null, goalsFor: null, status: 'scheduled' })
       .where(eq(matches.id, matchId))
-    await database.db.delete(matchReports)
+    await database.db.delete(matchRecords)
     await expect(page(matchId)).rejects.toThrow(`redirect to /beheer/wedstrijden/${matchId}/gegevens`)
 
     await expect(page(999_999)).rejects.toThrow('not found')

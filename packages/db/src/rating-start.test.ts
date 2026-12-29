@@ -16,7 +16,7 @@ import {
   matchAppearances,
   matches,
   matchPlayerRatings,
-  matchReports,
+  matchRecords,
   playerRatings,
   players,
   supporters,
@@ -64,10 +64,10 @@ async function match(values: Partial<NewMatch>) {
   return inserted!.id
 }
 
-/** A played match with a finished report and one player of 90 minutes, to be rated. */
+/** A played match with a finished record and one player of 90 minutes, to be rated. */
 async function playedMatch(matchDate: string, kickoffAt: Date) {
   const matchId = await match({ kickoffAt, matchDate })
-  await database.db.insert(matchReports).values({ matchId, opponentComplete: true, status: 'klaar' })
+  await database.db.insert(matchRecords).values({ matchId, opponentComplete: true, status: 'klaar' })
   const [player] = await database.db
     .insert(players)
     .values({

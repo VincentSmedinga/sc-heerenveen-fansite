@@ -42,8 +42,8 @@ afterEach(async () => {
   await database?.drop()
 })
 
-/** A played match with a report, and no players yet. */
-async function insertReport() {
+/** A played match with a record, and no players yet. */
+async function insertRecord() {
   await database.pool.query("INSERT INTO clubs (name, slug) VALUES ('Testdorp FC', 'testdorp-fc')")
   await database.pool.query(
     "INSERT INTO matches (season, competition, round, opponent, club_id, home, status, goals_for, goals_against, match_date, date_text) VALUES ('2026/27', 'KNVB Beker', 'Tweede ronde', 'Testdorp FC', 1, 1, 'played', 1, 1, '2026-10-28', 'x')",
@@ -68,7 +68,7 @@ const player = (name: string, ours: number, shirtNumber: null | number) =>
 describe(`the migration ${migration}`, () => {
   it('refuses a player without a number before it, and keeps the players that were there', async () => {
     await prepareDatabase({ migrationsFolder: oldFolder, seed: false, url: database.url })
-    await insertReport()
+    await insertRecord()
     await player('Eigen Speler', 1, 9)
 
     await expect(player('Zonder Nummer', 1, null)).rejects.toThrow()
@@ -82,7 +82,7 @@ describe(`the migration ${migration}`, () => {
 
   it('can run twice', async () => {
     await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
-    await insertReport()
+    await insertRecord()
     await player('Zonder Nummer', 1, null)
 
     // The journal keeps the migration from running again, so run the statements themselves.
@@ -99,7 +99,7 @@ describe(`the migration ${migration}`, () => {
 
   it('lets several players of a team have no number, and keeps one player for each number', async () => {
     await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
-    await insertReport()
+    await insertRecord()
 
     await player('Eerste', 1, null)
     await player('Tweede', 1, null)
@@ -112,7 +112,7 @@ describe(`the migration ${migration}`, () => {
 
   it('keeps the number between 1 and 99 when there is one', async () => {
     await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
-    await insertReport()
+    await insertRecord()
 
     await expect(player('Nul', 1, 0)).rejects.toThrow()
     await expect(player('Honderd', 1, 100)).rejects.toThrow()

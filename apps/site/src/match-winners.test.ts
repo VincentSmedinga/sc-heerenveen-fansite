@@ -56,7 +56,7 @@ const winsIn = (matches: AllTimeMatch[], choice: CompetitionChoice = 'all') =>
 const deciders = (matches: AllTimeMatch[]) => winsIn(matches).map((win) => win.scorer.surname)
 
 describe('matchWinnersOf', () => {
-  /** The goals in the order of the report, one minute apart: true is ours, false theirs. */
+  /** The goals in the order of the record, one minute apart: true is ours, false theirs. */
   const inTurn = (...ours: boolean[]) =>
     ours.map((mine, index) => (mine ? goal(`Onze${index + 1}`, (index + 1) * 10) : theirs((index + 1) * 10)))
 
@@ -92,7 +92,7 @@ describe('matchWinnersOf', () => {
     expect(deciders([played(inTurn(false, false, true, true, true))])).toEqual(['Onze5'])
   })
 
-  it('puts the goals in the order of the minute, not of the report', () => {
+  it('puts the goals in the order of the minute, not of the record', () => {
     const goals = [goal('Winnend', 80), goal('Gelijk', 55), theirs(30)]
 
     expect(deciders([played(goals)])).toEqual(['Winnend'])
@@ -107,7 +107,7 @@ describe('matchWinnersOf', () => {
     expect(deciders([added])).toEqual(['Na'])
   })
 
-  it('keeps the order of the report for goals in the same minute', () => {
+  it('keeps the order of the record for goals in the same minute', () => {
     const ours = [goal('Eerder', 20), theirs(70), goal('Winnend', 70)]
     const opponent = [goal('Eerder', 20), goal('Later', 70), theirs(70)]
 
@@ -157,7 +157,7 @@ describe('matchWinnersOf', () => {
     ['has a goal of the opponent too few', [goal('Een', 20), goal('Twee', 30)], { goalsAgainst: 1 }],
     ['has no goals', [], { goalsFor: 1 }],
     ['has a goal of the opponent in a 1–0', [goal('Een', 20), theirs(30)], { goalsAgainst: 0 }],
-  ])('cannot follow a win whose report %s', (_, goals, options) => {
+  ])('cannot follow a win whose record %s', (_, goals, options) => {
     expect(matchWinnersOf([played(goals, options)], 'all')).toMatchObject({ close: 1, followed: 0 })
   })
 
