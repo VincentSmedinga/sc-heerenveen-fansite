@@ -79,7 +79,7 @@ export type DataTableProps =
       rows: readonly DataTableTextRow[]
       sortFields?: never
       /** Only a table of numbers has a form for a narrow place. */
-      stack?: never
+      stack?: undefined
       /** Only a table of numbers has columns that stay. */
       stickyColumns?: never
     })
@@ -164,7 +164,7 @@ export type DataTableProps =
        * every row and without places, row numbers, footnotes, links, gap rows or `others`,
        * and it throws otherwise.
        */
-      stack?: boolean
+      stack?: boolean | undefined
       /**
        * Keeps the columns before the figures in view while the figures scroll sideways: the `#`
        * of the places, if the table has them, and the row header. For a ranking that needs all
