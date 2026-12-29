@@ -24,9 +24,9 @@ jobs:
   deploy:
     name: Deploy to production
     runs-on: ubuntu-latest
-    # The dump and three steps after it try for 15 minutes each at most and the check of the mail for 5
-    # (scripts/retry.sh), and the rest takes about ten.
-    timeout-minutes: 75
+    # The dump and three steps after it try for 15 minutes each at most, and the file .release and the check of the
+    # mail for 5 each (scripts/retry.sh), and the rest takes about ten.
+    timeout-minutes: 90
     environment:
       name: productie
       url: https://sc.heerenveen.org

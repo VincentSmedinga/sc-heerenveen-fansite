@@ -11,3 +11,5 @@
 - **Nadeel:** de importworkflows halen nu eerst de repository op.
   Een verbinding die tijdens een dump wegvalt, kan een dump extra opleveren.
 - **Alternatieven:** een eigen samengestelde actie, binnen de actie van de deploy genest; de opdracht in elke workflow herhalen.
+- **Later:** zie _Een deploy kopieert naar een aparte map en wisselt die in één opdracht om_: staat er na een afgebroken wissel geen versie in de map van de app, dan maakt de vorige map de dump van de deploy.
+  De taak stopt na 90 minuten.

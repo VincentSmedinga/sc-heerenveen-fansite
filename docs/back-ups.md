@@ -162,6 +162,7 @@ De samenvatting van de run noemt het bestand.
 Mislukt de dump, ontbreekt `backup.mjs` bij een versie die al op de host staat of is de host niet te bereiken, dan kopieert de workflow niets en is de run rood.
 Een mislukte verbinding probeert hij eerst tot 15 minuten opnieuw.
 De uitzondering is de eerste deploy: staat er op de host geen `packages/db/drizzle` en geen `backup.mjs` in de map van de app, dan slaat hij de dump over en zegt de samenvatting dat.
+Brak een wissel af en staat er daardoor geen versie in de map van de app, dan maakt `<map van de app>.previous` de dump.
 
 De stap staat op één plek, `scripts/back-up-host.sh`.
 De workflows hieronder gebruiken hem ook.

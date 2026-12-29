@@ -1,6 +1,6 @@
 // The checks of a deploy that run before anything connects to the host. A wrong path could wipe
-// acceptance or the forum with `rsync --delete`, so they are code with tests and not only lines
-// in a workflow.
+// acceptance or the forum with `rsync --delete` or the swap of the folders, so they are code
+// with tests and not only lines in a workflow.
 //
 //   node scripts/deploy-guard.js ref       production only: is this a release tag on main?
 //   node scripts/deploy-guard.js secrets   are the secrets there, and do the paths fit?
@@ -24,6 +24,8 @@ export const requiredSecrets = ['DEPLOY_PATH', 'SSH_HOST', 'SSH_KNOWN_HOSTS', 'S
 const name = String.raw`[A-Za-z0-9_-][A-Za-z0-9._-]*`
 // Folders that the web server publishes. DirectAdmin makes private_html a link to public_html.
 const publicFolders = ['public_html', 'private_html']
+// The domain of each environment.
+const domains = { acceptatie: 'acc.sc.heerenveen.org', productie: 'sc.heerenveen.org' }
 
 /**
  * Whether an import may start. Acceptance takes every ref that its environment allows.
@@ -111,28 +113,23 @@ export function checkSecrets(env) {
 
 /** Why the paths of a deploy to `environment` are refused, or undefined when they are fine. */
 export function pathProblem({ deployPath, documentRoot, environment }) {
-  if (environment === 'acceptatie') {
-    // As before #33: only the document root is checked, and only when it is set.
-    const root = /^\/[A-Za-z0-9._/-]+\/domains\/acc\.sc\.heerenveen\.org\/public_html$/
-
-    return documentRoot && (!root.test(documentRoot) || documentRoot.includes('..'))
-      ? 'DOCUMENT_ROOT in the environment acceptatie is not the document root of acc.sc.heerenveen.org (an absolute path that ends in /domains/acc.sc.heerenveen.org/public_html).'
-      : undefined
-  }
-
-  if (environment !== 'productie') {
+  if (environment !== 'productie' && environment !== 'acceptatie') {
     return 'there is no environment with this name.'
   }
 
-  if (!isInProduction(deployPath ?? '') || deployPath.split('/').some((part) => publicFolders.includes(part))) {
-    return 'DEPLOY_PATH in the environment productie must be an absolute path inside /domains/sc.heerenveen.org/, outside public_html, without a slash at the end.'
+  const domain = domains[environment]
+
+  // The deploy makes folders beside DEPLOY_PATH, and removes and renames them, so it must be
+  // a folder of its own inside the folder of the domain.
+  if (!isInDomain(deployPath ?? '', domain) || deployPath.split('/').some((part) => publicFolders.includes(part))) {
+    return `DEPLOY_PATH in the environment ${environment} must be an absolute path inside /domains/${domain}/, outside public_html, without a slash at the end.`
   }
 
   // Nothing may come between the folder of the domain and public_html.
-  const root = /^\/[A-Za-z0-9._/-]+\/domains\/sc\.heerenveen\.org\/public_html$/
+  const root = new RegExp(String.raw`^/[A-Za-z0-9._/-]+/domains/${domain.replaceAll('.', String.raw`\.`)}/public_html$`)
 
-  if (documentRoot && !(isInProduction(documentRoot) && root.test(documentRoot))) {
-    return 'DOCUMENT_ROOT in the environment productie is not the document root of sc.heerenveen.org (an absolute path that ends in /domains/sc.heerenveen.org/public_html).'
+  if (documentRoot && (!root.test(documentRoot) || documentRoot.includes('..') || !isInDomain(documentRoot, domain))) {
+    return `DOCUMENT_ROOT in the environment ${environment} is not the document root of ${domain} (an absolute path that ends in /domains/${domain}/public_html).`
   }
 
   return undefined
@@ -161,12 +158,12 @@ export function refProblem({ onMain, ref, version }) {
 }
 
 /**
- * Whether `path` is an absolute path to something inside /domains/sc.heerenveen.org/, the
- * folder of production. No trailing slash, no double slash, no `.` or `..`, and no other
- * folder called domains above it.
+ * Whether `path` is an absolute path to something inside /domains/<domain>/. No trailing
+ * slash, no double slash, no `.` or `..`, and no other folder called domains above it.
  */
-function isInProduction(path) {
-  const inside = new RegExp(String.raw`^(?:/${name})*/domains/sc\.heerenveen\.org(?:/${name})+$`)
+function isInDomain(path, domain) {
+  const escaped = domain.replaceAll('.', String.raw`\.`)
+  const inside = new RegExp(String.raw`^(?:/${name})*/domains/${escaped}(?:/${name})+$`)
 
   return inside.test(path) && path.split('/').filter((part) => part === 'domains').length === 1
 }

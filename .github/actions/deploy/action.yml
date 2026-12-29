@@ -1,11 +1,11 @@
 # The steps that the deploys to acceptance (acceptance.yml) and production (production.yml)
 # share. It builds the site and the importer, starts the build the way the host does to check
-# it, runs the importer once, checks the secrets and the paths, backs up the database, copies both over SSH, puts the
-# error page storing.html in the document root, restarts the app, checks the site and checks
-# that the importer can mail. The
-# workflow checks out the code first, and gives the job a MariaDB and DATABASE_URL for the
-# smoke test. Until the secrets are there, it builds and checks, and skips the copy and the
-# steps after it with a notice.
+# it, runs the importer once, checks the secrets and the paths, backs up the database, copies
+# the build over SSH to a folder beside the app, puts the error page storing.html in the
+# document root, swaps the folders and restarts the app, checks the site and checks that the
+# importer can mail. The workflow checks out the code first, and gives the job a MariaDB and
+# DATABASE_URL for the smoke test. Until the secrets are there, it builds and checks, and
+# skips the copy and the steps after it with a notice.
 
 name: Deploy the site
 description: Build the site, check it and put it on the host.
@@ -128,20 +128,26 @@ runs:
     # seconds: the runner sometimes can't reach the host for about five minutes. The step is
     # red after the last attempt, and the steps after it don't run.
     #
-    # --delete removes files that are gone from the build. tmp/ holds the restart file of the host, and stderr.log the
-    # log of the app, so they stay. The file with DATABASE_URL for cron and the log of the import are in the home folder,
-    # outside this folder, so the copy doesn't touch them.
+    # The copy goes to a folder beside the folder of the app, so the running app doesn't change while it runs, and a
+    # copy that fails changes nothing that a visitor sees (#2850). --delete removes what is left of an earlier copy.
+    # The file `.release` comes last and only after the copy succeeded: it says that the folder is complete.
     - name: Copy the folder to the host
       if: steps.secrets.outputs.ready == 'true'
       shell: bash
       env:
         DEPLOY_PATH: ${{ inputs.deploy-path }}
+        RELEASE: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
         SSH_HOST: ${{ inputs.ssh-host }}
         SSH_USER: ${{ inputs.ssh-user }}
       run: |
-        bash scripts/retry.sh rsync -az --delete --exclude=/tmp/ --exclude=/.htaccess --exclude=/stderr.log \
+        bash scripts/retry.sh rsync -az --delete \
           -e "ssh -p 26 -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30" \
-          "$RUNNER_TEMP/site/" "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+          "$RUNNER_TEMP/site/" "$SSH_USER@$SSH_HOST:$DEPLOY_PATH.new/"
+        printf '%s\n' "$RELEASE" > "$RUNNER_TEMP/release"
+        export RETRY_DEADLINE=300
+        bash scripts/retry.sh rsync -tz --chmod=F644 \
+          -e "ssh -p 26 -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30" \
+          "$RUNNER_TEMP/release" "$SSH_USER@$SSH_HOST:$DEPLOY_PATH.new/.release"
 
     # The page that the web server shows when the app doesn't answer, through the ErrorDocument lines that the owner put
     # in the .htaccess of the document root (see docs/acceptatieomgeving.md). It is the one file this step writes there:
@@ -171,17 +177,19 @@ runs:
           -e "ssh -p 26 -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30" \
           apps/site/public/storing.html "$SSH_USER@$SSH_HOST:$DOCUMENT_ROOT/storing.html"
 
-    # The host starts the app again when tmp/restart.txt changes.
-    - name: Restart the app
+    # One SSH command, scripts/release-swap.sh on the host: the folder of the app becomes `<folder>.previous`, the new
+    # folder takes its path, and the host starts the app again because tmp/restart.txt changes. stderr.log, tmp/ and
+    # a .htaccess go along. The file with DATABASE_URL for cron and the log of the import are in the home folder,
+    # outside these folders, so a deploy doesn't touch them.
+    - name: Swap the folders and restart the app
       if: steps.secrets.outputs.ready == 'true'
       shell: bash
       env:
         DEPLOY_PATH: ${{ inputs.deploy-path }}
+        RELEASE: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
         SSH_HOST: ${{ inputs.ssh-host }}
         SSH_USER: ${{ inputs.ssh-user }}
-      run: |
-        bash scripts/retry.sh ssh -p 26 -i "$HOME/.ssh/deploy_key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 \
-          "$SSH_USER@$SSH_HOST" "mkdir -p $(printf '%q' "$DEPLOY_PATH")/tmp && touch $(printf '%q' "$DEPLOY_PATH")/tmp/restart.txt"
+      run: bash scripts/swap-on-host.sh
 
     # The site migrates the database and puts the real sources in it when the host starts the app, and takes out the test
     # sources it had, so a page that reads the register shows whether that worked. The check looks for the link to the

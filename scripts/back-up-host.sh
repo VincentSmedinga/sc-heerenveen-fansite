@@ -18,12 +18,21 @@ output=$(mktemp)
 trap 'rm -f "$output"' EXIT
 
 app=$(printf '%q' "$DEPLOY_PATH")
-dump="$node --env-file=\"\$HOME\"/$(printf '%q' "$ENV_FILE") $app/packages/db/backup.mjs backup
+folder=$app
+[ "${SKIP_WITHOUT_VERSION:-}" = true ] && folder='"$app"'
+dump="$node --env-file=\"\$HOME\"/$(printf '%q' "$ENV_FILE") $folder/packages/db/backup.mjs backup
 echo \"backup-exit=\$?\""
 
 if [ "${SKIP_WITHOUT_VERSION:-}" = true ]; then
   # Every deploy puts both there. A version with only one of them is still a version.
-  remote="if [ ! -e $app/packages/db/drizzle ] && [ ! -e $app/packages/db/backup.mjs ]; then
+  # A swap that broke off (release-swap.sh) can leave no version at the path of the app, with
+  # the one that ran beside it. That one then makes the dump.
+  previous=$(printf '%q' "$DEPLOY_PATH.previous")
+  remote="app=$app
+if [ ! -e \"\$app\"/packages/db/drizzle ] && [ ! -e \"\$app\"/packages/db/backup.mjs ]; then
+app=$previous
+fi
+if [ ! -e \"\$app\"/packages/db/drizzle ] && [ ! -e \"\$app\"/packages/db/backup.mjs ]; then
 echo 'backup-exit=no-version'
 else
 $dump

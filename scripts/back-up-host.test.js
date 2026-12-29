@@ -134,6 +134,26 @@ describe('the back-up on the host', () => {
     assert.equal(existsSync(path.join(folder, 'asked')), false)
   })
 
+  it('dumps with the previous version when a swap broke off and left none at the path of the app', () => {
+    mkdirSync(path.join(`${app}.previous`, 'packages/db'), { recursive: true })
+    writeFileSync(path.join(`${app}.previous`, 'packages/db/backup.mjs'), '')
+
+    const { output, status } = run({ version: [] })
+
+    assert.equal(status, 0, output)
+    assert.match(
+      readFileSync(path.join(folder, 'asked'), 'utf8'),
+      /app map\.previous\/packages\/db\/backup\.mjs backup$/mu,
+    )
+  })
+
+  it('does not use the previous version for another workflow than a deploy', () => {
+    mkdirSync(path.join(`${app}.previous`, 'packages/db'), { recursive: true })
+    writeFileSync(path.join(`${app}.previous`, 'packages/db/backup.mjs'), '')
+
+    assert.equal(run({ skip: '', version: [] }).status, 1)
+  })
+
   it('does not skip the dump for another workflow than a deploy', () => {
     const { status } = run({ skip: '', version: [] })
 
@@ -197,7 +217,7 @@ describe('the workflows that back up', () => {
 
     assert.ok(dump > 0)
     assert.ok(dump < action.indexOf('rsync -'))
-    assert.ok(dump < action.indexOf('restart.txt'))
+    assert.ok(dump < action.indexOf('run: bash scripts/swap-on-host.sh'))
     assert.doesNotMatch(action, /continue-on-error|always\(\)|failure\(\)/u)
     assert.match(step(action), /SKIP_WITHOUT_VERSION: 'true'/u)
     assert.match(step(action), /ENV_FILE: \$\{\{ inputs\.env-file \}\}/u)
