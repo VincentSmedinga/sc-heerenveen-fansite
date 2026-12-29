@@ -159,7 +159,7 @@ describe('StandoutResultsTable', () => {
       />,
     )
 
-    expect(container.querySelector('.hf-standout-results-legend')?.textContent).toContain(
+    expect(container.querySelector('.hf-standout-results-legend')?.textContent?.replaceAll('\u00a0', ' ')).toContain(
       '! opvallend: winst 5+ plekken hoger',
     )
   })

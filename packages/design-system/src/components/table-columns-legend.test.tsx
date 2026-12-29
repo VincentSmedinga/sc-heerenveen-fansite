@@ -59,9 +59,9 @@ describe('tableLegend', () => {
     const item = container.querySelector('.hf-table-legend-item')
     const head = item?.querySelector('.hf-table-legend-head')
 
-    expect(head?.textContent).toBe(' punten')
+    expect(head?.textContent).toBe('\u00a0punten')
     expect(head?.querySelector('svg')).not.toBeNull()
-    expect(item?.textContent).toBe(' punten (3 per winst, 1 per gelijkspel)')
+    expect(item?.textContent).toBe('\u00a0punten (3 per winst, 1 per gelijkspel)')
     expect(
       render(<p>{tableLegend([tableColumns.pointsPerMatch])}</p>).container.querySelector('.hf-table-legend-item')
         ?.lastChild?.textContent,
@@ -78,6 +78,7 @@ describe('tableLegend', () => {
     expect(item.slice(0, item.indexOf('}'))).not.toContain('nowrap')
     // A block, so a sentence that follows starts on its own line.
     expect(css).toMatch(/\.hf-table-legend \{\s*display: block;/)
-    expect(css).toMatch(/\.hf-table-legend-head \{\s*white-space: nowrap;/)
+    // A word longer than the line is hyphenated, and no rule keeps it in one piece (#2863).
+    expect(css).toMatch(/\.hf-table-legend-head \{\s*hyphens: auto;\s*\}/)
   })
 })

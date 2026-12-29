@@ -156,7 +156,9 @@ export const tableLegend = (
             ) : (
               <>
                 <span className="hf-table-legend-head">
-                  {sign} {first}
+                  {sign}
+                  {/* A no-break space: the icon never ends a line alone. */}
+                  {`\u00a0${first}`}
                 </span>
                 {name.slice(first.length)}
               </>

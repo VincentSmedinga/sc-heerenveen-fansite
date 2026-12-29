@@ -2600,7 +2600,7 @@ await withEmptyDatabase((database) =>
     const leagueOpponents = await (await fetch(`${origin}/tegenstanders?competitie=eredivisie`)).text()
     assert.doesNotMatch(leagueOpponents, /fc-maquette/)
     assert.match(leagueOpponents, /<span class="hf-visually-hidden">punten<\/span>/)
-    assert.match(leagueOpponents, /hf-table-legend-item.*? punten/)
+    assert.match(leagueOpponents, /hf-table-legend-item.*?\spunten/)
     assert.match(leagueOpponents, /href="\/tegenstanders\/testdorp-fc\?competitie=eredivisie"/)
     // The bar under the menu keeps the choice, and the items of the menu itself do not.
     assert.match(
