@@ -39,7 +39,7 @@ describe('prepareDatabaseOnStart', () => {
         addresses: true,
         migrationsFolder: migrationsFolder(),
         pool: {
-          acquireTimeoutMs: 3000,
+          acquireTimeoutMs: 10_000,
           connectionLimit: 2,
           connectTimeoutMs: 3000,
           idleTimeoutMs: 30_000,

@@ -15,7 +15,7 @@ export const databaseEnvSchema = z.object({
  */
 export const poolEnvSchema = z.object({
   /** How long a query waits for a free connection before it fails; 0 waits for ever. */
-  DATABASE_ACQUIRE_TIMEOUT_MS: z.coerce.number().int().min(0).max(600_000).default(3000),
+  DATABASE_ACQUIRE_TIMEOUT_MS: z.coerce.number().int().min(0).max(600_000).default(10_000),
   /** How long a new connection may take to open. */
   DATABASE_CONNECT_TIMEOUT_MS: z.coerce.number().int().min(100).max(600_000).default(3000),
   /** How long a connection may do nothing before it is closed. */

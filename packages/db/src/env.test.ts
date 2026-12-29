@@ -32,7 +32,7 @@ describe('readDatabaseEnv', () => {
 
 describe('readPoolEnv', () => {
   const defaults = {
-    DATABASE_ACQUIRE_TIMEOUT_MS: 3000,
+    DATABASE_ACQUIRE_TIMEOUT_MS: 10_000,
     DATABASE_CONNECT_TIMEOUT_MS: 3000,
     DATABASE_IDLE_TIMEOUT_MS: 30_000,
     DATABASE_IMPORTER_POOL_SIZE: 3,
@@ -82,12 +82,18 @@ describe('poolSettingsFor', () => {
 
   it('gives the site a small pool that fails fast', () => {
     expect(poolSettingsFor('site', env)).toEqual({
-      acquireTimeoutMs: 3000,
+      acquireTimeoutMs: 10_000,
       connectionLimit: 2,
       connectTimeoutMs: 3000,
       idleTimeoutMs: 30_000,
       queueLimit: 1000,
     })
+  })
+
+  it.each([0, 500])('keeps a wait of %i ms that is set, for the site', (milliseconds) => {
+    const set = readPoolEnv({ DATABASE_ACQUIRE_TIMEOUT_MS: String(milliseconds) })
+
+    expect(poolSettingsFor('site', set).acquireTimeoutMs).toBe(milliseconds)
   })
 
   it('gives a command of the importer 3 connections, and lets it wait as long as it takes', () => {
