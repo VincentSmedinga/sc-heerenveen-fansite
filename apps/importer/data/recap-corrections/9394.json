@@ -1,0 +1,17 @@
+{
+ "season": "9394",
+ "corrections": [
+  {
+   "matchCode": "fcvolendam.uit",
+   "part": "summary",
+   "from": "distantieren",
+   "to": "distantiëren"
+  },
+  {
+   "matchCode": "feyenoord.uit",
+   "part": "summary",
+   "from": "SC Heerenveen",
+   "to": "sc Heerenveen"
+  }
+ ]
+}

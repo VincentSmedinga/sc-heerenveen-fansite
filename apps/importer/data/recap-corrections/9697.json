@@ -1,0 +1,205 @@
+{
+  "season": "9697",
+  "corrections": [
+    {
+      "matchCode": "cambuurleeuwarden.bekerthuis",
+      "part": "conclusion",
+      "from": "Harrie van der Laan",
+      "to": "Harry van der Laan"
+    },
+    {
+      "matchCode": "feyenoord.bekerthuis",
+      "part": "conclusion",
+      "from": "van te voren",
+      "to": "van tevoren"
+    },
+    {
+      "matchCode": "feyenoord.bekerthuis",
+      "part": "conclusion",
+      "from": "risico-vak",
+      "to": "risicovak"
+    },
+    {
+      "matchCode": "feyenoord.bekerthuis",
+      "part": "conclusion",
+      "from": "echter beker-thriller",
+      "to": "echte bekerthriller"
+    },
+    {
+      "matchCode": "feyenoord.bekerthuis",
+      "part": "conclusion",
+      "from": "een daag eerder",
+      "to": "een dag eerder"
+    },
+    {
+      "matchCode": "feyenoord.bekerthuis",
+      "part": "conclusion",
+      "from": "Picun",
+      "to": "Picún"
+    },
+    {
+      "matchCode": "feyenoord.bekerthuis",
+      "part": "conclusion",
+      "from": "Ed de Goey",
+      "to": "Ed de Goeij"
+    },
+    {
+      "matchCode": "feyenoord.bekerthuis",
+      "part": "conclusion",
+      "from": "toen Sanchez",
+      "to": "toen Sánchez"
+    },
+    {
+      "matchCode": "feyenoord.bekerthuis",
+      "part": "conclusion",
+      "from": "Leroy Echteld",
+      "to": "Lee-Roy Echteld"
+    },
+    {
+      "matchCode": "helmondsport.bekerthuis",
+      "part": "conclusion",
+      "from": "vijfentwintig duizend",
+      "to": "vijfentwintigduizend"
+    },
+    {
+      "matchCode": "helmondsport.bekerthuis",
+      "part": "conclusion",
+      "from": "de randstad",
+      "to": "de Randstad"
+    },
+    {
+      "matchCode": "helmondsport.bekerthuis",
+      "part": "conclusion",
+      "from": "leuks..",
+      "to": "leuks..."
+    },
+    {
+      "matchCode": "helmondsport.bekerthuis",
+      "part": "firstHalf",
+      "from": "teveel",
+      "to": "te veel"
+    },
+    {
+      "matchCode": "helmondsport.bekerthuis",
+      "part": "firstHalf",
+      "from": "gevaarlijkse",
+      "to": "gevaarlijke"
+    },
+    {
+      "matchCode": "helmondsport.bekerthuis",
+      "part": "firstHalf",
+      "from": "Jeffery",
+      "to": "Jeffrey"
+    },
+    {
+      "matchCode": "helmondsport.bekerthuis",
+      "part": "firstHalf",
+      "from": "Dalgliesh",
+      "to": "Dalglish"
+    },
+    {
+      "matchCode": "helmondsport.bekerthuis",
+      "part": "firstHalf",
+      "from": "één- tweetje",
+      "to": "één-tweetje"
+    },
+    {
+      "matchCode": "helmondsport.bekerthuis",
+      "part": "firstHalf",
+      "from": "twinitg",
+      "to": "twintig"
+    },
+    {
+      "matchCode": "helmondsport.bekerthuis",
+      "part": "firstHalf",
+      "from": "Harold Wapenaar",
+      "to": "Harald Wapenaar"
+    },
+    {
+      "matchCode": "helmondsport.bekerthuis",
+      "part": "firstHalf",
+      "from": "de Visser zette",
+      "to": "De Visser zette"
+    },
+    {
+      "matchCode": "helmondsport.bekerthuis",
+      "part": "firstHalf",
+      "from": "Tobiasen's",
+      "to": "Tobiasens"
+    },
+    {
+      "matchCode": "helmondsport.bekerthuis",
+      "part": "firstHalf",
+      "from": "en ver schot",
+      "to": "een ver schot"
+    },
+    {
+      "matchCode": "helmondsport.bekerthuis",
+      "part": "secondHalf",
+      "from": "gepassd",
+      "to": "gepasst"
+    },
+    {
+      "matchCode": "helmondsport.bekerthuis",
+      "part": "secondHalf",
+      "from": "aanvankelijk de diep",
+      "to": "aanvankelijk te diep"
+    },
+    {
+      "matchCode": "helmondsport.bekerthuis",
+      "part": "secondHalf",
+      "from": "schot Korneev",
+      "to": "schoot Korneev"
+    },
+    {
+      "matchCode": "helmondsport.bekerthuis",
+      "part": "secondHalf",
+      "from": "lobde de val",
+      "to": "lobde de bal"
+    },
+    {
+      "matchCode": "toposs.bekerthuis",
+      "part": "conclusion",
+      "from": "minder zijn''",
+      "to": "minder zijn\""
+    },
+    {
+      "matchCode": "feyenoord.bekerthuis",
+      "part": "conclusion",
+      "from": "De Goey",
+      "to": "De Goeij",
+      "count": 3
+    },
+    {
+      "matchCode": "sligorovers.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "feyenoord.bekerthuis",
+      "part": "conclusion",
+      "from": "Abe Lenstra-stadion",
+      "to": "Abe Lenstra Stadion"
+    },
+    {
+      "matchCode": "feyenoord.bekerthuis",
+      "part": "conclusion",
+      "from": "Tomeck Iwan",
+      "to": "Tomasz Iwan",
+      "count": 2
+    },
+    {
+      "matchCode": "feyenoord.bekerthuis",
+      "part": "conclusion",
+      "from": "dichtbij de gelijkmaker",
+      "to": "dicht bij de gelijkmaker"
+    },
+    {
+      "matchCode": "helmondsport.bekerthuis",
+      "part": "firstHalf",
+      "from": "kunst en vliegwerk",
+      "to": "kunst- en vliegwerk"
+    }
+  ]
+}

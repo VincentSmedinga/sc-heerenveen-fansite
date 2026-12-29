@@ -1,0 +1,29 @@
+{
+  "season": "9192",
+  "corrections": [
+    {
+      "matchCode": "psv.bekerthuis",
+      "part": "reactions",
+      "from": "ook dat de eerste divisieclub",
+      "to": "ook dat de eerstedivisieclub"
+    },
+    {
+      "matchCode": "psv.bekerthuis",
+      "part": "reactions",
+      "from": "KNVB-beker toernooi",
+      "to": "KNVB-bekertoernooi"
+    },
+    {
+      "matchCode": "psv.bekerthuis",
+      "part": "reactions",
+      "from": "nam de eerste divisieclub",
+      "to": "nam de eerstedivisieclub"
+    },
+    {
+      "matchCode": "psv.bekerthuis",
+      "part": "summary",
+      "from": "Abe Lenstra-stadion",
+      "to": "Abe Lenstra Stadion"
+    }
+  ]
+}

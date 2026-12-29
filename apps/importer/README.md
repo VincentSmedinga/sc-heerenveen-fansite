@@ -3023,6 +3023,17 @@ Een tekst die alleen uit een adres bestaat, is leeg: dat zijn vier samenvattinge
 Ook de samenvatting van NEC uit in 1995/96 gaat niet mee: die is alleen de naam van de scheidsrechter.
 Negen wedstrijden staan in `excludedRecaps`, omdat hun verslag zelf een bron buiten de Fansite noemt: daarvan komt geen deel in de bestanden.
 
+#### Verbeteringen in de geschreven verslagen
+
+De verslagen zijn nagelezen op spelling en namen (#2875).
+De verbeteringen staan per seizoen in [`data/recap-corrections/`](data/recap-corrections/), in `<seizoen>.json`.
+Elke verbetering zegt de wedstrijd (`matchCode`), het deel (`part`), wat er stond (`from`) en wat er nu staat (`to`).
+Staat `from` meer dan eens in het deel, dan zegt `count` hoe vaak, en worden ze allemaal verbeterd.
+De export past ze toe op wat hij uit de oude database leest, in de volgorde van het bestand.
+Een verbetering waarvan `from` niet zo vaak in het deel staat, verandert niets; de export noemt haar na afloop.
+Verbeter een tekst dus hier en niet in `recaps-<seizoen>.json`, en draai daarna de export.
+We verbeteren tikfouten, spelfouten, hoofdletters, leestekens en namen, en herschrijven niets.
+
 De bestanden leggen niets uit.
 `home` is de kant die de oude database `t` noemt, een `0` bij hoekschoppen, buitenspel of overtredingen is "onbekend", en een minuut `0` bij een doelpunt of gele kaart ook.
 Welke code een speler van ons is, wat een opmerking `n.v.` betekent en wat het seizoen `9091` is, staat in de import.

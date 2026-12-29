@@ -1,0 +1,11 @@
+{
+  "season": "9495",
+  "corrections": [
+    {
+      "matchCode": "feyenoord.bekerthuis",
+      "part": "summary",
+      "from": "Ed de Goey",
+      "to": "Ed de Goeij"
+    }
+  ]
+}

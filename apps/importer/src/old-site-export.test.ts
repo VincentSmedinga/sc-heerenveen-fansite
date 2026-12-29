@@ -155,6 +155,25 @@ describe('the written reports of buildOldSiteExport (issue 2871)', () => {
     })
   })
 
+  it('applies the corrections and names each one that no longer fits (issue 2875)', () => {
+    const correction = { matchCode: 'psv.thuis', part: 'summary' as const, season: '9091' }
+    const corrected = buildOldSiteExport(
+      { ...rows, reports: [report('psv.thuis', '9091', { kort: 'Een verzonen samenvatting.' })] },
+      [
+        { ...correction, from: 'verzonen', to: 'verzonnen' },
+        { ...correction, from: 'bestaat niet', to: 'bestaat wel' },
+        { ...correction, from: 'iets', season: '0001', to: 'niets' },
+      ],
+    )
+
+    expect(JSON.parse(corrected.files.get('recaps-9091.json')!).recaps).toEqual([
+      { matchCode: 'psv.thuis', summary: 'Een verzonnen samenvatting.' },
+    ])
+    expect(corrected.report).toContain('corrections of the written reports: 1 applied, 2 no longer fit')
+    expect(corrected.report).toContain('the correction does not fit: 9091 psv.thuis summary "bestaat niet"')
+    expect(corrected.report).toContain('the correction does not fit: 0001 psv.thuis summary "iets"')
+  })
+
   it('writes no file for a match of the list of sources outside the Fansite, nor the writer', () => {
     expect([...built.files.keys()].filter((name) => name.startsWith('recaps-'))).toEqual(['recaps-9091.json'])
     expect([...built.files.values()].join('')).not.toContain('"zz"')

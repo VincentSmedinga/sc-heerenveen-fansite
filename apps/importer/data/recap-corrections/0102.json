@@ -1,0 +1,1303 @@
+{
+  "season": "0102",
+  "corrections": [
+    {
+      "matchCode": "ajax.uit",
+      "part": "summary",
+      "from": "om eh.. het",
+      "to": "om eh... het"
+    },
+    {
+      "matchCode": "az.uit",
+      "part": "conclusion",
+      "from": "die wint zet men",
+      "to": "die wint, zet men"
+    },
+    {
+      "matchCode": "az.uit",
+      "part": "firstHalf",
+      "from": "in die begin",
+      "to": "in het begin"
+    },
+    {
+      "matchCode": "az.uit",
+      "part": "firstHalf",
+      "from": "van de Friezen van te tekenen",
+      "to": "van de Friezen aan te tekenen"
+    },
+    {
+      "matchCode": "az.uit",
+      "part": "firstHalf",
+      "from": "enogzins te hebben wakkergeschud want",
+      "to": "enigszins te hebben wakkergeschud, want"
+    },
+    {
+      "matchCode": "az.uit",
+      "part": "firstHalf",
+      "from": "Kenneth Perez",
+      "to": "Kenneth Pérez"
+    },
+    {
+      "matchCode": "az.uit",
+      "part": "firstHalf",
+      "from": "bal èn keeper",
+      "to": "bal én keeper"
+    },
+    {
+      "matchCode": "az.uit",
+      "part": "firstHalf",
+      "from": "van Az die",
+      "to": "van AZ die"
+    },
+    {
+      "matchCode": "az.uit",
+      "part": "secondHalf",
+      "from": "helft wèl.",
+      "to": "helft wél."
+    },
+    {
+      "matchCode": "az.uit",
+      "part": "secondHalf",
+      "from": "uitgebreidt",
+      "to": "uitgebreid"
+    },
+    {
+      "matchCode": "az.uit",
+      "part": "secondHalf",
+      "from": ". gevolg was",
+      "to": ". Gevolg was"
+    },
+    {
+      "matchCode": "az.uit",
+      "part": "summary",
+      "from": "er in geslaagd",
+      "to": "erin geslaagd"
+    },
+    {
+      "matchCode": "bvveendam.bekeruit",
+      "part": "firstHalf",
+      "from": "keer opkeer",
+      "to": "keer op keer"
+    },
+    {
+      "matchCode": "bvveendam.bekeruit",
+      "part": "secondHalf",
+      "from": "Ronnie Venema",
+      "to": "Ronny Venema"
+    },
+    {
+      "matchCode": "degraafschap.uit",
+      "part": "conclusion",
+      "from": "dat zesde staat is",
+      "to": "dat zesde staat, is"
+    },
+    {
+      "matchCode": "degraafschap.uit",
+      "part": "conclusion",
+      "from": "tot vijf waarbij",
+      "to": "tot vijf, waarbij"
+    },
+    {
+      "matchCode": "degraafschap.uit",
+      "part": "firstHalf",
+      "from": "oppurtinistische",
+      "to": "opportunistische"
+    },
+    {
+      "matchCode": "degraafschap.uit",
+      "part": "secondHalf",
+      "from": "voor de Graafschap",
+      "to": "voor De Graafschap"
+    },
+    {
+      "matchCode": "degraafschap.uit",
+      "part": "secondHalf",
+      "from": "eiegn",
+      "to": "eigen"
+    },
+    {
+      "matchCode": "degraafschap.uit",
+      "part": "secondHalf",
+      "from": "uitegkomen",
+      "to": "uitgekomen"
+    },
+    {
+      "matchCode": "degraafschap.uit",
+      "part": "secondHalf",
+      "from": "oevrigens",
+      "to": "overigens"
+    },
+    {
+      "matchCode": "fcbasel.uit",
+      "part": "firstHalf",
+      "from": "zoek gespeeld",
+      "to": "zoekgespeeld"
+    },
+    {
+      "matchCode": "fcbasel.uit",
+      "part": "firstHalf",
+      "from": "Sebastièn",
+      "to": "Sébastien"
+    },
+    {
+      "matchCode": "fcbasel.uit",
+      "part": "firstHalf",
+      "from": "1.93 meter",
+      "to": "1,93 meter"
+    },
+    {
+      "matchCode": "fcbasel.uit",
+      "part": "secondHalf",
+      "from": "Daniël Jensen",
+      "to": "Daniel Jensen"
+    },
+    {
+      "matchCode": "fcdenbosch.uit",
+      "part": "firstHalf",
+      "from": "Ronnie Venema",
+      "to": "Ronny Venema"
+    },
+    {
+      "matchCode": "fcdenbosch.uit",
+      "part": "reactions",
+      "from": "behoudend ja,",
+      "to": "behoudend, ja,"
+    },
+    {
+      "matchCode": "fcdenbosch.uit",
+      "part": "secondHalf",
+      "from": "maar tenslotte ook doelman Mampaey die",
+      "to": "maar ten slotte ook doelman Mampaey, die"
+    },
+    {
+      "matchCode": "fcgroningen.uit",
+      "part": "conclusion",
+      "from": "Oosterpark stadion",
+      "to": "Oosterparkstadion"
+    },
+    {
+      "matchCode": "fcgroningen.uit",
+      "part": "firstHalf",
+      "from": "aggressief",
+      "to": "agressief"
+    },
+    {
+      "matchCode": "fcgroningen.uit",
+      "part": "firstHalf",
+      "from": "teveel op",
+      "to": "te veel op"
+    },
+    {
+      "matchCode": "fcgroningen.uit",
+      "part": "firstHalf",
+      "from": "tegenstander, om",
+      "to": "tegenstander om"
+    },
+    {
+      "matchCode": "fcgroningen.uit",
+      "part": "reactions",
+      "from": "te bleven",
+      "to": "te beleven"
+    },
+    {
+      "matchCode": "fctwente.thuis",
+      "part": "secondHalf",
+      "from": "Jeffry Talan",
+      "to": "Jeffrey Talan"
+    },
+    {
+      "matchCode": "fctwente.thuis",
+      "part": "secondHalf",
+      "from": "aan Grujic",
+      "to": "aan Grujić"
+    },
+    {
+      "matchCode": "fctwente.uit",
+      "part": "conclusion",
+      "from": "strafschopgebeied",
+      "to": "strafschopgebied"
+    },
+    {
+      "matchCode": "fctwente.uit",
+      "part": "reactions",
+      "from": "dicht zat zoals",
+      "to": "dicht zat, zoals"
+    },
+    {
+      "matchCode": "fctwente.uit",
+      "part": "reactions",
+      "from": "weg gegeven",
+      "to": "weggegeven"
+    },
+    {
+      "matchCode": "fctwente.uit",
+      "part": "reactions",
+      "from": "achterhoede:\"We",
+      "to": "achterhoede: \"We"
+    },
+    {
+      "matchCode": "fctwente.uit",
+      "part": "reactions",
+      "from": "diep staan.''",
+      "to": "diep staan.\""
+    },
+    {
+      "matchCode": "fctwente.uit",
+      "part": "secondHalf",
+      "from": "onderuit gekegeld",
+      "to": "onderuitgekegeld"
+    },
+    {
+      "matchCode": "fctwente.uit",
+      "part": "secondHalf",
+      "from": "De daarop volgende",
+      "to": "De daaropvolgende"
+    },
+    {
+      "matchCode": "fcutrecht.uit",
+      "part": "firstHalf",
+      "from": "Nieuw Galgewaard",
+      "to": "Nieuw Galgenwaard"
+    },
+    {
+      "matchCode": "fcutrecht.uit",
+      "part": "reactions",
+      "from": "volgende:\"Ach",
+      "to": "volgende: \"Ach"
+    },
+    {
+      "matchCode": "fcutrecht.uit",
+      "part": "reactions",
+      "from": "Ik wordt",
+      "to": "Ik word"
+    },
+    {
+      "matchCode": "fcutrecht.uit",
+      "part": "reactions",
+      "from": "als excuus \"Dat",
+      "to": "als excuus. \"Dat"
+    },
+    {
+      "matchCode": "fcutrecht.uit",
+      "part": "reactions",
+      "from": "pittge duels:\"Ach",
+      "to": "pittige duels: \"Ach"
+    },
+    {
+      "matchCode": "fcutrecht.uit",
+      "part": "reactions",
+      "from": "geen moment vind ik",
+      "to": "geen moment, vind ik"
+    },
+    {
+      "matchCode": "fcutrecht.uit",
+      "part": "summary",
+      "from": "de Galgewaard",
+      "to": "de Galgenwaard"
+    },
+    {
+      "matchCode": "feyenoord.thuis",
+      "part": "firstHalf",
+      "from": "Allbäck,maar",
+      "to": "Allbäck, maar"
+    },
+    {
+      "matchCode": "feyenoord.thuis",
+      "part": "firstHalf",
+      "from": "creëeren",
+      "to": "creëren"
+    },
+    {
+      "matchCode": "feyenoord.thuis",
+      "part": "reactions",
+      "from": "moet praten.''",
+      "to": "moet praten.\""
+    },
+    {
+      "matchCode": "feyenoord.thuis",
+      "part": "secondHalf",
+      "from": "onderuit getrokken",
+      "to": "onderuitgetrokken"
+    },
+    {
+      "matchCode": "feyenoord.uit",
+      "part": "summary",
+      "from": "Champions League aspiraties",
+      "to": "Champions League-aspiraties"
+    },
+    {
+      "matchCode": "fkmetalurgsliepaja.thuis",
+      "part": "firstHalf",
+      "from": "teniet gedaan",
+      "to": "tenietgedaan"
+    },
+    {
+      "matchCode": "fkmetalurgsliepaja.thuis",
+      "part": "secondHalf",
+      "from": "over gegaan",
+      "to": "overgegaan"
+    },
+    {
+      "matchCode": "fkmetalurgsliepaja.thuis",
+      "part": "secondHalf",
+      "from": "hard werkende",
+      "to": "hardwerkende"
+    },
+    {
+      "matchCode": "fkmetalurgsliepaja.uit",
+      "part": "conclusion",
+      "from": "het gloednieuw Sankt",
+      "to": "het gloednieuwe Sankt"
+    },
+    {
+      "matchCode": "fkmetalurgsliepaja.uit",
+      "part": "conclusion",
+      "from": "Herve Tum",
+      "to": "Hervé Tum"
+    },
+    {
+      "matchCode": "fkmetalurgsliepaja.uit",
+      "part": "firstHalf",
+      "from": "et eerste half uur",
+      "to": "Het eerste half uur"
+    },
+    {
+      "matchCode": "fkmetalurgsliepaja.uit",
+      "part": "reactions",
+      "from": "het Fries gebrek",
+      "to": "het Friese gebrek"
+    },
+    {
+      "matchCode": "fortunasittard.thuis",
+      "part": "conclusion",
+      "from": "ArneA",
+      "to": "ArenA"
+    },
+    {
+      "matchCode": "fortunasittard.thuis",
+      "part": "firstHalf",
+      "from": "lukte het Pascal Akerboom wèl",
+      "to": "lukte het Pascal Akerboom wél"
+    },
+    {
+      "matchCode": "fortunasittard.thuis",
+      "part": "firstHalf",
+      "from": "TV-beelden",
+      "to": "tv-beelden"
+    },
+    {
+      "matchCode": "fortunasittard.thuis",
+      "part": "firstHalf",
+      "from": "de poing",
+      "to": "de poging"
+    },
+    {
+      "matchCode": "fortunasittard.thuis",
+      "part": "firstHalf",
+      "from": "hett",
+      "to": "het"
+    },
+    {
+      "matchCode": "fortunasittard.thuis",
+      "part": "reactions",
+      "from": "gevoel!''",
+      "to": "gevoel!\""
+    },
+    {
+      "matchCode": "fortunasittard.thuis",
+      "part": "reactions",
+      "from": "Tja!\".",
+      "to": "Tja!\""
+    },
+    {
+      "matchCode": "fortunasittard.thuis",
+      "part": "reactions",
+      "from": "Hakansson",
+      "to": "Håkansson"
+    },
+    {
+      "matchCode": "fortunasittard.thuis",
+      "part": "reactions",
+      "from": "harstikke",
+      "to": "hartstikke"
+    },
+    {
+      "matchCode": "fortunasittard.thuis",
+      "part": "reactions",
+      "from": "eerste helft:\"Na",
+      "to": "eerste helft: \"Na"
+    },
+    {
+      "matchCode": "fortunasittard.thuis",
+      "part": "reactions",
+      "from": "verwacht de Nooijer",
+      "to": "verwacht De Nooijer"
+    },
+    {
+      "matchCode": "fortunasittard.thuis",
+      "part": "reactions",
+      "from": "worden.\"Natuurlijk",
+      "to": "worden. \"Natuurlijk"
+    },
+    {
+      "matchCode": "fortunasittard.thuis",
+      "part": "secondHalf",
+      "from": "teveel hinder",
+      "to": "te veel hinder"
+    },
+    {
+      "matchCode": "fortunasittard.thuis",
+      "part": "secondHalf",
+      "from": "verscheidende",
+      "to": "verscheidene"
+    },
+    {
+      "matchCode": "fortunasittard.thuis",
+      "part": "secondHalf",
+      "from": "hoogtepunten,volgens",
+      "to": "hoogtepunten, volgens"
+    },
+    {
+      "matchCode": "fortunasittard.uit",
+      "part": "firstHalf",
+      "from": "naar zich toetrekken",
+      "to": "naar zich toe trekken"
+    },
+    {
+      "matchCode": "fortunasittard.uit",
+      "part": "firstHalf",
+      "from": "het bos ingestuurd",
+      "to": "het bos in gestuurd"
+    },
+    {
+      "matchCode": "fortunasittard.uit",
+      "part": "secondHalf",
+      "from": "krijg hij rood",
+      "to": "kreeg hij rood"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "conclusion",
+      "from": "konden het nog wel eens",
+      "to": "kunnen het nog wel eens"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "conclusion",
+      "from": "of UEFA Cup.",
+      "to": "of UEFA Cup?"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "firstHalf",
+      "from": "bij tijdens",
+      "to": "bij tijden"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "firstHalf",
+      "from": "Jarda Simr",
+      "to": "Jarda Šimr"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "reactions",
+      "from": "z'n spel\"Ondanks",
+      "to": "z'n spel. \"Ondanks"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "reactions",
+      "from": "eigenmlijk",
+      "to": "eigenlijk"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "reactions",
+      "from": "redde gewoon knap moet",
+      "to": "redde gewoon knap, moet"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "reactions",
+      "from": "Chapions",
+      "to": "Champions"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "reactions",
+      "from": "zuellen",
+      "to": "zullen"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "secondHalf",
+      "from": "enigzins",
+      "to": "enigszins"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "secondHalf",
+      "from": "fluisignaal",
+      "to": "fluitsignaal"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "secondHalf",
+      "from": "Na faloop",
+      "to": "Na afloop"
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "secondHalf",
+      "from": "in tact",
+      "to": "intact"
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "secondHalf",
+      "from": "onmiddelijk",
+      "to": "onmiddellijk"
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "secondHalf",
+      "from": "men plaatsten",
+      "to": "men plaatste"
+    },
+    {
+      "matchCode": "rkcwaalwijk.uit",
+      "part": "conclusion",
+      "from": "al weer vroeg",
+      "to": "alweer vroeg"
+    },
+    {
+      "matchCode": "rkcwaalwijk.uit",
+      "part": "firstHalf",
+      "from": "uitbraak van Petrovic",
+      "to": "uitbraak van Petrović"
+    },
+    {
+      "matchCode": "rkcwaalwijk.uit",
+      "part": "firstHalf",
+      "from": "de daarop volgende",
+      "to": "de daaropvolgende"
+    },
+    {
+      "matchCode": "rodajc.bekeruit",
+      "part": "conclusion",
+      "from": "uit-complex",
+      "to": "uitcomplex"
+    },
+    {
+      "matchCode": "rodajc.bekeruit",
+      "part": "firstHalf",
+      "from": "niet nèt te",
+      "to": "niet nét te"
+    },
+    {
+      "matchCode": "rodajc.bekeruit",
+      "part": "reactions",
+      "from": "er echter vanuit dat",
+      "to": "er echter van uit dat"
+    },
+    {
+      "matchCode": "rodajc.bekeruit",
+      "part": "secondHalf",
+      "from": "verschoten leek",
+      "to": "verschoten, leek"
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "conclusion",
+      "from": "het hoogtepunt was van",
+      "to": "het hoogtepunt waren van"
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "firstHalf",
+      "from": "Saïd Bakkati",
+      "to": "Said Bakkati"
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "firstHalf",
+      "from": "assistent destemeer",
+      "to": "assistent des te meer"
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "firstHalf",
+      "from": "veld teveel",
+      "to": "veld te veel"
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "firstHalf",
+      "from": "strandden echter allen",
+      "to": "strandden echter alle"
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "firstHalf",
+      "from": "Enigzins",
+      "to": "Enigszins"
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "secondHalf",
+      "from": "enigzins",
+      "to": "enigszins"
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "secondHalf",
+      "from": "Lurling teveel",
+      "to": "Lurling te veel"
+    },
+    {
+      "matchCode": "rodajc.uit",
+      "part": "firstHalf",
+      "from": "echter allen onbestraft",
+      "to": "echter alle onbestraft"
+    },
+    {
+      "matchCode": "rodajc.uit",
+      "part": "reactions",
+      "from": "er op of onder",
+      "to": "erop of onder"
+    },
+    {
+      "matchCode": "rodajc.uit",
+      "part": "secondHalf",
+      "from": "1-3 uit overwinning",
+      "to": "1-3 uitoverwinning"
+    },
+    {
+      "matchCode": "sparta.uit",
+      "part": "reactions",
+      "from": "bijzonderheid hè",
+      "to": "bijzonderheid, hè"
+    },
+    {
+      "matchCode": "sparta.uit",
+      "part": "secondHalf",
+      "from": "achterelkaar",
+      "to": "achter elkaar"
+    },
+    {
+      "matchCode": "vitesse.thuis",
+      "part": "reactions",
+      "from": "De voorzitter, tenslotte,",
+      "to": "De voorzitter, ten slotte,"
+    },
+    {
+      "matchCode": "vitesse.thuis",
+      "part": "reactions",
+      "from": "prestatie.\", aldus Van der Velde",
+      "to": "prestatie\", aldus Van der Velde."
+    },
+    {
+      "matchCode": "vitesse.thuis",
+      "part": "secondHalf",
+      "from": "door Stefanovic",
+      "to": "door Stefanović"
+    },
+    {
+      "matchCode": "vitesse.thuis",
+      "part": "summary",
+      "from": "Vitesse's",
+      "to": "Vitesses"
+    },
+    {
+      "matchCode": "vitesse.uit",
+      "part": "conclusion",
+      "from": "voor beide de",
+      "to": "voor beiden de"
+    },
+    {
+      "matchCode": "willemii.bekerthuis",
+      "part": "conclusion",
+      "from": "hoog geklasseerde",
+      "to": "hooggeklasseerde"
+    },
+    {
+      "matchCode": "willemii.bekerthuis",
+      "part": "firstHalf",
+      "from": "alletwee",
+      "to": "alle twee"
+    },
+    {
+      "matchCode": "willemii.bekerthuis",
+      "part": "firstHalf",
+      "from": "vieren ging ten koste",
+      "to": "vieren gingen ten koste"
+    },
+    {
+      "matchCode": "willemii.bekerthuis",
+      "part": "summary",
+      "from": "feest compleet",
+      "to": "feest compleet."
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "firstHalf",
+      "from": "Väyryen",
+      "to": "Väyrynen"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "firstHalf",
+      "from": ". gelukkig voor",
+      "to": ". Gelukkig voor"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "firstHalf",
+      "from": "dus èn",
+      "to": "dus én"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "reactions",
+      "from": "opging.\"We",
+      "to": "opging. \"We"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "reactions",
+      "from": "We leten",
+      "to": "We lieten"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "reactions",
+      "from": "Allbäck \"Marcus",
+      "to": "Allbäck. \"Marcus"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "reactions",
+      "from": "het spel \"Arek",
+      "to": "het spel. \"Arek"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "reactions",
+      "from": "bal teveel op",
+      "to": "bal te veel op"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "reactions",
+      "from": "verdiend vond",
+      "to": "verdiend, vond"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "reactions",
+      "from": "\"we hadden toch",
+      "to": "\"We hadden toch"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "reactions",
+      "from": "Väyryen",
+      "to": "Väyrynen"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "reactions",
+      "from": "echet",
+      "to": "echte"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "secondHalf",
+      "from": "scahduwspits",
+      "to": "schaduwspits"
+    },
+    {
+      "matchCode": "ajax.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "az.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "az.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "az.uit",
+      "part": "firstHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "az.uit",
+      "part": "secondHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "az.uit",
+      "part": "conclusion",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "bvveendam.bekeruit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "bvveendam.bekeruit",
+      "part": "conclusion",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "degraafschap.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "degraafschap.uit",
+      "part": "secondHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen",
+      "count": 2
+    },
+    {
+      "matchCode": "fcdenbosch.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fcdenbosch.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fcdenbosch.uit",
+      "part": "firstHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fcdenbosch.uit",
+      "part": "reactions",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fcgroningen.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fctwente.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fctwente.thuis",
+      "part": "conclusion",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fctwente.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fctwente.uit",
+      "part": "conclusion",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fcutrecht.bekeruit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fcutrecht.uit",
+      "part": "firstHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "feyenoord.thuis",
+      "part": "firstHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "feyenoord.thuis",
+      "part": "secondHalf",
+      "from": "Rzasa",
+      "to": "Rząsa"
+    },
+    {
+      "matchCode": "feyenoord.thuis",
+      "part": "reactions",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fkmetalurgsliepaja.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fkmetalurgsliepaja.thuis",
+      "part": "summary",
+      "from": "Liepãja",
+      "to": "Liepāja"
+    },
+    {
+      "matchCode": "fkmetalurgsliepaja.thuis",
+      "part": "firstHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen",
+      "count": 2
+    },
+    {
+      "matchCode": "fkmetalurgsliepaja.thuis",
+      "part": "firstHalf",
+      "from": "Liepãja",
+      "to": "Liepāja"
+    },
+    {
+      "matchCode": "fkmetalurgsliepaja.thuis",
+      "part": "secondHalf",
+      "from": "Liepãja",
+      "to": "Liepāja"
+    },
+    {
+      "matchCode": "fkmetalurgsliepaja.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fkmetalurgsliepaja.uit",
+      "part": "summary",
+      "from": "Liepãja",
+      "to": "Liepāja"
+    },
+    {
+      "matchCode": "fkmetalurgsliepaja.uit",
+      "part": "secondHalf",
+      "from": "Liepãja",
+      "to": "Liepāja"
+    },
+    {
+      "matchCode": "fkmetalurgsliepaja.uit",
+      "part": "conclusion",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fortunasittard.thuis",
+      "part": "firstHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fortunasittard.uit",
+      "part": "firstHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fortunasittard.uit",
+      "part": "conclusion",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "nac.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "firstHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "secondHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen",
+      "count": 2
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "firstHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "secondHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen",
+      "count": 2
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "reactions",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen",
+      "count": 2
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "conclusion",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "rkcwaalwijk.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "rkcwaalwijk.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "rkcwaalwijk.uit",
+      "part": "firstHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "rkcwaalwijk.uit",
+      "part": "conclusion",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "rodajc.bekeruit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "rodajc.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "rodajc.uit",
+      "part": "secondHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "sparta.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "sparta.uit",
+      "part": "firstHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "vitesse.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "vitesse.thuis",
+      "part": "reactions",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "vitesse.thuis",
+      "part": "conclusion",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen",
+      "count": 2
+    },
+    {
+      "matchCode": "vitesse.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "willemii.bekerthuis",
+      "part": "secondHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "willemii.bekerthuis",
+      "part": "secondHalf",
+      "from": "Allback",
+      "to": "Allbäck",
+      "count": 2
+    },
+    {
+      "matchCode": "willemii.bekerthuis",
+      "part": "conclusion",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "willemii.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "bvveendam.bekeruit",
+      "part": "secondHalf",
+      "from": "Tzvetkov",
+      "to": "Tsvetkov"
+    },
+    {
+      "matchCode": "degraafschap.uit",
+      "part": "conclusion",
+      "from": "NEC",
+      "to": "N.E.C."
+    },
+    {
+      "matchCode": "fortunasittard.uit",
+      "part": "secondHalf",
+      "from": "NEC",
+      "to": "N.E.C."
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "firstHalf",
+      "from": "NEC",
+      "to": "N.E.C.",
+      "count": 6
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "reactions",
+      "from": "NEC",
+      "to": "N.E.C."
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "secondHalf",
+      "from": "NEC",
+      "to": "N.E.C."
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "summary",
+      "from": "NEC",
+      "to": "N.E.C."
+    },
+    {
+      "matchCode": "nec.uit",
+      "part": "firstHalf",
+      "from": "NEC",
+      "to": "N.E.C."
+    },
+    {
+      "matchCode": "vitesse.uit",
+      "part": "conclusion",
+      "from": "Ronnie Venema",
+      "to": "Ronny Venema"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "secondHalf",
+      "from": "Ronnie Venema",
+      "to": "Ronny Venema"
+    },
+    {
+      "matchCode": "degraafschap.uit",
+      "part": "conclusion",
+      "from": "Abe Lenstrastadion",
+      "to": "Abe Lenstra Stadion"
+    },
+    {
+      "matchCode": "fkmetalurgsliepaja.thuis",
+      "part": "conclusion",
+      "from": "Abe Lenstrastadion",
+      "to": "Abe Lenstra Stadion"
+    },
+    {
+      "matchCode": "fkmetalurgsliepaja.uit",
+      "part": "conclusion",
+      "from": "Abe Lenstrastadion",
+      "to": "Abe Lenstra Stadion"
+    },
+    {
+      "matchCode": "vitesse.thuis",
+      "part": "secondHalf",
+      "from": "Abe Lenstrastadion",
+      "to": "Abe Lenstra Stadion"
+    },
+    {
+      "matchCode": "willemii.bekerthuis",
+      "part": "secondHalf",
+      "from": "Raymon Victoria",
+      "to": "Raymond Victoria"
+    },
+    {
+      "matchCode": "willemii.bekerthuis",
+      "part": "summary",
+      "from": "Abe Lenstrastadion",
+      "to": "Abe Lenstra Stadion"
+    }
+  ]
+}
