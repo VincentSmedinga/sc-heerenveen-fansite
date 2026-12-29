@@ -146,6 +146,7 @@ describe('the Uitblinker in the line-up', () => {
     const css = readFileSync(join(import.meta.dirname, 'pitch-player.css'), 'utf8')
 
     expect(css).toMatch(/\.hf-pitch-player-marked \{[^}]*display: inline-flex;/)
-    expect(css).toMatch(/\.hf-uitblinker-name \{\s*padding-inline-start: 1\.5rem;/)
+    expect(css).toContain('--hf-uitblinker-room: 1.5rem;')
+    expect(css).toContain('padding-inline-start: var(--hf-uitblinker-room);')
   })
 })
