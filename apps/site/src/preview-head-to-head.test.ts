@@ -116,8 +116,8 @@ describe('headToHeadOfPreview', () => {
     expect(content).toEqual({ note: undefined, tally: { drawn: 0, lost: 0, won: 1 } })
   })
 
-  it('says nothing about a first time without a result that we know', () => {
-    expect(card([match(null, null, { status: 'result_unknown' })])).toEqual({ sentence: undefined })
+  it('has no card when the only earlier match has no result that we know', () => {
+    expect(card([match(null, null, { status: 'result_unknown' })])).toBeUndefined()
   })
 
   describe('with matches of 1991/92 missing', () => {

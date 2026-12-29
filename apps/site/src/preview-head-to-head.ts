@@ -53,15 +53,11 @@ export function headToHeadOfPreview(
   const note = incomplete ? incompleteNote : undefined
 
   if (meetings.length === 0) {
-    // A note alone says nothing about the club.
-    if (incomplete) {
-      return undefined
-    }
-
-    return {
-      content: { sentence: unknown ? undefined : `Sinds 1990 speelden we niet eerder tegen ${club}.` },
-      counted: meetings,
-    }
+    // Without a counted match there is nothing to say when matches are missing or one has no
+    // known result, and the club may have no page to link to.
+    return incomplete || unknown
+      ? undefined
+      : { content: { sentence: `Sinds 1990 speelden we niet eerder tegen ${club}.` }, counted: meetings }
   }
 
   const { drawn, lost, won } = tallyOf(meetings)
@@ -109,9 +105,8 @@ export async function readPreviewHeadToHead(
       return undefined
     }
 
-    const played = card.counted.length > 0 || page.matches.some((match) => match.status === 'result_unknown')
-
-    return { ...card, href: played ? `${opponentsPath}/${slug}` : undefined }
+    // A club we never played has no page.
+    return { ...card, href: card.counted.length > 0 ? `${opponentsPath}/${slug}` : undefined }
   } catch (error) {
     console.error(`Could not read the matches against ${slug}: ${reasonOf(error)}`)
 
