@@ -897,9 +897,20 @@ describe('the cards Records van spelers, Meerdere doelpunten and Strafschopnemer
 
         const card = cardText(await render(), 'betrokken')
 
-        // Proefman scored 2 goals in a match without a line-up.
-        expect(card).toContain('Proefman 2 0 2')
+        // Proefman scored 2 goals in a match without a line-up, so we don't know the assists.
+        expect(card).toContain('Proefman 2 – niet bekend – niet bekend')
+        expect(card).not.toContain('Proefman 2 0')
+        expect(card).toContain('Een streepje: van deze speler hebben we geen opstelling')
         expect(card).toContain('Van 2 van de 14 wedstrijden kennen we de assists niet.')
+      })
+
+      it('explains no dash when every player has a match with a line-up (#2847)', async () => {
+        vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...withAssists, known: 14 })
+
+        const card = cardText(await render(), 'betrokken')
+
+        expect(card).not.toContain('niet bekend')
+        expect(card).not.toContain('Een streepje')
       })
 
       it('is not there for a league choice when the whole season has too few assists', async () => {

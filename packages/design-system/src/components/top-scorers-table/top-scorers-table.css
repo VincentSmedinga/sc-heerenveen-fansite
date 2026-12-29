@@ -10,6 +10,11 @@
  */
 
 @layer hf.components {
+  /* A figure that is not known is a quiet dash, as in `DataTable`: an absence, not a nought. */
+  .hf-top-scorers-table td.hf-top-scorers-unknown {
+    color: var(--hf-colour-text-secondary);
+  }
+
   .hf-top-scorers-expandable {
     /*
      * The column of the places has one width, so the block of the matches can start behind it.
