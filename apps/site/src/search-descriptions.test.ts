@@ -15,7 +15,7 @@ describe('the descriptions for search engines', () => {
     const numbered = Object.entries(sources).flatMap(([file, source]) =>
       source
         .split('\n')
-        .filter((line) => /(?:description|`).*sc Heerenveen 1\b(?![–-])/u.test(line))
+        .filter((line) => /(?:description|[`']).*sc Heerenveen 1\b(?![–-])/u.test(line))
         .map(() => file),
     )
 
