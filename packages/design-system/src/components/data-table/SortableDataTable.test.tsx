@@ -567,7 +567,7 @@ describe('a table with text that sorts', () => {
   const textProps: DataTableProps = {
     appearance: 'text',
     caption: 'Wedstrijden',
-    columns: ['Wedstrijd', 'Datum', { name: 'Verslag', sortable: false }, 'Bezoekers'],
+    columns: ['Wedstrijd', 'Datum', { name: 'Wedstrijdgegevens', sortable: false }, 'Bezoekers'],
     rows: [
       {
         cells: [{ content: '8 mei 2021', sortValue: '2021-05-08' }, <a href="#a">Lees</a>, 'veel'],

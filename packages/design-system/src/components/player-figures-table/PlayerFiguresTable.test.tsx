@@ -44,7 +44,7 @@ const rows: PlayerFiguresRow[] = [
   },
 ]
 
-const props = { caption: 'Alle spelers in de verslagen van sc Heerenveen in het seizoen 2026/27', rows }
+const props = { caption: 'Alle spelers in de wedstrijdgegevens van sc Heerenveen in het seizoen 2026/27', rows }
 
 describe('PlayerFiguresTable', () => {
   it('is a real table with the caption that names it, for a screen reader only', () => {

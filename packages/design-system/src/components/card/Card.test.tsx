@@ -107,7 +107,7 @@ describe('Card', () => {
   it('is an article, or a complementary landmark, when it is one of those', () => {
     render(
       <>
-        <Card aria-label="Verslag" as="article">
+        <Card aria-label="Wedstrijdgegevens" as="article">
           Inhoud
         </Card>
         <Card aria-label="Zijkant" as="aside">
