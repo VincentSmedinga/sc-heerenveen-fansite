@@ -5,3 +5,4 @@
   In donker houdt ook het kleine teken zijn witte rand, omdat het rode blad daar onder 3:1 blijft.
 - **Waarom:** zo blijft het blad de vorm, en blauw steekt af tegen het rood.
 - **Alternatieven:** een cirkel van stralen; taps toelopende stralen; kleine blaadjes als stralen; zand of rood als kleur.
+- **Later:** de stralen van de Útblinker van de útblinkers zijn goud, zie _Alleen de Útblinker van de útblinkers heeft gouden stralen_ (29 december 2026).

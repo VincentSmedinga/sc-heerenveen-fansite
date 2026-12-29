@@ -25,6 +25,10 @@ const meta = preview.meta({
       description:
         'Het gemiddelde cijfer, met een komma, zoals `7,8`. Een schermlezer leest er "gemiddeld cijfer" bij.',
     },
+    gold: {
+      control: 'boolean',
+      description: 'Gouden stralen in plaats van blauwe, voor de Útblinker van de útblinkers.',
+    },
     label: {
       description: 'Het rode label boven de naam, zoals "Uitblinker vorige wedstrijd". Het staat in hoofdletters.',
     },
@@ -48,7 +52,7 @@ const meta = preview.meta({
         component: [
           'Voor de uitblinker: de speler of trainer met het hoogste gemiddelde van de fans. Het teken is het pompeblêd van ons embleem met stralen, met het gemiddelde in wit in het blad, en ernaast staan het label, de naam en één kleine regel.',
           'De kleine vorm past in een kaart die al zegt dat het om de Útblinker gaat. Het label hoort dan alleen een schermlezer.',
-          'Kies hem alleen voor de uitblinker, omdat hij mag opvallen. Elk teken ziet er hetzelfde uit; het label zegt wat de uitblinker is, zoals de beste van alle seizoenen. Het teken is versiering en het gemiddelde is gewone tekst; is er weinig ruimte, dan staat de tekst onder het teken.',
+          'Kies hem alleen voor de uitblinker, omdat hij mag opvallen. Het label zegt wat de uitblinker is. Kies gouden stralen alleen voor de Útblinker van de útblinkers, de beste van alle seizoenen; het label zegt dat er ook bij, zodat het verschil niet aan de kleur hangt. Het teken is versiering en het gemiddelde is gewone tekst; is er weinig ruimte, dan staat de tekst onder het teken.',
           '`Winner.Mark` is het teken alleen, met stippen en zonder cijfer. Zet er altijd het woord of de naam naast.',
         ].join('\n'),
       },
@@ -67,6 +71,12 @@ export const Default = meta.story({
 export const WithoutLine = meta.story({
   args: { label: 'Uitblinker van de wedstrijd', line: undefined },
   name: 'Zonder regel',
+  render: (args) => <Winner {...args} />,
+})
+
+export const Gold = meta.story({
+  args: { gold: true, label: 'Útblinker van de útblinkers', line: 'Gemiddelde van 631 cijfers' },
+  name: 'Goud',
   render: (args) => <Winner {...args} />,
 })
 

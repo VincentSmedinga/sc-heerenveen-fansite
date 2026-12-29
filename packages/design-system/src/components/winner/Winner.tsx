@@ -21,6 +21,11 @@ export type WinnerProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
    * reads "gemiddeld cijfer" before it.
    */
   average: string
+  /**
+   * Gold beams round the leaf instead of blue ones, for the Útblinker van de útblinkers. The
+   * label says so too, so colour isn't the only difference.
+   */
+  gold?: boolean | undefined
   /** The red label above the name, such as "Uitblinker vorige wedstrijd", shown in capitals. */
   label: string
   /** One small line under the name, such as "Thuis tegen Testclub, 3–1". Without it, none. */
@@ -36,8 +41,16 @@ export type WinnerProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
  * the average is text, and a screen reader reads it with "gemiddeld cijfer". winner.css gives
  * it its look. `Winner.Mark` is the mark alone, for beside the word or the name.
  */
-const WinnerCard = ({ appearance = 'default', average, className, label, line, name, ...props }: WinnerProps) => (
-  <div {...props} className={classNames('hf-winner', appearance === 'compact' && 'hf-winner-compact', className)}>
+const WinnerCard = ({ appearance = 'default', average, className, gold, label, line, name, ...props }: WinnerProps) => (
+  <div
+    {...props}
+    className={classNames(
+      'hf-winner',
+      appearance === 'compact' && 'hf-winner-compact',
+      gold && 'hf-winner-gold',
+      className,
+    )}
+  >
     <div className="hf-winner-body">
       <span className="hf-winner-badge">
         <WinnerMark appearance="large" />

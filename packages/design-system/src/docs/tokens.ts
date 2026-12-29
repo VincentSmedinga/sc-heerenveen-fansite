@@ -51,10 +51,11 @@ export const scales: { description: string; label: string; name: ScaleName; step
     steps: [100, 300, 400, 500, 700],
   },
   {
-    description: 'Helder geel: voor de gele kaart bij een wedstrijd en het label voor wat nog te doen is.',
+    description:
+      'Helder geel: voor de gele kaart bij een wedstrijd, het label voor wat nog te doen is en de gouden stralen van een uitblinker.',
     label: 'Geel',
     name: 'yellow',
-    steps: [100, 200, 300, 400, 800, 900],
+    steps: [100, 200, 300, 400, 600, 800, 900],
   },
   {
     description: 'De kleur van de Foarsizzing op de kaarten van het spel: watermerk en koppen.',
@@ -200,6 +201,7 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
       { name: '--hf-colour-background-button-disabled', use: 'Uitgezette knop' },
       { name: '--hf-colour-background-badge', use: 'Blad van het teken van de uitblinker (Winner)' },
       { name: '--hf-colour-badge-beam', use: 'Stralen en stippen om dat blad' },
+      { name: '--hf-colour-badge-beam-gold', use: 'Gouden stralen van de Útblinker van de útblinkers (Winner)' },
       {
         name: '--hf-colour-background-track',
         use: 'Baan van de schakelaar, een doorzichtige tint die de kleur van het vlak overneemt',
@@ -682,6 +684,27 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
         'Stralen en stippen van het teken van de uitblinker op een streep van het veld',
         'grafisch',
       ),
+      pair('badge-beam-gold', 'surface', 'Gouden stralen van de Útblinker van de útblinkers op een vlak', 'grafisch'),
+      pair(
+        'badge-beam-gold',
+        'surface-strong',
+        'Gouden stralen van de Útblinker van de útblinkers op een sterk vlak',
+        'grafisch',
+      ),
+      pair(
+        'badge-beam-gold',
+        'surface-soft',
+        'Gouden stralen van de Útblinker van de útblinkers op een zacht vlak',
+        'grafisch',
+      ),
+      pair(
+        'badge-beam-gold',
+        'surface-warm',
+        'Gouden stralen van de Útblinker van de útblinkers op een warm vlak',
+        'grafisch',
+      ),
+      pair('badge-beam-gold', 'zebra', 'Gouden stralen van de Útblinker van de útblinkers in een zebrarij', 'grafisch'),
+      pair('badge-beam-gold', 'pitch', 'Gouden stralen van de Útblinker van de útblinkers op het veld', 'grafisch'),
       pair('text-on-badge', 'badge', 'Witte rand om het blad van de uitblinker', 'grafisch'),
       pair('focus', 'footer', 'Focusrand in de footer', 'grafisch'),
       pair('focus', 'stripe-footer', 'Focusrand in de footer, op de strepen', 'grafisch', 'footer'),

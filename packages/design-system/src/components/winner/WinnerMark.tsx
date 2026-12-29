@@ -17,8 +17,9 @@ export type WinnerMarkProps = Omit<ComponentPropsWithoutRef<'svg'>, 'children' |
 
 /**
  * The mark of an Uitblinker: the pompeblêd of the crest, red with a white rim, with blue beams
- * round it. It is decoration, hidden from a screen reader, so it never stands without a word or
- * a name beside it that says the same. winner.css gives it its colours and its size.
+ * round it, or gold ones on a Winner with `gold`. It is decoration, hidden from a screen
+ * reader, so it never stands without a word or a name beside it that says the same. winner.css
+ * gives it its colours and its size.
  */
 export function WinnerMark({ appearance = 'small', className, ...props }: WinnerMarkProps) {
   const { beams, beamWidth, viewBox } = winnerMarks[appearance]
