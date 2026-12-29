@@ -39,24 +39,35 @@ type Figure = KeyFigure & { limit: string | undefined; name: string; shortLimit?
 /**
  * The key figures of a player for the row under his name (#1083): three or four, by his line,
  * from the seasons of `loadPlayerSeasons`, with one line under them (#2434). A figure we have
- * of no season falls away. Fewer than two figures is no row and no line. The line names the
- * years and then only what limits the counts: a figure of every match and every season has no
- * limit.
+ * of no season falls away, and so does a nought we don't know for sure (#2911): that of the
+ * goals without every maker, that of another count without every line-up and result. Fewer
+ * than two figures is no row and no line. The line names the years and then only what limits
+ * the counts: a figure of every match and every season has no limit.
  */
 export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerPage['line']): PlayerKeyFigures {
+  // Whether a nought is a fact: every line-up and result, or every maker of a goal.
+  const reportsKnown = !seasons.some((season) => season.reportsPartly)
+  const scorersKnown = !seasons.some((season) => season.scorersPartly)
   const figures = (figuresByLine[line ?? 'none'] as readonly FigureId[]).flatMap((id): Figure[] => {
     switch (id) {
       case 'assists':
-        return assistsFigure(seasons)
+        return assistsFigure(seasons, reportsKnown)
       case 'cleanSheets':
-        return counted(seasons, (season) => season.cleanSheets, 'keer de nul', 'keer de nul', 'keer de nul')
+        return counted(
+          seasons,
+          (season) => season.cleanSheets,
+          reportsKnown,
+          'keer de nul',
+          'keer de nul',
+          'keer de nul',
+        )
       case 'concededPerMatch': {
         // The matches that the goals conceded belong to: only the seasons that have both.
         const both = seasons.filter((season) => season.conceded !== undefined && season.played !== undefined)
         const matches = sumOf(both, (season) => season.played)
         const conceded = sumOf(both, (season) => season.conceded)
 
-        return matches === undefined || matches === 0 || conceded === undefined
+        return matches === undefined || matches === 0 || conceded === undefined || (conceded === 0 && !reportsKnown)
           ? []
           : [
               {
@@ -70,9 +81,9 @@ export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerP
             ]
       }
       case 'goals':
-        return counted(seasons, (season) => season.goals, 'doelpunt', 'doelpunten', 'doelpunten')
+        return counted(seasons, (season) => season.goals, scorersKnown, 'doelpunt', 'doelpunten', 'doelpunten')
       case 'matches':
-        return counted(seasons, (season) => season.played, 'wedstrijd', 'wedstrijden', 'wedstrijden')
+        return counted(seasons, (season) => season.played, reportsKnown, 'wedstrijd', 'wedstrijden', 'wedstrijden')
       case 'seasons':
         return seasons.length === 0
           ? []
@@ -98,33 +109,32 @@ export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerP
 
 /**
  * The assists we know, over all seasons (#2609). When we may miss one in a season, the line
- * says so, and without a known assist there is no figure: it would be a nought we don't know.
+ * says so, and then a nought is no figure.
  */
-function assistsFigure(seasons: readonly PlayerSeason[]): Figure[] {
-  const figures = counted(seasons, (season) => season.assists, 'assist', 'assists', 'assists')
+function assistsFigure(seasons: readonly PlayerSeason[], reportsKnown: boolean): Figure[] {
+  const partly = seasons.some((season) => season.assistsPartly)
+  const figures = counted(seasons, (season) => season.assists, reportsKnown && !partly, 'assist', 'assists', 'assists')
 
-  if (!seasons.some((season) => season.assistsPartly)) {
-    return sumOf(seasons, (season) => season.assists) === 0 && seasons.some((season) => season.assists === undefined)
-      ? []
-      : figures
-  }
-
-  return sumOf(seasons, (season) => season.assists) === 0
-    ? []
-    : figures.map((figure) => ({ ...figure, limit: 'niet allemaal bekend', shortLimit: 'niet allemaal bekend' }))
+  return partly
+    ? figures.map((figure) => ({ ...figure, limit: 'niet allemaal bekend', shortLimit: 'niet allemaal bekend' }))
+    : figures
 }
 
-/** A figure that is the sum over the seasons that have it, or nothing when none has it. */
+/**
+ * A figure that is the sum over the seasons that have it, or nothing when none has it. A sum
+ * of nought is a figure only when `noughtKnown`.
+ */
 function counted(
   seasons: readonly PlayerSeason[],
   pick: (season: PlayerSeason) => number | undefined,
+  noughtKnown: boolean,
   one: string,
   many: string,
   name: string,
 ): Figure[] {
   const total = sumOf(seasons, pick)
 
-  return total === undefined
+  return total === undefined || (total === 0 && !noughtKnown)
     ? []
     : [
         {
