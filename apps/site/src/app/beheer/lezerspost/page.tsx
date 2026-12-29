@@ -4,6 +4,7 @@ import { editorRoles, readerMessageNoteMaxLength } from '@fansite/db/schema'
 import {
   Button,
   Card,
+  DescriptionList,
   Field,
   Form,
   Heading,
@@ -46,11 +47,17 @@ type SearchParams = Record<string, string | string[] | undefined>
 
 const noticeId = 'melding'
 
-/** Space between the lines, the message and the form of a row. */
-const rowSpace = { display: 'grid', gap: 'var(--hf-space-s)' } as const
+/** The space between the cards of the messages. */
+const cardSpace = { gap: 'var(--hf-space-l)' } as const
 
-/** The line breaks of a message stay, and a long link breaks instead of widening the page. */
-const asTyped = { overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' } as const
+/** A long link or address breaks instead of widening the page. */
+const breaks = { overflowWrap: 'anywhere' } as const
+
+/** The line breaks of a message stay. */
+const asTyped = { ...breaks, whiteSpace: 'pre-wrap' } as const
+
+/** More room than usual under a part of a card. */
+const roomy = 'hf-space-end-l'
 
 // The messages of the forms Help mee and Contact for the editors (issue 2579), the open ones
 // first. What a visitor typed is shown as plain text: never as HTML, and never as a link.
@@ -69,11 +76,11 @@ export default async function ReaderMessagesPage({ searchParams }: { searchParam
   const id = `${noticeId}-${typeof keer === 'string' ? keer : ''}`
   const confirming = typeof verwijder === 'string' ? parseItemId(Number(verwijder)) : undefined
 
-  const rows = (list: ReaderMessage[], label: string) => (
-    <List aria-labelledby={label} lines loose role="list">
+  const cards = (list: ReaderMessage[], label: string) => (
+    <List aria-labelledby={label} loose plain role="list" style={cardSpace}>
       {list.map((message) => (
-        <List.Item id={`bericht-${message.id}`} key={message.id} style={rowSpace}>
-          <MessageRow confirming={message.id === confirming} message={message} />
+        <List.Item id={`bericht-${message.id}`} key={message.id}>
+          <MessageCard confirming={message.id === confirming} message={message} />
         </List.Item>
       ))}
     </List>
@@ -93,56 +100,62 @@ export default async function ReaderMessagesPage({ searchParams }: { searchParam
             <FocusOnLoad id={id} />
           </>
         )}
-        <Card aria-labelledby="open-kop">
-          <Heading id="open-kop" level={2}>
-            Open ({formatNumber(open.length)})
-          </Heading>
-          {open.length === 0 ? (
-            <Text>Er staan geen berichten open.</Text>
-          ) : (
-            <>
-              <CopyOpenMessages text={copyTextOf(open)} />
-              {rows(open, 'open-kop')}
-            </>
-          )}
-        </Card>
+        <Heading id="open-kop" level={2}>
+          Open ({formatNumber(open.length)})
+        </Heading>
+        {open.length === 0 ? (
+          <Text>Er staan geen berichten open.</Text>
+        ) : (
+          <>
+            <CopyOpenMessages text={copyTextOf(open)} />
+            {cards(open, 'open-kop')}
+          </>
+        )}
         {handled.length === 0 ? null : (
-          <Card aria-labelledby="afgehandeld-kop">
+          <>
             <Heading id="afgehandeld-kop" level={2}>
               Afgehandeld ({formatNumber(handled.length)})
             </Heading>
-            {rows(handled, 'afgehandeld-kop')}
-          </Card>
+            {cards(handled, 'afgehandeld-kop')}
+          </>
         )}
       </Page.Cell>
     </Page.Main>
   )
 }
 
-/** One message: when and from which form, what was sent along, the text and the buttons. */
-function MessageRow({ confirming, message }: { confirming: boolean; message: ReaderMessage }) {
+/** One message: which form and when, what was sent along, the text and the buttons. */
+function MessageCard({ confirming, message }: { confirming: boolean; message: ReaderMessage }) {
   const { email, form, handledAt, id, link, name, note, pageName, pagePath, sentAt, subject } = message
   // Every button and field says which message it belongs to.
   const which = <Text as="span" className="hf-visually-hidden">{`, bericht ${id} van ${sentMoment(sentAt)}`}</Text>
-  const lines = [
+  const facts = [
+    ['Nummer', id],
     ...(form === 'help'
-      ? [`Pagina: ${pageText(pageName, pagePath)}`]
-      : [`Onderwerp: ${subject ?? 'onbekend'}`, `Link: ${link ?? '(niet ingevuld)'}`]),
-    `Naam: ${name ?? '(niet ingevuld)'}`,
-    `E-mailadres: ${email ?? '(niet ingevuld)'}`,
+      ? [['Pagina', pageText(pageName, pagePath)]]
+      : [
+          ['Onderwerp', subject ?? 'onbekend'],
+          ['Link', link ?? '(niet ingevuld)'],
+        ]),
+    ['Naam', name ?? '(niet ingevuld)'],
+    ['E-mailadres', email ?? '(niet ingevuld)'],
+    ...(handledAt === null ? [] : [['Afgehandeld op', sentMoment(handledAt)]]),
   ]
+  const hint = `Wat is er met het bericht gedaan? Hoogstens ${formatNumber(readerMessageNoteMaxLength)} tekens.`
 
   return (
-    <>
-      <Heading level={3}>Bericht {id}</Heading>
-      <Text appearance="meta">
-        {`${formLabels[form]} · ${sentMoment(sentAt)}`}
-        {handledAt === null ? '' : ` · afgehandeld op ${sentMoment(handledAt)}`}
-      </Text>
-      <Text appearance="meta" style={asTyped}>
-        {lines.join('\n')}
-      </Text>
-      <StoryQuote style={asTyped}>{message.message}</StoryQuote>
+    <Card>
+      <Heading level={3}>{`${formLabels[form]} · ${sentMoment(sentAt)}`}</Heading>
+      <DescriptionList className={roomy} stacked>
+        {facts.map(([term, value]) => (
+          <DescriptionList.Item key={term} term={term}>
+            <Text style={breaks}>{value}</Text>
+          </DescriptionList.Item>
+        ))}
+      </DescriptionList>
+      <StoryQuote className={roomy} style={asTyped}>
+        {message.message}
+      </StoryQuote>
       {confirming ? (
         <>
           <Notice id={`bevestig-${id}`} tabIndex={-1}>
@@ -151,7 +164,7 @@ function MessageRow({ confirming, message }: { confirming: boolean; message: Rea
           <FocusOnLoad id={`bevestig-${id}`} />
           <Form action={removeReaderMessage.bind(null, id)}>
             <Form.Actions>
-              <Button appearance="danger" type="submit">
+              <Button appearance="danger" icon="trash" type="submit">
                 Verwijderen{which}
               </Button>
               <Text>
@@ -164,7 +177,7 @@ function MessageRow({ confirming, message }: { confirming: boolean; message: Rea
         <Form action={saveMessageNote.bind(null, id)}>
           <Field
             hideOptional
-            hint={`Wat is er met het bericht gedaan? Hoogstens ${formatNumber(readerMessageNoteMaxLength)} tekens.`}
+            hint={handledAt === null ? `${hint} Afhandelen bewaart de notitie ook.` : hint}
             id={`notitie-${id}`}
             label={<>Notitie{which}</>}
             required={false}
@@ -172,20 +185,20 @@ function MessageRow({ confirming, message }: { confirming: boolean; message: Rea
             <Textarea defaultValue={note} key={note} maxLength={readerMessageNoteMaxLength} name="notitie" rows={2} />
           </Field>
           <Form.Actions>
-            <Button appearance="soft" type="submit">
-              Notitie opslaan{which}
+            <Button appearance="soft" icon="save" type="submit">
+              Opslaan{which}
             </Button>
             {handledAt === null ? (
-              <Button formAction={markMessageHandled.bind(null, id)} type="submit">
-                Afgehandeld{which}
+              <Button formAction={markMessageHandled.bind(null, id)} icon="check" type="submit">
+                Afhandelen{which}
               </Button>
             ) : null}
-            <Button appearance="soft" formAction={askToRemoveMessage.bind(null, id)} type="submit">
+            <Button appearance="danger" formAction={askToRemoveMessage.bind(null, id)} icon="trash" type="submit">
               Verwijderen{which}
             </Button>
           </Form.Actions>
         </Form>
       )}
-    </>
+    </Card>
   )
 }

@@ -12,6 +12,7 @@ export const iconNames = [
   'bus',
   'camera',
   'chart',
+  'check',
   'crystal-ball',
   'document',
   'envelope',
@@ -55,7 +56,9 @@ export type IconProps =
     }
   | {
       appearance?: 'line'
-      name: Exclude<IconName, FilledIconName>
+      // Every name, not only those without a filled drawing: TypeScript gives up on matching
+      // a list of more than 25 names against a union that splits it.
+      name: IconName
     }
 
 // The house and the bus, for a match at home and away, are turned like the icons of a match
@@ -119,6 +122,8 @@ const drawings: Record<Exclude<IconName, 'ball' | 'bus'>, ReactNode> = {
       <path d="M11.5 11V7" />
     </>
   ),
+  // A tick: done.
+  check: <path d="M3 8.5 6.5 12 13 4.5" />,
   // A crystal ball on its foot, with a highlight: the game Foarsizzing.
   'crystal-ball': (
     <>

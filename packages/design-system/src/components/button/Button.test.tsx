@@ -143,7 +143,7 @@ describe('Button', () => {
     ]
 
     expect(elements).toHaveLength(1)
-    expect(buttonIcons).toEqual(['envelope', 'person-plus', 'plus', 'save'])
+    expect(buttonIcons).toEqual(['check', 'envelope', 'person-plus', 'plus', 'save', 'trash'])
   })
 
   it('needs a type, because a button in a form sends the form unless it says otherwise', () => {
