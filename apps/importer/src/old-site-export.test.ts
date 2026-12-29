@@ -119,6 +119,48 @@ const rows: OldSiteRows = {
   seasonRatings: [],
 }
 
+describe('the written reports of buildOldSiteExport (issue 2871)', () => {
+  const report = (code: string, season: string, columns: object) => ({
+    scheidsrechter: null,
+    toeschouwers: null,
+    wsd_code: code,
+    wsd_seizoen: season,
+    ...columns,
+  })
+  const built = buildOldSiteExport({
+    ...rows,
+    reports: [
+      report('psv.thuis', '9091', {
+        conclusies: '',
+        eerstehelft: 'De eerste helft [url=http://example.com/ newwindow]was stil[/url].\r\n\r\n\r\nTot de rust.',
+        fm: 'zz',
+        kort: '[image align=right alt=Een foto]wedstrijden/foto.jpg[/image]Een verzonnen samenvatting.',
+      }),
+      report('ajax.thuis', '9091', { kort: 'http://example.com/show?id=1' }),
+      report('fctwente.thuis', '9596', { eerstehelft: 'Verzonnen.', kort: 'Verzonnen.' }),
+    ],
+  })
+
+  it('writes a file for each season, each part apart and an empty one left out', () => {
+    expect(JSON.parse(built.files.get('recaps-9091.json')!)).toEqual({
+      recaps: [
+        {
+          firstHalf: 'De eerste helft was stil.\n\nTot de rust.',
+          matchCode: 'psv.thuis',
+          summary: 'Een verzonnen samenvatting.',
+        },
+      ],
+      season: '9091',
+      version: 3,
+    })
+  })
+
+  it('writes no file for a match of the list of sources outside the Fansite, nor the writer', () => {
+    expect([...built.files.keys()].filter((name) => name.startsWith('recaps-'))).toEqual(['recaps-9091.json'])
+    expect([...built.files.values()].join('')).not.toContain('"zz"')
+  })
+})
+
 describe('buildOldSiteExport', () => {
   const built = buildOldSiteExport(rows)
 

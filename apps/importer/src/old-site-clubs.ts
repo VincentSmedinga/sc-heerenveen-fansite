@@ -164,7 +164,10 @@ export async function importOldSiteClubs(
  * or made. A club the database doesn't have yet is left out. The steps after `clubs` use it to
  * give a match its club.
  */
-export async function oldSiteClubIds(db: ClubDatabase, oldClubs: readonly OldSiteClub[]): Promise<Map<string, number>> {
+export async function oldSiteClubIds(
+  db: Pick<OldSiteDatabase, 'select'>,
+  oldClubs: readonly OldSiteClub[],
+): Promise<Map<string, number>> {
   const ids = new Map<string, number>()
 
   for (const { club, old } of await findOldSiteClubs(db, oldClubs)) {

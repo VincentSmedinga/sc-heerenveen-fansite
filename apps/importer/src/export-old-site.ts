@@ -1,9 +1,9 @@
 // The export of the old fansite, `pnpm export:old-site`. It reads the database of the old site
 // once, from a copy on your own computer, and writes the match facts, the ratings (averages
-// only, 1465), the predictions (counts only, 1457) and the Fantest (the questions and the
-// percentages per answer, no names, 1480) to `apps/importer/data/oude-fansite/`, the friendlies
-// to `docs/oefenwedstrijden-2002-03.md` and the ratings for players outside a line-up to
-// `docs/cijfers-buiten-opstelling.md`.
+// only, 1465), the predictions (counts only, 1457), the Fantest (the questions and the
+// percentages per answer, no names, 1480) and the written reports (issue 2871, no writer) to
+// `apps/importer/data/oude-fansite/`, the friendlies to `docs/oefenwedstrijden-2002-03.md` and
+// the ratings for players outside a line-up to `docs/cijfers-buiten-opstelling.md`.
 // The import reads those files and never the old database (see the README of the importer).
 // The command only reads: the connection is read-only and the queries are selects.
 import { parseEnv } from '@fansite/shared/env'
@@ -18,6 +18,7 @@ import type { OldSiteRows } from './old-site-export.ts'
 
 import { buildOldSiteExport } from './old-site-export.ts'
 import { oldSiteDataFolder } from './old-site-file.ts'
+import { recapColumns } from './old-site-recaps-export.ts'
 
 const oldDatabaseEnvSchema = z.object({
   OLD_DATABASE_URL: z.url({ protocol: /^mysql$/ }),
@@ -59,8 +60,9 @@ async function main() {
 
 /**
  * Reads the tables the export needs. It asks for named columns only: of the reports it takes
- * the referee and the attendance, and of the players the name, the code, the line (`linie`)
- * and the country (`nationaliteit`), so nothing else of the old database can reach the files.
+ * the referee, the attendance and the texts of the written report, and of the players the name,
+ * the code, the line (`linie`) and the country (`nationaliteit`), so nothing else of the old
+ * database can reach the files.
  */
 async function readRows(url: string): Promise<OldSiteRows> {
   const connection = await createConnection({ charset: 'UTF8MB4_UNICODE_CI', dateStrings: true, uri: url })
@@ -96,8 +98,14 @@ async function readRows(url: string): Promise<OldSiteRows> {
       ratings: await select(
         'SELECT id, inz_gn, wsd_code, wsd_seizoen, spr_code, cijfer FROM uitblinker_inz ORDER BY id',
       ),
+      // The texts are binary columns with Windows-1252 bytes; `latin1` of MariaDB is that set.
+      // `fm`, the writer, is never read.
       reports: await select(
-        'SELECT wsd_code, wsd_seizoen, scheidsrechter, toeschouwers FROM wedstrijd_vsg ORDER BY id',
+        `SELECT wsd_code, wsd_seizoen, scheidsrechter, toeschouwers,
+          ${Object.values(recapColumns)
+            .map((column) => `CONVERT(${column} USING latin1) AS ${column}`)
+            .join(', ')}
+          FROM wedstrijd_vsg ORDER BY id`,
       ),
       results: await select(
         'SELECT wsd_code, wsd_seizoen, rt, ru, et, eu, ht, hu, bt, bu, ot, ou, opmerking FROM wedstrijd_res ORDER BY id',
