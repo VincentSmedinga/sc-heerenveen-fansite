@@ -7,7 +7,7 @@ import { and, asc, eq, inArray, isNotNull } from 'drizzle-orm'
 // code. Only a person decides it: no mail goes out and the importer never takes it over by
 // itself.
 import type { Database } from './client.ts'
-import type { SecondSource } from './match-conflicts.ts'
+import type { ComparedFacts, Comparison, SecondSource } from './match-conflicts.ts'
 import type { FactsFields, KickoffFields, ResultFields } from './match-edits.ts'
 import type { MatchClaim, MatchDifference } from './match-lookup.ts'
 import type { Match, MatchPart } from './schema.ts'
@@ -113,8 +113,12 @@ export async function keepSourceDifferences(
       'replaced',
     )
 
+    // The facts of both sides, so the page of the match can show a row for each that differs.
+    // The second source goes where `Comparison` keeps Wikipedia.
+    const compare: Comparison | undefined =
+      part === 'facts' ? { entry: factsOf(match), part, wikipedia: factsOf(proposed) } : undefined
     // The result as the second source has it, with who played at home when that differs.
-    const encoded = decodePartProposal(encodePartProposal(part, { goals: [], match: proposed }))
+    const encoded = decodePartProposal(encodePartProposal(part, { goals: [], match: proposed }, compare))
     const proposal = JSON.stringify(
       encoded?.part === 'result' && fields.some((field) => field.field === 'home')
         ? { ...encoded, home: proposed.home }
@@ -215,4 +219,9 @@ function describeHidden(field: string, value: string): string {
   }
 
   return field === 'dateText' ? `tekst bij de datum ${value}` : `${field} ${value}`
+}
+
+/** The facts of a match that the comparison of a difference keeps. */
+function factsOf({ attendance, note, referee, stadium }: Match): ComparedFacts {
+  return { attendance, note, referee, stadium }
 }

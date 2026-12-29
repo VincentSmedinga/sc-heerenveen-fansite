@@ -7,3 +7,4 @@
 - **Waarom:** de mail en de pagina zeggen zo hetzelfde over een verschil.
   De doelpunten van de Fansite zijn geen verschil met Wikipedia, dus een kolom "Wikipedia" klopt daar niet.
 - **Alternatieven:** een eigen vergelijking voor de pagina (die kan iets anders zeggen dan de mail); ook de doelpunten van de Fansite in een tabel, met andere kolomkoppen (een kaart die niet om een besluit over Wikipedia gaat).
+- **Later:** de volledige regels staan er alleen als het verschil in delen is gesplitst; zie _Een verschil tussen twee bronnen over de gegevens krijgt een rij per gegeven_ (#2868).

@@ -48,6 +48,12 @@ const {
   sessionToken: vi.fn(),
 }))
 
+/** The count of differences: those with Wikipedia, and those of the archive of the Fansite. */
+const waitingWith = (
+  wikipedia: { seasons: string[]; total: number },
+  fansite: { seasons: string[]; total: number } = { seasons: [], total: 0 },
+) => ({ fansite, wikipedia })
+
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('#src/beheer/club-country', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -89,7 +95,7 @@ beforeEach(() => {
   countReportsToCheck.mockReset()
   countReportsToCheck.mockResolvedValue({ seasons: [], total: 0 })
   countWaitingDifferences.mockReset()
-  countWaitingDifferences.mockResolvedValue({ seasons: [], total: 0 })
+  countWaitingDifferences.mockResolvedValue(waitingWith({ seasons: [], total: 0 }))
   findSession.mockReset()
   loginLinkWorks.mockReset()
   readMatchGaps.mockReset()
@@ -297,16 +303,16 @@ describe('the admin', () => {
 
   it('tells an editor how many differences with Wikipedia wait for a decision, and nobody else', async () => {
     requireRole.mockResolvedValue({ email: 'jelle@example.org', role: 'editor', userId: 1 })
-    countWaitingDifferences.mockResolvedValue({ seasons: [currentSeason], total: 1 })
+    countWaitingDifferences.mockResolvedValue(waitingWith({ seasons: [currentSeason], total: 1 }))
     expect(renderToStaticMarkup(await AdminPage())).toContain('>1 afwijking van Wikipedia</a>')
 
-    countWaitingDifferences.mockResolvedValue({ seasons: [currentSeason], total: 3 })
+    countWaitingDifferences.mockResolvedValue(waitingWith({ seasons: [currentSeason], total: 3 }))
     expect(renderToStaticMarkup(await AdminPage())).toContain('>3 afwijkingen van Wikipedia</a>')
 
-    countWaitingDifferences.mockResolvedValue({ seasons: [], total: 0 })
+    countWaitingDifferences.mockResolvedValue(waitingWith({ seasons: [], total: 0 }))
     expect(renderToStaticMarkup(await AdminPage())).not.toContain('afwijking')
 
-    countWaitingDifferences.mockResolvedValue({ seasons: [currentSeason], total: 3 })
+    countWaitingDifferences.mockResolvedValue(waitingWith({ seasons: [currentSeason], total: 3 }))
     requireRole.mockResolvedValue({ email: 'sanne@example.org', role: 'author', userId: 2 })
     const html = renderToStaticMarkup(await AdminPage())
 
@@ -377,7 +383,7 @@ describe('the admin', () => {
 
   it('puts the step of the card Aan de beurt under Nu, in bold, and counts the other matches apart', async () => {
     requireRole.mockResolvedValue({ email: 'jelle@example.org', role: 'editor', userId: 1 })
-    countWaitingDifferences.mockResolvedValue({ seasons: [currentSeason], total: 1 })
+    countWaitingDifferences.mockResolvedValue(waitingWith({ seasons: [currentSeason], total: 1 }))
     readStartWork.mockResolvedValue({
       others: 3,
       step: { href: '/beheer/wedstrijden/412/verslag', label: 'Verslag maken: sc Heerenveen - SC Cambuur' },
@@ -452,7 +458,7 @@ describe('the admin', () => {
 
   it('lists the lines of the card one under the other, the differences first', async () => {
     requireRole.mockResolvedValue({ email: 'jelle@example.org', role: 'editor', userId: 1 })
-    countWaitingDifferences.mockResolvedValue({ seasons: [currentSeason], total: 2 })
+    countWaitingDifferences.mockResolvedValue(waitingWith({ seasons: [currentSeason], total: 2 }))
     countHeldChanges.mockResolvedValue({ seasons: ['2013/14'], total: 1 })
     readStartWork.mockResolvedValue({ others: 3 })
 
@@ -461,6 +467,28 @@ describe('the admin', () => {
       '2 afwijkingen van Wikipedia',
       '1 wijziging van Wikipedia',
       '3 wedstrijden waar nog iets ontbreekt',
+    ])
+  })
+
+  it('counts the differences of the archive of the Fansite on a line of their own (#2868)', async () => {
+    requireRole.mockResolvedValue({ email: 'jelle@example.org', role: 'editor', userId: 1 })
+    const none = { seasons: [], total: 0 }
+
+    countWaitingDifferences.mockResolvedValue(waitingWith(none, { seasons: ['2001/02'], total: 1 }))
+    const one = todo(renderToStaticMarkup(await AdminPage()))
+
+    expect(lines(one)).toEqual(['1 verschil uit het archief van de Fansite'])
+    expect(hrefs(one)).toEqual(['/beheer/wedstrijden?seizoen=2001-02#te-doen'])
+
+    countWaitingDifferences.mockResolvedValue(
+      waitingWith({ seasons: ['2024/25'], total: 1 }, { seasons: ['2001/02', '1999/00'], total: 2 }),
+    )
+    const both = todo(renderToStaticMarkup(await AdminPage()))
+
+    expect(lines(both)).toEqual(['1 afwijking van Wikipedia', '2 verschillen uit het archief van de Fansite'])
+    expect(hrefs(both)).toEqual([
+      '/beheer/wedstrijden?seizoen=2024-25#te-doen',
+      '/beheer/wedstrijden?seizoen=2001-02#te-doen',
     ])
   })
 
@@ -473,11 +501,11 @@ describe('the admin', () => {
     const slug = currentSeason.replace('/', '-')
 
     // The current season wins when it has some, whatever other seasons hold.
-    countWaitingDifferences.mockResolvedValue({ seasons: [currentSeason, '2024/25'], total: 2 })
+    countWaitingDifferences.mockResolvedValue(waitingWith({ seasons: [currentSeason, '2024/25'], total: 2 }))
     expect(await link()).toBe(`/beheer/wedstrijden?seizoen=${slug}#te-doen`)
 
     // Otherwise the newest season that has some, which is the first the count gives.
-    countWaitingDifferences.mockResolvedValue({ seasons: ['2024/25', '2023/24'], total: 2 })
+    countWaitingDifferences.mockResolvedValue(waitingWith({ seasons: ['2024/25', '2023/24'], total: 2 }))
     expect(await link()).toBe('/beheer/wedstrijden?seizoen=2024-25#te-doen')
   })
 

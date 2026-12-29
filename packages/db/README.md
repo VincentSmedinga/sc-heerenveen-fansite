@@ -714,6 +714,7 @@ De rijen blijven staan: ze laten zien hoe vaak Wikipedia iets verdachts deed.
 
 Een rij met een `part` en de `reason` `Wikipedia zegt iets anders dan de bron van de wedstrijd` of `de oude fansite zegt iets anders dan de bron van de wedstrijd` is een verschil tussen twee bronnen (#974).
 `old_value` is dan het onderdeel zoals de wedstrijd het heeft, `new_value` wat de tweede bron zegt, en `proposal` dat onderdeel zoals de tweede bron het heeft.
+Bij de gegevens heeft `proposal` ook die van de wedstrijd en de tweede bron naast elkaar (`compare`), voor een rij per gegeven (#2868).
 Zo'n rij krijgt geen mail en wordt nooit vanzelf overgenomen: alleen een mens beslist (`keepSourceDifferences` en `readTakenOverParts` in `@fansite/db/source-differences`).
 
 `match_imports` heeft per seizoen de gezondheid van de import: `last_success_at`, `last_outcome`, `failures_in_a_row`, `last_error`, `last_warning` en `retry_at`, de tijd waarvoor de import Wikipedia niet opnieuw vraagt.

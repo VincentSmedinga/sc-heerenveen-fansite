@@ -92,7 +92,30 @@ describe('the table of what differs on the page of a match', () => {
     expect(html).not.toContain('<h3')
   })
 
-  it('names the two sources in the heads, and shows one row of full values', () => {
+  it('has a row for each fact that differs between two sources, and the full lines (#2868)', () => {
+    const facts = { attendance: 10000, note: null, referee: 'Piet Fluit', stadium: null }
+    const html = renderToStaticMarkup(
+      <DifferenceTable
+        difference={{
+          newValue: 'de regel van Wikipedia',
+          oldValue: 'onze regel',
+          part: 'facts',
+          proposal: encodePartProposal(
+            'facts',
+            { goals: [], match },
+            { entry: facts, part: 'facts', wikipedia: { ...facts, attendance: 11000 } },
+          ),
+          reason: 'iets anders',
+        }}
+        words={{ ours: 'Het boek', theirs: 'Wikipedia' }}
+      />,
+    )
+
+    expect(rowsOf(html).slice(1)).toEqual([['Toeschouwers', '10.000', '11.000']])
+    expect(html).toMatch(/<h3[^>]*>Alle gegevens<\/h3>/u)
+  })
+
+  it('names the two sources in the heads, and shows one row of full values once', () => {
     const html = renderToStaticMarkup(
       <DifferenceTable
         difference={{ newValue: '11.000', oldValue: '10.000', part: 'facts', proposal: '{}', reason: 'iets anders' }}
@@ -104,7 +127,8 @@ describe('the table of what differs on the page of a match', () => {
       ['Verschil', 'Het boek', 'Wikipedia'],
       ['Gegevens', '10.000', '11.000'],
     ])
-    expect(html).toContain('Het boek: 10.000')
+    expect(html).not.toContain('Alle gegevens')
+    expect(html).not.toContain('Het boek: 10.000')
   })
 
   it('keeps the two lines, without a table, for the kept goals of the old Fansite', () => {

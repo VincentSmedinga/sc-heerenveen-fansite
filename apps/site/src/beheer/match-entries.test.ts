@@ -2,6 +2,7 @@ import type { Match } from '@fansite/db/schema'
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
+import { oldSiteGoalsReason, sourceDifferenceReasons } from '@fansite/db/match-conflicts'
 import { clearParts, markedParts } from '@fansite/db/match-edits'
 import { removeEntry } from '@fansite/db/match-edits'
 import { saveScorerChoice } from '@fansite/db/opponent-choices'
@@ -1245,8 +1246,11 @@ describe('countWaitingDifferences', () => {
     })
   }
 
+  const none = { seasons: [], total: 0 }
+  const nothingWaits = { fansite: none, wikipedia: none }
+
   it('counts nothing, and names no season, when no difference waits', async () => {
-    expect(await countWaitingDifferences(database.db)).toEqual({ seasons: [], total: 0 })
+    expect(await countWaitingDifferences(database.db)).toEqual(nothingWaits)
   })
 
   it('counts the differences in all seasons and names the seasons, the newest first', async () => {
@@ -1260,8 +1264,22 @@ describe('countWaitingDifferences', () => {
     await addDifference(now)
 
     expect(await countWaitingDifferences(database.db)).toEqual({
-      seasons: ['2026/27', '2024/25', '2023/24'],
-      total: 4,
+      fansite: none,
+      wikipedia: { seasons: ['2026/27', '2024/25', '2023/24'], total: 4 },
+    })
+  })
+
+  it('counts the differences from the archive of the Fansite apart (#2868)', async () => {
+    const now = await addMatch()
+    const before = await addMatch({ season: '2024/25' })
+
+    await addDifference(now, { part: 'goals', reason: oldSiteGoalsReason })
+    await addDifference(now, { reason: sourceDifferenceReasons['oude-fansite'] })
+    await addDifference(before, { reason: sourceDifferenceReasons.wikipedia, season: '2024/25' })
+
+    expect(await countWaitingDifferences(database.db)).toEqual({
+      fansite: { seasons: ['2026/27'], total: 2 },
+      wikipedia: { seasons: ['2024/25'], total: 1 },
     })
   })
 
@@ -1272,7 +1290,7 @@ describe('countWaitingDifferences', () => {
     await addDifference(id, { part: null })
     await addDifference(null)
 
-    expect(await countWaitingDifferences(database.db)).toEqual({ seasons: [], total: 0 })
+    expect(await countWaitingDifferences(database.db)).toEqual(nothingWaits)
   })
 })
 
@@ -1349,7 +1367,7 @@ describe('the changes of Wikipedia that are held back', () => {
 
     expect(await countHeldChanges(database.db)).toEqual({ seasons: [], total: 0 })
     // The other kind still counts its own.
-    expect(await countWaitingDifferences(database.db)).toEqual({ seasons: ['2026/27'], total: 1 })
+    expect((await countWaitingDifferences(database.db)).wikipedia).toEqual({ seasons: ['2026/27'], total: 1 })
   })
 
   it('tells the list which matches have a held change, and the form of the match its changes and pages', async () => {

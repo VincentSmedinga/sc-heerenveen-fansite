@@ -1768,7 +1768,7 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
   De kaart "Te doen" staat over de hele breedte in een sectie met een naam (`Page.Section`), vóór de kaarten van de groepen, en heeft drie delen, elk een lijst met zijn kopje als naam.
   Een leeg deel staat er niet, en zonder werk zegt de kaart "Niets te doen. Alles is bij."
   - **Nu:** de stap van de kaart Aan de beurt van de lijst, vet en met de wedstrijd erbij ("Verslag maken: sc Heerenveen - SC Cambuur").
-  - **Wacht op jouw besluit:** stukjes van Fan ’e tribune, afwijkingen van Wikipedia, vastgehouden wijzigingen (`countHeldChanges`), spelerscijfers en spelersgegevens die verschillen, en de open berichten van Lezerspost.
+  - **Wacht op jouw besluit:** stukjes van Fan ’e tribune, afwijkingen van Wikipedia, verschillen uit het archief van de Fansite, vastgehouden wijzigingen (`countHeldChanges`), spelerscijfers en spelersgegevens die verschillen, en de open berichten van Lezerspost.
   - **Aanvullen en verbeteren:** wedstrijden van het lopende seizoen waar een uitslag, een verslag, een ruststand of de toeschouwers ontbreken (`readStartWork` in `src/beheer/up-next.ts`, met `lacksOf`), en verslagen die klaar waren en niet meer kloppen (`countReportsToCheck`, alleen verslagen die een redacteur opsloeg).
     Is er een stap bij Nu, dan heet de eerste regel "n andere wedstrijden waar nog iets ontbreekt": hij telt de wedstrijd van de stap niet mee.
     Een volgend scherm voegt een regel toe door een item aan een deel in `src/app/beheer/page.tsx` toe te voegen.
@@ -1978,6 +1978,7 @@ Anders is de kaart rustig, zonder link, met de volgende wedstrijd en alleen de d
 Zonder volgende wedstrijd, en in een ouder seizoen, staat er geen kaart.
 De kaart ververst niet vanzelf.
 Wachten er afwijkingen van Wikipedia op een besluit, dan zegt de kaart "Te doen" op de startpagina van het beheer het aantal, en de koppeling erbij gaat naar de groep Te doen van het lopende seizoen, of van het nieuwste seizoen dat er heeft (`countWaitingDifferences` in `src/beheer/match-entries.ts`).
+Verschillen uit het archief van de Fansite, zoals bewaarde doelpunten, tellen niet als afwijking van Wikipedia: ze hebben een eigen regel met een eigen koppeling.
 Een wijziging van Wikipedia die de importer vasthoudt, omdat ze verdacht lijkt (een rij in `match_changes` met de status `pending` en zonder `part`), zet de wedstrijd in Te doen met het label "Wikipedia wacht", en heeft een eigen regel op de kaart "Te doen", met een koppeling naar de groep Te doen van het lopende seizoen of het nieuwste seizoen dat er een heeft (`countHeldChanges`).
 De pagina van de wedstrijd heeft per vastgehouden wijziging een kaart, met wat de site heeft en wat Wikipedia zegt (`describeHeldChange` in `src/beheer/held-changes.ts`, uit het voorstel van de import), waarom ze wacht (`explainHold`, de Nederlandse tekst bij de Engelse reden van de import), wat er zonder besluit gebeurt (`describeWithoutDecision`), een koppeling naar de pagina van het seizoen op Wikipedia en het formulier `HeldChangeForm`: "Neem Wikipedia over" en "Wijs af", met een verplichte reden.
 De actie `submitHeldChange` roept `decideChange` van `@fansite/db/match-changes` aan, dezelfde code als de opdracht `pnpm run import:changes` van de importer.
@@ -2411,6 +2412,7 @@ De knoppen en velden van de lijst zijn 44 pixels hoog, ook al is het beheer comp
 
 Op de pagina van een wedstrijd staat een wachtend verschil als een kaart met een tabel van wat verschilt (`src/beheer/DifferenceTable.tsx`).
 De rijen zijn die van de mail (`conflictRows` uit `@fansite/db/conflict-rows`), met bij de doelpunten en de gegevens de volledige regels eronder.
+Is een verschil niet in delen te splitsen, zoals een verschil dat al wachtte, dan staat er één rij met de twee volledige waarden en niets eronder (#2868).
 De bewaarde doelpunten van de Fansite zijn geen verschil met Wikipedia en staan als twee volledige regels.
 Bij een verschil tussen twee bronnen heten de kolommen naar de bronnen (`differenceWords` in `src/beheer/difference-words.ts`).
 De kaart zegt dat de import hier niets vanzelf overneemt, en de knoppen noemen de bron die je overneemt of houdt.

@@ -84,6 +84,9 @@ export type RemoveOutcome = 'done' | 'missing' | 'none'
 /** What an entry did. */
 export type SaveOutcome = { parts: MatchPart[]; status: 'saved' } | { status: 'missing' } | { status: 'unchanged' }
 
+/** How many of something wait, and the seasons they are in, the newest first. */
+type Waiting = { seasons: string[]; total: number }
+
 /**
  * The changes of Wikipedia that the importer holds back, in all seasons: how many, and the
  * seasons they are in, the newest first. The start page tells the number and links to a season
@@ -107,24 +110,26 @@ export async function countHeldChanges(db: Pick<Database, 'select'>): Promise<{ 
 }
 
 /**
- * The differences that wait for a decision, in all seasons: how many, and the seasons they are
- * in, the newest first. The start page tells the number and links to a season in the list.
+ * The differences that wait for a decision, in all seasons, those from the archive of the
+ * Fansite apart from those with Wikipedia (#2868). The start page tells each number and links
+ * to a season in the list.
  */
 export async function countWaitingDifferences(
   db: Pick<Database, 'select'>,
-): Promise<{ seasons: string[]; total: number }> {
+): Promise<{ fansite: Waiting; wikipedia: Waiting }> {
   const found = await db
-    .select({ season: matchChanges.season, total: count() })
+    .select({ reason: matchChanges.reason, season: matchChanges.season, total: count() })
     .from(matchChanges)
     .where(and(eq(matchChanges.status, 'pending'), isNotNull(matchChanges.part), isNotNull(matchChanges.matchId)))
-    .groupBy(matchChanges.season)
+    .groupBy(matchChanges.season, matchChanges.reason)
+  const waiting = (rows: typeof found): Waiting => ({
+    seasons: [...new Set(rows.map((row) => row.season))].sort().reverse(),
+    total: rows.reduce((sum, row) => sum + row.total, 0),
+  })
 
   return {
-    seasons: found
-      .map((row) => row.season)
-      .sort()
-      .reverse(),
-    total: found.reduce((sum, row) => sum + row.total, 0),
+    fansite: waiting(found.filter((row) => isFromFansite(row.reason))),
+    wikipedia: waiting(found.filter((row) => !isFromFansite(row.reason))),
   }
 }
 

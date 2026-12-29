@@ -7,3 +7,4 @@
   Alleen de importer beslist welke namen dezelfde speler zijn, en na een overname staat de invoer niet meer bij de wedstrijd.
 - **Gevolg:** een verschil dat al wachtte, is één rij met de twee volledige waarden, tot de import het opnieuw ziet.
 - **Alternatieven:** een zin per verschil (minder goed te vergelijken); de volledige regels weglaten (dan mist het verband); de rijen uit de twee regels tekst halen (breekt bij een naam met een komma).
+- **Later:** een verschil dat niet in delen te splitsen is, heeft geen volledige regels meer onder de tabel; zie _Een verschil tussen twee bronnen over de gegevens krijgt een rij per gegeven_ (#2868).

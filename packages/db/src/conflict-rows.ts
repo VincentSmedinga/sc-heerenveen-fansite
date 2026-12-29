@@ -16,9 +16,9 @@ export const conflictColumns = ['Verschil', 'Onze invoer', 'Wikipedia'] as const
 export type ConflictRow = [what: string, entry: string, wikipedia: string]
 
 /**
- * The rows of a difference, and for the goals and the facts the full lines of both sides. A
- * difference that can't be split, such as one from before #2851, is one row with both full
- * values, and so is a result or a kick-off.
+ * The rows of a difference, and for goals and facts that are split the full lines of both
+ * sides. A difference that can't be split, such as one from before #2851, is one row with both
+ * full values and no full lines, and so is a result or a kick-off.
  */
 export function conflictRows(change: Pick<MatchChange, 'newValue' | 'oldValue' | 'part' | 'proposal'>): {
   lines?: { entry: string; wikipedia: string }
@@ -35,19 +35,21 @@ export function conflictRows(change: Pick<MatchChange, 'newValue' | 'oldValue' |
   const compare = decodePartProposal(change.proposal)
   const found = compare?.part === 'goals' || compare?.part === 'facts' ? compare.compare : undefined
 
+  // The one row holds the full values, so lines under it would say them again (#2868).
   if (found === undefined || found.part !== part) {
-    return { lines: { entry: change.oldValue, wikipedia: change.newValue ?? 'niets' }, rows: whole }
+    return { rows: whole }
   }
 
   const rows = found.part === 'goals' ? goalRows(found.entry, found.wikipedia) : factRows(found.entry, found.wikipedia)
   const describe = (side: 'entry' | 'wikipedia') =>
     found.part === 'goals' ? describeEntryGoals(found[side]) : describeEntryFacts(found[side])
 
-  return {
-    lines: { entry: describe('entry'), wikipedia: describe('wikipedia') },
-    // Two players who are written the same would give a row that shows no difference.
-    rows: rows.length === 0 || rows.some(([, ours, theirs]) => ours === theirs) ? whole : rows,
+  // Two players who are written the same would give a row that shows no difference.
+  if (rows.length === 0 || rows.some(([, ours, theirs]) => ours === theirs)) {
+    return { rows: whole }
   }
+
+  return { lines: { entry: describe('entry'), wikipedia: describe('wikipedia') }, rows }
 }
 
 const facts = [

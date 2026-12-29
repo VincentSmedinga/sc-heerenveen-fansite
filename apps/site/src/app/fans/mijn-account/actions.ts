@@ -23,6 +23,7 @@ import {
 import { changeScreenName } from '#src/fans/change-name'
 import { closeAccount, closePaths, isFreshConfirmation } from '#src/fans/close-account'
 import { logInPaths } from '#src/fans/log-in'
+import { invalidAddressMessage } from '#src/fans/log-in-form'
 import { setInRankings } from '#src/fans/rankings'
 import { setReminder } from '#src/fans/reminder'
 import { requireSupporter, supporterCookieName, supporterToken } from '#src/fans/require-supporter'
@@ -152,7 +153,10 @@ export async function requestEmailChange(_previous: AccountFormState, formData: 
 
   switch (result.answer) {
     case 'invalid':
-      return { error: changeEmailErrorMessages[result.error], value }
+      return {
+        error: result.error === 'invalid' ? invalidAddressMessage(value) : changeEmailErrorMessages[result.error],
+        value,
+      }
     case 'limited':
       return { failure: 'limited', value }
     case 'sent':

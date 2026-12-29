@@ -31,7 +31,7 @@ export default function FjouwerRulesPage() {
   return (
     <RulesPage
       back={{ href: `${fansPath}/fjouwer`, label: 'Fjouwer' }}
-      intro="Kies vier spelers van sc Heerenveen 1. Wat zij in de wedstrijd doen, levert punten op."
+      intro="Kies vier spelers van sc Heerenveen. Wat zij in de wedstrijd doen, levert punten op."
       side={
         <>
           <Card aria-labelledby="punten" surface="soft">
