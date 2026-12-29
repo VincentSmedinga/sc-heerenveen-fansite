@@ -38,7 +38,7 @@
 //
 // With `--old-site` it reads the match data of the old fansite (1990 to 2007) from the files in
 // the repository, step by step (`pnpm run import:old-site`); `--dry-run` shows what it would do
-// and writes nothing, and `--report` writes the check record as Markdown, also without writing
+// and writes nothing, and `--report` writes the check report as Markdown, also without writing
 // anything to the database (`pnpm --silent run import:old-site --report`).
 //
 // Before any of them it checks that the database has every migration of this version (see
@@ -52,7 +52,7 @@
 // TheStatsAPI (`pnpm run import:match-statistics`); `--dry-run` writes nothing.
 // With `--match-assists` it stores the assists of the files of TheStatsAPI per player and
 // match (`pnpm run import:match-assists`); `--dry-run` writes nothing.
-// With `--match-reports` it writes match records of 2025/26 from the files of TheStatsAPI in
+// With `--match-reports` it writes match reports of 2025/26 from the files of TheStatsAPI in
 // the folder of `THESTATSAPI_FOLDER` (`pnpm run import:match-reports`); `--dry-run` writes
 // nothing.
 //
@@ -98,7 +98,7 @@ const { positionals, values } = parseArgs({
     'match-statistics': { type: 'boolean' },
     'no-wikipedia': { type: 'boolean' },
     'old-site': { type: 'boolean' },
-    record: { type: 'boolean' },
+    report: { type: 'boolean' },
     season: { type: 'boolean' },
     squad: { type: 'boolean' },
     stadiums: { type: 'boolean' },
@@ -138,7 +138,7 @@ const wrongArguments =
     values['match-assists'] !== true &&
     values['match-reports'] !== true &&
     values['match-statistics'] !== true) ||
-  (values.record === true && (values['old-site'] !== true || values['dry-run'] === true)) ||
+  (values.report === true && (values['old-site'] !== true || values['dry-run'] === true)) ||
   (values.season === true ||
   fromSeason === true ||
   values.squad === true ||
@@ -213,7 +213,7 @@ process.exitCode = values.tables
                               : values['match-statistics']
                                 ? await runMatchStatisticsImport(DATABASE_URL, { dryRun: values['dry-run'] === true })
                                 : values['old-site']
-                                  ? values.record
+                                  ? values.report
                                     ? await runOldSiteReport(DATABASE_URL)
                                     : await runOldSiteImport(DATABASE_URL, { dryRun: values['dry-run'] === true })
                                   : await runImport(

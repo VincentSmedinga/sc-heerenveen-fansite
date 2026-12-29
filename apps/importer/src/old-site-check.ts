@@ -1,10 +1,10 @@
-// The check record of the import of the old fansite (#880): what the import could not fill or
+// The check report of the import of the old fansite (#880): what the import could not fill or
 // did not trust, as a Markdown text in Dutch for the project owner and for #414, which fills in
 // what Wikipedia still has to add. It reads the files and the database and writes nothing: the
 // functions take only `select`, so the type forbids a write. It does not work anything out
 // itself: it asks the steps, which hand over their notices as data (`deriveOldSiteMatches`,
 // `deriveOldSiteGoals`, `deriveOldSitePlayers`, `judgeStoredOldSiteMatch`, `findOldSiteClubs`),
-// so the record and the import can't disagree. The chapter about the cross tables of Wikipedia
+// so the report and the import can't disagree. The chapter about the cross tables of Wikipedia
 // (#976) is worked out in `old-site-cross-tables.ts` and only written here.
 import type { Match } from '@fansite/db/schema'
 
@@ -28,7 +28,7 @@ import { deriveOldSitePlayers, oldSitePlayerIds } from './old-site-players.ts'
 import { placeOldSiteRecaps } from './old-site-recaps.ts'
 import { oldSiteSubstitutionCorrections } from './old-site-substitution-corrections.ts'
 
-/** Everything the record says. */
+/** Everything the report says. */
 export type OldSiteCheck = {
   /** Assists the record left empty. */
   assists: OldSiteCheckItem[]
@@ -55,9 +55,9 @@ export type OldSiteCheck = {
   personless: string[]
   /** Players whose name comes from their code. */
   players: OldSiteCheckPlayer[]
-  /** The written records (issue 2871): in the files and in the database. */
+  /** The written reports (issue 2871): in the files and in the database. */
   recaps: OldSiteCheckRecaps
-  /** Records that are `bezig`, each with the reasons. */
+  /** Reports that are `bezig`, each with the reasons. */
   recordsBezig: OldSiteCheckItem[]
   /** The remarks of the old editors, with whether the import copied them. */
   remarks: (OldSiteCheckItem & { copied: boolean })[]
@@ -71,7 +71,7 @@ export type OldSiteCheck = {
   yellowWithoutMinute: number
 }
 
-/** The database as the record uses it: it can only read. */
+/** The database as the report uses it: it can only read. */
 export type OldSiteCheckDatabase = Pick<OldSiteDatabase, 'select'>
 
 /** One line of a list: a match and what is wrong with it. */
@@ -83,7 +83,7 @@ export type OldSiteCheckMatch = { competition: string; date: string; opponent: s
 /** A player whose code has no row in the old table `speler`. */
 export type OldSiteCheckPlayer = { code: string; name: string; seasons: string[] }
 
-/** The written records of the files and of the database, counted. */
+/** The written reports of the files and of the database, counted. */
 export type OldSiteCheckRecaps = {
   /** Rows of `match_recaps`. */
   inDatabase: number
@@ -151,7 +151,7 @@ const cardName = (kind: string | undefined) => cardNames[kind ?? ''] ?? 'kaart'
 const minuteText = (minute: null | number | undefined) =>
   minute === null || minute === undefined ? 'minuut onbekend' : `minuut ${minute}`
 
-/** What a notice of the record says, in Dutch, from its code and what it is about. */
+/** What a notice of the report says, in Dutch, from its code and what it is about. */
 export function describeNotice(
   code: OldSiteReportAnomalyCode | OldSiteReportNoteCode,
   about: OldSiteReportAbout,
@@ -210,7 +210,7 @@ const ruleText = (code: string, message: string) =>
   `regel \`${code}\`: ${message
     .replace(/\s+/gu, ' ')
     .replace(/[.!?]+$/u, '')
-    // A rule may say two sentences; the record keeps one sentence to a line.
+    // A rule may say two sentences; the report keeps one sentence to a line.
     .replace(/[.!?] (\p{Lu})/gu, (_, letter: string) => `; ${letter.toLowerCase()}`)}`
 
 const emptySeason = (season: string): OldSiteCheckSeason => ({
@@ -230,7 +230,7 @@ const emptySeason = (season: string): OldSiteCheckSeason => ({
 })
 
 /**
- * Works out the record from the files and the database. It reads and never writes. A match
+ * Works out the report from the files and the database. It reads and never writes. A match
  * that is not in the database as a match of the old fansite counts in the files and in the
  * list `notInDatabase`, and has no numbers of the database. `corrections` are the substitutions
  * the step `opstellingen` takes from its list (#1915).
@@ -481,7 +481,7 @@ export async function buildOldSiteCheck(
     .map(([name, seasons]) => `${name}, ${[...seasons].toSorted().join(', ')}`)
   check.nameClusters = findOldSiteNameClusters(countOldSiteNames(data))
 
-  // The written records: how many the files have, how many the database has and which have no
+  // The written reports: how many the files have, how many the database has and which have no
   // match.
   for (const recap of data.recaps) {
     if (recap.firstHalf === undefined && recap.secondHalf === undefined) {
@@ -537,7 +537,7 @@ const itemText = ({ match, text }: OldSiteCheckItem) =>
   `${match.season}, ${match.competition}, ${dutchDate(match.date)}, ${match.opponent}: ${text}`
 
 /**
- * The record as Markdown: an introduction, a table per season and the lists. `crossTables` is
+ * The report as Markdown: an introduction, a table per season and the lists. `crossTables` is
  * the comparison with the cross tables of Wikipedia, a part for each season that was asked for.
  */
 export function formatOldSiteCheck(

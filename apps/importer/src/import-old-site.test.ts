@@ -50,7 +50,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   rmSync(folder, { force: true, recursive: true })
-  // Undefined when the server wasn't there, which beforeAll has already recorded.
+  // Undefined when the server wasn't there, which beforeAll has already reported.
   await database?.drop()
 })
 
@@ -389,8 +389,8 @@ const rowCounts = async () => ({
   records: (await database.db.select().from(matchRecords)).length,
 })
 
-describe('the check record command', () => {
-  it('writes the record and nothing to the database, and refuses files that do not fit', async () => {
+describe('the check report command', () => {
+  it('writes the report and nothing to the database, and refuses files that do not fit', async () => {
     const before = await rowCounts()
     const chunks: string[] = []
     const code = await runOldSiteReport(database.url, {
@@ -410,7 +410,7 @@ describe('the check record command', () => {
 
     try {
       expect(await runOldSiteReport(database.url, { folder: path.join(folder, 'missing'), write: () => {} })).toBe(1)
-      expect(errors.join('\n')).toContain("The files of the old fansite can't be used, so there is no record.")
+      expect(errors.join('\n')).toContain("The files of the old fansite can't be used, so there is no report.")
     } finally {
       spy.mockRestore()
     }
@@ -515,7 +515,7 @@ describe('the check record command', () => {
 })
 
 // The limit of the tests that import all the real files: one runs the import twice, and one
-// writes the check record.
+// writes the check report.
 const realImportTimeout = 120_000
 
 describe('the files in the repository', () => {
@@ -552,13 +552,13 @@ describe('the files in the repository', () => {
   )
 
   // This test imports all the real files (671 matches, 566 line-ups) and then reads them back
-  // for the record. On a fast computer that takes about 6 seconds: 4 for the import, of which
+  // for the report. On a fast computer that takes about 6 seconds: 4 for the import, of which
   // the step opstellingen is 2.3 because it stores each match in its own queries, and 2.4 for
-  // the record. A CI runner is three to five times slower and runs other test files next to
+  // the report. A CI runner is three to five times slower and runs other test files next to
   // it, so it took 18 to 32 seconds against the limit of 30. The work is not repeated
   // anywhere, so it gets its own limit and the other tests keep 30 seconds.
   it(
-    'writes a check record of the real import with the numbers of the steps, and writes nothing',
+    'writes a check report of the real import with the numbers of the steps, and writes nothing',
     async () => {
       await run({ folder: oldSiteDataFolder })
 
@@ -566,7 +566,7 @@ describe('the files in the repository', () => {
       const chunks: string[] = []
       const asked: string[] = []
       const code = await runOldSiteReport(database.url, {
-        // The real files have league matches, so the record asks for pages: never the real
+        // The real files have league matches, so the report asks for pages: never the real
         // Wikipedia in a test. Every page is missing here.
         fetcher: {
           fetch: async (url) => {
@@ -600,7 +600,7 @@ describe('the files in the repository', () => {
     expect(defaultOldSiteFolder().href).toBe(oldSiteDataFolder.href)
   })
 
-  it('formats a record as a line and the lines under it', () => {
+  it('formats a report as a line and the lines under it', () => {
     expect(formatStepReport('clubs', { changed: 2, created: 1, lines: ['a', 'b'], skipped: 0, unchanged: 3 })).toBe(
       'Old site, step clubs: 1 new, 2 updated, 3 unchanged, 0 skipped\n  a\n  b',
     )
@@ -627,9 +627,9 @@ describe('the bundle', () => {
       expect(dry.stdout).toContain('Old site, step clubs:')
       expect(dry.stdout).toContain('Old site, step personen: 0 new')
       expect(dry.stdout).toContain('Dry run, nothing is written. Old site: 16 of 16 steps done.')
-      const record = await node('--old-site', '--report')
+      const report = await node('--old-site', '--report')
 
-      expect(record.stdout).toContain('# Oude wedstrijden: wat ontbreekt of niet klopt')
+      expect(report.stdout).toContain('# Oude wedstrijden: wat ontbreekt of niet klopt')
       // --report belongs to --old-site alone, and not with --dry-run.
       await expect(node('--report')).rejects.toMatchObject({ code: 2 })
       await expect(node('--old-site', '--report', '--dry-run')).rejects.toMatchObject({ code: 2 })

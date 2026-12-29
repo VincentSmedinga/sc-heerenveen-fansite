@@ -153,7 +153,7 @@ function numbersOf(sheet: FactSheet) {
   // player of the current squad the lists still grow, so they are not counted at all (#2506).
   const growing = sheet.runningSeason !== undefined
   const matchCounts =
-    sheet.allRecords && !growing
+    sheet.allReports && !growing
       ? [
           matches.length,
           starts.length,
@@ -401,7 +401,7 @@ function findingsOf(sheet: FactSheet, text: string): string[] {
     }
   }
 
-  if (!sheet.allRecords) {
+  if (!sheet.allReports) {
     const facts = JSON.stringify(sheet.fixedFacts ?? {}).toLowerCase()
 
     const unknowable = sheet.allScorers ? text.replaceAll(goalFirsts, '') : text

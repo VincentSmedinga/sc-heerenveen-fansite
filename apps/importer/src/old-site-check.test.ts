@@ -16,7 +16,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-  // Undefined when the server wasn't there, which beforeAll has already recorded.
+  // Undefined when the server wasn't there, which beforeAll has already reported.
   await database?.drop()
 })
 
@@ -174,7 +174,7 @@ beforeEach(async () => {
   ])
 })
 
-describe('the check record', () => {
+describe('the check report', () => {
   it('counts the matches of a season in a table', async () => {
     const data = dataOf(matchesOfTheSeason)
 
@@ -338,7 +338,7 @@ describe('the check record', () => {
     const edited = await database.pool.query('SELECT * FROM matches ORDER BY id')
 
     formatOldSiteCheck(await buildOldSiteCheck(database.db, data), '2026-11-08')
-    // Also with a database that has not had the import: the record only reads.
+    // Also with a database that has not had the import: the report only reads.
     formatOldSiteCheck(await buildOldSiteCheck(database.db, dataOf([oldMatch({ code: 'ajax.thuis' })])), '2026-11-08')
 
     expect(await rowCounts()).toEqual(before)
@@ -346,7 +346,7 @@ describe('the check record', () => {
   })
 })
 
-describe('the written records in the check record (issue 2871)', () => {
+describe('the written reports in the check report (issue 2871)', () => {
   it('counts them with and without a half, in the files and in the database', async () => {
     const data = {
       ...dataOf(matchesOfTheSeason),
@@ -376,7 +376,7 @@ describe('the written records in the check record (issue 2871)', () => {
   })
 })
 
-describe('the text of the record', () => {
+describe('the text of the report', () => {
   it('has an introduction, the table with a row for the total, and the lists', async () => {
     const data = dataOf(matchesOfTheSeason)
 

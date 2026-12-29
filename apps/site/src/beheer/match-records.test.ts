@@ -870,7 +870,7 @@ describe('the goals of a record that is klaar against the squad table of Wikiped
     // The record has one goal for number 9, where the table has two; number 10 agrees.
     expect(await kept()).toMatchObject([
       {
-        comparedWith: 'records',
+        comparedWith: 'reports',
         competition: 'Eredivisie',
         firstSeenAt: t0,
         otherGoals: 1,

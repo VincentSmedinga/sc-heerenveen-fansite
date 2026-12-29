@@ -1533,9 +1533,9 @@ describe('a match with a report (issue 1077)', () => {
             write: (line) => lines.push(line),
           }),
         ).toBe(1)
-        expect(lines.join('\n')).toContain('the match has a report')
+        expect(lines.join('\n')).toContain('the match has a record')
       } else {
-        expect(await decide('take-over')).toBe('report')
+        expect(await decide('take-over')).toBe('record')
       }
 
       expect(await storedGoals(matchId)).toMatchObject([{ ...links, minute: 53 }])

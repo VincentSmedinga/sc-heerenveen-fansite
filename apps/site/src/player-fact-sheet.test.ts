@@ -70,7 +70,7 @@ describe('factSheetOf', () => {
   ])('says what is complete: %s', (_name, matchCounts, records, scorers) => {
     const sheet = factSheetOf(page, { ...facts, matchCounts }, [])
 
-    expect([sheet.allRecords, sheet.allScorers]).toEqual([records, scorers])
+    expect([sheet.allReports, sheet.allScorers]).toEqual([records, scorers])
     for (const figures of [sheet.totals, sheet.seasons[0]!]) {
       expect(figures.goals).toBe(scorers ? 1 : undefined)
       for (const name of ['cleanSheets', 'conceded', 'matches', 'red', 'starts', 'yellow'] as const) {
@@ -131,7 +131,7 @@ describe('factSheetOf', () => {
     expect(sheet.totals).toEqual({})
     expect(sheet.seasons[0]).toHaveProperty('matches', 1)
     expect(sheet.seasons[1]).toEqual({
-      missingRecords: expect.any(Number) as number,
+      missingReports: expect.any(Number) as number,
       season: '2021/22',
       shirtNumber: 10,
       source: expect.any(String) as string,
@@ -166,7 +166,7 @@ describe('factSheetOf', () => {
       },
     ])
     expect(sheet.totals).toEqual({ goals: 1, seasons: 1 })
-    expect(sheet.seasons[0]).toMatchObject({ missingRecords: 2, season: '2020/21', shirtNumber: 9 })
+    expect(sheet.seasons[0]).toMatchObject({ missingReports: 2, season: '2020/21', shirtNumber: 9 })
     expect(sheet.country).toBe('Nederland')
   })
 

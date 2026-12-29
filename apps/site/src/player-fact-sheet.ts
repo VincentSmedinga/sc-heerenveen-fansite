@@ -34,7 +34,7 @@ export type FactSheet = {
   /** The matches against us in which he played for another club or scored. */
   against: readonly (SheetMatch & { club: string; goals: readonly string[]; minutes?: number })[]
   /** Whether we have the record of every match of his seasons. */
-  allRecords: boolean
+  allReports: boolean
   /** Whether we know the maker of every goal of ours in his seasons. */
   allScorers: boolean
   birthPlace?: string
@@ -62,7 +62,7 @@ export type FactSheet = {
     /** Where we ended in the league, for a season that is over (#2553). */
     finish?: { competition: string; position: number }
     /** The matches of the season without a record: the figures can miss them. */
-    missingRecords: number
+    missingReports: number
     season: string
     shirtNumber?: number
     /** Where the figures come from (`SeasonSource`). */
@@ -139,7 +139,7 @@ export function factSheetOf(
   const country = page.country === undefined ? undefined : countryName(page.country)
   const countsOf = (season: string) => facts.matchCounts.find((row) => row.season === season)
   // A season of which we know no match has not every record or scorer either.
-  const allRecords = seasons.length > 0 && seasons.every(({ season }) => everyRecord(countsOf(season)))
+  const allReports = seasons.length > 0 && seasons.every(({ season }) => everyRecord(countsOf(season)))
   const allScorers = seasons.length > 0 && seasons.every(({ season }) => everyScorer(countsOf(season)))
   /** The figure of a season, when it is complete. */
   const complete = (season: PlayerSeason, key: (typeof figureNames)[number][1]) => {
@@ -168,7 +168,7 @@ export function factSheetOf(
       goals: match.goals.map((goal) => minuteText(goal.minute, goal.stoppageMinutes)),
       ...(match.minutes === undefined ? {} : { minutes: match.minutes }),
     })),
-    allRecords,
+    allReports,
     allScorers,
     // For someone born more than a hundred years ago the page shows the year only.
     ...(page.birthPlace === undefined || page.bornLongAgo ? {} : { birthPlace: page.birthPlace }),
@@ -184,7 +184,7 @@ export function factSheetOf(
     seasons: seasons.map((season) => ({
       ...(season.season === running ? {} : figures((key) => complete(season, key))),
       ...finishOf(season.season),
-      missingRecords: Math.max(season.matchesInSeason - season.recordedMatches, 0),
+      missingReports: Math.max(season.matchesInSeason - season.recordedMatches, 0),
       season: season.season,
       ...(season.shirtNumber === undefined ? {} : { shirtNumber: season.shirtNumber }),
       source: season.source,
