@@ -61,12 +61,12 @@ vi.mock('#src/report-data', async (importOriginal) => ({
 
 let clock = 0
 
-const render = async () =>
-  withoutIcons(
-    renderToStaticMarkup(
-      await MatchPage({ params: Promise.resolve({ seizoen: '2026-27', wedstrijd: '2026-10-24-testdorp-fc' }) }),
-    ),
+const markup = async () =>
+  renderToStaticMarkup(
+    await MatchPage({ params: Promise.resolve({ seizoen: '2026-27', wedstrijd: '2026-10-24-testdorp-fc' }) }),
   )
+
+const render = async () => withoutIcons(await markup())
 
 const plain = (html: string) =>
   html
@@ -167,8 +167,9 @@ describe('the head coach in the card Útblinker (issue 1479)', () => {
     expect(table.match(/>Uitblinker</g)).toHaveLength(1)
     expect(table.indexOf('>Uitblinker<')).toBeGreaterThan(table.indexOf('Robin Veldman'))
     // The mark stands before the word, in the row of the trainer (issue 2913).
-    expect(table).toMatch(/Robin Veldman \(trainer\)[\s\S]*hf-winner-mark-small[\s\S]*?<\/svg>Uitblinker</)
-    expect(table.match(/hf-winner-mark-small/g)).toHaveLength(1)
+    const marked = coachTable(await markup())
+    expect(marked).toMatch(/Robin Veldman \(trainer\)[\s\S]*hf-winner-mark-small[\s\S]*?<\/svg>Uitblinker</)
+    expect(marked.match(/hf-winner-mark-small/g)).toHaveLength(1)
   })
 
   it('has the same threshold as the players: under five ratings it says "nog te weinig cijfers"', async () => {
@@ -236,8 +237,9 @@ describe('the card Útblinker on the page of an old match', () => {
     expect(table.match(/>Uitblinker</g)).toHaveLength(1)
     expect(table.indexOf('>Uitblinker<')).toBeLessThan(table.indexOf('Speler 2'))
     // The mark stands before the word, at the Uitblinker only (issue 2913).
-    expect(table).toMatch(/hf-winner-mark-small[\s\S]*?<\/svg>Uitblinker</)
-    expect(table.match(/hf-winner-mark-small/g)).toHaveLength(1)
+    const marked = (await markup()).match(/<table[\s\S]*?<\/table>/)?.[0] ?? ''
+    expect(marked).toMatch(/hf-winner-mark-small[\s\S]*?<\/svg>Uitblinker</)
+    expect(marked.match(/hf-winner-mark-small/g)).toHaveLength(1)
   })
 
   it('says "nog te weinig cijfers" for a player under five ratings, without an average', async () => {
