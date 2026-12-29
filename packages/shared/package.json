@@ -15,6 +15,7 @@
     "./fantasy-points": "./src/fantasy-points.ts",
     "./fans-env": "./src/fans-env.ts",
     "./mail": "./src/mail.ts",
+    "./mail-frame": "./src/mail-frame.ts",
     "./reminder-code": "./src/reminder-code.ts",
     "./mail-env": "./src/mail-env.ts",
     "./half-time-from-goals": "./src/half-time-from-goals.ts",

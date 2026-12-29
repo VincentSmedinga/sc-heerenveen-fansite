@@ -2,7 +2,7 @@ import type { Mail } from '@fansite/shared/mail'
 
 import { sendMail } from '@fansite/shared/mail'
 import { readAlertEnv, readMailEnv } from '@fansite/shared/mail-env'
-import { siteOrigins } from '@fansite/shared/site-env'
+import { environmentNames, siteOrigins } from '@fansite/shared/site-env'
 import { formatTime } from '@fansite/shared/time'
 import { eq } from 'drizzle-orm'
 
@@ -45,8 +45,6 @@ export type AlertOptions = {
 export type AlertRun = ({ error: string; ok: false } | { ok: true }) & { label: string; subject: string }
 
 type Executor = Pick<Database, 'delete' | 'insert' | 'select' | 'update'>
-
-export const environmentNames = { acceptance: 'acceptatie', local: 'lokaal', production: 'productie' } as const
 
 const timeZone = 'Europe/Amsterdam'
 

@@ -7,13 +7,27 @@ import { isMailbox, readMailEnv } from './mail-env.ts'
 // The mail code of the site and of the importer: the site sends the contact form and the login
 // link with it, the importer the alerts about an import that keeps failing.
 
-/** A plain text mail. `from` is MAIL_FROM unless the caller names another address. */
+/**
+ * A mail in plain text, which a caller may also give in HTML (see `frameMail`). `from` is
+ * MAIL_FROM unless the caller names another address.
+ */
 export type Mail = {
+  attachments?: MailAttachment[] | undefined
   from?: string
+  html?: string | undefined
   replyTo?: string
   subject: string
   text: string
   to: string
+}
+
+/** A file that travels inside a mail, for the HTML to show with `cid:`. */
+export type MailAttachment = {
+  cid: string
+  /** The bytes in base64. */
+  content: string
+  contentType: string
+  filename: string
 }
 
 /**
@@ -39,14 +53,14 @@ export class MailError extends Error {
 const tenSeconds = 10_000
 
 /**
- * Sends a plain text mail through the mail server in the environment variables (SMTP_HOST and
+ * Sends a mail through the mail server in the environment variables (SMTP_HOST and
  * the others), over TLS: port 465 starts with TLS, any other port must switch to it, and a
  * server that can't is not used. It rejects with a `MailError` when the mail is wrong or the
  * server doesn't take it, so the caller can catch that. It tries once.
  *
  * Without those variables, which only the local environment allows, it writes the mail to the
- * log of the developer and sends nothing. That log holds the whole text, so it must never be
- * where visitors' messages end up.
+ * log of the developer and sends nothing. That log holds the whole plain text, so it must
+ * never be where visitors' messages end up.
  *
  * A new line in the addresses and the subject is refused, so nobody can add headers of their
  * own, and each address must be exactly one mailbox, so nobody can add recipients.
@@ -93,7 +107,18 @@ export async function sendMail(mail: Mail, source: Record<string, string | undef
   })
 
   try {
-    await transport.sendMail({ from, replyTo: mail.replyTo, subject: mail.subject, text: mail.text, to: mail.to })
+    await transport.sendMail({
+      attachments: mail.attachments?.map((file) => ({ ...file, contentDisposition: 'inline', encoding: 'base64' })),
+      // A mail never reads a file or an address of its own.
+      disableFileAccess: true,
+      disableUrlAccess: true,
+      from,
+      html: mail.html,
+      replyTo: mail.replyTo,
+      subject: mail.subject,
+      text: mail.text,
+      to: mail.to,
+    })
   } catch (error) {
     throw mailError('Could not send the mail', error)
   } finally {

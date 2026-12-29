@@ -7,7 +7,7 @@ import { eq } from 'drizzle-orm'
 // same outcome wherever it is made. The goals of a match with a report are never taken over
 // from Wikipedia (issue 1077): they are the report's, which links them to the line-up.
 import type { Database } from './client.ts'
-import type { FactsFields, GoalSnapshot, KickoffFields, ResultFields } from './match-edits.ts'
+import type { FactsFields, GoalFields, GoalSnapshot, KickoffFields, ResultFields } from './match-edits.ts'
 import type { Match, MatchChange, MatchDataSource, MatchPart } from './schema.ts'
 
 import { recordAction } from './audit-log.ts'
@@ -17,6 +17,21 @@ import { matchChanges, matchEdits, matches, matchGoals, matchReports } from './s
 import { seasonOf } from './season.ts'
 import { linkMatchToStadium } from './stadiums.ts'
 import { storeCompleteness } from './store-completeness.ts'
+
+/** The facts as the comparison of a difference keeps them. */
+export type ComparedFacts = Pick<Match, 'attendance' | 'note' | 'referee' | 'stadium'>
+
+/** A goal as the comparison of a difference keeps it (see `conflict-rows.ts`). */
+export type ComparedGoal = GoalFields
+
+/**
+ * The entry of the editors and Wikipedia side by side, for the table of what differs. In
+ * Wikipedia's side a name that the importer holds to be the same player or referee is written
+ * as the entry writes it.
+ */
+export type Comparison =
+  | { entry: ComparedFacts; part: 'facts'; wikipedia: ComparedFacts }
+  | { entry: ComparedGoal[]; part: 'goals'; wikipedia: ComparedGoal[] }
 
 /**
  * A decision about a difference. `take-over` makes the part what Wikipedia says and lets the
@@ -39,7 +54,10 @@ export type ConflictDecision = {
  */
 export type ConflictOutcome = 'done' | 'gone' | 'no-proposal' | 'not-waiting' | 'report'
 
-/** What the importer proposes for a part: that part of the match as Wikipedia has it. */
+/**
+ * What the importer proposes for a part: that part of the match as Wikipedia has it. `compare`
+ * is missing for a change from before #2851, and for a difference between two sources.
+ */
 export type PartProposal =
   | {
       afterNinetyAgainst: null | number
@@ -56,18 +74,20 @@ export type PartProposal =
     }
   | {
       attendance: null | number
+      compare?: Extract<Comparison, { part: 'facts' }>
       note: null | string
       part: 'facts'
       referee: null | string
       stadium: null | string
     }
-  | { dateText: null | string; kickoffAt: null | string; matchDate: string; part: 'kickoff' }
   | {
+      compare?: Extract<Comparison, { part: 'goals' }>
       goals: GoalSnapshot[]
       part: 'goals'
       /** The goals the match had, only for the goals of the old fansite that are kept. */
       stored?: GoalSnapshot[]
     }
+  | { dateText: null | string; kickoffAt: null | string; matchDate: string; part: 'kickoff' }
 
 type Writer = Pick<Database, 'delete' | 'insert' | 'select' | 'update'>
 
@@ -325,14 +345,16 @@ export function encodePartProposal(
     goals: GoalSnapshot[]
     match: FactsFields & KickoffFields & Omit<ResultFields, 'home' | 'opponent'>
   },
+  compare?: Comparison,
 ): string {
   const { goals, match } = wikipedia
   const proposal: PartProposal =
     part === 'goals'
-      ? { goals, part }
+      ? { goals, part, ...(compare?.part === 'goals' ? { compare } : {}) }
       : part === 'facts'
         ? {
             attendance: match.attendance,
+            ...(compare?.part === 'facts' ? { compare } : {}),
             note: match.note,
             part,
             referee: match.referee,

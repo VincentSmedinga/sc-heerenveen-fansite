@@ -2170,12 +2170,15 @@ Voor de import is zo'n wedstrijd eigen invoer, ook voor `pnpm run import:season`
 #### Een afwijking met de invoer van de redactie
 
 Zegt Wikipedia iets anders dan de invoer, dan komt er een rij in `match_changes` met `part` (`kickoff`, `result` of `goals`), `old_value` (de invoer), `new_value` (Wikipedia) en in `proposal` dat onderdeel zoals Wikipedia het heeft.
+Bij de doelpunten en de gegevens staat in `proposal` ook `compare`: de invoer en Wikipedia naast elkaar, met dezelfde speler of scheidsrechter aan beide kanten geschreven zoals in de invoer.
 De rij komt één keer, en bij elke run die dezelfde waarde ziet telt `times_seen` op.
 Wat daarna gebeurt:
 
 - **De eigenaar en de redacteuren krijgen een mail.**
   Na elke run mailt `mailConflicts` (`packages/db/src/match-conflict-mail.ts`) elk account met de rol `owner` of `editor` dat niet is uitgezet en de mail niet zelf uitzette (`conflict_mail`, op `/beheer/mijn-account`), een eigen mail per afwijking; een auteur krijgt hem nooit.
-  Er staan de wedstrijd, beide waarden, de koppeling naar het beheer en de dag van overname in, en geen naam of adres van een redacteur.
+  De mail staat in het kader van de huisstijl, met HTML en platte tekst.
+  Er staan in: de wedstrijd, een tabel met alleen wat verschilt (`packages/db/src/conflict-rows.ts`), de volledige regels van de doelpunten of de gegevens, de koppeling naar het beheer en de dag van overname.
+  Er staat geen naam of adres van een redacteur in.
   Een mail die niet uit kan, is een regel `Conflict mail: …` in het logboek van de import; de import slaagt, en de volgende run probeert het opnieuw.
 - **Een redacteur beslist** op de pagina van de wedstrijd (zie [`docs/wedstrijden-invullen.md`](../../docs/wedstrijden-invullen.md)), of de eigenaar met `pnpm run import:changes`.
   `accept` neemt Wikipedia over voor dat onderdeel, `reject` houdt de invoer.

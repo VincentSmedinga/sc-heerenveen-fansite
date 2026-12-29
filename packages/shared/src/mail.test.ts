@@ -99,6 +99,38 @@ describe('sendMail', () => {
     expect(headerOf(received[0]!.data, 'Reply-To')).toBeUndefined()
   })
 
+  it('sends HTML beside the plain text, with an attached image the HTML can show', async () => {
+    const { env, received } = await startFakeServer()
+    const content = Buffer.from('een plaatje').toString('base64')
+
+    await sendMail(
+      {
+        ...mail,
+        attachments: [{ cid: 'schild@fansite', content, contentType: 'image/png', filename: 'schild.png' }],
+        html: '<p>Hallo <img src="cid:schild@fansite" alt=""></p>',
+      },
+      env,
+    )
+
+    const data = received[0]!.data
+
+    expect(data).toMatch(/Content-Type: multipart\/alternative/iu)
+    expect(data).toMatch(/Content-Type: text\/plain/iu)
+    expect(data).toMatch(/Content-Type: text\/html/iu)
+    expect(data).toContain('Content-ID: <schild@fansite>')
+    expect(data).toMatch(/Content-Disposition: inline; filename=schild\.png/iu)
+    expect(data).toContain(content)
+  })
+
+  it('writes only the plain text to the log when there is no mail server', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
+
+    await sendMail({ ...mail, html: '<p>Niet in het logboek</p>' }, { SITE_ENV: 'local' })
+
+    expect(log.mock.calls.join('')).toContain('Ik heb een vraag.')
+    expect(log.mock.calls.join('')).not.toContain('<p>')
+  })
+
   it('keeps accents and a long line of text intact', async () => {
     const { env, received } = await startFakeServer()
     const text = `Beste redactie, ${'één lange regel met ë en ï en €, '.repeat(10)}\n\n.Een regel die met een punt begint.\n`
