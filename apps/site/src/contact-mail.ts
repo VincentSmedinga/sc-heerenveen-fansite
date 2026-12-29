@@ -4,8 +4,8 @@ import type { Mail } from './mail'
 
 import { email } from './contact'
 import { contactSubject, type ContactValues, subjects, toFullLink } from './contact-message'
-import { frameMail } from './mail'
-import { field, mailtoOf } from './reader-mail'
+import { frameMail, mailtoOf } from './mail'
+import { field } from './reader-mail'
 
 /**
  * The mail for the editors: the visitor's address as the reply address, and their answers in

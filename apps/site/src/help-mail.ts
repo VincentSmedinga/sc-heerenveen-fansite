@@ -5,8 +5,8 @@ import type { Mail } from './mail'
 
 import { email } from './contact'
 import { helpSubject } from './help-message'
-import { frameMail } from './mail'
-import { field, mailtoOf } from './reader-mail'
+import { frameMail, mailtoOf } from './mail'
+import { field } from './reader-mail'
 
 /**
  * The mail for the editors. `page` is the page the message is about, with its name (or its

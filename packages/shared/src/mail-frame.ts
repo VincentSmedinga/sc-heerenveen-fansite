@@ -98,6 +98,9 @@ const paragraph = (content: string, quiet = false) =>
     quiet ? `font-size:${mailSizes.small}px;color:${light('secondary')}` : `color:${light('text')}`
   }">${content}</p>`
 
+/** An address of a visitor as a link that can't carry anything but the address. */
+export const mailtoOf = (address: string) => `mailto:${encodeURIComponent(address).replace('%40', '@')}`
+
 /**
  * The mail with the frame of the house style: `subject` as it is, `html` and `text` with the
  * blocks between the shield and the signature, and the shield as an inline image. The heading
