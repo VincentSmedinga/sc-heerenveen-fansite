@@ -208,7 +208,7 @@ function fields({ rows }: Extract<MailBlock, { type: 'fields' }>) {
     .map(({ href, label, value }) => {
       const content = href === undefined ? escape(value) : anchor(href, value)
 
-      return `<tr><th class="m-quiet m-line" scope="row" style="${cell};font-weight:400;font-size:${mailSizes.small}px;color:${light('secondary')}">${escape(label)}</th><td class="m-text m-line" style="${cell};overflow-wrap:anywhere">${content}</td></tr>`
+      return `<tr><th class="m-quiet m-line" scope="row" style="${cell};font-weight:400;white-space:nowrap;font-size:${mailSizes.small}px;color:${light('secondary')}">${escape(label)}</th><td class="m-text m-line" style="${cell};overflow-wrap:anywhere">${content}</td></tr>`
     })
     .join('')
 

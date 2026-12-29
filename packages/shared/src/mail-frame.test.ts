@@ -234,6 +234,8 @@ describe('the parts of a mail that asks or passes something on', () => {
     expect(html).toContain('>012345</strong>')
     expect(html).toContain('<strong>Niet zelf?</strong> Doe niets.')
     expect(html.match(/<th [^>]*scope="row"/gu)).toHaveLength(2)
+    // A label never breaks inside a word, however long the value beside it is.
+    expect(html.match(/<th [^>]*scope="row" style="[^"]*white-space:nowrap/gu)).toHaveLength(2)
     expect(html).toContain('<ol ')
     expect(html).not.toContain('<i>')
     expect(html).not.toContain('<b>')
