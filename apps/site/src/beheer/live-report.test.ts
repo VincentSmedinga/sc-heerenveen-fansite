@@ -211,6 +211,18 @@ describe('the assist of a goal in the live screen (#2300)', () => {
   })
 })
 
+describe('the assist of a penalty and an own goal in the live screen (#2842)', () => {
+  it.each(['strafschop', 'eigen'])('stores "Geen assist" for the kind %s, with a player as assist', async (soort) => {
+    const scorer: Record<string, string> = soort === 'eigen' ? { naam: 'Sibbing' } : { speler: await appearanceOf(9) }
+    const fields = { ...scorer, assist: await appearanceOf(4), minuut: '23', soort }
+
+    expect(await add('doelpunt', fields)).toMatchObject({ status: 'saved' })
+    expect(await database.db.select().from(matchGoals).where(eq(matchGoals.minute, 23))).toMatchObject([
+      { assistAppearanceId: null, noAssist: true },
+    ])
+  })
+})
+
 describe('addLiveEvent for a card and a substitution', () => {
   it('adds a card and a substitution', async () => {
     expect(await add('kaart', { minuut: '30', soort: 'geel', speler: await appearanceOf(4) })).toEqual({

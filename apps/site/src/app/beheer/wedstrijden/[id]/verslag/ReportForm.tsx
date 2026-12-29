@@ -60,11 +60,13 @@ import {
   formationOwnId,
   goalKindChoices,
   halfTimeId,
+  hasNoAssist,
   incidentKindChoices,
   isEmptyLineUp,
   listId,
   moveButtonId,
   moveButtonValue,
+  noAssistChoice,
   otherFormation,
   otherPlayer,
   playerChoices,
@@ -403,11 +405,14 @@ export function ReportFields() {
     options: ReactNode,
     width: 'default' | 'natural' = 'default',
     describedBy?: string,
+    // A change of this makes the list anew, with the value of the row chosen.
+    remount?: string,
   ) => ({
     control: (
       <Select
         aria-describedby={describedBy}
         defaultValue={row[field] ?? ''}
+        key={remount}
         name={rowFieldId(kind, side, number, field)}
         width={width}
       >
@@ -594,9 +599,8 @@ export function ReportFields() {
         'doelpunt',
         side,
         <Text appearance="meta">
-          {own
-            ? 'Kies bij Assist wie hem gaf, "Geen assist" of "Onbekend". Bij een strafschop of een eigen doelpunt hoeft dat niet. '
-            : ''}
+          {own ? 'Kies bij Assist wie hem gaf, "Geen assist" of "Onbekend". ' : ''}
+          {'Bij een strafschop of een eigen doelpunt is de assist altijd "Geen assist". '}
           {own
             ? 'Het team dat het doelpunt krijgt. Een eigen doelpunt van de tegenstander kies je bij de speler van de tegenstander. Staat de scorer niet in de lijst, schrijf dan zijn naam.'
             : 'Het team dat het doelpunt krijgt. Een eigen doelpunt van sc Heerenveen kies je bij de speler van sc Heerenveen. Staat de scorer niet in de lijst, schrijf dan zijn naam.'}
@@ -628,6 +632,9 @@ export function ReportFields() {
                 ? 'wij'
                 : scoring
             const assistList = players(scorerSide, true)
+            // A penalty and an own goal have no assist (#2842). Without JavaScript the list
+            // can not follow the kind, so it keeps every choice and the server sets it.
+            const noAssist = live && hasNoAssist(row.soort)
 
             return [
               ...clock('doelpunt', side, number, row),
@@ -646,7 +653,12 @@ export function ReportFields() {
                 number,
                 'assist',
                 row,
-                playerOptions(assistList, row.assist, named(row.assist ?? ''), 'Kies…', assistChoices),
+                noAssist
+                  ? fixed(assistChoices.filter((item) => item.value === noAssistChoice))
+                  : playerOptions(assistList, row.assist, named(row.assist ?? ''), 'Kies…', assistChoices),
+                'default',
+                undefined,
+                noAssist ? 'none' : 'all',
               ),
               text('doelpunt', side, number, 'naam', row, false, scoring === 'zij'),
             ]
@@ -1186,6 +1198,30 @@ export function ReportFormShell({
           const chosen = target instanceof HTMLSelectElement ? /^speler-wij-(\d+)-keuze$/u.exec(target.name) : null
 
           let told = ''
+          // The kind of a goal decides its assist (#2842): "Geen assist" for a penalty and an
+          // own goal, and "Kies…" again for a normal goal that was one of those.
+          const kindOfGoal =
+            target instanceof HTMLSelectElement ? /^doelpunt-(wij|zij)-(\d+)-soort$/u.exec(target.name) : null
+          let assist: undefined | { number: number; side: Side; value: string }
+
+          if (kindOfGoal !== null && target instanceof HTMLSelectElement) {
+            const side = kindOfGoal[1] as Side
+            const number = Number(kindOfGoal[2])
+            const before = current[side].doelpunt[number - 1]
+            const field = form.elements.namedItem(rowFieldId('doelpunt', side, number, 'assist'))
+            const value = hasNoAssist(target.value) ? noAssistChoice : hasNoAssist(before?.soort) ? '' : undefined
+
+            if (value !== undefined) {
+              assist = { number, side, value }
+
+              if (field instanceof HTMLSelectElement && field.value !== value) {
+                const team = side === 'wij' ? 'sc Heerenveen' : choices.opponent
+                const state = value === '' ? 'Kies…' : 'Geen assist.'
+
+                told = `Doelpunt ${number} van ${team}: Assist staat op ${state}`
+              }
+            }
+          }
 
           if (chosen !== null) {
             const taken = clearTakenPlayers(readReportValues(new FormData(form)), Number(chosen[1]))
@@ -1208,11 +1244,19 @@ export function ReportFormShell({
             }
           }
 
+          // Read after the places were emptied above.
+          const values = readReportValues(new FormData(form))
+          const goal = assist === undefined ? undefined : values[assist.side].doelpunt[assist.number - 1]
+
+          if (assist !== undefined && goal !== undefined) {
+            goal.assist = assist.value
+          }
+
           setLive({
             changed: target instanceof HTMLElement && 'name' in target ? changedRowOf(String(target.name)) : undefined,
             for: state,
             notice: told,
-            values: readReportValues(new FormData(form)),
+            values,
           })
         },
         pending,

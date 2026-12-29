@@ -7,3 +7,4 @@
 - **Waarom:** dezelfde regel op beide schermen, en "Onbekend" kost tijdens de wedstrijd één tik.
   De grens van 70% telt alleen onze assists.
 - **Alternatieven:** pas verplicht voor `klaar`; bij beide teams verplicht.
+- **Later:** zie _"Geen assist" is bij een strafschop en eigen doelpunt de enige keuze_ (29 december 2026): bij die doelpunten zet de site "Geen assist".

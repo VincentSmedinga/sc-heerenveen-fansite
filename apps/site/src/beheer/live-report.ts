@@ -12,7 +12,14 @@ import { asc, eq } from 'drizzle-orm'
 import type { FieldName, ReportErrors, Row, Side } from './report-fields'
 
 import { appearancePlaces, contextOf, markGoalsEdited, readSquad, rejectPending, valuesOfReport } from './match-reports'
-import { assistChoices, cardKindChoices, goalKindChoices, noAssistChoice, rowFieldId } from './report-fields'
+import {
+  assistChoices,
+  cardKindChoices,
+  goalKindChoices,
+  hasNoAssist,
+  noAssistChoice,
+  rowFieldId,
+} from './report-fields'
 import { checkReportForm } from './report-form'
 import { retryOnDeadlock } from './retry-deadlock'
 
@@ -146,13 +153,17 @@ export async function addLiveEvent(
       if (kind === 'doelpunt') {
         const scorer = refer(input.speler, 'speler', 'De speler die scoorde', false)
 
-        const given = assistChoices.find((choice) => choice.value === input.assist)?.value
+        const soort = goalKindChoices.find((choice) => choice.value === asked)?.value ?? 'gewoon'
+        // A penalty and an own goal have no assist, whatever was sent with them (#2842).
+        const given = hasNoAssist(soort)
+          ? noAssistChoice
+          : assistChoices.find((choice) => choice.value === input.assist)?.value
 
         row = {
           ...moment,
           assist: given ?? refer(input.assist, 'assist', 'De assist', false),
           naam: scorer === '' ? (input.naam ?? '').trim() : '',
-          soort: goalKindChoices.find((choice) => choice.value === asked)?.value ?? 'gewoon',
+          soort,
           speler: scorer,
         }
       } else if (kind === 'kaart') {
@@ -216,7 +227,7 @@ export async function addLiveEvent(
 
       if (kind === 'doelpunt') {
         const scorer = idOf(input.speler)
-        const assist = idOf(input.assist)
+        const assist = row.assist === noAssistChoice ? undefined : idOf(input.assist)
         const squadRow =
           scorer?.playerId === null || scorer === undefined
             ? undefined

@@ -196,6 +196,76 @@ describe('the name of a scorer on the quick screen', () => {
   })
 })
 
+describe('the assist of a penalty and an own goal on the quick screen (#2842)', () => {
+  const goalForm = (
+    <LiveEventForm action={action} kind="doelpunt" opponent="N.E.C." players={players} title="Doelpunt" />
+  )
+  const assist = () => screen.getByLabelText<HTMLSelectElement>('Assist')
+  const kind = () => screen.getByLabelText<HTMLSelectElement>('Soort doelpunt')
+  const texts = () => [...assist().options].map((option) => option.text)
+  const said = () => screen.getAllByRole('status').map((status) => status.textContent)
+  const choose = (field: HTMLSelectElement, value: string) => fireEvent.change(field, { target: { value } })
+
+  it.each(['strafschop', 'eigen'])('leaves "Geen assist" as the only choice with the kind %s', (soort) => {
+    render(goalForm)
+    choose(assist(), '1')
+    kind().focus()
+
+    choose(kind(), soort)
+
+    expect(assist().value).toBe('geen')
+    expect(texts()).toEqual(['Geen assist'])
+    expect(said()).toContain('Assist staat op Geen assist.')
+    expect(document.activeElement).toBe(kind())
+  })
+
+  it('goes back to "Kies…" with every choice, without the player of before', () => {
+    render(goalForm)
+    choose(assist(), '1')
+    choose(kind(), 'strafschop')
+    choose(kind(), 'eigen')
+
+    expect(assist().value).toBe('geen')
+
+    choose(kind(), 'gewoon')
+
+    expect(assist().value).toBe('')
+    expect(texts()).toEqual(['Kies…', 'Geen assist', 'Onbekend', '9 Speler 9'])
+    expect(said()).toContain('Assist staat op Kies…')
+  })
+
+  it('says nothing when "Geen assist" was chosen already', () => {
+    render(goalForm)
+    choose(assist(), 'geen')
+
+    choose(kind(), 'strafschop')
+
+    expect(said().join(' ')).not.toContain('Assist staat op')
+  })
+
+  it('ends the line at the next choice of the assist', () => {
+    render(goalForm)
+    choose(kind(), 'strafschop')
+    choose(kind(), 'gewoon')
+
+    choose(assist(), '1')
+
+    expect(said().join(' ')).not.toContain('Assist staat op')
+  })
+
+  it('keeps every choice without JavaScript', () => {
+    const page = new DOMParser().parseFromString(renderToStaticMarkup(goalForm), 'text/html')
+
+    expect(page.querySelectorAll('select[name="assist"] option')).toHaveLength(4)
+  })
+
+  it('explains it under Assist', () => {
+    render(goalForm)
+
+    expect(document.body.textContent).toContain('is de assist altijd "Geen assist"')
+  })
+})
+
 describe('the field Assist of a goal on the quick screen (#2300)', () => {
   it('starts on "Kies…" with "Geen assist" and "Onbekend" above the players', () => {
     render(<LiveEventForm action={action} kind="doelpunt" opponent="N.E.C." players={players} title="Doelpunt" />)

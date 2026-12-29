@@ -358,6 +358,49 @@ describe('saveEntry', () => {
       ])
     })
 
+    it('marks a penalty and an own goal "Geen assist", new or stored (#2842)', async () => {
+      const { asEntered, id } = await importedMatch()
+
+      await saveEntry(
+        database.db,
+        userId,
+        id,
+        entry({
+          goals: [
+            { ...asEntered[0]!, penalty: true },
+            goal({ minute: 41, ours: false, ownGoal: true, player: 'Nieuw' }),
+          ],
+          result: sameResult,
+        }),
+        'Een strafschop en een eigen doelpunt',
+        t0,
+      )
+
+      expect(await goalsOf(id)).toMatchObject([
+        { assistAppearanceId: null, noAssist: true, penalty: true },
+        { assistAppearanceId: null, noAssist: true, ownGoal: true },
+      ])
+    })
+
+    it('drops the mark when a penalty becomes a normal goal (#2842)', async () => {
+      const { asEntered, id } = await importedMatch()
+      await database.db
+        .update(matchGoals)
+        .set({ noAssist: true, penalty: true })
+        .where(eq(matchGoals.sourceName, 'Oyen'))
+
+      await saveEntry(
+        database.db,
+        userId,
+        id,
+        entry({ goals: asEntered, result: sameResult }),
+        'Toch geen strafschop',
+        t0,
+      )
+
+      expect(await goalsOf(id)).toMatchObject([{ noAssist: false, penalty: false }, { noAssist: false }])
+    })
+
     /** The match of `importedMatch`, with a person at the goal of the opponent. */
     async function importedMatchWithScorer() {
       const match = await importedMatch()

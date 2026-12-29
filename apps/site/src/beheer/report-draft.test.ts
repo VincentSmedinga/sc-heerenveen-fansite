@@ -238,3 +238,13 @@ describe('clearDraftAfterSave', () => {
     expect(draftDueAfterSave(7, 1000, blockedStorage)).toBe(false)
   })
 })
+
+describe('the assist of a penalty in kept input (#2842)', () => {
+  it('is "Geen assist", whatever the browser kept', () => {
+    const goal = { ...emptyRow('doelpunt'), assist: 'wij-1', soort: 'strafschop' }
+    const values = { ...server, wij: { ...server.wij, doelpunt: [goal] } }
+    const draft = parseDraft(JSON.stringify({ savedAt: now, values }))
+
+    expect(draft?.values.wij.doelpunt[0]?.assist).toBe('geen')
+  })
+})

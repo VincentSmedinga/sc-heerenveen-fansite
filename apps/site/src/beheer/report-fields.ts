@@ -138,6 +138,22 @@ export const goalKindChoices = [
 /** The choice "Geen assist" of the field Assist, next to the players (#2300). */
 export const noAssistChoice = 'geen'
 
+/** Whether a goal of this kind can have no assist (#2842): a penalty or an own goal. */
+export const hasNoAssist = (soort: string | undefined) => soort === 'strafschop' || soort === 'eigen'
+
+/**
+ * The values with "Geen assist" at every penalty and own goal, whatever Assist held (#2842):
+ * what a form posts, the browser kept and the database has, all become the same.
+ */
+export function withoutImpossibleAssists(values: ReportValues): ReportValues {
+  const side = (rows: SideRows): SideRows => ({
+    ...rows,
+    doelpunt: rows.doelpunt.map((goal) => (hasNoAssist(goal.soort) ? { ...goal, assist: noAssistChoice } : goal)),
+  })
+
+  return { ...values, wij: side(values.wij), zij: side(values.zij) }
+}
+
 /** The choice "Onbekend" of the field Assist: we don't know who gave it (#2300). */
 export const unknownAssistChoice = 'onbekend'
 
@@ -558,7 +574,7 @@ export function readReportValues(formData: FormData): ReportValues {
     return rows
   }
 
-  return {
+  return withoutImpossibleAssists({
     bron: text('bron'),
     formatie: {
       wij: { eigen: text(formationOwnId('wij')), keuze: text(formationId('wij')) },
@@ -569,7 +585,7 @@ export function readReportValues(formData: FormData): ReportValues {
     tegenstander: text('tegenstander'),
     wij: read('wij'),
     zij: read('zij'),
-  }
+  })
 }
 
 /**

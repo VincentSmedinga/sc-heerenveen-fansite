@@ -18,6 +18,7 @@ import {
   formationOwnId,
   goalKindChoices,
   halfTimeId,
+  hasNoAssist,
   incidentKindChoices,
   isUntouchedRow,
   listId,
@@ -624,8 +625,9 @@ export function checkReportForm(values: ReportValues, context: ReportContext): C
 
       const kind = goalKindChoices.find((choice) => choice.value === row.soort)?.value
       const scorerSide = (row.speler ?? '').startsWith('zij-') ? 'zij' : 'wij'
-      // "Geen assist" and "Onbekend" point to no player (#2300).
-      const chosen = row.assist ?? ''
+      // "Geen assist" and "Onbekend" point to no player (#2300). A penalty and an own goal
+      // have no assist, whatever was sent with them (#2842).
+      const chosen = hasNoAssist(kind) ? noAssistChoice : (row.assist ?? '')
       const noAssist = chosen === noAssistChoice
       const assistRef = noAssist || chosen === unknownAssistChoice ? '' : chosen
       const assistSide = assistRef.startsWith('zij-') ? 'zij' : 'wij'
@@ -637,7 +639,7 @@ export function checkReportForm(values: ReportValues, context: ReportContext): C
       if (kind === undefined) {
         parseFail('doelpunt', side, number, 'soort', 'kies gewoon, strafschop of eigen doelpunt.')
       }
-      // Only a goal of ours asks for it; a penalty and an own goal never have an assist.
+      // Only a goal of ours asks for it.
       if (ours && kind === 'gewoon' && chosen === '') {
         parseFail('doelpunt', side, number, 'assist', 'kies wie de assist gaf, Geen assist of Onbekend.')
       }

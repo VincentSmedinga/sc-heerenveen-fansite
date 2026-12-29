@@ -1038,8 +1038,12 @@ export function valuesOfReport(
   for (const goal of goals) {
     values[sideOf(goal.ours)].doelpunt.push({
       ...moment(goal),
-      // A goal without an assist that the editors did not mark is "Onbekend" (#2300).
-      assist: goal.noAssist ? noAssistChoice : refWithSide(goal.assistAppearanceId) || unknownAssistChoice,
+      // A goal without an assist that the editors did not mark is "Onbekend" (#2300). A penalty
+      // and an own goal never have one (#2842).
+      assist:
+        goal.noAssist || goal.penalty || goal.ownGoal
+          ? noAssistChoice
+          : refWithSide(goal.assistAppearanceId) || unknownAssistChoice,
       naam: goal.appearanceId === null ? goal.name : '',
       soort: goal.ownGoal ? 'eigen' : goal.penalty ? 'strafschop' : 'gewoon',
       speler: refWithSide(goal.appearanceId),

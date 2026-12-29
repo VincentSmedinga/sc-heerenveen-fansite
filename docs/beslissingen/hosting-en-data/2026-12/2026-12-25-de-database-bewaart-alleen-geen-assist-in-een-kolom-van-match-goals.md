@@ -7,3 +7,4 @@
 - **Waarom:** de bestaande doelpunten hoeven niet te worden omgezet.
   Geen bron zegt dat er geen assist was.
 - **Alternatieven:** een kolom met drie waarden.
+- **Later:** sinds 29 december 2026 is `no_assist` ook waar bij een strafschop en een eigen doelpunt die de redactie opslaat (#2842); zie _De site zet de assist van een strafschop of eigen doelpunt zonder waarschuwing op "Geen assist"_ in `site/`.
