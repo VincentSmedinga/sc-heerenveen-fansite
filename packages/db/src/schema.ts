@@ -728,8 +728,8 @@ export const auditActions = [
   'story.remove',
   'referee.edit',
   'referee.merge',
-  'recap.hide',
-  'recap.show',
+  'report.hide',
+  'report.show',
 ] as const
 
 export type AuditAction = (typeof auditActions)[number]
@@ -792,8 +792,8 @@ export const auditDetailMaxLength = 1000
  * `quote.remove` for each of its quotes too), and `forum-thread.set` an
  * editor setting, changing or emptying the link to the thread of a match, all with the match in
  * `item_id`. `detail` has the text, the screen name and the address of a quote, and for the
- * thread the address before and after, so a quote that is gone can be found. `recap.hide` and
- * `recap.show` are an editor taking the written report of a match off the site or putting it
+ * thread the address before and after, so a quote that is gone can be found. `report.hide` and
+ * `report.show` are an editor taking the written report of a match off the site or putting it
  * there again (issue 2881), with the match in `item_id`, no reason and no `detail`: nothing of
  * the text goes in the log.
  */
@@ -1903,14 +1903,14 @@ export type MatchQuote = typeof matchQuotes.$inferSelect
 
 /**
  * The written report of a match from the archive of the Fansite of 1997 to 2006 (issue 2871):
- * the "recap", not to be confused with `match_records`, which holds line-ups and events. The
+ * not to be confused with `match_records`, which holds line-ups and events. The
  * import writes the five parts from the files of the old site, as plain text with line breaks
  * and without a writer, and removes a row that the files no longer have. `hidden_at` is filled
- * when the editors have hidden the recap (issue 2873): the import never touches it. A recap
+ * when the editors have hidden the report (issue 2873): the import never touches it. A report
  * goes with its match.
  */
-export const matchRecaps = mysqlTable(
-  'match_recaps',
+export const matchReports = mysqlTable(
+  'match_reports',
   {
     matchId: int('match_id', { unsigned: true })
       .primaryKey()
@@ -1924,13 +1924,13 @@ export const matchRecaps = mysqlTable(
   },
   (table) => [
     check(
-      'match_recaps_has_text',
+      'match_reports_has_text',
       sql`coalesce(${table.summary}, ${table.firstHalf}, ${table.secondHalf}, ${table.reactions}, ${table.conclusion}) is not null`,
     ),
   ],
 )
 
-export type MatchRecap = typeof matchRecaps.$inferSelect
+export type MatchReport = typeof matchReports.$inferSelect
 
 /**
  * A match of ours that is drawn but has no opponent yet: Wikipedia names two clubs, as in

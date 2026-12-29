@@ -9,7 +9,7 @@ import {
   matchEdits,
   matches,
   matchGoals,
-  matchRecaps,
+  matchReports,
   type NewMatch,
   players,
   predictions,
@@ -1841,10 +1841,10 @@ describe('the card with the opponent’s players (#2392)', () => {
 describe('the written report on the page of a match (issue 2873)', () => {
   const card = (html: string) => /<h2[^>]*>Geschreven verslag<\/h2>.*/s.exec(html)?.[0] ?? ''
 
-  async function withRecap(hiddenAt: Date | null = null) {
+  async function withReport(hiddenAt: Date | null = null) {
     const id = await addMatch()
 
-    await database.db.insert(matchRecaps).values({
+    await database.db.insert(matchReports).values({
       firstHalf: 'Een verzonnen eerste helft.\nMet een tweede alinea.',
       hiddenAt,
       matchId: id,
@@ -1856,7 +1856,7 @@ describe('the written report on the page of a match (issue 2873)', () => {
   }
 
   it('shows the whole text in its parts, that it is on the site, and a button that hides it', async () => {
-    const html = card(await form(await withRecap()))
+    const html = card(await form(await withReport()))
 
     expect(headings(html)).toEqual(['h2 Geschreven verslag', 'h3 Samenvatting', 'h3 Eerste helft', 'h3 Tweede helft'])
     expect(html).toContain('>Een verzonnen eerste helft.</p>')
@@ -1867,7 +1867,7 @@ describe('the written report on the page of a match (issue 2873)', () => {
   })
 
   it('says a hidden record is off the site and offers to show it', async () => {
-    const html = card(await form(await withRecap(new Date())))
+    const html = card(await form(await withReport(new Date())))
 
     expect(html).toContain('Verborgen: het staat niet op de site.')
     expect(html).toContain('>Geschreven verslag tonen</button>')
@@ -1878,7 +1878,7 @@ describe('the written report on the page of a match (issue 2873)', () => {
     ['verslag-verborgen', 'Het geschreven verslag staat niet meer op de site.'],
     ['verslag-getoond', 'Het geschreven verslag staat weer op de site.'],
   ])('says after %s what happened, in a status that takes the focus', async (gedaan, text) => {
-    const html = card(await form(await withRecap(), { gedaan }))
+    const html = card(await form(await withReport(), { gedaan }))
     const notice = /<p[^>]*id="geschreven-verslag-melding"[^>]*>.*?<\/p>/s.exec(html)?.[0]
 
     expect(notice).toContain('role="status"')
@@ -1898,6 +1898,6 @@ describe('the written report on the page of a match (issue 2873)', () => {
     const without = await addMatch({ opponent: 'Ajax', round: 'Speelronde 12' })
 
     expect(await form(without)).not.toContain('Geschreven verslag')
-    expect(await partForm(await withRecap(), 'details')).not.toContain('Geschreven verslag')
+    expect(await partForm(await withReport(), 'details')).not.toContain('Geschreven verslag')
   })
 })

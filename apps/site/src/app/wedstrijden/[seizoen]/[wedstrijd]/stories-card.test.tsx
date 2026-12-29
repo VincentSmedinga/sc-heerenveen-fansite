@@ -14,7 +14,7 @@ import MatchPage, { generateMetadata } from './page'
 
 // Where the card "Fan ’e tribune" (#2232) is on each kind of page of a match.
 
-vi.mock('#src/match-recap-read', () => ({ readMatchRecap: vi.fn() }))
+vi.mock('#src/match-report-read', () => ({ readMatchReport: vi.fn() }))
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('#src/old-acquaintances', () => ({ getOldAcquaintances: vi.fn() }))
 vi.mock('#src/stories-read', () => ({ readStories: vi.fn() }))

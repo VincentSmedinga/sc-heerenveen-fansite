@@ -4,8 +4,8 @@ import type {
   OldSiteLine,
   OldSiteLineupEntry,
   OldSiteMatch,
+  OldSiteMatchReport,
   OldSitePlayer,
-  OldSiteRecap,
 } from './old-site-file.ts'
 
 import {
@@ -22,8 +22,8 @@ import {
   type SeasonRatingRow,
   writeRatingsOutsideLineup,
 } from './old-site-ratings-export.ts'
-import { applyRecapCorrections, type RecapCorrection } from './old-site-recap-corrections.ts'
-import { excludedRecaps, recapOfRow, type RecapRow, unsourcedRecaps } from './old-site-recaps-export.ts'
+import { applyReportCorrections, type ReportCorrection } from './old-site-report-corrections.ts'
+import { excludedReports, reportOfRow, type ReportRow, unsourcedReports } from './old-site-reports-export.ts'
 
 /**
  * The part of `pnpm export:old-site` that needs no database: it turns the rows of the old
@@ -102,7 +102,7 @@ export type PlayerRow = {
  * The columns of a report that the export may read: the referee, the attendance and the five
  * texts of the written report. The writer is not one of them.
  */
-export type RecordRow = RecapRow & {
+export type RecordRow = ReportRow & {
   scheidsrechter: null | string
   toeschouwers: null | number
 }
@@ -299,7 +299,7 @@ const months = [
  * Builds every file from the rows of the old database, with the corrections of the written
  * reports. Throws when a file doesn't fit; a correction that doesn't fit is in the report.
  */
-export function buildOldSiteExport(rows: OldSiteRows, corrections: RecapCorrection[] = []): OldSiteExport {
+export function buildOldSiteExport(rows: OldSiteRows, corrections: ReportCorrection[] = []): OldSiteExport {
   const exported = rows.matches
     .filter((match) => match.competitie !== friendlyCompetition)
     .filter((match) => match.dt.slice(0, 10) >= firstDay && match.dt.slice(0, 10) <= lastDay)
@@ -407,31 +407,31 @@ export function buildOldSiteExport(rows: OldSiteRows, corrections: RecapCorrecti
     write(`matches-${season}.json`, { matches: seasonMatches, season, version: oldSiteFileVersion })
   }
 
-  // A recap goes by its own row, so one of a match that isn't exported is still in the files
+  // A report goes by its own row, so one of a match that isn't exported is still in the files
   // and the import reports it.
-  const recapsBySeason = new Map<string, OldSiteRecap[]>()
+  const reportsBySeason = new Map<string, OldSiteMatchReport[]>()
 
   for (const row of [...rows.reports].sort((a, b) => a.wsd_code.localeCompare(b.wsd_code))) {
-    const recap = recapOfRow(row)
+    const report = reportOfRow(row)
 
-    if (recap) {
-      recapsBySeason.set(row.wsd_seizoen, [...(recapsBySeason.get(row.wsd_seizoen) ?? []), recap])
+    if (report) {
+      reportsBySeason.set(row.wsd_seizoen, [...(reportsBySeason.get(row.wsd_seizoen) ?? []), report])
     }
   }
-  // Corrections of a season without recaps have nothing to fit, so they are unfit too.
-  const unfit = corrections.filter((one) => !recapsBySeason.has(one.season))
+  // Corrections of a season without reports have nothing to fit, so they are unfit too.
+  const unfit = corrections.filter((one) => !reportsBySeason.has(one.season))
 
-  for (const [season, read] of [...recapsBySeason].sort(([a], [b]) => (a < b ? -1 : 1))) {
-    const applied = applyRecapCorrections(
+  for (const [season, read] of [...reportsBySeason].sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const applied = applyReportCorrections(
       read,
       corrections.filter((one) => one.season === season),
     )
-    const recaps = applied.recaps
+    const reports = applied.reports
 
     unfit.push(...applied.unfit)
     // One part on a line, so a correction of a text is a change of one line.
-    const name = `recaps-${season}.json`
-    const body = `${JSON.stringify({ recaps, season, version: oldSiteFileVersion }, null, 2)}\n`
+    const name = `reports-${season}.json`
+    const body = `${JSON.stringify({ reports, season, version: oldSiteFileVersion }, null, 2)}\n`
 
     parseOldSiteFile(body, name)
     files.set(name, body)
@@ -482,7 +482,7 @@ export function buildOldSiteExport(rows: OldSiteRows, corrections: RecapCorrecti
     ...ratings.report,
     ...predictions.report,
     ...fantest.report,
-    `written reports: ${[...recapsBySeason.values()].flat().length}, left out for an outside source: ${excludedRecaps.size}, without a known source: ${unsourcedRecaps.size}`,
+    `written reports: ${[...reportsBySeason.values()].flat().length}, left out for an outside source: ${excludedReports.size}, without a known source: ${unsourcedReports.size}`,
     `corrections of the written reports: ${corrections.length - unfit.length} applied, ${unfit.length} no longer fit`,
     ...unfit.map((one) => `the correction does not fit: ${one.season} ${one.matchCode} ${one.part} "${one.from}"`),
   ]

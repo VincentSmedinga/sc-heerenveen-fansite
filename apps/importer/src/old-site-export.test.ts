@@ -142,8 +142,8 @@ describe('the written reports of buildOldSiteExport (issue 2871)', () => {
   })
 
   it('writes a file for each season, each part apart and an empty one left out', () => {
-    expect(JSON.parse(built.files.get('recaps-9091.json')!)).toEqual({
-      recaps: [
+    expect(JSON.parse(built.files.get('reports-9091.json')!)).toEqual({
+      reports: [
         {
           firstHalf: 'De eerste helft was stil.\n\nTot de rust.',
           matchCode: 'psv.thuis',
@@ -166,7 +166,7 @@ describe('the written reports of buildOldSiteExport (issue 2871)', () => {
       ],
     )
 
-    expect(JSON.parse(corrected.files.get('recaps-9091.json')!).recaps).toEqual([
+    expect(JSON.parse(corrected.files.get('reports-9091.json')!).reports).toEqual([
       { matchCode: 'psv.thuis', summary: 'Een verzonnen samenvatting.' },
     ])
     expect(corrected.report).toContain('corrections of the written reports: 1 applied, 2 no longer fit')
@@ -175,7 +175,7 @@ describe('the written reports of buildOldSiteExport (issue 2871)', () => {
   })
 
   it('writes no file for a match of the list of sources outside the Fansite, nor the writer', () => {
-    expect([...built.files.keys()].filter((name) => name.startsWith('recaps-'))).toEqual(['recaps-9091.json'])
+    expect([...built.files.keys()].filter((name) => name.startsWith('reports-'))).toEqual(['reports-9091.json'])
     expect([...built.files.values()].join('')).not.toContain('"zz"')
   })
 })

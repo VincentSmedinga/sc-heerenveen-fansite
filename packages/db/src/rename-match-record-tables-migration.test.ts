@@ -17,27 +17,34 @@ const migration = '0152_rename_match_record_tables'
 
 let database: TestDatabase
 let oldFolder: string
+let newFolder: string
+
+/** A copy of the migrations whose journal stops after the first `count` of them. */
+async function migrationsUntil(count: (tags: string[]) => number) {
+  const folder = await mkdtemp(join(tmpdir(), 'fansite-migrations-'))
+  await cp(migrationsFolder, folder, { recursive: true })
+
+  const journalPath = join(folder, 'meta', '_journal.json')
+  const journal = JSON.parse(await readFile(journalPath, 'utf8')) as { entries: { tag: string }[] }
+
+  journal.entries = journal.entries.slice(0, count(journal.entries.map((entry) => entry.tag)))
+  await writeFile(journalPath, JSON.stringify(journal))
+
+  return folder
+}
 
 beforeEach(async () => {
   database = await createTestDatabase({ migrate: false })
 
-  // The migrations as they were before this one: the same files, without it and the ones after
-  // it in the journal.
-  oldFolder = await mkdtemp(join(tmpdir(), 'fansite-migrations-'))
-  await cp(migrationsFolder, oldFolder, { recursive: true })
-
-  const journalPath = join(oldFolder, 'meta', '_journal.json')
-  const journal = JSON.parse(await readFile(journalPath, 'utf8')) as { entries: { tag: string }[] }
-
-  journal.entries = journal.entries.slice(
-    0,
-    journal.entries.findIndex((entry) => entry.tag === migration),
-  )
-  await writeFile(journalPath, JSON.stringify(journal))
+  // The migrations as they were before this one, and as they were with it: a later one gives
+  // one of the old names to another table.
+  oldFolder = await migrationsUntil((tags) => tags.indexOf(migration))
+  newFolder = await migrationsUntil((tags) => tags.indexOf(migration) + 1)
 })
 
 afterEach(async () => {
   await rm(oldFolder, { force: true, recursive: true })
+  await rm(newFolder, { force: true, recursive: true })
   // Undefined when the server wasn't there, which beforeEach has already reported.
   await database?.drop()
 })
@@ -137,7 +144,7 @@ async function expectRenamed() {
 describe(`the migration ${migration}`, () => {
   it('renames the tables and what carries their names, keeps the rows and still deletes with the match', async () => {
     await fill()
-    await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
+    await prepareDatabase({ migrationsFolder: newFolder, seed: false, url: database.url })
 
     await expectRenamed()
     await expectDeletedWithMatch()
@@ -155,7 +162,7 @@ describe(`the migration ${migration}`, () => {
       }
     }
 
-    await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
+    await prepareDatabase({ migrationsFolder: newFolder, seed: false, url: database.url })
 
     await expectRenamed()
     await expectDeletedWithMatch()

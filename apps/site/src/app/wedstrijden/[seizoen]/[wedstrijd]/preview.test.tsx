@@ -23,7 +23,7 @@ import { withoutIcons } from '#src/without-icons'
 
 import MatchPage, { generateMetadata } from './page'
 
-vi.mock('#src/match-recap-read', () => ({ readMatchRecap: vi.fn() }))
+vi.mock('#src/match-report-read', () => ({ readMatchReport: vi.fn() }))
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getEditedMatches: vi.fn(async () => false),

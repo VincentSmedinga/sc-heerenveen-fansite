@@ -1,14 +1,14 @@
-// The written reports of the old fansite (issue 2871), the "recaps": the part of
+// The written reports of the old fansite (issue 2871): the part of
 // `pnpm export:old-site` that turns the text columns of `wedstrijd_vsg` into plain text. The
 // writer (`fm`) is never read. The texts are old and untrusted: every forum code goes, and a
 // link keeps only its visible words.
-import type { OldSiteRecap } from './old-site-file.ts'
+import type { OldSiteMatchReport } from './old-site-file.ts'
 
 /**
  * The matches whose report itself names a source outside the Fansite, as `season/code`. None of
  * their parts is taken over, the summary neither.
  */
-export const excludedRecaps: ReadonlySet<string> = new Set([
+export const excludedReports: ReadonlySet<string> = new Set([
   '0001/rkcwaalwijk.thuis',
   '0102/fcbasel.thuis',
   '0102/nac.thuis',
@@ -25,7 +25,7 @@ export const excludedRecaps: ReadonlySet<string> = new Set([
  * nothing shows where it comes from, as `season/code` (issue 2884). We don't risk showing
  * another's text.
  */
-export const unsourcedRecaps: ReadonlySet<string> = new Set([
+export const unsourcedReports: ReadonlySet<string> = new Set([
   '9293/ajax.bekeruit',
   '9394/ajax.bekeruit',
   '9495/feyenoord.bekerthuis',
@@ -36,7 +36,7 @@ export const unsourcedRecaps: ReadonlySet<string> = new Set([
 ])
 
 /** The text columns of a row of `wedstrijd_vsg`, by the part of the file they become. */
-export const recapColumns = {
+export const reportColumns = {
   conclusion: 'conclusies',
   firstHalf: 'eerstehelft',
   reactions: 'reacties',
@@ -44,7 +44,7 @@ export const recapColumns = {
   summary: 'kort',
 } as const
 
-export type RecapRow = { [Column in (typeof recapColumns)[keyof typeof recapColumns]]?: null | string } & {
+export type ReportRow = { [Column in (typeof reportColumns)[keyof typeof reportColumns]]?: null | string } & {
   wsd_code: string
   wsd_seizoen: string
 }
@@ -58,7 +58,7 @@ const onlyAddress = /^(?:(?:https?:\/\/|www\.)\S+\s*)+$/u
  * breaks stay (never more than one empty line). An empty text, or one that is only an address,
  * is null.
  */
-export function cleanRecapText(value: null | string | undefined): null | string {
+export function cleanReportText(value: null | string | undefined): null | string {
   const text = (value ?? '')
     .replace(/\r\n?/gu, '\n')
     .replace(/\[image\b[^\]]*\][\s\S]*?\[\/image\]/giu, '')
@@ -80,16 +80,16 @@ export function cleanRecapText(value: null | string | undefined): null | string 
  */
 const refereeOnlySummaries: ReadonlySet<string> = new Set(['9596/nec.uit'])
 
-/** The recap of one row, or null when the row has no text or is one we don't take over. */
-export function recapOfRow(row: RecapRow): null | OldSiteRecap {
+/** The report of one row, or null when the row has no text or is one we don't take over. */
+export function reportOfRow(row: ReportRow): null | OldSiteMatchReport {
   const key = `${row.wsd_seizoen}/${row.wsd_code}`
 
-  if (excludedRecaps.has(key) || unsourcedRecaps.has(key)) {
+  if (excludedReports.has(key) || unsourcedReports.has(key)) {
     return null
   }
 
-  const parts = Object.entries(recapColumns).flatMap(([part, column]) => {
-    const text = cleanRecapText(row[column])
+  const parts = Object.entries(reportColumns).flatMap(([part, column]) => {
+    const text = cleanReportText(row[column])
 
     return text === null || (part === 'summary' && refereeOnlySummaries.has(key)) ? [] : [[part, text] as const]
   })

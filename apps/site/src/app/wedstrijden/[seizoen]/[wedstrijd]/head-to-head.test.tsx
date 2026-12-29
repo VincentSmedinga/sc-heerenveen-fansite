@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Shortcuts from '#src/app/@shortcuts/wedstrijden/[seizoen]/[wedstrijd]/page'
 import { type MatchHeadToHead, readMatchHeadToHead } from '#src/match-head-to-head'
 import { getMatchNeighbours } from '#src/match-neighbours'
-import { readMatchRecap } from '#src/match-recap-read'
+import { readMatchReport } from '#src/match-report-read'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import { getPublicRecord, getResultGoals, getUnrecordedMatch } from '#src/record-data'
 import { matchData } from '#src/test-matches'
@@ -17,7 +17,7 @@ import MatchRecordPage from './page'
 // match-head-to-head.test.ts.
 
 vi.mock('#src/match-head-to-head', () => ({ readMatchHeadToHead: vi.fn() }))
-vi.mock('#src/match-recap-read', () => ({ readMatchRecap: vi.fn() }))
+vi.mock('#src/match-report-read', () => ({ readMatchReport: vi.fn() }))
 vi.mock('#src/match-neighbours', () => ({ getMatchNeighbours: vi.fn() }))
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -66,7 +66,7 @@ beforeEach(() => {
   vi.mocked(getMatchNeighbours).mockResolvedValue({ next: undefined, previous: undefined })
   vi.mocked(getMatchData).mockResolvedValue(matchData)
   vi.mocked(getLeagueResults).mockResolvedValue([])
-  vi.mocked(readMatchRecap).mockResolvedValue(undefined)
+  vi.mocked(readMatchReport).mockResolvedValue(undefined)
   vi.mocked(getResultGoals).mockResolvedValue([])
   vi.mocked(getPublicRecord).mockReset().mockResolvedValue(recordedMatch())
   vi.mocked(getUnrecordedMatch).mockReset().mockResolvedValue(undefined)
@@ -107,8 +107,8 @@ describe.each([
 })
 
 describe('the bar of the page of a match (#2908)', () => {
-  it('links to the card Onderling, after the recap and before Details', async () => {
-    vi.mocked(readMatchRecap).mockResolvedValue({
+  it('links to the card Onderling, after the report and before Details', async () => {
+    vi.mocked(readMatchReport).mockResolvedValue({
       conclusion: null,
       firstHalf: null,
       reactions: null,

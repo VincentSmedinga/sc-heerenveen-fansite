@@ -124,7 +124,7 @@ const dataOf = (list: OldSiteMatch[]): OldSiteData => ({
   players: [],
   predictions: [],
   ratings: [],
-  recaps: [],
+  reports: [],
   seasonRatings: [],
 })
 
@@ -350,7 +350,7 @@ describe('the written reports in the check report (issue 2871)', () => {
   it('counts them with and without a half, in the files and in the database', async () => {
     const data = {
       ...dataOf(matchesOfTheSeason),
-      recaps: [
+      reports: [
         {
           firstHalf: 'Verzonnen helft.',
           matchCode: matchesOfTheSeason[0]!.code,
@@ -364,7 +364,7 @@ describe('the written reports in the check report (issue 2871)', () => {
 
     const check = await buildOldSiteCheck(database.db, data)
 
-    expect(check.recaps).toEqual({
+    expect(check.reports).toEqual({
       inDatabase: 1,
       withHalves: 1,
       withoutHalves: 1,

@@ -2992,7 +2992,7 @@ Het schrijft:
 - de bestanden in [`data/oude-fansite/`](data/oude-fansite/): `clubs.json`, `players.json` en een bestand per seizoen, `matches-<seizoen>.json` (het seizoen `9091` is 1990/91);
 - de cijfers van de fans van de oude Fansite (#1465): `ratings-<seizoen>.json` per seizoen van 2001/02 tot 2006/07, met per wedstrijd en speler het gemiddelde, het aantal cijfers en de spreiding, en `season-ratings.json` met de seizoencijfers van 1998/99 tot 2000/01 en de uitblinkers van het jaar;
 - de voorspellingen van de fans van de oude Fansite (#1457): `predictions-<seizoen>.json` per seizoen van 2001/02 tot 2006/07, met per wedstrijd hoeveel bezoekers elke eindstand en elke ruststand voorspelden;
-- de geschreven verslagen van de oude Fansite (#2871): `recaps-<seizoen>.json`, met per wedstrijd met tekst de samenvatting (`summary`), de eerste helft, de tweede helft, de reacties en de conclusie, elk apart en als gewone tekst; een leeg deel ontbreekt;
+- de geschreven verslagen van de oude Fansite (#2871): `reports-<seizoen>.json`, met per wedstrijd met tekst de samenvatting (`summary`), de eerste helft, de tweede helft, de reacties en de conclusie, elk apart en als gewone tekst; een leeg deel ontbreekt;
 - de Fantest van de oude Fansite (#1480): `fantest.json`, met per maand de vragen, de vier antwoorden, het goede antwoord en het percentage bezoekers dat elk antwoord koos, het aantal deelnemers en de gemiddelde score;
 - [`docs/oefenwedstrijden-2002-03.md`](../../docs/oefenwedstrijden-2002-03.md): de negen oefenwedstrijden van de zomer van 2002, met de uitslag en de doelpuntenmakers van sc Heerenveen;
 - [`docs/cijfers-buiten-opstelling.md`](../../docs/cijfers-buiten-opstelling.md): de cijfers voor spelers die niet in de opstelling van die wedstrijd staan, per wedstrijd, voor de redactie.
@@ -3015,26 +3015,26 @@ Bij de Fantest staan alleen de vragen met de percentages per antwoord, nooit de 
 Van de Fantest gaan de inleiding en het slot van een maand niet mee, en ook geen vraag met een plaatje.
 De import zet het bestand met de stap `fantest` in de tabellen `quizzes` en `quiz_questions`.
 
-De geschreven verslagen maakt `cleanRecapText` in [`src/old-site-recaps-export.ts`](src/old-site-recaps-export.ts) tot gewone tekst.
+De geschreven verslagen maakt `cleanReportText` in [`src/old-site-reports-export.ts`](src/old-site-reports-export.ts) tot gewone tekst.
 De tekst was Windows-1252 en komt als UTF-8 in de bestanden.
 Van een koppeling blijven de zichtbare woorden over, een afbeelding verdwijnt met haar adres en onderschrift, en elke andere code tussen vierkante haken verdwijnt.
 Regeleinden blijven, met hoogstens één lege regel achter elkaar.
 Een tekst die alleen uit een adres bestaat, is leeg: dat zijn vier samenvattingen met een video.
 Ook de samenvatting van NEC uit in 1995/96 gaat niet mee: die is alleen de naam van de scheidsrechter.
-Negen wedstrijden staan in `excludedRecaps`, omdat hun verslag zelf een bron buiten de Fansite noemt: daarvan komt geen deel in de bestanden.
-Zeven wedstrijden van vóór 1997/98 staan in `unsourcedRecaps` (#2884).
+Negen wedstrijden staan in `excludedReports`, omdat hun verslag zelf een bron buiten de Fansite noemt: daarvan komt geen deel in de bestanden.
+Zeven wedstrijden van vóór 1997/98 staan in `unsourcedReports` (#2884).
 Hun samenvatting, het enige deel, leest als een krantenverslag en niets toont waar die vandaan komt: we nemen het risico niet dat we tekst van een ander tonen.
 Zo tellen de bestanden 329 geschreven verslagen: 168 met een verslag van een helft en 161 zonder.
 
 #### Verbeteringen in de geschreven verslagen
 
 De verslagen zijn nagelezen op spelling en namen (#2875).
-De verbeteringen staan per seizoen in [`data/recap-corrections/`](data/recap-corrections/), in `<seizoen>.json`.
+De verbeteringen staan per seizoen in [`data/report-corrections/`](data/report-corrections/), in `<seizoen>.json`.
 Elke verbetering zegt de wedstrijd (`matchCode`), het deel (`part`), wat er stond (`from`) en wat er nu staat (`to`).
 Staat `from` meer dan eens in het deel, dan zegt `count` hoe vaak, en worden ze allemaal verbeterd.
 De export past ze toe op wat hij uit de oude database leest, in de volgorde van het bestand.
 Een verbetering waarvan `from` niet zo vaak in het deel staat, verandert niets; de export noemt haar na afloop.
-Verbeter een tekst dus hier en niet in `recaps-<seizoen>.json`, en draai daarna de export.
+Verbeter een tekst dus hier en niet in `reports-<seizoen>.json`, en draai daarna de export.
 We verbeteren tikfouten, spelfouten, hoofdletters, leestekens en namen, en herschrijven niets.
 
 De bestanden leggen niets uit.
@@ -3094,7 +3094,7 @@ Beide weigeren een bestand met een ander versienummer, een veld dat niet in de v
 `pnpm import:old-site` (op de host `import.mjs --old-site`) leest de bestanden van hierboven en schrijft ze naar de database.
 Hij raakt de oude database nooit, want productie kan die niet bereiken.
 Hij draait de stappen één voor één, in een vaste volgorde, omdat een wedstrijd een club nodig heeft en een doelpunt een wedstrijd.
-Nu zijn er zestien stappen: `clubs`, `matches`, `spelers`, `doelpunten`, `uitslagenlijst`, `opstellingen`, `personen`, `doelpunten tegen ons`, `linie en land`, `cijfers`, `trainercijfers`, `voorspellingen`, `fantest`, `seizoencijfers`, `recaps` en `selecties`.
+Nu zijn er zestien stappen: `clubs`, `matches`, `spelers`, `doelpunten`, `uitslagenlijst`, `opstellingen`, `personen`, `doelpunten tegen ons`, `linie en land`, `cijfers`, `trainercijfers`, `voorspellingen`, `fantest`, `seizoencijfers`, `reports` en `selecties`.
 
 ```sh
 pnpm import:old-site --dry-run
@@ -3311,9 +3311,9 @@ Hij vraagt niets en leest geen naam: de persoon is die van de rijen in `players`
 De andere twee bronnen van #1052, de lijst van spelers en de selectielijsten, vult de import van de feeds bij elke run (zie _De gegevens van de personen uit Wikidata_).
 `pnpm run import:status` toont per bron hoeveel personen er een linie en een land van hebben, en hoeveel zonder zijn.
 
-#### De stap recaps
+#### De stap reports
 
-De stap `recaps` ([`src/old-site-recaps.ts`](src/old-site-recaps.ts)) zet de geschreven verslagen in `match_recaps`.
+De stap `reports` ([`src/old-site-reports.ts`](src/old-site-reports.ts)) zet de geschreven verslagen in `match_reports`.
 Die tabel staat los van `match_records`, de wedstrijdgegevens met opstellingen en gebeurtenissen.
 De wedstrijd is die tegen dezelfde club binnen een dag, uit welke bron ook.
 Vindt de stap er zo niet precies één, dan neemt hij de wedstrijd van de oude fansite in dezelfde competitie en ronde.

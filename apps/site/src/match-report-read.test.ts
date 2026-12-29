@@ -1,11 +1,11 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
-import { matches, matchRecaps } from '@fansite/db/schema'
+import { matches, matchReports } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { loadMatchRecap } from './match-recap-read'
+import { loadMatchReport } from './match-report-read'
 
 // The written report of the old fansite for the page of a match (#2872).
 
@@ -54,17 +54,17 @@ beforeEach(async () => {
 
 describe('the text of a match', () => {
   it('is read for its own match', async () => {
-    await database.db.insert(matchRecaps).values({ matchId, ...text })
+    await database.db.insert(matchReports).values({ matchId, ...text })
 
-    expect(await loadMatchRecap(database.db, matchId)).toEqual(text)
-    expect(await loadMatchRecap(database.db, matchId + 1)).toBeUndefined()
+    expect(await loadMatchReport(database.db, matchId)).toEqual(text)
+    expect(await loadMatchReport(database.db, matchId + 1)).toBeUndefined()
   })
 
   it('is not there without a text, or when it is hidden', async () => {
-    expect(await loadMatchRecap(database.db, matchId)).toBeUndefined()
+    expect(await loadMatchReport(database.db, matchId)).toBeUndefined()
 
-    await database.db.insert(matchRecaps).values({ hiddenAt: new Date(), matchId, ...text })
+    await database.db.insert(matchReports).values({ hiddenAt: new Date(), matchId, ...text })
 
-    expect(await loadMatchRecap(database.db, matchId)).toBeUndefined()
+    expect(await loadMatchReport(database.db, matchId)).toBeUndefined()
   })
 })

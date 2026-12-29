@@ -21,7 +21,7 @@ import MatchPage from './page'
 
 // The card Uitblinker on the page of an old match (issue 1467) and of a new one (issue 1472).
 
-vi.mock('#src/match-recap-read', () => ({ readMatchRecap: vi.fn() }))
+vi.mock('#src/match-report-read', () => ({ readMatchReport: vi.fn() }))
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('#src/fans/match-ratings', async (importOriginal) => ({
   ...(await importOriginal<object>()),

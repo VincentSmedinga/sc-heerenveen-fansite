@@ -1,10 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { MatchRecapCard, type MatchRecapText } from './MatchRecapCard'
+import { MatchReportCard, type MatchReportText } from './MatchReportCard'
 import { withoutIcons } from './without-icons'
 
-const nothing: MatchRecapText = {
+const nothing: MatchReportText = {
   conclusion: null,
   firstHalf: null,
   reactions: null,
@@ -12,7 +12,7 @@ const nothing: MatchRecapText = {
   summary: null,
 }
 
-const full: MatchRecapText = {
+const full: MatchReportText = {
   conclusion: 'Een verzonnen conclusie.',
   firstHalf: 'Een verzonnen eerste alinea.\nEen verzonnen tweede alinea.\n\nEen derde.',
   reactions: 'Een verzonnen reactie.',
@@ -20,8 +20,8 @@ const full: MatchRecapText = {
   summary: 'Een verzonnen samenvatting.',
 }
 
-const render = (recap: MatchRecapText) =>
-  withoutIcons(renderToStaticMarkup(<MatchRecapCard recap={recap} season="2000/01" />))
+const render = (report: MatchReportText) =>
+  withoutIcons(renderToStaticMarkup(<MatchReportCard report={report} season="2000/01" />))
 
 const headingsOf = (html: string) =>
   [...html.matchAll(/<(h[1-6])[^>]*>(.*?)<\/\1>/gu)].map(

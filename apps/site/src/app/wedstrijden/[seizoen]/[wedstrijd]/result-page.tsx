@@ -21,10 +21,10 @@ import { matchMeta } from '#src/match-format'
 import { type MatchHeadToHead, readMatchHeadToHead } from '#src/match-head-to-head'
 import { MatchMetaLine } from '#src/match-meta-line'
 import { getMatchNeighbours } from '#src/match-neighbours'
-import { readMatchRecap } from '#src/match-recap-read'
+import { readMatchReport } from '#src/match-report-read'
 import { getMatchData, type MatchData } from '#src/matches'
 import { MatchFactsCard, MatchPageHeader } from '#src/MatchPageView'
-import { MatchRecapCard } from '#src/MatchRecapCard'
+import { MatchReportCard } from '#src/MatchReportCard'
 import { SourceCredit } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
 import { withoutCards } from '#src/page-cards'
@@ -81,7 +81,7 @@ export async function ResultPage({
       goalsOf(match.id),
       getMatchNeighbours(match.id, now),
       getMatchData(season),
-      readMatchRecap(match.id),
+      readMatchReport(match.id),
     ])
   } catch (error) {
     console.error(`Could not read the match for ${matchesPath}/${seizoen}/${slug}: ${reasonOf(error)}`)
@@ -89,7 +89,7 @@ export async function ResultPage({
     return withoutCards(<ServerError retryHref={`${matchesPath}/${seizoen}/${slug}`} />)
   }
 
-  const [goals, neighbours, data, recap] = loaded
+  const [goals, neighbours, data, report] = loaded
   const [round, stories, { cards: supporters }, headToHead] = await Promise.all([
     readRoundResults(match, data),
     readStories({ matchId: match.id }),
@@ -121,7 +121,7 @@ export async function ResultPage({
   // The links of the bar, in the order of a phone.
   const cards = [
     ...(fans?.cards ?? []),
-    ...(recap === undefined ? [] : [{ id: 'verslag', label: 'Verslag' }]),
+    ...(report === undefined ? [] : [{ id: 'verslag', label: 'Verslag' }]),
     ...(side?.cards ?? []),
   ]
 
@@ -143,12 +143,12 @@ export async function ResultPage({
       <Page.Cell area="main">
         <Card as="div">
           <Text>
-            {recap === undefined
+            {report === undefined
               ? 'Van deze wedstrijd hebben we geen opstellingen en geen andere wedstrijdgegevens.'
               : 'Van deze wedstrijd hebben we geen opstellingen.'}
           </Text>
         </Card>
-        {recap === undefined ? null : <MatchRecapCard recap={recap} season={match.season} />}
+        {report === undefined ? null : <MatchReportCard report={report} season={match.season} />}
       </Page.Cell>
       {side === null ? null : <Page.Cell area="side">{side.node}</Page.Cell>}
       <Page.Cell area="neighbours">

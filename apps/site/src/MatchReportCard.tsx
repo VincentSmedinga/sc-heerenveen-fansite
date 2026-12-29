@@ -2,12 +2,12 @@ import { Card, Heading, Strong, Text } from '@fansite/design-system'
 import { Fragment } from 'react'
 
 // The card "Verslag" on the page of a match (#2872): the written report from the archive of
-// the old fansite, the "recap". The texts are old and untrusted: they are plain text that
+// the old fansite. The texts are old and untrusted: they are plain text that
 // React escapes, so nothing in them is read as HTML or becomes a link. No writer is named. The
-// reading is in `match-recap-read.ts`.
+// reading is in `match-report-read.ts`.
 
 /** The parts of the text. A part that we don't have is null. */
-export type MatchRecapText = {
+export type MatchReportText = {
   conclusion: null | string
   firstHalf: null | string
   reactions: null | string
@@ -31,9 +31,9 @@ const paragraphsOf = (text: string) => text.split('\n').filter((line) => line.tr
  * the text is from, with the season of the match. A match with only a summary has it as normal
  * text: there is nothing for it to lead. The text is never cut off or folded away.
  */
-export function MatchRecapCard({ recap, season }: { recap: MatchRecapText; season: string }) {
+export function MatchReportCard({ report, season }: { report: MatchReportText; season: string }) {
   const sections = parts.flatMap(([part, heading]) => {
-    const text = recap[part]
+    const text = report[part]
 
     return text === null ? [] : [{ heading, text }]
   })
@@ -44,9 +44,9 @@ export function MatchRecapCard({ recap, season }: { recap: MatchRecapText; seaso
       <Heading anchor id="verslag" level={2}>
         Verslag
       </Heading>
-      {recap.summary === null
+      {report.summary === null
         ? null
-        : paragraphsOf(recap.summary).map((paragraph, index) =>
+        : paragraphsOf(report.summary).map((paragraph, index) =>
             lead ? (
               <Text appearance="intro" key={index}>
                 <Strong>{paragraph}</Strong>

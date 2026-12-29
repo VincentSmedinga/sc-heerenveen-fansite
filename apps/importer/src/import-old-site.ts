@@ -37,7 +37,7 @@ import { importOldSitePersons, type TitleLookup, wikipediaTitleLookup } from './
 import { importOldSitePlayers } from './old-site-players.ts'
 import { importOldSitePredictions } from './old-site-predictions.ts'
 import { importOldSiteCoachRatings, importOldSiteRatings, importOldSiteSeasonRatings } from './old-site-ratings.ts'
-import { importOldSiteRecaps } from './old-site-recaps.ts'
+import { importOldSiteMatchReports } from './old-site-reports.ts'
 import { robotsStoreFor } from './robots-store.ts'
 import { describeError } from './text.ts'
 
@@ -78,7 +78,7 @@ export const oldSiteSteps: readonly OldSiteStep[] = [
   { name: 'voorspellingen', run: (db, data) => importOldSitePredictions(db, data) },
   { name: 'fantest', run: (db, data) => importOldSiteFantest(db, data.fantest) },
   { name: 'seizoencijfers', run: (db, data) => importOldSiteSeasonRatings(db, data) },
-  { name: 'recaps', run: (db, data) => importOldSiteRecaps(db, data) },
+  { name: 'reports', run: (db, data) => importOldSiteMatchReports(db, data) },
   { name: 'selecties', run: (db) => importOldSiteCompleteness(db, new Date()) },
 ]
 

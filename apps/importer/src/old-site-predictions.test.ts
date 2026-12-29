@@ -88,7 +88,7 @@ const dataOf = (overrides: Partial<OldSiteData> = {}): OldSiteData => ({
   players: [],
   predictions,
   ratings: [],
-  recaps: [],
+  reports: [],
   seasonRatings: [],
   ...overrides,
 })

@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getMatchNeighbours } from '#src/match-neighbours'
-import { readMatchRecap } from '#src/match-recap-read'
+import { readMatchReport } from '#src/match-report-read'
 import { getMatchData } from '#src/matches'
 import { getPreviewMatch, getPublicRecord, getResultGoals, getUnrecordedMatch } from '#src/record-data'
 import { matchData } from '#src/test-matches'
@@ -11,7 +11,7 @@ import { withoutIcons } from '#src/without-icons'
 
 import MatchPage, { generateMetadata } from './page'
 
-vi.mock('#src/match-recap-read', () => ({ readMatchRecap: vi.fn() }))
+vi.mock('#src/match-report-read', () => ({ readMatchReport: vi.fn() }))
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getLeagueResults: vi.fn(),
@@ -60,7 +60,7 @@ beforeEach(() => {
   vi.stubEnv('SITE_ENV', 'production')
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchData).mockResolvedValue(matchData)
-  vi.mocked(readMatchRecap).mockReset()
+  vi.mocked(readMatchReport).mockReset()
   vi.mocked(getPublicRecord).mockReset()
   vi.mocked(getPublicRecord).mockResolvedValue(undefined)
   vi.mocked(getPreviewMatch).mockReset()
@@ -87,7 +87,7 @@ describe('the page of a match without a result (#1622)', () => {
   })
 
   it('has the written report of the archive, when there is one (#2872)', async () => {
-    vi.mocked(readMatchRecap).mockResolvedValue({
+    vi.mocked(readMatchReport).mockResolvedValue({
       conclusion: null,
       firstHalf: null,
       reactions: null,
@@ -103,7 +103,7 @@ describe('the page of a match without a result (#1622)', () => {
 
   it('is the error page when the written report cannot be read (#2872)', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    vi.mocked(readMatchRecap).mockRejectedValue(new Error('verzonnen storing'))
+    vi.mocked(readMatchReport).mockRejectedValue(new Error('verzonnen storing'))
 
     const text = plain(renderToStaticMarkup(await MatchPage({ params: params() })))
 
