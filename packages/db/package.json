@@ -55,6 +55,7 @@
     "./persons": "./src/persons.ts",
     "./queries": "./src/queries.ts",
     "./referees": "./src/referees.ts",
+    "./reported-assists": "./src/reported-assists.ts",
     "./schema": "./src/schema.ts",
     "./season": "./src/season.ts",
     "./season-coverage": "./src/season-coverage.ts",

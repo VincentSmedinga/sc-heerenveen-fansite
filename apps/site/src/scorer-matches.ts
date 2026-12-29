@@ -46,13 +46,13 @@ type ScorerGoalOfMatch = ScorerMatch['goals'][number]
 type ToldGoal = Pick<ScorerGoalOfMatch, 'minute' | 'ours' | 'penalty' | 'stoppageMinutes'>
 
 /** What the report of a player adds to the line of a match. */
-type ToldMatch = Pick<TopScorersTableMatch, 'cameOn' | 'goals'>
+type ToldMatch = Pick<TopScorersTableMatch, 'cameOn' | 'goals' | 'unplaced'>
 
 /**
  * The matches in which a player gave an assist, the newest first, with the goals of those
  * assists as `substituteMatchesOf` gives the goals of a substitute. `assistMatches` are those
  * of the report figures, so the assists add up to the number on the card. Who scored is not
- * said.
+ * said, and an assist of which we don't know the goal (`unplaced`) has no goal at all.
  */
 export function assistMatchesOf(
   assistMatches: readonly AssistMatch[],
@@ -68,6 +68,7 @@ export function assistMatchesOf(
         inOrder,
         inOrder.filter((goal) => goal.assisted),
       ),
+      ...(report.unplaced === undefined ? {} : { unplaced: report.unplaced }),
     }
   })
 }

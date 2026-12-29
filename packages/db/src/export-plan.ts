@@ -135,6 +135,7 @@ export const exportPlan: Readonly<Record<string, ExportRule>> = {
   // The quotes of forum members at a match (issue 2187): a screen name is chosen by a real
   // person, so the copy gets no row, as for `discussions`.
   match_quotes: 'structure',
+  match_reported_assists: 'copy',
   match_reports: 'copy',
   match_shootout_kicks: 'copy',
   match_statistics: 'copy',

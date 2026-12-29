@@ -806,6 +806,34 @@ Er is geen workflow en geen aanroep van de API.
 De site toont de statistieken pas met #2345.
 De bestanden mogen van de host af en de regel uit `~/fansite-acceptatie.env` ook, zoals bij de verslagen, als je ze niet meer nodig hebt.
 
+## De assists van TheStatsAPI
+
+Na de verslagen draai je de opdracht die de aantallen assists per speler en wedstrijd uit dezelfde bestanden bewaart (zie _De assists van TheStatsAPI_ in de [README van de importer](../apps/importer/README.md)).
+De map met de bestanden moet op de host staan en `THESTATSAPI_FOLDER` in `~/fansite-acceptatie.env`, zoals bij de verslagen.
+Staat de map niet meer op de host, zet hem dan terug met stap 1 en 2 van _De wedstrijdverslagen van TheStatsAPI_.
+Er is geen workflow.
+
+1. Kijk eerst wat de opdracht zou doen, op één regel:
+
+   ```sh
+   /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-acceptatie.env $HOME/domains/acc.sc.heerenveen.org/app/apps/importer/import.mjs --match-assists --dry-run
+   ```
+
+   Lees de regels met `is not in the squad`.
+   De laatste regel telt de geschreven, ongewijzigde en weggehaalde aantallen.
+
+2. Klopt het, draai dan dezelfde opdracht zonder `--dry-run`.
+   Een tweede keer draaien verandert niets.
+3. Kijk op Spelers van 2020/21 tot en met 2025/26.
+   Verwacht op 29 december 2026 voor de seizoenen samen 204 assists: 33, 27, 34, 30, 32 en 48.
+   De site houdt de cijfers van een afgelopen seizoen een uur in het geheugen.
+
+Op productie doe je dit na de release, met dezelfde stappen en `~/fansite-productie.env`:
+
+```sh
+/opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-productie.env $HOME/domains/sc.heerenveen.org/app/apps/importer/import.mjs --match-assists --dry-run
+```
+
 ## Het beheer
 
 De pagina's onder `/beheer` zijn voor de redactie.

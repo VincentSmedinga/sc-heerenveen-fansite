@@ -3,6 +3,7 @@ import type { Competition, MatchStatus } from '@fansite/db/schema'
 import type { MatchReport } from '@fansite/shared/match-report'
 
 import { countsForPlayers } from '@fansite/db/counted-reports'
+import { readExtraAssists } from '@fansite/db/reported-assists'
 import {
   clubs,
   matchAppearances,
@@ -199,7 +200,10 @@ export type PlayerSeasonFacts = {
    * the report and the slug of the page of the player when he has one (`persons.slug`).
    */
   assistGivers?: readonly { name: string; slug: null | string }[]
-  /** The goals he gave an assist for, in the reports (`assist_appearance_id`), by season. */
+  /**
+   * His assists in the reports, by season: the goals he gave an assist for
+   * (`assist_appearance_id`), and those of which we don't know the goal (`unplaced`, #2840).
+   */
   assists: readonly {
     competition?: Competition
     /** The match, the minute and the added time of the goal, for the page of his assists. */
@@ -208,6 +212,7 @@ export type PlayerSeasonFacts = {
     minute?: null | number
     season: string
     stoppage?: null | number
+    unplaced?: true
   }[]
   /**
    * The played matches of the club in the seasons he has a row in, a match per place of the
@@ -746,6 +751,18 @@ export async function readPlayerSeasonFacts(
         .where(inArray(matchAppearances.playerId, playerIds)),
     ),
   )
+  // The assists of the team of which we don't know the goal (#2840): for his own and for the
+  // limit of the assists.
+  const extra = await readExtraAssists(db, inArray(matches.season, seasons))
+  const ownExtra = extra.filter((row) => playerIds.includes(row.playerId))
+  const unplaced =
+    extra.length === 0
+      ? []
+      : await db
+          .select(matchColumns)
+          .from(matches)
+          .innerJoin(clubs, eq(clubs.id, matches.clubId))
+          .where(inArray(matches.id, [...new Set(extra.map((row) => row.matchId))]))
   const [
     appearances,
     cards,
@@ -1003,17 +1020,33 @@ export async function readPlayerSeasonFacts(
       }
     }),
     assistGivers,
-    assists: assists.map((assist) => ({
-      competition: assist.competition,
-      match: matchOf(assist),
-      matchId: assist.matchId,
-      minute: assist.minute,
-      season: assist.season,
-      stoppage: assist.stoppage,
-    })),
+    assists: [
+      ...assists.map((assist) => ({
+        competition: assist.competition,
+        match: matchOf(assist),
+        matchId: assist.matchId,
+        minute: assist.minute,
+        season: assist.season,
+        stoppage: assist.stoppage,
+      })),
+      // One for each assist, so the list adds up to the total.
+      ...ownExtra.flatMap(({ assists: number, matchId }) => {
+        const match = unplaced.find((row) => row.matchId === matchId)!
+
+        return Array.from({ length: number }, () => ({
+          competition: match.competition,
+          match: matchOf(match),
+          matchId,
+          minute: null,
+          season: match.season,
+          stoppage: null,
+          unplaced: true as const,
+        }))
+      }),
+    ],
     clubMatches,
     clubSeasons: clubSeasonsOf(seasons, fixtures, leagueTables, seasonOf(new Date())),
-    fromStatsApi: hasStatsApiReport(appearances.map((appearance) => appearance.source)),
+    fromStatsApi: ownExtra.length > 0 || hasStatsApiReport(appearances.map((appearance) => appearance.source)),
     goals: goals.map((goal) => ({
       competition: goal.competition,
       match: matchOf(goal),
@@ -1044,7 +1077,14 @@ export async function readPlayerSeasonFacts(
       shirtNumber,
     })),
     tables: [...tableSeasons.values()],
-    teamAssists: teamAssistsOf(teamGoals),
+    teamAssists: teamAssistsOf(
+      teamGoals,
+      extra.map(({ assists: number, matchId }) => {
+        const { competition, season } = unplaced.find((row) => row.matchId === matchId)!
+
+        return { assists: number, competition, season }
+      }),
+    ),
     ...(unreported.length === 0
       ? {}
       : {
@@ -1194,6 +1234,7 @@ function teamAssistsOf(
     penalty: boolean
     season: string
   }[],
+  extra: readonly { assists: number; competition: Competition; season: string }[],
 ): TeamAssists[] {
   const found = new Map<string, TeamAssists>()
 
@@ -1209,6 +1250,17 @@ function teamAssistsOf(
       row.assisted += assist === null ? 0 : 1
     }
     found.set(key, row)
+  }
+
+  // An assist of which we don't know the goal counts as one of a goal (#2840). Its match has
+  // that goal, so its row is there.
+  for (const { assists, competition, season } of extra) {
+    const row = found.get(`${season}|${competition}`)
+
+    if (row !== undefined) {
+      row.assisted += assists
+      row.known += assists
+    }
   }
 
   return [...found.values()]

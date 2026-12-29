@@ -35,7 +35,12 @@ import {
 export const listKinds = ['goals', 'assists', 'cards', 'cleanSheets'] as const
 
 /** An assist of his, as the page shows it under its match. */
-export type ListedAssist = { minute: number | undefined; stoppage: number | undefined }
+export type ListedAssist = {
+  minute: number | undefined
+  stoppage: number | undefined
+  /** We don't know the goal, so the line has no minute (#2840). */
+  unplaced?: true
+}
 
 /** A card of his; the two yellow cards of one match are one `geel-rood`. */
 export type ListedCard = ListedAssist & { kind: AppearanceCard['kind'] }
@@ -53,10 +58,19 @@ type Found<Event> = { event: Event; match: CareerMatch }
 function assistsOf(facts: PlayerSeasonFacts): Found<ListedAssist>[] {
   const seasons = new Set(seasonsOfHim(facts))
 
-  return facts.assists.flatMap(({ match, minute, season, stoppage }) =>
+  return facts.assists.flatMap(({ match, minute, season, stoppage, unplaced }) =>
     match === undefined || !seasons.has(season)
       ? []
-      : [{ event: { minute: minute ?? undefined, stoppage: stoppage ?? undefined }, match }],
+      : [
+          {
+            event: {
+              minute: minute ?? undefined,
+              stoppage: stoppage ?? undefined,
+              ...(unplaced ? { unplaced } : {}),
+            },
+            match,
+          },
+        ],
   )
 }
 

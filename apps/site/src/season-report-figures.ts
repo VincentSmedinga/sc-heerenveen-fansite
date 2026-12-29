@@ -32,7 +32,10 @@ async function loadFigures(key: string): Promise<ReportFigures> {
   const players = unreported === undefined ? reported : withUnreportedCards(reported, unreported)
 
   return {
-    fromStatsApi: hasStatsApiReport(known.map((report) => report.reportSource)),
+    // The files of TheStatsAPI count the assists of which we don't know the goal (#2840).
+    fromStatsApi:
+      reported.some((player) => player.assistMatches.some((match) => match.unplaced !== undefined)) ||
+      hasStatsApiReport(known.map((report) => report.reportSource)),
     goalsFor: known.reduce((total, report) => total + (report.goalsFor ?? 0), 0),
     known: known.length,
     maxMinutes: known.reduce((total, report) => total + (report.extraTime ? 120 : 90), 0),

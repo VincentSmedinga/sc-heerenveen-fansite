@@ -15,6 +15,7 @@ import {
   matchGoals,
   matchPenaltyMisses,
   matchPlayerRatings,
+  matchReportedAssists,
   matchUnreportedCards,
   oldSeasonRatings,
   opponentPersonChoices,
@@ -386,13 +387,13 @@ export async function mergePersons(
 
 /**
  * Points whatever points to the player `fromId` to the player `intoId`, a row of the same
- * season, and removes the first: the goals, the appearances, the numbers of the season and the
- * differences in those numbers, and the grades, the choices and the line of the games of fans.
- * A match or a competition the player that stays has already keeps its own row: the other
- * appearance stays in the report without a player, and the other numbers go with the row. The
- * name of the row that goes becomes a spelling of the person (`rememberName`). Returns the
- * competitions whose numbers went and were not the same, so the run can say so. Use the
- * transaction of the step.
+ * season, and removes the first: the goals, the appearances, the reported assists, the numbers
+ * of the season and the differences in those numbers, and the grades, the choices and the line
+ * of the games of fans. A match or a competition the player that stays has already keeps its
+ * own row: the other appearance stays in the report without a player, and the other numbers go
+ * with the row. The name of the row that goes becomes a spelling of the person
+ * (`rememberName`). Returns the competitions whose numbers went and were not the same, so the
+ * run can say so. Use the transaction of the step.
  */
 export async function mergePlayerInto(db: MergeDatabase, fromId: number, intoId: number): Promise<string[]> {
   await db.update(matchGoals).set({ playerId: intoId }).where(eq(matchGoals.playerId, fromId))
@@ -408,6 +409,21 @@ export async function mergePlayerInto(db: MergeDatabase, fromId: number, intoId:
       and(
         eq(matchAppearances.playerId, fromId),
         played.length === 0 ? undefined : notInArray(matchAppearances.matchId, played),
+      ),
+    )
+
+  // The reported assists of a match that the player that stays has go with the row (#2840).
+  const assisted = (await db.select().from(matchReportedAssists).where(eq(matchReportedAssists.playerId, intoId))).map(
+    (row) => row.matchId,
+  )
+
+  await db
+    .update(matchReportedAssists)
+    .set({ playerId: intoId })
+    .where(
+      and(
+        eq(matchReportedAssists.playerId, fromId),
+        assisted.length === 0 ? undefined : notInArray(matchReportedAssists.matchId, assisted),
       ),
     )
 

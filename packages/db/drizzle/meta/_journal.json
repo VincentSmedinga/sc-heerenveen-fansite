@@ -1044,6 +1044,13 @@
       "when": 1798376867757,
       "tag": "0148_add_match_unreported_cards",
       "breakpoints": true
+    },
+    {
+      "idx": 149,
+      "version": "5",
+      "when": 1798502719966,
+      "tag": "0149_add_match_reported_assists",
+      "breakpoints": true
     }
   ]
 }
