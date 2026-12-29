@@ -106,9 +106,9 @@ describe('the rows of a difference that is not split', () => {
     })
   })
 
-  it('is one row for goals or facts that waited from before', () => {
+  it('is one row without full lines for goals or facts that waited from before (#2868)', () => {
     expect(
       conflictRows({ newValue: 'b', oldValue: 'a', part: 'goals', proposal: '{"part":"goals","goals":[]}' }),
-    ).toEqual({ lines: { entry: 'a', wikipedia: 'b' }, rows: [['Doelpunten', 'a', 'b']] })
+    ).toEqual({ rows: [['Doelpunten', 'a', 'b']] })
   })
 })

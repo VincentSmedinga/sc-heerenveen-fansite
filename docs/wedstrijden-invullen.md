@@ -123,6 +123,7 @@ Wikipedia zet meestal eerst de uitslag, en pas later de doelpuntenmakers.
 Open de wedstrijd met het label "Wikipedia wijkt af".
 Per onderdeel dat afwijkt, toont een tabel wat er verschilt, met onze invoer en wat Wikipedia zegt naast elkaar.
 Bij de doelpunten en de gegevens staan de volledige regels eronder.
+Is een verschil niet in delen te splitsen, zoals een verschil dat al wachtte, dan staat er één rij met de twee volledige waarden en niets eronder.
 Schrijf bij "Reden" waarom je beslist, als dat iets toevoegt, en kies:
 
 - **Neem Wikipedia over:** het onderdeel wordt wat Wikipedia zegt en volgt Wikipedia weer.

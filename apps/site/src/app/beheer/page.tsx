@@ -92,12 +92,12 @@ const readAdminPage = cache(async (): Promise<PageContent> => {
   const { email, firstName, role } = await requireRole(...adminRoles)
   const editor = role !== 'author'
   const now = new Date()
-  // The group Te doen of the list that holds the differences: this season's if it has any, else
-  // the newest season that has.
+  // The group Te doen of the list that holds the differences of a line: this season's if it has
+  // any, else the newest season that has.
   const current = seasonOf(now)
   const { db } = getDatabase()
-  const { seasons, total: waiting } = editor ? await countWaitingDifferences(db) : { seasons: [], total: 0 }
-  const season = seasons.includes(current) ? current : seasons[0]
+  const nothing = { seasons: [], total: 0 }
+  const differences = editor ? await countWaitingDifferences(db) : { fansite: nothing, wikipedia: nothing }
   const { seasons: heldSeasons, total: held } = editor ? await countHeldChanges(db) : { seasons: [], total: 0 }
   const heldSeason = heldSeasons.includes(current) ? current : heldSeasons[0]
   // The step of the card Aan de beurt, and the other matches of this season that lack a result,
@@ -150,12 +150,22 @@ const readAdminPage = cache(async (): Promise<PageContent> => {
       text: plural(openMessages, 'bericht van een bezoeker', 'berichten van bezoekers'),
     })
   }
-  if (waiting > 0) {
-    decide.push({
-      href: season === undefined ? matchesPath : listPath(season, { todo: true }),
-      text: plural(waiting, 'afwijking van Wikipedia', 'afwijkingen van Wikipedia'),
-    })
+  const addDifferences = ({ seasons, total }: typeof differences.wikipedia, words: [string, string]) => {
+    const season = seasons.includes(current) ? current : seasons[0]
+
+    if (total > 0) {
+      decide.push({
+        href: season === undefined ? matchesPath : listPath(season, { todo: true }),
+        text: plural(total, ...words),
+      })
+    }
   }
+
+  addDifferences(differences.wikipedia, ['afwijking van Wikipedia', 'afwijkingen van Wikipedia'])
+  addDifferences(differences.fansite, [
+    'verschil uit het archief van de Fansite',
+    'verschillen uit het archief van de Fansite',
+  ])
   if (held > 0) {
     decide.push({
       href: heldSeason === undefined ? matchesPath : listPath(heldSeason, { todo: true }),

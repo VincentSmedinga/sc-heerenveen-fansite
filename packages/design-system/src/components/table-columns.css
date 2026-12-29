@@ -5,10 +5,11 @@
    * The legend under a table: an icon and a word for each column, with room between the items
    * and no commas. The items wrap where the line is full, and an item that fits on a line stays
    * whole. An item longer than the line, such as "punten (3 per winst, 1 per gelijkspel)" with
-   * large text on a phone, breaks between its words; its icon stays with the first word. A
-   * first word that is longer than the line with its icon is hyphenated (#2863). The
-   * lines of a legend that wraps are balanced, so a legend is not five items on the first line
-   * and one on the second. The legend is a block: balancing needs one, and a sentence after it
+   * large text on a phone, breaks between its words; its icon stays with the first word, except
+   * on a line hardly wider than the icon. A first word that is longer than the line with its
+   * icon is hyphenated (#2863, #2868). The lines of a legend that wraps are balanced, so a
+   * legend is not five items on the first line and one on the second. The legend is a block:
+   * balancing needs one, and a sentence after it
    * starts on a line of its own.
    *
    * An item is as wide as its words, up to the width of the legend. A width that the item
@@ -16,7 +17,7 @@
    * line.
    *
    * Where an item does break, each of its words may be hyphenated, in the note too. The icon
-   * and the start of the first word stay in one piece.
+   * and its no-break space stay in one piece.
    */
   .hf-table-legend {
     display: block;

@@ -70,7 +70,7 @@ export default function PredictionRulesPage() {
         </Heading>
         <Heading level={3}>Wat je voorspelt</Heading>
         <Text>
-          Je voorspelt de eerste drie wedstrijden van sc Heerenveen 1 die nog niet begonnen zijn: competitie, beker,
+          Je voorspelt de eerste drie wedstrijden van sc Heerenveen die nog niet begonnen zijn: competitie, beker,
           play-offs en Europa. Een oefenwedstrijd telt niet.
         </Text>
         <Heading level={3}>Tot wanneer</Heading>

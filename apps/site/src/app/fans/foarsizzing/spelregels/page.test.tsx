@@ -52,7 +52,7 @@ describe('the page with the rules of Foarsizzing (#2268)', () => {
 
     expect(html).toContain('90 minuten plus blessuretijd')
     expect(html).toContain(
-      'Je voorspelt de eerste drie wedstrijden van sc Heerenveen 1 die nog niet begonnen zijn: competitie, beker, play-offs en Europa.',
+      'Je voorspelt de eerste drie wedstrijden van sc Heerenveen die nog niet begonnen zijn: competitie, beker, play-offs en Europa.',
     )
     expect(html).toContain('Begint een wedstrijd of wordt hij afgelast, dan komt de volgende erbij.')
     expect(html).toContain('Je kunt je voorspelling wijzigen tot de aftrap. Daarna staat hij vast.')

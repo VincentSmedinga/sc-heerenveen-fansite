@@ -56,7 +56,8 @@ export type ConflictOutcome = 'done' | 'gone' | 'no-proposal' | 'not-waiting' | 
 
 /**
  * What the importer proposes for a part: that part of the match as Wikipedia has it. `compare`
- * is missing for a change from before #2851, and for a difference between two sources.
+ * is missing for a change from before #2851. A difference between two sources has it for the
+ * facts only, and holds the second source as `wikipedia`.
  */
 export type PartProposal =
   | {

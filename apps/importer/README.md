@@ -2187,7 +2187,7 @@ Wat daarna gebeurt:
 - **De eigenaar en de redacteuren krijgen een mail.**
   Na elke run mailt `mailConflicts` (`packages/db/src/match-conflict-mail.ts`) elk account met de rol `owner` of `editor` dat niet is uitgezet en de mail niet zelf uitzette (`conflict_mail`, op `/beheer/mijn-account`), een eigen mail per afwijking; een auteur krijgt hem nooit.
   De mail staat in het kader van de huisstijl, met HTML en platte tekst.
-  Er staan in: de wedstrijd, een tabel met alleen wat verschilt (`packages/db/src/conflict-rows.ts`), de volledige regels van de doelpunten of de gegevens, de koppeling naar het beheer en de dag van overname.
+  Er staan in: de wedstrijd, een tabel met alleen wat verschilt (`packages/db/src/conflict-rows.ts`), de volledige regels van de doelpunten of de gegevens (alleen bij een verschil dat in delen is gesplitst), de koppeling naar het beheer en de dag van overname.
   Er staat geen naam of adres van een redacteur in.
   Een mail die niet uit kan, is een regel `Conflict mail: …` in het logboek van de import; de import slaagt, en de volgende run probeert het opnieuw.
 - **Een redacteur beslist** op de pagina van de wedstrijd (zie [`docs/wedstrijden-invullen.md`](../../docs/wedstrijden-invullen.md)), of de eigenaar met `pnpm run import:changes`.
@@ -2203,6 +2203,7 @@ Wat daarna gebeurt:
 
 Vindt een import een wedstrijd van een andere bron op datum en club (`findMatchByDate`), dan vult hij alleen de lege velden.
 Zegt hij iets anders over de aftrap, de uitslag, thuis of uit, of de gegevens, dan komt er een rij in `match_changes` met `part`, `old_value` (de wedstrijd), `new_value` (de tweede bron) en in `proposal` dat onderdeel zoals de tweede bron het heeft (`keepSourceDifferences` in `@fansite/db/source-differences`, #974).
+Bij de gegevens staan in `proposal` ook die van beide bronnen naast elkaar (#2868).
 De `reason` zegt welke bron de tweede is: `Wikipedia zegt iets anders dan de bron van de wedstrijd` of `de oude fansite zegt iets anders dan de bron van de wedstrijd`.
 De wedstrijd houdt de waarde van zijn eigen bron.
 

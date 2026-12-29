@@ -6,6 +6,7 @@ import type { NewMatch } from './schema.ts'
 import type { TestDatabase } from './test-database.ts'
 
 import { withClubs } from './clubs.ts'
+import { conflictRows } from './conflict-rows.ts'
 import { mailConflicts } from './match-conflict-mail.ts'
 import { decideConflict, decodePartProposal, describeConflict, sourceDifferenceReasons } from './match-conflicts.ts'
 import { partOfField } from './match-edits.ts'
@@ -104,6 +105,15 @@ describe('keepSourceDifferences', () => {
         status: 'pending',
       },
     ])
+  })
+
+  it('keeps the facts of both sources, so they can be shown a row each (#2868)', async () => {
+    await insert()
+    await keep({ referee: 'Jan Bel' })
+
+    const [change] = await changes()
+
+    expect(conflictRows(change!).rows).toEqual([['Scheidsrechter', 'Piet Fluit', 'Jan Bel']])
   })
 
   it('keeps the same difference once, and sees it again at a later run', async () => {

@@ -3,7 +3,7 @@ const legend =
 const item = /<span class="hf-table-legend-item[^"]*">([\s\S]*?)<\/span>/gu
 /** A sign that stands where an icon would, hidden for a screen reader (the "!" of a result). */
 const sign = /<span aria-hidden="true" class="[^"]*">[^<]*<\/span>/gu
-/** The group of the icon and the start of the first word of an item, which does not break. */
+/** The group of the icon and its no-break space, which does not break. */
 const head = /<span class="hf-table-legend-head">([\s\S]*?)<\/span>/gu
 
 /**
