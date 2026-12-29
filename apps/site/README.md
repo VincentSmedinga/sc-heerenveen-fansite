@@ -343,6 +343,7 @@ Een verslag dat `bezig` is of niet klopt, heeft een pagina met de melding "We vu
 Een gespeelde wedstrijd zonder verslag heeft een kleine pagina (`result-page.tsx`, #2744); komt er later een verslag, dan neemt dat het adres over.
 Ze toont de clubs, de uitslag en de doelpuntenmakers, de balk Wedstrijdverloop als de doelpunten met een minuut samen de uitslag zijn, en de zin "Van deze wedstrijd hebben we geen opstellingen en geen verslag.".
 Heeft de wedstrijd een geschreven verslag, dan zegt de zin alleen dat we de opstellingen niet hebben, en staat de kaart Verslag eronder (#2872).
+De naam van de tegenstander in de kop is een link naar zijn clubpagina, op elke pagina van een wedstrijd, ook de Voorbeschouwing (`clubPageAddress`); een club zonder pagina blijft gewone tekst.
 De kaarten staan zoals op de pagina met een verslag: die van de fans waar cijfers of stukjes voor zijn boven, Gegevens en, met de andere uitslagen van de ronde, Speelronde eronder.
 Daaronder staan de wedstrijd ervoor en erna en "Bronnen".
 De bron volgt `matches.data_source`; bij een wedstrijd van de lijst `listedResults` van `@fansite/db` (#2725) staan Wikipedia en RSSSF erbij.
@@ -413,7 +414,6 @@ Het lopende seizoen heeft de nieuwste uitslag bovenaan en een kaart Programma me
 Een eerder seizoen heeft geen kaart Programma, toont elke kaart van de eerste naar de laatste wedstrijd (`resultsOfSeason`), noemt zijn tabel Eindstand (`standingsCardOf`, met het anker `eindstand`), zet het seizoen op de afbeelding van een kaart en staat niet in de sitemap.
 Een pagina met een ander basisadres (zoals `/wedstrijden/resultaten`) gebruikt dezelfde onderdelen: `loadSeasonPage`, `seasonOfAddress` en `pickedSeasonResponse` in `src/season-page.ts`, `seasonFromSlug`, `seasonAddress`, `seasonChoices`, `seasonChoicesWithAll`, `allSeasonsAddress` en `pickedAddress` in `src/seasons.ts`, `getMatchSeasons` en `getMatchData` in `src/matches.ts`, `SeasonPicker` en `Page.Toolbar` uit het designsysteem, en een route naast de pagina die `pickedSeasonResponse` aanroept, zoals `app/wedstrijden/kies/route.ts`.
 Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
-De naam van de tegenstander in de kop is een link naar zijn clubpagina, op elke pagina van een wedstrijd, ook de Voorbeschouwing (`clubPageAddress`); een club zonder pagina blijft gewone tekst.
 
 - **Programma:** alle wedstrijden die nog niet zijn begonnen, op volgorde van de dag, ook een uitgestelde wedstrijd (die zegt "Uitgesteld").
   Een geannuleerde wedstrijd staat er niet in: hij wordt niet meer gespeeld en staat in Uitslagen, in zijn speelronde, met "Geannuleerd".
