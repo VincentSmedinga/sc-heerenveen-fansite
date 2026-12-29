@@ -14,3 +14,4 @@
   De tabel noemde bovendien alleen wie een kaart had, onder het bijschrift "alle spelers".
 - **Alternatieven:** de vijftien kolommen houden en de doelpuntenmakers toevoegen; geen tabel, alleen een verwijzing naar Doelpunten.
   Seizoenen met opstellingen van een deel van de wedstrijden meenemen: dat vraagt twee soorten gegevens in één tabel, en is een eigen issue (#2834).
+- **Later:** zie _Met opstellingen van een deel van de wedstrijden tellen doelpunten en kaarten elke wedstrijd_ (29 december 2026, #2834): zo'n seizoen krijgt de tabel met alle cijfers, met streepjes waar we niets weten.

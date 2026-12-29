@@ -18,6 +18,7 @@ const meta = preview.meta({
           'De pagina geeft het bijschrift en de rijen mee, in de volgorde waarin ze staan: het component sorteert niet.',
           'De eerste kolom nummert de rijen in die volgorde, met 1 voor de bovenste speler.',
           'Weten we de assists van een speler niet, laat `assists` dan weg: de cel toont het rustige streepje.',
+          'Hebben we van een speler geen opstelling, laat dan `minutes`, `started`, `substituted`, `substitutedOff` en `assists` weg: de cellen tonen het rustige streepje.',
           'Hebben we van een seizoen geen opstellingen, geef dan `lineUps={false}`: de tabel heeft dan alleen de doelpunten en de kaarten, en met `cards={false}` alleen de doelpunten.',
           'Hij is gebouwd uit `DataTable`-kolommen uit `tableColumns` en `PlayerName`, in een `Card` onder een kop van niveau 2.',
         ].join('\n'),
@@ -127,6 +128,26 @@ export const UnknownAssists = meta.story({
         <PlayerFiguresTable
           caption={caption}
           rows={rows.map((row) => (row.assists === 0 ? { ...row, assists: undefined } : row))}
+        />
+      </DataTable.More>
+    </Card>
+  ),
+})
+
+export const SomeWithoutLineUps = meta.story({
+  name: 'Met spelers zonder opstelling',
+  render: () => (
+    <Card aria-labelledby="deels-zonder-opstelling-kop">
+      <Heading id="deels-zonder-opstelling-kop" level={2}>
+        Alle spelers
+      </Heading>
+      <DataTable.More>
+        <PlayerFiguresTable
+          caption={caption}
+          rows={[
+            ...rows.slice(0, 3),
+            { givenName: 'Sjoerd', goals: 2, id: 6, red: 0, surname: 'Proefstra', yellow: 1 },
+          ]}
         />
       </DataTable.More>
     </Card>

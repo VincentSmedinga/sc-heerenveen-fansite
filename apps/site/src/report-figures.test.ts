@@ -472,3 +472,28 @@ describe('the limit of the assists of a season (#2609)', () => {
     expect(figureRows(reportPlayers, false).map((row) => row.assists)).toEqual([2, undefined, 4, 4])
   })
 })
+
+describe('figureRows with the goals of every match (#2834)', () => {
+  const played = reportPlayer(1, 'Jan Speler', { goals: 1, matches: 1, minutes: 90, starts: 1 })
+  const scorer = reportPlayer(2, 'Piet Scorer')
+  const carded = reportPlayer(3, 'Klaas Kaart', { yellowCards: 1 })
+  const bench = reportPlayer(4, 'Henk Bank')
+  const everyGoal = new Map([
+    [1, 2],
+    [2, 1],
+  ])
+  const rows = figureRows([played, scorer, carded, bench], true, everyGoal)
+
+  it('has a row for who has a goal or a card without a match, and none for the bench', () => {
+    expect(rows.map((row) => row.id)).toEqual([1, 3, 2])
+    expect(rows.map((row) => row.goals)).toEqual([2, 0, 1])
+  })
+
+  it('leaves the minutes, line-ups, substitutions and assists of those out', () => {
+    for (const row of rows.slice(1)) {
+      expect([row.minutes, row.started, row.substituted, row.substitutedOff, row.assists]).toEqual(
+        Array(5).fill(undefined),
+      )
+    }
+  })
+})

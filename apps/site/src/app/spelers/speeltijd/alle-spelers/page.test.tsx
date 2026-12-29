@@ -154,7 +154,8 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
     ])
     expect(html).toMatch(/<th[^>]*aria-sort="descending"[^>]*>.*?minuten/s)
     // Vos and Mees have the same minutes: the one with the earlier surname stands first.
-    expect(namesOf(html)).toEqual(['Luca Oyen', 'Pim Mees', 'Sander Vos', 'Jan Bank'])
+    // The last three scored in a match without a line-up only (#2834).
+    expect(namesOf(html)).toEqual(['Luca Oyen', 'Pim Mees', 'Sander Vos', 'Jan Bank', 'Kopie', 'Nepper', 'Proefman'])
     // Kees Reserve stayed on the bench: named under the table, in either order of the rows.
     for (const page of [html, await render({ sorteer: 'assists' })]) {
       expect(page.replaceAll(/<[^>]*>/g, '')).toContain(
@@ -167,7 +168,7 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
     const html = await render()
     const text = html.replaceAll(/<[^>]*>/g, ' ').replaceAll(/\s+/g, ' ')
 
-    expect(text).toContain('Op basis van 12 van de 14 wedstrijden.')
+    expect(text).toContain('De andere cijfers komen uit 12 van de 14 wedstrijden, die met een opstelling.')
     expect(text).toContain('Het totaal van doelpunten en assists staat er niet')
     expect(html).toContain('niet bekend')
     expect(html).toContain('geen keeper')
@@ -368,6 +369,58 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
     })
   })
 
+  describe('for a choice with line-ups of only some matches (#2834)', () => {
+    /** Jan Bank scores in a match without a line-up, and so does somebody with no report. */
+    const partly = () => {
+      vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, players: [figuresData.players[0]!] })
+      vi.mocked(getMatchData).mockResolvedValue(withGoals([goal('Luca Oyen', 3), goal('Piet Pieters', 8)]))
+    }
+
+    /** The cells of the row of the player, after the name. */
+    const cellsOf = (html: string, name: string) =>
+      [...html.matchAll(/<tr[^>]*>(.*?)<\/tr>/gs)]
+        .map(([, row]) =>
+          [...row!.matchAll(/<t[dh][^>]*>(.*?)<\/t[dh]>/gs)].map(([, cell]) => cell!.replaceAll(/<[^>]*>/g, '').trim()),
+        )
+        .find((cells) => cells.includes(name))!
+        .slice(2)
+
+    it('counts the goals of every match and gives a scorer without a line-up a row of dashes', async () => {
+      partly()
+
+      const html = await render()
+
+      expect(namesOf(html)).toContain('Piet Pieters')
+      // Gespeeld, minuten and the other figures are unknown; the goal is 1 and the cards 0.
+      expect(cellsOf(html, 'Piet Pieters').slice(0, 2)).toEqual(['–niet bekend', '–niet bekend'])
+      expect(cellsOf(html, 'Piet Pieters')[8]).toBe('1')
+      expect(cellsOf(html, 'Piet Pieters').slice(12, 14)).toEqual(['0', '0'])
+    })
+
+    it('says under the table what counts which matches', async () => {
+      partly()
+
+      const text = (await render()).replaceAll(/<[^>]*>/g, ' ')
+
+      expect(text).toContain(
+        'Doelpunten en kaarten tellen ook de wedstrijden zonder opstelling. De andere cijfers komen uit 12 van de 14 wedstrijden, die met een opstelling.',
+      )
+      expect(text).toContain('Minuten per doelpunt telt alleen de wedstrijden met een opstelling.')
+      expect(text).not.toContain('Op basis van')
+    })
+
+    it('says nothing of it when every match has a line-up', async () => {
+      vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, known: 14 })
+      vi.mocked(getMatchData).mockResolvedValue(withGoals([goal('Piet Pieters', 8)]))
+
+      const html = await render()
+
+      expect(namesOf(html)).not.toContain('Piet Pieters')
+      expect(html).not.toContain('zonder opstelling')
+      expect(html).not.toContain('Minuten per doelpunt telt alleen')
+    })
+  })
+
   it('has the table with the cards, sorted on geel, for a season with only cards (#2730)', async () => {
     vi.mocked(getSeasonReportFigures).mockResolvedValue(onlyCardFigures)
     vi.mocked(getMatchData).mockResolvedValue(withGoals([]))
@@ -383,6 +436,15 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
     expect(await render()).toContain('href="/spelers/speeltijd#kaarten"')
   })
 
+  it('credits no page of Wikipedia when every card comes from a report (#2834)', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue({
+      ...figuresData,
+      unreported: { carded: new Set(), fromReportsOnly: true, unattributed: { red: 0, yellow: 0 } },
+    })
+
+    expect(await render()).not.toContain('Sc_Heerenveen_in_het_seizoen_2026/27_(mannen)')
+  })
+
   it('says the sentence of the theme pages for a season without a played match', async () => {
     vi.mocked(getMatchData).mockResolvedValue({
       ...matchData,
@@ -394,7 +456,11 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
   })
 
   it('shows the table of a single player without sorting, a starting order or groups', async () => {
-    vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, players: [figuresData.players[0]!] })
+    vi.mocked(getSeasonReportFigures).mockResolvedValue({
+      ...figuresData,
+      known: 14,
+      players: [figuresData.players[0]!],
+    })
 
     const html = await render()
 
@@ -411,7 +477,7 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
   })
 
   it('says that there are no players when the reports have none', async () => {
-    vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, players: [] })
+    vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, known: 14, players: [] })
 
     const html = await render()
 
@@ -457,7 +523,7 @@ describe('the page /spelers/speeltijd/<season>/alle-spelers', () => {
   })
 
   it('names the season in the line when the reports have no player', async () => {
-    vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, players: [] })
+    vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, known: 14, players: [] })
 
     expect(await renderSeason('2005-06')).toContain('In de verslagen van 2005/06 staan geen spelers.')
   })

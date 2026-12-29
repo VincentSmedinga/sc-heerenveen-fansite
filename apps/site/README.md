@@ -951,6 +951,10 @@ Een kaart zonder inhoud in de gekozen competitie ontbreekt.
 De kaarten Assists, Betrokken bij doelpunten en Invallers die scoorden staan hier niet: we hebben de opstellingen van alle seizoenen niet, en `/spelers/doelpunten/alle` leest de verslagen niet.
 De kaarten Speeltijd per speler, Minuten, Kaarten, Doelmannen, Negentig minuten, Starters en Finishers (`AllPlayersCard`, `RankingCard` en `GoalkeepersCard` in `src/ReportFiguresCards.tsx`, #832, #1224, #1881, #1893 en #1894) staan op Speeltijd, alleen bij een seizoen met minstens één verslag dat telt (zie hieronder).
 De link terug boven de tabel met alle spelers gaat naar de kaart waarvan de link deze `?sorteer=` geeft, op Speeltijd of Doelpunten, met seizoen en competitie (`cardOfSort` en `allPlayersCardLinks`); zonder zo'n kaart naar Speeltijd per speler op Speeltijd (#2588).
+**Opstellingen van een deel van de wedstrijden** (#2834, `withEveryGoal` in `src/season-players.ts`): Speeltijd per speler, Alle spelers, alle cijfers en de kaart Spelers van de beker en Europa tellen dan doelpunten en kaarten van elke wedstrijd, en de andere cijfers alleen van de wedstrijden met een opstelling.
+De doelpunten zijn die van de pagina's Doelpunten (`topScorersOf`); de kaarten ook die van een verslag zonder precies elf basisspelers, elk één keer (`readUnreportedCards` met `incompleteReports`).
+Een speler zonder wedstrijd met een opstelling heeft een rij met streepjes, en onder de tabel staan `partlyLineUpSentences`.
+Betrokken bij doelpunten telt dezelfde doelpunten; minuten per doelpunt alleen de wedstrijden met een opstelling.
 Heeft de gekozen competitie geen enkele opstelling, dan toont die pagina alleen de spelers met een doelpunt of een kaart, met die cijfers (`goalsAndCardsTable` en `playersWithoutLineUps`, #2824).
 De link terug gaat dan naar Speeltijd, zonder anker als Speeltijd geen kaarten heeft.
 Kies je boven die tabel een ander seizoen, dan gaat de sortering mee als `?sorteer=`, met `&richting=omgekeerd` als de richting niet die van de eerste klik is (`tableSortFields` en `sortFieldsOf`, #2665).
@@ -1135,8 +1139,9 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   De kaart staat er bij een seizoen met cijfers en bij het lopende seizoen, dat zegt dat er nog geen zijn.
   Een ander seizoen laat haar weg.
 - **Geen rijen met nullen** (#2606): Speeltijd per speler, Alle spelers, alle cijfers en Doelmannen hebben alleen rijen voor wie een wedstrijd speelde (`whoPlayed` in `src/report-figures.ts`).
+  Met opstellingen van een deel van de wedstrijden krijgt ook wie alleen een doelpunt of een kaart heeft een rij (zie _Opstellingen van een deel van de wedstrijden_).
   Onder de tabel noemt een alinea wie niet speelde, met links: de selectie zoals de kaart Selectie hem telt, en elke andere speler uit de verslagen (`playersWithoutMatches` in `src/players-without-matches.ts`, `PlayersWithoutMatches.tsx`).
-  Wie we in de gekozen competitie kennen van een wedstrijd of een doelpunt, staat er niet in; het doelpunt mag uit een wedstrijd zonder opstelling komen (`listSeasonRoster` in `packages/db/src/queries.ts`).
+  Wie we in de gekozen competitie kennen van een wedstrijd, een doelpunt of een kaart, staat er niet in; het doelpunt mag uit een wedstrijd zonder opstelling komen (`listSeasonRoster` in `packages/db/src/queries.ts`).
   Is van elke gespeelde wedstrijd onze opstelling bekend, dan begint ze met "Nog geen wedstrijden:" (lopend seizoen) of "Geen wedstrijden:", en anders met "Van deze spelers kennen we (nog) geen wedstrijden:".
 - **De kerngetallen** komen uit `playerPlayingTimeKeyFigures` (`src/statistics-key-figures.ts`): de spelers die speelden, hoe vaak een doelman de nul hield (de som van de kolom "de nul" van Doelmannen, "keer de nul gehouden"), de kaarten met de verdeling in de naam, en hoeveel van de gespeelde wedstrijden een verslag met onze elf basisspelers hebben.
   Heeft geen enkele gespeelde wedstrijd van de gekozen competitie zo'n verslag, dan blijft alleen dat laatste kerngetal over, bijvoorbeeld "0 van 5 wedstrijden met een opstelling".

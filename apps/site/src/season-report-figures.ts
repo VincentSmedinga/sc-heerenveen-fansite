@@ -16,17 +16,20 @@ async function loadFigures(key: string): Promise<ReportFigures> {
   const [season = '', competition = 'all'] = key.split('|') as [string?, CompetitionChoice?]
   const only = competitionMembers(competition)
   const { db } = getDatabase()
-  const [reports, reported, unreported] = await Promise.all([
+  const [reports, reported] = await Promise.all([
     listSeasonReports(db, season),
     readPlayerReportStats(db, season, only === undefined ? undefined : [...only]),
-    readUnreportedCards(db, season, only === undefined ? undefined : [...only]),
   ])
-  const players = unreported === undefined ? reported : withUnreportedCards(reported, unreported)
   const played = reports.filter((report) => report.status === 'played')
   const counted =
     only === undefined ? played : played.filter((report) => only.includes(report.competition as Competition))
 
   const known = counted.filter((report) => report.counted)
+  // With line-ups of only some matches, a card of an incomplete line-up counts too (#2834).
+  const unreported = await readUnreportedCards(db, season, only === undefined ? undefined : [...only], {
+    incompleteReports: known.length > 0 && known.length < counted.length,
+  })
+  const players = unreported === undefined ? reported : withUnreportedCards(reported, unreported)
 
   return {
     fromStatsApi: hasStatsApiReport(known.map((report) => report.reportSource)),
@@ -41,6 +44,7 @@ async function loadFigures(key: string): Promise<ReportFigures> {
       : {
           unreported: {
             carded: new Set(unreported.players.map((player) => player.playerId)),
+            ...(unreported.fromReportsOnly === true ? { fromReportsOnly: true } : {}),
             unattributed: unreported.unattributed,
           },
         }),

@@ -32,6 +32,7 @@ import { AllPlayersCard, GoalkeepersCard, RankingCard } from '#src/ReportFigures
 import { loadSeasonPage, playerGoalsPath, playerPlayingTimePath, type SearchParams } from '#src/season-page'
 import { seasonPitchFigures } from '#src/season-pitch'
 import { getSeasonLineUps } from '#src/season-pitch-data'
+import { partlyLineUpSentences, withEveryGoal } from '#src/season-players'
 import { SeasonPitchCard } from '#src/SeasonPitchCard'
 import { seasonAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
@@ -78,11 +79,12 @@ export function noReportLinks(season: string, query: string, latest: string | un
  * which count all matches and say so. The side column has Minuten, Doelmannen, Kaarten,
  * Negentig minuten, Starters and Finishers. Assists, Betrokken bij doelpunten, Invallers die
  * scoorden and the minutes per goal are on Doelpunten (#2311). A season that has some reports
- * shows what they count, and every card says of how many matches it misses the report. A season
- * without a report has a sentence and two ways on in place of the figures and the cards, with
- * Formaties under it when we have a formation. A season without a played match has the sentence
- * of the theme pages. A season that we have no matches of, and a `?competitie=` that is not
- * known or is given twice, are the page "niet gevonden".
+ * shows what they count, and every card says of how many matches it misses the report;
+ * Speeltijd per speler counts the goals and cards of every match then (#2834, see
+ * `withEveryGoal`). A season without a report has a sentence and two ways on in place of the
+ * figures and the cards, with Formaties under it when we have a formation. A season without a
+ * played match has the sentence of the theme pages. A season that we have no matches of, and a
+ * `?competitie=` that is not known or is given twice, are the page "niet gevonden".
  */
 export async function PlayerPlayingTimePage({
   searchParams,
@@ -158,7 +160,9 @@ const readPlayingTimePage = cache(
     const credit = (
       <SourceCredit
         edited={data.edited}
-        extraPages={figures.unreported === undefined ? [] : cardPagesOf([season])}
+        extraPages={
+          figures.unreported === undefined || figures.unreported.fromReportsOnly === true ? [] : cardPagesOf([season])
+        }
         fromStatsApi={figures.fromStatsApi === true}
         pages={data.pages}
         season={data.season}
@@ -203,7 +207,7 @@ const readPlayingTimePage = cache(
             competition,
             competitions,
             current: imageSeason === undefined,
-            figures,
+            figures: withEveryGoal(figures, data.matches, competition),
             keepersOnly,
             roster,
             season: whole,
@@ -248,6 +252,7 @@ const readPlayingTimePage = cache(
         ),
       }
     }
+    const counted = withEveryGoal(figures, data.matches, competition)
     const main = pageCards(
       pageCard(
         'speeltijd-per-speler',
@@ -255,7 +260,9 @@ const readPlayingTimePage = cache(
         AllPlayersCard({
           competition,
           competitions,
-          figures,
+          figures: counted,
+          partlyLineUps:
+            counted.everyGoal === undefined ? undefined : partlyLineUpSentences(figures, data.matches, competition),
           season,
           seasonOnImage: imageSeason,
           whole,
@@ -300,7 +307,7 @@ const readPlayingTimePage = cache(
       <ThemePage
         choices={choices(competition)}
         credit={credit}
-        figures={playerPlayingTimeKeyFigures(figures, competition, competitions)}
+        figures={playerPlayingTimeKeyFigures(counted, competition, competitions)}
         line={line}
         main={{
           cards: cardNodes(main),

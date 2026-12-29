@@ -27,6 +27,8 @@ import {
   cardsPartly,
   figureRows,
   goalkeeperRows,
+  goalsOf,
+  listedPlayers,
   maxMinutesSentence,
   partlyKnownAssists,
   playingTimeShare,
@@ -34,7 +36,6 @@ import {
   rankedPlaces,
   substituteGoalsSentence,
   unknownCardsNote,
-  whoPlayed,
   withPlayingTimeShares,
   withRowMatches,
 } from './report-figures'
@@ -236,6 +237,7 @@ export function AllPlayersCard({
   competition,
   competitions,
   figures,
+  partlyLineUps,
   season,
   seasonOnImage,
   whole,
@@ -245,6 +247,8 @@ export function AllPlayersCard({
   /** The competitions of the matches of the season, which name the league. */
   competitions: readonly string[]
   figures: ReportFigures
+  /** The sentences of a choice with line-ups of only some matches (`partlyLineUpSentences`). */
+  partlyLineUps?: readonly string[] | undefined
   season: string
   seasonOnImage?: string | undefined
   /** The figures of the whole season; without them a nought of assists is unknown. */
@@ -252,7 +256,7 @@ export function AllPlayersCard({
   /** The players who did not play (see `playersWithoutMatches`). */
   without?: undefined | WithoutMatches
 }) {
-  const players = whoPlayed(figures.players)
+  const players = listedPlayers(figures.players, figures.everyGoal)
 
   return (
     <Card aria-labelledby={allPlayersCardId} shareable={players.length > 0 ? { season: seasonOnImage } : undefined}>
@@ -270,14 +274,24 @@ export function AllPlayersCard({
           <DataTable.More about="kolommen van Speeltijd per speler">
             <PlayerFiguresTable
               caption={`Alle spelers die speelden voor sc Heerenveen in het seizoen ${season}, in ${competitionWords(competition, competitions)}`}
-              rows={figureRows(figures.players, whole !== undefined && assistsKnownEnough(assistCountsOf(whole)))}
+              rows={figureRows(
+                figures.players,
+                whole !== undefined && assistsKnownEnough(assistCountsOf(whole)),
+                figures.everyGoal,
+              )}
             />
           </DataTable.More>
         </>
       )}
       <PlayersWithoutMatches without={without} />
-      <Footing figures={figures} what="de spelers" />
-      {cardsPartly(figures) ? <DataLine missing={[unknownCardsNote]} /> : null}
+      {partlyLineUps === undefined ? (
+        <>
+          <Footing figures={figures} what="de spelers" />
+          {cardsPartly(figures) ? <DataLine missing={[unknownCardsNote]} /> : null}
+        </>
+      ) : (
+        <DataLine missing={partlyLineUps} />
+      )}
       {players.length === 0 ? null : (
         <CardLink
           data-hf-card-share-skip=""
@@ -366,7 +380,12 @@ export function RankingCard({
   const words: Ranking = rankings[figure]
   // Cards from the pages of the seasons: we may miss some, so no card is not "none" (#2730).
   const partly = figure === 'cards' && cardsPartly(figures)
-  const ranked = rankedPlaces(figures.players, figure, true)
+  // Betrokken bij doelpunten counts the goals as the tables do (#2834).
+  const counted =
+    figure === 'goalInvolvement'
+      ? figures.players.map((stats) => ({ ...stats, goals: goalsOf(stats, figures.everyGoal) }))
+      : figures.players
+  const ranked = rankedPlaces(counted, figure, true)
   const { total } = ranked
   const shown = words.shares ? withPlayingTimeShares(ranked.rows, figures.maxMinutes) : ranked.rows
   const rows = rowMatches === undefined ? shown : openingRows(shown, figure, figures, rowMatches)
@@ -417,7 +436,15 @@ export function RankingCard({
           {words.note === undefined ? null : <Text appearance="meta">{words.note(figures)}</Text>}
         </>
       )}
-      {partly ? <DataLine missing={[unknownCardsNote]} /> : <Footing figures={figures} what={words.unknown} />}
+      {partly ? (
+        <DataLine missing={[unknownCardsNote]} />
+      ) : (
+        <Footing
+          figures={figures}
+          // The goals of every match count then, so only the assists are missing (#2834).
+          what={figure === 'goalInvolvement' && figures.everyGoal !== undefined ? 'de assists' : words.unknown}
+        />
+      )}
       {total === 0 ? null : <AllPlayersLink competition={competition} figure={figure} season={season} />}
     </Card>
   )

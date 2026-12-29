@@ -13,3 +13,4 @@
 - **Ook:** een wedstrijd telt zodra hij gespeeld is, ook als de redactie het verslag nog invult.
   Tot het af is, kan een wissel of doelpunt even ontbreken.
 - **Alternatieven:** alleen verslagen die af zijn (minder wedstrijden, en de minuten van een heel seizoen vallen weg); elk verslag verbeteren tot het af is (bij de tegenstander ontbreken vaak de gegevens); een verslag met fouten aan onze kant uitsluiten (vraagt een tweede soort "af", voor vijf wedstrijden).
+- **Later:** zie _Met opstellingen van een deel van de wedstrijden tellen doelpunten en kaarten elke wedstrijd_ (29 december 2026, #2834): in zo'n keuze tellen de kaarten van een verslag zonder precies elf basisspelers wel mee; de andere cijfers niet.

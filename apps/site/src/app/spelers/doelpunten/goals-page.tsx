@@ -29,6 +29,7 @@ import { loadReportFigures, loadReportSeasons } from '#src/report-page-data'
 import { noAssistListSentence, RankingCard } from '#src/ReportFiguresCards'
 import { scorerMatchesOf } from '#src/scorer-matches'
 import { loadSeasonPage, playerGoalsPath, playerPlayingTimePath, type SearchParams } from '#src/season-page'
+import { withEveryGoal } from '#src/season-players'
 import { seasonAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { playerGoalsKeyFigures } from '#src/statistics-key-figures'
@@ -165,7 +166,7 @@ const readPlayerGoalsPage = cache(
             competition,
             competitions,
             figure,
-            figures,
+            figures: withEveryGoal(figures, data.matches, competition),
             rowMatches: { matches: data.matches, reportHrefs: matchHrefs },
             season,
             seasonOnImage: imageSeason,

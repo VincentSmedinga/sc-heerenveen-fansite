@@ -480,6 +480,105 @@ describe('reading the cards of a season for the figures (#2730)', () => {
     })
   })
 
+  it('adds the cards of a report with a short line-up, each card once, when some matches have one (#2834)', async () => {
+    const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Half' })
+    const [{ insertId: playerId }] = await database.db
+      .insert(players)
+      .values({ personId, searchTerm: 'half', season: '2006/07', sourceName: 'Verzonnen Half' })
+    const full = await match('2006/07', 1, 0)
+    const partly = await match('2006/07', 2, 0)
+
+    short.push(partly)
+    await appear(full, playerId, 1)
+    const appearanceId = await appear(partly, playerId, 1)
+
+    await database.db.insert(matchCards).values([
+      { appearanceId, kind: 'geel', matchId: partly, minute: 10, ours: true },
+      { appearanceId, kind: 'geel-rood', matchId: partly, minute: 80, ours: true },
+    ])
+    // The page of the season has the same two cards, and one under a name of nobody.
+    const card = { createdAt: new Date(), matchId: partly, name: 'Half', ours: true, personId }
+
+    await database.db.insert(matchUnreportedCards).values([
+      { ...card, kind: 'geel' },
+      { ...card, kind: 'geel-rood' },
+      { ...card, kind: 'geel', name: 'Anders', personId: null },
+    ])
+    await fillLineUps(database.db, short)
+
+    const cards = await readUnreportedCards(database.db, '2006/07', undefined, { incompleteReports: true })
+
+    expect(cards?.players).toEqual([expect.objectContaining({ playerId, red: 1, yellow: 1 })])
+    // The page has a second yellow card, of a name of nobody.
+    expect(cards?.unattributed).toEqual({ red: 0, yellow: 1 })
+    expect(cards?.fromReportsOnly).toBeUndefined()
+    expect((await getSeasonReportFigures('2006/07', 'all')).players).toContainEqual(
+      expect.objectContaining({ playerId, redCards: 1, yellowCards: 1 }),
+    )
+    // Without the option only the page counts.
+    expect((await readUnreportedCards(database.db, '2006/07'))?.unattributed).toEqual({ red: 0, yellow: 1 })
+  })
+
+  it('says that no card comes from the page of the season, for its credit (#2834)', async () => {
+    const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Eigen' })
+    const [{ insertId: playerId }] = await database.db
+      .insert(players)
+      .values({ personId, searchTerm: 'eigen', season: '2008/09', sourceName: 'Verzonnen Eigen' })
+    const full = await match('2008/09', 1, 0)
+    const partly = await match('2008/09', 2, 0)
+
+    short.push(partly)
+    await appear(full, playerId, 1)
+    const appearanceId = await appear(partly, playerId, 1)
+
+    await database.db.insert(matchCards).values({ appearanceId, kind: 'geel', matchId: partly, minute: 10, ours: true })
+    await fillLineUps(database.db, short)
+
+    const cards = await readUnreportedCards(database.db, '2008/09', undefined, { incompleteReports: true })
+
+    expect(cards?.fromReportsOnly).toBe(true)
+    expect((await getSeasonReportFigures('2008/09', 'all')).unreported?.fromReportsOnly).toBe(true)
+  })
+
+  it.each([
+    ['the report', false, true],
+    ['the page', true, false],
+  ])('counts a card once when %s does not say whose it is (#2834)', async (_source, inReport, onPage) => {
+    const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Los' })
+    const [{ insertId: playerId }] = await database.db
+      .insert(players)
+      .values({ personId, searchTerm: 'los', season: '2007/08', sourceName: 'Verzonnen Los' })
+    const partly = await match('2007/08', 1, 0)
+
+    short.push(partly)
+    // The line of the report is linked to the player only when `inReport`.
+    const [{ insertId: appearanceId }] = await database.db.insert(matchAppearances).values({
+      matchId: partly,
+      ours: true,
+      place: 1,
+      playerId: inReport ? playerId : null,
+      shirtNumber: 1,
+      sourceName: 'Los',
+      starter: true,
+    })
+
+    await database.db.insert(matchCards).values({ appearanceId, kind: 'geel', matchId: partly, minute: 10, ours: true })
+    await database.db.insert(matchUnreportedCards).values({
+      createdAt: new Date(),
+      kind: 'geel',
+      matchId: partly,
+      name: 'Los',
+      ours: true,
+      personId: onPage ? personId : null,
+    })
+    await fillLineUps(database.db, short)
+
+    const cards = await readUnreportedCards(database.db, '2007/08', undefined, { incompleteReports: true })
+
+    expect(cards?.players).toEqual([expect.objectContaining({ playerId, red: 0, yellow: 1 })])
+    expect(cards?.unattributed).toEqual({ red: 0, yellow: 0 })
+  })
+
   it('counts the cards of the matches without a report per player, and keeps those of no player apart', async () => {
     const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Kaart' })
     const [{ insertId: playerId }] = await database.db
