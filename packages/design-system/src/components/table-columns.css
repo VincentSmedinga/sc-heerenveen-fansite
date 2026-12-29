@@ -14,6 +14,9 @@
    * An item is as wide as its words, up to the width of the legend. A width that the item
    * finds itself would leave out the room behind it, and break an item that still fits on the
    * line.
+   *
+   * Where an item does break, each of its words may be hyphenated, in the note too. The icon
+   * and the start of the first word stay in one piece.
    */
   .hf-table-legend {
     display: block;
