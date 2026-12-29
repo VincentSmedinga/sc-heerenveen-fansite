@@ -453,14 +453,17 @@ describe('the short card Útblinker on the page of a match (issues 2891 and 2925
   })
 
   it('says that nobody has enough ratings, and hides the whole list behind the button', async () => {
-    vi.mocked(oldMatchRatings).mockResolvedValue({ players: [player(3, 'Speler 3', 8.9, 3)], supporters: 3 })
+    vi.mocked(oldMatchRatings).mockResolvedValue({
+      players: [player(2, 'Speler 2', 9.1, 4), player(3, 'Speler 3', 8.9, 3)],
+      supporters: 4,
+    })
 
     const html = await render()
 
     expect(plain(html)).toContain('Nog geen speler heeft genoeg cijfers voor een gemiddelde.')
-    expect(rowsOf(html)).toEqual(['Speler 3 nog te weinig cijfers'])
+    expect(rowsOf(html)).toEqual(['Speler 2 nog te weinig cijfers', 'Speler 3 nog te weinig cijfers'])
     expect(shownOf(html)).toBe(0)
-    expect(buttonOf(html)).toBe('Toon alle 1 spelers')
+    expect(buttonOf(html)).toBe('Toon alle 2 spelers')
   })
 })
 
