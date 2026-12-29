@@ -21,6 +21,7 @@ import { createTestDatabase } from './test-database.ts'
 // Every name and number here is made up.
 
 const goal = (values: Partial<AssistGoal> = {}): AssistGoal => ({
+  assistAppearanceId: values.assistPlayerId ?? null,
   assistPlayerId: null,
   noAssist: false,
   ours: true,
@@ -48,6 +49,10 @@ describe('extraAssistsOf (#2840)', () => {
 
   it('counts only the goals when each has a player or "Geen assist"', () => {
     expect(extra([goal({ assistPlayerId: 2 }), goal({ noAssist: true })], [1, 2])).toEqual([])
+  })
+
+  it('leaves no room at a goal whose assist is by a row without a player', () => {
+    expect(extra([goal({ assistAppearanceId: 7 })], [1, 1])).toEqual([])
   })
 
   it('leaves no room for an assist at a penalty, an own goal or a goal against us', () => {
@@ -155,6 +160,17 @@ describe('the reported assists in the database (#2840)', () => {
     expect(found.assistMatches).toMatchObject([{ unplaced: 2 }])
     expect(found.assistMatches[0]!.goals.every((one) => !one.assisted)).toBe(true)
     expect(await playerAssistSlugs(database.db)).toEqual(['aap-fries'])
+  })
+
+  it('counts nothing at a goal whose assist is by a row without a player', async () => {
+    const { ids, matchId } = await addMatch([2])
+    const rows = await database.db.select().from(matchAppearances).where(eq(matchAppearances.matchId, matchId))
+    const nameless = rows.find((row) => row.playerId === ids[5])!
+
+    await database.db.update(matchAppearances).set({ playerId: null }).where(eq(matchAppearances.id, nameless.id))
+    await database.db.update(matchGoals).set({ assistAppearanceId: nameless.id }).where(eq(matchGoals.minute, 10))
+
+    expect(await readExtraAssists(database.db)).toEqual([{ assists: 1, matchId, playerId: ids[0] }])
   })
 
   it('counts nothing for a player who is not in the report', async () => {

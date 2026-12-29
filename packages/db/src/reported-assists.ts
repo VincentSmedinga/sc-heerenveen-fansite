@@ -11,6 +11,8 @@ import { matchAppearances, matches, matchGoals, matchReportedAssists } from './s
 
 /** A goal of a match, as far as this rule reads it. */
 export type AssistGoal = {
+  /** The appearance of who gave it, set also when that row has no player. */
+  assistAppearanceId: null | number
   /** The player who gave the assist that stands at the goal. */
   assistPlayerId: null | number
   noAssist: boolean
@@ -26,18 +28,18 @@ export type ExtraAssists = { assists: number; matchId: number; playerId: number 
  * How many assists of each player count beside those at the goals of one match. The editors go
  * first: a player counts the highest of his assists at the goals and his reported number,
  * never both, so only what the report has more counts here. That can only be at an open goal:
- * a goal of ours that can have an assist (no own goal, no penalty) and has no player and no
- * "Geen assist". So with every such goal filled in, nothing counts here, and a match never has
- * more assists than such goals. When more players have more than there are open goals, we
- * can't know whose they are, and nothing counts here; one player alone counts as many as there
- * are open goals.
+ * a goal of ours that can have an assist (no own goal, no penalty) and has nobody as the giver
+ * and no "Geen assist". So with every such goal filled in, nothing counts here, and a match
+ * never has more assists than such goals. When more players have more than there are open
+ * goals, we can't know whose they are, and nothing counts here; one player alone counts as many
+ * as there are open goals.
  */
 export function extraAssistsOf(
   goals: readonly AssistGoal[],
   reported: readonly { assists: number; playerId: number }[],
 ): Map<number, number> {
   const open = goals.filter(
-    (goal) => goal.ours && !goal.ownGoal && !goal.penalty && !goal.noAssist && goal.assistPlayerId === null,
+    (goal) => goal.ours && !goal.ownGoal && !goal.penalty && !goal.noAssist && goal.assistAppearanceId === null,
   ).length
   const found = reported.flatMap(({ assists, playerId }) => {
     const atGoals = goals.filter((goal) => goal.ours && !goal.ownGoal && goal.assistPlayerId === playerId).length
@@ -79,6 +81,7 @@ export async function readExtraAssists(db: Pick<Database, 'select'>, where?: SQL
 
   const goals = await db
     .select({
+      assistAppearanceId: matchGoals.assistAppearanceId,
       assistPlayerId: matchAppearances.playerId,
       matchId: matchGoals.matchId,
       noAssist: matchGoals.noAssist,

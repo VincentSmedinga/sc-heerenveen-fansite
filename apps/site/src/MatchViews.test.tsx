@@ -85,7 +85,7 @@ describe('SourceCredit', () => {
   it('names TheStatsAPI in its own sentence and narrows the licence when a report of it counts', () => {
     const text = credit({ fromStatsApi: true, pages: [page] })
 
-    expect(text).toContain('Opstellingen, wissels en kaarten komen deels van TheStatsAPI.')
+    expect(text).toContain('Opstellingen, wissels, kaarten en assists komen deels van TheStatsAPI.')
     expect(text).toContain('Onze uitslagen en doelpunten zijn ook CC BY-SA 4.0.')
     expect(text).toContain('Bronnen Wikipedia, licentie')
     expect(text).not.toContain('Bron: Wikipedia')

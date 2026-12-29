@@ -2,8 +2,9 @@ import { statsApiReportSource } from '@fansite/db/schema'
 
 /**
  * Whether any of the reports a page counts comes from the files of TheStatsAPI (#2177). Those
- * line-ups, substitutions and cards are not under CC BY-SA 4.0, so a page that adds up figures
- * from them says so in its credit. It is the one place that compares the name of the source.
+ * line-ups, substitutions, cards and assists are not under CC BY-SA 4.0, so a page that adds up
+ * figures from them says so in its credit. It is the one place that compares the name of the
+ * source.
  */
 export const hasStatsApiReport = (sources: Iterable<null | string>) => {
   for (const source of sources) {
@@ -16,7 +17,7 @@ export const hasStatsApiReport = (sources: Iterable<null | string>) => {
 }
 
 /** The sentence of the fold that names the second source, for a page of many reports. */
-const otherSource = 'Opstellingen, wissels en kaarten komen deels van TheStatsAPI.'
+const otherSource = 'Opstellingen, wissels, kaarten en assists komen deels van TheStatsAPI.'
 
 /** What the page of one match takes from TheStatsAPI: its report, the figures of the match. */
 export type StatsApiMatchParts = { figures: boolean; report: boolean }
