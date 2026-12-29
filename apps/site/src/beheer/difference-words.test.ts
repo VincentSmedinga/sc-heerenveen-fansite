@@ -1,4 +1,4 @@
-import { sourceDifferenceReasons } from '@fansite/db/match-conflicts'
+import { oldSiteGoalsReason, sourceDifferenceReasons } from '@fansite/db/match-conflicts'
 import { describe, expect, it } from 'vitest'
 
 import { differenceWords } from './difference-words'
@@ -49,6 +49,24 @@ describe('the words of a difference', () => {
       keep: 'Houd onze invoer',
       note: 'Onze invoer blijft staan tot je beslist. Het seizoen is voorbij of bijna voorbij, dus de import neemt Wikipedia niet vanzelf over.',
       takeOver: 'Neem Wikipedia over',
+    })
+  })
+
+  it('says that the kept goals are from the archive of the Fansite, not from Wikipedia (#2856)', () => {
+    expect(
+      differenceWords(
+        { firstSeenAt, part: 'goals', reason: oldSiteGoalsReason, season: '1996/97' },
+        { dataSource: 'wikipedia' },
+        now,
+        true,
+      ),
+    ).toEqual({
+      heading: 'Doelpunten uit het archief van de Fansite tellen niet op',
+      keep: 'Neem de lijst niet over',
+      note: 'De lijst telt niet op tot de uitslag, dus de import zet haar niet bij de wedstrijd. Neem je haar over, vul haar dan aan.',
+      ours: 'Stond bij de wedstrijd',
+      takeOver: 'Neem de lijst over',
+      theirs: 'Archief van de Fansite',
     })
   })
 

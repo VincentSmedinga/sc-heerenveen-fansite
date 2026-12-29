@@ -1960,10 +1960,11 @@ De lijst heeft geen filters, maar drie groepen, elk een eigen kaart met een h2 m
 **Gespeeld** heeft elke wedstrijd die begonnen of voorbij is (`hasBegun`), de laatste eerst, en **Nog te spelen** de rest, de eerste eerst.
 Een wedstrijd in Te doen staat ook in zijn eigen groep, en een groep zonder wedstrijden staat er niet.
 Wat een wedstrijd mist, bepaalt één functie, `lacksOf` in `src/beheer/match-lacks.ts`, voor de lijst, de startpagina en de kaart Aan de beurt.
-In elk seizoen: een uitslag twee uur na de aftrap (`lacksResult`), een verslag dat niet meer klopt en een wijziging of afwijking van Wikipedia, ook bij een wedstrijd die nog niet gespeeld is.
+In elk seizoen: een uitslag twee uur na de aftrap (`lacksResult`), een verslag dat niet meer klopt en een wijziging of verschil dat wacht, ook bij een wedstrijd die nog niet gespeeld is.
 Alleen in het lopende seizoen ook: een verslag dat er niet is of niet af is, een ruststand en de toeschouwers, behalve bij de KNVB Beker en de Johan Cruijff Schaal.
 Een ruststand die uit de doelpunten volgt, staat bij de wedstrijd bewaard (bron `doelpunten`, zie _De ruststand uit de doelpunten wordt bewaard_), dus "Ruststand ontbreekt" telt alleen wedstrijden waarvan de doelpunten er geen geven.
-De kolom Uitslag heeft een label met de toon `attention` per punt: "Uitslag ontbreekt", "Ruststand ontbreekt", "Toeschouwers ontbreken", "Wikipedia wacht" en "Wikipedia wijkt af".
+De kolom Uitslag heeft een label met de toon `attention` per punt: "Uitslag ontbreekt", "Ruststand ontbreekt", "Toeschouwers ontbreken", "Wikipedia wacht", "Wikipedia wijkt af" en "Verschil wacht".
+"Wikipedia wijkt af" staat er bij een verschil waarbij Wikipedia iets anders zegt, "Verschil wacht" bij een verschil uit het archief van de Fansite.
 In de kolom Verslag zijn "Geen" en "Niet af" in het lopende seizoen een label met de toon `todo`, en "Klopt niet" een label met de toon `attention`.
 Een oud adres met `?tonen=` toont de lijst: de parameter doet niets meer.
 Vanaf 52rem staan de lijsten in de brede kolom (ongeveer 70%) en de kaarten met links in de zijbalk (#2843, `areasOf` in `page.tsx`): in het lopende seizoen **Aan de beurt** (`UpNextCard.tsx`), een sterke kaart, en altijd "Nieuwe wedstrijd" (de link "Wedstrijd toevoegen") en "Kwaliteit" (de link "Kwaliteit van wedstrijden").

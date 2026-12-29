@@ -10,6 +10,7 @@ const match = (overrides: Partial<LackFacts> = {}): LackFacts => ({
   competition: 'Eredivisie',
   dateText: null,
   differs: 0,
+  differsElsewhere: 0,
   goalsAgainst: 1,
   goalsFor: 2,
   halfTimeAgainst: 0,
@@ -102,6 +103,11 @@ describe('lacksOf', () => {
     expect(lacksOf(match({ ...empty, reportStatus: null, status: 'result_unknown' }), current)).toEqual([])
     expect(lacksOf(match({ ...empty, reportStatus: null, status: 'cancelled' }), current)).toEqual([])
     expect(lacksOf(upcoming({ status: 'postponed' }), current)).toEqual([])
+  })
+
+  it('tells a waiting difference that is not from Wikipedia apart from one that is (#2856)', () => {
+    expect(lacksOf(upcoming({ differsElsewhere: 1 }), current)).toEqual(['verschil-wacht'])
+    expect(lacksOf(match({ differs: 1, differsElsewhere: 2 }), older)).toEqual(['wikipedia-wijkt-af', 'verschil-wacht'])
   })
 
   it('finds a change of Wikipedia in every season, also before the match is played', () => {

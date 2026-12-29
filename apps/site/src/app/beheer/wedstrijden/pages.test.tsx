@@ -2,7 +2,7 @@ import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
 import { encodeProposal, type ReadMatch } from '@fansite/db/match-changes'
-import { sourceDifferenceReasons } from '@fansite/db/match-conflicts'
+import { oldSiteGoalsReason, sourceDifferenceReasons } from '@fansite/db/match-conflicts'
 import {
   adminUsers,
   matchChanges,
@@ -1054,6 +1054,64 @@ describe('the match', () => {
       expect(html).toContain('9 nov')
     })
 
+    it('names the archive of the Fansite, and Wikipedia nowhere, on the card of its kept goals (#2856)', async () => {
+      const id = await withDifference()
+
+      await database.db.update(matchChanges).set({ part: 'goals', reason: oldSiteGoalsReason })
+
+      const html = await form(id)
+      const card =
+        /<h2[^>]*>Doelpunten uit het archief van de Fansite tellen niet op<\/h2>.*?<\/form>/su.exec(html)?.[0] ?? ''
+      const buttons = [...card.matchAll(/<button[^>]*aria-label="([^"]*)"[^>]*>(.*?)<\/button>/g)].map(
+        ([, name, text]) => [text, name],
+      )
+
+      expect(card).toContain('Stond bij de wedstrijd: sc Heerenveen 2–0 N.E.C.')
+      expect(card).toContain('Archief van de Fansite: sc Heerenveen 1–1 N.E.C.')
+      expect(card).not.toContain('Wikipedia')
+      expect(buttons).toEqual([
+        ['Neem de lijst over', expect.stringMatching(/^Neem de lijst over: de doelpunten van Speelronde 11/)],
+        ['Neem de lijst niet over', expect.stringMatching(/^Neem de lijst niet over: de doelpunten van Speelronde 11/)],
+      ])
+    })
+
+    it.each([
+      ['the kept goals', oldSiteGoalsReason],
+      ['a difference from the archive of the Fansite', sourceDifferenceReasons['oude-fansite']],
+    ])('labels a match with %s in the list as "Verschil wacht" (#2856)', async (_what, reason) => {
+      await withDifference()
+      await database.db.update(matchChanges).set({ reason })
+
+      const html = await list()
+
+      expect(html.match(/hf-tag-attention">Verschil wacht<\/span>/g)).toHaveLength(2)
+      expect(html).not.toContain('Wikipedia wijkt af')
+    })
+
+    it('gives a match with both kinds of difference both labels (#2856)', async () => {
+      const id = await withDifference()
+
+      await database.db.insert(matchChanges).values({
+        changed: 'doelpunten',
+        class: 'suspicious',
+        competition: 'Eredivisie',
+        firstSeenAt: new Date('2026-11-02T10:00:00Z'),
+        lastSeenAt: new Date('2026-11-02T10:00:00Z'),
+        matchId: id,
+        oldValue: 'geen',
+        part: 'goals',
+        reason: oldSiteGoalsReason,
+        round: 'Speelronde 11',
+        season,
+        status: 'pending',
+      })
+
+      const html = await list()
+
+      expect(html).toContain('hf-tag-attention">Wikipedia wijkt af</span>')
+      expect(html).toContain('hf-tag-attention">Verschil wacht</span>')
+    })
+
     it('names both sources of a difference between two sources, and says that nothing is taken over by itself (#974)', async () => {
       const id = await withDifference()
 
@@ -1256,6 +1314,9 @@ describe('the match', () => {
 
   it.each([
     ['gehouden', 'Invoer gehouden'],
+    ['lijst-gehouden', 'Lijst niet overgenomen'],
+    ['lijst-niet-gelukt', 'Niet overgenomen'],
+    ['lijst-overgenomen', 'Lijst overgenomen'],
     ['niet-gelukt', 'Niet overgenomen'],
     ['overgenomen', 'Wikipedia overgenomen'],
     ['opgeslagen', 'Opgeslagen'],

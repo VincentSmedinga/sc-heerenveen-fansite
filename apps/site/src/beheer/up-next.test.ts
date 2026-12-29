@@ -19,6 +19,7 @@ function row(now: Date, overrides: Partial<LackFacts & UpNextRow> = {}): UpNextR
     competition: 'Eredivisie' as UpNextRow['competition'],
     dateText: null,
     differs: 0,
+    differsElsewhere: 0,
     goalsAgainst: 1,
     goalsFor: 2,
     halfTimeAgainst: 0,

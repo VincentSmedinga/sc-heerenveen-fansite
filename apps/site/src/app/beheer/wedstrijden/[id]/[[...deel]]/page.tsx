@@ -104,6 +104,15 @@ const notices: Record<string, { text: string; title: string }> = {
     text: 'Onze invoer blijft staan. De import meldt dit verschil niet nog eens, tenzij Wikipedia iets anders gaat zeggen.',
     title: 'Invoer gehouden',
   },
+  'lijst-gehouden': { text: 'De wedstrijd blijft zoals hij is.', title: 'Lijst niet overgenomen' },
+  'lijst-niet-gelukt': {
+    text: 'Er is niets veranderd: deze lijst is niet te lezen. Neem de lijst niet over, en vul de doelpunten zelf in.',
+    title: 'Niet overgenomen',
+  },
+  'lijst-overgenomen': {
+    text: 'De doelpunten uit het archief van de Fansite staan nu bij de wedstrijd.',
+    title: 'Lijst overgenomen',
+  },
   'niet-gelukt': {
     text: 'Er is niets veranderd: van deze afwijking is niet te lezen wat Wikipedia zegt. Houd de invoer, of haal hem weg.',
     title: 'Niet overgenomen',

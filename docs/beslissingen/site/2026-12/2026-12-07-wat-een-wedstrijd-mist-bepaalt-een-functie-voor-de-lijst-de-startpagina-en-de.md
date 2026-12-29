@@ -7,3 +7,4 @@
 - **Waarom:** zo zeggen ze nooit iets anders over dezelfde wedstrijd.
 - **Alternatieven:** elk scherm telt zelf, zoals `countMatchesWithoutResult` naast de lijst deed.
 - **Later:** zie _De kaart Aan de beurt kiest één wedstrijd, en de startpagina toont dezelfde stap als eerste regel_ (7 december 2026): `countMatchesToComplete` is opgegaan in `readStartWork` in `apps/site/src/beheer/up-next.ts`, dat ook de kaart Aan de beurt kiest, met dezelfde `lacksOf`.
+- **Later:** een verschil uit het archief van de Fansite heet sinds 29 december 2026 "Verschil wacht" en niet "Wikipedia wijkt af" (issue 2856).

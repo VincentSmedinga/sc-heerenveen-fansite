@@ -255,6 +255,7 @@ const lackTags: Partial<Record<MatchLack, string>> = {
   ruststand: 'Ruststand ontbreekt',
   toeschouwers: 'Toeschouwers ontbreken',
   uitslag: 'Uitslag ontbreekt',
+  'verschil-wacht': 'Verschil wacht',
   'wikipedia-wacht': 'Wikipedia wacht',
   'wikipedia-wijkt-af': 'Wikipedia wijkt af',
 }

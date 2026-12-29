@@ -1,6 +1,6 @@
 import type { Match, MatchChange } from '@fansite/db/schema'
 
-import { partLabels, secondSourceOf, sourceLabels, takenOverAt } from '@fansite/db/match-conflicts'
+import { oldSiteGoalsReason, partLabels, secondSourceOf, sourceLabels, takenOverAt } from '@fansite/db/match-conflicts'
 
 import { formatVersionTime } from '../news'
 
@@ -8,7 +8,9 @@ import { formatVersionTime } from '../news'
 // two are, what happens when nobody decides, and what the two buttons do. A difference between
 // Wikipedia and an entry of the editors is taken over by the import after seven days, in the
 // season that is on only (issue 1025); a difference between two sources (issue 974) waits
-// until a person decides.
+// until a person decides. The goals the import kept of the archive of the Fansite of 1997 to
+// 2006, because they do not add up to the score (`oldSiteGoalsReason`), have words of their own
+// (issue 2856): they are not from Wikipedia.
 
 /** The words of one difference on the page of its match. */
 export type DifferenceWords = {
@@ -33,6 +35,17 @@ export function differenceWords(
   now: Date,
   hasReport = false,
 ): DifferenceWords {
+  if (difference.reason === oldSiteGoalsReason) {
+    return {
+      heading: 'Doelpunten uit het archief van de Fansite tellen niet op',
+      keep: 'Neem de lijst niet over',
+      note: 'De lijst telt niet op tot de uitslag, dus de import zet haar niet bij de wedstrijd. Neem je haar over, vul haar dan aan.',
+      ours: 'Stond bij de wedstrijd',
+      takeOver: 'Neem de lijst over',
+      theirs: 'Archief van de Fansite',
+    }
+  }
+
   const second = secondSourceOf(difference.reason)
   const takenOver = takenOverAt(difference, now)
 
