@@ -247,6 +247,13 @@ describe('readMatchHeadToHead (#2908)', () => {
     expect(card?.content.sentence).toBeDefined()
   })
 
+  it('gives no card when there is nothing to show and the club has no page', async () => {
+    readings.clubPageAddress.mockResolvedValue(undefined)
+    readings.getClubPage.mockResolvedValue(undefined)
+
+    expect(await readMatchHeadToHead(match('2005-03-01', null), 'testclub')).toBeUndefined()
+  })
+
   it('gives no card, and logs why, when the club cannot be read', async () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
 
