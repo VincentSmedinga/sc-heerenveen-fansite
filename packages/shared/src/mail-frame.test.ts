@@ -92,10 +92,7 @@ describe('the colours, the space and the letters of a mail', () => {
   })
 
   it('gives text 4.5:1 on the page in light, in dark and when a mail program inverts them', () => {
-    const { button, buttonText, heading, link, page, secondary, text } = mailColours
-
-    expect(contrast(buttonText.light, button.light)).toBeGreaterThanOrEqual(4.5)
-    expect(contrast(buttonText.dark, button.dark)).toBeGreaterThanOrEqual(4.5)
+    const { heading, link, page, secondary, text } = mailColours
 
     for (const colour of [heading, link, secondary, text]) {
       expect(contrast(colour.light, page.light)).toBeGreaterThanOrEqual(4.5)
@@ -193,7 +190,7 @@ describe('the frame of a mail', () => {
         environment: 'local',
         subject: 'x',
       }),
-    ).toThrow('http, https or mailto')
+    ).toThrow('http or https')
   })
 })
 
@@ -240,6 +237,15 @@ describe('the parts of a mail that asks or passes something on', () => {
     expect(html).not.toContain('<i>')
     expect(html).not.toContain('<b>')
     expect(html).toContain('Bron &#38; zoon')
+  })
+
+  it('gives the text of the button 4.5:1 on it, and has its dark colours only with a button', () => {
+    const { button, buttonText } = mailColours
+
+    expect(contrast(buttonText.light, button.light)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(buttonText.dark, button.dark)).toBeGreaterThanOrEqual(4.5)
+    expect(mail().html).toContain('.m-button { background-color: #8fbbf0 !important; }')
+    expect(frameMail({ blocks: [], environment: 'local', subject: 'x' }).html).not.toContain('.m-button')
   })
 
   it('says it in plain text, with its own wording where a part has one', () => {

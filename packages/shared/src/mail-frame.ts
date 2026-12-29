@@ -65,6 +65,12 @@ const shieldId = 'schild@fansite'
 const { l, m, s, xs } = mailSpace
 const light = <Name extends keyof typeof mailColours>(name: Name) => mailColours[name].light
 
+/** The dark colours of a button, only in a mail that has one. */
+const darkButtonStyle = [
+  `.m-button { background-color: ${mailColours.button.dark} !important; }`,
+  `.m-button-text { color: ${mailColours.buttonText.dark} !important; }`,
+].join('\n')
+
 /** The dark colours, for a mail program that has a dark view and keeps the style block. */
 const darkStyle = (() => {
   const dark = (name: keyof typeof mailColours) => mailColours[name].dark
@@ -76,8 +82,6 @@ const darkStyle = (() => {
     `.m-quiet { color: ${dark('secondary')} !important; }`,
     `.m-link { color: ${dark('link')} !important; }`,
     `.m-line { border-color: ${dark('line')} !important; }`,
-    `.m-button { background-color: ${dark('button')} !important; }`,
-    `.m-button-text { color: ${dark('buttonText')} !important; }`,
   ].join('\n')
 })()
 
@@ -87,7 +91,7 @@ const lines = (text: string) => escape(text).replaceAll('\n', '<br>')
 
 function anchor(href: string, text: string, style = '') {
   if (!/^(?:https?:\/\/|mailto:)/iu.test(href)) {
-    throw new Error('A link in a mail needs an http, https or mailto address')
+    throw new Error('A link in a mail needs an http or https address')
   }
 
   return `<a class="m-link" href="${escape(href)}" style="color:${light('link')};${style}">${escape(text)}</a>`
@@ -153,7 +157,7 @@ export function frameMail({
 <style>
 :root { color-scheme: light dark; }
 @media (prefers-color-scheme: dark) {
-${darkStyle}
+${blocks.some((block) => block.type === 'button') ? `${darkStyle}\n${darkButtonStyle}` : darkStyle}
 }
 </style>
 </head>
