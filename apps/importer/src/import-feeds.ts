@@ -418,23 +418,55 @@ export async function runImport(
       // irrelevant stories below.
       const firstOfDay = await isFirstRunOfDay(db, runId, clock())
 
+      // A clean-up of personal data that fails day after day mails the owner (#2863), so it
+      // counts once a day. The mail gets an error code only, never a message of the database.
+      const keepTrackOfCleanUp = async (subject: string, label: string, failure?: unknown) => {
+        if (firstOfDay) {
+          const outcome =
+            failure === undefined ? { ok: true as const } : { error: problemCode(failure), ok: false as const }
+
+          await recordRun(db, { label, subject: `clean-up:${subject}`, ...outcome }, { ...alerts, clock, write })
+        }
+      }
+      const keepTrackOfSupporters = (failure?: unknown) =>
+        keepTrackOfCleanUp('supporters', 'Het opruimen van accounts van fans', failure)
+      const keepTrackOfMessages = (failure?: unknown) =>
+        keepTrackOfCleanUp('reader-messages', 'Het opruimen van berichten van bezoekers', failure)
+
       // Accounts of supporters that were not used for two years, and sign-ups nobody confirmed
       // (#1460). Before the dump of the night, so the address of a sign-up is gone from it. A
       // failure is a warning, not a failed import.
       const supporterLines = await cleanUpSupporters(db, clock(), {
         ...supporterOptions,
         accounts: firstOfDay,
-      }).then(describeCleanUp, (error: unknown) => [
-        `Supporter accounts: warning, not cleaned up: ${describeError(error)}`,
-      ])
+      }).then(
+        async (report) => {
+          await keepTrackOfSupporters()
+
+          return describeCleanUp(report)
+        },
+        async (error: unknown) => {
+          await keepTrackOfSupporters(error)
+
+          return [`Supporter accounts: warning, not cleaned up: ${describeError(error)}`]
+        },
+      )
 
       // The messages of visitors that are a year old (#2579). Before the dump of the night, as
       // the other clean-ups. A failure is a warning, not a failed import, and its line has an
       // error code only: a message of the database can quote what a visitor wrote.
       const messageLines = firstOfDay
         ? await cleanUpReaderMessages(db, clock()).then(
-            (removed) => (removed === 0 ? [] : [`Reader messages: ${removed} removed`]),
-            (error: unknown) => [`Reader messages: warning, not cleaned up (${problemCode(error)})`],
+            async (removed) => {
+              await keepTrackOfMessages()
+
+              return removed === 0 ? [] : [`Reader messages: ${removed} removed`]
+            },
+            async (error: unknown) => {
+              await keepTrackOfMessages(error)
+
+              return [`Reader messages: warning, not cleaned up (${problemCode(error)})`]
+            },
           )
         : []
 

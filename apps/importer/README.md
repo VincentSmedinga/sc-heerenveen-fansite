@@ -397,6 +397,14 @@ Noemt een feed een verwijderd bericht later weer, dan komt het terug met de datu
 De eerste run van elke dag (UTC) verwijdert ook de berichten van Help mee en Contact die meer dan een jaar geleden zijn gestuurd, open of afgehandeld (#2579).
 De uitvoer zegt hoeveel er weg zijn, zoals `Reader messages: 2 removed`.
 Mislukt het, dan is dat een waarschuwing met de code van de fout en gaat de import door.
+Mislukt het drie dagen achter elkaar, dan krijgt de eigenaar een mail (zie _Een opruimstap die blijft mislukken_).
+
+### Een opruimstap die blijft mislukken
+
+Het opruimen van accounts van fans en van berichten van bezoekers telt één keer per dag mee voor de alerts, in de eerste run van de dag (#2863).
+Mislukt een van de twee drie dagen achter elkaar, dan krijgt de eigenaar een mail, zoals bij een import die stilstaat, en hoogstens één herinnering per dag.
+Werkt het weer, dan volgt een laatste mail.
+De mail noemt alleen de stap, de data en de code van de fout, niets van een fan of bezoeker.
 
 ### Welke clubs een kop noemt
 
@@ -3457,6 +3465,7 @@ Hoeveel ervan meetellen naast de assists bij de doelpunten, rekent de site uit b
 De import ruimt ook de accounts van fans op (`cleanUpSupporters`, onder dezelfde lock), één keer per dag: de eerste run van de dag doet de accounts, en een mail die mislukt, wordt de volgende dag opnieuw geprobeerd.
 Een account dat 24 maanden niet is bezocht, krijgt één mail en wordt 30 dagen later gesloten met `closeAccount`, tenzij de fan inlogt.
 De stap mailt hoogstens 20 accounts per dag.
+Mislukt de stap drie dagen achter elkaar, dan krijgt de eigenaar een mail (zie _Een opruimstap die blijft mislukken_).
 Elke run haalt ook de verlopen onbevestigde aanmeldingen weg.
 Het logboek noemt alleen aantallen: `Supporter accounts: 1 mailed about being unused, 0 closed, 0 mails failed; 1 unconfirmed sign-ups removed`.
 De mail gebruikt dezelfde `SMTP_*` en `MAIL_FROM` als de alerts; `SITE_ENV` bepaalt het adres in de mail.

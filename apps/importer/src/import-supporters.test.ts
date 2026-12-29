@@ -1,7 +1,9 @@
+import type { AlertMail } from '@fansite/db/alerts'
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import {
   clubs,
+  importAlerts,
   importRuns,
   matchAppearances,
   matches,
@@ -120,6 +122,83 @@ describe('the clean-up of supporter accounts in the import', () => {
     await run(env, new Date(now.getTime() + day))
 
     expect(sent).toEqual(['oud@example.org'])
+  })
+})
+
+describe('a clean-up of personal data that keeps failing (#2863)', () => {
+  const mailSettings = {
+    ALERT_MAIL_TO: 'eigenaar@example.org',
+    MAIL_FROM: 'fansite@example.org',
+    SITE_ENV: 'acceptance',
+    SMTP_HOST: 'mail.example.org',
+    SMTP_PASSWORD: 'zeer-geheim-wachtwoord',
+    SMTP_PORT: '465',
+    SMTP_USER: 'fansite@example.org',
+  }
+  let mails: AlertMail[]
+
+  beforeEach(async () => {
+    mails = []
+    await database.db.delete(importAlerts)
+  })
+
+  /** The import of day `day`. Without `SITE_ENV` the clean-up of the accounts fails. */
+  function runOnDay(day: number, supporterSettings: Record<string, string> = env, hours = 0) {
+    return runImport(database.url, {
+      alerts: {
+        env: mailSettings,
+        send: (mail) => {
+          mails.push(mail)
+
+          return Promise.resolve()
+        },
+      },
+      clock: () => new Date(now.getTime() + day * 24 * 60 * 60 * 1000 + hours * 60 * 60 * 1000),
+      supporters: { env: supporterSettings, send: () => Promise.resolve() },
+      wikipediaOrigin: null,
+      write: (line) => lines.push(line),
+    })
+  }
+
+  it('mails after three days in a row, and once more when the accounts work again', async () => {
+    await runOnDay(0, {})
+    // A later run of the same day does not count.
+    await runOnDay(0, {}, 1)
+    await runOnDay(1, {})
+
+    expect(mails).toEqual([])
+
+    await runOnDay(2, {})
+
+    expect(mails.map((mail) => mail.subject)).toEqual([
+      expect.stringContaining('Het opruimen van accounts van fans staat stil'),
+    ])
+
+    await runOnDay(3)
+
+    expect(mails[1]?.subject).toContain('Het opruimen van accounts van fans werkt weer')
+    expect(mails).toHaveLength(2)
+  })
+
+  it('does the same for the messages of visitors, with nothing of a message in the mail', async () => {
+    await database.pool.query('RENAME TABLE reader_messages TO reader_messages_away')
+
+    try {
+      for (let day = 0; day < 3; day++) {
+        await runOnDay(day)
+      }
+    } finally {
+      await database.pool.query('RENAME TABLE reader_messages_away TO reader_messages')
+    }
+
+    expect(mails).toHaveLength(1)
+    expect(mails[0]?.subject).toContain('Het opruimen van berichten van bezoekers staat stil')
+    // The code of the database alone.
+    expect(mails[0]?.text).toContain('De laatste foutmelding: ER_NO_SUCH_TABLE\n')
+
+    await runOnDay(3)
+
+    expect(mails[1]?.subject).toContain('Het opruimen van berichten van bezoekers werkt weer')
   })
 })
 
