@@ -15,3 +15,4 @@
   Eén regel voor oude en nieuwe wedstrijden is het duidelijkst.
 - **Alternatieven:** nieuwe wedstrijden later aanpassen; de kop boven de korte lijst houden (het ontwerp heeft hem niet en hij kost een regel).
 - **Later:** sinds 29 december 2026 staat de hele tabel in een smalle kaart als lijst onder elkaar; zie _Een tabel die niet in een smalle kaart past, staat als lijst onder elkaar_ in `designsysteem/` (#2900).
+- **Later:** sinds 29 december 2026 is het teken van de uitblinker niet meer een ster maar het pompeblêd met stralen; zie _Het teken van de uitblinker is het pompeblêd van ons embleem met stralen_ in `designsysteem/` (#2913).

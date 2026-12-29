@@ -34,8 +34,9 @@ import { nameOfPlayer } from '#src/report-view'
 
 // The card Uitblinker on the page of a match: for an old match (issue 1467) the ratings that
 // visitors of the old fansite gave, for a new one (issue 1472) what supporters gave, with the
-// Uitblinker of the match in a star. The card is the same for every visitor: while the window
-// is open it has only the count, and the averages come when it closes.
+// Uitblinker of the match with the mark of an Uitblinker. The card is the same for every
+// visitor: while the window is open it has only the count, and the averages come when it
+// closes.
 
 /** A grade with a decimal comma: `7,8`. */
 export const gradeText = (value: number) => value.toFixed(1).replace('.', ',')
@@ -109,13 +110,13 @@ export function NewMatchRatingsCard({
   )
 }
 
-/** The number of players under the star on the page of a match. */
+/** The number of players under the Uitblinker on the page of a match. */
 const runnersUpShown = 2
 
 /**
- * The star of the Uitblinker of a match, and under it the table of the players, for the page of
- * the game. `names` gives the players their name as the report writes it; without it the name
- * stands as it is.
+ * The Uitblinker of a match with the mark, and under it the table of the players, for the page
+ * of the game. `names` gives the players their name as the report writes it; without it the
+ * name stands as it is.
  */
 export function RatingsTable({
   names,
@@ -172,7 +173,7 @@ function RatingsData({
                 cells: [averageText(coach), coach.count],
                 header: coachRow(coach.name),
                 words: figureWords(coach),
-                ...(winner?.trainer === true ? { secondary: 'Uitblinker' } : {}),
+                ...(winner?.trainer === true ? uitblinkerLine : {}),
                 total: true,
               },
             ]),
@@ -184,7 +185,7 @@ function RatingsData({
 }
 
 /**
- * The ratings in the card on the page of a match (issue 2891), short: the compact star of the
+ * The ratings in the card on the page of a match (issue 2891), short: the compact mark of the
  * Uitblinker, the next two players with their average, and the whole table behind a disclosure.
  * Without an Uitblinker a line says so, and only the disclosure follows. A table with no row
  * beyond those above has no disclosure.
@@ -288,6 +289,9 @@ export async function readOldMatchRatings(match: { id: number }) {
   }
 }
 
+/** The second line of the row of the Uitblinker: the mark, and the word that says it. */
+const uitblinkerLine = { secondary: 'Uitblinker', secondaryMark: <Winner.Mark /> }
+
 /** The average in the table, or why there is none. */
 function averageText({ average, count }: { average: number; count: number }) {
   return count >= ratingMinimum ? gradeText(average) : 'nog te weinig cijfers'
@@ -315,7 +319,7 @@ function rowOf(
     header: [name.givenName, name.surname].filter(Boolean).join(' '),
     words: figureWords(player),
     // In words and on a line of its own: a label in the cell is too wide for a narrow card.
-    ...(winner?.playerId === player.playerId ? { secondary: 'Uitblinker' } : {}),
+    ...(winner?.playerId === player.playerId ? uitblinkerLine : {}),
   }
 }
 

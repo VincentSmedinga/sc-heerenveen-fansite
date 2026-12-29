@@ -15,17 +15,17 @@ import { isOldSeason, ratingFigures, ratingsLine, yearWinners } from './season-r
 // with a result and the way to give grades while the window is open.
 
 export type SeasonUitblinker =
+  | { entries: UitblinkerEntry[]; kind: 'year'; source?: string }
   | {
       kind: 'last-match'
       /** The match that can be rated now, in words, or nothing while the window is closed. */
       openMatch?: string
-      /** The star and how many fans gave grades, or nothing while there is no result. */
-      result?: { star: UitblinkerStar; supporters: string }
+      /** The Uitblinker and how many fans gave grades, or nothing while there is no result. */
+      result?: { entry: UitblinkerEntry; supporters: string }
     }
-  | { kind: 'year'; source?: string; stars: UitblinkerStar[] }
 
-/** One star of the card. */
-export type UitblinkerStar = { average: string; label: string; line: string; name: string }
+/** One Uitblinker of the card. */
+export type UitblinkerEntry = { average: string; label: string; line: string; name: string }
 
 /**
  * The card of the season at `now`, or nothing: for a season without a Uitblinker or an open
@@ -58,7 +58,7 @@ async function lastMatchOf(season: string, now: Date): Promise<SeasonUitblinker 
       ? {}
       : {
           result: {
-            star: {
+            entry: {
               average: gradeText(winner.average),
               label: 'Uitblinker vorige wedstrijd',
               line: resultLine(latest.match),
@@ -80,13 +80,13 @@ async function yearOf(season: string, now: Date): Promise<SeasonUitblinker | und
   }
 
   return {
-    kind: 'year',
-    stars: winner.players.map((player) => ({
+    entries: winner.players.map((player) => ({
       average: gradeText(average),
       label: 'Útblinker van het jaar',
       line: ratingsLine(player.ratings),
       name: player.name,
     })),
+    kind: 'year',
     ...(isOldSeason(data, season) ? { source: yearWinnersSource } : {}),
   }
 }

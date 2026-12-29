@@ -18,7 +18,7 @@ const meta = preview.meta({
   argTypes: {
     appearance: {
       control: 'inline-radio',
-      description: 'Groot met het rode label, of een kleine ster met de tekst ernaast.',
+      description: 'Groot met het rode label, of kleiner met de tekst ernaast.',
       options: winnerAppearances,
     },
     average: {
@@ -46,9 +46,10 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'De ster voor de uitblinker: de speler of trainer met het hoogste gemiddelde van de fans. Het gemiddelde staat in wit midden in de ster, die dezelfde vorm heeft als het watermerk van de Útblinker, en ernaast staan het label, de naam en één kleine regel.',
-          'De kleine ster past in een kaart die al zegt dat het om de Útblinker gaat. Het label hoort dan alleen een schermlezer.',
-          'Kies hem alleen voor de uitblinker, omdat hij mag opvallen. Elke ster ziet er hetzelfde uit; het label zegt wat de uitblinker is, zoals de beste van alle seizoenen. De ster is versiering en het gemiddelde is gewone tekst; is er weinig ruimte, dan staat de tekst onder de ster.',
+          'Voor de uitblinker: de speler of trainer met het hoogste gemiddelde van de fans. Het teken is het pompeblêd van ons embleem met stralen, met het gemiddelde in wit in het blad, en ernaast staan het label, de naam en één kleine regel.',
+          'De kleine vorm past in een kaart die al zegt dat het om de Útblinker gaat. Het label hoort dan alleen een schermlezer.',
+          'Kies hem alleen voor de uitblinker, omdat hij mag opvallen. Elk teken ziet er hetzelfde uit; het label zegt wat de uitblinker is, zoals de beste van alle seizoenen. Het teken is versiering en het gemiddelde is gewone tekst; is er weinig ruimte, dan staat de tekst onder het teken.',
+          '`Winner.Mark` is het teken alleen, met stippen en zonder cijfer. Zet er altijd het woord of de naam naast.',
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -80,6 +81,20 @@ export const Compact = meta.story({
   render: (args) => <Winner {...args} />,
 })
 
+export const Mark = meta.story({
+  decorators: [(Story) => <Story />],
+  name: 'Klein teken',
+  parameters: { ownCard: true },
+  render: () => (
+    <Card as="div">
+      <p style={{ alignItems: 'center', display: 'flex', gap: '0.25rem' }}>
+        <Winner.Mark />
+        Uitblinker
+      </p>
+    </Card>
+  ),
+})
+
 const players = [
   ['Testspeler A', '8,4', 14],
   ['Testspeler B', '7,9', 14],
@@ -87,7 +102,7 @@ const players = [
   ['Testspeler D', '7,4', 12],
 ] as const
 
-/** The short card of a match: the star, the next two and the table behind a disclosure. */
+/** The short card of a match: the mark, the next two and the table behind a disclosure. */
 const ShortCard = ({ open }: { open?: boolean }) => (
   <Card aria-labelledby="utblinker-kop" game="uitblinker">
     <GameHeading id="utblinker-kop" level={2} meta="Van de fans">
@@ -111,8 +126,14 @@ const ShortCard = ({ open }: { open?: boolean }) => (
       <DataTable
         caption="Cijfers van de fans per speler"
         columns={['Speler', { key: true, name: 'Gem' }, { name: 'Cijfers' }]}
-        rows={players.map(([name, average, count]) => ({ cells: [average, count], header: name }))}
+        rows={players.map(([name, average, count], index) => ({
+          cells: [average, count],
+          header: name,
+          words: [`gemiddeld ${average}`, `${count} cijfers`],
+          ...(index === 0 && { secondary: 'Uitblinker', secondaryMark: <Winner.Mark /> }),
+        }))}
         sortable={false}
+        stack
       />
     </Disclosure>
   </Card>

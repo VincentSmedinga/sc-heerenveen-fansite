@@ -134,7 +134,7 @@ const coachTable = (html: string) =>
 describe('the head coach in the card Útblinker (issue 1479)', () => {
   const withCoach = (count: number) => ratings({ coach: { average: 6.4, count, name: 'Robin Veldman' } })
 
-  it('is the last row of an old match, as the total row, with the same columns and no star', async () => {
+  it('is the last row of an old match, as the total row, with the same columns and no mark', async () => {
     vi.mocked(oldMatchRatings).mockResolvedValue(withCoach(27))
 
     const html = await render()
@@ -152,7 +152,7 @@ describe('the head coach in the card Útblinker (issue 1479)', () => {
     expect(plain(html)).toContain('Cijfers van bezoekers van de Fansite, 2001 tot 2007.')
   })
 
-  it('has the star and "Uitblinker" at his row when he wins, and no player has either (#2682)', async () => {
+  it('has the mark and "Uitblinker" at his row when he wins, and no player has either (#2682)', async () => {
     vi.mocked(oldMatchRatings).mockResolvedValue({
       ...withCoach(27),
       winner: { average: 9.4, count: 27, name: 'Robin Veldman (trainer)', trainer: true },
@@ -166,6 +166,9 @@ describe('the head coach in the card Útblinker (issue 1479)', () => {
     expect(table).toContain('hf-data-table-total')
     expect(table.match(/>Uitblinker</g)).toHaveLength(1)
     expect(table.indexOf('>Uitblinker<')).toBeGreaterThan(table.indexOf('Robin Veldman'))
+    // The mark stands before the word, in the row of the trainer (issue 2913).
+    expect(table).toMatch(/Robin Veldman \(trainer\)[\s\S]*hf-winner-mark-small[\s\S]*?<\/svg>Uitblinker</)
+    expect(table.match(/hf-winner-mark-small/g)).toHaveLength(1)
   })
 
   it('has the same threshold as the players: under five ratings it says "nog te weinig cijfers"', async () => {
@@ -202,7 +205,7 @@ describe('the head coach in the card Útblinker (issue 1479)', () => {
 })
 
 describe('the card Útblinker on the page of an old match', () => {
-  it('shows the star with the average, the name and the count, and the source line', async () => {
+  it('shows the mark with the average, the name and the count, and the source line', async () => {
     const html = await render()
     const text = plain(html)
 
@@ -232,6 +235,9 @@ describe('the card Útblinker on the page of an old match', () => {
 
     expect(table.match(/>Uitblinker</g)).toHaveLength(1)
     expect(table.indexOf('>Uitblinker<')).toBeLessThan(table.indexOf('Speler 2'))
+    // The mark stands before the word, at the Uitblinker only (issue 2913).
+    expect(table).toMatch(/hf-winner-mark-small[\s\S]*?<\/svg>Uitblinker</)
+    expect(table.match(/hf-winner-mark-small/g)).toHaveLength(1)
   })
 
   it('says "nog te weinig cijfers" for a player under five ratings, without an average', async () => {
@@ -242,7 +248,7 @@ describe('the card Útblinker on the page of an old match', () => {
     expect(plain(row)).not.toContain('8,9')
   })
 
-  it('has no star when nobody has five ratings, only the table', async () => {
+  it('has no mark when nobody has five ratings, only the table', async () => {
     vi.mocked(oldMatchRatings).mockResolvedValue({ players: [player(3, 'Speler 3', 8.9, 3)], supporters: 3 })
 
     const html = await render()
@@ -318,7 +324,7 @@ describe('the card Útblinker on the page of a new match', () => {
 
   const matchId = reportedMatch().match.id
 
-  it('shows, once the window closed, the star, the table and the number of supporters, without a source line', async () => {
+  it('shows, once the window closed, the mark, the table and the number of supporters, without a source line', async () => {
     vi.mocked(fansMatchRatings).mockResolvedValue(ratings())
 
     const html = await render()
@@ -335,7 +341,7 @@ describe('the card Útblinker on the page of a new match', () => {
     expect(oldMatchRatings).not.toHaveBeenCalled()
   })
 
-  it('has the short form: the compact star and the table behind "Alle cijfers" (issue 2891)', async () => {
+  it('has the short form: the compact mark and the table behind "Alle cijfers" (issue 2891)', async () => {
     vi.mocked(fansMatchRatings).mockResolvedValue(ratings())
 
     const html = await render()
@@ -446,7 +452,7 @@ describe('the short card Útblinker on the page of a match (issue 2891)', () => 
     html.match(/<dl class="hf-description-list hf-description-list-stacked[\s\S]*?<\/dl>/)?.[0] ?? ''
   const fold = (html: string) => html.match(/<details class="hf-disclosure"[\s\S]*?<\/details>/)?.[0] ?? ''
 
-  it('has the compact star, the next two players with their average, and the table behind "Alle cijfers"', async () => {
+  it('has the compact mark, the next two players with their average, and the table behind "Alle cijfers"', async () => {
     vi.mocked(oldMatchRatings).mockResolvedValue(more())
 
     const html = await render()
@@ -460,7 +466,7 @@ describe('the short card Útblinker on the page of a match (issue 2891)', () => 
     expect(html.indexOf('</details>')).toBeLessThan(html.indexOf('Cijfers van bezoekers van de Fansite'))
   })
 
-  it('has the trainer at the star when he wins, and the two best players after him', async () => {
+  it('has the trainer at the mark when he wins, and the two best players after him', async () => {
     vi.mocked(oldMatchRatings).mockResolvedValue({
       ...more(),
       coach: { average: 9.4, count: 27, name: 'Robin Veldman' },

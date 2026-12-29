@@ -38,12 +38,30 @@ describe('the width a table with stack needs', () => {
     expect(parts).toBeLessThan(whole ?? stackWidths.to + 1)
   })
 
+  it('counts the mark beside the second line with its first word', () => {
+    const names = (marked: boolean) => [
+      { ...row('Jan de Boer', '6,4', 29), secondary: 'Uitblinker', ...(marked && { secondaryMark: <svg /> }) },
+    ]
+
+    expect(stackWidth(columns, names(true))).toBeGreaterThan(stackWidth(columns, names(false)) ?? 0)
+  })
+
   it('has no width for a table that is wider than the widest place we ask about', () => {
     expect(stackWidth(columns, [row('W'.repeat(40), '6,4', 29)])).toBeUndefined()
   })
 })
 
 describe('a table with stack', () => {
+  it('has the mark before the second line, in the table and in the list', () => {
+    const html = render({
+      rows: [{ ...row('Jelle', '6,4', 29), secondary: 'Uitblinker', secondaryMark: <svg className="mark" /> }],
+    })
+
+    expect(html.match(/<span class="hf-data-table-marked"><svg class="mark"><\/svg>Uitblinker<\/span>/g)).toHaveLength(
+      2,
+    )
+  })
+
   it('has the table and a list with the words of each row, with the class of its width', () => {
     const html = render({})
 

@@ -34,7 +34,6 @@ describe('the large figures', () => {
     ['code-input/code-input.css', '> input', 'figure-large'],
     ['match-penalty-series/match-penalty-series.css', '.hf-match-penalty-total', 'figure-large'],
     ['mark-row/mark-row.css', '.hf-mark-row-mark', 'figure'],
-    ['winner/winner.css', '.hf-winner-star', 'figure'],
   ])('gives %s %s the size of its step and the weight of a figure', (file, selector, step) => {
     expect(valueOf(`components/${file}`, selector, 'font-size')).toBe(token(`${step}-font-size`))
     expect(valueOf(`components/${file}`, selector, 'font-weight')).toBe(token('figure-font-weight'))
@@ -68,13 +67,16 @@ describe('the large figures', () => {
     ['match-header/match-header.css', '.hf-match-header-result'],
     ['match-penalty-series/match-penalty-series.css', '.hf-match-penalty-total'],
     ['mark-row/mark-row.css', '.hf-mark-row-mark'],
-    ['winner/winner.css', '.hf-winner-star'],
+    ['winner/winner.css', '.hf-winner-average'],
   ])('gives %s %s, a figure that stands alone, digits of their own width', (file, selector) => {
     expect(declarationsOf(`components/${file}`, selector)).not.toMatch(/tabular-nums/u)
   })
 
   it('has the weight 600 for a figure, and keeps what is not a figure at 700', () => {
     expect(read('tokens/typography.css')).toMatch(/--hf-figure-font-weight: 600;/u)
+    expect(valueOf('components/winner/winner.css', '.hf-winner-average', 'font-weight')).toBe(
+      token('figure-font-weight'),
+    )
     expect(valueOf('components/winner/winner.css', '.hf-winner-name', 'font-weight')).toBe(token('strong-font-weight'))
     expect(valueOf('components/own-points-card/own-points-card.css', '.hf-own-points-heading', 'font-weight')).toBe(
       token('strong-font-weight'),

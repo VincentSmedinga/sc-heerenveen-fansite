@@ -4,7 +4,9 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { contrast, role, scale } from '../../tokens/colourRoles'
+import { pompebledPath, pompebledRotation } from '../logo/Pompebled'
 import { Winner } from './Winner'
+import { winnerMarks } from './winnerMarkPaths'
 
 describe('Winner', () => {
   it('shows the label, the name and the line, in that order', () => {
@@ -19,16 +21,19 @@ describe('Winner', () => {
 
   it('has the average as text, with "gemiddeld cijfer" for a screen reader', () => {
     const { container } = render(<Winner average="7,8" label="Útblinker" name="Testspeler A" />)
-    const star = container.querySelector('.hf-winner-star')
+    const badge = container.querySelector('.hf-winner-badge')
 
-    expect(star?.textContent).toBe('Gemiddeld cijfer 7,8')
-    expect(star?.querySelector('.hf-visually-hidden')?.textContent).toBe('Gemiddeld cijfer ')
+    expect(badge?.textContent).toBe('Gemiddeld cijfer 7,8')
+    expect(badge?.querySelector('.hf-visually-hidden')?.textContent).toBe('Gemiddeld cijfer ')
   })
 
-  it('draws the star with CSS, so it holds no image and nothing that a screen reader would skip', () => {
-    const { container } = render(<Winner average="7,8" label="Útblinker" name="Testspeler A" />)
+  it.each(['default', 'compact'] as const)('has the large mark under the average in the %s look', (appearance) => {
+    const { container } = render(<Winner appearance={appearance} average="7,8" label="Útblinker" name="Testspeler A" />)
+    const mark = container.querySelector('.hf-winner-badge svg')
 
-    expect(container.querySelector('img, svg')).toBeNull()
+    expect(mark?.getAttribute('class')).toBe('hf-winner-mark hf-winner-mark-large')
+    expect(mark?.getAttribute('aria-hidden')).toBe('true')
+    expect(mark?.getAttribute('viewBox')).toBe(winnerMarks.large.viewBox)
     expect(screen.queryByRole('img')).toBeNull()
   })
 
@@ -68,50 +73,101 @@ const css = readFileSync(join(import.meta.dirname, 'winner.css'), 'utf8').replac
 
 const tokens = readFileSync(join(import.meta.dirname, '../../tokens/colour.css'), 'utf8')
 
+describe('Winner.Mark', () => {
+  const leafOf = (svg: Element) => svg.querySelector('g')
+
+  it('is the small mark by default: the tilted leaf of the crest with eleven dots, hidden', () => {
+    const { container } = render(<Winner.Mark />)
+    const mark = container.querySelector('svg')!
+
+    expect(mark.getAttribute('class')).toBe('hf-winner-mark hf-winner-mark-small')
+    expect(mark.getAttribute('aria-hidden')).toBe('true')
+    expect(mark.getAttribute('focusable')).toBe('false')
+    expect(leafOf(mark)?.getAttribute('transform')).toBe(`rotate(${pompebledRotation})`)
+    expect([...leafOf(mark)!.querySelectorAll('path')].map((path) => path.getAttribute('d'))).toEqual([
+      pompebledPath,
+      pompebledPath,
+    ])
+    expect(mark.querySelector('.hf-winner-mark-beams')?.getAttribute('d')?.match(/M/g)).toHaveLength(11)
+    expect(container.textContent).toBe('')
+  })
+
+  it('has twelve beams in the large form, long and short in turn', () => {
+    const { container } = render(<Winner.Mark appearance="large" />)
+    const beams = container.querySelector('.hf-winner-mark-beams')!.getAttribute('d')!
+    const lengths = [...beams.matchAll(/M([-\d.]+),([-\d.]+)L([-\d.]+),([-\d.]+)/g)].map(([, x1, y1, x2, y2]) =>
+      Math.hypot(Number(x2) - Number(x1), Number(y2) - Number(y1)),
+    )
+
+    expect(lengths).toHaveLength(12)
+    lengths.forEach((length, index) => expect(length).toBeCloseTo(index % 2 === 0 ? 4.4 : 1.2, 1))
+  })
+})
+
 describe('the look of a Winner', () => {
   it('takes its colours from colour roles, never from a scale', () => {
     expect(css).not.toMatch(/var\(--hf-colour-(?:blue|grey|red|steel|sand)-/)
   })
 
-  it('puts the text under the star where the box is narrow, by the width of the box', () => {
+  it('puts the text under the mark where the box is narrow, by the width of the box', () => {
     expect(css).toContain('container-type: inline-size;')
     expect(css).toMatch(/@container hf-winner \(inline-size < /)
   })
 
-  it('has a small star that stays beside the text in the compact look', () => {
+  it('has a mark of 6rem with the grade in the size of a level 2 heading', () => {
+    expect(css).toContain('--hf-winner-badge-size: 6rem;')
+    expect(css).toMatch(/\.hf-winner-average \{[^}]*font-size: var\(--hf-heading-2-font-size\);/)
+  })
+
+  it('has a mark of 4.5rem beside the text in the compact look, with the grade in the figure size', () => {
     expect(css).toMatch(/\.hf-winner-compact \{\s*\.hf-winner-body \{[^}]*flex-direction: row;/)
-    expect(css).toMatch(/\.hf-winner-compact \{[\s\S]*?--hf-winner-star-size: 3\.5rem;/)
+    expect(css).toMatch(/\.hf-winner-compact \{[\s\S]*?--hf-winner-badge-size: 4\.5rem;/)
+    expect(css).toMatch(/\.hf-winner-compact \{[\s\S]*?font-size: var\(--hf-figure-font-size\);/)
   })
 
-  it('draws a faceted star in two blues, a step apart, with a white number', () => {
-    expect(css).toContain('color: var(--hf-colour-text-on-star);')
-    expect(css).toMatch(/&::before \{\s*background-color: var\(--hf-colour-background-star\);/)
-    expect(css).toMatch(/&::after \{\s*background-color: var\(--hf-colour-background-star-facet\);/)
-    expect(tokens).toContain('--hf-colour-background-star: var(--hf-colour-blue-600);')
-    expect(tokens).toContain('--hf-colour-background-star-facet: var(--hf-colour-blue-500);')
-    expect(tokens).toContain('--hf-colour-text-on-star: var(--hf-colour-white);')
+  it('has a small mark of 1.25rem, never under 1rem', () => {
+    expect(css).toMatch(/\.hf-winner-mark \{\s*block-size: 1\.25rem;\s*flex: none;\s*inline-size: 1\.25rem;/)
   })
 
-  it('has five tips, and a facet on one side of each', () => {
-    const [whole = [], facets = []] = [...css.matchAll(/clip-path: polygon\(([^)]*)\)/g)].map(([, points = '']) =>
-      points.split(',').map((point) => point.trim()),
-    )
-
-    expect(whole).toHaveLength(10)
-    // Each facet is the centre, a tip and the corner after it.
-    expect(facets).toHaveLength(15)
-    facets.forEach((point, index) => {
-      if (index % 3 !== 0) expect(whole).toContain(point)
-    })
+  it('draws a red leaf with a white rim and blue beams, the leaf the same in both themes', () => {
+    expect(css).toMatch(/\.hf-winner-mark-leaf \{\s*fill: var\(--hf-colour-background-badge\);/)
+    expect(css).toMatch(/\.hf-winner-mark-rim \{[^}]*stroke: var\(--hf-colour-text-on-badge\);/)
+    expect(css).toMatch(/\.hf-winner-mark-beams \{[^}]*stroke: var\(--hf-colour-badge-beam\);/)
+    expect(tokens).toContain('--hf-colour-background-badge: var(--hf-colour-red-600);')
+    expect(tokens).toContain('--hf-colour-text-on-badge: var(--hf-colour-white);')
+    expect(role('badge-beam')).toEqual({ dark: scale('blue-300'), light: scale('blue-700') })
   })
 
-  it.each(['blue-500', 'blue-600'])('has an average that reaches 4.5:1 on the facets in %s', (blue) => {
-    expect(contrast(scale('white'), scale(blue))).toBeGreaterThanOrEqual(4.5)
+  it('draws an outline of the large leaf and a solid small one in forced colours', () => {
+    const forced = css.slice(css.indexOf('@media (forced-colors: active)'))
+
+    expect(forced).toMatch(/\.hf-winner-mark-beams \{\s*stroke: CanvasText;/)
+    expect(forced).toMatch(/\.hf-winner-mark-large \{[\s\S]*?\.hf-winner-mark-leaf \{\s*fill: none;/)
+    expect(forced).toMatch(/\.hf-winner-mark-small \{[\s\S]*?\.hf-winner-mark-leaf \{\s*fill: CanvasText;/)
   })
 
-  it('keeps the number above the facets inside the star', () => {
-    expect(css).toMatch(/\.hf-winner-star \{[^}]*isolation: isolate;/)
-    expect(css).toMatch(/\.hf-winner-average \{[^}]*z-index: 1;/)
+  it('has a grade that reaches 4.5:1 on the leaf', () => {
+    expect(contrast(scale('white'), scale('red-600'))).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it.each(['surface', 'surface-strong', 'surface-soft', 'surface-warm', 'zebra', 'pitch'])(
+    'has beams that reach 3:1 on the %s background, in light and in dark',
+    (surface) => {
+      const beam = role('badge-beam')
+      const background = role(`background-${surface}`)
+
+      expect(contrast(beam.light, background.light)).toBeGreaterThanOrEqual(3)
+      expect(contrast(beam.dark, background.dark)).toBeGreaterThanOrEqual(3)
+    },
+  )
+
+  it('has a leaf that reaches 3:1 on the light surfaces, and a rim that does where the leaf does not', () => {
+    for (const surface of ['surface', 'surface-strong', 'surface-soft', 'surface-warm', 'zebra', 'pitch']) {
+      const background = role(`background-${surface}`)
+
+      expect(contrast(scale('red-600'), background.light), surface).toBeGreaterThanOrEqual(3)
+      expect(contrast(scale('white'), background.dark), surface).toBeGreaterThanOrEqual(3)
+    }
   })
 
   it.each(['light', 'dark'] as const)('has text that reaches 4.5:1 on the surfaces in %s', (theme) => {

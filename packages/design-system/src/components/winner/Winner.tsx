@@ -1,17 +1,18 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
 import { classNames } from '../classNames'
+import { WinnerMark } from './WinnerMark'
 
 /**
- * The looks a Winner can have: `default` is a large star with the label in red above the name,
- * `compact` a small star with the name beside it, for a card whose heading already says who
+ * The looks a Winner can have: `default` is a large mark with the label in red above the name,
+ * `compact` a smaller one with the name beside it, for a card whose heading already says who
  * it is about.
  */
 export const winnerAppearances = ['default', 'compact'] as const
 
 export type WinnerProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /**
-   * `default` shows the label. `compact` has a small star that stays beside the text, and
+   * `default` shows the label. `compact` has a smaller mark that stays beside the text, and
    * only a screen reader hears the label.
    */
   appearance?: (typeof winnerAppearances)[number]
@@ -29,16 +30,17 @@ export type WinnerProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
 }
 
 /**
- * The star for the player whom the supporters graded highest: a faceted star in two blues,
- * with the average in white, and next to it a red label, the name and one small line. Where
- * the width is tight, the text goes under the star. The star itself is decoration, drawn with
- * CSS: the average is text, and a screen reader reads it with "gemiddeld cijfer". winner.css
- * gives it its look.
+ * The player or coach whom the supporters graded highest: the mark of the club's pompeblêd with
+ * beams, with the average in white in the leaf, and next to it a red label, the name and one
+ * small line. Where the width is tight, the text goes under the mark. The mark is decoration:
+ * the average is text, and a screen reader reads it with "gemiddeld cijfer". winner.css gives
+ * it its look. `Winner.Mark` is the mark alone, for beside the word or the name.
  */
-export const Winner = ({ appearance = 'default', average, className, label, line, name, ...props }: WinnerProps) => (
+const WinnerCard = ({ appearance = 'default', average, className, label, line, name, ...props }: WinnerProps) => (
   <div {...props} className={classNames('hf-winner', appearance === 'compact' && 'hf-winner-compact', className)}>
     <div className="hf-winner-body">
-      <span className="hf-winner-star">
+      <span className="hf-winner-badge">
+        <WinnerMark appearance="large" />
         <span className="hf-visually-hidden">Gemiddeld cijfer </span>
         <span className="hf-winner-average">{average}</span>
       </span>
@@ -50,3 +52,8 @@ export const Winner = ({ appearance = 'default', average, className, label, line
     </div>
   </div>
 )
+
+WinnerCard.displayName = 'Winner'
+WinnerMark.displayName = 'Winner.Mark'
+
+export const Winner = Object.assign(WinnerCard, { Mark: WinnerMark })
