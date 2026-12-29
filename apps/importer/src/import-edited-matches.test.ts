@@ -1133,6 +1133,28 @@ describe('a name that is only shorter (issue 2158)', () => {
     expect(await log()).toEqual([])
   })
 
+  it('leaves a short name that fits two scorers as Wikipedia writes it', async () => {
+    const { pages, server } = await serve()
+
+    Object.assign(pages, shortNames(pages))
+    await importAt(server, first)
+    await enter(
+      roundOne,
+      {},
+      ['goals'],
+      [
+        { minute: 52, ours: true, player: 'Oyen' },
+        { minute: 10, ours: false, player: full },
+        { minute: 20, ours: false, player: 'Piet van der Berg' },
+      ],
+    )
+    await importAt(server, later(first, 2))
+
+    const [change] = await changes()
+
+    expect(conflictRows(change!).lines?.wikipedia).toContain('88’ Van der Berg (tegenstander)')
+  })
+
   it('still reports a real difference next to the shorter names', async () => {
     const { pages, server } = await serve()
 

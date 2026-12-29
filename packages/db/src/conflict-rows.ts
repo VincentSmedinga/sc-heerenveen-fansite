@@ -45,7 +45,8 @@ export function conflictRows(change: Pick<MatchChange, 'newValue' | 'oldValue' |
 
   return {
     lines: { entry: describe('entry'), wikipedia: describe('wikipedia') },
-    rows: rows.length === 0 ? whole : rows,
+    // Two players who are written the same would give a row that shows no difference.
+    rows: rows.length === 0 || rows.some(([, ours, theirs]) => ours === theirs) ? whole : rows,
   }
 }
 

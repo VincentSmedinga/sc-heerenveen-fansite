@@ -69,6 +69,12 @@ describe('the rows of a difference in the goals', () => {
     ])
   })
 
+  it('is the two full values when two players are written the same', () => {
+    expect(goals([goal(5, 'Jansen', { playerId: 1 })], [goal(5, 'Jansen', { playerId: 2 })])).toEqual([
+      ['Doelpunten', 'onze invoer', 'oud Wikipedia'],
+    ])
+  })
+
   it('gives the full lines of both sides', () => {
     expect(rows({ entry: [goal(1, 'A')], part: 'goals', wikipedia: [goal(2, 'A')] }).lines).toEqual({
       entry: '1’ A',
