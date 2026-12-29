@@ -85,7 +85,7 @@ describe('the colours, the space and the letters of a mail', () => {
 
     const [least = 0, most = 0] = [...(declared(typeCss, 'heading-2-font-size') ?? '').matchAll(/([\d.]+)rem/gu)]
       .map((match) => Number(match[1]) * 16)
-      .filter((size, at) => at !== 1)
+      .filter((_, at) => at !== 1)
 
     expect(mailSizes.title).toBeGreaterThanOrEqual(least)
     expect(mailSizes.title).toBeLessThanOrEqual(most)
