@@ -302,3 +302,44 @@ describe('the check of the migrations', () => {
     }
   })
 })
+
+describe('the option --no-wikipedia', () => {
+  // Refuses every connection that leaves this computer, and says which one was tried.
+  const guard = `data:text/javascript,${encodeURIComponent(`
+    import net from 'node:net'
+    const connect = net.Socket.prototype.connect
+    net.Socket.prototype.connect = function (...args) {
+      const [options] = Array.isArray(args[0]) ? args[0] : args
+      const host = options?.host ?? (typeof args[1] === 'string' ? args[1] : 'localhost')
+      if (!['localhost', '127.0.0.1', '::1'].includes(host) && options?.path === undefined) {
+        process.stderr.write('ASKED ' + host + '\\n')
+        process.nextTick(() => this.destroy(new Error('blocked by the test')))
+        return this
+      }
+      return connect.apply(this, args)
+    }
+  `)}`
+
+  it('runs the import of a new database without asking Wikipedia or Wikidata (#2863)', async () => {
+    await database.pool.query('DELETE FROM match_imports')
+    await database.pool.query('DELETE FROM squad_imports')
+
+    const { stderr, stdout } = await promisify(execFile)(
+      process.execPath,
+      ['--import', guard, script, '--no-wikipedia'],
+      { env: { ...process.env, DATABASE_URL: database.url }, timeout: 30_000 },
+    )
+
+    expect(stderr).not.toContain('ASKED')
+    expect(stdout).toContain('There are no feeds to read')
+    expect(await database.db.select().from(matchImports)).toEqual([])
+    expect(await database.db.select().from(squadImports)).toEqual([])
+  })
+
+  it('goes with no other option', async () => {
+    const { code, stderr } = await runCommand({ DATABASE_URL: database.url }, ['--no-wikipedia', '--status'])
+
+    expect(code).toBe(2)
+    expect(stderr).toContain('Wrong arguments')
+  })
+})

@@ -139,6 +139,8 @@ Hij mailt naar `ALERT_MAIL_TO`, via de brievenbus van de site (`sendMail` in `@f
   De import zelf slaagt of faalt daar niet door, en wacht er niet op.
 - **Vooraf controleren:** `import.mjs --check-mail` controleert de instellingen en het inloggen op de mailserver, zonder mail te versturen.
   `import.mjs --test-mail` stuurt een proefmelding naar `ALERT_MAIL_TO`.
+- **Proefrun van een deploy:** `import.mjs --no-wikipedia` is de import van elk kwartier zonder Wikipedia en Wikidata (#2863).
+  De proefrun hoeft alleen te tonen dat de importer start en de database bereikt.
   Allebei hebben ze de database niet nodig, en ze tonen geen waarde van een instelling (`src/mail-check.ts`).
   De deploys draaien de controle op de host en zijn rood als ze faalt (`scripts/check-host-mail.sh`).
 - **De tekst** is Nederlands en bevat geen wachtwoorden of gegevens van personen.

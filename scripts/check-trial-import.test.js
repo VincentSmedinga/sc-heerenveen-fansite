@@ -93,6 +93,11 @@ describe('the step of the deploy that runs the importer', () => {
   const action = read('.github/actions/deploy/action.yml')
   const step = action.slice(action.indexOf('name: Run the importer from the folder'), action.indexOf('- id: secrets'))
 
+  // The database is empty, so without it every deploy reads all of Wikipedia that is new.
+  it('asks Wikipedia and Wikidata nothing', () => {
+    assert.match(step, /import\.mjs" --no-wikipedia \|/u)
+  })
+
   // Without it the clean-up of the accounts stops at the settings, and the deploy is red.
   it('says which environment it is, with no setting of the host', () => {
     assert.match(step, /\n {6}env:\n {8}SITE_ENV: local\n/u)

@@ -68,7 +68,7 @@ runs:
         pnpm --filter site smoke "$RUNNER_TEMP/site"
 
     # Runs the importer from the folder once, as cron does on the host. The database in DATABASE_URL gets the tables but
-    # not the seed, so it has no feeds and the importer asks no real site. If it doesn't start or can't reach the
+    # not the seed, so it has no feeds, and --no-wikipedia keeps it off Wikipedia and Wikidata: the importer asks no real site. If it doesn't start or can't reach the
     # database, it exits with an error, and the run turns red before anything is copied. `shell: bash` sets pipefail, so
     # tee doesn't hide that error.
     #
@@ -82,7 +82,7 @@ runs:
         SITE_ENV: local
       run: |
         pnpm db:migrate
-        node "$RUNNER_TEMP/site/apps/importer/import.mjs" | tee "$RUNNER_TEMP/import.txt"
+        node "$RUNNER_TEMP/site/apps/importer/import.mjs" --no-wikipedia | tee "$RUNNER_TEMP/import.txt"
         grep -q 'There are no feeds to read' "$RUNNER_TEMP/import.txt"
         node scripts/check-trial-import.js "$RUNNER_TEMP/import.txt"
 
