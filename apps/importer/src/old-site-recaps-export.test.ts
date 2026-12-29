@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { cleanRecapText, excludedRecaps, recapOfRow } from './old-site-recaps-export.ts'
+import { cleanRecapText, excludedRecaps, recapOfRow, unsourcedRecaps } from './old-site-recaps-export.ts'
 
 describe('cleanRecapText', () => {
   it('keeps the words of a link and drops its address', () => {
@@ -70,6 +70,23 @@ describe('recapOfRow', () => {
       '9900/sparta.uit',
     ])
     for (const key of excludedRecaps) {
+      const [season, code] = key.split('/') as [string, string]
+
+      expect(recapOfRow({ ...row, wsd_code: code, wsd_seizoen: season })).toBeNull()
+    }
+  })
+
+  it('takes over no part of the seven matches before 1997/98 without a known source', () => {
+    expect([...unsourcedRecaps].sort()).toEqual([
+      '9293/ajax.bekeruit',
+      '9394/ajax.bekeruit',
+      '9495/feyenoord.bekerthuis',
+      '9495/rkcwaalwijk.thuis',
+      '9495/rkcwaalwijk.uit',
+      '9596/rkcwaalwijk.uit',
+      '9697/lillestrom.thuis',
+    ])
+    for (const key of unsourcedRecaps) {
       const [season, code] = key.split('/') as [string, string]
 
       expect(recapOfRow({ ...row, wsd_code: code, wsd_seizoen: season })).toBeNull()

@@ -9,3 +9,4 @@
 - **Nadeel:** de Fansite bestond toen nog niet, en een deel van de teksten leest als een krantenverslag.
   Ze zijn jaren na de wedstrijd ingevoerd, en niets toont waar ze vandaan komen.
 - **Alternatieven:** alle verslagen van vóór 1997/98 weglaten; alleen weglaten wat als krantenverslag leest; alleen de verslagen houden die de projecteigenaar invoerde.
+- **Later:** zeven van deze samenvattingen gaan toch niet mee, zie [Zeven samenvattingen van vóór 1997/98 gaan niet mee](2026-12-29-zeven-samenvattingen-van-voor-1997-98-gaan-niet-mee.md).

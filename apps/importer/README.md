@@ -3022,6 +3022,9 @@ Regeleinden blijven, met hoogstens één lege regel achter elkaar.
 Een tekst die alleen uit een adres bestaat, is leeg: dat zijn vier samenvattingen met een video.
 Ook de samenvatting van NEC uit in 1995/96 gaat niet mee: die is alleen de naam van de scheidsrechter.
 Negen wedstrijden staan in `excludedRecaps`, omdat hun verslag zelf een bron buiten de Fansite noemt: daarvan komt geen deel in de bestanden.
+Zeven wedstrijden van vóór 1997/98 staan in `unsourcedRecaps` (#2884).
+Hun samenvatting, het enige deel, leest als een krantenverslag en niets toont waar die vandaan komt: we nemen het risico niet dat we tekst van een ander tonen.
+Zo tellen de bestanden 329 geschreven verslagen: 168 met een verslag van een helft en 161 zonder.
 
 #### Verbeteringen in de geschreven verslagen
 

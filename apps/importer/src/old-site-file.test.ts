@@ -11,7 +11,7 @@ import {
   readOldSiteData,
   readOldSiteFile,
 } from './old-site-file.ts'
-import { excludedRecaps } from './old-site-recaps-export.ts'
+import { excludedRecaps, unsourcedRecaps } from './old-site-recaps-export.ts'
 
 // Every field name the files may hold. A new name needs a person to add it here, and to check
 // that it is no personal data: no birth date, e-mail, biography, contract, height, weight,
@@ -154,10 +154,10 @@ describe('the files of the old fansite in the repository', () => {
 })
 
 describe('the written reports in the repository (issue 2871)', () => {
-  it('are 336 recaps: 168 with the text of a half and 168 without', async () => {
+  it('are 329 recaps: 168 with the text of a half and 161 without', async () => {
     const { recaps } = await readOldSiteData()
 
-    expect(recaps).toHaveLength(336)
+    expect(recaps).toHaveLength(329)
     expect(recaps.filter((one) => one.firstHalf !== undefined || one.secondHalf !== undefined)).toHaveLength(168)
   })
 
@@ -166,6 +166,13 @@ describe('the written reports in the repository (issue 2871)', () => {
 
     expect(excludedRecaps.size).toBe(9)
     expect(recaps.filter((one) => excludedRecaps.has(`${one.season}/${one.matchCode}`))).toEqual([])
+  })
+
+  it('have none of the seven matches before 1997/98 without a known source (issue 2884)', async () => {
+    const { recaps } = await readOldSiteData()
+
+    expect(unsourcedRecaps.size).toBe(7)
+    expect(recaps.filter((one) => unsourcedRecaps.has(`${one.season}/${one.matchCode}`))).toEqual([])
   })
 
   it('are plain text: no forum code, no address and no control character', async () => {
