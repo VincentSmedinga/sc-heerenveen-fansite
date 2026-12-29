@@ -91,7 +91,7 @@ const lines = (text: string) => escape(text).replaceAll('\n', '<br>')
 
 function anchor(href: string, text: string, style = '') {
   if (!/^(?:https?:\/\/|mailto:)/iu.test(href)) {
-    throw new Error('A link in a mail needs an http or https address')
+    throw new Error('A link in a mail needs an http or https address, or a mailto one')
   }
 
   return `<a class="m-link" href="${escape(href)}" style="color:${light('link')};${style}">${escape(text)}</a>`

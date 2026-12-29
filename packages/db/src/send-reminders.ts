@@ -244,7 +244,7 @@ function limitMail(limit: number, environment: keyof typeof siteOrigins): Mail {
     ...frameMail({
       blocks: [
         {
-          text: `Een run van de import stuurde ${limit} herinneringen en er wachten nog meer supporters.\nDe rest volgt bij de volgende runs. Is dat te langzaam, verhoog dan FANS_REMINDER_LIMIT,\nmaar kijk eerst naar de zendlimiet per uur van de hosting.`,
+          text: `Een run van de import stuurde ${limit} herinneringen en er wachten nog meer supporters.\nDe rest volgt bij de volgende runs. Is dat te langzaam, verhoog dan FANS_REMINDER_LIMIT, maar kijk eerst naar de zendlimiet per uur van de hosting.`,
           type: 'paragraph',
         },
       ],

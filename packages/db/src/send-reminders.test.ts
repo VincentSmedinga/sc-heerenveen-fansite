@@ -156,6 +156,10 @@ describe('the mail', () => {
     // The way to turn it off comes last, above the signature.
     expect(mail?.text.split('\n--\n')[0]?.trimEnd().split('\n').at(-1)).toContain('/fans/herinnering/uitzetten?code=')
     expect(mail?.text).not.toContain('Tjalle99')
+    // In HTML: the button, the address under it and the link to turn the mail off.
+    expect(mail?.html).toContain('class="m-button-text" href="https://acc.sc.heerenveen.org/fans/foarsizzing"')
+    expect(mail?.html).toContain('Werkt de knop niet?')
+    expect(mail?.html).toContain('>Zet hem uit</a>')
     // The reminder is about Foarsizzing: it never asks for grades of Útblinker (issue 2340).
     expect(`${mail?.subject} ${mail?.text}`).not.toMatch(/cijfer|útblinker|uitblinker/i)
     expect(mail?.text).not.toMatch(/<[a-z]/)
@@ -451,6 +455,8 @@ describe('the limit of a run', () => {
     expect(first).toEqual({ failed: 0, limited: true, sent: 2 })
     expect(mails.filter((mail) => mail.to.endsWith('@heerenveen.org'))).toHaveLength(1)
     expect(mails.find((mail) => mail.to.endsWith('@heerenveen.org'))?.subject).toContain('limiet')
+    // The sentence about the limit is one line in HTML, not broken in the middle.
+    expect(mails.find((mail) => mail.to.endsWith('@heerenveen.org'))?.html).toContain('FANS_REMINDER_LIMIT, maar kijk')
 
     expect((await run(new Date(now.getTime() + 15 * 60 * 1000), small)).sent).toBe(2)
     expect((await run(new Date(now.getTime() + 30 * 60 * 1000), small)).sent).toBe(1)
