@@ -114,7 +114,7 @@ export function MatchFactsCard({ facts, preview = false }: { facts: readonly Mat
           Gegevens
         </Heading>
       )}
-      <DescriptionList short>
+      <DescriptionList stacked>
         {facts.map((fact) => (
           <DescriptionList.Item key={fact.label} term={fact.label}>
             {fact.value}

@@ -43,6 +43,16 @@ describe('HeadToHeadCard', () => {
     )
   })
 
+  it('puts the extra sentence after the bold one in the same paragraph, and only the first is bold', () => {
+    render(<HeadToHeadCard club="Testclub" extra="De 4e zege op rij." sentence="Onze 3e zege in 7 duels." />)
+
+    const paragraph = screen.getByText('Onze 3e zege in 7 duels.').closest('p')
+
+    expect(paragraph?.textContent).toBe('Onze 3e zege in 7 duels. De 4e zege op rij.')
+    expect(paragraph?.querySelectorAll('strong')).toHaveLength(1)
+    expect(paragraph?.querySelector('strong')?.textContent).toBe('Onze 3e zege in 7 duels.')
+  })
+
   it('has only the heading without anything to show', () => {
     render(<HeadToHeadCard club="Testclub" />)
 

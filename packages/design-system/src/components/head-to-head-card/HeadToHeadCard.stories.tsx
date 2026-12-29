@@ -14,10 +14,10 @@ const meta = preview.meta({
   argTypes: {
     club: { description: 'De naam van de club, zoals de pagina hem schrijft.' },
     clubHref: { description: 'De pagina van de club. Zonder adres is er geen link.' },
-    extra: { description: 'Hoogstens één extra regel, als iets opvalt.' },
+    extra: { description: 'Hoogstens één extra zin, als iets opvalt. Hij volgt op de vette zin.' },
     meta: { description: 'De kleine regel die zegt wat er is geteld.' },
     note: { description: 'Een tweede kleine regel, als er wedstrijden ontbreken.' },
-    sentence: { description: 'De ene vette zin, over de uitslag of over de duels tot nu toe.' },
+    sentence: { description: 'De vette zin, over de uitslag of over de duels tot nu toe.' },
     tally: { description: 'Gewonnen, gelijk en verloren. Zonder deze is er geen balk.' },
   },
   component: HeadToHeadCard,
@@ -63,7 +63,7 @@ export const FirstMeeting = meta.story({
 
 export const ExtraLine = meta.story({
   args: { extra: 'Na 5 duels zonder zege weer gewonnen.' },
-  name: 'Met extra regel',
+  name: 'Met extra zin',
 })
 
 export const MissingSeason = meta.story({

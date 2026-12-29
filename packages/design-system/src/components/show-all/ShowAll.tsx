@@ -9,8 +9,9 @@ import { classNames } from '../classNames'
 export type ShowAllProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /**
    * One table (`DataTable` or `TopScorersTable`), one `PredictionList`, one `PlayerList`, one
-   * `FigureList` or one `List` with `lines` with every row of the list, and the legend that
-   * goes with it. A `FigureList` and a `List` must be a direct child.
+   * `FigureList`, one `BarList`, one `DescriptionList` or one `List` with `lines` with every
+   * row of the list, and the legend that goes with it. A `FigureList`, a `BarList`, a
+   * `DescriptionList` and a `List` must be a direct child.
    */
   children: ReactNode
   /**
@@ -19,6 +20,12 @@ export type ShowAllProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
    * without JavaScript and on paper, where every row is there.
    */
   closedNote?: string | undefined
+  /**
+   * What comes after the list only while it is open, such as key figures. Like the later rows
+   * it is there without JavaScript and on paper. With it there is a button, also when every
+   * row shows.
+   */
+  later?: ReactNode
   /** The text of the button while the list is open. */
   lessLabel?: string
   /**
@@ -58,6 +65,7 @@ export const ShowAll = ({
   children,
   className,
   closedNote,
+  later,
   lessLabel = 'Toon minder',
   moreLabel,
   narrow = false,
@@ -67,20 +75,22 @@ export const ShowAll = ({
 }: ShowAllProps) => {
   const [open, setOpen] = useState(false)
   const id = useId()
-  const more = total > shown
+  const hasLater = later !== undefined && later !== null && later !== false
+  const more = total > shown || hasLater
   // The rows of a table, a PredictionList or a PlayerList in this block, and of no other. A
-  // FigureList and a `List` with lines count only as a child of the block: a table holds such
-  // lists in its own rows (`TopScorersTable`), and those stay whole. A row of a
-  // `TopScorersTable` that opens has a second row with its matches, which doesn't count as a
-  // row and goes with the row before it.
-  const later = `:nth-child(n + ${shown + 1})`
+  // FigureList, a `BarList`, a `DescriptionList` and a `List` with lines count only as a child
+  // of the block: a table holds such lists in its own rows (`TopScorersTable`), and those
+  // stay whole. A row of a `TopScorersTable` that opens has a second row with its matches,
+  // which doesn't count as a row and goes with the row before it.
+  const after = `:nth-child(n + ${shown + 1})`
   const block = `[data-show-all="${id}"]`
   const opened = '.hf-top-scorers-panel'
   const tableRows = `tbody > tr:nth-child(n + ${shown + 1} of :not(${opened}))`
-  const rows = `${block} ${tableRows}, ${block} ${tableRows} + ${opened}, ${block} :is(.hf-prediction-list > li, .hf-player-list > li)${later}, ${block} > .hf-figure-list > li${later}, ${block} > .hf-list-lines > li${later}`
+  const rows = `${block} ${tableRows}, ${block} ${tableRows} + ${opened}, ${block} :is(.hf-prediction-list > li, .hf-player-list > li)${after}, ${block} > .hf-figure-list > li${after}, ${block} > .hf-list-lines > li${after}, ${block} > .hf-bar-list > li${after}, ${block} > .hf-description-list > div${after}`
   // Without a row to show, a header row and a legend would stand alone.
   const hidden = shown === 0 ? `${block} > :not(style, .hf-show-all-note, .hf-show-all-button)` : rows
-  const hide = `${hidden} { display: none; }`
+  const all = hasLater && shown > 0 ? `${hidden}, ${block} > .hf-show-all-later` : hidden
+  const hide = `${all} { display: none; }`
 
   const toggle = ({ currentTarget }: MouseEvent<HTMLButtonElement>) => {
     // The rows must be gone before we can see where the button is.
@@ -101,6 +111,7 @@ export const ShowAll = ({
         <style>{`@media screen and (scripting: enabled) { ${narrow ? `@container hf-show-all (inline-size < 32rem) { ${hide} }` : hide} }`}</style>
       )}
       {children}
+      {hasLater && <div className="hf-show-all-later hf-flow">{later}</div>}
       {more && !open && closedNote !== undefined && <p className="hf-show-all-note">{closedNote}</p>}
       {more && (
         <Button

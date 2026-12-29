@@ -6,9 +6,9 @@ import {
   DataTable,
   type DataTableRow,
   DescriptionList,
-  Disclosure,
   GameHeading,
   PlayerName,
+  ShowAll,
   tableLegend,
   Text,
   Winner,
@@ -20,10 +20,12 @@ import { getDatabase } from '#src/database'
 import { reasonOf } from '#src/errors'
 import { ForScreenReaders } from '#src/fans/ForScreenReaders'
 import {
+  coachCandidate,
   fansMatchRatings,
   loadRunningRatings,
   type MatchRatings,
   oldMatchRatings,
+  orderRatings,
   type RatedPlayer,
   ratingMinimum,
   supportersIn,
@@ -149,12 +151,9 @@ export function RatingsTable({
 function RatingsData({
   names,
   ratings,
-  stack = false,
 }: {
   names: ReadonlyMap<number, ReportedPlayerName> | undefined
   ratings: MatchRatings
-  /** In a card that can be narrow, the rows stand on their own where the table does not fit. */
-  stack?: boolean
 }) {
   const { coach, players, winner } = ratings
 
@@ -172,34 +171,40 @@ function RatingsData({
               {
                 cells: [averageText(coach), coach.count],
                 header: coachRow(coach.name),
-                words: figureWords(coach),
                 ...(winner?.trainer === true ? uitblinkerLine : {}),
                 total: true,
               },
             ]),
       ]}
       sortable={false}
-      stack={stack}
     />
   )
 }
 
 /**
  * The ratings in the card on the page of a match (issue 2891), short: the compact mark of the
- * Uitblinker, the next two players with their average, and the whole table behind a disclosure.
- * Without an Uitblinker a line says so, and only the disclosure follows. A table with no row
- * beyond those above has no disclosure.
+ * Uitblinker, under it the next two with their average, and a button that adds the others to
+ * that list (issue 2925). The head coach stands in the ranking among the players, after a
+ * player with the same average and as many ratings. Without an Uitblinker a line says so, and
+ * the button shows the whole list. A list with no row beyond those shown has no button.
  */
 function ShortRatings({ names, ratings }: { names: ReadonlyMap<number, ReportedPlayerName>; ratings: MatchRatings }) {
   const { coach, players, winner } = ratings
-  const runnersUp =
+  const others = orderRatings([
+    ...players.map((player) => ({ ...player, trainer: false })),
+    ...(coach === undefined ? [] : [{ ...coachCandidate(coach), name: coach.name, trainer: true as const }]),
+  ]).filter((row) =>
     winner === undefined
-      ? []
-      : players
-          .filter((player) => player.count >= ratingMinimum && player.playerId !== winner.playerId)
-          .slice(0, runnersUpShown)
-  const shown = winner === undefined ? 0 : 1 + runnersUp.length
-  const rows = players.length + (coach === undefined ? 0 : 1)
+      ? true
+      : winner.trainer === true
+        ? !row.trainer
+        : row.trainer || row.playerId !== winner.playerId,
+  )
+  const shown =
+    winner === undefined ? 0 : Math.min(runnersUpShown, others.filter((row) => row.count >= ratingMinimum).length)
+
+  // A coach who is the Uitblinker stands above already, so he doesn't come with the button.
+  const trainerComes = coach !== undefined && winner?.trainer !== true
 
   return (
     <>
@@ -214,27 +219,35 @@ function ShortRatings({ names, ratings }: { names: ReadonlyMap<number, ReportedP
           name={winner.name}
         />
       )}
-      {runnersUp.length === 0 ? null : (
-        <DescriptionList aligned stacked>
-          {runnersUp.map((player) => (
-            <DescriptionList.Item key={player.playerId} term={<PlayerName {...shownName(player, names)} />}>
-              <ForScreenReaders>gemiddeld </ForScreenReaders>
-              {gradeText(player.average)}
-            </DescriptionList.Item>
-          ))}
-        </DescriptionList>
-      )}
-      {rows > shown ? (
-        <Disclosure
-          summary={
-            <>
-              Alle cijfers<ForScreenReaders> van de fans per speler</ForScreenReaders>
-            </>
-          }
+      {others.length === 0 ? null : (
+        <ShowAll
+          moreLabel={`Toon alle ${players.length} spelers${trainerComes ? ' en de trainer' : ''}`}
+          shown={shown}
+          total={others.length}
         >
-          <RatingsData names={names} ratings={ratings} stack />
-        </Disclosure>
-      ) : null}
+          <DescriptionList aligned stacked>
+            {others.map((row) => (
+              <DescriptionList.Item
+                key={row.trainer ? 'trainer' : row.playerId}
+                term={
+                  row.trainer ? (
+                    // "(trainer)" is part of the name, so it has the weight and colour of it.
+                    <PlayerName
+                      givenName={coachRow(nameOfPlayer(row.name, undefined).givenName ?? row.name)}
+                      surname=""
+                    />
+                  ) : (
+                    <PlayerName {...shownName(row, names)} />
+                  )
+                }
+              >
+                {row.count >= ratingMinimum ? <ForScreenReaders>gemiddeld </ForScreenReaders> : null}
+                {averageText(row)}
+              </DescriptionList.Item>
+            ))}
+          </DescriptionList>
+        </ShowAll>
+      )}
     </>
   )
 }
@@ -313,14 +326,6 @@ function averageText({ average, count }: { average: number; count: number }) {
   return count >= ratingMinimum ? gradeText(average) : 'nog te weinig cijfers'
 }
 
-/** The figures of a row in words, for a card that is too narrow for the table. */
-function figureWords(row: { average: number; count: number }) {
-  return [
-    row.count >= ratingMinimum ? `gemiddeld ${gradeText(row.average)}` : averageText(row),
-    row.count === 1 ? '1 cijfer' : `${formatNumber(row.count)} cijfers`,
-  ]
-}
-
 function rowOf(
   player: RatedPlayer,
   winner: Uitblinker | undefined,
@@ -333,7 +338,6 @@ function rowOf(
     display: <PlayerName {...name} />,
     // The name as it shows, so the table knows how wide its longest word is.
     header: [name.givenName, name.surname].filter(Boolean).join(' '),
-    words: figureWords(player),
     // In words and on a line of its own: a label in the cell is too wide for a narrow card.
     ...(winner?.playerId === player.playerId ? uitblinkerLine : {}),
   }

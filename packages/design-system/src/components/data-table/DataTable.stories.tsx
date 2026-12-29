@@ -2831,7 +2831,7 @@ const ratedPlayers: DataTableRow[] = [
   rated(['Wiebren', 'Hooghiemstra-Vandenbroucke'], '7,8', 31, 'Uitblinker'),
   rated(['Jelle', 'de Boer'], '6,4', 29),
   rated(['Sjoerd', 'Terpstra'], 'nog te weinig cijfers', 3),
-  // The head coach is the last row, a plain text as in the card.
+  // The head coach is the last row, a plain text as in the table of the game Útblinker.
   {
     cells: ['6,8', 27],
     header: 'Hidde Wagenaar (trainer)',
@@ -2840,7 +2840,7 @@ const ratedPlayers: DataTableRow[] = [
   },
 ]
 
-// The card on the page of a match has the table behind a disclosure, which takes room too.
+// A card can have the table behind a disclosure, which takes room too.
 const renderRatings = (width: string) => (
   <div style={{ flex: `0 1 ${width}` }}>
     <Card aria-label={`Cijfers, ${width}`}>

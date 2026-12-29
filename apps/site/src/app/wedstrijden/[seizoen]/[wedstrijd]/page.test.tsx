@@ -160,6 +160,10 @@ describe('the page of a match', () => {
     expect(plain(card.slice(card.indexOf('<dl'), card.indexOf('</dl>')))).toMatch(
       /Stadion .+ Toeschouwers .+ Scheidsrechter /u,
     )
+    // The pairs stand under each other, as parts with a line (#2925).
+    expect(card.slice(card.indexOf('<dl'), card.indexOf('</dl>'))).toContain(
+      'hf-description-list-stacked hf-description-list-sections',
+    )
 
     const reported = reportedMatch()
 

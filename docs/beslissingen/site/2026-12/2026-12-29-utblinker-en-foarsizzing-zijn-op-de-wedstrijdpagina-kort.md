@@ -16,3 +16,5 @@
 - **Alternatieven:** nieuwe wedstrijden later aanpassen; de kop boven de korte lijst houden (het ontwerp heeft hem niet en hij kost een regel).
 - **Later:** sinds 29 december 2026 staat de hele tabel in een smalle kaart als lijst onder elkaar; zie _Een tabel die niet in een smalle kaart past, staat als lijst onder elkaar_ in `designsysteem/` (#2900).
 - **Later:** sinds 29 december 2026 is het teken van de uitblinker niet meer een ster maar het pompeblêd met stralen; zie _Het teken van de uitblinker is het pompeblêd van ons embleem met stralen_ in `designsysteem/` (#2913).
+- **Later:** zie _Útblinker en Foarsizzing klappen op de wedstrijdpagina open met een knop, en de lijst loopt door_, _De lijst in de Útblinker op de wedstrijdpagina toont naam en gemiddelde, niet het aantal cijfers_, _In de Útblinker op de wedstrijdpagina staat de trainer in de rangorde tussen de spelers_ en _In Foarsizzing komen de andere eindstanden onder de regels die er al staan_ (29 december 2026, #2925).
+  De uitklappers en de tabel zijn vervallen; wat dicht te zien is, blijft gelden.

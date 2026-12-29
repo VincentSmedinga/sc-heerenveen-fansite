@@ -1,11 +1,12 @@
+import { expect, userEvent, within } from 'storybook/test'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { Card } from '../card/Card'
-import { DataTable } from '../data-table/DataTable'
 import { DescriptionList } from '../description-list/DescriptionList'
-import { Disclosure } from '../disclosure/Disclosure'
 import { GameHeading } from '../game-heading/GameHeading'
+import { ShowAll } from '../show-all/ShowAll'
 import { Winner, winnerAppearances } from './Winner'
 
 const meta = preview.meta({
@@ -112,8 +113,8 @@ const players = [
   ['Testspeler D', '7,4', 12],
 ] as const
 
-/** The short card of a match: the mark, the next two and the table behind a disclosure. */
-const ShortCard = ({ open }: { open?: boolean }) => (
+/** The short card of a match: the mark, the next two, and a button for the others. */
+const ShortCard = () => (
   <Card aria-labelledby="utblinker-kop" game="uitblinker">
     <GameHeading id="utblinker-kop" level={2} meta="Van de fans">
       Útblinker
@@ -125,27 +126,15 @@ const ShortCard = ({ open }: { open?: boolean }) => (
       line="Gemiddelde van 14 cijfers"
       name="Testspeler A"
     />
-    <DescriptionList aligned stacked>
-      {players.slice(1, 3).map(([name, average]) => (
-        <DescriptionList.Item key={name} term={name}>
-          {average}
-        </DescriptionList.Item>
-      ))}
-    </DescriptionList>
-    <Disclosure open={open === true} summary="Alle cijfers">
-      <DataTable
-        caption="Cijfers van de fans per speler"
-        columns={['Speler', { key: true, name: 'Gem' }, { name: 'Cijfers' }]}
-        rows={players.map(([name, average, count], index) => ({
-          cells: [average, count],
-          header: name,
-          words: [`gemiddeld ${average}`, `${count} cijfers`],
-          ...(index === 0 && { secondary: 'Uitblinker', secondaryMark: <Winner.Mark /> }),
-        }))}
-        sortable={false}
-        stack
-      />
-    </Disclosure>
+    <ShowAll moreLabel="Toon alle 4 spelers" shown={2} total={players.length - 1}>
+      <DescriptionList aligned stacked>
+        {players.slice(1).map(([name, average]) => (
+          <DescriptionList.Item key={name} term={name}>
+            {average}
+          </DescriptionList.Item>
+        ))}
+      </DescriptionList>
+    </ShowAll>
   </Card>
 )
 
@@ -165,10 +154,16 @@ export const InShortCardOpen = meta.story({
   decorators: [
     () => (
       <div style={{ maxWidth: '18.5rem' }}>
-        <ShortCard open />
+        <ShortCard />
       </div>
     ),
   ],
   name: 'In een korte kaart, open',
   parameters: { ownCard: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Toon alle 4 spelers' }))
+    await expect(canvas.getByText('Testspeler D')).toBeVisible()
+  },
 })

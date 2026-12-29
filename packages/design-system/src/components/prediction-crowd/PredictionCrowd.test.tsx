@@ -1,5 +1,5 @@
-import { screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { act, fireEvent, screen, within } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 
 import { render } from '../../test-dots'
 import { PredictionCrowd } from './PredictionCrowd'
@@ -93,53 +93,84 @@ describe('PredictionCrowd', () => {
     { count: 27, label: 'anders', rest: true },
   ]
   const figures = [{ figure: '14', label: 'precies goed' }]
-  const rowsOf = (name: string) =>
-    within(screen.getByRole('list', { hidden: true, name }))
-      .getAllByRole('listitem', { hidden: true })
-      .map((row) => row.textContent)
+  const list = () => screen.getByRole('list', { name: 'Meest voorspelde eindstanden, met hoe vaak' })
+  // The rows that the style element of the ShowAll around the list doesn't hide.
+  const shownRows = (container: HTMLElement) => {
+    const rule = container.querySelector('style')?.textContent ?? ''
+    const selector = /\{\s*(\[data-show-all.+?) \{ display: none;/u.exec(rule)?.[1]
+    const gone = new Set(selector === undefined ? [] : container.querySelectorAll(selector))
 
-  it('shows in the short form three scores and the one that was played, and folds the rest away', () => {
+    return within(list())
+      .getAllByRole('listitem')
+      .filter((row) => !gone.has(row))
+      .map((row) => row.textContent)
+  }
+  const click = (name: string) => {
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name }))
+    })
+  }
+
+  it('shows in the short form three scores and the one that was played, and the rest on a button', () => {
+    Element.prototype.scrollIntoView = vi.fn()
     const { container } = render(
       <PredictionCrowd folded scores={scores}>
         76 fans voorspelden deze wedstrijd.
       </PredictionCrowd>,
     )
+    const first = ['2–115', '2–211', '1–29', '3–0 (uitslag)4']
 
-    expect(rowsOf('Meest voorspelde eindstanden, met hoe vaak')).toEqual(['2–115', '2–211', '1–29', '3–0 (uitslag)4'])
-    expect(rowsOf('Andere voorspelde eindstanden, met hoe vaak')).toEqual(['3–16', 'anders27'])
-    expect(container.querySelector('details summary')?.textContent).toBe('Alle eindstanden van de voorspellingen')
-    expect(container.querySelector('details .hf-bar-list')).not.toBeNull()
+    expect(shownRows(container)).toEqual(first)
+    expect(screen.getByRole('button').textContent).toBe('Toon alle eindstanden')
+    click('Toon alle eindstanden')
+    // One list, the rows of before first and "anders" last, and each score once.
+    expect(screen.getAllByRole('list')).toHaveLength(1)
+    expect(shownRows(container)).toEqual([...first, '3–16', 'anders27'])
+    expect(screen.getByRole('button').textContent).toBe('Toon minder')
     expect(screen.queryByRole('heading')).toBeNull()
   })
 
-  it('draws both lists to the same measure', () => {
+  it('draws every bar on the same scale', () => {
     const { container } = render(
       <PredictionCrowd folded scores={scores}>
         76 fans voorspelden deze wedstrijd.
       </PredictionCrowd>,
     )
-    const [shown, hidden] = [...container.querySelectorAll('.hf-bar-list')]
 
-    // "anders" is the largest, in the fold, so the first row is 15 of 27 and not full.
-    expect(shown?.innerHTML).not.toContain('share: 100;')
-    expect(hidden?.innerHTML).toContain('share: 100;')
+    // "anders" is the largest, so the first row is 15 of 27 and not full.
+    expect(container.querySelectorAll('.hf-bar-list')).toHaveLength(1)
+    expect(
+      [...container.querySelectorAll('.hf-bar-list-fill')].filter((fill) =>
+        fill.getAttribute('style')?.includes('100'),
+      ),
+    ).toHaveLength(1)
   })
 
-  it('folds the figures away too, and says so in the summary', () => {
+  it('adds the figures with the button, and says so', () => {
     const { container } = render(
       <PredictionCrowd figures={figures} folded scores={scores}>
         76 fans voorspelden deze wedstrijd.
       </PredictionCrowd>,
     )
+    const later = container.querySelector('.hf-show-all-later')
 
-    expect(container.querySelector('details .hf-key-figures')).not.toBeNull()
-    expect(container.querySelector('details summary')?.textContent).toBe(
-      'Alle eindstanden en cijfers van de voorspellingen',
-    )
+    expect(later?.querySelector('.hf-key-figures')).not.toBeNull()
+    expect(container.querySelector('style')?.textContent).toContain('.hf-show-all-later')
+    expect(screen.getByRole('button').textContent).toBe('Toon alle eindstanden en cijfers')
   })
 
-  it('always folds the row of the other scores away, also among fewer than three', () => {
+  it('says "Toon de cijfers" when only the figures come with the button', () => {
     render(
+      <PredictionCrowd figures={figures} folded scores={scores.slice(0, 3)}>
+        35 fans voorspelden deze wedstrijd.
+      </PredictionCrowd>,
+    )
+
+    expect(screen.getByRole('button').textContent).toBe('Toon de cijfers')
+  })
+
+  it('always leaves the row of the other scores for the button, also among fewer than three', () => {
+    const { container } = render(
       <PredictionCrowd
         folded
         scores={[
@@ -151,17 +182,18 @@ describe('PredictionCrowd', () => {
       </PredictionCrowd>,
     )
 
-    expect(rowsOf('Meest voorspelde eindstanden, met hoe vaak')).toEqual(['1–03'])
-    expect(rowsOf('Andere voorspelde eindstanden, met hoe vaak')).toEqual(['anders9'])
+    expect(shownRows(container)).toEqual(['1–03'])
+    expect(screen.getByRole('button').textContent).toBe('Toon alle eindstanden')
   })
 
-  it('has no disclosure when there is nothing more', () => {
+  it('has no button when there is nothing more', () => {
     const { container } = render(
       <PredictionCrowd folded scores={scores.slice(0, 3)}>
         35 fans voorspelden deze wedstrijd.
       </PredictionCrowd>,
     )
 
-    expect(container.querySelector('details')).toBeNull()
+    expect(screen.queryByRole('button')).toBeNull()
+    expect(container.querySelector('style')).toBeNull()
   })
 })

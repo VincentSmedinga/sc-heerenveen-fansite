@@ -12,7 +12,7 @@ export type HeadToHeadCardProps = Omit<ComponentPropsWithoutRef<'section'>, 'chi
   club: string
   /** The page of the club. Without it the card has no link. */
   clubHref?: string | undefined
-  /** One extra line, when something stands out. */
+  /** One extra sentence for what stands out. It follows the bold one in its paragraph. */
   extra?: string | undefined
   /** The id of the heading, for a link to the card. Made up when left out. */
   headingId?: string
@@ -31,8 +31,9 @@ export type HeadToHeadTally = { drawn: number; lost: number; won: number }
 
 /**
  * The small white card "Onderling": our matches against one club as a bar of won, drawn and
- * lost, the same counts in words, one sentence, at most one extra line, what was counted and a
- * link to the page of the club. Each part is left out when the page doesn't give it.
+ * lost, the same counts in words, one sentence in bold with at most one
+ * more after it, what was counted and a link to the page of the club. Each part is left out
+ * when the page doesn't give it.
  */
 export const HeadToHeadCard = ({
   club,
@@ -68,12 +69,13 @@ export const HeadToHeadCard = ({
           </Text>
         </>
       )}
-      {sentence === undefined ? null : (
+      {sentence === undefined && extra === undefined ? null : (
         <Text>
-          <strong>{sentence}</strong>
+          {sentence === undefined ? null : <strong>{sentence}</strong>}
+          {sentence === undefined || extra === undefined ? null : ' '}
+          {extra}
         </Text>
       )}
-      {extra === undefined ? null : <Text>{extra}</Text>}
       {meta === undefined ? null : <Text appearance="meta">{meta}</Text>}
       {note === undefined ? null : <Text appearance="meta">{note}</Text>}
       {clubHref === undefined ? null : <CardLink href={clubHref}>{`Alles over ${club}`}</CardLink>}
