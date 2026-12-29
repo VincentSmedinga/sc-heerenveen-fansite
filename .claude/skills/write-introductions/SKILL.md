@@ -86,6 +86,14 @@ Look for missing seasons before you write: a text that counts seasons is wrong w
 Put the facts that hold in `player-fixed-facts.json`, each with its `source`.
 Then run `facts` again for those players and write from that sheet: fixed facts are on the sheet and change its `factsHash`.
 
+### The ratings of then
+
+For a player with ten or more rated matches, or who was Útblinker van het jaar, `facts` also prints `appreciation` (#2888): what the visitors of the Fansite of 1997 to 2006 thought of him, beside the sheet and outside its `factsHash`.
+Read _De waardering van toen_ in `player-introductions.md` for what a text may do with it.
+Use it only to pick a match or a word.
+A text names no grade, no Útblinker and no place in a ranking, and claims a season out of form only for a season in `outOfForm`, without a reason.
+`check` reports "Útblinker", "Uitblinker", "cijfer" and "rapportcijfer".
+
 ### Hints of the editors
 
 `facts` prints the hints of a player as `hints`, beside the sheet.
@@ -121,7 +129,7 @@ A word it takes for a name: rewrite the sentence, or add the word to the lists i
 The check knows whether a number or a name is on the sheet, not whether the sentence is true.
 The Reviewer found these, which the check let through:
 
-- a judgement or a reason ("we had a hard time against him", "that was because of");
+- a judgement or a reason ("we had a hard time against him", "that was because of"), unless `appreciation` allows the word;
 - a word that says more than the fact: "straight away", "in the starting line-up" where the fact only says he played, a month where it gives a year;
 - a claim about a first time, in other words than "first", without every report;
 - a private fact, such as one about a twin's birth, also in the fixed facts;
@@ -143,6 +151,7 @@ The description names:
 - the date of the copy and the outcome of the check;
 - per player the text, the search description, every match and fixed fact the text rests on, which facts are "alleen uit het archief" and which come from Wikipedia alone;
 - the players you left out, and why;
+- per player with `appreciation`, what came from it: the match or the word you chose;
 - per player with hints which you used, which you didn't and why, in your own words, with nothing private and no hint quoted; name the facts that are "alleen uit een steekwoord";
 - the differences between sources;
 - that there are no screenshots, because only texts about real players change.

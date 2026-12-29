@@ -1,5 +1,6 @@
 import { formatNumber } from '../../number'
 import { BarList } from '../bar-list/BarList'
+import { Disclosure } from '../disclosure/Disclosure'
 import { DotLine } from '../dot-line/DotLine'
 import { Heading, type HeadingLevel } from '../heading/Heading'
 import { type KeyFigure, KeyFigures } from '../key-figures/KeyFigures'
@@ -20,6 +21,12 @@ export type PredictionCrowdProps = {
   children: string
   /** Figures about the match that is over, such as the average prediction. Two to four. */
   figures?: readonly KeyFigure[] | undefined
+  /**
+   * The short form, for a narrow column: the three most predicted scores and the score that was
+   * played, without a heading above them, and behind a disclosure the other scores, the row
+   * `rest` and the figures. Without anything more there is no disclosure.
+   */
+  folded?: boolean | undefined
   /** The level of the heading above the list of scores. */
   headingLevel?: Exclude<HeadingLevel, 1>
   /** The share of win, draw and loss, from the kick-off. */
@@ -36,7 +43,12 @@ export type PredictionCrowdScore = {
   count: number
   /** The score as it is shown, home first, such as `2–1`, or `anders`. */
   label: string
+  /** The row that counts the other scores together. The short form always folds it away. */
+  rest?: boolean | undefined
 }
+
+/** How many of the most predicted scores the short form shows. */
+const foldedScores = 3
 
 const outcomeWords = { draw: 'Gelijk', loss: 'Verlies', win: 'Winst' } as const
 
@@ -47,9 +59,17 @@ const outcomeWords = { draw: 'Gelijk', loss: 'Verlies', win: 'Winst' } as const
  * was played is marked, with the score in bold. The colours are never the only sign: the
  * outcome that was played carries the word "uitslag", and so does the row of the score, for a
  * screen reader only, so the row keeps one line (issue 1946). It has no card or heading of its
- * own, so the page puts it in the card of the game.
+ * own, so the page puts it in the card of the game. With `folded` it is short, and the rest is
+ * behind a disclosure.
  */
-export const PredictionCrowd = ({ children, figures, headingLevel = 3, outcomes, scores }: PredictionCrowdProps) => {
+export const PredictionCrowd = ({
+  children,
+  figures,
+  folded = false,
+  headingLevel = 3,
+  outcomes,
+  scores = [],
+}: PredictionCrowdProps) => {
   const legend =
     outcomes === undefined
       ? []
@@ -59,9 +79,37 @@ export const PredictionCrowd = ({ children, figures, headingLevel = 3, outcomes,
           return `${outcomeWords[key]} ${formatNumber(count)}${outcomes.actual === key ? ' (uitslag)' : ''}`
         })
 
+  const shown = folded
+    ? scores.filter(({ actual, rest }, index) => actual === true || (rest !== true && index < foldedScores))
+    : scores
+  const hidden = scores.filter((score) => !shown.includes(score))
+  const keyFigures = figures === undefined ? null : <KeyFigures figures={figures} />
+  // Both lists are drawn to the same measure, so a bar in one compares with a bar in the other.
+  const largest = Math.max(...scores.map(({ count }) => count))
+  const list = (label: string, rows: readonly PredictionCrowdScore[]) =>
+    rows.length === 0 ? null : (
+      <BarList
+        aria-label={label}
+        rows={rows.map(({ actual, count, label }) => ({
+          highlight: actual === true,
+          label:
+            actual === true ? (
+              <>
+                <strong>{label}</strong>
+                <span className="hf-visually-hidden"> (uitslag)</span>
+              </>
+            ) : (
+              label
+            ),
+          value: count,
+        }))}
+        {...(folded && largest > 0 ? { whole: largest } : {})}
+      />
+    )
+
   return (
     <>
-      {figures === undefined ? null : <KeyFigures figures={figures} />}
+      {folded ? null : keyFigures}
       <Text>{children}</Text>
       {outcomes === undefined ? null : (
         <>
@@ -77,28 +125,24 @@ export const PredictionCrowd = ({ children, figures, headingLevel = 3, outcomes,
           </Text>
         </>
       )}
-      {scores === undefined || scores.length === 0 ? null : (
-        <>
-          <Heading appearance={3} level={headingLevel}>
-            Meest voorspelde eindstanden
-          </Heading>
-          <BarList
-            aria-label="Meest voorspelde eindstanden, met hoe vaak"
-            rows={scores.map(({ actual, count, label }) => ({
-              highlight: actual === true,
-              label:
-                actual === true ? (
-                  <>
-                    <strong>{label}</strong>
-                    <span className="hf-visually-hidden"> (uitslag)</span>
-                  </>
-                ) : (
-                  label
-                ),
-              value: count,
-            }))}
-          />
-        </>
+      {folded || scores.length === 0 ? null : (
+        <Heading appearance={3} level={headingLevel}>
+          Meest voorspelde eindstanden
+        </Heading>
+      )}
+      {list('Meest voorspelde eindstanden, met hoe vaak', shown)}
+      {!folded || (hidden.length === 0 && keyFigures === null) ? null : (
+        <Disclosure
+          summary={
+            <>
+              {keyFigures === null ? 'Alle eindstanden' : 'Alle eindstanden en cijfers'}
+              <span className="hf-visually-hidden"> van de voorspellingen</span>
+            </>
+          }
+        >
+          {list('Andere voorspelde eindstanden, met hoe vaak', hidden)}
+          {keyFigures}
+        </Disclosure>
       )}
     </>
   )

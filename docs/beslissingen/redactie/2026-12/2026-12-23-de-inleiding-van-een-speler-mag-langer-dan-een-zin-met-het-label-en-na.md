@@ -11,3 +11,4 @@
 - **Later:** zie _Een inleiding noemt alleen volledige totalen_ en _Vaste voetbalfeiten uit de levensverhalen in het archief mogen in een inleiding_ (23 december 2026): de feiten komen ook uit het archief, en een onvolledig totaal valt weg (#2444).
 - **Later:** zie _Een inleiding van ongeveer vijf zinnen over zijn tijd bij ons_ (24 december 2026): de lengte en de opzet staan daar (#2553).
 - **Later:** "zonder oordeel en zonder reden" geldt niet meer voor het verhaal van de club, zie het besluit van 24 december 2026 over zes of zeven zinnen.
+- **Later:** "zonder oordeel" geldt ook niet voor wat de cijfers van toen toestaan, zie _De waardering van toen stuurt een inleiding_ en _Een tekst mag zeggen dat een speler een tijd uit vorm was_ (29 december 2026, #2888).

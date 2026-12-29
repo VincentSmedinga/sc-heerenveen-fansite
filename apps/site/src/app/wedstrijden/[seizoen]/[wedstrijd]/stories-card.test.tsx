@@ -127,13 +127,13 @@ describe('the card Fan ’e tribune on the pages of a match', () => {
     expect(JSON.stringify(await generateMetadata({ params: params() }))).not.toContain('Wat een middag')
   })
 
-  it('is with the cards of the fans when it has stories, with the stories one under another', async () => {
+  it('is with the cards of the fans when it has stories, in a list of three', async () => {
     vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
     const html = await render()
 
     expect(fansOf(html)).toContain('id="tribune"')
     expect(fansOf(html)).toContain('Wat een middag op de tribune.')
-    expect(fansOf(html)).not.toContain('hf-list-across')
+    expect(fansOf(html)).toContain('hf-list-across-three')
     expect(sideOf(html)).not.toContain('id="tribune"')
   })
 

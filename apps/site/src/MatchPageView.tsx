@@ -179,7 +179,7 @@ export function MatchPageHeader({ data, preview = false, titleId = 'titel' }: Pa
   return (
     <>
       {data.complete ? null : <MatchPageNotice />}
-      <Card {...(preview ? { as: 'div' as const } : { 'aria-labelledby': titleId })} surface="soft">
+      <Card {...(preview ? { as: 'div' as const } : { 'aria-labelledby': titleId })}>
         {preview ? null : (
           <Heading className="hf-visually-hidden" id={titleId} level={1}>
             {matchPageTitle(data)}
@@ -225,8 +225,8 @@ function MatchPageNotice() {
   return (
     <Card as="div" surface="warm">
       <Text>
-        <Strong>We vullen dit verslag nog in.</Strong> De opstelling, de wissels of de gebeurtenissen kunnen nog
-        ontbreken of veranderen.
+        <Strong>We vullen de gegevens van deze wedstrijd nog aan.</Strong> De opstelling, de wissels of de
+        gebeurtenissen kunnen nog ontbreken of veranderen.
       </Text>
     </Card>
   )

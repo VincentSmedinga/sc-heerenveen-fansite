@@ -41,6 +41,7 @@ export { CardLink, leavesTheSite } from './components/card-link/CardLink'
 export type { CardLinkProps } from './components/card-link/CardLink'
 export { Card, cardElements, cardSurfaces } from './components/card/Card'
 export type { CardElement, CardGame, CardProps, CardSurface } from './components/card/Card'
+export type { CardRowProps } from './components/card/CardRow'
 export type { CardStripProps, CardStripTone } from './components/card/CardStrip'
 export { CareerTimeline } from './components/career-timeline/CareerTimeline'
 export type {
@@ -386,7 +387,7 @@ export type {
   TopScorersTableProps,
   TopScorersTableRow,
 } from './components/top-scorers-table/TopScorersTable'
-export { Winner } from './components/winner/Winner'
+export { Winner, winnerAppearances } from './components/winner/Winner'
 export type { WinnerProps } from './components/winner/Winner'
 export { YearCards } from './components/year-cards/YearCards'
 export type { YearCardItem, YearCardsProps } from './components/year-cards/YearCards'

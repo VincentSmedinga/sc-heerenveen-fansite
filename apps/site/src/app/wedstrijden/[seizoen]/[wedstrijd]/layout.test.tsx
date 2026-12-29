@@ -254,7 +254,7 @@ describe('the order of the page of a match', () => {
 
     expectInOrder(html, [
       'href="/wedstrijden"',
-      'We vullen dit verslag nog in',
+      'We vullen de gegevens van deze wedstrijd nog aan',
       '<h1',
       'id="uitblinker-supporters"',
       'id="prognose-supporters"',
@@ -447,7 +447,7 @@ describe('the parts of a live page of a match that a refresh replaces', () => {
     // The wrapper has no box, so only a flow of its own spaces the two cards. The hidden line
     // is its last child, so the result keeps the space to the control under it.
     expect(startTag(part)).toContain('class="hf-contents hf-flow"')
-    expectInOrder(part, ['We vullen dit verslag nog in', '<h1', 'data-live-state'])
+    expectInOrder(part, ['We vullen de gegevens van deze wedstrijd nog aan', '<h1', 'data-live-state'])
     expect(part).toMatch(/<\/section><span[^>]*data-live-state[^>]*><\/span><\/div>$/u)
 
     const [before = '', after = ''] = head.split(part)
@@ -456,7 +456,7 @@ describe('the parts of a live page of a match that a refresh replaces', () => {
     expect(after).toContain('Ververs nu')
     expect(after).toContain('role="status"')
     expect(`${before}${after}`).not.toContain('data-live-state')
-    expect(`${before}${after}`).not.toContain('We vullen dit verslag nog in')
+    expect(`${before}${after}`).not.toContain('We vullen de gegevens van deze wedstrijd nog aan')
   })
 
   it('are there on the page of a match that was played too, which has no refresh', async () => {

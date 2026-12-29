@@ -58,6 +58,14 @@ describe('the card Fan ’e tribune', () => {
     expect(html).toContain(all)
   })
 
+  it('is a white game card of the tribune, with the stories side by side where there is room', () => {
+    const html = show(3)
+
+    expect(html).toContain('<section class="hf-card hf-card-game hf-card-game-tribune" aria-labelledby="tribune">')
+    expect(html).toContain('hf-list-across-three')
+    expect(html).toContain('<div class="hf-card-row">')
+  })
+
   it('speaks of the player on the page of a player, and leads to his pages (#2233)', () => {
     const none = show(0, { player: 'jan-de-vries' })
 

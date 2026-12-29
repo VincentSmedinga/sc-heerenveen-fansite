@@ -5,3 +5,4 @@
   De verhalen van fans op de pagina van een wedstrijd gebruiken het.
 - **Waarom:** over de volle breedte worden de regels van een verhaal anders te lang.
 - **Alternatieven:** `List columns`, dat een verhaal over twee kolommen kan breken; kaarten in `CardColumns`, die geen lijst meer zijn.
+- **Later:** zie _`List across="three"` zet drie items naast elkaar of alle onder elkaar_ (29 december 2026, #2892): de stukjes gebruiken die waarde.

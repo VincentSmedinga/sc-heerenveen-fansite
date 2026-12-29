@@ -8,8 +8,9 @@
  * the colour of the game (--hf-colour-watermark-*), so no request to another address is needed.
  * The headings of the card have the colour of the game too (--hf-colour-text-heading-*); all
  * other text keeps its own colour.
- * It is tilted a little and sized as a share of the width of the card, so it never makes the card wider; the card clips
- * what sticks out. In forced colours it is gone: a mask would be painted in the text colour there.
+ * It is tilted a little and sized as a share of the width of the card, at most 15rem, so it never
+ * makes the card wider; the card clips what sticks out. In forced colours it is gone: a mask
+ * would be painted in the text colour there.
  * It is not to be seen on paper either, in any browser: Safari prints a mask as a solid fill,
  * so the drawing would be a dark block behind the text. It is hidden there and keeps its box:
  * with `display: none` Firefox does not lay a page out again after a container query. A match
@@ -38,7 +39,9 @@
       pointer-events: none;
       position: absolute;
       transform: translate(var(--hf-card-watermark-x), calc(var(--hf-card-watermark-y) * -1)) rotate(-10deg);
-      inline-size: 60%;
+
+      /* On a wide card a share of the width would be huge, so it has a largest size. */
+      inline-size: min(60%, 15rem);
       z-index: -1;
 
       @media (forced-colors: active) {

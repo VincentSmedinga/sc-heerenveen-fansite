@@ -85,8 +85,8 @@ describe('the page of a match', () => {
     expect(html.match(/<h1/g)).toHaveLength(1)
     // The h1 is for a screen reader: the clubs and the result are what the eye sees.
     expect(html).toMatch(/<h1[^>]*class="[^"]*hf-visually-hidden/u)
-    // The header of a match is soft, before, during and after it.
-    expect(html).toContain('<section class="hf-card hf-card-soft" aria-labelledby="titel">')
+    // The header of a match is white, before, during and after it.
+    expect(html).toContain('<section class="hf-card" aria-labelledby="titel">')
   })
 
   it('puts the header, the score bar, the line-up, the course of the match and the credit in this order', async () => {
@@ -429,7 +429,7 @@ describe('the page of a match', () => {
   it('has no notice that the report is still being filled in for a report that is klaar', async () => {
     const html = await render()
 
-    expect(plain(html)).not.toContain('We vullen dit verslag nog in')
+    expect(plain(html)).not.toContain('We vullen de gegevens van deze wedstrijd nog aan')
   })
 
   it('has a notice in words at the top of the page for a report that is bezig, above the header and the cards', async () => {
@@ -441,10 +441,10 @@ describe('the page of a match', () => {
     const text = plain(await render())
 
     expect(text).toContain(
-      'We vullen dit verslag nog in. De opstelling, de wissels of de gebeurtenissen kunnen nog ontbreken of veranderen.',
+      'We vullen de gegevens van deze wedstrijd nog aan. De opstelling, de wissels of de gebeurtenissen kunnen nog ontbreken of veranderen.',
     )
-    expect(text.indexOf('We vullen dit verslag nog in')).toBeLessThan(text.indexOf('Eindstand'))
-    expect(text.indexOf('We vullen dit verslag nog in')).toBeLessThan(text.indexOf('Opstelling'))
+    expect(text.indexOf('We vullen de gegevens van deze wedstrijd nog aan')).toBeLessThan(text.indexOf('Eindstand'))
+    expect(text.indexOf('We vullen de gegevens van deze wedstrijd nog aan')).toBeLessThan(text.indexOf('Opstelling'))
   })
 
   it('has the score bar for a report that is klaar, and leaves it out when the goals of the report do not add up to the result', async () => {
@@ -489,7 +489,7 @@ describe('the page of a match', () => {
     reported.match.goalsFor = 3
     vi.mocked(getPublicReport).mockResolvedValue(reported)
 
-    expect(plain(await render())).toContain('We vullen dit verslag nog in')
+    expect(plain(await render())).toContain('We vullen de gegevens van deze wedstrijd nog aan')
   })
 
   it('shows what a report that is bezig has, and leaves out the rest without empty places', async () => {
@@ -507,7 +507,7 @@ describe('the page of a match', () => {
     const html = await render()
     const text = plain(html)
 
-    expect(text).toContain('We vullen dit verslag nog in')
+    expect(text).toContain('We vullen de gegevens van deze wedstrijd nog aan')
     expect(text).toContain('De opstelling van Testdorp FC hebben we niet.')
     expect(text).toContain('In deze wedstrijd is niets gebeurd wat we bijhouden.')
     expect(text).toContain('Van sc Heerenveen hebben we de formatie niet')
@@ -718,7 +718,7 @@ describe('the page of a match that is still being played', () => {
     expect(text).toContain('Tussenstand: 2 tegen 1')
     expect(text).not.toContain('Eindstand')
     expect(text).not.toContain('Gewonnen')
-    expect(text).toContain('We vullen dit verslag nog in')
+    expect(text).toContain('We vullen de gegevens van deze wedstrijd nog aan')
     // The kick-off stands at the end of the line above the result.
     expect(text).toMatch(/vr 30 okt · [^·]+ · 13:30/u)
   })
@@ -773,7 +773,7 @@ describe('the page of a match that is still being played', () => {
 
     expect(text).not.toContain('Live')
     expect(text).toContain('Eindstand: 2 tegen 1')
-    expect(text).toContain('We vullen dit verslag nog in')
+    expect(text).toContain('We vullen de gegevens van deze wedstrijd nog aan')
   })
 
   it('has the refresh control only while the match is live, and the parts it replaces after the end too', async () => {

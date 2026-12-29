@@ -40,6 +40,18 @@ describe('Winner', () => {
     expect(container.querySelector('.hf-winner-line')).toBeNull()
   })
 
+  it('has a label only for a screen reader in the compact look', () => {
+    const { container } = render(
+      <Winner appearance="compact" average="7,8" label="Uitblinker van de wedstrijd" name="Testspeler A" />,
+    )
+
+    expect(container.querySelector('.hf-winner-compact')).not.toBeNull()
+    expect(container.querySelector('.hf-winner-label')).toBeNull()
+    expect(container.querySelector('.hf-winner-text .hf-visually-hidden')?.textContent).toBe(
+      'Uitblinker van de wedstrijd',
+    )
+  })
+
   it('passes other props to the outer element', () => {
     const { container } = render(
       <Winner average="7,8" className="extra" data-extra="1" label="Útblinker" name="Testspeler A" />,
@@ -64,6 +76,11 @@ describe('the look of a Winner', () => {
   it('puts the text under the star where the box is narrow, by the width of the box', () => {
     expect(css).toContain('container-type: inline-size;')
     expect(css).toMatch(/@container hf-winner \(inline-size < /)
+  })
+
+  it('has a small star that stays beside the text in the compact look', () => {
+    expect(css).toMatch(/\.hf-winner-compact \{\s*\.hf-winner-body \{[^}]*flex-direction: row;/)
+    expect(css).toMatch(/\.hf-winner-compact \{[\s\S]*?--hf-winner-star-size: 3\.5rem;/)
   })
 
   it('draws a faceted star in two blues, a step apart, with a white number', () => {

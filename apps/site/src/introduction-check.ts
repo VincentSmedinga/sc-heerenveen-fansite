@@ -247,6 +247,11 @@ export function checkIntroduction(sheet: FactSheet, { text }: Pick<PlayerIntrodu
 const doubtWords =
   /(?<!\p{L})(?:zeker|die\s+(?:we|wij)\s+kennen|bekende|kennen\s+(?:we|wij)|weten\s+(?:we|wij)|in\s+onze\s+gegevens)(?!\p{L})/giu
 
+/**
+ * The Uitblinker and a grade, which a text never names, also from the ratings of then (#2888).
+ */
+const ratingWords = /(?<!\p{L})\p{L}*(?:(?:ui|ú|u)tblinker|cijfer)\p{L}*/giu
+
 /** Words that need every report of his seasons, unless a fixed fact says them. */
 const completeWords = /(?<!\p{L})(?:meestal|vaak|altijd|laatste|eerst|eerste|enige|nooit)(?!\p{L})/giu
 
@@ -381,6 +386,10 @@ function findingsOf(sheet: FactSheet, text: string): string[] {
 
   for (const [word] of text.matchAll(doubtWords)) {
     findings.push(`"${word}" can't be said: say what we know, or leave it out`)
+  }
+
+  for (const [word] of text.matchAll(ratingWords)) {
+    findings.push(`"${word}" can't be said: a text names no Útblinker and no grade`)
   }
 
   if (sheet.runningSeason !== undefined) {

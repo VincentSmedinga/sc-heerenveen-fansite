@@ -55,6 +55,7 @@ DATABASE_URL=mysql://root@127.0.0.1:3306/fansite_acc pnpm --silent --filter site
 ```
 
 - `facts` toont het feitenblad, de steekwoorden van de redactie en de `factsHash`.
+  Bij een speler met genoeg cijfers toont ze ook de waardering (zie _De waardering van toen_).
 - `hinted` noemt de spelers met steekwoorden en zonder tekst.
 - `check` toetst de teksten in het bestand tegen de database, zonder slug allemaal.
   Ze meldt elk getal, elke datum, elke uitslag en elke naam die niet op het feitenblad staat of daar niet uit volgt.
@@ -82,6 +83,34 @@ De controle keurt een getal of naam niet goed omdat het in een steekwoord staat:
 De repository en de pull request zijn openbaar.
 Zet een steekwoord daar nooit letterlijk in en neem nooit iets privés over.
 Nieuwe of gewijzigde steekwoorden veranderen de `factsHash`, dus `check` noemt die speler voor een verversing.
+
+## De waardering van toen
+
+De bezoekers van de Fansite gaven de spelers van 1998 tot 2006 per wedstrijd of per seizoen een cijfer (#2888).
+`facts` toont die waardering naast het blad, onder `appreciation`, voor een speler met minstens tien wedstrijden met cijfers of die minstens een keer Útblinker van het jaar was.
+Een wedstrijd met cijfers is er een met minstens vijf cijfers.
+Alleen de cijfers van de Fansite tellen, niet die van de fans van nu.
+Ze staat niet op het blad en telt niet mee in de `factsHash`.
+
+Ze noemt:
+
+- `yearWinner`: de seizoenen waarin hij Útblinker van het jaar was;
+- `best`: zijn hoogst gewaardeerde wedstrijd;
+- `matches`: de andere wedstrijden waarin hij Útblinker was;
+- `outOfForm`: de seizoenen uit vorm.
+  Zijn seizoencijfer ligt dan minstens 0,3 onder het gemiddelde van zijn eigen seizoencijfers, en hij staat in het onderste derde deel van de ranglijst van dat seizoen.
+  Bij een ranglijst die niet in drieën deelt, zijn dat de laatste plaatsen die samen een heel derde zijn: bij 25 spelers vanaf plaats 18.
+
+**Dit mag een tekst ermee:**
+
+- een wedstrijd kiezen om te noemen, zonder te zeggen dat de fans hem daarin het best vonden;
+- woorden kiezen die de waardering laten horen, zoals "een gewaardeerde speler";
+- een mindere periode noemen, zoals "een seizoen uit vorm", alleen voor een seizoen in `outOfForm`, en zonder reden;
+- een scène schetsen, alleen met feiten die op het blad staan of vaste voetbalfeiten zijn.
+
+**Dit mag niet:** een cijfer, de Útblinker, een plaats op een ranglijst of een vergelijking van cijfers met een andere speler.
+De waardering voegt geen feit toe aan het blad.
+Het is een richtlijn en geen plicht: gebruik haar als ze bij het verhaal past.
 
 ## Wat op het blad staat
 
@@ -191,7 +220,7 @@ Een tekst vertelt over de tijd van de speler bij ons (#2553), en plaatst hem in 
   Dat is een richtlijn: meer mag als elke wedstrijd de moeite waard is.
 - Wat de club in die jaren was, mag de tekst kleuren (zie _Het verhaal van de club_).
   Een beetje verwondering mag, als het feit haar draagt: "zowaar op huurbasis van het grote Real Madrid".
-  Geen oordeel over hoe goed iemand was dat niet uit een feit volgt.
+  Geen oordeel over hoe goed iemand was dat niet uit een feit volgt, behalve wat _De waardering van toen_ toestaat.
 - Noem de geboorteplaats zelden: ze staat al in de regel erboven.
   Alleen bij een Fries, of bij iemand die in een ander land is geboren dan je verwacht, kan ze het vertellen waard zijn.
   Ook dan hoeft het niet.
@@ -212,6 +241,7 @@ Een tekst vertelt over de tijd van de speler bij ons (#2553), en plaatst hem in 
 - Gekrulde apostrofs en aanhalingstekens (’ ‘ “ ”), een streepje (–) in uitslagen en namen met hun accenten.
 
 De controle meldt een datum tot op de dag, "de" voor een positie zonder bijvoeglijk naamwoord direct vóór een naam, "ons" in twee zinnen achter elkaar, een recht aanhalingsteken of rechte apostrof, en de woorden hierboven.
+Ze meldt ook "Útblinker", "Uitblinker", "cijfer" en "rapportcijfer", ook in een samenstelling of meervoud.
 De namen uit _Het verhaal van de club_, zoals Huntelaar en Tomasson, neemt de controle bij elke speler aan.
 Dat een medespeler echt met hem speelde, moet de lezer van de tekst dus zelf nakijken.
 Staat er een woord bij de bevindingen dat geen naam is, herschrijf de zin dan.
@@ -242,7 +272,7 @@ De zes dingen van _Toon_ werken zo:
 - **Ritme:** na een langere zin mag een korte komen.
 - **Fries:** heel soms, en meestal niet.
 
-Een knipoog, lof of een "minder ging" voegt nooit een feit of oordeel toe dat niet op het blad staat.
+Een knipoog, lof of een "minder ging" voegt nooit een feit of oordeel toe dat niet op het blad staat, behalve wat _De waardering van toen_ toestaat.
 Een gemaakte tekst neemt geen zinnen over uit de oude verslagen van de Fansite.
 
 ## Het verhaal van de club

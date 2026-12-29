@@ -214,7 +214,7 @@ describe('the card Foarsizzing on the Voorbeschouwing', () => {
     expect(headings(html)?.[0]).toBe('Testdorp FC – sc Heerenveen')
   })
 
-  it('has no link once the match has begun, and the figures with the h3 under the h2', async () => {
+  it('has no link once the match has begun, and the short figures without a heading of their own', async () => {
     vi.setSystemTime(new Date('2026-11-21T19:30:00Z'))
     vi.mocked(matchCrowd).mockResolvedValue({
       count: 54,
@@ -226,7 +226,8 @@ describe('the card Foarsizzing on the Voorbeschouwing', () => {
 
     expect(matchCrowd).toHaveBeenCalledWith(expect.any(Number), true)
     expect(text).toContain('Winst 33 · Gelijk 13 · Verlies 8')
-    expect(html).toMatch(/<h3[^>]*>Meest voorspelde eindstanden<\/h3>/)
+    expect(headings(html)).not.toContain('Meest voorspelde eindstanden')
+    expect(text).toContain('Alle eindstanden van de voorspellingen anders 4')
     expect(text).not.toContain('Voorspel ook')
   })
 })
@@ -255,7 +256,13 @@ describe('the card Foarsizzing on the page of a match with a report', () => {
     expect(text).toContain('38 goede uitslag , 70 procent')
     expect(text).toContain('Winst 33 (uitslag) · Gelijk 13 · Verlies 8')
     expect(text).toContain('2–1 (uitslag)')
-    expect(text).toContain('anders')
+    // After the match the three key figures are behind the disclosure, the link is not.
+    const fold = html.match(/<details class="hf-disclosure"[\s\S]*?<\/details>/)?.[0] ?? ''
+
+    expect(plain(fold)).toContain('Alle eindstanden en cijfers van de voorspellingen')
+    expect(plain(fold)).toContain('1,9–0,8 gemiddeld voorspeld')
+    expect(plain(fold)).toContain('anders')
+    expect(fold).not.toContain('Stand Foarsizzing')
     expect(html).toMatch(/<a[^>]*href="\/fans\/foarsizzing\/stand\?wedstrijd=\d+"[^>]*>Stand Foarsizzing<\/a>/)
     expect(headings(html)).toContain('Foarsizzing')
   })
@@ -341,8 +348,7 @@ describe('the card Foarsizzing on the page of an old match (issue 1457)', () => 
     expect(headings(html)).toContain('Wat fans toen voorspelden')
     expect(text).toContain('212 fans voorspelden deze wedstrijd.')
     expect(text).toContain('Winst 33 · Gelijk 13 · Verlies 8 (uitslag)')
-    expect(text).toContain('Meest voorspelde eindstanden')
-    expect(text).toContain('2–1 14 1–0 6 1–3 (uitslag) 1 anders 3')
+    expect(text).toContain('2–1 14 1–0 6 1–3 (uitslag) 1 Alle eindstanden van de voorspellingen anders 3')
     expect(text).not.toContain('De eindstand was')
     expect(text).toContain('Voorspellingen van bezoekers van de Fansite, 2001 tot 2007.')
     // No points, no average, no ranking and no link to predict: the match is long over.
@@ -462,7 +468,7 @@ describe('PredictionCrowdCard', () => {
 
     expect(text).toContain('22 fans voorspelden deze wedstrijd. Winst')
     expect(text).not.toContain('De eindstand was')
-    expect(text).toContain('2–1 14 1–0 6 1–3 (uitslag) 0 anders 4')
+    expect(text).toContain('2–1 14 1–0 6 1–3 (uitslag) 0 Alle eindstanden van de voorspellingen anders 4')
     // Bold and marked; "(uitslag)" is there for a screen reader only.
     expect(html).toMatch(
       /hf-bar-list-highlight[^>]*><span[^>]*><strong>1–3<\/strong><span class="hf-visually-hidden"> \(uitslag\)<\/span>/,
