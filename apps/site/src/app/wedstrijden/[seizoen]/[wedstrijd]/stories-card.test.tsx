@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import { getClubNews, getClubPage, getSquadPersonIds, getStadiumPlace } from '#src/opponents'
-import { getPreviewMatch, getPublicReport, getUnreportedMatch } from '#src/report-data'
+import { getPreviewMatch, getPublicReport, getResultGoals, getUnreportedMatch } from '#src/report-data'
 import { readStories } from '#src/stories-read'
 import { matchData } from '#src/test-matches'
 import { reportedMatch } from '#src/test-reports'
@@ -41,6 +41,7 @@ vi.mock('#src/report-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPreviewMatch: vi.fn(),
   getPublicReport: vi.fn(),
+  getResultGoals: vi.fn(),
   getUnreportedMatch: vi.fn(),
 }))
 
@@ -86,6 +87,7 @@ beforeEach(() => {
   vi.mocked(getPublicReport).mockReset().mockResolvedValue(undefined)
   vi.mocked(getPreviewMatch).mockReset().mockResolvedValue(undefined)
   vi.mocked(getUnreportedMatch).mockReset().mockResolvedValue(undefined)
+  vi.mocked(getResultGoals).mockReset().mockResolvedValue([])
   vi.mocked(readStories).mockReset().mockResolvedValue([story])
 })
 
@@ -93,6 +95,23 @@ afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllEnvs()
 })
+
+/** The page from the narrow column up to the previous and next match, or an empty string. */
+const sideOf = (html: string) => /style="grid-area:side">(.*?)<div[^>]*style="grid-area:/su.exec(html)?.[1] ?? ''
+
+/** A played match without a report, of which the page is small (#2744). */
+const unreported = (values: object = {}) => ({
+  ...scheduled('2026-11-01T13:00:00Z'),
+  match: {
+    ...scheduled('2026-11-01T13:00:00Z').match,
+    goalsAgainst: 1,
+    goalsFor: 2,
+    status: 'played' as const,
+    ...values,
+  },
+})
+
+const noFacts = { attendance: null, referee: null, stadium: null }
 
 describe('the card Fan ’e tribune on the pages of a match', () => {
   it('is on the report, after the line-up, with no story in the title or description', async () => {
@@ -102,6 +121,34 @@ describe('the card Fan ’e tribune on the pages of a match', () => {
     expect(html).toContain('Wat een middag op de tribune.')
     expect(html.indexOf('Fan ’e tribune')).toBeGreaterThan(html.indexOf('Opstelling'))
     expect(JSON.stringify(await generateMetadata({ params: params() }))).not.toContain('Wat een middag')
+  })
+
+  it('is in the narrow column of the report under Gegevens, with the stories one under another', async () => {
+    vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
+    const side = sideOf(await render())
+
+    expect(side.indexOf('id="gegevens"')).toBeGreaterThan(-1)
+    expect(side.indexOf('id="tribune"')).toBeGreaterThan(side.indexOf('id="gegevens"'))
+    expect(side).toContain('Wat een middag op de tribune.')
+    expect(side).not.toContain('hf-list-across')
+  })
+
+  it('is in the same place on the page of a played match without a report, also without stories', async () => {
+    vi.mocked(getUnreportedMatch).mockResolvedValue(unreported())
+    vi.mocked(readStories).mockResolvedValue([])
+    const side = sideOf(await render())
+
+    expect(side.indexOf('id="tribune"')).toBeGreaterThan(side.indexOf('id="gegevens"'))
+    expect(side).toContain('Nog geen stukjes bij deze wedstrijd.')
+  })
+
+  it('is in the narrow column when there is nothing else for it', async () => {
+    vi.mocked(getUnreportedMatch).mockResolvedValue(unreported({ ...noFacts, competition: 'KNVB Beker' }))
+    const html = await render()
+
+    expect(sideOf(html)).toContain('id="tribune"')
+    expect(sideOf(html)).not.toContain('id="gegevens"')
+    expect(html).toContain('main side')
   })
 
   it('leaves the report as it was when the stories can not be read', async () => {

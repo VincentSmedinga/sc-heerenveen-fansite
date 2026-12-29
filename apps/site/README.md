@@ -342,7 +342,7 @@ Elke gespeelde wedstrijd heeft een pagina op `/wedstrijden/2026-27/2026-10-24-te
 Een verslag dat `bezig` is of niet klopt, heeft een pagina met de melding "We vullen dit verslag nog in", met `noindex` en zonder plek in de sitemap, en de lijsten linken ernaar.
 Een gespeelde wedstrijd zonder verslag heeft een kleine pagina (`result-page.tsx`, #2744); komt er later een verslag, dan neemt dat het adres over.
 Ze toont de clubs, de uitslag en de doelpuntenmakers, de balk Wedstrijdverloop als de doelpunten met een minuut samen de uitslag zijn, en de zin "Van deze wedstrijd hebben we geen opstellingen en geen verslag.".
-In de smalle kolom staan Gegevens en, met de andere uitslagen van de ronde, Speelronde, en daaronder de kaarten van de fans waar cijfers voor zijn, Fan ’e tribune, de wedstrijd ervoor en erna en "Bronnen".
+In de smalle kolom staan Gegevens, Fan ’e tribune en, met de andere uitslagen van de ronde, Speelronde, en daaronder de kaarten van de fans waar cijfers voor zijn, de wedstrijd ervoor en erna en "Bronnen".
 De bron volgt `matches.data_source`; bij een wedstrijd van de lijst `listedResults` van `@fansite/db` (#2725) staan Wikipedia en RSSSF erbij.
 De pagina staat in de sitemap, na de pagina's met een verslag, en wordt bij elk verzoek gemaakt, niet bij de build.
 Een link ernaartoe zegt voor een schermlezer "wedstrijd" met de datum, niet "verslag": `getReportAddresses` zet de sleutels van deze wedstrijden in `withoutReport`, en `Match` krijgt dat als eigenschap.
@@ -350,11 +350,11 @@ Een wedstrijd zonder uitslag (`result_unknown`) heeft de pagina "Uitslag onbeken
 Voor een wedstrijd die nog komt, zie hieronder.
 De kaart met de uitslag zegt bovenaan "datum · competitie, ronde", met de ronde met een kleine letter; bij een wedstrijd die niet gespeeld is, staat de aftraptijd achteraan (`matchMeta` in `src/match-format.ts`).
 Zij heeft geen lijst met feiten; alleen de pagina zonder uitslag houdt die nog.
-Onder de uitslag staan twee kolommen: links, 43,5 rem breed, Opstelling, Verloop, de Strafschoppenserie en de citaten, en rechts, 18,5 rem breed, de kaarten Gegevens, Cijfers en Speelronde (`columns="wide-main"`, met eigen gebieden in `report-page.tsx`).
+Onder de uitslag staan twee kolommen: links, 43,5 rem breed, Opstelling, Verloop, de Strafschoppenserie en de citaten, en rechts, 18,5 rem breed, de kaarten Gegevens, Fan ’e tribune, Cijfers en Speelronde (`columns="wide-main"`, met eigen gebieden in `match-page-parts.tsx`).
 Ze staan naast elkaar vanaf 66 rem breed en 32 rem hoog; smaller staat alles onder elkaar, vanaf 52 rem hoogstens 43,5 rem breed.
 De kaart Gegevens (`MatchFactsCard`) toont het stadion, de toeschouwers ("Zonder publiek" bij 0) en de scheidsrechter; een onbekend gegeven ontbreekt, en zonder gegevens is er geen kaart.
 De ruststand staat niet op de pagina.
-Onder de kolommen staan, over de volle breedte, de kaarten Útblinker, Foarsizzing en Fjouwer die er zijn, in de sectie "Van de fans" (`CardColumns`), en daaronder Fan ’e tribune met de stukjes naast elkaar (`List across`).
+Onder de kolommen staan, over de volle breedte, de kaarten Útblinker, Foarsizzing en Fjouwer die er zijn, in de sectie "Van de fans" (`CardColumns`).
 Drie kaarten van de fans staan vanaf 52 rem in drie kolommen en vanaf 28 rem in twee; een of twee kaarten staan vanaf 28 rem elk op de helft, en smaller staat alles onder elkaar.
 Heeft een redacteur bij de wedstrijd citaten van forumleden ingevoerd (#2187), dan staat onder Verloop en Strafschoppenserie de kaart "Wat fans ervan vonden" (`MatchQuotesCard`, #2188).
 De kaart staat buiten het deel dat een verversing vervangt, en bij een wedstrijd zonder citaat is er niets, ook geen lege kaart.
@@ -1885,8 +1885,8 @@ Lokaal zie je de pagina na `pnpm run import` (of met `pnpm --filter site test-da
 
 ### Fan ’e tribune op de pagina van een wedstrijd en van een speler
 
-Vanaf de aftrap staat onder aan de pagina van een wedstrijd de kaart "Fan ’e tribune" (`src/TribuneCard.tsx`), met de drie nieuwste goedgekeurde stukjes (#2232).
-Op het verslag staat ze onder in de kolom van het verloop, op de voorbeschouwing onder in de smalle kolom, en bij "Uitslag onbekend" onder de tekst.
+Vanaf de aftrap staat op de pagina van een wedstrijd de kaart "Fan ’e tribune" (`src/TribuneCard.tsx`), met de drie nieuwste goedgekeurde stukjes (#2232).
+Op de pagina van een gespeelde wedstrijd, met of zonder verslag, staat ze in de smalle kolom onder Gegevens (#2874), op de voorbeschouwing onder in de smalle kolom, en bij "Uitslag onbekend" onder de tekst.
 Op de pagina van een speler van ons staat dezelfde kaart onder in de zijkolom, boven de bronregel (#2233).
 `/wedstrijden/<seizoen>/<wedstrijd>/tribune` en `/spelers/<naam>/tribune` tonen alle stukjes, elk op een eigen kaart, in twee even brede kolommen over de hele pagina (`CardColumns`).
 Beide pagina's hebben `noindex` en staan niet in de sitemap.

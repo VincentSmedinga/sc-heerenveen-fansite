@@ -78,6 +78,13 @@ describe('the bar "Op deze pagina:" of a match with all its cards', () => {
     expectShortcuts(bar, page)
 
     const html = bar === null ? '' : renderToStaticMarkup(bar)
+    // The stories stand in the narrow column, so before the figures and the cards of the fans.
+    const places = ['gegevens', 'tribune', 'cijfers', 'uitblinker-supporters'].map((id) =>
+      html.indexOf(`href="#${id}"`),
+    )
+
+    expect(places).not.toContain(-1)
+    expect(places).toEqual(places.toSorted((a, b) => a - b))
 
     for (const id of [
       'citaten',
