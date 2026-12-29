@@ -95,7 +95,7 @@
       }
     }
 
-    /* The number of a round is only context, so it has the weight of the other cells (#2859). */
+    /* A round number is only context, so it has the weight of the other cells (#2859). */
     th[scope='row'] {
       font-weight: var(--hf-body-font-weight);
     }
