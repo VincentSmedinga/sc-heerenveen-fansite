@@ -1,8 +1,5 @@
 # De herinnering voor de Prognose gaat de dag voor de aftrap uit, met een afmeldlink zonder inloggen
 
-- **Later:** zie _Alle mails gaan in één keer om naar het kader_ (29 december 2026): het bericht staat in het kader van de huisstijl, met HTML en platte tekst en een knop om te voorspellen.
-  De afmeldlink staat boven de ondertekening.
-
 - **Datum:** 21 november 2026
 - **Besluit:** een stap van de import (`sendReminders`) mailt supporters met de herinnering aan, de dag voor de aftrap van de wedstrijd waarvoor het formulier nu open staat.
   Het bericht gaat uit op de dag voor de aftrap, vanaf het Nederlandse uur `FANS_REMINDER_HOUR` (standaard 9) tot middernacht, en hoogstens `FANS_REMINDER_LIMIT` per run (standaard 100); bij de limiet krijgt de redactie één mail.
@@ -22,6 +19,8 @@
   Zonder `FANS_REMINDER_SECRET` stuurt de stap niets en zegt het logboek dat.
 - **Later:** zie _De herinnering voor de Prognose gaat per wedstrijd uit_ (2 december 2026): het bericht gaat de dag voor elke open wedstrijd uit, niet alleen voor de eerstvolgende, en de limiet telt alle wedstrijden van een run samen.
   Het uur, de tekst, de afmeldlink en de code blijven zoals hier.
+- **Later:** zie _Alle mails gaan in één keer om naar het kader_ (29 december 2026): het bericht staat in het kader van de huisstijl, met HTML en platte tekst en een knop om te voorspellen.
+  De afmeldlink staat boven de ondertekening.
 
 - **Datum:** 21 november 2026
 - **Besluit:** `supporter_reminders` bewaart per supporter en wedstrijd dat het bericht is verstuurd (`UNIQUE(supporter_id, match_id)`), zonder adres of naam.
