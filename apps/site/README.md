@@ -1899,7 +1899,8 @@ Lokaal zie je de pagina na `pnpm run import` (of met `pnpm --filter site test-da
 ### Fan ’e tribune op de pagina van een wedstrijd en van een speler
 
 Vanaf de aftrap staat op de pagina van een wedstrijd de kaart "Fan ’e tribune" (`src/TribuneCard.tsx`), met de drie nieuwste goedgekeurde stukjes (#2232).
-Op de pagina van een gespeelde wedstrijd, met of zonder verslag, staat ze in de smalle kolom onder Gegevens (#2874), op de voorbeschouwing onder in de smalle kolom, en bij "Uitslag onbekend" onder de tekst.
+Op de pagina van een gespeelde of lopende wedstrijd, met of zonder verslag, staat ze bij de kaarten van de fans bovenaan de smalle kolom, en zonder stukjes en zonder andere kaart van de fans direct vóór Gegevens (#2890).
+Op de voorbeschouwing staat ze onder in de smalle kolom, en bij "Uitslag onbekend" onder de tekst.
 Op de pagina van een speler van ons staat dezelfde kaart onder in de zijkolom, boven de bronregel (#2233).
 `/wedstrijden/<seizoen>/<wedstrijd>/tribune` en `/spelers/<naam>/tribune` tonen alle stukjes, elk op een eigen kaart, in twee even brede kolommen over de hele pagina (`CardColumns`).
 Beide pagina's hebben `noindex` en staan niet in de sitemap.
