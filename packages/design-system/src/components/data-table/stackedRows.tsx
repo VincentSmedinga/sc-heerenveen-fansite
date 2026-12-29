@@ -68,8 +68,8 @@ export const stackWidth = (columns: readonly DataTableColumn[], rows: readonly D
 export const StackedRows = ({ caption, rows }: { caption: string; rows: readonly DataTableRow[] }) => (
   <ul aria-label={caption} className="hf-data-table-stack-list" role="list">
     {rows.map((row) => (
-      <li className={classNames(row.total === true && 'hf-data-table-stack-total')} key={row.header}>
-        <span className="hf-data-table-stack-name">{row.display ?? row.header}</span>
+      <li className={classNames(row.total === true && 'hf-data-table-total')} key={row.header}>
+        <span>{row.display ?? row.header}</span>
         {row.secondary === undefined ? null : (
           <span className="hf-meta hf-data-table-stack-secondary">{row.secondary}</span>
         )}

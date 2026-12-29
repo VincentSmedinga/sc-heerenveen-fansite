@@ -1289,7 +1289,7 @@
     }
 
     /* The total is quiet, as in the table. */
-    > .hf-data-table-stack-total {
+    > .hf-data-table-total {
       background-color: color-mix(
         in srgb,
         var(--hf-card-line, var(--hf-colour-border-default)) 50%,
@@ -1298,10 +1298,6 @@
       font-weight: var(--hf-figure-font-weight);
       padding-inline: var(--hf-space-xs);
     }
-  }
-
-  .hf-data-table-stack-name {
-    font-weight: var(--hf-name-font-weight);
   }
 
   .hf-data-table-stack-secondary {

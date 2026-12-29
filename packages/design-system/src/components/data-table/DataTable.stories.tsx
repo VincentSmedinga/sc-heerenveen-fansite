@@ -2814,18 +2814,30 @@ export const Halves = meta.story({
 })
 
 // Made-up players, one with a long name and one with too few ratings for an average.
-const rated = (header: string, average: string, count: number, secondary?: string): DataTableRow => ({
+const rated = (
+  [givenName, surname]: [string, string],
+  average: string,
+  count: number,
+  secondary?: string,
+): DataTableRow => ({
   cells: [average, count],
-  header,
+  display: <PlayerName givenName={givenName} surname={surname} />,
+  header: `${givenName} ${surname}`,
   words: [average.includes(',') ? `gemiddeld ${average}` : average, count === 1 ? '1 cijfer' : `${count} cijfers`],
   ...(secondary === undefined ? {} : { secondary }),
 })
 
 const ratedPlayers: DataTableRow[] = [
-  rated('Wiebren Hooghiemstra-Vandenbroucke', '7,8', 31, 'Uitblinker'),
-  rated('Jelle de Boer', '6,4', 29),
-  rated('Sjoerd Terpstra', 'nog te weinig cijfers', 3),
-  { ...rated('Hidde Wagenaar (trainer)', '6,8', 27), total: true },
+  rated(['Wiebren', 'Hooghiemstra-Vandenbroucke'], '7,8', 31, 'Uitblinker'),
+  rated(['Jelle', 'de Boer'], '6,4', 29),
+  rated(['Sjoerd', 'Terpstra'], 'nog te weinig cijfers', 3),
+  // The head coach is the last row, a plain text as in the card.
+  {
+    cells: ['6,8', 27],
+    header: 'Hidde Wagenaar (trainer)',
+    total: true,
+    words: ['gemiddeld 6,8', '27 cijfers'],
+  },
 ]
 
 // The card on the page of a match has the table behind a disclosure, which takes room too.
