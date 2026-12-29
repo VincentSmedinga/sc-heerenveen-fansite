@@ -845,7 +845,7 @@ Voor 2025/26 voeg je ze eerst in het beheer toe, want daar stopt de opdracht op 
 3. Kijk eerst wat de opdracht zou doen, op één regel:
 
    ```sh
-   /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-acceptatie.env $HOME/domains/acc.sc.heerenveen.org/app/apps/importer/import.mjs --match-reports --dry-run
+   /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-acceptatie.env $HOME/domains/acc.sc.heerenveen.org/app/apps/importer/import.mjs --match-records --dry-run
    ```
 
    Lees de regels met `skipped`, `created`, `bezig` en `no match in the files`.
@@ -858,7 +858,7 @@ Voor 2025/26 voeg je ze eerst in het beheer toe, want daar stopt de opdracht op 
 
    Na de wijziging van #2355 koppelt de gewone import elk uur ook de regels van de tegenstanders met een naam die alleen in leestekens, een begin of één letter verschilt (zie _Een speler van de tegenstander krijgt een persoon_ in de README van de importer), zonder dat je iets draait.
    Een derde ronde koppelt daarna nog het doelpunt van Almere City – sc Heerenveen van 3 mei 2024, waarvan de bestanden de achternaam van de maker anders schrijven.
-   Daardoor toont `--match-reports --dry-run` `1 written` en is er één wedstrijd minder `bezig`: 176 `klaar` en 3 `bezig` voor 2020/21 tot en met 2024/25.
+   Daardoor toont `--match-records --dry-run` `1 written` en is er één wedstrijd minder `bezig`: 176 `klaar` en 3 `bezig` voor 2020/21 tot en met 2024/25.
    Draai dezelfde opdracht daarna zonder `--dry-run`.
    Staat de map niet meer op de host, zet hem dan terug met stap 1 en 2.
    Lees in het logboek elke regel `Opponents' players: '…' of … got the person '…' through …`: die noemt elke koppeling die niet op de hele naam rust, zodat je een verkeerde ziet.

@@ -3,15 +3,16 @@ import type { RowDataPacket } from 'mysql2/promise'
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import type { TestDatabase } from './test-database.ts'
 
+import { migrationsBeforeTheRename } from './before-the-rename.testing.ts'
 import { prepareDatabase } from './prepare.ts'
 import { createTestDatabase } from './test-database.ts'
 
-const migrationsFolder = fileURLToPath(new URL('../drizzle', import.meta.url))
+// Up to the rename of the tables (#2919), which this test doesn't know about.
+let migrationsFolder: string
 
 const migration = '0048_add_shootout_kicks'
 
@@ -19,6 +20,7 @@ let database: TestDatabase
 let oldFolder: string
 
 beforeEach(async () => {
+  migrationsFolder = await migrationsBeforeTheRename()
   database = await createTestDatabase({ migrate: false })
 
   // The migrations as they were before this one: the same files, without it and the ones after
@@ -37,6 +39,7 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
+  await rm(migrationsFolder, { force: true, recursive: true })
   await rm(oldFolder, { force: true, recursive: true })
   // Undefined when the server wasn't there, which beforeEach has already reported.
   await database?.drop()

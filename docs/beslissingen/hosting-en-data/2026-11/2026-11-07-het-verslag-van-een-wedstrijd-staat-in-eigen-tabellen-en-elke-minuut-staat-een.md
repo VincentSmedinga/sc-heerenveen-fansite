@@ -34,3 +34,4 @@
 - **Later:** zie _Een rugnummer mag ontbreken_ (8 november 2026): `match_appearances.shirt_number` mag sinds `0050_make_shirt_number_optional` leeg zijn, en dan telt de sleutel op wedstrijd, team en rugnummer niet voor die spelers.
 - **Later:** zie _De minuut van een doelpunt of een gele kaart mag onbekend zijn, die van een rode kaart niet_ (8 november 2026): `minute` van `match_goals` en `match_cards` mag sinds `0051_make_goal_and_card_minute_optional` leeg zijn, en dan ook de blessuretijd.
   De minuut van een wissel en van een gemiste strafschop blijft verplicht, en een minuut ligt dus niet meer bij elke gebeurtenis tussen 1 en 120.
+- **Later:** `match_reports` heet sinds #2919 `match_records`; zie _De tabellen van de wedstrijdgegevens krijgen in één keer hun nieuwe naam_ (29 december 2026).

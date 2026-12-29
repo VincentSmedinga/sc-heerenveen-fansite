@@ -167,7 +167,7 @@ async function rowCounts() {
     'matches',
     'match_goals',
     'match_edits',
-    'match_reports',
+    'match_records',
     'match_appearances',
     'match_substitutions',
     'match_cards',

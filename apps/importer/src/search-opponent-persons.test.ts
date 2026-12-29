@@ -52,7 +52,7 @@ beforeEach(async () => {
     'club_squad_players',
     'match_goals',
     'match_appearances',
-    'match_reports',
+    'match_records',
     'matches',
     'persons',
     'clubs',

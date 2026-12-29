@@ -478,7 +478,7 @@ describe('the import of the match records of TheStatsAPI (#2174)', () => {
     // A dry run on the database as it was gives the same lines.
     const real = [...lines]
 
-    await database.pool.query('DELETE FROM match_reports')
+    await database.pool.query('DELETE FROM match_records')
     lines = []
     await run({ dryRun: true })
     expect(lines.slice(0, -1)).toEqual(real.slice(0, -1))

@@ -10,3 +10,4 @@
   - een verslag met alleen kaarten: het toont spelers die niet zo op de bank zaten, telt niet in de cijfers en zit een latere import van opstellingen in de weg;
   - `appearance_id` in `match_cards` optioneel maken: de database controleert die rijen dan niet meer, en elke lezer van kaarten slaat ze over tot hij is herschreven;
   - niet importeren.
+- **Later:** `match_unreported_cards` heet sinds #2919 `match_unrecorded_cards`; zie _De tabellen van de wedstrijdgegevens krijgen in één keer hun nieuwe naam_ (29 december 2026).

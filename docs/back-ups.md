@@ -267,7 +267,7 @@ De regel voor de andere tabellen van de spellen: zo'n tabel komt mee, maar de ko
 Zo zijn de cijfers en de voorspellingen te bekijken, maar horen ze bij niemand.
 Een test in `packages/db/src/export.test.ts` faalt voor een tabel die een verwijzing naar een fan meeneemt, en voor een nieuwe tabel van een account die niet leeg blijft.
 De export leest het echte adres en de echte voornaam van een account niet: de query vraagt de database om de verzonnen waarden.
-Wie wat deed, staat in `audit_log`, `articles`, `article_versions`, `match_edits` en `match_reports` als het nummer van een account, en dat nummer blijft kloppen.
+Wie wat deed, staat in `audit_log`, `articles`, `article_versions`, `match_edits` en `match_records` als het nummer van een account, en dat nummer blijft kloppen.
 De export vraagt `mysqldump` om elke tabel bij naam.
 Heeft de database een tabel die niet in de lijst staat, of heeft `admin_users` een kolom die de lijst niet kent, dan stopt de export voordat hij iets schrijft.
 Een test vergelijkt de lijst met `packages/db/src/schema.ts`, zodat een nieuwe tabel al in CI opvalt.

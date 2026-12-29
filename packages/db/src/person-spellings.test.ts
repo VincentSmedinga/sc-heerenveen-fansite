@@ -44,7 +44,7 @@ beforeEach(async () => {
     'opponent_person_choices',
     'club_squad_players',
     'match_appearances',
-    'match_reports',
+    'match_records',
     'matches',
     'persons',
     'clubs',

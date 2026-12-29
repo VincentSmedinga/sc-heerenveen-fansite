@@ -1748,7 +1748,7 @@ describe('the record in the list and on the match', () => {
     expect(await list()).toContain('hf-tag-attention">Klopt niet</span>')
 
     await database.db.update(matches).set({ goalsFor: 2 }).where(eq(matches.id, id))
-    await database.pool.query("UPDATE match_reports SET status = 'bezig'")
+    await database.pool.query("UPDATE match_records SET status = 'bezig'")
     expect(await list()).toContain('<td><span class="hf-meta hf-tag hf-tag-todo">Niet af</span></td>')
 
     // In an older season a record that is not done is a plain word.

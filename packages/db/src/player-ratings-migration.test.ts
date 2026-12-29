@@ -1,25 +1,29 @@
 import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise'
 
-import { fileURLToPath } from 'node:url'
+import { rm } from 'node:fs/promises'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import type { TestDatabase } from './test-database.ts'
 
+import { migrationsBeforeTheRename } from './before-the-rename.testing.ts'
 import { prepareDatabase } from './prepare.ts'
 import { createTestDatabase } from './test-database.ts'
 
-const migrationsFolder = fileURLToPath(new URL('../drizzle', import.meta.url))
+// Up to the rename of the tables (#2919), which this test doesn't know about.
+let migrationsFolder: string
 
 const migration = '0104_add_player_ratings'
 
 let database: TestDatabase
 
 beforeEach(async () => {
+  migrationsFolder = await migrationsBeforeTheRename()
   database = await createTestDatabase({ migrate: false })
   await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
 })
 
 afterEach(async () => {
+  await rm(migrationsFolder, { force: true, recursive: true })
   // Undefined when the server wasn't there, which beforeEach has already reported.
   await database?.drop()
 })

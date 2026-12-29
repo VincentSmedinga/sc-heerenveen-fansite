@@ -297,7 +297,7 @@ describe('backUp', () => {
     const structure = readFileSync(path.join(record, 'args-1'), 'utf8').trim().split('\n')
 
     for (const table of [
-      'match_reports',
+      'match_records',
       'match_appearances',
       'match_substitutions',
       'match_cards',

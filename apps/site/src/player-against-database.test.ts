@@ -22,7 +22,7 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
-  for (const table of ['match_goals', 'match_appearances', 'match_reports', 'matches', 'persons']) {
+  for (const table of ['match_goals', 'match_appearances', 'match_records', 'matches', 'persons']) {
     await database.pool.query(`DELETE FROM ${table}`)
   }
 
