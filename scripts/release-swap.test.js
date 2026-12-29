@@ -1,7 +1,7 @@
 // Checks scripts/release-swap.sh, which the deploys run on the host, on temporary folders, and
 // scripts/swap-on-host.sh, which sends it there, with an `ssh` of the test.
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import {
   chmodSync,
   existsSync,
@@ -76,10 +76,10 @@ function failing(command, number) {
   chmodSync(path.join(folder, 'bin', command), 0o755)
 }
 
-function swap({ at = app, dry = false, release = 'r1' } = {}) {
+function swap({ at = app, dry = false, release = 'r1', wait = 1 } = {}) {
   const result = spawnSync('sh', [script, ...(dry ? ['--dry-run'] : []), at, release], {
     encoding: 'utf8',
-    env: { PATH: `${path.join(folder, 'bin')}:${process.env.PATH}` },
+    env: { PATH: `${path.join(folder, 'bin')}:${process.env.PATH}`, SWAP_LOCK_WAIT: String(wait) },
   })
 
   return { ...result, output: result.stdout + result.stderr }
@@ -250,6 +250,45 @@ describe('the swap on the host', () => {
     })
   }
 
+  it('waits for another swap, and stops when it does not end', () => {
+    running()
+    uploaded()
+    mkdirSync(`${app}.lock`)
+
+    const { output, status } = swap()
+
+    assert.equal(status, 1)
+    assert.match(output, /Another swap is still running/u)
+    assert.equal(served(), 'old')
+    assert.ok(existsSync(`${app}.lock`))
+  })
+
+  it('goes on when the other swap ends while it waits', () => {
+    running()
+    uploaded()
+    mkdirSync(`${app}.lock`)
+    spawn('sh', ['-c', 'sleep 1 && rmdir "$0"', `${app}.lock`], { stdio: 'ignore' })
+
+    const { output, status } = swap({ wait: 30 })
+
+    assert.equal(status, 0, output)
+    assert.equal(served(), 'new')
+    assert.deepEqual(versions(), ['app map', 'app map.previous'])
+  })
+
+  it('takes over the lock of a script that was killed long ago', () => {
+    running()
+    uploaded()
+    mkdirSync(`${app}.lock`)
+    spawnSync('touch', ['-t', '200001010000', `${app}.lock`])
+
+    const { output, status } = swap()
+
+    assert.equal(status, 0, output)
+    assert.equal(served(), 'new')
+    assert.deepEqual(versions(), ['app map', 'app map.previous'])
+  })
+
   it('changes nothing with --dry-run, and prints the commands', () => {
     running()
     version(`${app}.previous`, 'older')
@@ -390,5 +429,38 @@ describe('sending the swap to the host', () => {
 
     assert.notEqual(status, 0)
     assert.equal(existsSync(path.join(folder, 'connected')), false)
+  })
+})
+
+describe('the steps of the deploy that copy and swap', () => {
+  const action = readFileSync(new URL('../.github/actions/deploy/action.yml', import.meta.url), 'utf8')
+  // Each command on one line.
+  const commands = action.replaceAll(/\\\n\s*/gu, '')
+
+  it('copy to the folder beside the app, never over the app itself', () => {
+    const copies = commands.split('\n').filter((line) => line.includes('$SSH_USER@$SSH_HOST:$DEPLOY_PATH'))
+
+    assert.equal(copies.length, 2)
+    assert.match(copies[0], /"\$RUNNER_TEMP\/site\/" "\$SSH_USER@\$SSH_HOST:\$DEPLOY_PATH\.new\/"$/u)
+    assert.match(copies[1], /"\$RUNNER_TEMP\/release" "\$SSH_USER@\$SSH_HOST:\$DEPLOY_PATH\.new\/\.release"$/u)
+  })
+
+  it('put .release there after the build, and swap after both, for the same release', () => {
+    const at = (text) => {
+      const index = commands.indexOf(text)
+
+      assert.ok(index > 0, text)
+
+      return index
+    }
+
+    assert.ok(at('$DEPLOY_PATH.new/"') < at('$DEPLOY_PATH.new/.release"'))
+    assert.ok(at('$DEPLOY_PATH.new/.release"') < at('run: bash scripts/swap-on-host.sh'))
+    assert.match(action, /printf '%s\\n' "\$RELEASE" > "\$RUNNER_TEMP\/release"/u)
+
+    const releases = action.match(/^ {8}RELEASE: .+$/gmu)
+
+    assert.equal(releases?.length, 2)
+    assert.equal(releases[0], releases[1])
   })
 })

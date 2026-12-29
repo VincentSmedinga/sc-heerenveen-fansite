@@ -65,6 +65,8 @@ Het adres van de app, de instellingen in DirectAdmin en de cronjobs veranderen n
 Een verzoek dat precies tijdens de wissel loopt, kan nog een fout geven, omdat het oude proces dan nog niet gestopt is.
 
 De wissel mag twee keer draaien.
+Draait er al een, bijvoorbeeld na een weggevallen verbinding, dan wacht de tweede tot hij klaar is, hoogstens 5 minuten.
+Daarvoor maakt hij de map `<map van de app>.lock`, die hij na afloop weghaalt.
 Is de nieuwe versie er al, dan herstart hij alleen.
 Brak hij tussen stap 4 en het einde af, dan maakt de volgende poging hem af.
 Lukt het niet om de nieuwe map te verplaatsen, dan zet hij de vorige terug.

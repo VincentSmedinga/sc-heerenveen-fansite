@@ -13,7 +13,8 @@
 # scripts/swap-on-host.sh sends this file to the host as one SSH command, so it must stay
 # plain POSIX sh. It may run twice, also after it broke off halfway: a run after a swap only
 # restarts, and a run after a broken swap finishes it. It only ever removes or renames the
-# folder of the app and the two beside it. It prints no path: the log of the deploy is public.
+# folder of the app and the folders it makes beside it. It prints no path: the log of the
+# deploy is public. Only the tests set SWAP_LOCK_WAIT (in seconds).
 dry=0
 
 if [ "${1:-}" = --dry-run ]; then
@@ -75,6 +76,26 @@ restart() {
   run mkdir -p "$app/tmp" && run touch "$app/tmp/restart.txt" || stop 'The app could not be restarted.'
 }
 
+# A connection that drops must not stop the script between two renames.
+trap '' HUP INT TERM PIPE
+
+# After a dropped connection the script runs on, while the deploy starts it again. The second
+# one waits for the first. A lock of more than 15 minutes is of a script that was killed.
+lock=$app.lock
+if [ "$dry" = 0 ]; then
+  waited=0
+  until mkdir "$lock"; do
+    if [ -n "$(find "$lock" -maxdepth 0 -mmin +15)" ]; then
+      rmdir "$lock"
+    fi
+
+    [ "$waited" -lt "${SWAP_LOCK_WAIT:-300}" ] || stop 'Another swap is still running. Run the deploy again.'
+    sleep 1
+    waited=$((waited + 1))
+  done
+  trap 'rmdir "$lock"' EXIT
+fi
+
 if is_release "$app"; then
   restart
   say 'The new version was already in place. Restarted the app.'
@@ -84,9 +105,6 @@ fi
 if ! is_release "$new" || ! has_version "$new"; then
   stop 'The new version is not complete on the host. The app was not changed.'
 fi
-
-# A connection that drops must not stop the script between two renames.
-trap '' HUP INT TERM PIPE
 
 # After a swap that broke off between the two renames, the app's own files are in `previous`.
 source=$app

@@ -6,11 +6,11 @@
   - `stderr.log` en `.htaccess` gaan mee als harde link, `tmp/` als kopie.
   - Het bestand `.release` komt als laatste in de nieuwe map.
     Zonder dat bestand, met de waarde van deze run, wisselt de host niet.
-  - Er is geen storingspagina tijdens de wissel.
+  - Een slot, de map `<map van de app>.lock`, laat een tweede wissel op de eerste wachten.
   - `DEPLOY_PATH` van acceptatie volgt nu dezelfde regel als dat van productie, onder `/domains/acc.sc.heerenveen.org/`.
 - **Waarom:** `rsync --delete` verving bestanden onder de draaiende app, en bezoekers konden fouten krijgen.
   In zes runs op 28 en 29 december 2026 stond de map 6 tot 9 seconden half nieuw, en bij een haperende verbinding tot 15 minuten.
-  Een trage of mislukte kopie raakt de app nu niet, niemand ziet een storingspagina, en de vorige versie blijft staan om terug te gaan.
+  Een trage of mislukte kopie raakt de app nu niet, en de vorige versie blijft staan om terug te gaan.
   Een harde link houdt één logbestand: wat het oude proces nog schrijft, staat ook in de nieuwe map.
   De wissel stuurt het script in de opdracht mee, dus er staat niets extra's op de host en een afgebroken verbinding kan geen half script uitvoeren.
 - **Nadeel:** elke deploy kopieert de hele build opnieuw, en de host heeft ruimte nodig voor drie versies.
