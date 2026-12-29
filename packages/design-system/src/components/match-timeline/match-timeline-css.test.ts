@@ -58,9 +58,13 @@ describe('match-timeline.css', () => {
   })
 
   it('cuts off the line above a row that starts the second column (#2863)', () => {
-    expect(css).toMatch(
-      /@container hf-match-timeline \(inline-size >= 40rem\) \{\s*\.hf-match-timeline-halves \{[^}]*clip-path: inset\(1px /u,
+    expect(declarationsOf('.hf-match-timeline-halves:not(:has(.hf-match-event-highlighted))')).toMatch(
+      /clip-path: inset\(1px /u,
     )
+  })
+
+  it('cuts nothing off where a changed line may be at the top of a column', () => {
+    expect(css).not.toMatch(/\.hf-match-timeline-halves \{[^}]*clip-path/u)
   })
 
   it('keeps the space under the first half outside the frame of a changed line', () => {

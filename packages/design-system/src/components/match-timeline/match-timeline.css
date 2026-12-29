@@ -20,12 +20,14 @@
     .hf-match-timeline-halves {
       column-gap: var(--hf-space-xl);
       columns: 2;
+    }
 
-      /*
-       * The first column starts under a heading, without a line. A column can also start in the
-       * middle of a list, with a row that has a line above it, so that line is cut off. At the
-       * other sides there is room for the frame of a changed line.
-       */
+    /*
+     * The first column starts under a heading, without a line. A column can also start in the
+     * middle of a list, with a row that has a line above it, so that line is cut off. With a
+     * changed line nothing is cut: its frame may be at the top of a column.
+     */
+    .hf-match-timeline-halves:not(:has(.hf-match-event-highlighted)) {
       clip-path: inset(1px -0.5rem -0.5rem);
     }
   }
@@ -206,6 +208,9 @@
         .hf-match-timeline-halves {
           column-gap: var(--hf-space-xl);
           columns: 2;
+        }
+
+        .hf-match-timeline-halves:not(:has(.hf-match-event-highlighted)) {
           clip-path: inset(1px -0.5rem -0.5rem);
         }
       }
