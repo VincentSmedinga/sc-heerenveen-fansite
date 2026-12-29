@@ -59,13 +59,13 @@ describe('tableLegend', () => {
     const item = container.querySelector('.hf-table-legend-item')
     const head = item?.querySelector('.hf-table-legend-head')
 
-    expect(head?.textContent).toBe('\u00a0punten')
+    expect(head?.textContent).toBe('\u00a0punt')
     expect(head?.querySelector('svg')).not.toBeNull()
     expect(item?.textContent).toBe('\u00a0punten (3 per winst, 1 per gelijkspel)')
     expect(
       render(<p>{tableLegend([tableColumns.pointsPerMatch])}</p>).container.querySelector('.hf-table-legend-item')
         ?.lastChild?.textContent,
-    ).toBe(' per wedstrijd')
+    ).toBe('en per wedstrijd')
   })
 
   it('breaks an item only when it is longer than the line, and never between the icon and its word', () => {
@@ -78,7 +78,9 @@ describe('tableLegend', () => {
     expect(item.slice(0, item.indexOf('}'))).not.toContain('nowrap')
     // A block, so a sentence that follows starts on its own line.
     expect(css).toMatch(/\.hf-table-legend \{\s*display: block;/)
-    // A word longer than the line is hyphenated, and no rule keeps it in one piece (#2863).
-    expect(css).toMatch(/\.hf-table-legend-head \{\s*hyphens: auto;\s*\}/)
+    // A browser may break beside an icon, also at a no-break space (#2863).
+    expect(css).toMatch(/\.hf-table-legend-head \{\s*white-space: nowrap;\s*\}/)
+    // A word longer than the line is hyphenated after that start.
+    expect(item.slice(0, item.indexOf('}'))).toContain('hyphens: auto;')
   })
 })

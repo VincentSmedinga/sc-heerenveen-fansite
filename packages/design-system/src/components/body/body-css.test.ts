@@ -83,7 +83,7 @@ describe('the one place for hyphens', () => {
       'match-pitch/pitch-player.css': 1,
       // The clubs and scorers of a match, only with large text on a narrow screen (#2823).
       'match/match.css': 1,
-      // The first word of a column in a legend, beside its icon (#2863).
+      // An item of a legend, for a word that is longer than the line (#2863).
       'table-columns.css': 1,
     })
   })

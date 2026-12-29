@@ -2565,7 +2565,10 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(opponentsHtml, /<th[^>]*scope="col"[^>]*><button/)
     assert.match(opponentsHtml, /<span class="hf-visually-hidden">punten<\/span>/)
     assert.match(opponentsHtml, /<span class="hf-visually-hidden">doelsaldo<\/span>/)
-    assert.match(opponentsHtml, /punten(?:<!-- -->|<\/span>)? \(3 per winst, 1 per gelijkspel\).*?doelsaldo/)
+    assert.match(
+      opponentsHtml,
+      /punt(?:<\/span>)?(?:<!-- -->)?en(?:<!-- -->)? \(3 per winst, 1 per gelijkspel\).*?doel(?:<\/span>)?(?:<!-- -->)?saldo/,
+    )
     // The line under the list says how many clubs it has, and since when. The made-up matches
     // go back to 1992/93, a season with two points for a win, and the line says that the list
     // counts three all the same.
@@ -2600,7 +2603,7 @@ await withEmptyDatabase((database) =>
     const leagueOpponents = await (await fetch(`${origin}/tegenstanders?competitie=eredivisie`)).text()
     assert.doesNotMatch(leagueOpponents, /fc-maquette/)
     assert.match(leagueOpponents, /<span class="hf-visually-hidden">punten<\/span>/)
-    assert.match(leagueOpponents, /hf-table-legend-item.*?\spunten/)
+    assert.match(leagueOpponents, /hf-table-legend-item.*?\spunt(<\/span>)?(<!-- -->)?en/)
     assert.match(leagueOpponents, /href="\/tegenstanders\/testdorp-fc\?competitie=eredivisie"/)
     // The bar under the menu keeps the choice, and the items of the menu itself do not.
     assert.match(

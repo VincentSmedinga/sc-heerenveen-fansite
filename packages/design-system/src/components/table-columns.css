@@ -23,12 +23,13 @@
   .hf-table-legend-item {
     display: inline-block;
     inline-size: max-content;
+    hyphens: auto;
     margin-inline-end: 1.25em;
     max-inline-size: 100%;
   }
 
   .hf-table-legend-head {
-    hyphens: auto;
+    white-space: nowrap;
   }
 
   .hf-table-legend-item:last-child {
