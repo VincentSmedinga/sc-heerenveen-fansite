@@ -206,7 +206,8 @@ export type TopScorersTableRow = {
   position: number
   /**
    * The figure of the second column (`secondFigure`) of each player in the row: players who
-   * share a row have the same number in both columns.
+   * share a row have the same number in both columns. Leave it out when it is not known: the
+   * cell then has a quiet dash, which a screen reader reads as `niet bekend`.
    */
   second?: number | undefined
   /**
@@ -214,9 +215,23 @@ export type TopScorersTableRow = {
    * playing time as `87,5%`. The places and the bar still follow `goals`.
    */
   text?: string | undefined
-  /** The figure of the third column (`thirdFigure`), the same for players who share the row. */
+  /**
+   * The figure of the third column (`thirdFigure`), the same for players who share the row.
+   * Leave it out when it is not known, as with `second`; the dash is then not bold.
+   */
   third?: number | undefined
 }
+
+/** The cell of the second or third column: a quiet dash when the figure is not known. */
+const extraCell = (value: number | undefined, key = false) =>
+  value === undefined ? (
+    <td className="hf-numeric hf-top-scorers-unknown">
+      <span aria-hidden="true">–</span>
+      <span className="hf-visually-hidden">niet bekend</span>
+    </td>
+  ) : (
+    <td className={classNames('hf-numeric', key && 'hf-key')}>{formatNumber(value)}</td>
+  )
 
 /** The matches of a row that opens: only a row with one player, who scored in at least one. */
 const matchesOfRow = (row: TopScorersTableRow) =>
@@ -583,12 +598,8 @@ export const TopScorersTable = ({
                       {row.text ?? formatNumber(row.goals)}
                       {shares !== null ? <Bar share={shares[index]!} /> : null}
                     </td>
-                    {secondFigure === undefined ? null : (
-                      <td className="hf-numeric">{formatNumber(row.second ?? 0)}</td>
-                    )}
-                    {thirdFigure === undefined ? null : (
-                      <td className="hf-numeric hf-key">{formatNumber(row.third ?? 0)}</td>
-                    )}
+                    {secondFigure === undefined ? null : extraCell(row.second)}
+                    {thirdFigure === undefined ? null : extraCell(row.third, true)}
                   </>
                 )
                 const matches = matchesOf[index]

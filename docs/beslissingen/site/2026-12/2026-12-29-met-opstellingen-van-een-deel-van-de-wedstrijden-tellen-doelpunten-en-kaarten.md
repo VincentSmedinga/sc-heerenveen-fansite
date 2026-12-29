@@ -18,3 +18,4 @@
   - **De regel onder de tabel** zegt welke cijfers welke wedstrijden tellen.
 - **Waarom:** zo kloppen de doelpunten met de rest van de site, en zegt geen tabel iets over speeltijd die we niet kennen.
 - **Alternatieven:** de kleine tabel met alleen doelpunten en kaarten als we van minder dan de helft een opstelling hebben; de cijfers houden en alleen de regel eronder duidelijker maken; de kolom minuten per doelpunt weglaten; alleen de spelers uit de opstellingen tonen.
+- **Later:** zie _Zonder opstelling zijn de assists en het totaal op Betrokken bij doelpunten een streepje_ (29 december 2026, #2847).
