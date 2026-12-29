@@ -16,3 +16,5 @@
   Productie krijgt dus geen hogere limiet, maar met een eigen databasegebruiker wel een eigen 20.
   Meer geeft alleen een VPS (zie _De verbindingen met de database_ in [`acceptatieomgeving.md`](../../../acceptatieomgeving.md)).
 - **Later:** sinds 23 december 2026 is de wachtrij standaard 1000 en heeft een appproces één pool (zie _De wachtrij van de database is 1000 en een appproces heeft één pool_).
+- **Later:** sinds 29 december 2026 is de grens voor een pagina standaard 10 seconden in plaats van 3 (zie _Een query wacht tot 10 seconden op een vrije verbinding_).
+  De importer wacht nog steeds zonder grens.

@@ -5,7 +5,7 @@ import { isIndexable, originOf, readEnv, readMailEnv, reviewBranch, statsSetting
 const DATABASE_URL = 'mysql://root@127.0.0.1:3306/fansite'
 // What the site reads for the connection pool when nothing is set (#2365).
 const POOL = {
-  DATABASE_ACQUIRE_TIMEOUT_MS: 3000,
+  DATABASE_ACQUIRE_TIMEOUT_MS: 10_000,
   DATABASE_CONNECT_TIMEOUT_MS: 3000,
   DATABASE_IDLE_TIMEOUT_MS: 30_000,
   DATABASE_IMPORTER_POOL_SIZE: 3,

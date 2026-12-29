@@ -8,6 +8,7 @@ import type { PoolSettings } from './env.ts'
 import type { TestDatabase } from './test-database.ts'
 
 import { connect } from './client.ts'
+import { poolSettingsFor, readPoolEnv } from './env.ts'
 import { createTestDatabase } from './test-database.ts'
 
 let database: TestDatabase
@@ -96,6 +97,17 @@ describe('connect with settings', () => {
 
     try {
       await expect(Promise.all([slowQuery(pool, 0.2), slowQuery(pool, 0.2)])).resolves.toHaveLength(2)
+    } finally {
+      await close()
+    }
+  })
+
+  // Three rounds of two: the last two queries wait about 4 seconds for a connection (#2849).
+  it('lets a burst of slow queries wait for the site, with its default settings', async () => {
+    const { close, pool } = connect(database.url, poolSettingsFor('site', readPoolEnv({})))
+
+    try {
+      await expect(Promise.all(Array.from({ length: 6 }, () => slowQuery(pool, 2)))).resolves.toHaveLength(6)
     } finally {
       await close()
     }
