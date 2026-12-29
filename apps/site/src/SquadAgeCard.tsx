@@ -111,6 +111,7 @@ export function SquadAgeCard({ age, seasonHref }: { age: SquadAge; seasonHref: S
             // On the narrowest screens the players go behind the button, so the table fits
             // on 320 pixels with the age.
             columns={[{ date: true, name: 'Seizoen' }, { more: 'narrowest', name: 'Spelers' }, 'Leeftijd']}
+            contextRowHeaders
             rows={seasons.toReversed().map(({ average, incomplete: unsure, players: squad, season }) => {
               const href = seasonHref(season)
 

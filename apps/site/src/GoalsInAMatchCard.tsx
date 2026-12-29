@@ -88,6 +88,7 @@ export function GoalsInAMatchCard({
             { marker: <BarChart.Swatch tone="plain" />, name: 'Voor' },
             { marker: <BarChart.Swatch tone="negative" />, name: 'Tegen' },
           ]}
+          contextRowHeaders
           rows={rowHeaders.map((header, index) => ({
             cells: [scored[index] ?? 0, conceded[index] ?? 0],
             header,

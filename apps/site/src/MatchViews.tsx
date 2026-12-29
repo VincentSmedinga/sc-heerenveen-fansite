@@ -498,6 +498,7 @@ export function GoalsPerQuarterCard({
                   { marker: swatches.scored, name: 'voor' },
                   { marker: swatches.conceded, name: 'tegen' },
                 ]}
+                contextRowHeaders
                 key={name}
                 rows={quarterLabels.slice(from, from + 3).map((label, index) => ({
                   cells: [scored[from + index] ?? 0, conceded[from + index] ?? 0],
@@ -668,6 +669,7 @@ export function AttendanceCard({
         ...(competition === 'all' ? [{ more: true, name: 'Competitie' }] : []),
         'Aantal',
       ]}
+      contextRowHeaders
       rows={slots.map((slot) => ({
         cells: [...(competition === 'all' ? [slot.match.competition] : []), cell(slot)],
         header: `${formatTableDay(slot.match.matchDate)}, ${slot.match.opponent}`,
@@ -1238,6 +1240,7 @@ export function SeasonCard({
             <DataTable
               caption={`Uitslagen van sc Heerenveen ${whenOf(season)} per speelronde, met de punten en het gemiddelde aantal punten per wedstrijd over de laatste 5 wedstrijden${comparison === undefined ? '' : `, en dat gemiddelde in ${comparison.previous}`}`}
               columns={['Ronde', 'Uitslag', tableColumns.points, ...averageColumns]}
+              contextRowHeaders
               legend={tableLegend([
                 tableColumns.points,
                 // In small letters, as the words of every legend are.

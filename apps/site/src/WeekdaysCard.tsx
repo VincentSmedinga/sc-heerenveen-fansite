@@ -84,6 +84,7 @@ export function WeekdaysCard({
       <DataTable
         caption={`De uitslagen van sc Heerenveen per ${by} ${whenOf(season, since)}`}
         columns={[first, ...shown]}
+        contextRowHeaders
         legend={legend}
         rows={tallies.map(([header, row]) => ({
           cells: [row.played, row.won, row.drawn, row.lost, ...(leagueOnly ? [perMatch(row.pointsPerMatch)] : [])],

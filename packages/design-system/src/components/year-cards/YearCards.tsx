@@ -50,7 +50,14 @@ export const YearCards = ({ figure, label, name, years }: YearCardsProps) => {
             <Heading id={id} level={3}>
               {year}
             </Heading>
-            <DataTable caption={`${name} ${year}`} columns={[label, figure]} rows={rows} sortable={false} />
+            <DataTable
+              caption={`${name} ${year}`}
+              columns={[label, figure]}
+              // A month is only context beside the figure.
+              contextRowHeaders
+              rows={rows}
+              sortable={false}
+            />
           </Card>
         )
       })}

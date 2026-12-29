@@ -96,6 +96,7 @@ const meta = preview.meta({
           'Tekst sorteert met de Nederlandse regels en een lege cel staat achteraan. Geef een cel met een datum of een stand een `sortValue`, en een rij met een voorvoegsel een `sortHeader`, zodat "van Basten" onder de B staat.',
           'Sorteert een kolom op datum, zet dan `date` op de kolom en geef elke rij de datum als `2026-11-01`: als `sortValue` van de cel, of als `sortHeader` voor de eerste kolom. De eerste klik zet de oudste bovenaan, en de schermlezer hoort "van oud naar nieuw" of "van nieuw naar oud" in plaats van "van A tot Z".',
           'Hoort er uitleg bij één rij of waarde, zoals "Eerste divisie" bij een plek, geef de rij of de cel dan een `footnote` (in een tabel met tekst alleen de cel): in de tabel staat een sterretje, onder de legenda de uitleg, en een schermlezer hoort de uitleg bij de rij of de cel. Zo blijft de tabel smal.',
+          'Is de rijkop alleen context, zoals een seizoen of een wedstrijd, zet dan `contextRowHeaders`: de rijkop staat dan in gewoon gewicht. Een naam als rijkop blijft halfvet.',
           'In een tabel is vet voor één ding: het kerngetal, de kolom met `key` of, in een tabel die sorteert, de kolom waarop de bezoeker sorteerde. Vet is nooit het enige teken.',
           'Een lange lijst die op elke kolom sorteert, kan rijnummers hebben (`rowNumbers`): ze tellen de rijen op het scherm en blijven bij de plek, niet bij de speler. Met `defaultSort` begint de tabel gesorteerd, ook zonder JavaScript, en geeft de derde klik die volgorde terug; een kolom met `startLow` begint met het kleinste getal. Een cel met `missing` is een rustig streepje met een verborgen woord, dat bij het sorteren achteraan staat.',
           'Heeft de tabel zo veel kolommen dat een telefoon ze niet allemaal toont, deel ze dan in groepen (`groups`): waar het blok te smal is, kiest een rij knoppen welke groep er staat, en de legenda volgt de keuze.',
@@ -445,6 +446,43 @@ export const Links = meta.story({
 })
 
 const seasonColumns = [tableColumns.played, tableColumns.started, tableColumns.goals, tableColumns.assists]
+
+export const ContextRowHeaders = meta.story({
+  name: 'Rijkop als context',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Is de rijkop alleen context, zoals een seizoen, dan staat hij met `contextRowHeaders` in gewoon gewicht en valt het kerngetal op.',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    const [header] = canvas.getAllByRole('rowheader')
+
+    await expect(getComputedStyle(header!).fontWeight).toBe('400')
+  },
+  render: () => (
+    <div style={{ maxInlineSize: '20rem' }}>
+      <Card aria-labelledby="context-kop">
+        <Heading id="context-kop" level={2}>
+          Cijfer per seizoen
+        </Heading>
+        <DataTable
+          caption="Het gemiddelde cijfer van een speler per seizoen, het nieuwste seizoen eerst"
+          columns={['Seizoen', 'Wedstrijden', { key: true, name: 'Gemiddeld' }]}
+          contextRowHeaders
+          rows={[
+            { cells: [28, '7,4'], header: '2025/26' },
+            { cells: [30, '6,8'], header: '2024/25' },
+          ]}
+          // The seasons stand in their own order, by year.
+          sortable={false}
+        />
+      </Card>
+    </div>
+  ),
+})
 
 export const SeasonsWithTotal = meta.story({
   name: 'Seizoenen met een totaal',

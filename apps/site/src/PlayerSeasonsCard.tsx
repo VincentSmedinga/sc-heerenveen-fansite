@@ -138,6 +138,7 @@ export function PlayerSeasonsCard({
           name: word,
         })),
       ]}
+      contextRowHeaders
       legend={
         <>
           {tableLegend(table.columns)}

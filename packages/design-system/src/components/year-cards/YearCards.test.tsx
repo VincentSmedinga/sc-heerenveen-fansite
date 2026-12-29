@@ -49,6 +49,14 @@ describe('YearCards', () => {
     expect(within(table as HTMLElement).getByRole('columnheader', { name: 'Maand' })).toBeTruthy()
   })
 
+  it('says in each table that the month is only context (#2859)', () => {
+    draw()
+
+    for (const table of screen.getAllByRole('table')) {
+      expect(table.classList).toContain('hf-data-table-context')
+    }
+  })
+
   it('stands in three columns where there is room', () => {
     expect(draw().container.querySelector('.hf-card-columns-three')).toBeTruthy()
   })

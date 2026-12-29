@@ -25,6 +25,7 @@ export function CupRoundsCard({ rounds }: { rounds: readonly CupRoundCount[] }) 
       <DataTable
         caption="In hoeveel seizoenen sc Heerenveen in de KNVB Beker tot welke ronde kwam"
         columns={['Ronde', 'Seizoenen']}
+        contextRowHeaders
         rows={rounds.map(({ round, seasons }) => ({
           cells: [seasons],
           display: <WholeWords>{round}</WholeWords>,

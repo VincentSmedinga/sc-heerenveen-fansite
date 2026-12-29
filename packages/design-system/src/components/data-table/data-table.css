@@ -269,6 +269,15 @@
   }
 
   /*
+   * Row headers that are only context (`contextRowHeaders`), such as a season or a match, have
+   * the weight of the other cells, so the key figure stands out (#2859). They keep their size
+   * and colour, and the total row stays bold.
+   */
+  .hf-data-table-context tbody tr:not(.hf-data-table-total) > th[scope='row'] {
+    font-weight: var(--hf-body-font-weight);
+  }
+
+  /*
    * The total row is quiet (#2747): a faint fill in the tint of the lines between the rows, a
    * thin line in that colour above it, and bold text in the normal colour. The fill is mixed
    * with the background of the card, so it is opaque under a sticky column.

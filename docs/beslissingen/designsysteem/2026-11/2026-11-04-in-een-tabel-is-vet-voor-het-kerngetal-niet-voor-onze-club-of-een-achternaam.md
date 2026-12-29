@@ -36,3 +36,4 @@
   Voor de andere koppen en rijkoppen blijft het halfvet.
 - **Later:** zie _De wedstrijden onder een doelpuntenmaker zijn een lijst met lijnen, geen tabel_ (13 december 2026, #2087): die uitzondering vervalt, want onder een doelpuntenmaker staat geen tabel meer.
 - **Later:** sinds 27 december 2026 staat het kerngetal van een tabel op 600, net als een rijkop; zie _Elk cijfer staat op gewicht 600, ook in tabellen en wedstrijdlijsten_ (#2768).
+- **Later:** sinds 29 december 2026 is een rijkop die alleen context is niet halfvet; zie _Een rijkop die alleen context is, is niet halfvet_ (#2859).

@@ -487,6 +487,45 @@ describe('DataTable with text', () => {
     expect(screen.getByRole('columnheader', { name: 'Datum' }).className).toBe('hf-data-table-quiet-head')
   })
 
+  it.each(['numbers', 'text'] as const)('keeps a context row header a row header in a table of %s', (appearance) => {
+    const table = (contextRowHeaders: boolean) => (
+      <DataTable
+        appearance={appearance as 'text'}
+        caption="Seizoenen"
+        columns={['Seizoen', 'Doelpunten']}
+        contextRowHeaders={contextRowHeaders}
+        rows={[{ cells: [3], header: '2025/26' }]}
+        sortable={false}
+      />
+    )
+    const { rerender } = render(table(false))
+    const plain = screen.getByRole('table').innerHTML
+
+    expect(screen.getByRole('table').classList).not.toContain('hf-data-table-context')
+
+    rerender(table(true))
+
+    expect(screen.getByRole('table').classList).toContain('hf-data-table-context')
+    // Only the look changes: the markup inside the table stays as it is.
+    expect(screen.getByRole('table').innerHTML).toBe(plain)
+    expect(screen.getByRole('rowheader').getAttribute('scope')).toBe('row')
+  })
+
+  it('gives the cells of the key column of a table with text the class of the key figure', () => {
+    render(
+      <DataTable
+        appearance="text"
+        caption="Wedstrijden"
+        columns={['Wedstrijd', { key: true, name: 'Gem', numeric: true }]}
+        rows={[{ cells: ['7,4'], header: 'Testclub thuis' }]}
+        sortable={false}
+      />,
+    )
+
+    expect(screen.getByRole('cell').classList).toContain('hf-key')
+    expect(screen.getByRole('columnheader', { name: 'Gem' }).classList).not.toContain('hf-key')
+  })
+
   it('keeps two rows with the same header apart by their id, also after a sort', () => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 

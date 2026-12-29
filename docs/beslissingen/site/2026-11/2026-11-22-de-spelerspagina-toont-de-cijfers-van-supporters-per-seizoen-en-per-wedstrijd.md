@@ -20,3 +20,4 @@
 - **Later:** zie _Een wedstrijd als detail van een regel is een `ShortMatch`, altijd met "thuis" of "uit"_ (25 december 2026, #2643): de rij van een laatste wedstrijd heeft de `ShortMatch` als kop, en niet meer beide clubs.
 - **Later:** zie _Vier afgekapte lijsten over spelers krijgen een weg naar de rest_ (26 december 2026, #2647): na de laatste vijf wedstrijden leidt een link naar een pagina met alle wedstrijden.
 - **Later:** zie _Een oud-speler toont zijn beste wedstrijden, met de datum_ (27 december 2026, #2728): alleen een speler in de selectie houdt "De laatste wedstrijden".
+- **Later:** zie _De kopjes heten "Beste wedstrijden" en "Laatste wedstrijden"_ (29 december 2026, #2859).

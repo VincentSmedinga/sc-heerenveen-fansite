@@ -32,7 +32,7 @@ export const columnOf = (column: DataTableColumn | string): DataTableColumn =>
  * The index of the column with `key`, or -1 when there is none. A table has at most one key
  * figure, so two is a mistake in the code of the page, and it throws.
  */
-export const keyColumnOf = (columns: readonly DataTableColumn[]) => {
+export const keyColumnOf = (columns: readonly { key?: boolean | undefined; name: string }[]) => {
   const keys = columns.flatMap((column, index) => (column.key === true ? [index] : []))
 
   if (keys.length > 1) {
@@ -440,80 +440,85 @@ export const TextTableRows = ({
   /** The footnotes of the table (see `textFootnotesOf`). */
   footnotes: readonly string[]
   rows: readonly DataTableTextRow[]
-}) => (
-  <tbody>
-    {rows.map((row, rowIndex) => {
-      const folded = row.cells.filter((_cell, index) => columns[index + 1]?.fold === true)
+}) => {
+  const keyColumn = keyColumnOf(columns)
 
-      if (row.gap === true) {
+  return (
+    <tbody>
+      {rows.map((row, rowIndex) => {
+        const folded = row.cells.filter((_cell, index) => columns[index + 1]?.fold === true)
+
+        if (row.gap === true) {
+          return (
+            <tr className="hf-data-table-gap" key={`gap-${rowIndex}`}>
+              <th scope="row">
+                <span aria-hidden="true">⋮</span>
+                <span className="hf-visually-hidden">{row.header}</span>
+              </th>
+              {columns.slice(1).map((column) => (
+                // An empty cell goes where its column goes: folded, or behind the button.
+                <td
+                  className={classNames(
+                    column.fold === true && 'hf-data-table-fold-column',
+                    moreColumnClass(column.more),
+                  )}
+                  key={column.name}
+                />
+              ))}
+            </tr>
+          )
+        }
+
         return (
-          <tr className="hf-data-table-gap" key={`gap-${rowIndex}`}>
-            <th scope="row">
-              <span aria-hidden="true">⋮</span>
-              <span className="hf-visually-hidden">{row.header}</span>
+          <tr className={row.total === true ? 'hf-data-table-total' : undefined} key={row.id ?? row.header}>
+            <th className={columns[0]?.quiet === true ? 'hf-data-table-quiet' : undefined} scope="row">
+              {row.display !== undefined ? (
+                row.display
+              ) : row.href === undefined ? (
+                wholeSeasons(row.header)
+              ) : (
+                <Link href={row.href}>
+                  {row.linkPrefix === undefined ? null : <span className="hf-visually-hidden">{row.linkPrefix} </span>}
+                  {wholeSeasons(row.header)}
+                </Link>
+              )}
+              {row.secondary === undefined ? null : (
+                <span className="hf-meta hf-data-table-secondary">
+                  <Secondary text={row.secondary} />
+                </span>
+              )}
+              <Folded
+                cells={folded.map((cell) => (
+                  <>
+                    {isValueCell(cell) && cell.folded !== undefined ? textOfNode(cell.folded) : textOfNode(cell)}
+                    {footnoteOfText(cell, footnotes)}
+                  </>
+                ))}
+              />
             </th>
-            {columns.slice(1).map((column) => (
-              // An empty cell goes where its column goes: folded, or behind the button.
+            {row.cells.map((cell, index) => (
+              // The cells have no names, so the position is the only key; rows do not reorder.
               <td
                 className={classNames(
-                  column.fold === true && 'hf-data-table-fold-column',
-                  moreColumnClass(column.more),
+                  columns[index + 1]?.fold === true && 'hf-data-table-fold-column',
+                  numberClass(columns[index + 1]),
+                  index + 1 === keyColumn && 'hf-key',
+                  columns[index + 1]?.mark === true && 'hf-data-table-mark-column',
+                  moreColumnClass(columns[index + 1]?.more),
                 )}
-                key={column.name}
-              />
+                key={index}
+              >
+                {textOfNode(cell)}
+                {footnoteOfText(cell, footnotes)}
+                {barOfText(cell)}
+              </td>
             ))}
           </tr>
         )
-      }
-
-      return (
-        <tr className={row.total === true ? 'hf-data-table-total' : undefined} key={row.id ?? row.header}>
-          <th className={columns[0]?.quiet === true ? 'hf-data-table-quiet' : undefined} scope="row">
-            {row.display !== undefined ? (
-              row.display
-            ) : row.href === undefined ? (
-              wholeSeasons(row.header)
-            ) : (
-              <Link href={row.href}>
-                {row.linkPrefix === undefined ? null : <span className="hf-visually-hidden">{row.linkPrefix} </span>}
-                {wholeSeasons(row.header)}
-              </Link>
-            )}
-            {row.secondary === undefined ? null : (
-              <span className="hf-meta hf-data-table-secondary">
-                <Secondary text={row.secondary} />
-              </span>
-            )}
-            <Folded
-              cells={folded.map((cell) => (
-                <>
-                  {isValueCell(cell) && cell.folded !== undefined ? textOfNode(cell.folded) : textOfNode(cell)}
-                  {footnoteOfText(cell, footnotes)}
-                </>
-              ))}
-            />
-          </th>
-          {row.cells.map((cell, index) => (
-            // The cells have no names, so the position is the only key; rows do not reorder.
-            <td
-              className={classNames(
-                columns[index + 1]?.fold === true && 'hf-data-table-fold-column',
-                numberClass(columns[index + 1]),
-                columns[index + 1]?.mark === true && 'hf-data-table-mark-column',
-                moreColumnClass(columns[index + 1]?.more),
-              )}
-              key={index}
-            >
-              {textOfNode(cell)}
-              {footnoteOfText(cell, footnotes)}
-              {barOfText(cell)}
-            </td>
-          ))}
-        </tr>
-      )
-    })}
-  </tbody>
-)
+      })}
+    </tbody>
+  )
+}
 
 /**
  * The block round a table that is the container of its width (see base/table.css). A table with
