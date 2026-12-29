@@ -2812,3 +2812,71 @@ export const Halves = meta.story({
     </div>
   ),
 })
+
+// Made-up players, one with a long name and one with too few ratings for an average.
+const rated = (
+  [givenName, surname]: [string, string],
+  average: string,
+  count: number,
+  secondary?: string,
+): DataTableRow => ({
+  cells: [average, count],
+  display: <PlayerName givenName={givenName} surname={surname} />,
+  header: `${givenName} ${surname}`,
+  words: [average.includes(',') ? `gemiddeld ${average}` : average, count === 1 ? '1 cijfer' : `${count} cijfers`],
+  ...(secondary === undefined ? {} : { secondary }),
+})
+
+const ratedPlayers: DataTableRow[] = [
+  rated(['Wiebren', 'Hooghiemstra-Vandenbroucke'], '7,8', 31, 'Uitblinker'),
+  rated(['Jelle', 'de Boer'], '6,4', 29),
+  rated(['Sjoerd', 'Terpstra'], 'nog te weinig cijfers', 3),
+  // The head coach is the last row, a plain text as in the card.
+  {
+    cells: ['6,8', 27],
+    header: 'Hidde Wagenaar (trainer)',
+    total: true,
+    words: ['gemiddeld 6,8', '27 cijfers'],
+  },
+]
+
+// The card on the page of a match has the table behind a disclosure, which takes room too.
+const renderRatings = (width: string) => (
+  <div style={{ flex: `0 1 ${width}` }}>
+    <Card aria-label={`Cijfers, ${width}`}>
+      <Disclosure open summary="Alle cijfers">
+        <DataTable
+          caption={`Cijfers per speler, ${width}`}
+          columns={['Speler', { key: true, name: 'Gem' }, { name: 'Cijfers' }]}
+          legend={tableLegend([{ abbreviation: 'Gem', name: 'gemiddeld cijfer' }])}
+          rows={ratedPlayers}
+          sortable={false}
+          stack
+        />
+      </Disclosure>
+    </Card>
+  </div>
+)
+
+export const NarrowRatings = meta.story({
+  name: 'Onder elkaar in een smalle kaart, een tabel waar ze past',
+  play: async ({ canvasElement }) => {
+    const [narrow, wide] = [...canvasElement.querySelectorAll<HTMLElement>('.hf-data-table-stack')]
+    const list = within(narrow as HTMLElement).getByRole('list')
+
+    await expect(within(narrow as HTMLElement).queryByRole('table')).not.toBeInTheDocument()
+    await expect(within(list).getAllByRole('listitem')).toHaveLength(4)
+    await expect(within(list).getByText('nog te weinig cijfers')).toBeVisible()
+    await expect(brokenWords([list])).toEqual([])
+    await expect(narrow?.scrollWidth).toBeLessThanOrEqual(narrow?.clientWidth ?? 0)
+    await expect(within(wide as HTMLElement).getByRole('table')).toBeVisible()
+    await expect(within(wide as HTMLElement).queryByRole('list')).not.toBeInTheDocument()
+    await expect(brokenWords(wide?.querySelectorAll('tbody th') ?? [])).toEqual([])
+  },
+  render: () => (
+    <div style={{ alignItems: 'start', display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
+      {renderRatings('13.1875rem')}
+      {renderRatings('28rem')}
+    </div>
+  ),
+})

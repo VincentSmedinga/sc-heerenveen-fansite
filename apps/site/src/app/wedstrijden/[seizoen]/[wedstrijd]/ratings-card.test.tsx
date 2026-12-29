@@ -493,4 +493,17 @@ describe('the short card Útblinker on the page of a match (issue 2891)', () => 
     expect(plain(html)).toContain('Nog geen speler heeft genoeg cijfers voor een gemiddelde.')
     expect(fold(html)).toContain('<table')
   })
+
+  it('has a form under each other for a narrow card, with every figure in words (issue 2900)', async () => {
+    vi.mocked(oldMatchRatings).mockResolvedValue(ratings({ coach: { average: 6.4, count: 1, name: 'Robin Veldman' } }))
+
+    const list = fold(await render()).match(/<ul[^>]*hf-data-table-stack-list[\s\S]*?<\/ul>/)?.[0] ?? ''
+
+    expect(list).toContain('aria-label="Cijfers van de fans per speler"')
+    expect(list.match(/<li/g)).toHaveLength(4)
+    expect(list).toContain('<span>gemiddeld 7,8</span><span>31 cijfers</span>')
+    expect(list).toContain('<span>nog te weinig cijfers</span><span>3 cijfers</span>')
+    expect(list).toContain('<span>nog te weinig cijfers</span><span>1 cijfer</span>')
+    expect(plain(list)).toContain('Robin Veldman (trainer)')
+  })
 })
