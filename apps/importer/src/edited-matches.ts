@@ -543,7 +543,8 @@ function compareFacts(entry: FactsFields, wikipedia: FactsFields): Comparison {
 
 /**
  * The goals of both sides for the table of what differs (#2851). A scorer of Wikipedia who is
- * the same player as one of the entry is written as the entry writes it.
+ * the same player as one of the entry is written as the entry writes it. A short name that fits
+ * two scorers of the entry stays as Wikipedia writes it, unless the minute tells them apart.
  */
 function compareGoals(entry: GoalFields[], wikipedia: GoalFields[]): Comparison {
   const trimmed = (goal: GoalFields): GoalFields => ({
@@ -564,10 +565,12 @@ function compareGoals(entry: GoalFields[], wikipedia: GoalFields[]): Comparison 
     entry: entry.map(trimmed),
     part: 'goals',
     wikipedia: wikipedia.map((goal) => {
-      const ours =
-        entry.find((one) => one.minute === goal.minute && same(one, goal)) ?? entry.find((one) => same(one, goal))
+      const fitting = entry.filter((one) => same(one, goal))
+      const atMinute = fitting.filter((one) => one.minute === goal.minute)
+      const names = new Set((atMinute.length > 0 ? atMinute : fitting).map((one) => one.player))
+      const [player] = names
 
-      return ours === undefined ? trimmed(goal) : { ...trimmed(goal), player: ours.player }
+      return names.size === 1 && player !== undefined ? { ...trimmed(goal), player } : trimmed(goal)
     }),
   }
 }
