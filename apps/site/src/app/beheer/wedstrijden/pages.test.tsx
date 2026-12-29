@@ -9,6 +9,7 @@ import {
   matchEdits,
   matches,
   matchGoals,
+  matchRecaps,
   type NewMatch,
   players,
   predictions,
@@ -36,6 +37,8 @@ const noFacts = { attendance: null, neutral: false, note: null, referee: null, s
 const { requireRole } = vi.hoisted(() => ({ requireRole: vi.fn() }))
 
 vi.mock('#src/database', () => ({ getDatabase: () => database }))
+// `FocusOnLoad` shows nothing, so the tests look for a mark of what it was asked to focus.
+vi.mock('#src/FocusOnLoad', () => ({ FocusOnLoad: ({ id }: { id: string }) => <i data-focus={id} /> }))
 vi.mock('#src/beheer/require-role', () => ({ requireRole }))
 vi.mock('next/navigation', () => ({
   notFound: () => {
@@ -1815,5 +1818,69 @@ describe('the card with the opponent’s players (#2392)', () => {
     expect(await form(id)).toContain(link)
     expect(await partForm(id, 'doelpunten')).toContain(link)
     expect(await partForm(id, 'gegevens')).not.toContain(link)
+  })
+})
+
+describe('the written report on the page of a match (issue 2873)', () => {
+  const card = (html: string) => /<h2[^>]*>Geschreven verslag<\/h2>.*/s.exec(html)?.[0] ?? ''
+
+  async function withRecap(hiddenAt: Date | null = null) {
+    const id = await addMatch()
+
+    await database.db.insert(matchRecaps).values({
+      firstHalf: 'Een verzonnen eerste helft.\nMet een tweede alinea.',
+      hiddenAt,
+      matchId: id,
+      secondHalf: 'Een verzonnen tweede helft.',
+      summary: 'Een verzonnen samenvatting.',
+    })
+
+    return id
+  }
+
+  it('shows the whole text in its parts, that it is on the site, and a button that hides it', async () => {
+    const html = card(await form(await withRecap()))
+
+    expect(headings(html)).toEqual(['h2 Geschreven verslag', 'h3 Samenvatting', 'h3 Eerste helft', 'h3 Tweede helft'])
+    expect(html).toContain('>Een verzonnen eerste helft.</p>')
+    expect(html).toContain('>Met een tweede alinea.</p>')
+    expect(html).toContain('Staat op de site.')
+    expect(html).toMatch(/aria-label="Geschreven verslag verbergen voor [^"]*N\.E\.C\./)
+    expect(html).not.toContain('Geschreven verslag tonen')
+  })
+
+  it('says a hidden report is off the site and offers to show it', async () => {
+    const html = card(await form(await withRecap(new Date())))
+
+    expect(html).toContain('Verborgen: het staat niet op de site.')
+    expect(html).toContain('>Geschreven verslag tonen</button>')
+    expect(html).not.toContain('Geschreven verslag verbergen')
+  })
+
+  it.each([
+    ['verslag-verborgen', 'Het geschreven verslag staat niet meer op de site.'],
+    ['verslag-getoond', 'Het geschreven verslag staat weer op de site.'],
+  ])('says after %s what happened, in a status that takes the focus', async (gedaan, text) => {
+    const html = card(await form(await withRecap(), { gedaan }))
+    const notice = /<p[^>]*id="geschreven-verslag-melding"[^>]*>.*?<\/p>/s.exec(html)?.[0]
+
+    expect(notice).toContain('role="status"')
+    expect(notice).toContain('tabindex="-1"')
+    expect(notice).toContain(text)
+    expect(html).toContain('data-focus="geschreven-verslag-melding"')
+  })
+
+  it('moves the focus to the notice that the written report is gone', async () => {
+    const html = await form(await addMatch(), { gedaan: 'geen-geschreven-verslag' })
+
+    expect(html).toMatch(/<p[^>]*id="geschreven-verslag-melding"[^>]*tabindex="-1"/i)
+    expect(html).toContain('data-focus="geschreven-verslag-melding"')
+  })
+
+  it('has nothing on a match without a written report, and nothing on a part of the form', async () => {
+    const without = await addMatch({ opponent: 'Ajax', round: 'Speelronde 12' })
+
+    expect(await form(without)).not.toContain('Geschreven verslag')
+    expect(await partForm(await withRecap(), 'gegevens')).not.toContain('Geschreven verslag')
   })
 })

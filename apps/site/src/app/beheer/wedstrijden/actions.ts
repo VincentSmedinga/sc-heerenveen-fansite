@@ -2,6 +2,7 @@
 
 import { oldSiteGoalsReason, secondSourceOf } from '@fansite/db/match-conflicts'
 import { contentsToken, describeContents, readMatchContents } from '@fansite/db/match-contents'
+import { editorRoles } from '@fansite/db/schema'
 import { redirect } from 'next/navigation'
 
 import type { AddFormState } from '#src/beheer/match-add-fields'
@@ -30,6 +31,7 @@ import {
   padGoals,
 } from '#src/beheer/match-fields'
 import { newGoal, readButton, readValues, validate, valuesOf } from '#src/beheer/match-form'
+import { hideRecap, showRecap } from '#src/beheer/match-recaps'
 import {
   columnParts,
   type FormColumn,
@@ -42,7 +44,7 @@ import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 import { forgettingPlayerPages } from '#src/player-cache'
 
-import { backPathOf, matchesPath, matchPartPath, matchPath } from './paths'
+import { backPathOf, matchesPath, matchPartPath, matchPath, recapPath } from './paths'
 
 // The actions of the matches. Only an editor fills in a match, as with the articles. The
 // number of the match is bound to the action (`submitMatch.bind(null, id)`) and is input from
@@ -261,6 +263,14 @@ export async function submitHeldChange(
 }
 
 /**
+ * Takes the written report of a match off the site (issue 2873). The page of the match on the
+ * site reads it on each request, so it is gone at once.
+ */
+export async function submitHideRecap(matchId: number) {
+  await setRecap(matchId, 'verbergen')
+}
+
+/**
  * What a button of the form of a match does: a goal is added or removed and the form comes back
  * with the values kept, or the form is checked and saved. A match that is gone ends on the list
  * with a notice.
@@ -326,6 +336,30 @@ export async function submitRemoveEntry(
     outcome === 'missing'
       ? `${matchesPath}?fout=weg`
       : matchPath(id, outcome === 'done' ? 'weggehaald' : 'geen-invoer'),
+  )
+}
+
+/** Puts a hidden written report on the site again. */
+export async function submitShowRecap(matchId: number) {
+  await setRecap(matchId, 'tonen')
+}
+
+async function setRecap(matchId: number, what: 'tonen' | 'verbergen') {
+  await requireRole(...editorRoles)
+
+  const id = parseItemId(matchId)
+
+  if (id === undefined) {
+    redirect(`${matchesPath}?fout=weg`)
+  }
+
+  const { db } = getDatabase()
+  const found = what === 'verbergen' ? await hideRecap(db, id) : await showRecap(db, id)
+
+  redirect(
+    found
+      ? recapPath(id, what === 'verbergen' ? 'verslag-verborgen' : 'verslag-getoond')
+      : matchPath(id, 'geen-geschreven-verslag'),
   )
 }
 

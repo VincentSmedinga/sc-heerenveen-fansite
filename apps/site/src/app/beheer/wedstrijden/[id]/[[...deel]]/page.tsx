@@ -16,9 +16,11 @@ import {
   submitConflict,
   submitDeleteMatch,
   submitHeldChange,
+  submitHideRecap,
   submitMatch,
   submitMatchPart,
   submitRemoveEntry,
+  submitShowRecap,
 } from '#src/app/beheer/wedstrijden/actions'
 import { ConflictForm } from '#src/app/beheer/wedstrijden/ConflictForm'
 import { CopyForWikipedia } from '#src/app/beheer/wedstrijden/CopyForWikipedia'
@@ -37,8 +39,10 @@ import {
   matchPartPath,
   matchPath,
   quotesPath,
+  recapNoticeAnchor,
   reportPath,
 } from '#src/app/beheer/wedstrijden/paths'
+import { RecapCard } from '#src/app/beheer/wedstrijden/RecapCard'
 import { RemoveEntryForm } from '#src/app/beheer/wedstrijden/RemoveEntryForm'
 import { RemoveMatchForm } from '#src/app/beheer/wedstrijden/RemoveMatchForm'
 import { toolbarAreas } from '#src/beheer/areas'
@@ -50,12 +54,14 @@ import { describeHeldChange, describeWithoutDecision, explainHold } from '#src/b
 import { parseItemId } from '#src/beheer/items'
 import { findMatch } from '#src/beheer/match-entries'
 import { goalKinds, isKnockout, statusChoicesFor, valuesOf } from '#src/beheer/match-form'
+import { findRecap } from '#src/beheer/match-recaps'
 import { hasOpponentPlayers, readOpponentScreen } from '#src/beheer/opponent-choices'
 import { columnParts, isFormColumn } from '#src/beheer/quality-table'
 import { requireRole } from '#src/beheer/require-role'
 import { SaveButtons } from '#src/beheer/SaveButtons'
 import { copyForWikipedia } from '#src/beheer/wikipedia-copy'
 import { getDatabase } from '#src/database'
+import { FocusOnLoad } from '#src/FocusOnLoad'
 import { wikipediaUrl } from '#src/match-format'
 import { describeShowDelay, lacksResult } from '#src/matches'
 import { formatVersionTime } from '#src/news'
@@ -98,6 +104,10 @@ const notices: Record<string, { text: string; title: string }> = {
   'bron-overgenomen': {
     text: 'Dit onderdeel is nu wat de andere bron zegt.',
     title: 'Overgenomen',
+  },
+  'geen-geschreven-verslag': {
+    text: 'Deze wedstrijd heeft geen geschreven verslag meer. Er is niets veranderd.',
+    title: 'Niets veranderd',
   },
   'geen-invoer': { text: 'Er was geen invoer van de redactie om weg te halen.', title: 'Niets weggehaald' },
   gehouden: {
@@ -197,6 +207,9 @@ export default async function MatchPage({ params, searchParams }: Props) {
   const opponents =
     (part === undefined || part === 'doelpunten') && hasOpponentPlayers(await readOpponentScreen(getDatabase().db, id))
 
+  // The written report stands on the page of the whole match only, below the form.
+  const recap = part === undefined ? await findRecap(getDatabase().db, id) : undefined
+
   if (part === 'wijzigingen' && !waiting) {
     notFound()
   }
@@ -214,6 +227,9 @@ export default async function MatchPage({ params, searchParams }: Props) {
       : typeof gedaan === 'string'
         ? notices[gedaan]
         : undefined
+  // The written report is gone, so there is no card: its notice stands at the top and takes
+  // the focus itself (issue 2873).
+  const recapGone = gedaan === 'geen-geschreven-verslag'
   const clubs = match.home ? `sc Heerenveen - ${match.opponent}` : `${match.opponent} - sc Heerenveen`
   const title = `${match.round} (${match.competition}): ${clubs}`
   const now = new Date()
@@ -336,10 +352,11 @@ export default async function MatchPage({ params, searchParams }: Props) {
         <Page.Cell area="main">
           <MatchErrorSummary part={formPart} />
           {notice === undefined ? null : (
-            <Notice>
+            <Notice id={recapGone ? recapNoticeAnchor : undefined} tabIndex={recapGone ? -1 : undefined}>
               <Strong>{notice.title}.</Strong> {notice.text}
             </Notice>
           )}
+          {recapGone ? <FocusOnLoad id={recapNoticeAnchor} /> : null}
           {!shows('wijzigingen')
             ? null
             : differences.map((difference) => {
@@ -457,6 +474,14 @@ export default async function MatchPage({ params, searchParams }: Props) {
             </>
           )}
           {opponents ? <OpponentPlayersCard matchId={match.id} opponent={match.opponent} /> : null}
+          {recap === undefined ? null : (
+            <RecapCard
+              action={(recap.hidden ? submitShowRecap : submitHideRecap).bind(null, match.id)}
+              done={typeof gedaan === 'string' ? gedaan : undefined}
+              recap={recap}
+              title={title}
+            />
+          )}
           {part !== undefined ? null : match.dataSource === 'redactie' ? (
             <RemoveMatchForm action={submitDeleteMatch.bind(null, match.id)} title={title} />
           ) : null}

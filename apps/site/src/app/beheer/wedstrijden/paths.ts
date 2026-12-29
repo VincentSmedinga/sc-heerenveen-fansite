@@ -122,6 +122,18 @@ export function quotesPath(id: number, done?: string) {
   return done === undefined ? `${matchesPath}/${id}/citaten` : `${matchesPath}/${id}/citaten?gedaan=${done}`
 }
 
+/** The anchor of the notice of the card of the written report. */
+export const recapNoticeAnchor = 'geschreven-verslag-melding'
+
+/**
+ * The address of the page of a match after its written report was hidden or shown (issue
+ * 2873): the fragment scrolls to the notice in the card, which takes the focus itself
+ * (`FocusOnLoad`).
+ */
+export function recapPath(id: number, done: string) {
+  return `${matchPath(id, done)}#${recapNoticeAnchor}`
+}
+
 /** The address of the report screen of a match, with what the last action left to say. */
 export function reportPath(id: number, done?: string) {
   return done === undefined ? `${matchesPath}/${id}/verslag` : `${matchesPath}/${id}/verslag?gedaan=${done}`
