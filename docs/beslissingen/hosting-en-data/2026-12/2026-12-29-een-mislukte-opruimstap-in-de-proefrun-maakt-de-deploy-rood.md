@@ -7,3 +7,4 @@
 - **Waarom:** de database van de proefrun is leeg en nieuw, dus een mislukking is een fout in de code of de instellingen.
   Een waarschuwing bij een groene deploy leest niemand.
 - **Alternatieven:** alleen de waarschuwing laten verdwijnen (de volgende fout blijft dan weer onopgemerkt); elke `warning` rood maken (een storing bij Wikipedia houdt dan een deploy tegen); de importer met een vlag laten stoppen bij een fout (een tweede gedrag in de importer, alleen voor de deploy).
+- **Later:** ook het opruimen van irrelevante berichten maakt de deploy rood, met de regel `Irrelevant items: warning` (#2863).

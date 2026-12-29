@@ -30,6 +30,9 @@
 // (`pnpm run import:fill-stadiums`).
 // The hourly import does the same as its last step, and speaks only when it filled a match.
 //
+// With `--no-wikipedia` the hourly import asks Wikipedia and Wikidata nothing. The trial run of
+// a deploy uses it: it only has to show that the importer starts and reaches the database.
+//
 // With `--item-clubs` it works out again which professional clubs each headline names, from the
 // database and without a request (`pnpm run import:item-clubs`).
 //
@@ -93,6 +96,7 @@ const { positionals, values } = parseArgs({
     'match-assists': { type: 'boolean' },
     'match-reports': { type: 'boolean' },
     'match-statistics': { type: 'boolean' },
+    'no-wikipedia': { type: 'boolean' },
     'old-site': { type: 'boolean' },
     report: { type: 'boolean' },
     season: { type: 'boolean' },
@@ -128,6 +132,7 @@ const modes = [
 ].filter(Boolean).length
 const wrongArguments =
   modes > 1 ||
+  (values['no-wikipedia'] === true && modes > 0) ||
   (values['dry-run'] === true &&
     values['old-site'] !== true &&
     values['match-assists'] !== true &&
@@ -144,7 +149,7 @@ const wrongArguments =
 
 if (wrongArguments) {
   console.error(
-    `Wrong arguments. ${seasonUsage}\n${fromSeasonUsage}\n${squadUsage}\n${fromSquadUsage}\n${tablesUsage}\n${oldSiteUsage}\n${matchAssistsUsage}\n${matchReportsUsage}\n${matchStatisticsUsage}\nOr use --status alone, --old-site (alone, or with --dry-run or --report) alone, --completeness alone, --club-numbers alone, --fill-stadiums alone, --item-clubs alone, --check-mail alone, --test-mail alone, --changes, or no argument for the hourly import.`,
+    `Wrong arguments. ${seasonUsage}\n${fromSeasonUsage}\n${squadUsage}\n${fromSquadUsage}\n${tablesUsage}\n${oldSiteUsage}\n${matchAssistsUsage}\n${matchReportsUsage}\n${matchStatisticsUsage}\nOr use --status alone, --old-site (alone, or with --dry-run or --report) alone, --completeness alone, --club-numbers alone, --fill-stadiums alone, --item-clubs alone, --check-mail alone, --test-mail alone, --changes, or no argument for the hourly import, which --no-wikipedia keeps off Wikipedia and Wikidata.`,
   )
   process.exit(2)
 }
@@ -211,4 +216,7 @@ process.exitCode = values.tables
                                   ? values.report
                                     ? await runOldSiteReport(DATABASE_URL)
                                     : await runOldSiteImport(DATABASE_URL, { dryRun: values['dry-run'] === true })
-                                  : await runImport(DATABASE_URL)
+                                  : await runImport(
+                                      DATABASE_URL,
+                                      values['no-wikipedia'] ? { wikipediaOrigin: null } : {},
+                                    )

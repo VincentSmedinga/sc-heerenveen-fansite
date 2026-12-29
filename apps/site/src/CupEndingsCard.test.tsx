@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { CupEnding } from './cup-endings'
 
 import { CupEndingsCard } from './CupEndingsCard'
+import { legendsOf } from './test-legend'
 import { withoutIcons } from './without-icons'
 
 const card = (endings: CupEnding[]) => withoutIcons(renderToStaticMarkup(<CupEndingsCard endings={endings} />))
@@ -46,9 +47,7 @@ describe('the card Beslissing', () => {
   it('has the legend of the columns and says what it counts', () => {
     const html = card(endings)
 
-    const legend = [...html.matchAll(/<span class="hf-table-legend-head">\s*(.*?)<\/span>/g)].map(([, word]) => word)
-
-    expect(legend).toEqual(['gespeeld', 'winst', 'gelijk', 'verlies'])
+    expect(legendsOf(html)).toEqual(['gespeeld, winst, gelijk, verlies'])
     expect(html).toContain('Alleen de beker. Ook de groepsfase telt. Winst na strafschoppen telt als winst.')
   })
 

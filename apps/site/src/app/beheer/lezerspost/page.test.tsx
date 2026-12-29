@@ -191,6 +191,19 @@ describe('the page Lezerspost', () => {
     expect(html).toContain('<blockquote')
   })
 
+  it('leads back to the message after Annuleren, which gets the focus (#2863)', async () => {
+    const id = await add()
+    await add()
+
+    expect(await render({ verwijder: String(id) })).toContain(`href="/beheer/lezerspost?terug=${id}#bericht-${id}"`)
+
+    const back = await render({ terug: String(id) })
+
+    expect(back).toContain(`<li id="bericht-${id}" tabindex="-1"`)
+    expect(back.match(/<li [^>]*tabindex="-1"/g)).toHaveLength(1)
+    expect(await render()).not.toMatch(/<li [^>]*tabindex/)
+  })
+
   it('says what a button did', async () => {
     expect(await render({ bericht: '3', keer: '1', melding: 'opgeslagen' })).toContain(
       'De notitie bij bericht 3 is opgeslagen.',

@@ -9,17 +9,18 @@ import path from 'node:path'
  * request, and so shows a new deploy as soon as rsync has replaced the files.
  *
  * `manifestsPath` is what the library asks for: `./manifests/components.json`,
- * `./manifests/docs.json`, and any file those refer to.
+ * `./manifests/docs.json`, and any file those refer to. Storybook puts those in `services/`,
+ * so that folder is read too, and nothing else.
  */
 export function createManifestProvider(storybookDir: string) {
   const root = path.resolve(storybookDir)
-  const manifestsDir = path.join(root, 'manifests')
+  const folders = ['manifests', 'services'].map((folder) => path.join(root, folder) + path.sep)
 
   return async function manifestProvider(_request: Request | undefined, manifestsPath: string): Promise<string> {
     const file = path.resolve(root, manifestsPath)
 
     // The error names the path the library asked for, never the folder on the host.
-    if (!file.startsWith(manifestsDir + path.sep) || path.extname(file) !== '.json') {
+    if (!folders.some((folder) => file.startsWith(folder)) || path.extname(file) !== '.json') {
       throw new Error(`Not a manifest: ${manifestsPath}`)
     }
 

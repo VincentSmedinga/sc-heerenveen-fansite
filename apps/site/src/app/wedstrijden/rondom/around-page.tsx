@@ -34,7 +34,7 @@ import { NoMatchesYet, ThemeChoices, ThemeNotice, ThemePage } from '#src/ThemePa
 /** The title, description and canonical address of Rondom of a season. */
 export const aroundMetadata = (season: string): Promise<Metadata> =>
   themeSeasonMetadata({
-    description: (source) => `De toeschouwers en de scheidsrechters van sc Heerenveen 1 in ${season}. Bron: ${source}.`,
+    description: (source) => `De toeschouwers en de scheidsrechters van sc Heerenveen in ${season}. Bron: ${source}.`,
     path: aroundPath,
     season,
     theme: 'Rondom',

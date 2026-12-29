@@ -35,7 +35,7 @@ import { FocusOnLoad } from '#src/FocusOnLoad'
 
 import { askToRemoveMessage, markMessageHandled, removeReaderMessage, saveMessageNote } from './actions'
 import { CopyOpenMessages } from './CopyOpenMessages'
-import { notices, readerMessagesPath } from './paths'
+import { cancelPath, notices } from './paths'
 
 // Render on each request: who is logged in and which messages wait are not known when the site
 // is built.
@@ -64,7 +64,7 @@ const roomy = 'hf-space-end-l'
 export default async function ReaderMessagesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireRole(...editorRoles)
 
-  const { bericht, keer, melding, verwijder } = await searchParams
+  const { bericht, keer, melding, terug, verwijder } = await searchParams
   const messages = await listReaderMessages(getDatabase().db)
   const open = messages.filter(({ handledAt }) => handledAt === null)
   const handled = messages.filter(({ handledAt }) => handledAt !== null)
@@ -76,10 +76,13 @@ export default async function ReaderMessagesPage({ searchParams }: { searchParam
   const id = `${noticeId}-${typeof keer === 'string' ? keer : ''}`
   const confirming = typeof verwijder === 'string' ? parseItemId(Number(verwijder)) : undefined
 
+  const back = typeof terug === 'string' ? parseItemId(Number(terug)) : undefined
+
   const cards = (list: ReaderMessage[], label: string) => (
     <List aria-labelledby={label} loose plain role="list" style={cardSpace}>
       {list.map((message) => (
-        <List.Item id={`bericht-${message.id}`} key={message.id}>
+        <List.Item id={`bericht-${message.id}`} key={message.id} tabIndex={message.id === back ? -1 : undefined}>
+          {message.id === back ? <FocusOnLoad id={`bericht-${message.id}`} /> : null}
           <MessageCard confirming={message.id === confirming} message={message} />
         </List.Item>
       ))}
@@ -168,7 +171,7 @@ function MessageCard({ confirming, message }: { confirming: boolean; message: Re
                 Verwijderen{which}
               </Button>
               <Text>
-                <Link href={readerMessagesPath}>Annuleren{which}</Link>
+                <Link href={cancelPath(id)}>Annuleren{which}</Link>
               </Text>
             </Form.Actions>
           </Form>

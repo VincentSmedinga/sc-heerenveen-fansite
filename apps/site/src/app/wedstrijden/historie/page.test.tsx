@@ -21,6 +21,7 @@ import {
 import { getSourcePages } from '#src/opponents'
 import { getMatchPages } from '#src/report-data'
 import { dots } from '#src/test-dots'
+import { legendsOf } from '#src/test-legend'
 import { coachResultData, matchData } from '#src/test-matches'
 import { earlierResults } from '#src/test-results'
 import { withoutIcons } from '#src/without-icons'
@@ -391,7 +392,8 @@ describe('the page /wedstrijden/historie', () => {
     expect(card).toContain(`<th scope="row">${whole('sc')} ${whole('Heerenveen')}<span`)
     // The points are the key figure, and the legend under the table names both pictograms.
     expect(card).toMatch(/<td class="[^"]*hf-key[^"]*">1\.524<\/td>/)
-    expect(card).toMatch(/class="hf-table-legend".*seizoenen.*punten.*Naar de ranglijst/s)
+    expect(legendsOf(card)).toEqual(['seizoenen, punten'])
+    expect(card).toMatch(/class="hf-table-legend".*Naar de ranglijst/s)
     // It ignores the choice of the page, and says so before the link (#2705).
     expect(card).toMatch(/Alleen de Eredivisie, ook bij een andere keuze<\/p>.*Naar de ranglijst/s)
   })

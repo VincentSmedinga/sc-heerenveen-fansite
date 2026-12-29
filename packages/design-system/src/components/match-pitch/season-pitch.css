@@ -209,6 +209,16 @@
       font-weight: var(--hf-body-font-weight);
     }
 
+    /*
+     * On a phone there is less room at the sides too, so a long surname fits the card at 320
+     * pixels without the table scrolling (#2863).
+     */
+    @media (width < 30rem) {
+      :is(th, td) {
+        padding-inline: var(--hf-space-xs);
+      }
+    }
+
     tbody tr {
       border-block-start: 0;
     }

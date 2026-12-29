@@ -1,5 +1,6 @@
 import type { SignUpErrors } from './sign-up'
 
+import { invalidAddressMessage } from './log-in-form'
 import { screenNameMaxLength, screenNameMinLength } from './screen-name'
 
 // What the form of signing up shows: the names of its fields, its state and the words of its
@@ -35,9 +36,9 @@ export const failureMessage = 'Het lukt nu even niet. Probeer het over een kwart
 /** The message of a screen name that another supporter confirmed while this one waited. */
 export const takenMeanwhileMessage = 'Een ander koos die schermnaam net eerder. Kies een andere.'
 
-/** The words of the errors of the fields. */
-export function errorMessages(errors: SignUpErrors): SignUpState['errors'] {
-  return { email: emailMessage(errors.email), screenName: screenNameMessage(errors.screenName) }
+/** The words of the errors of the fields, with the address that was typed. */
+export function errorMessages(errors: SignUpErrors, address = ''): SignUpState['errors'] {
+  return { email: emailMessage(errors.email, address), screenName: screenNameMessage(errors.screenName) }
 }
 
 export function screenNameMessage(error: SignUpErrors['screenName']) {
@@ -63,12 +64,12 @@ export function screenNameMessage(error: SignUpErrors['screenName']) {
   }
 }
 
-function emailMessage(error: SignUpErrors['email']) {
+function emailMessage(error: SignUpErrors['email'], address: string) {
   switch (error) {
     case 'empty':
       return 'Vul je e-mailadres in.'
     case 'invalid':
-      return 'Dit e-mailadres klopt niet. Kijk of er een @ in staat.'
+      return invalidAddressMessage(address)
     case undefined:
       return undefined
   }

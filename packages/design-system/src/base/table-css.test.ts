@@ -85,6 +85,8 @@ describe('the room between the columns of figures', () => {
         (rule) => !/^components\/player-figures-table\/.*\.hf-player-figures \.hf-bar-table :is\(th, td\)/u.test(rule),
       )
       .filter((rule) => !/^components\/streak-table\/.*\.hf-streak-table-more > td \{/u.test(rule))
+      // The table of places of a season pitch, only on a phone, so a long surname fits (#2863).
+      .filter((rule) => !/^components\/match-pitch\/season-pitch\.css: :is\(th, td\)/u.test(rule))
 
     expect(tighter).toEqual([])
   })

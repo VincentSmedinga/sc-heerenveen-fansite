@@ -125,8 +125,8 @@ export type LegendSign = { abbreviation: ReactNode; more?: MoreColumn; name: str
  * columns, with room between the items, no commas and no full stop. A column can have a `note`
  * in brackets, such as `doelpunten (voor–tegen)`. It is something a page can show, in a `Text`
  * or a paragraph. The legend is a block, so a sentence that follows it starts on a line of its
- * own, and a screen reader hears a pause before it. The icon and the first word of an item stay
- * together; an item longer than the line breaks after that (table-columns.css).
+ * own, and a screen reader hears a pause before it. The icon and the start of the first word of
+ * an item stay together; a word longer than the line is hyphenated (table-columns.css).
  */
 export const tableLegend = (
   columns: readonly (LegendSign | TableColumn)[],
@@ -148,6 +148,7 @@ export const tableLegend = (
         const sign = 'icon' in column ? <MatchIcon name={column.icon} /> : column.abbreviation
         const isText = typeof sign === 'string'
         const first = name.split(' ', 1)[0] ?? name
+        const start = first.slice(0, 4)
 
         return (
           <span className={classNames('hf-table-legend-item', moreColumnClass(more))} key={name}>
@@ -156,9 +157,14 @@ export const tableLegend = (
             ) : (
               <>
                 <span className="hf-table-legend-head">
-                  {sign} {first}
+                  {sign}
+                  {/*
+                    A browser may break beside an icon, also at a no-break space, so the icon
+                    and the start of the word are kept in one piece.
+                  */}
+                  {`\u00a0${start}`}
                 </span>
-                {name.slice(first.length)}
+                {name.slice(start.length)}
               </>
             )}
             {'note' in column && column.note !== undefined ? ` (${column.note})` : ''}

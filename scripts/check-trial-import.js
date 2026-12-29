@@ -17,6 +17,7 @@ export const failureStarts = [
   'Reminders: warning',
   'Uitblinker: warning',
   'Doubtful mail: warning',
+  'Irrelevant items: warning',
 ]
 
 /**

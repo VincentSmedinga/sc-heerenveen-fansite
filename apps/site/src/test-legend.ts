@@ -3,7 +3,7 @@ const legend =
 const item = /<span class="hf-table-legend-item[^"]*">([\s\S]*?)<\/span>/gu
 /** A sign that stands where an icon would, hidden for a screen reader (the "!" of a result). */
 const sign = /<span aria-hidden="true" class="[^"]*">[^<]*<\/span>/gu
-/** The group of the icon and the first word of an item, which does not break. */
+/** The group of the icon and the start of the first word of an item, which does not break. */
 const head = /<span class="hf-table-legend-head">([\s\S]*?)<\/span>/gu
 
 /**
@@ -13,7 +13,14 @@ const head = /<span class="hf-table-legend-head">([\s\S]*?)<\/span>/gu
  * there are no commas.
  */
 export const legendsOf = (html: string) =>
-  [...html.replaceAll('<!-- -->', '').replaceAll(sign, '').replaceAll(head, '$1').matchAll(legend)].map((match) =>
+  [
+    ...html
+      .replaceAll('<!-- -->', '')
+      .replaceAll(/&nbsp;|\u00a0/gu, ' ')
+      .replaceAll(sign, '')
+      .replaceAll(head, '$1')
+      .matchAll(legend),
+  ].map((match) =>
     [...(match[1] ?? '').matchAll(item)]
       .map((words) => (words[1] ?? '').replace(/<svg[\s\S]*?<\/svg>/u, '').trim())
       .join(', '),

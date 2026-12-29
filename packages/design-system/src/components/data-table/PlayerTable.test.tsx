@@ -353,11 +353,13 @@ describe('DataTable with groups', () => {
     const legend = document.querySelector('p.hf-bar-legend') as HTMLElement
 
     expect(legend.querySelector('.hf-data-table-legend-all')?.textContent).toBe('De legenda van alles')
-    expect(legend.querySelector('.hf-data-table-legend-group')?.textContent?.trim()).toBe('gespeeld minuten')
+    expect(legend.querySelector('.hf-data-table-legend-group')?.textContent?.replaceAll('\u00a0', ' ').trim()).toBe(
+      'gespeeld minuten',
+    )
 
     fireEvent.click(button('Doelpunten'))
 
-    expect(legend.querySelector('.hf-data-table-legend-group')?.textContent?.trim()).toBe(
+    expect(legend.querySelector('.hf-data-table-legend-group')?.textContent?.replaceAll('\u00a0', ' ').trim()).toBe(
       'doelpunten assists minuten per doelpunt',
     )
     expect(document.querySelector('table')?.getAttribute('aria-describedby')).toBe(legend.id)

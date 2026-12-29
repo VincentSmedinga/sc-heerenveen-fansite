@@ -95,7 +95,7 @@ export async function signUp(_previous: SignUpState, formData: FormData): Promis
     case 'limited':
       return { errors: {}, failure: result.answer, values }
     case 'invalid':
-      return { errors: errorMessages(result.errors), values }
+      return { errors: errorMessages(result.errors, values.email), values }
     case 'sent':
       redirect(`${signUpPaths.sent}?${new URLSearchParams({ ref: result.ref }).toString()}`)
   }
