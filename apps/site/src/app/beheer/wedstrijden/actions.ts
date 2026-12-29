@@ -345,8 +345,7 @@ export async function submitShowRecap(matchId: number) {
 }
 
 async function setRecap(matchId: number, what: 'tonen' | 'verbergen') {
-  await requireRole(...editorRoles)
-
+  const { userId } = await requireRole(...editorRoles)
   const id = parseItemId(matchId)
 
   if (id === undefined) {
@@ -354,7 +353,7 @@ async function setRecap(matchId: number, what: 'tonen' | 'verbergen') {
   }
 
   const { db } = getDatabase()
-  const found = what === 'verbergen' ? await hideRecap(db, id) : await showRecap(db, id)
+  const found = what === 'verbergen' ? await hideRecap(db, userId, id) : await showRecap(db, userId, id)
 
   redirect(
     found

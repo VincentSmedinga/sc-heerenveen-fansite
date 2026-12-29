@@ -1,11 +1,14 @@
 import type { Database } from '@fansite/db/client'
 
 import { matchRecaps } from '@fansite/db/schema'
-import { and, eq, isNull } from 'drizzle-orm'
+import { and, eq, isNotNull, isNull } from 'drizzle-orm'
+
+import { recordAction } from './audit-log'
 
 // The written report of a match ("recap" in code, issue 2873): the text from the archive of the
 // Fansite. The editors read it in the admin and hide it or show it again. They don't change
-// the text, and the import never touches `hidden_at`.
+// the text, and the import never touches `hidden_at`. A change and its row in the log of the
+// admin are one transaction, and the row holds nothing of the text (issue 2881).
 
 /** The parts of a recap, in the order in which they are read, with their headings. */
 const recapParts = [
@@ -35,21 +38,44 @@ export async function findRecap(db: Pick<Database, 'select'>, matchId: number) {
 }
 
 /**
- * Takes the recap of a match off the site. One that is hidden already keeps the moment it was
- * hidden. Returns whether the match has a recap.
+ * Takes the recap of a match off the site and writes `recap.hide` in the log. One that is
+ * hidden already keeps the moment it was hidden and writes nothing. Returns whether the match
+ * has a recap.
  */
-export async function hideRecap(db: Pick<Database, 'select' | 'update'>, matchId: number, now = new Date()) {
-  await db
-    .update(matchRecaps)
-    .set({ hiddenAt: now })
-    .where(and(eq(matchRecaps.matchId, matchId), isNull(matchRecaps.hiddenAt)))
+export async function hideRecap(db: Pick<Database, 'transaction'>, userId: number, matchId: number, now = new Date()) {
+  return db.transaction(async (transaction) => {
+    const [result] = await transaction
+      .update(matchRecaps)
+      .set({ hiddenAt: now })
+      .where(and(eq(matchRecaps.matchId, matchId), isNull(matchRecaps.hiddenAt)))
 
-  return (await findRecap(db, matchId)) !== undefined
+    if (result.affectedRows === 1) {
+      await recordAction(transaction, { action: 'recap.hide', itemId: matchId, userId }, now)
+
+      return true
+    }
+
+    return (await findRecap(transaction, matchId)) !== undefined
+  })
 }
 
-/** Puts the recap of a match on the site again. Returns whether the match has a recap. */
-export async function showRecap(db: Pick<Database, 'select' | 'update'>, matchId: number) {
-  await db.update(matchRecaps).set({ hiddenAt: null }).where(eq(matchRecaps.matchId, matchId))
+/**
+ * Puts the recap of a match on the site again and writes `recap.show` in the log. One that is
+ * on the site already writes nothing. Returns whether the match has a recap.
+ */
+export async function showRecap(db: Pick<Database, 'transaction'>, userId: number, matchId: number, now = new Date()) {
+  return db.transaction(async (transaction) => {
+    const [result] = await transaction
+      .update(matchRecaps)
+      .set({ hiddenAt: null })
+      .where(and(eq(matchRecaps.matchId, matchId), isNotNull(matchRecaps.hiddenAt)))
 
-  return (await findRecap(db, matchId)) !== undefined
+    if (result.affectedRows === 1) {
+      await recordAction(transaction, { action: 'recap.show', itemId: matchId, userId }, now)
+
+      return true
+    }
+
+    return (await findRecap(transaction, matchId)) !== undefined
+  })
 }

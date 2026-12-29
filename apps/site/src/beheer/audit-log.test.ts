@@ -175,6 +175,8 @@ describe('recordAction', () => {
       'story.remove',
       'referee.edit',
       'referee.merge',
+      'recap.hide',
+      'recap.show',
     ])
   })
 
