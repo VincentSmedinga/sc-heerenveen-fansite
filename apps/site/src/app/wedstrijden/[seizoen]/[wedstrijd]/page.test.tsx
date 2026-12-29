@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Shortcuts from '#src/app/@shortcuts/wedstrijden/[seizoen]/[wedstrijd]/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
 import { getMatchNeighbours } from '#src/match-neighbours'
+import { readMatchRecap } from '#src/match-recap-read'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import { getPublicReport } from '#src/report-data'
 import { matchData } from '#src/test-matches'
@@ -13,6 +14,7 @@ import { withoutIcons } from '#src/without-icons'
 
 import MatchReportPage, { generateMetadata } from './page'
 
+vi.mock('#src/match-recap-read', () => ({ readMatchRecap: vi.fn() }))
 vi.mock('#src/match-neighbours', () => ({ getMatchNeighbours: vi.fn() }))
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -50,6 +52,7 @@ beforeEach(() => {
   vi.mocked(getMatchNeighbours).mockResolvedValue({ next: undefined, previous: undefined })
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchData).mockResolvedValue(matchData)
+  vi.mocked(readMatchRecap).mockReset()
   vi.mocked(getLeagueResults).mockReset()
   vi.mocked(getLeagueResults).mockResolvedValue([])
   vi.mocked(getPublicReport).mockReset()
@@ -939,5 +942,39 @@ describe('the bar "Op deze pagina:"', () => {
 
   it('is not there for an address that is not a match', async () => {
     expect(await Shortcuts({ params: params('1234') })).toBeNull()
+  })
+})
+
+describe('the written report of the archive on the page of a match (#2872)', () => {
+  const recap = {
+    conclusion: null,
+    firstHalf: 'Een verzonnen eerste helft.',
+    reactions: null,
+    secondHalf: null,
+    summary: 'Een verzonnen samenvatting.',
+  }
+
+  it('stands under the course and before the facts', async () => {
+    vi.mocked(readMatchRecap).mockResolvedValue(recap)
+
+    const html = await render()
+
+    expect(html.indexOf('id="verslag"')).toBeGreaterThan(html.indexOf('id="verloop"'))
+    expect(html.indexOf('id="verslag"')).toBeLessThan(html.indexOf('id="gegevens"'))
+    expect(plain(html)).toContain('Uit het archief van de Fansite, seizoen 2026/27.')
+  })
+
+  it('is not there without a text', async () => {
+    const html = await render()
+
+    expect(html).not.toContain('id="verslag"')
+  })
+
+  it('makes the page the error page when the text cannot be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(readMatchRecap).mockRejectedValue(new Error('verzonnen storing'))
+
+    expect(await render()).not.toContain('id="opstelling"')
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('verzonnen storing'))
   })
 })

@@ -5,15 +5,19 @@ import { seasonOf } from '@fansite/db/season'
 import { Card, Link, type MatchHeaderFact, MatchNeighbours, Page, Text, Time } from '@fansite/design-system'
 import { cache } from 'react'
 
+import { reasonOf } from '#src/errors'
 import { matchMoment } from '#src/match-format'
 import { getMatchNeighbours } from '#src/match-neighbours'
+import { readMatchRecap } from '#src/match-recap-read'
 import { PreviewHeader } from '#src/MatchPreviewViews'
+import { MatchRecapCard } from '#src/MatchRecapCard'
 import { seasonPageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
 import { type PageContent, withoutCards } from '#src/page-cards'
 import { getUnreportedMatch, reportAddress } from '#src/report-data'
 import { matchesPath } from '#src/season-page'
 import { seasonAddress, seasonFromSlug } from '#src/seasons'
+import { ServerError } from '#src/ServerError'
 import { readStories } from '#src/stories-read'
 import { TribuneCard } from '#src/TribuneCard'
 
@@ -93,7 +97,17 @@ export async function UnknownResultPage({
   }
 
   const now = new Date()
-  const neighbours = await getMatchNeighbours(match.id, now)
+  let loadedParts
+
+  try {
+    loadedParts = await Promise.all([getMatchNeighbours(match.id, now), readMatchRecap(match.id)])
+  } catch (error) {
+    console.error(`Could not read the match for ${matchesPath}/${seizoen}/${slug}: ${reasonOf(error)}`)
+
+    return withoutCards(<ServerError retryHref={`${matchesPath}/${seizoen}/${slug}`} />)
+  }
+
+  const [neighbours, recap] = loadedParts
   // This match has been played, so a fan can write a story at it (#2232).
   const stories = await readStories({ matchId: match.id })
   const [first, second] = clubsOf(match)
@@ -118,6 +132,7 @@ export async function UnknownResultPage({
         <Card aria-label="Uitslag onbekend">
           <Text>Van deze wedstrijd kennen we de datum en de tegenstander, maar niet de uitslag.</Text>
         </Card>
+        {recap === undefined ? null : <MatchRecapCard recap={recap} season={match.season} />}
       </Page.Cell>
       {stories === undefined ? null : (
         <Page.Cell area="tribune">

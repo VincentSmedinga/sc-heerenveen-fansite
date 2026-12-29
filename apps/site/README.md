@@ -342,15 +342,17 @@ Elke gespeelde wedstrijd heeft een pagina op `/wedstrijden/2026-27/2026-10-24-te
 Een verslag dat `bezig` is of niet klopt, heeft een pagina met de melding "We vullen dit verslag nog in", met `noindex` en zonder plek in de sitemap, en de lijsten linken ernaar.
 Een gespeelde wedstrijd zonder verslag heeft een kleine pagina (`result-page.tsx`, #2744); komt er later een verslag, dan neemt dat het adres over.
 Ze toont de clubs, de uitslag en de doelpuntenmakers, de balk Wedstrijdverloop als de doelpunten met een minuut samen de uitslag zijn, en de zin "Van deze wedstrijd hebben we geen opstellingen en geen verslag.".
+Heeft de wedstrijd een geschreven verslag, dan zegt de zin alleen dat we de opstellingen niet hebben, en staat de kaart Verslag eronder (#2872).
 In de smalle kolom staan Gegevens, Fan ’e tribune en, met de andere uitslagen van de ronde, Speelronde, en daaronder de kaarten van de fans waar cijfers voor zijn, de wedstrijd ervoor en erna en "Bronnen".
 De bron volgt `matches.data_source`; bij een wedstrijd van de lijst `listedResults` van `@fansite/db` (#2725) staan Wikipedia en RSSSF erbij.
 De pagina staat in de sitemap, na de pagina's met een verslag, en wordt bij elk verzoek gemaakt, niet bij de build.
 Een link ernaartoe zegt voor een schermlezer "wedstrijd" met de datum, niet "verslag": `getReportAddresses` zet de sleutels van deze wedstrijden in `withoutReport`, en `Match` krijgt dat als eigenschap.
 Een wedstrijd zonder uitslag (`result_unknown`) heeft de pagina "Uitslag onbekend" (`unknown-result-page.tsx`), met `noindex` en niet in de sitemap.
+Heeft die wedstrijd een geschreven verslag, dan staat de kaart Verslag onder de zin van die pagina.
 Voor een wedstrijd die nog komt, zie hieronder.
 De kaart met de uitslag zegt bovenaan "datum · competitie, ronde", met de ronde met een kleine letter; bij een wedstrijd die niet gespeeld is, staat de aftraptijd achteraan (`matchMeta` in `src/match-format.ts`).
 Zij heeft geen lijst met feiten; alleen de pagina zonder uitslag houdt die nog.
-Onder de uitslag staan twee kolommen: links, 43,5 rem breed, Opstelling, Verloop, de Strafschoppenserie en de citaten, en rechts, 18,5 rem breed, de kaarten Gegevens, Fan ’e tribune, Cijfers en Speelronde (`columns="wide-main"`, met eigen gebieden in `match-page-parts.tsx`).
+Onder de uitslag staan twee kolommen: links, 43,5 rem breed, Opstelling, Verloop, de Strafschoppenserie, de citaten en het geschreven verslag, en rechts, 18,5 rem breed, de kaarten Gegevens, Fan ’e tribune, Cijfers en Speelronde (`columns="wide-main"`, met eigen gebieden in `match-page-parts.tsx`).
 Ze staan naast elkaar vanaf 66 rem breed en 32 rem hoog; smaller staat alles onder elkaar, vanaf 52 rem hoogstens 43,5 rem breed.
 De kaart Gegevens (`MatchFactsCard`) toont het stadion, de toeschouwers ("Zonder publiek" bij 0) en de scheidsrechter; een onbekend gegeven ontbreekt, en zonder gegevens is er geen kaart.
 De ruststand staat niet op de pagina.
@@ -358,6 +360,9 @@ Onder de kolommen staan, over de volle breedte, de kaarten Útblinker, Foarsizzi
 Drie kaarten van de fans staan vanaf 52 rem in drie kolommen en vanaf 28 rem in twee; een of twee kaarten staan vanaf 28 rem elk op de helft, en smaller staat alles onder elkaar.
 Heeft een redacteur bij de wedstrijd citaten van forumleden ingevoerd (#2187), dan staat onder Verloop en Strafschoppenserie de kaart "Wat fans ervan vonden" (`MatchQuotesCard`, #2188).
 De kaart staat buiten het deel dat een verversing vervangt, en bij een wedstrijd zonder citaat is er niets, ook geen lege kaart.
+Heeft de wedstrijd een geschreven verslag uit het archief van de Fansite (#2872), dan staat in de linkerkolom, onder de citaten, de kaart Verslag (`MatchRecapCard`), en "Verslag" in de balk "Op deze pagina:".
+Een verborgen verslag toont de pagina niet, en kan de tekst niet gelezen worden, dan is dat de gewone fout van de pagina.
+`readMatchRecap` in `src/match-recap-read.ts` leest de tekst bij elk verzoek.
 `readMatchQuotes` in `src/match-quotes-read.ts` leest de citaten bij elk verzoek, zonder geheugen, zodat een citaat dat een redacteur weghaalt meteen van de pagina is.
 Een citaat zonder adres van een bericht op `https://forum.heerenveen.org/` komt er niet op, er staan er hoogstens drie, en de pagina laadt niets van het forum: de links zijn gewone links.
 Onder de citaten staat de link naar de draad, als die er is, en een zin met een link naar het contactformulier voor wie zijn bericht weg wil (`/contact?onderwerp=verwijderen`).
