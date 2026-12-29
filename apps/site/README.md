@@ -2010,6 +2010,12 @@ Wat een redacteur ziet en verwacht, staat in [`docs/wedstrijden-invullen.md`](..
   De vlag komt uit `hasEditedMatches` en is zo vers als de gegevens van het seizoen.
   De bron van een toegevoegde wedstrijd (`matches.source_line`) staat alleen in het beheer, niet op de site (#2566).
 
+Heeft de wedstrijd een geschreven verslag uit het archief van de Fansite (`match_recaps`), dan staat op de pagina van de hele wedstrijd ook de kaart "Geschreven verslag" (`RecapCard.tsx`): de hele tekst, of die op de site staat, en de knop "Geschreven verslag verbergen" of "Geschreven verslag tonen".
+De knop zet `hidden_at` (`src/beheer/match-recaps.ts`); de import blijft daarvan af.
+Na de actie staat de melding in de kaart en krijgt ze de focus.
+Een reden en een regel in `audit_log` zijn er niet.
+Dit is niet het verslag met de opstellingen en de gebeurtenissen.
+
 ### Het verslag van een wedstrijd invullen
 
 `/beheer/wedstrijden/<nummer>/verslag` (`src/app/beheer/wedstrijden/[id]/verslag`) is het scherm voor het verslag van een gespeelde wedstrijd, of van een wedstrijd die nog wordt gespeeld (`scheduled`, vanaf zijn dag): de bron en de status, en voor sc Heerenveen en de tegenstander de opstelling en de bank, de wissels, de doelpunten, de kaarten en de gemiste strafschoppen, en bij een wedstrijd met een uitslag van de strafschoppenserie ook de schoten van de serie.

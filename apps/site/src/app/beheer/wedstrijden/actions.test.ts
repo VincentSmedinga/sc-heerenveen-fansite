@@ -10,6 +10,7 @@ import {
   matchEdits,
   matches,
   matchGoals,
+  matchRecaps,
   matchReports,
   type NewMatch,
   players,
@@ -35,9 +36,11 @@ import {
   submitConflict,
   submitDeleteMatch,
   submitHeldChange,
+  submitHideRecap,
   submitMatch,
   submitMatchPart,
   submitRemoveEntry,
+  submitShowRecap,
 } from './actions'
 
 const { jar } = vi.hoisted(() => ({ jar: new Map<string, string>() }))
@@ -1100,5 +1103,70 @@ describe('submitAddMatch and submitDeleteMatch (issue 970)', () => {
       redirect: `/beheer/wedstrijden/${matchId}?gedaan=niet-van-ons`,
     })
     expect(await database.db.select().from(matches).where(eq(matches.id, matchId))).toHaveLength(1)
+  })
+})
+
+describe('submitHideRecap and submitShowRecap (issue 2873)', () => {
+  const hide = (id: unknown) => resultOf(() => submitHideRecap(id as number))
+  const show = (id: unknown) => resultOf(() => submitShowRecap(id as number))
+  const hiddenAt = async () => (await database.db.select().from(matchRecaps))[0]?.hiddenAt
+  const after = (done: string) => ({
+    redirect: `/beheer/wedstrijden/${matchId}?gedaan=${done}#geschreven-verslag-melding`,
+  })
+
+  beforeEach(async () => {
+    await database.db.insert(matchRecaps).values({ matchId, summary: 'Een verzonnen samenvatting.' })
+  })
+
+  it('hides the written report and shows it again, with a notice each time', async () => {
+    expect(await hide(matchId)).toEqual(after('verslag-verborgen'))
+    expect(await hiddenAt()).toBeInstanceOf(Date)
+
+    expect(await show(matchId)).toEqual(after('verslag-getoond'))
+    expect(await hiddenAt()).toBeNull()
+  })
+
+  it('keeps the moment a report was hidden when it is hidden once more', async () => {
+    const first = new Date('2026-12-01T12:00:00Z')
+    await database.db.update(matchRecaps).set({ hiddenAt: first })
+
+    expect(await hide(matchId)).toEqual(after('verslag-verborgen'))
+    expect(await hiddenAt()).toEqual(first)
+  })
+
+  it('says a match has no written report, or that there is no match', async () => {
+    await database.db.delete(matchRecaps)
+    const none = { redirect: `/beheer/wedstrijden/${matchId}?gedaan=geen-geschreven-verslag` }
+
+    expect(await hide(matchId)).toEqual(none)
+    expect(await show(matchId)).toEqual(none)
+    expect(await hide('abc')).toEqual({ redirect: '/beheer/wedstrijden?fout=weg' })
+    expect(await show('abc')).toEqual({ redirect: '/beheer/wedstrijden?fout=weg' })
+  })
+
+  it('lets the owner hide a report too', async () => {
+    await database.db.update(adminUsers).set({ role: 'owner' }).where(eq(adminUsers.id, userId))
+
+    expect(await hide(matchId)).toEqual(after('verslag-verborgen'))
+  })
+
+  it('is not for an author: the report stays as it was', async () => {
+    jar.set(sessionCookieName, await startSession(database.db, authorId))
+
+    await expect(hide(matchId)).rejects.toThrow('not found')
+    expect(await hiddenAt()).toBeNull()
+
+    const moment = new Date('2026-12-01T12:00:00Z')
+    await database.db.update(matchRecaps).set({ hiddenAt: moment })
+
+    await expect(show(matchId)).rejects.toThrow('not found')
+    expect(await hiddenAt()).toEqual(moment)
+  })
+
+  it('sends a visitor without a session to the login page and changes nothing', async () => {
+    jar.clear()
+
+    expect(await hide(matchId)).toEqual({ redirect: '/beheer/inloggen' })
+    expect(await hiddenAt()).toBeNull()
   })
 })

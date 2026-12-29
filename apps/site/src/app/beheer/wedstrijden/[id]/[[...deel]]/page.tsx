@@ -16,9 +16,11 @@ import {
   submitConflict,
   submitDeleteMatch,
   submitHeldChange,
+  submitHideRecap,
   submitMatch,
   submitMatchPart,
   submitRemoveEntry,
+  submitShowRecap,
 } from '#src/app/beheer/wedstrijden/actions'
 import { ConflictForm } from '#src/app/beheer/wedstrijden/ConflictForm'
 import { CopyForWikipedia } from '#src/app/beheer/wedstrijden/CopyForWikipedia'
@@ -39,6 +41,7 @@ import {
   quotesPath,
   reportPath,
 } from '#src/app/beheer/wedstrijden/paths'
+import { RecapCard } from '#src/app/beheer/wedstrijden/RecapCard'
 import { RemoveEntryForm } from '#src/app/beheer/wedstrijden/RemoveEntryForm'
 import { RemoveMatchForm } from '#src/app/beheer/wedstrijden/RemoveMatchForm'
 import { toolbarAreas } from '#src/beheer/areas'
@@ -50,6 +53,7 @@ import { describeHeldChange, describeWithoutDecision, explainHold } from '#src/b
 import { parseItemId } from '#src/beheer/items'
 import { findMatch } from '#src/beheer/match-entries'
 import { goalKinds, isKnockout, statusChoicesFor, valuesOf } from '#src/beheer/match-form'
+import { findRecap } from '#src/beheer/match-recaps'
 import { hasOpponentPlayers, readOpponentScreen } from '#src/beheer/opponent-choices'
 import { columnParts, isFormColumn } from '#src/beheer/quality-table'
 import { requireRole } from '#src/beheer/require-role'
@@ -98,6 +102,10 @@ const notices: Record<string, { text: string; title: string }> = {
   'bron-overgenomen': {
     text: 'Dit onderdeel is nu wat de andere bron zegt.',
     title: 'Overgenomen',
+  },
+  'geen-geschreven-verslag': {
+    text: 'Deze wedstrijd heeft geen geschreven verslag meer. Er is niets veranderd.',
+    title: 'Niets veranderd',
   },
   'geen-invoer': { text: 'Er was geen invoer van de redactie om weg te halen.', title: 'Niets weggehaald' },
   gehouden: {
@@ -196,6 +204,9 @@ export default async function MatchPage({ params, searchParams }: Props) {
   // The card with the opponent's players stands with the fields, the goals included (#2392).
   const opponents =
     (part === undefined || part === 'doelpunten') && hasOpponentPlayers(await readOpponentScreen(getDatabase().db, id))
+
+  // The written report stands on the page of the whole match only, below the form.
+  const recap = part === undefined ? await findRecap(getDatabase().db, id) : undefined
 
   if (part === 'wijzigingen' && !waiting) {
     notFound()
@@ -457,6 +468,14 @@ export default async function MatchPage({ params, searchParams }: Props) {
             </>
           )}
           {opponents ? <OpponentPlayersCard matchId={match.id} opponent={match.opponent} /> : null}
+          {recap === undefined ? null : (
+            <RecapCard
+              action={(recap.hidden ? submitShowRecap : submitHideRecap).bind(null, match.id)}
+              done={typeof gedaan === 'string' ? gedaan : undefined}
+              recap={recap}
+              title={title}
+            />
+          )}
           {part !== undefined ? null : match.dataSource === 'redactie' ? (
             <RemoveMatchForm action={submitDeleteMatch.bind(null, match.id)} title={title} />
           ) : null}
