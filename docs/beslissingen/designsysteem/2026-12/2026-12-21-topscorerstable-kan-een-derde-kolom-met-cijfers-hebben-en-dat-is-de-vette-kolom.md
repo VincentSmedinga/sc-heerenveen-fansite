@@ -10,3 +10,4 @@
   - Zonder `thirdFigure` is de tabel zoals hij was.
 - **Waarom:** de kaart heeft drie cijfers, en een derde kolom is de kleinste wijziging aan een onderdeel dat al twee kan hebben.
 - **Alternatieven:** een lijst `figures` met alle kolommen (verandert elke pagina die `figure` en `secondFigure` gebruikt); een nieuw onderdeel (twee tabellen die hetzelfde doen); alleen het totaal tonen (dan zie je niet hoe het totaal is opgebouwd).
+- **Later:** zie _Een weggelaten cijfer in de tweede of derde kolom van `TopScorersTable` is een streepje_ (29 december 2026, #2847): een onbekend cijfer is niet vet.

@@ -284,22 +284,24 @@ const involvementRows: TopScorersTableRow[] = [
   },
 ]
 
-const involvement = () => (
-  <div style={{ maxInlineSize: '32rem' }}>
-    <Card aria-labelledby="betrokken-kop">
-      <Heading id="betrokken-kop" level={2}>
-        Betrokken bij doelpunten
-      </Heading>
-      <TopScorersTable
-        caption="De top 5 van de spelers die bij de meeste doelpunten betrokken waren bij sc Heerenveen in het seizoen 2026/27"
-        figure={tableColumns.goals}
-        rows={involvementRows}
-        secondFigure={tableColumns.assists}
-        thirdFigure={tableColumns.goalInvolvement}
-      />
-    </Card>
-  </div>
-)
+const involvement =
+  (rows: TopScorersTableRow[] = involvementRows) =>
+  () => (
+    <div style={{ maxInlineSize: '32rem' }}>
+      <Card aria-labelledby="betrokken-kop">
+        <Heading id="betrokken-kop" level={2}>
+          Betrokken bij doelpunten
+        </Heading>
+        <TopScorersTable
+          caption="De top 5 van de spelers die bij de meeste doelpunten betrokken waren bij sc Heerenveen in het seizoen 2026/27"
+          figure={tableColumns.goals}
+          rows={rows}
+          secondFigure={tableColumns.assists}
+          thirdFigure={tableColumns.goalInvolvement}
+        />
+      </Card>
+    </div>
+  )
 
 export const Involvement = meta.story({
   name: 'Drie cijferkolommen: doelpunten, assists en doelpunten en assists',
@@ -308,13 +310,36 @@ export const Involvement = meta.story({
     await expect(canvasElement.querySelector('.hf-bar')).toBeNull()
     await expect(canvasElement.querySelectorAll('td.hf-key')).toHaveLength(involvementRows.length)
   },
-  render: involvement,
+  render: involvement(),
 })
 
 export const InvolvementDark = meta.story({
   globals: { theme: 'dark' },
   name: 'Drie cijferkolommen, donker',
-  render: involvement,
+  render: involvement(),
+})
+
+// Of the made-up second player we don't know the assists, so not the total either.
+const unknownRows: TopScorersTableRow[] = [
+  { goals: 4, players: [{ givenName: 'Wouter', id: 1, surname: 'Proefman' }], position: 1, second: 2, third: 6 },
+  { goals: 3, players: [{ givenName: 'Gerrit', id: 2, surname: 'Nepper' }], position: 2 },
+  { goals: 1, players: [{ givenName: 'Rick', id: 3, surname: 'Demo' }], position: 3, second: 0, third: 1 },
+]
+
+export const UnknownFigures = meta.story({
+  name: 'Een cijfer dat we niet kennen',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Kent de pagina het cijfer van de tweede of derde kolom niet, dan laat ze `second` of `third` weg. De cel heeft dan een rustig streepje, en een schermlezer hoort "niet bekend". Een 0 zegt dat er niets was, en dat weten we dan niet. De pagina zegt onder de tabel wat het streepje betekent.',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByText('niet bekend')).toHaveLength(2)
+  },
+  render: involvement(unknownRows),
 })
 
 export const Long = meta.story({

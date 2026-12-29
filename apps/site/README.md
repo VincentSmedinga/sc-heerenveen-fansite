@@ -967,6 +967,7 @@ De drie kaarten en de kolom minuten per doelpunt uit de verslagen lezen de versl
 Invallers die scoorden staat er bij elk seizoen met minstens één verslag dat telt, ook als de gekozen competitie er geen heeft.
 Assists staat er alleen met een lijst (zie hieronder).
 Betrokken bij doelpunten (`#betrokken`, #2289) telt de doelpunten en assists samen, met de kolommen Doelpunten, Assists en een derde kolom "doelpunten en assists" (`thirdFigure` van `TopScorersTable`).
+Van een speler zonder wedstrijd met een opstelling kennen we de assists niet: die kolom en het totaal zijn dan een streepje, de plaats volgt de doelpunten, en een zin onder de tabel zegt dat (#2847).
 De kaart staat alleen bij een seizoen waarvan de verslagen genoeg zeggen: ze dekken het seizoen (`reportsCoverSeason`), hebben minstens 10 doelpunten van onze spelers en minstens 70% daarvan heeft een assist (`hasGoalInvolvement` in `src/report-figures.ts`).
 Die doelpunten zijn zonder strafschoppen (#2299), want een strafschop heeft nooit een assist, en eigen doelpunten tellen voor geen speler.
 Bij het aandeel van 70% telt ook een doelpunt met "Geen assist" niet mee (#2300); de ondergrens van 10 doelpunten telt het wel.

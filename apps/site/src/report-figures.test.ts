@@ -55,7 +55,14 @@ describe('the minutes per goal', () => {
 
 describe('the goals and the assists together', () => {
   const player = (id: number, family: string, goals: number, assists: number, penalties = 0) =>
-    reportPlayer(id, `Jan ${family}`, { assists, goals, penalties, personFamilyName: family, personGivenName: 'Jan' })
+    reportPlayer(id, `Jan ${family}`, {
+      assists,
+      goals,
+      matches: 10,
+      penalties,
+      personFamilyName: family,
+      personGivenName: 'Jan',
+    })
   const rows = (players: Parameters<typeof rankedPlaces>[0]) =>
     rankedPlaces(players, 'goalInvolvement', false).rows.map((row) => ({
       goals: row.goals,
@@ -102,6 +109,19 @@ describe('the goals and the assists together', () => {
     // `goals` is "scored without own goals" in `PlayerReportStats`, so a player's total is only
     // what he scored and gave.
     expect(rows([player(1, 'Aal', 1, 1)])).toEqual([{ goals: 1, place: 1, second: 1, surnames: ['Aal'], third: 2 }])
+  })
+
+  it('knows no assists or total without a line-up: the place of the goals and a row of their own (#2847)', () => {
+    const withoutLineUp = (id: number, family: string) =>
+      reportPlayer(id, `Jan ${family}`, { goals: 2, matches: 0, personFamilyName: family, personGivenName: 'Jan' })
+
+    expect(
+      rows([player(1, 'Aal', 2, 0), withoutLineUp(2, 'Bok'), player(3, 'Cel', 2, 0), player(4, 'Dom', 1, 1)]),
+    ).toEqual([
+      { goals: 2, place: 1, second: 0, surnames: ['Aal', 'Cel'], third: 2 },
+      { goals: 2, place: 1, second: undefined, surnames: ['Bok'], third: undefined },
+      { goals: 1, place: 4, second: 1, surnames: ['Dom'], third: 2 },
+    ])
   })
 
   describe('hasGoalInvolvement', () => {

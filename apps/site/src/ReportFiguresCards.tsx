@@ -110,6 +110,10 @@ function Footing({ figures, what }: { figures: Pick<ReportFigures, 'known' | 'pl
   return <DataLine missing={[missingData(figures.known, figures.played, what)]} />
 }
 
+/** What the dash on the card Betrokken bij doelpunten means (#2847). */
+const unknownAssistsSentence =
+  'Een streepje: van deze speler hebben we geen opstelling, dus de assists en het totaal kennen we niet. De plaats volgt de doelpunten.'
+
 const rankings = {
   assists: {
     amount: (row: TopScorersTableRow) => amountOf(row.goals, 'assist', 'assists'),
@@ -432,6 +436,9 @@ export function RankingCard({
               whole={words.shares ? figures.maxMinutes : undefined}
             />
           )}
+          {figure === 'goalInvolvement' && rows.some((row) => row.second === undefined) ? (
+            <Text appearance="meta">{unknownAssistsSentence}</Text>
+          ) : null}
           {rest === null ? null : <Text>{rest}</Text>}
           {words.note === undefined ? null : <Text appearance="meta">{words.note(figures)}</Text>}
         </>
