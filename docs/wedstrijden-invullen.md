@@ -121,7 +121,8 @@ Wikipedia zet meestal eerst de uitslag, en pas later de doelpuntenmakers.
 ## Een afwijking beslissen
 
 Open de wedstrijd met het label "Wikipedia wijkt af".
-Per onderdeel dat afwijkt, staan onze invoer en wat Wikipedia zegt naast elkaar.
+Per onderdeel dat afwijkt, toont een tabel wat er verschilt, met onze invoer en wat Wikipedia zegt naast elkaar.
+Bij de doelpunten en de gegevens staan de volledige regels eronder.
 Schrijf bij "Reden" waarom je beslist, als dat iets toevoegt, en kies:
 
 - **Neem Wikipedia over:** het onderdeel wordt wat Wikipedia zegt en volgt Wikipedia weer.
@@ -147,7 +148,7 @@ Soms zeggen twee bronnen iets anders over dezelfde wedstrijd, zoals de sc Heeren
 De wedstrijd houdt dan de waarde van de bron waar hij van komt, en het verschil wacht op een besluit.
 Je vindt zo'n wedstrijd op `/beheer/wedstrijden/kwaliteit`, onder "wijzigingen wachten" bij het seizoen.
 
-Op de pagina van de wedstrijd staat een kaart met de twee waarden en de namen van de bronnen.
+Op de pagina van de wedstrijd staat een kaart met dezelfde tabel, met de namen van de bronnen boven de kolommen.
 Schrijf bij "Reden" waarom je beslist, als dat iets toevoegt, en kies welke bron je overneemt of houdt.
 De import neemt hier niets vanzelf over, en er gaat geen mail uit.
 Een verschil dat je afwijst, komt niet terug zolang beide bronnen hetzelfde blijven zeggen.
