@@ -342,6 +342,7 @@ Elke gespeelde wedstrijd heeft een pagina op `/wedstrijden/2026-27/2026-10-24-te
 Een verslag dat `bezig` is of niet klopt, heeft een pagina met de melding "We vullen dit verslag nog in", met `noindex` en zonder plek in de sitemap, en de lijsten linken ernaar.
 Een gespeelde wedstrijd zonder verslag heeft een kleine pagina (`result-page.tsx`, #2744); komt er later een verslag, dan neemt dat het adres over.
 Ze toont de clubs, de uitslag en de doelpuntenmakers, de balk Wedstrijdverloop als de doelpunten met een minuut samen de uitslag zijn, en de zin "Van deze wedstrijd hebben we geen opstellingen en geen verslag.".
+Heeft de wedstrijd een geschreven verslag, dan zegt de zin alleen dat we de opstellingen niet hebben, en staat de kaart Verslag eronder (#2872).
 In de smalle kolom staan Gegevens, Fan ’e tribune en, met de andere uitslagen van de ronde, Speelronde, en daaronder de kaarten van de fans waar cijfers voor zijn, de wedstrijd ervoor en erna en "Bronnen".
 De bron volgt `matches.data_source`; bij een wedstrijd van de lijst `listedResults` van `@fansite/db` (#2725) staan Wikipedia en RSSSF erbij.
 De pagina staat in de sitemap, na de pagina's met een verslag, en wordt bij elk verzoek gemaakt, niet bij de build.

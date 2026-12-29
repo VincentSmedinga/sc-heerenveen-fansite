@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getMatchNeighbours } from '#src/match-neighbours'
+import { readMatchRecap } from '#src/match-recap-read'
 import { getMatchData } from '#src/matches'
 import { getPreviewMatch, getPublicReport, getResultGoals, getUnreportedMatch } from '#src/report-data'
 import { matchData } from '#src/test-matches'
@@ -10,6 +11,7 @@ import { withoutIcons } from '#src/without-icons'
 
 import MatchPage, { generateMetadata } from './page'
 
+vi.mock('#src/match-recap-read', () => ({ readMatchRecap: vi.fn() }))
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getLeagueResults: vi.fn(),
@@ -58,6 +60,7 @@ beforeEach(() => {
   vi.stubEnv('SITE_ENV', 'production')
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchData).mockResolvedValue(matchData)
+  vi.mocked(readMatchRecap).mockReset()
   vi.mocked(getPublicReport).mockReset()
   vi.mocked(getPublicReport).mockResolvedValue(undefined)
   vi.mocked(getPreviewMatch).mockReset()
@@ -81,6 +84,21 @@ describe('the page of a match without a result (#1622)', () => {
     expect(text).toContain('Datum zo 8 mrt 1992')
     expect(text).toContain('Speelronde 27')
     expect(text).not.toMatch(/\d–\d|Eindstand|Ruststand|Opstelling/u)
+  })
+
+  it('has the written report of the archive, when there is one (#2872)', async () => {
+    vi.mocked(readMatchRecap).mockResolvedValue({
+      conclusion: null,
+      firstHalf: null,
+      reactions: null,
+      secondHalf: null,
+      summary: 'Een verzonnen samenvatting.',
+    })
+
+    const text = plain(renderToStaticMarkup(await MatchPage({ params: params() })))
+
+    expect(text).toContain('Een verzonnen samenvatting.')
+    expect(text).toContain('seizoen 1991/92.')
   })
 
   it('is not indexed, and says the result is unknown in its title', async () => {

@@ -19,11 +19,13 @@ import { MatchMetaLine } from '#src/match-meta-line'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { buildMatchPage } from '#src/match-page'
 import { readMatchQuotes } from '#src/match-quotes-read'
+import { readMatchRecap } from '#src/match-recap-read'
 import { sourceOf } from '#src/match-sources'
 import { getMatchData, type MatchData } from '#src/matches'
 import { MatchFiguresCard } from '#src/MatchFiguresCard'
 import { MatchCourseCards, MatchFactsCard, MatchLineupCard, MatchPageHeader } from '#src/MatchPageView'
 import { MatchQuotesCard } from '#src/MatchQuotesCard'
+import { MatchRecapCard } from '#src/MatchRecapCard'
 import { SourceCredit } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
 import { contentPage, contentShortcuts, type PageContent, withoutCards } from '#src/page-cards'
@@ -60,12 +62,13 @@ const loadReport = cache(async (seizoen: string, wedstrijd: string) => {
       return { kind: 'unknown' } as const
     }
 
-    const [data, neighbours] = await Promise.all([
+    const [data, neighbours, recap] = await Promise.all([
       getMatchData(season),
       getMatchNeighbours(reported.match.id, new Date()),
+      readMatchRecap(reported.match.id),
     ])
 
-    return { data, kind: 'found', neighbours, reported, season } as const
+    return { data, kind: 'found', neighbours, recap, reported, season } as const
   } catch (error) {
     console.error(`Could not read the match report for ${matchesPath}/${seizoen}/${wedstrijd}: ${reasonOf(error)}`)
 
@@ -126,11 +129,12 @@ export async function reportMetadata(seizoen: string, wedstrijd: string): Promis
 /**
  * The page of one match, built from the data of the report with the parts of `MatchPageView`:
  * the line with the day and the competition, the clubs with the result, the scorers and the
- * score bar, then two columns (see `areasOf`)
- * with the line-up on the pitch, the course of the match and the quotes of forum members, when
- * an editor entered any, beside the facts, the stories of fans, the figures and the round.
- * Under them stand the cards of the fans. The line-up of the opponent is there when its side of
- * the report is complete, and otherwise one sentence says so. The credit closes the page: it
+ * score bar, then two columns (see `areasOf`) with the line-up on the pitch, the course of the
+ * match, the quotes of forum members, when an editor entered any, and the written report of
+ * the old fansite, when there is one, beside the facts, the stories of fans, the figures and
+ * the round. Under them stand the cards of the fans. The line-up of the opponent is there when
+ * its side of the report is complete, and otherwise one sentence says so. The credit closes
+ * the page: it
  * names Wikipedia for the result and the goals, and our own records for the rest. A match
  * without a page, and an address that is not one, are the page "niet gevonden".
  *
@@ -167,7 +171,7 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
     return withoutCards(<ServerError retryHref={`${matchesPath}/${seizoen}/${slug}`} />)
   }
 
-  const { data, neighbours, reported, season } = loaded
+  const { data, neighbours, recap, reported, season } = loaded
   const now = new Date()
   const phase = phaseOf(reported.match, now)
   // The card "Wat fans ervan vonden" stands under the course, and only when an editor
@@ -200,6 +204,7 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
     { id: 'verloop', label: 'Verloop' },
     ...(buildMatchPage(page).series.length === 0 ? [] : [{ id: 'strafschoppenserie', label: 'Strafschoppen' }]),
     ...(quotes === undefined ? [] : [{ id: 'citaten', label: 'Van het forum' }]),
+    ...(recap === undefined ? [] : [{ id: 'verslag', label: 'Verslag' }]),
     ...(page.facts.length === 0 ? [] : [{ id: 'gegevens', label: 'Gegevens' }]),
     ...(storiesCard === null ? [] : [{ id: 'tribune', label: 'Fan ’e tribune' }]),
     ...(figuresCard === null ? [] : [{ id: 'cijfers', label: 'Cijfers' }]),
@@ -239,9 +244,9 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
             />
           )}
         </Page.Cell>
-        {/* The line-up, the course and the quotes are one cell, so they stack by their own
-            height. The inner cells are the live parts, and the outer cell spaces them and the
-            card of the quotes as it spaces cards. */}
+        {/* The line-up, the course, the quotes and the recap are one cell, so they stack by their
+            own height. The inner cells are the live parts, and the outer cell spaces them and
+            the other cards as it spaces cards. */}
         <Page.Cell area="main">
           <Page.Cell data-live-region="lineup">
             <MatchLineupCard data={page} />
@@ -250,6 +255,7 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
             <MatchCourseCards data={page} />
           </Page.Cell>
           {quotes === undefined ? null : <MatchQuotesCard data={quotes} />}
+          {recap === undefined ? null : <MatchRecapCard recap={recap} season={reported.match.season} />}
         </Page.Cell>
         {/* Outside the live regions: these cards change when the page is loaded again. */}
         {sideCards ? (

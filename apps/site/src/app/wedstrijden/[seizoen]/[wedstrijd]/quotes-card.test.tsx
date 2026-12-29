@@ -17,6 +17,7 @@ import MatchPage from './page'
 // The card "Wat fans ervan vonden" on the page of a match (#2188): quotes of forum
 // members that an editor entered, under the line-up, and nothing without a quote.
 
+vi.mock('#src/match-recap-read', () => ({ readMatchRecap: vi.fn() }))
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('#src/match-quotes-read', () => ({ readMatchQuotes: vi.fn() }))
 vi.mock('#src/fans/prediction-crowd', async (importOriginal) => ({

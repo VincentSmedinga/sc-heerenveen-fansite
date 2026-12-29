@@ -18,6 +18,7 @@ import MatchPage from './page'
 // While the form of a match is open, the preview has the card without predictions too (issue
 // 1906).
 
+vi.mock('#src/match-recap-read', () => ({ readMatchRecap: vi.fn() }))
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('#src/fans/prediction-crowd', async (importOriginal) => ({
   ...(await importOriginal<object>()),

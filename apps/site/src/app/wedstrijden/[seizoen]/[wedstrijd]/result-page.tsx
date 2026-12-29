@@ -1,7 +1,8 @@
 // The page of a played match without a report (#2744): the clubs, the score and the scorers,
 // the facts, the stories of fans and the other results of the round, the cards of the fans, the
 // match before and after it, and the sources. There is no line-up and no course, so one
-// sentence says so. It is at the address of the match, so a report that comes later takes the
+// sentence says so. The written report of the old fansite stands under it, when there is
+// one. It is at the address of the match, so a report that comes later takes the
 // address over (see `ReportPage`).
 
 import type { ResultGoal, ScheduledMatch } from '@fansite/db/match-reports'
@@ -20,9 +21,11 @@ import { listedCredit } from '#src/listed-result-credit'
 import { matchMeta } from '#src/match-format'
 import { MatchMetaLine } from '#src/match-meta-line'
 import { getMatchNeighbours } from '#src/match-neighbours'
+import { readMatchRecap } from '#src/match-recap-read'
 import { sourceOf } from '#src/match-sources'
 import { getMatchData, type MatchData } from '#src/matches'
 import { MatchFactsCard, MatchPageHeader } from '#src/MatchPageView'
+import { MatchRecapCard } from '#src/MatchRecapCard'
 import { SourceCredit } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
 import { withoutCards } from '#src/page-cards'
@@ -67,14 +70,19 @@ export async function ResultPage({
   let loaded
 
   try {
-    loaded = await Promise.all([goalsOf(match.id), getMatchNeighbours(match.id, now), getMatchData(season)])
+    loaded = await Promise.all([
+      goalsOf(match.id),
+      getMatchNeighbours(match.id, now),
+      getMatchData(season),
+      readMatchRecap(match.id),
+    ])
   } catch (error) {
     console.error(`Could not read the match for ${matchesPath}/${seizoen}/${slug}: ${reasonOf(error)}`)
 
     return withoutCards(<ServerError retryHref={`${matchesPath}/${seizoen}/${slug}`} />)
   }
 
-  const [goals, neighbours, data] = loaded
+  const [goals, neighbours, data, recap] = loaded
   const [round, stories, fanCards] = await Promise.all([
     readRoundResults(match, data),
     readStories({ matchId: match.id }),
@@ -84,6 +92,7 @@ export async function ResultPage({
   const storiesCard = stories === undefined ? null : <TribuneCard place={{ season: seizoen, slug }} stories={stories} />
   // The links of the bar, in the order of a phone: the columns, then the cards of the fans.
   const cards = [
+    ...(recap === undefined ? [] : [{ id: 'verslag', label: 'Verslag' }]),
     ...(facts.length === 0 ? [] : [{ id: 'gegevens', label: 'Gegevens' }]),
     ...(storiesCard === null ? [] : [{ id: 'tribune', label: 'Fan ’e tribune' }]),
     ...(round === undefined ? [] : [{ id: 'speelronde', label: `Speelronde ${round.round}` }]),
@@ -103,8 +112,13 @@ export async function ResultPage({
       </Page.Cell>
       <Page.Cell area="main">
         <Card as="div">
-          <Text>Van deze wedstrijd hebben we geen opstellingen en geen verslag.</Text>
+          <Text>
+            {recap === undefined
+              ? 'Van deze wedstrijd hebben we geen opstellingen en geen verslag.'
+              : 'Van deze wedstrijd hebben we geen opstellingen.'}
+          </Text>
         </Card>
+        {recap === undefined ? null : <MatchRecapCard recap={recap} season={match.season} />}
       </Page.Cell>
       {sideCards ? (
         <Page.Cell area="side">

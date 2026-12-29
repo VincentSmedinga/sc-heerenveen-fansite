@@ -7,6 +7,7 @@ import { readFjouwerCard } from '#src/FjouwerCrowdCard'
 import { readMatchFigures } from '#src/match-figures-read'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { readMatchQuotes } from '#src/match-quotes-read'
+import { readMatchRecap } from '#src/match-recap-read'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import { readNewMatchRatings } from '#src/MatchRatingsCard'
 import { readPredictionCrowd } from '#src/PredictionCrowdCard'
@@ -19,6 +20,7 @@ import MatchPage from './page'
 
 // The bar "Op deze pagina:" of a match with every card that depends on its own data (#2489).
 
+vi.mock('#src/match-recap-read', () => ({ readMatchRecap: vi.fn() }))
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('#src/FjouwerCrowdCard', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -57,6 +59,13 @@ beforeEach(() => {
   vi.mocked(getMatchData).mockResolvedValue(matchData)
   vi.mocked(getLeagueResults).mockResolvedValue([])
   vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
+  vi.mocked(readMatchRecap).mockResolvedValue({
+    conclusion: null,
+    firstHalf: null,
+    reactions: null,
+    secondHalf: null,
+    summary: 'Een verzonnen samenvatting.',
+  })
   vi.mocked(readMatchQuotes).mockResolvedValue({
     quotes: [{ author: 'Testfan', quotedOn: '2026-10-25', text: 'Wat een middag.' }],
     thread: null,
@@ -90,6 +99,7 @@ describe('the bar "Op deze pagina:" of a match with all its cards', () => {
 
     for (const id of [
       'citaten',
+      'verslag',
       'cijfers',
       'uitblinker-supporters',
       'prognose-supporters',
