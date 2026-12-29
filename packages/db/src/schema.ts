@@ -2392,7 +2392,7 @@ export type NewMatchUnrecordedCard = typeof matchUnrecordedCards.$inferInsert
  * match and its goals as JSON, as they were before the first entry (see `match-edits.ts`),
  * so removing the entry can put them back. `reported_kickoff`, `reported_result`,
  * `reported_goals` and `reported_facts` are what Wikipedia said the last time it differed
- * from the entry of that part, so the importer records a difference once and not on every
+ * from the entry of that part, so the importer reports a difference once and not on every
  * run.
  */
 export const matchEdits = mysqlTable(

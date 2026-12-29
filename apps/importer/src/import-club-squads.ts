@@ -71,16 +71,16 @@ export async function clubsToReadSquads(
 }
 
 /** The lines for the log: none for a run that read no club and had no warning. */
-export function describeClubSquads(record: ClubSquadsReport): string[] {
-  const { added, removed, updated } = record.players
+export function describeClubSquads(report: ClubSquadsReport): string[] {
+  const { added, removed, updated } = report.players
   const read =
-    record.clubs === 0
+    report.clubs === 0
       ? []
       : [
-          `Club squads: ${record.clubs} ${record.clubs === 1 ? 'club' : 'clubs'} read, ${added} players new, ${updated} updated, ${removed} removed`,
+          `Club squads: ${report.clubs} ${report.clubs === 1 ? 'club' : 'clubs'} read, ${added} players new, ${updated} updated, ${removed} removed`,
         ]
 
-  return [...record.warnings, ...read]
+  return [...report.warnings, ...read]
 }
 
 /**
@@ -100,7 +100,7 @@ export async function importClubSquads(
   fetcher: Fetcher,
   { clock = () => new Date(), origin = wikipediaOrigin }: ClubSquadsOptions = {},
 ): Promise<ClubSquadsReport> {
-  const record: ClubSquadsReport = { clubs: 0, players: { added: 0, removed: 0, updated: 0 }, warnings: [] }
+  const report: ClubSquadsReport = { clubs: 0, players: { added: 0, removed: 0, updated: 0 }, warnings: [] }
   const todo = await clubsToReadSquads(db, seasonOf(clock()), clock())
   let failuresInARow = 0
 
@@ -110,7 +110,7 @@ export async function importClubSquads(
     const name = printable(club.name)
 
     if (outcome.kind === 'blocked-by-robots') {
-      record.warnings.push(
+      report.warnings.push(
         `Club squads: robots.txt does not allow ${printable(outcome.url)}, so no more clubs are read`,
       )
       await storeHealth(db, club, { kind: 'blocked-by-robots' }, now)
@@ -118,7 +118,7 @@ export async function importClubSquads(
       break
     }
     if (outcome.kind === 'wait') {
-      record.warnings.push(
+      report.warnings.push(
         `Club squads: Wikipedia asks us to wait (${printable(outcome.url)}), so no more clubs are read`,
       )
       await storeHealth(db, club, { kind: 'wait', retryAfterSeconds: outcome.retryAfterSeconds }, now)
@@ -126,7 +126,7 @@ export async function importClubSquads(
       break
     }
     if (outcome.kind === 'error' && !(outcome.reason === 'http-status' && outcome.status === 404)) {
-      record.warnings.push(`Club squads: warning, ${name}: ${printable(outcome.message)}, the rows stay`)
+      report.warnings.push(`Club squads: warning, ${name}: ${printable(outcome.message)}, the rows stay`)
       await storeHealth(db, club, { kind: 'error', message: outcome.message }, now)
       failuresInARow++
 
@@ -147,7 +147,7 @@ export async function importClubSquads(
         : { kind: 'error' as const, message: 'the article does not exist' }
 
     if (read.kind === 'error') {
-      record.warnings.push(`Club squads: warning, ${name}: ${printable(read.message)}, the rows stay`)
+      report.warnings.push(`Club squads: warning, ${name}: ${printable(read.message)}, the rows stay`)
       await storeHealth(db, club, { kind: 'error', message: read.message }, now, now.getTime() + readClubSquadEvery)
 
       continue
@@ -156,14 +156,14 @@ export async function importClubSquads(
     try {
       const stored = await storeClubSquad(db, fetcher, origin, club, read.players, now)
 
-      record.clubs++
-      record.players.added += stored.counts.added
-      record.players.removed += stored.counts.removed
-      record.players.updated += stored.counts.updated
+      report.clubs++
+      report.players.added += stored.counts.added
+      report.players.removed += stored.counts.removed
+      report.players.updated += stored.counts.updated
 
       const warnings = [...read.warnings, ...stored.warnings]
 
-      record.warnings.push(...warnings.map((warning) => `Club squads: warning, ${name}: ${printable(warning)}`))
+      report.warnings.push(...warnings.map((warning) => `Club squads: warning, ${name}: ${printable(warning)}`))
       await storeHealth(
         db,
         club,
@@ -172,12 +172,12 @@ export async function importClubSquads(
         now.getTime() + (stored.withoutPerson > 0 ? retryWithoutPersonsAfter : readClubSquadEvery),
       )
     } catch (error) {
-      record.warnings.push(`Club squads: warning, ${name}: not stored: ${describeError(error)}`)
+      report.warnings.push(`Club squads: warning, ${name}: not stored: ${describeError(error)}`)
       await storeHealth(db, club, { kind: 'error', message: describeError(error) }, now)
     }
   }
 
-  return record
+  return report
 }
 
 /**
@@ -292,12 +292,12 @@ async function storeClubSquad(
 async function storeHealth(
   db: Database,
   club: { health: ClubSquadImport | undefined; id: number },
-  record: Parameters<typeof healthAfter>[1],
+  report: Parameters<typeof healthAfter>[1],
   now: Date,
   retryAt?: number,
 ): Promise<void> {
   const before = club.health === undefined ? undefined : { ...club.health, season: '' }
-  const health = healthAfter(before, record, now)
+  const health = healthAfter(before, report, now)
 
   if (health === undefined) {
     return

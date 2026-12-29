@@ -39,7 +39,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-  // Undefined when the server wasn't there, which beforeAll has already recorded.
+  // Undefined when the server wasn't there, which beforeAll has already reported.
   await database?.drop()
 })
 
@@ -578,7 +578,7 @@ describe('the step matches', () => {
   })
 
   it('makes the rows of a played match with its club, its source and its statistics', async () => {
-    const record = await run([
+    const report = await run([
       oldMatch({
         attendance: 13_500,
         referee: 'Jan Wegereef',
@@ -589,7 +589,7 @@ describe('the step matches', () => {
     const [first, second] = await rows()
     const [nec] = await database.db.select().from(clubs).where(eq(clubs.name, 'NEC'))
 
-    expect(record).toMatchObject({ changed: 0, created: 2, skipped: 0, unchanged: 0 })
+    expect(report).toMatchObject({ changed: 0, created: 2, skipped: 0, unchanged: 0 })
     expect(first).toMatchObject({
       attendance: 13_500,
       clubId: nec?.id,
@@ -646,19 +646,19 @@ describe('the step matches', () => {
     await run(list)
 
     const before = { rows: await rows(), statistics: await database.db.select().from(matchStatistics) }
-    const record = await run(list)
+    const report = await run(list)
 
-    expect(record).toMatchObject({ changed: 0, created: 0, skipped: 0, unchanged: 2 })
+    expect(report).toMatchObject({ changed: 0, created: 0, skipped: 0, unchanged: 2 })
     expect({ rows: await rows(), statistics: await database.db.select().from(matchStatistics) }).toEqual(before)
   })
 
   it('updates a row of its own source when the file says something else', async () => {
     await run([oldMatch({ statistics: { ...zeroStatistics, homeCorners: 5 } })])
 
-    const record = await run([oldMatch({ referee: 'Jan Wegereef', statistics: { ...zeroStatistics, homeCorners: 6 } })])
+    const report = await run([oldMatch({ referee: 'Jan Wegereef', statistics: { ...zeroStatistics, homeCorners: 6 } })])
 
-    expect(record).toMatchObject({ changed: 1, created: 0, unchanged: 0 })
-    expect(record.lines.join('\n')).toContain('referee, statistics updated')
+    expect(report).toMatchObject({ changed: 1, created: 0, unchanged: 0 })
+    expect(report.lines.join('\n')).toContain('referee, statistics updated')
     expect((await rows())[0]?.referee).toBe('Jan Wegereef')
     expect((await database.db.select().from(matchStatistics))[0]?.cornersFor).toBe(6)
   })
@@ -667,9 +667,9 @@ describe('the step matches', () => {
     await run([oldMatch({ statistics: { ...zeroStatistics, homeCorners: 5 } })])
     await database.pool.query("UPDATE match_statistics SET source = 'TheStatsAPI', corners_for = 8, shots_for = 12")
 
-    const record = await run([oldMatch({ statistics: { ...zeroStatistics, homeCorners: 6 } })])
+    const report = await run([oldMatch({ statistics: { ...zeroStatistics, homeCorners: 6 } })])
 
-    expect(record).toMatchObject({ changed: 0, created: 0, unchanged: 1 })
+    expect(report).toMatchObject({ changed: 0, created: 0, unchanged: 1 })
     expect((await database.db.select().from(matchStatistics))[0]).toMatchObject({
       cornersFor: 8,
       shotsFor: 12,
@@ -684,10 +684,10 @@ describe('the step matches', () => {
     // An older run stored the name as the file has it.
     await database.pool.query("UPDATE matches SET referee = 'X. Proefman'")
 
-    const record = await run(list)
+    const report = await run(list)
 
-    expect(record).toMatchObject({ changed: 1, created: 0, unchanged: 0 })
-    expect(record.lines.join('\n')).toContain('referee updated')
+    expect(report).toMatchObject({ changed: 1, created: 0, unchanged: 0 })
+    expect(report.lines.join('\n')).toContain('referee updated')
     expect(await rows()).toMatchObject([{ referee: 'Proefman' }])
     expect(await run(list)).toMatchObject({ changed: 0, unchanged: 1 })
   })
@@ -719,9 +719,9 @@ describe('the step matches', () => {
   it('makes no second row for a match that Wikipedia has under another round, and fills what is empty', async () => {
     await wikipediaMatch({ referee: null })
 
-    const record = await run([oldMatch({ referee: 'Piet Fluit' })])
+    const report = await run([oldMatch({ referee: 'Piet Fluit' })])
 
-    expect(record).toMatchObject({ changed: 1, created: 0, skipped: 0 })
+    expect(report).toMatchObject({ changed: 1, created: 0, skipped: 0 })
     expect(await rows()).toMatchObject([{ dataSource: 'wikipedia', referee: 'Piet Fluit', round: 'Eerste ronde' }])
   })
 
@@ -734,9 +734,9 @@ describe('the step matches', () => {
       "UPDATE matches SET half_time_for = 2, half_time_against = 1, half_time_source = 'redactie'",
     )
 
-    const record = await run([oldMatch()])
+    const report = await run([oldMatch()])
 
-    expect(record).toMatchObject({ changed: 0, unchanged: 1 })
+    expect(report).toMatchObject({ changed: 0, unchanged: 1 })
     expect(await rows()).toMatchObject([{ halfTimeAgainst: 1, halfTimeFor: 2, halfTimeSource: 'redactie' }])
   })
 
@@ -753,9 +753,9 @@ describe('the step matches', () => {
       "UPDATE matches SET half_time_for = 2, half_time_against = 1, half_time_source = 'redactie' WHERE opponent = 'Ajax'",
     )
 
-    const record = await run([unknown, otherUnknown])
+    const report = await run([unknown, otherUnknown])
 
-    expect(record.lines.join('\n')).toContain('1 scores at half-time are emptied')
+    expect(report.lines.join('\n')).toContain('1 scores at half-time are emptied')
     expect(await rows()).toMatchObject([
       { halfTimeAgainst: null, halfTimeFor: null, halfTimeSource: null },
       { halfTimeAgainst: 1, halfTimeFor: 2, halfTimeSource: 'redactie' },
@@ -782,11 +782,11 @@ describe('the step matches', () => {
       "UPDATE matches SET half_time_for = 2, half_time_against = 1, half_time_source = 'redactie'",
     )
 
-    const record = await run([oldMatch()])
+    const report = await run([oldMatch()])
 
     expect(await rows()).toMatchObject([{ halfTimeAgainst: 1, halfTimeFor: 2 }])
     // A different score at half-time is not a change that waits for the editors.
-    expect(record.lines.join('\n')).not.toContain('differs')
+    expect(report.lines.join('\n')).not.toContain('differs')
     expect(await database.db.select().from(matchChanges)).toHaveLength(0)
   })
 
@@ -794,12 +794,12 @@ describe('the step matches', () => {
     // Wikipedia has 1-0; the old fansite has 2-1 at half-time, which does not fit that.
     await wikipediaMatch({ goalsAgainst: 0, goalsFor: 1 })
 
-    const record = await run([
+    const report = await run([
       oldMatch({ result: { awayFullTime: 1, awayHalfTime: 0, homeFullTime: 2, homeHalfTime: 2, note: null } }),
     ])
 
     expect(await rows()).toMatchObject([{ goalsFor: 1, halfTimeAgainst: null, halfTimeFor: null }])
-    expect(record.lines.join('\n')).toContain('higher than the result that match')
+    expect(report.lines.join('\n')).toContain('higher than the result that match')
   })
 
   it('leaves the score at half-time out of its own row whose result the editors keep, and does not fail', async () => {
@@ -814,23 +814,23 @@ describe('the step matches', () => {
       [adminId],
     )
 
-    const record = await run([
+    const report = await run([
       oldMatch({ result: { awayFullTime: 1, awayHalfTime: 0, homeFullTime: 2, homeHalfTime: 2, note: null } }),
     ])
 
     expect(await rows()).toMatchObject([{ goalsFor: 1, halfTimeFor: null }])
-    expect(record.lines.join('\n')).toContain('higher than the result of the row')
+    expect(report.lines.join('\n')).toContain('higher than the result of the row')
   })
 
   it('keeps a field that differs from the other source as a change that waits, once, and leaves the match', async () => {
     await wikipediaMatch({ goalsFor: 3 })
 
-    const record = await run([oldMatch()])
+    const report = await run([oldMatch()])
 
-    expect(record.lines.join('\n')).toMatch(
+    expect(report.lines.join('\n')).toMatch(
       /2001\/02 nec\.thuis: the result differs from match \d+ of wikipedia, kept as a change that waits for the editors/,
     )
-    expect(record.lines.join('\n')).not.toContain('match difference:')
+    expect(report.lines.join('\n')).not.toContain('match difference:')
     expect(await rows()).toMatchObject([{ goalsFor: 3 }])
     expect(await database.db.select().from(matchChanges)).toMatchObject([
       {
@@ -923,9 +923,9 @@ describe('the step matches', () => {
     // A match of another source on the same day: the flagged facts are not filled or compared.
     await database.pool.query("UPDATE matches SET data_source = 'wikipedia', round = 'Eerste ronde'")
 
-    const record = await run([oldMatch({ attendance: 4000, referee: 'Piet Fluit' })])
+    const report = await run([oldMatch({ attendance: 4000, referee: 'Piet Fluit' })])
 
-    expect(record.lines.join('\n')).not.toContain('match difference')
+    expect(report.lines.join('\n')).not.toContain('match difference')
     expect((await rows())[0]).toMatchObject({ attendance: 4500, referee: 'Bas Nijhuis' })
   })
 
@@ -962,10 +962,10 @@ describe('the step matches', () => {
       round: 'Replay',
     })
 
-    const record = await run([oldMatch()])
+    const report = await run([oldMatch()])
 
-    expect(record).toMatchObject({ created: 1 })
-    expect(record.lines.join('\n')).toContain('2 matches against the same club within a day')
+    expect(report).toMatchObject({ created: 1 })
+    expect(report.lines.join('\n')).toContain('2 matches against the same club within a day')
     expect(await rows()).toHaveLength(3)
   })
 
@@ -990,10 +990,10 @@ describe('the step matches', () => {
       resultEdited: true,
     })
 
-    const record = await run([oldMatch({ referee: 'Jan Wegereef' })])
+    const report = await run([oldMatch({ referee: 'Jan Wegereef' })])
     const [after] = await rows()
 
-    expect(record).toMatchObject({ changed: 1 })
+    expect(report).toMatchObject({ changed: 1 })
     expect(after).toMatchObject({ goalsAgainst: 3, goalsFor: 3, referee: 'Jan Wegereef' })
     expect(after?.kickoffAt?.getTime()).toBe(edited.getTime())
   })
@@ -1018,10 +1018,10 @@ describe('the step matches', () => {
     expect((await rows())[0]?.goalsFor).toBe(2)
   })
 
-  it('never removes a row: a match that left the files is recorded', async () => {
+  it('never removes a row: a match that left the files is reported', async () => {
     await run([oldMatch(), oldMatch({ code: 'ajax.thuis', dateTime: '2001-09-02 20:00:00' })])
 
-    const record = await run([oldMatch()])
+    const report = await run([oldMatch()])
 
     expect(await rows()).toHaveLength(2)
     expect(
@@ -1030,23 +1030,23 @@ describe('the step matches', () => {
         .from(matches)
         .where(sql`1 = 1`),
     ).toHaveLength(2)
-    expect(record.lines.join('\n')).toContain('is no longer in the files, left as it is')
+    expect(report.lines.join('\n')).toContain('is no longer in the files, left as it is')
   })
 
   it('skips a match whose club is not in the database', async () => {
-    const record = await importOldSiteMatches(database.db, [oldMatch()], oldClubs, new Map())
+    const report = await importOldSiteMatches(database.db, [oldMatch()], oldClubs, new Map())
 
-    expect(record).toMatchObject({ created: 0, skipped: 1 })
-    expect(record.lines.join('\n')).toContain("its club 'nec' is not in the database")
+    expect(report).toMatchObject({ created: 0, skipped: 1 })
+    expect(report.lines.join('\n')).toContain("its club 'nec' is not in the database")
   })
 
   it('counts the remarks it does not copy in one line', async () => {
-    const record = await run([
+    const report = await run([
       oldMatch({ note: 'Datum klopt niet' }),
       oldMatch({ code: 'ajax.thuis', dateTime: '2001-09-02 20:00:00', note: 'Debuut in Eredivisie' }),
     ])
 
-    expect(record.lines).toEqual(['1 remarks of the old editors are not copied to the note: they are working notes'])
+    expect(report.lines).toEqual(['1 remarks of the old editors are not copied to the note: they are working notes'])
     expect((await rows()).map((row) => row.note)).toEqual([null, 'Debuut in Eredivisie'])
   })
 })
@@ -1118,7 +1118,7 @@ describe('a match of which the old fansite recorded nothing (#1622)', () => {
   const rows = () => database.db.select().from(matches).orderBy(asc(matches.matchDate))
 
   it('gives a match without a league table no result, with its day and its club', async () => {
-    const record = await run([empty(cup)])
+    const report = await run([empty(cup)])
     const [row] = await rows()
 
     expect(row).toMatchObject({
@@ -1132,7 +1132,7 @@ describe('a match of which the old fansite recorded nothing (#1622)', () => {
       opponent: 'NEC',
       status: 'result_unknown',
     })
-    expect(record.lines).toContain(
+    expect(report.lines).toContain(
       '2001/02: 1 matches without a result (result_unknown), 0 goalless matches kept because Wikipedia confirms the 0-0',
     )
   })
@@ -1150,12 +1150,12 @@ describe('a match of which the old fansite recorded nothing (#1622)', () => {
     ])
   })
 
-  it('keeps a 0-0 that Wikipedia confirms, and says so in the record', async () => {
-    const record = await run([empty()], wikipedia({ 'sc Heerenveen-NEC': '0 – 0' }))
+  it('keeps a 0-0 that Wikipedia confirms, and says so in the report', async () => {
+    const report = await run([empty()], wikipedia({ 'sc Heerenveen-NEC': '0 – 0' }))
     const [row] = await rows()
 
     expect(row).toMatchObject({ goalsAgainst: 0, goalsFor: 0, halfTimeFor: 0, status: 'played' })
-    expect(record.lines).toContain(
+    expect(report.lines).toContain(
       '2001/02: 0 matches without a result (result_unknown), 1 goalless matches kept because Wikipedia confirms the 0-0',
     )
   })
@@ -1385,7 +1385,7 @@ describe('a date that changes (#1631)', () => {
   /** What hangs on each stored match, by its opponent, home or away, and round. */
   async function children() {
     const rows = await database.db.select().from(matches).orderBy(asc(matches.id))
-    const result: Record<string, { cards: number; goals: number; lineup: number; records: number }> = {}
+    const result: Record<string, { cards: number; goals: number; lineup: number; reports: number }> = {}
 
     for (const row of rows) {
       const count = async (
@@ -1396,14 +1396,14 @@ describe('a date that changes (#1631)', () => {
         cards: await count(matchCards),
         goals: await count(matchGoals),
         lineup: await count(matchAppearances),
-        records: await count(matchRecords),
+        reports: await count(matchRecords),
       }
     }
 
     return result
   }
 
-  /** A record, line-up, goal and card for each stored match, as many goals as the id says. */
+  /** A report, line-up, goal and card for each stored match, as many goals as the id says. */
   async function fillIn() {
     for (const row of await database.db.select().from(matches).orderBy(asc(matches.id))) {
       await database.db.insert(matchRecords).values({ matchId: row.id, status: 'klaar' })
@@ -1432,7 +1432,7 @@ describe('a date that changes (#1631)', () => {
       ]),
     )
 
-  it('keeps the record, line-up, goals and cards with their own match when a date moves the rounds', async () => {
+  it('keeps the report, line-up, goals and cards with their own match when a date moves the rounds', async () => {
     await run(file('2001-09-01'))
     await fillIn()
 
@@ -1441,7 +1441,7 @@ describe('a date that changes (#1631)', () => {
 
     expect(before['NEC thuis']?.round).toBe('Wedstrijd 1')
 
-    const record = await run(file('2002-01-15'))
+    const report = await run(file('2002-01-15'))
     const after = await byOpponent()
 
     // The same rows, with the rounds the date gives: NEC at home is the last now.
@@ -1449,10 +1449,10 @@ describe('a date that changes (#1631)', () => {
     expect(after['Ajax thuis']).toEqual({ date: '2001-10-01', id: before['Ajax thuis']?.id, round: 'Wedstrijd 1' })
     expect(after['NEC uit']).toEqual({ date: '2001-11-01', id: before['NEC uit']?.id, round: 'Wedstrijd 2' })
     expect(await children()).toEqual(beforeChildren)
-    expect(record).toMatchObject({ changed: 3, created: 0, skipped: 0, unchanged: 0 })
-    expect(record.lines.join('\n')).toContain('1 by the list of date corrections')
-    expect(record.lines.join('\n')).toContain('the date changes from 2001-09-01 to 2002-01-15')
-    expect(record.lines.join('\n')).toContain('3 rounds changed')
+    expect(report).toMatchObject({ changed: 3, created: 0, skipped: 0, unchanged: 0 })
+    expect(report.lines.join('\n')).toContain('1 by the list of date corrections')
+    expect(report.lines.join('\n')).toContain('the date changes from 2001-09-01 to 2002-01-15')
+    expect(report.lines.join('\n')).toContain('3 rounds changed')
     expect(await database.db.select().from(matches)).toHaveLength(3)
   })
 
@@ -1461,10 +1461,10 @@ describe('a date that changes (#1631)', () => {
     await run(file('2002-01-15'))
 
     const before = await database.db.select().from(matches).orderBy(asc(matches.id))
-    const record = await run(file('2002-01-15'))
+    const report = await run(file('2002-01-15'))
 
-    expect(record).toMatchObject({ changed: 0, created: 0, skipped: 0, unchanged: 3 })
-    expect(record.lines.join('\n')).toContain('3 matches paired by date, 0 by the list of date corrections')
+    expect(report).toMatchObject({ changed: 0, created: 0, skipped: 0, unchanged: 3 })
+    expect(report.lines.join('\n')).toContain('3 matches paired by date, 0 by the list of date corrections')
     expect(await database.db.select().from(matches).orderBy(asc(matches.id))).toEqual(before)
   })
 
@@ -1475,14 +1475,14 @@ describe('a date that changes (#1631)', () => {
     const before = await byOpponent()
     const beforeChildren = await children()
     // A match earlier than all the others: every round after it is one higher.
-    const record = await run(file('2001-09-01', [oldMatch({ code: 'ajax.uit', dateTime: '2001-08-01 20:00:00' })]))
+    const report = await run(file('2001-09-01', [oldMatch({ code: 'ajax.uit', dateTime: '2001-08-01 20:00:00' })]))
     const after = await byOpponent()
 
     expect(after['NEC thuis']).toMatchObject({ id: before['NEC thuis']?.id, round: 'Wedstrijd 2' })
     expect(after['NEC uit']).toMatchObject({ id: before['NEC uit']?.id, round: 'Wedstrijd 4' })
     expect(await children()).toMatchObject(beforeChildren)
-    expect(record).toMatchObject({ created: 1 })
-    expect(record.lines.join('\n')).toContain('3 matches paired by date')
+    expect(report).toMatchObject({ created: 1 })
+    expect(report.lines.join('\n')).toContain('3 matches paired by date')
   })
 
   it('says so when a correction finds no stored match, and falls back on the round', async () => {
@@ -1490,13 +1490,13 @@ describe('a date that changes (#1631)', () => {
     await fillIn()
 
     const beforeChildren = await children()
-    const record = await run(file('2002-01-15'), [{ ...correction, from: '2001-09-02' }])
+    const report = await run(file('2002-01-15'), [{ ...correction, from: '2001-09-02' }])
 
-    expect(record.lines.join('\n')).toContain(
+    expect(report.lines.join('\n')).toContain(
       'error: the date correction of 2001/02 nec (2001-09-02 to 2002-01-15) finds 0 stored matches',
     )
     // Matches that need the round of one that stays are left alone: no row is lost or doubled.
-    expect(record.skipped).toBeGreaterThan(0)
+    expect(report.skipped).toBeGreaterThan(0)
     expect(await database.db.select().from(matches)).toHaveLength(3)
     expect(await children()).toEqual(beforeChildren)
   })
@@ -1515,10 +1515,10 @@ describe('a date that changes (#1631)', () => {
     await fillIn()
 
     const before = await byOpponent()
-    const record = await run(twice, [])
+    const report = await run(twice, [])
 
-    expect(record).toMatchObject({ changed: 0, created: 0, unchanged: 2 })
-    expect(record.lines.join('\n')).toContain('2 by round')
+    expect(report).toMatchObject({ changed: 0, created: 0, unchanged: 2 })
+    expect(report.lines.join('\n')).toContain('2 by round')
     expect(before).toBeDefined()
     expect(await database.db.select().from(matches)).toHaveLength(2)
   })

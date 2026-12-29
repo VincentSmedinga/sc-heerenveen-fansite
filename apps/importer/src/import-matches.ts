@@ -94,7 +94,7 @@ import { storePenaltyMisses } from './store-penalty-misses.ts'
 import { describeError, formatTime, printable } from './text.ts'
 
 /**
- * What the health of an import needs from a record. The record of the matches and the record of
+ * What the health of an import needs from a report. The report of the matches and the report of
  * the squad both have it.
  */
 export type HealthReport =
@@ -115,8 +115,8 @@ export type MatchImportOptions = {
   origin?: string
 }
 
-/** What came of the import of the matches. Like a feed record, every result is a value. */
-export type MatchRecord =
+/** What came of the import of the matches. Like a feed report, every result is a value. */
+export type MatchImportReport =
   | {
       /**
        * Nothing changed in the database: the reason says which check failed or what
@@ -180,7 +180,7 @@ type Origins = { english: string; nl: string }
 
 type PageRead = { kind: WikipediaPageKind; text: string; title: string; version: null | string }
 
-type Problem = Exclude<MatchRecord, { kind: 'imported' | 'postponed' }>
+type Problem = Exclude<MatchImportReport, { kind: 'imported' | 'postponed' }>
 
 /** What came of asking for one title: the page, that it does not exist, or why it failed. */
 type TitleRead = Problem | { kind: 'missing'; message: string } | { kind: 'page'; text: string; version: null | string }
@@ -208,46 +208,46 @@ export function cancelledOf(found: ReadMatch[], pastSeason: boolean): ReadMatch[
     : found
 }
 
-/** Writes a record as lines of text: one for the import, and one for each warning. */
-export function formatMatchRecord(record: MatchRecord): string {
-  const head = `Matches ${record.season}`
+/** Writes a report as lines of text: one for the import, and one for each warning. */
+export function formatMatchImportReport(report: MatchImportReport): string {
+  const head = `Matches ${report.season}`
 
-  switch (record.kind) {
+  switch (report.kind) {
     case 'blocked-by-robots':
-      return `${head}: not read, robots.txt does not allow ${record.url}`
+      return `${head}: not read, robots.txt does not allow ${report.url}`
     case 'error':
-      return `${head}: warning, nothing changed and the last good copy stays: ${printable(record.message)}`
+      return `${head}: warning, nothing changed and the last good copy stays: ${printable(report.message)}`
     case 'imported':
       return [
-        `${head}: ${record.matches.added} new, ${record.matches.updated} updated, ${record.matches.unchanged} unchanged, ${record.matches.removed} removed${record.matches.held === 0 ? '' : `, ${record.matches.held} held`}; ${record.standings === 0 ? 'the pages of this season have no table' : `table of ${record.standings} clubs for ${record.validOn}`}`,
+        `${head}: ${report.matches.added} new, ${report.matches.updated} updated, ${report.matches.unchanged} unchanged, ${report.matches.removed} removed${report.matches.held === 0 ? '' : `, ${report.matches.held} held`}; ${report.standings === 0 ? 'the pages of this season have no table' : `table of ${report.standings} clubs for ${report.validOn}`}`,
         // A season without a table and without a programme (1992/93 here) has no results of
         // every club; 2007/08 to 2009/10 have them without a table, which another command
         // reads.
-        ...(record.standings === 0 && Object.values(record.results).every((count) => count === 0)
+        ...(report.standings === 0 && Object.values(report.results).every((count) => count === 0)
           ? []
           : [
-              `${head}: league results of all clubs: ${record.results.added} new, ${record.results.updated} updated, ${record.results.unchanged} unchanged, ${record.results.removed} removed`,
+              `${head}: league results of all clubs: ${report.results.added} new, ${report.results.updated} updated, ${report.results.unchanged} unchanged, ${report.results.removed} removed`,
             ]),
-        ...record.clubs.map((club) => `${head}: ${printable(club)}`),
-        ...record.persons.map((line) => `${head}: ${printable(line)}`),
-        ...record.warnings.map((warning) => `${head}: warning, ${printable(warning)}`),
+        ...report.clubs.map((club) => `${head}: ${printable(club)}`),
+        ...report.persons.map((line) => `${head}: ${printable(line)}`),
+        ...report.warnings.map((warning) => `${head}: warning, ${printable(warning)}`),
       ].join('\n')
     case 'postponed':
-      return `${head}: not read, the next time is from ${formatTime(record.retryAt)}`
+      return `${head}: not read, the next time is from ${formatTime(report.retryAt)}`
     case 'wait':
-      return `${head}: not read, Wikipedia asks us to wait${record.retryAfterSeconds === null ? '' : ` ${record.retryAfterSeconds} seconds`}`
+      return `${head}: not read, Wikipedia asks us to wait${report.retryAfterSeconds === null ? '' : ` ${report.retryAfterSeconds} seconds`}`
   }
 }
 
 /**
- * What a record makes of the health of its season, for the matches and for the squad: the last
+ * What a report makes of the health of its season, for the matches and for the squad: the last
  * time it succeeded, the failed runs in a row, the last error and warning, and when the import
  * may ask Wikipedia again. A refusal by robots.txt and a request to wait are no fault of ours,
- * and count as no failure. Undefined when the record changes nothing.
+ * and count as no failure. Undefined when the report changes nothing.
  */
 export function healthAfter(
   before: MatchImport | undefined,
-  record: HealthReport,
+  report: HealthReport,
   now: Date,
 ): Omit<MatchImport, 'season'> | undefined {
   const kept: Omit<MatchImport, 'season'> = {
@@ -262,14 +262,14 @@ export function healthAfter(
   }
   const nextHour = new Date(now.getTime() + retryUnhealthyAfterMs)
 
-  switch (record.kind) {
+  switch (report.kind) {
     case 'blocked-by-robots':
       return { ...kept, lastOutcome: 'blocked-by-robots', retryAt: nextHour }
     case 'error':
       return {
         ...kept,
         failuresInARow: kept.failuresInARow + 1,
-        lastError: printable(record.message),
+        lastError: printable(report.message),
         lastErrorAt: now,
         lastOutcome: 'error',
         retryAt: nextHour,
@@ -281,15 +281,15 @@ export function healthAfter(
         lastOutcome: 'imported',
         lastSuccessAt: now,
         retryAt: nextHour,
-        ...(record.warnings.length === 0
+        ...(report.warnings.length === 0
           ? {}
-          : { lastWarning: printable(record.warnings.join('; ')), lastWarningAt: now }),
+          : { lastWarning: printable(report.warnings.join('; ')), lastWarningAt: now }),
       }
     case 'postponed':
       return undefined
     case 'wait': {
       const seconds = Math.min(
-        record.retryAfterSeconds ?? waitLimits.withoutRetryAfterSeconds,
+        report.retryAfterSeconds ?? waitLimits.withoutRetryAfterSeconds,
         waitLimits.longestSeconds,
       )
 
@@ -302,11 +302,11 @@ export function healthAfter(
  * Reads the three Wikipedia pages of the current season and stores the matches of sc Heerenveen
  * and the league table, once an hour at most. The data goes in the database only when every
  * page can be read and every check passes (`check-wikipedia.ts`), and then all at once in one
- * transaction. Otherwise nothing changes: the last good copy stays, and the record says why.
+ * transaction. Otherwise nothing changes: the last good copy stays, and the report says why.
  *
  * It reads the current season only. The rows of an earlier season are never changed or removed
  * (`importPastSeason` is the way to read one). It throws when the health in the database can't
- * be written; the data itself fails into an error record.
+ * be written; the data itself fails into an error report.
  */
 export async function importMatches(
   db: Database,
@@ -316,7 +316,7 @@ export async function importMatches(
     englishOrigin = englishWikipediaOrigin,
     origin = wikipediaOrigin,
   }: MatchImportOptions = {},
-): Promise<MatchRecord> {
+): Promise<MatchImportReport> {
   const season = seasonOf(clock())
   const [before] = await db.select().from(matchImports).where(eq(matchImports.season, season))
 
@@ -335,7 +335,7 @@ export async function importMatches(
  * doesn't read it again, but for the season that has just ended, once a week in July and August
  * (`importEndedSeason`). This is the command that does (`pnpm import:season`), and it asks
  * every time it is run. It writes the rows of that season only, and never those of the current
- * season, which is the hourly import's. A season that is not over is an error record, and
+ * season, which is the hourly import's. A season that is not over is an error report, and
  * nothing is asked or written.
  */
 export async function importPastSeason(
@@ -347,7 +347,7 @@ export async function importPastSeason(
     englishOrigin = englishWikipediaOrigin,
     origin = wikipediaOrigin,
   }: MatchImportOptions = {},
-): Promise<MatchRecord> {
+): Promise<MatchImportReport> {
   if (!isPastSeason(season, clock())) {
     return {
       kind: 'error',
@@ -543,7 +543,7 @@ async function fetchPages(fetcher: Fetcher, season: string, origins: Origins): P
 /**
  * Asks for the raw text of one page (`pageUrl`). A page that does not exist (404) is `missing`,
  * so the caller can try another title or do without; anything else that is no page is the
- * record of the season.
+ * report of the season.
  */
 async function fetchTitle(fetcher: Fetcher, origin: string, title: string, season: string): Promise<TitleRead> {
   const outcome = await fetcher.fetch(pageUrl(origin, title))
@@ -567,7 +567,7 @@ async function fetchTitle(fetcher: Fetcher, origin: string, title: string, seaso
 /**
  * Asks the Dutch Wikipedia about the articles the matches link to and the database does not
  * know yet, before the transaction: no request is made while rows are locked. First the clubs
- * (`lookUpClubPages`), where a failure is the record of the season. Then the persons: the
+ * (`lookUpClubPages`), where a failure is the report of the season. Then the persons: the
  * scorers, ours and the opponents', and the squad. A request for a person that fails is a
  * warning, never a failed season (see `lookUpPersonPages`).
  */
@@ -972,7 +972,7 @@ function key(match: Pick<ReadMatch, 'competition' | 'round'>): string {
 
 /**
  * Reads, checks and stores. A database failure throws; `importMatches` turns it into a
- * record.
+ * report.
  */
 async function readAndStore(
   db: Database,
@@ -981,7 +981,7 @@ async function readAndStore(
   origins: Origins,
   clock: () => Date,
   previousReadAt: Date | null,
-): Promise<MatchRecord> {
+): Promise<MatchImportReport> {
   if (footballBoxPages(season).length > 0) {
     return readAndStoreFootballBoxes(db, fetcher, season, origins, clock, previousReadAt)
   }
@@ -1179,7 +1179,7 @@ async function readAndStoreFootballBoxes(
   origins: Origins,
   clock: () => Date,
   previousReadAt: Date | null,
-): Promise<MatchRecord> {
+): Promise<MatchImportReport> {
   const pages: (PageRead & { language: string })[] = []
   const found: ReadMatch[] = []
   const problems: string[] = []
@@ -1347,7 +1347,7 @@ function readCupOf(season: string, page: PageRead | undefined): ReadProgramme {
 }
 
 /**
- * Reads and stores one season, and writes the health of that season: an error becomes a record,
+ * Reads and stores one season, and writes the health of that season: an error becomes a report,
  * and a database failure while writing the health throws.
  */
 async function readSeason(
@@ -1357,16 +1357,16 @@ async function readSeason(
   before: MatchImport | undefined,
   origins: Origins,
   clock: () => Date,
-): Promise<MatchRecord> {
-  let record: MatchRecord
+): Promise<MatchImportReport> {
+  let report: MatchImportReport
 
   try {
-    record = await readAndStore(db, fetcher, season, origins, clock, before?.lastSuccessAt ?? null)
+    report = await readAndStore(db, fetcher, season, origins, clock, before?.lastSuccessAt ?? null)
   } catch (error) {
-    record = { kind: 'error', message: describeError(error), season }
+    report = { kind: 'error', message: describeError(error), season }
   }
 
-  const health = healthAfter(before, record, clock())
+  const health = healthAfter(before, report, clock())
 
   if (health !== undefined) {
     await db
@@ -1375,7 +1375,7 @@ async function readSeason(
       .onDuplicateKeyUpdate({ set: health })
   }
 
-  return record
+  return report
 }
 
 /**
@@ -1512,7 +1512,7 @@ async function storeMatches(
 
   const edits = await readEdits(db, season)
   // The goals of a match with a record are the record's, with or without a marker (#1077).
-  const recorded = await readRecorded(db, season)
+  const reported = await readRecorded(db, season)
   // A match with a quote of a forum member or a link to its thread stays (#2187): the quotes
   // would go with it.
   const quoted = await readQuoted(db, season)
@@ -1625,7 +1625,7 @@ async function storeMatches(
       ...(held.includes('result') ? { home: before.home } : {}),
     })
 
-    const hasRecord = recorded.has(before.id)
+    const hasRecord = reported.has(before.id)
 
     if (edit !== undefined || hasRecord) {
       // The editors filled in a part of this match, or it has a record: see
@@ -1745,7 +1745,7 @@ async function storeMatches(
     // person decides, however long it waits (#2431).
     const fansStay = found !== undefined && hasFanInput(found)
 
-    if (!fansStay && (edits.has(row.id) || recorded.has(row.id) || quoted.has(row.id))) {
+    if (!fansStay && (edits.has(row.id) || reported.has(row.id) || quoted.has(row.id))) {
       // A match the editors filled in, wrote a record of or gave a quote of the forum stays,
       // whether the page still has it or not.
       counts.unchanged++
@@ -1918,7 +1918,7 @@ async function storeMatches(
         season,
         squad,
         spelled,
-        new Set([...recorded, ...[...edits].flatMap(([matchId, edit]) => (edit.goalsEdited ? [matchId] : []))]),
+        new Set([...reported, ...[...edits].flatMap(([matchId, edit]) => (edit.goalsEdited ? [matchId] : []))]),
       )
 
   // A season whose players come from goals has no page of the squad to rate it, so the rating

@@ -112,7 +112,7 @@ describe('choosing the country of a club', () => {
     expect(await database.db.select().from(auditLog)).toEqual([])
   })
 
-  it('records a club that is gone, and refuses a code that is not a country', async () => {
+  it('reports a club that is gone, and refuses a code that is not a country', async () => {
     expect(await chooseClubCountry(database.db, userId, 999_999, 'DE')).toEqual({ status: 'missing' })
 
     const id = await addClub('Oefenstad FC')

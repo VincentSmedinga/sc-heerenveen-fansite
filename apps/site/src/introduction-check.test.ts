@@ -104,7 +104,7 @@ describe('checkIntroduction', () => {
   it.each([
     ['his matches', 'Hij speelde zeven wedstrijden.', { allRecords: false }],
     ['his goals per opponent', 'Tegen Testclub maakte hij vijf keer een doelpunt.', { allScorers: false }],
-  ])('records a count of %s that is not complete', (_name, text, missing) => {
+  ])('reports a count of %s that is not complete', (_name, text, missing) => {
     const matches = text.includes('wedstrijden') ? seven : [...complete.matches, twice]
 
     expect(check(text, { ...complete, matches })).toEqual([])
@@ -212,7 +212,7 @@ describe('checkIntroduction', () => {
     expect(check(text).length).toBeGreaterThan(5)
   })
 
-  it('records a fact of a match that is not on the sheet', () => {
+  it('reports a fact of a match that is not on the sheet', () => {
     const matches = [{ ...fixedFacts.matches![0]!, date: '2021-02-18' }]
 
     expect(check('Hij speelde.', { ...sheet, fixedFacts: { matches } })).toEqual([
@@ -232,7 +232,7 @@ describe('checkIntroduction', () => {
     ['a score in the wrong order', 'Wij verloren met 5–0.', 'the home club first: 0–5'],
     ['a name', 'Daarna ging hij naar Ajax.', '"Ajax" is no name'],
     ['a name at the start of a sentence', 'Ajax haalde hem.', '"Ajax" is no name'],
-  ])('records %s', (_name, text, finding) => {
+  ])('reports %s', (_name, text, finding) => {
     expect(check(text)).toEqual([expect.stringContaining(finding)])
   })
 })

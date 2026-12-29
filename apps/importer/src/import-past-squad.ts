@@ -63,7 +63,7 @@ export type MergedPlayer = {
   source: PlayerSource
 }
 
-/** What came of reading the squad of a season that is over. Like a match record, a value. */
+/** What came of reading the squad of a season that is over. Like a match report, a value. */
 export type PastSquadReport =
   | {
       /** The chance that the list is the whole squad, as a line (see `storeCompleteness`). */
@@ -107,27 +107,27 @@ type ReadOfPage = { players: SeasonPlayer[]; source: PlayerSource }
 /** A read of a page with the sums its table gave (see `totalsOf`). */
 type ReadWithTotals = CompletenessTotals & ReadOfPage
 
-/** Writes a record as a line of text. */
-export function formatPastSquadReport(record: PastSquadReport): string {
-  const head = `Squad ${record.season}`
+/** Writes a report as a line of text. */
+export function formatPastSquadReport(report: PastSquadReport): string {
+  const head = `Squad ${report.season}`
 
-  switch (record.kind) {
+  switch (report.kind) {
     case 'blocked-by-robots':
-      return `${head}: not read, robots.txt does not allow ${record.url}`
+      return `${head}: not read, robots.txt does not allow ${report.url}`
     case 'error':
-      return `${head}: warning, nothing changed: ${printable(record.message)}`
+      return `${head}: warning, nothing changed: ${printable(report.message)}`
     case 'imported':
       return [
-        `${head}: ${record.players.added} new, ${record.players.improved} improved, ${record.players.unchanged} unchanged, from ${record.pages} ${record.pages === 1 ? 'page' : 'pages'}`,
-        `${head}: countries of the players: ${record.countries.known} of ${record.countries.total} have one`,
-        ...record.persons.map((line) => `${head}: ${printable(line)}`),
-        record.completeness,
-        ...record.warnings.map((warning) => `${head}: warning, ${printable(warning)}`),
+        `${head}: ${report.players.added} new, ${report.players.improved} improved, ${report.players.unchanged} unchanged, from ${report.pages} ${report.pages === 1 ? 'page' : 'pages'}`,
+        `${head}: countries of the players: ${report.countries.known} of ${report.countries.total} have one`,
+        ...report.persons.map((line) => `${head}: ${printable(line)}`),
+        report.completeness,
+        ...report.warnings.map((warning) => `${head}: warning, ${printable(warning)}`),
       ].join('\n')
     case 'none':
       return `${head}: no squad page on Wikipedia, so no squad`
     case 'wait':
-      return `${head}: not read, Wikipedia asks us to wait${record.retryAfterSeconds === null ? '' : ` ${record.retryAfterSeconds} seconds`}`
+      return `${head}: not read, Wikipedia asks us to wait${report.retryAfterSeconds === null ? '' : ` ${report.retryAfterSeconds} seconds`}`
   }
 }
 
@@ -138,10 +138,10 @@ export function formatPastSquadReport(record: PastSquadReport): string {
  * run: the hourly pause of the current season does not apply to a season that is over.
  *
  * A page that does not exist or has no table gives no players. When no page gives any, the
- * season is a gap and nothing is written. A page that fails, or a reader that records an error,
- * leaves the whole season as it was, with a record that says why, so a season is never stored
+ * season is a gap and nothing is written. A page that fails, or a reader that reports an error,
+ * leaves the whole season as it was, with a report that says why, so a season is never stored
  * half read by mistake. A season that is not over is an error, and nothing is asked or written.
- * It throws when the database can't be written; the pages themselves fail into an error record.
+ * It throws when the database can't be written; the pages themselves fail into an error report.
  */
 export async function importPastSquad(
   db: Database,
@@ -324,7 +324,7 @@ export async function importPastSquad(
     ),
   )
   const completeness = await storeCompleteness(db, season, totalsOf(reads), now)
-  const record: PastSquadReport = {
+  const report: PastSquadReport = {
     completeness: describeChange(season, completeness),
     countries: countriesOf(merged.players),
     kind: 'imported',
@@ -348,7 +348,7 @@ export async function importPastSquad(
     ],
   }
 
-  return await recorded(db, record, clock)
+  return await recorded(db, report, clock)
 }
 
 /**
@@ -463,25 +463,25 @@ function personTitleOf(
 
 /**
  * Writes the health of the season to `squad_imports`, as the squad import of the current season
- * does, and gives the record back. The health of a season that is over is never shown: the
+ * does, and gives the report back. The health of a season that is over is never shown: the
  * status and the warnings count only the current season.
  */
-async function recorded(db: Database, record: PastSquadReport, clock: () => Date): Promise<PastSquadReport> {
-  if (record.kind === 'none') {
-    return record
+async function recorded(db: Database, report: PastSquadReport, clock: () => Date): Promise<PastSquadReport> {
+  if (report.kind === 'none') {
+    return report
   }
 
-  const [before] = await db.select().from(squadImports).where(eq(squadImports.season, record.season))
-  const health = healthAfter(before, record, clock())
+  const [before] = await db.select().from(squadImports).where(eq(squadImports.season, report.season))
+  const health = healthAfter(before, report, clock())
 
   if (health !== undefined) {
     await db
       .insert(squadImports)
-      .values({ season: record.season, ...health })
+      .values({ season: report.season, ...health })
       .onDuplicateKeyUpdate({ set: health })
   }
 
-  return record
+  return report
 }
 
 /**

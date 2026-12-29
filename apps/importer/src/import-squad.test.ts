@@ -59,7 +59,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-  // Undefined when the server wasn't there, which beforeAll has already recorded.
+  // Undefined when the server wasn't there, which beforeAll has already reported.
   await database?.drop()
 })
 
@@ -160,9 +160,9 @@ describe('the first import, into an empty database', () => {
   it('stores the players of the table with a search term, and the page it read', async () => {
     const { server } = await serve()
 
-    const record = await importAt(server, first)
+    const report = await importAt(server, first)
 
-    expect(record).toEqual({
+    expect(report).toEqual({
       completeness: 'Completeness 2026/27: 95% compleet, 25 players, new',
       countries: { known: 25, total: 25 },
       kind: 'imported',
@@ -174,7 +174,7 @@ describe('the first import, into an empty database', () => {
       stats: { added: 50, unchanged: 0, updated: 0 },
       warnings: [],
     })
-    expect(formatSquadReport(record)).toBe(
+    expect(formatSquadReport(report)).toBe(
       [
         'Squad 2026/27: 25 new, 0 updated, 0 unchanged, 0 left the squad',
         'Squad 2026/27: numbers of the players: 50 new, 0 updated, 0 unchanged',
@@ -324,10 +324,10 @@ describe('reading again', () => {
     page.squad = changed()
 
     const later = new Date(first.getTime() + hours(1))
-    const record = await importAt(server, later)
+    const report = await importAt(server, later)
 
-    expect(record).toMatchObject({ kind: 'imported', players: { added: 1, left: 1, unchanged: 23, updated: 1 } })
-    expect(formatSquadReport(record)).toBe(
+    expect(report).toMatchObject({ kind: 'imported', players: { added: 1, left: 1, unchanged: 23, updated: 1 } })
+    expect(formatSquadReport(report)).toBe(
       [
         'Squad 2026/27: 1 new, 1 updated, 23 unchanged, 1 left the squad',
         'Squad 2026/27: numbers of the players: 2 new, 0 updated, 48 unchanged',
@@ -390,9 +390,9 @@ describe('reading again', () => {
       '|{{ENG-VLAG}}\n| align="left" |[[Dirk Proper]]',
     )
 
-    const record = await importAt(server, first)
+    const report = await importAt(server, first)
 
-    expect(record).toMatchObject({
+    expect(report).toMatchObject({
       countries: { known: 24, total: 25 },
       kind: 'imported',
       warnings: ["Dirk Proper: the country '{{ENG-VLAG}}' is not one we know, so it is left empty"],
@@ -444,9 +444,9 @@ describe('reading again', () => {
 
     await importAt(server, left)
 
-    const record = await importAt(server, new Date(first.getTime() + hours(2)))
+    const report = await importAt(server, new Date(first.getTime() + hours(2)))
 
-    expect(record).toMatchObject({ kind: 'imported', players: { added: 0, left: 0, unchanged: 25, updated: 0 } })
+    expect(report).toMatchObject({ kind: 'imported', players: { added: 0, left: 0, unchanged: 25, updated: 0 } })
     expect(await database.db.select().from(players).where(eq(players.sourceName, 'Marko Farji'))).toMatchObject([
       { inSquad: false, leftSquadAt: left },
     ])
@@ -463,9 +463,9 @@ describe('reading again', () => {
     await importAt(server, new Date(first.getTime() + hours(1)))
     page.squad = original
 
-    const record = await importAt(server, new Date(first.getTime() + hours(2)))
+    const report = await importAt(server, new Date(first.getTime() + hours(2)))
 
-    expect(record).toMatchObject({ kind: 'imported', players: { added: 0, left: 0, unchanged: 24, updated: 1 } })
+    expect(report).toMatchObject({ kind: 'imported', players: { added: 0, left: 0, unchanged: 24, updated: 1 } })
     expect(await database.db.select().from(players)).toHaveLength(25)
     expect(await database.db.select().from(players).where(eq(players.sourceName, 'Marko Farji'))).toMatchObject([
       { id: farji!.id, inSquad: true, leftSquadAt: null },
@@ -479,9 +479,9 @@ describe('reading again', () => {
     await database.db.update(players).set({ wikipediaPage: null })
 
     const before = await database.db.select().from(players).orderBy(asc(players.id))
-    const record = await importAt(server, new Date(first.getTime() + hours(1)))
+    const report = await importAt(server, new Date(first.getTime() + hours(1)))
 
-    expect(record).toMatchObject({ kind: 'imported', players: { added: 0, left: 0, unchanged: 0, updated: 25 } })
+    expect(report).toMatchObject({ kind: 'imported', players: { added: 0, left: 0, unchanged: 0, updated: 25 } })
 
     const after = await database.db.select().from(players).orderBy(asc(players.id))
 
@@ -577,9 +577,9 @@ describe('reading again', () => {
     await importAt(server, first)
     page.squad = original.replace('[[Luca Oyen]]', '[[Luca Öyen]]')
 
-    const record = await importAt(server, new Date(first.getTime() + hours(1)))
+    const report = await importAt(server, new Date(first.getTime() + hours(1)))
 
-    expect(record).toMatchObject({ kind: 'imported', players: { added: 0, left: 0, unchanged: 24, updated: 1 } })
+    expect(report).toMatchObject({ kind: 'imported', players: { added: 0, left: 0, unchanged: 24, updated: 1 } })
     expect(await database.db.select().from(players)).toHaveLength(25)
     expect(await database.db.select().from(players).where(eq(players.shirtNumber, 11))).toMatchObject([
       { searchTerm: 'Oyen', sourceName: 'Luca Öyen' },
@@ -592,10 +592,10 @@ describe('reading again', () => {
 
     await database.db.insert(persons).values({ wikipediaPage: 'Ugur Yıldırım' })
 
-    const record = await importAt(server, first)
+    const report = await importAt(server, first)
     const titles = async () => (await database.db.select().from(persons)).map((row) => row.wikipediaPage)
 
-    expect(record.kind === 'imported' ? record.warnings : []).toContain(
+    expect(report.kind === 'imported' ? report.warnings : []).toContain(
       "Persons: 'Ugur Yıldırım' is merged into 'Uğur Yıldırım'",
     )
     expect(await titles()).toContain('Uğur Yıldırım')
@@ -615,10 +615,10 @@ describe('reading again', () => {
     const [{ insertId: kept }] = await database.db.insert(persons).values({ wikipediaPage: 'Filip Đuričić' })
     const [{ insertId: gone }] = await database.db.insert(persons).values({ wikipediaPage: 'Filip Djuričić' })
 
-    const record = await importAt(server, first)
+    const report = await importAt(server, first)
     const rows = await database.db.select().from(persons)
 
-    expect(record.kind === 'imported' ? record.warnings : []).toContain(
+    expect(report.kind === 'imported' ? report.warnings : []).toContain(
       "Persons: 'Filip Djuričić' is merged into 'Filip Đuričić'",
     )
     expect(rows.map((row) => row.id)).toContain(kept)
@@ -642,9 +642,9 @@ describe('reading again', () => {
     expect(before).toMatchObject({ wikipediaPage: 'Jan Harm Schippers' })
     page.squad = original.replace('[[Luca Oyen]]', '[[Jan-Harm Schippers]]')
 
-    const record = await importAt(server, new Date(first.getTime() + hours(1)))
+    const report = await importAt(server, new Date(first.getTime() + hours(1)))
 
-    expect(record).toMatchObject({ kind: 'imported', players: { added: 0, left: 0, unchanged: 25, updated: 0 } })
+    expect(report).toMatchObject({ kind: 'imported', players: { added: 0, left: 0, unchanged: 25, updated: 0 } })
     expect(await database.db.select().from(players)).toHaveLength(25)
     expect(await database.db.select().from(players).where(eq(players.id, before!.id))).toMatchObject([
       { personId: before!.personId, sourceName: 'Jan Harm Schippers', wikipediaPage: 'Jan Harm Schippers' },
@@ -670,9 +670,9 @@ describe('reading again', () => {
       expect(before).toMatchObject({ sourceName: name, wikipediaPage: title })
       page.squad = original.replace('[[Luca Oyen]]', `[[${title}|${title}]]`)
 
-      const record = await importAt(server, new Date(first.getTime() + hours(1)))
+      const report = await importAt(server, new Date(first.getTime() + hours(1)))
 
-      expect(record).toMatchObject({ kind: 'imported', players: { added: 0, left: 0, unchanged: 25, updated: 0 } })
+      expect(report).toMatchObject({ kind: 'imported', players: { added: 0, left: 0, unchanged: 25, updated: 0 } })
       expect(await database.db.select().from(players).where(eq(players.wikipediaPage, title))).toMatchObject([
         { id: before!.id, personId: before!.personId, sourceName: name },
       ])
@@ -698,9 +698,9 @@ describe('reading again', () => {
         .where(eq(players.id, oyen!.id))
       page.squad = original.replace('[[Luca Oyen]]', `[[${other}]]`)
 
-      const record = await importAt(server, new Date(first.getTime() + hours(1)))
+      const report = await importAt(server, new Date(first.getTime() + hours(1)))
 
-      expect(record).toMatchObject({ kind: 'imported', players: { added: 0, left: 0 } })
+      expect(report).toMatchObject({ kind: 'imported', players: { added: 0, left: 0 } })
       // The season ends with one row for him: the same row, in the spelling that stays.
       expect(await database.db.select().from(players)).toHaveLength(25)
       expect(
@@ -719,9 +719,9 @@ describe('reading again', () => {
 
       const [before] = await database.db.select().from(players)
       const { server } = await serve()
-      const record = await importAt(server, first)
+      const report = await importAt(server, first)
 
-      expect(record).toMatchObject({ kind: 'imported', players: { added: 24, left: 0, updated: 1 } })
+      expect(report).toMatchObject({ kind: 'imported', players: { added: 24, left: 0, updated: 1 } })
       expect(await database.db.select().from(players)).toHaveLength(25)
       expect(await database.db.select().from(players).where(eq(players.id, before!.id))).toMatchObject([
         { inSquad: true, source: 'selectie', sourceName: 'Bernt Klaverboer' },
@@ -1122,13 +1122,13 @@ describe('a read that fails a check or a page that has changed', () => {
 
       page.squad = change(original)
 
-      const record = await importAt(server, new Date(first.getTime() + hours(1)))
+      const report = await importAt(server, new Date(first.getTime() + hours(1)))
 
-      expect(record.kind).toBe('error')
-      expect(formatSquadReport(record)).toContain(
+      expect(report.kind).toBe('error')
+      expect(formatSquadReport(report)).toContain(
         'Squad 2026/27: warning, nothing changed and the last good copy stays: ',
       )
-      expect(formatSquadReport(record)).toContain(reason)
+      expect(formatSquadReport(report)).toContain(reason)
       expect(await snapshot()).toEqual(before)
       expect((await database.db.select().from(squadImports))[0]).toMatchObject({
         failuresInARow: 1,
@@ -1147,9 +1147,9 @@ describe('a read that fails a check or a page that has changed', () => {
 
     page.squad = null
 
-    const record = await importAt(server, new Date(first.getTime() + hours(1)))
+    const report = await importAt(server, new Date(first.getTime() + hours(1)))
 
-    expect(record).toMatchObject({ kind: 'error', message: expect.stringContaining('HTTP 404') })
+    expect(report).toMatchObject({ kind: 'error', message: expect.stringContaining('HTTP 404') })
     expect(await snapshot()).toEqual(before)
   })
 
@@ -1163,9 +1163,9 @@ describe('a read that fails a check or a page that has changed', () => {
   it('does not read a page that robots.txt closes, and counts no failure', async () => {
     const { server } = await serve(original, { robots: 'User-agent: *\nDisallow: /wiki/' })
 
-    const record = await importAt(server, first)
+    const report = await importAt(server, first)
 
-    expect(record).toMatchObject({ kind: 'blocked-by-robots' })
+    expect(report).toMatchObject({ kind: 'blocked-by-robots' })
     expect(pageRequests(server)).toEqual([])
     expect(await database.db.select().from(players)).toEqual([])
     expect((await database.db.select().from(squadImports))[0]).toMatchObject({
@@ -1183,10 +1183,10 @@ describe('a read that fails a check or a page that has changed', () => {
 
     servers.push(busy)
 
-    const record = await importAt(busy, first)
+    const report = await importAt(busy, first)
 
-    expect(record).toMatchObject({ kind: 'wait', retryAfterSeconds: 120 })
-    expect(formatSquadReport(record)).toBe('Squad 2026/27: not read, Wikipedia asks us to wait 120 seconds')
+    expect(report).toMatchObject({ kind: 'wait', retryAfterSeconds: 120 })
+    expect(formatSquadReport(report)).toBe('Squad 2026/27: not read, Wikipedia asks us to wait 120 seconds')
     expect((await database.db.select().from(squadImports))[0]).toMatchObject({
       failuresInARow: 0,
       lastOutcome: 'wait',
@@ -1286,9 +1286,9 @@ describe('the numbers of the players', () => {
     )
     const { server } = await serve(text)
 
-    const record = await importAt(server, first)
+    const report = await importAt(server, first)
 
-    expect(record).toMatchObject({
+    expect(report).toMatchObject({
       kind: 'imported',
       players: { added: 25 },
       stats: { added: 48, unchanged: 0, updated: 0 },
@@ -1309,9 +1309,9 @@ describe('the numbers of the players', () => {
     page.squad = withNumbers(original, 'Luca Oyen', 11, '9||3||1||1||1||0||10||4||1')
 
     const later = new Date(first.getTime() + hours(1))
-    const record = await importAt(server, later)
+    const report = await importAt(server, later)
 
-    expect(record).toMatchObject({ kind: 'imported', stats: { added: 0, unchanged: 48, updated: 2 } })
+    expect(report).toMatchObject({ kind: 'imported', stats: { added: 0, unchanged: 48, updated: 2 } })
     expect(await database.db.select().from(playerSeasonStats)).toHaveLength(50)
     expect(await statsOf('Luca Oyen')).toEqual([
       { appearances: 9, assists: 1, competition: 'Eredivisie', goals: 3, updatedAt: later },
@@ -1350,9 +1350,9 @@ describe('the numbers of the players', () => {
     await importAt(server, first)
     page.squad = withNumbers(original, 'Luca Oyen', 11, '||||||||||||||||')
 
-    const record = await importAt(server, new Date(first.getTime() + hours(1)))
+    const report = await importAt(server, new Date(first.getTime() + hours(1)))
 
-    expect(record).toMatchObject({ kind: 'imported', stats: { added: 0, unchanged: 48, updated: 0 } })
+    expect(report).toMatchObject({ kind: 'imported', stats: { added: 0, unchanged: 48, updated: 0 } })
     expect(await statsOf('Luca Oyen')).toHaveLength(2)
   })
 
@@ -1368,9 +1368,9 @@ describe('the numbers of the players', () => {
         "\n|-\n|'''40'''||{{NL-VLAG}}|| align=\"left\" |[[Anderen Pagina|Sam Kersten]]||2028||1||0||0||0||0||0||1||0||0\n|}",
       )
 
-    const record = await importAt(server, new Date(first.getTime() + hours(1)))
+    const report = await importAt(server, new Date(first.getTime() + hours(1)))
 
-    expect(record).toMatchObject({
+    expect(report).toMatchObject({
       kind: 'imported',
       warnings: ['Sam Kersten: could not be linked to a player in the squad, so the numbers are skipped'],
     })
@@ -1384,9 +1384,9 @@ describe('the numbers of the players', () => {
     await importAt(server, first)
     await playMatchWithTheGoalsOfTheTable()
 
-    const record = await importAt(server, new Date(first.getTime() + hours(1)))
+    const report = await importAt(server, new Date(first.getTime() + hours(1)))
 
-    expect(record).toMatchObject({ kind: 'imported', warnings: [] })
+    expect(report).toMatchObject({ kind: 'imported', warnings: [] })
     expect((await database.db.select().from(squadImports))[0]).toMatchObject({ lastWarning: null })
   })
 
@@ -1407,9 +1407,9 @@ describe('the numbers of the players', () => {
 
     const before = await database.db.select().from(playerSeasonStats).orderBy(asc(playerSeasonStats.id))
     const later = new Date(first.getTime() + hours(1))
-    const record = await importAt(server, later)
+    const report = await importAt(server, later)
 
-    expect(record).toMatchObject({ kind: 'imported', warnings: [] })
+    expect(report).toMatchObject({ kind: 'imported', warnings: [] })
     expect((await database.db.select().from(squadImports))[0]).toMatchObject({ lastOutcome: 'imported' })
     expect(await database.db.select().from(playerStatDifferences)).toMatchObject([
       {
@@ -1475,7 +1475,7 @@ describe('the numbers of the players', () => {
     expect(await league()).toMatchObject({ goals: tabled + 1, tableGoals: null })
   })
 
-  it('keeps a difference with the goals of the match records for the editors, and never as a warning (#974)', async () => {
+  it('keeps a difference with the goals of the match reports for the editors, and never as a warning (#974)', async () => {
     const { server } = await serve()
 
     await importAt(server, first)
@@ -1483,7 +1483,7 @@ describe('the numbers of the players', () => {
     const matchId = await playMatchWithTheGoalsOfTheTable()
     const [oyen] = await database.db.select().from(players).where(eq(players.sourceName, 'Luca Oyen'))
 
-    // The record of the only match is klaar and gives Oyen one goal, where the table says two.
+    // The report of the only match is klaar and gives Oyen one goal, where the table says two.
     await database.db.insert(matchRecords).values({ matchId, status: 'klaar' })
 
     const [appearance] = await database.db
@@ -1503,14 +1503,14 @@ describe('the numbers of the players', () => {
       appearance?.id,
       oyen?.id,
     ])
-    // A record that is klaar has our eleven; only then do its goals count.
+    // A report that is klaar has our eleven; only then do its goals count.
     await fillLineUp(database.db, matchId)
 
     const later = new Date(first.getTime() + hours(1))
 
     expect(await importAt(server, later)).toMatchObject({ kind: 'imported', warnings: [] })
 
-    // Every other scorer of the table has goals the one record does not have; Oyen is one row.
+    // Every other scorer of the table has goals the one report does not have; Oyen is one row.
     const kept = () =>
       database.db
         .select()
@@ -1518,7 +1518,7 @@ describe('the numbers of the players', () => {
         .then((rows) => rows.filter((row) => row.playerId === (oyen?.id ?? 0)))
 
     expect(await kept()).toMatchObject([
-      { comparedWith: 'records', firstSeenAt: later, otherGoals: 1, status: 'pending', tableGoals: 2 },
+      { comparedWith: 'reports', firstSeenAt: later, otherGoals: 1, status: 'pending', tableGoals: 2 },
     ])
     // Nothing goes in the log of the admin until an editor decides.
     expect(await database.db.select().from(auditLog)).toEqual([])
@@ -1598,9 +1598,9 @@ describe('seasons', () => {
     await importAt(server, first)
 
     const july = new Date('2027-07-01T10:00:00Z')
-    const record = await importAt(server, july)
+    const report = await importAt(server, july)
 
-    expect(record).toMatchObject({ kind: 'imported', players: { added: 25 }, season: '2027/28' })
+    expect(report).toMatchObject({ kind: 'imported', players: { added: 25 }, season: '2027/28' })
     expect(
       pageRequests(server)
         .filter((path) => path?.includes('Sc_Heerenveen_in_het_seizoen'))
@@ -1660,9 +1660,9 @@ describe('the import command', () => {
     const feed = await addFeed()
     const { server } = await serve(original, { matchPages: true })
 
-    const { code, lines: records } = await run(server, feed)
-    const lines = records
-      .flatMap((record) => record.split('\n'))
+    const { code, lines: reports } = await run(server, feed)
+    const lines = reports
+      .flatMap((report) => report.split('\n'))
       .filter((line) => !/: (new (club|name) |persons: )/u.test(line))
 
     expect(code).toBe(0)
@@ -1701,8 +1701,8 @@ describe('the import command', () => {
     const feed = await addFeed()
     const { server } = await serve()
 
-    const { code, lines: records } = await run(server, feed)
-    const lines = records.flatMap((record) => record.split('\n'))
+    const { code, lines: reports } = await run(server, feed)
+    const lines = reports.flatMap((report) => report.split('\n'))
 
     expect(code).toBe(0)
     expect(lines[1]).toContain('Matches 2026/27: warning, nothing changed and the last good copy stays')

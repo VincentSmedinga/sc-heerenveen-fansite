@@ -25,7 +25,7 @@ const team = (back: number, middle: number, front: number, ...changes: [number, 
   return lines
 }
 
-describe('the formation of our team in a report of the old fansite', () => {
+describe('the formation of our team in a record of the old fansite', () => {
   it('is the number of defenders, midfielders and attackers when the order and the lines agree', () => {
     expect(deriveOldSiteFormation(team(4, 4, 2))).toBe('4-4-2')
     expect(deriveOldSiteFormation(team(3, 5, 2))).toBe('3-5-2')

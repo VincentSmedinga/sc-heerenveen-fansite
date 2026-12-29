@@ -246,7 +246,7 @@ export async function importEditedMatch(
         ) {
           takenOver.push(part)
         } else if (part === 'result' && edit !== undefined && previous !== found.wikipedia) {
-          // What was recorded follows the row, or a rejection would not be recognised.
+          // What was reported follows the row, or a rejection would not be recognised.
           recorded.result = found.wikipedia
         }
 
@@ -255,7 +255,7 @@ export async function importEditedMatch(
       if (pending !== undefined) {
         await decide(db, pending, 'rejected', 'replaced', now)
       }
-      // Without a row in `match_edits` nothing remembers what was recorded, so the changes do.
+      // Without a row in `match_edits` nothing remembers what was reported, so the changes do.
       const said =
         edit === undefined
           ? await hasDecided(db, before.id, part, found.wikipedia)
@@ -648,8 +648,8 @@ function pairsOff<Item>(one: Item[], other: Item[], fits: (a: Item, b: Item) => 
 }
 
 /**
- * Whether what was recorded before, as `match_edits` keeps it, is this value of Wikipedia in
- * the order of before #2375. The change kept for that record tells which order it is in.
+ * Whether what was reported before, as `match_edits` keeps it, is this value of Wikipedia in
+ * the order of before #2375. The change kept for that report tells which order it is in.
  */
 async function saidBefore(
   db: Pick<Database, 'select'>,

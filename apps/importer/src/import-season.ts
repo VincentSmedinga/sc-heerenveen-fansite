@@ -23,11 +23,11 @@ import { fillResultsFromCrossTables, hasCrossTable } from './fill-results-from-c
 import { groupStagesOf, importGroupStages } from './import-group-standings.ts'
 import {
   englishWikipediaOrigin,
-  formatMatchRecord,
+  formatMatchImportReport,
   importPastSeason,
   isPastSeason,
   isSeason,
-  type MatchRecord,
+  type MatchImportReport,
   repairKnownClubs,
   wikipediaOrigin,
 } from './import-matches.ts'
@@ -161,7 +161,7 @@ export async function runSeasonImport(
         write(line)
       }
 
-      const record = await importPastSeason(db, fetcher, parsed.season, {
+      const report = await importPastSeason(db, fetcher, parsed.season, {
         clock,
         englishOrigin,
         origin,
@@ -170,7 +170,7 @@ export async function runSeasonImport(
       return {
         fill: await fillResults(db, fetcher, parsed.season, { englishOrigin, origin }),
         groups: await readGroupStages(db, fetcher, parsed.season, origin, clock),
-        record,
+        report,
       }
     })
 
@@ -180,7 +180,7 @@ export async function runSeasonImport(
       return 1
     }
 
-    write(describeRecord(run.result.record))
+    write(describeReport(run.result.report))
     for (const line of run.result.fill) {
       write(line)
     }
@@ -188,7 +188,7 @@ export async function runSeasonImport(
       write(line)
     }
 
-    return (run.result.record.kind === 'imported' || isArchiveGap(run.result.record)) && run.result.groups.ok ? 0 : 1
+    return (run.result.report.kind === 'imported' || isArchiveGap(run.result.report)) && run.result.groups.ok ? 0 : 1
   } finally {
     await close()
   }
@@ -240,7 +240,7 @@ export async function runSeasonsImport(
         const once = askingOnce(fetcher)
         const lines = await repairKnownClubs(db, once, origin, clock)
 
-        const record = await importPastSeason(db, once, season, { clock, englishOrigin, origin }).catch(
+        const report = await importPastSeason(db, once, season, { clock, englishOrigin, origin }).catch(
           (error: unknown) => ({ kind: 'error', message: describeError(error), season }) as const,
         )
 
@@ -248,7 +248,7 @@ export async function runSeasonsImport(
           fill: await fillResults(db, once, season, { englishOrigin, origin }),
           groups: await readGroupStages(db, once, season, origin, clock),
           lines,
-          record,
+          report,
         }
       })
 
@@ -263,7 +263,7 @@ export async function runSeasonsImport(
         write(line)
       }
 
-      const text = describeRecord(run.result.record)
+      const text = describeReport(run.result.report)
 
       write(text)
       for (const line of run.result.fill) {
@@ -272,7 +272,7 @@ export async function runSeasonsImport(
       for (const line of run.result.groups.lines) {
         write(line)
       }
-      if (run.result.record.kind !== 'imported' && !isArchiveGap(run.result.record)) {
+      if (run.result.report.kind !== 'imported' && !isArchiveGap(run.result.report)) {
         failed.push({ reason: text.slice(`Matches ${season}: `.length), season })
       } else if (!run.result.groups.ok) {
         failed.push({ reason: run.result.groups.lines.join('; '), season })
@@ -318,11 +318,11 @@ function checkSeason(argument: string | undefined): Checked {
   return { kind: 'season', season: argument }
 }
 
-/** The line of the log for a record: a season of the old fansite without a page is no fault. */
-function describeRecord(record: MatchRecord): string {
-  return isArchiveGap(record)
-    ? `Matches ${record.season}: no matches page for this season, the matches come from the archive of the Fansite`
-    : formatMatchRecord(record)
+/** The line of the log for a report: a season of the old fansite without a page is no fault. */
+function describeReport(report: MatchImportReport): string {
+  return isArchiveGap(report)
+    ? `Matches ${report.season}: no matches page for this season, the matches come from the archive of the Fansite`
+    : formatMatchImportReport(report)
 }
 
 /**
@@ -398,12 +398,12 @@ async function fillResults(
 }
 
 /**
- * Whether a record is the lack of a page with matches for a season of the old fansite (#1637):
+ * Whether a report is the lack of a page with matches for a season of the old fansite (#1637):
  * Wikipedia has no such page for 1990/91 to 2006/07, and the matches come from the files. Any
  * other fault stays one, also a 404 for a season outside that range.
  */
-function isArchiveGap(record: MatchRecord): boolean {
-  return record.kind === 'error' && record.missing === true && hasCrossTable(record.season)
+function isArchiveGap(report: MatchImportReport): boolean {
+  return report.kind === 'error' && report.missing === true && hasCrossTable(report.season)
 }
 
 /**

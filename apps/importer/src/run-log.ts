@@ -106,7 +106,7 @@ export async function recordLockTaken(db: Database, at: Date) {
 }
 
 /** Writes what a run did with a feed in the log, and keeps the health of the feed. */
-export async function recordRecord(
+export async function recordReport(
   db: Database,
   runId: number,
   feed: Pick<Feed, 'failuresInARow' | 'id'>,

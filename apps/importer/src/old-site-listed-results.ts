@@ -22,7 +22,7 @@ export async function importListedResults(
   oldMatches: readonly Pick<OldSiteMatch, 'dateTime'>[],
   list: readonly ListedResult[] = listedResults,
 ): Promise<OldSiteStepReport> {
-  const record: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
+  const report: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
 
   // A line whose match is not in the files at all is not for these files.
   for (const line of list.filter((one) => oldMatches.some((match) => match.dateTime.startsWith(one.date)))) {
@@ -42,8 +42,8 @@ export async function importListedResults(
     const [match] = found
 
     if (found.length !== 1 || match === undefined) {
-      record.skipped += 1
-      record.lines.push(`${label}: not filled, the archive has ${found.length} matches that fit`)
+      report.skipped += 1
+      report.lines.push(`${label}: not filled, the archive has ${found.length} matches that fit`)
       continue
     }
 
@@ -58,10 +58,10 @@ export async function importListedResults(
         .set({ goalsAgainst: line.goalsAgainst, goalsFor: line.goalsFor, status: 'played' })
         .where(and(eq(matches.id, match.id), isNull(matches.goalsFor), isNull(matches.goalsAgainst)))
       changed = true
-      record.lines.push(`${label}: result ${line.goalsFor}-${line.goalsAgainst} filled from the list`)
+      report.lines.push(`${label}: result ${line.goalsFor}-${line.goalsAgainst} filled from the list`)
     } else if (!hasListedScore(match, line)) {
-      record.skipped += 1
-      record.lines.push(
+      report.skipped += 1
+      report.lines.push(
         `${label}: left as it is, the database has ${match.goalsFor ?? '?'}-${match.goalsAgainst ?? '?'} and the list ${line.goalsFor}-${line.goalsAgainst}`,
       )
       continue
@@ -69,17 +69,17 @@ export async function importListedResults(
 
     if (await storeListedGoals(db, match.id, line, edit?.goalsEdited === true)) {
       changed = true
-      record.lines.push(`${label}: ${line.goals.length} goals stored from the list`)
+      report.lines.push(`${label}: ${line.goals.length} goals stored from the list`)
     }
 
     if (changed) {
-      record.changed += 1
+      report.changed += 1
     } else {
-      record.unchanged += 1
+      report.unchanged += 1
     }
   }
 
-  return record
+  return report
 }
 
 /**
@@ -97,9 +97,9 @@ async function storeListedGoals(
   }
 
   const [stored] = await db.select().from(matchGoals).where(eq(matchGoals.matchId, matchId)).limit(1)
-  const [record] = await db.select().from(matchRecords).where(eq(matchRecords.matchId, matchId))
+  const [report] = await db.select().from(matchRecords).where(eq(matchRecords.matchId, matchId))
 
-  if (stored !== undefined || (record !== undefined && record.savedBy !== null)) {
+  if (stored !== undefined || (report !== undefined && report.savedBy !== null)) {
     return false
   }
 

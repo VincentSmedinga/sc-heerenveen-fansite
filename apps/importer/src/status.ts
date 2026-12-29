@@ -353,17 +353,17 @@ async function showMatchStatus(db: Database, now: Date, write: (line: string) =>
  * goes in `opponentGoalNamesakes`. It is information and no fault.
  */
 async function showOpponentGoals(db: Database, write: (line: string) => void): Promise<void> {
-  const record = await opponentGoalReport(db)
+  const report = await opponentGoalReport(db)
 
-  if (record.seasons.length === 0) {
+  if (report.seasons.length === 0) {
     return
   }
 
   write('Goals against us linked to a person (old seasons):')
-  for (const { ambiguous, linked, season } of record.seasons) {
+  for (const { ambiguous, linked, season } of report.seasons) {
     write(`  ${season}: ${linked} linked, ${ambiguous} with a name that fits more than one person`)
   }
-  for (const { against, for: forUs, name } of record.names) {
+  for (const { against, for: forUs, name } of report.names) {
     write(`  ${printable(name)}: against us ${against.join(', ')}; for us ${forUs.join(', ') || 'none'}`)
   }
 }
@@ -466,7 +466,7 @@ async function showPersonData(db: Database, write: (line: string) => void): Prom
  * differ only in a sign. It is information and no fault: nothing is made, changed or merged.
  */
 async function showPlayerList(db: Database, write: (line: string) => void): Promise<void> {
-  const record = await playerListReport(db)
+  const report = await playerListReport(db)
   const readAt = await playerListReadAt(db)
 
   if (readAt === null) {
@@ -478,11 +478,11 @@ async function showPlayerList(db: Database, write: (line: string) => void): Prom
   const first = (titles: readonly string[]) =>
     titles.length === 0 ? '' : ` (${printable(titles.slice(0, 5).join(', '))}${titles.length > 5 ? ', …' : ''})`
 
-  write(`Player list: ${record.read} titles, read ${formatTime(readAt)}`)
-  write(`  persons not on the list: ${record.notOnList.length}${first(record.notOnList)}`)
-  write(`  titles on the list that are no person of ours: ${record.notOurs.length}${first(record.notOurs)}`)
+  write(`Player list: ${report.read} titles, read ${formatTime(readAt)}`)
+  write(`  persons not on the list: ${report.notOnList.length}${first(report.notOnList)}`)
+  write(`  titles on the list that are no person of ours: ${report.notOurs.length}${first(report.notOurs)}`)
   write(
-    `  titles that differ in a sign: ${record.spelling.length}${first(record.spelling.map(([ours, listed]) => `${ours} and ${listed}`))}`,
+    `  titles that differ in a sign: ${report.spelling.length}${first(report.spelling.map(([ours, listed]) => `${ours} and ${listed}`))}`,
   )
 }
 

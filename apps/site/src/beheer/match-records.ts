@@ -76,7 +76,7 @@ import { checkRecordForm } from './record-form'
 // leaves them alone.
 
 /** Why a record marks the goals as the editors', in `match_edits` and in the log. */
-export const reportReason = 'Wedstrijdgegevens'
+export const recordReason = 'Wedstrijdgegevens'
 
 /** Why the button "Wedstrijd afgelopen" marks the result as the editors', in the log. */
 export const finishReason = 'Wedstrijd afgelopen'
@@ -535,7 +535,7 @@ export async function markGoalsEdited(
       editedBy: userId,
       goalsEdited: true,
       matchId: match.id,
-      reason: reportReason,
+      reason: recordReason,
     })
   } else {
     await db
@@ -544,7 +544,7 @@ export async function markGoalsEdited(
         editedAt: now,
         editedBy: userId,
         goalsEdited: true,
-        reason: reportReason,
+        reason: recordReason,
         reportedGoals: null,
         // A part that comes back after Wikipedia took it over is kept as Wikipedia has it.
         ...(edit.goalsEdited ? {} : refreshSnapshot(edit, match, oldGoals, ['goals'])),
@@ -912,7 +912,7 @@ export async function saveRecord(
     await rejectPending(transaction, id, now, ['goals'])
     await recordAction(
       transaction,
-      { action: 'match.edit', detail: describeRecord(plan, match.home), itemId: id, reason: reportReason, userId },
+      { action: 'match.edit', detail: describeRecord(plan, match.home), itemId: id, reason: recordReason, userId },
       now,
     )
 

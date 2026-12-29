@@ -231,10 +231,10 @@ describe('Wikipedia has nothing for the part yet', () => {
     await enter(roundEleven, wonTwoOne, ['result', 'goals'], elevenGoals)
 
     for (const count of [1, 2, 30]) {
-      const record = await importAt(server, later(first, count))
+      const report = await importAt(server, later(first, count))
 
-      expect(record).toMatchObject({ kind: 'imported', matches: { added: 0, held: 0, removed: 0, updated: 0 } })
-      expect(record.kind === 'imported' ? record.warnings : []).toEqual([])
+      expect(report).toMatchObject({ kind: 'imported', matches: { added: 0, held: 0, removed: 0, updated: 0 } })
+      expect(report.kind === 'imported' ? report.warnings : []).toEqual([])
     }
 
     expect(await row(roundEleven)).toMatchObject({ goalsAgainst: 1, goalsFor: 2, resultSetAt: first, status: 'played' })
@@ -269,9 +269,9 @@ describe('Wikipedia has the same', () => {
     await enter(roundOne, { goalsAgainst: 1, goalsFor: 1, resultSetAt: first }, ['result'])
     Object.assign(pages, drawn(pages))
 
-    const record = await importAt(server, later(first, 2))
+    const report = await importAt(server, later(first, 2))
 
-    expect(record).toMatchObject({ kind: 'imported', matches: { added: 0, held: 0, updated: 1 } })
+    expect(report).toMatchObject({ kind: 'imported', matches: { added: 0, held: 0, updated: 1 } })
     expect(await edits()).toEqual([])
     expect(await log()).toMatchObject([
       {
@@ -306,9 +306,9 @@ describe('Wikipedia has the same', () => {
     pages.programme = pages.programme.replace('Oyen {{goal|52}}', '[[Luca Oyen|Oyen]] {{goal|52}}')
     expect(pages.programme).toContain('[[Luca Oyen|Oyen]] {{goal|52}}')
 
-    const record = await importAt(server, later(first, 2))
+    const report = await importAt(server, later(first, 2))
 
-    expect(record.kind === 'imported' ? record.warnings.filter((line) => line.includes('differs')) : null).toEqual([])
+    expect(report.kind === 'imported' ? report.warnings.filter((line) => line.includes('differs')) : null).toEqual([])
     expect(await edits()).toEqual([])
     expect(await ofOyen()).toEqual([])
 
@@ -359,9 +359,9 @@ describe('Wikipedia has the same', () => {
       [{ minute: 52, ours: true, player: 'Oyen' }],
     )
 
-    const record = await importAt(server, later(first, 2))
+    const report = await importAt(server, later(first, 2))
 
-    expect(record.kind === 'imported' ? record.warnings : []).toEqual([
+    expect(report.kind === 'imported' ? report.warnings : []).toEqual([
       expect.stringContaining('Wikipedia differs from the entry of the editors in the result'),
     ])
     // The result stays the editors' and is still marked; the goals are Wikipedia's again.
@@ -396,10 +396,10 @@ describe('Wikipedia has something else', () => {
     await enter(roundOne, { goalsAgainst: 0, goalsFor: 2, resultSetAt: first }, ['result'])
 
     const second = later(first, 2)
-    const record = await importAt(server, second)
+    const report = await importAt(server, second)
     const id = (await row(roundOne))?.id
 
-    expect(record.kind === 'imported' ? record.warnings : []).toEqual([
+    expect(report.kind === 'imported' ? report.warnings : []).toEqual([
       'held, Speelronde 1 (Eredivisie): Wikipedia differs from the entry of the editors in the result: ' +
         'ours sc Heerenveen 2–0 FC Twente, Wikipedia sc Heerenveen 1–0 FC Twente',
     ])
@@ -443,10 +443,10 @@ describe('Wikipedia has something else', () => {
     await importAt(server, first)
     await enter(roundOne, {}, ['goals'], [{ minute: 53, ours: true, player: 'Oyen' }])
 
-    const record = await importAt(server, later(first, 2))
+    const report = await importAt(server, later(first, 2))
     await importAt(server, later(first, 3))
 
-    expect(record.kind === 'imported' ? record.warnings : []).toEqual([
+    expect(report.kind === 'imported' ? report.warnings : []).toEqual([
       expect.stringContaining('in the goals: ours 53’ Oyen, Wikipedia 52’ Oyen'),
     ])
     expect(await goalsOf(roundOne)).toEqual([[53, 'Oyen', true]])
@@ -454,7 +454,7 @@ describe('Wikipedia has something else', () => {
     expect(await log()).toHaveLength(1)
   })
 
-  it('keeps the goals of a match record with the players they point to when the result changes (issue 829)', async () => {
+  it('keeps the goals of a match report with the players they point to when the result changes (issue 829)', async () => {
     const { pages, server } = await serve()
 
     await importAt(server, first)
@@ -462,7 +462,7 @@ describe('Wikipedia has something else', () => {
     const before = await row(roundOne)
     const matchId = before?.id ?? 0
 
-    // The record is saved: it has the player, and the goals of the match are the record's and
+    // The report is saved: it has the player, and the goals of the match are the report's and
     // marked, as the admin does it.
     await database.db.insert(matchRecords).values({ matchId, savedBy: adminId, status: 'klaar' })
 
@@ -511,10 +511,10 @@ describe('the facts of a match (issue 969)', () => {
     await enter(roundOne, { attendance: 21_500, referee: 'Bas Nijhuis' }, ['facts'])
 
     const second = later(first, 2)
-    const record = await importAt(server, second)
+    const report = await importAt(server, second)
 
     expect(await row(roundOne)).toMatchObject({ attendance: 21_500, referee: 'Bas Nijhuis' })
-    expect(record.kind === 'imported' ? record.warnings : []).toEqual([
+    expect(report.kind === 'imported' ? report.warnings : []).toEqual([
       expect.stringContaining('Wikipedia differs from the entry of the editors in the facts'),
     ])
     expect(await database.db.select().from(matchChanges)).toMatchObject([
@@ -522,7 +522,7 @@ describe('the facts of a match (issue 969)', () => {
     ])
     expect(await edits()).toMatchObject([{ factsEdited: true }])
 
-    // The same difference at the next runs is not recorded again, and the entry stays.
+    // The same difference at the next runs is not reported again, and the entry stays.
     const again = await importAt(server, later(first, 3))
 
     expect(again.kind === 'imported' ? again.warnings : []).toEqual([])
@@ -718,9 +718,9 @@ describe('a difference becomes a change that waits (issue 577)', () => {
       .set({ reportedResult: 'sc Heerenveen 1–0 FC Twente' })
       .where(eq(matchEdits.matchId, (await row(roundOne))?.id ?? 0))
 
-    const record = await importAt(server, later(first, 2))
+    const report = await importAt(server, later(first, 2))
 
-    expect(record.kind === 'imported' ? record.warnings.join('') : '').not.toContain('in the result')
+    expect(report.kind === 'imported' ? report.warnings.join('') : '').not.toContain('in the result')
     expect(await changes()).toMatchObject([{ part: 'result', status: 'pending' }, { part: 'goals' }])
     expect(await log()).toHaveLength(1)
   })
@@ -1036,7 +1036,7 @@ describe('a name that is only shorter (issue 2158)', () => {
       ],
     )
 
-  it.each([false, true])('keeps the entry and tells and mails nobody (record: %s)', async (record) => {
+  it.each([false, true])('keeps the entry and tells and mails nobody (report: %s)', async (report) => {
     const { pages, server } = await serve()
     const mails: AlertMail[] = []
     const lines: string[] = []
@@ -1062,7 +1062,7 @@ describe('a name that is only shorter (issue 2158)', () => {
     Object.assign(pages, shortNames(pages))
     await run(first)
 
-    if (record) {
+    if (report) {
       await database.db
         .insert(matchRecords)
         .values({ matchId: (await row(roundOne))?.id ?? 0, savedBy: adminId, status: 'klaar' })
@@ -1120,9 +1120,9 @@ describe('a name that is only shorter (issue 2158)', () => {
       })),
     )
 
-    const record = await importAt(server, later(first, 2))
+    const report = await importAt(server, later(first, 2))
 
-    expect(record.kind === 'imported' ? record.warnings : []).toEqual([])
+    expect(report.kind === 'imported' ? report.warnings : []).toEqual([])
     expect(await changes()).toMatchObject([
       { part: 'goals', resolution: 'reverted', status: 'rejected' },
       { part: 'facts', resolution: 'reverted', status: 'rejected' },
@@ -1155,16 +1155,16 @@ describe('a name that is only shorter (issue 2158)', () => {
     expect(conflictRows(change!).lines?.wikipedia).toContain('88’ Van der Berg (tegenstander)')
   })
 
-  it('still records a real difference next to the shorter names', async () => {
+  it('still reports a real difference next to the shorter names', async () => {
     const { pages, server } = await serve()
 
     Object.assign(pages, shortNames(pages))
     await importAt(server, first)
     await enterFullNames({ minute: 89, referee: 'Piet de Vries' })
 
-    const record = await importAt(server, later(first, 2))
+    const report = await importAt(server, later(first, 2))
 
-    expect(record.kind === 'imported' ? record.warnings : []).toEqual([
+    expect(report.kind === 'imported' ? report.warnings : []).toEqual([
       expect.stringContaining('in the goals:'),
       expect.stringContaining('in the facts:'),
     ])
@@ -1217,8 +1217,8 @@ describe('a match that is being played (issue 906)', () => {
   }
 
   /**
-   * The editors fill in a record while the match is played, as the admin does: the match stays
-   * `scheduled` without a result, the record is bezig and the goals are marked as the editors'.
+   * The editors fill in a report while the match is played, as the admin does: the match stays
+   * `scheduled` without a result, the report is bezig and the goals are marked as the editors'.
    */
   async function playLive() {
     await enter(roundEleven, {}, ['goals'], elevenGoals)
@@ -1239,16 +1239,16 @@ describe('a match that is being played (issue 906)', () => {
     await database.db.update(matchEdits).set({ resultEdited: true }).where(eq(matchEdits.matchId, matchId))
   }
 
-  it('keeps the match without a result and the goals of the record while Wikipedia has nothing, run after run', async () => {
+  it('keeps the match without a result and the goals of the report while Wikipedia has nothing, run after run', async () => {
     const { server } = await serve()
 
     await importAt(server, first)
     await playLive()
 
     for (const count of [1, 2, 30]) {
-      const record = await importAt(server, later(first, count))
+      const report = await importAt(server, later(first, count))
 
-      expect(record.kind === 'imported' ? record.warnings : []).toEqual([])
+      expect(report.kind === 'imported' ? report.warnings : []).toEqual([])
     }
 
     expect(await row(roundEleven)).toMatchObject({ goalsAgainst: null, goalsFor: null, status: 'scheduled' })
@@ -1257,7 +1257,7 @@ describe('a match that is being played (issue 906)', () => {
     expect(await log()).toEqual([])
   })
 
-  it("stops being live when the import is first: the result follows Wikipedia, and the goals stay the record's (#1077)", async () => {
+  it("stops being live when the import is first: the result follows Wikipedia, and the goals stay the report's (#1077)", async () => {
     const { pages, server } = await serve()
 
     await importAt(server, first)
@@ -1271,7 +1271,7 @@ describe('a match that is being played (issue 906)', () => {
     expect(await database.db.select().from(matchRecords)).toMatchObject([{ status: 'bezig' }])
   })
 
-  it('follows the existing handling when the import is first and the goals differ from the record', async () => {
+  it('follows the existing handling when the import is first and the goals differ from the report', async () => {
     const { pages, server } = await serve()
 
     await importAt(server, first)
@@ -1279,13 +1279,13 @@ describe('a match that is being played (issue 906)', () => {
     // The same result, but Oyen scored in minute 14 and not 12.
     Object.assign(pages, overWithTheSameGoals(pages, 2, 1, 14))
 
-    const record = await importAt(server, afterMatch)
+    const report = await importAt(server, afterMatch)
 
     expect(await row(roundEleven)).toMatchObject({ goalsAgainst: 1, goalsFor: 2, status: 'played' })
     // The goals stay the editors', and the difference is said once, with the change that waits.
     expect(await goalsOf(roundEleven)).toHaveLength(3)
     expect(await edits()).toMatchObject([{ goalsEdited: true }])
-    expect(record.kind === 'imported' ? record.warnings : []).toEqual([
+    expect(report.kind === 'imported' ? report.warnings : []).toEqual([
       expect.stringContaining('Wikipedia differs from the entry of the editors in the goals'),
     ])
     expect((await log()).filter((line) => line.action === 'match.differs')).toHaveLength(1)
@@ -1298,16 +1298,16 @@ describe('a match that is being played (issue 906)', () => {
     await playLive()
     await pressTheButton({ goalsAgainst: 1, goalsFor: 2 })
 
-    const record = await importAt(server, afterMatch)
+    const report = await importAt(server, afterMatch)
 
-    expect(record.kind === 'imported' ? record.warnings : []).toEqual([])
+    expect(report.kind === 'imported' ? report.warnings : []).toEqual([])
     expect(await row(roundEleven)).toMatchObject({ goalsAgainst: 1, goalsFor: 2, status: 'played' })
 
     Object.assign(pages, overWithTheSameGoals(pages))
     await importAt(server, later(afterMatch, 2))
 
     expect(await row(roundEleven)).toMatchObject({ goalsAgainst: 1, goalsFor: 2, status: 'played' })
-    // The result caught up; the goals are the record's and keep their marker (#1077).
+    // The result caught up; the goals are the report's and keep their marker (#1077).
     expect(await edits()).toMatchObject([{ goalsEdited: true, resultEdited: false }])
     expect((await log()).map((line) => line.action)).toEqual(['match.caught-up'])
   })
@@ -1320,10 +1320,10 @@ describe('a match that is being played (issue 906)', () => {
     await pressTheButton({ goalsAgainst: 1, goalsFor: 2 })
     Object.assign(pages, overWithTheSameGoals(pages, 3, 1))
 
-    const record = await importAt(server, afterMatch)
+    const report = await importAt(server, afterMatch)
 
     expect(await row(roundEleven)).toMatchObject({ goalsAgainst: 1, goalsFor: 2, status: 'played' })
-    expect(record.kind === 'imported' ? record.warnings : []).toContainEqual(
+    expect(report.kind === 'imported' ? report.warnings : []).toContainEqual(
       expect.stringContaining('Wikipedia differs from the entry of the editors in the result'),
     )
     expect((await log()).filter((line) => line.action === 'match.differs').map((line) => line.detail)).toEqual(
@@ -1333,12 +1333,12 @@ describe('a match that is being played (issue 906)', () => {
   })
 })
 
-describe('a match with a record (issue 1077)', () => {
+describe('a match with a report (issue 1077)', () => {
   const days = (count: number) => count * 24 * hours(1)
   const changes = () => database.db.select().from(matchChanges).orderBy(asc(matchChanges.id))
 
   /**
-   * Round 1 gets a record as the admin saves it: the goal of Oyen points to his place in the
+   * Round 1 gets a report as the admin saves it: the goal of Oyen points to his place in the
    * line-up and has an assist. With `marked` the goals are marked as the editors'; without it
    * the marker is gone, as after an import that cleared it. Wikipedia has the goal in minute
    * 52.
@@ -1386,7 +1386,7 @@ describe('a match with a record (issue 1077)', () => {
     expect(await changes()).toEqual([])
   })
 
-  it('keeps the link and the assist of a record whose marker is gone', async () => {
+  it('keeps the link and the assist of a report whose marker is gone', async () => {
     const { server } = await serve()
 
     await importAt(server, first)
@@ -1408,18 +1408,18 @@ describe('a match with a record (issue 1077)', () => {
     await importAt(server, first)
 
     const { links, matchId } = await saveRecord({ marked: false, minute: 53 })
-    const record = await importAt(server, later(first, 2))
+    const report = await importAt(server, later(first, 2))
 
     await importAt(server, later(first, 3))
 
-    expect(record.kind === 'imported' ? record.warnings : []).toEqual([
+    expect(report.kind === 'imported' ? report.warnings : []).toEqual([
       expect.stringContaining('in the goals: ours 53’ Oyen, Wikipedia 52’ Oyen'),
     ])
     expect(await storedGoals(matchId)).toMatchObject([{ ...links, minute: 53 }])
     expect(await changes()).toMatchObject([{ matchId, part: 'goals', status: 'pending', timesSeen: 2 }])
     expect((await log()).map((line) => line.action)).toEqual(['match.differs'])
 
-    // An editor keeps the record, and the import does not ask again.
+    // An editor keeps the report, and the import does not ask again.
     await database.db.transaction(async (transaction) => {
       const [change] = await transaction.select().from(matchChanges)
 
@@ -1454,7 +1454,7 @@ describe('a match with a record (issue 1077)', () => {
     expect((await log()).filter((line) => line.action === 'match.take-over')).toEqual([])
   })
 
-  it("mails that the goals are the record's and are never taken over", async () => {
+  it("mails that the goals are the report's and are never taken over", async () => {
     const { server } = await serve()
     const mails: AlertMail[] = []
     const run = (at: Date) =>
@@ -1485,7 +1485,7 @@ describe('a match with a record (issue 1077)', () => {
     expect(mails[0]?.text).not.toContain('Beslist niemand')
   })
 
-  it('lets a change that waits lapse when Wikipedia gets the goals of the record', async () => {
+  it('lets a change that waits lapse when Wikipedia gets the goals of the report', async () => {
     const { pages, server } = await serve()
 
     await importAt(server, first)
@@ -1503,7 +1503,7 @@ describe('a match with a record (issue 1077)', () => {
   })
 
   it.each(['command', 'admin'] as const)(
-    'refuses to take Wikipedia over for the goals when the %s asks, and keeping the record still works',
+    'refuses to take Wikipedia over for the goals when the %s asks, and keeping the report still works',
     async (route) => {
       const { server } = await serve()
 
@@ -1533,9 +1533,9 @@ describe('a match with a record (issue 1077)', () => {
             write: (line) => lines.push(line),
           }),
         ).toBe(1)
-        expect(lines.join('\n')).toContain('the match has a record')
+        expect(lines.join('\n')).toContain('the match has a report')
       } else {
-        expect(await decide('take-over')).toBe('record')
+        expect(await decide('take-over')).toBe('report')
       }
 
       expect(await storedGoals(matchId)).toMatchObject([{ ...links, minute: 53 }])
@@ -1559,9 +1559,9 @@ describe('an opponent stored with the asterisk of a footnote (#1853)', () => {
 
     await database.db.update(matches).set(withAsterisk).where(eq(matches.id, before!.id))
 
-    const record = await importAt(server, later(first, 2))
+    const report = await importAt(server, later(first, 2))
 
-    expect(record).toMatchObject({ kind: 'imported', matches: { added: 0, held: 0, updated: 1 } })
+    expect(report).toMatchObject({ kind: 'imported', matches: { added: 0, held: 0, updated: 1 } })
     expect(await database.db.select().from(matches).where(eq(matches.round, roundOne))).toMatchObject([
       { clubId: before!.clubId, id: before!.id, opponent: 'FC Twente' },
     ])

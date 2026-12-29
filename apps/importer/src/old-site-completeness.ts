@@ -17,7 +17,7 @@ import { describeChange, storeCompleteness } from './store-completeness.ts'
  * nothing. The sums of the table of a Wikipedia page stay as they were.
  */
 export async function importOldSiteCompleteness(db: OldSiteDatabase, now: Date): Promise<OldSiteStepReport> {
-  const record: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
+  const report: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
   const rows = await db
     .select({ season: players.season })
     .from(players)
@@ -29,12 +29,12 @@ export async function importOldSiteCompleteness(db: OldSiteDatabase, now: Date):
     const change = await storeCompleteness(db, season, undefined, now)
 
     if (change.kind === 'unchanged') {
-      record.unchanged += 1
+      report.unchanged += 1
     } else if (change.kind === 'changed') {
-      record[change.was === null ? 'created' : 'changed'] += 1
-      record.lines.push(describeChange(season, change))
+      report[change.was === null ? 'created' : 'changed'] += 1
+      report.lines.push(describeChange(season, change))
     }
   }
 
-  return record
+  return report
 }

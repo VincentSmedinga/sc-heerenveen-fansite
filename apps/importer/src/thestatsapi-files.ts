@@ -98,8 +98,8 @@ function seasonOfList(file: string): string {
 
 /**
  * The season from which the step creates a player of ours that the squad does not have, and
- * from which it orders the starters by the reports of the editors. Before it the squads of
- * Wikipedia are not complete and the editors made no reports (#2338).
+ * from which it orders the starters by the records of the editors. Before it the squads of
+ * Wikipedia are not complete and the editors made no records (#2338).
  */
 export const statsApiEditorsSeason = '2025/26'
 

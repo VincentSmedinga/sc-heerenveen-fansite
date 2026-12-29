@@ -47,7 +47,7 @@ describe('placesOfFormation', () => {
 })
 
 describe('rememberPlaces', () => {
-  it('leaves out a report without a formation or without eleven starters', () => {
+  it('leaves out a record without a formation or without eleven starters', () => {
     const memory = rememberPlaces([
       { formation: null, starters: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
       { formation: '4-3-3', starters: [1, 2, 3] },
@@ -72,7 +72,7 @@ describe('arrangeStarters', () => {
   ])
 
   it('puts every player on a place of his own, also two who usually stand in the same one', () => {
-    // 9 and 12 both stand on the left wing in every report; one of them has to give way.
+    // 9 and 12 both stand on the left wing in every record; one of them has to give way.
     const memory = rememberPlaces([
       { formation: '4-3-3', starters: in433 },
       { formation: '4-3-3', starters: [1, 2, 3, 4, 5, 6, 8, 7, 12, 10, 11] },
@@ -82,13 +82,13 @@ describe('arrangeStarters', () => {
 
     expect(new Set(result!.order).size).toBe(11)
     expect(orderOf(list, result)!.slice(0, 8)).toEqual([1, 2, 3, 4, 5, 6, 8, 7])
-    // 9 keeps the wing, and 12, who stood there in one report, takes the place that is left.
+    // 9 keeps the wing, and 12, who stood there in one record, takes the place that is left.
     expect(orderOf(list, result)![8]).toBe(9)
     expect(orderOf(list, result)![9]).toBe(12)
     expect(orderOf(list, result)![10]).toBe(11)
   })
 
-  it('learns from reports in another formation', () => {
+  it('learns from records in another formation', () => {
     // The files give the starters in an order that says nothing, and only 4-2-3-1 is known.
     const memory = rememberPlaces([
       { formation: '4-2-3-1', starters: in4231 },
@@ -106,8 +106,8 @@ describe('arrangeStarters', () => {
     expect(new Set(ordered.slice(5))).toEqual(new Set([6, 7, 8, 9, 10, 11]))
   })
 
-  it('puts a player no report knows in the line that the files give him', () => {
-    // 13 is new and a forward: he takes the place of the striker the reports have no one for.
+  it('puts a player no record knows in the line that the files give him', () => {
+    // 13 is new and a forward: he takes the place of the striker the records have no one for.
     const list = players([1, 2, 3, 4, 5, 6, 8, 7, 9, 13, 11], (id) => (id === 13 ? 'F' : undefined))
     const result = arrangeStarters(list, '4-3-3', season, noFixed)
 
@@ -115,7 +115,7 @@ describe('arrangeStarters', () => {
     expect(result!.unrecorded).toEqual(['Speler 13'])
   })
 
-  it('lets the line of the files settle a player whose reports differ', () => {
+  it('lets the line of the files settle a player whose records differ', () => {
     // 20 and 21 each stood on the left of the midfield once and on the left wing once.
     const swap = (first: number, second: number) => in433.map((id) => (id === 6 ? first : id === 9 ? second : id))
     const memory = rememberPlaces([
@@ -139,7 +139,7 @@ describe('arrangeStarters', () => {
 
   it('gives a player on the list of fixed places that place', () => {
     const list = players([1, 2, 3, 4, 5, 6, 8, 7, 10, 9, 11])
-    // Without the list, 10 and 9 would swap back to where the reports have them.
+    // Without the list, 10 and 9 would swap back to where the records have them.
     const free = orderOf(list, arrangeStarters(list, '4-3-3', season, noFixed))!
     const fixed = arrangeStarters(list, '4-3-3', season, { 'Speler 9': { depth: 1, side: 0.5 } })
 
@@ -147,14 +147,14 @@ describe('arrangeStarters', () => {
     expect(orderOf(list, fixed)![9]).toBe(9)
   })
 
-  it('keeps the keeper on the place of the keeper, also when no report knows him', () => {
+  it('keeps the keeper on the place of the keeper, also when no record knows him', () => {
     const list = players([20, 2, 3, 4, 5, 6, 8, 7, 9, 10, 11], (id) => (id === 20 ? 'G' : undefined))
     const ordered = orderOf(list, arrangeStarters(list, '4-3-3', season, noFixed))!
 
     expect(ordered[0]).toBe(20)
   })
 
-  it('keeps a keeper of the reports in goal, even when the files do not say he is one', () => {
+  it('keeps a keeper of the records in goal, even when the files do not say he is one', () => {
     const list = players([2, 3, 4, 5, 6, 8, 7, 9, 10, 11, 1])
 
     expect(orderOf(list, arrangeStarters(list, '4-3-3', season, noFixed))![0]).toBe(1)
@@ -177,7 +177,7 @@ describe('arrangeStarters', () => {
     expect(arrangeStarters(players([1, 2, 3]), '4-3-3', season, noFixed)).toBeUndefined()
   })
 
-  it('predicts each report of a made-up season from the others, with at least three of four starters right', () => {
+  it('predicts each record of a made-up season from the others, with at least three of four starters right', () => {
     const all: { formation: string; starters: number[] }[] = [
       { formation: '4-3-3', starters: in433 },
       { formation: '4-3-3', starters: [1, 2, 3, 4, 5, 6, 8, 12, 9, 10, 11] },
@@ -192,16 +192,16 @@ describe('arrangeStarters', () => {
     let right = 0
     let total = 0
 
-    for (const [left, report] of all.entries()) {
+    for (const [left, record] of all.entries()) {
       const memory = rememberPlaces(all.filter((_, index) => index !== left))
       // The files give the starters in an order that tells nothing: sorted by id.
       const list = players(
-        report.starters.toSorted((a, b) => a - b),
+        record.starters.toSorted((a, b) => a - b),
         position,
       )
-      const ordered = orderOf(list, arrangeStarters(list, report.formation, memory, noFixed))!
+      const ordered = orderOf(list, arrangeStarters(list, record.formation, memory, noFixed))!
 
-      right += ordered.filter((id, index) => id === report.starters[index]).length
+      right += ordered.filter((id, index) => id === record.starters[index]).length
       total += 11
     }
 

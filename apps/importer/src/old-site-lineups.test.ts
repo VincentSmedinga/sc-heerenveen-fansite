@@ -1,5 +1,5 @@
 import type { TestDatabase } from '@fansite/db/test-database'
-import type { RecordMatch, MatchRecord as SharedReport } from '@fansite/shared/match-record'
+import type { RecordMatch, MatchRecord as SharedRecord } from '@fansite/shared/match-record'
 
 import { mergeChosenPersons } from '@fansite/db/person-merge'
 import {
@@ -1303,7 +1303,7 @@ describe('the files of the old fansite', () => {
         status: match.status,
       }
       const apps = stored.appearances.filter((one) => one.matchId === row.matchId)
-      const toCheck: SharedReport = {
+      const toCheck: SharedRecord = {
         appearances: apps.map((one) => ({
           captain: one.captain,
           id: one.id,

@@ -164,7 +164,7 @@ describe('keeping a difference', () => {
       { otherGoals: 3, status: 'pending' },
     ])
 
-    // A comparison with the reports does not close a difference with the matches.
+    // A comparison with the records does not close a difference with the matches.
     await keepPlayerStatDifferences(database.db, season, 'reports', [], later)
     expect((await rows()).at(-1)).toMatchObject({ status: 'pending' })
 

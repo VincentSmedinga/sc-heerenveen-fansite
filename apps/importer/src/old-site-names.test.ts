@@ -227,7 +227,7 @@ function recordOf(match: OldSiteMatch) {
 
   return {
     derived,
-    report: deriveOldSiteRecord(match, {
+    record: deriveOldSiteRecord(match, {
       extraTime: false,
       goals: derived.goals.map((one, index) => ({ event: events[index]!, goal: one })),
       hasPlayerRow: () => true,
@@ -237,7 +237,7 @@ function recordOf(match: OldSiteMatch) {
   }
 }
 
-describe('the names in a report', () => {
+describe('the names in a record', () => {
   const lineup = [
     entry({ code: 'rene.hake' }, 1),
     entry({ code: 'lars.nilsson' }, 2),
@@ -246,7 +246,7 @@ describe('the names in a report', () => {
   ]
 
   it('links a goal and an assist of the opponent to the player in the line-up, whatever the spelling', () => {
-    const { derived, report } = recordOf(
+    const { derived, record } = recordOf(
       oldMatch(
         [
           goal(10, { code: 'rene.hake' }),
@@ -258,14 +258,14 @@ describe('the names in a report', () => {
     )
 
     expect(derived.goals.map((one) => one.player)).toEqual(['René Hake', 'Mark Luijpers', 'Lasse Nilsson'])
-    expect(report.notes).toEqual([])
-    expect(report.goalLinks.map((link) => link.appearance)).toEqual([0, 2, 1])
+    expect(record.notes).toEqual([])
+    expect(record.goalLinks.map((link) => link.appearance)).toEqual([0, 2, 1])
     // The assist 'Dirk Kuyt' of the opponent's goal is the player 'Dirk Kuijt' of the line-up.
-    expect(report.appearances[report.goalLinks[1]!.assist!]?.name).toBe('Dirk Kuijt')
+    expect(record.appearances[record.goalLinks[1]!.assist!]?.name).toBe('Dirk Kuijt')
   })
 
   it('names the assist code lars.nilsson Lasse Nilsson, as the player record does', () => {
-    const { report } = recordOf(
+    const { record } = recordOf(
       oldMatch(
         [
           goal(10, { code: 'rene.hake' }, 'lars.nilsson'),
@@ -276,8 +276,8 @@ describe('the names in a report', () => {
       ),
     )
 
-    expect(report.notes).toEqual([])
-    expect(report.appearances[report.goalLinks[0]!.assist!]?.name).toBe('Lasse Nilsson')
+    expect(record.notes).toEqual([])
+    expect(record.appearances[record.goalLinks[0]!.assist!]?.name).toBe('Lasse Nilsson')
   })
 })
 

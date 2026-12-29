@@ -2633,15 +2633,15 @@ De reader werkt zo (zie _Een gestaakte wedstrijd telt voor zijn begin, het resta
   Dat geldt ook als het latere blok zelf gestaakt is, een dag of minuut heeft die we niet kennen, of een uitgestelde wedstrijd is.
   Een score die we niet kennen, geeft een fout bij een wedstrijd van sc Heerenveen en een waarschuwing bij een wedstrijd van een andere club, behalve in de uitzondering hieronder.
 - Het restant staat ook onder `Inhaalronde <nummer>` met hetzelfde nummer als de ronde van het gestaakte blok, en nergens anders.
-  Zo staat Excelsior – AZ in 2011/12: onder `Speelronde 13` een blok met de gewone score `0 – 0` op 20 november 2011, waarvan `record` zegt "In de rust gestaakt", en onder `Inhaalronde 13` het blok met `0 – 0` van 7 december 2011 ("Tweede helft").
+  Zo staat Excelsior – AZ in 2011/12: onder `Speelronde 13` een blok met de gewone score `0 – 0` op 20 november 2011, waarvan `report` zegt "In de rust gestaakt", en onder `Inhaalronde 13` het blok met `0 – 0` van 7 december 2011 ("Tweede helft").
   Het is één wedstrijd, met de eindstand en de dag van het tweede blok.
 - Dat blok is de eindstand ook als de pagina de wedstrijd helemaal opnieuw laat spelen, zoals bij Feyenoord – VVV-Venlo in 2018/19: gestaakt na 1 minuut op 4 november 2018 en op 6 december onder `Inhaalronde 11` met 4 – 1 opnieuw gespeeld.
   De pagina geeft geen manier om een restant van een herspeelde wedstrijd te onderscheiden, dus de import probeert dat niet.
   De regel in `matches.note` zegt daarom altijd "Het restant …".
-- Ook een blok met een gewone score is gestaakt als de tekst van `record` (zonder opmaak en zonder de adressen van links) "gestaakt" bevat en het blok onder een `Speelronde` staat.
-  Staat de minuut niet in de score maar zegt `record` "in de rust", dan begint de regel met "Gestaakt in de rust."
+- Ook een blok met een gewone score is gestaakt als de tekst van `report` (zonder opmaak en zonder de adressen van links) "gestaakt" bevat en het blok onder een `Speelronde` staat.
+  Staat de minuut niet in de score maar zegt `report` "in de rust", dan begint de regel met "Gestaakt in de rust."
   Zegt de pagina niets over de minuut of de rust, dan is het een fout.
-  Het blok onder de inhaalronde mag zelf niet gestaakt zijn (ook niet met "gestaakt" in `record`).
+  Het blok onder de inhaalronde mag zelf niet gestaakt zijn (ook niet met "gestaakt" in `report`).
 - Een gestaakte wedstrijd van een andere club komt niet in `matches`, want daar staan alleen de wedstrijden van sc Heerenveen.
   De uitslag komt wel in `league_results`, als de pagina een blok heeft dat hem afmaakt, met de eindstand en de dag van dat blok en het nummer van de ronde.
   Een gestaakt blok, in elke schrijfwijze van de score, dat geen bruikbaar restant heeft, krijgt geen uitslag maar een melding in de waarschuwing "league results left out".
@@ -3358,7 +3358,7 @@ Voor de kruistabellen vraagt het de Nederlandse Wikipedia om één pagina per se
 #### Op de host
 
 De bestanden zitten niet in `import.mjs`: `pnpm --filter site assemble` zet ze in `apps/importer/data/oude-fansite/` naast het bestand, en de deploy kopieert ze mee.
-Op acceptatie start je de opdracht in GitHub met de workflow _Import old site_, zonder SSH, met de keuze `import`, `record` of `status` (zie _De wedstrijden van de oude fansite importeren_ in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md)).
+Op acceptatie start je de opdracht in GitHub met de workflow _Import old site_, zonder SSH, met de keuze `import`, `report` of `status` (zie _De wedstrijden van de oude fansite importeren_ in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md)).
 
 ## De wedstrijdgegevens van TheStatsAPI
 

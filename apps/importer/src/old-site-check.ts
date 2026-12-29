@@ -564,7 +564,7 @@ export function formatOldSiteCheck(
     'Dit controleverslag laat zien wat de import van de wedstrijden van de oude fansite (1990 tot 2007) niet kon vullen, of niet vertrouwde.',
     'De projecteigenaar leest het, en het issue over de aanvulling met Wikipedia (#414) gebruikt het om te zien wat daar nog bij moet.',
     `Gemaakt op ${dutchDate(today)}, op een database met de import van de bestanden in \`apps/importer/data/oude-fansite\`.`,
-    'Maak het opnieuw na de import met `pnpm --silent import:old-site --report > docs/oude-wedstrijden-hiaten.md`, of met de workflow _Import old site_ en de keuze `record`.',
+    'Maak het opnieuw na de import met `pnpm --silent import:old-site --report > docs/oude-wedstrijden-hiaten.md`, of met de workflow _Import old site_ en de keuze `report`.',
     'De opdracht leest de bestanden en de database en schrijft niets in de database.',
     'Voor de kruistabellen vraagt ze Wikipedia om één pagina per seizoen.',
     'Het controleverslag noemt namen zoals ze in de wedstrijd stonden, op de samengevoegde spellingen na.',

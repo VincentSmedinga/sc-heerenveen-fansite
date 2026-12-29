@@ -171,7 +171,7 @@ export async function importOldSiteGoals(
   oldPlayers: readonly OldSitePlayer[],
   now = new Date(),
 ): Promise<OldSiteStepReport> {
-  const record: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
+  const report: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
   const byCode = new Map(oldPlayers.map((player) => [player.code, player]))
   const derived = deriveOldSiteMatches(oldMatches)
   const seasons = [...new Set(derived.flatMap((one) => (one.values === null ? [] : [one.values.season])))]
@@ -223,18 +223,18 @@ export async function importOldSiteGoals(
     const before = stored.get(matchKey(values))
 
     if (before === undefined) {
-      record.skipped += 1
-      record.lines.push(`skipped the goals of ${label}: it is not in the database as a match of the old fansite`)
+      report.skipped += 1
+      report.lines.push(`skipped the goals of ${label}: it is not in the database as a match of the old fansite`)
       continue
     }
     if (one.noRecord === true && (goalsOf.get(before.id) ?? []).length > 0) {
       // The files have nothing of this match, so goals it has come from elsewhere (#1623).
-      record.unchanged += 1
+      report.unchanged += 1
       continue
     }
     if (editors.has(before.id)) {
-      record.skipped += 1
-      record.lines.push(`skipped the goals of ${label}: the editors filled them in or saved a record, so they stay`)
+      report.skipped += 1
+      report.lines.push(`skipped the goals of ${label}: the editors filled them in or saved a report, so they stay`)
       continue
     }
 
@@ -269,13 +269,13 @@ export async function importOldSiteGoals(
       const list = describeEntryGoals(inFiles)
 
       if (kept.some((change) => change.status === 'accepted' && change.newValue === list)) {
-        record.skipped += 1
-        record.lines.push(`skipped the goals of ${label}: the editors took the list of the files over, so it stays`)
+        report.skipped += 1
+        report.lines.push(`skipped the goals of ${label}: the editors took the list of the files over, so it stays`)
         continue
       }
 
-      record.skipped += 1
-      record.lines.push(
+      report.skipped += 1
+      report.lines.push(
         `${label}: ${state === 'none' ? 'no goals' : `${listed.for + listed.against} of the goals`} for the score ${score.for}-${score.against}, so the match gets none`,
       )
 
@@ -313,7 +313,7 @@ export async function importOldSiteGoals(
           status: 'pending',
         })
         // Not in `created`: that counts the goals, and the line says a change was made.
-        record.lines.push(`${label}: the goals are kept as a change that waits for the editors`)
+        report.lines.push(`${label}: the goals are kept as a change that waits for the editors`)
       }
     }
 
@@ -324,7 +324,7 @@ export async function importOldSiteGoals(
 
       if (row === undefined) {
         await db.insert(matchGoals).values(goal)
-        record.created += 1
+        report.created += 1
         continue
       }
 
@@ -336,29 +336,29 @@ export async function importOldSiteGoals(
         }
       }
       if (Object.keys(change).length === 0) {
-        record.unchanged += 1
+        report.unchanged += 1
         continue
       }
       await db.update(matchGoals).set(change).where(eq(matchGoals.id, row.id))
-      record.changed += 1
+      report.changed += 1
     }
 
     const surplus = existing.slice(wanted.length).map((row) => row.id)
 
     if (surplus.length > 0) {
       await db.delete(matchGoals).where(inArray(matchGoals.id, surplus))
-      record.changed += surplus.length
-      record.lines.push(
+      report.changed += surplus.length
+      report.lines.push(
         `${label}: ${surplus.length} goals removed, ${state === 'adds-up' ? 'the files no longer have them' : 'they do not add up to the score'}`,
       )
     }
   }
 
-  record.lines.unshift(
+  report.lines.unshift(
     `${counts.withGoals} matches get goals, ${counts['adds-up'] - counts.withGoals} add up without goals, ${counts.none} have a score and no goals, ${counts.partial} have part of the goals`,
   )
 
-  return record
+  return report
 }
 
 /** A goal as a proposal keeps it: the row of `match_goals` without the links to a record. */

@@ -602,7 +602,7 @@ describe('saveEntry', () => {
     expect(await goalsOf(id)).toEqual([])
   })
 
-  it('forgets what Wikipedia was recorded to say about a part that is entered again', async () => {
+  it('forgets what Wikipedia was reported to say about a part that is entered again', async () => {
     const id = await addMatch()
 
     await saveEntry(database.db, userId, id, entry(), 'Eerst', t0)

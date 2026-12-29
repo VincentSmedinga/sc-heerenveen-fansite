@@ -1,6 +1,6 @@
 // The check of an introduction against the fact sheet of the player (#2434): every number,
 // date, score and name in a text has to stand on the sheet or follow from it, and a count only
-// when it is complete (#2444). It records what it cannot find, and a person decides. A record
+// when it is complete (#2444). It reports what it cannot find, and a person decides. A record
 // that is wrong is solved by another wording, or by a word added to the lists below when it is
 // no name.
 import type { PlayerFixedFacts } from './player-fixed-facts'

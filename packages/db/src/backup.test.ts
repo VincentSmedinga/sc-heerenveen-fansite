@@ -468,7 +468,7 @@ describe('runBackupCommand', () => {
     expect(record).toHaveBeenLastCalledWith({ error: expect.stringContaining('Access denied') as string, ok: false })
     expect(record).toHaveBeenCalledTimes(2)
 
-    // A record that fails is no failed backup. A restore or a wrong command is not recorded.
+    // A report that fails is no failed backup. A restore or a wrong command is not reported.
     expect(
       await runBackupCommand(['backup'], source(), new Date(now.getTime() + 2000), () =>
         Promise.reject(new Error('no')),

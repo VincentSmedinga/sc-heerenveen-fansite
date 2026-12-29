@@ -310,9 +310,9 @@ export async function ratingWindowOf(db: Database, match: RatingMatch, now = new
     return { ...base, state: 'waiting' }
   }
 
-  const record = recordForRules(stored)
+  const report = recordForRules(stored)
 
-  if (!recordFinished(record)) {
+  if (!recordFinished(report)) {
     return { ...base, state: 'waiting' }
   }
 
@@ -337,7 +337,7 @@ export async function ratingWindowOf(db: Database, match: RatingMatch, now = new
         return []
       }
 
-      const minutes = minutesPlayed(record, { extraTime: match.extraTime }, appearance.id)
+      const minutes = minutesPlayed(report, { extraTime: match.extraTime }, appearance.id)
 
       return minutes < ratingMinimumMinutes
         ? []

@@ -6,7 +6,7 @@ import { linkStatsApiGoals } from './thestatsapi-record.ts'
 
 // Every name here is made up: the data of TheStatsAPI is never in the repository.
 
-/** A report with these scorers: each goal of the files is by the player of the same place. */
+/** A record with these scorers: each goal of the files is by the player of the same place. */
 function recordOf(scorers: { fileName: string; ours?: boolean }[], goals: Partial<StatsApiGoal>[]) {
   return {
     appearances: scorers.map((scorer) => ({
@@ -50,10 +50,10 @@ describe('the third round of linkStatsApiGoals: the first name in the same minut
   })
 
   it('links a goal in the added time of the same half', () => {
-    const report = recordOf([{ fileName: 'Bes Gast' }], [{ minute: 45, stoppage: 2 }])
+    const record = recordOf([{ fileName: 'Bes Gast' }], [{ minute: 45, stoppage: 2 }])
 
-    expect(linkStatsApiGoals(report, [goalOf({ minute: 45, stoppageMinutes: 2 })])[0]!.appearance).toBe(0)
-    expect(linkStatsApiGoals(report, [goalOf({ minute: 45, stoppageMinutes: 1 })])[0]!.appearance).toBeNull()
+    expect(linkStatsApiGoals(record, [goalOf({ minute: 45, stoppageMinutes: 2 })])[0]!.appearance).toBe(0)
+    expect(linkStatsApiGoals(record, [goalOf({ minute: 45, stoppageMinutes: 1 })])[0]!.appearance).toBeNull()
   })
 
   it('does not link another first name, or another minute', () => {
@@ -65,9 +65,9 @@ describe('the third round of linkStatsApiGoals: the first name in the same minut
   })
 
   it('does not link when two goals of the files fit', () => {
-    const report = recordOf([{ fileName: 'Bes Gast' }, { fileName: 'Bes Gest' }], [{}, {}])
+    const record = recordOf([{ fileName: 'Bes Gast' }, { fileName: 'Bes Gest' }], [{}, {}])
 
-    expect(linkStatsApiGoals(report, [goalOf()])[0]!.appearance).toBeNull()
+    expect(linkStatsApiGoals(record, [goalOf()])[0]!.appearance).toBeNull()
   })
 
   it('does not link a goal of ours, an own goal or a goal without a person', () => {

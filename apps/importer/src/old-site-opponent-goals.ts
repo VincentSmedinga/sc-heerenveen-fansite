@@ -26,7 +26,7 @@ export type OpponentGoalExclusions = {
   namesakes: readonly string[]
 }
 
-/** What the step and the record read: the goals of the old seasons and the persons of ours. */
+/** What the step and the report read: the goals of the old seasons and the persons of ours. */
 type Reader = Pick<Database, 'select'>
 
 export const defaultExclusions: OpponentGoalExclusions = {
@@ -90,7 +90,7 @@ export async function importOldSiteOpponentGoals(
   db: OldSiteDatabase,
   exclusions: OpponentGoalExclusions = defaultExclusions,
 ): Promise<OldSiteStepReport> {
-  const record: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
+  const report: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
   const people = await db
     .select({
       birthDate: persons.birthDate,
@@ -147,7 +147,7 @@ export async function importOldSiteOpponentGoals(
     }
 
     if (goal.personId === wanted) {
-      record.unchanged += 1
+      report.unchanged += 1
     } else if (wanted === null) {
       toClear.push(goal.id)
     } else if (impossibleAge(born.get(wanted)!, goal.matchDate) !== undefined) {
@@ -169,7 +169,7 @@ export async function importOldSiteOpponentGoals(
         .set({ personId })
         .where(inArray(matchGoals.id, ids.slice(start, start + 500)))
     }
-    record.created += ids.length
+    report.created += ids.length
   }
   for (let start = 0; start < toClear.length; start += 500) {
     await db
@@ -177,23 +177,23 @@ export async function importOldSiteOpponentGoals(
       .set({ personId: null })
       .where(inArray(matchGoals.id, toClear.slice(start, start + 500)))
   }
-  record.changed += toClear.length
+  report.changed += toClear.length
 
   const linked = [...decisions.values()].filter((one) => one.kind === 'linked').length
   const ambiguous = [...open]
 
-  record.lines.push(
-    `${record.created} goals against us linked to a person (${linked} names), ${toClear.length} links taken away, ${record.unchanged} unchanged`,
+  report.lines.push(
+    `${report.created} goals against us linked to a person (${linked} names), ${toClear.length} links taken away, ${report.unchanged} unchanged`,
   )
   if (tooOldOrYoung > 0) {
-    record.skipped += tooOldOrYoung
-    record.lines.push(`${tooOldOrYoung} goals against us left without a new link, because the age cannot be`)
+    report.skipped += tooOldOrYoung
+    report.lines.push(`${tooOldOrYoung} goals against us left without a new link, because the age cannot be`)
   }
   if (ambiguous.length > 0) {
-    record.lines.push(`${ambiguous.length} names fit more than one person and stay a name: ${ambiguous.join(', ')}`)
+    report.lines.push(`${ambiguous.length} names fit more than one person and stay a name: ${ambiguous.join(', ')}`)
   }
 
-  return record
+  return report
 }
 
 /**

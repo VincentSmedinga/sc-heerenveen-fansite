@@ -1,6 +1,6 @@
 // The score at half-time worked out from the goals of a match and kept in the match, with the
 // source `doelpunten` (#2360). The rule is `halfTimeFromGoals` in `@fansite/shared`; this is
-// the step around it. The regular import runs it last, and the editors' saves of a report or of
+// the step around it. The regular import runs it last, and the editors' saves of a record or of
 // the goals run it for their one match, in the same transaction.
 import { halfTimeFromGoals } from '@fansite/shared/half-time-from-goals'
 import { and, eq, inArray, isNull, or } from 'drizzle-orm'

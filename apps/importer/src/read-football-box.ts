@@ -459,7 +459,7 @@ const englishCardTemplate = /\{\{\s*(yel|sent off)\s*(\|[^{}]*)?\}\}/giu
 
 /**
  * The cards of our players in the blocks of an English page of `footballBoxPages`, a row per
- * block of a match of ours, for the matches without a report (#2731). A block under a heading
+ * block of a match of ours, for the matches without a record (#2731). A block under a heading
  * we do not know, or with a date or opponent we do not know, is a problem.
  */
 export function readBoxCards(text: string, page: FootballBoxPage): ReadCards {

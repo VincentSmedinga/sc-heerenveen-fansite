@@ -1,4 +1,4 @@
-// The step `recaps` of the import of the old fansite (issue 2871): the written record of a
+// The step `recaps` of the import of the old fansite (issue 2871): the written report of a
 // match, in `match_recaps`. It is apart from the match record with line-ups and events
 // (`match_reports`), which this file never touches.
 import type { Match } from '@fansite/db/schema'
@@ -37,15 +37,15 @@ export type PlacedOldSiteRecaps = {
  * Writes the recaps of the files onto their matches: what differs, and nothing that is the
  * same, so a second run changes nothing. `hidden_at` is the editors' (#2873) and is never
  * touched. A row whose recap is no longer in the files is removed. A recap without a match
- * is a line of the record.
+ * is a line of the report.
  */
 export async function importOldSiteRecaps(db: OldSiteDatabase, data: OldSiteData): Promise<OldSiteStepReport> {
-  const record: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
+  const report: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
   const { placed, skipped } = await placeOldSiteRecaps(db, data)
 
   for (const { reason, recap } of skipped) {
-    record.skipped += 1
-    record.lines.push(
+    report.skipped += 1
+    report.lines.push(
       `skipped the recap of ${oldSiteSeason(recap.season)} ${recap.matchCode}: ${
         reason === 'no-match'
           ? 'there is no match for it in the database'
@@ -64,22 +64,22 @@ export async function importOldSiteRecaps(db: OldSiteDatabase, data: OldSiteData
 
     if (row === undefined) {
       await db.insert(matchRecaps).values({ ...texts, matchId })
-      record.created += 1
+      report.created += 1
     } else if (textFields.some((field) => row[field] !== texts[field])) {
       await db.update(matchRecaps).set(texts).where(eq(matchRecaps.matchId, matchId))
-      record.changed += 1
+      report.changed += 1
     } else {
-      record.unchanged += 1
+      report.unchanged += 1
     }
   }
 
   for (const matchId of stored.keys()) {
     await db.delete(matchRecaps).where(eq(matchRecaps.matchId, matchId))
-    record.changed += 1
-    record.lines.push(`removed a recap that the files no longer have (match ${matchId})`)
+    report.changed += 1
+    report.lines.push(`removed a recap that the files no longer have (match ${matchId})`)
   }
 
-  return record
+  return report
 }
 
 /**

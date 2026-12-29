@@ -46,8 +46,8 @@ import {
   listRecordsToCheck,
   readSquad,
   recordBasis,
+  recordReason,
   removeRecord,
-  reportReason,
   saveRecord,
   shirtNumberOn,
   valuesOfRecord,
@@ -519,7 +519,7 @@ describe('saveRecord', () => {
       editedBy: userId,
       goalsEdited: true,
       kickoffEdited: false,
-      reason: reportReason,
+      reason: recordReason,
       resultEdited: false,
     })
     expect(JSON.parse(edit?.beforeGoals ?? '[]')).toHaveLength(3)
@@ -554,7 +554,7 @@ describe('saveRecord', () => {
     const [edit] = await edits()
 
     expect(markedParts(edit!)).toEqual(['kickoff', 'goals'])
-    expect(edit?.reason).toBe(reportReason)
+    expect(edit?.reason).toBe(recordReason)
   })
 
   it('writes nothing when nothing changed, and when the status changes only the record changes', async () => {
