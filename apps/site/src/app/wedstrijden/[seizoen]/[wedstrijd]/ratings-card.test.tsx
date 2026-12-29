@@ -549,6 +549,12 @@ describe('the Uitblinker in the line-up (issue 2914)', () => {
     expect(found.legend).toContain('Uitblinker')
   })
 
+  it('marks him on the pitch when he was substituted later', async () => {
+    vi.mocked(oldMatchRatings).mockResolvedValue(winnerOf(10, 'Thijs Idzenga'))
+
+    expect((await lineUp()).marked).toEqual([expect.stringMatching(/^Thijs Idzenga, .*uitblinker, .*eruit 60/)])
+  })
+
   it('marks him among the substitutes when he came on', async () => {
     vi.mocked(oldMatchRatings).mockResolvedValue(winnerOf(12, 'Gerrit Nepper'))
 
