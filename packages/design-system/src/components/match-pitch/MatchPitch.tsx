@@ -96,11 +96,14 @@ function Roster({ headingLevel, placed }: { headingLevel: Exclude<HeadingLevel, 
   return (
     <div className="hf-match-pitch-roster">
       <p className="hf-meta hf-match-pitch-note">
-        {team.placesUnknown === true
-          ? `Waar de spelers van ${team.name} op het veld stonden, weten we niet; ze staan in de lijst hieronder.`
-          : hasFormation(formation)
-            ? `Voor ${team.name} past de formatie niet bij de spelers; de lijst hieronder toont de opstelling.`
-            : `Van ${team.name} hebben we de formatie niet; de spelers staan in de lijst hieronder.`}
+        {/* Kept out of the text of a search result: Google reads it on a span, not on a p. */}
+        <span data-nosnippet>
+          {team.placesUnknown === true
+            ? `Waar de spelers van ${team.name} op het veld stonden, weten we niet; ze staan in de lijst hieronder.`
+            : hasFormation(formation)
+              ? `Voor ${team.name} past de formatie niet bij de spelers; de lijst hieronder toont de opstelling.`
+              : `Van ${team.name} hebben we de formatie niet; de spelers staan in de lijst hieronder.`}
+        </span>
       </p>
       <Heading appearance={4} level={headingLevel}>
         {team.name}

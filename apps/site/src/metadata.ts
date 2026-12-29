@@ -42,6 +42,14 @@ export function articleMetadata({
 }
 
 /**
+ * The same for the page of a game under Fans. A search engine leaves it out, so it is not in
+ * the list of pages and the sitemap, but a shared link shows its text and the shield.
+ */
+export function gameMetadata(path: string, title: string, description: string): Metadata {
+  return { ...sharedMetadata(urlOf(path), description, title), robots: { follow: false, index: false } }
+}
+
+/**
  * The description, the canonical URL and the Open Graph tags of a page. Without a title the
  * page has the title of the layout, which is the name of the site. The addresses come from
  * originOf, which reads SITE_ENV when the server runs, so a page that uses this must render on
@@ -49,28 +57,14 @@ export function articleMetadata({
  * The page sets no Twitter tags itself, but Next.js copies the Open Graph tags into `twitter:`
  * tags whenever a page has Open Graph tags, and has no way to turn that off. A page whose
  * content depends on its query, such as a page of a list, gives the query as `search`, without
- * the question mark, so each page is its own canonical URL.
+ * the question mark, so each page is its own canonical URL; one whose description depends on it
+ * too, such as the news of one source, gives its own as `description`.
  */
-export function pageMetadata(path: PagePath, title?: string, search?: string): Metadata {
-  const { description } = pages.find((page) => page.path === path) ?? { description: undefined }
+export function pageMetadata(path: PagePath, title?: string, search?: string, description?: string): Metadata {
+  const listed = pages.find((page) => page.path === path)?.description
   const url = search === undefined || search === '' ? urlOf(path) : `${urlOf(path)}?${search}`
 
-  return {
-    alternates: { canonical: url },
-    description,
-    openGraph: {
-      description,
-      images: [
-        { alt: shareImage.alt, height: shareImage.height, url: urlOf(shareImage.path), width: shareImage.width },
-      ],
-      locale: 'nl_NL',
-      siteName,
-      title: title ?? siteName,
-      type: 'website',
-      url,
-    },
-    ...(title === undefined ? {} : { title }),
-  }
+  return sharedMetadata(url, description ?? listed, title)
 }
 
 /**
@@ -93,4 +87,24 @@ export function seasonPageMetadata(
 /** The full address of a path in this environment, such as https://sc.heerenveen.org/bronnen. It has no query or anchor. */
 export function urlOf(path: string) {
   return new URL(path, originOf()).href
+}
+
+/** The description, the canonical URL and the Open Graph tags of `pageMetadata`. */
+function sharedMetadata(url: string, description: string | undefined, title: string | undefined): Metadata {
+  return {
+    alternates: { canonical: url },
+    description,
+    openGraph: {
+      description,
+      images: [
+        { alt: shareImage.alt, height: shareImage.height, url: urlOf(shareImage.path), width: shareImage.width },
+      ],
+      locale: 'nl_NL',
+      siteName,
+      title: title ?? siteName,
+      type: 'website',
+      url,
+    },
+    ...(title === undefined ? {} : { title }),
+  }
 }

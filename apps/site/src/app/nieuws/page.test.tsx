@@ -7,6 +7,7 @@ import type { ArchivePage as Content } from '#src/archive'
 
 import { getArchivePage } from '#src/archive'
 import { getNewestArticle } from '#src/articles'
+import { pages } from '#src/pages'
 import { timesOf } from '#src/test-spoken'
 import { withoutIcons } from '#src/without-icons'
 
@@ -612,6 +613,39 @@ describe('when the database can not be read', () => {
 
     expect(console.error).toHaveBeenCalledExactlyOnceWith(
       'Could not read the headlines for /nieuws: Failed query: select 1 (connect ECONNREFUSED 127.0.0.1:3306)',
+    )
+  })
+})
+
+describe('the description of the news page', () => {
+  beforeEach(() => {
+    vi.stubEnv('SITE_ENV', 'production')
+  })
+
+  const metadataOf = async (query: Query, selected: PublicArchiveSource[] = []) => {
+    vi.mocked(getArchivePage).mockResolvedValue({ ...everything, pageCount: 3, selected })
+
+    return generateMetadata(props(query))
+  }
+
+  it('is that of the list of pages for the first page of all sources', async () => {
+    expect((await metadataOf({})).description).toBe(pages.find((page) => page.path === '/nieuws')?.description)
+  })
+
+  it('names the sources that are chosen, also in the tags of a shared link', async () => {
+    const metadata = await metadataOf({ bron: [sources[0]!.slug, sources[1]!.slug] }, sources.slice(0, 2))
+    const description = `De koppen over sc Heerenveen van ${sources[0]!.name} en ${sources[1]!.name}, de nieuwste eerst, met een link naar elk bericht.`
+
+    expect(metadata.description).toBe(description)
+    expect(metadata.openGraph?.description).toBe(description)
+  })
+
+  it('names the number of a next page, with and without chosen sources', async () => {
+    expect((await metadataOf({ pagina: '2' })).description).toBe(
+      'Alle koppen over sc Heerenveen die we hebben, de nieuwste eerst. Pagina 2.',
+    )
+    expect((await metadataOf({ bron: sources[0]!.slug, pagina: '3' }, sources.slice(0, 1))).description).toBe(
+      `De koppen over sc Heerenveen van ${sources[0]!.name}, de nieuwste eerst, met een link naar elk bericht. Pagina 3.`,
     )
   })
 })

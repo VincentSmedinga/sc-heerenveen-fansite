@@ -3,6 +3,24 @@ import { filterHref, filterQuery, joinNames, parseFilterQuery, type SearchParams
 export type { SearchParams }
 
 /**
+ * The description of a page for search engines and shared links: the chosen sources by name,
+ * and the number of a page after the first. The first page of all sources has none of its own:
+ * it takes the one from the list of pages (`pages.ts`).
+ */
+export function archiveDescription(names: readonly string[], page: number) {
+  if (names.length === 0 && page === 1) {
+    return undefined
+  }
+
+  const headlines =
+    names.length === 0
+      ? 'Alle koppen over sc Heerenveen die we hebben, de nieuwste eerst.'
+      : `De koppen over sc Heerenveen van ${joinNames(names)}, de nieuwste eerst, met een link naar elk bericht.`
+
+  return page > 1 ? `${headlines} Pagina ${page}.` : headlines
+}
+
+/**
  * The heading of the page: "Nieuws", with the names of the sources that are chosen after
  * "van": "A", "A en B" or "A, B en C".
  */

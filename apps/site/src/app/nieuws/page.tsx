@@ -6,6 +6,7 @@ import { cache } from 'react'
 
 import { getArchivePage } from '#src/archive'
 import {
+  archiveDescription,
   archiveHeading,
   archiveHref,
   archiveQuery,
@@ -58,19 +59,21 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const { content, page } = await loadFor(searchParams)
 
   // A page that failed answers 200, so noindex keeps search engines from keeping it.
-  return content === undefined
-    ? { robots: { index: false }, title: withBranch(serverErrorTitle, reviewBranch()) }
-    : pageMetadata(
-        '/nieuws',
-        archiveTitle(
-          content.selected.map((item) => item.name),
-          page,
-        ),
-        archiveQuery(
-          content.selected.map((item) => item.slug),
-          page,
-        ),
-      )
+  if (content === undefined) {
+    return { robots: { index: false }, title: withBranch(serverErrorTitle, reviewBranch()) }
+  }
+
+  const names = content.selected.map((item) => item.name)
+
+  return pageMetadata(
+    '/nieuws',
+    archiveTitle(names, page),
+    archiveQuery(
+      content.selected.map((item) => item.slug),
+      page,
+    ),
+    archiveDescription(names, page),
+  )
 }
 
 export default async function NewsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {

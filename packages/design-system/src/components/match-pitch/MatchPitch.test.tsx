@@ -252,19 +252,21 @@ describe('MatchPitch', () => {
   it('says under the pitch that the formation is not known, for a team that has none', () => {
     const { container, getByText } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', ''))
 
-    expect(
-      getByText('Van Testdorp FC hebben we de formatie niet; de spelers staan in de lijst hieronder.').tagName,
-    ).toBe('P')
+    const sentence = getByText('Van Testdorp FC hebben we de formatie niet; de spelers staan in de lijst hieronder.')
+
+    // A span in the paragraph, which Google reads to keep it out of the text of a result.
+    expect(sentence.matches('p.hf-match-pitch-note > span[data-nosnippet]')).toBe(true)
     expect(container.textContent).not.toContain('past de formatie niet')
   })
 
   it('says under the pitch that the formation does not fit, for a team whose formation does not fit its players', () => {
     const { container, getByText } = renderPitch(team('sc Heerenveen', '4-3-3', 10), team('Testdorp FC', '4-4-2'))
 
-    expect(
-      getByText('Voor sc Heerenveen past de formatie niet bij de spelers; de lijst hieronder toont de opstelling.')
-        .tagName,
-    ).toBe('P')
+    const sentence = getByText(
+      'Voor sc Heerenveen past de formatie niet bij de spelers; de lijst hieronder toont de opstelling.',
+    )
+
+    expect(sentence.matches('p.hf-match-pitch-note > span[data-nosnippet]')).toBe(true)
     expect(container.textContent).not.toContain('hebben we de formatie niet')
   })
 

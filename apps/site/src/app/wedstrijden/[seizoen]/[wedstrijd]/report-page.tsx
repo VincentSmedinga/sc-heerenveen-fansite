@@ -11,6 +11,7 @@ import { cache } from 'react'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { hasBegun } from '#src/fans/stories'
+import { joinNames } from '#src/filter-query'
 import { listedCredit } from '#src/listed-result-credit'
 import { LiveRefresh, LiveState } from '#src/LiveRefresh'
 import { readMatchFigures } from '#src/match-figures-read'
@@ -115,7 +116,7 @@ export async function reportMetadata(seizoen: string, wedstrijd: string): Promis
       : phase === 'upcoming'
         ? `De opstelling van ${first} – ${second} op ${day}, ${reported.match.competition}, voor de wedstrijd begint. We vullen het verslag nog in.`
         : complete
-          ? `Het verslag van ${first} – ${second} op ${day}, ${reported.match.competition}: de uitslag was ${scoreOf(reported)}, met het verloop, de wissels, de kaarten en de opstellingen.`
+          ? `Het verslag van ${first} – ${second} op ${day}, ${reported.match.competition}: de uitslag was ${scoreOf(reported)}${contentsOf(reported)}.`
           : `Wat we tot nu toe hebben van het verslag van ${first} – ${second} op ${day}, ${reported.match.competition}: de uitslag was ${scoreOf(reported)}. We vullen het verslag nog in.`
   const metadata = seasonPageMetadata(matchesPath, reportAddress(season, reported.match.matchDate, reported.clubSlug), {
     // A report that is not complete claims nothing about what is missing, and is not indexed.
@@ -146,6 +147,24 @@ export async function reportMetadata(seizoen: string, wedstrijd: string): Promis
  */
 export async function ReportPage({ season: seizoen, slug }: { season: string; slug: string }) {
   return contentPage(await readReportPage(seizoen, slug))
+}
+
+/**
+ * What the page of a complete report has, for the end of its description: only what is on it,
+ * such as ", met het verloop, de kaarten en de opstelling van sc Heerenveen". The line-up of
+ * the opponent is not there when its side of the report is not complete.
+ */
+function contentsOf(reported: ReportedMatch) {
+  const data = matchPageDataOf(reported, [], true)
+  const kinds = new Set(buildMatchPage(data).events.map((event) => event.kind))
+  const parts = [
+    ...(kinds.size > 0 ? ['het verloop'] : []),
+    ...(kinds.has('substitution') ? ['de wissels'] : []),
+    ...(kinds.has('yellow-card') || kinds.has('yellow-red-card') || kinds.has('red-card') ? ['de kaarten'] : []),
+    data.opponentComplete ? 'de opstellingen' : `de opstelling van ${ourClub}`,
+  ]
+
+  return `, met ${joinNames(parts)}`
 }
 
 /**

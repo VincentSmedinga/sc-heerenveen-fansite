@@ -18,6 +18,7 @@ import { gameAreas, GameHead, GameSide, type GameSideCards, gameSideLinks } from
 import { logInPaths } from '#src/fans/log-in'
 import { placeText } from '#src/fans/prediction-ranking'
 import { currentSupporter } from '#src/fans/require-supporter'
+import { gameMetadata } from '#src/metadata'
 import { contentPage, contentShortcuts, type PageContent } from '#src/page-cards'
 
 import { type FjouwerChoice, JouwVierCard, NoMatchCard } from './FjouwerCards'
@@ -34,7 +35,12 @@ const areas = gameAreas(['four', 'last'])
 // time, and the page must never be cached or indexed.
 export const dynamic = 'force-dynamic'
 
-export const generateMetadata = (): Metadata => ({ robots: { follow: false, index: false }, title: 'Fjouwer' })
+export const generateMetadata = (): Metadata =>
+  gameMetadata(
+    `${fansPath}/fjouwer`,
+    'Fjouwer',
+    'Fjouwer: kies vier spelers van sc Heerenveen. Wat zij in de wedstrijd doen, levert punten op.',
+  )
 
 /**
  * The page of the game Fjouwer: the match that can be chosen for now, with the form for a
