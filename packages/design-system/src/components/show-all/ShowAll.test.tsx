@@ -5,7 +5,9 @@ import { Fragment } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { BarList } from '../bar-list/BarList'
 import { DataTable } from '../data-table/DataTable'
+import { DescriptionList } from '../description-list/DescriptionList'
 import { FigureList } from '../figure-list/FigureList'
 import { List } from '../list/List'
 import { PlayerList } from '../player-list/PlayerList'
@@ -296,6 +298,70 @@ describe('ShowAll', () => {
       'c',
       'matches of c',
     ])
+  })
+
+  it('hides the later rows of a BarList and of a DescriptionList', () => {
+    const selected = (container: HTMLElement) => {
+      const rule = container.querySelector('style')!.textContent!
+      const selector = /\{\s*(\[data-show-all.+?) \{ display: none;/u.exec(rule)![1]!
+
+      return [...container.querySelectorAll(selector)].map((row) => row.textContent)
+    }
+    const bars = render(
+      <ShowAll moreLabel="Toon alle 3" shown={1} total={3}>
+        <BarList
+          rows={[
+            { label: 'Aken', value: 3 },
+            { label: 'Breda', value: 2 },
+            { label: 'Delft', value: 1 },
+          ]}
+        />
+      </ShowAll>,
+    )
+
+    expect(selected(bars.container)).toEqual(['Breda2', 'Delft1'])
+    bars.unmount()
+
+    const pairs = render(
+      <ShowAll moreLabel="Toon alle 3" shown={2} total={3}>
+        <DescriptionList aligned stacked>
+          {['Aken', 'Breda', 'Delft'].map((name) => (
+            <DescriptionList.Item key={name} term={name}>
+              1
+            </DescriptionList.Item>
+          ))}
+        </DescriptionList>
+      </ShowAll>,
+    )
+
+    expect(selected(pairs.container)).toEqual(['Delft1'])
+  })
+
+  it('keeps what comes `later` away while closed, with a button, also when every row shows', () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    const { container } = render(
+      <ShowAll later={<p>Kerngetallen</p>} moreLabel="Toon de cijfers" shown={4} total={4}>
+        <DataTable caption="De clubs" columns={['Club', 'Gespeeld']} rows={rows} />
+      </ShowAll>,
+    )
+    const later = () => container.querySelector('.hf-show-all-later')!
+
+    expect(later().textContent).toBe('Kerngetallen')
+    expect(container.querySelector('style')!.textContent).toContain('> .hf-show-all-later')
+    click('Toon de cijfers')
+    expect(container.querySelector('style')).toBeNull()
+    expect(later().textContent).toBe('Kerngetallen')
+  })
+
+  it('sends what comes `later` from the server', () => {
+    const html = renderToStaticMarkup(
+      <ShowAll later={<p>Kerngetallen</p>} moreLabel="Toon de cijfers" shown={1} total={1}>
+        <FigureList as="ol">{null}</FigureList>
+      </ShowAll>,
+    )
+
+    expect(html).toContain('Kerngetallen')
+    expect(html).toContain('aria-expanded="false"')
   })
 
   it('hides the later items of a FigureList', () => {

@@ -77,7 +77,7 @@ export function crowdProps({ crowd, reveal }: Pick<PredictionCrowdData, 'crowd' 
  * The card for an old match (issue 1457): what visitors of the old fansite predicted, from the
  * counts of the import. It is the card of `PredictionCrowdCard` after the match, without the
  * figures about points and the average, and with the source under it. It has no card without
- * counts. It too is short, with the other scores behind a disclosure (issue 2891).
+ * counts. It too is short, with a button that adds the other scores (issues 2891 and 2925).
  */
 export async function loadOldPredictionCrowd(match: { id: number }): Promise<MatchCrowd | undefined> {
   return oldMatchCrowd(match.id)
@@ -123,10 +123,10 @@ export function OldPredictionCrowdCard({ crowd }: { crowd: MatchCrowd }) {
 
 /**
  * The card Foarsizzing: the heading with "Van de fans" beside it, and the figures in their
- * short form, with the other scores behind a disclosure (issue 2891). The link to the card
- * of this match on the page of the game stands there while its form is open: "Voorspel als
- * eerste" when nobody predicted, "Voorspel ook" after that. "Stand Foarsizzing" after the
- * match goes to the ranking of this match.
+ * short form, with a button that adds the other scores (issues 2891 and 2925). The link to
+ * the card of this match on the page of the game stands there while its form is open:
+ * "Voorspel als eerste" when nobody predicted, "Voorspel ook" after that. "Stand
+ * Foarsizzing" after the match goes to the ranking of this match.
  */
 export function PredictionCrowdCard({
   data,

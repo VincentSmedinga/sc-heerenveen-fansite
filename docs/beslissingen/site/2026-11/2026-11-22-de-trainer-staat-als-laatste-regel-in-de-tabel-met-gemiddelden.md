@@ -18,3 +18,4 @@
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): het cijfer voor de trainer hangt niet meer aan een instelling.
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 - **Later:** de trainer kan nu wel de uitblinker van een wedstrijd worden, maar niet de Útblinker van het jaar; zie _De trainer kan de uitblinker van een wedstrijd worden, maar niet de Útblinker van het jaar_ (26 december 2026, #2682).
+- **Later:** zie _In de Útblinker op de wedstrijdpagina staat de trainer in de rangorde tussen de spelers_ (29 december 2026, #2925); de andere tabellen houden de laatste regel.

@@ -1,3 +1,5 @@
+import { expect, userEvent, within } from 'storybook/test'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
@@ -13,8 +15,7 @@ const meta = preview.meta({
     children: { description: 'De regel die zegt hoeveel fans voorspelden.' },
     figures: { description: 'Kerngetallen over de wedstrijd die is gespeeld. Twee tot vier.' },
     folded: {
-      description:
-        'De korte vorm: de drie meest voorspelde eindstanden en de uitslag, met de rest achter een uitklapper.',
+      description: 'De korte vorm: de drie meest voorspelde eindstanden en de uitslag, met een knop voor de rest.',
     },
     outcomes: { description: 'Hoeveel fans winst, gelijkspel en verlies voorspelden, voor sc Heerenveen.' },
     scores: { description: 'De meest voorspelde eindstanden, thuis eerst, de meest voorspelde bovenaan.' },
@@ -139,4 +140,11 @@ export const FoldedAfterTheMatch = meta.story({
     scores: longScores,
   },
   name: 'Kort, na de wedstrijd',
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+
+    await expect(canvas.getByText('anders')).not.toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Toon alle eindstanden en cijfers' }))
+    await expect(canvas.getByText('anders')).toBeVisible()
+  },
 })

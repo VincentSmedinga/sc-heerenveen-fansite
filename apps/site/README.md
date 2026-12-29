@@ -365,13 +365,14 @@ Heeft Fan ’e tribune geen stukjes en is er geen andere kaart van de fans, dan 
 De twee kolommen staan naast elkaar vanaf 66 rem breed en 32 rem hoog; smaller staat alles onder elkaar, vanaf 52 rem hoogstens 43,5 rem breed.
 De kaart Onderling (`HeadToHeadCard`, #2908) staat bij een gespeelde wedstrijd en op de Voorbeschouwing (zie hieronder).
 Bij een gespeelde wedstrijd zegt ze dit.
-Ze telt onze duels met de club tot en met deze wedstrijd, met een balk, één zin, hoogstens één extra regel en de link "Alles over <club>".
+Ze telt onze duels met de club tot en met deze wedstrijd, met een balk, één zin in vet met hoogstens één zin erachter in dezelfde alinea (#2925), en de link "Alles over <club>".
 `src/match-head-to-head.ts` maakt de zinnen en telt met `meetingsUpTo` en `tallyOf` uit `src/opponents.ts`, zoals de pagina van de club.
 Een club zonder pagina krijgt geen link, en kan de club niet gelezen worden, dan is er geen kaart.
 Is van een eerdere wedstrijd de uitslag onbekend, dan staan er alleen de balk, de aantallen en de link.
 Mist van 1991/92 een wedstrijd tegen die club (`missesMeetings`), dan zegt de kaart dat en noemt ze niets de eerste keer.
 "Bronnen" noemt ook de pagina's van Wikipedia van de seizoenen die de kaart telt.
 De kaart Gegevens (`MatchFactsCard`) toont het stadion, de toeschouwers ("Zonder publiek" bij 0) en de scheidsrechter; een onbekend gegeven ontbreekt, en zonder gegevens is er geen kaart.
+De paren staan onder elkaar (`DescriptionList stacked`, #2925).
 De ruststand staat niet op de pagina.
 De kaarten van de fans staan in de sectie "Van de fans".
 Útblinker, Foarsizzing en Fjouwer staan, waar de plek 40 rem breed is, naast elkaar en even hoog (`CardColumns` met `row`), en Gegevens, Cijfers en Speelronde ook.
@@ -2650,9 +2651,11 @@ De hoofdtrainer van de wedstrijd (`findRatingCoach`, uit `staff`) krijgt als laa
 Een stap van de import (`closeRatingWindows`) zet de gemiddelden na het sluiten in `match_player_ratings` en `match_coach_ratings` met de bron `fans`.
 De cijfers van een geblokkeerd account tellen niet mee in de gemiddelden van de spelers en de trainer.
 Blokkeren en vrijgeven rekenen de gemiddelden van de gesloten vensters opnieuw uit (`recountRatingsOf`), en `closeAccount` bewaart de markering `blocked` bij de cijfers in `player_ratings` en `coach_ratings` van een geblokkeerd account dat wordt opgeheven.
-Het gemiddelde van de trainer staat als laatste regel in de tabel met gemiddelden (`RatingsTable` in `src/MatchRatingsCard.tsx`), als rij Totaal, ook bij oude wedstrijden.
-Op de pagina van een wedstrijd zijn de kaarten kort (#2891): de Útblinker met het teken in de kleine vorm, de twee spelers na de uitblinker en de hele tabel achter "Alle cijfers" (`ShortRatings`), en Foarsizzing met de drie meest voorspelde eindstanden en de uitslag, en de rest achter "Alle eindstanden" (`folded` van `PredictionCrowd`).
-Is er niets meer te tonen, dan is er geen uitklapper.
+In de tabel met gemiddelden op de pagina van het spel (`RatingsTable` in `src/MatchRatingsCard.tsx`) staat het gemiddelde van de trainer als laatste regel, als rij Totaal, ook bij oude wedstrijden.
+Op de pagina van een wedstrijd zijn de kaarten kort (#2891 en #2925): de Útblinker met het teken in de kleine vorm en daaronder de twee na de uitblinker met hun gemiddelde (`ShortRatings`), en Foarsizzing met de drie meest voorspelde eindstanden en de uitslag (`folded` van `PredictionCrowd`).
+Een knop (`ShowAll`) zet de rest onder die regels in dezelfde lijst, met "anders" als laatste, en bij Foarsizzing na een nieuwe wedstrijd ook de drie kerngetallen.
+In de lijst van de Útblinker staat de trainer in de rangorde tussen de spelers, als "`<naam>` (trainer)", na een speler met hetzelfde gemiddelde en evenveel cijfers.
+Is er niets meer te tonen, dan is er geen knop.
 De trainer kan de uitblinker van een wedstrijd worden (`uitblinkerOf` in `src/fans/match-ratings.ts`, #2682): dan krijgt hij het teken en staat zijn naam als "`<naam>` (trainer)".
 De Útblinker van het jaar en de seizoencijfers zijn van spelers alleen.
 Op Spelers › Speeltijd toont de kaart "Cijfers van de fans" (`SeasonRankingCard`) de stand van het seizoen van de pagina (#1691): in het lopende seizoen zonder speler die telt "Dit seizoen zijn er nog geen cijfers.", in een eerder seizoen "Geen verkiezing in 2007/08".

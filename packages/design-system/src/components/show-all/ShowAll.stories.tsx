@@ -4,6 +4,8 @@ import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { DataTable } from '../data-table/DataTable'
+import { DescriptionList } from '../description-list/DescriptionList'
+import { KeyFigures } from '../key-figures/KeyFigures'
 import { List } from '../list/List'
 import { PlayerList } from '../player-list/PlayerList'
 import { PredictionList } from '../prediction-list/PredictionList'
@@ -84,12 +86,13 @@ const meta = preview.meta({
     children: {
       control: false,
       description:
-        'Een tabel, een `PredictionList`, een `PlayerList`, een `FigureList` of een `List` met lijnen met alle regels, met de legenda.',
+        'Een tabel, een `PredictionList`, een `PlayerList`, een `FigureList`, een `BarList`, een `DescriptionList` of een `List` met lijnen met alle regels, met de legenda.',
     },
     closedNote: {
       control: 'text',
       description: 'Een zin over wat de dichte lijst weglaat. Als de lijst open is, gaat hij weg.',
     },
+    later: { control: false, description: 'Wat na de lijst komt als hij open is, zoals kerngetallen.' },
     lessLabel: { control: 'text', description: 'De tekst van de knop als de lijst open is.' },
     moreLabel: { control: 'text', description: 'De tekst van de knop als de lijst dicht is. Hij zegt wat erbij komt.' },
     narrow: {
@@ -180,6 +183,41 @@ export const WithNote = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: 'Toon alle 7 spelers' }))
     await expect(canvas.getByText('Teun Kladblok')).toBeVisible()
     await expect(canvas.queryByText('7 spelers met hetzelfde cijfer')).toBeNull()
+  },
+})
+
+export const WithLater = meta.story({
+  args: {
+    children: (
+      <DescriptionList aligned stacked>
+        {players.map((player, index) => (
+          <DescriptionList.Item key={player} term={player}>
+            {(8.4 - index * 0.3).toFixed(1).replace('.', ',')}
+          </DescriptionList.Item>
+        ))}
+      </DescriptionList>
+    ),
+    later: (
+      <KeyFigures
+        figures={[
+          { figure: '6,9', label: 'gemiddeld cijfer' },
+          { figure: '54', label: 'fans' },
+        ]}
+      />
+    ),
+    moreLabel: 'Toon alle 7 spelers en cijfers',
+    shown: 2,
+    total: players.length,
+  },
+  name: 'Met iets na de lijst',
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+
+    await expect(canvas.getByText('Teun Kladblok')).not.toBeVisible()
+    await expect(canvas.getByText('fans')).not.toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Toon alle 7 spelers en cijfers' }))
+    await expect(canvas.getByText('Teun Kladblok')).toBeVisible()
+    await expect(canvas.getByText('fans')).toBeVisible()
   },
 })
 

@@ -17,3 +17,4 @@
 - **Later:** zie _`ShowAll` kan alleen op een smal blok verbergen, en `PlayerList` kan drie kolommen hebben_ (2 december 2026, #1825): `narrow` verbergt de regels alleen in een blok van minder dan 32rem, en het blok kent ook een `PlayerList`.
 - **Later:** zie _Op papier staan uitklappers en ingekorte lijsten open_ (14 december 2026, #2110): de `style` geldt alleen voor het scherm (`@media screen and (scripting: enabled)`).
 - **Later:** zie _`ShowAll` kan een zin tonen zolang hij dicht is_ (26 december 2026, #2653).
+- **Later:** zie _`ShowAll` kent ook een `BarList` en een `DescriptionList`, en wat pas na de lijst komt_ (29 december 2026, #2925).
