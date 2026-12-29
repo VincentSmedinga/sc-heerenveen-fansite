@@ -10,3 +10,4 @@
   Een eigen doelpunt in een uitwedstrijd tegen FC Groningen is opgeslagen als `ours = 0, own_goal = 1`, en is geen doelpunt van de club door een eigen speler.
   We kennen nog geen stadion per wedstrijd als eigen gegeven, dus "daar" betekent alle uitwedstrijden tegen die club, ook die in een ander stadion of onder een andere sponsornaam.
 - **Alternatieven:** alle wedstrijden tegen de club, wat een uitwedstrijd en een thuiswedstrijd door elkaar telt; een eigen doelpunt meetellen voor de speler die hem maakte.
+- **Later:** zie _De Voorbeschouwing toont de kleine kaart Onderling, met alle duels_ (29 december 2026): de kaart Onderling telt nu alle duels; Onze schutters tellen nog per kant.

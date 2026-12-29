@@ -19,3 +19,4 @@
 - **Later:** zie _De pagina van een wedstrijd heeft de opstelling en het Verloop links en de gegevens en cijfers rechts_ (23 december 2026): de sectie van de Voorbeschouwing begint met Gegevens en haar naam noemt die.
 - **Later:** zie _Oude bekenden staat alleen op de voorbeschouwing_ (25 december 2026): op de Voorbeschouwing staat Oude bekenden in die sectie, na Vorm en vóór Onze schutters.
 - **Later:** zie _De kaarten van de fans staan boven in de rechterkolom van een wedstrijd, en in één kolom direct onder de uitslag_ (29 december 2026): op de pagina van een wedstrijd zijn alleen de kaarten van de fans een sectie ("Van de fans"); de andere kaarten van de rechterkolom staan in een eigen cel eronder.
+- **Later:** zie _De Voorbeschouwing toont de kleine kaart Onderling, met alle duels_ (29 december 2026): op de Voorbeschouwing staat Onderling in de sectie, direct na Gegevens.

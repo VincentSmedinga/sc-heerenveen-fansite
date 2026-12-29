@@ -1,63 +1,154 @@
-import type { PublicClubMatch } from '@fansite/db/queries'
+import type { HeadToHeadTally } from '@fansite/design-system'
 
-import { isAtHome, isAway } from '@fansite/db/venue'
+import { isAtHome, isAway, type MatchPlace } from '@fansite/db/venue'
 
+import { clubKeysOf } from './club-keys'
+import { reasonOf } from './errors'
+import { type HeadToHeadContent, incompleteNote, streakOf } from './match-head-to-head'
 import { resultOf } from './match-result'
-import { type Meeting, meetingsOf, type Tally, tallyOf } from './opponents'
+import {
+  type ClubPage,
+  type CountableMatch,
+  type Counted,
+  getStandingsPlaces,
+  meetingsOf,
+  missesMeetings,
+  opponentsPath,
+  tallyOf,
+} from './opponents'
 
-// The card "Onderling" of the Voorbeschouwing (#1318): the played matches against the opponent
-// on the side where the next match is played, so only away matches for an away match and only
-// home matches for a home match (#1315). They take plain matches, so a test needs no database.
+// The card "Onderling" of the Voorbeschouwing (#2909): the card of a played match (#2908), but
+// for a match to come. It counts all our matches against the club so far, at home, away and on
+// neutral ground, and says how it went, never what a win would mean. `headToHeadOfPreview`
+// takes plain data, so a test needs no database.
 
-/** How many matches the card lists, the newest first. */
-export const lastMeetings = 5
-
-/** What the card shows about the matches against a club on one side. */
-export type HeadToHead = {
-  /** The win with the most goals ahead, then the most goals of ours, then the newest. */
-  biggestWin: Meeting | undefined
-  /** The newest matches on that side, at most `lastMeetings`, newest first. */
-  last: Meeting[]
-  /** The newest win on that side. */
-  lastWin: Meeting | undefined
-  /** The first season of those matches, such as `1990/91`. */
-  since: string
-  /** Won, drawn and lost, and the goals. */
-  tally: Tally
+/** What the card says, and the matches it counts, for the credit. */
+export type PreviewHeadToHead = {
+  content: HeadToHeadContent
+  /** The matches the card counts, the newest first. */
+  counted: Counted[]
+  /** The page of the club, or undefined when we never played it. */
+  href: string | undefined
 }
 
-const difference = (meeting: Meeting) => meeting.goalsFor - meeting.goalsAgainst
+const sinceMeta = 'Alle wedstrijden sinds 1990/91.'
 
-/** Whether `a` is a better "biggest win" than `b`: see `HeadToHead.biggestWin`. */
-const isBigger = (a: Meeting, b: Meeting) =>
-  difference(a) - difference(b) || a.goalsFor - b.goalsFor || a.matchDate.localeCompare(b.matchDate)
+const duels = (count: number) => (count === 1 ? '1 duel' : `${count} duels`)
+
+const wins = (count: number) => (count === 1 ? '1 zege' : `${count} zeges`)
 
 /**
- * The record against the club on one side: `home` is whether the match to come is at home, and
- * so which matches count; a match on neutral ground counts on neither side (#1855). Every
- * played match with a score counts, in whatever competition; a match that is not played, called
- * off or without a score does not. `matches` is the list of the page of the club, the newest
- * first. Without a match on that side the result is undefined, and the card falls away.
+ * What the card says before `next`, a match against `club`, or undefined when there is nothing
+ * to say. `matches` are all our matches against the club, the newest first, and `incomplete`
+ * is whether we miss some (`missesMeetings`): then no line claims something never happened.
  */
-export function headToHeadOf(matches: readonly PublicClubMatch[], home: boolean): HeadToHead | undefined {
-  const meetings = meetingsOf(matches, 'all').filter((meeting) => (home ? isAtHome(meeting) : isAway(meeting)))
-  const oldest = meetings.at(-1)
+export function headToHeadOfPreview(
+  matches: readonly (CountableMatch & MatchPlace)[],
+  next: MatchPlace,
+  club: string,
+  incomplete: boolean,
+): undefined | { content: HeadToHeadContent; counted: Counted[] } {
+  const meetings = meetingsOf(matches, 'all')
+  const unknown = matches.some((match) => match.status === 'result_unknown')
+  const note = incomplete ? incompleteNote : undefined
 
-  if (oldest === undefined) {
+  if (meetings.length === 0) {
+    // Without a counted match there is nothing to say when matches are missing or one has no
+    // known result, and the club may have no page to link to.
+    return incomplete || unknown
+      ? undefined
+      : { content: { sentence: `Sinds 1990 speelden we niet eerder tegen ${club}.` }, counted: meetings }
+  }
+
+  const { drawn, lost, won } = tallyOf(meetings)
+  const tally: HeadToHeadTally = { drawn, lost, won }
+
+  // With an earlier result missing, a sentence or a run would not be certain.
+  if (unknown) {
+    return { content: { note, tally }, counted: meetings }
+  }
+
+  const sentence =
+    won > 0
+      ? `Tot nu toe ${wins(won)} op ${club} in ${duels(meetings.length)}.`
+      : incomplete
+        ? undefined
+        : `Tot nu toe nog geen zege op ${club} in ${duels(meetings.length)}.`
+
+  return {
+    content: {
+      extra: runOf(meetings, club),
+      meta: [sinceMeta, sideOf(meetings, next, incomplete)].filter(Boolean).join(' '),
+      note,
+      sentence,
+      tally,
+    },
+    counted: meetings,
+  }
+}
+
+/**
+ * The card "Onderling" of a Voorbeschouwing against the club of `page`, or undefined when there
+ * is nothing to show or the league tables can't be read.
+ */
+export async function readPreviewHeadToHead(
+  page: ClubPage,
+  next: MatchPlace & { opponent: string },
+  slug: string,
+): Promise<PreviewHeadToHead | undefined> {
+  try {
+    const table = await getStandingsPlaces()
+    const keys = clubKeysOf({ club: page.club, matches: [next, ...page.matches], names: page.names })
+    const card = headToHeadOfPreview(page.matches, next, next.opponent, missesMeetings(table, keys, page.matches))
+
+    if (card === undefined) {
+      return undefined
+    }
+
+    // A club we never played has no page.
+    return { ...card, href: card.counted.length > 0 ? `${opponentsPath}/${slug}` : undefined }
+  } catch (error) {
+    console.error(`Could not read the matches against ${slug}: ${reasonOf(error)}`)
+
+    return undefined
+  }
+}
+
+/** The extra line about a run that is still going, the first that fits, else none. */
+function runOf(meetings: readonly Counted[], club: string) {
+  const won = streakOf(meetings, (match) => resultOf(match) === 'win')
+
+  if (won >= 3) {
+    return `${won} zeges op rij.`
+  }
+
+  const unbeaten = streakOf(meetings, (match) => resultOf(match) !== 'loss')
+
+  if (unbeaten >= 5) {
+    return `Al ${unbeaten} duels ongeslagen.`
+  }
+
+  const winless = streakOf(meetings, (match) => resultOf(match) !== 'win')
+
+  return winless >= 5 ? `Al ${winless} duels wonnen we niet van ${club}.` : undefined
+}
+
+/**
+ * The record on the side of the match to come: "Thuis: 8 zeges in 38 duels." Nothing on neutral
+ * ground, without a meeting on that side, or when it would say "no win yet" with matches
+ * missing.
+ */
+function sideOf(meetings: readonly Counted<CountableMatch & MatchPlace>[], next: MatchPlace, incomplete: boolean) {
+  if (next.neutral) {
     return undefined
   }
 
-  const wins = meetings.filter((meeting) => resultOf(meeting) === 'win')
-  const lead = wins.filter((meeting) => difference(meeting) > 0)
+  const there = meetings.filter(next.home ? isAtHome : isAway)
+  const won = there.filter((match) => resultOf(match) === 'win').length
 
-  return {
-    biggestWin: lead.reduce<Meeting | undefined>(
-      (top, meeting) => (top === undefined || isBigger(meeting, top) > 0 ? meeting : top),
-      undefined,
-    ),
-    last: meetings.slice(0, lastMeetings),
-    lastWin: wins[0],
-    since: oldest.season,
-    tally: tallyOf(meetings),
+  if (there.length === 0 || (won === 0 && incomplete)) {
+    return undefined
   }
+
+  return `${next.home ? 'Thuis' : 'Uit'}: ${won === 0 ? 'nog geen zege' : wins(won)} in ${duels(there.length)}.`
 }

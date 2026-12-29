@@ -13,6 +13,7 @@ import {
   getClubPage,
   getSquadPersonIds,
   getStadiumPlace,
+  getStandingsPlaces,
 } from '#src/opponents'
 import { getPreviewMatch, getPublicReport } from '#src/report-data'
 import { legendsOf } from '#src/test-legend'
@@ -61,6 +62,7 @@ vi.mock('#src/opponents', async (importOriginal) => ({
   getSquadPersonIds: vi.fn(),
   getSquadSourcePages: vi.fn(async () => []),
   getStadiumPlace: vi.fn(),
+  getStandingsPlaces: vi.fn(),
 }))
 vi.mock('#src/report-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -140,6 +142,10 @@ const playedAway = (
   ...more,
 })
 
+/** The page of Testdorp FC with those matches. */
+const clubPage = (matches: unknown[]) =>
+  ({ club: { name: 'Testdorp FC', otherNames: [] }, matches, names: [] }) as unknown as ClubPage
+
 const leagueResult = { awayClub: '', awayGoals: 0, homeClub: '', homeGoals: 0, playedOn: '2026-10-04', round: 1 }
 
 beforeEach(() => {
@@ -160,7 +166,9 @@ beforeEach(() => {
     Promise.resolve(season === '2026/27' && slug === '2026-11-21-testdorp-fc' ? scheduled() : undefined),
   )
   vi.mocked(getClubPage).mockReset()
-  vi.mocked(getClubPage).mockResolvedValue({ matches: [] } as unknown as ClubPage)
+  vi.mocked(getClubPage).mockResolvedValue(clubPage([]))
+  vi.mocked(getStandingsPlaces).mockReset()
+  vi.mocked(getStandingsPlaces).mockResolvedValue([])
   vi.mocked(getSquadPersonIds).mockReset()
   vi.mocked(getSquadPersonIds).mockResolvedValue([])
   vi.mocked(getOldAcquaintances).mockReset()
@@ -188,6 +196,7 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(html.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)?.map((heading) => plain(heading))).toEqual([
       'Testdorp FC – sc Heerenveen',
       'Gegevens',
+      'Onderling',
       'Stand',
       'Vorm',
       'Nieuws over Testdorp FC',
@@ -305,91 +314,65 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(plain(await render())).not.toContain('Na speelronde')
   })
 
-  it('shows the card Onderling for the matches away, with the heading of the place', async () => {
-    vi.mocked(getClubPage).mockResolvedValue({
-      matches: [
-        playedAway(2, 1, '2026-02-01', [
-          { minute: 15, ours: false, ownGoal: false, penalty: false, player: 'Kopie', stoppageMinutes: null },
-          { minute: 30, ours: false, ownGoal: true, penalty: false, player: 'Autogol', stoppageMinutes: null },
-        ]),
+  it('shows the card Onderling with every meeting, after Gegevens and before Stand', async () => {
+    vi.mocked(getClubPage).mockResolvedValue(
+      clubPage([
+        playedAway(2, 1, '2026-02-01'),
         playedAway(0, 2, '2025-02-01'),
         playedAway(3, 3, '2024-02-01', [], { home: true }),
-      ],
-    } as unknown as ClubPage)
+      ]),
+    )
 
     const html = await render()
-    const text = plain(html)
+    const card = plain(html.slice(html.indexOf('id="onderling"'), html.indexOf('id="stand"')))
 
-    expect(text).toContain('Onderling in Testdorp')
-    expect(text).toContain('2 keer in Testdorp sinds 2024/25')
-    expect(text).toContain('1 gewonnen · 0 gelijk · 1 verloren · doelpunten 2–3')
-    expect(text).toContain('De laatste twee daar')
-    // The row of marks has the oldest match first and the newest last: the 0–2 loss of 2025 and
-    // then the 2–1 win of 2026, while the list below has the win first. The title says which
-    // matches they are for a screen reader.
-    const card = html.slice(html.indexOf('id="onderling"'))
-
-    expect([...card.matchAll(/hf-mark-row-mark[^>]*>([WGV])</g)].map(([, letter]) => letter)).toEqual(['V', 'W'])
-    expect(card).toContain('De laatste twee daar: verlies, winst')
-    // The two wins are set apart from the list by space and stand in two columns of a
-    // description list, the term above its value, and not under each other with lines.
-    expect(card).toMatch(/<ul[^>]*class="[^"]*hf-space-end-l[^"]*"/)
-    expect(card).toMatch(/<dl class="hf-description-list">/)
-    expect(card).not.toContain('hf-description-list-stacked')
-    expect(html).toContain('aria-label="De laatste wedstrijden daar, de nieuwste eerst"')
-    expect(html).not.toMatch(/<h3[^>]*>De laatste/)
-    expect(text).toContain('Laatste zege daar 1 februari 2026, 1–2')
-    expect(text).toContain('Grootste zege daar 1 februari 2026, 1–2')
-    expect(text).toContain('Alle 2 wedstrijden in Testdorp')
-    expect(text).toContain('Alles over Testdorp FC')
-    // The last matches are short (#2830), so the card names no scorers.
-    expect(text).not.toContain('eigen doelpunt')
-    expect(card).toContain('class="hf-short-match"')
-    expect(html).toContain('href="/wedstrijden/zoeken?tegen=testdorp-fc&amp;waar=uit"')
+    expect(card).toContain('1 gewonnen · 1 gelijk · 1 verloren')
+    expect(card).toContain('Tot nu toe 1 zege op Testdorp FC in 3 duels.')
+    expect(card).toContain('Alle wedstrijden sinds 1990/91. Uit: 1 zege in 2 duels.')
+    expect(card).toContain('Alles over Testdorp FC')
+    expect(html.indexOf('id="gegevens"')).toBeLessThan(html.indexOf('id="onderling"'))
+    expect(html.indexOf('id="onderling"')).toBeLessThan(html.indexOf('id="stand"'))
     expect(html).toContain('href="/tegenstanders/testdorp-fc"')
-    expect(html).toContain('class="hf-split-bar hf-split-bar-numbers"')
-    // On a phone it stands under the cards of the narrow column and above Nieuws.
-    expect(text.indexOf('Vorm')).toBeLessThan(text.indexOf('Onderling in'))
-    expect(text.indexOf('Onderling in')).toBeLessThan(text.indexOf('Nieuws over'))
-  })
-
-  it('counts the home matches for a home match, and says "in Heerenveen"', async () => {
-    vi.mocked(getPreviewMatch).mockResolvedValue(scheduled({ home: true }))
-    vi.mocked(getClubPage).mockResolvedValue({
-      matches: [playedAway(2, 1, '2026-02-01'), playedAway(3, 3, '2024-02-01', [], { home: true })],
-    } as unknown as ClubPage)
-
-    const html = await render()
-    const text = plain(html)
-
-    expect(text).toContain('Onderling in Heerenveen')
-    expect(text).toContain('1 keer thuis tegen Testdorp FC sinds 2023/24')
-    expect(text).toContain('De wedstrijd in Heerenveen')
-    // The fold names the pages of the earlier seasons of the meetings shown, and no other.
+    expect(html).not.toContain('/wedstrijden/zoeken')
+    expect(plain(html)).not.toContain('zege daar')
+    // The fold names the pages of the seasons the card counts, and no other.
     expect(html).toContain('Eredivisie_2023/24')
     expect(html).not.toContain('Eredivisie_2012/13')
-    expect(text).not.toContain('Alle 1 wedstrijden')
-    expect(html).toContain('waar=thuis')
-    expect(getStadiumPlace).not.toHaveBeenCalled()
+    expect(expectShortcuts(await Shortcuts({ params: params() }), html)).toBe(5)
   })
 
-  it('says "bij <club>" when the ground has no known place, and leaves out a win that is not there', async () => {
-    vi.mocked(getStadiumPlace).mockResolvedValue(undefined)
-    vi.mocked(getClubPage).mockResolvedValue({ matches: [playedAway(0, 2, '2025-02-01')] } as unknown as ClubPage)
+  it('says that matches of 1991/92 are missing for a club of the Eerste divisie of then', async () => {
+    vi.mocked(getStandingsPlaces).mockResolvedValue([
+      { club: 'Testdorp FC', competition: 'Eerste divisie', season: '1991/92' },
+    ] as unknown as Awaited<ReturnType<typeof getStandingsPlaces>>)
+    vi.mocked(getClubPage).mockResolvedValue(clubPage([playedAway(0, 2, '2025-02-01')]))
 
     const text = plain(await render())
 
-    expect(text).toContain('Onderling bij Testdorp FC')
-    expect(text).toContain('De laatste daar')
-    expect(text).not.toContain('zege daar')
+    expect(text).toContain('Van 1991/92 missen we wedstrijden.')
+    expect(text).not.toContain('nog geen zege')
   })
 
-  it('leaves out the card Onderling for a club we have not played on that side', async () => {
-    vi.mocked(getClubPage).mockResolvedValue({
-      matches: [playedAway(3, 3, '2024-02-01', [], { home: true })],
-    } as unknown as ClubPage)
+  it('says that we never played the club, with no link', async () => {
+    const html = await render()
 
-    expect(plain(await render())).not.toContain('Onderling')
+    expect(plain(html)).toContain('Sinds 1990 speelden we niet eerder tegen Testdorp FC.')
+    expect(html).not.toContain('href="/tegenstanders/testdorp-fc"')
+  })
+
+  it('leaves out the card Onderling when the club or the tables cannot be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.mocked(getStandingsPlaces).mockRejectedValue(new Error('boem'))
+
+    expect(await render()).not.toContain('id="onderling"')
+
+    vi.mocked(getStandingsPlaces).mockResolvedValue([])
+    vi.mocked(getClubPage).mockRejectedValue(new Error('boem'))
+
+    const html = await render()
+
+    expect(html).not.toContain('id="onderling"')
+    expect(html).toContain('id="stand"')
   })
 
   it('shows the card Onze schutters with the squad apart, between Vorm and Onderling', async () => {
@@ -411,8 +394,8 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     })
 
     vi.mocked(getSquadPersonIds).mockResolvedValue([5])
-    vi.mocked(getClubPage).mockResolvedValue({
-      matches: [
+    vi.mocked(getClubPage).mockResolvedValue(
+      clubPage([
         playedAway(3, 1, '2026-02-01', [
           goal('Ada Aalders', 5),
           goal('Ada Aalders', 5),
@@ -420,8 +403,8 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
           goal('Eigen Doelpunt', 6, { ownGoal: true }),
         ]),
         playedAway(1, 0, '2025-02-01', [goal('Bo Bakker', 7)]),
-      ],
-    } as unknown as ClubPage)
+      ]),
+    )
 
     const html = await render()
     const text = plain(html)
@@ -429,7 +412,7 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(text).toContain('Onze schutters in Testdorp')
     expect(text).toContain('Uit de selectie van nu')
     expect(text).toContain('Het vaakst')
-    const card = text.slice(text.indexOf('Onze schutters in'), text.indexOf('Onderling in'))
+    const card = text.slice(text.indexOf('Onze schutters in'), text.indexOf('Nieuws over'))
 
     expect(card).toContain('Ada Aalders 2026 2')
     expect(card).toContain('Piet Proefman 2026 1')
@@ -437,8 +420,7 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(html).toContain('href="/spelers/ada-aalders"')
     expect(html).not.toContain('href="/spelers/piet-proefman"')
     expect(text.indexOf('Vorm')).toBeLessThan(text.indexOf('Onze schutters in'))
-    expect(text.indexOf('Onze schutters in')).toBeLessThan(text.indexOf('Onderling in'))
-    expect(text.indexOf('Onderling in')).toBeLessThan(text.indexOf('Nieuws over'))
+    expect(text.indexOf('Onze schutters in')).toBeLessThan(text.indexOf('Nieuws over'))
     // With Onze schutters and Onderling the page has six cards, so the bar links to each.
     expect(expectShortcuts(await Shortcuts({ params: params() }), html)).toBe(6)
     // Bo Bakker is not in the squad, so the box holds Ada alone.
@@ -446,21 +428,21 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
   })
 
   it('leaves out the box of the squad when no scorer is in it, and the card when no goal of ours was scored', async () => {
-    vi.mocked(getClubPage).mockResolvedValue({
-      matches: [
+    vi.mocked(getClubPage).mockResolvedValue(
+      clubPage([
         playedAway(0, 2, '2025-02-01', [{ minute: 5, ours: false, ownGoal: false, penalty: false, player: 'Tegen' }]),
-      ],
-    } as unknown as ClubPage)
+      ]),
+    )
 
     expect(plain(await render())).not.toContain('Onze schutters')
 
-    vi.mocked(getClubPage).mockResolvedValue({
-      matches: [
+    vi.mocked(getClubPage).mockResolvedValue(
+      clubPage([
         playedAway(1, 0, '2025-02-01', [
           { minute: 5, ours: true, ownGoal: false, penalty: false, personId: null, player: 'Piet Proefman' },
         ]),
-      ],
-    } as unknown as ClubPage)
+      ]),
+    )
 
     const text = plain(await render())
 
@@ -528,6 +510,10 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
 
 describe('the bar "Op deze pagina:"', () => {
   it('is not there with four cards', async () => {
+    // Without the card Onderling: Gegevens, Stand, Vorm and In het nieuws.
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.mocked(getStandingsPlaces).mockRejectedValue(new Error('boem'))
+
     expect(expectShortcuts(await Shortcuts({ params: params() }), await render())).toBe(4)
   })
 
@@ -574,7 +560,7 @@ describe('the card Oude bekenden (#2586)', () => {
   it('has its link in the bar Op deze pagina', async () => {
     vi.mocked(getOldAcquaintances).mockResolvedValue(card)
 
-    // Gegevens, Stand, Vorm, Oude bekenden and In het nieuws: the bar links to each.
-    expect(expectShortcuts(await Shortcuts({ params: params() }), await render())).toBe(5)
+    // Gegevens, Onderling, Stand, Vorm, Oude bekenden and In het nieuws: the bar links to each.
+    expect(expectShortcuts(await Shortcuts({ params: params() }), await render())).toBe(6)
   })
 })

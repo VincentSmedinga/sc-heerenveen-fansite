@@ -362,7 +362,8 @@ Onder elkaar komen de kaarten van de fans direct na de uitslag, dan de linkerkol
 Is de wedstrijd nog niet afgelopen (nog niet begonnen of live), dan staat de linkerkolom boven de kaarten van de fans.
 Heeft Fan ’e tribune geen stukjes en is er geen andere kaart van de fans, dan staat ze direct vóór Onderling.
 De twee kolommen staan naast elkaar vanaf 66 rem breed en 32 rem hoog; smaller staat alles onder elkaar, vanaf 52 rem hoogstens 43,5 rem breed.
-De kaart Onderling (`HeadToHeadCard`, #2908) staat bij een gespeelde wedstrijd.
+De kaart Onderling (`HeadToHeadCard`, #2908) staat bij een gespeelde wedstrijd en op de Voorbeschouwing (zie hieronder).
+Bij een gespeelde wedstrijd zegt ze dit.
 Ze telt onze duels met de club tot en met deze wedstrijd, met een balk, één zin, hoogstens één extra regel en de link "Alles over <club>".
 `src/match-head-to-head.ts` maakt de zinnen en telt met `meetingsUpTo` en `tallyOf` uit `src/opponents.ts`, zoals de pagina van de club.
 Een club zonder pagina krijgt geen link, en kan de club niet gelezen worden, dan is er geen kaart.
@@ -397,6 +398,12 @@ Op een telefoon heeft de pagina van een wedstrijd, met of zonder verslag, de bal
 Een live verversing laat de balk staan, dus een kaart die erbij komt, krijgt haar link na opnieuw laden.
 Een wedstrijd die `scheduled` is, een club heeft en geen verslag, heeft de Voorbeschouwing op hetzelfde adres, tot er uitslaggegevens zijn (een verslag, of een andere status), dus ook na de aftrap (`getPreviewMatch` in `src/report-data.ts`, `listScheduledMatches` van `@fansite/db/match-reports`, de pagina in `preview-page.tsx`).
 De kop is `MatchHeader` met fase `upcoming` en de pil "Voorbeschouwing", in een witte kaart zoals de kop van elke wedstrijd, daaronder staat de kaart Nieuws over de tegenstander (hoogstens drie koppen uit `getClubNews`) en de Bron.
+Direct na Gegevens staat de kaart Onderling (#2909), met alle duels tot nu toe (`src/preview-head-to-head.ts`).
+Ze zegt hoe het ging, noemt een reeks die nog loopt, en zegt wat er is geteld, met het resultaat thuis of uit.
+Hebben we de club nooit getroffen, dan staat er alleen dat, zonder link.
+Mist van 1991/92 een wedstrijd tegen die club, dan zegt de kaart niet dat iets nooit gebeurde, en zonder bekend duel is er geen kaart.
+Is van een eerder duel de uitslag onbekend, dan staan er alleen de balk, de aantallen en de link.
+Kunnen de club of de eindstanden niet gelezen worden, dan is er geen kaart.
 De kaarten van de smalle kolom staan samen in één `Page.Section`.
 Op een telefoon staan de kaarten in de volgorde van de HTML (zie _De kaarten in de smalle kolom van een wedstrijdpagina staan in één sectie_ in `docs/beslissingen/site/`).
 De pagina heeft `noindex` en staat niet in de sitemap, en in Programma en in de kaart Wedstrijden op de homepage is de regel met de twee clubs de link ernaar (`getPreviewAddresses`).
@@ -411,8 +418,7 @@ Het voorbeeld bij het formulier van het verslag (`ReportPreview`, `src/beheer/re
 Het voorbeeld in een eigen venster (`/beheer/wedstrijden/<nummer>/verslag/voorbeeld`, `ReportWindow.tsx`) krijgt de waarden van het formulier over een `BroadcastChannel` van die wedstrijd (`src/beheer/report-window.ts`), zonder opslag of verzoek aan de server.
 In de lijst is de regel met de twee clubs en de uitslag de link naar die pagina (`Match` met `reportHref`); er is geen aparte regel meer met "Het verslag", "Voorbeschouwing" of "Live".
 Een schermlezer hoort waar de link heen gaat aan het einde van zijn naam: "verslag" met daarachter de dag van een gespeelde wedstrijd (#2667), "voorbeschouwing" of "live verslag" (`Match` met `preview` en `live`, de sleutels uit `getLiveReports`).
-Ook de lijst met wedstrijden op de pagina van een club en de eerdere ontmoetingen op de pagina van een Voorbeschouwing linken zo, met de adressen uit `getMatchPages`.
-Die eerdere ontmoetingen zijn een `ShortMatch` met de dag eronder, en daar is de hele regel de link (#2830).
+Ook de lijst met wedstrijden op de pagina van een club linkt zo, met de adressen uit `getMatchPages`.
 In de werkbalk (naast de kop vanaf 52 rem, op een telefoon eronder) staat de seizoenskiezer (`SeasonPicker` in `Page.Toolbar`), zolang er meer dan één seizoen is: een formulier dat zonder JavaScript met de knop "Toon" werkt, via `app/wedstrijden/kies`, die doorverwijst (303).
 Met JavaScript verdwijnen de knop en het zichtbare label en wisselt de pagina bij een keuze, en met het toetsenbord bevestig je een keuze met Enter; een verborgen regel legt dat aan een schermlezer uit.
 Kies je een seizoen voordat het script draait, dan gaat de pagina erheen zodra het start (#2658).

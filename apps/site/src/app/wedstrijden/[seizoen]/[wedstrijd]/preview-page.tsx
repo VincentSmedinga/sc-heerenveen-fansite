@@ -18,7 +18,6 @@ import {
   PreviewAcquaintancesCard,
   PreviewFormCard,
   PreviewHeader,
-  PreviewHeadToHeadCard,
   PreviewNewsCard,
   PreviewScorersCard,
   PreviewStandingCard,
@@ -29,16 +28,18 @@ import { getClubNews, getClubPage, getSquadPersonIds, getStadiumPlace } from '#s
 import { pageAreas } from '#src/page-areas'
 import { contentPage, type PageContent, withoutCards } from '#src/page-cards'
 import { PredictionCrowdCard, readPredictionCrowd } from '#src/PredictionCrowdCard'
-import { headToHeadOf } from '#src/preview-head-to-head'
+import { readPreviewHeadToHead } from '#src/preview-head-to-head'
 import { scorersOf } from '#src/preview-scorers'
 import { formsOf, standingSentenceOf, standingSliceOf } from '#src/preview-standing'
-import { getMatchPages, getPreviewMatch, reportAddress } from '#src/report-data'
+import { getPreviewMatch, reportAddress } from '#src/report-data'
 import { matchesPath } from '#src/season-page'
 import { seasonAddress, seasonFromSlug } from '#src/seasons'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { readStories } from '#src/stories-read'
 import { withBranch } from '#src/title'
 import { TribuneCard } from '#src/TribuneCard'
+
+import { headToHeadCard } from './match-page-parts'
 
 // The page of a match that is still `scheduled` and has no report: the Voorbeschouwing. It has
 // the address of the match, so once there is a report it is the page of the match (see
@@ -69,7 +70,12 @@ const loadPreview = cache(async (seizoen: string, wedstrijd: string) => {
 
     const [data, club, leagueResults] = await Promise.all([
       getMatchData(season),
-      getClubPage(found.clubSlug),
+      // Without the club the page stays up, without the cards that need it.
+      getClubPage(found.clubSlug).catch((error: unknown) => {
+        console.error(`Could not read the club ${found.clubSlug}: ${reasonOf(error)}`)
+
+        return undefined
+      }),
       getLeagueResults(season),
     ])
     const headlines = club === undefined ? [] : await getClubNews(club)
@@ -77,16 +83,14 @@ const loadPreview = cache(async (seizoen: string, wedstrijd: string) => {
     // The table is for a league match only: a cup match against a club of the league has none.
     const slice = found.match.competition === 'Eredivisie' ? standingSliceOf(data.standings, opponent) : undefined
     const forms = formsOf(leagueResultsOfAllClubs(data.matches, leagueResults), opponent)
-    // The head-to-head counts the matches on the side of this match only (#1315). "Daar" is the
-    // place of the ground of the opponent, which only an away match needs.
-    const headToHead = club === undefined ? undefined : headToHeadOf(club.matches, found.match.home)
-    const pages = headToHead === undefined ? undefined : await getMatchPages(headToHead.last)
+    const headToHead = club === undefined ? undefined : await readPreviewHeadToHead(club, found.match, found.clubSlug)
     const scorers =
       club === undefined ? undefined : scorersOf(club.matches, found.match.home, new Set(await getSquadPersonIds()))
     const acquaintances = await getOldAcquaintances(found.clubSlug)
     const { stadiumId } = found.match
+    // "Daar" is the place of the ground of the opponent, which only an away match needs.
     const place =
-      (headToHead === undefined && scorers === undefined) || found.match.home || stadiumId === null
+      scorers === undefined || found.match.home || stadiumId === null
         ? undefined
         : await getStadiumPlace(String(stadiumId))
 
@@ -98,11 +102,10 @@ const loadPreview = cache(async (seizoen: string, wedstrijd: string) => {
       headlines: headlines.slice(0, newsLimit),
       headToHead,
       kind: 'found',
-      pages,
       place,
       scorers,
       season,
-      // The matches on this side, which Onderling and Onze schutters count.
+      // The matches on this side, which Onze schutters counts.
       shownMatches: club?.matches.filter((counted) => counted.home === found.match.home),
       slice,
     } as const
@@ -147,12 +150,11 @@ const clubsOf = (match: ScheduledMatch['match']) =>
   match.home ? ['sc Heerenveen', match.opponent] : [match.opponent, 'sc Heerenveen']
 
 /**
- * The page of the Voorbeschouwing: the header, the table, the form, the old acquaintances, our
- * scorers against the opponent on this side, the prediction, the earlier matches, the news
- * about the opponent and the credit. On a phone the cards stand under each other in that
- * order, and on a wide screen the section with Stand, Vorm, Oude bekenden, Onze schutters and
- * Foarsizzing is the narrow column beside Onderling, Nieuws and the credit. Any other address
- * is "niet gevonden".
+ * The page of the Voorbeschouwing: the header, the facts, the earlier matches, the table, the
+ * form, the old acquaintances, our scorers against the opponent on this side, the prediction,
+ * the news about the opponent and the credit. On a phone the cards stand under each other in
+ * that order, and on a wide screen the section from Gegevens to Foarsizzing is the narrow
+ * column beside Nieuws and the credit. Any other address is "niet gevonden".
  */
 export async function PreviewPage({ season: seizoen, slug }: { season: string; slug: string }) {
   return contentPage(await readPreviewPage(seizoen, slug))
@@ -170,20 +172,8 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
     return withoutCards(<ServerError retryHref={`${matchesPath}/${seizoen}/${slug}`} />)
   }
 
-  const {
-    acquaintances,
-    data,
-    forms,
-    found,
-    headlines,
-    headToHead,
-    pages,
-    place,
-    scorers,
-    season,
-    shownMatches,
-    slice,
-  } = loaded
+  const { acquaintances, data, forms, found, headlines, headToHead, place, scorers, season, shownMatches, slice } =
+    loaded
   const { match } = found
   const now = new Date()
   const prediction = await readPredictionCrowd(match)
@@ -199,23 +189,21 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
   const shooters = scorers !== undefined
   const known = acquaintances !== undefined
   // The cards of the narrow column are one section, so they stack by their own height. The
-  // source order is the order on a phone: that section, Onderling, Nieuws and the credit.
-  const side = hasDetails || standing || form || known || shooters || prediction !== undefined || stories !== undefined
-  const areas = pageAreas({
-    before: side ? ['side'] : [],
-    main: [...(together ? ['headToHead'] : []), ...(news ? ['news'] : []), 'source'],
-  })
+  // source order is the order on a phone: that section, Nieuws and the credit.
+  const side =
+    hasDetails || together || standing || form || known || shooters || prediction !== undefined || stories !== undefined
+  const areas = pageAreas({ before: side ? ['side'] : [], main: [...(news ? ['news'] : []), 'source'] })
 
   // The links of the bar, in the order of the source, which is the order on a phone.
   const cards = [
     ...(facts.length === 0 ? [] : [{ id: 'gegevens', label: 'Gegevens' }]),
+    ...(together ? [{ id: 'onderling', label: 'Onderling' }] : []),
     ...(standing ? [{ id: 'stand', label: 'Stand' }] : []),
     ...(form ? [{ id: 'vorm', label: 'Vorm' }] : []),
     ...(known ? [{ id: 'oude-bekenden', label: 'Oude bekenden' }] : []),
     ...(shooters ? [{ id: 'onze-schutters', label: 'Onze schutters' }] : []),
     ...(prediction === undefined ? [] : [{ id: 'prognose-supporters', label: 'Foarsizzing' }]),
     ...(stories === undefined ? [] : [{ id: 'tribune', label: 'Fan ’e tribune' }]),
-    ...(together ? [{ id: 'onderling', label: 'Onderling' }] : []),
     ...(news ? [{ id: 'nieuws', label: 'In het nieuws' }] : []),
   ]
   // Onderling and Onze schutters count back over earlier seasons, which are credited as well.
@@ -232,7 +220,11 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
               readAt: acquaintances.article.readAt,
             },
           ],
-    seasons: [season, ...(shownMatches?.map((counted) => counted.season) ?? [])],
+    seasons: [
+      season,
+      ...(headToHead?.counted.map((counted) => counted.season) ?? []),
+      ...(shownMatches?.map((counted) => counted.season) ?? []),
+    ],
     // Onze schutters marks who is in the squad of this season.
     squadSeasons: [seasonOf(now)],
   })
@@ -252,8 +244,9 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
         />
       </Page.Cell>
       {side && (
-        <Page.Section area="side" aria-label={sideName(hasDetails, stories !== undefined)}>
+        <Page.Section area="side" aria-label={sideName(hasDetails, together, stories !== undefined)}>
           <MatchFactsCard facts={facts} />
+          {headToHeadCard(match.opponent, headToHead)}
           {standing && <PreviewStandingCard opponent={match.opponent} slice={slice} standings={data.standings} />}
           {form && <PreviewFormCard forms={forms} />}
           <PreviewAcquaintancesCard club={match.opponent} players={acquaintances?.players} />
@@ -271,18 +264,6 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
           )}
           {stories === undefined ? null : <TribuneCard place={{ season: seizoen, slug }} stories={stories} />}
         </Page.Section>
-      )}
-      {together && (
-        <Page.Cell area="headToHead">
-          <PreviewHeadToHeadCard
-            headToHead={headToHead}
-            home={match.home}
-            name={match.opponent}
-            pages={pages}
-            place={place}
-            slug={found.clubSlug}
-          />
-        </Page.Cell>
       )}
       {news && (
         <Page.Cell area="news">
@@ -314,8 +295,9 @@ function factsOf(match: ScheduledMatch['match']): MatchHeaderFact[] {
 }
 
 /** The name of the narrow column for a screen reader: what stands in it. */
-function sideName(details: boolean, stories: boolean) {
-  const rest = stories ? 'stand, vorm, Foarsizzing en stukjes' : 'stand, vorm en Foarsizzing'
+function sideName(details: boolean, together: boolean, stories: boolean) {
+  const table = stories ? 'stand, vorm, Foarsizzing en stukjes' : 'stand, vorm en Foarsizzing'
+  const rest = together ? `onderling, ${table}` : table
 
   return details ? `Gegevens, ${rest}` : `${rest.charAt(0).toUpperCase()}${rest.slice(1)}`
 }

@@ -9,3 +9,4 @@
     Onder de `ShortMatch` staat in klein de dag met het jaar, bij de speler en bij je punten ook de competitie en de ronde.
 - **Waarom:** korter en even duidelijk.
 - **Alternatieven:** `Match` alleen in chronologische overzichten binnen één competitie (dan veranderen Zoeken en de pagina van een club ook, terwijl dat echte overzichten zijn).
+- **Later:** zie _De Voorbeschouwing toont de kleine kaart Onderling, met alle duels_ (29 december 2026): de kaart Onderling heeft geen lijst met wedstrijden meer.

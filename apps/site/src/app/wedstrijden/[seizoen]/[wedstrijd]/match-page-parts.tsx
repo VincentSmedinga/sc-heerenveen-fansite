@@ -90,7 +90,7 @@ export function factsOf(match: Pick<Match, 'attendance' | 'referee' | 'stadium'>
 }
 
 /** The card Onderling of a match, or nothing without one (see `readMatchHeadToHead`). */
-export function headToHeadCard(opponent: string, headToHead: MatchHeadToHead | undefined) {
+export function headToHeadCard(opponent: string, headToHead: Pick<MatchHeadToHead, 'content' | 'href'> | undefined) {
   return headToHead === undefined ? null : (
     <HeadToHeadCard club={opponent} clubHref={headToHead.href} headingId="onderling" {...headToHead.content} />
   )
