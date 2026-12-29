@@ -23,11 +23,18 @@ const figuresByLine: Record<'none' | NonNullable<PlayerPage['line']>, readonly F
 /** A noun in the singular or the plural. */
 const noun = (count: number, one: string, many: string) => (count === 1 ? one : many)
 
-/** The row under the name of a player and the line under it. */
-export type PlayerKeyFigures = { figures: KeyFigure[]; note: string }
+/**
+ * The row under the name of a player and the line under it. `shortLimits` says for each figure,
+ * in the same order, what the share image says under it (#2902): that it misses seasons or
+ * assists, or nothing.
+ */
+export type PlayerKeyFigures = { figures: KeyFigure[]; note: string; shortLimits: (string | undefined)[] }
 
-/** A figure of the row, with what limits its count, in words. `name` names it in the line. */
-type Figure = KeyFigure & { limit: string | undefined; name: string }
+/**
+ * A figure of the row, with what limits its count, in words: `limit` for the line under the
+ * row, `shortLimit` for the share image. `name` names it in the line.
+ */
+type Figure = KeyFigure & { limit: string | undefined; name: string; shortLimit?: string | undefined }
 
 /**
  * The key figures of a player for the row under his name (#1083): three or four, by his line,
@@ -58,6 +65,7 @@ export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerP
                 label: 'tegen\u00addoelpunten per wedstrijd',
                 limit: limitOf(seasons, (season) => season.conceded),
                 name: 'tegendoelpunten',
+                shortLimit: missingOf(seasons, (season) => season.conceded),
               },
             ]
       }
@@ -80,10 +88,11 @@ export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerP
   })
 
   return figures.length < 2
-    ? { figures: [], note: '' }
+    ? { figures: [], note: '', shortLimits: [] }
     : {
         figures: figures.map(({ figure, label }) => ({ figure, label })),
         note: noteOf(seasons, figures, line),
+        shortLimits: figures.map(({ shortLimit }) => shortLimit),
       }
 }
 
@@ -102,7 +111,7 @@ function assistsFigure(seasons: readonly PlayerSeason[]): Figure[] {
 
   return sumOf(seasons, (season) => season.assists) === 0
     ? []
-    : figures.map((figure) => ({ ...figure, limit: 'niet allemaal bekend' }))
+    : figures.map((figure) => ({ ...figure, limit: 'niet allemaal bekend', shortLimit: 'niet allemaal bekend' }))
 }
 
 /** A figure that is the sum over the seasons that have it, or nothing when none has it. */
@@ -117,7 +126,15 @@ function counted(
 
   return total === undefined
     ? []
-    : [{ figure: formatNumber(total, 0), label: noun(total, one, many), limit: limitOf(seasons, pick), name }]
+    : [
+        {
+          figure: formatNumber(total, 0),
+          label: noun(total, one, many),
+          limit: limitOf(seasons, pick),
+          name,
+          shortLimit: missingOf(seasons, pick),
+        },
+      ]
 }
 
 /** What limits a figure, in words, or nothing when it counts all matches of all seasons. */
@@ -132,6 +149,13 @@ function limitOf(seasons: readonly PlayerSeason[], pick: (season: PlayerSeason) 
   }
 
   return known.some((season) => season.source === 'some-lineups') ? 'uit de wedstrijden met een opstelling' : undefined
+}
+
+/** "in 2 van 6 seizoenen" when some seasons lack the figure. */
+function missingOf(seasons: readonly PlayerSeason[], pick: (season: PlayerSeason) => number | undefined) {
+  const known = seasons.filter((season) => pick(season) !== undefined).length
+
+  return known < seasons.length ? `in ${known} van ${seasons.length} seizoenen` : undefined
 }
 
 /** Words as a list in Dutch: "a", "a en b", "a, b en c". */

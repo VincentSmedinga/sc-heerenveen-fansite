@@ -752,6 +752,35 @@ describe('the page of a player', () => {
     expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/jan-de-vries')
   })
 
+  it('shares his own picture, with everything on it in the alt text', async () => {
+    vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'found', page: player })
+
+    const { openGraph } = await playerMetadata('jan-de-vries')
+
+    expect(openGraph?.images).toEqual([
+      {
+        alt: expect.stringMatching(/^Jan de Vries, aanvaller, .* sc\.heerenveen\.org$/) as string,
+        height: 630,
+        url: expect.stringMatching(
+          /^https:\/\/sc\.heerenveen\.org\/deelafbeelding\/speler\/jan-de-vries\?v=[0-9a-f]{16}$/,
+        ) as string,
+        width: 1200,
+      },
+    ])
+  })
+
+  it('keeps the shield and the other tags when his picture can not be made', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'found', page: player })
+    vi.mocked(loadPlayerSeasons).mockRejectedValue(new Error('connect ECONNREFUSED'))
+
+    const metadata = await playerMetadata('jan-de-vries')
+
+    expect(metadata.title).toBe('Jan de Vries – Spelers')
+    expect(metadata.openGraph?.images).toMatchObject([{ url: 'https://sc.heerenveen.org/share-image.png' }])
+    log.mockRestore()
+  })
+
   it('names his goals in the description only when we have every scorer', async () => {
     const counts = { played: 1, reported: 0, season: '2002/03' }
     const facts = {

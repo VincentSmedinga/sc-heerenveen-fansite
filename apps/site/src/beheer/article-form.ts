@@ -26,6 +26,7 @@ export const reservedSlugs: readonly string[] = [
   'bronnen',
   'cijfers',
   'contact',
+  'deelafbeelding',
   'fans',
   'icon',
   'manifest',

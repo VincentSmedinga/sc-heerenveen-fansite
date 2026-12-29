@@ -834,6 +834,24 @@ Onder de tabel staan dezelfde regels als op de kaart, over alle seizoenen.
 De bronvermelding staat onderaan de pagina, onder beide kolommen.
 `pnpm test:a11y` gebruikt dezelfde verzonnen wedstrijden en stand van de seed.
 
+## Deelafbeeldingen
+
+Een gedeelde link toont het schild (`public/share-image.png`), behalve die van een spelerspagina: die toont een eigen afbeelding van 1200 bij 630 pixels met de linie, de jaren, de naam en de kerngetallen van de pagina.
+De server tekent haar als ze wordt opgevraagd, met `next/og` uit Next.js, op `/deelafbeelding/speler/<naam>` (`src/app/deelafbeelding/speler/[slug]/route.ts`).
+
+- `src/share-card.tsx` is het kader van elke deelafbeelding en `src/player-share-card.tsx` de kaart van een speler, met de tekst van `og:image:alt`.
+- Het lettertype staat in [`share-fonts/`](share-fonts/README.md), en `assemble` kopieert die map mee.
+  `next/og` haalt een teken dat het lettertype mist bij Google op, en een emoji bij een CDN.
+  Daarom tekent de kaart alleen tekens die de bestanden hebben (`drawable` in `src/share-card-font.ts`).
+- Het adres krijgt een kenmerk (`?v=…`) dat uit de elementen van de kaart volgt, dus uit elk woord, getal, kleur en maat.
+  Het adres van nu mag een jaar bewaard worden, een ander kenmerk vijf minuten.
+  Verandert alleen het tekenen zelf, zoals bij een nieuwe versie van Next.js of van het lettertype, dan verandert het kenmerk niet.
+- Elk appproces tekent één afbeelding tegelijk en bewaart de laatste 50 (`src/share-card-draw.ts`).
+- Mislukt het tekenen, dan komt het schild, vijf minuten houdbaar, en staat de fout in het logboek.
+
+Zo bekijk je er lokaal een: start de site met `pnpm dev`, open een spelerspagina en kopieer het adres uit `<meta property="og:image">`.
+Zet in dat adres je eigen computer en poort op de plaats van het domein.
+
 ## De spelers
 
 `/spelers` is een onderdeel van het hoofdmenu, na Wedstrijden en voor het forum, op `/spelers` en `/spelers/<seizoen>`; de oude adressen bestaan niet meer en hebben geen omleiding (zie _Spelers staat in het menu na Wedstrijden_).
@@ -2531,7 +2549,7 @@ De spellen Foarsizzing, Útblinker en Fjouwer zijn `noindex`, maar hebben wel ee
 De opmerkingen bij de opstelling over wat we niet weten, staan in een `span` met `data-nosnippet`, zodat ze niet het fragment in de zoekresultaten worden.
 Zo'n pagina rendert bij elk verzoek (`dynamic = 'force-dynamic'`), omdat een statische pagina het adres van de build zou bewaren.
 Een nieuwe pagina komt in de lijst, of in de uitzonderingen van `src/app/sitemap.test.ts`: die test faalt anders.
-De afbeelding bij het delen van links is `public/share-image.png`, het schild van de site.
+De afbeelding bij het delen van links is `public/share-image.png`, het schild van de site (een spelerspagina heeft een eigen afbeelding, zie _Deelafbeeldingen_).
 `pnpm --filter site share-image` maakt hem opnieuw met Playwright; we doen dat alleen als het logo verandert.
 
 Hoe de acceptatieomgeving op de hosting staat, staat in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md).

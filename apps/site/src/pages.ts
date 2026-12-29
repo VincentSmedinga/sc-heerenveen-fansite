@@ -267,7 +267,8 @@ export type PagePath = (typeof pages)[number]['path']
 
 /**
  * The picture that a shared link shows. It is a file of our own, made by
- * scripts/make-share-image.js.
+ * scripts/make-share-image.js. The page of a player has a picture of its own instead (see
+ * src/player-share-image.ts), and falls back to this one.
  */
 export const shareImage = {
   alt: 'Het schild van de sc Heerenveen Fansite: blauwe en witte Friese banen met een rood pompeblêd.',
