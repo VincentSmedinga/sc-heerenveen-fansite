@@ -13,6 +13,14 @@ export const notices = {
 
 export type Notice = keyof typeof notices
 
+/**
+ * The screen after "Annuleren": the list again, at message `id`, which gets the focus. The
+ * part after `#` does that without JavaScript too.
+ */
+export function cancelPath(id: number) {
+  return `${readerMessagesPath}?${new URLSearchParams({ terug: String(id) })}#bericht-${id}`
+}
+
 /** The screen that asks to confirm that message `id` is deleted. */
 export function confirmPath(id: number) {
   return `${readerMessagesPath}?${new URLSearchParams({ verwijder: String(id) })}`
