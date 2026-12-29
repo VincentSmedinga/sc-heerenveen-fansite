@@ -1239,3 +1239,205 @@
     }
   }
 }
+
+@layer hf.components {
+  /*
+   * A table with `stack` (#2900). Where its place is too narrow for the table, a list shows
+   * each row on its own: the row header over the whole width and the figures in words under
+   * it. Which of the two shows is the choice of the place, not of the screen: each table has a
+   * class with the width in em it needs, and there is a query for each width. What is not
+   * shown is `display: none`, so a screen reader hears the rows once. Without a class the list
+   * shows: a table that wide is never sure to fit.
+   */
+  .hf-data-table-stack {
+    container: hf-data-table-stack / inline-size;
+  }
+
+  .hf-data-table-stack-table {
+    display: none;
+  }
+
+  /* A figure in words, such as "nog te weinig cijfers", breaks in a place that is short. */
+  .hf-data-table-stack-table .hf-data-table td.hf-numeric {
+    white-space: normal;
+  }
+
+  @container hf-data-table-stack (inline-size >= 24em) {
+    .hf-data-table-stack-table .hf-data-table td.hf-numeric {
+      white-space: nowrap;
+    }
+  }
+
+  /* A row header is a name: it breaks at a space or a hyphen, not where a dictionary would. */
+  .hf-data-table-stack-table .hf-data-table tbody th {
+    hyphens: manual;
+  }
+
+  .hf-data-table-stack-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    > li {
+      border-block-start: 1px solid var(--hf-card-line, var(--hf-colour-border-default));
+      overflow-wrap: break-word;
+      padding-block: var(--hf-space-s);
+    }
+
+    > li > span {
+      display: block;
+    }
+
+    /* The total is quiet, as in the table. */
+    > .hf-data-table-total {
+      background-color: color-mix(
+        in srgb,
+        var(--hf-card-line, var(--hf-colour-border-default)) 50%,
+        var(--hf-card-background, var(--hf-colour-background-page))
+      );
+      font-weight: var(--hf-figure-font-weight);
+      padding-inline: var(--hf-space-xs);
+    }
+  }
+
+  .hf-data-table-stack-secondary {
+    color: var(--hf-colour-text-secondary);
+  }
+
+  .hf-data-table-stack-list .hf-data-table-stack-words {
+    display: flex;
+    flex-wrap: wrap;
+    font-variant-numeric: tabular-nums;
+    gap: 0 var(--hf-space-m);
+  }
+
+  @container hf-data-table-stack (inline-size >= 12em) {
+    .hf-data-table-stack-12 > .hf-data-table-stack-table {
+      display: block;
+    }
+
+    .hf-data-table-stack-12 > .hf-data-table-stack-list {
+      display: none;
+    }
+  }
+
+  @container hf-data-table-stack (inline-size >= 13em) {
+    .hf-data-table-stack-13 > .hf-data-table-stack-table {
+      display: block;
+    }
+
+    .hf-data-table-stack-13 > .hf-data-table-stack-list {
+      display: none;
+    }
+  }
+
+  @container hf-data-table-stack (inline-size >= 14em) {
+    .hf-data-table-stack-14 > .hf-data-table-stack-table {
+      display: block;
+    }
+
+    .hf-data-table-stack-14 > .hf-data-table-stack-list {
+      display: none;
+    }
+  }
+
+  @container hf-data-table-stack (inline-size >= 15em) {
+    .hf-data-table-stack-15 > .hf-data-table-stack-table {
+      display: block;
+    }
+
+    .hf-data-table-stack-15 > .hf-data-table-stack-list {
+      display: none;
+    }
+  }
+
+  @container hf-data-table-stack (inline-size >= 16em) {
+    .hf-data-table-stack-16 > .hf-data-table-stack-table {
+      display: block;
+    }
+
+    .hf-data-table-stack-16 > .hf-data-table-stack-list {
+      display: none;
+    }
+  }
+
+  @container hf-data-table-stack (inline-size >= 17em) {
+    .hf-data-table-stack-17 > .hf-data-table-stack-table {
+      display: block;
+    }
+
+    .hf-data-table-stack-17 > .hf-data-table-stack-list {
+      display: none;
+    }
+  }
+
+  @container hf-data-table-stack (inline-size >= 18em) {
+    .hf-data-table-stack-18 > .hf-data-table-stack-table {
+      display: block;
+    }
+
+    .hf-data-table-stack-18 > .hf-data-table-stack-list {
+      display: none;
+    }
+  }
+
+  @container hf-data-table-stack (inline-size >= 19em) {
+    .hf-data-table-stack-19 > .hf-data-table-stack-table {
+      display: block;
+    }
+
+    .hf-data-table-stack-19 > .hf-data-table-stack-list {
+      display: none;
+    }
+  }
+
+  @container hf-data-table-stack (inline-size >= 20em) {
+    .hf-data-table-stack-20 > .hf-data-table-stack-table {
+      display: block;
+    }
+
+    .hf-data-table-stack-20 > .hf-data-table-stack-list {
+      display: none;
+    }
+  }
+
+  @container hf-data-table-stack (inline-size >= 21em) {
+    .hf-data-table-stack-21 > .hf-data-table-stack-table {
+      display: block;
+    }
+
+    .hf-data-table-stack-21 > .hf-data-table-stack-list {
+      display: none;
+    }
+  }
+
+  @container hf-data-table-stack (inline-size >= 22em) {
+    .hf-data-table-stack-22 > .hf-data-table-stack-table {
+      display: block;
+    }
+
+    .hf-data-table-stack-22 > .hf-data-table-stack-list {
+      display: none;
+    }
+  }
+
+  @container hf-data-table-stack (inline-size >= 23em) {
+    .hf-data-table-stack-23 > .hf-data-table-stack-table {
+      display: block;
+    }
+
+    .hf-data-table-stack-23 > .hf-data-table-stack-list {
+      display: none;
+    }
+  }
+
+  @container hf-data-table-stack (inline-size >= 24em) {
+    .hf-data-table-stack-24 > .hf-data-table-stack-table {
+      display: block;
+    }
+
+    .hf-data-table-stack-24 > .hf-data-table-stack-list {
+      display: none;
+    }
+  }
+}

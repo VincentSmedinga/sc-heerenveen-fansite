@@ -40,6 +40,7 @@ import {
 } from './dataTableParts'
 import { MoreColumns } from './MoreColumns'
 import { SortableDataTable } from './SortableDataTable'
+import { StackedRows, stackWidth } from './stackedRows'
 
 export type {
   DataTableCell,
@@ -77,6 +78,8 @@ export type DataTableProps =
       /** The rows of the table, from the first down. */
       rows: readonly DataTableTextRow[]
       sortFields?: never
+      /** Only a table of numbers has a form for a narrow place. */
+      stack?: undefined
       /** Only a table of numbers has columns that stay. */
       stickyColumns?: never
     })
@@ -151,6 +154,19 @@ export type DataTableProps =
        * without JavaScript. A column or direction that is not given sends nothing.
        */
       sortFields?: DataTableSortFields
+      /**
+       * Gives every row a form of its own where the table does not fit its place, such as in a
+       * narrow card: the row header over the whole width, and under it the `words` of the row,
+       * so no column headers are needed and nothing scrolls sideways. The place decides, not
+       * the screen. The component estimates the width the table needs from its longest words,
+       * and shows the table only where the place is at least that wide. A screen reader gets
+       * only the form that is shown. It is for a table that does not sort, with `words` in
+       * every row and without places, row numbers, footnotes, links, highlights, notes,
+       * asides, gap rows or `others`, and it throws otherwise.
+       * A name in the list has no weight of its own: give the row a `display`, such as a
+       * `PlayerName`, or the name stands in the weight of the other text.
+       */
+      stack?: boolean | undefined
       /**
        * Keeps the columns before the figures in view while the figures scroll sideways: the `#`
        * of the places, if the table has them, and the row header. For a ranking that needs all
@@ -229,7 +245,46 @@ type DataTableBaseProps = Omit<ComponentPropsWithoutRef<'table'>, 'children'> & 
  * That is the screen: on paper nothing scrolls or stays, and a table that is too wide for the
  * sheet is smaller (see `TableScroll`).
  */
-export const DataTable = ({ legend, ...props }: DataTableProps) => {
+export const DataTable = (props: DataTableProps) => {
+  if (props.appearance === 'text' || props.stack !== true) {
+    // Only this component stacks: `stack` is not an attribute of the table.
+    return <DataTableWithLegend {...props} stack={undefined} />
+  }
+
+  const { caption, columns, others, rowNumbers, rows, sortable = true } = props
+  const fails = rows.some(
+    (row) =>
+      row.words === undefined ||
+      row.position !== undefined ||
+      row.footnote !== undefined ||
+      row.href !== undefined ||
+      row.gap === true ||
+      // The list has no place for these either, and would leave them out without a word.
+      row.highlight === true ||
+      row.note !== undefined ||
+      row.aside !== undefined ||
+      row.cells.some((cell) => typeof cell === 'object' && cell.footnote !== undefined),
+  )
+
+  if (sortable || rowNumbers === true || others !== undefined || fails) {
+    throw new Error(
+      `A table with stack cannot sort and needs words in every row, without places, links, highlights or notes: ${caption}`,
+    )
+  }
+
+  const width = stackWidth(columns.map(columnOf), rows)
+
+  return (
+    <div className={classNames('hf-data-table-stack', width !== undefined && `hf-data-table-stack-${width}`)}>
+      <div className="hf-data-table-stack-table hf-flow">
+        <DataTableWithLegend {...props} stack={undefined} />
+      </div>
+      <StackedRows caption={caption} rows={rows} />
+    </div>
+  )
+}
+
+const DataTableWithLegend = ({ legend, ...props }: DataTableProps) => {
   const legendId = useId()
   const footnotes = props.appearance === 'text' ? textFootnotesOf(props.rows) : footnotesOf(props.rows)
 

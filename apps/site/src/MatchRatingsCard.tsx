@@ -148,9 +148,12 @@ export function RatingsTable({
 function RatingsData({
   names,
   ratings,
+  stack = false,
 }: {
   names: ReadonlyMap<number, ReportedPlayerName> | undefined
   ratings: MatchRatings
+  /** In a card that can be narrow, the rows stand on their own where the table does not fit. */
+  stack?: boolean
 }) {
   const { coach, players, winner } = ratings
 
@@ -166,14 +169,16 @@ function RatingsData({
           ? []
           : [
               {
-                cells: [coach.count >= ratingMinimum ? gradeText(coach.average) : 'nog te weinig cijfers', coach.count],
+                cells: [averageText(coach), coach.count],
                 header: coachRow(coach.name),
+                words: figureWords(coach),
                 ...(winner?.trainer === true ? { secondary: 'Uitblinker' } : {}),
                 total: true,
               },
             ]),
       ]}
       sortable={false}
+      stack={stack}
     />
   )
 }
@@ -226,7 +231,7 @@ function ShortRatings({ names, ratings }: { names: ReadonlyMap<number, ReportedP
             </>
           }
         >
-          <RatingsData names={names} ratings={ratings} />
+          <RatingsData names={names} ratings={ratings} stack />
         </Disclosure>
       ) : null}
     </>
@@ -283,6 +288,19 @@ export async function readOldMatchRatings(match: { id: number }) {
   }
 }
 
+/** The average in the table, or why there is none. */
+function averageText({ average, count }: { average: number; count: number }) {
+  return count >= ratingMinimum ? gradeText(average) : 'nog te weinig cijfers'
+}
+
+/** The figures of a row in words, for a card that is too narrow for the table. */
+function figureWords(row: { average: number; count: number }) {
+  return [
+    row.count >= ratingMinimum ? `gemiddeld ${gradeText(row.average)}` : averageText(row),
+    row.count === 1 ? '1 cijfer' : `${formatNumber(row.count)} cijfers`,
+  ]
+}
+
 function rowOf(
   player: RatedPlayer,
   winner: Uitblinker | undefined,
@@ -291,9 +309,11 @@ function rowOf(
   const name = shownName(player, names)
 
   return {
-    cells: [player.count >= ratingMinimum ? gradeText(player.average) : 'nog te weinig cijfers', player.count],
+    cells: [averageText(player), player.count],
     display: <PlayerName {...name} />,
-    header: player.name,
+    // The name as it shows, so the table knows how wide its longest word is.
+    header: [name.givenName, name.surname].filter(Boolean).join(' '),
+    words: figureWords(player),
     // In words and on a line of its own: a label in the cell is too wide for a narrow card.
     ...(winner?.playerId === player.playerId ? { secondary: 'Uitblinker' } : {}),
   }
