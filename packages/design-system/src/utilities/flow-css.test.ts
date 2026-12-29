@@ -155,6 +155,16 @@ describe('the flow', () => {
     expect(found[1]!.selectors).toEqual([`> .hf-contents:has(+ ${card}) > ${card}`])
   })
 
+  it('keeps the cards of a list as far apart as other cards, outside a card (#2901)', () => {
+    const list = read('components/list/list.css').replaceAll(/\s+/gu, ' ')
+    const ofCards = '.hf-list-loose:has(> li > .hf-card):where(:not(.hf-card *))'
+
+    expect(list).toContain(`${ofCards} { gap: var(--hf-space-xl); }`)
+    expect(list).toContain(`${ofCards} > :not(:last-child) { margin-block-end: var(--hf-space-xl); }`)
+    expect(flow).toContain('.hf-list-loose:has(> li > .hf-card),')
+    expect(flow).toContain('+ .hf-list-loose > li:first-child > .hf-card')
+  })
+
   it.each([
     'card-columns/CardColumns',
     'card-group/CardGroup',

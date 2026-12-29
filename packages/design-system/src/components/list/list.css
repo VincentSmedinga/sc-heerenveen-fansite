@@ -58,6 +58,11 @@
     display: grid;
     gap: var(--hf-space-m);
   }
+
+  /* A list of cards: as far apart as other cards, unless the list stands in a card. */
+  .hf-list-loose:has(> li > .hf-card):where(:not(.hf-card *)) {
+    gap: var(--hf-space-xl);
+  }
 }
 
 /* A plain list: no marker and no indent, so short lines have the whole width. */
@@ -101,6 +106,11 @@
     .hf-list-loose > :not(:last-child) {
       /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
       margin-block-end: var(--hf-space-m);
+    }
+
+    .hf-list-loose:has(> li > .hf-card):where(:not(.hf-card *)) > :not(:last-child) {
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
+      margin-block-end: var(--hf-space-xl);
     }
   }
 }

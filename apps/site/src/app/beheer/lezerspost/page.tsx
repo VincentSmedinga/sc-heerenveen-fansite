@@ -47,9 +47,6 @@ type SearchParams = Record<string, string | string[] | undefined>
 
 const noticeId = 'melding'
 
-/** The space between the cards of the messages. */
-const cardSpace = { gap: 'var(--hf-space-xl)' } as const
-
 /** A long link or address breaks instead of widening the page. */
 const breaks = { overflowWrap: 'anywhere' } as const
 
@@ -79,7 +76,7 @@ export default async function ReaderMessagesPage({ searchParams }: { searchParam
   const back = typeof terug === 'string' ? parseItemId(Number(terug)) : undefined
 
   const cards = (list: ReaderMessage[], label: string) => (
-    <List aria-labelledby={label} loose plain role="list" style={cardSpace}>
+    <List aria-labelledby={label} loose plain role="list">
       {list.map((message) => (
         <List.Item id={`bericht-${message.id}`} key={message.id} tabIndex={message.id === back ? -1 : undefined}>
           {message.id === back ? <FocusOnLoad id={`bericht-${message.id}`} /> : null}
