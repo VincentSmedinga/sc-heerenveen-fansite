@@ -10,3 +10,4 @@
   De bezoeker ziet aan de kleur of een kaart over het voetbal gaat of over de site.
 - **Gevolg:** een bestaande kaart houdt haar vlak tot ze verandert.
 - **Alternatieven:** de regel van 1 november 2026 houden, waarin warm "iets opmerkelijks" is.
+- **Later:** zie _Sterk is niet meer beperkt tot mensen, plekken en een vaste lijst_. Wit in de brede kolom, zacht in de smalle kolom en de regels voor warm en transparant blijven.

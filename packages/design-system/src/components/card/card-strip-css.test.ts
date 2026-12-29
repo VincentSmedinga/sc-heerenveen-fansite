@@ -60,6 +60,18 @@ describe('the colours of the strip at the foot of a card', () => {
     expect(fallback('strip-background-blue')).toBe(fallback('background-surface-soft'))
   })
 
+  it('keeps 4,5:1 for the link and 3:1 for the focus ring of the blue strip on a soft card', () => {
+    // There the blue strip has the fill of the strong card (#2843).
+    const background = role('background-surface-strong')
+    const text = role('strip-text-blue')
+    const ring = role('focus')
+
+    for (const theme of ['light', 'dark'] as const) {
+      expect(contrast(text[theme], background[theme]), `text, ${theme}`).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(ring[theme], background[theme]), `ring, ${theme}`).toBeGreaterThanOrEqual(3)
+    }
+  })
+
   it.each(tones)('has the light colours of %s in a browser without light-dark()', (tone) => {
     for (const part of ['background', 'line', 'text']) {
       expect(fallback(`strip-${part}-${tone}`)).toBe(role(`strip-${part}-${tone}`).light)
@@ -105,6 +117,18 @@ describe('the strip in card-strip.css', () => {
     expect(css).toContain('var(--hf-card-strip-background, var(--hf-colour-strip-background-blue))')
     expect(css).toMatch(/\.hf-card-strip-red \{[^}]*--hf-colour-strip-background-red/s)
     expect(css).toMatch(/\.hf-card-strip-blue \{[^}]*--hf-colour-strip-background-blue/s)
+  })
+
+  it('gives only the blue strip on a soft card the fill and the line of the strong card', () => {
+    const [, selectors = '', body = ''] = css.match(/(\.hf-card-soft[^{}]*)\{([^{}]*)\}/) ?? []
+
+    expect(selectors.split(',').map((selector) => selector.trim())).toEqual([
+      '.hf-card-soft:not(.hf-card-game) > .hf-card-strip:not(.hf-card-strip-red)',
+      '.hf-card-soft > .hf-card-strip-blue',
+    ])
+    expect(body).toContain('--hf-card-strip-background: var(--hf-colour-background-surface-strong);')
+    expect(body).toContain('--hf-card-strip-line: var(--hf-colour-border-surface-strong);')
+    expect(body).not.toContain('--hf-card-strip-text')
   })
 
   it('keeps the line of the strip a visible line, the underline and the arrow in forced colours', () => {

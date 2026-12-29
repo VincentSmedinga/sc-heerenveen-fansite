@@ -9,3 +9,4 @@
 - **Waarom:** zie _Elke pagina van het beheer volgt dezelfde indeling_: een kolom naast de tabel maakt de tabel te smal.
   Je komt voor de lijst, en "Andere lijsten" en "Selectie compleet" zeggen niet wat er nu moet gebeuren.
 - **Alternatieven:** een zijkolom naast de tabel; de twee kaarten boven de lijst van de spelers.
+- **Later:** zie _De lijsten van Wedstrijden staan in de brede kolom, naast de zijbalk_ en _De kaart Aan de beurt staat bovenaan de zijbalk, als sterke kaart_. Voor Spelers blijft dit gelden.

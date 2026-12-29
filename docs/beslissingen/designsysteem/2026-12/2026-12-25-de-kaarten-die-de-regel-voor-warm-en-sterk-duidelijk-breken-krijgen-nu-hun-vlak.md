@@ -6,3 +6,4 @@
   Uitslagen geteld op de pagina van een club wordt zacht.
 - **Waarom:** de kleur zegt dan of een kaart over de site zelf gaat of over het voetbal.
 - **Alternatieven:** elke kaart pas aanpassen als ze om een andere reden verandert.
+- **Later:** zie _Sterk is niet meer beperkt tot mensen, plekken en een vaste lijst_. De kaarten houden hun vlak.

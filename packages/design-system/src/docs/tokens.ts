@@ -88,7 +88,7 @@ export const scales: { description: string; label: string; name: ScaleName; step
   },
   {
     description:
-      'De lijn boven de blauwe balk onderaan een kaart (Card.Strip). De vulling is het blauw van de zachte kaart.',
+      'De lijn boven de blauwe balk onderaan een kaart (Card.Strip). De vulling is het blauw van de zachte kaart. Op een zachte kaart heeft de balk de vulling en de rand van het sterk vlak.',
     label: 'Balkblauw',
     name: 'strip-blue',
     steps: [200],
@@ -137,7 +137,10 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
     tokens: [
       { name: '--hf-colour-background-page', use: 'Pagina' },
       { name: '--hf-colour-background-surface', use: 'Vlak: kaarten en invoervelden' },
-      { name: '--hf-colour-background-surface-strong', use: 'Sterk vlak, ook code' },
+      {
+        name: '--hf-colour-background-surface-strong',
+        use: 'Sterk vlak, ook code en de blauwe balk op een zachte kaart',
+      },
       {
         name: '--hf-colour-background-surface-soft',
         use: 'Zacht vlak; in donker een menging van blauw 950 en blauw 900, het donkerste vlak',
