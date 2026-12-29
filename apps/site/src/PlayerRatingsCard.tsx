@@ -6,8 +6,8 @@ import {
   shortMatchPlace,
   type ShortMatchProps,
   tableLegend,
-  Tag,
   Text,
+  Winner,
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 import { homeFirst } from '@fansite/design-system/score'
@@ -114,15 +114,15 @@ export function PlayerRatingsCard({
                 cells: [match.average],
                 display: (
                   <>
-                    <MatchThenDay date={match.day} day={day} named={twice} quiet>
+                    <MatchThenDay
+                      date={match.day}
+                      day={day}
+                      mark={match.winner ? <Winner.Word /> : undefined}
+                      named={twice}
+                      quiet
+                    >
                       <ShortMatch {...match.match} href={matchHref(match)} linkContext={twice ? day : undefined} />
                     </MatchThenDay>
-                    {match.winner ? (
-                      <>
-                        {' '}
-                        <Tag tone="uitblinker">Uitblinker</Tag>
-                      </>
-                    ) : null}
                   </>
                 ),
                 header: label,

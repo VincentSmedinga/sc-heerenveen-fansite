@@ -8,18 +8,21 @@ import { DotLine, Time } from '@fansite/design-system'
  * that doesn't fit goes to the next line as a whole, without the dot (see `DotLine`). A screen
  * reader hears a comma and no dot. With `named` the name of the link to the match has the day
  * already, so a screen reader doesn't hear it a second time (#2747). With `quiet` the day is
- * small and in secondary text, as other data beside a match (#2859).
+ * small and in secondary text, as other data beside a match (#2859). A `mark` is a part of its
+ * own after the day, such as `Winner.Word` (#2928).
  */
 export const MatchThenDay = ({
   children,
   date,
   day,
+  mark,
   named = false,
   quiet = false,
 }: {
   children: ReactNode
   date: string
   day: string
+  mark?: ReactNode
   named?: boolean
   quiet?: boolean
 }) => (
@@ -36,6 +39,7 @@ export const MatchThenDay = ({
       >
         {day}
       </Time>,
+      ...(mark === undefined ? [] : [mark]),
     ]}
     spoken={named ? undefined : ','}
   />

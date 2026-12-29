@@ -1,4 +1,4 @@
-import { Card, DotLine, GradeList, Page, Tag, Text } from '@fansite/design-system'
+import { Card, DotLine, GradeList, Page, Text, Winner } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
 import type { SubjectSeasonLink } from './season-subject'
@@ -47,7 +47,7 @@ export function PlayerRatingSeasons({
               detail: detailOf(match, choice, href !== undefined),
               grade: average,
               key: String(match.id),
-              mark: winner ? <Tag tone="uitblinker">Uitblinker</Tag> : null,
+              mark: winner ? <Winner.Word /> : null,
               match: {
                 ...shortMatchProps(match),
                 href,

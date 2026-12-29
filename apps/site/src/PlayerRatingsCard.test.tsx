@@ -188,7 +188,7 @@ describe('the card with the grades of the fans', () => {
     expect(render(true)).toContain('Laatste FC')
     expect(render(true)).not.toContain('Beste FC')
     expect(render(false)).toMatch(
-      /<th scope="row">.*<\/time> <span class="hf-meta hf-tag hf-tag-uitblinker">Uitblinker<\/span><\/th>/,
+      /<\/time>.*<span class="hf-meta hf-winner-word">(<svg.*?<\/svg>)? uitblinker<\/span><\/th>/,
     )
   })
 

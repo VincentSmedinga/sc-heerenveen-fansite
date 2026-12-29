@@ -6,3 +6,4 @@
   `MatchPitch` ziet zelf of een speler van ons het teken heeft, en krijgt voor een wissel `uitblinkerAmongSubstitutes`.
 - **Waarom:** elk merk op het veld staat in de uitleg, en zo hoeft niemand de vorm te raden.
 - **Alternatieven:** alleen op de kaart Útblinker vertrouwen; zonder veld geen uitleg, zodat het teken in de lijst geen woord heeft voor wie kijkt.
+- **Later:** zie _Op het veld staat alleen het teken achter de naam, en de uitleg noemt het_ (29 december 2026, #2928): zonder teken op het veld staat er geen regel.

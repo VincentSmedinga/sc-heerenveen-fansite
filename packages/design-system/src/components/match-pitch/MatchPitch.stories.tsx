@@ -32,9 +32,6 @@ const meta = preview.meta({
         'De tegenstander: bovenaan op een rechtop veld, rechts op een liggend veld. Laat je hem weg, dan staat alleen sc Heerenveen op het veld, en zegt het onderdeel niets over hem.',
     },
     ours: { description: 'sc Heerenveen: onderaan op een rechtop veld, links op een liggend veld.' },
-    uitblinkerAmongSubstitutes: {
-      description: 'Of de uitblinker een van de wissels onder het veld is. De uitleg van de merken noemt hem dan.',
-    },
   },
   component: MatchPitch,
   decorators: [
@@ -63,8 +60,8 @@ const meta = preview.meta({
           'Achter een naam in die lijst staan zijn doelpunten en kaarten, zoals bij de wissels; een benutte strafschop heeft "str.".',
           'Ging een basisspeler uit die lijst eruit, dan staat achter zijn doelpunten en kaarten de rode pijl met de minuut.',
           '"aanvoerder" staat onder de naam.',
-          'De uitblinker van de fans heeft zijn teken voor zijn naam, op het veld en in de lijst, en de uitleg van de merken noemt hem. Een wissel krijgt het teken in `MatchSubstitutes`.',
-          'Hij is gebouwd uit `PitchPlayer`, `PlayerName`, `MatchIcon`, `Heading` en `Tag`.',
+          'De uitblinker van de fans heeft zijn teken achter zijn naam. Op het veld noemt de uitleg van de merken hem; in de lijst staat het woord "uitblinker" erbij. Een wissel krijgt dat in `MatchSubstitutes`.',
+          'Hij is gebouwd uit `PitchPlayer`, `PlayerName`, `MatchIcon`, `Winner.Word`, `Heading` en `Tag`.',
         ].join('\n'),
       },
       page: ControlsDocsPage,

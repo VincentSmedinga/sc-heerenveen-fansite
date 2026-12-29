@@ -976,7 +976,7 @@ describe('the card Cijfers van de fans on the page of a player', () => {
     total: 9,
   }
 
-  it('stands between the seasons and the career, with a link to the match, the tag and the source line', async () => {
+  it('stands between the seasons and the career, with a link to the match, the mark and the source line', async () => {
     vi.mocked(loadPlayerRatings).mockResolvedValue(ratings)
     vi.mocked(getRecordAddresses).mockResolvedValue(
       new Map([['Eredivisie|3', '/wedstrijden/2003-04/2003-10-13-oefenstad']]),
@@ -989,7 +989,7 @@ describe('the card Cijfers van de fans on the page of a player', () => {
     expect(html.indexOf('>Cijfers van de fans<')).toBeLessThan(html.indexOf('>Loopbaan bij sc Heerenveen<'))
     expect(html).toContain('hf-card-game-uitblinker')
     expect(html).toContain('href="/wedstrijden/2003-04/2003-10-13-oefenstad"')
-    expect(html).toContain('>Uitblinker</span>')
+    expect(html).toMatch(/<span class="hf-meta hf-winner-word">(<svg.*?<\/svg>)? uitblinker<\/span>/)
     expect(html).toContain('Cijfers van bezoekers van de Fansite, 2001 tot 2007.')
     expect(html).toContain('Een seizoen staat er vanaf 3 wedstrijden.')
     expect(html).toContain('Wedstrijden met cijfers')

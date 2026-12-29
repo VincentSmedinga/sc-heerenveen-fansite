@@ -17,3 +17,4 @@
 - **Later:** op 21 november 2026 kreeg de Tag er drie tonen bij, `open`, `todo` en `closed` (#1499).
   Zie _De ScoreGrid is een raster van velden voor één cijfer, en de Tag krijgt drie tonen voor de toestand van een spel_.
 - **Later:** zie _De Tag "Uitblinker" is paars_ (27 december 2026, #2728): er is ook een toon `uitblinker`.
+- **Later:** zie _De pagina's van een speler gebruiken het teken met het woord, en de paarse Tag gaat weg_ (29 december 2026, #2928): de toon `uitblinker` is weg.

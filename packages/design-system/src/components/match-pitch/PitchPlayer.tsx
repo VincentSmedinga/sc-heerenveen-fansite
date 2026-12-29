@@ -53,7 +53,7 @@ export type PitchPlayerData = {
    */
   substitutedOffAt?: null | number | undefined
   /**
-   * Whether the supporters graded him the Uitblinker of the match: the mark stands before his
+   * Whether the supporters graded him the Uitblinker of the match: the mark stands after his
    * name and the sentence has the word.
    */
   uitblinker?: boolean | undefined
@@ -262,7 +262,7 @@ const Target = ({ children, href }: { children: ReactNode; href: string | undefi
  * ball and their own mark, and a player with both kinds has the two marks side by side above
  * the disc), the heaviest card
  * (top left), being substituted (bottom right) and the captain (an "A", bottom left), and his
- * surname in small letters under it (`PitchSurname`), with the mark of an Uitblinker before
+ * surname in small letters under it (`PitchSurname`), with the mark of an Uitblinker after
  * it for the player with `uitblinker`. A long surname is never cut off, and a
  * word of it breaks only when it is wider than the pitch. It is a list item with one sentence
  * for a screen reader (`pitchPlayerSentence`); everything drawn is hidden from it. A player

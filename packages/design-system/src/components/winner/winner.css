@@ -36,6 +36,16 @@
     inline-size: 1.25rem;
   }
 
+  /* The mark and its word in a line of text: one item, with the mark middled on the word. */
+  .hf-winner-word {
+    white-space: nowrap;
+
+    > .hf-winner-mark {
+      display: inline-block;
+      vertical-align: -0.3em;
+    }
+  }
+
   .hf-winner-mark-beams {
     fill: none;
     stroke: var(--hf-winner-beam-colour, var(--hf-colour-badge-beam));

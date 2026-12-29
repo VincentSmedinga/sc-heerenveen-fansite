@@ -1,6 +1,7 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 
 import { classNames } from '../classNames'
+import { Dot } from '../dot-line/DotLine'
 import { List } from '../list/List'
 import { ShortMatch, type ShortMatchProps } from '../short-match/ShortMatch'
 
@@ -11,7 +12,9 @@ export type GradedMatch = {
   /** The grade as it is shown, such as `8,9`. */
   grade: string
   key: string
-  /** What stands after the match, such as a `Tag` "Uitblinker". */
+  /**
+   * What ends the quiet line under the match, after a dot, such as `Winner.Word`.
+   */
   mark?: ReactNode
   /** The match as the props of `ShortMatch`. */
   match: ShortMatchProps
@@ -38,8 +41,15 @@ export const GradeList = ({ className, items, ...props }: GradeListProps) => (
         </span>
         <span>
           <ShortMatch {...match} />
-          {mark === undefined || mark === null ? null : <> {mark}</>}
-          <span className="hf-meta hf-grade-list-detail">{detail}</span>
+          <span className="hf-meta hf-grade-list-detail">
+            {detail}
+            {mark === undefined || mark === null ? null : (
+              <>
+                <Dot />
+                {mark}
+              </>
+            )}
+          </span>
         </span>
       </List.Item>
     ))}

@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef } from 'react'
 
 import { classNames } from '../classNames'
 import { WinnerMark } from './WinnerMark'
+import { WinnerWord } from './WinnerWord'
 
 /**
  * The looks a Winner can have: `default` is a large mark with the label in red above the name,
@@ -39,7 +40,9 @@ export type WinnerProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
  * beams, with the average in white in the leaf, and next to it a red label, the name and one
  * small line. Where the width is tight, the text goes under the mark. The mark is decoration:
  * the average is text, and a screen reader reads it with "gemiddeld cijfer". winner.css gives
- * it its look. `Winner.Mark` is the mark alone, for beside the word or the name.
+ * it its look. `Winner.Mark` is the mark alone, for beside the
+ * word or the name, and `Winner.Word` is the mark with the word "uitblinker", for a quiet
+ * line behind a name or a match.
  */
 const WinnerCard = ({ appearance = 'default', average, className, gold, label, line, name, ...props }: WinnerProps) => (
   <div
@@ -58,7 +61,7 @@ const WinnerCard = ({ appearance = 'default', average, className, gold, label, l
         <span className="hf-winner-average">{average}</span>
       </span>
       <span className="hf-winner-text">
-        <span className={appearance === 'compact' ? 'hf-visually-hidden' : 'hf-winner-label'}>{label}</span>
+        <span className={appearance === 'compact' ? 'hf-visually-hidden' : 'hf-winner-word'}>{label}</span>
         <span className="hf-winner-name">{name}</span>
         {line ? <span className="hf-meta hf-winner-line">{line}</span> : null}
       </span>
@@ -68,4 +71,4 @@ const WinnerCard = ({ appearance = 'default', average, className, gold, label, l
 
 WinnerCard.displayName = 'Winner'
 
-export const Winner = Object.assign(WinnerCard, { Mark: WinnerMark })
+export const Winner = Object.assign(WinnerCard, { Mark: WinnerMark, Word: WinnerWord })

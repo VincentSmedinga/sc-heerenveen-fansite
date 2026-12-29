@@ -24,7 +24,7 @@ const meta = preview.meta({
     },
     substitutedOffAt: { description: 'De minuut waarop hij eruit ging. Een speler die bleef staan laat het weg.' },
     uitblinker: {
-      description: 'Of de fans hem de uitblinker vonden. Zijn teken staat dan voor de naam, nooit op de schijf.',
+      description: 'Of de fans hem de uitblinker vonden. Zijn teken staat dan achter de naam, nooit op de schijf.',
     },
   },
   component: PitchPlayer,
@@ -221,5 +221,5 @@ export const Uitblinker = meta.story({
     shirtNumber: 10,
     uitblinker: true,
   },
-  name: 'De uitblinker: het teken voor zijn naam',
+  name: 'De uitblinker: het teken achter zijn naam',
 })

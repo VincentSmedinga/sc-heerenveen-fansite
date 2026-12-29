@@ -8,3 +8,4 @@
   De tekst haalt 9,0:1 op zijn vulling in licht en 8,5:1 in donker, en de rand 9,8:1 op de witte kaart en 10,4:1 op de donkere.
   Een test (`tag-css.test.ts`) houdt de grenzen vast.
 - **Alternatieven:** de toon `highlight` houden (blauw, die niets over het spel zegt); een nieuwe kleur.
+- **Later:** zie _De pagina's van een speler gebruiken het teken met het woord, en de paarse Tag gaat weg_ (29 december 2026, #2928).

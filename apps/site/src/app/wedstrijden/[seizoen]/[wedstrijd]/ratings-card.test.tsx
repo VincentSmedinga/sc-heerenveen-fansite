@@ -421,7 +421,7 @@ describe('the short card Útblinker on the page of a match (issues 2891 and 2925
     const html = await render()
 
     expect(html).toContain('hf-winner-compact')
-    expect(html).not.toContain('hf-winner-label')
+    expect(html).not.toContain('hf-winner-word')
     expect(rowsOf(html)).toEqual(['Speler 2 gemiddeld 7,9', 'Speler 3 gemiddeld 7,6', 'Ruben ten Hove gemiddeld 7,4'])
     expect(shownOf(html)).toBe(2)
     // The number counts every player, also the ones that stand.
@@ -512,9 +512,9 @@ describe('the Uitblinker in the line-up (issue 2914)', () => {
     const found = await lineUp()
 
     expect(found.marked).toEqual([expect.stringMatching(/^Gerrit Nepper, rugnummer 12, uitblinker, .*erin in/)])
-    // The mark before his name and the one of the explanation.
-    expect(found.marks).toBe(2)
-    expect(found.legend).toContain('Uitblinker')
+    // The mark behind his name only: it has its word there, so no explanation (#2928).
+    expect(found.marks).toBe(1)
+    expect(found.legend).not.toContain('Uitblinker')
   })
 
   it('marks the player of a new match once the window closed', async () => {
