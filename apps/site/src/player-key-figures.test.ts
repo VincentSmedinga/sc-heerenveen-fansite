@@ -166,3 +166,59 @@ describe('the key figure assists under the limit (#2609)', () => {
     expect(assistsOf([season('2003/04', { assists: 0 }), none])).toEqual(['0 assists'])
   })
 })
+
+describe('a nought we do not know for sure (#2911)', () => {
+  const nought = { assists: 0, cleanSheets: 0, conceded: 0, goals: 0, played: 0 } as const
+  const rowOf = (seasons: PlayerSeason[], line: Parameters<typeof playerKeyFigures>[1]) =>
+    text(playerKeyFigures(seasons, line))
+
+  it('leaves out no matches and no assists without every line-up, and keeps sure goals', () => {
+    const seasons = [season('2003/04', nought), season('2002/03', { ...nought, reportsPartly: true })]
+
+    expect(rowOf(seasons, 'aanvaller')).toEqual(['2 seizoenen', '0 doelpunten'])
+    expect(lineOf(seasons, 'aanvaller')).toBe('Tussen 2002 en 2004.')
+  })
+
+  it('leaves out no goals when we miss a maker, and keeps the sure matches', () => {
+    const seasons = [season('2003/04', { ...nought, scorersPartly: true })]
+
+    expect(rowOf(seasons, 'aanvaller')).toEqual(['1 seizoen', '0 wedstrijden', '0 assists'])
+  })
+
+  it('keeps every nought of a player of whom we know everything', () => {
+    expect(rowOf([season('2003/04', nought)], 'aanvaller')).toEqual([
+      '1 seizoen',
+      '0 wedstrijden',
+      '0 doelpunten',
+      '0 assists',
+    ])
+  })
+
+  it('leaves out no clean sheets and no goals against without every line-up or result', () => {
+    const keeper = { cleanSheets: 0, conceded: 0, played: 3 } as const
+
+    expect(rowOf([season('2003/04', { ...keeper, reportsPartly: true })], 'doelman')).toEqual([
+      '1 seizoen',
+      '3 wedstrijden',
+    ])
+    expect(rowOf([season('2003/04', keeper)], 'doelman')).toEqual([
+      '1 seizoen',
+      '3 wedstrijden',
+      '0 keer de nul',
+      '0,00 tegendoelpunten per wedstrijd',
+    ])
+  })
+
+  it('keeps a figure above nought from a part of the matches, with its line', () => {
+    const seasons = [season('2003/04', { reportsPartly: true, scorersPartly: true, source: 'some-lineups' })]
+
+    expect(rowOf(seasons, 'aanvaller')).toEqual(['1 seizoen', '30 wedstrijden', '4 doelpunten', '1 assist'])
+    expect(lineOf(seasons, 'aanvaller')).toBe('In 2003/04. Uit de wedstrijden met een opstelling.')
+  })
+
+  it('has no row and no line when only the seasons are left', () => {
+    const seasons = [season('2003/04', { ...nought, reportsPartly: true, scorersPartly: true })]
+
+    expect(playerKeyFigures(seasons, 'aanvaller')).toEqual({ figures: [], note: '', shortLimits: [] })
+  })
+})

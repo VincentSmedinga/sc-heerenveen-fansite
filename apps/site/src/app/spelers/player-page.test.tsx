@@ -382,6 +382,17 @@ describe('the page of a player', () => {
     expect(html).toContain('<p class="hf-meta">In 2003/04.</p>')
   })
 
+  it('has no row of figures and no line under it without a sure figure (#2911)', async () => {
+    vi.mocked(loadPlayerSeasons).mockResolvedValue([
+      { ...madeUpSeason, assists: 0, goals: 0, played: 0, reportsPartly: true, scorersPartly: true },
+    ])
+    const html = await render()
+
+    expect(html).not.toContain('Kerngetallen')
+    expect(html).not.toContain('<p class="hf-meta">In 2003/04.</p>')
+    expect(html).toContain('Per seizoen')
+  })
+
   const introduction = {
     factsHash: 'a'.repeat(64),
     round: 1,
