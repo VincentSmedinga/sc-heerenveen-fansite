@@ -5,8 +5,10 @@
   - Útblinker: de kleine ster met naam en aantal cijfers, de twee spelers daarna met hun gemiddelde, en de hele tabel achter "Alle cijfers".
   - Foarsizzing: de drie meest voorspelde eindstanden en altijd de gespeelde, en de rest met "anders" achter "Alle eindstanden".
     Na een nieuwe wedstrijd staan ook de drie kerngetallen erachter, en heet de uitklapper "Alle eindstanden en cijfers".
-  - De korte lijst heeft geen kop "Meest voorspelde eindstanden" meer. De naam van de lijst zegt het nog aan een schermlezer.
-  - Is er niets meer te tonen, dan is er geen uitklapper. Bij de Útblinker telt daarvoor een rij van de tabel die nog niet te zien is, niet het aantal cijfers van een speler die al te zien is.
+  - De korte lijst heeft geen kop "Meest voorspelde eindstanden" meer.
+    De naam van de lijst zegt het nog aan een schermlezer.
+  - Is er niets meer te tonen, dan is er geen uitklapper.
+    Bij de Útblinker telt daarvoor een rij van de tabel die nog niet te zien is, niet het aantal cijfers van een speler die al te zien is.
   - De pagina's van de spellen onder `/fans` blijven zoals ze zijn.
 - **Waarom:** de kaarten komen boven op de pagina, en de Útblinker alleen was in de smalle kolom al meer dan 1.000 pixels hoog.
   De punten van na de wedstrijd zijn minder belangrijk dan wat de fans voorspelden.
