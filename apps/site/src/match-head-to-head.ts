@@ -132,12 +132,12 @@ export async function readMatchHeadToHead(
   }
 
   try {
-    const [page, table, pages, href] = await Promise.all([
-      getClubPage(slug),
-      getStandingsPlaces(),
-      getSourcePages(),
-      clubPageAddress(slug),
-    ])
+    // One after the other: the readings are kept, and a reading that throws at once would leave
+    // the ones beside it without anyone to catch them.
+    const page = await getClubPage(slug)
+    const table = await getStandingsPlaces()
+    const pages = await getSourcePages()
+    const href = await clubPageAddress(slug)
     const matches = page?.matches ?? []
     const keys = clubKeysOf({
       club: page?.club ?? { name: match.opponent, otherNames: [] },
