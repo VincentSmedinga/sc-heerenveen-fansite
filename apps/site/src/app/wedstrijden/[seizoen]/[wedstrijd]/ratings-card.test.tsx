@@ -421,7 +421,7 @@ describe('the short card Útblinker on the page of a match (issues 2891 and 2925
     const html = await render()
 
     expect(html).toContain('hf-winner-compact')
-    expect(html).not.toContain('hf-winner-word')
+    expect(html).not.toContain('hf-winner-label')
     expect(rowsOf(html)).toEqual(['Speler 2 gemiddeld 7,9', 'Speler 3 gemiddeld 7,6', 'Ruben ten Hove gemiddeld 7,4'])
     expect(shownOf(html)).toBe(2)
     // The number counts every player, also the ones that stand.

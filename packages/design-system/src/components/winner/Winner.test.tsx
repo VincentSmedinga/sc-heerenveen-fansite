@@ -45,6 +45,12 @@ describe('Winner', () => {
     expect(container.querySelector('.hf-winner-line')).toBeNull()
   })
 
+  it('shows the label above the name in the default look', () => {
+    const { container } = render(<Winner average="7,8" label="Uitblinker van de wedstrijd" name="Testspeler A" />)
+
+    expect(container.querySelector('.hf-winner-label')?.textContent).toBe('Uitblinker van de wedstrijd')
+  })
+
   it('has a label only for a screen reader in the compact look', () => {
     const { container } = render(
       <Winner appearance="compact" average="7,8" label="Uitblinker van de wedstrijd" name="Testspeler A" />,

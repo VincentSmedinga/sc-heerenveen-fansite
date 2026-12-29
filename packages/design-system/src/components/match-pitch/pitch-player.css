@@ -246,7 +246,7 @@
   }
 
   /*
-   * The mark of the Uitblinker before the first word of the name: one box, so they stay on one
+   * The mark of the Uitblinker after the last word of the name: one box, so they stay on one
    * line. A word wider than the pitch still breaks, beside the mark.
    */
   .hf-pitch-player-marked {

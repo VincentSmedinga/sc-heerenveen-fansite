@@ -61,7 +61,7 @@ const WinnerCard = ({ appearance = 'default', average, className, gold, label, l
         <span className="hf-winner-average">{average}</span>
       </span>
       <span className="hf-winner-text">
-        <span className={appearance === 'compact' ? 'hf-visually-hidden' : 'hf-winner-word'}>{label}</span>
+        <span className={appearance === 'compact' ? 'hf-visually-hidden' : 'hf-winner-label'}>{label}</span>
         <span className="hf-winner-name">{name}</span>
         {line ? <span className="hf-meta hf-winner-line">{line}</span> : null}
       </span>
