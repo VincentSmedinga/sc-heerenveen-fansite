@@ -11,7 +11,7 @@ const shared = globalThis as { fansiteDatabase?: Database }
 /**
  * The connection to the database, shared by every page and route in this process. The pool is
  * made with the first call. It is small and fails fast: the host allows few connections, so a
- * page that finds none free shows the error page after a few seconds instead of crawling on
+ * page that finds none free shows the error page after ten seconds instead of crawling on
  * (see `poolSettingsFor`, #2365).
  */
 export function getDatabase(): Database {
