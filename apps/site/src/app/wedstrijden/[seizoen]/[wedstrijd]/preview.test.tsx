@@ -341,6 +341,18 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(expectShortcuts(await Shortcuts({ params: params() }), html)).toBe(5)
   })
 
+  it('says that matches of 1991/92 are missing for a club of the Eerste divisie of then', async () => {
+    vi.mocked(getStandingsPlaces).mockResolvedValue([
+      { club: 'Testdorp FC', competition: 'Eerste divisie', season: '1991/92' },
+    ] as unknown as Awaited<ReturnType<typeof getStandingsPlaces>>)
+    vi.mocked(getClubPage).mockResolvedValue(clubPage([playedAway(0, 2, '2025-02-01')]))
+
+    const text = plain(await render())
+
+    expect(text).toContain('Van 1991/92 missen we wedstrijden.')
+    expect(text).not.toContain('nog geen zege')
+  })
+
   it('says that we never played the club, with no link', async () => {
     const html = await render()
 

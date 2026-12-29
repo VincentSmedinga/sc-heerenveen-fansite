@@ -13,3 +13,4 @@
   De selectie komt uit de gegevens die er al zijn, zodat de kaart niets hoeft te onthouden.
 - **Alternatieven:** een naam zonder persoon aan een persoon koppelen, wat een gok is (een speler kan dan op twee regels staan); alleen de selectie tonen, wat een kaart zonder inhoud geeft als niemand er nog is.
 - **Later:** zie _Een top 5 houdt een gelijke stand tot drie namen, en een grotere groep wordt een zin_ (25 december 2026, #2611): dat geldt voor de lijst "Het vaakst".
+- **Later:** zie _De Voorbeschouwing toont de kleine kaart Onderling, met alle duels_ (29 december 2026): de kaart Onderling noemt geen plaats meer; Onze schutters doen dat nog wel.
