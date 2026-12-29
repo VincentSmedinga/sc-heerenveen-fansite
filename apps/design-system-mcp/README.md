@@ -14,7 +14,7 @@ De versie staat daarom vast op die van Storybook en gaat pas omhoog als iemand d
   Hij leest de manifests uit `STORYBOOK_DIR`, of anders uit `../public_html` naast de map waarin `server.mjs` staat.
 - `src/server.ts` beantwoordt alleen `POST` op `/mcp`, met een body tot 64 kB, en geeft voor elk verzoek een nieuwe handler van `@storybook/mcp`.
   De server houdt dus geen sessie bij: elk verzoek is los te beantwoorden, ook door een ander proces.
-- `src/manifests.ts` leest `.json`-bestanden onder `manifests/`, bij elk verzoek opnieuw.
+- `src/manifests.ts` leest `.json`-bestanden onder `manifests/` en onder `services/`, waar de manifesten naar verwijzen, bij elk verzoek opnieuw.
   Zo laat de bibliotheek nooit een verzoek naar een ander adres doen, en toont een deploy zich meteen.
 - `pnpm --filter @fansite/design-system-mcp build` bundelt alles tot `dist/server.mjs`, één bestand zonder `node_modules`.
 

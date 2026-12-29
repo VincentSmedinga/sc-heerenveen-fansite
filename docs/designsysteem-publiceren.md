@@ -138,7 +138,7 @@ Faalt de controle van `/mcp` vanaf de runner, dan toont het log wat de runner op
 Agents in deze repository houden hun lokale Storybook.
 
 - **Openbaar en alleen-lezen:** geen login, geen cookies, geen telemetrie en geen verzoeken naar derden.
-  De app leest alleen bestanden onder `manifests/` van de document root, en alleen `.json`.
+  De app leest alleen bestanden onder `manifests/` en `services/` van de document root, en alleen `.json`.
   Het logboek (`stderr.log`) bevat de start van de app en wat misging, zonder adressen van bezoekers en zonder inhoud van verzoeken.
 - **Alleen `/mcp`:** de app antwoordt op `/mcp/`, `/mcp` en `/`, omdat de host het pad `mcp` kan weghalen.
   Elk ander adres geeft `404 Not found`, voor elk adres dezelfde tekst.
