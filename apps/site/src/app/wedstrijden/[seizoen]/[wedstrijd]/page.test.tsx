@@ -992,7 +992,7 @@ describe('the bar "Op deze pagina:"', () => {
   })
 })
 
-describe('the written record of the archive on the page of a match (#2872)', () => {
+describe('the written report of the archive on the page of a match (#2872)', () => {
   const recap = {
     conclusion: null,
     firstHalf: 'Een verzonnen eerste helft.',

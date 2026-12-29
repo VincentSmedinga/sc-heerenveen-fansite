@@ -387,7 +387,7 @@ export async function mergePersons(
 
 /**
  * Points whatever points to the player `fromId` to the player `intoId`, a row of the same
- * season, and removes the first: the goals, the appearances, the recorded assists, the numbers
+ * season, and removes the first: the goals, the appearances, the source assists, the numbers
  * of the season and the differences in those numbers, and the grades, the choices and the line
  * of the games of fans. A match or a competition the player that stays has already keeps its
  * own row: the other appearance stays in the record without a player, and the other numbers go
@@ -412,7 +412,7 @@ export async function mergePlayerInto(db: MergeDatabase, fromId: number, intoId:
       ),
     )
 
-  // The recorded assists of a match that the player that stays has go with the row (#2840).
+  // The source assists of a match that the player that stays has go with the row (#2840).
   const assisted = (await db.select().from(matchSourceAssists).where(eq(matchSourceAssists.playerId, intoId))).map(
     (row) => row.matchId,
   )

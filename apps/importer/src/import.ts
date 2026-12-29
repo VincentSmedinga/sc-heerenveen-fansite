@@ -52,7 +52,7 @@
 // TheStatsAPI (`pnpm run import:match-statistics`); `--dry-run` writes nothing.
 // With `--match-assists` it stores the assists of the files of TheStatsAPI per player and
 // match (`pnpm run import:match-assists`); `--dry-run` writes nothing.
-// With `--match-reports` it writes match reports of 2025/26 from the files of TheStatsAPI in
+// With `--match-reports` it writes match records of 2025/26 from the files of TheStatsAPI in
 // the folder of `THESTATSAPI_FOLDER` (`pnpm run import:match-reports`); `--dry-run` writes
 // nothing.
 //

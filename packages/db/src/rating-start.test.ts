@@ -163,9 +163,9 @@ describe('Útblinker counts only matches from 1 January 2027', () => {
     // A grade from before the rule, as on acceptance, put in directly.
     await database.db.insert(playerRatings).values({ appearanceId, grade: 7, supporterId })
 
-    const record = await closeRatingWindows(database.db, new Date('2027-02-01T12:00:00Z'))
+    const report = await closeRatingWindows(database.db, new Date('2027-02-01T12:00:00Z'))
 
-    expect(record).toEqual({ closed: 0 })
+    expect(report).toEqual({ closed: 0 })
     expect(await database.db.select().from(matchPlayerRatings)).toHaveLength(0)
     expect(matchId).toBeGreaterThan(0)
   })

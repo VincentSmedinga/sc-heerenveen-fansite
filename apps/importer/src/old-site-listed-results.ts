@@ -97,9 +97,9 @@ async function storeListedGoals(
   }
 
   const [stored] = await db.select().from(matchGoals).where(eq(matchGoals.matchId, matchId)).limit(1)
-  const [report] = await db.select().from(matchRecords).where(eq(matchRecords.matchId, matchId))
+  const [record] = await db.select().from(matchRecords).where(eq(matchRecords.matchId, matchId))
 
-  if (stored !== undefined || (report !== undefined && report.savedBy !== null)) {
+  if (stored !== undefined || (record !== undefined && record.savedBy !== null)) {
     return false
   }
 

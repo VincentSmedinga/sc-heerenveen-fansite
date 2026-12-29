@@ -150,7 +150,7 @@ export async function importEditedMatch(
 
   const caughtUp: MatchPart[] = []
   const takenOver: MatchPart[] = []
-  const recorded: Partial<Record<MatchPart, null | string>> = {}
+  const reported: Partial<Record<MatchPart, null | string>> = {}
   const waiting = new Map(
     (
       await db
@@ -247,7 +247,7 @@ export async function importEditedMatch(
           takenOver.push(part)
         } else if (part === 'result' && edit !== undefined && previous !== found.wikipedia) {
           // What was reported follows the row, or a rejection would not be recognised.
-          recorded.result = found.wikipedia
+          reported.result = found.wikipedia
         }
 
         continue
@@ -262,7 +262,7 @@ export async function importEditedMatch(
           : previous === found.wikipedia || (await saidBefore(db, before.id, part, previous, found.wikipedia))
 
       if (!said) {
-        recorded[part] = found.wikipedia
+        reported[part] = found.wikipedia
         await recordAction(
           db,
           {
@@ -281,13 +281,13 @@ export async function importEditedMatch(
         )
         await keepDifference(db, before, part, found, proposal, now)
       } else if (!(await hasDecided(db, before.id, part, found.wikipedia))) {
-        // Recorded before there were changes for it: keep it now, without saying it again.
+        // Reported before there were changes for it: keep it now, without saying it again.
         await keepDifference(db, before, part, found, proposal, now)
       }
     } else {
       if (previous !== null) {
         // Wikipedia took its different value back, so the next difference is news again.
-        recorded[part] = null
+        reported[part] = null
       }
       if (pending !== undefined) {
         await decide(db, pending, 'rejected', 'reverted', now)
@@ -295,16 +295,16 @@ export async function importEditedMatch(
     }
   }
 
-  // The recorded values are written before the markers go, because clearing the last marker
+  // The reported values are written before the markers go, because clearing the last marker
   // removes the row.
-  if (edit !== undefined && Object.keys(recorded).length > 0) {
+  if (edit !== undefined && Object.keys(reported).length > 0) {
     await db
       .update(matchEdits)
       .set({
-        ...('facts' in recorded ? { reportedFacts: recorded.facts } : {}),
-        ...('goals' in recorded ? { reportedGoals: recorded.goals } : {}),
-        ...('kickoff' in recorded ? { reportedKickoff: recorded.kickoff } : {}),
-        ...('result' in recorded ? { reportedResult: recorded.result } : {}),
+        ...('facts' in reported ? { reportedFacts: reported.facts } : {}),
+        ...('goals' in reported ? { reportedGoals: reported.goals } : {}),
+        ...('kickoff' in reported ? { reportedKickoff: reported.kickoff } : {}),
+        ...('result' in reported ? { reportedResult: reported.result } : {}),
       })
       .where(eq(matchEdits.matchId, before.id))
   }

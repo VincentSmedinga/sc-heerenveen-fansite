@@ -1170,7 +1170,7 @@ describe('submitHideRecap and submitShowRecap (issue 2873)', () => {
     expect(await log()).toEqual([])
   })
 
-  it('hides the written record and shows it again, with a notice each time', async () => {
+  it('hides the written report and shows it again, with a notice each time', async () => {
     expect(await hide(matchId)).toEqual(after('verslag-verborgen'))
     expect(await hiddenAt()).toBeInstanceOf(Date)
 
@@ -1186,7 +1186,7 @@ describe('submitHideRecap and submitShowRecap (issue 2873)', () => {
     expect(await hiddenAt()).toEqual(first)
   })
 
-  it('says a match has no written record, or that there is no match', async () => {
+  it('says a match has no written report, or that there is no match', async () => {
     await database.db.delete(matchRecaps)
     const none = { redirect: `/beheer/wedstrijden/${matchId}?gedaan=geen-geschreven-verslag` }
 

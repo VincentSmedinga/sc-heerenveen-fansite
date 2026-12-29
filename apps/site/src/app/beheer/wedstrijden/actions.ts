@@ -263,7 +263,7 @@ export async function submitHeldChange(
 }
 
 /**
- * Takes the written record of a match off the site (issue 2873). The page of the match on the
+ * Takes the written report of a match off the site (issue 2873). The page of the match on the
  * site reads it on each request, so it is gone at once.
  */
 export async function submitHideRecap(matchId: number) {
@@ -339,7 +339,7 @@ export async function submitRemoveEntry(
   )
 }
 
-/** Puts a hidden written record on the site again. */
+/** Puts a hidden written report on the site again. */
 export async function submitShowRecap(matchId: number) {
   await setRecap(matchId, 'tonen')
 }

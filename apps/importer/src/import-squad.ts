@@ -404,7 +404,7 @@ async function readAndStore(
   try {
     await db.transaction((transaction) => comparePlayerGoals(transaction, season, now))
   } catch (error) {
-    warnings.push(`the goals of the table are not compared with the matches and the reports: ${describeError(error)}`)
+    warnings.push(`the goals of the table are not compared with the matches and the records: ${describeError(error)}`)
   }
 
   // The chance that the list is whole is a result of its own: a failure to store it is a

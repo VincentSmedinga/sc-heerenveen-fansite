@@ -234,7 +234,7 @@ export async function importOldSiteGoals(
     }
     if (editors.has(before.id)) {
       report.skipped += 1
-      report.lines.push(`skipped the goals of ${label}: the editors filled them in or saved a report, so they stay`)
+      report.lines.push(`skipped the goals of ${label}: the editors filled them in or saved a record, so they stay`)
       continue
     }
 

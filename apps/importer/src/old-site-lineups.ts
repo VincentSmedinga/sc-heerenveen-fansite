@@ -59,7 +59,7 @@ export async function importOldSiteLineups(
   oldPlayers: readonly OldSitePlayer[],
   corrections: readonly OldSiteSubstitutionCorrection[] = oldSiteSubstitutionCorrections,
 ): Promise<OldSiteStepReport> {
-  const record: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
+  const report: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
   const byCode = new Map(oldPlayers.map((player) => [player.code, player]))
   const derived = deriveOldSiteMatches(oldMatches)
   const seasons = [...new Set(derived.flatMap((one) => (one.values === null ? [] : [one.values.season])))]
@@ -95,7 +95,7 @@ export async function importOldSiteLineups(
 
   for (const line of corrections) {
     if (!oldMatches.some((one) => one.season === line.season && one.code === line.matchCode && one.lineup.length > 0)) {
-      record.lines.push(
+      report.lines.push(
         `the correction '${line.playerIn}' on for '${line.playerOut}' does not fit: ${line.season} ${line.matchCode} is not a match with a line-up in the files`,
       )
     }
@@ -112,13 +112,13 @@ export async function importOldSiteLineups(
     const before = stored.get(matchKey(values))
 
     if (before === undefined) {
-      record.skipped += 1
-      record.lines.push(`skipped the record of ${label}: it is not in the database as a match of the old fansite`)
+      report.skipped += 1
+      report.lines.push(`skipped the record of ${label}: it is not in the database as a match of the old fansite`)
       continue
     }
     if (editors.has(before.id)) {
-      record.skipped += 1
-      record.lines.push(
+      report.skipped += 1
+      report.lines.push(
         `skipped the record of ${label}: the editors saved a record or filled in the goals, so it stays`,
       )
       continue
@@ -138,7 +138,7 @@ export async function importOldSiteLineups(
     counts[verdict.status] += 1
 
     for (const note of wanted.notes) {
-      record.lines.push(`${label}: ${note.text}`)
+      report.lines.push(`${label}: ${note.text}`)
     }
     if (verdict.status === 'bezig') {
       const reasons = [
@@ -146,7 +146,7 @@ export async function importOldSiteLineups(
         ...[...new Set(verdict.check.errors.map((issue) => issue.code))].map((code) => `rule ${code}`),
       ]
 
-      record.lines.push(`${label}: the record is bezig: ${reasons.join('; ')}`)
+      report.lines.push(`${label}: the record is bezig: ${reasons.join('; ')}`)
     }
 
     const result = await storeRecord(db, before.id, wanted, verdict.status, playerIds, records.get(before.id), {
@@ -154,18 +154,18 @@ export async function importOldSiteLineups(
       storedGoals,
     })
 
-    record[result] += 1
+    report[result] += 1
   }
 
-  record.lines.unshift(`${counts.klaar + counts.bezig} records: ${counts.klaar} klaar, ${counts.bezig} bezig`)
+  report.lines.unshift(`${counts.klaar + counts.bezig} records: ${counts.klaar} klaar, ${counts.bezig} bezig`)
 
-  return record
+  return report
 }
 
 /**
  * The record of a match of the files and what the rules make of it, given the match and its
  * goals as the database has them and the players of the season. The step `opstellingen` stores
- * the result, and the check record (#880) reads the same result, so they can't drift apart.
+ * the result, and the check report (#880) reads the same result, so they can't drift apart.
  * `aligned` says whether the stored goals are the goals of the files, the only case in which
  * the record links to them. `corrections` say who went off where the files don't (#1915).
  */

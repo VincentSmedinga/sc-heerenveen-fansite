@@ -1,7 +1,7 @@
 // The page of a played match without a record (#2744): the clubs, the score and the scorers,
 // the cards of the fans, the facts and the other results of the round, the match before and
 // after it, and the sources. There is no line-up and no course, so one sentence says so. The
-// written record of the old fansite stands under it, when there is one. It is at the address
+// written report of the old fansite stands under it, when there is one. It is at the address
 // of the match, so a record that comes later takes the address over (see `RecordPage`).
 
 import type { ResultGoal, ScheduledMatch } from '@fansite/db/match-records'

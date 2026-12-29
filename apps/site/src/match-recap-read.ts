@@ -7,7 +7,7 @@ import type { MatchRecapText } from '#src/MatchRecapCard'
 
 import { getDatabase } from '#src/database'
 
-// The written record of a match from the archive of the old fansite, the "recap" (#2871), for
+// The written report of a match from the archive of the old fansite, the "recap" (#2871), for
 // the page of the match (#2872). The card is in `MatchRecapCard.tsx`.
 
 /**

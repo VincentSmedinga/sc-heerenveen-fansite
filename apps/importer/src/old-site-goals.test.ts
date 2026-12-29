@@ -1123,7 +1123,7 @@ describe('the steps spelers and doelpunten', () => {
     await importOldSiteClubs(database.db, oldClubs)
     await importOldSiteMatches(database.db, list, oldClubs, await oldSiteClubIds(database.db, oldClubs))
 
-    const [edited, reported, other] = await database.db.select().from(matches).orderBy(asc(matches.matchDate))
+    const [edited, recorded, other] = await database.db.select().from(matches).orderBy(asc(matches.matchDate))
 
     await database.db.insert(matchEdits).values({
       beforeGoals: '[]',
@@ -1134,7 +1134,7 @@ describe('the steps spelers and doelpunten', () => {
       matchId: edited!.id,
       reason: 'De redactie wist het beter',
     })
-    await database.db.insert(matchRecords).values({ matchId: reported!.id, savedBy: adminId, status: 'bezig' })
+    await database.db.insert(matchRecords).values({ matchId: recorded!.id, savedBy: adminId, status: 'bezig' })
     await database.db.update(matches).set({ dataSource: 'wikipedia' }).where(eq(matches.id, other!.id))
     await database.db.insert(matchGoals).values({ matchId: edited!.id, minute: 1, ours: true, sourceName: 'Handmatig' })
     await importOldSitePlayers(database.db, list, oldPlayers)

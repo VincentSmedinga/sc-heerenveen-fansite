@@ -1512,7 +1512,7 @@ async function storeMatches(
 
   const edits = await readEdits(db, season)
   // The goals of a match with a record are the record's, with or without a marker (#1077).
-  const reported = await readRecorded(db, season)
+  const recorded = await readRecorded(db, season)
   // A match with a quote of a forum member or a link to its thread stays (#2187): the quotes
   // would go with it.
   const quoted = await readQuoted(db, season)
@@ -1625,7 +1625,7 @@ async function storeMatches(
       ...(held.includes('result') ? { home: before.home } : {}),
     })
 
-    const hasRecord = reported.has(before.id)
+    const hasRecord = recorded.has(before.id)
 
     if (edit !== undefined || hasRecord) {
       // The editors filled in a part of this match, or it has a record: see
@@ -1745,7 +1745,7 @@ async function storeMatches(
     // person decides, however long it waits (#2431).
     const fansStay = found !== undefined && hasFanInput(found)
 
-    if (!fansStay && (edits.has(row.id) || reported.has(row.id) || quoted.has(row.id))) {
+    if (!fansStay && (edits.has(row.id) || recorded.has(row.id) || quoted.has(row.id))) {
       // A match the editors filled in, wrote a record of or gave a quote of the forum stays,
       // whether the page still has it or not.
       counts.unchanged++
@@ -1918,7 +1918,7 @@ async function storeMatches(
         season,
         squad,
         spelled,
-        new Set([...reported, ...[...edits].flatMap(([matchId, edit]) => (edit.goalsEdited ? [matchId] : []))]),
+        new Set([...recorded, ...[...edits].flatMap(([matchId, edit]) => (edit.goalsEdited ? [matchId] : []))]),
       )
 
   // A season whose players come from goals has no page of the squad to rate it, so the rating

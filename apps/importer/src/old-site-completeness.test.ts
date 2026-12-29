@@ -38,7 +38,7 @@ async function addPlayers(season: string, source: 'selectie' | 'verslag', count:
 }
 
 describe('importOldSiteCompleteness', () => {
-  it('stores a row with the best source verslag for a season with only players from the reports', async () => {
+  it('stores a row with the best source verslag for a season with only players from the records', async () => {
     await addPlayers('2004/05', 'verslag', 25, 'Verslag')
 
     const report = await importOldSiteCompleteness(database.db, first)
@@ -70,7 +70,7 @@ describe('importOldSiteCompleteness', () => {
     ])
   })
 
-  it('makes no row for a season without players from the reports', async () => {
+  it('makes no row for a season without players from the records', async () => {
     await addPlayers('2013/14', 'selectie', 25, 'Selectie')
 
     const report = await importOldSiteCompleteness(database.db, first)

@@ -1838,7 +1838,7 @@ describe('the card with the opponent’s players (#2392)', () => {
   })
 })
 
-describe('the written record on the page of a match (issue 2873)', () => {
+describe('the written report on the page of a match (issue 2873)', () => {
   const card = (html: string) => /<h2[^>]*>Geschreven verslag<\/h2>.*/s.exec(html)?.[0] ?? ''
 
   async function withRecap(hiddenAt: Date | null = null) {
@@ -1887,14 +1887,14 @@ describe('the written record on the page of a match (issue 2873)', () => {
     expect(html).toContain('data-focus="geschreven-verslag-melding"')
   })
 
-  it('moves the focus to the notice that the written record is gone', async () => {
+  it('moves the focus to the notice that the written report is gone', async () => {
     const html = await form(await addMatch(), { gedaan: 'geen-geschreven-verslag' })
 
     expect(html).toMatch(/<p[^>]*id="geschreven-verslag-melding"[^>]*tabindex="-1"/i)
     expect(html).toContain('data-focus="geschreven-verslag-melding"')
   })
 
-  it('has nothing on a match without a written record, and nothing on a part of the form', async () => {
+  it('has nothing on a match without a written report, and nothing on a part of the form', async () => {
     const without = await addMatch({ opponent: 'Ajax', round: 'Speelronde 12' })
 
     expect(await form(without)).not.toContain('Geschreven verslag')

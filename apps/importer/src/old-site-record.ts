@@ -1,7 +1,7 @@
 // The match record of a match of the old fansite, worked out from the files: the players
 // of both teams, the substitutions, the cards and the links from goals and assists to the
 // players. It is pure: it reads no database, so the tests can cover every rule, and the
-// check record (#880) can read the same result as the step `opstellingen` does. The step
+// check report (#880) can read the same result as the step `opstellingen` does. The step
 // that stores it is in `old-site-lineups.ts`.
 import type { CardKind, MatchRecord, RecordCheck, RecordMatch } from '@fansite/shared/match-record'
 
@@ -80,7 +80,7 @@ export type DerivedOldSiteSubstitution = {
 export type OldSiteGoalWithEvent = { event: OldSiteEvent; goal: DerivedOldSiteGoal }
 
 /**
- * What a notice is about, as data: the check record (#880) words it in Dutch from this, since
+ * What a notice is about, as data: the check report (#880) words it in Dutch from this, since
  * `text` is the English line of the log. `subject` is the player (or the code or the assist)
  * it names, `minute` the minute it speaks of, `kind` the kind of card or goal or the reason,
  * and `other` the scorer of the goal it belongs to.

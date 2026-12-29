@@ -793,7 +793,7 @@ export const auditDetailMaxLength = 1000
  * editor setting, changing or emptying the link to the thread of a match, all with the match in
  * `item_id`. `detail` has the text, the screen name and the address of a quote, and for the
  * thread the address before and after, so a quote that is gone can be found. `recap.hide` and
- * `recap.show` are an editor taking the written record of a match off the site or putting it
+ * `recap.show` are an editor taking the written report of a match off the site or putting it
  * there again (issue 2881), with the match in `item_id`, no reason and no `detail`: nothing of
  * the text goes in the log.
  */
@@ -1873,7 +1873,7 @@ export const matches = mysqlTable(
 /** The most characters a quote of a forum member, a screen name and a post address hold. */
 export const matchQuoteLimits = { screenName: 100, text: 280, url: 300 }
 
-/** The most quotes a match has (#2187): more is a record, not a quote. */
+/** The most quotes a match has (#2187): more is a report, not a quote. */
 export const matchQuotesMostPerMatch = 3
 
 /**
@@ -1902,7 +1902,7 @@ export const matchQuotes = mysqlTable(
 export type MatchQuote = typeof matchQuotes.$inferSelect
 
 /**
- * The written record of a match from the archive of the Fansite of 1997 to 2006 (issue 2871):
+ * The written report of a match from the archive of the Fansite of 1997 to 2006 (issue 2871):
  * the "recap", not to be confused with `match_reports`, which holds line-ups and events. The
  * import writes the five parts from the files of the old site, as plain text with line breaks
  * and without a writer, and removes a row that the files no longer have. `hidden_at` is filled

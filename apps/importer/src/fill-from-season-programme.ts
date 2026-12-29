@@ -336,10 +336,10 @@ async function recordedNothing(db: Database, match: Match): Promise<boolean> {
     return false
   }
 
-  const reports = await db
+  const records = await db
     .select()
     .from(matchRecords)
     .where(inArray(matchRecords.matchId, [match.id]))
 
-  return reports.length === 0
+  return records.length === 0
 }

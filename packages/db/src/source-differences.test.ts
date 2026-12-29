@@ -23,7 +23,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-  // Undefined when the server wasn't there, which beforeAll has already recorded.
+  // Undefined when the server wasn't there, which beforeAll has already reported.
   await database?.drop()
 })
 

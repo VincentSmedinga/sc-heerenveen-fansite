@@ -1028,7 +1028,7 @@ describe('what hangs at a player and a person who go (#2430)', () => {
     ])
   })
 
-  it('takes the recorded assists along, and keeps those of the row that stays (#2840)', async () => {
+  it('takes the source assists along, and keeps those of the row that stays (#2840)', async () => {
     const { goes, gone, kept, stays } = await doubled()
     const [first, second] = [await addMatch('2004-10-01'), await addMatch('2004-10-08')]
 

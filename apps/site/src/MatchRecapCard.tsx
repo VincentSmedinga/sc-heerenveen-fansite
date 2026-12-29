@@ -1,7 +1,7 @@
 import { Card, Heading, Strong, Text } from '@fansite/design-system'
 import { Fragment } from 'react'
 
-// The card "Verslag" on the page of a match (#2872): the written record from the archive of
+// The card "Verslag" on the page of a match (#2872): the written report from the archive of
 // the old fansite, the "recap". The texts are old and untrusted: they are plain text that
 // React escapes, so nothing in them is read as HTML or becomes a link. No writer is named. The
 // reading is in `match-recap-read.ts`.

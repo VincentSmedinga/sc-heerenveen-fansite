@@ -36,8 +36,8 @@ const exempt: Record<string, string> = {
   'supporters/adressen/actions.ts': 'blocked addresses',
   'tribune/actions.ts': 'stories of supporters, which are not kept',
   'wedstrijden/[id]/citaten/actions.ts': 'quotes on the page of a match',
-  'wedstrijden/actions.ts#submitHideRecap': 'the written record of a match',
-  'wedstrijden/actions.ts#submitShowRecap': 'the written record of a match',
+  'wedstrijden/actions.ts#submitHideRecap': 'the written report of a match',
+  'wedstrijden/actions.ts#submitShowRecap': 'the written report of a match',
 }
 
 const admin = path.join(src, 'app/beheer')

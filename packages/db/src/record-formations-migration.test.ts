@@ -38,7 +38,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await rm(oldFolder, { force: true, recursive: true })
-  // Undefined when the server wasn't there, which beforeEach has already recorded.
+  // Undefined when the server wasn't there, which beforeEach has already reported.
   await database?.drop()
 })
 

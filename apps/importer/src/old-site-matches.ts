@@ -524,7 +524,7 @@ const parkedRound = (id: number) => `Verplaatst ${id}`
  * (`findMatchByDate`): one from another source only gets its empty fields filled, and a field
  * that differs is a line in the log. Its own rows it finds by club and date, then through the
  * list of date corrections, and only then by the round (#1631), so a changed date moves rounds
- * without moving reports. Else it touches only rows with the source
+ * without moving records. Else it touches only rows with the source
  * `oude-fansite`, leaves the parts the editors filled in as they are (`match_edits`) and
  * never removes a row. Needs the clubs of the step before it (`clubIds`, by club code).
  */

@@ -122,11 +122,11 @@ export function quotesPath(id: number, done?: string) {
   return done === undefined ? `${matchesPath}/${id}/citaten` : `${matchesPath}/${id}/citaten?gedaan=${done}`
 }
 
-/** The anchor of the notice of the card of the written record. */
+/** The anchor of the notice of the card of the written report. */
 export const recapNoticeAnchor = 'geschreven-verslag-melding'
 
 /**
- * The address of the page of a match after its written record was hidden or shown (issue
+ * The address of the page of a match after its written report was hidden or shown (issue
  * 2873): the fragment scrolls to the notice in the card, which takes the focus itself
  * (`FocusOnLoad`).
  */

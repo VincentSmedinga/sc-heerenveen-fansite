@@ -1385,7 +1385,7 @@ describe('a date that changes (#1631)', () => {
   /** What hangs on each stored match, by its opponent, home or away, and round. */
   async function children() {
     const rows = await database.db.select().from(matches).orderBy(asc(matches.id))
-    const result: Record<string, { cards: number; goals: number; lineup: number; reports: number }> = {}
+    const result: Record<string, { cards: number; goals: number; lineup: number; records: number }> = {}
 
     for (const row of rows) {
       const count = async (
@@ -1396,7 +1396,7 @@ describe('a date that changes (#1631)', () => {
         cards: await count(matchCards),
         goals: await count(matchGoals),
         lineup: await count(matchAppearances),
-        reports: await count(matchRecords),
+        records: await count(matchRecords),
       }
     }
 

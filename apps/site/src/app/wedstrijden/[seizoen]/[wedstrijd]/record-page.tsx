@@ -139,7 +139,7 @@ export async function recordMetadata(seizoen: string, wedstrijd: string): Promis
  * The page of one match, built from the data of the record with the parts of `MatchPageView`:
  * the line with the day and the competition, the clubs with the result, the scorers and the
  * score bar, then two columns (see `areasOf`). The wide one has the line-up on the pitch, the
- * course of the match and the written record of the old fansite, when there is one. The narrow
+ * course of the match and the written report of the old fansite, when there is one. The narrow
  * one has the cards of the fans on top (the figures of supporters, the stories of fans and the
  * quotes of forum members) and under them the facts, the figures and the round. On a phone the
  * cards of the fans stand right under the result, except while the match has not ended: then

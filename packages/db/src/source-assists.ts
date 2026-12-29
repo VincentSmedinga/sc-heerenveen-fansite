@@ -54,7 +54,7 @@ export function extraAssistsOf(
 /**
  * The extra assists (`extraAssistsOf`) in the matches that count for our players
  * (`countsForPlayers`) and fit `where`, a condition on `matches`. Only a player in the record
- * of the match has any. Two queries, and one when no match has a recorded assist.
+ * of the match has any. Two queries, and one when no match has a source assist.
  */
 export async function readExtraAssists(db: Pick<Database, 'select'>, where?: SQL): Promise<ExtraAssists[]> {
   const recorded = await db

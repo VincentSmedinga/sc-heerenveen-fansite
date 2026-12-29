@@ -20,7 +20,7 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
-  // Undefined when the server wasn't there, which beforeEach has already recorded.
+  // Undefined when the server wasn't there, which beforeEach has already reported.
   await database?.drop()
 })
 

@@ -406,9 +406,9 @@ describe('searchOpponentPersons', () => {
     })
 
     const served = await serve()
-    const record = await search(served, { exceptions: [{ club: 'N.E.C.', name: 'Op De Lijst' }] })
+    const report = await search(served, { exceptions: [{ club: 'N.E.C.', name: 'Op De Lijst' }] })
 
-    expect(record.searched).toBe(0)
+    expect(report.searched).toBe(0)
     expect(asked(served.nl)).toEqual([])
     expect(await rows('SELECT * FROM opponent_name_searches')).toEqual([])
   })
@@ -537,10 +537,10 @@ describe('searchOpponentPersons', () => {
       data: { [itemPath('Q100')]: reply(500) },
       nl: { ...raw('Piet Smit'), ...infoRoute('Piet Smit', 7, 'Q100') },
     })
-    const record = await search(broken)
+    const report = await search(broken)
 
-    expect(record).toMatchObject({ linked: 0, searched: 0 })
-    expect(record.warnings).toEqual([
+    expect(report).toMatchObject({ linked: 0, searched: 0 })
+    expect(report.warnings).toEqual([
       "Opponents' names: warning, a request failed for 1 name, which a next run searches again",
     ])
     expect(await rows('SELECT * FROM opponent_name_searches')).toEqual([])

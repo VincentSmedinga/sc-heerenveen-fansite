@@ -96,7 +96,7 @@ export async function checkPage(
       return true
     }
   } else {
-    await recordFromHost(url, requirement, { env, log })
+    await reportFromHost(url, requirement, { env, log })
   }
 
   if (env['GITHUB_ACTIONS'] === 'true') {
@@ -187,7 +187,7 @@ function logPage(body, user, log) {
  * Logs the address this runner comes from, as the host sees it, and what the host answers when
  * it asks for the page. It only reports: the check has failed already.
  */
-async function recordFromHost(url, { unmet: unmetRequirements }, { env, log }) {
+async function reportFromHost(url, { unmet: unmetRequirements }, { env, log }) {
   const user = env['SSH_USER'] ?? ''
 
   if ((env['SSH_HOST'] ?? '') === '' || user === '') {

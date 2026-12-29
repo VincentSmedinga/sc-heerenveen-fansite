@@ -207,7 +207,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
   const opponents =
     (part === undefined || part === 'doelpunten') && hasOpponentPlayers(await readOpponentScreen(getDatabase().db, id))
 
-  // The written record stands on the page of the whole match only, below the form.
+  // The written report stands on the page of the whole match only, below the form.
   const recap = part === undefined ? await findRecap(getDatabase().db, id) : undefined
 
   if (part === 'wijzigingen' && !waiting) {
@@ -227,7 +227,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
       : typeof gedaan === 'string'
         ? notices[gedaan]
         : undefined
-  // The written record is gone, so there is no card: its notice stands at the top and takes
+  // The written report is gone, so there is no card: its notice stands at the top and takes
   // the focus itself (issue 2873).
   const recapGone = gedaan === 'geen-geschreven-verslag'
   const clubs = match.home ? `sc Heerenveen - ${match.opponent}` : `${match.opponent} - sc Heerenveen`

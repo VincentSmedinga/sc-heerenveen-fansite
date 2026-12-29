@@ -16,7 +16,7 @@ afterEach(async () => {
   await database?.drop()
 })
 
-describe('the migration of the cards of matches without a report (#2729)', () => {
+describe('the migration of the cards of matches without a record (#2729)', () => {
   it('can run again after it stopped halfway', async () => {
     const statements = readFileSync(
       path.join(import.meta.dirname, '../drizzle/0148_add_match_unreported_cards.sql'),

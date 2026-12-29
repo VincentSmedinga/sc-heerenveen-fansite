@@ -86,7 +86,7 @@ describe('the page of a match without a result (#1622)', () => {
     expect(text).not.toMatch(/\d–\d|Eindstand|Ruststand|Opstelling/u)
   })
 
-  it('has the written record of the archive, when there is one (#2872)', async () => {
+  it('has the written report of the archive, when there is one (#2872)', async () => {
     vi.mocked(readMatchRecap).mockResolvedValue({
       conclusion: null,
       firstHalf: null,
@@ -101,7 +101,7 @@ describe('the page of a match without a result (#1622)', () => {
     expect(text).toContain('seizoen 1991/92.')
   })
 
-  it('is the error page when the written record cannot be read (#2872)', async () => {
+  it('is the error page when the written report cannot be read (#2872)', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     vi.mocked(readMatchRecap).mockRejectedValue(new Error('verzonnen storing'))
 

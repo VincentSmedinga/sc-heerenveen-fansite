@@ -30,7 +30,7 @@ describe('extraAssistsOf (#2840)', () => {
     ),
   ]
 
-  it('counts a recorded assist without a goal', () => {
+  it('counts a source assist without a goal', () => {
     expect(extra([goal(), goal()], [1, 1])).toEqual([[1, 1]])
   })
 
@@ -66,7 +66,7 @@ describe('extraAssistsOf (#2840)', () => {
   })
 })
 
-describe('the recorded assists in the database (#2840)', () => {
+describe('the source assists in the database (#2840)', () => {
   let database: TestDatabase
 
   beforeAll(async () => {
@@ -85,7 +85,7 @@ describe('the recorded assists in the database (#2840)', () => {
 
   const season = '2026/27'
 
-  /** A match with eleven starters, two goals of ours and one recorded assist of each. */
+  /** A match with eleven starters, two goals of ours and one source assist of each. */
   async function addMatch(assists: number[]) {
     const [person] = await database.db.insert(persons).values({ name: 'Aap Fries', slug: 'aap-fries' }).$returningId()
     const ids: number[] = []

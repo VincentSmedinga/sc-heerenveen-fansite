@@ -1503,7 +1503,7 @@ describe('a match with a record (issue 1077)', () => {
   })
 
   it.each(['command', 'admin'] as const)(
-    'refuses to take Wikipedia over for the goals when the %s asks, and keeping the report still works',
+    'refuses to take Wikipedia over for the goals when the %s asks, and keeping the record still works',
     async (route) => {
       const { server } = await serve()
 

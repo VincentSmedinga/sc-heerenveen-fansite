@@ -7,7 +7,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { loadMatchRecap } from './match-recap-read'
 
-// The written record of the old fansite for the page of a match (#2872).
+// The written report of the old fansite for the page of a match (#2872).
 
 let database: TestDatabase
 let matchId: number

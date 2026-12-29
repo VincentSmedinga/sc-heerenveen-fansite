@@ -115,7 +115,7 @@ describe('the page of a played match without a record (#2744)', () => {
     expect(text).not.toContain('Van de fans')
   })
 
-  it('has the written record under a sentence that only misses the line-ups (#2872)', async () => {
+  it('has the written report under a sentence that only misses the line-ups (#2872)', async () => {
     vi.mocked(readMatchRecap).mockResolvedValue({
       conclusion: null,
       firstHalf: 'Een verzonnen eerste helft.',
@@ -133,7 +133,7 @@ describe('the page of a played match without a record (#2744)', () => {
     expect(plain(html)).toContain('Uit het archief van de Fansite, seizoen 2009/10.')
   })
 
-  it('gives the written record a link for the bar, before the facts (#2872)', async () => {
+  it('gives the written report a link for the bar, before the facts (#2872)', async () => {
     vi.mocked(getResultGoals).mockResolvedValue([])
     vi.mocked(readMatchRecap).mockResolvedValue({
       conclusion: null,
@@ -156,7 +156,7 @@ describe('the page of a played match without a record (#2744)', () => {
     ])
   })
 
-  it('is the error page when the written record cannot be read (#2872)', async () => {
+  it('is the error page when the written report cannot be read (#2872)', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     vi.mocked(readMatchRecap).mockRejectedValue(new Error('verzonnen storing'))
 
