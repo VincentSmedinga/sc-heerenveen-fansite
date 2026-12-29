@@ -231,9 +231,11 @@ function ShortRatings({ names, ratings }: { names: ReadonlyMap<number, ReportedP
                 key={row.trainer ? 'trainer' : row.playerId}
                 term={
                   row.trainer ? (
-                    <>
-                      <PlayerName {...nameOfPlayer(row.name, undefined)} /> (trainer)
-                    </>
+                    // "(trainer)" is part of the name, so it has the weight and colour of it.
+                    <PlayerName
+                      givenName={coachRow(nameOfPlayer(row.name, undefined).givenName ?? row.name)}
+                      surname=""
+                    />
                   ) : (
                     <PlayerName {...shownName(row, names)} />
                   )
