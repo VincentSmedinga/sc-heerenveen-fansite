@@ -219,6 +219,7 @@ export function ClubTopScorersTable({
       appearance="text"
       caption={`De clubtopscorer per seizoen van sc Heerenveen, in ${wordsOf(competition, matches)}, met zijn doelpunten`}
       columns={[{ date: true, name: 'Seizoen' }, 'Speler', { ...tableColumns.goals, bar: 'wide' }]}
+      contextRowHeaders
       rows={seasons.map(({ goals, incomplete, players, season, unknown }, index) => ({
         cells: [
           unknown !== undefined

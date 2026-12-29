@@ -172,6 +172,12 @@ type DataTableBaseProps = Omit<ComponentPropsWithoutRef<'table'>, 'children'> & 
   /** A data table has no children: everything it shows comes from the props below. */
   children?: never
   /**
+   * Says that the row headers are only context, such as a season, a date, a round or a match:
+   * they stand in the weight of the other cells, so the key figure stands out. They are still
+   * row headers. Leave it out where the row header is a name, such as of a player or a club.
+   */
+  contextRowHeaders?: boolean
+  /**
    * The legend under the table, such as `tableLegend(columns)` and the sentences that go with
    * it. It has the style of the legend under the other tables, and a screen reader hears it
    * as the description of the table.
@@ -267,8 +273,9 @@ const blankRow = { cells: [] as unknown[], header: '' }
 const DataTableWithoutLegend = ({
   appearance = 'numbers',
   caption,
-  className,
+  className: givenClassName,
   columns,
+  contextRowHeaders = false,
   defaultSort,
   groups,
   legendParts,
@@ -288,6 +295,7 @@ const DataTableWithoutLegend = ({
   sortablePlaces?: boolean
 }) => {
   const label = scrolls ? caption : undefined
+  const className = classNames(contextRowHeaders && 'hf-data-table-context', givenClassName)
 
   if (sortable) {
     const clash = (rows as readonly DataTableRow[]).some(

@@ -39,8 +39,9 @@ const labelOf = ({ goalsAgainst, goalsFor, home, neutral, opponent, stadium }: S
 /**
  * The card "Cijfers van de fans" on the page of a player (issue 1466): the table Per
  * seizoen, a list of matches, a legend and, for numbers of the old fansite, the source. The
- * list is "De laatste wedstrijden" for a player in the squad of the current season, and
- * "De beste wedstrijden" for every other one (#2728). The page of a match is linked where the
+ * list is "Laatste wedstrijden" for a player in the squad of the current season, and
+ * "Beste wedstrijden" for every other one (#2728). The day of a match stands small and quiet
+ * behind it (#2859). The page of a match is linked where the
  * address is known. With more matches than the card lists, it ends with a link to the page
  * with all of them (`allHref`, #2647). The card has the watermark of the Uitblinker (see
  * `Card`).
@@ -66,7 +67,7 @@ export function PlayerRatingsCard({
 }) {
   const labels = new Set<string>()
   const matches = shownMatches(ratings, inSquadNow)
-  const title = inSquadNow ? 'De laatste wedstrijden' : 'De beste wedstrijden'
+  const title = inSquadNow ? 'Laatste wedstrijden' : 'Beste wedstrijden'
   const order = inSquadNow ? 'de nieuwste eerst' : 'het hoogste gemiddelde eerst'
   // A player who has left is read from his first season to his last (#2831).
   const seasons = inSquadNow ? ratings.seasons : ratings.seasons.toReversed()
@@ -85,6 +86,7 @@ export function PlayerRatingsCard({
           { abbreviation: 'C', name: 'Aantal cijfers' },
           { abbreviation: 'Gem', key: true, name: 'Gemiddeld cijfer' },
         ]}
+        contextRowHeaders
         rows={seasons.map(({ average, count, matches, season }) => ({
           cells: [matches ?? dash, count ?? dash, average],
           header: season,
@@ -98,7 +100,8 @@ export function PlayerRatingsCard({
           <DataTable
             appearance="text"
             caption={`${title} waarin ${name} een cijfer van de fans kreeg, ${order}`}
-            columns={['Wedstrijd', { abbreviation: 'Gem', name: 'Gemiddeld cijfer', numeric: true }]}
+            columns={['Wedstrijd', { abbreviation: 'Gem', key: true, name: 'Gemiddeld cijfer', numeric: true }]}
+            contextRowHeaders
             rows={matches.map((match) => {
               const label = labelOf(match.match)
               const day = formatShortDay(match.day)
@@ -111,7 +114,7 @@ export function PlayerRatingsCard({
                 cells: [match.average],
                 display: (
                   <>
-                    <MatchThenDay date={match.day} day={day} named={twice}>
+                    <MatchThenDay date={match.day} day={day} named={twice} quiet>
                       <ShortMatch {...match.match} href={matchHref(match)} linkContext={twice ? day : undefined} />
                     </MatchThenDay>
                     {match.winner ? (

@@ -70,6 +70,7 @@ export function EarlierWinnersCard({ season, winners }: { season: string; winner
         <DataTable
           caption={`Uitblinkers ${season}`}
           columns={['Wedstrijd', 'Uitblinker', { abbreviation: 'Gem', name: 'gemiddeld cijfer' }]}
+          contextRowHeaders
           legend={tableLegend([{ abbreviation: 'Gem', name: 'gemiddeld cijfer' }])}
           rows={winners.map((winner) => ({
             cells: [winner.name, gradeText(winner.average)],

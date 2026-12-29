@@ -185,6 +185,7 @@ export function PlayerQuartersCard({
           <DataTable
             caption={`Zijn doelpunten per kwartier, ${half}`}
             columns={[name, tableColumns.goals]}
+            contextRowHeaders
             key={name}
             rows={quarters
               .slice(from, from + 3)

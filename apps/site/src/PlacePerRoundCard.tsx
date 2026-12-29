@@ -197,6 +197,7 @@ export function PlacePerRoundCard({
                   from === to ? from : `${from} tot en met ${to}`
                 }`}
                 columns={['Ronde', { abbreviation: '#', key: true, name: 'plek' }, tableColumns.points]}
+                contextRowHeaders
                 key={from}
                 rows={rows.map(({ place, round }) => ({
                   cells:

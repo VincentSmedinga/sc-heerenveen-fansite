@@ -278,6 +278,11 @@ export type DataTableTextColumn = {
    */
   icon?: MatchIconName
   /**
+   * Makes this column the key figure of the table, as `DataTableColumn.key` does in a table of
+   * numbers: its cells get the heaviest weight. At most one column can be the key figure.
+   */
+  key?: boolean
+  /**
    * Makes the column one of short signs, each a `DataTable.Mark` or empty, such as the gaps in
    * the data of a match: the header and the cells are centred.
    */

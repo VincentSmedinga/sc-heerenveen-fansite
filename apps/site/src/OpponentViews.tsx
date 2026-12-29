@@ -474,6 +474,7 @@ export function ClubAttendanceCard({
         ...(choice === 'all' ? [{ more: true, name: 'Competitie' }] : []),
         'Aantal',
       ]}
+      contextRowHeaders
       rows={slots.map((slot) => ({
         cells: [...(choice === 'all' ? [slot.match.competition] : []), cell(slot.attendance)],
         header: formatTableDay(slot.match.matchDate),
@@ -580,6 +581,7 @@ export function ClubPlacesCard({
       <DataTable
         caption={`De plek in de competitie waarin ${name} en sc Heerenveen eindigden, per seizoen`}
         columns={[{ date: true, name: 'Seizoen' }, 'Onze plek', 'Hun plek']}
+        contextRowHeaders
         rows={places.map(({ competition, ours, season, theirs }) => {
           const { id, name: card } = standingsCardOf(season === current)
 
