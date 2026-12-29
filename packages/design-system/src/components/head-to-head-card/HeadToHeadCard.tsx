@@ -1,0 +1,82 @@
+import { type ComponentPropsWithoutRef, useId } from 'react'
+
+import { CardLink } from '../card-link/CardLink'
+import { Card } from '../card/Card'
+import { dotted } from '../dot-line/DotLine'
+import { Heading } from '../heading/Heading'
+import { SplitBar } from '../split-bar/SplitBar'
+import { Text } from '../text/Text'
+
+export type HeadToHeadCardProps = Omit<ComponentPropsWithoutRef<'section'>, 'children'> & {
+  /** The name of the club, as the page writes it. */
+  club: string
+  /** The page of the club. Without it the card has no link. */
+  clubHref?: string | undefined
+  /** One extra line, when something stands out. */
+  extra?: string | undefined
+  /** The id of the heading, for a link to the card. Made up when left out. */
+  headingId?: string
+  /** The small line under the sentences, such as since when the card counts. */
+  meta?: string | undefined
+  /** A second small line, such as that matches of a season are missing. */
+  note?: string | undefined
+  /** The one sentence in bold. */
+  sentence?: string | undefined
+  /** The counts. They show as a bar with the numbers in it, and in words under it. */
+  tally?: HeadToHeadTally | undefined
+}
+
+/** Our matches against a club: how many were won, drawn and lost. */
+export type HeadToHeadTally = { drawn: number; lost: number; won: number }
+
+/**
+ * The small white card "Onderling": our matches against one club as a bar of won, drawn and
+ * lost, the same counts in words, one sentence, at most one extra line, what was counted and a
+ * link to the page of the club. Each part is left out when the page doesn't give it.
+ */
+export const HeadToHeadCard = ({
+  club,
+  clubHref,
+  extra,
+  headingId,
+  meta,
+  note,
+  sentence,
+  tally,
+  ...props
+}: HeadToHeadCardProps) => {
+  const madeUpId = useId()
+  const id = headingId ?? madeUpId
+
+  return (
+    <Card aria-labelledby={id} {...props}>
+      <Heading id={id} level={2}>
+        Onderling
+      </Heading>
+      {tally === undefined ? null : (
+        <>
+          <SplitBar
+            numbers
+            parts={[
+              { count: tally.won, tone: 'positive' },
+              { count: tally.drawn, tone: 'neutral' },
+              { count: tally.lost, tone: 'negative' },
+            ]}
+          />
+          <Text appearance="meta">
+            {dotted(`${tally.won} gewonnen · ${tally.drawn} gelijk · ${tally.lost} verloren`)}
+          </Text>
+        </>
+      )}
+      {sentence === undefined ? null : (
+        <Text>
+          <strong>{sentence}</strong>
+        </Text>
+      )}
+      {extra === undefined ? null : <Text>{extra}</Text>}
+      {meta === undefined ? null : <Text appearance="meta">{meta}</Text>}
+      {note === undefined ? null : <Text appearance="meta">{note}</Text>}
+      {clubHref === undefined ? null : <CardLink href={clubHref}>{`Alles over ${club}`}</CardLink>}
+    </Card>
+  )
+}
