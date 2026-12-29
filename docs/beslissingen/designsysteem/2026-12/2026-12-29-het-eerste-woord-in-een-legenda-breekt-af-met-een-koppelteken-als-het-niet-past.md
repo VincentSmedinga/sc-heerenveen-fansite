@@ -6,4 +6,5 @@
   Dat geldt voor elk woord van een item dat afbreekt, ook in de toelichting.
 - **Waarom:** bij 320 pixels met tekst op 200% stak "doelpunten" 18 pixels buiten de kaart van de voorbeschouwing.
 - **Alternatieven:** alleen een vaste spatie, maar Chromium breekt ook daar na het icoon; het icoon alleen op een regel laten staan; het woord zonder koppelteken afbreken; de kaart minder ruimte aan de zijkanten geven.
-- **Later:** de eerste vier letters staan niet meer bij het icoon; het koppelteken blijft. Zie _In een legenda blijven alleen het icoon en de spatie bij elkaar_ (#2868).
+- **Later:** de eerste vier letters staan niet meer bij het icoon; het koppelteken blijft.
+  Zie _In een legenda blijven alleen het icoon en de spatie bij elkaar_ (#2868).

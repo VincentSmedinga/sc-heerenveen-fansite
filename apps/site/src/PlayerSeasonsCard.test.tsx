@@ -105,7 +105,7 @@ describe('the cards in the table Per seizoen', () => {
     const html = render([season('2004/05', { cleanSheets: 3, conceded: 20 })], true)
 
     // The last item ends on its word, and the legend closes before the sentences (no stop).
-    expect(html).toMatch(/\srood<\/span><\/span><\/span>[^<.]/u)
+    expect(html).toMatch(/>rood<\/span><\/span>[^<.]/u)
     expect(legendsOf(html)).toEqual(['gespeeld, minuten, de nul, tegendoelpunten, geel, rood'])
   })
 
