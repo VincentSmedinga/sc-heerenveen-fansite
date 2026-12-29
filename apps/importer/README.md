@@ -3395,7 +3395,7 @@ Past een bestand niet bij het schema, of staat er geen enkele lijst in de map, d
   Van een gestaakte wedstrijd kent `matches` de dag waarop ze begon; die staat in `statsApiStoppedMatches`.
   Een wedstrijd zonder rij, met een andere uitslag of zonder alle drie de bestanden slaat ze over, en ook een wedstrijd waarvan de bestanden geen basiself hebben: dat is bij drie bekerwedstrijden zo (TOP Oss, Amsterdamsche FC en HSV Hoek), en de redactie vult die in.
 - Gegevens van iemand anders laat ze staan.
-  Haar eigen verslag (bron `TheStatsAPI`, niet opgeslagen door een redacteur) vervangt ze als de bestanden iets anders geven.
+  Haar eigen wedstrijdgegevens (bron `TheStatsAPI`, niet opgeslagen door een redacteur) vervangt ze als de bestanden iets anders geven.
 - Een speler van ons zoekt ze op naam in de selectie van het seizoen van de wedstrijd, dan op de naam van de persoon die bij een speler van dat seizoen hoort (Rami Al Hajj bij Rami Hajal), en dan in de lijst met schrijfwijzen, `statsApiPlayerAliases`.
   Staat een speler van vóór 2025/26 nergens, dan maakt ze hem aan: een rij in `players` voor dat seizoen, met de naam en de positie uit de bestanden, zonder rugnummer en met de bron `verslag`.
   Bestaat er precies één persoon met zijn naam, dan wijst de rij daarheen en krijgt de speler de naam van die persoon ("Mitchell Van Bergen" in de bestanden wordt "Mitchell van Bergen"); anders blijft de persoon leeg en houdt hij de naam uit de bestanden.
@@ -3403,8 +3403,8 @@ Past een bestand niet bij het schema, of staat er geen enkele lijst in de map, d
   Voor 2025/26 stopt ze nog steeds op een naam die niet past, zonder iets te schrijven, en noemt ze de naam en de wedstrijd.
 - De volgorde van de spelers in de bestanden zegt niet wie waar stond.
   Vanaf 2025/26 zet de opdracht onze elf basisspelers daarom in een waarschijnlijke volgorde, als begin voor de redactie (zie _De volgorde van onze basisspelers_).
-  Voor de seizoenen daarvoor heeft de redactie geen verslagen opgeslagen, en blijft de volgorde van het bestand.
-  De wedstrijdpagina toont zo een opstelling toch als lijst, en "Basisspelers per positie" slaat haar over, tot een redacteur het verslag opslaat.
+  Voor de seizoenen daarvoor heeft de redactie geen wedstrijdgegevens opgeslagen, en blijft de volgorde van het bestand.
+  De wedstrijdpagina toont zo een opstelling toch als lijst, en "Basisspelers per positie" slaat haar over, tot een redacteur de gegevens opslaat.
   De tegenstander en de bank houden de volgorde van het bestand.
 - Het rugnummer komt uit onze selectie; de tegenstander heeft er geen, en niemand is aanvoerder.
 - Een wissel heeft de speler erin uit de tijdlijn en de speler eruit uit de cijfers per speler.
@@ -3415,7 +3415,7 @@ Past een bestand niet bij het schema, of staat er geen enkele lijst in de map, d
   Een naam met een tussennaam die de ander weglaat, of met þ en ð, past ook (de naamsleutel is dezelfde als die van de spelers van de tegenstander, `nameKey` in `@fansite/shared/player-name`).
   Past een doelpunt van de tegenstander dan nog niet, dan zoekt een derde ronde (#2355) in de bestanden het ene doelpunt van het team in dezelfde minuut (met blessuretijd) dat nog niet gekoppeld is en waarvan de maker dezelfde voornaam heeft als de persoon van het doelpunt, voor een speler wiens achternaam de bestanden anders schrijven.
   Ze geldt niet voor een eigen doelpunt, een doelpunt van ons of een doelpunt zonder persoon, en zegt het in het logboek met de wedstrijd.
-  Een doelpunt dat niet past, blijft zoals het is, en het verslag blijft `bezig`.
+  Een doelpunt dat niet past, blijft zoals het is, en de gegevens blijven `bezig`.
   Een assist koppelt ze alleen als het team één doelpunt maakte en precies één speler van dat team één assist heeft.
 - De gegevens zijn `klaar` als de regels geen fout vinden, de opdracht niets wegliet en elk doelpunt een speler heeft, anders `bezig`, met de reden in de uitvoer.
 
@@ -3423,46 +3423,46 @@ De opdracht neemt de lock van de import en draait in één transactie.
 Met `--dry-run` draait ze die transactie terug.
 Een gespeelde wedstrijd van ons in een seizoen met een lijst in de map die de lijst niet heeft, krijgt na de lus één regel, op datum: `no match in the files: 2025-08-30 Testdorp FC` (#2357).
 Ook met `--dry-run`.
-Een wedstrijd die nog niet is gespeeld telt niet mee, een wedstrijd met een verslag van de redactie wel, en een wedstrijd die de lijst met een andere uitslag heeft, staat al als `skipped` en krijgt deze regel niet.
+Een wedstrijd die nog niet is gespeeld telt niet mee, een wedstrijd met wedstrijdgegevens van de redactie wel, en een wedstrijd die de lijst met een andere uitslag heeft, staat al als `skipped` en krijgt deze regel niet.
 De opdracht doet niets met zulke wedstrijden: de regel meldt alleen.
 De laatste regel telt ze: `Match reports: 3 linked, 2 written, 0 unchanged, 1 skipped, 2 klaar, 0 bezig, 9 not in the files.`
 
 ### De volgorde van onze basisspelers
 
-De volgorde van de basis staat in een verslag voor de plaats op het veld: de keeper, dan elke linie van achter naar voren en elke linie van links naar rechts.
-De opdracht kiest die volgorde voor onze elf basisspelers uit de verslagen die de redactie opsloeg, in [`src/thestatsapi-order.ts`](src/thestatsapi-order.ts):
+De volgorde van de basis staat in de wedstrijdgegevens voor de plaats op het veld: de keeper, dan elke linie van achter naar voren en elke linie van links naar rechts.
+De opdracht kiest die volgorde voor onze elf basisspelers uit de wedstrijdgegevens die de redactie opsloeg, in [`src/thestatsapi-order.ts`](src/thestatsapi-order.ts):
 
-- **Waarvan ze leert:** de verslagen van hetzelfde seizoen met een `saved_by`, en alleen van onze basisspelers.
-  Van elke speler telt de plaats in de formatie van dat verslag: de linie en de plek in die linie.
-  Een verslag in een andere formatie telt mee, naar hoe dicht zijn plaats bij de plaats van de wedstrijd ligt.
-- **Eén verdeling voor alle elf:** de opdracht neemt de verdeling over de plaatsen waarin de spelers samen het dichtst staan bij waar de verslagen ze zetten.
+- **Waarvan ze leert:** de wedstrijdgegevens van hetzelfde seizoen met een `saved_by`, en alleen van onze basisspelers.
+  Van elke speler telt de plaats in de formatie van die wedstrijd: de linie en de plek in die linie.
+  Een wedstrijd in een andere formatie telt mee, naar hoe dicht zijn plaats bij de plaats van de wedstrijd ligt.
+- **Eén verdeling voor alle elf:** de opdracht neemt de verdeling over de plaatsen waarin de spelers samen het dichtst staan bij waar de gegevens ze zetten.
   Elke plaats krijgt zo precies één speler, ook als twee spelers meestal op dezelfde plek stonden.
   Bij een gelijke stand beslist de volgorde van het bestand.
 - **De linie van de bestanden:** telt voor elke speler een beetje mee (keeper, verdediger, middenvelder of aanvaller), met minder gewicht dan een plaats die de redactie zag.
-  Een speler zonder verslag gaat zo naar zijn linie, en bij een speler wiens verslagen verschillen, beslist ze tussen zijn plaatsen.
+  Een speler zonder wedstrijdgegevens gaat zo naar zijn linie, en bij een speler wiens plaatsen verschillen, beslist ze tussen zijn plaatsen.
   Een speler met een vaste plaats telt de linie niet.
   De keeper krijgt de plaats van de keeper.
 - **Vaste plaatsen:** `statsApiFixedPlaces` geeft een speler een vaste plaats voor het seizoen.
-  Die telt voor alles, ook voor wat de verslagen zeggen.
+  Die telt voor alles, ook voor wat de gegevens zeggen.
   De lijst begint met de spits die in 2025/26 in elke wedstrijd in de punt stond.
-- **Het logboek:** per wedstrijd één regel met de spelers die een plaats kregen zonder verslag van de redactie.
+- **Het logboek:** per wedstrijd één regel met de spelers die een plaats kregen zonder wedstrijdgegevens van de redactie.
 
 Het is een schatting: bij de proef zette de methode vier van de vijf spelers precies goed, en een speler die een linie zakte kan ze niet kennen.
-Daarom zegt het formulier in het beheer bij zo'n verslag dat de redacteur de plaatsen moet nakijken, tot hij het opslaat.
-De opdracht vervangt haar eigen verslagen bij een volgende run, dus draai haar opnieuw als de redactie meer verslagen heeft ingevuld.
+Daarom zegt het formulier in het beheer bij zulke gegevens dat de redacteur de plaatsen moet nakijken, tot hij het opslaat.
+De opdracht vervangt haar eigen wedstrijdgegevens bij een volgende run, dus draai haar opnieuw als de redactie meer gegevens heeft ingevuld.
 
 ## De statistieken per wedstrijd van TheStatsAPI
 
 `pnpm --filter @fansite/importer import:match-statistics` (op de host `import.mjs --match-statistics`) schrijft per wedstrijd één rij in `match_statistics`, uit de bestanden `<id>-stats.json` van TheStatsAPI.
-De opdracht draait los van die van de verslagen: ze heeft geen verslag nodig, en ze raakt er geen (#2344).
+De opdracht draait los van die van de wedstrijdgegevens: ze heeft die niet nodig, en ze raakt ze niet (#2344).
 Op de wedstrijdpagina staan ze pas met #2345.
 De beslissingen staan in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/).
 
-**De licentie:** de statistieken met de bron TheStatsAPI vallen niet onder CC BY-SA 4.0, zoals de verslagen met die bron.
+**De licentie:** de statistieken met de bron TheStatsAPI vallen niet onder CC BY-SA 4.0, zoals de wedstrijdgegevens met die bron.
 
-- De opdracht leest dezelfde map als die van de verslagen (`THESTATSAPI_FOLDER`, buiten `public_html`) en vraagt de API nooit iets.
+- De opdracht leest dezelfde map als die van de wedstrijdgegevens (`THESTATSAPI_FOLDER`, buiten `public_html`) en vraagt de API nooit iets.
   Is de variabele leeg, dan doet ze niets en zegt ze dat.
-- Ze koppelt een wedstrijd uit de lijsten aan een rij in `matches` zoals de opdracht van de verslagen (`findRow`): op seizoen, datum, tegenstander en thuis of uit, met dezelfde uitslag.
+- Ze koppelt een wedstrijd uit de lijsten aan een rij in `matches` zoals de opdracht van de wedstrijdgegevens (`findRow`): op seizoen, datum, tegenstander en thuis of uit, met dezelfde uitslag.
 - Ze leest van elk getal alleen `all`, de hele wedstrijd: balbezit, schoten, schoten op doel, grote kansen, xG, hoekschoppen, overtredingen en buitenspel.
   De getallen per helft en die van de spelers leest ze niet.
 - De bestanden zeggen `home` en `away`.
@@ -3474,9 +3474,9 @@ De beslissingen staan in [`docs/beslissingen/importer/`](../../docs/beslissingen
 - Ze schrijft de rij met de bron `TheStatsAPI`.
   Een tweede draai verandert niets, en een rij met de bron `TheStatsAPI` krijgt de nieuwe getallen.
   Een rij van de oude Fansite blijft staan, en de import van de oude Fansite laat een rij van TheStatsAPI ook staan.
-- Past een `-stats`-bestand niet bij het schema (het is geen JSON, of een getal staat waar een object hoort), dan noemt de fout het bestand en schrijft de opdracht niets, zoals bij de verslagen.
+- Past een `-stats`-bestand niet bij het schema (het is geen JSON, of een getal staat waar een object hoort), dan noemt de fout het bestand en schrijft de opdracht niets, zoals bij de wedstrijdgegevens.
   Een getal dat zelf niet klopt, laat alleen die wedstrijd over.
-- Ze meldt ook de wedstrijden van ons die de bestanden missen, op dezelfde manier als de opdracht van de verslagen (`describeMissingMatches`): na de lus één regel `no match in the files: <datum> <tegenstander>` voor elke gespeelde wedstrijd in een seizoen met een lijst in de map die de lijst niet heeft, ook met `--dry-run` (#2357).
+- Ze meldt ook de wedstrijden van ons die de bestanden missen, op dezelfde manier als de opdracht van de wedstrijdgegevens (`describeMissingMatches`): na de lus één regel `no match in the files: <datum> <tegenstander>` voor elke gespeelde wedstrijd in een seizoen met een lijst in de map die de lijst niet heeft, ook met `--dry-run` (#2357).
 - De laatste regel van het logboek telt de gelezen bestanden en de geschreven, ongewijzigde en overgeslagen wedstrijden, de laatste met hun redenen, en sluit af met het aantal wedstrijden dat de bestanden missen: `Match statistics: 2 files read, 2 written, 0 unchanged, 0 skipped, 9 not in the files.`
   Met `--dry-run` staat er hetzelfde, zonder dat ze iets schrijft.
   Ze draait in één transactie met het slot van de import.
@@ -3484,14 +3484,14 @@ De beslissingen staan in [`docs/beslissingen/importer/`](../../docs/beslissingen
 ## De assists van TheStatsAPI
 
 `pnpm --filter @fansite/importer import:match-assists` (op de host `import.mjs --match-assists`) bewaart per wedstrijd hoeveel assists elke speler van ons gaf, uit de bestanden `<id>-player-stats.json` (#2840).
-De bestanden zeggen niet bij welk doelpunt, dus het verslag blijft zoals het is, ook een verslag dat een redacteur opsloeg.
-De aantallen staan in `match_reported_assists`, per wedstrijd en speler, en blijven staan als iemand het verslag opslaat.
+De bestanden zeggen niet bij welk doelpunt, dus de wedstrijdgegevens blijven zoals ze zijn, ook die een redacteur opsloeg.
+De aantallen staan in `match_reported_assists`, per wedstrijd en speler, en blijven staan als iemand de gegevens opslaat.
 Hoeveel ervan meetellen naast de assists bij de doelpunten, rekent de site uit bij het lezen ([`reported-assists.ts`](../../packages/db/src/reported-assists.ts)).
 
-- De opdracht leest dezelfde map als die van de verslagen (`THESTATSAPI_FOLDER`, buiten `public_html`) en vraagt de API nooit iets.
+- De opdracht leest dezelfde map als die van de wedstrijdgegevens (`THESTATSAPI_FOLDER`, buiten `public_html`) en vraagt de API nooit iets.
   Is de variabele leeg, dan doet ze niets en zegt ze dat.
-- Ze schrijft voor elke wedstrijd uit de lijsten die een rij met dezelfde uitslag en een verslag heeft.
-- Een speler zoekt ze zoals de opdracht van de verslagen dat doet.
+- Ze schrijft voor elke wedstrijd uit de lijsten die een rij met dezelfde uitslag en wedstrijdgegevens heeft.
+- Een speler zoekt ze zoals de opdracht van de wedstrijdgegevens dat doet.
   Een naam die niet in de selectie staat, meldt ze in een regel, en die assists laat ze weg.
 - De laatste regel telt de geschreven, ongewijzigde en weggehaalde aantallen.
   Met `--dry-run` schrijft ze niets.
@@ -3519,7 +3519,7 @@ De mail gebruikt dezelfde `SMTP_*` en `MAIL_FROM` als de alerts; `SITE_ENV` bepa
   De workflow _Import old site_ met de keuze `status` draait het op de host en zet de uitvoer in de samenvatting van de run.
 - Met `--season <seizoen>` leest hetzelfde bestand een afgelopen seizoen, eenmalig, en met `--from-season <seizoen>` alle afgelopen seizoenen vanaf dat seizoen (zie _Een afgelopen seizoen_).
 - Met `--old-site` leest het de wedstrijdgegevens van de oude fansite uit de bestanden naast `import.mjs` (zie _De opdracht die de bestanden importeert_), en met `--old-site --dry-run` laat het zien wat het zou doen, en met `--old-site --report` schrijft het het controleverslag.
-- Met `--match-reports` schrijft het de wedstrijdverslagen uit de bestanden van TheStatsAPI (zie _De wedstrijdverslagen van TheStatsAPI_), en met `--match-statistics` de statistieken per wedstrijd (zie _De statistieken per wedstrijd van TheStatsAPI_).
+- Met `--match-reports` schrijft het de wedstrijdgegevens uit de bestanden van TheStatsAPI (zie _De wedstrijdgegevens van TheStatsAPI_), en met `--match-statistics` de statistieken per wedstrijd (zie _De statistieken per wedstrijd van TheStatsAPI_).
 - Met `--squad <seizoen>` leest het de selectie van een afgelopen seizoen, en met `--from-squad <seizoen>` die van alle afgelopen seizoenen vanaf dat seizoen (zie _De selectie van afgelopen seizoenen_).
 
 Wat de eigenaar daarvoor eenmalig instelt, hoe je controleert dat de import werkt en wat je doet als hij niet werkt, staat in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md).

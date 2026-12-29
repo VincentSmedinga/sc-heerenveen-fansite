@@ -42,7 +42,7 @@ export function contentsToken(contents: MatchContents): string {
   return [predicted, picks, grades, stories, quotes, report ? 1 : 0].join('-')
 }
 
-/** The counts in Dutch, such as "2 voorspellingen, 1 cijfer en het verslag". Empty for none. */
+/** The counts in Dutch, such as "2 voorspellingen en de wedstrijdgegevens". Empty for none. */
 export function describeContents(contents: MatchContents): string {
   const counted = (amount: number, one: string, more: string) =>
     amount === 0 ? [] : [`${amount} ${amount === 1 ? one : more}`]

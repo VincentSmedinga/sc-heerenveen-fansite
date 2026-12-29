@@ -1164,7 +1164,7 @@ De bronvermelding noemt TheStatsAPI als er wedstrijdgegevens daarvan meetellen (
 
 ### Speeltijd van de spelers
 
-`/spelers/speeltijd` is de tweede themapagina van Spelers (#1885, #1888), voor wat alleen de seizoenen met wedstrijdverslagen hebben.
+`/spelers/speeltijd` is de tweede themapagina van Spelers (#1885, #1888), voor wat alleen de seizoenen met wedstrijdgegevens hebben.
 Het is een themapagina op `ThemePage` zoals Doelpunten, met de adressen `/spelers/speeltijd` en `/spelers/speeltijd/<seizoen>`, en de route `app/spelers/speeltijd/kies` voor de kiezer (`playerPlayingTimePath` in `src/season-page.ts`).
 Er is geen `/spelers/speeltijd/alle`: dat adres is "niet gevonden", en de kiezer heeft geen "Alle seizoenen" (`ThemeChoices` met `allSeasons={false}`).
 De link staat in de balk van Spelers (zie _De balk van Spelers_).
