@@ -1,4 +1,5 @@
 import type { Database } from '@fansite/db/client'
+import type { RatingSource } from '@fansite/db/schema'
 
 import { startOf } from '@fansite/db/rating-window'
 import { matches, matchPlayerRatings, oldSeasonRatings, players } from '@fansite/db/schema'
@@ -166,8 +167,11 @@ export function bestSeasons(winners: readonly YearWinner[]): Set<string> {
   return new Set(over.filter((row) => hundredths(row.average) === best).map((row) => row.season))
 }
 
-/** What is read: the figures of every season and the old season ratings. */
-export async function readRatingFigures(db: Database, now = new Date()): Promise<RatingFigures> {
+/**
+ * What is read: the figures of every season, of one `source` if given, and the old season
+ * ratings.
+ */
+export async function readRatingFigures(db: Database, now = new Date(), source?: RatingSource): Promise<RatingFigures> {
   const [figures, oldRatings, matchRows] = await Promise.all([
     db
       .select({
@@ -182,6 +186,7 @@ export async function readRatingFigures(db: Database, now = new Date()): Promise
       .from(matchPlayerRatings)
       .innerJoin(matches, sql`${matches.id} = ${matchPlayerRatings.matchId}`)
       .innerJoin(players, sql`${players.id} = ${matchPlayerRatings.playerId}`)
+      .where(source === undefined ? undefined : eq(matchPlayerRatings.source, source))
       .groupBy(matches.season, matchPlayerRatings.playerId, players.sourceName, players.personId),
     db
       .select({ ...getTableColumns(oldSeasonRatings), playerName: players.sourceName })

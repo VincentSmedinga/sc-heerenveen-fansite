@@ -196,6 +196,36 @@ export function factSheetOf(
   }
 }
 
+/** The match as the sheet names it, from our side of the score. */
+export function sheetMatch(
+  match: {
+    competition: string
+    goalsAgainst: number
+    goalsFor: number
+    home: boolean
+    penaltiesAgainst?: null | number | undefined
+    penaltiesFor?: null | number | undefined
+    round: string
+  },
+  date: string,
+  opponent: string,
+): SheetMatch {
+  const [home, away] = homeFirst(match.home, club, opponent)
+  const { penaltiesAgainst, penaltiesFor } = match
+
+  return {
+    away,
+    competition: match.competition,
+    date,
+    home,
+    ...(typeof penaltiesFor === 'number' && typeof penaltiesAgainst === 'number'
+      ? { penalties: homeFirst(match.home, penaltiesFor, penaltiesAgainst).join('–') }
+      : {}),
+    round: match.round,
+    score: homeFirst(match.home, match.goalsFor, match.goalsAgainst).join('–'),
+  }
+}
+
 /** Our matches of the player, the first first: from the line-ups and from his goals. */
 function ourMatches(facts: PlayerSeasonFacts): FactSheet['matches'] {
   type Row = { goals: { minute: string; order: number }[]; start?: 'basis' | 'invaller' }
@@ -225,36 +255,6 @@ function ourMatches(facts: PlayerSeasonFacts): FactSheet['matches'] {
       goals: goals.sort((a, b) => a.order - b.order).map((goal) => goal.minute),
       ...(start === undefined ? {} : { start }),
     }))
-}
-
-/** The match as the sheet names it, from our side of the score. */
-function sheetMatch(
-  match: {
-    competition: string
-    goalsAgainst: number
-    goalsFor: number
-    home: boolean
-    penaltiesAgainst?: null | number | undefined
-    penaltiesFor?: null | number | undefined
-    round: string
-  },
-  date: string,
-  opponent: string,
-): SheetMatch {
-  const [home, away] = homeFirst(match.home, club, opponent)
-  const { penaltiesAgainst, penaltiesFor } = match
-
-  return {
-    away,
-    competition: match.competition,
-    date,
-    home,
-    ...(typeof penaltiesFor === 'number' && typeof penaltiesAgainst === 'number'
-      ? { penalties: homeFirst(match.home, penaltiesFor, penaltiesAgainst).join('–') }
-      : {}),
-    round: match.round,
-    score: homeFirst(match.home, match.goalsFor, match.goalsAgainst).join('–'),
-  }
 }
 
 /** The sum of a figure over all the seasons, or undefined when one of them has none. */
@@ -291,7 +291,7 @@ export async function readFactSheet(db: Database, slug: string): Promise<FactShe
 export async function readSheetAndHints(
   db: Database,
   slug: string,
-): Promise<undefined | { hints: string[]; sheet: FactSheet }> {
+): Promise<undefined | { hints: string[]; personId: number; sheet: FactSheet }> {
   let loaded = await findPlayerPage(slug, db)
 
   if (loaded.kind === 'moved') {
@@ -310,5 +310,5 @@ export async function readSheetAndHints(
     await listClubStandings(db, club),
   )
 
-  return { hints: await readBiographyHints(db, page.personId), sheet }
+  return { hints: await readBiographyHints(db, page.personId), personId: page.personId, sheet }
 }

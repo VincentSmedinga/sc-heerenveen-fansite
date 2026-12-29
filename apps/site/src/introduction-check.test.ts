@@ -68,6 +68,14 @@ describe('checkIntroduction', () => {
     expect(check('Hij kwam van FC Voorbeeld.')).toEqual([])
   })
 
+  it('refuses the Útblinker and a grade (#2888)', () => {
+    for (const word of ['Útblinker', 'Uitblinker', 'útblinkers', 'cijfer', 'cijfers', 'rapportcijfer']) {
+      expect(checkIntroduction(sheet, { text: `Een ${word} was er.` }).join()).toContain(
+        `"${word}" can't be said: a text names no Útblinker and no grade`,
+      )
+    }
+  })
+
   it('refuses "ons" in two sentences in a row', () => {
     expect(check('Hij kwam bij ons. Bij ons bleef hij.')).toEqual(['text: "ons" is in two sentences in a row'])
     expect(check('Hij kwam bij ons. Daarna bleef hij. Bij ons dus.')).toEqual([])
