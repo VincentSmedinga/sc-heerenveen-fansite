@@ -361,5 +361,5 @@ export const Uitblinker = meta.story({
     substitutes: ours.map((substitute, index) => (index === 1 ? { ...substitute, uitblinker: true } : substitute)),
     team: 'sc Heerenveen',
   },
-  name: 'De uitblinker viel in: het teken voor zijn naam',
+  name: 'De uitblinker viel in: teken en woord achter zijn naam',
 })

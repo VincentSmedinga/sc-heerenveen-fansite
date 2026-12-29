@@ -12,3 +12,4 @@
   Een top vijf loopt over meerdere seizoenen, en zonder datum weet je niet om welke wedstrijd het gaat.
 - **Alternatieven:** de wedstrijden waarin hij het hoogst stond tussen de spelers; de kop "De vijf beste wedstrijden" of "Zijn hoogste cijfers"; alleen bij de beste wedstrijden een datum.
 - **Later:** zie _De kopjes heten "Beste wedstrijden" en "Laatste wedstrijden"_ (29 december 2026, #2859).
+- **Later:** zie _De pagina's van een speler gebruiken het teken met het woord, en de paarse Tag gaat weg_ in `designsysteem/` (29 december 2026, #2928).

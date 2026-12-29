@@ -5,6 +5,7 @@ import preview from '#.storybook/preview'
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { Card } from '../card/Card'
 import { DescriptionList } from '../description-list/DescriptionList'
+import { Dot } from '../dot-line/DotLine'
 import { GameHeading } from '../game-heading/GameHeading'
 import { ShowAll } from '../show-all/ShowAll'
 import { Winner, winnerAppearances } from './Winner'
@@ -101,6 +102,21 @@ export const Mark = meta.story({
       <p style={{ alignItems: 'center', display: 'flex', gap: '0.25rem' }}>
         <Winner.Mark />
         Uitblinker
+      </p>
+    </Card>
+  ),
+})
+
+export const Word = meta.story({
+  decorators: [(Story) => <Story />],
+  name: 'Teken met het woord',
+  parameters: { ownCard: true },
+  render: () => (
+    <Card as="div">
+      <p>
+        Jan de Vries
+        <Dot className="hf-meta" />
+        <Winner.Word />
       </p>
     </Card>
   ),

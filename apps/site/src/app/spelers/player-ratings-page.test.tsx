@@ -85,7 +85,7 @@ beforeEach(() => {
 })
 
 describe('the page with every rating of a player (#2647)', () => {
-  it('has each season with its matches, the grade and the tag, and leads back to the card', async () => {
+  it('has each season with its matches, the grade and the mark, and leads back to the card', async () => {
     const html = await render()
     const text = html.replace(/<[^>]+>/g, '')
 
@@ -93,7 +93,8 @@ describe('the page with every rating of a player (#2647)', () => {
     expect(html).toContain('href="/spelers/jan-de-vries#cijfers-van-supporters"')
     expect(html).toMatch(/<h2[^>]*>2003\/04<\/h2>/)
     expect(text.indexOf('Cijfer 8,1')).toBeLessThan(text.indexOf('Cijfer 6,4'))
-    expect(html.match(/>Uitblinker</g)).toHaveLength(1)
+    expect(html.match(/<span class="hf-meta hf-winner-word">(<svg.*?<\/svg>)? uitblinker<\/span>/g)).toHaveLength(1)
+    expect(html).not.toContain('>Uitblinker<')
     expect(html).toContain('Cijfers van bezoekers van de Fansite, 2001 tot 2007.')
     expect(html).not.toContain('Speelronde')
   })
@@ -109,7 +110,8 @@ describe('the page with every rating of a player (#2647)', () => {
   it('has under a match its date, and the competition only after another than the league', async () => {
     const text = (await render()).replace(/<[^>]+>/g, '|')
 
-    expect(text).toContain('|1 okt 2003|')
+    // The date of the match of the Uitblinker has the mark behind it, after a dot (#2928).
+    expect(text).toContain('|1 okt 2003 |·| | uitblinker|')
     expect(text).toContain('|Beker |·| 1 sep 2003|')
     expect(text).not.toContain('Eredivisie |·|')
   })

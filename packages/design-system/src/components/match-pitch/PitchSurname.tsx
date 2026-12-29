@@ -33,7 +33,7 @@ const longestWholeWord = 15
  * A name under a disc, with what follows it (`children`, such as a share). Each word is a box
  * of its own that is as wide as the word, so a player is never narrower than it: it breaks only
  * when it is wider than the pitch (pitch-player.css). The text is the name itself. A `mark`
- * stands before the first word, in one box with it, so they never part.
+ * stands after the last word, in one box with it, so they never part.
  */
 export const PitchSurname = ({
   children,
@@ -59,10 +59,10 @@ export const PitchSurname = ({
       {words.map((word, index) => (
         <Fragment key={`${word}-${index}`}>
           {index === 0 ? null : ' '}
-          {index === 0 && mark !== undefined ? (
+          {index === words.length - 1 && mark !== undefined ? (
             <span className="hf-pitch-player-marked">
-              {mark}
               <span className="hf-pitch-player-word">{word}</span>
+              {mark}
             </span>
           ) : (
             <span className="hf-pitch-player-word">{word}</span>

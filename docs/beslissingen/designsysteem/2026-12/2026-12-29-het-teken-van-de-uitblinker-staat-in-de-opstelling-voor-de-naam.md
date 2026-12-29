@@ -7,3 +7,4 @@
   In de lijst en bij de wissels staat het in de ruimte vóór de naam.
 - **Waarom:** op de schijf zijn alle vier de hoeken bezet.
 - **Alternatieven:** een vijfde merk op de schijf.
+- **Later:** zie _Het kleine teken van de uitblinker staat achter de naam, met het woord erbij_ en _Op het veld staat alleen het teken achter de naam, en de uitleg noemt het_ (29 december 2026, #2928); niet op de schijf blijft.

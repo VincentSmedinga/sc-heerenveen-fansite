@@ -1,7 +1,7 @@
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
-import { Tag } from '../tag/Tag'
+import { Winner } from '../winner/Winner'
 import { GradeList } from './GradeList'
 
 const match = { home: true, href: '#wedstrijd', linkContext: '10 apr 2004', opponent: 'Testclub' }
@@ -14,7 +14,7 @@ const meta = preview.meta({
         detail: '10 apr 2004',
         grade: '8,9',
         key: 'a',
-        mark: <Tag tone="uitblinker">Uitblinker</Tag>,
+        mark: <Winner.Word />,
         match: { ...match, goalsAgainst: 0, goalsFor: 4 },
       },
       {

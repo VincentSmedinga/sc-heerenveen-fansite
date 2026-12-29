@@ -164,7 +164,6 @@ export function MatchLineupCard({ data, preview = false }: PartProps) {
         }
         opponent={built.pitch.opponent}
         ours={built.pitch.ours}
-        uitblinkerAmongSubstitutes={built.substitutes.ours.some((substitute) => substitute.uitblinker === true)}
       >
         <Substitutes built={built} data={data} headingLevel={below} />
       </MatchPitch>

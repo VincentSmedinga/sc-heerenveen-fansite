@@ -7,6 +7,7 @@ import { MatchIcon } from '../match-icon/MatchIcon'
 import { PlayerName } from '../player-name/PlayerName'
 import { Tag } from '../tag/Tag'
 import { WinnerMark } from '../winner/WinnerMark'
+import { WinnerWord } from '../winner/WinnerWord'
 import { checkedClubColour } from './club-colour'
 import {
   hasFiveInARow,
@@ -23,7 +24,6 @@ import { PitchBreaks } from './PitchBreaks'
 import { PitchLines } from './PitchLines'
 import { pitchMinute, PitchPlayer, type PitchPlayerData, pitchShownName } from './PitchPlayer'
 import { markWords, PlayerMarks } from './PlayerMarks'
-import { UitblinkerName } from './UitblinkerName'
 
 export type MatchPitchProps = ComponentPropsWithoutRef<'div'> & {
   /**
@@ -56,11 +56,6 @@ export type MatchPitchProps = ComponentPropsWithoutRef<'div'> & {
   opponent?: MatchPitchTeam | undefined
   /** sc Heerenveen: at the bottom of an upright pitch and on the left of one that lies down. */
   ours: MatchPitchTeam
-  /**
-   * Whether the Uitblinker is one of the substitutes in `children`, so the explanation of the
-   * marks names him. The pitch sees it itself for a player of `ours`.
-   */
-  uitblinkerAmongSubstitutes?: boolean | undefined
 }
 
 /** One of the two teams on the pitch. */
@@ -135,10 +130,11 @@ function Roster({ headingLevel, placed }: { headingLevel: Exclude<HeadingLevel, 
 
 /**
  * The line of a player in the list of a team that is not on the pitch: his number, his name,
- * which alone is the link, behind it his goals and cards and, when he was substituted, the red
- * arrow of "eruit" with the minute, and under it "aanvoerder". A screen reader hears the name,
- * then the number, "aanvoerder", the marks as words (`markWords`) and "eruit in minuut 74";
- * the drawing of the number, the marks and "aanvoerder" is hidden from it.
+ * which alone is the link, behind it "uitblinker" with its mark, his goals and cards and,
+ * when he was substituted, the red arrow of "eruit" with the minute, and under it
+ * "aanvoerder". A screen reader hears the name, then the number, "aanvoerder", the marks as
+ * words (`markWords`) and "eruit in minuut 74"; the drawing of the number, the marks and
+ * "aanvoerder" is hidden from it.
  */
 function RosterLine({ numbered, player }: { numbered: boolean; player: PitchPlayerData }) {
   const off = player.substitutedOffAt
@@ -159,11 +155,15 @@ function RosterLine({ numbered, player }: { numbered: boolean; player: PitchPlay
         </span>
       ) : null}
       <span className="hf-match-pitch-roster-text">
-        <UitblinkerName marked={player.uitblinker}>
-          <PlayerName givenName={player.name.givenName} href={player.name.href} surname={player.name.surname} />
-        </UitblinkerName>
+        <PlayerName givenName={player.name.givenName} href={player.name.href} surname={player.name.surname} />
         {words.length === 0 ? null : <span className="hf-visually-hidden">, {words.join(', ')}</span>}
         <span aria-hidden="true">
+          {player.uitblinker === true ? (
+            <>
+              <Dot className="hf-meta" />
+              <WinnerWord />
+            </>
+          ) : null}
           <PlayerMarks {...marks} />
           {off === undefined ? null : (
             <>
@@ -192,7 +192,7 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
     // The mark takes room beside the name, as some letters do.
     team.players.map(
       (player) =>
-        `${player.uitblinker === true ? markLetters : ''}${pitchShownName(player.name, player.lead, player.shortName)}`,
+        `${pitchShownName(player.name, player.lead, player.shortName)}${player.uitblinker === true ? markLetters : ''}`,
     ),
   )
 
@@ -246,9 +246,8 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
  * Heerenveen at the bottom, and lies down from 40 rem wide, with sc Heerenveen on the left.
  * Above the pitch stand the teams on it with their disc (filled for sc Heerenveen; the
  * opponent filled with the colour of his club, or open without one) and their formation, and
- * under it the explanation of the marks. The player of `ours` with `uitblinker` has the mark of
- * the Uitblinker before his name, and the explanation then names it; without a team on the
- * pitch that entry is the whole explanation.
+ * under it the explanation of the marks. The player of `ours` with `uitblinker` has the mark
+ * of the Uitblinker after his name, and the explanation names it while it stands on the pitch.
  *
  * Every player on the pitch has the name under the disc, whole, at every width. On an upright
  * pitch no word of a name breaks, unless it is wider than the pitch: a line of the formation
@@ -270,7 +269,7 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
  * The pitch is as big as the number of teams on it. With two teams it is the whole pitch. With
  * one it is the half of that team, at the same scale, so the players are as big and as far
  * apart as on the whole pitch. With none there is no pitch, no teams above it and no
- * explanation of the marks but that of the Uitblinker.
+ * explanation of the marks.
  *
  * For a screen reader the pitch is a list for each team, "Opstelling <team>, <formation>", with
  * one sentence for each player in the order of the formation; everything drawn is hidden from
@@ -290,7 +289,6 @@ export const MatchPitch = ({
   note,
   opponent,
   ours,
-  uitblinkerAmongSubstitutes = false,
   ...props
 }: MatchPitchProps) => {
   const teams = [{ side: true, team: ours }, ...(opponent === undefined ? [] : [{ side: false, team: opponent }])].map(
@@ -355,22 +353,12 @@ export const MatchPitch = ({
         ))}
       </div>
     )
-  // The mark can stand on the pitch, in a list under it and among the substitutes.
-  const marked = uitblinkerAmongSubstitutes || ours.players.some((player) => player.uitblinker === true)
-  const markEntry = marked ? (
-    <li>
-      <WinnerMark /> Uitblinker
-    </li>
-  ) : null
-  // Without a team on the pitch there are no other marks to explain.
+  // In a list the mark has its word, so only a mark on the pitch is explained.
+  const marked = drawn.some(
+    ({ ours: isOurs, placed }) => isOurs && placed.team.players.some((player) => player.uitblinker === true),
+  )
   const legend =
-    drawn.length === 0 ? (
-      markEntry === null ? null : (
-        <ul aria-label="Uitleg van de merken" className="hf-match-pitch-legend" role="list">
-          {markEntry}
-        </ul>
-      )
-    ) : (
+    drawn.length === 0 ? null : (
       <ul aria-label="Uitleg van de merken" className="hf-match-pitch-legend" role="list">
         <li>
           <span aria-hidden="true" className="hf-match-pitch-legend-disc">
@@ -391,7 +379,11 @@ export const MatchPitch = ({
         <li>
           <b aria-hidden="true">A</b> Aanvoerder
         </li>
-        {markEntry}
+        {marked ? (
+          <li>
+            <WinnerMark /> Uitblinker
+          </li>
+        ) : null}
       </ul>
     )
   // Beside a half pitch that lies down, what stands under everything else stands next to it.

@@ -12,21 +12,21 @@ const items: GradedMatch[] = [
     detail: '10 apr 2004',
     grade: '8,9',
     key: 'a',
-    mark: <span>Uitblinker</span>,
+    mark: <span>uitblinker</span>,
     match: { ...match, href: '#een', linkContext: '10 apr 2004' },
   },
   { detail: 'Beker · 3 apr 2004', grade: '6,0', key: 'b', match },
 ]
 
 describe('GradeList', () => {
-  it('has an item per match: the grade first, then the match, the mark and the line', () => {
+  it('has an item per match: the grade first, then the match, the line and the mark at its end', () => {
     render(<GradeList aria-label="De wedstrijden" items={items} />)
 
     expect(screen.getByRole('list', { name: 'De wedstrijden' })).toBeTruthy()
 
     const [first, second] = screen.getAllByRole('listitem')
 
-    expect(first?.textContent).toMatch(/^Cijfer 8,9Testclub thuis .*Uitblinker10 apr 2004$/)
+    expect(first?.textContent).toMatch(/^Cijfer 8,9Testclub thuis .*10 apr 2004 uitblinker$/)
     expect(second?.textContent).toMatch(/^Cijfer 6,0Testclub thuis .*Beker · 3 apr 2004$/)
   })
 

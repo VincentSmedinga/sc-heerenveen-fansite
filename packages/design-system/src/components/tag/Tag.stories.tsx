@@ -27,7 +27,6 @@ const meta = preview.meta({
           'De tekst zegt altijd wat er aan de hand is; de kleur komt erbij en draagt niets alleen.',
           'Kies `attention` voor wat ontbreekt, `highlight` voor wat is aangepast en `neutral` voor een feit.',
           'Voor de toestand van een spel zijn er drie tonen: `open` (groen), `todo` (amber, wat je nog moet doen) en `closed` (grijs).',
-          'Kies `uitblinker` (paars, de kleur van de Útblinker) alleen voor "Uitblinker".',
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -51,7 +50,7 @@ const surfaceLabels = {
 } as const
 
 export const Tones = meta.story({
-  name: 'Zeven tonen op elk vlak',
+  name: 'Zes tonen op elk vlak',
   render: () => (
     <div style={{ display: 'grid', gap: '1rem', maxInlineSize: '40rem' }}>
       {cardSurfaces.map((surface) => (
@@ -63,7 +62,6 @@ export const Tones = meta.story({
             <Tag tone="open">Open tot zaterdag 16:45</Tag>
             <Tag tone="todo">Nog te doen</Tag>
             <Tag tone="closed">Gesloten</Tag>
-            <Tag tone="uitblinker">Uitblinker</Tag>
           </div>
         </Card>
       ))}

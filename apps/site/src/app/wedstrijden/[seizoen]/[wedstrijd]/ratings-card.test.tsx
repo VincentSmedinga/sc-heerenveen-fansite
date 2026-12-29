@@ -512,9 +512,9 @@ describe('the Uitblinker in the line-up (issue 2914)', () => {
     const found = await lineUp()
 
     expect(found.marked).toEqual([expect.stringMatching(/^Gerrit Nepper, rugnummer 12, uitblinker, .*erin in/)])
-    // The mark before his name and the one of the explanation.
-    expect(found.marks).toBe(2)
-    expect(found.legend).toContain('Uitblinker')
+    // The mark behind his name only: it has its word there, so no explanation (#2928).
+    expect(found.marks).toBe(1)
+    expect(found.legend).not.toContain('Uitblinker')
   })
 
   it('marks the player of a new match once the window closed', async () => {

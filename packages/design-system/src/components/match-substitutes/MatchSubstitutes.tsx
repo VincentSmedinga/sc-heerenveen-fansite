@@ -1,14 +1,15 @@
 import { type ComponentPropsWithoutRef, type ReactNode } from 'react'
 
 import { classNames } from '../classNames'
+import { Dot } from '../dot-line/DotLine'
 import { Heading, type HeadingLevel } from '../heading/Heading'
 import { MatchIcon } from '../match-icon/MatchIcon'
 import { pitchMinute, type PitchPlayerCard, type PitchPlayerGoal, pitchRingArc } from '../match-pitch/PitchPlayer'
 import { PlayerDisc } from '../match-pitch/PlayerDisc'
 import { markWords, PlayerMarks } from '../match-pitch/PlayerMarks'
-import { UitblinkerName } from '../match-pitch/UitblinkerName'
 import { type MatchPlayerName } from '../match-timeline/MatchTimeline'
 import { PlayerName } from '../player-name/PlayerName'
+import { WinnerWord } from '../winner/WinnerWord'
 
 /** A player who sat on the bench and did not come on. */
 export type MatchBenchPlayer = {
@@ -35,8 +36,8 @@ export type MatchSubstitute = {
   /** The minutes of added time after `minute`, as the 2 of 90+2. */
   stoppageMinutes?: number | undefined
   /**
-   * Whether the supporters graded him the Uitblinker of the match: the mark stands before his
-   * name and the sentence has the word.
+   * Whether the supporters graded him the Uitblinker of the match: the mark and the word stand
+   * after his name and the sentence has the word.
    */
   uitblinker?: boolean | undefined
 }
@@ -140,16 +141,17 @@ const Line = ({ children, href }: { children: ReactNode; href: string | undefine
 /**
  * The substitutes of one team, under a heading "Wissels <team>", in one list. First those who
  * came on: each has a disc with the shirt number and a ring that starts at the minute he came
- * on (the same as on the pitch, without the quiet track under it) and his name. His goals and
- * his cards follow the name on the same line (`PlayerMarks`), each as an icon with its minute,
- * after a dot. Under that, in small letters, is the substitution: the icon "erin", the minute
- * and "voor <name>". Right after them stand the players who stayed on the bench, with only
- * the shirt number and name, without a disc, a ring or minutes, since they did not play. A
- * team where nobody came on says "Geen wissels." above its bench. With `benchUnknown` it says
- * under the list that we don't know who stayed on the bench. The list has a name for a screen
- * reader and one sentence for each line (`substituteSentence`, `benchSentence`); everything
- * drawn is hidden from it. Put the lists of the two teams in `MatchSubstitutes.Group`, which
- * puts them side by side from 22 rem wide. match-substitutes.css gives it its look.
+ * on (the same as on the pitch, without the quiet track under it) and his name. The Uitblinker
+ * has `Winner.Word` behind his name. His goals and his cards follow on the same line
+ * (`PlayerMarks`), each as an icon with its minute, after a dot. Under that, in small letters,
+ * is the substitution: the icon "erin", the minute and "voor <name>". Right after them stand
+ * the players who stayed on the bench, with only the shirt number and name, without a disc, a
+ * ring or minutes, since they did not play. A team where nobody came on says "Geen wissels."
+ * above its bench. With `benchUnknown` it says under the list that we don't know who stayed on
+ * the bench. The list has a name for a screen reader and one sentence for each line
+ * (`substituteSentence`, `benchSentence`); everything drawn is hidden from it. Put the lists
+ * of the two teams in `MatchSubstitutes.Group`, which puts them side by side from 22 rem wide.
+ * match-substitutes.css gives it its look.
  */
 export const MatchSubstitutes = ({
   bench = [],
@@ -196,9 +198,13 @@ export const MatchSubstitutes = ({
                   />
                   <span className="hf-match-substitutes-text">
                     <span className="hf-match-substitutes-title">
-                      <UitblinkerName marked={substitute.uitblinker}>
-                        <PlayerName givenName={substitute.name.givenName} surname={substitute.name.surname} />
-                      </UitblinkerName>
+                      <PlayerName givenName={substitute.name.givenName} surname={substitute.name.surname} />
+                      {substitute.uitblinker === true ? (
+                        <>
+                          <Dot className="hf-meta" />
+                          <WinnerWord />
+                        </>
+                      ) : null}
                       <PlayerMarks cards={substitute.cards ?? []} goals={substitute.goals ?? []} />
                     </span>
                     <span className="hf-meta hf-match-substitutes-detail">
