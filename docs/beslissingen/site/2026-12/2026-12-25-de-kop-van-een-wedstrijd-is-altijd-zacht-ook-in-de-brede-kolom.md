@@ -5,3 +5,4 @@
   Dat is een uitzondering op de regel dat het vlak de kolom volgt.
 - **Waarom:** de kop ziet er dan altijd hetzelfde uit.
 - **Alternatieven:** de kop van een komende wedstrijd sterk laten; beide wit.
+- **Later:** zie _De uitslag van een wedstrijd is overal een witte kaart_ (29 december 2026, #2892).

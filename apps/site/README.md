@@ -339,7 +339,7 @@ Het lopende seizoen op zijn eigen adres (`/wedstrijden/2026-27`) verwijst door n
 Elke gespeelde wedstrijd heeft een pagina op `/wedstrijden/2026-27/2026-10-24-testdorp-fc`: het seizoen, de datum en de `slug` van de tegenstander (`app/wedstrijden/[seizoen]/[wedstrijd]`).
 `src/report-data.ts` leest die verslagen (`getPublicReports`, bewaard zoals de wedstrijden), met elke status.
 `isCompleteReport` laat de regels van `@fansite/shared/match-report` over een verslag lopen: een verslag dat `klaar` is en klopt, is af.
-Een verslag dat `bezig` is of niet klopt, heeft een pagina met de melding "We vullen dit verslag nog in", met `noindex` en zonder plek in de sitemap, en de lijsten linken ernaar.
+Een verslag dat `bezig` is of niet klopt, heeft een pagina met de melding "We vullen de gegevens van deze wedstrijd nog aan", met `noindex` en zonder plek in de sitemap, en de lijsten linken ernaar.
 Een gespeelde wedstrijd zonder verslag heeft een kleine pagina (`result-page.tsx`, #2744); komt er later een verslag, dan neemt dat het adres over.
 Ze toont de clubs, de uitslag en de doelpuntenmakers, de balk Wedstrijdverloop als de doelpunten met een minuut samen de uitslag zijn, en de zin "Van deze wedstrijd hebben we geen opstellingen en geen verslag.".
 Heeft de wedstrijd een geschreven verslag, dan zegt de zin alleen dat we de opstellingen niet hebben, en staat de kaart Verslag eronder (#2872).
@@ -380,7 +380,7 @@ De regel met `role="status"` zegt alleen een nieuw doelpunt en het einde van de 
 Op een telefoon heeft de pagina van een wedstrijd, met of zonder verslag, de balk "Op deze pagina:" vanaf vijf kaarten (`app/@shortcuts/wedstrijden/[seizoen]/[wedstrijd]`, #2489).
 Een live verversing laat de balk staan, dus een kaart die erbij komt, krijgt haar link na opnieuw laden.
 Een wedstrijd die `scheduled` is, een club heeft en geen verslag, heeft de Voorbeschouwing op hetzelfde adres, tot er uitslaggegevens zijn (een verslag, of een andere status), dus ook na de aftrap (`getPreviewMatch` in `src/report-data.ts`, `listScheduledMatches` van `@fansite/db/match-reports`, de pagina in `preview-page.tsx`).
-De kop is `MatchHeader` met fase `upcoming` en de pil "Voorbeschouwing", in een zachte kaart zoals de kop van elke wedstrijd, daaronder staat de kaart Nieuws over de tegenstander (hoogstens drie koppen uit `getClubNews`) en de Bron.
+De kop is `MatchHeader` met fase `upcoming` en de pil "Voorbeschouwing", in een witte kaart zoals de kop van elke wedstrijd, daaronder staat de kaart Nieuws over de tegenstander (hoogstens drie koppen uit `getClubNews`) en de Bron.
 De kaarten van de smalle kolom staan samen in één `Page.Section`.
 Op een telefoon staan de kaarten in de volgorde van de HTML (zie _De kaarten in de smalle kolom van een wedstrijdpagina staan in één sectie_ in `docs/beslissingen/site/`).
 De pagina heeft `noindex` en staat niet in de sitemap, en in Programma en in de kaart Wedstrijden op de homepage is de regel met de twee clubs de link ernaar (`getPreviewAddresses`).
@@ -1891,6 +1891,7 @@ Lokaal zie je de pagina na `pnpm run import` (of met `pnpm --filter site test-da
 ### Fan ’e tribune op de pagina van een wedstrijd en van een speler
 
 Vanaf de aftrap staat op de pagina van een wedstrijd de kaart "Fan ’e tribune" (`src/TribuneCard.tsx`), met de drie nieuwste goedgekeurde stukjes (#2232).
+Het is een witte kaart van een spel (`game="tribune"`); in een brede kaart staan de drie stukjes naast elkaar (#2892).
 Op de pagina van een gespeelde wedstrijd, met of zonder verslag, staat ze in de smalle kolom onder Gegevens (#2874), op de voorbeschouwing onder in de smalle kolom, en bij "Uitslag onbekend" onder de tekst.
 Op de pagina van een speler van ons staat dezelfde kaart onder in de zijkolom, boven de bronregel (#2233).
 `/wedstrijden/<seizoen>/<wedstrijd>/tribune` en `/spelers/<naam>/tribune` tonen alle stukjes, elk op een eigen kaart, in twee even brede kolommen over de hele pagina (`CardColumns`).

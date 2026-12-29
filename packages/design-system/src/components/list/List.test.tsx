@@ -213,4 +213,14 @@ describe('List.Item', () => {
     expect(container.firstElementChild?.hasAttribute('lines')).toBe(false)
     expect([...container.querySelectorAll('li')].map((item) => item.textContent)).toEqual(['Een', 'Twee'])
   })
+
+  it('has three items side by side or one under another with across="three"', () => {
+    const { container } = render(
+      <List across="three" role="list">
+        <List.Item>Een</List.Item>
+      </List>,
+    )
+
+    expect(container.firstElementChild?.className).toBe('hf-list-across hf-list-across-three')
+  })
 })

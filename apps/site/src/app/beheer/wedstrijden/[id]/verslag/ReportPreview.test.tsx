@@ -130,11 +130,11 @@ describe('the preview next to the form of a report', () => {
 
   it('has the notice that the report is still being filled in while the status is Bezig, and not when it is Klaar', () => {
     render(provider())
-    expect(course()).toContain('We vullen dit verslag nog in')
+    expect(course()).toContain('We vullen de gegevens van deze wedstrijd nog aan')
 
     fireEvent.change(field('status'), { target: { value: 'klaar' } })
 
-    return waitFor(() => expect(course()).not.toContain('We vullen dit verslag nog in'))
+    return waitFor(() => expect(course()).not.toContain('We vullen de gegevens van deze wedstrijd nog aan'))
   })
 
   it('has no h1 and no anchor of its own, since the page it is in has them', () => {

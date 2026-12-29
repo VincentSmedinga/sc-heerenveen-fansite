@@ -129,6 +129,19 @@
   }
 }
 
+/*
+ * Three side by side or one under another, never two: a list of 29rem, the room in a card of
+ * about 32rem, has three columns. Narrower, the calc is large and a column is the whole list.
+ */
+@layer hf.components {
+  .hf-list-across.hf-list-across-three {
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(max(calc((100% - 2 * var(--hf-space-l)) / 3), min(100%, calc((29rem - 100%) * 999))), 1fr)
+    );
+  }
+}
+
 /* Safari only keeps an item whole on paper outside a grid. */
 @layer hf.print {
   @media print {
