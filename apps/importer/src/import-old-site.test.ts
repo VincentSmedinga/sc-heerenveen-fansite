@@ -136,7 +136,7 @@ describe('the command', () => {
       'Old site, step voorspellingen: 0 new, 0 updated, 0 unchanged, 0 skipped',
       'Old site, step fantest: 0 new, 0 updated, 0 unchanged, 0 skipped',
       'Old site, step seizoencijfers: 0 new, 0 updated, 0 unchanged, 0 skipped',
-      'Old site, step recaps: 0 new, 0 updated, 0 unchanged, 0 skipped',
+      'Old site, step reports: 0 new, 0 updated, 0 unchanged, 0 skipped',
       'Old site, step selecties: 0 new, 0 updated, 0 unchanged, 0 skipped',
       'Old site: 16 of 16 steps done.',
     ])
@@ -172,7 +172,7 @@ describe('the command', () => {
         'Old site, step voorspellingen: 0 new, 0 updated, 0 unchanged, 0 skipped',
         'Old site, step fantest: 0 new, 0 updated, 0 unchanged, 0 skipped',
         'Old site, step seizoencijfers: 0 new, 0 updated, 0 unchanged, 0 skipped',
-        'Old site, step recaps: 0 new, 0 updated, 0 unchanged, 0 skipped',
+        'Old site, step reports: 0 new, 0 updated, 0 unchanged, 0 skipped',
         'Old site, step selecties: 0 new, 0 updated, 0 unchanged, 0 skipped',
         'Old site: 16 of 16 steps done.',
       ].join('\n'),
@@ -232,7 +232,7 @@ describe('the command', () => {
     expect((await database.db.select().from(matchGoals))[0]?.personId).toBe(person!.id)
   })
 
-  it('has the steps clubs, matches, spelers, doelpunten, uitslagenlijst, opstellingen, personen, doelpunten tegen ons, linie en land, cijfers, trainercijfers, voorspellingen, fantest, seizoencijfers, recaps and selecties, in that order', () => {
+  it('has the steps clubs, matches, spelers, doelpunten, uitslagenlijst, opstellingen, personen, doelpunten tegen ons, linie en land, cijfers, trainercijfers, voorspellingen, fantest, seizoencijfers, reports and selecties, in that order', () => {
     expect(oldSiteSteps.map((step) => step.name)).toEqual([
       'clubs',
       'matches',
@@ -248,7 +248,7 @@ describe('the command', () => {
       'voorspellingen',
       'fantest',
       'seizoencijfers',
-      'recaps',
+      'reports',
       'selecties',
     ])
   })

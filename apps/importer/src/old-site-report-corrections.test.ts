@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest'
 
 import { readOldSiteData } from './old-site-file.ts'
 import {
-  applyRecapCorrections,
-  readRecapCorrections,
-  type RecapCorrection,
-  recapCorrectionsFileSchema,
-} from './old-site-recap-corrections.ts'
-import { excludedRecaps } from './old-site-recaps-export.ts'
+  applyReportCorrections,
+  readReportCorrections,
+  type ReportCorrection,
+  reportCorrectionsFileSchema,
+} from './old-site-report-corrections.ts'
+import { excludedReports } from './old-site-reports-export.ts'
 
-const recap = { firstHalf: 'De bal word getrapt. De bal word gevangen.', matchCode: 'psv.thuis' }
-const correction = (fields: Partial<RecapCorrection>): RecapCorrection => ({
+const report = { firstHalf: 'De bal word getrapt. De bal word gevangen.', matchCode: 'psv.thuis' }
+const correction = (fields: Partial<ReportCorrection>): ReportCorrection => ({
   from: 'trapt. De bal word',
   matchCode: 'psv.thuis',
   part: 'firstHalf',
@@ -21,20 +21,20 @@ const correction = (fields: Partial<RecapCorrection>): RecapCorrection => ({
 
 describe('the corrections of the written reports', () => {
   it('corrects the text where the correction fits', () => {
-    const { recaps, unfit } = applyRecapCorrections([recap], [correction({})])
+    const { reports, unfit } = applyReportCorrections([report], [correction({})])
 
-    expect(recaps).toEqual([{ ...recap, firstHalf: 'De bal word getrapt. De bal wordt gevangen.' }])
+    expect(reports).toEqual([{ ...report, firstHalf: 'De bal word getrapt. De bal wordt gevangen.' }])
     expect(unfit).toEqual([])
-    expect(recap.firstHalf).toBe('De bal word getrapt. De bal word gevangen.')
+    expect(report.firstHalf).toBe('De bal word getrapt. De bal word gevangen.')
   })
 
   it('corrects every occurrence when the count says how often', () => {
-    const { recaps, unfit } = applyRecapCorrections(
-      [recap],
+    const { reports, unfit } = applyReportCorrections(
+      [report],
       [correction({ count: 2, from: 'bal word', to: 'bal wordt' })],
     )
 
-    expect(recaps[0]?.firstHalf).toBe('De bal wordt getrapt. De bal wordt gevangen.')
+    expect(reports[0]?.firstHalf).toBe('De bal wordt getrapt. De bal wordt gevangen.')
     expect(unfit).toEqual([])
   })
 
@@ -44,26 +44,26 @@ describe('the corrections of the written reports', () => {
     ['the part is not there', { part: 'summary' as const }],
     ['the match is not there', { matchCode: 'ajax.uit' }],
   ])('names a correction that does not fit because %s, and changes nothing', (_reason, fields) => {
-    const { recaps, unfit } = applyRecapCorrections([recap], [correction(fields)])
+    const { reports, unfit } = applyReportCorrections([report], [correction(fields)])
 
-    expect(recaps).toEqual([recap])
+    expect(reports).toEqual([report])
     expect(unfit).toEqual([correction(fields)])
   })
 
   it('refuses a correction that changes nothing', () => {
     const file = { corrections: [{ from: 'a', matchCode: 'psv.thuis', part: 'summary', to: 'a' }], season: '0102' }
 
-    expect(() => recapCorrectionsFileSchema.parse(file)).toThrow('A correction changes something.')
+    expect(() => reportCorrectionsFileSchema.parse(file)).toThrow('A correction changes something.')
   })
 })
 
 describe('the committed corrections', () => {
   it('are in the texts of the files that the import reads', async () => {
-    const { recaps } = await readOldSiteData()
-    const corrections = await readRecapCorrections()
+    const { reports } = await readOldSiteData()
+    const corrections = await readReportCorrections()
     const missing = corrections.filter(
       (one) =>
-        !recaps
+        !reports
           .find((found) => found.season === one.season && found.matchCode === one.matchCode)
           ?.[one.part]?.includes(one.to),
     )
@@ -73,17 +73,17 @@ describe('the committed corrections', () => {
   })
 
   it('leave the nine matches that are not taken over alone', async () => {
-    const corrections = await readRecapCorrections()
+    const corrections = await readReportCorrections()
 
-    expect(corrections.filter((one) => excludedRecaps.has(`${one.season}/${one.matchCode}`))).toEqual([])
+    expect(corrections.filter((one) => excludedReports.has(`${one.season}/${one.matchCode}`))).toEqual([])
   })
 
   it('leave no text that writes the club with capitals', async () => {
-    const { recaps } = await readOldSiteData()
+    const { reports } = await readOldSiteData()
     const wrong = /\bS\.?[Cc]\.? ?Heerenveen/u
 
     expect(
-      recaps.flatMap(({ matchCode, season, ...parts }) =>
+      reports.flatMap(({ matchCode, season, ...parts }) =>
         Object.values(parts)
           .filter((text) => wrong.test(text ?? ''))
           .map(() => `${season} ${matchCode}`),

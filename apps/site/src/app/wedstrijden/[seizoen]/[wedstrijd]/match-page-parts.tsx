@@ -34,7 +34,7 @@ import { matchesPath } from '#src/season-page'
 
 /**
  * The areas of the page, in the order of the source, which is the order on a phone: the
- * result, the cards of the fans, the column with the line-up, the course and the recap (or the
+ * result, the cards of the fans, the column with the line-up, the course and the report (or the
  * sentence that says we have none), the cards with the facts, the figures and the round, the
  * previous and next match and the credit. With `mainFirst`, for a match that has not ended,
  * the line-up and the course stand above the cards of the fans. From 66rem the column of the

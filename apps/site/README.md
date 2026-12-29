@@ -379,9 +379,9 @@ De kaarten van de fans staan in de sectie "Van de fans".
 Dat is bij een venster van 52 tot 66 rem; in de smalle kolom en op een smaller venster staan ze onder elkaar.
 Heeft een redacteur bij de wedstrijd citaten van forumleden ingevoerd (#2187), dan staat bij de kaarten van de fans, onder Fan ’e tribune, de kaart "Wat fans ervan vonden" (`MatchQuotesCard`, #2188).
 De kaart staat buiten het deel dat een verversing vervangt, en bij een wedstrijd zonder citaat is er niets, ook geen lege kaart.
-Heeft de wedstrijd een geschreven verslag uit het archief van de Fansite (#2872), dan staat onderaan de linkerkolom de kaart Verslag (`MatchRecapCard`), en "Verslag" in de balk "Op deze pagina:".
+Heeft de wedstrijd een geschreven verslag uit het archief van de Fansite (#2872), dan staat onderaan de linkerkolom de kaart Verslag (`MatchReportCard`), en "Verslag" in de balk "Op deze pagina:".
 Een verborgen verslag toont de pagina niet, en kan de tekst niet gelezen worden, dan is dat de gewone fout van de pagina.
-`readMatchRecap` in `src/match-recap-read.ts` leest de tekst bij elk verzoek.
+`readMatchReport` in `src/match-report-read.ts` leest de tekst bij elk verzoek.
 `readMatchQuotes` in `src/match-quotes-read.ts` leest de citaten bij elk verzoek, zonder geheugen, zodat een citaat dat een redacteur weghaalt meteen van de pagina is.
 Een citaat zonder adres van een bericht op `https://forum.heerenveen.org/` komt er niet op, er staan er hoogstens drie, en de pagina laadt niets van het forum: de links zijn gewone links.
 Onder de citaten staat de link naar de draad, als die er is, en een zin met een link naar het contactformulier voor wie zijn bericht weg wil (`/contact?onderwerp=verwijderen`).
@@ -2061,10 +2061,10 @@ Wat een redacteur ziet en verwacht, staat in [`docs/wedstrijden-invullen.md`](..
   De vlag komt uit `hasEditedMatches` en is zo vers als de gegevens van het seizoen.
   De bron van een toegevoegde wedstrijd (`matches.source_line`) staat alleen in het beheer, niet op de site (#2566).
 
-Heeft de wedstrijd een geschreven verslag uit het archief van de Fansite (`match_recaps`), dan staat op de pagina van de hele wedstrijd ook de kaart "Geschreven verslag" (`RecapCard.tsx`): de hele tekst, of die op de site staat, en de knop "Geschreven verslag verbergen" of "Geschreven verslag tonen".
-De knop zet `hidden_at` (`src/beheer/match-recaps.ts`); de import blijft daarvan af.
+Heeft de wedstrijd een geschreven verslag uit het archief van de Fansite (`match_reports`), dan staat op de pagina van de hele wedstrijd ook de kaart "Geschreven verslag" (`ReportCard.tsx`): de hele tekst, of die op de site staat, en de knop "Geschreven verslag verbergen" of "Geschreven verslag tonen".
+De knop zet `hidden_at` (`src/beheer/match-reports.ts`); de import blijft daarvan af.
 Na de actie staat de melding in de kaart, en `FocusOnLoad` geeft haar de focus, zodat een schermlezer haar voorleest.
-Verbergen en tonen schrijven, als er iets verandert, in dezelfde transactie `recap.hide` of `recap.show` in het logboek `audit_log`, met het nummer van de wedstrijd (#2881).
+Verbergen en tonen schrijven, als er iets verandert, in dezelfde transactie `report.hide` of `report.show` in het logboek `audit_log`, met het nummer van de wedstrijd (#2881).
 Een reden is er niet.
 Dit is niet de wedstrijdgegevens met de opstellingen en de gebeurtenissen.
 

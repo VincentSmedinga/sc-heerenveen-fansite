@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getMatchNeighbours } from '#src/match-neighbours'
-import { readMatchRecap } from '#src/match-recap-read'
+import { readMatchReport } from '#src/match-report-read'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import { getPreviewMatch, getPublicRecord, getResultGoals, getUnrecordedMatch } from '#src/record-data'
 import { matchData } from '#src/test-matches'
@@ -14,7 +14,7 @@ import { ResultPage } from './result-page'
 
 // The page of a played match without a record (#2744).
 
-vi.mock('#src/match-recap-read', () => ({ readMatchRecap: vi.fn() }))
+vi.mock('#src/match-report-read', () => ({ readMatchReport: vi.fn() }))
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getLeagueResults: vi.fn(),
@@ -87,7 +87,7 @@ const fold = (html: string) => plain(/<details[\s\S]*?<\/details>/u.exec(html)?.
 
 beforeEach(() => {
   vi.stubEnv('SITE_ENV', 'production')
-  vi.mocked(readMatchRecap).mockReset()
+  vi.mocked(readMatchReport).mockReset()
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchData).mockResolvedValue({ ...matchData, season: '2009/10' })
   vi.mocked(getLeagueResults).mockReset()
@@ -116,7 +116,7 @@ describe('the page of a played match without a record (#2744)', () => {
   })
 
   it('has the written report under a sentence that only misses the line-ups (#2872)', async () => {
-    vi.mocked(readMatchRecap).mockResolvedValue({
+    vi.mocked(readMatchReport).mockResolvedValue({
       conclusion: null,
       firstHalf: 'Een verzonnen eerste helft.',
       reactions: null,
@@ -135,7 +135,7 @@ describe('the page of a played match without a record (#2744)', () => {
 
   it('gives the written report a link for the bar, before the facts (#2872)', async () => {
     vi.mocked(getResultGoals).mockResolvedValue([])
-    vi.mocked(readMatchRecap).mockResolvedValue({
+    vi.mocked(readMatchReport).mockResolvedValue({
       conclusion: null,
       firstHalf: null,
       reactions: null,
@@ -158,7 +158,7 @@ describe('the page of a played match without a record (#2744)', () => {
 
   it('is the error page when the written report cannot be read (#2872)', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    vi.mocked(readMatchRecap).mockRejectedValue(new Error('verzonnen storing'))
+    vi.mocked(readMatchReport).mockRejectedValue(new Error('verzonnen storing'))
 
     expect(plain(await page())).not.toContain('geen opstellingen')
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('verzonnen storing'))

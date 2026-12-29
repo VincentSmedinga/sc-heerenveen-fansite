@@ -21,12 +21,12 @@ import { MatchMetaLine } from '#src/match-meta-line'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { buildMatchPage } from '#src/match-page'
 import { readMatchQuotes } from '#src/match-quotes-read'
-import { readMatchRecap } from '#src/match-recap-read'
+import { readMatchReport } from '#src/match-report-read'
 import { getMatchData, type MatchData } from '#src/matches'
 import { MatchFiguresCard } from '#src/MatchFiguresCard'
 import { MatchCourseCards, MatchFactsCard, MatchLineupCard, MatchPageHeader } from '#src/MatchPageView'
 import { MatchQuotesCard } from '#src/MatchQuotesCard'
-import { MatchRecapCard } from '#src/MatchRecapCard'
+import { MatchReportCard } from '#src/MatchReportCard'
 import { SourceCredit } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
 import { contentPage, contentShortcuts, type PageContent, withoutCards } from '#src/page-cards'
@@ -71,13 +71,13 @@ const loadRecord = cache(async (seizoen: string, wedstrijd: string) => {
       return { kind: 'unknown' } as const
     }
 
-    const [data, neighbours, recap] = await Promise.all([
+    const [data, neighbours, report] = await Promise.all([
       getMatchData(season),
       getMatchNeighbours(recorded.match.id, new Date()),
-      readMatchRecap(recorded.match.id),
+      readMatchReport(recorded.match.id),
     ])
 
-    return { data, kind: 'found', neighbours, recap, recorded, season } as const
+    return { data, kind: 'found', neighbours, recorded, report, season } as const
   } catch (error) {
     console.error(`Could not read the match record for ${matchesPath}/${seizoen}/${wedstrijd}: ${reasonOf(error)}`)
 
@@ -199,7 +199,7 @@ const readRecordPage = cache(async (seizoen: string, slug: string): Promise<Page
     return withoutCards(<ServerError retryHref={`${matchesPath}/${seizoen}/${slug}`} />)
   }
 
-  const { data, neighbours, recap, recorded, season } = loaded
+  const { data, neighbours, recorded, report, season } = loaded
   const now = new Date()
   const phase = phaseOf(recorded.match, now)
   // The card "Wat fans ervan vonden" is one of the cards of the fans, and only when an editor
@@ -259,7 +259,7 @@ const readRecordPage = cache(async (seizoen: string, slug: string): Promise<Page
     { id: 'opstelling', label: 'Opstelling' },
     { id: 'verloop', label: 'Verloop' },
     ...(buildMatchPage(page).series.length === 0 ? [] : [{ id: 'strafschoppenserie', label: 'Strafschoppen' }]),
-    ...(recap === undefined ? [] : [{ id: 'verslag', label: 'Verslag' }]),
+    ...(report === undefined ? [] : [{ id: 'verslag', label: 'Verslag' }]),
   ]
   const fanCards = fans?.cards ?? []
   // The links of the bar, in the order of a phone.
@@ -302,7 +302,7 @@ const readRecordPage = cache(async (seizoen: string, slug: string): Promise<Page
           )}
         </Page.Cell>
         {mainFirst ? null : fansSection}
-        {/* The line-up, the course and the recap are one cell, so they stack by their own
+        {/* The line-up, the course and the report are one cell, so they stack by their own
             height. The inner cells are the live parts, and the outer cell spaces them and the
             other cards as it spaces cards. */}
         <Page.Cell area="main">
@@ -312,7 +312,7 @@ const readRecordPage = cache(async (seizoen: string, slug: string): Promise<Page
           <Page.Cell data-live-region="course">
             <MatchCourseCards data={page} />
           </Page.Cell>
-          {recap === undefined ? null : <MatchRecapCard recap={recap} season={recorded.match.season} />}
+          {report === undefined ? null : <MatchReportCard report={report} season={recorded.match.season} />}
         </Page.Cell>
         {mainFirst ? fansSection : null}
         {side === null ? null : <Page.Cell area="side">{side.node}</Page.Cell>}

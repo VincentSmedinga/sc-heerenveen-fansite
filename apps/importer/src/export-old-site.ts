@@ -5,7 +5,7 @@
 // `apps/importer/data/oude-fansite/`, the friendlies to `docs/oefenwedstrijden-2002-03.md` and
 // the ratings for players outside a line-up to `docs/cijfers-buiten-opstelling.md`.
 // The import reads those files and never the old database (see the README of the importer).
-// The written reports get the corrections of `data/recap-corrections/` (issue 2875).
+// The written reports get the corrections of `data/report-corrections/` (issue 2875).
 // The command only reads: the connection is read-only and the queries are selects.
 import { parseEnv } from '@fansite/shared/env'
 import { createConnection, type RowDataPacket } from 'mysql2/promise'
@@ -19,8 +19,8 @@ import type { OldSiteRows } from './old-site-export.ts'
 
 import { buildOldSiteExport } from './old-site-export.ts'
 import { oldSiteDataFolder } from './old-site-file.ts'
-import { readRecapCorrections } from './old-site-recap-corrections.ts'
-import { recapColumns } from './old-site-recaps-export.ts'
+import { readReportCorrections } from './old-site-report-corrections.ts'
+import { reportColumns } from './old-site-reports-export.ts'
 
 const oldDatabaseEnvSchema = z.object({
   OLD_DATABASE_URL: z.url({ protocol: /^mysql$/ }),
@@ -31,7 +31,7 @@ const ratingsOutsideLineupFile = new URL('../../../docs/cijfers-buiten-opstellin
 
 async function main() {
   const { OLD_DATABASE_URL } = parseEnv(oldDatabaseEnvSchema, process.env)
-  const result = buildOldSiteExport(await readRows(OLD_DATABASE_URL), await readRecapCorrections())
+  const result = buildOldSiteExport(await readRows(OLD_DATABASE_URL), await readReportCorrections())
   const folder = fileURLToPath(oldSiteDataFolder)
 
   // A season that is no longer in the export must not stay behind as a file.
@@ -104,7 +104,7 @@ async function readRows(url: string): Promise<OldSiteRows> {
       // `fm`, the writer, is never read.
       reports: await select(
         `SELECT wsd_code, wsd_seizoen, scheidsrechter, toeschouwers,
-          ${Object.values(recapColumns)
+          ${Object.values(reportColumns)
             .map((column) => `CONVERT(${column} USING latin1) AS ${column}`)
             .join(', ')}
           FROM wedstrijd_vsg ORDER BY id`,

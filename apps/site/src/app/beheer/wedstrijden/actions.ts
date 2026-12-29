@@ -31,7 +31,7 @@ import {
   padGoals,
 } from '#src/beheer/match-fields'
 import { newGoal, readButton, readValues, validate, valuesOf } from '#src/beheer/match-form'
-import { hideRecap, showRecap } from '#src/beheer/match-recaps'
+import { hideReport, showReport } from '#src/beheer/match-reports'
 import {
   columnParts,
   type FormColumn,
@@ -44,7 +44,7 @@ import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 import { forgettingPlayerPages } from '#src/player-cache'
 
-import { backPathOf, matchesPath, matchPartPath, matchPath, recapPath } from './paths'
+import { backPathOf, matchesPath, matchPartPath, matchPath, reportPath } from './paths'
 
 // The actions of the matches. Only an editor fills in a match, as with the articles. The
 // number of the match is bound to the action (`submitMatch.bind(null, id)`) and is input from
@@ -266,8 +266,8 @@ export async function submitHeldChange(
  * Takes the written report of a match off the site (issue 2873). The page of the match on the
  * site reads it on each request, so it is gone at once.
  */
-export async function submitHideRecap(matchId: number) {
-  await setRecap(matchId, 'verbergen')
+export async function submitHideReport(matchId: number) {
+  await setReport(matchId, 'verbergen')
 }
 
 /**
@@ -340,11 +340,11 @@ export async function submitRemoveEntry(
 }
 
 /** Puts a hidden written report on the site again. */
-export async function submitShowRecap(matchId: number) {
-  await setRecap(matchId, 'tonen')
+export async function submitShowReport(matchId: number) {
+  await setReport(matchId, 'tonen')
 }
 
-async function setRecap(matchId: number, what: 'tonen' | 'verbergen') {
+async function setReport(matchId: number, what: 'tonen' | 'verbergen') {
   const { userId } = await requireRole(...editorRoles)
   const id = parseItemId(matchId)
 
@@ -353,11 +353,11 @@ async function setRecap(matchId: number, what: 'tonen' | 'verbergen') {
   }
 
   const { db } = getDatabase()
-  const found = what === 'verbergen' ? await hideRecap(db, userId, id) : await showRecap(db, userId, id)
+  const found = what === 'verbergen' ? await hideReport(db, userId, id) : await showReport(db, userId, id)
 
   redirect(
     found
-      ? recapPath(id, what === 'verbergen' ? 'verslag-verborgen' : 'verslag-getoond')
+      ? reportPath(id, what === 'verbergen' ? 'verslag-verborgen' : 'verslag-getoond')
       : matchPath(id, 'geen-geschreven-verslag'),
   )
 }

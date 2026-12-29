@@ -10,8 +10,8 @@ import {
   matchEdits,
   matches,
   matchGoals,
-  matchRecaps,
   matchRecords,
+  matchReports,
   type NewMatch,
   players,
   predictions,
@@ -25,8 +25,8 @@ import { createAccount } from '#src/beheer/accounts'
 import { emptyAddValues } from '#src/beheer/match-add-fields'
 import { type MatchFormState } from '#src/beheer/match-fields'
 import { emptyFields, emptyGoal } from '#src/beheer/match-fields'
-import { hideRecap, showRecap } from '#src/beheer/match-recaps'
 import { saveRecord } from '#src/beheer/match-records'
+import { hideReport, showReport } from '#src/beheer/match-reports'
 import { record as recordOf, squadOf } from '#src/beheer/record-fixtures'
 import { checkRecordForm } from '#src/beheer/record-form'
 import { sessionCookieName } from '#src/beheer/require-role'
@@ -37,11 +37,11 @@ import {
   submitConflict,
   submitDeleteMatch,
   submitHeldChange,
-  submitHideRecap,
+  submitHideReport,
   submitMatch,
   submitMatchPart,
   submitRemoveEntry,
-  submitShowRecap,
+  submitShowReport,
 } from './actions'
 
 const { jar } = vi.hoisted(() => ({ jar: new Map<string, string>() }))
@@ -1110,10 +1110,10 @@ describe('submitAddMatch and submitDeleteMatch (issue 970)', () => {
   })
 })
 
-describe('submitHideRecap and submitShowRecap (issue 2873)', () => {
-  const hide = (id: unknown) => resultOf(() => submitHideRecap(id as number))
-  const show = (id: unknown) => resultOf(() => submitShowRecap(id as number))
-  const hiddenAt = async () => (await database.db.select().from(matchRecaps))[0]?.hiddenAt
+describe('submitHideReport and submitShowReport (issue 2873)', () => {
+  const hide = (id: unknown) => resultOf(() => submitHideReport(id as number))
+  const show = (id: unknown) => resultOf(() => submitShowReport(id as number))
+  const hiddenAt = async () => (await database.db.select().from(matchReports))[0]?.hiddenAt
   const after = (done: string) => ({
     redirect: `/beheer/wedstrijden/${matchId}?gedaan=${done}#geschreven-verslag-melding`,
   })
@@ -1121,7 +1121,7 @@ describe('submitHideRecap and submitShowRecap (issue 2873)', () => {
   const log = async () => await database.db.select().from(auditLog).orderBy(auditLog.id)
 
   beforeEach(async () => {
-    await database.db.insert(matchRecaps).values({ matchId, summary: 'Een verzonnen samenvatting.' })
+    await database.db.insert(matchReports).values({ matchId, summary: 'Een verzonnen samenvatting.' })
   })
 
   it('writes who hid or showed the record of which match, and when, and nothing of the text', async () => {
@@ -1133,8 +1133,8 @@ describe('submitHideRecap and submitShowRecap (issue 2873)', () => {
     const rows = await log()
 
     expect(rows).toMatchObject([
-      { action: 'recap.hide', detail: null, itemId: matchId, reason: null, userId },
-      { action: 'recap.show', detail: null, itemId: matchId, reason: null, userId },
+      { action: 'report.hide', detail: null, itemId: matchId, reason: null, userId },
+      { action: 'report.show', detail: null, itemId: matchId, reason: null, userId },
     ])
 
     for (const row of rows) {
@@ -1151,7 +1151,7 @@ describe('submitHideRecap and submitShowRecap (issue 2873)', () => {
     await hide(matchId)
     expect(await log()).toHaveLength(1)
 
-    await database.db.delete(matchRecaps)
+    await database.db.delete(matchReports)
     await hide(matchId)
     await show(matchId)
     expect(await log()).toHaveLength(1)
@@ -1159,13 +1159,13 @@ describe('submitHideRecap and submitShowRecap (issue 2873)', () => {
 
   it('changes nothing when the line cannot be written', async () => {
     // An account that does not exist: the log refuses the line.
-    await expect(hideRecap(database.db, 999_999, matchId)).rejects.toThrow()
+    await expect(hideReport(database.db, 999_999, matchId)).rejects.toThrow()
     expect(await hiddenAt()).toBeNull()
 
     const moment = new Date('2026-12-01T12:00:00Z')
-    await database.db.update(matchRecaps).set({ hiddenAt: moment })
+    await database.db.update(matchReports).set({ hiddenAt: moment })
 
-    await expect(showRecap(database.db, 999_999, matchId)).rejects.toThrow()
+    await expect(showReport(database.db, 999_999, matchId)).rejects.toThrow()
     expect(await hiddenAt()).toEqual(moment)
     expect(await log()).toEqual([])
   })
@@ -1180,14 +1180,14 @@ describe('submitHideRecap and submitShowRecap (issue 2873)', () => {
 
   it('keeps the moment a record was hidden when it is hidden once more', async () => {
     const first = new Date('2026-12-01T12:00:00Z')
-    await database.db.update(matchRecaps).set({ hiddenAt: first })
+    await database.db.update(matchReports).set({ hiddenAt: first })
 
     expect(await hide(matchId)).toEqual(after('verslag-verborgen'))
     expect(await hiddenAt()).toEqual(first)
   })
 
   it('says a match has no written report, or that there is no match', async () => {
-    await database.db.delete(matchRecaps)
+    await database.db.delete(matchReports)
     const none = { redirect: `/beheer/wedstrijden/${matchId}?gedaan=geen-geschreven-verslag` }
 
     expect(await hide(matchId)).toEqual(none)
@@ -1209,7 +1209,7 @@ describe('submitHideRecap and submitShowRecap (issue 2873)', () => {
     expect(await hiddenAt()).toBeNull()
 
     const moment = new Date('2026-12-01T12:00:00Z')
-    await database.db.update(matchRecaps).set({ hiddenAt: moment })
+    await database.db.update(matchReports).set({ hiddenAt: moment })
 
     await expect(show(matchId)).rejects.toThrow('not found')
     expect(await hiddenAt()).toEqual(moment)

@@ -9,7 +9,7 @@
 import type { Match } from '@fansite/db/schema'
 
 import { normaliseClubName } from '@fansite/db/clubs'
-import { clubs, matches, matchGoals, matchRecaps, matchStatistics, players } from '@fansite/db/schema'
+import { clubs, matches, matchGoals, matchReports, matchStatistics, players } from '@fansite/db/schema'
 import { and, asc, eq, isNull } from 'drizzle-orm'
 
 import type { OldSiteCrossTable } from './old-site-cross-tables.ts'
@@ -25,7 +25,7 @@ import { judgeStoredOldSiteMatch } from './old-site-lineups.ts'
 import { deriveOldSiteMatches, matchKey, oldSiteSeason, oldSiteSource } from './old-site-matches.ts'
 import { countOldSiteNames, findOldSiteNameClusters } from './old-site-name-clusters.ts'
 import { deriveOldSitePlayers, oldSitePlayerIds } from './old-site-players.ts'
-import { placeOldSiteRecaps } from './old-site-recaps.ts'
+import { placeOldSiteMatchReports } from './old-site-reports.ts'
 import { oldSiteSubstitutionCorrections } from './old-site-substitution-corrections.ts'
 
 /** Everything the report says. */
@@ -55,12 +55,12 @@ export type OldSiteCheck = {
   personless: string[]
   /** Players whose name comes from their code. */
   players: OldSiteCheckPlayer[]
-  /** The written reports (issue 2871): in the files and in the database. */
-  recaps: OldSiteCheckRecaps
-  /** Reports that are `bezig`, each with the reasons. */
+  /** Match records that are `bezig`, each with the reasons. */
   recordsBezig: OldSiteCheckItem[]
   /** The remarks of the old editors, with whether the import copied them. */
   remarks: (OldSiteCheckItem & { copied: boolean })[]
+  /** The written reports (issue 2871): in the files and in the database. */
+  reports: OldSiteCheckMatchReports
   /** Rounds that have another number than the old fansite gave them. */
   rounds: OldSiteCheckItem[]
   /** Scorers who are not in the line-up of their team. */
@@ -80,20 +80,20 @@ export type OldSiteCheckItem = { match: OldSiteCheckMatch; text: string }
 /** A match as the lists name it: the season, the competition, the day and the opponent. */
 export type OldSiteCheckMatch = { competition: string; date: string; opponent: string; season: string }
 
-/** A player whose code has no row in the old table `speler`. */
-export type OldSiteCheckPlayer = { code: string; name: string; seasons: string[] }
-
 /** The written reports of the files and of the database, counted. */
-export type OldSiteCheckRecaps = {
-  /** Rows of `match_recaps`. */
+export type OldSiteCheckMatchReports = {
+  /** Rows of `match_reports`. */
   inDatabase: number
-  /** Recaps of the files with the text of at least one half. */
+  /** Reports of the files with the text of at least one half. */
   withHalves: number
-  /** Recaps of the files with a summary only, or with no half at all. */
+  /** Reports of the files with a summary only, or with no half at all. */
   withoutHalves: number
-  /** Recaps of the files that no match takes, each as `season code`. */
+  /** Reports of the files that no match takes, each as `season code`. */
   withoutMatch: string[]
 }
+
+/** A player whose code has no row in the old table `speler`. */
+export type OldSiteCheckPlayer = { code: string; name: string; seasons: string[] }
 
 /** The numbers of one season, or of all of them. */
 export type OldSiteCheckSeason = {
@@ -278,9 +278,9 @@ export async function buildOldSiteCheck(
     notInFile: [],
     personless: [],
     players: [],
-    recaps: { inDatabase: 0, withHalves: 0, withoutHalves: 0, withoutMatch: [] },
     recordsBezig: [],
     remarks: [],
+    reports: { inDatabase: 0, withHalves: 0, withoutHalves: 0, withoutMatch: [] },
     rounds: [],
     scorers: [],
     seasons: [],
@@ -483,16 +483,16 @@ export async function buildOldSiteCheck(
 
   // The written reports: how many the files have, how many the database has and which have no
   // match.
-  for (const recap of data.recaps) {
-    if (recap.firstHalf === undefined && recap.secondHalf === undefined) {
-      check.recaps.withoutHalves += 1
+  for (const report of data.reports) {
+    if (report.firstHalf === undefined && report.secondHalf === undefined) {
+      check.reports.withoutHalves += 1
     } else {
-      check.recaps.withHalves += 1
+      check.reports.withHalves += 1
     }
   }
-  check.recaps.inDatabase = (await db.select({ id: matchRecaps.matchId }).from(matchRecaps)).length
-  check.recaps.withoutMatch = (await placeOldSiteRecaps(db, data)).skipped.map(
-    ({ recap }) => `${oldSiteSeason(recap.season)} ${recap.matchCode}`,
+  check.reports.inDatabase = (await db.select({ id: matchReports.matchId }).from(matchReports)).length
+  check.reports.withoutMatch = (await placeOldSiteMatchReports(db, data)).skipped.map(
+    ({ matchReport }) => `${oldSiteSeason(matchReport.season)} ${matchReport.matchCode}`,
   )
 
   // The clubs: new, linked to a club that was there, or the same.
@@ -659,11 +659,11 @@ export function formatOldSiteCheck(
   section(
     'Geschreven verslagen',
     [
-      `De bestanden hebben ${check.recaps.withHalves + check.recaps.withoutHalves} geschreven verslagen: ${check.recaps.withHalves} met een verslag van een helft en ${check.recaps.withoutHalves} zonder.`,
-      `In de database staan er ${check.recaps.inDatabase}.`,
+      `De bestanden hebben ${check.reports.withHalves + check.reports.withoutHalves} geschreven verslagen: ${check.reports.withHalves} met een verslag van een helft en ${check.reports.withoutHalves} zonder.`,
+      `In de database staan er ${check.reports.inDatabase}.`,
       'Hieronder staan de geschreven verslagen die bij geen wedstrijd horen.',
     ],
-    check.recaps.withoutMatch,
+    check.reports.withoutMatch,
   )
   section(
     'Wedstrijdgegevens die bezig zijn',

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Shortcuts from '#src/app/@shortcuts/wedstrijden/[seizoen]/[wedstrijd]/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
 import { getMatchNeighbours } from '#src/match-neighbours'
-import { readMatchRecap } from '#src/match-recap-read'
+import { readMatchReport } from '#src/match-report-read'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import { getPublicRecord } from '#src/record-data'
 import { matchData } from '#src/test-matches'
@@ -14,7 +14,7 @@ import { withoutIcons } from '#src/without-icons'
 
 import MatchRecordPage, { generateMetadata } from './page'
 
-vi.mock('#src/match-recap-read', () => ({ readMatchRecap: vi.fn() }))
+vi.mock('#src/match-report-read', () => ({ readMatchReport: vi.fn() }))
 vi.mock('#src/match-neighbours', () => ({ getMatchNeighbours: vi.fn() }))
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -52,7 +52,7 @@ beforeEach(() => {
   vi.mocked(getMatchNeighbours).mockResolvedValue({ next: undefined, previous: undefined })
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchData).mockResolvedValue(matchData)
-  vi.mocked(readMatchRecap).mockReset()
+  vi.mocked(readMatchReport).mockReset()
   vi.mocked(getLeagueResults).mockReset()
   vi.mocked(getLeagueResults).mockResolvedValue([])
   vi.mocked(getPublicRecord).mockReset()
@@ -993,7 +993,7 @@ describe('the bar "Op deze pagina:"', () => {
 })
 
 describe('the written report of the archive on the page of a match (#2872)', () => {
-  const recap = {
+  const report = {
     conclusion: null,
     firstHalf: 'Een verzonnen eerste helft.',
     reactions: null,
@@ -1002,7 +1002,7 @@ describe('the written report of the archive on the page of a match (#2872)', () 
   }
 
   it('stands under the course and before the facts', async () => {
-    vi.mocked(readMatchRecap).mockResolvedValue(recap)
+    vi.mocked(readMatchReport).mockResolvedValue(report)
 
     const html = await render()
 
@@ -1019,7 +1019,7 @@ describe('the written report of the archive on the page of a match (#2872)', () 
 
   it('makes the page the error page when the text cannot be read', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    vi.mocked(readMatchRecap).mockRejectedValue(new Error('verzonnen storing'))
+    vi.mocked(readMatchReport).mockRejectedValue(new Error('verzonnen storing'))
 
     expect(await render()).not.toContain('id="opstelling"')
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('verzonnen storing'))

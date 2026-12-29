@@ -532,7 +532,7 @@ describe('the login page', () => {
     expect(html).toMatch(/<input[^>]*name="email"/)
     expect(html).toContain('Je hebt geen wachtwoord nodig.')
     expect(html.match(/<button[^>]*>(.*?)<\/button>/g)).toEqual(['<button type="submit">Stuur me een link</button>'])
-    expect(html).not.toMatch(/captcha|recaptcha|password/i)
+    expect(html).not.toMatch(/captcha|password/i)
   })
 
   it('shows no error at first', async () => {

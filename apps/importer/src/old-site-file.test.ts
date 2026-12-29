@@ -11,7 +11,7 @@ import {
   readOldSiteData,
   readOldSiteFile,
 } from './old-site-file.ts'
-import { excludedRecaps, unsourcedRecaps } from './old-site-recaps-export.ts'
+import { excludedReports, unsourcedReports } from './old-site-reports-export.ts'
 
 // Every field name the files may hold. A new name needs a person to add it here, and to check
 // that it is no personal data: no birth date, e-mail, biography, contract, height, weight,
@@ -75,8 +75,8 @@ const allowedFieldNames = new Set([
   'questions',
   'ratings',
   'reactions',
-  'recaps',
   'referee',
+  'reports',
   'result',
   'round',
   'season',
@@ -154,33 +154,33 @@ describe('the files of the old fansite in the repository', () => {
 })
 
 describe('the written reports in the repository (issue 2871)', () => {
-  it('are 329 recaps: 168 with the text of a half and 161 without', async () => {
-    const { recaps } = await readOldSiteData()
+  it('are 329 reports: 168 with the text of a half and 161 without', async () => {
+    const { reports } = await readOldSiteData()
 
-    expect(recaps).toHaveLength(329)
-    expect(recaps.filter((one) => one.firstHalf !== undefined || one.secondHalf !== undefined)).toHaveLength(168)
+    expect(reports).toHaveLength(329)
+    expect(reports.filter((one) => one.firstHalf !== undefined || one.secondHalf !== undefined)).toHaveLength(168)
   })
 
   it('have no part of the nine matches whose report names a source outside the Fansite', async () => {
-    const { recaps } = await readOldSiteData()
+    const { reports } = await readOldSiteData()
 
-    expect(excludedRecaps.size).toBe(9)
-    expect(recaps.filter((one) => excludedRecaps.has(`${one.season}/${one.matchCode}`))).toEqual([])
+    expect(excludedReports.size).toBe(9)
+    expect(reports.filter((one) => excludedReports.has(`${one.season}/${one.matchCode}`))).toEqual([])
   })
 
   it('have none of the seven matches before 1997/98 without a known source (issue 2884)', async () => {
-    const { recaps } = await readOldSiteData()
+    const { reports } = await readOldSiteData()
 
-    expect(unsourcedRecaps.size).toBe(7)
-    expect(recaps.filter((one) => unsourcedRecaps.has(`${one.season}/${one.matchCode}`))).toEqual([])
+    expect(unsourcedReports.size).toBe(7)
+    expect(reports.filter((one) => unsourcedReports.has(`${one.season}/${one.matchCode}`))).toEqual([])
   })
 
   it('are plain text: no forum code, no address and no control character', async () => {
-    const { recaps } = await readOldSiteData()
+    const { reports } = await readOldSiteData()
     const unwanted = /[[\]]|https?:\/\/|www\.\S+\.\S+\/|[^\P{Cc}\n]/u
 
     expect(
-      recaps.flatMap(({ matchCode, season, ...parts }) =>
+      reports.flatMap(({ matchCode, season, ...parts }) =>
         Object.entries(parts)
           .filter(([, text]) => text !== undefined && unwanted.test(text))
           .map(([part]) => `${season}/${matchCode} ${part}`),
@@ -190,14 +190,14 @@ describe('the written reports in the repository (issue 2871)', () => {
 })
 
 describe('parseOldSiteFile', () => {
-  it('reads a recap and refuses a writer or a recap without a part (issue 2871)', () => {
-    const file = (recap: object) =>
-      JSON.stringify({ recaps: [{ matchCode: 'psv.thuis', ...recap }], season: '0102', version: 3 })
+  it('reads a report and refuses a writer or a report without a part (issue 2871)', () => {
+    const file = (report: object) =>
+      JSON.stringify({ reports: [{ matchCode: 'psv.thuis', ...report }], season: '0102', version: 3 })
 
     expect(parseOldSiteFile(file({ summary: 'Een verzonnen samenvatting.' }))).toMatchObject({ season: '0102' })
-    expect(() => parseOldSiteFile(file({}), 'recaps-0102.json')).toThrow('recaps-0102.json does not match')
-    expect(() => parseOldSiteFile(file({ summary: 'Tekst.', writer: 'ab' }), 'recaps-0102.json')).toThrow(
-      'recaps-0102.json does not match',
+    expect(() => parseOldSiteFile(file({}), 'reports-0102.json')).toThrow('reports-0102.json does not match')
+    expect(() => parseOldSiteFile(file({ summary: 'Tekst.', writer: 'ab' }), 'reports-0102.json')).toThrow(
+      'reports-0102.json does not match',
     )
   })
 

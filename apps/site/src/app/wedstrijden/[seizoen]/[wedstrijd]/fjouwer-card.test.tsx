@@ -16,7 +16,7 @@ import MatchPage from './page'
 
 // The card Fjouwer on the page of a match (issue 1475): from the kick-off, never before it.
 
-vi.mock('#src/match-recap-read', () => ({ readMatchRecap: vi.fn() }))
+vi.mock('#src/match-report-read', () => ({ readMatchReport: vi.fn() }))
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('#src/fans/fjouwer-crowd', async (importOriginal) => ({
   ...(await importOriginal<object>()),

@@ -16,11 +16,11 @@ import {
   submitConflict,
   submitDeleteMatch,
   submitHeldChange,
-  submitHideRecap,
+  submitHideReport,
   submitMatch,
   submitMatchPart,
   submitRemoveEntry,
-  submitShowRecap,
+  submitShowReport,
 } from '#src/app/beheer/wedstrijden/actions'
 import { ConflictForm } from '#src/app/beheer/wedstrijden/ConflictForm'
 import { CopyForWikipedia } from '#src/app/beheer/wedstrijden/CopyForWikipedia'
@@ -39,12 +39,12 @@ import {
   matchPartPath,
   matchPath,
   quotesPath,
-  recapNoticeAnchor,
   recordPath,
+  reportNoticeAnchor,
 } from '#src/app/beheer/wedstrijden/paths'
-import { RecapCard } from '#src/app/beheer/wedstrijden/RecapCard'
 import { RemoveEntryForm } from '#src/app/beheer/wedstrijden/RemoveEntryForm'
 import { RemoveMatchForm } from '#src/app/beheer/wedstrijden/RemoveMatchForm'
+import { ReportCard } from '#src/app/beheer/wedstrijden/ReportCard'
 import { toolbarAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { differenceWords } from '#src/beheer/difference-words'
@@ -54,7 +54,7 @@ import { describeHeldChange, describeWithoutDecision, explainHold } from '#src/b
 import { parseItemId } from '#src/beheer/items'
 import { findMatch } from '#src/beheer/match-entries'
 import { goalKinds, isKnockout, statusChoicesFor, valuesOf } from '#src/beheer/match-form'
-import { findRecap } from '#src/beheer/match-recaps'
+import { findReport } from '#src/beheer/match-reports'
 import { hasOpponentPlayers, readOpponentScreen } from '#src/beheer/opponent-choices'
 import { columnParts, isFormColumn } from '#src/beheer/quality-table'
 import { requireRole } from '#src/beheer/require-role'
@@ -208,7 +208,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
     (part === undefined || part === 'doelpunten') && hasOpponentPlayers(await readOpponentScreen(getDatabase().db, id))
 
   // The written report stands on the page of the whole match only, below the form.
-  const recap = part === undefined ? await findRecap(getDatabase().db, id) : undefined
+  const report = part === undefined ? await findReport(getDatabase().db, id) : undefined
 
   if (part === 'wijzigingen' && !waiting) {
     notFound()
@@ -229,7 +229,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
         : undefined
   // The written report is gone, so there is no card: its notice stands at the top and takes
   // the focus itself (issue 2873).
-  const recapGone = gedaan === 'geen-geschreven-verslag'
+  const reportGone = gedaan === 'geen-geschreven-verslag'
   const clubs = match.home ? `sc Heerenveen - ${match.opponent}` : `${match.opponent} - sc Heerenveen`
   const title = `${match.round} (${match.competition}): ${clubs}`
   const now = new Date()
@@ -352,11 +352,11 @@ export default async function MatchPage({ params, searchParams }: Props) {
         <Page.Cell area="main">
           <MatchErrorSummary part={formPart} />
           {notice === undefined ? null : (
-            <Notice id={recapGone ? recapNoticeAnchor : undefined} tabIndex={recapGone ? -1 : undefined}>
+            <Notice id={reportGone ? reportNoticeAnchor : undefined} tabIndex={reportGone ? -1 : undefined}>
               <Strong>{notice.title}.</Strong> {notice.text}
             </Notice>
           )}
-          {recapGone ? <FocusOnLoad id={recapNoticeAnchor} /> : null}
+          {reportGone ? <FocusOnLoad id={reportNoticeAnchor} /> : null}
           {!shows('wijzigingen')
             ? null
             : differences.map((difference) => {
@@ -474,11 +474,11 @@ export default async function MatchPage({ params, searchParams }: Props) {
             </>
           )}
           {opponents ? <OpponentPlayersCard matchId={match.id} opponent={match.opponent} /> : null}
-          {recap === undefined ? null : (
-            <RecapCard
-              action={(recap.hidden ? submitShowRecap : submitHideRecap).bind(null, match.id)}
+          {report === undefined ? null : (
+            <ReportCard
+              action={(report.hidden ? submitShowReport : submitHideReport).bind(null, match.id)}
               done={typeof gedaan === 'string' ? gedaan : undefined}
-              recap={recap}
+              report={report}
               title={title}
             />
           )}

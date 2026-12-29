@@ -20,7 +20,7 @@ import MatchPage from './page'
 // keyboard, the cards that stand in a section with a name (issues 1702 and 1744), and the parts
 // that a refresh replaces.
 
-vi.mock('#src/match-recap-read', () => ({ readMatchRecap: vi.fn() }))
+vi.mock('#src/match-report-read', () => ({ readMatchReport: vi.fn() }))
 vi.mock('#src/match-quotes-read', () => ({ readMatchQuotes: vi.fn() }))
 vi.mock('#src/stories-read', () => ({ readStories: vi.fn() }))
 vi.mock('#src/FjouwerCrowdCard', async (importOriginal) => ({
