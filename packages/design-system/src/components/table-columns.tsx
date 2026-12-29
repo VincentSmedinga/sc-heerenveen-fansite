@@ -40,7 +40,7 @@ export type TableColumn = {
 
 /**
  * The columns of every table, in one place: each has an icon of `MatchIcon` and one word. The
- * icon has the name of the key, except where a match report draws the same thing: `goals`,
+ * icon has the name of the key, except where a match record draws the same thing: `goals`,
  * `substituted`, `substitutedOff`, `yellow` and `red` have `goal`, `in`, `out`, `yellowCard`
  * and `redCard`. The words of `won`, `drawn` and `lost` are those of `MarkRow` and
  * `FormChart`.
