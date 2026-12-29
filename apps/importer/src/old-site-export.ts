@@ -22,6 +22,7 @@ import {
   type SeasonRatingRow,
   writeRatingsOutsideLineup,
 } from './old-site-ratings-export.ts'
+import { applyRecapCorrections, type RecapCorrection } from './old-site-recap-corrections.ts'
 import { excludedRecaps, recapOfRow, type RecapRow } from './old-site-recaps-export.ts'
 
 /**
@@ -294,8 +295,11 @@ const months = [
   'december',
 ]
 
-/** Builds every file from the rows of the old database. Throws when a file doesn't fit. */
-export function buildOldSiteExport(rows: OldSiteRows): OldSiteExport {
+/**
+ * Builds every file from the rows of the old database, with the corrections of the written
+ * reports. Throws when a file doesn't fit; a correction that doesn't fit is in the report.
+ */
+export function buildOldSiteExport(rows: OldSiteRows, corrections: RecapCorrection[] = []): OldSiteExport {
   const exported = rows.matches
     .filter((match) => match.competitie !== friendlyCompetition)
     .filter((match) => match.dt.slice(0, 10) >= firstDay && match.dt.slice(0, 10) <= lastDay)
@@ -414,7 +418,17 @@ export function buildOldSiteExport(rows: OldSiteRows): OldSiteExport {
       recapsBySeason.set(row.wsd_seizoen, [...(recapsBySeason.get(row.wsd_seizoen) ?? []), recap])
     }
   }
-  for (const [season, recaps] of [...recapsBySeason].sort(([a], [b]) => (a < b ? -1 : 1))) {
+  // Corrections of a season without recaps have nothing to fit, so they are unfit too.
+  const unfit = corrections.filter((one) => !recapsBySeason.has(one.season))
+
+  for (const [season, read] of [...recapsBySeason].sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const applied = applyRecapCorrections(
+      read,
+      corrections.filter((one) => one.season === season),
+    )
+    const recaps = applied.recaps
+
+    unfit.push(...applied.unfit)
     // One part on a line, so a correction of a text is a change of one line.
     const name = `recaps-${season}.json`
     const body = `${JSON.stringify({ recaps, season, version: oldSiteFileVersion }, null, 2)}\n`
@@ -469,6 +483,8 @@ export function buildOldSiteExport(rows: OldSiteRows): OldSiteExport {
     ...predictions.report,
     ...fantest.report,
     `written reports: ${[...recapsBySeason.values()].flat().length}, left out for an outside source: ${excludedRecaps.size}`,
+    `corrections of the written reports: ${corrections.length - unfit.length} applied, ${unfit.length} no longer fit`,
+    ...unfit.map((one) => `the correction does not fit: ${one.season} ${one.matchCode} ${one.part} "${one.from}"`),
   ]
 
   return {

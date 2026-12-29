@@ -1,0 +1,557 @@
+{
+  "season": "0506",
+  "corrections": [
+    {
+      "matchCode": "adodenhaag.thuis",
+      "part": "secondHalf",
+      "from": "echter over ging",
+      "to": "echter overging"
+    },
+    {
+      "matchCode": "adodenhaag.uit",
+      "part": "firstHalf",
+      "from": "voor den Ouden",
+      "to": "voor Den Ouden"
+    },
+    {
+      "matchCode": "adodenhaag.uit",
+      "part": "firstHalf",
+      "from": "mirakuleus",
+      "to": "miraculeus"
+    },
+    {
+      "matchCode": "adodenhaag.uit",
+      "part": "firstHalf",
+      "from": "tegen de Vries aan",
+      "to": "tegen De Vries aan"
+    },
+    {
+      "matchCode": "adodenhaag.uit",
+      "part": "firstHalf",
+      "from": "van van der Leegte",
+      "to": "van Van der Leegte"
+    },
+    {
+      "matchCode": "adodenhaag.uit",
+      "part": "secondHalf",
+      "from": "flink bezig houdt",
+      "to": "flink bezighoudt"
+    },
+    {
+      "matchCode": "ajax.bekerthuis",
+      "part": "firstHalf",
+      "from": "dichtbij een scherpe",
+      "to": "dicht bij een scherpe"
+    },
+    {
+      "matchCode": "ajax.bekerthuis",
+      "part": "firstHalf",
+      "from": "draaglijke achterstond",
+      "to": "draaglijke achterstand"
+    },
+    {
+      "matchCode": "ajax.bekerthuis",
+      "part": "secondHalf",
+      "from": "Stekelenburg bleeft",
+      "to": "Stekelenburg bleef"
+    },
+    {
+      "matchCode": "ajax.bekerthuis",
+      "part": "secondHalf",
+      "from": "de rechter doelpaal",
+      "to": "de rechterdoelpaal"
+    },
+    {
+      "matchCode": "ajax.bekerthuis",
+      "part": "summary",
+      "from": "Abe Lenstra stadion",
+      "to": "Abe Lenstra-stadion"
+    },
+    {
+      "matchCode": "cskamoskva.thuis",
+      "part": "summary",
+      "from": "terug gedacht.",
+      "to": "terug gedacht?"
+    },
+    {
+      "matchCode": "fctwente.thuis",
+      "part": "summary",
+      "from": "ledit",
+      "to": "leidt"
+    },
+    {
+      "matchCode": "fcutrecht.uit",
+      "part": "summary",
+      "from": "wedstrijdinstelling, heeft",
+      "to": "wedstrijdinstelling heeft"
+    },
+    {
+      "matchCode": "feyenoord.thuis",
+      "part": "firstHalf",
+      "from": "wellicht vanuit ging",
+      "to": "wellicht van uitging"
+    },
+    {
+      "matchCode": "feyenoord.thuis",
+      "part": "secondHalf",
+      "from": "aggressiever",
+      "to": "agressiever"
+    },
+    {
+      "matchCode": "feyenoord.thuis",
+      "part": "secondHalf",
+      "from": "Pierre van Hooydonck",
+      "to": "Pierre van Hooijdonk"
+    },
+    {
+      "matchCode": "feyenoord.thuis",
+      "part": "summary",
+      "from": "leek teveel",
+      "to": "leek te veel"
+    },
+    {
+      "matchCode": "feyenoord.uit",
+      "part": "firstHalf",
+      "from": "Yidirim",
+      "to": "Yıldırım"
+    },
+    {
+      "matchCode": "feyenoord.uit",
+      "part": "firstHalf",
+      "from": "maar dit maal",
+      "to": "maar ditmaal"
+    },
+    {
+      "matchCode": "feyenoord.uit",
+      "part": "firstHalf",
+      "from": "en hji speelde",
+      "to": "en hij speelde"
+    },
+    {
+      "matchCode": "feyenoord.uit",
+      "part": "firstHalf",
+      "from": "en de reboud",
+      "to": "en de rebound"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "firstHalf",
+      "from": "Giorgios",
+      "to": "Georgios"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "secondHalf",
+      "from": "Leiwakebessy",
+      "to": "Leiwakabessy"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "summary",
+      "from": "om de punten nietwaar",
+      "to": "om de punten, nietwaar"
+    },
+    {
+      "matchCode": "olympiquedemarseille.uit",
+      "part": "firstHalf",
+      "from": "geimponeerd",
+      "to": "geïmponeerd"
+    },
+    {
+      "matchCode": "olympiquedemarseille.uit",
+      "part": "summary",
+      "from": "tegen Marseille",
+      "to": "tegen Marseille."
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "secondHalf",
+      "from": "afgementen",
+      "to": "afgemeten"
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "firstHalf",
+      "from": "Beasly",
+      "to": "Beasley"
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "firstHalf",
+      "from": "dit siezoen",
+      "to": "dit seizoen"
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "firstHalf",
+      "from": "Yildirm",
+      "to": "Yıldırım"
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "reactions",
+      "from": "wedstrijd tegen Banik",
+      "to": "wedstrijd tegen Baník"
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "reactions",
+      "from": "ze veel kracht heeft gekost",
+      "to": "ze veel kracht hebben gekost"
+    },
+    {
+      "matchCode": "psv.uit",
+      "part": "reactions",
+      "from": "voor het laatste, Na",
+      "to": "voor het laatste. Na"
+    },
+    {
+      "matchCode": "psv.uit",
+      "part": "secondHalf",
+      "from": "even later aantrekende",
+      "to": "even later aantekende"
+    },
+    {
+      "matchCode": "steauabucuresti.uit",
+      "part": "summary",
+      "from": "winnen van Steau was",
+      "to": "winnen van Steaua was"
+    },
+    {
+      "matchCode": "vitesse.uit",
+      "part": "summary",
+      "from": "Peter Hansson",
+      "to": "Petter Hansson"
+    },
+    {
+      "matchCode": "adodenhaag.thuis",
+      "part": "secondHalf",
+      "from": "Pranjic",
+      "to": "Pranjić"
+    },
+    {
+      "matchCode": "adodenhaag.uit",
+      "part": "firstHalf",
+      "from": "Pranjic",
+      "to": "Pranjić"
+    },
+    {
+      "matchCode": "adodenhaag.uit",
+      "part": "secondHalf",
+      "from": "Pranjic",
+      "to": "Pranjić"
+    },
+    {
+      "matchCode": "adodenhaag.uit",
+      "part": "secondHalf",
+      "from": "Yildirim",
+      "to": "Yıldırım",
+      "count": 3
+    },
+    {
+      "matchCode": "ajax.bekerthuis",
+      "part": "firstHalf",
+      "from": "Yildirim",
+      "to": "Yıldırım"
+    },
+    {
+      "matchCode": "ajax.bekerthuis",
+      "part": "secondHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "ajax.bekerthuis",
+      "part": "secondHalf",
+      "from": "Yildirim",
+      "to": "Yıldırım"
+    },
+    {
+      "matchCode": "ajax.bekerthuis",
+      "part": "secondHalf",
+      "from": "Ugur ",
+      "to": "Uğur "
+    },
+    {
+      "matchCode": "ajax.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "ajax.thuis",
+      "part": "summary",
+      "from": "Klaas Jan",
+      "to": "Klaas-Jan"
+    },
+    {
+      "matchCode": "az.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "cskamoskva.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fcbanikostrava.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fcbanikostrava.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fcdinamobucuresti.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fcdinamobucuresti.uit",
+      "part": "secondHalf",
+      "from": "Yildirim",
+      "to": "Yıldırım"
+    },
+    {
+      "matchCode": "fctwente.playoffthuis",
+      "part": "summary",
+      "from": "Pranjic",
+      "to": "Pranjić"
+    },
+    {
+      "matchCode": "fctwente.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fcutrecht.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "feyenoord.thuis",
+      "part": "secondHalf",
+      "from": "Yildirim",
+      "to": "Yıldırım"
+    },
+    {
+      "matchCode": "feyenoord.thuis",
+      "part": "secondHalf",
+      "from": "Tarvajarvi",
+      "to": "Tarvajärvi",
+      "count": 2
+    },
+    {
+      "matchCode": "feyenoord.thuis",
+      "part": "secondHalf",
+      "from": "Norregaard",
+      "to": "Nørregaard",
+      "count": 2
+    },
+    {
+      "matchCode": "feyenoord.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "feyenoord.uit",
+      "part": "firstHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "feyenoord.uit",
+      "part": "firstHalf",
+      "from": "Yildirim",
+      "to": "Yıldırım"
+    },
+    {
+      "matchCode": "feyenoord.uit",
+      "part": "firstHalf",
+      "from": "Ugur ",
+      "to": "Uğur "
+    },
+    {
+      "matchCode": "feyenoord.uit",
+      "part": "secondHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen",
+      "count": 2
+    },
+    {
+      "matchCode": "feyenoord.uit",
+      "part": "secondHalf",
+      "from": "Pranjic",
+      "to": "Pranjić"
+    },
+    {
+      "matchCode": "feyenoord.uit",
+      "part": "secondHalf",
+      "from": "Klaas Jan",
+      "to": "Klaas-Jan"
+    },
+    {
+      "matchCode": "feyenoord.uit",
+      "part": "conclusion",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "heraclesalmelo.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "levskisofia.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "nac.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "nac.uit",
+      "part": "summary",
+      "from": "Klaas Jan",
+      "to": "Klaas-Jan"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "firstHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "firstHalf",
+      "from": "NEC",
+      "to": "N.E.C."
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "secondHalf",
+      "from": "Pranjic",
+      "to": "Pranjić"
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "firstHalf",
+      "from": "Pranjic",
+      "to": "Pranjić",
+      "count": 2
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "firstHalf",
+      "from": "Culina",
+      "to": "Čulina"
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "secondHalf",
+      "from": "Pranjic",
+      "to": "Pranjić"
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "secondHalf",
+      "from": "Yildirim",
+      "to": "Yıldırım",
+      "count": 4
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "secondHalf",
+      "from": "Ugur ",
+      "to": "Uğur "
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "secondHalf",
+      "from": "Culina",
+      "to": "Čulina"
+    },
+    {
+      "matchCode": "psv.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "psv.uit",
+      "part": "summary",
+      "from": "Pranjic",
+      "to": "Pranjić"
+    },
+    {
+      "matchCode": "psv.uit",
+      "part": "firstHalf",
+      "from": "Culina",
+      "to": "Čulina"
+    },
+    {
+      "matchCode": "rkcwaalwijk.uit",
+      "part": "summary",
+      "from": "Klaas Jan",
+      "to": "Klaas-Jan"
+    },
+    {
+      "matchCode": "rodajc.playoffthuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "sparta.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "steauabucuresti.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "vitesse.thuis",
+      "part": "summary",
+      "from": "Yildirim",
+      "to": "Yıldırım"
+    },
+    {
+      "matchCode": "vitesse.thuis",
+      "part": "summary",
+      "from": "Ugur ",
+      "to": "Uğur "
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "summary",
+      "from": "Klaas Jan",
+      "to": "Klaas-Jan"
+    }
+  ]
+}

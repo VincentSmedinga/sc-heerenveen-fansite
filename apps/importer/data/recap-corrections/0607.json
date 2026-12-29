@@ -1,0 +1,71 @@
+{
+  "season": "0607",
+  "corrections": [
+    {
+      "matchCode": "fcutrecht.uit",
+      "part": "summary",
+      "from": "Pranjic",
+      "to": "Pranjić"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "firstHalf",
+      "from": "Pranjic",
+      "to": "Pranjić"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "firstHalf",
+      "from": "verzonde",
+      "to": "verzond"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "firstHalf",
+      "from": "zestienmeter gebied",
+      "to": "zestienmetergebied"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "firstHalf",
+      "from": "binnen schoof",
+      "to": "binnenschoof"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "secondHalf",
+      "from": "Yildirim",
+      "to": "Yıldırım"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "rodajc.bekerthuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "conclusion",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "firstHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "summary",
+      "from": "NEC",
+      "to": "N.E.C."
+    }
+  ]
+}

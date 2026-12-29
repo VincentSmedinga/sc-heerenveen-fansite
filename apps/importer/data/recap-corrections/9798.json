@@ -1,0 +1,20 @@
+{"season":"9798","corrections":[
+  {"matchCode": "ajax.bekeruit", "part": "firstHalf", "from": "Tijjani", "to": "Tijani"},
+  {"matchCode": "ajax.uit", "part": "conclusion", "from": "evetuele", "to": "eventuele"},
+  {"matchCode": "ajax.uit", "part": "secondHalf", "from": "Rochard", "to": "Richard"},
+  {"matchCode": "ajax.uit", "part": "secondHalf", "from": "eerenveen speelde", "to": "Heerenveen speelde"},
+  {"matchCode": "fortunasittard.bekerthuis", "part": "conclusion", "from": "loting-beelden", "to": "lotingbeelden"},
+  {"matchCode": "fortunasittard.bekerthuis", "part": "conclusion", "from": "terecht komen", "to": "terechtkomen"},
+  {"matchCode": "fortunasittard.bekerthuis", "part": "conclusion", "from": "rollen....", "to": "rollen..."},
+  {"matchCode": "ajax.bekeruit", "part": "firstHalf", "from": "Samardzic", "to": "Samardžić"},
+  {"matchCode": "ajax.bekeruit", "part": "firstHalf", "from": "Shota", "to": "Sjota"},
+  {"matchCode": "ajax.uit", "part": "firstHalf", "from": "SC Heerenveen", "to": "sc Heerenveen"},
+  {"matchCode": "ajax.uit", "part": "firstHalf", "from": "Van Nistelrooy", "to": "Van Nistelrooij"},
+  {"matchCode": "ajax.uit", "part": "firstHalf", "from": "Shota", "to": "Sjota"},
+  {"matchCode": "ajax.uit", "part": "firstHalf", "from": "Mitrita", "to": "Mitriță"},
+  {"matchCode": "ajax.uit", "part": "secondHalf", "from": "Samardzic", "to": "Samardžić", "count": 2},
+  {"matchCode": "ajax.uit", "part": "secondHalf", "from": "Van Nistelrooy", "to": "Van Nistelrooij"},
+  {"matchCode": "fctwente.bekerthuis", "part": "summary", "from": "SC Heerenveen", "to": "sc Heerenveen"},
+  {"matchCode": "fortunasittard.bekerthuis", "part": "conclusion", "from": "Samardzic", "to": "Samardžić"},
+  {"matchCode": "fortunasittard.bekerthuis", "part": "conclusion", "from": "Gusatu", "to": "Gușatu"}
+]}

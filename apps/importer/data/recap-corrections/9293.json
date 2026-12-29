@@ -1,0 +1,11 @@
+{
+ "season": "9293",
+ "corrections": [
+  {
+   "matchCode": "fortunasittard.bekeruit",
+   "part": "summary",
+   "from": "eerste-divisieploeg",
+   "to": "eerstedivisieploeg"
+  }
+ ]
+}

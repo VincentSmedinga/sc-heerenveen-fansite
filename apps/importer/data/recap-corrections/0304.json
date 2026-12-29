@@ -1,0 +1,305 @@
+{
+  "season": "0304",
+  "corrections": [
+    {
+      "matchCode": "adodenhaag.thuis",
+      "part": "firstHalf",
+      "from": "Ronnie Venema",
+      "to": "Ronny Venema"
+    },
+    {
+      "matchCode": "ajax.uit",
+      "part": "reactions",
+      "from": "Ibrahimovic",
+      "to": "Ibrahimović"
+    },
+    {
+      "matchCode": "fcgroningen.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fckoper.thuis",
+      "part": "firstHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fckoper.thuis",
+      "part": "secondHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fckoper.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fckoper.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fctwente.thuis",
+      "part": "firstHalf",
+      "from": "Saïd Bakkati",
+      "to": "Said Bakkati"
+    },
+    {
+      "matchCode": "fctwente.uit",
+      "part": "conclusion",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "fctwente.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "liersesk.thuis",
+      "part": "conclusion",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "liersesk.thuis",
+      "part": "firstHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "liersesk.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "liersesk.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "nac.uit",
+      "part": "firstHalf",
+      "from": "Ronnie Venema",
+      "to": "Ronny Venema"
+    },
+    {
+      "matchCode": "nac.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "firstHalf",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "nec.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "psv.uit",
+      "part": "secondHalf",
+      "from": "Kezman",
+      "to": "Kežman"
+    },
+    {
+      "matchCode": "rkcwaalwijk.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "sdcputten.bekeruit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "stormvogelstelstar.bekerthuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "villarrealcf.uit",
+      "part": "conclusion",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "villarrealcf.uit",
+      "part": "firstHalf",
+      "from": "José Mari",
+      "to": "José Marí"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "willemii.uit",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "adodenhaag.thuis",
+      "part": "firstHalf",
+      "from": "Sinterklaascadeau",
+      "to": "sinterklaascadeau"
+    },
+    {
+      "matchCode": "ajax.uit",
+      "part": "reactions",
+      "from": "op 3-1 \"Toen",
+      "to": "op 3-1. \"Toen"
+    },
+    {
+      "matchCode": "ajax.uit",
+      "part": "reactions",
+      "from": "aan de pas gekomen",
+      "to": "aan te pas gekomen"
+    },
+    {
+      "matchCode": "az.bekerthuis",
+      "part": "summary",
+      "from": "Foppe's laatst bekeravontuur",
+      "to": "Foppes laatste bekeravontuur"
+    },
+    {
+      "matchCode": "fckoper.thuis",
+      "part": "reactions",
+      "from": "FC Koper vindt uitblinker",
+      "to": "FC Koper, vindt uitblinker"
+    },
+    {
+      "matchCode": "fckoper.thuis",
+      "part": "reactions",
+      "from": "Värynen",
+      "to": "Väyrynen"
+    },
+    {
+      "matchCode": "fckoper.thuis",
+      "part": "reactions",
+      "from": "ras-optimist",
+      "to": "rasoptimist"
+    },
+    {
+      "matchCode": "fctwente.thuis",
+      "part": "firstHalf",
+      "from": "daarop volgende",
+      "to": "daaropvolgende"
+    },
+    {
+      "matchCode": "fctwente.thuis",
+      "part": "firstHalf",
+      "from": "middenvelder na de afvallende",
+      "to": "middenvelder nam de afvallende"
+    },
+    {
+      "matchCode": "liersesk.thuis",
+      "part": "summary",
+      "from": "veel goeds..",
+      "to": "veel goeds."
+    },
+    {
+      "matchCode": "nac.uit",
+      "part": "summary",
+      "from": "weer eens buitenhuis",
+      "to": "weer eens buitenshuis"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "summary",
+      "from": "oud-Heerenvenspeler",
+      "to": "oud-Heerenveenspeler"
+    },
+    {
+      "matchCode": "psv.uit",
+      "part": "firstHalf",
+      "from": "meer kansen kreeg scoorde",
+      "to": "meer kansen kreeg, scoorde"
+    },
+    {
+      "matchCode": "sdcputten.bekeruit",
+      "part": "reactions",
+      "from": "helft speelde wij",
+      "to": "helft speelden wij"
+    },
+    {
+      "matchCode": "sdcputten.bekeruit",
+      "part": "reactions",
+      "from": "man meer situatie",
+      "to": "man-meersituatie"
+    },
+    {
+      "matchCode": "villarrealcf.uit",
+      "part": "firstHalf",
+      "from": "ploeg beschikt.",
+      "to": "ploeg beschikken."
+    },
+    {
+      "matchCode": "vitesse.uit",
+      "part": "conclusion",
+      "from": "stuk voor suk",
+      "to": "stuk voor stuk"
+    },
+    {
+      "matchCode": "vitesse.uit",
+      "part": "summary",
+      "from": "een geimproviseerd",
+      "to": "een geïmproviseerd"
+    },
+    {
+      "matchCode": "nec.bekerthuis",
+      "part": "summary",
+      "from": "NEC",
+      "to": "N.E.C."
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "firstHalf",
+      "from": "NEC",
+      "to": "N.E.C."
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "summary",
+      "from": "NEC",
+      "to": "N.E.C."
+    },
+    {
+      "matchCode": "nec.uit",
+      "part": "summary",
+      "from": "NEC",
+      "to": "N.E.C."
+    }
+  ]
+}
