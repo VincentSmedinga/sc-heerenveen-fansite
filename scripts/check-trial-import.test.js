@@ -36,6 +36,7 @@ describe('the check on the trial run of the importer', () => {
     'Uitblinker: warning, windows not closed: database error ER_NO_SUCH_TABLE',
     'Doubtful mail: warning, not sent (ER_NO_SUCH_TABLE)',
     'Doubtful mail: warning, 1 line, 0 sent, 1 failed (EAUTH)',
+    'Irrelevant items: warning, clean-up stopped (ER_NO_SUCH_TABLE)',
   ]) {
     it(`fails and names the line "${line}"`, () => {
       const { status, stdout } = run(`${line}\n${noFeeds}\n`)
@@ -74,7 +75,13 @@ describe('the check on the trial run of the importer', () => {
 
   // A new wording in the importer would pass the check without anyone noticing.
   it('looks for the warnings as the importer writes them', () => {
-    const sources = read('apps/importer/src/import-feeds.ts') + read('packages/db/src/doubtful-mail.ts')
+    const sources = [
+      'apps/importer/src/import-feeds.ts',
+      'apps/importer/src/clean-up-items.ts',
+      'packages/db/src/doubtful-mail.ts',
+    ]
+      .map(read)
+      .join('')
 
     for (const start of failureStarts) {
       assert.ok(sources.includes(`${start},`), start)

@@ -23,7 +23,7 @@ De stappen die hij met productie deelt, staan in [`.github/actions/deploy`](../.
 3. Hij draait de importer één keer uit die map, op dezelfde MariaDB.
    De database krijgt de tabellen maar niet de seed, dus er zijn geen feeds en de importer vraagt geen echte site iets.
    Start de importer niet of bereikt hij de database niet, dan wordt de run rood.
-   De run wordt ook rood als een van deze stappen niet lukt: het opruimen van accounts van fans, het opruimen van berichten, de herinneringen, het sluiten van Uitblinker of de mail met twijfelgevallen.
+   De run wordt ook rood als een van deze stappen niet lukt: het opruimen van accounts van fans, het opruimen van berichten, de herinneringen, het sluiten van Uitblinker, de mail met twijfelgevallen of het opruimen van irrelevante berichten.
    De importer geeft dan alleen een waarschuwing, en `scripts/check-trial-import.js` noemt die regel in de fout van de stap.
    Een waarschuwing over een andere site, zoals Wikipedia die niet antwoordt, maakt de run niet rood.
    De proefrun draait met `SITE_ENV=local`, dus zonder instellingen van de host en zonder mailserver.
