@@ -44,6 +44,7 @@ import { RemoveMatchForm } from '#src/app/beheer/wedstrijden/RemoveMatchForm'
 import { toolbarAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { differenceWords } from '#src/beheer/difference-words'
+import { DifferenceTable } from '#src/beheer/DifferenceTable'
 import { matchFormId } from '#src/beheer/form-ids'
 import { describeHeldChange, describeWithoutDecision, explainHold } from '#src/beheer/held-changes'
 import { parseItemId } from '#src/beheer/items'
@@ -342,18 +343,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
                     <Heading id={`afwijking-${difference.id}-kop`} level={2}>
                       {words.heading}
                     </Heading>
-                    <List role="list">
-                      <List.Item>
-                        <Text>
-                          {words.ours}: {difference.oldValue}
-                        </Text>
-                      </List.Item>
-                      <List.Item>
-                        <Text>
-                          {words.theirs}: {difference.newValue}
-                        </Text>
-                      </List.Item>
-                    </List>
+                    <DifferenceTable difference={difference} words={words} />
                     <Text appearance="meta">{words.note}</Text>
                     {copy === undefined ? null : (
                       <>

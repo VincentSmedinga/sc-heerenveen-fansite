@@ -2408,7 +2408,10 @@ De namen van de knoppen voor een schermlezer noemen het veld en de persoon.
 De tabel (`readPersonGaps`) negeert een markering op een veld met een waarde, de import haalt een markering weg als hij het feit vindt, en elke wijziging staat in `audit_log` als `gap.mark`, `gap.renew` of `gap.unmark`.
 De knoppen en velden van de lijst zijn 44 pixels hoog, ook al is het beheer compact: de kaarten zetten het token `--hf-size-control` terug.
 
-Op de pagina van een wedstrijd staat een verschil tussen twee bronnen als een kaart met beide waarden en de namen van de bronnen (`differenceWords` in `src/beheer/difference-words.ts`).
+Op de pagina van een wedstrijd staat een wachtend verschil als een kaart met een tabel van wat verschilt (`src/beheer/DifferenceTable.tsx`).
+De rijen zijn die van de mail (`conflictRows` uit `@fansite/db/conflict-rows`), met bij de doelpunten en de gegevens de volledige regels eronder.
+De bewaarde doelpunten van de Fansite zijn geen verschil met Wikipedia en staan als twee volledige regels.
+Bij een verschil tussen twee bronnen heten de kolommen naar de bronnen (`differenceWords` in `src/beheer/difference-words.ts`).
 De kaart zegt dat de import hier niets vanzelf overneemt, en de knoppen noemen de bron die je overneemt of houdt.
 
 Op `/beheer/spelers/kwaliteit/namen` staan de personen die op elkaar lijken: personen met dezelfde titel op Wikipedia, op accenten, hoofdletters, streepjes, spaties en apostroffen na (`similarPersons` in `@fansite/db/persons`).

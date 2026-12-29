@@ -71,12 +71,20 @@ runs:
     # not the seed, so it has no feeds and the importer asks no real site. If it doesn't start or can't reach the
     # database, it exits with an error, and the run turns red before anything is copied. `shell: bash` sets pipefail, so
     # tee doesn't hide that error.
+    #
+    # The importer only warns when the clean-up of the accounts or of the messages, the reminders, the closing of
+    # Uitblinker or the mail about doubtful items doesn't work. scripts/check-trial-import.js turns the run red for
+    # those warnings, and for no warning about another site. SITE_ENV is `local`, which asks for no mail server, so
+    # the step needs no setting of the host.
     - name: Run the importer from the folder
       shell: bash
+      env:
+        SITE_ENV: local
       run: |
         pnpm db:migrate
         node "$RUNNER_TEMP/site/apps/importer/import.mjs" | tee "$RUNNER_TEMP/import.txt"
         grep -q 'There are no feeds to read' "$RUNNER_TEMP/import.txt"
+        node scripts/check-trial-import.js "$RUNNER_TEMP/import.txt"
 
     # scripts/deploy-guard.js checks the secrets and the paths before anything is copied, so a wrong path stops the run
     # before the first copy and can't stop the deploy halfway. A missing secret skips the copy and the steps after it.

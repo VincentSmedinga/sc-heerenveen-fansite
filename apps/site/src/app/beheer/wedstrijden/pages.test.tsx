@@ -1049,8 +1049,8 @@ describe('the match', () => {
       const html = await form(id)
 
       expect(headings(html)).toContain('h2 Wikipedia wijkt af: uitslag')
-      expect(html).toContain('Onze invoer: sc Heerenveen 2–0 N.E.C.')
-      expect(html).toContain('Wikipedia: sc Heerenveen 1–1 N.E.C.')
+      expect(html).toMatch(/>Onze invoer<\/th><th[^>]*>Wikipedia<\/th>/u)
+      expect(html).toContain('<td>sc Heerenveen 2–0 N.E.C.</td><td>sc Heerenveen 1–1 N.E.C.</td>')
       expect(html).toContain('9 nov')
     })
 
@@ -1065,10 +1065,10 @@ describe('the match', () => {
       )
 
       expect(headings(html)).toContain('h2 De sc Heerenveen Fansite wijkt af: uitslag')
-      expect(html).toContain('Wikipedia: sc Heerenveen 2–0 N.E.C.')
-      expect(html).toContain('De sc Heerenveen Fansite: sc Heerenveen 1–1 N.E.C.')
+      expect(html).toMatch(/>Wikipedia<\/th><th[^>]*>De sc Heerenveen Fansite<\/th>/u)
+      expect(html).toContain('<td>sc Heerenveen 2–0 N.E.C.</td><td>sc Heerenveen 1–1 N.E.C.</td>')
       expect(html).toContain('De import neemt hier niets vanzelf over.')
-      expect(html).not.toContain('Onze invoer: sc Heerenveen')
+      expect(html).not.toMatch(/>Onze invoer<\/th>/u)
       expect(buttons).toEqual(
         expect.arrayContaining([
           [
