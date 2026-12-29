@@ -59,6 +59,13 @@ describe('a table with stack', () => {
     ['has others', { others: 'en 2 andere' }],
     ['has a row without words', { rows: [{ cells: ['6,4', 29], header: 'Jelle' }] }],
     ['has a link', { rows: [{ ...row('Jelle', '6,4', 29), href: '/spelers/jelle' }] }],
+    ['has a highlight', { rows: [{ ...row('Jelle', '6,4', 29), highlight: true }] }],
+    ['has a note', { rows: [{ ...row('Jelle', '6,4', 29), note: 'deze speler' }] }],
+    ['has words after a name', { rows: [{ ...row('Jelle', '6,4', 29), aside: 'nr. 8' }] }],
+    [
+      'has a footnote on a cell',
+      { rows: [{ ...row('Jelle', '6,4', 29), cells: [{ footnote: 'geschat', text: '6,4' }, 29] }] },
+    ],
   ])('throws when it %s', (_, props) => {
     expect(() => render(props)).toThrow('A table with stack')
   })

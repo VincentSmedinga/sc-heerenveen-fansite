@@ -161,8 +161,8 @@ export type DataTableProps =
        * the screen. The component estimates the width the table needs from its longest words,
        * and shows the table only where the place is at least that wide. A screen reader gets
        * only the form that is shown. It is for a table that does not sort, with `words` in
-       * every row and without places, row numbers, footnotes, links, gap rows or `others`,
-       * and it throws otherwise.
+       * every row and without places, row numbers, footnotes, links, highlights, notes,
+       * asides, gap rows or `others`, and it throws otherwise.
        */
       stack?: boolean | undefined
       /**
@@ -256,12 +256,17 @@ export const DataTable = (props: DataTableProps) => {
       row.position !== undefined ||
       row.footnote !== undefined ||
       row.href !== undefined ||
-      row.gap === true,
+      row.gap === true ||
+      // The list has no place for these either, and would leave them out without a word.
+      row.highlight === true ||
+      row.note !== undefined ||
+      row.aside !== undefined ||
+      row.cells.some((cell) => typeof cell === 'object' && cell.footnote !== undefined),
   )
 
   if (sortable || rowNumbers === true || others !== undefined || fails) {
     throw new Error(
-      `A table with stack cannot sort and needs words in every row, without places, links or notes: ${caption}`,
+      `A table with stack cannot sort and needs words in every row, without places, links, highlights or notes: ${caption}`,
     )
   }
 
