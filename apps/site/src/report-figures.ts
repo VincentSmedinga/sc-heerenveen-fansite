@@ -522,10 +522,17 @@ function rankedCount(stats: PlayerReportStats, figure: RankedFigure) {
 /**
  * What a row of a list shows: the count it ranks by, or for the cards the yellow ones, with the
  * red ones in the second column. For the goals and the assists together it is the goals, with
- * the assists in the second column and the total in the third.
+ * the assists in the second column and the total in the third; both are left out for a player
+ * without a match with a line-up, of whom we don't know them.
  */
 function shownOf(stats: PlayerReportStats, figure: RankedFigure): { goals: number; second?: number; third?: number } {
   if (figure === 'goalInvolvement') {
+    // Without a match with a line-up we don't know his assists, so not the total either
+    // (#2847). He keeps the place of his goals, and shares no row with a known nought.
+    if (stats.matches === 0) {
+      return { goals: stats.goals }
+    }
+
     return { goals: stats.goals, second: stats.assists, third: stats.goals + stats.assists }
   }
 

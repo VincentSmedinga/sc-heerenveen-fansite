@@ -1065,6 +1065,34 @@ describe('TopScorersTable with matches', () => {
     expect(container.querySelector('.hf-bar-legend')?.textContent).toContain('doelpunten en assists')
   })
 
+  it('shows a dash for a second and third figure that are not known, and no nought', () => {
+    const { container } = render(
+      <TopScorersTable
+        {...props}
+        figure={tableColumns.goals}
+        rows={[
+          { goals: 2, players: [{ id: 1, surname: 'Proefman' }], position: 1 },
+          { goals: 1, players: [{ id: 2, surname: 'Testvoort' }], position: 2, second: 0, third: 1 },
+        ]}
+        secondFigure={tableColumns.assists}
+        thirdFigure={tableColumns.goalInvolvement}
+      />,
+    )
+    const [unknown, known] = screen
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => within(row).getAllByRole('cell'))
+
+    expect(unknown!.map((cell) => cell.textContent)).toEqual(['1', '2', '–niet bekend', '–niet bekend'])
+    expect(known!.map((cell) => cell.textContent)).toEqual(['2', '1', '0', '1'])
+    for (const cell of unknown!.slice(2)) {
+      expect(cell.querySelector('[aria-hidden="true"]')?.textContent).toBe('–')
+      expect(cell.querySelector('.hf-visually-hidden')?.textContent).toBe('niet bekend')
+      expect(cell.className).toBe('hf-numeric hf-top-scorers-unknown')
+    }
+    expect(container.querySelectorAll('td.hf-key')).toHaveLength(1)
+  })
+
   it.each([
     ['showYears', { showYears: true }, 5],
     ['thirdFigure', { secondFigure: tableColumns.assists, thirdFigure: tableColumns.goalInvolvement }, 6],
