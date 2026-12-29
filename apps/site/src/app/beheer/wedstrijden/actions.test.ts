@@ -2,7 +2,7 @@ import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
 import { encodeProposal, type ReadMatch } from '@fansite/db/match-changes'
-import { encodePartProposal, sourceDifferenceReasons } from '@fansite/db/match-conflicts'
+import { encodePartProposal, oldSiteGoalsReason, sourceDifferenceReasons } from '@fansite/db/match-conflicts'
 import {
   adminUsers,
   auditLog,
@@ -610,6 +610,28 @@ describe('submitConflict', () => {
     await database.db.update(matchChanges).set({ decidedAt: null, resolution: null, status: 'pending' })
     expect(await decide(id, { besluit: 'houden', reden: 'De sc Heerenveen Fansite klopt' })).toEqual({
       redirect: `/beheer/wedstrijden/${matchId}?gedaan=bron-gehouden`,
+    })
+  })
+
+  it('gives the kept goals of the archive of the Fansite notices and errors of their own (#2856)', async () => {
+    const id = await waiting()
+    const [match] = await database.db.select().from(matches)
+
+    await database.db.update(matchChanges).set({ part: 'goals', proposal: null, reason: oldSiteGoalsReason })
+
+    expect(await decide(id, { besluit: 'misschien' })).toEqual({ error: 'Kies of je de lijst overneemt of niet.' })
+    expect(await decide(id, { besluit: 'overnemen' })).toEqual({
+      redirect: `/beheer/wedstrijden/${matchId}?gedaan=lijst-niet-gelukt`,
+    })
+
+    await database.db.update(matchChanges).set({ proposal: encodePartProposal('goals', { goals: [], match: match! }) })
+    expect(await decide(id, { besluit: 'overnemen' })).toEqual({
+      redirect: `/beheer/wedstrijden/${matchId}?gedaan=lijst-overgenomen`,
+    })
+
+    await database.db.update(matchChanges).set({ decidedAt: null, resolution: null, status: 'pending' })
+    expect(await decide(id, { besluit: 'houden' })).toEqual({
+      redirect: `/beheer/wedstrijden/${matchId}?gedaan=lijst-gehouden`,
     })
   })
 

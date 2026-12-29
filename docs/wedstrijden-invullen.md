@@ -20,7 +20,7 @@ Bij een wedstrijd uit een eerder seizoen duurt dat hoogstens een uur, want de si
    **Te doen** heeft elke wedstrijd waar nog iets aan ontbreekt, de laatste eerst, en staat er alleen als er iets ontbreekt.
    **Gespeeld** heeft de wedstrijden die begonnen of voorbij zijn, de laatste eerst, en **Nog te spelen** de rest, de eerste eerst.
    Een wedstrijd in Te doen staat ook in zijn eigen groep.
-   Wat ontbreekt, zegt een label in de kolom Uitslag: "Uitslag ontbreekt", "Ruststand ontbreekt", "Toeschouwers ontbreken", "Wikipedia wacht" of "Wikipedia wijkt af".
+   Wat ontbreekt, zegt een label in de kolom Uitslag: "Uitslag ontbreekt", "Ruststand ontbreekt", "Toeschouwers ontbreken", "Wikipedia wacht", "Wikipedia wijkt af" of "Verschil wacht".
    In het lopende seizoen mist een wedstrijd ook een verslag, een ruststand of het aantal toeschouwers.
    Bij de KNVB Beker en de Johan Cruijff Schaal tellen de toeschouwers niet.
    Een verslag dat er in het lopende seizoen niet is of niet af is, staat in de kolom Verslag als label "Geen" of "Niet af".
@@ -141,6 +141,18 @@ Dat geldt alleen in het lopende seizoen: in een seizoen dat voorbij is blijft ju
 Zet Wikipedia zelf de waarde van de redactie terug, dan vervalt de afwijking.
 
 Wie op de server werkt, kan hetzelfde met `pnpm run import:changes`: `accept` neemt Wikipedia over, `reject` houdt de invoer.
+
+## De doelpunten uit het archief van de Fansite
+
+Tellen de doelpunten uit het archief van de Fansite niet op tot de uitslag, dan zet de import ze niet bij de wedstrijd.
+De lijst wacht op de pagina van de wedstrijd, op de kaart "Doelpunten uit het archief van de Fansite tellen niet op", en op `/beheer/wedstrijden` staat het label "Verschil wacht".
+Kies:
+
+- **Neem de lijst over:** de doelpunten uit het archief komen bij de wedstrijd.
+  Vul ze daarna aan.
+- **Neem de lijst niet over:** de wedstrijd blijft zoals hij is.
+
+Over deze lijst gaat geen mail, en alleen een redacteur beslist.
 
 ## Een verschil tussen twee bronnen beslissen
 

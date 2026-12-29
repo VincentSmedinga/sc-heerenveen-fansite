@@ -61,7 +61,10 @@ export type UpNextRow = Pick<
   | 'status'
 >
 
-/** What lacks counts for the card, in the order of `matchLacks`; Wikipedia has its own card. */
+/**
+ * What lacks counts for the card, in the order of `matchLacks`. What waits for a decision is
+ * not for this card.
+ */
 const cardLacks: ReadonlySet<MatchLack> = new Set([
   'ruststand',
   'toeschouwers',

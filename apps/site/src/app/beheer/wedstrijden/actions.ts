@@ -1,6 +1,6 @@
 'use server'
 
-import { secondSourceOf } from '@fansite/db/match-conflicts'
+import { oldSiteGoalsReason, secondSourceOf } from '@fansite/db/match-conflicts'
 import { contentsToken, describeContents, readMatchContents } from '@fansite/db/match-contents'
 import { redirect } from 'next/navigation'
 
@@ -119,9 +119,15 @@ export async function submitConflict(
   }
 
   const decision = formData.get('besluit')
+  // The kept goals of the archive of the Fansite (#2856) have words of their own.
+  const keptGoals = difference.reason === oldSiteGoalsReason
 
   if (decision !== 'overnemen' && decision !== 'houden') {
-    return { error: 'Kies of je Wikipedia overneemt of je invoer houdt.' }
+    return {
+      error: keptGoals
+        ? 'Kies of je de lijst overneemt of niet.'
+        : 'Kies of je Wikipedia overneemt of je invoer houdt.',
+    }
   }
 
   const reason = parseReason(formData.get('reden'))
@@ -132,19 +138,17 @@ export async function submitConflict(
     }
   }
 
+  // A difference between two sources (#974) has its own notice: no entry is involved.
+  const notice = keptGoals ? 'lijst-' : secondSourceOf(difference.reason) === undefined ? '' : 'bron-'
   const outcome = await forgettingPlayerPages(() =>
     decideDifference(getDatabase().db, userId, id, decision === 'overnemen' ? 'take-over' : 'keep', reason.reason),
   )
 
   redirect(
     outcome === 'done'
-      ? matchPath(
-          difference.matchId,
-          // A difference between two sources (#974) has its own notice: no entry is involved.
-          `${secondSourceOf(difference.reason) === undefined ? '' : 'bron-'}${decision === 'overnemen' ? 'overgenomen' : 'gehouden'}`,
-        )
+      ? matchPath(difference.matchId, `${notice}${decision === 'overnemen' ? 'overgenomen' : 'gehouden'}`)
       : outcome === 'no-proposal'
-        ? matchPath(difference.matchId, 'niet-gelukt')
+        ? matchPath(difference.matchId, keptGoals ? 'lijst-niet-gelukt' : 'niet-gelukt')
         : outcome === 'report'
           ? matchPath(difference.matchId, 'van-het-verslag')
           : `${matchesPath}?fout=besloten`,

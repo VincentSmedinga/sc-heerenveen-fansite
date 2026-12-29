@@ -3,7 +3,13 @@ import type { Match, MatchChange, MatchEdit, MatchGoal } from '@fansite/db/schem
 
 import { updateHalfTimeFromGoals } from '@fansite/db/half-time-from-goals'
 import { type ChangeOutcome, decideChange } from '@fansite/db/match-changes'
-import { type ConflictOutcome, decideConflict, partLabels } from '@fansite/db/match-conflicts'
+import {
+  type ConflictOutcome,
+  decideConflict,
+  oldSiteGoalsReason,
+  partLabels,
+  secondSourceOf,
+} from '@fansite/db/match-conflicts'
 import { readMatchContents } from '@fansite/db/match-contents'
 import {
   describeEntryFacts,
@@ -229,12 +235,16 @@ export async function findMatch(db: Pick<Database, 'select'>, id: number) {
   }
 }
 
+/** Whether a difference comes from the archive of the Fansite, and so not from Wikipedia. */
+const isFromFansite = (reason: string) => reason === oldSiteGoalsReason || secondSourceOf(reason) === 'oude-fansite'
+
 /**
  * The matches of a season for the list, in the order of the season. `lacksResult` says that a
  * match has no result two hours after its kick-off (as the pages of visitors have it), and
  * `lacks` what it still lacks (`lacksOf`), in the current season more than in an older one.
- * `edited` says which parts the editors hold, `differs` how many of them
- * Wikipedia says something else about, which waits for a decision, and `held` how many changes
+ * `edited` says which parts the editors hold. Of the differences that wait for a decision,
+ * `differs` counts those where Wikipedia says something else and `differsElsewhere` those from
+ * the archive of the Fansite of 1997 to 2006 (issue 2856). `held` says how many changes
  * of Wikipedia the importer holds back for the match. `reportStatus` is the status of its
  * match report (none for a match without one), `reportable` that the match can have a report,
  * `live` that the match is being played, and `reportToCheck` that a report
@@ -270,7 +280,7 @@ export async function listAdminMatches(db: Database, season: string, now: Date) 
     .orderBy(asc(matches.matchDate), asc(matches.kickoffAt), asc(matches.id))
   const edits = new Map((await db.select().from(matchEdits)).map((edit) => [edit.matchId, edit]))
   const differing = await db
-    .select({ matchId: matchChanges.matchId, part: matchChanges.part })
+    .select({ matchId: matchChanges.matchId, reason: matchChanges.reason })
     .from(matchChanges)
     .where(and(eq(matchChanges.season, season), eq(matchChanges.status, 'pending'), isNotNull(matchChanges.part)))
   const holding = await db
@@ -280,9 +290,12 @@ export async function listAdminMatches(db: Database, season: string, now: Date) 
   const checking = await listReportsToCheck(db, found)
   const current = season === seasonOf(now)
   const rows = found.map((match) => {
+    const waiting = differing.filter((change) => change.matchId === match.id)
+    const elsewhere = waiting.filter((change) => isFromFansite(change.reason)).length
     const facts = {
       ...match,
-      differs: differing.filter((change) => change.matchId === match.id).length,
+      differs: waiting.length - elsewhere,
+      differsElsewhere: elsewhere,
       held: holding.filter((change) => change.matchId === match.id).length,
       // A report that was `klaar` and is not right any more, such as after a new result.
       reportToCheck: checking.has(match.id),

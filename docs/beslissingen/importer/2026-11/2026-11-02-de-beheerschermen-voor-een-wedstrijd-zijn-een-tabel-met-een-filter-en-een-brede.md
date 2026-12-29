@@ -35,3 +35,4 @@
   Een vaste balk om op te slaan op een telefoon; het blok bevat de reden en staat daarom als kaart na het formulier.
 - **Later:** zie _Een kaart Aan de beurt boven de lijst, een lijst zonder filters, en de actie van de kaart als eerste regel op de startpagina_ (7 december 2026, `site/`): de lijst heeft geen filter meer en opent niet meer op "Zonder uitslag", maar toont de groepen Te doen, Gespeeld en Nog te spelen (#1991).
   De brede pagina met de zijbalk blijft.
+- **Later:** een verschil uit het archief van de Fansite heet sinds 29 december 2026 "Verschil wacht" en niet "Wikipedia wijkt af" (issue 2856).
