@@ -10037,7 +10037,8 @@
     "schemas": {},
     "tables": {
       "\"match_reports\"": "\"match_records\"",
-      "\"match_unreported_cards\"": "\"match_unrecorded_cards\""
+      "\"match_unreported_cards\"": "\"match_unrecorded_cards\"",
+      "\"match_reported_assists\"": "\"match_source_assists\""
     },
     "columns": {}
   },
