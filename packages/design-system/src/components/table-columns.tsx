@@ -125,8 +125,9 @@ export type LegendSign = { abbreviation: ReactNode; more?: MoreColumn; name: str
  * columns, with room between the items, no commas and no full stop. A column can have a `note`
  * in brackets, such as `doelpunten (voor–tegen)`. It is something a page can show, in a `Text`
  * or a paragraph. The legend is a block, so a sentence that follows it starts on a line of its
- * own, and a screen reader hears a pause before it. An icon stays with its word, and a word
- * longer than the line is hyphenated (table-columns.css).
+ * own, and a screen reader hears a pause before it. An icon stays with its word, except on a
+ * line hardly wider than the icon, and a word longer than the line is hyphenated
+ * (table-columns.css).
  */
 export const tableLegend = (
   columns: readonly (LegendSign | TableColumn)[],

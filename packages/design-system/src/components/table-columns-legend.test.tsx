@@ -69,7 +69,7 @@ describe('tableLegend', () => {
     ).toBe('punten per wedstrijd')
   })
 
-  it('breaks an item only when it is longer than the line, and never between the icon and its word', () => {
+  it('breaks an item only when it is longer than the line, and not between the icon and its word', () => {
     const css = readFileSync(join(import.meta.dirname, 'table-columns.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
     const item = css.slice(css.indexOf('.hf-table-legend-item {'))
 
