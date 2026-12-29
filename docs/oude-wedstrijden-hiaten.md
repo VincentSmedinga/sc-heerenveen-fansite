@@ -1,11 +1,11 @@
 # Oude wedstrijden: wat ontbreekt of niet klopt
 
-Dit verslag laat zien wat de import van de wedstrijden van de oude fansite (1990 tot 2007) niet kon vullen, of niet vertrouwde.
+Dit controleverslag laat zien wat de import van de wedstrijden van de oude fansite (1990 tot 2007) niet kon vullen, of niet vertrouwde.
 De projecteigenaar leest het, en het issue over de aanvulling met Wikipedia (#414) gebruikt het om te zien wat daar nog bij moet.
 Gemaakt op 8 november 2026, op een database met de import van de bestanden in `apps/importer/data/oude-fansite`.
 Maak het opnieuw na de import met `pnpm --silent import:old-site --report > docs/oude-wedstrijden-hiaten.md`, of met de workflow _Import old site_ en de keuze `report`.
 De opdracht leest de bestanden en de database en schrijft niets in de database.
-Het verslag noemt namen zoals ze in de wedstrijd stonden, op de samengevoegde spellingen na.
+Het controleverslag noemt namen zoals ze in de wedstrijd stonden, op de samengevoegde spellingen na.
 
 ## Per seizoen
 
@@ -33,7 +33,7 @@ Het verslag noemt namen zoals ze in de wedstrijd stonden, op de samengevoegde sp
 Bestand en Database zijn het aantal wedstrijden in de bestanden en in de database.
 Goals kloppen telt de wedstrijden waarvan de doelpunten optellen tot de uitslag, ook een wedstrijd zonder doelpunten.
 Geen goals en Deel van goals zijn de wedstrijden waarvan de doelpunten ontbreken of niet optellen: die krijgen geen doelpunten in de database.
-Opstelling telt de wedstrijden met een opstelling in de bestanden, Klaar en Bezig de verslagen van die wedstrijden.
+Opstelling telt de wedstrijden met een opstelling in de bestanden, Klaar en Bezig de wedstrijdgegevens van die wedstrijden.
 Scheids, Publiek en Cijfers zijn de wedstrijden met een scheidsrechter, toeschouwers en statistieken in de database.
 Alleen datum zijn de wedstrijden met een dag en zonder aanvangstijd.
 
@@ -222,9 +222,9 @@ Zo'n wedstrijd krijgt geen doelpunten, want een lijst die de uitslag tegenspreek
 - 1999/00, Eredivisie, 20 februari 2000, FC Utrecht: uitslag 2-2, maar 5 doelpunten in het bestand (2-3)
 - 2005/06, UEFA Cup, 24 november 2005, Olympique de Marseille: uitslag 0-1, geen doelpunten in het bestand
 
-## Verslagen die bezig zijn
+## Wedstrijdgegevens die bezig zijn
 
-Een verslag is klaar als de regels van het verslag geen fout vinden en er niets is weggelaten of twijfelachtig is.
+Wedstrijdgegevens zijn klaar als de regels geen fout vinden en er niets is weggelaten of twijfelachtig is.
 Anders is het bezig, met de reden hier.
 
 - 1992/93, KNVB Beker, 29 september 1992, GVVV: regel `lineup-size`: De opstelling van sc Heerenveen heeft 8 spelers en moet er precies 11 hebben
@@ -299,7 +299,7 @@ Geen.
 
 Kaarten van de trainer en van iemand die niet in de opstelling staat, en rode kaarten zonder minuut en zonder minuut van weggaan.
 Een geel-rode kaart zonder gele kaart krijgt een gele kaart zonder minuut: de oude fansite schreef de twee als één kaart.
-Daarnaast hebben 828 gele kaarten een lege minuut in het verslag, want de oude fansite kende de minuut niet (ook de afgeleide).
+Daarnaast hebben 828 gele kaarten een lege minuut in de gegevens, want de oude fansite kende de minuut niet (ook de afgeleide).
 
 - 1990/91, Eredivisie, 25 augustus 1990, FC Volendam: Harry Decheiver heeft een geel-rode kaart en geen gele kaart: de gele kaart is afgeleid, zonder minuut
 - 1992/93, Eerste divisie, 29 augustus 1992, TOP Oss: X. Rosmalen heeft een geel-rode kaart en geen gele kaart: de gele kaart is afgeleid, zonder minuut
@@ -342,13 +342,13 @@ Daarnaast hebben 828 gele kaarten een lege minuut in het verslag, want de oude f
 
 ## Doelpuntenmakers die niet in de opstelling staan
 
-Zo'n doelpunt heeft in het verslag geen speler.
+Zo'n doelpunt heeft in de gegevens geen speler.
 
 Geen.
 
 ## Assists zonder speler
 
-Deze assists zijn leeg gelaten in het verslag.
+Deze assists zijn leeg gelaten in de gegevens.
 
 - 1996/97, Eredivisie, 25 mei 1997, Feyenoord: assist van Henke Larsson bij het doelpunt van Gaston Taument (minuut 52): staat niet in de opstelling van het team, leeg gelaten
 - 1999/00, Eredivisie, 13 februari 2000, PSV: assist van ronnie.venema bij het doelpunt van Ruud van Nistelrooij (minuut 57): staat niet in de opstelling van het team, leeg gelaten

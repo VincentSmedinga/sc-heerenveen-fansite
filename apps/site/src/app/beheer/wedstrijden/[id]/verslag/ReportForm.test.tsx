@@ -424,7 +424,7 @@ describe('the places of the line-up and the bench in the form of a report', () =
     expect(select('speler-wij-3-keuze').value).toBe('')
     // A screen reader is told what the form did by itself.
     expect(document.querySelector('[role="status"]')?.textContent).toBe(
-      '3 Speler 3 staat nu in de opstelling. Zijn andere plaats in het verslag is leeg gemaakt.',
+      '3 Speler 3 staat nu in de opstelling. Zijn andere plaats in de gegevens is leeg gemaakt.',
     )
     // The bench has him no more, the line-up has him once, and player 1 is free again.
     expect(optionsOf('speler-wij-4-keuze')).toEqual(['', '1', '4', '5', 'andere'])
@@ -1468,7 +1468,7 @@ describe('the button for the line-up of the opponent of the previous meeting (#1
     expect(takeOver()?.textContent).toBe('Opstelling van de vorige ontmoeting overnemen')
     expect(takeOver()?.getAttribute('name')).toBe('knop')
     expect(takeOver()?.getAttribute('type')).toBe('submit')
-    expect(takeOver()?.closest('form')?.id).toBe('verslag')
+    expect(takeOver()?.closest('form')?.id).toBe('gegevens')
     // Not the button of our own line-up.
     expect([...document.querySelectorAll('button')].some((button) => button.value === 'opstelling-vorige')).toBe(false)
   })
@@ -1542,7 +1542,7 @@ describe('the button for the line-up of the previous match in the form of a repo
     expect(takeOver()?.textContent).toBe('Opstelling van de vorige wedstrijd overnemen')
     expect(takeOver()?.getAttribute('name')).toBe('knop')
     expect(takeOver()?.getAttribute('type')).toBe('submit')
-    expect(takeOver()?.closest('form')?.id).toBe('verslag')
+    expect(takeOver()?.closest('form')?.id).toBe('gegevens')
   })
 
   it('is not there when there is no previous match, or when something is filled in', () => {
@@ -1649,7 +1649,9 @@ describe('the report form on one page (#2218)', () => {
   it('has a bar with a link to each part, with the number of errors of the part', () => {
     showErrors()
 
-    const links = [...screen.getByRole('navigation', { name: 'Onderdelen van het verslag' }).querySelectorAll('a')]
+    const links = [
+      ...screen.getByRole('navigation', { name: 'Onderdelen van de wedstrijdgegevens' }).querySelectorAll('a'),
+    ]
 
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['Gegevens (1 fout)', '#gegevens-kop'],

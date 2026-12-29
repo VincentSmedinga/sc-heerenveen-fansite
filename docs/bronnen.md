@@ -1410,7 +1410,7 @@ Een andere pagina is er niet voor nodig.
 Van elke wedstrijd nemen we alleen de feiten: de namen, de stand, de minuten van de doelpunten, het stadion en de aftrap.
 Het verslag van de NOS in het sjabloon van de play-offs nemen we niet mee.
 
-## TheStatsAPI, voor de wedstrijdverslagen
+## TheStatsAPI, voor de wedstrijdgegevens
 
 TheStatsAPI is geen mediabron maar een dienst met gegevens over wedstrijden.
 Hij staat niet in het register en draait niet mee in de import van de feeds.
@@ -1421,7 +1421,7 @@ Hij staat niet in het register en draait niet mee in de import van de feeds.
   Er is geen abonnement.
   De service heeft sc Heerenveen pas vanaf september 2020 en kent niet elke wedstrijd.
 - **Wat we tonen:** de opstellingen, wissels, kaarten en assists, en de cijfers van de wedstrijd van de twee clubs.
-  Een wedstrijd met een verslag van iemand anders houdt dat verslag.
+  Een wedstrijd met wedstrijdgegevens van iemand anders houdt die.
   Onder een pagina met deze gegevens noemt de bronvermelding TheStatsAPI, en ook de pagina _Bronnen_ op de site zegt het.
 - **Voorwaarden:** we mogen de gegevens op onze eigen site tonen.
   De licentie is niet overdraagbaar, verbiedt een sublicentie en verbiedt publicatie in bulk als dataset.

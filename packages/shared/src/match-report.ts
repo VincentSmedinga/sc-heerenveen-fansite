@@ -307,7 +307,7 @@ export function checkMatchReport(report: MatchReport, match: ReportMatch): Repor
     if (report.status === 'klaar') {
       issues.push({
         code: 'match-not-finished',
-        message: 'De wedstrijd is nog niet afgelopen. Zet het verslag op klaar zodra de wedstrijd is afgelopen.',
+        message: 'De wedstrijd is nog niet afgelopen. Zet de gegevens op klaar zodra de wedstrijd is afgelopen.',
         place: { part: 'report' },
         structural: false,
       })
@@ -315,7 +315,7 @@ export function checkMatchReport(report: MatchReport, match: ReportMatch): Repor
   } else if (match.status !== 'played') {
     issues.push({
       code: 'match-not-played',
-      message: 'Alleen een gespeelde wedstrijd heeft een verslag.',
+      message: 'Alleen een gespeelde wedstrijd heeft wedstrijdgegevens.',
       place: { part: 'report' },
       structural: false,
     })
@@ -342,7 +342,7 @@ export function checkMatchReport(report: MatchReport, match: ReportMatch): Repor
     if (byId.has(player.id)) {
       issues.push({
         code: 'player-twice',
-        message: `${player.name} staat twee keer in het verslag.`,
+        message: `${player.name} staat twee keer in de gegevens.`,
         place: { index, part: 'appearances' },
         structural: true,
       })
@@ -361,7 +361,7 @@ export function checkMatchReport(report: MatchReport, match: ReportMatch): Repor
     if (found === undefined) {
       issues.push({
         code: 'unknown-player',
-        message: `${what} verwijst naar een speler die niet in het verslag staat.`,
+        message: `${what} verwijst naar een speler die niet in de gegevens staat.`,
         place,
         structural: true,
       })
@@ -831,7 +831,7 @@ function checkShootout(
     if (kick.appearanceId !== null && kicker === undefined) {
       issues.push({
         code: 'unknown-player',
-        message: `Het schot in ronde ${kick.round} van ${sideName(kick.ours)} verwijst naar een speler die niet in het verslag staat.`,
+        message: `Het schot in ronde ${kick.round} van ${sideName(kick.ours)} verwijst naar een speler die niet in de gegevens staat.`,
         place: kickPlace,
         structural: true,
       })
@@ -888,7 +888,7 @@ function checkShootout(
     issues.push({
       code: 'shootout-without-score',
       message:
-        'Het verslag heeft een strafschoppenserie, maar de wedstrijd heeft geen uitslag van de serie. Vul die uitslag in bij de wedstrijd.',
+        'De gegevens hebben een strafschoppenserie, maar de wedstrijd heeft geen uitslag van de serie. Vul die uitslag in bij de wedstrijd.',
       place,
       structural: false,
     })

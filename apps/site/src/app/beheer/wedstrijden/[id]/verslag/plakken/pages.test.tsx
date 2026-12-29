@@ -126,10 +126,10 @@ describe('the screen Tekst plakken', () => {
   it('has one h1 with the clubs, a card for the text and a card for the format, and a way back', async () => {
     const html = await page(matchId)
 
-    expect(headings(html, 1)).toEqual(['Verslag plakken: sc Heerenveen - N.E.C.'])
+    expect(headings(html, 1)).toEqual(['Gegevens plakken: sc Heerenveen - N.E.C.'])
     expect(headings(html, 2)).toEqual(['Tekst plakken', 'Het formaat'])
     expect(html).not.toContain('Kruimelpad')
-    expect(html.replaceAll(/<[^>]+>/gu, '')).toContain('Terug naar het verslag')
+    expect(html.replaceAll(/<[^>]+>/gu, '')).toContain('Terug naar de wedstrijdgegevens')
     expect(html).toContain(`href="/beheer/wedstrijden/${matchId}/verslag"`)
     expect(html).toContain('Annuleren')
   })
@@ -137,7 +137,7 @@ describe('the screen Tekst plakken', () => {
   it('has a label and an explanation for the field, and the example of the format to copy', async () => {
     const html = await page(matchId)
 
-    expect(html).toMatch(/<label[^>]*for="tekst"[^>]*>Tekst van het verslag/u)
+    expect(html).toMatch(/<label[^>]*for="tekst"[^>]*>Tekst van de wedstrijdgegevens/u)
     expect(html).toContain('Plak de tekst in het formaat hieronder. Hoogstens 20.000 tekens.')
     expect(html).toContain('Er wordt niets bewaard voordat je in het formulier Opslaan kiest.')
     expect(html).toContain('name="tekst"')
@@ -177,9 +177,9 @@ describe('the screen Tekst plakken', () => {
     const html = await page(matchId)
 
     expect(html).toContain('name="vervangen"')
-    expect(html).toContain('In het verslag staat al iets: 14 spelers')
-    expect(html).toContain('Het verslag in de database verandert pas als je Opslaan kiest.')
-    expect(html).toContain('Ja, vervang wat nu in het verslag staat')
+    expect(html).toContain('In de gegevens staat al iets: 14 spelers')
+    expect(html).toContain('De gegevens in de database veranderen pas als je Opslaan kiest.')
+    expect(html).toContain('Ja, vervang wat nu in de gegevens staat')
   })
 
   it('has an example that its own reading takes without an unread line', () => {

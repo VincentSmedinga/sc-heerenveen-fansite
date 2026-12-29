@@ -153,7 +153,7 @@ describe('the column Minuten per doelpunt', () => {
 
     expect(table.columns.minutesPerGoal).toEqual({
       available: false,
-      reason: 'de verslagen dekken minder dan de helft van de wedstrijden',
+      reason: 'de wedstrijdgegevens dekken minder dan de helft van de wedstrijden',
     })
     expect(table.rows.find((row) => row.id === 1)?.figures.minutesPerGoal).toEqual({ status: 'unknown' })
   })

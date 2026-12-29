@@ -93,7 +93,7 @@ describe('the card with the points of the last match', () => {
     expect(html).toContain('href="/wedstrijden/2026-27/2026-11-21-fc-groningen"')
     // The home club first: we played away, so their goal comes first.
     expect(html).toContain('>1–2<')
-    expect(html).toContain('>, verslag, 21 nov 2026<')
+    expect(html).toContain('>, wedstrijd, 21 nov 2026<')
     expect(html).toMatch(/aria-hidden="true" dateTime="2026-11-21">21 nov 2026</)
     expect(html).toContain('Eredivisie')
     expect(html).toContain('Speelronde 14')
@@ -125,7 +125,7 @@ describe('the card with the points of the last match', () => {
 
     expect(html).toContain('hf-table-legend')
     expect(html).toContain('punten')
-    expect(html).toContain('Uit het verslag van de redactie. Een gecorrigeerd verslag corrigeert je punten.')
+    expect(html).toContain('Uit de wedstrijdgegevens van de redactie. Een correctie daarin corrigeert je punten.')
   })
 
   it('has the watermark of the game, like every card of a game', () => {
@@ -137,7 +137,7 @@ describe('the card with the points of the last match', () => {
 
     // The two sentences stand in one paragraph.
     expect(html).toContain(
-      '<p>Jouw vier: Andries Noppert, Mees Hilgers, Dirk Proper, Dylan Vente. De punten staan er als het verslag af is.</p>',
+      '<p>Jouw vier: Andries Noppert, Mees Hilgers, Dirk Proper, Dylan Vente. De punten staan er als de wedstrijdgegevens af zijn.</p>',
     )
     expect(html).not.toContain('<table')
     expect(html).not.toContain('hf-key-figures')
@@ -162,7 +162,7 @@ describe('the card Eerdere wedstrijden', () => {
       const html = renderToStaticMarkup(<EarlierMatchesCard items={items} now={now} />)
 
       expect(html).toMatch(/<h2[^>]*>Eerdere wedstrijden<\/h2>/)
-      expect(html).toContain('Je hebt nog geen eerdere wedstrijd met een vier waarvan het verslag af is.')
+      expect(html).toContain('Je hebt nog geen eerdere wedstrijd met een vier waarvan de wedstrijdgegevens af zijn.')
       expect(html).not.toContain('<ul')
     }
   })
@@ -201,7 +201,7 @@ describe('the card Spelregels', () => {
     expect(html).toContain('−3 tot −8')
     expect(html).toContain('hoogstens twee per linie')
     expect(html).toContain('Elke speler kun je tien keer per seizoen kiezen')
-    expect(html).toContain('De punten komen uit het verslag van de redactie.')
+    expect(html).toContain('De punten komen uit de wedstrijdgegevens van de redactie.')
   })
 
   it('links to the rules of Fjouwer with the name Alle spelregels', () => {

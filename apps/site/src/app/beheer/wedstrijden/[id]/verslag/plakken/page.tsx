@@ -22,7 +22,7 @@ import { PasteBody, PasteProvider, PasteToolbar } from './PasteScreen'
 // Render on each request: the report changes with every entry and every import.
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Verslag plakken' }
+export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Gegevens plakken' }
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -63,10 +63,10 @@ export default async function PasteReportPage({ params }: Props) {
         <Page.Cell area="head">
           <Text>
             <Link href={reportPath(match.id)} icon="arrow-left">
-              Terug naar het verslag
+              Terug naar de wedstrijdgegevens
             </Link>
           </Text>
-          <Heading level={1}>Verslag plakken: {clubs}</Heading>
+          <Heading level={1}>Gegevens plakken: {clubs}</Heading>
           <Text appearance="meta">
             {match.competition}, {match.round} · {describeEntryKickoff(match)} ·{' '}
             {match.status === 'played'

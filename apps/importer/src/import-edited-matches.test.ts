@@ -1481,7 +1481,7 @@ describe('a match with a report (issue 1077)', () => {
     await run(later(first, 2))
 
     expect(mails).toHaveLength(1)
-    expect(mails[0]?.text).toContain('De doelpunten zijn van het verslag')
+    expect(mails[0]?.text).toContain('De doelpunten zijn van de wedstrijdgegevens')
     expect(mails[0]?.text).not.toContain('Beslist niemand')
   })
 

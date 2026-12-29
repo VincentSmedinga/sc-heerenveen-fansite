@@ -92,13 +92,13 @@ describe('the page Kwaliteit van wedstrijden', () => {
       'Doelpunten',
       'Opstelling',
       'Plaatsen',
-      'Verslag',
+      'Wedstrijdgegevens',
       'Gegevens',
       'Stadion',
       'Wacht',
     ])
     expect(legendsOf(html)).toEqual([
-      'U Uitslag, A Aftrap, D Doelpunten, O Opstelling, P Plaatsen, V Verslag, G Gegevens, S Stadion, W Wacht, Een getal: zoveel ontbreekt, ?: ontbreekt, …: niet af, !: nakijken, Leeg: compleet',
+      'U Uitslag, A Aftrap, D Doelpunten, O Opstelling, P Plaatsen, V Wedstrijdgegevens, G Gegevens, S Stadion, W Wacht, Een getal: zoveel ontbreekt, ?: ontbreekt, …: niet af, !: nakijken, Leeg: compleet',
     ])
     expect(seasons.at(-1)).toBe('1990/91')
     expect(seasons).toEqual(seasons.toSorted().reverse())

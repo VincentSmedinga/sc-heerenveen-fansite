@@ -85,16 +85,16 @@ describe('the page with the rules of Fjouwer (#2268)', () => {
   it('says that the report decides, and when the points come', () => {
     const html = render()
 
-    expect(html).toContain('De punten komen uit het verslag van de wedstrijd dat de redactie maakt.')
+    expect(html).toContain('De punten komen uit de wedstrijdgegevens die de redactie invult.')
     expect(html).toContain('Een assist is het oordeel van de bron')
-    expect(html).toContain('verschijnen als het verslag klaar is')
-    expect(html).toContain('een correctie in het verslag corrigeert')
+    expect(html).toContain('verschijnen als de gegevens klaar zijn')
+    expect(html).toContain('een correctie daarin corrigeert')
   })
 
   it('says how the ranking counts and when a name shows', () => {
     const html = render()
 
-    expect(html).toContain('telt per seizoen en alleen de wedstrijden met een klaar verslag.')
+    expect(html).toContain('telt per seizoen en alleen de wedstrijden waarvan de gegevens klaar zijn.')
     expect(html).toContain('href="/fans/fjouwer/stand"')
     expect(html).toContain('Je naam staat alleen in een stand als je dat wilt')
   })

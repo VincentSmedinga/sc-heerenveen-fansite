@@ -1389,7 +1389,7 @@ describe('a shirt number that was wrong from the start (#1930)', () => {
       {
         errors: {
           rugnummerwissel:
-            'Rugnummer 9 staat al bij een andere speler in deze wedstrijd: 1 september 2019 tegen Oefenstad AZ (Kees Testspeler). Verbeter eerst het nummer van die speler in het verslag. Er is niets opgeslagen.',
+            'Rugnummer 9 staat al bij een andere speler in deze wedstrijd: 1 september 2019 tegen Oefenstad AZ (Kees Testspeler). Verbeter eerst het nummer van die speler in de wedstrijdgegevens. Er is niets opgeslagen.',
         },
         lineUps: { count: 2, season },
         status: 'refused',

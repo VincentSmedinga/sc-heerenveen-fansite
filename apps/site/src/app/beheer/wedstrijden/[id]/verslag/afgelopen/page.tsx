@@ -50,7 +50,7 @@ export default async function FinishMatchPage({ params }: Props) {
       <Page.Cell area="head">
         <Text>
           <Link href={reportPath(id)} icon="arrow-left">
-            Terug naar het verslag
+            Terug naar de wedstrijdgegevens
           </Link>
         </Text>
         <Heading level={1}>Wedstrijd afgelopen: {clubs}</Heading>

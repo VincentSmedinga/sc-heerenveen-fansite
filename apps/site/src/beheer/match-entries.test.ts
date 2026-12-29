@@ -1132,7 +1132,7 @@ describe('readStartWork', () => {
     // The card shows the score of the screen Bijhouden, in the order of the match.
     const { rows } = await listAdminMatches(database.db, '2026/27', t0)
 
-    expect((await readUpNext(database.db, rows, t0))?.state).toBe('Live · stand 2 - 1 uit het verslag')
+    expect((await readUpNext(database.db, rows, t0))?.state).toBe('Live · stand 2 - 1 uit de gegevens')
 
     // Two hours on it lacks its result: it is the step, and not one of the others.
     expect(await readStartWork(database.db, new Date('2026-11-01T15:00:00Z'))).toEqual({
@@ -1169,9 +1169,9 @@ describe('listAdminMatches and findMatch', () => {
     const { rows } = await listAdminMatches(database.db, '2026/27', new Date('2026-11-01T12:00:00Z'))
 
     expect(rows.map((row) => [row.id, row.lacksResult, row.edited, row.lacks])).toEqual([
-      [played, false, [], ['verslag', 'ruststand', 'toeschouwers']],
-      [noResult, false, ['result'], ['verslag', 'ruststand', 'toeschouwers']],
-      [soon, true, [], ['uitslag', 'verslag']],
+      [played, false, [], ['gegevens', 'ruststand', 'toeschouwers']],
+      [noResult, false, ['result'], ['gegevens', 'ruststand', 'toeschouwers']],
+      [soon, true, [], ['uitslag', 'gegevens']],
       [future, false, [], []],
     ])
   })
@@ -1192,7 +1192,7 @@ describe('listAdminMatches and findMatch', () => {
 
     const { rows } = await listAdminMatches(database.db, '2026/27', new Date('2026-11-01T12:00:00Z'))
 
-    expect(rows.find((row) => row.id === id)?.lacks).toEqual(['verslag', 'toeschouwers'])
+    expect(rows.find((row) => row.id === id)?.lacks).toEqual(['gegevens', 'toeschouwers'])
 
     // A goal without a minute: the score is not certain any more, and it goes.
     await saveEntry(database.db, userId, id, entry({ goals: [goal({ minute: null }), goal({ minute: 80 })] }), 'x', t0)

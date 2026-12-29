@@ -60,9 +60,9 @@ describe('the gaps of the matches of a season (#1163)', () => {
   it('has … for a report that is not finished, and ? for no report', async () => {
     const gaps = await gapsOf()
 
-    expect(gaps.get(ids.unfinished)?.verslag).toEqual({ sign: '…', total: 1 })
-    expect(gaps.get(ids.complete)?.verslag).toBeUndefined()
-    expect(gaps.get(ids.withoutGoals)?.verslag).toEqual({ sign: '?', total: 1 })
+    expect(gaps.get(ids.unfinished)?.wedstrijdgegevens).toEqual({ sign: '…', total: 1 })
+    expect(gaps.get(ids.complete)?.wedstrijdgegevens).toBeUndefined()
+    expect(gaps.get(ids.withoutGoals)?.wedstrijdgegevens).toEqual({ sign: '?', total: 1 })
   })
 
   it('has ! for places to check until an editor saves the report (#2201)', async () => {
@@ -142,7 +142,7 @@ describe('the gaps of the matches of a season (#1163)', () => {
     const rows = await readMatchGaps(database.db, season, now)
 
     expect(rows.filter((row) => row.gaps.doelpunten?.sign === '?')).toHaveLength(coverage?.playedWithoutGoalList ?? -1)
-    expect(rows.filter((row) => row.gaps.verslag?.sign === '…')).toHaveLength(
+    expect(rows.filter((row) => row.gaps.wedstrijdgegevens?.sign === '…')).toHaveLength(
       (coverage?.reports ?? 0) - (coverage?.reportsDone ?? 0),
     )
     expect(
@@ -153,7 +153,7 @@ describe('the gaps of the matches of a season (#1163)', () => {
   it('counts the matches of each season and the ones with a gap in each column', async () => {
     const counts = countGapsBySeason(await readMatchGaps(database.db, undefined, now))
 
-    expect(counts.get(season)).toMatchObject({ columns: { doelpunten: 2, verslag: 5, wacht: 1 }, matches: 6 })
+    expect(counts.get(season)).toMatchObject({ columns: { doelpunten: 2, wacht: 1, wedstrijdgegevens: 5 }, matches: 6 })
     expect(counts.get('2006/07')?.matches).toBe(1)
   })
 

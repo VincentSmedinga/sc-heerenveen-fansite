@@ -28,7 +28,7 @@ describe('PenaltiesCard', () => {
     const html = renderToStaticMarkup(<PenaltiesCard against={1} for={2} known={30} missed={none} played={39} />)
 
     expect(html).toContain(
-      'Een gemiste strafschop kennen we alleen als Wikipedia of een verslag hem noemt. Er zijn er in werkelijkheid meer.',
+      'Een gemiste strafschop kennen we alleen als Wikipedia of de wedstrijdgegevens hem noemen. Er zijn er in werkelijkheid meer.',
     )
     expect(html).toContain('Van 9 van de 39 wedstrijden kennen we de doelpunten niet.')
   })
@@ -40,7 +40,7 @@ describe('PenaltiesCard', () => {
     expect(html).toContain('Geen strafschoppen')
     expect(html).not.toContain('<dl')
     expect(html).toContain(
-      'Een gemiste strafschop kennen we alleen als Wikipedia of een verslag hem noemt. Er zijn er in werkelijkheid meer.',
+      'Een gemiste strafschop kennen we alleen als Wikipedia of de wedstrijdgegevens hem noemen. Er zijn er in werkelijkheid meer.',
     )
   })
 

@@ -301,8 +301,6 @@ export async function PlayerListPageView({
         oldestFirst: page.inSquadNow !== true,
         played: (season) => played.get(season),
         seasonLink,
-        withoutReport: ({ competition, round, season }) =>
-          addresses.get(season)?.withoutReport?.has(`${competition}|${round}`) === true,
       })}
       {kind === 'goals' ? (
         <Page.Cell area="note">

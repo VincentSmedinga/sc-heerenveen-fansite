@@ -116,7 +116,7 @@ describe('Card', () => {
       </>,
     )
 
-    expect(screen.getByRole('article', { name: 'Verslag' })).toBeTruthy()
+    expect(screen.getByRole('article', { name: 'Wedstrijdgegevens' })).toBeTruthy()
     expect(screen.getByRole('complementary', { name: 'Zijkant' })).toBeTruthy()
   })
 

@@ -149,7 +149,7 @@ export function matchGapRow(match: MatchGaps, back: string): DataTableTextRow {
 
 /** Where a gap of a match is filled in: the part of the form, or the report. */
 function gapPath(match: MatchGaps, column: GapColumn, back: string) {
-  if (column === 'opstelling' || column === 'plaatsen' || column === 'verslag') {
+  if (column === 'opstelling' || column === 'plaatsen' || column === 'wedstrijdgegevens') {
     return reportPath(match.id)
   }
   if (column === 'wacht') {
@@ -181,9 +181,9 @@ function gapWords(column: GapColumn, gap: Gap) {
       return 'stadion ontbreekt'
     case 'uitslag':
       return 'uitslag ontbreekt'
-    case 'verslag':
-      return gap.sign === '…' ? 'verslag niet af' : 'verslag ontbreekt'
     case 'wacht':
       return many ? 'wijzigingen wachten' : 'wijziging wacht'
+    case 'wedstrijdgegevens':
+      return gap.sign === '…' ? 'wedstrijdgegevens niet af' : 'wedstrijdgegevens ontbreken'
   }
 }

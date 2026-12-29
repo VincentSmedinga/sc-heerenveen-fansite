@@ -125,7 +125,7 @@ describe('the page of an earlier season, /spelers/2025-26', () => {
     const text = html.replaceAll(/<[^>]*>/g, ' ')
 
     expect(text).toContain(
-      'We kennen 5 spelers van 2025/26, uit de verslagen. Wie niet speelde, ontbreekt waarschijnlijk.',
+      'We kennen 5 spelers van 2025/26, uit de wedstrijdgegevens. Wie niet speelde, ontbreekt waarschijnlijk.',
     )
     expect(text).not.toMatch(/dit seizoen|\bnog\b|straks/i)
   })

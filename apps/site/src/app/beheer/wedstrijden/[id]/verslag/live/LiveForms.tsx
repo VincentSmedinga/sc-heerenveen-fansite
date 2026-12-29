@@ -167,7 +167,7 @@ export function LiveEventForm({
       : side === ''
         ? 'Kies eerst voor wie'
         : team.length === 0
-          ? `Niemand van ${teamName} in het verslag`
+          ? `Niemand van ${teamName} in de wedstrijdgegevens`
           : undefined
 
     return (

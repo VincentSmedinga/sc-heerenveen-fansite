@@ -77,7 +77,7 @@ describe('upNextOf', () => {
       match: { id: live.id },
       next: { id: next.id },
       // The score in the order of the match: PEC Zwolle played at home.
-      state: 'Live · stand 1 - 0 uit het verslag',
+      state: 'Live · stand 1 - 0 uit de gegevens',
       todo: [],
     })
     expect(upNextOf([played, live], sunday)?.state).toBe('Live')
@@ -108,7 +108,7 @@ describe('upNextOf', () => {
       match: { id: over.id },
       next: { id: next.id },
       state: 'Uitslag ontbreekt',
-      todo: ['uitslag', 'verslag (niet af)'],
+      todo: ['uitslag', 'gegevens (niet af)'],
     })
   })
 
@@ -116,10 +116,10 @@ describe('upNextOf', () => {
     const played = row(sunday, { attendance: null, halfTimeFor: null, reportStatus: null })
 
     expect(upNextOf([played], sunday)).toMatchObject({
-      action: { href: `/beheer/wedstrijden/${played.id}/verslag`, label: 'Verslag maken' },
+      action: { href: `/beheer/wedstrijden/${played.id}/verslag`, label: 'Gegevens invullen' },
       next: undefined,
       state: 'Uitslag 2 - 1',
-      todo: ['verslag (nog niet begonnen)', 'ruststand', 'toeschouwers'],
+      todo: ['gegevens (nog niet begonnen)', 'ruststand', 'toeschouwers'],
     })
   })
 
@@ -127,9 +127,9 @@ describe('upNextOf', () => {
     const played = row(sunday, { home: false, reportStatus: 'bezig' })
 
     expect(upNextOf([played], sunday)).toMatchObject({
-      action: { href: `/beheer/wedstrijden/${played.id}/verslag`, label: 'Verslag afmaken' },
+      action: { href: `/beheer/wedstrijden/${played.id}/verslag`, label: 'Gegevens afmaken' },
       state: 'Uitslag 1 - 2',
-      todo: ['verslag (niet af)'],
+      todo: ['gegevens (niet af)'],
     })
   })
 
@@ -137,9 +137,9 @@ describe('upNextOf', () => {
     const played = row(sunday, { reportToCheck: true })
 
     expect(upNextOf([played], sunday)).toMatchObject({
-      action: { href: `/beheer/wedstrijden/${played.id}/verslag`, label: 'Verslag nakijken' },
+      action: { href: `/beheer/wedstrijden/${played.id}/verslag`, label: 'Gegevens nakijken' },
       state: 'Uitslag 2 - 1',
-      todo: ['verslag nakijken'],
+      todo: ['gegevens nakijken'],
     })
   })
 
@@ -148,7 +148,7 @@ describe('upNextOf', () => {
 
     expect(upNextOf([played], sunday)).toMatchObject({
       action: { href: `/beheer/wedstrijden/${played.id}/verslag`, label: 'Ruststand invullen' },
-      state: 'Uitslag 2 - 1 · Verslag klaar',
+      state: 'Uitslag 2 - 1 · Gegevens klaar',
       todo: ['ruststand', 'toeschouwers'],
     })
   })
@@ -158,7 +158,7 @@ describe('upNextOf', () => {
 
     expect(upNextOf([played], sunday)).toMatchObject({
       action: { href: `/beheer/wedstrijden/${played.id}/gegevens`, label: 'Toeschouwers invullen' },
-      state: 'Uitslag 2 - 1 · Verslag klaar',
+      state: 'Uitslag 2 - 1 · Gegevens klaar',
       todo: ['toeschouwers'],
     })
   })
@@ -217,7 +217,7 @@ describe('upNextOf', () => {
     const leagueOver = row(night, { ...league, goalsAgainst: 0, goalsFor: 1, reportStatus: null, status: 'played' })
 
     expect(upNextOf([cupOver, leagueOver], night)).toMatchObject({
-      action: { label: 'Verslag maken' },
+      action: { label: 'Gegevens invullen' },
       match: { id: leagueOver.id },
     })
   })

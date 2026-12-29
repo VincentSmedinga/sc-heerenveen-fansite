@@ -199,7 +199,7 @@ describe('the line of a match that is being played', () => {
     const upcoming = { ...live, kickoffAt: new Date('2026-10-30T18:30:00Z') }
     const html = renderToStaticMarkup(<MatchLine match={upcoming} now={now} reportHref={address} />)
 
-    expect(html).toContain(', verslag</span>')
+    expect(html).toContain(', wedstrijd</span>')
     expect(html).not.toContain('live verslag')
   })
 
@@ -220,7 +220,7 @@ describe('the line of a match that is being played', () => {
     )
 
     expect(html.match(/, live verslag</g)).toHaveLength(1)
-    expect(html.match(/, verslag</g)).toHaveLength(1)
+    expect(html.match(/, wedstrijd</g)).toHaveLength(1)
   })
 })
 

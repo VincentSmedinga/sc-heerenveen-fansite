@@ -220,7 +220,7 @@ export function checkReportForm(values: ReportValues, context: ReportContext): C
 
   if (status === undefined) {
     parseFailed = true
-    fail('status', 'Kies of het verslag bezig of klaar is.')
+    fail('status', 'Kies of de gegevens bezig of klaar zijn.')
   }
   if (values.tegenstander !== 'ja' && values.tegenstander !== 'nee') {
     parseFailed = true
@@ -411,7 +411,7 @@ export function checkReportForm(values: ReportValues, context: ReportContext): C
           side,
           number,
           chosen === undefined ? 'naam' : 'keuze',
-          `${given} staat al in het verslag, bij ${first}.`,
+          `${given} staat al in de gegevens, bij ${first}.`,
         )
 
         return
@@ -780,7 +780,7 @@ export const cardOrder = ['speler', 'doelpunt', 'wissel', 'kaart', 'strafschop',
 /** The order of the fields and lists on the page, for the list of errors. */
 export function errorOrder(values: ReportValues, home = true): string[] {
   return [
-    'verslag',
+    'gegevens',
     'bron',
     'status',
     // The fields of the score at half-time are in the order of the match, home first.
@@ -816,7 +816,7 @@ function placeIssue(
   asList = false,
 ): [string, string] {
   if (issue.place.part === 'report') {
-    return ['verslag', issue.message]
+    return ['gegevens', issue.message]
   }
 
   const kind = kindOfPart[issue.place.part]

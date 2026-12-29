@@ -28,7 +28,7 @@ export const gapColumns = [
   { key: 'doelpunten', letter: 'D', name: 'Doelpunten' },
   { key: 'opstelling', letter: 'O', name: 'Opstelling' },
   { key: 'plaatsen', letter: 'P', name: 'Plaatsen' },
-  { key: 'verslag', letter: 'V', name: 'Verslag' },
+  { key: 'wedstrijdgegevens', letter: 'V', name: 'Wedstrijdgegevens' },
   { key: 'gegevens', letter: 'G', name: 'Gegevens' },
   { key: 'stadion', letter: 'S', name: 'Stadion' },
   { key: 'wacht', letter: 'W', name: 'Wacht' },
@@ -224,9 +224,9 @@ export async function readMatchGaps(db: Pick<Database, 'select'>, season?: strin
       gaps.plaatsen = { sign: '!', total: 1 }
     }
     if (played && report === undefined) {
-      gaps.verslag = { sign: '?', total: 1 }
+      gaps.wedstrijdgegevens = { sign: '?', total: 1 }
     } else if (report?.status === 'bezig') {
-      gaps.verslag = { sign: '…', total: 1 }
+      gaps.wedstrijdgegevens = { sign: '…', total: 1 }
     }
     if (played && missingFacts > 0) {
       gaps.gegevens = { sign: String(missingFacts), total: missingFacts }

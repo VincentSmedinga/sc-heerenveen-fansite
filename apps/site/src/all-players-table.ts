@@ -49,7 +49,7 @@ export const allPlayersColumns: readonly AllPlayersColumn[] = [
     column: tableColumns.minutesPerGoal,
     extra: { startLow: true },
     figure: 'minutesPerGoal',
-    missing: 'Minuten per doelpunt staat er niet: de verslagen dekken minder dan de helft van de wedstrijden.',
+    missing: 'Minuten per doelpunt staat er niet: de wedstrijdgegevens dekken minder dan de helft van de wedstrijden.',
     slug: 'minuten-per-doelpunt',
   },
   { column: tableColumns.yellow, figure: 'yellowCards', slug: 'geel' },

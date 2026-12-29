@@ -22,12 +22,12 @@ export function RemoveReportForm({
 
   useEffect(() => {
     if (state.error !== undefined) {
-      document.getElementById('verslag-weghalen-reden')?.focus()
+      document.getElementById('gegevens-weghalen-reden')?.focus()
     }
   }, [state])
 
   return (
-    <Disclosure open={state.error === undefined ? undefined : true} summary="Verslag weghalen">
+    <Disclosure open={state.error === undefined ? undefined : true} summary="Wedstrijdgegevens weghalen">
       <Text>
         Dit haalt de spelers, de wissels, de kaarten, de gemiste strafschoppen en de schoten van de strafschoppenserie
         weg. De doelpunten gaan terug naar wat Wikipedia zegt.
@@ -37,14 +37,14 @@ export function RemoveReportForm({
           error={state.error}
           hideOptional
           hint="Mag leeg. Komt in het logboek, hoogstens 300 tekens."
-          id="verslag-weghalen-reden"
-          label="Reden om het verslag weg te halen"
+          id="gegevens-weghalen-reden"
+          label="Reden om de gegevens weg te halen"
           required={false}
         >
           <Input autoComplete="off" name="reden" />
         </Field>
-        <Button appearance="danger" aria-label={`Verslag weghalen voor ${title}`} disabled={pending} type="submit">
-          Verslag weghalen
+        <Button appearance="danger" aria-label={`Gegevens weghalen voor ${title}`} disabled={pending} type="submit">
+          Gegevens weghalen
         </Button>
       </Form>
     </Disclosure>

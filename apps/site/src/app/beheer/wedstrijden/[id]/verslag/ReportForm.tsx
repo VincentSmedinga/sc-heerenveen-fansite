@@ -288,7 +288,7 @@ export function ReportDraftNotice({ savedAt }: { savedAt?: number | undefined })
   }
   const message =
     handled === 'restored'
-      ? 'De bewaarde invoer staat weer in het formulier. Sla het verslag op om hem te houden.'
+      ? 'De bewaarde invoer staat weer in het formulier. Sla de gegevens op om hem te houden.'
       : handled === 'discarded'
         ? 'De bewaarde invoer is weggegooid.'
         : differs
@@ -952,7 +952,7 @@ export function ReportFields() {
 
   return (
     <>
-      <JumpBar items={parts} label="Onderdelen van het verslag" />
+      <JumpBar items={parts} label="Onderdelen van de wedstrijdgegevens" />
       <Form
         action={formAction}
         // Safari offered the names in the contacts of the editor to a field of a name, also
@@ -994,8 +994,7 @@ export function ReportFields() {
                 nooit tekst van een verslag en geen hele tabellen van een site met statistieken.
               </Text>
               <Text appearance="meta" id={explanationId('status')}>
-                <Strong>Status:</Strong> Klaar kan alleen als de regels geen fout vinden. Anders blijft het verslag
-                bezig.
+                <Strong>Status:</Strong> Klaar kan alleen als de regels geen fout vinden. Anders blijft de status bezig.
               </Text>
               <Text appearance="meta" id={explanationId('ruststand')}>
                 <Strong>Ruststand:</Strong> Voor allebei de teams of voor geen van beide. De stand na de eerste helft
@@ -1240,7 +1239,7 @@ export function ReportFormShell({
                 role instanceof HTMLSelectElement && role.value === 'bank' ? 'op de bank' : 'in de opstelling'
               const player = target.selectedOptions[0]?.text ?? 'De speler'
 
-              told = `${player} staat nu ${where}. Zijn andere plaats in het verslag is leeg gemaakt.`
+              told = `${player} staat nu ${where}. Zijn andere plaats in de gegevens is leeg gemaakt.`
             }
           }
 

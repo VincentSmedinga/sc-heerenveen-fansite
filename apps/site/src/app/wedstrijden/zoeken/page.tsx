@@ -75,7 +75,6 @@ const loadSearch = cache(async (query: string) => {
     ]
     // A round has the same name in every season, so the keys have the season too.
     const addresses = new Map<string, string>()
-    const withoutReport = new Set<string>()
 
     await Promise.all(
       shownSeasons.map(async (season) => {
@@ -85,15 +84,11 @@ const loadSearch = cache(async (query: string) => {
           const [competition = '', round = ''] = key.split('|')
 
           addresses.set(matchKey(season, competition, round), href)
-
-          if (found.withoutReport?.has(key) === true) {
-            withoutReport.add(matchKey(season, competition, round))
-          }
         }
       }),
     )
 
-    const reportAddresses: ReportAddresses = Object.assign(addresses, { withoutReport })
+    const reportAddresses: ReportAddresses = addresses
 
     const start = view.chosen
       ? undefined

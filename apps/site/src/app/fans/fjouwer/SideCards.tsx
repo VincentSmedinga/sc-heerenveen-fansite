@@ -23,11 +23,7 @@ export function LastRound({ earlier, item }: { earlier: boolean; item: FourPoint
   return (
     <LastRoundCard game="fjouwer">
       {match.status === 'played' && match.goalsFor !== null && match.goalsAgainst !== null ? (
-        <ShortMatchLines
-          href={reportAddress(match.season, match.matchDate, match.clubSlug)}
-          match={match}
-          withoutReport={!item.ready}
-        />
+        <ShortMatchLines href={reportAddress(match.season, match.matchDate, match.clubSlug)} match={match} />
       ) : null}
       {item.ready ? (
         <DataTable
@@ -37,7 +33,7 @@ export function LastRound({ earlier, item }: { earlier: boolean; item: FourPoint
           sortable={false}
         />
       ) : (
-        <Text>{`Jouw vier: ${item.names.join(', ')}. De punten staan er als het verslag af is.`}</Text>
+        <Text>{`Jouw vier: ${item.names.join(', ')}. De punten staan er als de wedstrijdgegevens af zijn.`}</Text>
       )}
       {earlier ? <CardLink href={fjouwerEarlierPath}>Eerdere wedstrijden</CardLink> : null}
     </LastRoundCard>

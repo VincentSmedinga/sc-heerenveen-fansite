@@ -100,7 +100,7 @@ export async function allPlayersMetadata(season: string): Promise<Metadata> {
   return season === current
     ? pageMetadata(allPlayersPath, pageTitle)
     : seasonPageMetadata(allPlayersPath, allPlayersAddress(season, current), {
-        description: `Alle spelers van sc Heerenveen in ${season} in één tabel, met hun wedstrijden, minuten, wissels, doelpunten, assists en kaarten, uit de wedstrijdverslagen, ${source}`,
+        description: `Alle spelers van sc Heerenveen in ${season} in één tabel, met hun wedstrijden, minuten, wissels, doelpunten, assists en kaarten, uit de wedstrijdgegevens, ${source}`,
         title: pageTitle,
       })
 }
@@ -302,8 +302,8 @@ export async function AllPlayersPage({
           {partly
             ? 'We kennen geen kaarten van onze spelers.'
             : imageSeason === undefined
-              ? 'Er staan nog geen spelers in de verslagen.'
-              : `In de verslagen van ${imageSeason} staan geen spelers.`}
+              ? 'Er staan nog geen spelers in de wedstrijdgegevens.'
+              : `In de wedstrijdgegevens van ${imageSeason} staan geen spelers.`}
         </Text>
       ) : (
         <>

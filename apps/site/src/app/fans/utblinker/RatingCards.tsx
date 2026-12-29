@@ -111,9 +111,9 @@ export function NextMatchCard({
       <Text>
         {next === undefined || clubs === undefined
           ? beforeStart
-            ? 'Útblinker begint in 2027. Zodra de eerste wedstrijd van dat jaar is gespeeld en het verslag af is, geef je hier je cijfers.'
-            : 'De volgende wedstrijd is nog niet bekend. Zodra die is gespeeld en het verslag af is, geef je hier je cijfers.'
-          : `${beforeStart ? 'Útblinker begint in 2027. ' : ''}Na ${clubs.home} – ${clubs.away} (${nextDayText(next)}) geef je hier je cijfers, zodra het verslag af is.`}
+            ? 'Útblinker begint in 2027. Zodra de eerste wedstrijd van dat jaar is gespeeld en de wedstrijdgegevens af zijn, geef je hier je cijfers.'
+            : 'De volgende wedstrijd is nog niet bekend. Zodra die is gespeeld en de wedstrijdgegevens af zijn, geef je hier je cijfers.'
+          : `${beforeStart ? 'Útblinker begint in 2027. ' : ''}Na ${clubs.home} – ${clubs.away} (${nextDayText(next)}) geef je hier je cijfers, zodra de wedstrijdgegevens af zijn.`}
       </Text>
     </Card>
   )
@@ -241,7 +241,7 @@ export function WaitingCard({ match, now }: { match: RatingMatch; now: Date }) {
       <Text>
         <Tag>Nog niet open</Tag>
       </Text>
-      <MatchLine match={match} now={now} played withoutReport />
+      <MatchLine match={match} now={now} played />
       <Text>{waitingText}</Text>
     </Card>
   )

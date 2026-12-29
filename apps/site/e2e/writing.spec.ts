@@ -447,10 +447,10 @@ for (const [name, javaScriptEnabled] of [
       const address = `/beheer/wedstrijden/${await playedMatchId()}/verslag`
 
       await page.goto(address)
-      await expect(page.getByRole('heading', { level: 1 })).toContainText('Verslag: ')
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('Wedstrijdgegevens: ')
       await expect(page.getByRole('link', { name: 'Terug naar de wedstrijd' })).toBeVisible()
       await expect(page.getByRole('heading', { level: 2, name: 'Gegevens' })).toBeVisible()
-      await expect(page.locator('summary', { hasText: 'Verslag weghalen' })).toHaveCount(0)
+      await expect(page.locator('summary', { hasText: 'Wedstrijdgegevens weghalen' })).toHaveCount(0)
 
       // The source says in one sentence what belongs in it.
       await expect(page.getByLabel('Bron', { exact: true })).toHaveAccessibleDescription(/nooit tekst van een verslag/u)
@@ -489,7 +489,7 @@ for (const [name, javaScriptEnabled] of [
       await expect(page.getByRole('status').filter({ hasText: 'Opgeslagen.' })).toBeVisible()
       await expect(page.getByLabel('Naam, speler 1', { exact: true })).toHaveValue('Verzonnen Tegenstander')
       await expect(page.getByRole('heading', { name: 'Dit is nog niet af' })).toBeVisible()
-      await expect(page.locator('summary', { hasText: 'Verslag weghalen' })).toBeVisible()
+      await expect(page.locator('summary', { hasText: 'Wedstrijdgegevens weghalen' })).toBeVisible()
 
       // "Klaar" does not work yet: the report stays bezig, and says why.
       await page.getByLabel('Status', { exact: true }).selectOption('klaar')
@@ -509,12 +509,12 @@ for (const [name, javaScriptEnabled] of [
 
       // Taking the report away takes a reason, and brings the goals back.
       await page.goto(address)
-      await page.locator('summary', { hasText: 'Verslag weghalen' }).click()
-      await expect(page.locator('#verslag-weghalen-reden')).not.toHaveAttribute('required')
-      await page.getByLabel('Reden om het verslag weg te halen').fill('Het was een test')
-      await page.getByRole('button', { name: /^Verslag weghalen voor/u }).click()
-      await expect(page.getByRole('status').filter({ hasText: 'Verslag weggehaald.' })).toBeVisible()
-      await expect(page.locator('summary', { hasText: 'Verslag weghalen' })).toHaveCount(0)
+      await page.locator('summary', { hasText: 'Wedstrijdgegevens weghalen' }).click()
+      await expect(page.locator('#gegevens-weghalen-reden')).not.toHaveAttribute('required')
+      await page.getByLabel('Reden om de gegevens weg te halen').fill('Het was een test')
+      await page.getByRole('button', { name: /^Gegevens weghalen voor/u }).click()
+      await expect(page.getByRole('status').filter({ hasText: 'Gegevens weggehaald.' })).toBeVisible()
+      await expect(page.locator('summary', { hasText: 'Wedstrijdgegevens weghalen' })).toHaveCount(0)
     })
   })
 }
@@ -619,13 +619,13 @@ for (const [name, javaScriptEnabled] of [
       await page.goto(address)
       await page.getByRole('link', { name: 'Tekst plakken' }).click()
       await expect(page).toHaveURL(/\/verslag\/plakken$/u)
-      await expect(page.getByRole('heading', { level: 1 })).toContainText('Verslag plakken: ')
-      await expect(page.getByLabel('Tekst van het verslag', { exact: true })).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('Gegevens plakken: ')
+      await expect(page.getByLabel('Tekst van de wedstrijdgegevens', { exact: true })).toBeVisible()
       await expect(page.getByLabel('Voorbeeld', { exact: true })).toHaveValue(/^Formatie: 4-3-3\nOpstelling\n/u)
 
       // An empty text is asked for again, with the error at the field.
       await page.getByRole('button', { name: 'Tekst lezen' }).first().click()
-      await expect(page.getByText('Plak eerst de tekst van het verslag.').first()).toBeVisible()
+      await expect(page.getByText('Plak eerst de tekst van de wedstrijdgegevens.').first()).toBeVisible()
 
       if (javaScriptEnabled) {
         // The list of the error has the focus, so a screen reader says what is wrong.
@@ -635,7 +635,7 @@ for (const [name, javaScriptEnabled] of [
       // A text with a line that means nothing: the form comes back with the line-up filled in,
       // and the line that could not be read is in the list, with its number.
       await page
-        .getByLabel('Tekst van het verslag', { exact: true })
+        .getByLabel('Tekst van de wedstrijdgegevens', { exact: true })
         .fill(
           ['Opstelling', '1 Verzonnen Keeper', '2 Een Verdediger (a)', '3x dit is geen regel van het verslag'].join(
             '\n',
@@ -659,15 +659,15 @@ for (const [name, javaScriptEnabled] of [
       // gone.
       await page.locator('button[value="speler-zij-toevoegen"]').click()
       await expect(page.locator('#speler-zij-1-rugnummer')).toHaveCount(1)
-      await expect(page.getByLabel('Tekst van het verslag', { exact: true })).toHaveCount(0)
+      await expect(page.getByLabel('Tekst van de wedstrijdgegevens', { exact: true })).toHaveCount(0)
       await page.getByRole('button', { exact: true, name: 'Opslaan' }).first().click()
       await expect(page.locator('#fouten')).toBeVisible()
-      await expect(page.getByLabel('Tekst van het verslag', { exact: true })).toHaveCount(0)
+      await expect(page.getByLabel('Tekst van de wedstrijdgegevens', { exact: true })).toHaveCount(0)
       await expect(page.getByRole('heading', { level: 2, name: 'Gegevens' })).toBeVisible()
 
       // Nothing was stored: the report screen still has no report.
       await page.goto(address)
-      await expect(page.getByText('Nog geen verslag')).toBeVisible()
+      await expect(page.getByText('Nog geen gegevens')).toBeVisible()
     })
   })
 }
@@ -713,10 +713,10 @@ for (const [name, javaScriptEnabled] of [
       await expect(page.locator('#formatie-zij-eigen')).toHaveValue('4-1-2-1-2')
 
       // Taking the report away takes the formations with it.
-      await page.locator('summary', { hasText: 'Verslag weghalen' }).click()
-      await page.getByLabel('Reden om het verslag weg te halen').fill('Het was een test')
-      await page.getByRole('button', { name: /^Verslag weghalen voor/u }).click()
-      await expect(page.getByRole('status').filter({ hasText: 'Verslag weggehaald.' })).toBeVisible()
+      await page.locator('summary', { hasText: 'Wedstrijdgegevens weghalen' }).click()
+      await page.getByLabel('Reden om de gegevens weg te halen').fill('Het was een test')
+      await page.getByRole('button', { name: /^Gegevens weghalen voor/u }).click()
+      await expect(page.getByRole('status').filter({ hasText: 'Gegevens weggehaald.' })).toBeVisible()
       await expect(page.locator('#formatie-wij')).toHaveValue('')
     })
   })
@@ -746,10 +746,10 @@ test.describe('the input of a match report that the browser keeps', () => {
 
     // Take the report away again, so the other tests start from a match without a report.
     await page.goto(address)
-    await page.locator('summary', { hasText: 'Verslag weghalen' }).click()
-    await page.getByLabel('Reden om het verslag weg te halen').fill('Het was een test')
-    await page.getByRole('button', { name: /^Verslag weghalen voor/u }).click()
-    await expect(page.getByRole('status').filter({ hasText: 'Verslag weggehaald.' })).toBeVisible()
+    await page.locator('summary', { hasText: 'Wedstrijdgegevens weghalen' }).click()
+    await page.getByLabel('Reden om de gegevens weg te halen').fill('Het was een test')
+    await page.getByRole('button', { name: /^Gegevens weghalen voor/u }).click()
+    await expect(page.getByRole('status').filter({ hasText: 'Gegevens weggehaald.' })).toBeVisible()
   })
 })
 

@@ -343,10 +343,6 @@ export function MatchSearchResults({
                       match={matchOf(match)}
                       now={now}
                       reportHref={reportAddresses.get(matchKey(match.season, match.competition, match.round))}
-                      withoutReport={
-                        reportAddresses.withoutReport?.has(matchKey(match.season, match.competition, match.round)) ===
-                        true
-                      }
                     />
                   </List.Item>
                 ))}

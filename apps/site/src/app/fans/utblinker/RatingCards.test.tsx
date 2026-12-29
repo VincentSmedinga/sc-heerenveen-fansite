@@ -104,9 +104,8 @@ describe('the other cards', () => {
     const waiting = renderToStaticMarkup(<WaitingCard match={match} now={now} />)
 
     expect(waiting).toContain('Nog niet open')
-    expect(waiting).toContain('Het verslag van deze wedstrijd is nog niet af.')
+    expect(waiting).toContain('De wedstrijdgegevens van deze wedstrijd zijn nog niet af.')
     expect(waiting).toContain(', wedstrijd, ')
-    expect(waiting).not.toContain(', verslag, ')
     expect(waiting).not.toContain('<form')
   })
 
@@ -115,7 +114,7 @@ describe('the other cards', () => {
 
     expect(html).toMatch(/<h2[^>]*>Volgende wedstrijd<\/h2>/)
     expect(html).toContain(
-      'Na sc Heerenveen – FC Twente (zaterdag 28 november) geef je hier je cijfers, zodra het verslag af is.',
+      'Na sc Heerenveen – FC Twente (zaterdag 28 november) geef je hier je cijfers, zodra de wedstrijdgegevens af zijn.',
     )
   })
 

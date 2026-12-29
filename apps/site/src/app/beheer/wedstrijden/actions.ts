@@ -152,7 +152,7 @@ export async function submitConflict(
       : outcome === 'no-proposal'
         ? matchPath(difference.matchId, keptGoals ? 'lijst-niet-gelukt' : 'niet-gelukt')
         : outcome === 'report'
-          ? matchPath(difference.matchId, 'van-het-verslag')
+          ? matchPath(difference.matchId, 'van-de-gegevens')
           : `${matchesPath}?fout=besloten`,
   )
 }
@@ -427,7 +427,8 @@ async function submitForm(
   if (found.hasReport && !keepsReport) {
     return {
       errors: {
-        status: 'Een wedstrijd met een verslag blijft gespeeld, of wordt nog gespeeld. Haal eerst het verslag weg.',
+        status:
+          'Een wedstrijd met wedstrijdgegevens blijft gespeeld, of wordt nog gespeeld. Haal eerst de gegevens weg.',
       },
       values: given,
     }

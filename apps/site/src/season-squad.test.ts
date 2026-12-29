@@ -134,7 +134,7 @@ describe('completenessSentence', () => {
         25,
         '2007/08',
       ),
-    ).toBe('We kennen 25 spelers van 2007/08, uit de verslagen. Wie niet speelde, ontbreekt waarschijnlijk.')
+    ).toBe('We kennen 25 spelers van 2007/08, uit de wedstrijdgegevens. Wie niet speelde, ontbreekt waarschijnlijk.')
 
     for (const level of ['weinig', 'deels', 'bijna', 'compleet'] as const) {
       for (const bestSource of ['doelpunten', 'statistieken', 'selectie', 'verslag'] as const) {
@@ -148,7 +148,7 @@ describe('completenessSentence', () => {
   it('says the list comes from the reports, without a percentage, whatever the level', () => {
     for (const level of ['weinig', 'deels', 'bijna', 'compleet'] as const) {
       expect(completenessSentence({ bestSource: 'verslag', level, markedComplete: false, playerCount: 25 })).toBe(
-        'We kennen 25 spelers van dit seizoen, uit de verslagen. Wie niet speelde, ontbreekt waarschijnlijk.',
+        'We kennen 25 spelers van dit seizoen, uit de wedstrijdgegevens. Wie niet speelde, ontbreekt waarschijnlijk.',
       )
     }
   })

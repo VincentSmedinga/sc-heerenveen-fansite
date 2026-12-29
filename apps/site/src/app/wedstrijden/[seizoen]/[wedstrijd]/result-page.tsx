@@ -144,7 +144,7 @@ export async function ResultPage({
         <Card as="div">
           <Text>
             {recap === undefined
-              ? 'Van deze wedstrijd hebben we geen opstellingen en geen verslag.'
+              ? 'Van deze wedstrijd hebben we geen opstellingen en geen andere wedstrijdgegevens.'
               : 'Van deze wedstrijd hebben we geen opstellingen.'}
           </Text>
         </Card>

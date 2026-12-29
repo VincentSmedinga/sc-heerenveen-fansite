@@ -56,7 +56,7 @@ export function FinishForm({
           Is de wedstrijd afgelopen?
         </Heading>
         <Text>
-          De stand komt uit de doelpunten van het verslag dat is bewaard. Klopt het niet, pas de stand dan aan.
+          De stand komt uit de doelpunten in de bewaarde wedstrijdgegevens. Klopt het niet, pas de stand dan aan.
         </Text>
         <Form action={formAction}>
           <FieldGroup legend="Eindstand" separator="–">
@@ -73,7 +73,7 @@ export function FinishForm({
             ))}
           </FieldGroup>
           <Text>
-            De wedstrijd is daarna gespeeld en telt mee in de cijfers. Het verslag blijft bezig, tot je het klaar zet.
+            De wedstrijd is daarna gespeeld en telt mee in de cijfers. De gegevens blijven bezig, tot je ze klaar zet.
             Verlenging en strafschoppen vul je daarna in met het formulier van de wedstrijd.
           </Text>
           <Button disabled={pending} type="submit">

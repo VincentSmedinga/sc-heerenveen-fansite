@@ -484,7 +484,9 @@ describe('submitMatchPart', () => {
 
   it('sends an unknown part to the list', async () => {
     expect(
-      await resultOf(() => submitMatchPart(matchId, 'verslag' as 'uitslag', undefined, undefined, initial, only({}))),
+      await resultOf(() =>
+        submitMatchPart(matchId, 'wedstrijdgegevens' as 'uitslag', undefined, undefined, initial, only({})),
+      ),
     ).toEqual({ redirect: '/beheer/wedstrijden?fout=weg' })
   })
 })
@@ -667,7 +669,7 @@ describe('submitConflict', () => {
     const before = await database.db.select().from(matchGoals)
 
     expect(await decide(id, { besluit: 'overnemen', reden: 'Wikipedia heeft de bron' })).toEqual({
-      redirect: `/beheer/wedstrijden/${matchId}?gedaan=van-het-verslag`,
+      redirect: `/beheer/wedstrijden/${matchId}?gedaan=van-de-gegevens`,
     })
     expect(await database.db.select().from(matchGoals)).toEqual(before)
     expect(await database.db.select().from(matchChanges)).toMatchObject([{ status: 'pending' }])
@@ -994,7 +996,8 @@ describe('submitMatch for a match with a report', () => {
 
     expect(answer).toMatchObject({
       errors: {
-        status: 'Een wedstrijd met een verslag blijft gespeeld, of wordt nog gespeeld. Haal eerst het verslag weg.',
+        status:
+          'Een wedstrijd met wedstrijdgegevens blijft gespeeld, of wordt nog gespeeld. Haal eerst de gegevens weg.',
       },
     })
     expect((await database.db.select().from(matches))[0]).toMatchObject({ status: 'played' })

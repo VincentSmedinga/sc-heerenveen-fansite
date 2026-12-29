@@ -31,7 +31,7 @@ export function UpNextCard({ upNext }: { upNext: UpNext }) {
       </Text>
       {state === undefined ? null : <Text>{state}</Text>}
       {todo.length === 0 ? null : <Text>Nog te doen: {todo.join(', ')}.</Text>}
-      {action === undefined ? <Text>Het verslag kan vanaf de dag zelf.</Text> : null}
+      {action === undefined ? <Text>De wedstrijdgegevens kun je vanaf de dag zelf invullen.</Text> : null}
       {action === undefined || next === undefined ? null : (
         <Text appearance="meta">
           Daarna: {clubsOf(next)}, {whenOf(next)}.

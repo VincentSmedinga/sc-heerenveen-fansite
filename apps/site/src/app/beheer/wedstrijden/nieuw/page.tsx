@@ -40,7 +40,8 @@ export default async function AddMatchPage() {
         <Heading level={1}>Wedstrijd toevoegen</Heading>
         <Text appearance="intro">
           Voeg een wedstrijd toe die geen bron heeft die de import kan lezen, zoals een wedstrijd uit een
-          krantenarchief. Geen enkele import wijzigt of verwijdert hem. Doelpunten en een verslag vul je daarna in.
+          krantenarchief. Geen enkele import wijzigt of verwijdert hem. Doelpunten en andere wedstrijdgegevens vul je
+          daarna in.
         </Text>
       </Page.Cell>
       <Page.Toolbar>

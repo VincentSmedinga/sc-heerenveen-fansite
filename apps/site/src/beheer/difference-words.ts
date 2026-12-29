@@ -55,7 +55,7 @@ export function differenceWords(
       keep: 'Houd onze invoer',
       note:
         hasReport && difference.part === 'goals'
-          ? 'De doelpunten zijn van het verslag en blijven staan. De import neemt Wikipedia hier nooit over. Heeft Wikipedia gelijk? Pas dan het verslag aan.'
+          ? 'De doelpunten zijn van de wedstrijdgegevens en blijven staan. De import neemt Wikipedia hier nooit over. Heeft Wikipedia gelijk? Pas dan de gegevens aan.'
           : takenOver === undefined
             ? 'Onze invoer blijft staan tot je beslist. Het seizoen is voorbij of bijna voorbij, dus de import neemt Wikipedia niet vanzelf over.'
             : `Onze invoer blijft staan tot je beslist. Beslist niemand, dan neemt de import Wikipedia over op ${formatVersionTime(takenOver)}, als Wikipedia dan nog hetzelfde zegt.`,

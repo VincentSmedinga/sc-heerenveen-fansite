@@ -214,7 +214,7 @@ function movedLines({ appearances, editorsValues, goals, opponentRows, pages, ro
   return [
     count(goals, 'doelpunt', 'doelpunten'),
     `${count(rows.length, 'spelersrij', 'spelersrijen')}${rows.length === 0 ? '' : `: ${rows.map((row) => `${row.name} in ${row.season}`).join(', ')}`}`,
-    count(appearances, 'wedstrijdoptreden in onze verslagen', 'wedstrijdoptredens in onze verslagen'),
+    count(appearances, 'wedstrijdoptreden in onze wedstrijdgegevens', 'wedstrijdoptredens in onze wedstrijdgegevens'),
     count(opponentRows, 'rij in een opstelling van een tegenstander', 'rijen in opstellingen van tegenstanders'),
     pages.length === 0
       ? '0 titels van Wikipedia-pagina’s'

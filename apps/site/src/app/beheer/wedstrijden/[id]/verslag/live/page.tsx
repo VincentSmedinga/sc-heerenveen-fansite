@@ -22,7 +22,7 @@ import { LiveEventForm, LiveEvents, LiveStatusProvider } from './LiveForms'
 // Render on each request: the report changes with every event, also of another editor.
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Verslag bijhouden' }
+export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Wedstrijdgegevens bijhouden' }
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -62,15 +62,15 @@ export default async function LiveReportPage({ params }: Props) {
       </Page.Cell>
       <Page.Cell area="main">
         {view === undefined ? (
-          <Card aria-labelledby="geen-verslag-kop">
-            <Heading id="geen-verslag-kop" level={2}>
+          <Card aria-labelledby="geen-gegevens-kop">
+            <Heading id="geen-gegevens-kop" level={2}>
               Eerst de opstelling
             </Heading>
             <Text>
-              Dit verslag heeft nog geen spelers. Vul eerst de opstelling in met het volledige formulier of door tekst
-              te plakken. Daarna houd je hier de wedstrijd bij.
+              Deze wedstrijd heeft nog geen spelers. Vul eerst de opstelling in met het volledige formulier of door
+              tekst te plakken. Daarna houd je hier de wedstrijd bij.
             </Text>
-            <CardLink href={reportPath(id)}>Naar het verslag</CardLink>
+            <CardLink href={reportPath(id)}>Naar de wedstrijdgegevens</CardLink>
           </Card>
         ) : (
           <LiveStatusProvider eventCount={view.events.length}>
@@ -86,8 +86,8 @@ export default async function LiveReportPage({ params }: Props) {
             </Card>
             {toCheck.length === 0 ? null : (
               <Notice>
-                <Strong>Controleer het verslag.</Strong> Wat je invoert, wordt opgeslagen, ook als de regels iets
-                vinden. Los het op in het <Link href={reportPath(id)}>volledige formulier</Link>:{' '}
+                <Strong>Controleer de wedstrijdgegevens.</Strong> Wat je invoert, wordt opgeslagen, ook als de regels
+                iets vinden. Los het op in het <Link href={reportPath(id)}>volledige formulier</Link>:{' '}
                 {toCheck.slice(0, 3).join(' ')}
               </Notice>
             )}
@@ -125,7 +125,7 @@ export default async function LiveReportPage({ params }: Props) {
               />
             </Card>
             <Text>
-              <Link href={reportPath(id)}>Naar het volledige verslag</Link>
+              <Link href={reportPath(id)}>Naar alle wedstrijdgegevens</Link>
             </Text>
           </LiveStatusProvider>
         )}

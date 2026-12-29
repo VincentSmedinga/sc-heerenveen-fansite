@@ -72,7 +72,7 @@ export async function submitRemoveReport(
   redirect(
     outcome === 'missing'
       ? `${matchesPath}?fout=weg`
-      : reportPath(id, outcome === 'done' ? 'weggehaald' : 'geen-verslag'),
+      : reportPath(id, outcome === 'done' ? 'weggehaald' : 'geen-gegevens'),
   )
 }
 
@@ -181,8 +181,8 @@ export async function submitReport(
     // form keeps what was typed so it is not lost.
     return {
       errors: {
-        verslag:
-          'Sinds jij het verslag opende, heeft iemand het bewaard of kreeg een speler een andere persoon. Er is niets opgeslagen en je gegevens staan nog in het formulier. Open het verslag in een nieuw tabblad om te zien wat er veranderde, en pas het hier aan.',
+        gegevens:
+          'Sinds jij de gegevens opende, heeft iemand ze bewaard of kreeg een speler een andere persoon. Er is niets opgeslagen en je gegevens staan nog in het formulier. Open de gegevens in een nieuw tabblad om te zien wat er veranderde, en pas ze hier aan.',
       },
       values,
       version,

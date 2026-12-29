@@ -39,7 +39,7 @@ describe('the card Vorige ronde of Fjouwer (#2830)', () => {
     expect(html).toContain('class="hf-short-match"')
     expect(html).toContain('Testclub uit')
     expect(html).toContain('href="/wedstrijden/2026-27/2026-11-21-testclub"')
-    expect(html).toContain('>, verslag, 21 nov 2026<')
+    expect(html).toContain('>, wedstrijd, 21 nov 2026<')
     expect(html).not.toContain('Speelronde 14')
   })
 })

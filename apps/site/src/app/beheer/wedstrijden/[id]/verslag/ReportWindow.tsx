@@ -80,9 +80,9 @@ export function ReportWindowPreview({ formHref, match, matchId, saved, squad }: 
           <Text appearance="meta">Loopt mee met het formulier in je andere venster. Nog niet opgeslagen.</Text>
         ) : (
           <>
-            <Text appearance="meta">Het formulier is niet open. Dit is het opgeslagen verslag.</Text>
+            <Text appearance="meta">Het formulier is niet open. Dit zijn de opgeslagen wedstrijdgegevens.</Text>
             <Text>
-              <Link href={formHref}>Verslag invullen</Link>
+              <Link href={formHref}>Wedstrijdgegevens invullen</Link>
             </Text>
           </>
         )}

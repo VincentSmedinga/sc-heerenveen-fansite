@@ -69,7 +69,7 @@ export async function submitLiveEvent(
     return {
       errors: {
         [liveFieldId(kind, 'kant')]:
-          'Dit verslag heeft nog geen opstelling. Maak die eerst in het volledige formulier.',
+          'Deze wedstrijd heeft nog geen opstelling. Maak die eerst in het volledige formulier.',
       },
       values: { ...input },
       version,

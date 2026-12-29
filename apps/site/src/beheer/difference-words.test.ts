@@ -30,7 +30,7 @@ describe('the words of a difference', () => {
     const goals = differenceWords({ ...difference, part: 'goals' }, { dataSource: 'wikipedia' }, now, true)
 
     expect(goals.note).toBe(
-      'De doelpunten zijn van het verslag en blijven staan. De import neemt Wikipedia hier nooit over. Heeft Wikipedia gelijk? Pas dan het verslag aan.',
+      'De doelpunten zijn van de wedstrijdgegevens en blijven staan. De import neemt Wikipedia hier nooit over. Heeft Wikipedia gelijk? Pas dan de gegevens aan.',
     )
     // The other parts of the match are not the report's.
     expect(differenceWords({ ...difference, part: 'result' }, { dataSource: 'wikipedia' }, now, true).note).toMatch(

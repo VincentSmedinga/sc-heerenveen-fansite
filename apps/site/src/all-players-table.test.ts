@@ -119,7 +119,7 @@ describe('the sentences under the table', () => {
     ])
     expect(missingSentences(thin.columns)).toEqual([
       'Het totaal van doelpunten en assists staat er niet: van dit seizoen kennen we de assists niet allemaal.',
-      'Minuten per doelpunt staat er niet: de verslagen dekken minder dan de helft van de wedstrijden.',
+      'Minuten per doelpunt staat er niet: de wedstrijdgegevens dekken minder dan de helft van de wedstrijden.',
     ])
     expect(missingSentences(complete)).toEqual([])
   })

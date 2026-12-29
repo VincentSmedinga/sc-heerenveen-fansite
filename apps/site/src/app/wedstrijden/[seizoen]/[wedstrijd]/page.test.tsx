@@ -708,7 +708,7 @@ describe('the metadata of the page of a match', () => {
     expect(metadata.robots).toEqual({ index: false })
     expect(metadata.title).toBe('sc Heerenveen 2–1 Testdorp FC, 24 oktober 2026')
     expect(metadata.description).toBe(
-      'Wat we tot nu toe hebben van het verslag van sc Heerenveen – Testdorp FC op 24 oktober 2026, Eredivisie: de uitslag was 2–1. We vullen het verslag nog in.',
+      'Wat we tot nu toe weten van sc Heerenveen – Testdorp FC op 24 oktober 2026, Eredivisie: de uitslag was 2–1. We vullen de gegevens nog in.',
     )
     expect(metadata.description).not.toContain('de wissels')
   })
@@ -799,7 +799,7 @@ describe('the page of a match that is still being played', () => {
     const metadata = await generateMetadata({ params: params() })
 
     expect(metadata.description).toContain('voor de wedstrijd begint')
-    expect(metadata.description).not.toContain('terwijl de wedstrijd wordt gespeeld')
+    expect(metadata.description).not.toContain('terwijl er wordt gespeeld')
     expect(metadata.robots).toEqual({ index: false })
   })
 
@@ -861,7 +861,7 @@ describe('the page of a match that is still being played', () => {
     const metadata = await generateMetadata({ params: params() })
 
     expect(metadata.title).toBe('sc Heerenveen – Testdorp FC, 30 oktober 2026')
-    expect(metadata.description).toContain('terwijl de wedstrijd wordt gespeeld')
+    expect(metadata.description).toContain('terwijl er wordt gespeeld')
     expect(metadata.description).not.toMatch(/\d–\d/u)
     expect(`${metadata.title}`).not.toMatch(/\d–\d/u)
     expect(metadata.robots).toEqual({ index: false })

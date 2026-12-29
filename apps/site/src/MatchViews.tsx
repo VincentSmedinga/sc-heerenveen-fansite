@@ -1124,7 +1124,6 @@ export function MatchLines({
             referee={withDetails ? match.referee : undefined}
             reportHref={reportHref ?? previewHref}
             withCompetition={withCompetition}
-            withoutReport={reportAddresses?.withoutReport?.has(key) === true}
             withStadium={withDetails}
           />
           <GameLinks items={gameLinks?.get(key) ?? []} />
@@ -1943,7 +1942,6 @@ export function MatchLine({
   referee,
   reportHref,
   withCompetition = true,
-  withoutReport = false,
   withStadium = false,
 }: {
   /** The number of spectators, for the line under the clubs; only a played match shows it. */
@@ -1967,8 +1965,6 @@ export function MatchLine({
   /** The address of the page of the match, when it has one: the line then links to it. */
   reportHref?: string | undefined
   withCompetition?: boolean
-  /** Whether the page at `reportHref` has no report (see `Match`). */
-  withoutReport?: boolean
   /**
    * Whether the line under the clubs names the stadium, when it is known. A played match on
    * neutral ground names it either way (#2823).
@@ -2011,7 +2007,6 @@ export function MatchLine({
       goalsFor: match.goalsFor,
       ...(reportHref === undefined ? {} : { reportHref }),
       status: 'played',
-      ...(withoutReport ? { withoutReport: true } : {}),
     } as const
 
     const afterNinety =

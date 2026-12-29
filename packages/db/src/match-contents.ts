@@ -52,7 +52,7 @@ export function describeContents(contents: MatchContents): string {
     ...counted(contents.grades, 'cijfer', 'cijfers'),
     ...counted(contents.stories, 'stukje van een fan', 'stukjes van fans'),
     ...counted(contents.quotes, 'citaat van het forum', 'citaten van het forum'),
-    ...(contents.report ? ['het verslag'] : []),
+    ...(contents.report ? ['de wedstrijdgegevens'] : []),
   ]
   const last = parts.pop()
 

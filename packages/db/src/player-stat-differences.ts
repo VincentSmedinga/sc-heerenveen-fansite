@@ -36,7 +36,10 @@ type Reader = Pick<Database, 'select'>
 type Writer = Pick<Database, 'insert' | 'select' | 'update'>
 
 /** What the squad table is compared with, in the words of the admin and the log. */
-export const statSourceLabels: Record<PlayerStatSource, string> = { matches: 'wedstrijden', reports: 'verslagen' }
+export const statSourceLabels: Record<PlayerStatSource, string> = {
+  matches: 'wedstrijden',
+  reports: 'wedstrijdgegevens',
+}
 
 /**
  * Compares the goals of the squad table of a season with the matches and with the match

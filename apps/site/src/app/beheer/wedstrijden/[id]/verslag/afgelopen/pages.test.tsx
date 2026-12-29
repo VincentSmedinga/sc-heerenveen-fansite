@@ -110,8 +110,8 @@ describe('the screen "Wedstrijd afgelopen"', () => {
   it('says in words what ending the match does, so the confirmation is clear', async () => {
     const html = await page(matchId)
 
-    expect(html).toContain('De stand komt uit de doelpunten van het verslag dat is bewaard')
-    expect(html).toContain('Het verslag blijft bezig')
+    expect(html).toContain('De stand komt uit de doelpunten in de bewaarde wedstrijdgegevens')
+    expect(html).toContain('De gegevens blijven bezig')
     expect(html).toContain('Verlenging en strafschoppen')
   })
 

@@ -86,7 +86,7 @@ export const lateMessage = 'Je account is gemaakt nadat deze wedstrijd begon. Je
 
 /** What the page shows when the report of the match is not finished. */
 export const waitingText =
-  'Het verslag van deze wedstrijd is nog niet af. Zodra de redactie weet wie hoe lang speelde, kun je hier cijfers geven.'
+  'De wedstrijdgegevens van deze wedstrijd zijn nog niet af. Zodra de redactie weet wie hoe lang speelde, kun je hier cijfers geven.'
 
 /** The words of the error of a player without a grade, at the scale and in the summary. */
 export const errorMessage = (name: string): RatingError => ({

@@ -57,8 +57,8 @@ export function PenaltiesCard({
         </DescriptionList>
       )}
       <Text appearance="meta">
-        Een gemiste strafschop kennen we alleen als Wikipedia of een verslag hem noemt. Er zijn er in werkelijkheid
-        meer.
+        Een gemiste strafschop kennen we alleen als Wikipedia of de wedstrijdgegevens hem noemen. Er zijn er in
+        werkelijkheid meer.
       </Text>
       <DataLine missing={[missingData(known, played, 'de doelpunten')]} />
     </Card>

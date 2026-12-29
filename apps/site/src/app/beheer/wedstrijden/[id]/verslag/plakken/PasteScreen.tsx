@@ -171,14 +171,14 @@ export function PasteBody() {
             error={state.field === 'vervangen' ? undefined : state.error}
             hint={`Plak de tekst in het formaat hieronder. Hoogstens ${formatNumber(pasteMaxLength)} tekens. Er wordt niets bewaard voordat je in het formulier Opslaan kiest.`}
             id="tekst"
-            label="Tekst van het verslag"
+            label="Tekst van de wedstrijdgegevens"
           >
             <Textarea defaultValue={state.text} name="tekst" rows={16} spellCheck={false} />
           </Field>
           {existing === undefined ? null : (
             <>
               <Text id="vervangen-uitleg">
-                {`In het verslag staat al iets: ${existing}. Plakken vervangt alles in het formulier. Het verslag in de database verandert pas als je Opslaan kiest.`}
+                {`In de gegevens staat al iets: ${existing}. Plakken vervangt alles in het formulier. De gegevens in de database veranderen pas als je Opslaan kiest.`}
               </Text>
               {state.field === 'vervangen' ? (
                 <Text id="vervangen-fout">
@@ -190,7 +190,7 @@ export function PasteBody() {
                 id="vervangen"
                 legend="Vervangen"
                 name="vervangen"
-                options={[{ label: 'Ja, vervang wat nu in het verslag staat', value: 'ja' }]}
+                options={[{ label: 'Ja, vervang wat nu in de gegevens staat', value: 'ja' }]}
                 tabIndex={-1}
                 value={state.replace ? ['ja'] : []}
               />
@@ -259,7 +259,7 @@ export function PasteProvider({
           key={state.version}
           pending={pending}
           state={state.form}
-          title="Controleer het verslag"
+          title="Controleer de wedstrijdgegevens"
         >
           {children}
         </ReportFormShell>

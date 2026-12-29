@@ -73,24 +73,14 @@ describe('the list of De nul gehouden', () => {
     expect(itemsOf(html)[0]).toContain('Finalist (Teststadion) 2–0')
   })
 
-  it('make a line a link only when its match has a page, ending in "verslag"', () => {
+  it('make a line a link only when its match has a page, ending in "wedstrijd"', () => {
     const html = render(sheets, new Map([['Eredivisie|Speelronde 9', '/wedstrijden/2026-27/2026-10-18-ajax']]))
     const [link] = html.match(/<a [^>]*>.*?<\/a>/) ?? []
 
     expect(link).toContain('href="/wedstrijden/2026-27/2026-10-18-ajax"')
-    expect(plain(link ?? '')).toBe('Ajax thuis 2–0, 2 tegen 0, gewonnen, verslag')
-    expect(html.match(/<a /g)).toHaveLength(1)
-    expect(render(sheets)).not.toContain('verslag')
-  })
-
-  it('ends the link to a match without a report in "wedstrijd" (#2744)', () => {
-    const key = 'Eredivisie|Speelronde 9'
-    const addresses = Object.assign(new Map([[key, '/wedstrijden/2026-27/2026-10-18-ajax']]), {
-      withoutReport: new Set([key]),
-    })
-    const [link] = render(sheets, addresses).match(/<a [^>]*>.*?<\/a>/) ?? []
-
     expect(plain(link ?? '')).toBe('Ajax thuis 2–0, 2 tegen 0, gewonnen, wedstrijd')
+    expect(html.match(/<a /g)).toHaveLength(1)
+    expect(render(sheets)).not.toContain('wedstrijd')
   })
 
   it('says what happened after extra time and a shoot-out, with the full words under the list', () => {

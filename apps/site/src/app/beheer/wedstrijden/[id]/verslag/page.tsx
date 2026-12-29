@@ -43,7 +43,7 @@ import { ReportWindowLink } from './ReportWindow'
 // Render on each request: the report changes with every entry and every import.
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Verslag invullen' }
+export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Wedstrijdgegevens invullen' }
 
 type Props = {
   params: Promise<{ id: string }>
@@ -56,24 +56,24 @@ const savedNotices = ['klaar', 'nog-niet-klaar', 'ongewijzigd', 'opgeslagen', 'w
 /** What the last action says, by the word in the address. */
 const notices: Record<string, { text: string; title: string }> = {
   afgelopen: {
-    text: 'De wedstrijd heeft nu zijn uitslag en telt mee in de cijfers. Het verslag is nog bezig: maak het af en zet het dan op klaar.',
+    text: 'De wedstrijd heeft nu zijn uitslag en telt mee in de cijfers. De gegevens zijn nog bezig: maak ze af en zet ze dan op klaar.',
     title: 'Wedstrijd afgelopen',
   },
   'al-afgelopen': {
     text: 'De wedstrijd had al een uitslag, bijvoorbeeld van de import van Wikipedia. Er is niets veranderd.',
     title: 'Al afgelopen',
   },
-  'geen-verslag': { text: 'Er was geen verslag om weg te halen.', title: 'Niets weggehaald' },
-  klaar: { text: 'De regels vinden niets mis. Dit verslag telt mee op de site.', title: 'Klaar' },
+  'geen-gegevens': { text: 'Er waren geen wedstrijdgegevens om weg te halen.', title: 'Niets weggehaald' },
+  klaar: { text: 'De regels vinden niets mis. Deze wedstrijdgegevens tellen mee op de site.', title: 'Klaar' },
   'nog-niet-klaar': {
-    text: 'Je gegevens zijn bewaard, maar de regels vinden nog iets. Zolang dat zo is, blijft het verslag bezig. Los de fouten hieronder op en kies dan weer Klaar.',
+    text: 'Je invoer is bewaard, maar de regels vinden nog iets. Zolang dat zo is, blijft de status Bezig. Los de fouten hieronder op en kies dan weer Klaar.',
     title: 'Bewaard als bezig',
   },
   ongewijzigd: { text: 'Je had niets veranderd, dus er is niets opgeslagen.', title: 'Niets veranderd' },
-  opgeslagen: { text: 'Je gegevens zijn bewaard. Het verslag is nog bezig.', title: 'Opgeslagen' },
+  opgeslagen: { text: 'Je invoer is bewaard. De status is nog Bezig.', title: 'Opgeslagen' },
   weggehaald: {
-    text: 'Het verslag is weg en de doelpunten zijn teruggezet naar wat Wikipedia zegt.',
-    title: 'Verslag weggehaald',
+    text: 'De wedstrijdgegevens zijn weg en de doelpunten zijn teruggezet naar wat Wikipedia zegt.',
+    title: 'Gegevens weggehaald',
   },
 }
 
@@ -136,7 +136,7 @@ export default async function ReportPage({ params, searchParams }: Props) {
       }}
       initial={{ errors: checked?.errors ?? {}, values, version: 0, warnings: checked?.warnings ?? {} }}
       key={`${match.id}-${report?.report.savedAt.getTime() ?? 0}-${gedaan ?? ''}`}
-      title={toCheck ? 'Controleer het verslag' : 'Dit is nog niet af'}
+      title={toCheck ? 'Controleer de wedstrijdgegevens' : 'Dit is nog niet af'}
     >
       <Page.Main areas={rowAreas} className={compact}>
         <Page.Cell area="head">
@@ -145,7 +145,7 @@ export default async function ReportPage({ params, searchParams }: Props) {
               Terug naar de wedstrijd
             </Link>
           </Text>
-          <Heading level={1}>Verslag: {clubs}</Heading>
+          <Heading level={1}>Wedstrijdgegevens: {clubs}</Heading>
           <Text appearance="meta">
             {match.competition}, {match.round} · {describeEntryKickoff(match)} ·{' '}
             {phase === undefined
@@ -156,7 +156,7 @@ export default async function ReportPage({ params, searchParams }: Props) {
           </Text>
           <Text>
             {status === undefined ? (
-              <Tag>Nog geen verslag</Tag>
+              <Tag>Nog geen gegevens</Tag>
             ) : (
               <Tag tone="highlight">{status === 'klaar' ? 'Klaar' : 'Bezig'}</Tag>
             )}{' '}
@@ -184,14 +184,15 @@ export default async function ReportPage({ params, searchParams }: Props) {
           />
           {report !== undefined && reportPlacesUnknown(report.report) ? (
             <Notice>
-              <Strong>Plaatsen nakijken.</Strong> De volgorde van onze basisspelers is een schatting uit de verslagen
-              die de redactie opsloeg. Kijk na of elke speler op zijn plaats staat en sla het verslag dan op.
+              <Strong>Plaatsen nakijken.</Strong> De volgorde van onze basisspelers is een schatting uit de
+              wedstrijdgegevens die de redactie opsloeg. Kijk na of elke speler op zijn plaats staat en sla de gegevens
+              dan op.
             </Notice>
           ) : null}
           {report !== undefined && reportFormationDerived(report.report) ? (
             <Notice>
               <Strong>Plaatsen nakijken.</Strong> De formatie is afgeleid uit het archief van de Fansite en kan
-              afwijken. Kijk na of elke speler op zijn plaats staat en sla het verslag dan op.
+              afwijken. Kijk na of elke speler op zijn plaats staat en sla de gegevens dan op.
             </Notice>
           ) : null}
           {notice === undefined ? null : (
@@ -202,16 +203,17 @@ export default async function ReportPage({ params, searchParams }: Props) {
           <ReportWorkspace />
           <ReportSavePanel cancelHref={matchPath(match.id)} />
         </Page.Cell>
-        <Page.Section area="row" aria-label="Meer voor dit verslag" style={rowStyle}>
+        <Page.Section area="row" aria-label="Meer voor deze wedstrijdgegevens" style={rowStyle}>
           {report === undefined ? null : (
             <Card aria-labelledby="live-kop">
               <Heading id="live-kop" level={2}>
                 Tijdens de wedstrijd
               </Heading>
               <Text>
-                Houd het verslag bij vanaf een telefoon: een doelpunt, een kaart of een wissel is meteen opgeslagen.
+                Houd de wedstrijdgegevens bij vanaf een telefoon: een doelpunt, een kaart of een wissel is meteen
+                opgeslagen.
               </Text>
-              <CardLink href={livePath(match.id)}>Verslag bijhouden</CardLink>
+              <CardLink href={livePath(match.id)}>Gegevens bijhouden</CardLink>
             </Card>
           )}
           {opponents ? <OpponentPlayersCard matchId={match.id} opponent={match.opponent} /> : null}
@@ -219,7 +221,9 @@ export default async function ReportPage({ params, searchParams }: Props) {
             <Heading id="plakken-kop" level={2}>
               Tekst plakken
             </Heading>
-            <Text>Plak het verslag als tekst en vul het formulier er zo mee in. Wat je nu invulde, gaat niet mee.</Text>
+            <Text>
+              Plak de wedstrijdgegevens als tekst en vul het formulier er zo mee in. Wat je nu invulde, gaat niet mee.
+            </Text>
             <CardLink href={pastePath(match.id)}>Tekst plakken</CardLink>
           </Card>
           {phase === undefined || report === undefined ? null : (
@@ -228,8 +232,8 @@ export default async function ReportPage({ params, searchParams }: Props) {
                 Wedstrijd afgelopen
               </Heading>
               <Text>
-                Zodra de wedstrijd is afgelopen, krijgt hij zijn uitslag uit de doelpunten van dit verslag. Bewaar eerst
-                je wijzigingen.
+                Zodra de wedstrijd is afgelopen, krijgt hij zijn uitslag uit de doelpunten in deze gegevens. Bewaar
+                eerst je wijzigingen.
               </Text>
               <Card.Strip tone="blue">
                 <Link href={finishPath(match.id)}>Wedstrijd afgelopen</Link>

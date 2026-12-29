@@ -301,7 +301,7 @@ describe('the list', () => {
     expect([...html.matchAll(/<th scope="col">(.*?)<\/th>/g)].map(([, name]) => name)).toEqual([
       'Wedstrijd',
       'Uitslag',
-      'Verslag',
+      'Gegevens',
     ])
     expect(html).not.toContain('hf-data-table-fold')
     expect(html).toContain('<span class="hf-meta hf-data-table-secondary">')
@@ -553,7 +553,7 @@ describe('the card Aan de beurt', () => {
       'sc Heerenveen - N.E.C.',
       `${whenOf({ kickoffAt: at('12-05T19:00:00'), matchDate: `${year}-12-05` })} · Eredivisie, Speelronde 11`,
       'Uitslag 2 - 1',
-      'Nog te doen: verslag (nog niet begonnen), ruststand, toeschouwers.',
+      'Nog te doen: gegevens (nog niet begonnen), ruststand, toeschouwers.',
       `Daarna: sc Heerenveen - Go Ahead Eagles, ${whenOf(next)}.`,
     ])
     expect(card).toContain('<p class="hf-intro"><b><strong>sc Heerenveen - N.E.C.</strong></b></p>')
@@ -561,7 +561,7 @@ describe('the card Aan de beurt', () => {
     // "Daarna", named with the match for a screen reader; "Daarna" is plain text.
     expect(stepOf(html)).toEqual({
       href: `/beheer/wedstrijden/${id}/verslag`,
-      name: 'Verslag maken: sc Heerenveen - N.E.C.',
+      name: 'Gegevens invullen: sc Heerenveen - N.E.C.',
     })
     expect(card).toMatch(
       /toeschouwers\.<\/p><p class="hf-meta">Daarna[^<]*<\/p><div class="hf-card-strip[^"]*"><a [^>]*>[\s\S]*?<\/a><\/div><\/section>$/u,
@@ -599,7 +599,7 @@ describe('the card Aan de beurt', () => {
       'Volgende: sc Heerenveen - Go Ahead Eagles',
       // Only the day and the kick-off.
       whenOf(next),
-      'Het verslag kan vanaf de dag zelf.',
+      'De wedstrijdgegevens kun je vanaf de dag zelf invullen.',
     ])
     expect(cardOf(html)).not.toContain('<a ')
   })
@@ -1613,7 +1613,7 @@ describe('the parts of the form of a match (#1162)', () => {
       'Uitslag',
       'Gegevens',
       'Doelpunten',
-      'Verslag',
+      'Wedstrijdgegevens',
       'Citaten van het forum',
     ])
   })
@@ -1635,7 +1635,7 @@ describe('the parts of the form of a match (#1162)', () => {
       'Uitslag',
       'Gegevens (hier)',
       'Doelpunten',
-      'Verslag',
+      'Wedstrijdgegevens',
       'Citaten van het forum',
     ])
     expect(html).toContain('id="gegevens-kop"')
@@ -1680,7 +1680,7 @@ describe('the parts of the form of a match (#1162)', () => {
   it('is not found for an unknown part, or for the changes when none wait', async () => {
     const id = await addMatch({ goalsAgainst: 0, goalsFor: 1, status: 'played' })
 
-    await expect(partForm(id, 'verslag')).rejects.toThrow('not found')
+    await expect(partForm(id, 'wedstrijdgegevens')).rejects.toThrow('not found')
     await expect(partForm(id, 'iets')).rejects.toThrow('not found')
     await expect(partForm(id, 'constructor')).rejects.toThrow('not found')
     await expect(partForm(id, 'wijzigingen')).rejects.toThrow('not found')
@@ -1711,17 +1711,17 @@ describe('the parts of the form of a match (#1162)', () => {
 })
 
 describe('the report in the list and on the match', () => {
-  it('has a column Verslag with one word, and a dash for a match that was not played', async () => {
+  it('has a column Gegevens with one word, and a dash for a match that was not played', async () => {
     await addMatch(playedAway)
     // A match of a later day has no report yet; one of today or before can have one.
     await addMatch({ matchDate: '2099-01-01' })
 
     const html = await list()
 
-    expect(html).toContain('scope="col">Verslag</th>')
+    expect(html).toContain('scope="col">Gegevens</th>')
     // A played match of the current season without a report: work to do.
     expect(html).toContain('<td><span class="hf-meta hf-tag hf-tag-todo">Geen</span></td>')
-    expect(html).toContain('Geen verslag: de wedstrijd is niet gespeeld')
+    expect(html).toContain('Geen gegevens: de wedstrijd is niet gespeeld')
     // The name of the match is the only link in a row.
     expect(html).not.toMatch(/>(Invullen|Openen|Bijhouden)</u)
   })
@@ -1763,8 +1763,8 @@ describe('the report in the list and on the match', () => {
     const id = await withReport('klaar')
     const html = await form(id)
 
-    expect(html).toMatch(new RegExp(`href="/beheer/wedstrijden/${id}/verslag"[^>]*>Verslag</a>`, 'u'))
-    expect(html).toContain('De doelpunten van deze wedstrijd staan in het verslag.')
+    expect(html).toMatch(new RegExp(`href="/beheer/wedstrijden/${id}/verslag"[^>]*>Wedstrijdgegevens</a>`, 'u'))
+    expect(html).toContain('De doelpunten van deze wedstrijd staan in de wedstrijdgegevens.')
     expect(html).toContain('12’ Speler 9')
     expect(html).not.toContain('doelpunt-1-minuut')
     expect(html).not.toContain('value="doelpunt-toevoegen"')
@@ -1778,11 +1778,15 @@ describe('the report in the list and on the match', () => {
     const planned = await addMatch({ matchDate: '2099-01-01', round: 'Speelronde 12' })
     const today = await addMatch({ round: 'Speelronde 13' })
 
-    expect(await form(played)).toMatch(new RegExp(`href="/beheer/wedstrijden/${played}/verslag"[^>]*>Verslag</a>`, 'u'))
+    expect(await form(played)).toMatch(
+      new RegExp(`href="/beheer/wedstrijden/${played}/verslag"[^>]*>Wedstrijdgegevens</a>`, 'u'),
+    )
     expect(await form(played)).toContain('value="doelpunt-toevoegen"')
     expect(await form(planned)).not.toContain('/verslag')
     // A match that is still being played, from its day on, can have a report too.
-    expect(await form(today)).toMatch(new RegExp(`href="/beheer/wedstrijden/${today}/verslag"[^>]*>Verslag</a>`, 'u'))
+    expect(await form(today)).toMatch(
+      new RegExp(`href="/beheer/wedstrijden/${today}/verslag"[^>]*>Wedstrijdgegevens</a>`, 'u'),
+    )
   })
 })
 

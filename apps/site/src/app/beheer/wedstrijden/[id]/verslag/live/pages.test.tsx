@@ -81,7 +81,7 @@ async function addReport() {
 const page = async (id: number | string) =>
   renderToStaticMarkup(await LiveReportPage({ params: Promise.resolve({ id: String(id) }) }))
 
-describe('the screen "Verslag bijhouden"', () => {
+describe('the screen "Gegevens bijhouden"', () => {
   it('is for the editor, is not indexed, and is not found for another match', async () => {
     await addReport()
     requireRole.mockRejectedValue(new Error('not found'))

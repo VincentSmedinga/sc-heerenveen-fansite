@@ -120,8 +120,8 @@ const rankings = {
     anchor: allPlayersCardLinks.assists.anchor,
     caption: 'assists van sc Heerenveen',
     column: tableColumns.assists,
-    empty: 'Er is nog geen assist in de verslagen.',
-    emptyOver: (season: string) => `In de verslagen van ${season} staat geen assist.`,
+    empty: 'Er is nog geen assist in de wedstrijdgegevens.',
+    emptyOver: (season: string) => `In de wedstrijdgegevens van ${season} staat geen assist.`,
     heading: 'Assists',
     line: (total: number) => (total === 1 ? '1 speler gaf een assist' : `${total} spelers gaven een assist`),
     topLine: (total: number) => `De top ${topFivePlaces} van ${total} spelers die een assist gaven`,
@@ -151,8 +151,8 @@ const rankings = {
     anchor: allPlayersCardLinks.goalInvolvement.anchor,
     caption: 'spelers die bij de meeste doelpunten betrokken waren bij sc Heerenveen',
     column: tableColumns.goals,
-    empty: 'Er is nog geen doelpunt of assist in de verslagen.',
-    emptyOver: (season: string) => `In de verslagen van ${season} staat geen doelpunt of assist.`,
+    empty: 'Er is nog geen doelpunt of assist in de wedstrijdgegevens.',
+    emptyOver: (season: string) => `In de wedstrijdgegevens van ${season} staat geen doelpunt of assist.`,
     heading: 'Betrokken bij doelpunten',
     line: (total: number) =>
       total === 1 ? '1 speler was bij een doelpunt betrokken' : `${total} spelers waren bij een doelpunt betrokken`,
@@ -169,8 +169,8 @@ const rankings = {
     anchor: allPlayersCardLinks.minutes.anchor,
     caption: 'spelers met de meeste speeltijd bij sc Heerenveen',
     column: tableColumns.playingTimeShare,
-    empty: 'Er zijn nog geen minuten in de verslagen.',
-    emptyOver: (season: string) => `In de verslagen van ${season} staan geen minuten.`,
+    empty: 'Er zijn nog geen minuten in de wedstrijdgegevens.',
+    emptyOver: (season: string) => `In de wedstrijdgegevens van ${season} staan geen minuten.`,
     heading: 'Minuten',
     line: (total: number) => (total === 1 ? '1 speler heeft gespeeld' : `${total} spelers hebben gespeeld`),
     note: maxMinutesSentence,
@@ -270,8 +270,8 @@ export function AllPlayersCard({
       {players.length === 0 ? (
         <Text>
           {seasonOnImage === undefined
-            ? 'Er staan nog geen spelers in de verslagen.'
-            : `In de verslagen van ${seasonOnImage} staan geen spelers.`}
+            ? 'Er staan nog geen spelers in de wedstrijdgegevens.'
+            : `In de wedstrijdgegevens van ${seasonOnImage} staan geen spelers.`}
         </Text>
       ) : (
         <>
@@ -524,8 +524,8 @@ export function GoalkeepersCard({
       {rows.length === 0 ? (
         <Text>
           {seasonOnImage === undefined
-            ? 'Nog geen doelman in de verslagen.'
-            : `In ${seasonOnImage} stond geen doelman in de verslagen.`}
+            ? 'Nog geen doelman in de wedstrijdgegevens.'
+            : `In ${seasonOnImage} stond geen doelman in de wedstrijdgegevens.`}
         </Text>
       ) : (
         <>

@@ -9,8 +9,8 @@ import { lacksResult } from '../matches'
 /** What a match can lack, in the order the list and the card name it. */
 export const matchLacks = [
   'uitslag',
-  'verslag',
-  'verslag-nakijken',
+  'gegevens',
+  'gegevens-nakijken',
   'ruststand',
   'toeschouwers',
   'wikipedia-wacht',
@@ -24,7 +24,7 @@ export type MatchLack = (typeof matchLacks)[number]
  * What a match lacks that is the work of every day in the current season: a result, a report,
  * a half-time score and the attendance. The start page counts the matches with one of them.
  */
-export const workLacks: ReadonlySet<MatchLack> = new Set(['ruststand', 'toeschouwers', 'uitslag', 'verslag'])
+export const workLacks: ReadonlySet<MatchLack> = new Set(['gegevens', 'ruststand', 'toeschouwers', 'uitslag'])
 
 /** The facts of a match that decide what it lacks. */
 export type LackFacts = Pick<
@@ -72,13 +72,13 @@ export function lacksOf(match: LackFacts, { current, now }: { current: boolean; 
   const scored = match.status === 'played' && match.goalsFor !== null && match.goalsAgainst !== null
   const over = match.status === 'played' || withoutResult
   const lacks: Record<MatchLack, boolean> = {
+    gegevens: current && over && (match.reportStatus === null || match.reportStatus === 'bezig'),
+    'gegevens-nakijken': match.reportToCheck,
     ruststand: current && scored && (match.halfTimeFor === null || match.halfTimeAgainst === null),
     toeschouwers:
       current && match.status === 'played' && match.attendance === null && !cupCompetitions.has(match.competition),
     uitslag: withoutResult,
     'verschil-wacht': match.differsElsewhere > 0,
-    verslag: current && over && (match.reportStatus === null || match.reportStatus === 'bezig'),
-    'verslag-nakijken': match.reportToCheck,
     'wikipedia-wacht': match.held > 0,
     'wikipedia-wijkt-af': match.differs > 0,
   }

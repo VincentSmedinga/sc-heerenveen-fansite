@@ -250,7 +250,7 @@ describe('submitPaste', () => {
 
   it('asks for text when there is none, and keeps what was typed', async () => {
     expect(await paste({ tekst: '   \n  ' })).toMatchObject({
-      error: 'Plak eerst de tekst van het verslag.',
+      error: 'Plak eerst de tekst van de wedstrijdgegevens.',
       field: 'tekst',
       kind: 'ask',
       version: 1,
@@ -388,7 +388,7 @@ describe('submitPaste for a match that has a report', () => {
     const result = await paste({ tekst: text })
 
     expect(result).toMatchObject({
-      error: 'Vink aan dat je wat nu in het verslag staat wilt vervangen, of kies Annuleren.',
+      error: 'Vink aan dat je wat nu in de gegevens staat wilt vervangen, of kies Annuleren.',
       field: 'vervangen',
       kind: 'ask',
       replace: false,

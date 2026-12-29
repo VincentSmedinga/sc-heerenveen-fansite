@@ -121,7 +121,7 @@ export function uitblinkerCardState(
     return {
       action: link('Naar Útblinker'),
       lines: [
-        'Het verslag van de laatste wedstrijd is nog niet af. Zodra de redactie weet wie hoe lang speelde, kun je cijfers geven.',
+        'De wedstrijdgegevens van de laatste wedstrijd zijn nog niet af. Zodra de redactie weet wie hoe lang speelde, kun je cijfers geven.',
       ],
       tag: { text: 'Nog niet open', tone: 'neutral' },
     }

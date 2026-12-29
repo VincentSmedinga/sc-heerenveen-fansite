@@ -151,7 +151,7 @@ function compose(
   // The goals of a match with a report are the report's (issue 1077).
   const later =
     hasReport && change.part === 'goals'
-      ? 'De doelpunten zijn van het verslag, dus de import neemt de waarde van Wikipedia nooit over. Heeft Wikipedia gelijk? Pas dan het verslag aan.'
+      ? 'De doelpunten zijn van de wedstrijdgegevens, dus de import neemt de waarde van Wikipedia nooit over. Heeft Wikipedia gelijk? Pas dan de gegevens aan.'
       : takenOver === undefined
         ? 'Het seizoen is voorbij of bijna voorbij, dus de import neemt de waarde van Wikipedia niet vanzelf over.'
         : `Beslist niemand, dan neemt de import de waarde van Wikipedia over vanaf ${formatDateTime(takenOver)}, als Wikipedia die dan nog zegt.`

@@ -74,7 +74,7 @@ export async function submitPaste(
   })
 
   if (text.trim() === '') {
-    return ask('Plak eerst de tekst van het verslag.')
+    return ask('Plak eerst de tekst van de wedstrijdgegevens.')
   }
 
   if (text.length > pasteMaxLength) {
@@ -84,7 +84,7 @@ export async function submitPaste(
   }
 
   if (screen.report !== undefined && !replace) {
-    return ask('Vink aan dat je wat nu in het verslag staat wilt vervangen, of kies Annuleren.', 'vervangen')
+    return ask('Vink aan dat je wat nu in de gegevens staat wilt vervangen, of kies Annuleren.', 'vervangen')
   }
 
   const read = readPastedReport(text, screen.squad, {

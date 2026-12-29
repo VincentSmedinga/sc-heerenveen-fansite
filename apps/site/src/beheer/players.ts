@@ -637,7 +637,7 @@ async function correctLineUps(
 
     throw new Refusal(
       {
-        rugnummerwissel: `Rugnummer ${entry.shirtNumber} staat al bij een andere speler in ${clashes.length === 1 ? 'deze wedstrijd' : 'deze wedstrijden'}: ${named.join('; ')}. Verbeter eerst het nummer van die speler in het verslag. Er is niets opgeslagen.`,
+        rugnummerwissel: `Rugnummer ${entry.shirtNumber} staat al bij een andere speler in ${clashes.length === 1 ? 'deze wedstrijd' : 'deze wedstrijden'}: ${named.join('; ')}. Verbeter eerst het nummer van die speler in de wedstrijdgegevens. Er is niets opgeslagen.`,
       },
       undefined,
       undefined,

@@ -587,7 +587,7 @@ describe('a table with text that sorts', () => {
     render(<DataTable {...textProps} />)
 
     expect(screen.getAllByRole('button').map((item) => item.textContent)).toEqual(['Wedstrijd', 'Datum', 'Bezoekers'])
-    expect(within(screen.getByRole('columnheader', { name: 'Verslag' })).queryByRole('button')).toBeNull()
+    expect(within(screen.getByRole('columnheader', { name: 'Wedstrijdgegevens' })).queryByRole('button')).toBeNull()
   })
 
   it('sorts on the sort value of a cell and shows its content', () => {

@@ -160,7 +160,7 @@ describe('submitReport', () => {
     expect(await reports()).toMatchObject([{ matchId, savedBy: userId, status: 'klaar' }])
     expect(await database.db.select().from(matchAppearances)).toHaveLength(14)
     expect(await database.db.select().from(matchEdits)).toMatchObject([
-      { goalsEdited: true, reason: 'Verslag van de wedstrijd' },
+      { goalsEdited: true, reason: 'Wedstrijdgegevens' },
     ])
     expect(await database.db.select().from(auditLog)).toMatchObject([{ action: 'match.edit', itemId: matchId, userId }])
   })
@@ -271,7 +271,7 @@ describe('submitReport', () => {
     const answer = await resultOf(() => submitReport(matchId, 'leeg', initial, formDataOf(typed)))
 
     expect(answer).toMatchObject({
-      errors: { verslag: expect.stringContaining('Sinds jij het verslag opende') as string },
+      errors: { gegevens: expect.stringContaining('Sinds jij de gegevens opende') as string },
       values: typed,
     })
     expect(await database.db.select().from(matchGoals)).toHaveLength(3)
@@ -471,7 +471,7 @@ describe('submitRemoveReport', () => {
   })
 
   it('says there was no report, or no such match', async () => {
-    expect(await remove(matchId, 'Weg')).toEqual({ redirect: reportAddress('geen-verslag') })
+    expect(await remove(matchId, 'Weg')).toEqual({ redirect: reportAddress('geen-gegevens') })
     expect(await remove(999_999, 'Weg')).toEqual({ redirect: '/beheer/wedstrijden?fout=weg' })
   })
 })

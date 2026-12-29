@@ -76,7 +76,7 @@ import { checkReportForm } from './report-form'
 // leaves them alone.
 
 /** Why a report marks the goals as the editors', in `match_edits` and in the log. */
-export const reportReason = 'Verslag van de wedstrijd'
+export const reportReason = 'Wedstrijdgegevens'
 
 /** Why the button "Wedstrijd afgelopen" marks the result as the editors', in the log. */
 export const finishReason = 'Wedstrijd afgelopen'
@@ -640,7 +640,7 @@ export async function removeReport(
       transaction,
       {
         action: 'match.undo',
-        detail: `Verslag weggehaald${restored ? '; doelpunten teruggezet' : ''}`,
+        detail: `Wedstrijdgegevens weggehaald${restored ? '; doelpunten teruggezet' : ''}`,
         itemId: id,
         reason,
         userId,
@@ -1063,7 +1063,7 @@ function describeReport(plan: ReportPlan, home: boolean) {
   const count = (number: number, one: string, many: string) => `${number} ${number === 1 ? one : many}`
 
   return [
-    `Verslag (${plan.status})`,
+    `Wedstrijdgegevens (${plan.status})`,
     count(plan.appearances.length, 'speler', 'spelers'),
     count(plan.substitutions.length, 'wissel', 'wissels'),
     count(plan.goals.length, 'doelpunt', 'doelpunten'),

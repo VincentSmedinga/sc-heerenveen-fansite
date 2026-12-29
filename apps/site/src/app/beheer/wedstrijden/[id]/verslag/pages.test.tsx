@@ -191,7 +191,7 @@ describe('the report screen', () => {
     const card = (html: string) => html.match(/<section[^>]*aria-labelledby="plakken-kop".*?<\/section>/su)?.[0] ?? ''
 
     expect(card(await page(matchId))).toContain(`href="/beheer/wedstrijden/${matchId}/verslag/plakken"`)
-    expect(card(await page(matchId))).toContain('Plak het verslag als tekst')
+    expect(card(await page(matchId))).toContain('Plak de wedstrijdgegevens als tekst')
 
     await store()
 
@@ -201,7 +201,7 @@ describe('the report screen', () => {
   it('opens a new report with a title, the data, and for each team the five parts under a heading', async () => {
     const html = await page(matchId)
 
-    expect(headings(html, 1)).toEqual(['Verslag: sc Heerenveen - N.E.C.'])
+    expect(headings(html, 1)).toEqual(['Wedstrijdgegevens: sc Heerenveen - N.E.C.'])
     expect(headings(html, 2)).toEqual([
       'Gegevens',
       'Opstelling en bank sc Heerenveen',
@@ -220,7 +220,7 @@ describe('the report screen', () => {
       'Spelers van de tegenstander',
       'Tekst plakken',
     ])
-    expect(html).toContain('Nog geen verslag')
+    expect(html).toContain('Nog geen gegevens')
     // The match has no result of a shoot-out: a sentence says where to fill it in.
     expect(html).toContain('Deze wedstrijd heeft geen uitslag van een strafschoppenserie.')
     expect(html).toContain(`href="/beheer/wedstrijden/${matchId}"`)
@@ -242,7 +242,7 @@ describe('the report screen', () => {
 
     const html = await page(matchId)
     // The first button of the form itself. The toolbar has a copy before it.
-    const first = html.match(/<form[^>]*id="verslag"[^>]*>.*?(<button[^>]*>)/su)?.[1] ?? ''
+    const first = html.match(/<form[^>]*id="gegevens"[^>]*>.*?(<button[^>]*>)/su)?.[1] ?? ''
 
     expect(first).toContain('value="opslaan"')
     expect(first).toContain('hf-visually-hidden')
@@ -269,7 +269,7 @@ describe('the report screen', () => {
     const html = await page(matchId)
 
     expect(html).toContain('Klaar')
-    expect(html).toContain('Verslag weghalen')
+    expect(html).toContain('Wedstrijdgegevens weghalen')
     expect(html).not.toContain('Er is iets mis')
     expect(html).not.toContain('Controleer')
   })
@@ -308,7 +308,7 @@ describe('the report screen', () => {
 
     const html = await page(matchId)
 
-    expect(html).toContain('Controleer het verslag')
+    expect(html).toContain('Controleer de wedstrijdgegevens')
     expect(html).toContain('De doelpunten geven 2–1 en de uitslag is 3–1')
     expect(html).toMatch(/<a href="#doelpunt-wij">De doelpunten geven/u)
   })
@@ -327,8 +327,8 @@ describe('the report screen', () => {
     ['nog-niet-klaar', 'Bewaard als bezig.'],
     ['opgeslagen', 'Opgeslagen.'],
     ['ongewijzigd', 'Niets veranderd.'],
-    ['weggehaald', 'Verslag weggehaald.'],
-    ['geen-verslag', 'Niets weggehaald.'],
+    ['weggehaald', 'Gegevens weggehaald.'],
+    ['geen-gegevens', 'Niets weggehaald.'],
   ])('tells what the last action did: %s', async (done, title) => {
     expect(await page(matchId, { gedaan: done })).toContain(title)
   })
@@ -346,13 +346,13 @@ describe('the report screen', () => {
     const toolbar = html.match(/<div class="hf-page-toolbar".*?<\/div>/su)?.[0] ?? ''
 
     expect(html).not.toContain('<aside')
-    expect(toolbar).toContain('form="verslag"')
+    expect(toolbar).toContain('form="gegevens"')
     expect(toolbar).toContain('value="opslaan"')
     expect(toolbar).toContain(`href="/beheer/wedstrijden/${matchId}"`)
-    expect(html.match(/<button[^>]*form="verslag"[^>]*value="opslaan"/gu)).toHaveLength(2)
-    expect(html).toMatch(/<section[^>]*aria-label="Meer voor dit verslag"/u)
+    expect(html.match(/<button[^>]*form="gegevens"[^>]*value="opslaan"/gu)).toHaveLength(2)
+    expect(html).toMatch(/<section[^>]*aria-label="Meer voor deze wedstrijdgegevens"/u)
     expect(html).toMatch(/<section[^>]*style="grid-area:row;/u)
-    expect(html.indexOf('Meer voor dit verslag')).toBeGreaterThan(html.indexOf('hf-page-toolbar'))
+    expect(html.indexOf('Meer voor deze wedstrijdgegevens')).toBeGreaterThan(html.indexOf('hf-page-toolbar'))
     expect(html).toContain('Tekst plakken')
     // The row of a new empty speler is the default.
     expect(emptyRow('speler').rol).toBe('basis')
@@ -389,7 +389,7 @@ describe('the preview of the report in a window of its own', () => {
     const html = await window_(matchId)
 
     expect(headings(html, 1)).toEqual(['Voorbeeld — Zo ziet de pagina eruit'])
-    expect(html).toContain('Het formulier is niet open. Dit is het opgeslagen verslag.')
+    expect(html).toContain('Het formulier is niet open. Dit zijn de opgeslagen wedstrijdgegevens.')
     expect(html).toContain(`href="/beheer/wedstrijden/${matchId}/verslag"`)
     expect(html).not.toContain('<form')
     expect(html).toContain('Speler 9')
@@ -676,7 +676,7 @@ describe('the report screen and the button for the line-up of the previous match
 
     expect(html).toContain('Opstelling van de vorige wedstrijd overnemen')
     expect(html).toContain('value="opstelling-vorige"')
-    expect(html).toContain('form="verslag"')
+    expect(html).toContain('form="gegevens"')
   })
 
   it('does not have the button once this match has a report of its own with a line-up', async () => {

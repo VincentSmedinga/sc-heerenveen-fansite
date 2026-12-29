@@ -291,7 +291,7 @@ describe('the page of the Útblinker', () => {
     const html = await render()
 
     expect(html).toContain('Nog niet open')
-    expect(html).toContain('Het verslag van deze wedstrijd is nog niet af.')
+    expect(html).toContain('De wedstrijdgegevens van deze wedstrijd zijn nog niet af.')
     expect(html).not.toContain('<form')
   })
 

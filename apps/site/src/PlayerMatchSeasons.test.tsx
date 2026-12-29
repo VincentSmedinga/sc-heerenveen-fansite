@@ -19,7 +19,7 @@ const match: CareerMatch = {
   stadium: 'Teststadion',
 }
 
-const render = (own: Partial<CareerMatch>, href?: string, withoutReport = false) =>
+const render = (own: Partial<CareerMatch>, href?: string) =>
   renderToStaticMarkup(
     <PlayerMatchSeasons
       amount={(count) => `${count} doelpunt`}
@@ -33,7 +33,6 @@ const render = (own: Partial<CareerMatch>, href?: string, withoutReport = false)
       seasons={[
         { count: 1, incomplete: false, matches: [{ events: [], match: { ...match, ...own } }], season: '2008/09' },
       ]}
-      withoutReport={() => withoutReport}
     />,
   )
 
@@ -67,11 +66,7 @@ describe('the matches of a player, short (#2830)', () => {
     const html = render({}, '/wedstrijd')
 
     expect(html).toContain('href="/wedstrijd"')
-    expect(html).toContain('>, verslag, 17 mei 2009<')
+    expect(html).toContain('>, wedstrijd, 17 mei 2009<')
     expect(html).toContain('aria-hidden="true" dateTime="2009-05-17"')
-  })
-
-  it('call the page of a match without a report "wedstrijd"', () => {
-    expect(render({}, '/wedstrijd', true)).toContain('>, wedstrijd, 17 mei 2009<')
   })
 })

@@ -138,7 +138,7 @@ describe('the lists of a substitution', () => {
     cleanup()
     render(<LiveEventForm action={action} kind="wissel" opponent="N.E.C." players={squad.slice(0, 4)} title="Wissel" />)
     side('N.E.C.')
-    expect(options('Speler die eruit gaat')).toEqual(['Niemand van N.E.C. in het verslag'])
+    expect(options('Speler die eruit gaat')).toEqual(['Niemand van N.E.C. in de wedstrijdgegevens'])
   })
 
   it('keeps a chosen player with a note when the minute changes, and clears both on another side', () => {

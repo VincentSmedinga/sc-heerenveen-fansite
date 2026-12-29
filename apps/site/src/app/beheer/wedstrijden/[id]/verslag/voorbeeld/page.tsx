@@ -20,7 +20,10 @@ import { ReportWindowPreview, ReportWindowShortcuts } from '../ReportWindow'
 // Render on each request: the saved report changes with every entry and every import.
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Voorbeeld van het verslag' }
+export const metadata: Metadata = {
+  robots: { follow: false, index: false },
+  title: 'Voorbeeld van de wedstrijdgegevens',
+}
 
 // The preview of the report of one match in a window of its own (issue 2219), with the same
 // login and roles as the form. The server renders the saved report; with JavaScript the window

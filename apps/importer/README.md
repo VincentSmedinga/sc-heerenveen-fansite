@@ -986,7 +986,7 @@ De fetcher hoefde niet te veranderen: hij leest elk soort antwoord als bytes, en
 
 De import leest het programma, de uitslagen en de stand van sc Heerenveen 1 (mannen) bij de Nederlandse Wikipedia, en bewaart ze in `matches`, `standings`, `league_results`, `wikipedia_pages` en `match_imports` (zie de [README van `@fansite/db`](../../packages/db/README.md)).
 Waarom Wikipedia en niet de club of een betaalde dienst, staat in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/).
-De gegevens vallen onder CC BY-SA 4.0, behalve de wedstrijdverslagen met de bron TheStatsAPI (zie _De wedstrijdverslagen van TheStatsAPI_).
+De gegevens vallen onder CC BY-SA 4.0, behalve de wedstrijdgegevens met de bron TheStatsAPI (zie _De wedstrijdgegevens van TheStatsAPI_).
 Het gaat om de Eredivisie, de KNVB Beker en de play-offs voor de Conference League van het lopende seizoen, om de play-offs voor de Europa League van 2010/11 tot en met 2019/20 (zie _De play-offs_), om de Europa League van 2012/13 (zie _De Europa League van 2012/13_), om 133 wedstrijden van 2007/08 tot en met 2009/10 (zie _De wedstrijden van 2007/08 tot en met 2009/10_) en om de vier wedstrijden van de nacompetitie van 1993 (zie _De nacompetitie van 1992/93_).
 Een seizoen begint op 1 juli en heet `2026/27`.
 Een afgelopen seizoen leest een aparte opdracht, eenmalig (zie _Een afgelopen seizoen_).
@@ -1277,7 +1277,7 @@ De site toont ze nog niet; dat is #2190.
   De rij heeft geen pagina, want een Engelse titel is geen artikel dat we kennen.
 - Wat de pagina's geven die de import nu leest, geteld met een import van 2007/08 tot en met 2025/26 in een eigen database: vier rijen in 2009/10 (de blokken `football box`) en één in 2025/26 (de beker).
   De competitiepagina's van 2015/16 en 2016/17 hebben het sjabloon niet.
-  De acht gemiste strafschoppen die daar op Wikipedia staan, staan op de eigen seizoenspagina's van de club (`sc Heerenveen in het seizoen 2015/16 (mannen)`), en die leest de import niet voor wedstrijden, wel voor de verslagen (zie hieronder).
+  De acht gemiste strafschoppen die daar op Wikipedia staan, staan op de eigen seizoenspagina's van de club (`sc Heerenveen in het seizoen 2015/16 (mannen)`), en die leest de import niet voor wedstrijden, wel voor de wedstrijdgegevens (zie hieronder).
 - De kant volgt uit het veld, zoals bij een doelpunt: `ours` is waar als de speler in het veld van sc Heerenveen staat.
 - Een strafschop in een strafschoppenserie (`penalties1` en `penalties2`) is er geen, en een wedstrijd zonder score krijgt er geen.
 - Een minuut die geen minuut van een wedstrijd is (0, of meer dan 150) laat de import leeg, zonder de rest van de wedstrijd te blokkeren.
@@ -1285,13 +1285,13 @@ De site toont ze nog niet; dat is #2190.
 - De rijen van een wedstrijd zijn wat de pagina nu zegt (`storePenaltyMisses` in [`src/store-penalty-misses.ts`](src/store-penalty-misses.ts)).
   Zijn ze gelijk aan wat er staat, dan blijven ze en houden ze hun persoon; anders vervangt de import ze allemaal.
   Een wijziging die wacht op een besluit is er niet: een gemiste strafschop raakt de uitslag niet.
-- Een wedstrijd met een verslag (een rij in `match_appearances`) heeft onze gemiste of gestopte strafschoppen in `match_incidents`, en geen rij van ons in `match_penalty_misses`: een rij die hij had, verdwijnt.
-  Heeft het verslag spelers van de tegenstander, dan geldt hetzelfde voor de tegenstander.
+- Een wedstrijd met wedstrijdgegevens (een rij in `match_appearances`) heeft onze gemiste of gestopte strafschoppen in `match_incidents`, en geen rij van ons in `match_penalty_misses`: een rij die hij had, verdwijnt.
+  Hebben de gegevens spelers van de tegenstander, dan geldt hetzelfde voor de tegenstander.
   Heeft het die niet, dan blijven de rijen van de tegenstander (#2209).
 - Een wedstrijd waarvan de redactie de doelpunten wijzigde (`goals_edited`) houdt bij `storePenaltyMisses` zijn rijen, en een wedstrijd waarvan de doelpunten niet te lezen zijn (`goalsProblem`) ook.
   Een pagina die lijkt op een wijziging van de hele pagina (zie _Veel wijzigingen tegelijk_) schrijft daar geen rijen.
 - De opstellingen van 2014/15 tot en met 2016/17 (zie _De opstellingen van Wikipedia_) hebben geen tegenstander.
-  Die stap bewaart de gemiste strafschoppen van de tegenstander uit de seizoenspagina van de club, bij elke wedstrijd met een verslag zonder spelers van de tegenstander (`storeLineupMisses`).
+  Die stap bewaart de gemiste strafschoppen van de tegenstander uit de seizoenspagina van de club, bij elke wedstrijd met wedstrijdgegevens zonder spelers van de tegenstander (`storeLineupMisses`).
   Een speler zonder link houdt de naam van zijn regel en heeft geen pagina, en een minuut na de negentigste zonder verlenging is extra tijd.
 - De persoon komt uit dezelfde stap als bij een doelpunt van een tegenstander (zie _De personen van de doelpuntenmakers_), voor een strafschop van beide kanten.
   Het logboek zegt `Missed penalties: N got a person through the page of the player, M left without (nobody has the page).`
@@ -1299,7 +1299,7 @@ De site toont ze nog niet; dat is #2190.
 
 ### De kaarten van de seizoenspagina's
 
-Van 2008/09 tot en met 2013/14 hebben we geen wedstrijdverslagen.
+Van 2008/09 tot en met 2013/14 hebben we geen wedstrijdgegevens.
 _Import seasons_ bewaart de kaarten van onze spelers uit Wikipedia in `match_unreported_cards` (#2729, #2731), na de opstellingen (`importSeasonCards` in [`src/import-season-cards.ts`](src/import-season-cards.ts)).
 De pagina's staan in `cardPageOfSeason` van `@fansite/db/season`; de bronvermelding op de site leest die ook.
 
@@ -1323,7 +1323,7 @@ De pagina's staan in `cardPageOfSeason` van `@fansite/db/season`; de bronvermeld
   Past de naam bij niemand of bij meer dan één speler, dan krijgt de kaart geen persoon, en het log noemt haar.
 - Op 18 december 2010 herhaalt de pagina de regel van 12 december; die kaarten slaan we over.
 - De rijen van een wedstrijd zijn wat de pagina nu zegt: een tweede import verandert niets.
-  Een wedstrijd met een verslag met onze elf basisspelers heeft geen rij.
+  Een wedstrijd met wedstrijdgegevens met onze elf basisspelers heeft geen rij.
   Een wedstrijd die de pagina niet noemt of waarvan de cel niet te lezen is, houdt haar rijen.
   Heeft de pagina geen enkele kaart meer, dan blijft alles staan.
 
@@ -1473,7 +1473,7 @@ De tweede regel staat er alleen als de run een linie of een land veranderde, en 
 Een run zonder nieuwe personen en zonder zo'n wijziging schrijft niets over de personen en vraagt niets.
 `pnpm run import:status` toont hoeveel personen zijn gelezen en wat ze hebben, en hoeveel personen er per linie zijn (`persons per line`).
 De regel `country` zegt hoeveel personen een land hebben, per bron, en hoeveel geen.
-Daaronder staat per seizoen hoeveel verslagen een opstelling van ons hebben en hoeveel daarvan een formatie voor ons en voor de tegenstander (`Formations of match reports`).
+Daaronder staat per seizoen hoeveel wedstrijden met gegevens een opstelling van ons hebben en hoeveel daarvan een formatie voor ons en voor de tegenstander (`Formations of match reports`).
 Op acceptatie lees je dat zonder SSH met de workflow _Import old site_ en de keuze `status`: de uitvoer staat in de samenvatting van de run.
 
 #### Het land waarvoor een speler sport, en zijn geboorteland (#1289)
@@ -1673,7 +1673,7 @@ De stap staat in `src/search-opponent-persons.ts`, na de gegevens uit Wikidata e
 
 ### Een speler van de tegenstander krijgt een persoon
 
-De gewone import geeft de regels van de tegenstander in de verslagen hun persoon (`match_appearances.person_id`, #1544), na de stappen die personen maken.
+De gewone import geeft de regels van de tegenstander in de wedstrijdgegevens hun persoon (`match_appearances.person_id`, #1544), na de stappen die personen maken.
 Een keuze van de redactie in het beheer (#2356) gaat voor elke regel hieronder.
 Ze geldt voor een club en een naam (gevouwen als bij regel 3), in alle wedstrijden, en kan ook "heeft geen profiel" zijn.
 Ze staat in `opponent_person_choices`, met wie haar maakte en wanneer.
@@ -1685,10 +1685,10 @@ Bij het samenvoegen van personen of clubs verhuist de keuze mee; hebben beide cl
 Op een profiel kunnen ook schrijfwijzen staan (`person_spellings`, #2398): andere spellingen van de naam die bronnen gebruiken.
 Een schrijfwijze telt als de naam van de persoon, bij elke club, in regel 1 en 3 hieronder; de regels 5 tot en met 7 kijken alleen naar namen.
 Past een naam zo bij twee personen, door naam of schrijfwijze, dan koppelt de import niet.
-Ook de stap `doelpunten tegen ons` van `import:old-site` en onze eigen selecties, opstellingen, verslagen en doelpunten gebruiken ze.
+Ook de stap `doelpunten tegen ons` van `import:old-site` en onze eigen selecties, opstellingen, wedstrijdgegevens en doelpunten gebruiken ze.
 Bij ons wint een rij die al onder precies die naam in de selectie staat, en een rij houdt de persoon die ze heeft.
 Een weggehaalde schrijfwijze blijft bewaard met `removed_at`: ze maakt geen nieuwe koppeling, en `doelpunten tegen ons` haalt een koppeling die ermee gemaakt is niet weg.
-Dat geldt ook voor onze eigen doelpunten bij het opnieuw lezen van een seizoen, en voor een speler van ons in een wedstrijdverslag dat er al staat.
+Dat geldt ook voor onze eigen doelpunten bij het opnieuw lezen van een seizoen, en voor een speler van ons in wedstrijdgegevens die er al staan.
 Een profiel van de redactie met alleen een achternaam koppelt bij tegenstanders alleen op een schrijfwijze van twee woorden of meer.
 
 De regels staan in `linkOpponentPersons` in `packages/db/src/opponent-persons.ts`, in deze volgorde:
@@ -1724,12 +1724,12 @@ Het logboek telt wie om zijn leeftijd open bleef, met `left without (their age c
 De zoekactie op Wikipedia zoekt zo'n naam niet.
 Bestaande koppelingen haalt de import niet weg: die staan in het beheer op `/beheer/spelers/kwaliteit/leeftijd`.
 
-Slaat de import een veranderd verslag opnieuw op, dan maakt `storeReport` (`src/store-match-report.ts`) de regels van de opstelling nieuw (#2395).
+Slaat de import veranderde wedstrijdgegevens opnieuw op, dan maakt `storeReport` (`src/store-match-report.ts`) de regels van de opstelling nieuw (#2395).
 Een speler die er al stond, houdt zijn persoon, op kant en naam (`nameKey`), ook als intussen een tweede persoon zo heet.
-Bij twee spelers met één naam gaan eerst die met hetzelfde rugnummer samen, en de rest in de volgorde van het verslag.
+Bij twee spelers met één naam gaan eerst die met hetzelfde rugnummer samen, en de rest in de volgorde van de gegevens.
 Alleen een paar op `opponentPersonExceptions` houdt hem niet, en een keuze van de redactie gaat voor.
 Een foute koppeling of een naamgenoot herstelt de redactie met een keuze in het beheer (zie hierboven).
-Daarnaast houdt `opponentPersonExceptions` in `packages/db/src/persons.ts` (naam en club) nieuwe koppelingen van een naam tegen; een bestaande koppeling haalt die lijst niet weg, tot de import het verslag van die wedstrijd opnieuw opslaat (#2395).
+Daarnaast houdt `opponentPersonExceptions` in `packages/db/src/persons.ts` (naam en club) nieuwe koppelingen van een naam tegen; een bestaande koppeling haalt die lijst niet weg, tot de import de gegevens van die wedstrijd opnieuw opslaat (#2395).
 De stap staat in `src/link-opponent-persons.ts`, en het logboek zegt hoeveel regels via een doelpunt, via de naam, via dezelfde naam bij de club, via een naam zonder tussennaam, via het begin van een naam, via één letter verschil, niet (de naam past bij niemand) en niet (de naam past bij meer dan één persoon) een persoon kregen: `Opponents' players: N got a person through a goal, M through the name, …`.
 Elke koppeling via dezelfde naam bij de club, een naam zonder tussennaam, het begin van een naam of één letter verschil krijgt een eigen regel, met de naam in de opstelling, de naam van de persoon en de club, zodat een verkeerde koppeling te vinden is: `Opponents' players: 'Jan Pieter Jansen' of N.E.C. got the person 'Jan Jansen' through a name without a middle name.`
 `pnpm run import:match-reports` schrijft die regels ook.
@@ -2037,7 +2037,7 @@ Inbreng van fans is een voorspelling, een keuze in Fjouwer, een cijfer (ook uit 
 Een verstuurde herinnering telt niet.
 De wijziging wacht tot een mens besluit, en `mailConflicts` mailt de redacteuren er één keer over.
 Na zeven dagen telt ze niet meer mee voor _Veel wijzigingen tegelijk_, ook in een seizoen dat voorbij is.
-Een wedstrijd met citaten, een verslag of inbreng van fans weghalen vraagt een bevestiging in het beheer (`packages/db/src/match-contents.ts`), en `import:changes accept` weigert het.
+Een wedstrijd met citaten, wedstrijdgegevens of inbreng van fans weghalen vraagt een bevestiging in het beheer (`packages/db/src/match-contents.ts`), en `import:changes accept` weigert het.
 Het logboek noemt wat met de wedstrijd wegging.
 
 Noemt de pagina een ronde anders, dan past de import eerst de ronde aan.
@@ -2168,13 +2168,13 @@ Voor de import is zo'n wedstrijd eigen invoer, ook voor `pnpm run import:season`
   Een wedstrijd met een link naar de draad of met een citaat blijft staan als hij van de pagina verdwijnt (`readQuoted` in `src/edited-matches.ts`), omdat de citaten met de wedstrijd zouden verdwijnen.
   Heeft hij ook inbreng van fans, dan wacht het weghalen wel op een mens (zie _Hoe betrouwbaar een wijziging is_).
 - De import haalt een wedstrijd met een stukje van een fan niet weg, net als een wedstrijd met een citaat (#2230).
-- De doelpunten van een wedstrijd met een verslag (een rij in `match_reports`, bezig of klaar) zijn van het verslag, met of zonder markering (#1077).
-  Een verslag koppelt elk doelpunt aan de opstelling en aan een assist, en Wikipedia heeft die niet.
+- De doelpunten van een wedstrijd met wedstrijdgegevens (een rij in `match_reports`, bezig of klaar) zijn van die gegevens, met of zonder markering (#1077).
+  De wedstrijdgegevens koppelen elk doelpunt aan de opstelling en aan een assist, en Wikipedia heeft die niet.
   De import schrijft die doelpunten daarom nooit.
   Heeft Wikipedia hetzelfde, dan gebeurt er niets: de markering blijft staan en er komt geen `match.caught-up`.
   Heeft Wikipedia iets anders, dan wacht de afwijking zoals hieronder, maar de import neemt haar nooit over, ook niet na zeven dagen.
   `decideConflict` weigert "Wikipedia overnemen" voor die doelpunten: `pnpm run import:changes accept` meldt `the match has a report` en eindigt met code 1.
-  Een redacteur houdt de invoer (`reject`) of past het verslag aan.
+  Een redacteur houdt de invoer (`reject`) of past de wedstrijdgegevens aan.
   De wedstrijd blijft ook staan als hij van de pagina verdwijnt.
 
 #### Een afwijking met de invoer van de redactie
@@ -2439,16 +2439,16 @@ pnpm run import:season 2025/26
   Twee uitslagen die de kruistabel eerder verkeerd vulde, zet ze goed met een lijst (`oldSiteResultCorrections` in [`src/old-site-result-corrections.ts`](src/old-site-result-corrections.ts), #1637): Ajax thuis op 28 oktober 2006 van 1-0 naar 0-2, en Ajax uit op 4 maart 2007 van 0-4 naar 1-0.
   Een regel geldt alleen zolang de wedstrijd nog de foute uitslag heeft, en alleen als het programma de goede uitslag heeft; een uitslag van de redactie blijft staan, en een tweede run verandert niets.
   De stap `matches` van `import:old-site` maakt zo'n uitslag niet weer leeg.
-- Voor 2014/15, 2015/16 en 2016/17 leest ze daarna de pagina `Sc Heerenveen in het seizoen <seizoen> (mannen)` en maakt ze van elke wedstrijd met een opstelling een verslag met de bron `Wikipedia` (`importWikipediaLineups` in [`src/import-wikipedia-lineups.ts`](src/import-wikipedia-lineups.ts), `readLineups` in [`src/read-lineups.ts`](src/read-lineups.ts), #2203).
+- Voor 2014/15, 2015/16 en 2016/17 leest ze daarna de pagina `Sc Heerenveen in het seizoen <seizoen> (mannen)` en maakt ze van elke wedstrijd met een opstelling wedstrijdgegevens met de bron `Wikipedia` (`importWikipediaLineups` in [`src/import-wikipedia-lineups.ts`](src/import-wikipedia-lineups.ts), `readLineups` in [`src/read-lineups.ts`](src/read-lineups.ts), #2203).
   Een wedstrijd is gekoppeld op de dag, de tegenstander en thuis of uit.
-  Het verslag heeft onze basisspelers, de invallers, de aanvoerder, de wissels, de kaarten en onze gemiste strafschoppen, en de formatie uit de linies, die de stap omdraait van rechts naar links naar links naar rechts.
+  De gegevens hebben onze basisspelers, de invallers, de aanvoerder, de wissels, de kaarten en onze gemiste strafschoppen, en de formatie uit de linies, die de stap omdraait van rechts naar links naar links naar rechts.
   Van de tegenstander heeft het niets, en de bank kent het niet: alleen wie inviel staat erin.
   De gemiste strafschoppen van de tegenstander staan er naast, in `match_penalty_misses` (#2209, zie _De gemiste strafschoppen_).
-  Een naam die niet precies op één speler van het seizoen past (met de lijst `lineupAliases` in de code), laat de wedstrijd zonder verslag, met de naam in het logboek.
+  Een naam die niet precies op één speler van het seizoen past (met de lijst `lineupAliases` in de code), laat de wedstrijd zonder wedstrijdgegevens, met de naam in het logboek.
   De rugnummers komen uit de selectie.
-  Het verslag is `klaar` als de regels van een verslag geen fout vinden en de stap niets wegliet, anders `bezig` met de reden in het logboek.
-  Een verslag van een ander, of dat een redacteur opsloeg, blijft zoals het is.
-  Een eigen verslag vervangt ze alleen als de pagina iets anders zegt, en verdwijnt een opstelling van de pagina, dan blijft het staan.
+  De gegevens zijn `klaar` als de regels geen fout vinden en de stap niets wegliet, anders `bezig` met de reden in het logboek.
+  Gegevens van een ander, of die een redacteur opsloeg, blijven zoals ze zijn.
+  Eigen gegevens vervangt ze alleen als de pagina iets anders zegt, en verdwijnt een opstelling van de pagina, dan blijven ze staan.
   Een pagina die niet te lezen is, geeft een regel in het logboek en verder niets.
   De tests gebruiken kleine stukken van de drie pagina's in [`src/fixtures/`](src/fixtures/) (`wikipedia-lineups-*.wiki`).
 
@@ -2838,7 +2838,7 @@ Het totaal leest hij niet: dat is de som, en wie het toont, telt de rijen op.
 
 De tabel loopt soms een speelronde achter op de wedstrijden.
 Daarom vergelijkt de import na het wegschrijven het aantal doelpunten per speler en competitie in de tabel met het aantal uit de wedstrijden: de doelpunten van ons in `match_goals` die aan de speler gekoppeld zijn, zonder eigen doelpunten.
-Hij vergelijkt de tabel ook met de doelpunten uit de verslagen, voor een competitie waarvan elke gespeelde wedstrijd een verslag heeft dat `klaar` is (#832).
+Hij vergelijkt de tabel ook met de doelpunten uit de wedstrijdgegevens, voor een competitie waarvan elke gespeelde wedstrijd gegevens heeft die `klaar` zijn (#832).
 Verschilt het, dan komt er een rij in `player_stat_differences` met de speler, het seizoen, de competitie en de twee aantallen (`comparePlayerGoals` in `@fansite/db/player-stat-differences`, #974).
 Het is geen waarschuwing meer en er komt geen regel in het logboek van het beheer.
 
@@ -2998,7 +2998,7 @@ Het schrijft:
 - [`docs/cijfers-buiten-opstelling.md`](../../docs/cijfers-buiten-opstelling.md): de cijfers voor spelers die niet in de opstelling van die wedstrijd staan, per wedstrijd, voor de redactie.
 
 Een tweede run geeft dezelfde bytes: de bestanden zijn gesorteerd, hebben vaste sleutels en een versienummer (`version`), en zijn samen ongeveer 3,7 MB.
-Na afloop meldt het script wat niet aan elkaar hangt: wedstrijden zonder uitslag, wedstrijden met een tegenstander die niet in `club` staat, rijen met doelpunten, kaarten, opstellingen, uitslagen of verslagen zonder wedstrijd, en codes van spelers zonder rij in `speler`.
+Na afloop meldt het script wat niet aan elkaar hangt: wedstrijden zonder uitslag, wedstrijden met een tegenstander die niet in `club` staat, rijen met doelpunten, kaarten, opstellingen, uitslagen of geschreven verslagen zonder wedstrijd, en codes van spelers zonder rij in `speler`.
 Het stopt daar niet op.
 Nu is dat één verslagregel zonder wedstrijd (`nec.bekeruit` in 1997/98) en de codes `foppe.dehaan` en `ivan.tzvekov`.
 
@@ -3007,7 +3007,7 @@ Nu is dat één verslagregel zonder wedstrijd (`nec.bekeruit` in 1997/98) en de 
 Feiten, en de geschreven verslagen.
 De feiten: per wedstrijd de code, het seizoen, de datum en tijd zoals de oude database ze heeft, de competitiecode, het rondenummer, de opmerking, de uitslag (rust en eindstand met de opmerking), de cijfers over hoekschoppen, buitenspel en overtredingen, de scheidsrechter, de toeschouwers, de doelpunten en kaarten en de opstelling met de minuten erin en eruit.
 Daarbij de tegenstanders (code, naam, land) en de spelers van ons die erin voorkomen (code, voornaam, tussenvoegsel, achternaam).
-Van de verslagen leest het script `scheidsrechter`, `toeschouwers` en de vijf teksten.
+Van de geschreven verslagen leest het script `scheidsrechter`, `toeschouwers` en de vijf teksten.
 De schrijver (`fm`) leest het niet.
 Er staan geen voorbeschouwingen in, niets van leden, e-mail of de nieuwsbrief, en van een speler geen geboortedatum, biografie, contract, lengte, gewicht of foto.
 Bij de cijfers staan alleen gemiddelden, aantallen en spreidingen, nooit wie een cijfer gaf, en bij de voorspellingen alleen aantallen per stand, nooit wie voorspelde.
@@ -3203,39 +3203,39 @@ Tellen de doelpunten niet op, dan gaan ze uit `match_goals` en bewaart de stap z
 Dezelfde lijst geeft bij een tweede run geen tweede wijziging, en een lijst die de redactie overnam, laat de stap staan.
 Over zo'n wijziging gaat geen mail uit, en de import neemt haar nooit zelf over.
 Een eigen doelpunt telt voor de club die ervan profiteert, de minuut 0 is een lege minuut en `penalty` is waar bij `strafschop`, `srafschop` en `penalty`.
-De stap raakt alleen wedstrijden met de bron `oude-fansite` en laat een wedstrijd met doelpunten van de redactie of een opgeslagen verslag zoals hij is.
+De stap raakt alleen wedstrijden met de bron `oude-fansite` en laat een wedstrijd met doelpunten van de redactie of opgeslagen wedstrijdgegevens zoals hij is.
 De redenen staan in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/).
 
 #### De stap opstellingen
 
-De stap `opstellingen` ([`src/old-site-lineups.ts`](src/old-site-lineups.ts)) maakt van elke wedstrijd met een opstelling een verslag met de bron `Oude fansite`: een rij in `match_reports`, de spelers van beide teams in `match_appearances`, de wissels, de kaarten en de koppeling van doelpunten en assists aan de spelers.
-Wat een verslag wordt, rekent [`src/old-site-report.ts`](src/old-site-report.ts) uit zonder database, zodat een test en het controleverslag hetzelfde resultaat kunnen lezen (`judgeStoredOldSiteMatch` in `src/old-site-lineups.ts` zet het samen met de bewaarde doelpunten).
+De stap `opstellingen` ([`src/old-site-lineups.ts`](src/old-site-lineups.ts)) maakt van elke wedstrijd met een opstelling wedstrijdgegevens met de bron `Oude fansite`: een rij in `match_reports`, de spelers van beide teams in `match_appearances`, de wissels, de kaarten en de koppeling van doelpunten en assists aan de spelers.
+Wat de gegevens worden, rekent [`src/old-site-report.ts`](src/old-site-report.ts) uit zonder database, zodat een test en het controleverslag hetzelfde resultaat kunnen lezen (`judgeStoredOldSiteMatch` in `src/old-site-lineups.ts` zet het samen met de bewaarde doelpunten).
 
 - De wissels volgen uit de minuut erin en de minuut eruit: een invaller vervangt een speler van zijn team die op dezelfde minuut eruit gaat.
   Op het einde van de wedstrijd gaat iedereen die uitspeelde op die minuut eruit.
   Gaan er dan meer spelers van het team eruit dan er invallers komen, dan wijst de stap niemand aan (#1915).
-  De invaller krijgt geen wissel, en het verslag blijft `bezig`, met de reden dat het archief niet zegt wie eruit ging.
+  De invaller krijgt geen wissel, en de gegevens blijven `bezig`, met de reden dat het archief niet zegt wie eruit ging.
   De lijst `oldSiteSubstitutionCorrections` in [`src/old-site-substitution-corrections.ts`](src/old-site-substitution-corrections.ts) zegt wie het was, nu voor twee wedstrijden: NEC uit in 2000/01 en Roda JC uit in 2001/02.
   Een regel die niet op de bestanden past, komt in de log en verandert niets.
 - Onze ploeg krijgt een formatie (`formation_ours`) als de volgorde van de elf beginspelers en hun linie het eens zijn (`deriveOldSiteFormation` in [`src/old-site-formation.ts`](src/old-site-formation.ts)).
   De linie staat per speler in `players.json` als `line` (`doelman`, `verdediger`, `middenvelder`, `aanvaller` of `null`), uit `speler.linie` van de oude database.
   Het land staat er als `country` (twee hoofdletters of `null`), uit `speler.nationaliteit`, in de codes van de oude site.
-  Het zijn 269 van de 566 verslagen; de rest blijft een lijst, en de tegenstander altijd.
-  De pagina zegt onder het veld dat de formatie is afgeleid, zolang de redactie het verslag niet opsloeg.
+  Het zijn 269 van de 566 wedstrijden met gegevens; de rest blijft een lijst, en de tegenstander altijd.
+  De pagina zegt onder het veld dat de formatie is afgeleid, zolang de redactie de gegevens niet opsloeg.
 - De stap koppelt een opgeslagen speler van ons eerst op zijn rij in `players`, en dan pas op team en naam, en past de rij aan op haar plek (#1937).
   Zo houdt een speler met een nieuwe schrijfwijze van zijn naam zijn rij, met haar id, doelpunten, kaarten en wissels.
   De volgorde staat per team in `place`, ook voor een speler wiens rij eerder opnieuw werd toegevoegd.
 - Het archief schrijft een linie van rechts naar links, en de site leest haar van links naar rechts (#2221).
-  Heeft een verslag een formatie, dan schrijft de stap de keeper eerst en daarna elke linie van de formatie in de omgekeerde volgorde van het archief.
+  Hebben de gegevens een formatie, dan schrijft de stap de keeper eerst en daarna elke linie van de formatie in de omgekeerde volgorde van het archief.
   Ze leidt de formatie af vóór het omdraaien.
-  Een verslag zonder formatie, de bank en de tegenstander houden de volgorde van het archief.
+  Gegevens zonder formatie, de bank en de tegenstander houden de volgorde van het archief.
 - Een kaart zonder minuut krijgt bij geel een lege minuut en bij rood de minuut waarop de speler eruit ging.
   Een geel-rode kaart voor een speler zonder gele kaart in die wedstrijd krijgt een gele kaart zonder minuut, want de oude fansite schreef de twee als één kaart.
   Een kaart voor de trainer staat in de log.
 - `checkMatchReport` beslist over de status.
-  Een verslag is `klaar` als de regels geen fout vinden en de stap niets wegliet; anders is het `bezig`, en de log noemt per wedstrijd de reden.
-  De eerste regel van de stap telt de verslagen: `566 reports: 505 klaar, 61 bezig`.
-- De stap raakt alleen wedstrijden met de bron `oude-fansite`, en laat een verslag dat de redactie opsloeg zoals het is.
+  De gegevens zijn `klaar` als de regels geen fout vinden en de stap niets wegliet; anders zijn ze `bezig`, en de log noemt per wedstrijd de reden.
+  De eerste regel van de stap telt de wedstrijden met gegevens: `566 reports: 505 klaar, 61 bezig`.
+- De stap raakt alleen wedstrijden met de bron `oude-fansite`, en laat gegevens die de redactie opsloeg zoals ze zijn.
   Een tweede run verandert niets.
 
 #### De stap personen
@@ -3259,7 +3259,7 @@ Hij koppelt alleen als het zeker is, en hergebruikt `createPersonBook`, dus tite
 #### De stap doelpunten tegen ons
 
 De stap `doelpunten tegen ons` ([`src/old-site-opponent-goals.ts`](src/old-site-opponent-goals.ts), #1054) koppelt een doelpunt van een tegenstander in de oude seizoenen aan de persoon die we al hebben.
-De verslagen van de oude fansite geven zo'n doelpunt alleen als naam, ook als de man ook voor ons speelde en zijn doelpunten voor ons wel bij zijn persoon hangen.
+De gegevens van de oude fansite geven zo'n doelpunt alleen als naam, ook als de man ook voor ons speelde en zijn doelpunten voor ons wel bij zijn persoon hangen.
 De stap zet alleen `person_id`.
 `wikipedia_page` en `player_id` blijven leeg, dus de wedstrijdpagina toont de naam nog zonder link.
 
@@ -3274,7 +3274,7 @@ De stap zet alleen `person_id`.
 - Een gelijke naam bewijst niet dat het dezelfde man is.
   `opponentGoalNamesakes` in `packages/db/src/persons.ts` is de uitzonderingslijst voor een tegenstander die een naamgenoot is.
   Zet een naam erin, en de volgende import haalt de koppeling weg.
-- Eigen doelpunten, doelpunten van ons en doelpunten in een wedstrijd waarvan de redactie de doelpunten invulde of het verslag bewaarde (`match_edits`, `match_reports.saved_by`), verandert de stap niet.
+- Eigen doelpunten, doelpunten van ons en doelpunten in een wedstrijd waarvan de redactie de doelpunten invulde of de wedstrijdgegevens bewaarde (`match_edits`, `match_reports.saved_by`), verandert de stap niet.
 - Een tweede run verandert niets.
   De stap `doelpunten` laat `person_id` staan, en een samenvoeging van personen in het beheer zet de koppeling mee om.
 - `pnpm run import:status` toont onder `Goals against us linked to a person (old seasons)` per seizoen hoeveel doelpunten een persoon kregen en hoeveel een naam hebben die bij meer dan één persoon past.
@@ -3314,7 +3314,7 @@ De andere twee bronnen van #1052, de lijst van spelers en de selectielijsten, vu
 #### De stap recaps
 
 De stap `recaps` ([`src/old-site-recaps.ts`](src/old-site-recaps.ts)) zet de geschreven verslagen in `match_recaps`.
-Die tabel staat los van `match_reports`, het verslag met opstellingen en gebeurtenissen.
+Die tabel staat los van `match_reports`, de wedstrijdgegevens met opstellingen en gebeurtenissen.
 De wedstrijd is die tegen dezelfde club binnen een dag, uit welke bron ook.
 Vindt de stap er zo niet precies één, dan neemt hij de wedstrijd van de oude fansite in dezelfde competitie en ronde.
 Een verslag zonder wedstrijd komt als regel in het logboek en in het controleverslag, en de stap gaat door.
@@ -3324,21 +3324,21 @@ Hij schrijft alleen wat verschilt en haalt een verslag weg dat niet meer in de b
 #### De stap selecties
 
 De stap `selecties` ([`src/old-site-completeness.ts`](src/old-site-completeness.ts)) bewaart de volledigheid van de selectie van elk seizoen waarin een speler met de bron `verslag` staat, met `storeCompleteness`.
-Zonder die rij toont de kaart Selectie "onbekend" bij een seizoen met alleen spelers uit de verslagen.
+Zonder die rij toont de kaart Selectie "onbekend" bij een seizoen met alleen spelers uit de wedstrijdgegevens.
 Een seizoen met alleen die spelers krijgt de beste bron `verslag`; een seizoen met een betere lijst houdt die bron.
 Een tweede run zonder nieuwe gegevens schrijft niets.
-Spelers die een redacteur in het beheer aan een verslag toevoegt, hebben ook de bron `verslag`: het seizoen krijgt zijn rij bij de eerstvolgende `pnpm import:completeness` of import van de oude site.
+Spelers die een redacteur in het beheer aan wedstrijdgegevens toevoegt, hebben ook de bron `verslag`: het seizoen krijgt zijn rij bij de eerstvolgende `pnpm import:completeness` of import van de oude site.
 
 #### Het controleverslag
 
-`pnpm --silent import:old-site --report` (op de host `import.mjs --old-site --report`) schrijft een verslag in Markdown, in het Nederlands, over wat de import niet kon vullen of niet vertrouwde ([`src/old-site-check.ts`](src/old-site-check.ts)).
+`pnpm --silent import:old-site --report` (op de host `import.mjs --old-site --report`) schrijft een controleverslag in Markdown, in het Nederlands, over wat de import niet kon vullen of niet vertrouwde ([`src/old-site-check.ts`](src/old-site-check.ts)).
 Het leest de bestanden en de database en schrijft niets in de database.
 Het neemt de lock van de import niet, want het leest alleen, en het kan niet samen met `--dry-run`.
 Voor de kruistabellen vraagt het de Nederlandse Wikipedia om één pagina per seizoen van de competitie, met de fetcher van de importer.
 
-- Een tabel per seizoen telt de wedstrijden in het bestand en in de database, de doelpunten die optellen, ontbreken of een deel zijn, de opstellingen, de verslagen `klaar` en `bezig`, de scheidsrechters, de toeschouwers, de cijfers en de wedstrijden zonder aanvangstijd.
+- Een tabel per seizoen telt de wedstrijden in het bestand en in de database, de doelpunten die optellen, ontbreken of een deel zijn, de opstellingen, de wedstrijdgegevens `klaar` en `bezig`, de scheidsrechters, de toeschouwers, de cijfers en de wedstrijden zonder aanvangstijd.
 - Het hoofdstuk _Geschreven verslagen_ telt de verslagen in de bestanden, met en zonder verslag van een helft, en in de database, en noemt de verslagen zonder wedstrijd.
-- Daarna komen de lijsten: wedstrijden die in het bestand maar niet in de database staan, en omgekeerd; rondes met een ander nummer; opmerkingen van de oude redacteuren; doelpunten die niet optellen; verslagen die `bezig` zijn, met de reden per regel; spelers van wie de code geen rij in de oude tabel had; kaarten die de import oversloeg of afleidde; regels van `oldSiteSubstitutionCorrections` die niet passen; doelpuntenmakers en assists zonder speler; nieuwe clubs en clubs die aan een bestaande zijn gekoppeld.
+- Daarna komen de lijsten: wedstrijden die in het bestand maar niet in de database staan, en omgekeerd; rondes met een ander nummer; opmerkingen van de oude redacteuren; doelpunten die niet optellen; wedstrijdgegevens die `bezig` zijn, met de reden per regel; spelers van wie de code geen rij in de oude tabel had; kaarten die de import oversloeg of afleidde; regels van `oldSiteSubstitutionCorrections` die niet passen; doelpuntenmakers en assists zonder speler; nieuwe clubs en clubs die aan een bestaande zijn gekoppeld.
 - Het hoofdstuk _Uitslagen naast de kruistabellen van Wikipedia_ heeft een deel per seizoen van 1990/91 tot en met 2006/07 ([`src/old-site-cross-tables.ts`](src/old-site-cross-tables.ts)).
   `readCrossTable` in [`src/read-cross-table.ts`](src/read-cross-table.ts) leest de tabel onder het kopje _Uitslagen_ van `Eredivisie <seizoen>`, of van `Eerste divisie <seizoen>` voor 1991/92 en 1992/93.
   Het deel noemt de wedstrijden van sc Heerenveen waarvan de uitslag in de database anders is, en de wedstrijden die in de tabel staan en niet in de database.
@@ -3348,11 +3348,11 @@ Voor de kruistabellen vraagt het de Nederlandse Wikipedia om één pagina per se
   Een wedstrijd van de lijst `oldSiteResultCorrections` staat niet bij de verschillen: het deel noemt hem apart, als gecorrigeerd, met de uitslag van de kruistabel (#1637).
   Is een pagina of een tabel niet te lezen, dan staat het seizoen er met de reden.
   Het vraagt alleen de seizoenen waarvan de bestanden een competitiewedstrijd hebben, en het onthoudt robots.txt niet in de database.
-- Buiten dat hoofdstuk rekent het verslag niets zelf uit.
+- Buiten dat hoofdstuk rekent het controleverslag niets zelf uit.
   Het vraagt het aan de stappen (`deriveOldSiteMatches`, `deriveOldSiteGoals`, `deriveOldSitePlayers`, `judgeStoredOldSiteMatch` en `findOldSiteClubs`), die hun meldingen als gegevens geven, en zet ze om in Nederlandse zinnen.
 - Het noemt namen zoals ze in de wedstrijd stonden, op de samengevoegde schrijfwijzen na (`oldSiteNameCorrections` in `src/old-site-names.ts`: de keuzes van de projecteigenaar en de schrijfwijze van Wikipedia).
   De lijst _Namen om te beslissen_ noemt de namen die op elkaar lijken en niet zijn samengevoegd.
-- Het verslag van een run staat in [`docs/oude-wedstrijden-hiaten.md`](../../docs/oude-wedstrijden-hiaten.md).
+- Het controleverslag van een run staat in [`docs/oude-wedstrijden-hiaten.md`](../../docs/oude-wedstrijden-hiaten.md).
   Maak het opnieuw na de import met `pnpm --silent import:old-site --report > docs/oude-wedstrijden-hiaten.md`; `--silent` houdt de regels van pnpm uit het bestand.
 
 #### Op de host
@@ -3360,14 +3360,14 @@ Voor de kruistabellen vraagt het de Nederlandse Wikipedia om één pagina per se
 De bestanden zitten niet in `import.mjs`: `pnpm --filter site assemble` zet ze in `apps/importer/data/oude-fansite/` naast het bestand, en de deploy kopieert ze mee.
 Op acceptatie start je de opdracht in GitHub met de workflow _Import old site_, zonder SSH, met de keuze `import`, `report` of `status` (zie _De wedstrijden van de oude fansite importeren_ in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md)).
 
-## De wedstrijdverslagen van TheStatsAPI
+## De wedstrijdgegevens van TheStatsAPI
 
-`pnpm --filter @fansite/importer import:match-reports` (op de host `import.mjs --match-reports`) geeft de wedstrijden van 2020/21 tot en met 2025/26 zonder verslag een verslag met opstelling, wissels, kaarten en gemiste strafschoppen.
+`pnpm --filter @fansite/importer import:match-reports` (op de host `import.mjs --match-reports`) geeft de wedstrijden van 2020/21 tot en met 2025/26 zonder wedstrijdgegevens gegevens met opstelling, wissels, kaarten en gemiste strafschoppen.
 Wikipedia heeft die gegevens niet, en TheStatsAPI is hiervoor eenmalig de bron.
 De service heeft sc Heerenveen pas vanaf september 2020, dus eerdere seizoenen kunnen hier niet bij.
 De beslissingen staan in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/).
 
-**De licentie:** verslagen en statistieken per wedstrijd met de bron TheStatsAPI vallen niet onder CC BY-SA 4.0.
+**De licentie:** wedstrijdgegevens en statistieken per wedstrijd met de bron TheStatsAPI vallen niet onder CC BY-SA 4.0.
 We tonen ze onder de voorwaarden van TheStatsAPI, en wie ze wil overnemen, heeft daar zelf een licentie van TheStatsAPI voor nodig.
 Die voorwaarden verbieden publicatie in bulk, dus de gegevens komen niet in de repository, ook niet als voorbeeld in een test.
 De importer vraagt de API nooit iets.
@@ -3382,7 +3382,7 @@ In de map staan:
 - per seizoen `matches-<seizoen>.json`, met het seizoen als `2020-21`: de wedstrijden met hun id's.
   Voor 2025/26 staat daar `matches-2025-26.json` (Eredivisie en play-offs) en `cup-matches-2025-26.json` (KNVB Beker);
 - per wedstrijd `<id>-timeline.json`, `<id>-player-stats.json` en `<id>-lineups.json`.
-  Ook `<id>-stats.json` en `<id>-detail.json` kunnen er staan, en een lijst van een seizoen dat de site nog niet kent, zoals 2026/27: de opdracht leest ze niet (de opdracht van de statistieken leest `-stats`, zie _De statistieken per wedstrijd van TheStatsAPI_), en een wedstrijd die al een verslag heeft, blijft zoals hij is.
+  Ook `<id>-stats.json` en `<id>-detail.json` kunnen er staan, en een lijst van een seizoen dat de site nog niet kent, zoals 2026/27: de opdracht leest ze niet (de opdracht van de statistieken leest `-stats`, zie _De statistieken per wedstrijd van TheStatsAPI_), en een wedstrijd die al wedstrijdgegevens heeft, blijft zoals hij is.
 
 De opdracht leest de lijst van elk seizoen dat in de map staat, en alleen de velden die ze gebruikt ([`src/thestatsapi-files.ts`](src/thestatsapi-files.ts)).
 Past een bestand niet bij het schema, of staat er geen enkele lijst in de map, dan noemt de fout het bestand en schrijft de opdracht niets.
@@ -3394,7 +3394,7 @@ Past een bestand niet bij het schema, of staat er geen enkele lijst in de map, d
   De namen van de tegenstanders in de lijsten wijken soms af van de onze; die staan in `opponentAliases`.
   Van een gestaakte wedstrijd kent `matches` de dag waarop ze begon; die staat in `statsApiStoppedMatches`.
   Een wedstrijd zonder rij, met een andere uitslag of zonder alle drie de bestanden slaat ze over, en ook een wedstrijd waarvan de bestanden geen basiself hebben: dat is bij drie bekerwedstrijden zo (TOP Oss, Amsterdamsche FC en HSV Hoek), en de redactie vult die in.
-- Een verslag van iemand anders laat ze staan.
+- Gegevens van iemand anders laat ze staan.
   Haar eigen verslag (bron `TheStatsAPI`, niet opgeslagen door een redacteur) vervangt ze als de bestanden iets anders geven.
 - Een speler van ons zoekt ze op naam in de selectie van het seizoen van de wedstrijd, dan op de naam van de persoon die bij een speler van dat seizoen hoort (Rami Al Hajj bij Rami Hajal), en dan in de lijst met schrijfwijzen, `statsApiPlayerAliases`.
   Staat een speler van vóór 2025/26 nergens, dan maakt ze hem aan: een rij in `players` voor dat seizoen, met de naam en de positie uit de bestanden, zonder rugnummer en met de bron `verslag`.
@@ -3417,7 +3417,7 @@ Past een bestand niet bij het schema, of staat er geen enkele lijst in de map, d
   Ze geldt niet voor een eigen doelpunt, een doelpunt van ons of een doelpunt zonder persoon, en zegt het in het logboek met de wedstrijd.
   Een doelpunt dat niet past, blijft zoals het is, en het verslag blijft `bezig`.
   Een assist koppelt ze alleen als het team één doelpunt maakte en precies één speler van dat team één assist heeft.
-- Het verslag is `klaar` als de regels van een verslag geen fout vinden, de opdracht niets wegliet en elk doelpunt een speler heeft, anders `bezig`, met de reden in de uitvoer.
+- De gegevens zijn `klaar` als de regels geen fout vinden, de opdracht niets wegliet en elk doelpunt een speler heeft, anders `bezig`, met de reden in de uitvoer.
 
 De opdracht neemt de lock van de import en draait in één transactie.
 Met `--dry-run` draait ze die transactie terug.

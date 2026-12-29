@@ -245,7 +245,7 @@ export function partlyKnownAssists(
   // "bij 7 van de 7" would give no reason for the missing list.
   const reports = reportsCoverSeason(figures)
     ? ''
-    : ` in de ${known === 1 ? 'ene wedstrijd' : `${known} wedstrijden`} met een verslag`
+    : ` in de ${known === 1 ? 'ene wedstrijd' : `${known} wedstrijden`} met wedstrijdgegevens`
   const where = `${over === undefined ? '' : ` in ${over}`}${reports}${wholeOfChoice ? ', alle competities samen,' : ''}`
   const kind = marked ? 'die een assist kunnen hebben' : 'zonder strafschop'
 

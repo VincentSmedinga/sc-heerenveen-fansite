@@ -66,7 +66,6 @@ export function LastMatchCard({
           details={[match.competition, match.round]}
           href={reportAddress(match.season, match.matchDate, match.clubSlug)}
           match={{ ...match, ...score }}
-          withoutReport={!item.ready}
         />
       )}
       {item.ready && item.total !== undefined ? (
@@ -91,10 +90,12 @@ export function LastMatchCard({
             ]}
             sortable={false}
           />
-          <Text appearance="meta">Uit het verslag van de redactie. Een gecorrigeerd verslag corrigeert je punten.</Text>
+          <Text appearance="meta">
+            Uit de wedstrijdgegevens van de redactie. Een correctie daarin corrigeert je punten.
+          </Text>
         </>
       ) : (
-        <Text>{`Jouw vier: ${item.names.join(', ')}. De punten staan er als het verslag af is.`}</Text>
+        <Text>{`Jouw vier: ${item.names.join(', ')}. De punten staan er als de wedstrijdgegevens af zijn.`}</Text>
       )}
     </Card>
   )
@@ -134,7 +135,7 @@ export function EarlierMatchesCard({ items, now }: { items: readonly FourPoints[
         Eerdere wedstrijden
       </Heading>
       {finished.length === 0 ? (
-        <Text>Je hebt nog geen eerdere wedstrijd met een vier waarvan het verslag af is.</Text>
+        <Text>Je hebt nog geen eerdere wedstrijd met een vier waarvan de wedstrijdgegevens af zijn.</Text>
       ) : (
         <PredictionList aria-labelledby="eerdere-wedstrijden" items={finished.map((item) => listItemOf(item, now))} />
       )}
@@ -183,7 +184,7 @@ export function RulesCard() {
     <GameRulesCard game="fjouwer" href={fjouwerRulesPath}>
       <Text>
         Kies vier spelers voor de volgende wedstrijd, hoogstens twee per linie. Elke speler kun je tien keer per seizoen
-        kiezen. Je kunt wijzigen tot de aftrap. De punten komen uit het verslag van de redactie.
+        kiezen. Je kunt wijzigen tot de aftrap. De punten komen uit de wedstrijdgegevens van de redactie.
       </Text>
       <DataTable
         caption="Wat een speler oplevert"

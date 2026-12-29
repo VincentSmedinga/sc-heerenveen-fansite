@@ -93,7 +93,7 @@ const own = (matchId = 7) => (
 )
 
 const follows = 'Loopt mee met het formulier in je andere venster. Nog niet opgeslagen.'
-const closed = 'Het formulier is niet open. Dit is het opgeslagen verslag.'
+const closed = 'Het formulier is niet open. Dit zijn de opgeslagen wedstrijdgegevens.'
 const field = (container: HTMLElement, name: string) => container.querySelector(`[name="${name}"]`) as HTMLInputElement
 const text = (view: { container: HTMLElement }) => view.container.textContent ?? ''
 /** Lets the messages that are under way arrive. */
@@ -170,7 +170,7 @@ describe('the preview in a window of its own', () => {
     fireEvent.change(field(editor.container, 'doelpunt-wij-1-minuut'), { target: { value: '33' } })
 
     await waitFor(() => expect(text(opened)).toContain('minuut 33'))
-    expect(opened.queryByRole('link', { name: 'Verslag invullen' })).toBeNull()
+    expect(opened.queryByRole('link', { name: 'Wedstrijdgegevens invullen' })).toBeNull()
   })
 
   it('gets the values of an open form when it opens later', async () => {
@@ -207,7 +207,7 @@ describe('the preview in a window of its own', () => {
     await waitFor(() => expect(text(opened)).toContain(closed))
     // The preview is built a render after the line above it (`useDeferredValue`).
     await waitFor(() => expect(text(opened)).toContain('minuut 77'))
-    expect(opened.getByRole('link', { name: 'Verslag invullen' })).not.toBeNull()
+    expect(opened.getByRole('link', { name: 'Wedstrijdgegevens invullen' })).not.toBeNull()
   })
 
   it('knows that a form goes away with its page, and that it is back with the page', async () => {

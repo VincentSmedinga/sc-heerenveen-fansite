@@ -517,8 +517,8 @@ export function MatchFields({ part }: { part?: FormPart | undefined }) {
             Doelpunten
           </Heading>
           <Text>
-            De doelpunten van deze wedstrijd staan in het verslag. Pas ze daar aan:{' '}
-            <Link href={choices.report.href}>naar het verslag</Link>.
+            De doelpunten van deze wedstrijd staan in de wedstrijdgegevens. Pas ze daar aan:{' '}
+            <Link href={choices.report.href}>naar de wedstrijdgegevens</Link>.
           </Text>
           {choices.report.goals.length === 0 ? (
             <Text>Er zijn geen doelpunten.</Text>

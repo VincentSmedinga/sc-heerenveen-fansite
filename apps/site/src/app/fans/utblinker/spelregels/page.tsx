@@ -29,8 +29,8 @@ export default function RatingRulesPage() {
             er een half punt bij. Je geeft ze allemaal, anders slaan we niets op.
           </List.Item>
           <List.Item>
-            Het kan zodra het verslag van de wedstrijd klaar is, tot de volgende aftrap en hoogstens zeven dagen. Je
-            kunt je cijfers in die tijd wijzigen.
+            Het kan zodra de wedstrijdgegevens klaar zijn, tot de volgende aftrap en hoogstens zeven dagen. Je kunt je
+            cijfers in die tijd wijzigen.
           </List.Item>
           <List.Item>
             De uitblinker is wie het hoogste gemiddelde heeft, speler of trainer. Een speler telt mee vanaf 5 cijfers,

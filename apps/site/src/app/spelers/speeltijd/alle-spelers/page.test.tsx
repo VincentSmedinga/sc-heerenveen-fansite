@@ -118,7 +118,7 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
     const html = await render()
 
     expect(html.match(/<h1[^>]*>.*?<\/h1>/g)).toEqual(['<h1 class="hf-heading-1">Alle spelers, alle cijfers</h1>'])
-    expect(html).not.toContain('staan in de verslagen')
+    expect(html).not.toContain('staan in de wedstrijdgegevens')
     expect(html).toMatch(/<a [^>]*href="\/spelers\/speeltijd#speeltijd-per-speler"[^>]*>.*?Speeltijd 2026\/27/s)
     expect(html).toMatch(/<form [^>]*action="\/spelers\/speeltijd\/alle-spelers\/kies"/)
     expect(html).not.toContain('Alle seizoenen')
@@ -263,7 +263,7 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
     const html = await render({ sorteer: 'minuten-per-doelpunt' })
 
     expect(html).toMatch(/<th[^>]*aria-sort="descending"[^>]*>.*?minuten/s)
-    expect(html).toContain('Minuten per doelpunt staat er niet: de verslagen dekken minder dan de helft')
+    expect(html).toContain('Minuten per doelpunt staat er niet: de wedstrijdgegevens dekken minder dan de helft')
   })
 
   it('starts on the minutes for a ?sorteer= that is given twice', async () => {
@@ -464,7 +464,7 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
 
     const html = await render()
 
-    expect(html).not.toContain('staat in de verslagen')
+    expect(html).not.toContain('staat in de wedstrijdgegevens')
     expect(html).toContain('Luca')
     expect(html).not.toContain('aria-sort')
     expect(html).not.toContain('Kolommen')
@@ -481,7 +481,7 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
 
     const html = await render()
 
-    expect(html).toContain('Er staan nog geen spelers in de verslagen.')
+    expect(html).toContain('Er staan nog geen spelers in de wedstrijdgegevens.')
     expect(html).not.toContain('<table')
   })
 
@@ -525,7 +525,7 @@ describe('the page /spelers/speeltijd/<season>/alle-spelers', () => {
   it('names the season in the line when the reports have no player', async () => {
     vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, known: 14, players: [] })
 
-    expect(await renderSeason('2005-06')).toContain('In de verslagen van 2005/06 staan geen spelers.')
+    expect(await renderSeason('2005-06')).toContain('In de wedstrijdgegevens van 2005/06 staan geen spelers.')
   })
 
   it('is "niet gevonden" for a season we have no matches of and for an address that is no season', async () => {
