@@ -27,8 +27,10 @@ type LooseProps = {
    * it for a few items of running text, such as stories. Give it `plain` and `role="list"`.
    * With `short` the items are short, such as a match of one player: two stand side by side on
    * a phone already, and one under the other with large text.
+   * With `three` there are three side by side or one under another, never two: from a width of
+   * a wide card (about 32rem). For three texts that belong together, such as the stories.
    */
-  across?: 'short' | boolean
+  across?: 'short' | 'three' | boolean
   /**
    * The items in two columns, one after the other with CSS multi-column: the first half down
    * the first column, then the rest down the second. The order in the code stays the order of
@@ -80,6 +82,7 @@ export const List = (props: ListProps) => {
         className={classNames(
           across && 'hf-list-across',
           across === 'short' && 'hf-list-across-short',
+          across === 'three' && 'hf-list-across-three',
           loose && 'hf-list-loose',
           plain && 'hf-list-plain',
           columns && 'hf-list-columns',
@@ -99,6 +102,7 @@ export const List = (props: ListProps) => {
       className={classNames(
         across && 'hf-list-across',
         across === 'short' && 'hf-list-across-short',
+        across === 'three' && 'hf-list-across-three',
         loose && 'hf-list-loose',
         plain && 'hf-list-plain',
         columns && 'hf-list-columns',

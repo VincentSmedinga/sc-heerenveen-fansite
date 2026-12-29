@@ -6,13 +6,13 @@ import { and, asc, eq, isNull } from 'drizzle-orm'
 import { databaseEnv, loopback } from './articles'
 
 // A made-up report that is still being filled in (`bezig`), for the checks of the page of a
-// match with the notice "We vullen dit verslag nog in" (#857). The seed has only reports that
-// are klaar, and a report that is bezig changes what other pages show (a link to the page), so
-// the checks put one in before the first test and take it out after the last one. It sits at a
-// played match of the current season that has no report, with three players of ours and nothing
-// else: what the page shows when little is known. It also gets a row of statistics from the old
-// fansite, with 0–0 for the offsides, which the card Cijfers leaves out (#2345): the card with
-// only corners and fouls.
+// match with the notice "We vullen de gegevens van deze wedstrijd nog aan" (#857). The seed has
+// only reports that are klaar, and a report that is bezig changes what other pages show (a link
+// to the page), so the checks put one in before the first test and take it out after the last
+// one. It sits at a played match of the current season that has no report, with three players
+// of ours and nothing else: what the page shows when little is known. It also gets a row of
+// statistics from the old fansite, with 0–0 for the offsides, which the card Cijfers leaves out
+// (#2345): the card with only corners and fouls.
 
 const source = 'Verzonnen wedstrijdformulier, nog niet af'
 

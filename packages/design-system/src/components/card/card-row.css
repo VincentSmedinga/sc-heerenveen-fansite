@@ -1,0 +1,14 @@
+/*
+ * Card.Row: a few short parts on one line where there is room, and each on a line of its own
+ * where there is not. The space between the parts is the gap, so the flow of the card gives
+ * them no margin of their own.
+ */
+
+@layer hf.components {
+  .hf-card-row {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hf-space-s) var(--hf-space-xl);
+  }
+}

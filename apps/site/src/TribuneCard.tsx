@@ -35,7 +35,7 @@ export function TribuneCard({ place, stories }: { place: TribunePlace; stories: 
   const all = player ? allPlayerStoriesPath(place.player) : allStoriesPath(place.season, place.slug)
 
   return (
-    <Card aria-labelledby="tribune" surface="soft">
+    <Card aria-labelledby="tribune" game="tribune">
       <Heading anchor id="tribune" level={2}>
         Fan ’e tribune
       </Heading>
@@ -46,7 +46,7 @@ export function TribuneCard({ place, stories }: { place: TribunePlace; stories: 
         </>
       ) : (
         <>
-          <List loose plain role="list">
+          <List across="three" loose plain role="list">
             {stories.slice(0, storiesOnCard).map((story) => (
               <List.Item key={story.id}>
                 <Story screenName={story.screenName} submittedAt={story.submittedAt} text={story.text} />
@@ -54,8 +54,10 @@ export function TribuneCard({ place, stories }: { place: TribunePlace; stories: 
             ))}
           </List>
           {stories.length > storiesOnCard ? <CardLink href={all}>{`Alle ${stories.length} stukjes`}</CardLink> : null}
-          <CardLink href={write}>Schrijf zelf een stukje</CardLink>
-          <RemoveStoryLine />
+          <Card.Row>
+            <CardLink href={write}>Schrijf zelf een stukje</CardLink>
+            <RemoveStoryLine />
+          </Card.Row>
         </>
       )}
     </Card>

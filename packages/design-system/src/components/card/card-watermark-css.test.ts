@@ -74,8 +74,8 @@ describe('the watermark of a game card in card-watermark.css', () => {
     )
   })
 
-  it('takes 60% of the width of the card', () => {
-    expect(css).toContain('inline-size: 60%;')
+  it('takes 60% of the width of the card, and at most 15rem', () => {
+    expect(css).toContain('inline-size: min(60%, 15rem);')
   })
 
   it.each(cardGames)('draws %s as a mask in SVG in the file, without a request to another address', (game) => {

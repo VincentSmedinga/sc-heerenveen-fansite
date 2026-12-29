@@ -124,14 +124,14 @@ describe('the card Fan ’e tribune on the pages of a match', () => {
     expect(JSON.stringify(await generateMetadata({ params: params() }))).not.toContain('Wat een middag')
   })
 
-  it('is in the narrow column of the report under Gegevens, with the stories one under another', async () => {
+  it('is in the narrow column of the report under Gegevens, with the stories in a list that stacks there', async () => {
     vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
     const side = sideOf(await render())
 
     expect(side.indexOf('id="gegevens"')).toBeGreaterThan(-1)
     expect(side.indexOf('id="tribune"')).toBeGreaterThan(side.indexOf('id="gegevens"'))
     expect(side).toContain('Wat een middag op de tribune.')
-    expect(side).not.toContain('hf-list-across')
+    expect(side).toContain('hf-list-across-three')
   })
 
   it('is in the same place on the page of a played match without a report, also without stories', async () => {

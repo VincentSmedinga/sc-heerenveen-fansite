@@ -19,3 +19,4 @@
 - **Later:** zie _Op papier staat geen tekening op de achtergrond van een kaart van een spel_ (14 december 2026, #2127).
 - **Later:** zie _Van de tribune heeft een eigen spelkleur, blauwgroen_ (21 december 2026, #2275): `game` kent ook `tribune`.
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** zie _Een watermerk is hoogstens 15 rem breed_ (29 december 2026, #2892).
