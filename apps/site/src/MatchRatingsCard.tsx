@@ -203,6 +203,9 @@ function ShortRatings({ names, ratings }: { names: ReadonlyMap<number, ReportedP
   const shown =
     winner === undefined ? 0 : Math.min(runnersUpShown, others.filter((row) => row.count >= ratingMinimum).length)
 
+  // A coach who is the Uitblinker stands above already, so he doesn't come with the button.
+  const trainerComes = coach !== undefined && winner?.trainer !== true
+
   return (
     <>
       {winner === undefined ? (
@@ -218,7 +221,7 @@ function ShortRatings({ names, ratings }: { names: ReadonlyMap<number, ReportedP
       )}
       {others.length === 0 ? null : (
         <ShowAll
-          moreLabel={`Toon alle ${players.length} spelers${coach === undefined ? '' : ' en de trainer'}`}
+          moreLabel={`Toon alle ${players.length} spelers${trainerComes ? ' en de trainer' : ''}`}
           shown={shown}
           total={others.length}
         >

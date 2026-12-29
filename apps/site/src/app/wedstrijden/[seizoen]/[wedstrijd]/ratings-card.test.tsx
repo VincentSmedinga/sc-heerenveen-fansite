@@ -185,7 +185,7 @@ describe('the head coach in the card Útblinker (issues 1479 and 2925)', () => {
     expect(html).toMatch(/hf-winner-name">Robin Veldman \(trainer\)</)
     expect(listOf(html)).not.toContain('Veldman')
     expect(rowsOf(html)[0]).toBe('Tjerk Brandsma gemiddeld 7,8')
-    expect(buttonOf(html)).toBe('Toon alle 3 spelers en de trainer')
+    expect(buttonOf(html)).toBe('Toon alle 3 spelers')
   })
 
   it('has the same threshold as the players: under five ratings he stands at the bottom', async () => {

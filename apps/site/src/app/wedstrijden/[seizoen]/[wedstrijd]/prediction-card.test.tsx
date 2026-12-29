@@ -263,6 +263,7 @@ describe('the card Foarsizzing on the page of a match with a report', () => {
     expect(plain(later)).toContain('1,9–0,8 gemiddeld voorspeld')
     expect(plain(html)).toContain('anders')
     expect(later).not.toContain('Stand Foarsizzing')
+    expect(html).toMatch(/href="\/fans\/foarsizzing\/stand\?wedstrijd=\d+"/)
   })
 
   it('stands above the line-ups, and has the h2 under the h1', async () => {

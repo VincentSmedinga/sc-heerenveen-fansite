@@ -7,3 +7,4 @@
   Een lege Fan ’e tribune zonder andere kaart van de fans blijft daar boven.
 - **Waarom:** bij de link staat zo iets dat het lezen waard is.
 - **Alternatieven:** de naam van de tegenstander in de kop als link (#2899), alleen een losse link, alleen zinnen zonder balk, of een groot getal.
+- **Later:** de extra regel is sinds 29 december 2026 een zin achter de vette zin, in dezelfde alinea (#2925).
