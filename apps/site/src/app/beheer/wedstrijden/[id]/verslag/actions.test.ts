@@ -174,6 +174,26 @@ describe('submitReport', () => {
     expect(await reports()).toMatchObject([{ status: 'bezig' }])
   })
 
+  it.each(['strafschop', 'eigen'])(
+    'stores "Geen assist" for the kind %s with a player as assist, as a form without JavaScript sends it (#2842)',
+    async (soort) => {
+      const scorer = soort === 'eigen' ? { naam: 'Sibbing', speler: '' } : { speler: 'wij-10' }
+      const typed = report({
+        wij: {
+          doelpunt: [
+            goal({ minuut: '12', speler: 'wij-9' }),
+            goal({ assist: 'wij-9', minuut: '77', soort, ...scorer }),
+          ],
+        },
+      })
+
+      expect(await submit(matchId, typed)).toEqual({ redirect: reportAddress('klaar') })
+      expect(await database.db.select().from(matchGoals).where(eq(matchGoals.minute, 77))).toMatchObject([
+        { assistAppearanceId: null, noAssist: true },
+      ])
+    },
+  )
+
   it('keeps a report as bezig when klaar was asked and the rules find something, and says so', async () => {
     const rows = report().wij.speler.slice(0, 10)
 

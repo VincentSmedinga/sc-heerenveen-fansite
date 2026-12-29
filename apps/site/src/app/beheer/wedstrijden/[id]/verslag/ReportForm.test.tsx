@@ -68,6 +68,116 @@ const select = (id: string) => document.getElementById(id) as HTMLSelectElement
 const optionsOf = (id: string) => [...select(id).options].map((option) => option.value)
 const choose = (id: string, value: string) => fireEvent.change(select(id), { target: { value } })
 
+describe('the assist of a penalty and an own goal in the form of a report (#2842)', () => {
+  const goal = (fields: Row = {}): Row => ({ ...emptyRow('doelpunt'), minuut: '12', ...fields })
+  const withGoals: ReportValues = {
+    ...values,
+    wij: { ...values.wij, doelpunt: [goal({ assist: 'wij-2', speler: 'wij-1' }), goal({ assist: 'wij-2' })] },
+    zij: { ...emptySide(), doelpunt: [goal({ assist: 'onbekend', naam: 'Sibbing' })] },
+  }
+  const penalty: ReportValues = {
+    ...withGoals,
+    wij: { ...withGoals.wij, doelpunt: [goal({ assist: 'geen', soort: 'strafschop', speler: 'wij-1' })] },
+  }
+  const form = (start: ReportValues = withGoals, matchId?: number) => {
+    const state: ReportFormState = { errors: {}, values: start, version: 0, warnings: {} }
+
+    return (
+      <ReportFormProvider
+        action={() => Promise.resolve(state)}
+        choices={{
+          home: true,
+          matchHref: '/beheer/wedstrijden/7',
+          ...(matchId === undefined ? {} : { matchId }),
+          opponent: 'Testclub',
+          series: null,
+          showDelay: 'binnen vijf minuten',
+          squad,
+        }}
+        initial={state}
+        title="Dit is nog niet af"
+      >
+        <ReportDraftNotice />
+        <ReportFields />
+      </ReportFormProvider>
+    )
+  }
+  const assist = (side: 'wij' | 'zij', number: number) => `doelpunt-${side}-${number}-assist`
+  const kind = (side: 'wij' | 'zij', number: number) => `doelpunt-${side}-${number}-soort`
+  const said = () => screen.getAllByRole('status').map((status) => status.textContent)
+
+  it.each(['strafschop', 'eigen'])('leaves "Geen assist" as the only choice with the kind %s', (soort) => {
+    render(form())
+    select(kind('wij', 1)).focus()
+
+    choose(kind('wij', 1), soort)
+
+    expect(select(assist('wij', 1)).value).toBe('geen')
+    expect(optionsOf(assist('wij', 1))).toEqual(['geen'])
+    expect(said()).toContain('Doelpunt 1 van sc Heerenveen: Assist staat op Geen assist.')
+    expect(document.activeElement).toBe(select(kind('wij', 1)))
+    // The other goal is as it was.
+    expect(select(assist('wij', 2)).value).toBe('wij-2')
+  })
+
+  it('goes back to "Kies…" with every choice for a normal goal, without the player of before', () => {
+    render(form())
+    const before = optionsOf(assist('wij', 1))
+
+    choose(kind('wij', 1), 'strafschop')
+    choose(kind('wij', 1), 'gewoon')
+
+    expect(select(assist('wij', 1)).value).toBe('')
+    expect(optionsOf(assist('wij', 1))).toEqual(before)
+    expect(said()).toContain('Doelpunt 1 van sc Heerenveen: Assist staat op Kies…')
+  })
+
+  it('names the team of the opponent, and says nothing when the assist stays as it is', () => {
+    render(form())
+
+    choose(kind('zij', 1), 'eigen')
+
+    expect(said()).toContain('Doelpunt 1 van Testclub: Assist staat op Geen assist.')
+
+    choose(kind('zij', 1), 'strafschop')
+
+    expect(said().join(' ')).not.toContain('Assist staat op')
+    expect(select(assist('zij', 1)).value).toBe('geen')
+  })
+
+  it('shows "Geen assist" as the only choice of a saved penalty, and all choices of a normal goal', () => {
+    render(form(penalty))
+
+    expect(optionsOf(assist('wij', 1))).toEqual(['geen'])
+    expect(optionsOf(assist('zij', 1)).length).toBeGreaterThan(1)
+  })
+
+  it('shows "Geen assist" after Herstel of input that was kept with another assist', () => {
+    const kept = { ...withGoals, wij: { ...withGoals.wij, doelpunt: [goal({ assist: 'wij-2', soort: 'eigen' })] } }
+
+    saveDraft(7, kept, withGoals)
+    render(form(withGoals, 7))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Herstel' }))
+
+    expect(select(assist('wij', 1)).value).toBe('geen')
+    expect(optionsOf(assist('wij', 1))).toEqual(['geen'])
+  })
+
+  it('keeps every choice without JavaScript', () => {
+    const page = new DOMParser().parseFromString(renderToStaticMarkup(form(penalty)), 'text/html')
+    const options = [...page.querySelectorAll<HTMLOptionElement>(`#${assist('wij', 1)} option`)]
+
+    expect(options.map((option) => option.value)).toEqual(expect.arrayContaining(['', 'geen', 'onbekend', 'wij-1']))
+  })
+
+  it('explains it at Doelpunten of both teams', () => {
+    render(form())
+
+    expect(document.body.textContent?.match(/is de assist altijd "Geen assist"/gu)).toHaveLength(2)
+  })
+})
+
 describe('the names of the opponent in the form of a report (#1542)', () => {
   const withNames = (opponentNames?: string[]) => {
     const own: ReportValues = {

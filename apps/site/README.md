@@ -2016,7 +2016,10 @@ Het volledige formulier draagt `reportBasis` mee en weigert te bewaren als het v
 
 - Bij elk doelpunt van sc Heerenveen kiest de redactie bij Assist een speler, "Geen assist" of "Onbekend", ook op het snelle scherm (#2300).
   Een gewoon doelpunt op "Kies…" wordt niet bewaard; een strafschop, een eigen doelpunt en een doelpunt van de tegenstander vragen niets.
-  Een bewaard doelpunt zonder assist opent op "Onbekend", of op "Geen assist" (`match_goals.no_assist`); een geplakt doelpunt zonder assist staat op "Kies…".
+  Een bewaard doelpunt zonder assist opent op "Onbekend", of op "Geen assist" (`match_goals.no_assist`); een geplakt gewoon doelpunt zonder assist staat op "Kies…".
+- Een strafschop en een eigen doelpunt hebben geen assist (#2842).
+  Met JavaScript is "Geen assist" dan de enige keuze, ook op het snelle scherm, en terug op "Gewoon" staat Assist op "Kies…".
+  De site bewaart bij zo'n doelpunt altijd "Geen assist", wat er ook binnenkomt: zonder JavaScript, uit een geplakte tekst en uit bewaarde invoer.
 - Het scherm is een gewone post, zoals het formulier van de wedstrijd, en werkt zonder JavaScript.
   Elke lijst is een `InputTable` met een knop om een rij toe te voegen en een knop per rij om hem weg te halen.
   `ReportForm.tsx` heeft de onderdelen (`ReportFormProvider`, `ReportErrorSummary`, `ReportFields` en `ReportSavePanel`), net als `MatchForm.tsx`.

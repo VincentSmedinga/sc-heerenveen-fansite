@@ -355,8 +355,20 @@ describe('the goals', () => {
 
     expect(result.values.wij.doelpunt).toMatchObject([
       { assist: 'wij-1', extra: '', minuut: '23', soort: 'gewoon', speler: 'wij-2' },
-      { assist: '', extra: '1', minuut: '45', soort: 'strafschop', speler: 'wij-1' },
+      { assist: 'geen', extra: '1', minuut: '45', soort: 'strafschop', speler: 'wij-1' },
     ])
+  })
+
+  it('has "Geen assist" for a penalty and an own goal, also when the line names one (#2842)', () => {
+    const result = read(
+      'Opstelling\n4 Van Aken\n9 Oyen\nDoelpunten\n23 Oyen assist Van Aken strafschop\n30 Onbekend eigen doelpunt\nTegenstander\nOpstelling\n3 Onbekend',
+    )
+
+    expect(result.values.wij.doelpunt.map((row) => [row.soort, row.assist])).toEqual([
+      ['strafschop', 'geen'],
+      ['eigen', 'geen'],
+    ])
+    expect(result.read.map((line) => line.meaning).join(' ')).not.toContain(', assist')
   })
 
   it('reads strafschop, in any case, and penalty as a penalty', () => {

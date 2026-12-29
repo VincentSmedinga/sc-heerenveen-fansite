@@ -22,6 +22,7 @@ import {
   type ReportValues,
   roleChoicesForRow,
   type Row,
+  rowFieldId,
   showsShirtNumber,
   squadChoicesForRow,
 } from './report-fields'
@@ -687,5 +688,25 @@ describe('the button for the line-up of the previous match', () => {
     const theirs = [{ ...emptyRow('speler'), naam: 'Verzonnen' }]
 
     expect(isEmptyLineUp(values({ zij: { ...emptySide(), speler: theirs } }))).toBe(true)
+  })
+})
+
+describe('the assist of a penalty and an own goal in what a form posts (#2842)', () => {
+  it.each(['strafschop', 'eigen'])('is "Geen assist" for the kind %s, on both sides', (soort) => {
+    const formData = new FormData()
+
+    for (const side of ['wij', 'zij'] as const) {
+      formData.set(rowFieldId('doelpunt', side, 1, 'soort'), soort)
+      formData.set(rowFieldId('doelpunt', side, 1, 'assist'), 'wij-2')
+      formData.set(rowFieldId('doelpunt', side, 2, 'soort'), 'gewoon')
+      formData.set(rowFieldId('doelpunt', side, 2, 'assist'), 'wij-2')
+    }
+
+    const values = readReportValues(formData)
+
+    expect([values.wij, values.zij].map((rows) => rows.doelpunt.map((goal) => goal.assist))).toEqual([
+      ['geen', 'wij-2'],
+      ['geen', 'wij-2'],
+    ])
   })
 })

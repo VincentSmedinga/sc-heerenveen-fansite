@@ -9,7 +9,15 @@
  * (`clearAllDrafts`, called from the admin like the mark of the menu in `admin-marker.ts`) and
  * after thirty days.
  */
-import { type FieldName, type ReportValues, type Row, rowFields, rowKinds, sides } from './report-fields'
+import {
+  type FieldName,
+  type ReportValues,
+  type Row,
+  rowFields,
+  rowKinds,
+  sides,
+  withoutImpossibleAssists,
+} from './report-fields'
 
 /** The start of every key: logging out takes away every key that starts with it. */
 export const draftKeyPrefix = 'fansite-verslag-'
@@ -122,7 +130,7 @@ export function parseDraft(text: null | string): ReportDraft | undefined {
       'values' in parsed &&
       isValues(parsed.values)
     ) {
-      return { savedAt: parsed.savedAt, values: parsed.values }
+      return { savedAt: parsed.savedAt, values: withoutImpossibleAssists(parsed.values) }
     }
   } catch {
     // Broken text: no draft.

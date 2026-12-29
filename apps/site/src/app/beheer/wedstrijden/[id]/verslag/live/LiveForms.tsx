@@ -29,7 +29,7 @@ import {
 
 import type { LiveEventInput, LiveEventRow, LiveKind, LiveMoves, LivePlayer } from '#src/beheer/live-report'
 
-import { assistChoices, cardKindChoices, goalKindChoices } from '#src/beheer/report-fields'
+import { assistChoices, cardKindChoices, goalKindChoices, hasNoAssist, noAssistChoice } from '#src/beheer/report-fields'
 
 import type { LiveFormState, LiveRemoveState } from './actions'
 
@@ -76,6 +76,9 @@ export function LiveEventForm({
   const [out, setOut] = useState(values.eruit ?? '')
   const [entering, setEntering] = useState(values.erin ?? '')
   const [cleared, setCleared] = useState('')
+  // The kind of a goal and who gave the assist: the kind decides the assist (#2842).
+  const [goalKind, setGoalKind] = useState(values.soort ?? 'gewoon')
+  const [assist, setAssist] = useState(values.assist ?? '')
   if (seen !== state.version) {
     setSeen(state.version)
     setSide(values.kant ?? '')
@@ -84,7 +87,11 @@ export function LiveEventForm({
     setOut(values.eruit ?? '')
     setEntering(values.erin ?? '')
     setCleared('')
+    setGoalKind(values.soort ?? 'gewoon')
+    setAssist(values.assist ?? '')
   }
+  // Without JavaScript the list can not follow the kind: it keeps every choice.
+  const noAssist = scripted && hasNoAssist(goalKind)
   const summaryId = `live-${kind}-fouten`
   const headingId = `live-${kind}-kop`
   const order = ['kant', 'speler', 'naam', 'assist', 'soort', 'eruit', 'erin', 'minuut', 'extra'] as const
@@ -273,23 +280,52 @@ export function LiveEventForm({
               <Field
                 error={errors[fieldId(kind, 'assist')]}
                 hideOptional
-                hint='Kies bij een doelpunt van sc Heerenveen wie de assist gaf, "Geen assist" of "Onbekend". Bij een strafschop of een eigen doelpunt hoeft dat niet.'
+                hint='Kies bij een doelpunt van sc Heerenveen wie de assist gaf, "Geen assist" of "Onbekend". Bij een strafschop of een eigen doelpunt is de assist altijd "Geen assist".'
                 id={fieldId(kind, 'assist')}
                 label="Assist"
                 required={false}
               >
-                <Select defaultValue={values.assist ?? ''} name="assist">
-                  <Select.Option value="">Kies…</Select.Option>
-                  {assistChoices.map((choice) => (
-                    <Select.Option key={choice.value} value={choice.value}>
-                      {choice.label}
-                    </Select.Option>
-                  ))}
-                  {players.map((player) => option(player, false))}
+                <Select
+                  name="assist"
+                  onChange={(event) => {
+                    setAssist(event.currentTarget.value)
+                    // A new choice ends the line about the assist. It becomes a space, so the
+                    // sentence of the last save does not come back and is not read again.
+                    setCleared((line) => (line === '' ? '' : ' '))
+                  }}
+                  value={noAssist ? noAssistChoice : assist}
+                >
+                  {noAssist ? null : <Select.Option value="">Kies…</Select.Option>}
+                  {assistChoices
+                    .filter((choice) => !noAssist || choice.value === noAssistChoice)
+                    .map((choice) => (
+                      <Select.Option key={choice.value} value={choice.value}>
+                        {choice.label}
+                      </Select.Option>
+                    ))}
+                  {noAssist ? null : players.map((player) => option(player, false))}
                 </Select>
               </Field>
               <Field error={errors[fieldId(kind, 'soort')]} id={fieldId(kind, 'soort')} label="Soort doelpunt">
-                <Select defaultValue={values.soort ?? 'gewoon'} name="soort" width="natural">
+                <Select
+                  name="soort"
+                  onChange={(event) => {
+                    const next = event.currentTarget.value
+
+                    if (hasNoAssist(next)) {
+                      if (assist !== noAssistChoice) {
+                        setCleared('Assist staat op Geen assist.')
+                      }
+                      setAssist(noAssistChoice)
+                    } else if (hasNoAssist(goalKind)) {
+                      setCleared('Assist staat op Kies…')
+                      setAssist('')
+                    }
+                    setGoalKind(next)
+                  }}
+                  value={goalKind}
+                  width="natural"
+                >
                   {goalKindChoices.map((choice) => (
                     <Select.Option key={choice.value} value={choice.value}>
                       {choice.label}

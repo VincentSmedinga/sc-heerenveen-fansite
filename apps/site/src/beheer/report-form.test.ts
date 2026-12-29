@@ -618,18 +618,6 @@ describe('checkReportForm', () => {
         'doelpunt-wij-1-assist',
         /geeft de assist op zijn eigen doelpunt/u,
       )
-      says(
-        report({
-          wij: {
-            doelpunt: [
-              goal({ assist: 'wij-9', minuut: '12', soort: 'strafschop', speler: 'wij-10' }),
-              goal({ minuut: '77', speler: 'wij-10' }),
-            ],
-          },
-        }),
-        'doelpunt-wij-1-assist',
-        /Een strafschop heeft geen assist/u,
-      )
     })
 
     it('tells an own goal of a player of the team that gets the goal, at the field of the scorer', () => {
@@ -826,6 +814,18 @@ describe('checkReportForm for the assist of a goal (#2300)', () => {
     const checked = check({ assist: '', soort, ...scorer })
 
     expect(checked.errors['doelpunt-wij-1-assist']).toBeUndefined()
+  })
+
+  it.each([
+    ['strafschop', {}],
+    ['eigen', { naam: 'Sibbing', speler: '' }],
+  ])('stores "Geen assist" for a goal of the kind %s, whatever was chosen (#2842)', (soort, scorer) => {
+    for (const assist of ['wij-10', 'onbekend', 'wij-99', '']) {
+      const checked = check({ assist, soort, ...scorer })
+
+      expect(checked.errors['doelpunt-wij-1-assist']).toBeUndefined()
+      expect(checked.plan?.goals.find((found) => found.ours)).toMatchObject({ assist: null, noAssist: true })
+    }
   })
 
   it('asks no choice for a goal of the opponent', () => {

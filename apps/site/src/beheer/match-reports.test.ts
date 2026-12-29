@@ -1027,6 +1027,18 @@ describe('the assist of a goal in the report (#2300)', () => {
     expect((await goalsOf())[0]?.noAssist).toBe(true)
   })
 
+  it('opens a stored penalty without the mark on "Geen assist", and the next save marks it (#2842)', async () => {
+    await save(reportWith('onbekend'))
+    await database.db.update(matchGoals).set({ assistAppearanceId: null, noAssist: false, penalty: true })
+
+    const values = await formOf()
+
+    expect(values.wij.doelpunt.map((row) => row.assist)).toEqual(['geen', 'geen'])
+    expect(await save(values, t1)).toEqual({ status: 'saved' })
+    expect((await goalsOf()).map((row) => [row.penalty, row.noAssist])).toContainEqual([true, true])
+    expect((await goalsOf()).filter((row) => row.penalty && !row.noAssist)).toEqual([])
+  })
+
   it('opens a stored goal without an assist and without the mark on "Onbekend"', async () => {
     await wikipediaGoals()
 

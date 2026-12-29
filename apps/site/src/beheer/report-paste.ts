@@ -5,6 +5,8 @@ import {
   emptyRow,
   emptySide,
   formationValueOf,
+  hasNoAssist,
+  noAssistChoice,
   noFormation,
   type ReportSquadPlayer,
   type ReportValues,
@@ -568,7 +570,10 @@ export function readPastedReport(
       }
 
       const scorer = point(entry, scorerSide, scorerName, 'de speler die scoorde,')
-      const row: Row = { ...emptyRow('doelpunt'), assist: '', extra, minuut, naam: '', soort, speler: '' }
+      // A penalty and an own goal have no assist, whatever the line says (#2842).
+      const noAssist = hasNoAssist(soort)
+      const assist = noAssist ? noAssistChoice : ''
+      const row: Row = { ...emptyRow('doelpunt'), assist, extra, minuut, naam: '', soort, speler: '' }
 
       if (scorer === undefined) {
         // A scorer of the opponent need not be in the report: his name is enough.
@@ -589,7 +594,7 @@ export function readPastedReport(
         row.speler = `${scorerSide}-${scorer}`
       }
 
-      if (assistText !== undefined && assistText.trim() !== '') {
+      if (!noAssist && assistText !== undefined && assistText.trim() !== '') {
         const assist = point(entry, scorerSide, assistText.trim(), 'de assist,')
 
         if (assist === undefined) {
@@ -605,7 +610,7 @@ export function readPastedReport(
       values[side].doelpunt.push(row)
       meant(
         entry,
-        `Doelpunt voor ${sideWords(side)} ${when}: ${scorerName}${soort === 'gewoon' ? '' : `, ${soort === 'eigen' ? 'eigen doelpunt' : 'strafschop'}`}${assistText === undefined ? '' : `, assist ${assistText.trim()}`}`,
+        `Doelpunt voor ${sideWords(side)} ${when}: ${scorerName}${soort === 'gewoon' ? '' : `, ${soort === 'eigen' ? 'eigen doelpunt' : 'strafschop'}`}${noAssist || assistText === undefined ? '' : `, assist ${assistText.trim()}`}`,
       )
     }
   }
