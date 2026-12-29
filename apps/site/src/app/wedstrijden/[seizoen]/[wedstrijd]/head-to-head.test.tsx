@@ -109,8 +109,11 @@ describe.each([
 describe('the bar of the page of a match (#2908)', () => {
   it('links to the card Onderling, after the recap and before Gegevens', async () => {
     vi.mocked(readMatchRecap).mockResolvedValue({
-      attribution: { kind: 'unnamed', name: null },
-      paragraphs: ['Een verzonnen verslag.'],
+      conclusion: null,
+      firstHalf: null,
+      reactions: null,
+      secondHalf: null,
+      summary: 'Een verzonnen samenvatting.',
     })
 
     const bar = renderToStaticMarkup((await Shortcuts({ params: params() })) ?? <></>)
