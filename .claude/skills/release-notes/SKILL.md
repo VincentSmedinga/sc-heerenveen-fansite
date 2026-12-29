@@ -29,6 +29,7 @@ About five to eight lines, one per thing a visitor can find or do, related facts
 - **Not in the notes:** the look (colours, cards, type, layout), error pages or other edge cases, and anything obvious such as "nieuwste bovenaan".
   Light and dark is something a visitor can use, so it may have a line.
 - The club is "sc Heerenveen".
+- **Style:** _Toon_ in the Redactie chapter (`packages/design-system/src/docs/editorial.mdx`); the rules for short lines above win.
 
 ## 3. Show the owner
 

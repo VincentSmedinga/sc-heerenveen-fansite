@@ -9,3 +9,5 @@
 - **Waarom:** de eerste teksten zeiden te weinig over wat iemands tijd bij ons bijzonder maakte.
 - **Alternatieven:** alleen feiten op een rij, zonder verhaal; dat leest als een lijst.
 - **Later:** het aantal wedstrijden en het noemen van de geboorteplaats zijn richtlijnen, geen harde grenzen (24 december 2026).
+- **Later:** zie _Een inleiding noemt de geboorteplaats zelden_.
+  De rest blijft gelden.
