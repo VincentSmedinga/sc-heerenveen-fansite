@@ -15,7 +15,7 @@ import { withoutIcons } from '#src/without-icons'
 import MatchPage from './page'
 
 // The card "Wat fans ervan vonden" on the page of a match (#2188): quotes of forum
-// members that an editor entered, under the line-up, and nothing without a quote.
+// members that an editor entered, with the cards of the fans, and nothing without a quote.
 
 vi.mock('#src/match-recap-read', () => ({ readMatchRecap: vi.fn() }))
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
@@ -128,12 +128,12 @@ afterEach(() => {
 const report = () => render('2026-27', '2026-10-24-testdorp-fc')
 
 describe('the card of quotes of forum members on the page of a match', () => {
-  it('shows each quote with its source, under the line-up and before the credit', async () => {
+  it('shows each quote with its source, above the line-up and before the credit', async () => {
     const html = await report()
     const found = headings(html) ?? []
 
     expect(found).toContain('Wat fans ervan vonden')
-    expect(found.indexOf('Wat fans ervan vonden')).toBeGreaterThan(found.indexOf('Opstelling'))
+    expect(found.indexOf('Wat fans ervan vonden')).toBeLessThan(found.indexOf('Opstelling'))
     expect(plain(html)).toContain('‘Wat een tweede helft!’ Zuidtribune Naar het bericht')
     expect(plain(html)).toContain('‘Goeie start […] niet verwacht.’ Thialfjochie Naar het bericht')
     expect(readMatchQuotes).toHaveBeenCalledWith(played().match.id)

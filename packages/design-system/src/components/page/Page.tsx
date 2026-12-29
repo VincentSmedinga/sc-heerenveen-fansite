@@ -18,6 +18,12 @@ import { ShortcutsRow } from './ShortcutsRow'
  * across the page.
  */
 export type PageAreas = {
+  /**
+   * The index of the row of `wide` that takes the height that a tall area over several rows
+   * needs, so the other rows stay as tall as their cells. Defaults to the last row. Give the
+   * last row of an area that spans rows when rows after it have no part in it.
+   */
+  fill?: number | undefined
   /** The rows under 52rem, with one column, in the order of the source. */
   narrow: readonly string[]
   /** The rows from 52rem, with two columns. Use `.` for an empty place. */
@@ -209,14 +215,14 @@ const Shortcuts = ({ className, everyWidth = false, items, label, ...props }: Pa
 
 const rowsToAreas = (rows: readonly string[]) => rows.map((row) => `"${row.trim()}"`).join(' ')
 
-// The custom properties that page.css reads. The last row of the wide grid takes the height
-// that a tall main needs, so the rows above it stay as tall as their cells.
-const areaProperties = ({ narrow, wide }: PageAreas, columns: PageColumns) =>
+// The custom properties that page.css reads. One row of the wide grid, by default the last,
+// takes the height that a tall main needs, so the other rows stay as tall as their cells.
+const areaProperties = ({ fill, narrow, wide }: PageAreas, columns: PageColumns) =>
   ({
     '--hf-page-areas-narrow': rowsToAreas(narrow),
     '--hf-page-areas-wide': rowsToAreas(wide),
     '--hf-page-columns': `var(--hf-page-columns-${columns})`,
-    '--hf-page-rows-wide': `${'auto '.repeat(Math.max(wide.length - 1, 0))}1fr`,
+    '--hf-page-rows-wide': wide.map((_, row) => (row === (fill ?? wide.length - 1) ? '1fr' : 'auto')).join(' '),
   }) as CSSProperties
 
 /**

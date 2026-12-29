@@ -36,6 +36,16 @@ describe('Page.Main with areas', () => {
     expect(main.className).toContain('hf-page-main-grid')
   })
 
+  it('gives the spare height to the row that `fill` names instead of the last', () => {
+    render(
+      <Page.Main areas={{ fill: 1, narrow: ['top', 'main', 'side'], wide: ['main top', 'main side', 'end end'] }}>
+        x
+      </Page.Main>,
+    )
+
+    expect(screen.getByRole('main').style.getPropertyValue('--hf-page-rows-wide')).toBe('auto 1fr auto')
+  })
+
   it('has the same number of names in each wide row, so the grid is valid', () => {
     expect(new Set(areas.wide.map((row) => row.split(/\s+/).length))).toEqual(new Set([2]))
     expect(new Set(areas.narrow.map((row) => row.split(/\s+/).length))).toEqual(new Set([1]))

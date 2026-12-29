@@ -87,6 +87,31 @@ export const EvenHoog = meta.story({
   ),
 })
 
+export const EenRij = meta.story({
+  args: { row: true },
+  name: 'Eén rij',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Met `row` staan alle kaarten op een brede plaats in één rij, even breed en even hoog, hoeveel het er ook zijn. Ontbreekt er een, dan vullen de andere de rij. Op een smalle plaats staan ze onder elkaar.',
+      },
+    },
+  },
+  render: (args) => (
+    <CardColumns {...args}>
+      {letters.slice(0, 3).map((letter, index) => (
+        <Card key={letter}>
+          <Heading level={2}>{letter}</Heading>
+          {Array.from({ length: lengths[index] ?? 2 }, (_, line) => (
+            <Text key={line}>Regel {line + 1}</Text>
+          ))}
+        </Card>
+      ))}
+    </CardColumns>
+  ),
+})
+
 export const EersteKaartApart = meta.story({
   args: { columns: 3 },
   render: (args) => (

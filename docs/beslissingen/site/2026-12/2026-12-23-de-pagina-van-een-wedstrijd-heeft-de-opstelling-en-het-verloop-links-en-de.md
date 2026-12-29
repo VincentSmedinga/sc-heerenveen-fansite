@@ -13,3 +13,4 @@
   Onder de uitslag duwen de kaarten van de fans het veld van het eerste scherm.
 - **Alternatieven:** het veld over de volle breedte met de zijkolom eronder; de kaarten van de fans onder de uitslag of in de zijkolom; de citaten onder de opstelling; tussen 52 en 66 rem de volle paginabreedte.
 - **Later:** zie _Fan ’e tribune staat op de pagina van een wedstrijd in de rechterkolom onder Gegevens_ (29 december 2026): Fan ’e tribune staat niet meer onder de kolommen; de rest blijft gelden.
+- **Later:** zie _De kaarten van de fans staan boven in de rechterkolom van een wedstrijd, en in één kolom direct onder de uitslag_ (29 december 2026) en _Gegevens, Cijfers en Speelronde staan laag op de pagina van een wedstrijd_: de kaarten van de fans staan bovenaan de rechterkolom, boven Gegevens; de twee kolommen en hun breedtes blijven gelden.

@@ -1,9 +1,8 @@
 // The page of a played match without a report (#2744): the clubs, the score and the scorers,
-// the facts, the stories of fans and the other results of the round, the cards of the fans, the
-// match before and after it, and the sources. There is no line-up and no course, so one
-// sentence says so. The written report of the old fansite stands under it, when there is
-// one. It is at the address of the match, so a report that comes later takes the
-// address over (see `ReportPage`).
+// the cards of the fans, the facts and the other results of the round, the match before and
+// after it, and the sources. There is no line-up and no course, so one sentence says so. The
+// written report of the old fansite stands under it, when there is one. It is at the address
+// of the match, so a report that comes later takes the address over (see `ReportPage`).
 
 import type { ResultGoal, ScheduledMatch } from '@fansite/db/match-reports'
 import type { Metadata } from 'next'
@@ -37,7 +36,7 @@ import { ServerError } from '#src/ServerError'
 import { readStories } from '#src/stories-read'
 import { TribuneCard } from '#src/TribuneCard'
 
-import { areasOf, factsOf, FanCardColumns, readFanCards, readRoundResults } from './match-page-parts'
+import { areasOf, factsOf, matchCards, readFanCards, readRoundResults } from './match-page-parts'
 
 const longDay = new Intl.DateTimeFormat('nl-NL', { dateStyle: 'long', timeZone: 'UTC' })
 
@@ -83,25 +82,41 @@ export async function ResultPage({
   }
 
   const [goals, neighbours, data, recap] = loaded
-  const [round, stories, fanCards] = await Promise.all([
+  const [round, stories, supporters] = await Promise.all([
     readRoundResults(match, data),
     readStories({ matchId: match.id }),
     readFanCards(match, new Map()),
   ])
   const facts = factsOf(match)
-  const storiesCard = stories === undefined ? null : <TribuneCard place={{ season: seizoen, slug }} stories={stories} />
-  // The links of the bar, in the order of a phone: the columns, then the cards of the fans.
+  const { fans, side } = matchCards({
+    facts: facts.length === 0 ? null : <MatchFactsCard facts={facts} />,
+    round:
+      round === undefined
+        ? undefined
+        : {
+            node: (
+              <RoundResults
+                headingId="speelronde"
+                matches={round.matches}
+                note={round.note}
+                title={`Speelronde ${round.round}`}
+              />
+            ),
+            round: round.round,
+          },
+    stories: (stories?.length ?? 0) > 0,
+    supporters,
+    tribune: stories === undefined ? null : <TribuneCard place={{ season: seizoen, slug }} stories={stories} />,
+  })
+  // The links of the bar, in the order of a phone.
   const cards = [
+    ...(fans?.cards ?? []),
     ...(recap === undefined ? [] : [{ id: 'verslag', label: 'Verslag' }]),
-    ...(facts.length === 0 ? [] : [{ id: 'gegevens', label: 'Gegevens' }]),
-    ...(storiesCard === null ? [] : [{ id: 'tribune', label: 'Fan ’e tribune' }]),
-    ...(round === undefined ? [] : [{ id: 'speelronde', label: `Speelronde ${round.round}` }]),
-    ...fanCards,
+    ...(side?.cards ?? []),
   ]
-  const sideCards = facts.length > 0 || storiesCard !== null || round !== undefined
 
   const page = (
-    <Page.Main areas={areasOf({ fans: fanCards.length > 0, side: sideCards })} columns="wide-main">
+    <Page.Main areas={areasOf({ fans: fans !== null, side: side !== null })} columns="wide-main">
       <Page.Cell area="head">
         <Text>
           <Link href={seasonAddress(matchesPath, season, seasonOf(now))} icon="arrow-left">
@@ -110,6 +125,11 @@ export async function ResultPage({
         </Text>
         <MatchPageHeader data={headerDataOf(match, goals, now)} />
       </Page.Cell>
+      {fans === null ? null : (
+        <Page.Section area="fans" aria-label="Van de fans">
+          {fans.node}
+        </Page.Section>
+      )}
       <Page.Cell area="main">
         <Card as="div">
           <Text>
@@ -120,25 +140,7 @@ export async function ResultPage({
         </Card>
         {recap === undefined ? null : <MatchRecapCard recap={recap} season={match.season} />}
       </Page.Cell>
-      {sideCards ? (
-        <Page.Cell area="side">
-          <MatchFactsCard facts={facts} />
-          {storiesCard}
-          {round === undefined ? null : (
-            <RoundResults
-              headingId="speelronde"
-              matches={round.matches}
-              note={round.note}
-              title={`Speelronde ${round.round}`}
-            />
-          )}
-        </Page.Cell>
-      ) : null}
-      {fanCards.length === 0 ? null : (
-        <Page.Section area="fans" aria-label="Van de fans">
-          <FanCardColumns cards={fanCards} />
-        </Page.Section>
-      )}
+      {side === null ? null : <Page.Cell area="side">{side.node}</Page.Cell>}
       <Page.Cell area="neighbours">
         <MatchNeighbours next={neighbours.next} previous={neighbours.previous} />
       </Page.Cell>

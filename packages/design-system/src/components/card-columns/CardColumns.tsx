@@ -20,6 +20,12 @@ export type CardColumnsProps = ComponentPropsWithoutRef<'div'> & {
   /** A card that gets the first column to itself, with the other cards beside it. */
   lead?: ReactNode
   /**
+   * All cards side by side in one row, however many there are, as tall as each other, from
+   * 40rem; narrower they stand one under the other. For cards of which some can be missing,
+   * so a row of one, two or three is filled. Not with `columns`, `compact`, `lead` or `wide`.
+   */
+  row?: boolean
+  /**
    * Two columns only where each has the room of a wide card, such as a card with a table to
    * fill in. Narrower, the cards stand under each other.
    */
@@ -47,6 +53,7 @@ export const CardColumns = ({
   compact,
   equal,
   lead,
+  row,
   wide,
   ...props
 }: CardColumnsProps) => {
@@ -61,6 +68,7 @@ export const CardColumns = ({
         compact && 'hf-card-columns-compact',
         equal && 'hf-card-columns-equal',
         wide && 'hf-card-columns-wide',
+        row && 'hf-card-columns-row',
         className,
       )}
     >

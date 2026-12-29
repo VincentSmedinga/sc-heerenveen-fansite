@@ -100,6 +100,9 @@ afterEach(() => {
 /** The page from the narrow column up to the previous and next match, or an empty string. */
 const sideOf = (html: string) => /style="grid-area:side">(.*?)<div[^>]*style="grid-area:/su.exec(html)?.[1] ?? ''
 
+/** The section of the cards of the fans, up to the next cell, or an empty string. */
+const fansOf = (html: string) => /aria-label="Van de fans">(.*?)<div[^>]*style="grid-area:/su.exec(html)?.[1] ?? ''
+
 /** A played match without a report, of which the page is small (#2744). */
 const unreported = (values: object = {}) => ({
   ...scheduled('2026-11-01T13:00:00Z'),
@@ -115,36 +118,38 @@ const unreported = (values: object = {}) => ({
 const noFacts = { attendance: null, referee: null, stadium: null }
 
 describe('the card Fan ’e tribune on the pages of a match', () => {
-  it('is on the report, after the line-up, with no story in the title or description', async () => {
+  it('is on the report, above the line-up, with no story in the title or description', async () => {
     vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
     const html = await render()
 
     expect(html).toContain('Wat een middag op de tribune.')
-    expect(html.indexOf('Fan ’e tribune')).toBeGreaterThan(html.indexOf('Opstelling'))
+    expect(html.indexOf('Fan ’e tribune')).toBeLessThan(html.indexOf('Opstelling'))
     expect(JSON.stringify(await generateMetadata({ params: params() }))).not.toContain('Wat een middag')
   })
 
-  it('is in the narrow column of the report under Gegevens, with the stories in a list that stacks there', async () => {
+  it('is with the cards of the fans when it has stories, in a list of three', async () => {
     vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
-    const side = sideOf(await render())
+    const html = await render()
 
-    expect(side.indexOf('id="gegevens"')).toBeGreaterThan(-1)
-    expect(side.indexOf('id="tribune"')).toBeGreaterThan(side.indexOf('id="gegevens"'))
-    expect(side).toContain('Wat een middag op de tribune.')
-    expect(side).toContain('hf-list-across-three')
+    expect(fansOf(html)).toContain('id="tribune"')
+    expect(fansOf(html)).toContain('Wat een middag op de tribune.')
+    expect(fansOf(html)).toContain('hf-list-across-three')
+    expect(sideOf(html)).not.toContain('id="tribune"')
   })
 
-  it('is in the same place on the page of a played match without a report, also without stories', async () => {
+  it('stands before Gegevens on a played match without a report, without stories or other cards of fans', async () => {
     vi.mocked(getUnreportedMatch).mockResolvedValue(unreported())
     vi.mocked(readStories).mockResolvedValue([])
     const side = sideOf(await render())
 
-    expect(side.indexOf('id="tribune"')).toBeGreaterThan(side.indexOf('id="gegevens"'))
+    expect(side.indexOf('id="tribune"')).toBeGreaterThan(-1)
+    expect(side.indexOf('id="tribune"')).toBeLessThan(side.indexOf('id="gegevens"'))
     expect(side).toContain('Nog geen stukjes bij deze wedstrijd.')
   })
 
   it('is in the narrow column when there is nothing else for it', async () => {
     vi.mocked(getUnreportedMatch).mockResolvedValue(unreported({ ...noFacts, competition: 'KNVB Beker' }))
+    vi.mocked(readStories).mockResolvedValue([])
     const html = await render()
 
     expect(sideOf(html)).toContain('id="tribune"')

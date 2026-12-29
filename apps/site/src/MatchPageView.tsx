@@ -239,7 +239,7 @@ export const matchPageTitle = ({ home, opponent }: Pick<MatchPageData, 'home' | 
 /**
  * The whole page of a match: the header and the cards, for a place that has no page layout. The
  * card of the quotes of forum members is there when the data has quotes: the page of a match
- * puts it under the course itself.
+ * puts it with the cards of the fans itself.
  */
 export function MatchPageView({ data, preview = false }: PartProps) {
   return (

@@ -138,3 +138,21 @@ describe('CardColumns with wide', () => {
     )
   })
 })
+
+describe('CardColumns with row', () => {
+  const css = readFileSync(join(import.meta.dirname, 'card-columns.css'), 'utf8')
+
+  it('marks the grid only when asked', () => {
+    expect(renderToStaticMarkup(<CardColumns />)).not.toContain('hf-card-columns-row')
+    expect(renderToStaticMarkup(<CardColumns row />)).toContain('class="hf-card-columns hf-card-columns-row"')
+  })
+
+  it('is one column, and from 40rem one row of cards as tall as each other', () => {
+    expect(css).toMatch(
+      /\n {2}\.hf-card-columns-row > \.hf-card-columns-grid \{\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\);[^}]*row-gap: var\(--hf-space-m\);/u,
+    )
+    expect(css).toMatch(
+      /@container hf-card-columns \(width >= 40rem\) \{\s*\.hf-card-columns-row > \.hf-card-columns-grid \{\s*align-items: stretch;\s*grid-auto-columns: minmax\(0, 1fr\);\s*grid-auto-flow: column;/u,
+    )
+  })
+})

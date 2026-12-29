@@ -195,8 +195,9 @@
    * without `order`: the source is the order on a phone, and so the order of the keyboard.
    * 52rem and 32rem are written out here, as in the rules above: a media query can't read a
    * custom property.
-   * The last row of the wide grid takes the height of a tall main (--hf-page-rows-wide), so the rows beside it stay as
-   * tall as their cells. The space between the cells is the gap of the main, 2rem, across and down.
+   * One row of the wide grid, by default the last, takes the height of a tall main
+   * (--hf-page-rows-wide), so the other rows beside it stay as tall as their cells. The space
+   * between the cells is the gap of the main, 2rem, across and down.
    */
   .hf-page-main-grid {
     grid-template-areas: var(--hf-page-areas-narrow);
