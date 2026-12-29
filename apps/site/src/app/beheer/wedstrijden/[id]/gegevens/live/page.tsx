@@ -1,53 +1,53 @@
 import type { Metadata } from 'next'
 
 import { describeEntryKickoff } from '@fansite/db/match-edits'
-import { phaseOf } from '@fansite/db/match-reports'
+import { phaseOf } from '@fansite/db/match-records'
 import { Card, CardLink, Heading, Link, Notice, Page, Strong, Text } from '@fansite/design-system'
 import { homeFirst } from '@fansite/design-system/score'
 import { notFound } from 'next/navigation'
 
-import { finishPath, reportPath } from '#src/app/beheer/wedstrijden/paths'
+import { finishPath, recordPath } from '#src/app/beheer/wedstrijden/paths'
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { parseItemId } from '#src/beheer/items'
-import { liveViewOf } from '#src/beheer/live-report'
-import { contextOf, findReportScreen, valuesOfReport } from '#src/beheer/match-reports'
-import { checkReportForm } from '#src/beheer/report-form'
+import { liveViewOf } from '#src/beheer/live-record'
+import { contextOf, findRecordScreen, valuesOfRecord } from '#src/beheer/match-records'
+import { checkRecordForm } from '#src/beheer/record-form'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 
 import { submitLiveEvent, submitRemoveLiveEvent } from './actions'
 import { LiveEventForm, LiveEvents, LiveStatusProvider } from './LiveForms'
 
-// Render on each request: the report changes with every event, also of another editor.
+// Render on each request: the record changes with every event, also of another editor.
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Wedstrijdgegevens bijhouden' }
 
 type Props = { params: Promise<{ id: string }> }
 
-// The quick screen for keeping a report up to date during the match, from a phone (#907): the
+// The quick screen for keeping a record up to date during the match, from a phone (#907): the
 // score from the goals, a form for a goal, a card and a substitution that each save at once,
 // and the events from the last to the first. The line-up stays in the full form.
-export default async function LiveReportPage({ params }: Props) {
+export default async function LiveRecordPage({ params }: Props) {
   await requireRole('owner', 'editor')
 
   const id = parseItemId((await params).id)
-  const screen = id === undefined ? undefined : await findReportScreen(getDatabase().db, id)
+  const screen = id === undefined ? undefined : await findRecordScreen(getDatabase().db, id)
 
   if (id === undefined || screen === undefined) {
     notFound()
   }
 
-  const { goals, match, report } = screen
+  const { goals, match, record } = screen
   const clubs = homeFirst(match.home, 'sc Heerenveen', match.opponent).join(' - ')
   const phase = phaseOf(match, new Date())
-  const view = report === undefined ? undefined : liveViewOf(report, goals)
-  // What the rules find in the report as it is stored, so what a quick entry left to check.
+  const view = record === undefined ? undefined : liveViewOf(record, goals)
+  // What the rules find in the record as it is stored, so what a quick entry left to check.
   const toCheck =
-    report === undefined
+    record === undefined
       ? []
-      : Object.values(checkReportForm(valuesOfReport(report, goals, screen.squad), contextOf(screen)).errors).filter(
+      : Object.values(checkRecordForm(valuesOfRecord(record, goals, screen.squad), contextOf(screen)).errors).filter(
           (message) => message !== undefined,
         )
   const score = view === undefined ? '' : homeFirst(match.home, view.score.ours, view.score.opponent).join('–')
@@ -70,7 +70,7 @@ export default async function LiveReportPage({ params }: Props) {
               Deze wedstrijd heeft nog geen spelers. Vul eerst de opstelling in met het volledige formulier of door
               tekst te plakken. Daarna houd je hier de wedstrijd bij.
             </Text>
-            <CardLink href={reportPath(id)}>Naar de wedstrijdgegevens</CardLink>
+            <CardLink href={recordPath(id)}>Naar de wedstrijdgegevens</CardLink>
           </Card>
         ) : (
           <LiveStatusProvider eventCount={view.events.length}>
@@ -87,7 +87,7 @@ export default async function LiveReportPage({ params }: Props) {
             {toCheck.length === 0 ? null : (
               <Notice>
                 <Strong>Controleer de wedstrijdgegevens.</Strong> Wat je invoert, wordt opgeslagen, ook als de regels
-                iets vinden. Los het op in het <Link href={reportPath(id)}>volledige formulier</Link>:{' '}
+                iets vinden. Los het op in het <Link href={recordPath(id)}>volledige formulier</Link>:{' '}
                 {toCheck.slice(0, 3).join(' ')}
               </Notice>
             )}
@@ -125,7 +125,7 @@ export default async function LiveReportPage({ params }: Props) {
               />
             </Card>
             <Text>
-              <Link href={reportPath(id)}>Naar alle wedstrijdgegevens</Link>
+              <Link href={recordPath(id)}>Naar alle wedstrijdgegevens</Link>
             </Text>
           </LiveStatusProvider>
         )}

@@ -74,7 +74,7 @@ import {
 } from '#src/OpponentViews'
 import { pageAreas } from '#src/page-areas'
 import { pointsOverSeasons } from '#src/points'
-import { getMatchPages } from '#src/report-data'
+import { getMatchPages } from '#src/record-data'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { readSearchableMatches } from '#src/theme-data'
 import { withBranch } from '#src/title'

@@ -56,7 +56,7 @@ describe('match.css', () => {
   })
 
   it('has no line of its own for the link any more', () => {
-    expect(css).not.toMatch(/hf-match-report|hf-match-live/u)
+    expect(css).not.toMatch(/hf-match-record|hf-match-live/u)
   })
 
   it('does not take the colour away in forced colours: the weight stays whatever the browser does', () => {

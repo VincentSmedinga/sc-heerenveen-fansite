@@ -9,7 +9,7 @@ import {
   matchAppearances,
   matchCards,
   matches,
-  matchReports,
+  matchRecords,
   players,
   supporters,
 } from '@fansite/db/schema'
@@ -18,20 +18,20 @@ import { and, eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { listAdminMatches } from './beheer/match-entries'
-import { countReportsToCheck, listReportsToCheck } from './beheer/match-reports'
+import { countRecordsToCheck, listRecordsToCheck } from './beheer/match-records'
 import { seasonPoints, supporterFours } from './fans/fjouwer-points'
 import { loadSeasonRanking } from './fans/fjouwer-ranking'
 
-// The pages that read many reports, on a pool with the limits of the site (#2406): at most 2
+// The pages that read many records, on a pool with the limits of the site (#2406): at most 2
 // connections and 50 queries waiting for one, after which the next query fails. A number of
-// queries that grows with the number of reports would go over that. The other tests use one
-// report and a pool without a limit, so they can't see it.
+// queries that grows with the number of records would go over that. The other tests use one
+// record and a pool without a limit, so they can't see it.
 
 const connection = vi.hoisted(() => ({ current: undefined as unknown }))
 
 vi.mock('./database', () => ({ getDatabase: () => connection.current }))
 
-/** More reports than the queries that fit in the queue. */
+/** More records than the queries that fit in the queue. */
 const many = 60
 const few = 3
 const day = 24 * 60 * 60 * 1000
@@ -67,9 +67,9 @@ afterAll(async () => {
 })
 
 /**
- * A season with `count` played matches, each with a finished report that an editor saved and a
- * supporter who had a four for every one of them. The reports have one player, so the rules of
- * a report find them wrong. The second match is the odd one: its report has a whole line-up, so
+ * A season with `count` played matches, each with a finished record that an editor saved and a
+ * supporter who had a four for every one of them. The records have one player, so the rules of
+ * a record find them wrong. The second match is the odd one: its record has a whole line-up, so
  * it is right, and a yellow card. Data of one match that ends up with another shows.
  */
 async function addSeason(season: string, count: number): Promise<Season> {
@@ -109,7 +109,7 @@ async function addSeason(season: string, count: number): Promise<Season> {
     const matchId = added.insertId
 
     matchIds.push(matchId)
-    await database.db.insert(matchReports).values({ matchId, savedAt: now, savedBy: userId, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId, savedAt: now, savedBy: userId, status: 'klaar' })
     await database.db
       .insert(matchAppearances)
       .values({ matchId, ours: true, place: 1, playerId: four[0], sourceName: 'Noppert', starter: true })
@@ -170,22 +170,22 @@ function countQueries(database: ReturnType<typeof connect>) {
   }
 }
 
-const finishedOf = (matchIds: number[]) => matchIds.map((id) => ({ id, reportStatus: 'klaar' }))
+const finishedOf = (matchIds: number[]) => matchIds.map((id) => ({ id, recordStatus: 'klaar' }))
 
-describe('with the pool of the site and more reports than its queue holds (#2406)', () => {
+describe('with the pool of the site and more records than its queue holds (#2406)', () => {
   let small: Season
   let large: Season
   let countedSmall: number
 
   beforeAll(async () => {
     small = await addSeason('2025/26', few)
-    countedSmall = (await counted(() => countReportsToCheck(limited.db))).queries
+    countedSmall = (await counted(() => countRecordsToCheck(limited.db))).queries
     large = await addSeason('2026/27', many)
   })
 
-  it('finds the reports to check with as many queries for 60 reports as for 3', async () => {
-    const first = await counted(() => listReportsToCheck(limited.db, finishedOf(small.matchIds)))
-    const second = await counted(() => listReportsToCheck(limited.db, finishedOf(large.matchIds)))
+  it('finds the records to check with as many queries for 60 records as for 3', async () => {
+    const first = await counted(() => listRecordsToCheck(limited.db, finishedOf(small.matchIds)))
+    const second = await counted(() => listRecordsToCheck(limited.db, finishedOf(large.matchIds)))
 
     expect([...second.result].sort()).toEqual(large.matchIds.filter((id) => id !== large.oddId).sort())
     expect(second.queries).toBe(first.queries)
@@ -194,11 +194,11 @@ describe('with the pool of the site and more reports than its queue holds (#2406
   it('lists the matches of a season in the admin', async () => {
     const { rows } = await listAdminMatches(limited.db, large.season, now)
 
-    expect(rows.filter((row) => !row.reportToCheck).map((row) => row.id)).toEqual([large.oddId])
+    expect(rows.filter((row) => !row.recordToCheck).map((row) => row.id)).toEqual([large.oddId])
   })
 
-  it('counts the reports to check of all seasons', async () => {
-    const all = await counted(() => countReportsToCheck(limited.db))
+  it('counts the records to check of all seasons', async () => {
+    const all = await counted(() => countRecordsToCheck(limited.db))
 
     expect(all.result).toEqual({ seasons: ['2026/27', '2025/26'], total: few + many - 2 })
     expect(all.queries).toBe(countedSmall)

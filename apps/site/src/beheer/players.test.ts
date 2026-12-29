@@ -9,7 +9,7 @@ import {
   matchAppearances,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   personPages,
   persons,
   personSlugs,
@@ -25,7 +25,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 import { createAccount } from './accounts'
 import { findMatch, saveEntry } from './match-entries'
-import { readSquad } from './match-reports'
+import { readSquad } from './match-records'
 import { emptyPlayerValues, type PlayerValues } from './player-fields'
 import {
   addPlayer,
@@ -1154,7 +1154,7 @@ describe('the shirt number that changes in a season (#1076)', () => {
 
   /** A saved line-up of the match with the player in it, with the number he wore. */
   const lineUp = async (playerId: number, shirtNumber: number) => {
-    await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId, status: 'klaar' })
     await database.db.insert(matchAppearances).values({
       matchId,
       ours: true,
@@ -1304,7 +1304,7 @@ describe('a shirt number that was wrong from the start (#1930)', () => {
     )
 
     for (const [index, id] of ids.entries()) {
-      await database.db.insert(matchReports).values({ matchId: id, status: 'klaar' })
+      await database.db.insert(matchRecords).values({ matchId: id, status: 'klaar' })
       await database.db.insert(matchAppearances).values({
         matchId: id,
         ours: true,
@@ -1359,7 +1359,7 @@ describe('a shirt number that was wrong from the start (#1930)', () => {
     expect((await allPlayers())[0]).toMatchObject({ previousShirtNumber: null, shirtNumber: 9, shirtNumberFrom: null })
     // The line-up with a third number and the one without a number stay as they are.
     expect(await numbers(id)).toEqual([9, 9, 3, null])
-    // The list of a report gives the new number for every match of the season, the first too.
+    // The list of a record gives the new number for every match of the season, the first too.
     for (const day of ['2019-09-01', '2019-10-03']) {
       expect((await readSquad(database.db, season, day)).find((row) => row.id === id)?.shirtNumber).toBe(9)
     }

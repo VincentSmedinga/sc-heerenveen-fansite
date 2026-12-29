@@ -142,13 +142,13 @@ export type CareerOptions = {
 
 /**
  * The sentence above the career: for how many of his seasons we have the line-ups, all of them
- * or a part. A season has all of them when every match of that season has a report, and a part
+ * or a part. A season has all of them when every match of that season has a record, and a part
  * when some have one. It says nothing about goals or other figures: the card Per seizoen does.
  */
 export function careerCoverage(seasons: readonly PlayerSeason[]) {
   const total = seasons.length
   const all = seasons.filter((season) => season.source === 'lineups').length
-  const some = seasons.filter((season) => season.source !== 'lineups' && season.reportedMatches > 0).length
+  const some = seasons.filter((season) => season.source !== 'lineups' && season.recordedMatches > 0).length
 
   if (total === 1) {
     const what = all === 1 ? 'de' : some === 1 ? 'een deel van de' : 'geen'
@@ -235,7 +235,7 @@ function careerSeason(season: PlayerSeason, { current, matchHref, moments, seaso
   const choice = moments.get(season.season)
   const competitionLine = competitionsText(season)
   const remark =
-    season.reportedMatches === 0
+    season.recordedMatches === 0
       ? 'Geen opstellingen van dit seizoen.'
       : season.source === 'lineups'
         ? undefined

@@ -17,14 +17,14 @@ import { describeProblem, formatDateTime } from './alerts.ts'
 import { conflictColumns, conflictRows } from './conflict-rows.ts'
 import { partLabels, quietReasons, takenOverAt } from './match-conflicts.ts'
 import { hasFanInput, readMatchContents } from './match-contents.ts'
-import { adminUsers, editorRoles, matchChanges, matches, matchReports } from './schema.ts'
+import { adminUsers, editorRoles, matchChanges, matches, matchRecords } from './schema.ts'
 
 /** How a run mails about the differences. A test gives its own mailer: nothing real is sent. */
 export type ConflictMailOptions = Pick<AlertOptions, 'clock' | 'env' | 'send' | 'write'>
 
 type Kind = 'difference' | 'missing' | 'taken-over'
 
-type Waiting = { change: MatchChange; hasReport: boolean; kind: Kind; match: Match }
+type Waiting = { change: MatchChange; hasRecord: boolean; kind: Kind; match: Match }
 
 /**
  * Mails the editors about the differences that have not been mailed yet, and records that it
@@ -67,8 +67,8 @@ export async function mailConflicts(db: Pick<Database, 'select' | 'update'>, opt
     const { SITE_ENV } = readMailEnv(env)
     const now = (options.clock ?? (() => new Date()))()
 
-    for (const { change, hasReport, kind, match } of waiting) {
-      const mail = compose(kind, change, match, SITE_ENV, now, hasReport)
+    for (const { change, hasRecord, kind, match } of waiting) {
+      const mail = compose(kind, change, match, SITE_ENV, now, hasRecord)
       let sent = 0
 
       for (const to of recipients) {
@@ -98,7 +98,7 @@ function compose(
   match: Match,
   siteEnv: keyof typeof siteOrigins,
   now: Date,
-  hasReport: boolean,
+  hasRecord: boolean,
 ) {
   const clubs = match.home ? `sc Heerenveen - ${match.opponent}` : `${match.opponent} - sc Heerenveen`
   const title = `${match.round} (${match.competition}): ${clubs}`
@@ -148,9 +148,9 @@ function compose(
   }
 
   const takenOver = takenOverAt(change, now)
-  // The goals of a match with a report are the report's (issue 1077).
+  // The goals of a match with a record are the record's (issue 1077).
   const later =
-    hasReport && change.part === 'goals'
+    hasRecord && change.part === 'goals'
       ? 'De doelpunten zijn van de wedstrijdgegevens, dus de import neemt de waarde van Wikipedia nooit over. Heeft Wikipedia gelijk? Pas dan de gegevens aan.'
       : takenOver === undefined
         ? 'Het seizoen is voorbij of bijna voorbij, dus de import neemt de waarde van Wikipedia niet vanzelf over.'
@@ -172,10 +172,10 @@ function compose(
 /** The differences nobody was mailed about yet, oldest first. */
 async function unmailed(db: Pick<Database, 'select'>): Promise<Waiting[]> {
   const rows = await db
-    .select({ change: matchChanges, match: matches, reportOf: matchReports.matchId })
+    .select({ change: matchChanges, match: matches, recordOf: matchRecords.matchId })
     .from(matchChanges)
     .innerJoin(matches, eq(matchChanges.matchId, matches.id))
-    .leftJoin(matchReports, eq(matchReports.matchId, matches.id))
+    .leftJoin(matchRecords, eq(matchRecords.matchId, matches.id))
     .where(
       and(
         isNotNull(matchChanges.part),
@@ -194,9 +194,9 @@ async function unmailed(db: Pick<Database, 'select'>): Promise<Waiting[]> {
     )
     .orderBy(asc(matchChanges.id))
 
-  const differences = rows.map(({ change, match, reportOf }): Waiting => ({
+  const differences = rows.map(({ change, match, recordOf }): Waiting => ({
     change,
-    hasReport: reportOf !== null,
+    hasRecord: recordOf !== null,
     kind: change.status === 'pending' ? 'difference' : 'taken-over',
     match,
   }))
@@ -227,6 +227,6 @@ async function unmailedRemovals(db: Pick<Database, 'select'>): Promise<Waiting[]
   return rows.flatMap(({ change, match }): Waiting[] => {
     const found = contents.get(match.id)
 
-    return found !== undefined && hasFanInput(found) ? [{ change, hasReport: false, kind: 'missing', match }] : []
+    return found !== undefined && hasFanInput(found) ? [{ change, hasRecord: false, kind: 'missing', match }] : []
   })
 }

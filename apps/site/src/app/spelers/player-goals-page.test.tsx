@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getSourcePages } from '#src/opponents'
 import { loadPlayerPage, type PlayerPage } from '#src/player-page'
 import { loadPlayerSeasonFacts, type PlayerSeasonFacts } from '#src/player-seasons'
-import { getReportAddresses } from '#src/report-data'
+import { getRecordAddresses } from '#src/record-data'
 import { withoutIcons } from '#src/without-icons'
 
 import { leftOutNote, playerGoalsMetadata, PlayerGoalsPageView, unknownScorersNote } from './player-goals-page'
@@ -28,7 +28,7 @@ vi.mock('#src/player-seasons', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   loadPlayerSeasonFacts: vi.fn(),
 }))
-vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn(), getReportSeasons: vi.fn(async () => ['2003/04']) }))
+vi.mock('#src/record-data', () => ({ getRecordAddresses: vi.fn(), getRecordSeasons: vi.fn(async () => ['2003/04']) }))
 
 const player: PlayerPage = {
   age: 52,
@@ -77,8 +77,8 @@ const facts: PlayerSeasonFacts = {
     },
   ],
   matchCounts: [
-    { played: 34, reported: 0, season: '2003/04' },
-    { gapCompetitions: ['Eredivisie'], played: 34, reported: 0, season: '2002/03', unknownScorers: 3 },
+    { played: 34, recorded: 0, season: '2003/04' },
+    { gapCompetitions: ['Eredivisie'], played: 34, recorded: 0, season: '2002/03', unknownScorers: 3 },
   ],
   minutes: [],
   players: [
@@ -104,7 +104,7 @@ const digestOf = async (promise: Promise<unknown>) =>
 beforeEach(() => {
   vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'found', page: player })
   vi.mocked(loadPlayerSeasonFacts).mockResolvedValue(facts)
-  vi.mocked(getReportAddresses).mockResolvedValue(new Map([['Eredivisie|Speelronde 1', '/wedstrijden/2003-04/x']]))
+  vi.mocked(getRecordAddresses).mockResolvedValue(new Map([['Eredivisie|Speelronde 1', '/wedstrijden/2003-04/x']]))
   vi.stubEnv('SITE_ENV', 'production')
 })
 
@@ -288,7 +288,7 @@ describe('the other lists of a player (#2526)', () => {
     expect(cards).toContain('Kaarten van ')
     expect(cards).toContain('aria-label="Gele en rode kaart"')
     expect(cards).toContain('2 kaarten<')
-    // The season without a report has no card of his, and says what we miss.
+    // The season without a record has no card of his, and says what we miss.
     expect(cards).toContain(unknownCardsNote)
     expect(sheets).toContain('Keer de nul van ')
     expect(sheets).toContain('1 keer<')
@@ -303,9 +303,9 @@ describe('the other lists of a player (#2526)', () => {
     async (season, address) => {
       vi.mocked(loadPlayerSeasonFacts).mockResolvedValue({
         ...facts,
-        matchCounts: [{ played: 34, reported: 0, season }],
+        matchCounts: [{ played: 34, recorded: 0, season }],
         players: [{ season, shirtNumber: 9 }],
-        unreportedCards: [{ kind: 'geel', match: { ...matchOf(3, 'Eredivisie'), season }, minute: 25, stoppage: null }],
+        unrecordedCards: [{ kind: 'geel', match: { ...matchOf(3, 'Eredivisie'), season }, minute: 25, stoppage: null }],
       })
 
       const raw = await renderList('cards')
@@ -336,9 +336,9 @@ describe('the other lists of a player (#2526)', () => {
     ])
     vi.mocked(loadPlayerSeasonFacts).mockResolvedValue({
       ...facts,
-      matchCounts: [{ played: 34, reported: 0, season }],
+      matchCounts: [{ played: 34, recorded: 0, season }],
       players: [{ season, shirtNumber: 9 }],
-      unreportedCards: [{ kind: 'geel', match: { ...matchOf(3, 'Eredivisie'), season }, minute: 25, stoppage: null }],
+      unrecordedCards: [{ kind: 'geel', match: { ...matchOf(3, 'Eredivisie'), season }, minute: 25, stoppage: null }],
     })
 
     const html = withoutIcons(await renderList('cards'))

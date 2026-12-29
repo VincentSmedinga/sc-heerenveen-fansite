@@ -1,13 +1,13 @@
 import { connect } from '@fansite/db/client'
 import { withClubs } from '@fansite/db/clubs'
-import { matchAppearances, matches, matchReports } from '@fansite/db/schema'
+import { matchAppearances, matches, matchRecords } from '@fansite/db/schema'
 import { and, eq, inArray } from 'drizzle-orm'
 
 import { databaseEnv, loopback } from './articles'
 
 // Two made-up matches against the same made-up club for the checks of the buttons that take
 // over the line-up of the previous match (#1063) and of the opponent (#1543): an earlier one,
-// with a report whose line-ups are made-up names, and a later one without a report. They are
+// with a record whose line-ups are made-up names, and a later one without a record. They are
 // of 2001, long before the seasons of the seed, so no page of the seed shows them, and they
 // are removed after the check, by their rounds.
 
@@ -23,7 +23,7 @@ export const opponentNames = Array.from({ length: 12 }, (_nothing, index) => `Ve
 export const previousLabel = 'Verzonnen Vorige, 1 maart 2001'
 
 /**
- * Puts the two matches in, with the report of the earlier one, and returns the number of the
+ * Puts the two matches in, with the record of the earlier one, and returns the number of the
  * later match and the function that takes both out again.
  */
 export async function addPreviousLineUp() {
@@ -62,7 +62,7 @@ export async function addPreviousLineUp() {
     const [laterRow] = await db.insert(matches).values(later!).$returningId()
     const previousId = previousRow?.id ?? 0
 
-    await db.insert(matchReports).values({
+    await db.insert(matchRecords).values({
       formationOpponent: '4-4-2',
       formationOurs: '4-3-3',
       matchId: previousId,
@@ -118,7 +118,7 @@ function connectToLocalDatabase() {
   return connect(DATABASE_URL)
 }
 
-/** Takes the two matches away, with their reports, their players and their log. */
+/** Takes the two matches away, with their records, their players and their log. */
 async function removeBoth(db: ReturnType<typeof connect>['db']) {
   await db
     .delete(matches)

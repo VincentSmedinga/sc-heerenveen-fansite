@@ -1,4 +1,4 @@
-import type { ResultGoal } from '@fansite/db/match-reports'
+import type { ResultGoal } from '@fansite/db/match-records'
 
 import { hasListedGoals, hasListedScore, listedResultFor } from '@fansite/db/listed-results'
 import { Link } from '@fansite/design-system'

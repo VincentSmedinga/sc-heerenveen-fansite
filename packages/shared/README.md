@@ -73,11 +73,11 @@ De kleuren staan als vaste waarden in `mail-frame.ts`, en een test houdt ze geli
 
 ## De regels van de wedstrijdgegevens
 
-`checkMatchReport` (`@fansite/shared/match-report`) neemt wedstrijdgegevens (de spelers van beide teams, de wissels, de kaarten, de gemiste strafschoppen, de doelpunten en, bij een beker, de schoten van de strafschoppenserie, die met de uitslag van de serie van de wedstrijd kloppen) met de gegevens van de wedstrijd en geeft de fouten en de waarschuwingen terug, elk met een `code`, een `place` (het onderdeel en de rij) en een Nederlandse `message`.
+`checkMatchRecord` (`@fansite/shared/match-record`) neemt wedstrijdgegevens (de spelers van beide teams, de wissels, de kaarten, de gemiste strafschoppen, de doelpunten en, bij een beker, de schoten van de strafschoppenserie, die met de uitslag van de serie van de wedstrijd kloppen) met de gegevens van de wedstrijd en geeft de fouten en de waarschuwingen terug, elk met een `code`, een `place` (het onderdeel en de rij) en een Nederlandse `message`.
 `blockingIssues` zegt welke fouten het opslaan tegenhouden: bij status `klaar` alle, bij `bezig` alleen die van de opbouw van de gegevens.
 `minutesPlayed` rekent de minuten van een speler uit de wissels en de rode kaarten, en `playedMatch` zegt of hij speelde.
 `formationProblem` keurt een formatie, zoals `4-3-3`: getallen met een koppelteken ertussen die samen tien zijn, en `formationChoices` is de lijst met de gebruikelijke formaties.
-De functies gebruiken geen database; `@fansite/db/match-reports` (`reportForRules`, `matchForRules`) zet opgeslagen wedstrijdgegevens in de vorm die ze lezen.
+De functies gebruiken geen database; `@fansite/db/match-records` (`recordForRules`, `matchForRules`) zet opgeslagen wedstrijdgegevens in de vorm die ze lezen.
 De regels staan in _De regels voor een verslag staan op één plek, in `packages/shared`_ in [`docs/beslissingen/hosting-en-data/`](../../docs/beslissingen/hosting-en-data/).
 
 ## De landcodes

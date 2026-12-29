@@ -9,7 +9,7 @@ import {
   matchAppearances,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   persons,
   players,
 } from './schema.ts'
@@ -30,7 +30,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-  // Undefined when the server wasn't there, which beforeAll has already reported.
+  // Undefined when the server wasn't there, which beforeAll has already recorded.
   await database?.drop()
 })
 
@@ -111,7 +111,7 @@ describe('the name of a line, a goal and a player of an opponent', () => {
       status: 'scheduled',
     })
 
-    await database.db.insert(matchReports).values({ matchId, status: 'bezig' })
+    await database.db.insert(matchRecords).values({ matchId, status: 'bezig' })
     await database.db.insert(matchAppearances).values([
       // A line of ours takes the person of its row, also when the line names another.
       { matchId, ours: true, personId: theirs, place: 1, playerId: player, sourceName: 'Bron een', starter: true },

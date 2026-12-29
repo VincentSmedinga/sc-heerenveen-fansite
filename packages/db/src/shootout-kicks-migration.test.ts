@@ -38,12 +38,12 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await rm(oldFolder, { force: true, recursive: true })
-  // Undefined when the server wasn't there, which beforeEach has already reported.
+  // Undefined when the server wasn't there, which beforeEach has already recorded.
   await database?.drop()
 })
 
-/** A played match with a report, one player of ours (1) and one of the opponent (2). */
-async function insertReport() {
+/** A played match with a record, one player of ours (1) and one of the opponent (2). */
+async function insertRecord() {
   await database.pool.query("INSERT INTO clubs (name, slug) VALUES ('Testdorp FC', 'testdorp-fc')")
   await database.pool.query(
     "INSERT INTO matches (season, competition, round, opponent, club_id, home, status, goals_for, goals_against, match_date, date_text, extra_time, penalties_for, penalties_against) VALUES ('2026/27', 'KNVB Beker', 'Tweede ronde', 'Testdorp FC', 1, 1, 'played', 1, 1, '2026-10-28', 'x', 1, 4, 3)",
@@ -69,11 +69,11 @@ const kick = (appearance: null | number, ours: number, round: number, outcome = 
   )
 
 describe(`the migration ${migration}`, () => {
-  it('gives a database that was there the table, and keeps its report', async () => {
+  it('gives a database that was there the table, and keeps its record', async () => {
     await prepareDatabase({ migrationsFolder: oldFolder, seed: false, url: database.url })
     expect(await rows("SHOW TABLES LIKE 'match_shootout_kicks'")).toEqual([])
 
-    await insertReport()
+    await insertRecord()
     await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
 
     expect(await rows("SHOW TABLES LIKE 'match_shootout_kicks'")).toHaveLength(1)
@@ -86,7 +86,7 @@ describe(`the migration ${migration}`, () => {
 
   it('can run twice, and leaves what is in the table alone the second time', async () => {
     await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
-    await insertReport()
+    await insertRecord()
     await kick(1, 1, 1)
 
     // The journal keeps the migration from running again, so run the statements themselves.
@@ -103,7 +103,7 @@ describe(`the migration ${migration}`, () => {
 
   it('keeps one kick for each team in each round, and the three outcomes', async () => {
     await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
-    await insertReport()
+    await insertRecord()
     await kick(1, 1, 1, 'raak')
     await kick(2, 0, 1, 'naast')
     await kick(null, 0, 2, 'gestopt')
@@ -115,7 +115,7 @@ describe(`the migration ${migration}`, () => {
 
   it('keeps the round between 1 and 50', async () => {
     await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
-    await insertReport()
+    await insertRecord()
 
     await expect(kick(1, 1, 0)).rejects.toThrow()
     await expect(kick(1, 1, 51)).rejects.toThrow()
@@ -124,7 +124,7 @@ describe(`the migration ${migration}`, () => {
 
   it('takes only a player of the same match and the same team, or none', async () => {
     await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
-    await insertReport()
+    await insertRecord()
 
     // Player 2 is of the opponent, so he can't kick for us.
     await expect(kick(2, 1, 1)).rejects.toThrow()
@@ -132,9 +132,9 @@ describe(`the migration ${migration}`, () => {
     await expect(kick(null, 0, 1)).resolves.toBeDefined()
   })
 
-  it('goes with the player, the report and the match', async () => {
+  it('goes with the player, the record and the match', async () => {
     await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
-    await insertReport()
+    await insertRecord()
     await kick(1, 1, 1)
     await kick(2, 0, 1)
 

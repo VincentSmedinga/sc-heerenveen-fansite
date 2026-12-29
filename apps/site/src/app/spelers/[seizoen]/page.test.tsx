@@ -2,18 +2,18 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getAllTimeMatches, getMatchData, getMatchSeasons } from '#src/matches'
-import { getSeasonReportFigures } from '#src/season-report-figures'
+import { getSeasonRecordFigures } from '#src/season-record-figures'
 import { getSeasonSquad } from '#src/season-squad'
 import { getSquadSummary } from '#src/squad-summary'
 import { matchData } from '#src/test-matches'
-import { noReports } from '#src/test-report-figures'
+import { noRecords } from '#src/test-record-figures'
 import { squadData } from '#src/test-squad'
 import { withoutIcons } from '#src/without-icons'
 
 import SeasonPlayersPage, { generateMetadata } from './page'
 
 // The pages of the matches come from the database; a test that needs one gives it.
-vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
+vi.mock('#src/record-data', () => ({ getRecordAddresses: vi.fn() }))
 
 // Only the queries are replaced: the page of a season is the real one.
 vi.mock('#src/matches', async (importOriginal) => ({
@@ -23,8 +23,8 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchSeasons: vi.fn(),
 }))
 
-// The figures of the match reports are made up too, and by default there are none.
-vi.mock('#src/season-report-figures', () => ({ getSeasonReportFigures: vi.fn(), seasonHasReports: vi.fn() }))
+// The figures of the match records are made up too, and by default there are none.
+vi.mock('#src/season-record-figures', () => ({ getSeasonRecordFigures: vi.fn(), seasonHasRecords: vi.fn() }))
 
 // The squad is made up too: the page reads it from the database.
 vi.mock('#src/season-squad', async (importOriginal) => ({
@@ -69,8 +69,8 @@ beforeEach(() => {
   vi.mocked(getAllTimeMatches).mockResolvedValue([])
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchSeasons).mockReset()
-  vi.mocked(getSeasonReportFigures).mockReset()
-  vi.mocked(getSeasonReportFigures).mockResolvedValue(noReports)
+  vi.mocked(getSeasonRecordFigures).mockReset()
+  vi.mocked(getSeasonRecordFigures).mockResolvedValue(noRecords)
   vi.mocked(getSeasonSquad).mockReset()
   vi.mocked(getSeasonSquad).mockResolvedValue(squadData)
   vi.mocked(getSquadSummary).mockReset()

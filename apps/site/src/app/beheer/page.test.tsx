@@ -17,7 +17,7 @@ const {
   countFanStories,
   countHeldChanges,
   countOpenReaderMessages,
-  countReportsToCheck,
+  countRecordsToCheck,
   countWaitingDifferences,
   countWaitingFieldDifferences,
   countWaitingStatDifferences,
@@ -34,7 +34,7 @@ const {
   countFanStories: vi.fn(),
   countHeldChanges: vi.fn(),
   countOpenReaderMessages: vi.fn(),
-  countReportsToCheck: vi.fn(),
+  countRecordsToCheck: vi.fn(),
   countWaitingDifferences: vi.fn(),
   countWaitingFieldDifferences: vi.fn(),
   countWaitingStatDifferences: vi.fn(),
@@ -64,7 +64,7 @@ vi.mock('#src/beheer/match-entries', () => ({
   countHeldChanges,
   countWaitingDifferences,
 }))
-vi.mock('#src/beheer/match-reports', () => ({ countReportsToCheck }))
+vi.mock('#src/beheer/match-records', () => ({ countRecordsToCheck }))
 vi.mock('@fansite/db/player-field-differences', () => ({ countWaitingFieldDifferences }))
 vi.mock('@fansite/db/player-stat-differences', () => ({ countWaitingStatDifferences }))
 vi.mock('#src/beheer/person-table', async (importOriginal) => ({
@@ -92,8 +92,8 @@ beforeEach(() => {
   countOpenReaderMessages.mockResolvedValue(0)
   countHeldChanges.mockReset()
   countHeldChanges.mockResolvedValue({ seasons: [], total: 0 })
-  countReportsToCheck.mockReset()
-  countReportsToCheck.mockResolvedValue({ seasons: [], total: 0 })
+  countRecordsToCheck.mockReset()
+  countRecordsToCheck.mockResolvedValue({ seasons: [], total: 0 })
   countWaitingDifferences.mockReset()
   countWaitingDifferences.mockResolvedValue(waitingWith({ seasons: [], total: 0 }))
   findSession.mockReset()
@@ -181,7 +181,7 @@ describe('the admin', () => {
       countClubsWithoutCountry,
       countFanStories,
       countHeldChanges,
-      countReportsToCheck,
+      countRecordsToCheck,
       countWaitingDifferences,
       countWaitingFieldDifferences,
       countWaitingStatDifferences,
@@ -434,26 +434,26 @@ describe('the admin', () => {
     ])
   })
 
-  it('tells an editor how many reports that were klaar are no longer right, with a link to the list (#1077)', async () => {
+  it('tells an editor how many records that were klaar are no longer right, with a link to the list (#1077)', async () => {
     requireRole.mockResolvedValue({ email: 'jelle@example.org', role: 'editor', userId: 1 })
     expect(renderToStaticMarkup(await AdminPage())).not.toContain('klop')
 
     const slug = currentSeason.replace('/', '-')
 
-    countReportsToCheck.mockResolvedValue({ seasons: [currentSeason, '2024/25'], total: 1 })
+    countRecordsToCheck.mockResolvedValue({ seasons: [currentSeason, '2024/25'], total: 1 })
     expect(renderToStaticMarkup(await AdminPage())).toContain('>1 wedstrijd met gegevens die niet kloppen</a>')
 
     expect(hrefs(todo(renderToStaticMarkup(await AdminPage())))).toEqual([
       `/beheer/wedstrijden?seizoen=${slug}#te-doen`,
     ])
 
-    countReportsToCheck.mockResolvedValue({ seasons: ['2024/25', '2023/24'], total: 2 })
+    countRecordsToCheck.mockResolvedValue({ seasons: ['2024/25', '2023/24'], total: 2 })
     expect(renderToStaticMarkup(await AdminPage())).toContain('>2 wedstrijden met gegevens die niet kloppen</a>')
 
     requireRole.mockResolvedValue({ email: 'sanne@example.org', role: 'author', userId: 2 })
-    countReportsToCheck.mockClear()
+    countRecordsToCheck.mockClear()
     expect(renderToStaticMarkup(await AdminPage())).not.toContain('klop')
-    expect(countReportsToCheck).not.toHaveBeenCalled()
+    expect(countRecordsToCheck).not.toHaveBeenCalled()
   })
 
   it('lists the lines of the card one under the other, the differences first', async () => {

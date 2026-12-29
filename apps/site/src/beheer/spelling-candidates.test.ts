@@ -8,7 +8,7 @@ import {
   matchAppearances,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   persons,
   personSpellings,
 } from '@fansite/db/schema'
@@ -81,7 +81,7 @@ beforeEach(async () => {
   const [match] = await database.db.insert(matches).values(values!).$returningId()
 
   matchId = match!.id
-  await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+  await database.db.insert(matchRecords).values({ matchId, status: 'klaar' })
   piet = await addPerson('Piet de Smit')
 })
 

@@ -12,7 +12,7 @@ import { findChosenScorerGoals } from '@fansite/db/opponent-choices'
 // with the same name. A second run changes nothing: the gaps are filled by then.
 import { readSpelledPersons } from '@fansite/db/person-spellings'
 import { createPersonBook } from '@fansite/db/persons'
-import { matchEdits, matches, matchGoals, matchReports, players } from '@fansite/db/schema'
+import { matchEdits, matches, matchGoals, matchRecords, players } from '@fansite/db/schema'
 import { readNamedPlayers } from '@fansite/db/shown-name'
 import { isNeutralMatch } from '@fansite/db/stadiums'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
@@ -47,7 +47,7 @@ type Context = {
   label: string
   link: ReturnType<typeof playerLinker>
   personBook: Awaited<ReturnType<typeof createPersonBook>>
-  report: ProgrammeReport
+  record: ProgrammeReport
 }
 
 /**
@@ -66,10 +66,10 @@ export async function fillFromSeasonProgramme(
   }: { corrections?: readonly OldSiteResultCorrection[]; origin?: string; pause?: number } = {},
   now = new Date(),
 ): Promise<ProgrammeReport> {
-  const report: ProgrammeReport = { corrected: 0, filled: 0, goals: 0, lines: [], made: 0 }
+  const record: ProgrammeReport = { corrected: 0, filled: 0, goals: 0, lines: [], made: 0 }
 
   if (!hasProgramme(season)) {
-    return report
+    return record
   }
 
   const [fetched] = await fetchCrossTables(
@@ -80,22 +80,22 @@ export async function fillFromSeasonProgramme(
   )
 
   if (fetched?.kind !== 'page') {
-    report.lines.push(
+    record.lines.push(
       `Programme ${season}: not read from Wikipedia, ${fetched?.kind === 'none' ? fetched.reason : 'no page'}`,
     )
 
-    return report
+    return record
   }
 
   const read = readSeasonProgramme(fetched.text)
 
   if (read.kind === 'none') {
-    report.lines.push(`Programme ${season}: not read from Wikipedia, ${read.reason}`)
+    record.lines.push(`Programme ${season}: not read from Wikipedia, ${read.reason}`)
 
-    return report
+    return record
   }
 
-  report.lines.push(...read.problems.map((problem) => `Programme ${season}: ${problem}`))
+  record.lines.push(...read.problems.map((problem) => `Programme ${season}: ${problem}`))
 
   const findClub = await clubFinder(db)
   const squad = await readNamedPlayers(db, eq(players.season, season))
@@ -107,7 +107,7 @@ export async function fillFromSeasonProgramme(
     const label = `${season} ${row.competition} ${isoDate(season, row)} against ${row.opponent}`
 
     if (club === undefined) {
-      report.lines.push(`${label}: left as it is, no club with that name in the database`)
+      record.lines.push(`${label}: left as it is, no club with that name in the database`)
       continue
     }
 
@@ -124,7 +124,7 @@ export async function fillFromSeasonProgramme(
       ).filter((one) => one.matchDate === date && one.home === row.home)
 
       if (found.length !== 1) {
-        report.lines.push(
+        record.lines.push(
           `${label}: left as it is, ${found.length === 0 ? 'the archive has no match with this club on that day' : 'the archive has more than one match with this club on that day'}`,
         )
         continue
@@ -143,7 +143,7 @@ export async function fillFromSeasonProgramme(
 
       if (match === undefined) {
         if (row.score === null) {
-          report.lines.push(`${label}: not made, the page has no result for it`)
+          record.lines.push(`${label}: not made, the page has no result for it`)
           continue
         }
 
@@ -165,8 +165,8 @@ export async function fillFromSeasonProgramme(
         })
 
         isNew = true
-        report.made += 1
-        report.lines.push(
+        record.made += 1
+        record.lines.push(
           `${label}: made as ${row.competition} ${row.round}, result ${row.score.for}-${row.score.against} from the programme`,
         )
         ;[match] = await db.select().from(matches).where(eq(matches.id, insertId))
@@ -177,27 +177,27 @@ export async function fillFromSeasonProgramme(
       continue
     }
 
-    await fillMatch(db, match, row, { clubName: club.name, corrections, isNew, label, link, personBook, report })
+    await fillMatch(db, match, row, { clubName: club.name, corrections, isNew, label, link, personBook, record })
   }
 
-  return report
+  return record
 }
 
 /** Fills the result and the goals of one match, leaving what is there. */
 async function fillMatch(db: Database, found: Match, row: ProgrammeRow, context: Context): Promise<void> {
-  const { clubName, corrections, isNew, label, link, personBook, report } = context
+  const { clubName, corrections, isNew, label, link, personBook, record } = context
   let match = found
   const [edit] = await db.select().from(matchEdits).where(eq(matchEdits.matchId, match.id))
   const locked = lockedFields(edit)
 
   if (match.dataSource !== 'oude-fansite' && !isNew && match.competition === 'Eredivisie') {
-    report.lines.push(`${label}: left as it is, the match is not one of the archive`)
+    record.lines.push(`${label}: left as it is, the match is not one of the archive`)
 
     return
   }
 
   if (row.score === null) {
-    report.lines.push(`${label}: ${row.goalsProblem ?? 'no result on the page'}`)
+    record.lines.push(`${label}: ${row.goalsProblem ?? 'no result on the page'}`)
 
     return
   }
@@ -224,8 +224,8 @@ async function fillMatch(db: Database, found: Match, row: ProgrammeRow, context:
         ),
       )
     match = { ...match, goalsAgainst: correction.to.against, goalsFor: correction.to.for }
-    report.corrected += 1
-    report.lines.push(
+    record.corrected += 1
+    record.lines.push(
       `${label}: result ${correction.from.for}-${correction.from.against} corrected to ${correction.to.for}-${correction.to.against}, the cross table of Wikipedia has the result of the play-off (${correction.source})`,
     )
   }
@@ -240,10 +240,10 @@ async function fillMatch(db: Database, found: Match, row: ProgrammeRow, context:
       .set({ goalsAgainst: row.score.against, goalsFor: row.score.for, status: 'played' })
       .where(and(eq(matches.id, match.id), isNull(matches.goalsFor), isNull(matches.goalsAgainst)))
     match = { ...match, goalsAgainst: row.score.against, goalsFor: row.score.for, status: 'played' }
-    report.filled += 1
-    report.lines.push(`${label}: result ${row.score.for}-${row.score.against} filled from the programme`)
+    record.filled += 1
+    record.lines.push(`${label}: result ${row.score.for}-${row.score.against} filled from the programme`)
   } else if (match.goalsFor !== row.score.for || match.goalsAgainst !== row.score.against) {
-    report.lines.push(
+    record.lines.push(
       `${label}: left as it is, the database has ${match.goalsFor ?? '?'}-${match.goalsAgainst ?? '?'} and the programme ${row.score.for}-${row.score.against}`,
     )
 
@@ -272,7 +272,7 @@ async function fillMatch(db: Database, found: Match, row: ProgrammeRow, context:
             .update(matchGoals)
             .set({ personId })
             .where(and(eq(matchGoals.id, goal.id), isNull(matchGoals.personId)))
-          report.lines.push(`${label}: ${goal.sourceName} is linked to his person again`)
+          record.lines.push(`${label}: ${goal.sourceName} is linked to his person again`)
         }
       }
     }
@@ -283,7 +283,7 @@ async function fillMatch(db: Database, found: Match, row: ProgrammeRow, context:
     return
   }
   if (row.goals === null) {
-    report.lines.push(`${label}: no goals stored, ${row.goalsProblem ?? 'the scorers cannot be read'}`)
+    record.lines.push(`${label}: no goals stored, ${row.goalsProblem ?? 'the scorers cannot be read'}`)
 
     return
   }
@@ -300,12 +300,12 @@ async function fillMatch(db: Database, found: Match, row: ProgrammeRow, context:
   }
 
   await storeGoals(db, match.id, goals)
-  report.goals += goals.length
+  record.goals += goals.length
 
   const without = goals.filter((goal) => isGoalOfOurPlayer(goal) && goal.playerId === null)
 
   if (without.length > 0) {
-    report.lines.push(
+    record.lines.push(
       `${label}: ${without.length} ${without.length === 1 ? 'goal' : 'goals'} of ours without a player: ${without.map((goal) => `${goal.player} '${goal.minute ?? '?'}`).join(', ')}`,
     )
   }
@@ -321,7 +321,7 @@ function isoDate(season: string, row: Pick<ProgrammeRow, 'day' | 'month'>): stri
 
 /**
  * Whether the old fansite recorded nothing of a match but the result: no referee, audience,
- * half-time, note or report. Only such a match gets goals from the page, because the step of
+ * half-time, note or record. Only such a match gets goals from the page, because the step of
  * the goals of the old fansite takes the goals away again from a match whose files have none,
  * unless the files have nothing at all of it (see `importOldSiteGoals`).
  */
@@ -336,10 +336,10 @@ async function recordedNothing(db: Database, match: Match): Promise<boolean> {
     return false
   }
 
-  const reports = await db
+  const records = await db
     .select()
-    .from(matchReports)
-    .where(inArray(matchReports.matchId, [match.id]))
+    .from(matchRecords)
+    .where(inArray(matchRecords.matchId, [match.id]))
 
-  return reports.length === 0
+  return records.length === 0
 }

@@ -1,4 +1,4 @@
-import { matchShortcuts } from '#src/app/wedstrijden/[seizoen]/[wedstrijd]/report-page'
+import { matchShortcuts } from '#src/app/wedstrijden/[seizoen]/[wedstrijd]/record-page'
 
 // Render on each request, like the page it belongs to, so the build never reads the database.
 export const dynamic = 'force-dynamic'

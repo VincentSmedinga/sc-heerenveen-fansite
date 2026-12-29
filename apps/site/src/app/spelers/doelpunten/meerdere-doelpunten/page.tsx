@@ -16,7 +16,7 @@ import { choiceFor, getAllTimeMatches, getEditedMatches, getMatchSeasons, getMat
 import { pageMetadata } from '#src/metadata'
 import { getSourcePages } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
-import { readReportHrefs } from '#src/player-goal-data'
+import { readRecordHrefs } from '#src/player-goal-data'
 import { playerGoalsOf } from '#src/player-goals'
 import { multipleGoalsCard } from '#src/PlayerGoalsCards'
 import { allMultipleGoalsPath, playerGoalsPath, type SearchParams } from '#src/season-page'
@@ -95,7 +95,7 @@ export default async function AllMultipleGoalsPage({ searchParams }: { searchPar
 
   const { all, list } = multipleGoalsOf(matches, competition)
   const { known, played } = playerGoalsOf(matches, competition)
-  const reportHrefs = await readReportHrefs(allMultipleGoalsPath, {}, list)
+  const recordHrefs = await readRecordHrefs(allMultipleGoalsPath, {}, list)
   const words = competitionWords(
     competition,
     matches.map((match) => match.competition),
@@ -119,7 +119,7 @@ export default async function AllMultipleGoalsPage({ searchParams }: { searchPar
             appearance="text"
             caption={`Elke keer twee of meer doelpunten voor sc Heerenveen sinds ${since}, in ${words}`}
             columns={[{ date: true, name: 'Datum', quiet: true }, 'Speler', 'Wedstrijd']}
-            rows={list.map((item) => rowOf(item, reportHrefs))}
+            rows={list.map((item) => rowOf(item, recordHrefs))}
           />
           <Heading level={2}>Per speler</Heading>
           <TopScorersTable
@@ -143,7 +143,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * in one short line, a link when it has a page. The day sorts on the date, the player on the
  * surname and the match on the opponent.
  */
-function rowOf({ goals, id, match, scorer, sortName }: MultipleGoals, reportHrefs: ReadonlyMap<string, string>) {
+function rowOf({ goals, id, match, scorer, sortName }: MultipleGoals, recordHrefs: ReadonlyMap<string, string>) {
   const { competition, date, extraTime, goalsAgainst, goalsFor, home, neutral, opponent, round, season } = match
 
   return {
@@ -163,7 +163,7 @@ function rowOf({ goals, id, match, scorer, sortName }: MultipleGoals, reportHref
             goalsAgainst={goalsAgainst}
             goalsFor={goalsFor}
             home={home}
-            href={reportHrefs.get(matchKey(season, competition, round))}
+            href={recordHrefs.get(matchKey(season, competition, round))}
             neutral={neutral}
             opponent={opponent}
             stadium={match.stadium}

@@ -6,12 +6,12 @@ import { type MatchHeadToHead, readMatchHeadToHead } from '#src/match-head-to-he
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { readMatchRecap } from '#src/match-recap-read'
 import { getLeagueResults, getMatchData } from '#src/matches'
-import { getPublicReport, getResultGoals, getUnreportedMatch } from '#src/report-data'
+import { getPublicRecord, getResultGoals, getUnrecordedMatch } from '#src/record-data'
 import { matchData } from '#src/test-matches'
-import { reportedMatch } from '#src/test-reports'
+import { recordedMatch } from '#src/test-records'
 import { withoutIcons } from '#src/without-icons'
 
-import MatchReportPage from './page'
+import MatchRecordPage from './page'
 
 // The card "Onderling" on the three pages of a match (#2908). What it says is tested in
 // match-head-to-head.test.ts.
@@ -24,17 +24,17 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getLeagueResults: vi.fn(),
   getMatchData: vi.fn(),
 }))
-vi.mock('#src/report-data', async (importOriginal) => ({
+vi.mock('#src/record-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPreviewMatch: vi.fn(() => Promise.resolve(undefined)),
-  getPublicReport: vi.fn(),
+  getPublicRecord: vi.fn(),
   getResultGoals: vi.fn(),
-  getUnreportedMatch: vi.fn(),
+  getUnrecordedMatch: vi.fn(),
 }))
 
 const card: MatchHeadToHead = {
   content: { sentence: 'Onze 3e zege op Testdorp FC in 7 duels.', tally: { drawn: 2, lost: 2, won: 3 } },
-  counted: [{ ...reportedMatch().match, dataSource: 'oude-fansite', goalsAgainst: 0, goalsFor: 1 }],
+  counted: [{ ...recordedMatch().match, dataSource: 'oude-fansite', goalsAgainst: 0, goalsFor: 1 }],
   href: '/tegenstanders/testdorp-fc',
   pages: [
     {
@@ -49,12 +49,12 @@ const card: MatchHeadToHead = {
 
 const params = () => Promise.resolve({ seizoen: '2026-27', wedstrijd: '2026-10-24-testdorp-fc' })
 
-const render = async () => withoutIcons(renderToStaticMarkup(await MatchReportPage({ params: params() })))
+const render = async () => withoutIcons(renderToStaticMarkup(await MatchRecordPage({ params: params() })))
 
 const played = (status: 'played' | 'result_unknown') => ({
   clubSlug: 'testdorp-fc',
   match: {
-    ...reportedMatch().match,
+    ...recordedMatch().match,
     status,
     ...(status === 'played' ? {} : { goalsAgainst: null, goalsFor: null }),
   },
@@ -68,8 +68,8 @@ beforeEach(() => {
   vi.mocked(getLeagueResults).mockResolvedValue([])
   vi.mocked(readMatchRecap).mockResolvedValue(undefined)
   vi.mocked(getResultGoals).mockResolvedValue([])
-  vi.mocked(getPublicReport).mockReset().mockResolvedValue(reportedMatch())
-  vi.mocked(getUnreportedMatch).mockReset().mockResolvedValue(undefined)
+  vi.mocked(getPublicRecord).mockReset().mockResolvedValue(recordedMatch())
+  vi.mocked(getUnrecordedMatch).mockReset().mockResolvedValue(undefined)
   vi.mocked(readMatchHeadToHead).mockReset().mockResolvedValue(card)
 })
 
@@ -78,12 +78,12 @@ afterEach(() => {
 })
 
 describe.each([
-  { kind: 'with a report', setUp: () => {} },
+  { kind: 'with a record', setUp: () => {} },
   {
-    kind: 'without a report',
+    kind: 'without a record',
     setUp: () => {
-      vi.mocked(getPublicReport).mockResolvedValue(undefined)
-      vi.mocked(getUnreportedMatch).mockResolvedValue(played('played'))
+      vi.mocked(getPublicRecord).mockResolvedValue(undefined)
+      vi.mocked(getUnrecordedMatch).mockResolvedValue(played('played'))
     },
   },
 ])('the card Onderling of a played match $kind (#2908)', ({ setUp }) => {
@@ -126,8 +126,8 @@ describe('the bar of the page of a match (#2908)', () => {
 
 describe('the card Onderling of a match without a known result (#2908)', () => {
   it('has the heading and the link', async () => {
-    vi.mocked(getPublicReport).mockResolvedValue(undefined)
-    vi.mocked(getUnreportedMatch).mockResolvedValue(played('result_unknown'))
+    vi.mocked(getPublicRecord).mockResolvedValue(undefined)
+    vi.mocked(getUnrecordedMatch).mockResolvedValue(played('result_unknown'))
     vi.mocked(readMatchHeadToHead).mockResolvedValue({ ...card, content: {}, counted: [], pages: [] })
 
     const html = await render()

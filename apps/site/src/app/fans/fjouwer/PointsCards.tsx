@@ -21,7 +21,7 @@ import { pointsText } from '#src/fans/fjouwer-form'
 import { RulesCard as GameRulesCard } from '#src/fans/GameCards'
 import { clubsOf } from '#src/fans/prediction'
 import { rowMatchOf } from '#src/fans/prediction-words'
-import { reportAddress } from '#src/report-data'
+import { recordAddress } from '#src/record-data'
 import { ShortMatchLines } from '#src/ShortMatchLines'
 
 // The cards of the points of the game Fjouwer (issue 1471): the four of the last match with
@@ -35,8 +35,8 @@ const playedScore = (match: PointsMatch) =>
 /**
  * The card of the last match of which the supporter had a four: the match with its score, the
  * points and the place as key figures, and the table "Jouw vier" with what each player did.
- * While the report is not finished it shows the four by name and says the points come with the
- * report. A player who did not count, because he was chosen ten times already, is in the table
+ * While the record is not finished it shows the four by name and says the points come with the
+ * record. A player who did not count, because he was chosen ten times already, is in the table
  * with the reason and 0.
  */
 export function LastMatchCard({
@@ -64,7 +64,7 @@ export function LastMatchCard({
       ) : (
         <ShortMatchLines
           details={[match.competition, match.round]}
-          href={reportAddress(match.season, match.matchDate, match.clubSlug)}
+          href={recordAddress(match.season, match.matchDate, match.clubSlug)}
           match={{ ...match, ...score }}
         />
       )}
@@ -123,7 +123,7 @@ const listItemOf = (item: FourPoints, now: Date): PredictionListItem => ({
 
 /**
  * The card "Eerdere wedstrijden" of the page of that name: a row for each earlier match with a
- * four and a finished report, the newest first, with the points of each player in one small
+ * four and a finished record, the newest first, with the points of each player in one small
  * line. With no such match one sentence says so.
  */
 export function EarlierMatchesCard({ items, now }: { items: readonly FourPoints[]; now: Date }) {

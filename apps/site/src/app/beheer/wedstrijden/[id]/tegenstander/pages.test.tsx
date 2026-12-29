@@ -7,7 +7,7 @@ import {
   matchAppearances,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   persons,
   personSpellings,
 } from '@fansite/db/schema'
@@ -65,7 +65,7 @@ const addMatch = async (day: string) => {
   ])
   const [inserted] = await database.db.insert(matches).values(values!).$returningId()
 
-  await database.db.insert(matchReports).values({ matchId: inserted!.id, status: 'klaar' })
+  await database.db.insert(matchRecords).values({ matchId: inserted!.id, status: 'klaar' })
 
   return { clubId: values!.clubId, id: inserted!.id }
 }

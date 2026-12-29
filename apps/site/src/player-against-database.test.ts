@@ -1,7 +1,7 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
-import { matchAppearances, matches, matchGoals, matchReports, persons } from '@fansite/db/schema'
+import { matchAppearances, matches, matchGoals, matchRecords, persons } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -61,7 +61,7 @@ async function match(
   )
 
   if (status !== 'geen') {
-    await database.db.insert(matchReports).values({ matchId: insertId, status })
+    await database.db.insert(matchRecords).values({ matchId: insertId, status })
   }
 
   return insertId
@@ -135,7 +135,7 @@ describe('readAgainstMatches (#1545)', () => {
     ])
   })
 
-  it('has a match with a goal of his without a line-up, or with a report that is not finished, once and without minutes', async () => {
+  it('has a match with a goal of his without a line-up, or with a record that is not finished, once and without minutes', async () => {
     const without = await match(1, 'geen', { goalsAgainst: 2, goalsFor: 0, home: false })
     const busy = await match(2, 'bezig')
     const row = await appearance(busy)
@@ -217,7 +217,7 @@ describe('readAgainstMatches (#1545)', () => {
     ])
   })
 
-  it('leaves out a match without a goal of his when its report is not finished, and a row of ours', async () => {
+  it('leaves out a match without a goal of his when its record is not finished, and a row of ours', async () => {
     await appearance(await match(1, 'bezig'))
     await appearance(await match(3), { ours: true })
 

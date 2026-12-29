@@ -8,7 +8,7 @@ import { reasonOf } from './errors'
 /**
  * Checks the environment variables when the server starts, and returns them. When this throws,
  * Next.js logs the error but keeps the server running, and then every request fails. We stop
- * the process instead, so the host reports a site that can't start.
+ * the process instead, so the host records a site that can't start.
  */
 export function checkEnv() {
   try {

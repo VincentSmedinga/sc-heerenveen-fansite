@@ -1,6 +1,6 @@
 import type { Database } from '@fansite/db/client'
 
-import { matchAppearances, matchReports, reportPlacesUnknown } from '@fansite/db/schema'
+import { matchAppearances, matchRecords, recordPlacesUnknown } from '@fansite/db/schema'
 import { shownAppearanceName } from '@fansite/db/shown-name'
 import { and, asc, eq } from 'drizzle-orm'
 
@@ -39,8 +39,8 @@ export type UsualSlot = {
 }
 
 /**
- * The line-ups of ours in a 4-3-3: for each match the starters, in saved order. A report whose
- * order says nothing about the places (`reportPlacesUnknown`) is left out.
+ * The line-ups of ours in a 4-3-3: for each match the starters, in saved order. A record whose
+ * order says nothing about the places (`recordPlacesUnknown`) is left out.
  */
 export async function readLineUpsInCountedFormation(db: Pick<Database, 'select'>) {
   const found = await db
@@ -48,14 +48,14 @@ export async function readLineUpsInCountedFormation(db: Pick<Database, 'select'>
       matchId: matchAppearances.matchId,
       name: shownAppearanceName(),
       playerId: matchAppearances.playerId,
-      savedBy: matchReports.savedBy,
-      source: matchReports.source,
+      savedBy: matchRecords.savedBy,
+      source: matchRecords.source,
     })
     .from(matchAppearances)
-    .innerJoin(matchReports, eq(matchReports.matchId, matchAppearances.matchId))
+    .innerJoin(matchRecords, eq(matchRecords.matchId, matchAppearances.matchId))
     .where(
       and(
-        eq(matchReports.formationOurs, countedFormation),
+        eq(matchRecords.formationOurs, countedFormation),
         eq(matchAppearances.ours, true),
         eq(matchAppearances.starter, true),
       ),
@@ -63,8 +63,8 @@ export async function readLineUpsInCountedFormation(db: Pick<Database, 'select'>
     .orderBy(asc(matchAppearances.matchId), asc(matchAppearances.place), asc(matchAppearances.id))
   const byMatch = new Map<number, { name: string; playerId: null | number }[]>()
 
-  for (const { matchId, name, playerId, ...report } of found) {
-    if (!reportPlacesUnknown(report)) {
+  for (const { matchId, name, playerId, ...record } of found) {
+    if (!recordPlacesUnknown(record)) {
       byMatch.set(matchId, [...(byMatch.get(matchId) ?? []), { name, playerId }])
     }
   }

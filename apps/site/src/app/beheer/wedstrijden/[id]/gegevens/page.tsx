@@ -1,31 +1,31 @@
 import type { Metadata } from 'next'
 
 import { describeEntryKickoff } from '@fansite/db/match-edits'
-import { phaseOf } from '@fansite/db/match-reports'
+import { phaseOf } from '@fansite/db/match-records'
 import { readOpponentNames } from '@fansite/db/opponent-names'
-import { reportFormationDerived, reportPlacesUnknown } from '@fansite/db/schema'
+import { recordFormationDerived, recordPlacesUnknown } from '@fansite/db/schema'
 import { Card, CardLink, Heading, Link, Notice, Page, Strong, Tag, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
 import { OpponentPlayersCard } from '#src/app/beheer/wedstrijden/OpponentPlayersCard'
-import { finishPath, livePath, matchPath, pastePath, reportPreviewPath } from '#src/app/beheer/wedstrijden/paths'
+import { finishPath, livePath, matchPath, pastePath, recordPreviewPath } from '#src/app/beheer/wedstrijden/paths'
 import { rowAreas, rowStyle } from '#src/beheer/areas'
 import { findClubColour } from '#src/beheer/club-colour'
 import { compact } from '#src/beheer/density'
-import { reportFormId } from '#src/beheer/form-ids'
+import { recordFormId } from '#src/beheer/form-ids'
 import { parseItemId } from '#src/beheer/items'
 import {
   contextOf,
   findPreviousLineUp,
   findPreviousOpponentLineUp,
-  findReportScreen,
-  reportBasis,
+  findRecordScreen,
+  recordBasis,
   seriesOf,
-  valuesOfReport,
-} from '#src/beheer/match-reports'
+  valuesOfRecord,
+} from '#src/beheer/match-records'
 import { hasOpponentPlayers, readOpponentScreen } from '#src/beheer/opponent-choices'
-import { checkReportForm } from '#src/beheer/report-form'
-import { previewMatchOf } from '#src/beheer/report-preview-match'
+import { checkRecordForm } from '#src/beheer/record-form'
+import { previewMatchOf } from '#src/beheer/record-preview-match'
 import { requireRole } from '#src/beheer/require-role'
 import { SaveButtons } from '#src/beheer/SaveButtons'
 import { scoreSides } from '#src/beheer/up-next'
@@ -34,13 +34,13 @@ import { shownHalfTime } from '#src/half-time'
 import { readMatchQuotes } from '#src/match-quotes-read'
 import { describeShowDelay } from '#src/matches'
 
-import { submitRemoveReport, submitReport } from './actions'
-import { RemoveReportForm } from './RemoveReportForm'
-import { ReportDraftNotice, ReportErrorSummary, ReportFormProvider, ReportSavePanel } from './ReportForm'
-import { ReportViewSwitch, ReportWorkspace } from './ReportPreview'
-import { ReportWindowLink } from './ReportWindow'
+import { submitRecord, submitRemoveRecord } from './actions'
+import { RecordDraftNotice, RecordErrorSummary, RecordFormProvider, RecordSavePanel } from './RecordForm'
+import { RecordViewSwitch, RecordWorkspace } from './RecordPreview'
+import { RecordWindowLink } from './RecordWindow'
+import { RemoveRecordForm } from './RemoveRecordForm'
 
-// Render on each request: the report changes with every entry and every import.
+// Render on each request: the record changes with every entry and every import.
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Wedstrijdgegevens invullen' }
@@ -77,24 +77,24 @@ const notices: Record<string, { text: string; title: string }> = {
   },
 }
 
-// The report of one match: the data, and for both teams the line-up and the bench, the
+// The record of one match: the data, and for both teams the line-up and the bench, the
 // substitutions, the goals, the cards, the missed penalties and the kicks of the shoot-out. The
 // main area holds the cards of the form with the save panel at its end, and the row under it
 // the way to the live screen, the screen to paste text, "Wedstrijd afgelopen" and the block
-// that takes the report away. The toolbar has the buttons to save too. The rules of the report
-// judge what is stored every time the page opens, so a report that was klaar and no longer fits
+// that takes the record away. The toolbar has the buttons to save too. The rules of the record
+// judge what is stored every time the page opens, so a record that was klaar and no longer fits
 // the result says so. The page tells what the last action did from the word in the address.
-export default async function ReportPage({ params, searchParams }: Props) {
+export default async function RecordPage({ params, searchParams }: Props) {
   await requireRole('owner', 'editor')
 
   const id = parseItemId((await params).id)
-  const screen = id === undefined ? undefined : await findReportScreen(getDatabase().db, id)
+  const screen = id === undefined ? undefined : await findRecordScreen(getDatabase().db, id)
 
   if (id === undefined || screen === undefined) {
     notFound()
   }
 
-  const { goals, match, report, squad } = screen
+  const { goals, match, record, squad } = screen
   const opponents = hasOpponentPlayers(await readOpponentScreen(getDatabase().db, match.id))
   const { gedaan } = await searchParams
   const now = new Date()
@@ -102,19 +102,19 @@ export default async function ReportPage({ params, searchParams }: Props) {
   const notice = typeof gedaan === 'string' ? notices[gedaan] : undefined
   const clubs = match.home ? `sc Heerenveen - ${match.opponent}` : `${match.opponent} - sc Heerenveen`
   const title = `${match.round} (${match.competition}): ${clubs}`
-  const values = valuesOfReport(report, goals, squad, match)
-  const shownSource = shownHalfTime({ match, stored: report })?.source
+  const values = valuesOfRecord(record, goals, squad, match)
+  const shownSource = shownHalfTime({ match, stored: record })?.source
   const previousLineUp = await findPreviousLineUp(getDatabase().db, match, squad)
   const previousOpponentLineUp = await findPreviousOpponentLineUp(getDatabase().db, match)
-  // A report that is stored is judged again, so what is wrong shows. A new one has nothing
+  // A record that is stored is judged again, so what is wrong shows. A new one has nothing
   // to say yet.
-  const checked = report === undefined ? undefined : checkReportForm(values, contextOf(screen))
-  const status = report?.report.status
+  const checked = record === undefined ? undefined : checkRecordForm(values, contextOf(screen))
+  const status = record?.record.status
   const toCheck = status === 'klaar' && checked !== undefined && Object.keys(checked.errors).length > 0
 
   return (
-    <ReportFormProvider
-      action={submitReport.bind(null, match.id, reportBasis(report))}
+    <RecordFormProvider
+      action={submitRecord.bind(null, match.id, recordBasis(record))}
       choices={{
         halfTimeSource: shownSource === 'redactie' ? undefined : shownSource,
         home: match.home,
@@ -135,7 +135,7 @@ export default async function ReportPage({ params, searchParams }: Props) {
         squad,
       }}
       initial={{ errors: checked?.errors ?? {}, values, version: 0, warnings: checked?.warnings ?? {} }}
-      key={`${match.id}-${report?.report.savedAt.getTime() ?? 0}-${gedaan ?? ''}`}
+      key={`${match.id}-${record?.record.savedAt.getTime() ?? 0}-${gedaan ?? ''}`}
       title={toCheck ? 'Controleer de wedstrijdgegevens' : 'Dit is nog niet af'}
     >
       <Page.Main areas={rowAreas} className={compact}>
@@ -168,28 +168,28 @@ export default async function ReportPage({ params, searchParams }: Props) {
           <SaveButtons
             buttons={[{ label: 'Opslaan', value: 'opslaan' }]}
             cancelHref={matchPath(match.id)}
-            formId={reportFormId}
+            formId={recordFormId}
           />
-          <ReportViewSwitch />
-          <ReportWindowLink href={reportPreviewPath(match.id)} />
+          <RecordViewSwitch />
+          <RecordWindowLink href={recordPreviewPath(match.id)} />
         </Page.Toolbar>
         <Page.Cell area="main">
-          <ReportErrorSummary />
-          <ReportDraftNotice
+          <RecordErrorSummary />
+          <RecordDraftNotice
             savedAt={
               typeof gedaan === 'string' && savedNotices.includes(gedaan)
-                ? (report?.report.savedAt.getTime() ?? 0)
+                ? (record?.record.savedAt.getTime() ?? 0)
                 : undefined
             }
           />
-          {report !== undefined && reportPlacesUnknown(report.report) ? (
+          {record !== undefined && recordPlacesUnknown(record.record) ? (
             <Notice>
               <Strong>Plaatsen nakijken.</Strong> De volgorde van onze basisspelers is een schatting uit de
               wedstrijdgegevens die de redactie opsloeg. Kijk na of elke speler op zijn plaats staat en sla de gegevens
               dan op.
             </Notice>
           ) : null}
-          {report !== undefined && reportFormationDerived(report.report) ? (
+          {record !== undefined && recordFormationDerived(record.record) ? (
             <Notice>
               <Strong>Plaatsen nakijken.</Strong> De formatie is afgeleid uit het archief van de Fansite en kan
               afwijken. Kijk na of elke speler op zijn plaats staat en sla de gegevens dan op.
@@ -200,11 +200,11 @@ export default async function ReportPage({ params, searchParams }: Props) {
               <Strong>{notice.title}.</Strong> {notice.text}
             </Notice>
           )}
-          <ReportWorkspace />
-          <ReportSavePanel cancelHref={matchPath(match.id)} />
+          <RecordWorkspace />
+          <RecordSavePanel cancelHref={matchPath(match.id)} />
         </Page.Cell>
         <Page.Section area="row" aria-label="Meer voor deze wedstrijdgegevens" style={rowStyle}>
-          {report === undefined ? null : (
+          {record === undefined ? null : (
             <Card aria-labelledby="live-kop">
               <Heading id="live-kop" level={2}>
                 Tijdens de wedstrijd
@@ -226,7 +226,7 @@ export default async function ReportPage({ params, searchParams }: Props) {
             </Text>
             <CardLink href={pastePath(match.id)}>Tekst plakken</CardLink>
           </Card>
-          {phase === undefined || report === undefined ? null : (
+          {phase === undefined || record === undefined ? null : (
             <Card aria-labelledby="afgelopen-kop">
               <Heading id="afgelopen-kop" level={2}>
                 Wedstrijd afgelopen
@@ -240,11 +240,11 @@ export default async function ReportPage({ params, searchParams }: Props) {
               </Card.Strip>
             </Card>
           )}
-          {report === undefined ? null : (
-            <RemoveReportForm action={submitRemoveReport.bind(null, match.id)} title={title} />
+          {record === undefined ? null : (
+            <RemoveRecordForm action={submitRemoveRecord.bind(null, match.id)} title={title} />
           )}
         </Page.Section>
       </Page.Main>
-    </ReportFormProvider>
+    </RecordFormProvider>
   )
 }

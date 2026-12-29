@@ -1,7 +1,7 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
-import { adminUsers, matchAppearances, matches, matchReports, persons, players } from '@fansite/db/schema'
+import { adminUsers, matchAppearances, matches, matchRecords, persons, players } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -315,7 +315,7 @@ describe('what waits in the other lists (#2415)', () => {
     ])
     const [match] = await database.db.insert(matches).values(values!).$returningId()
 
-    await database.db.insert(matchReports).values({ matchId: match!.id, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId: match!.id, status: 'klaar' })
 
     for (let place = 1; place <= count; place++) {
       const [{ insertId }] = await database.db

@@ -1,4 +1,4 @@
-import { oldSiteReportSource, statsApiReportSource, wikipediaReportSource } from '@fansite/db/schema'
+import { oldSiteRecordSource, statsApiRecordSource, wikipediaRecordSource } from '@fansite/db/schema'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -7,12 +7,12 @@ import { expectShortcuts } from '#src/expect-shortcuts'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { readMatchRecap } from '#src/match-recap-read'
 import { getLeagueResults, getMatchData } from '#src/matches'
-import { getPublicReport } from '#src/report-data'
+import { getPublicRecord } from '#src/record-data'
 import { matchData } from '#src/test-matches'
-import { reportedMatch } from '#src/test-reports'
+import { recordedMatch } from '#src/test-records'
 import { withoutIcons } from '#src/without-icons'
 
-import MatchReportPage, { generateMetadata } from './page'
+import MatchRecordPage, { generateMetadata } from './page'
 
 vi.mock('#src/match-recap-read', () => ({ readMatchRecap: vi.fn() }))
 vi.mock('#src/match-neighbours', () => ({ getMatchNeighbours: vi.fn() }))
@@ -21,11 +21,11 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getLeagueResults: vi.fn(),
   getMatchData: vi.fn(),
 }))
-vi.mock('#src/report-data', async (importOriginal) => ({
+vi.mock('#src/record-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPreviewMatch: vi.fn(() => Promise.resolve(undefined)),
-  getPublicReport: vi.fn(),
-  getUnreportedMatch: vi.fn(() => Promise.resolve(undefined)),
+  getPublicRecord: vi.fn(),
+  getUnrecordedMatch: vi.fn(() => Promise.resolve(undefined)),
 }))
 
 // The afternoon of Friday 30 October 2026 in the Netherlands.
@@ -34,7 +34,7 @@ const now = new Date('2026-10-30T13:40:00Z')
 const params = (seizoen = '2026-27', wedstrijd = '2026-10-24-testdorp-fc') => Promise.resolve({ seizoen, wedstrijd })
 
 const render = async (seizoen?: string, wedstrijd?: string) =>
-  withoutIcons(renderToStaticMarkup(await MatchReportPage({ params: params(seizoen, wedstrijd) })))
+  withoutIcons(renderToStaticMarkup(await MatchRecordPage({ params: params(seizoen, wedstrijd) })))
 
 /** The text of some HTML, as a screen reader and a copy have it. */
 const plain = (html: string) =>
@@ -55,9 +55,9 @@ beforeEach(() => {
   vi.mocked(readMatchRecap).mockReset()
   vi.mocked(getLeagueResults).mockReset()
   vi.mocked(getLeagueResults).mockResolvedValue([])
-  vi.mocked(getPublicReport).mockReset()
-  vi.mocked(getPublicReport).mockImplementation((season, slug) =>
-    Promise.resolve(season === '2026/27' && slug === '2026-10-24-testdorp-fc' ? reportedMatch() : undefined),
+  vi.mocked(getPublicRecord).mockReset()
+  vi.mocked(getPublicRecord).mockImplementation((season, slug) =>
+    Promise.resolve(season === '2026/27' && slug === '2026-10-24-testdorp-fc' ? recordedMatch() : undefined),
   )
 })
 
@@ -145,10 +145,10 @@ describe('the page of a match', () => {
   })
 
   it('shows no score at half-time, also when we know it', async () => {
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
-    Object.assign(reported.match, { halfTimeAgainst: 1, halfTimeFor: 2, halfTimeSource: 'redactie' })
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    Object.assign(recorded.match, { halfTimeAgainst: 1, halfTimeFor: 2, halfTimeSource: 'redactie' })
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     expect(plain(await render())).not.toContain('Ruststand')
   })
@@ -165,21 +165,21 @@ describe('the page of a match', () => {
       'hf-description-list-stacked hf-description-list-sections',
     )
 
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
-    Object.assign(reported.match, { attendance: null, referee: null, stadium: null })
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    Object.assign(recorded.match, { attendance: null, referee: null, stadium: null })
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     expect(await render()).not.toContain('id="gegevens"')
   })
 
   it('leaves out the facts that are not known', async () => {
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
-    reported.match.attendance = null
-    reported.match.referee = null
-    reported.match.stadium = null
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.match.attendance = null
+    recorded.match.referee = null
+    recorded.match.stadium = null
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     const text = plain(await render())
 
@@ -189,10 +189,10 @@ describe('the page of a match', () => {
   })
 
   it('says that there was no audience for a match without one', async () => {
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
-    reported.match.attendance = 0
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.match.attendance = 0
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     const text = plain(await render())
 
@@ -200,11 +200,11 @@ describe('the page of a match', () => {
   })
 
   it('shows the attendance of an away match too, without a sentence that calls it an estimate', async () => {
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
-    reported.match.home = false
-    reported.match.attendance = 18_500
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.match.home = false
+    recorded.match.attendance = 18_500
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     const text = plain(await render())
 
@@ -240,7 +240,7 @@ describe('the page of a match', () => {
     ])
   })
 
-  it('shows both teams on the pitch, each with a sentence for every player in the order of the report', async () => {
+  it('shows both teams on the pitch, each with a sentence for every player in the order of the record', async () => {
     const html = await render()
     const lists = [...html.matchAll(/<ol aria-label="(Opstelling [^"]*)"/gu)].map((list) => list[1])
 
@@ -261,10 +261,10 @@ describe('the page of a match', () => {
   })
 
   it('shows the substitutes of the opponent first in an away match', async () => {
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
-    reported.match.home = false
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.match.home = false
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     const text = plain(await render())
 
@@ -272,13 +272,13 @@ describe('the page of a match', () => {
   })
 
   it('shows the formation of each team above the pitch, and takes the pitch away for a team without one', async () => {
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
     expect(plain(await render())).toContain('sc Heerenveen 4-3-3 Testdorp FC 4-4-2')
 
-    reported.stored.report.formationOurs = null
-    reported.stored.report.formationOpponent = '4-4-2'
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.stored.record.formationOurs = null
+    recorded.stored.record.formationOpponent = '4-4-2'
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     const html = await render()
 
@@ -287,12 +287,12 @@ describe('the page of a match', () => {
     expect(html).toContain('aria-label="Opstelling Testdorp FC, 4-4-2"')
   })
 
-  it('draws no pitch for a report without formations, and shows a sentence and the list for each team', async () => {
-    const reported = reportedMatch()
+  it('draws no pitch for a record without formations, and shows a sentence and the list for each team', async () => {
+    const recorded = recordedMatch()
 
-    reported.stored.report.formationOurs = null
-    reported.stored.report.formationOpponent = null
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.stored.record.formationOurs = null
+    recorded.stored.record.formationOpponent = null
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     const html = await render()
     const text = plain(html)
@@ -310,17 +310,17 @@ describe('the page of a match', () => {
   })
 
   it('shows one sentence instead of the line-up of an opponent that is not complete', async () => {
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
-    reported.stored.report.opponentComplete = false
-    reported.stored.appearances = reported.stored.appearances.filter((player) => player.ours)
-    reported.stored.substitutions = reported.stored.substitutions.filter((substitution) => substitution.ours)
-    reported.stored.cards = reported.stored.cards.filter((card) => card.ours)
-    reported.stored.goals = reported.stored.goals.map((goal) => ({
+    recorded.stored.record.opponentComplete = false
+    recorded.stored.appearances = recorded.stored.appearances.filter((player) => player.ours)
+    recorded.stored.substitutions = recorded.stored.substitutions.filter((substitution) => substitution.ours)
+    recorded.stored.cards = recorded.stored.cards.filter((card) => card.ours)
+    recorded.stored.goals = recorded.stored.goals.map((goal) => ({
       ...goal,
       appearanceId: goal.ours ? goal.appearanceId : null,
     }))
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     const html = await render()
 
@@ -332,30 +332,30 @@ describe('the page of a match', () => {
   })
 
   it('says that there was extra time, the score after 90 minutes and the shoot-out in words', async () => {
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
-    reported.match.extraTime = true
-    reported.match.afterNinetyFor = 1
-    reported.match.afterNinetyAgainst = 1
-    reported.match.goalsFor = 2
-    reported.match.goalsAgainst = 2
-    reported.match.penaltiesFor = 4
-    reported.match.penaltiesAgainst = 3
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.match.extraTime = true
+    recorded.match.afterNinetyFor = 1
+    recorded.match.afterNinetyAgainst = 1
+    recorded.match.goalsFor = 2
+    recorded.match.goalsAgainst = 2
+    recorded.match.penaltiesFor = 4
+    recorded.match.penaltiesAgainst = 3
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     expect(plain(await render())).toContain('Na strafschoppen 4–3 (na verlenging 2–2)')
   })
 
   /** The made-up match with extra time: 2–1 after extra time, 1–1 after 90 minutes. */
-  const withExtraTime = (reported = reportedMatch()) => {
-    Object.assign(reported.match, {
+  const withExtraTime = (recorded = recordedMatch()) => {
+    Object.assign(recorded.match, {
       afterNinetyAgainst: 1,
       afterNinetyFor: 1,
       extraTime: true,
       goalsAgainst: 1,
       goalsFor: 2,
     })
-    reported.stored.cards.push({
+    recorded.stored.cards.push({
       appearanceId: 2,
       id: 3,
       kind: 'geel',
@@ -365,11 +365,11 @@ describe('the page of a match', () => {
       stoppageMinutes: null,
     })
 
-    return reported
+    return recorded
   }
 
   it('has a third block Verlenging, a score bar and rings that run to 120 minutes, and the score after 90 minutes', async () => {
-    vi.mocked(getPublicReport).mockResolvedValue(withExtraTime())
+    vi.mocked(getPublicRecord).mockResolvedValue(withExtraTime())
 
     const html = await render()
     const text = plain(html)
@@ -390,15 +390,15 @@ describe('the page of a match', () => {
   })
 
   it('shows the card Strafschoppenserie with a table of the rounds after a shoot-out', async () => {
-    const reported = withExtraTime()
+    const recorded = withExtraTime()
 
-    Object.assign(reported.match, { penaltiesAgainst: 3, penaltiesFor: 4 })
-    reported.stored.shootout = [
+    Object.assign(recorded.match, { penaltiesAgainst: 3, penaltiesFor: 4 })
+    recorded.stored.shootout = [
       { appearanceId: 9, id: 1, matchId: 7, ours: true, outcome: 'raak', round: 1 },
       { appearanceId: 109, id: 2, matchId: 7, ours: false, outcome: 'gestopt', round: 1 },
       { appearanceId: 10, id: 3, matchId: 7, ours: true, outcome: 'naast', round: 2 },
     ]
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     const html = await render()
     const text = plain(html)
@@ -414,10 +414,10 @@ describe('the page of a match', () => {
   })
 
   it('has the line in the header and no card for a shoot-out of which only the result is known', async () => {
-    const reported = withExtraTime()
+    const recorded = withExtraTime()
 
-    Object.assign(reported.match, { penaltiesAgainst: 3, penaltiesFor: 4 })
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    Object.assign(recorded.match, { penaltiesAgainst: 3, penaltiesFor: 4 })
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     const html = await render()
 
@@ -430,17 +430,17 @@ describe('the page of a match', () => {
     expect(plain(await render())).not.toContain('Strafschoppenserie')
   })
 
-  it('has no notice that the report is still being filled in for a report that is klaar', async () => {
+  it('has no notice that the record is still being filled in for a record that is klaar', async () => {
     const html = await render()
 
     expect(plain(html)).not.toContain('We vullen de gegevens van deze wedstrijd nog aan')
   })
 
-  it('has a notice in words at the top of the page for a report that is bezig, above the header and the cards', async () => {
-    const reported = reportedMatch()
+  it('has a notice in words at the top of the page for a record that is bezig, above the header and the cards', async () => {
+    const recorded = recordedMatch()
 
-    reported.stored.report.status = 'bezig'
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.stored.record.status = 'bezig'
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     const text = plain(await render())
 
@@ -451,14 +451,14 @@ describe('the page of a match', () => {
     expect(text.indexOf('We vullen de gegevens van deze wedstrijd nog aan')).toBeLessThan(text.indexOf('Opstelling'))
   })
 
-  it('has the score bar for a report that is klaar, and leaves it out when the goals of the report do not add up to the result', async () => {
+  it('has the score bar for a record that is klaar, and leaves it out when the goals of the record do not add up to the result', async () => {
     expect(await render()).toContain('hf-match-score-bar')
 
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
-    reported.stored.report.status = 'bezig'
-    reported.stored.goals = reported.stored.goals.slice(0, 1)
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.stored.record.status = 'bezig'
+    recorded.stored.goals = recorded.stored.goals.slice(0, 1)
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     const html = await render()
 
@@ -469,10 +469,10 @@ describe('the page of a match', () => {
   })
 
   it('names the home club first in every score of the score bar of an away match', async () => {
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
-    reported.match.home = false
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.match.home = false
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     const html = await render()
 
@@ -487,26 +487,26 @@ describe('the page of a match', () => {
     )
   })
 
-  it('has the notice for a report that was klaar and no longer follows the rules', async () => {
-    const reported = reportedMatch()
+  it('has the notice for a record that was klaar and no longer follows the rules', async () => {
+    const recorded = recordedMatch()
 
-    reported.match.goalsFor = 3
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.match.goalsFor = 3
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     expect(plain(await render())).toContain('We vullen de gegevens van deze wedstrijd nog aan')
   })
 
-  it('shows what a report that is bezig has, and leaves out the rest without empty places', async () => {
-    const reported = reportedMatch()
+  it('shows what a record that is bezig has, and leaves out the rest without empty places', async () => {
+    const recorded = recordedMatch()
 
-    reported.stored.report.status = 'bezig'
-    reported.stored.report.opponentComplete = false
-    reported.stored.report.formationOurs = null
-    reported.stored.cards = []
-    reported.stored.goals = []
-    reported.stored.incidents = []
-    reported.stored.substitutions = []
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.stored.record.status = 'bezig'
+    recorded.stored.record.opponentComplete = false
+    recorded.stored.record.formationOurs = null
+    recorded.stored.cards = []
+    recorded.stored.goals = []
+    recorded.stored.incidents = []
+    recorded.stored.substitutions = []
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     const html = await render()
     const text = plain(html)
@@ -531,10 +531,10 @@ describe('the page of a match', () => {
     expect(text).toContain('CC BY-SA 4.0')
   })
 
-  it('names RSSSF under a report of a match of the list of results (#2725)', async () => {
-    const reported = reportedMatch()
+  it('names RSSSF under a record of a match of the list of results (#2725)', async () => {
+    const recorded = recordedMatch()
 
-    Object.assign(reported.match, {
+    Object.assign(recorded.match, {
       competition: 'UEFA Cup',
       goalsAgainst: 0,
       goalsFor: 0,
@@ -542,7 +542,7 @@ describe('the page of a match', () => {
       matchDate: '2006-10-19',
       season: '2006/07',
     })
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     const html = await render()
 
@@ -550,11 +550,11 @@ describe('the page of a match', () => {
     expect(plain(html).match(/Bronnen/gu)?.length).toBe(1)
   })
 
-  it('names TheStatsAPI under a report that comes from its files (#2174)', async () => {
-    const reported = reportedMatch()
+  it('names TheStatsAPI under a record that comes from its files (#2174)', async () => {
+    const recorded = recordedMatch()
 
-    reported.stored.report.source = statsApiReportSource
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.stored.record.source = statsApiRecordSource
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     const text = plain(await render())
 
@@ -568,11 +568,11 @@ describe('the page of a match', () => {
     expect(text).not.toContain('Onze wedstrijdgegevens')
   })
 
-  it('names the page of the season, and no separate source line, under a report of Wikipedia (#2203)', async () => {
-    const reported = reportedMatch()
+  it('names the page of the season, and no separate source line, under a record of Wikipedia (#2203)', async () => {
+    const recorded = recordedMatch()
 
-    reported.stored.report.source = wikipediaReportSource
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.stored.record.source = wikipediaRecordSource
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     const html = await render()
 
@@ -582,12 +582,12 @@ describe('the page of a match', () => {
   })
 
   it('does not take the save of an editor for the time Wikipedia was read (#2203)', async () => {
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
-    reported.stored.report.source = wikipediaReportSource
-    reported.stored.report.savedAt = new Date('2031-01-01T12:00:00Z')
-    reported.stored.report.savedBy = 1
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.stored.record.source = wikipediaRecordSource
+    recorded.stored.record.savedAt = new Date('2031-01-01T12:00:00Z')
+    recorded.stored.record.savedBy = 1
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     const html = await render()
 
@@ -595,20 +595,20 @@ describe('the page of a match', () => {
     expect(html).not.toContain('2031-01-01')
   })
 
-  it('names no source for the records when the report has none: they are ours', async () => {
-    const reported = reportedMatch()
+  it('names no source for the records when the record has none: they are ours', async () => {
+    const recorded = recordedMatch()
 
-    reported.stored.report.source = null
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.stored.record.source = null
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     expect(plain(await render())).not.toContain('sc Heerenveen Fansite')
   })
 
-  it('names no source when the report comes from the old fansite: that is ours too', async () => {
-    const reported = reportedMatch()
+  it('names no source when the record comes from the old fansite: that is ours too', async () => {
+    const recorded = recordedMatch()
 
-    reported.stored.report.source = oldSiteReportSource
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.stored.record.source = oldSiteRecordSource
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     const text = plain(await render())
 
@@ -633,10 +633,10 @@ describe('the page of a match', () => {
   it('shows the page for a server error, and says so in the log, when the database fails', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
-    vi.mocked(getPublicReport).mockRejectedValue(new Error('boem'))
+    vi.mocked(getPublicRecord).mockRejectedValue(new Error('boem'))
 
     expect(plain(await render())).toContain('Er ging iets mis')
-    expect(log).toHaveBeenCalledWith(expect.stringContaining('Could not read the match report'))
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('Could not read the match record'))
   })
 })
 
@@ -650,58 +650,58 @@ describe('the metadata of the page of a match', () => {
     expect(metadata.description).toContain('2–1')
   })
 
-  const contents = async (change: (reported: ReturnType<typeof reportedMatch>) => void) => {
-    const reported = reportedMatch()
+  const contents = async (change: (recorded: ReturnType<typeof recordedMatch>) => void) => {
+    const recorded = recordedMatch()
 
-    change(reported)
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    change(recorded)
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     return (await generateMetadata({ params: params() })).description?.split(/de uitslag was \d+–\d+/u)[1]
   }
 
-  it('names the course, the substitutions, the cards and both line-ups of a report that has them', async () => {
+  it('names the course, the substitutions, the cards and both line-ups of a record that has them', async () => {
     expect(await contents(() => undefined)).toBe(', met het verloop, de wissels, de kaarten en de opstellingen.')
   })
 
   it('promises only our line-up when we do not have that of the opponent', async () => {
     expect(
-      await contents((reported) => {
-        reported.stored.report.opponentComplete = false
+      await contents((recorded) => {
+        recorded.stored.record.opponentComplete = false
       }),
     ).toBe(', met het verloop, de wissels, de kaarten en de opstelling van sc Heerenveen.')
   })
 
   it('promises no cards or substitutions when there are none', async () => {
     expect(
-      await contents((reported) => {
-        reported.stored.cards = []
-        reported.stored.substitutions = []
+      await contents((recorded) => {
+        recorded.stored.cards = []
+        recorded.stored.substitutions = []
       }),
     ).toBe(', met het verloop en de opstellingen.')
   })
 
   it('promises no course for a match in which nothing happened', async () => {
     expect(
-      await contents((reported) => {
-        reported.match.goalsFor = 0
-        reported.match.goalsAgainst = 0
-        reported.stored.goals = []
-        reported.stored.incidents = []
-        reported.stored.cards = []
-        reported.stored.substitutions = []
+      await contents((recorded) => {
+        recorded.match.goalsFor = 0
+        recorded.match.goalsAgainst = 0
+        recorded.stored.goals = []
+        recorded.stored.incidents = []
+        recorded.stored.cards = []
+        recorded.stored.substitutions = []
       }),
     ).toBe(', met de opstellingen.')
   })
 
-  it('has no noindex for a report that is klaar', async () => {
+  it('has no noindex for a record that is klaar', async () => {
     expect((await generateMetadata({ params: params() })).robots).toBeUndefined()
   })
 
-  it('keeps a page whose report is not complete out of the index, and claims nothing about what is missing', async () => {
-    const reported = reportedMatch()
+  it('keeps a page whose record is not complete out of the index, and claims nothing about what is missing', async () => {
+    const recorded = recordedMatch()
 
-    reported.stored.report.status = 'bezig'
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.stored.record.status = 'bezig'
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     const metadata = await generateMetadata({ params: params() })
 
@@ -720,12 +720,12 @@ describe('the metadata of the page of a match', () => {
   })
 
   it('names the clubs in the order of the match when we play away', async () => {
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
-    reported.match.home = false
-    reported.match.goalsFor = 2
-    reported.match.goalsAgainst = 1
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.match.home = false
+    recorded.match.goalsFor = 2
+    recorded.match.goalsAgainst = 1
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     expect((await generateMetadata({ params: params() })).title).toBe('Testdorp FC 1–2 sc Heerenveen, 24 oktober 2026')
   })
@@ -734,29 +734,29 @@ describe('the metadata of the page of a match', () => {
     expect(await generateMetadata({ params: params('2026-27', '2026-10-25-testdorp-fc') })).toEqual({})
 
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    vi.mocked(getPublicReport).mockRejectedValue(new Error('boem'))
+    vi.mocked(getPublicRecord).mockRejectedValue(new Error('boem'))
 
     expect((await generateMetadata({ params: params() })).robots).toEqual({ index: false })
   })
 })
 
 describe('the page of a match that is still being played', () => {
-  /** The match of the report, still `scheduled` with no result, and a report that is bezig. */
+  /** The match of the record, still `scheduled` with no result, and a record that is bezig. */
   function liveMatch(kickoffAt: Date | null = new Date('2026-10-30T12:30:00Z')) {
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
-    reported.match.goalsAgainst = null
-    reported.match.goalsFor = null
-    reported.match.kickoffAt = kickoffAt
-    reported.match.matchDate = '2026-10-30'
-    reported.match.status = 'scheduled'
-    reported.stored.report.status = 'bezig'
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.match.goalsAgainst = null
+    recorded.match.goalsFor = null
+    recorded.match.kickoffAt = kickoffAt
+    recorded.match.matchDate = '2026-10-30'
+    recorded.match.status = 'scheduled'
+    recorded.stored.record.status = 'bezig'
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
-    return reported
+    return recorded
   }
 
-  it('says Live in words, with the stand counted from the goals of the report, and keeps the notice', async () => {
+  it('says Live in words, with the stand counted from the goals of the record, and keeps the notice', async () => {
     liveMatch()
 
     const text = plain(await render())
@@ -771,9 +771,9 @@ describe('the page of a match that is still being played', () => {
   })
 
   it('counts the stand of each side from the goals, an own goal for the side that gets it', async () => {
-    const reported = liveMatch()
+    const recorded = liveMatch()
 
-    reported.stored.goals = reported.stored.goals.slice(0, 1)
+    recorded.stored.goals = recorded.stored.goals.slice(0, 1)
 
     const text = plain(await render())
 
@@ -809,12 +809,12 @@ describe('the page of a match that is still being played', () => {
     expect(plain(await render())).toContain('Live')
   })
 
-  it('is not live any more when the match has its result, also with a report that is bezig', async () => {
-    const reported = liveMatch()
+  it('is not live any more when the match has its result, also with a record that is bezig', async () => {
+    const recorded = liveMatch()
 
-    reported.match.goalsAgainst = 1
-    reported.match.goalsFor = 2
-    reported.match.status = 'played'
+    recorded.match.goalsAgainst = 1
+    recorded.match.goalsFor = 2
+    recorded.match.status = 'played'
 
     const text = plain(await render())
 
@@ -824,7 +824,7 @@ describe('the page of a match that is still being played', () => {
   })
 
   it('has the refresh control only while the match is live, and the parts it replaces after the end too', async () => {
-    const reported = liveMatch()
+    const recorded = liveMatch()
     const html = await render()
 
     expect(html).toContain('data-live-region="header"')
@@ -838,9 +838,9 @@ describe('the page of a match that is still being played', () => {
     expect(html).toContain('data-last="Doelpunt sc Heerenveen. Stand 2–1, 78e minuut."')
     expect(html).toContain('data-final="Einde van de wedstrijd. Eindstand 2–1."')
 
-    reported.match.goalsAgainst = 1
-    reported.match.goalsFor = 2
-    reported.match.status = 'played'
+    recorded.match.goalsAgainst = 1
+    recorded.match.goalsFor = 2
+    recorded.match.status = 'played'
 
     const played = await render()
 
@@ -916,9 +916,9 @@ describe('the card Speelronde on the page of a match', () => {
   })
 
   it('counts for the bar, which links to each card from five cards on, in the order of a phone', async () => {
-    const reported = reportedMatch()
-    reported.stored.shootout = [{ appearanceId: 9, id: 1, matchId: 7, ours: true, outcome: 'raak', round: 1 }]
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    const recorded = recordedMatch()
+    recorded.stored.shootout = [{ appearanceId: 9, id: 1, matchId: 7, ours: true, outcome: 'raak', round: 1 }]
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     expect(expectShortcuts(await Shortcuts({ params: params() }), await render())).toBe(5)
   })
@@ -936,34 +936,34 @@ describe('the card Speelronde on the page of a match', () => {
   })
 
   it('is there while the match is being played, and not before the kick-off', async () => {
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
-    reported.match.goalsAgainst = null
-    reported.match.goalsFor = null
-    reported.match.matchDate = '2026-10-30'
-    reported.match.status = 'scheduled'
-    reported.stored.report.status = 'bezig'
-    reported.match.kickoffAt = new Date('2026-10-30T12:30:00Z')
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.match.goalsAgainst = null
+    recorded.match.goalsFor = null
+    recorded.match.matchDate = '2026-10-30'
+    recorded.match.status = 'scheduled'
+    recorded.stored.record.status = 'bezig'
+    recorded.match.kickoffAt = new Date('2026-10-30T12:30:00Z')
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     expect(await render()).toContain('hf-round-results')
 
-    reported.match.kickoffAt = new Date('2026-10-30T18:30:00Z')
+    recorded.match.kickoffAt = new Date('2026-10-30T18:30:00Z')
 
     expect(await render()).not.toContain('hf-round-results')
   })
 
   it('is not there for a match of the cup, or when no other match of the round was played', async () => {
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
-    reported.match.competition = 'KNVB Beker'
-    reported.match.round = 'Eerste ronde'
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    recorded.match.competition = 'KNVB Beker'
+    recorded.match.round = 'Eerste ronde'
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
     expect(await render()).not.toContain('hf-round-results')
     expect(vi.mocked(getLeagueResults)).not.toHaveBeenCalled()
 
-    vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
+    vi.mocked(getPublicRecord).mockResolvedValue(recordedMatch())
     vi.mocked(getLeagueResults).mockResolvedValue(results.filter(({ round }) => round !== 1).concat(results[1]!))
 
     expect(await render()).not.toContain('hf-round-results')
@@ -992,7 +992,7 @@ describe('the bar "Op deze pagina:"', () => {
   })
 })
 
-describe('the written report of the archive on the page of a match (#2872)', () => {
+describe('the written record of the archive on the page of a match (#2872)', () => {
   const recap = {
     conclusion: null,
     firstHalf: 'Een verzonnen eerste helft.',

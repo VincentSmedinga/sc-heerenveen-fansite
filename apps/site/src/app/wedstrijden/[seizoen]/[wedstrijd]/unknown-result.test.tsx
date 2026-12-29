@@ -4,9 +4,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { readMatchRecap } from '#src/match-recap-read'
 import { getMatchData } from '#src/matches'
-import { getPreviewMatch, getPublicReport, getResultGoals, getUnreportedMatch } from '#src/report-data'
+import { getPreviewMatch, getPublicRecord, getResultGoals, getUnrecordedMatch } from '#src/record-data'
 import { matchData } from '#src/test-matches'
-import { reportedMatch } from '#src/test-reports'
+import { recordedMatch } from '#src/test-records'
 import { withoutIcons } from '#src/without-icons'
 
 import MatchPage, { generateMetadata } from './page'
@@ -18,12 +18,12 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchData: vi.fn(),
 }))
 vi.mock('#src/match-neighbours', () => ({ getMatchNeighbours: vi.fn() }))
-vi.mock('#src/report-data', async (importOriginal) => ({
+vi.mock('#src/record-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPreviewMatch: vi.fn(),
-  getPublicReport: vi.fn(),
+  getPublicRecord: vi.fn(),
   getResultGoals: vi.fn(),
-  getUnreportedMatch: vi.fn(),
+  getUnrecordedMatch: vi.fn(),
 }))
 
 const params = (wedstrijd = '1992-03-08-testdorp-fc') => Promise.resolve({ seizoen: '1991-92', wedstrijd })
@@ -32,7 +32,7 @@ const params = (wedstrijd = '1992-03-08-testdorp-fc') => Promise.resolve({ seizo
 const unknown = {
   clubSlug: 'testdorp-fc',
   match: {
-    ...reportedMatch().match,
+    ...recordedMatch().match,
     attendance: null,
     goalsAgainst: null,
     goalsFor: null,
@@ -61,14 +61,14 @@ beforeEach(() => {
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchData).mockResolvedValue(matchData)
   vi.mocked(readMatchRecap).mockReset()
-  vi.mocked(getPublicReport).mockReset()
-  vi.mocked(getPublicReport).mockResolvedValue(undefined)
+  vi.mocked(getPublicRecord).mockReset()
+  vi.mocked(getPublicRecord).mockResolvedValue(undefined)
   vi.mocked(getPreviewMatch).mockReset()
   vi.mocked(getPreviewMatch).mockResolvedValue(undefined)
   vi.mocked(getMatchNeighbours).mockReset()
   vi.mocked(getMatchNeighbours).mockResolvedValue({ next: undefined, previous: undefined })
-  vi.mocked(getUnreportedMatch).mockReset()
-  vi.mocked(getUnreportedMatch).mockImplementation((season, slug) =>
+  vi.mocked(getUnrecordedMatch).mockReset()
+  vi.mocked(getUnrecordedMatch).mockImplementation((season, slug) =>
     Promise.resolve(season === '1991/92' && slug === '1992-03-08-testdorp-fc' ? unknown : undefined),
   )
 })
@@ -86,7 +86,7 @@ describe('the page of a match without a result (#1622)', () => {
     expect(text).not.toMatch(/\d–\d|Eindstand|Ruststand|Opstelling/u)
   })
 
-  it('has the written report of the archive, when there is one (#2872)', async () => {
+  it('has the written record of the archive, when there is one (#2872)', async () => {
     vi.mocked(readMatchRecap).mockResolvedValue({
       conclusion: null,
       firstHalf: null,
@@ -101,7 +101,7 @@ describe('the page of a match without a result (#1622)', () => {
     expect(text).toContain('seizoen 1991/92.')
   })
 
-  it('is the error page when the written report cannot be read (#2872)', async () => {
+  it('is the error page when the written record cannot be read (#2872)', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     vi.mocked(readMatchRecap).mockRejectedValue(new Error('verzonnen storing'))
 
@@ -162,7 +162,7 @@ const parmaGoals = [
 const parmaParams = () => Promise.resolve({ seizoen: '2006-07', wedstrijd: '2006-11-23-parma-fc' })
 
 const parmaPage = async (match = parma, goals = parmaGoals) => {
-  vi.mocked(getUnreportedMatch).mockResolvedValue(match)
+  vi.mocked(getUnrecordedMatch).mockResolvedValue(match)
   vi.mocked(getResultGoals).mockResolvedValue(goals)
 
   return withoutIcons(renderToStaticMarkup(await MatchPage({ params: parmaParams() })))
@@ -208,12 +208,12 @@ describe('the page of a match of the list of results (#2725)', () => {
     expect(await namesOf(parma, parmaGoals.slice(1))).not.toContain('Sc Heerenveen in het seizoen 2006/07')
     expect(await namesOf(otherScore)).toEqual(['CC BY-SA 4.0', 'Sc Heerenveen in het seizoen 2006/07'])
     expect(plain(await parmaPage(otherScore))).toContain('uit het archief van de sc Heerenveen Fansite')
-    // With nothing of the list shown, the credit is that of any match without a report.
+    // With nothing of the list shown, the credit is that of any match without a record.
     expect(await namesOf(otherScore, parmaGoals.slice(1))).not.toContain('RSSSF, Europese wedstrijden 2006/07')
   })
 
   it('names the clubs and the score in its title, and may be indexed', async () => {
-    vi.mocked(getUnreportedMatch).mockResolvedValue(parma)
+    vi.mocked(getUnrecordedMatch).mockResolvedValue(parma)
 
     const metadata = await generateMetadata({ params: parmaParams() })
 

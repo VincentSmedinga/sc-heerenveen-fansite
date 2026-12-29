@@ -5,7 +5,7 @@ import { and, eq, isNotNull, isNull } from 'drizzle-orm'
 
 import { recordAction } from './audit-log'
 
-// The written report of a match ("recap" in code, issue 2873): the text from the archive of the
+// The written record of a match ("recap" in code, issue 2873): the text from the archive of the
 // Fansite. The editors read it in the admin and hide it or show it again. They don't change
 // the text, and the import never touches `hidden_at`. A change and its row in the log of the
 // admin are one transaction, and the row holds nothing of the text (issue 2881).

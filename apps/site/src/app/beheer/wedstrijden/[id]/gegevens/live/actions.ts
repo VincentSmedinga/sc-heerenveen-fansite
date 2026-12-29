@@ -12,12 +12,12 @@ import {
   type LiveKind,
   liveKinds,
   removeLiveEvent,
-} from '#src/beheer/live-report'
+} from '#src/beheer/live-record'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 import { forgettingPlayerPages } from '#src/player-cache'
 
-// The actions of the quick screen of a match report (#907). Each event is a post of its own
+// The actions of the quick screen of a match record (#907). Each event is a post of its own
 // form, so the screen works without JavaScript: the server answers with the state of the form,
 // which the screen shows with the errors or with the sentence that says what was added.
 
@@ -40,9 +40,9 @@ export type LiveRemoveState = { error?: string; removed?: string }
 const inputFields = ['assist', 'eruit', 'erin', 'extra', 'kant', 'minuut', 'naam', 'soort', 'speler'] as const
 
 /**
- * Adds one event (a goal, a card or a substitution) to the report of a match. The kind and the
+ * Adds one event (a goal, a card or a substitution) to the record of a match. The kind and the
  * number of the match are bound to the action and are input from outside all the same, so they
- * are checked again. A report that can not be stored this way comes back with an error at the
+ * are checked again. A record that can not be stored this way comes back with an error at the
  * field and what was typed; one that is stored comes back with a sentence that says what.
  */
 export async function submitLiveEvent(
@@ -65,7 +65,7 @@ export async function submitLiveEvent(
   if (outcome.status === 'missing' || outcome.status === 'not-played') {
     redirect(`${matchesPath}?fout=weg`)
   }
-  if (outcome.status === 'no-report') {
+  if (outcome.status === 'no-record') {
     return {
       errors: {
         [liveFieldId(kind, 'kant')]:
@@ -85,7 +85,7 @@ export async function submitLiveEvent(
 }
 
 /**
- * Takes one event away from the report of a match, as the button "Haal weg" asks. The form
+ * Takes one event away from the record of a match, as the button "Haal weg" asks. The form
  * has no state to carry over, so the action takes none.
  */
 export async function submitRemoveLiveEvent(

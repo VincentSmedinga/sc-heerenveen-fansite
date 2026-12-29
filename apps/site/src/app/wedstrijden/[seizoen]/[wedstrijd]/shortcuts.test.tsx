@@ -11,10 +11,10 @@ import { readMatchRecap } from '#src/match-recap-read'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import { readNewMatchRatings } from '#src/MatchRatingsCard'
 import { readPredictionCrowd } from '#src/PredictionCrowdCard'
-import { getPublicReport, getResultGoals, getUnreportedMatch } from '#src/report-data'
+import { getPublicRecord, getResultGoals, getUnrecordedMatch } from '#src/record-data'
 import { readStories } from '#src/stories-read'
 import { matchData } from '#src/test-matches'
-import { reportedMatch } from '#src/test-reports'
+import { recordedMatch } from '#src/test-records'
 
 import MatchPage from './page'
 
@@ -43,11 +43,11 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getLeagueResults: vi.fn(),
   getMatchData: vi.fn(),
 }))
-vi.mock('#src/report-data', async (importOriginal) => ({
+vi.mock('#src/record-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  getPublicReport: vi.fn(),
+  getPublicRecord: vi.fn(),
   getResultGoals: vi.fn(),
-  getUnreportedMatch: vi.fn(),
+  getUnrecordedMatch: vi.fn(),
 }))
 
 const params = () => Promise.resolve({ seizoen: '2026-27', wedstrijd: '2026-10-24-testdorp-fc' })
@@ -58,7 +58,7 @@ beforeEach(() => {
   vi.mocked(getMatchNeighbours).mockResolvedValue({ next: undefined, previous: undefined })
   vi.mocked(getMatchData).mockResolvedValue(matchData)
   vi.mocked(getLeagueResults).mockResolvedValue([])
-  vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
+  vi.mocked(getPublicRecord).mockResolvedValue(recordedMatch())
   vi.mocked(readMatchRecap).mockResolvedValue({
     conclusion: null,
     firstHalf: null,
@@ -110,12 +110,12 @@ describe('the bar "Op deze pagina:" of a match with all its cards', () => {
     }
   })
 
-  it('has the stories before the round on a played match without a report', async () => {
-    const { match } = reportedMatch()
+  it('has the stories before the round on a played match without a record', async () => {
+    const { match } = recordedMatch()
 
-    vi.mocked(getPublicReport).mockResolvedValue(undefined)
+    vi.mocked(getPublicRecord).mockResolvedValue(undefined)
     vi.mocked(getResultGoals).mockResolvedValue([])
-    vi.mocked(getUnreportedMatch).mockResolvedValue({
+    vi.mocked(getUnrecordedMatch).mockResolvedValue({
       clubSlug: 'testdorp-fc',
       match: { ...match, competition: 'Eredivisie', round: 'Speelronde 16', status: 'played' },
     })

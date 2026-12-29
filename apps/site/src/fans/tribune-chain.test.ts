@@ -11,7 +11,7 @@ import { decideStory, listFanStories, storyVersion } from '#src/beheer/fan-stori
 import { deletePlayerStoryAction, savePlayerStoryAction } from '../app/fans/fan-e-tribune/spelers/[speler]/actions'
 import { deleteStoryAction, saveStoryAction } from '../app/fans/fan-e-tribune/wedstrijden/[seizoen]/[wedstrijd]/actions'
 import { readPlayerPage } from '../player-page'
-import { getPublicReport } from '../report-data'
+import { getPublicRecord } from '../record-data'
 import { readStories } from '../stories-read'
 import { listLatestStories, listStories } from './stories'
 
@@ -26,11 +26,11 @@ vi.mock('#src/database', () => ({ getDatabase: () => database }))
 vi.mock('../database', () => ({ getDatabase: () => database }))
 vi.mock('./require-supporter', () => ({ requireSupporter }))
 vi.mock('#src/fans/require-supporter', () => ({ requireSupporter }))
-vi.mock('../report-data', async (importOriginal) => ({
+vi.mock('../record-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPreviewMatch: vi.fn(),
-  getPublicReport: vi.fn(),
-  getUnreportedMatch: vi.fn(),
+  getPublicRecord: vi.fn(),
+  getUnrecordedMatch: vi.fn(),
 }))
 vi.mock('../player-page', () => ({ readPlayerPage: vi.fn() }))
 vi.mock('next/navigation', () => ({
@@ -91,7 +91,7 @@ beforeEach(async () => {
   matchId = match.insertId
   fan = account.insertId
   requireSupporter.mockReset().mockResolvedValue({ supporterId: fan })
-  vi.mocked(getPublicReport)
+  vi.mocked(getPublicRecord)
     .mockReset()
     .mockResolvedValue({
       match: { id: matchId, kickoffAt: new Date('2026-11-01T14:30:00Z'), status: 'played' },
@@ -246,7 +246,7 @@ describe('the road of a story of a fan', () => {
   })
 
   it('writes nothing for a match that has no page', async () => {
-    vi.mocked(getPublicReport).mockResolvedValue(undefined)
+    vi.mocked(getPublicRecord).mockResolvedValue(undefined)
 
     expect(await sendAtMatch('Waar is de pagina?')).toEqual({ thrown: 'NEXT_NOT_FOUND' })
     expect(await database.db.select().from(supporterStories)).toEqual([])

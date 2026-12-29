@@ -80,8 +80,8 @@ export type SeasonBarsRow = {
   /** The league matches we don't know of, so the season has no `matches`. */
   missingLeague?: undefined | { played: number; unknown: number }
   noLineUp?: number | undefined
-  /** The matches with a report that counts, of `matches`. */
-  reported?: number | undefined
+  /** The matches with a record that counts, of `matches`. */
+  recorded?: number | undefined
   season: string
   toPlay?: number | undefined
   value: number | undefined
@@ -185,7 +185,7 @@ const matchesBehind = ({ played, source }: PlayerSeason, kind: SeasonBarsKind) =
   kind === 'goals' && source === 'some-lineups' ? {} : { matches: played }
 
 /**
- * The matches of the club behind his matches of a season (#2784). A match without a report
+ * The matches of the club behind his matches of a season (#2784). A match without a record
  * that counts is one of which we don't know whether he played, unless his number, from the
  * table of Wikipedia, has it. A season of which we don't know every league match has none.
  */
@@ -197,9 +197,9 @@ function clubBehind({ club }: PlayerSeason, value: number): Omit<SeasonBarsRow, 
     return { missingLeague: club.missingLeague }
   }
 
-  const { absent, played, reported, toPlay } = club
+  const { absent, played, recorded, toPlay } = club
 
-  return { matches: played, noLineUp: Math.max(0, played - value - absent), reported, toPlay }
+  return { matches: played, noLineUp: Math.max(0, played - value - absent), recorded, toPlay }
 }
 
 /**
@@ -265,10 +265,10 @@ const fewestPlaces = (choice: CompetitionChoice) => (choice === 'all' || choice 
 /**
  * The rows of the card Basis of bank (#2008), a row per season, the oldest on top,
  * with a place per played match of the club in the competitions of the choice, by day. A match
- * whose report counts is a bar when he was on the pitch, as high as his minutes
+ * whose record counts is a bar when he was on the pitch, as high as his minutes
  * against the length of the match (90, or 120 with extra time), in the tone of the part he
  * counts for in `PlayedHow`; else it is `not-played`, the bench and not in the squad alike. A
- * match without such a report is `no-line-up`. A season whose figures don't come from the
+ * match without such a record is `no-line-up`. A season whose figures don't come from the
  * line-ups (`wikipedia` or `none`) has the text "geen opstellingen", only after a season with
  * places. A season without a match of the club in the choice has no row. There are no rows
  * without a season with places.

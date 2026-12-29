@@ -15,7 +15,7 @@ import { getHeadlines } from '../headlines'
 import { getMatchData, type MatchData, overviewOf } from '../matches'
 import { MatchLines } from '../MatchViews'
 import { getLatestEpisodes } from '../podcasts'
-import { getLiveReports, getPreviewAddresses, getReportAddresses } from '../report-data'
+import { getLiveRecords, getPreviewAddresses, getRecordAddresses } from '../record-data'
 import { matchData } from '../test-matches'
 import { heard, seen, timesOf } from '../test-spoken'
 import { withoutIcons } from '../without-icons'
@@ -52,11 +52,11 @@ vi.mock('../headlines', async (importOriginal) => ({ ...(await importOriginal<ob
 vi.mock('../articles', () => ({ getNewestArticle: vi.fn() }))
 vi.mock('../discussions', () => ({ getDiscussions: vi.fn() }))
 vi.mock('../podcasts', () => ({ getLatestEpisodes: vi.fn() }))
-vi.mock('../report-data', async (importOriginal) => ({
+vi.mock('../record-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  getLiveReports: vi.fn(),
+  getLiveRecords: vi.fn(),
   getPreviewAddresses: vi.fn(),
-  getReportAddresses: vi.fn(),
+  getRecordAddresses: vi.fn(),
 }))
 // The query is replaced; the split into the next match and the results is the real one.
 vi.mock('../matches', async (importOriginal) => ({ ...(await importOriginal<object>()), getMatchData: vi.fn() }))
@@ -171,10 +171,10 @@ beforeEach(() => {
   vi.mocked(getMatchData).mockResolvedValue(noMatchData)
   vi.mocked(getPreviewAddresses).mockReset()
   vi.mocked(getPreviewAddresses).mockResolvedValue(new Map())
-  vi.mocked(getReportAddresses).mockReset()
-  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
-  vi.mocked(getLiveReports).mockReset()
-  vi.mocked(getLiveReports).mockResolvedValue(new Set())
+  vi.mocked(getRecordAddresses).mockReset()
+  vi.mocked(getRecordAddresses).mockResolvedValue(new Map())
+  vi.mocked(getLiveRecords).mockReset()
+  vi.mocked(getLiveRecords).mockResolvedValue(new Set())
   // No game of Fans is open, unless a test says so (see the cards of the open games).
   vi.mocked(predictionMatches).mockReset()
   vi.mocked(predictionMatches).mockResolvedValue({ upcoming: [] })
@@ -1234,7 +1234,7 @@ describe('the matches and the table in the sidebar of the homepage', () => {
   })
 
   it('makes the line of the previous match the link to its page, like the page Wedstrijden does', async () => {
-    vi.mocked(getReportAddresses).mockResolvedValue(
+    vi.mocked(getRecordAddresses).mockResolvedValue(
       new Map([['KNVB Beker|Tweede ronde', '/wedstrijden/2026-27/2026-10-20-bekerstad']]),
     )
 
@@ -1250,10 +1250,10 @@ describe('the matches and the table in the sidebar of the homepage', () => {
     const addresses = new Map([[`${previous!.competition}|${previous!.round}`, '/wedstrijden/2026-27/x']])
     const draw = (matches: PublicMatch[], withCompetition: boolean) =>
       renderToStaticMarkup(
-        <MatchLines matches={matches} now={now} reportAddresses={addresses} withCompetition={withCompetition} />,
+        <MatchLines matches={matches} now={now} recordAddresses={addresses} withCompetition={withCompetition} />,
       )
 
-    vi.mocked(getReportAddresses).mockResolvedValue(addresses)
+    vi.mocked(getRecordAddresses).mockResolvedValue(addresses)
 
     const html = await renderMatchesCard()
 
@@ -1284,8 +1284,8 @@ describe('the matches and the table in the sidebar of the homepage', () => {
         ...rest,
       ],
     })
-    vi.mocked(getReportAddresses).mockResolvedValue(new Map([[key, '/wedstrijden/2026-27/x']]))
-    vi.mocked(getLiveReports).mockResolvedValue(new Set([key]))
+    vi.mocked(getRecordAddresses).mockResolvedValue(new Map([[key, '/wedstrijden/2026-27/x']]))
+    vi.mocked(getLiveRecords).mockResolvedValue(new Set([key]))
 
     expect(await renderMatchesCard()).toContain('live verslag')
   })
@@ -1293,7 +1293,7 @@ describe('the matches and the table in the sidebar of the homepage', () => {
   it('shows the card with plain lines, and logs why, when the addresses of the pages can not be read', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
-    vi.mocked(getReportAddresses).mockRejectedValue(new Error('Failed query: select 1'))
+    vi.mocked(getRecordAddresses).mockRejectedValue(new Error('Failed query: select 1'))
 
     const html = await renderMatchesCard()
 

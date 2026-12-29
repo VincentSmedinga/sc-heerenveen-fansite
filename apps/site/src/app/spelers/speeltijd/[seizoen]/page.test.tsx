@@ -6,10 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Shortcuts from '#src/app/@shortcuts/spelers/speeltijd/[seizoen]/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
 import { ratingFigures, type RatingFigures } from '#src/fans/season-ratings'
-import { getMatchData, getMatchSeasons, getReportSeasons, getSeasonFormations } from '#src/matches'
-import { getSeasonReportFigures } from '#src/season-report-figures'
+import { getMatchData, getMatchSeasons, getRecordSeasons, getSeasonFormations } from '#src/matches'
+import { getSeasonRecordFigures } from '#src/season-record-figures'
 import { matchData } from '#src/test-matches'
-import { figuresData, noReports } from '#src/test-report-figures'
+import { figuresData, noRecords } from '#src/test-record-figures'
 import { withoutIcons } from '#src/without-icons'
 
 import SeasonPlayerPlayingTimePage, { generateMetadata } from './page'
@@ -19,10 +19,10 @@ vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
-  getReportSeasons: vi.fn(),
+  getRecordSeasons: vi.fn(),
   getSeasonFormations: vi.fn(),
 }))
-vi.mock('#src/season-report-figures', () => ({ getSeasonReportFigures: vi.fn(), seasonHasReports: vi.fn() }))
+vi.mock('#src/season-record-figures', () => ({ getSeasonRecordFigures: vi.fn(), seasonHasRecords: vi.fn() }))
 vi.mock('#src/fans/season-ratings', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ratingFigures: vi.fn(),
@@ -92,10 +92,10 @@ beforeEach(() => {
   vi.mocked(getMatchData).mockImplementation(async (season = '') => earlier(season))
   vi.mocked(getMatchSeasons).mockReset()
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2005/06', '2004/05'])
-  vi.mocked(getReportSeasons).mockReset()
-  vi.mocked(getReportSeasons).mockResolvedValue(['2005/06', '2026/27'])
-  vi.mocked(getSeasonReportFigures).mockReset()
-  vi.mocked(getSeasonReportFigures).mockResolvedValue(figuresData)
+  vi.mocked(getRecordSeasons).mockReset()
+  vi.mocked(getRecordSeasons).mockResolvedValue(['2005/06', '2026/27'])
+  vi.mocked(getSeasonRecordFigures).mockReset()
+  vi.mocked(getSeasonRecordFigures).mockResolvedValue(figuresData)
   vi.mocked(getSeasonFormations).mockReset()
   vi.mocked(getSeasonFormations).mockResolvedValue([])
   vi.mocked(ratingFigures).mockReset()
@@ -109,7 +109,7 @@ afterEach(() => {
 })
 
 describe('the page /spelers/speeltijd/<season>', () => {
-  it('has the cards of Speeltijd for a season with reports, with the season on the image and in the captions', async () => {
+  it('has the cards of Speeltijd for a season with records, with the season on the image and in the captions', async () => {
     const html = await render('2005-06')
 
     expect(cardsOf(html)).toEqual([
@@ -122,14 +122,14 @@ describe('the page /spelers/speeltijd/<season>', () => {
       'starters',
       'finishers',
     ])
-    expect(getSeasonReportFigures).toHaveBeenCalledWith('2005/06', 'all')
+    expect(getSeasonRecordFigures).toHaveBeenCalledWith('2005/06', 'all')
     expect(html).toContain('in het seizoen 2005/06')
     // A season that is over names itself on the image of each card that has one.
     expect(html).toContain('data-hf-card-share')
   })
 
   it('names the season on the cards of a season that is over, and not "nog", when they have nothing to show', async () => {
-    vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, players: [] })
+    vi.mocked(getSeasonRecordFigures).mockResolvedValue({ ...figuresData, players: [] })
 
     const html = await render('2005-06')
 
@@ -149,8 +149,8 @@ describe('the page /spelers/speeltijd/<season>', () => {
     expect(cardsOf(withoutRatings)).toContain('speeltijd-per-speler')
   })
 
-  it('has the sentence and the two ways on for a season without a report', async () => {
-    vi.mocked(getSeasonReportFigures).mockResolvedValue(noReports)
+  it('has the sentence and the two ways on for a season without a record', async () => {
+    vi.mocked(getSeasonRecordFigures).mockResolvedValue(noRecords)
 
     const html = await render('2004-05')
 
@@ -211,8 +211,8 @@ describe('the card Formaties on Speeltijd (#2704)', () => {
     expect(cardText(html, 'formaties')).toContain('4-3-3')
   })
 
-  it('stands under the sentence in a season without a report', async () => {
-    vi.mocked(getSeasonReportFigures).mockResolvedValue(noReports)
+  it('stands under the sentence in a season without a record', async () => {
+    vi.mocked(getSeasonRecordFigures).mockResolvedValue(noRecords)
 
     const html = await render('2004-05')
 

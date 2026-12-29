@@ -1,7 +1,7 @@
 import type { Database } from '@fansite/db/client'
 
 import { withClubs } from '@fansite/db/clubs'
-import { matchChanges, matches, matchGoals, matchReports, type NewMatch, players } from '@fansite/db/schema'
+import { matchChanges, matches, matchGoals, matchRecords, type NewMatch, players } from '@fansite/db/schema'
 
 // A small season for the tests of the page Kwaliteit and its work lists: 2005/06 with five
 // matches that each miss something else, and one match of 2006/07 that no list of 2005/06 may
@@ -25,7 +25,7 @@ const base: Omit<NewMatch, 'clubId'> = {
 /**
  * Puts the matches in the database and returns their ids by what they miss: `complete` misses
  * nothing, `goalless` ended 0-0 and so needs no goals, `withoutGoals` has a result and no
- * goals, `unfinished` a report that is `bezig`, `unlinked` two goals of ours without a player
+ * goals, `unfinished` a record that is `bezig`, `unlinked` two goals of ours without a player
  * and `waiting` two changes that wait. `later` misses goals in the season after.
  */
 export async function addQualitySeason(db: Database) {
@@ -71,7 +71,7 @@ export async function addQualitySeason(db: Database) {
     { matchId: unlinked, ours: false, sourceName: 'Een Tegenstander' },
     { matchId: waiting, ours: true, playerId, sourceName: 'Sanne Spits' },
   ])
-  await db.insert(matchReports).values([
+  await db.insert(matchRecords).values([
     { matchId: complete, status: 'klaar' },
     { matchId: unfinished, status: 'bezig' },
   ])

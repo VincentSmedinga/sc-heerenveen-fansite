@@ -15,7 +15,7 @@ import {
   matchImports,
   matchPageKinds,
   matchPenaltyMisses,
-  matchReports,
+  matchRecords,
   players,
   sources,
   squadCompleteness,
@@ -244,43 +244,43 @@ async function showDoublePlayers(db: Database, write: (line: string) => void): P
 }
 
 /**
- * Shows, for each season with a match report that has a line-up of ours, how many such reports
+ * Shows, for each season with a match record that has a line-up of ours, how many such records
  * there are and how many of them have a formation for sc Heerenveen and for the opponent. The
  * newest season comes first. It is information and no fault.
  */
 async function showFormations(db: Database, write: (line: string) => void): Promise<void> {
   const rows = await db
     .select({
-      formationOpponent: matchReports.formationOpponent,
-      formationOurs: matchReports.formationOurs,
+      formationOpponent: matchRecords.formationOpponent,
+      formationOurs: matchRecords.formationOurs,
       season: matches.season,
     })
-    .from(matchReports)
-    .innerJoin(matches, eq(matches.id, matchReports.matchId))
+    .from(matchRecords)
+    .innerJoin(matches, eq(matches.id, matchRecords.matchId))
     .where(
-      sql`exists (select 1 from ${matchAppearances} where ${matchAppearances.matchId} = ${matchReports.matchId} and ${matchAppearances.ours} = true and ${matchAppearances.starter} = true)`,
+      sql`exists (select 1 from ${matchAppearances} where ${matchAppearances.matchId} = ${matchRecords.matchId} and ${matchAppearances.ours} = true and ${matchAppearances.starter} = true)`,
     )
-  const seasons = new Map<string, { opponent: number; ours: number; reports: number }>()
+  const seasons = new Map<string, { opponent: number; ours: number; records: number }>()
 
   for (const row of rows) {
-    const counts = seasons.get(row.season) ?? { opponent: 0, ours: 0, reports: 0 }
+    const counts = seasons.get(row.season) ?? { opponent: 0, ours: 0, records: 0 }
 
-    counts.reports++
+    counts.records++
     counts.ours += row.formationOurs === null ? 0 : 1
     counts.opponent += row.formationOpponent === null ? 0 : 1
     seasons.set(row.season, counts)
   }
 
   if (seasons.size === 0) {
-    write('Formations of match reports: no report has a line-up yet')
+    write('Formations of match records: no record has a line-up yet')
 
     return
   }
 
-  write('Formations of match reports, by season, of the reports with a line-up:')
+  write('Formations of match records, by season, of the records with a line-up:')
   for (const [season, counts] of [...seasons].sort((a, b) => b[0].localeCompare(a[0]))) {
     write(
-      `  ${season}: ${counts.reports} with a line-up, ${counts.ours} with a formation for us, ${counts.opponent} for the opponent`,
+      `  ${season}: ${counts.records} with a line-up, ${counts.ours} with a formation for us, ${counts.opponent} for the opponent`,
     )
   }
 }
@@ -353,17 +353,17 @@ async function showMatchStatus(db: Database, now: Date, write: (line: string) =>
  * goes in `opponentGoalNamesakes`. It is information and no fault.
  */
 async function showOpponentGoals(db: Database, write: (line: string) => void): Promise<void> {
-  const report = await opponentGoalReport(db)
+  const record = await opponentGoalReport(db)
 
-  if (report.seasons.length === 0) {
+  if (record.seasons.length === 0) {
     return
   }
 
   write('Goals against us linked to a person (old seasons):')
-  for (const { ambiguous, linked, season } of report.seasons) {
+  for (const { ambiguous, linked, season } of record.seasons) {
     write(`  ${season}: ${linked} linked, ${ambiguous} with a name that fits more than one person`)
   }
-  for (const { against, for: forUs, name } of report.names) {
+  for (const { against, for: forUs, name } of record.names) {
     write(`  ${printable(name)}: against us ${against.join(', ')}; for us ${forUs.join(', ') || 'none'}`)
   }
 }
@@ -466,7 +466,7 @@ async function showPersonData(db: Database, write: (line: string) => void): Prom
  * differ only in a sign. It is information and no fault: nothing is made, changed or merged.
  */
 async function showPlayerList(db: Database, write: (line: string) => void): Promise<void> {
-  const report = await playerListReport(db)
+  const record = await playerListReport(db)
   const readAt = await playerListReadAt(db)
 
   if (readAt === null) {
@@ -478,11 +478,11 @@ async function showPlayerList(db: Database, write: (line: string) => void): Prom
   const first = (titles: readonly string[]) =>
     titles.length === 0 ? '' : ` (${printable(titles.slice(0, 5).join(', '))}${titles.length > 5 ? ', …' : ''})`
 
-  write(`Player list: ${report.read} titles, read ${formatTime(readAt)}`)
-  write(`  persons not on the list: ${report.notOnList.length}${first(report.notOnList)}`)
-  write(`  titles on the list that are no person of ours: ${report.notOurs.length}${first(report.notOurs)}`)
+  write(`Player list: ${record.read} titles, read ${formatTime(readAt)}`)
+  write(`  persons not on the list: ${record.notOnList.length}${first(record.notOnList)}`)
+  write(`  titles on the list that are no person of ours: ${record.notOurs.length}${first(record.notOurs)}`)
   write(
-    `  titles that differ in a sign: ${report.spelling.length}${first(report.spelling.map(([ours, listed]) => `${ours} and ${listed}`))}`,
+    `  titles that differ in a sign: ${record.spelling.length}${first(record.spelling.map(([ours, listed]) => `${ours} and ${listed}`))}`,
   )
 }
 

@@ -30,7 +30,7 @@ const sheets = [
 ]
 
 const render = (list: PublicMatch[], addresses?: ReadonlyMap<string, string>) =>
-  renderToStaticMarkup(<CleanSheetList id="de-nul-gehouden" reportAddresses={addresses} sheets={list} />)
+  renderToStaticMarkup(<CleanSheetList id="de-nul-gehouden" recordAddresses={addresses} sheets={list} />)
 
 /** The text of some HTML, as a screen reader and a copy have it. */
 const plain = (html: string) => html.replaceAll(/<[^>]*>/g, '').replaceAll('\u2060', '')

@@ -17,7 +17,7 @@ import {
 } from '#src/matches'
 import { getSourcePages, getSquadSourcePages } from '#src/opponents'
 import { type ClubRecordMatch, getEveryPlayerFacts, type PlayerSeasonFacts } from '#src/player-seasons'
-import { getReportAddresses } from '#src/report-data'
+import { getRecordAddresses } from '#src/record-data'
 import { sourcePages } from '#src/test-opponents'
 import { withoutIcons } from '#src/without-icons'
 
@@ -42,7 +42,7 @@ vi.mock('#src/player-seasons', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getEveryPlayerFacts: vi.fn(),
 }))
-vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
+vi.mock('#src/record-data', () => ({ getRecordAddresses: vi.fn() }))
 vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn(), getSquadSourcePages: vi.fn() }))
 
 type Goal = AllTimeMatch['goals'][number]
@@ -130,7 +130,7 @@ const facts: PlayerSeasonFacts = {
   assists: [],
   clubMatches,
   goals: [],
-  matchCounts: [{ played: 2, reported: 2, season: '2003/04' }],
+  matchCounts: [{ played: 2, recorded: 2, season: '2003/04' }],
   minutes: [],
   players: [{ season: '2003/04', shirtNumber: null }],
   tables: [],
@@ -155,7 +155,7 @@ beforeEach(() => {
   vi.mocked(getMatchSeasons).mockResolvedValue(['2003/04', '2001/02', '2000/01'])
   vi.mocked(getMatchSource).mockResolvedValue('wikipedia')
   vi.mocked(getPersonBirthDates).mockResolvedValue(new Map([[goal('Drie').personId!, '1980-01-01']]))
-  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
+  vi.mocked(getRecordAddresses).mockResolvedValue(new Map())
   vi.mocked(getSourcePages).mockResolvedValue(sourcePages)
 })
 
@@ -186,7 +186,7 @@ describe('/spelers/records', () => {
       goals: item.goals.map((one) => ({ ...one, personSlug: 'drie' })),
     }))
     vi.mocked(getAllTimeMatches).mockResolvedValue(slugged)
-    vi.mocked(getReportAddresses).mockResolvedValue(new Map([['Eredivisie|Speelronde 1', '/wedstrijden/x']]))
+    vi.mocked(getRecordAddresses).mockResolvedValue(new Map([['Eredivisie|Speelronde 1', '/wedstrijden/x']]))
     const html = await render()
 
     // Uitschieters (three), Leeftijd and Snelheid hold records of matches and seasons.
@@ -255,7 +255,7 @@ describe('/spelers/records', () => {
     expect(textOf(await render())).not.toContain('de selectie waarschijnlijk niet compleet')
   })
 
-  it('names TheStatsAPI in the sources when a report of theirs counts', async () => {
+  it('names TheStatsAPI in the sources when a record of theirs counts', async () => {
     vi.mocked(getSourcePages).mockResolvedValue([{ ...sourcePages[0]!, season: '2003/04' }])
 
     expect(await render()).not.toContain('TheStatsAPI')

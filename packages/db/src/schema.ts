@@ -761,9 +761,9 @@ export const auditDetailMaxLength = 1000
  * difference between Wikipedia and an entry: an editor decides in the admin, the command
  * `import:changes` decides without an account, and the importer takes Wikipedia over after
  * seven days with `match.take-over`, also without one. `player.stats-differ` is a player
- * whose goals in the match reports differ from the squad table of Wikipedia, with his number
+ * whose goals in the match records differ from the squad table of Wikipedia, with his number
  * in `item_id`: the importer wrote it when the table had new numbers (without an account), and
- * the admin when a report was saved as `klaar`. Since issue 974 such a difference is a row in
+ * the admin when a record was saved as `klaar`. Since issue 974 such a difference is a row in
  * `player_stat_differences` and nothing writes this action any more. `player.stats-take-over`
  * and `player.stats-keep` are the decision of an editor about such a row, with the player in
  * `item_id`. `player.add`, `player.edit` and `player.remove` are a player the editors added to
@@ -793,7 +793,7 @@ export const auditDetailMaxLength = 1000
  * editor setting, changing or emptying the link to the thread of a match, all with the match in
  * `item_id`. `detail` has the text, the screen name and the address of a quote, and for the
  * thread the address before and after, so a quote that is gone can be found. `recap.hide` and
- * `recap.show` are an editor taking the written report of a match off the site or putting it
+ * `recap.show` are an editor taking the written record of a match off the site or putting it
  * there again (issue 2881), with the match in `item_id`, no reason and no `detail`: nothing of
  * the text goes in the log.
  */
@@ -1873,7 +1873,7 @@ export const matches = mysqlTable(
 /** The most characters a quote of a forum member, a screen name and a post address hold. */
 export const matchQuoteLimits = { screenName: 100, text: 280, url: 300 }
 
-/** The most quotes a match has (#2187): more is a report, not a quote. */
+/** The most quotes a match has (#2187): more is a record, not a quote. */
 export const matchQuotesMostPerMatch = 3
 
 /**
@@ -1902,7 +1902,7 @@ export const matchQuotes = mysqlTable(
 export type MatchQuote = typeof matchQuotes.$inferSelect
 
 /**
- * The written report of a match from the archive of the Fansite of 1997 to 2006 (issue 2871):
+ * The written record of a match from the archive of the Fansite of 1997 to 2006 (issue 2871):
  * the "recap", not to be confused with `match_reports`, which holds line-ups and events. The
  * import writes the five parts from the files of the old site, as plain text with line breaks
  * and without a writer, and removes a row that the files no longer have. `hidden_at` is filled
@@ -2208,10 +2208,10 @@ export const matchPenaltyMissReasonMaxLength = 100
  * Wikipedia about the title. `wikipedia_page` stays the title as the match page writes it.
  *
  * `appearance_id` is the player who scored and `assist_appearance_id` the player who gave the
- * assist, in the report of the match (`match_appearances`). Both are empty for a goal without
- * a report, and a deleted appearance leaves the goal itself behind. `no_assist` is true when
+ * assist, in the record of the match (`match_appearances`). Both are empty for a goal without
+ * a record, and a deleted appearance leaves the goal itself behind. `no_assist` is true when
  * an editor chose "Geen assist" (#2300): where it is false, an empty assist means that we
- * don't know it. The imports never set it and never give such a goal an assist. A report is
+ * don't know it. The imports never set it and never give such a goal an assist. A record is
  * stored with the goals of the match (see `match_reports`), and then `match_edits` marks the
  * goals as the editors', so the import leaves them alone.
  *
@@ -2259,13 +2259,13 @@ export type MatchGoal = typeof matchGoals.$inferSelect
 export type NewMatchGoal = typeof matchGoals.$inferInsert
 
 /**
- * A penalty that Wikipedia says was missed, of a match that has no report (#408): the side of
+ * A penalty that Wikipedia says was missed, of a match that has no record (#408): the side of
  * the taker, the name as Wikipedia writes it, the page and the person when we know them, the
  * minute when the page has one, and the reason as the page writes it (`gepakt`, `naast`). The
  * import replaces the rows of a match at every read, as it does the goals. A match with a
- * report has its missed penalties in `match_incidents` and no row here, so the card
+ * record has its missed penalties in `match_incidents` and no row here, so the card
  * Strafschoppen counts one penalty once; only those of an opponent without players in the
- * report are a row here (#2209). A penalty of a shoot-out is no row.
+ * record are a row here (#2209). A penalty of a shoot-out is no row.
  */
 export const matchPenaltyMisses = mysqlTable(
   'match_penalty_misses',
@@ -2298,16 +2298,16 @@ export type MatchPenaltyMiss = typeof matchPenaltyMisses.$inferSelect
 export type NewMatchPenaltyMiss = typeof matchPenaltyMisses.$inferInsert
 
 /** The longest name a card of a season page is kept under, as a source writes it. */
-export const matchUnreportedCardNameMaxLength = 100
+export const matchUnrecordedCardNameMaxLength = 100
 
 /**
  * How many assists a player of ours gave in a match, as the files of TheStatsAPI count them
  * (#2840): the files don't say at which goal. The importer writes the rows
- * (`import:match-assists`). They hang on the match and the player and not on the report, so
+ * (`import:match-assists`). They hang on the match and the player and not on the record, so
  * they stay when an editor saves it. `readExtraAssists` says how many count beside the assists
  * at the goals. A row goes with its match and with its player.
  */
-export const matchReportedAssists = mysqlTable(
+export const matchSourceAssists = mysqlTable(
   'match_reported_assists',
   {
     matchId: int('match_id', { unsigned: true }).notNull(),
@@ -2332,21 +2332,21 @@ export const matchReportedAssists = mysqlTable(
 )
 
 /**
- * A card of a match that has no report with a line-up, from the page of the season on the
+ * A card of a match that has no record with a line-up, from the page of the season on the
  * Dutch Wikipedia (#2729): the side, the name as the page writes it, the person when the name
  * fits one player of the squad of that season, the kind, and the minute and added time when the
  * page has them. Both may be empty, also for a red card, since these cards decide no minutes of
  * play. A second yellow card is a `geel` and a `geel-rood`. The import keeps the rows of a
- * match to what the page says; a match with a report has its cards in `match_cards`, and the
+ * match to what the page says; a match with a record has its cards in `match_cards`, and the
  * site shows those only.
  */
-export const matchUnreportedCards = mysqlTable(
+export const matchUnrecordedCards = mysqlTable(
   'match_unreported_cards',
   {
     id: int('id', { unsigned: true }).autoincrement().primaryKey(),
     matchId: int('match_id', { unsigned: true }).notNull(),
     ours: boolean('ours').notNull(),
-    name: varchar('name', { length: matchUnreportedCardNameMaxLength }).notNull(),
+    name: varchar('name', { length: matchUnrecordedCardNameMaxLength }).notNull(),
     personId: int('person_id', { unsigned: true }),
     kind: mysqlEnum('kind', ['geel', 'geel-rood', 'rood']).notNull(),
     minute: int('minute', { unsigned: true }),
@@ -2373,9 +2373,9 @@ export const matchUnreportedCards = mysqlTable(
   ],
 )
 
-export type MatchUnreportedCard = typeof matchUnreportedCards.$inferSelect
+export type MatchUnrecordedCard = typeof matchUnrecordedCards.$inferSelect
 
-export type NewMatchUnreportedCard = typeof matchUnreportedCards.$inferInsert
+export type NewMatchUnrecordedCard = typeof matchUnrecordedCards.$inferInsert
 
 /**
  * What the editors filled in or corrected of a match, one row per match that has an entry. The
@@ -2392,7 +2392,7 @@ export type NewMatchUnreportedCard = typeof matchUnreportedCards.$inferInsert
  * match and its goals as JSON, as they were before the first entry (see `match-edits.ts`),
  * so removing the entry can put them back. `reported_kickoff`, `reported_result`,
  * `reported_goals` and `reported_facts` are what Wikipedia said the last time it differed
- * from the entry of that part, so the importer reports a difference once and not on every
+ * from the entry of that part, so the importer records a difference once and not on every
  * run.
  */
 export const matchEdits = mysqlTable(
@@ -2775,7 +2775,7 @@ export const playerNameMaxLength = 100
  * Where a row in `players` comes from, from the most complete source to the least: `selectie`
  * (a table with the whole squad), `statistieken` (a table of who played), `engels` (a squad or
  * transfers on the English Wikipedia), `transfers`, `doelpunten` and `wikidata`. `verslag` is a
- * player that the editors added in a match report because the squad of Wikipedia did not have
+ * player that the editors added in a match record because the squad of Wikipedia did not have
  * him yet (see `match_reports`). `redactie` is a player the editors added to the squad of a
  * season in the admin (issue 1020); it is the last one, so a season is never called after it
  * while another source has players. It says how complete a season is, so a page can tell when
@@ -2903,7 +2903,7 @@ export type Player = typeof players.$inferSelect
  * compares the goals with those in `match_goals` and keeps a difference for the editors (see
  * `player_stat_differences`). A row goes with its player.
  *
- * `table_goals` is empty until the editors take the goals of the matches or the reports over:
+ * `table_goals` is empty until the editors take the goals of the matches or the records over:
  * it then keeps the goals the table of Wikipedia had, and `goals` is the number the editors
  * chose. While the table still says `table_goals` the importer leaves `goals` alone; when the
  * table says something else, `goals` follows it again and `table_goals` is emptied.
@@ -2935,7 +2935,7 @@ export type NewPlayerSeasonStats = typeof playerSeasonStats.$inferInsert
 
 export type PlayerSeasonStats = typeof playerSeasonStats.$inferSelect
 
-/** What the goals of the squad table are compared with: the matches or the match reports. */
+/** What the goals of the squad table are compared with: the matches or the match records. */
 export const playerStatSources = ['matches', 'reports'] as const
 
 export type PlayerStatSource = (typeof playerStatSources)[number]
@@ -2945,7 +2945,7 @@ export const playerStatResolutions = ['person', 'reverted', 'replaced'] as const
 
 /**
  * A difference between the goals of a player in the squad table (`player_season_stats`) and
- * the goals counted from the matches or from the match reports, in a competition of a season
+ * the goals counted from the matches or from the match records, in a competition of a season
  * (issue 974). The importer and the admin keep it when they compare the numbers, once for the
  * same two numbers, and it waits (`pending`) until an editor decides or the difference is
  * gone. `table_goals` is what the squad table said and `other_goals` what `compared_with`
@@ -3027,51 +3027,51 @@ export type NewPlayerFieldDifference = typeof playerFieldDifferences.$inferInser
 
 export type PlayerFieldDifference = typeof playerFieldDifferences.$inferSelect
 
-/** Where a match report stands: `bezig` is still being filled in, `klaar` passed the rules. */
-export const matchReportStatuses = ['bezig', 'klaar'] as const
+/** Where a match record stands: `bezig` is still being filled in, `klaar` passed the rules. */
+export const matchRecordStatuses = ['bezig', 'klaar'] as const
 
-export type MatchReportStatus = (typeof matchReportStatuses)[number]
+export type MatchRecordStatus = (typeof matchRecordStatuses)[number]
 
 /**
- * The limits of a match report: the most characters of the source, the last minute of a match
- * with extra time and the most minutes of added time. The rules of a report (`@fansite/shared`)
+ * The limits of a match record: the most characters of the source, the last minute of a match
+ * with extra time and the most minutes of added time. The rules of a record (`@fansite/shared`)
  * use the same numbers, and the database checks them too.
  */
-export const matchReportLimits = { formation: 20, lastMinute: 120, source: 100, stoppageMinutes: 15 }
+export const matchRecordLimits = { formation: 20, lastMinute: 120, source: 100, stoppageMinutes: 15 }
 
 /**
- * The `source` of the report that the import of the old fansite makes (#879). The page of a
- * match reads it too: a formation of such a report that the editors did not save (`saved_by` is
+ * The `source` of the record that the import of the old fansite makes (#879). The page of a
+ * match reads it too: a formation of such a record that the editors did not save (`saved_by` is
  * empty) is derived from the lines of the players, and the page says so (#899).
  */
-export const oldSiteReportSource = 'Oude fansite'
+export const oldSiteRecordSource = 'Oude fansite'
 
 /**
- * The `source` of a report that the import of the files of TheStatsAPI makes (#2174). The page
- * of a match names it under the report. These reports are not under CC BY-SA 4.0.
+ * The `source` of a record that the import of the files of TheStatsAPI makes (#2174). The page
+ * of a match names it under the record. These records are not under CC BY-SA 4.0.
  */
-export const statsApiReportSource = 'TheStatsAPI'
+export const statsApiRecordSource = 'TheStatsAPI'
 
 /**
- * The `source` of a report that the import of a season makes from the line-ups on the page of
+ * The `source` of a record that the import of a season makes from the line-ups on the page of
  * the season on the Dutch Wikipedia (#2203). The page names that page in its credit, and says
  * under our substitutes that we don't know who stayed on the bench until the editors save it.
  */
-export const wikipediaReportSource = 'Wikipedia'
+export const wikipediaRecordSource = 'Wikipedia'
 
 /**
- * Whether a report does not know who sat on the bench and stayed there: that of the line-ups of
+ * Whether a record does not know who sat on the bench and stayed there: that of the line-ups of
  * Wikipedia (#2203), which name the substitutes who came on only, until the editors save it.
  */
-export function reportBenchUnknown({ savedBy, source }: { savedBy: null | number; source: null | string }) {
-  return source === wikipediaReportSource && savedBy === null
+export function recordBenchUnknown({ savedBy, source }: { savedBy: null | number; source: null | string }) {
+  return source === wikipediaRecordSource && savedBy === null
 }
 
 /**
- * Whether our formation of a report is derived from the lines of the players of the old
- * fansite (#899) and the editors haven't saved the report: an estimate to check.
+ * Whether our formation of a record is derived from the lines of the players of the old
+ * fansite (#899) and the editors haven't saved the record: an estimate to check.
  */
-export function reportFormationDerived({
+export function recordFormationDerived({
   formationOurs,
   savedBy,
   source,
@@ -3080,49 +3080,49 @@ export function reportFormationDerived({
   savedBy: null | number
   source: null | string
 }) {
-  return formationOurs !== null && source === oldSiteReportSource && savedBy === null
+  return formationOurs !== null && source === oldSiteRecordSource && savedBy === null
 }
 
 /**
- * Whether the order of the players of a report says nothing about where they stood: that of the
- * files of TheStatsAPI (#2174), until the editors save the report. Such a line-up is shown
+ * Whether the order of the players of a record says nothing about where they stood: that of the
+ * files of TheStatsAPI (#2174), until the editors save the record. Such a line-up is shown
  * without a pitch and doesn't count for the places of a season.
  */
-export function reportPlacesUnknown({ savedBy, source }: { savedBy: null | number; source: null | string }) {
-  return source === statsApiReportSource && savedBy === null
+export function recordPlacesUnknown({ savedBy, source }: { savedBy: null | number; source: null | string }) {
+  return source === statsApiRecordSource && savedBy === null
 }
 
 /**
- * The report of a played match: who played, who came on, the cards, the assists and the missed
+ * The record of a played match: who played, who came on, the cards, the assists and the missed
  * penalties, which the Dutch Wikipedia mostly does not give. We keep it ourselves, by typing
  * over what we can check; the import of 2014/15 to 2016/17 reads our line-ups from it
- * (#2203). One row for each match, and it goes with the match. The rest of the report is
+ * (#2203). One row for each match, and it goes with the match. The rest of the record is
  * in `match_appearances`, `match_substitutions`, `match_cards`, `match_incidents` and
  * `match_shootout_kicks`, and the
- * goals are those of `match_goals`, which point to the players of the report. There is one row
- * for each fact, so a number on a page and the report cannot differ.
+ * goals are those of `match_goals`, which point to the players of the record. There is one row
+ * for each fact, so a number on a page and the record cannot differ.
  *
  * `status` is `bezig` while a person is still filling it in, and `klaar` when it passed the
- * rules of `@fansite/shared/match-report`. The status does not decide what counts in the
+ * rules of `@fansite/shared/match-record`. The status does not decide what counts in the
  * numbers of a player: a played match with eleven starters of ours does (`countsForPlayers`).
  * `opponent_complete` says that the side of the opponent is complete too: eleven players, the
  * bench and what happened. `source` is the name of what we typed over, such as a match sheet,
- * and empty when there is none. `saved_by` and `saved_at` (UTC) are who saved the report last
+ * and empty when there is none. `saved_by` and `saved_at` (UTC) are who saved the record last
  * and when; `audit_log` has every save. There is no column for the minutes a player played:
  * they follow from the substitutions and the red cards (`minutesPlayed`), so they never differ
  * from the events.
  */
-export const matchReports = mysqlTable(
+export const matchRecords = mysqlTable(
   'match_reports',
   {
     matchId: int('match_id', { unsigned: true })
       .primaryKey()
       .references(() => matches.id, { onDelete: 'cascade' }),
-    status: mysqlEnum('status', matchReportStatuses).notNull(),
+    status: mysqlEnum('status', matchRecordStatuses).notNull(),
     opponentComplete: boolean('opponent_complete').notNull().default(false),
-    source: varchar('source', { length: matchReportLimits.source }),
-    formationOurs: varchar('formation_ours', { length: matchReportLimits.formation }),
-    formationOpponent: varchar('formation_opponent', { length: matchReportLimits.formation }),
+    source: varchar('source', { length: matchRecordLimits.source }),
+    formationOurs: varchar('formation_ours', { length: matchRecordLimits.formation }),
+    formationOpponent: varchar('formation_opponent', { length: matchRecordLimits.formation }),
     savedBy: int('saved_by', { unsigned: true }).references(() => adminUsers.id, { onDelete: 'set null' }),
     savedAt: datetime('saved_at')
       .notNull()
@@ -3133,24 +3133,24 @@ export const matchReports = mysqlTable(
   ],
 )
 
-export type MatchReport = typeof matchReports.$inferSelect
+export type MatchRecord = typeof matchRecords.$inferSelect
 
-export type NewMatchReport = typeof matchReports.$inferInsert
+export type NewMatchRecord = typeof matchRecords.$inferInsert
 
 /**
- * A player in the line-up or on the bench of a match report, for both teams: one row for each.
+ * A player in the line-up or on the bench of a match record, for both teams: one row for each.
  * `ours` is true for a player of sc Heerenveen. `player_id` is that player in `players` (of the
  * season of the match) and is empty for a player of the opponent, who has a name and, when the
  * name fits exactly one person, a `person_id` (#1544). The database cannot check that, since
  * MariaDB does not allow a check on a column that a deleted player sets to empty, so the rules
- * of a report do. `name` is always filled, so a deleted player stays in the report with his
+ * of a record do. `name` is always filled, so a deleted player stays in the record with his
  * name.
  * `shirt_number` is one for each team in a match, or empty for a player without one (the old
  * line-ups have none): MariaDB does not count empty values as equal in the unique key, so
  * several players of a team can be without a number. `starter` is true for the line-up and
  * false for the bench, and `captain` is true for the captain. `place` is the order of the
  * line-up of a team. A player from the bench who did not come on has this row and no other. A
- * row goes with its report, and its events with it.
+ * row goes with its record, and its events with it.
  */
 export const matchAppearances = mysqlTable(
   'match_appearances',
@@ -3158,7 +3158,7 @@ export const matchAppearances = mysqlTable(
     id: int('id', { unsigned: true }).autoincrement().primaryKey(),
     matchId: int('match_id', { unsigned: true })
       .notNull()
-      .references(() => matchReports.matchId, { onDelete: 'cascade' }),
+      .references(() => matchRecords.matchId, { onDelete: 'cascade' }),
     ours: boolean('ours').notNull(),
     playerId: int('player_id', { unsigned: true }).references(() => players.id, { onDelete: 'set null' }),
     // The person of a player of the opponent (#1544), when his name fits exactly one person
@@ -3197,7 +3197,7 @@ export type NewMatchAppearance = typeof matchAppearances.$inferInsert
 /**
  * When the importer last looked on Wikipedia for a player of an opponent (#1678), once for each
  * name, club and season of the rows without a person. It asks again after 180 days. A search
- * of which a request failed leaves no row. The name is that of the report, compared byte for
+ * of which a request failed leaves no row. The name is that of the record, compared byte for
  * byte as Wikipedia compares titles; the rows go with their club.
  */
 export const opponentNameSearches = mysqlTable(
@@ -3286,7 +3286,7 @@ export const personSpellings = mysqlTable(
 )
 
 /**
- * The checks that every event of a report has on its minute: from 1 to the last minute of extra
+ * The checks that every event of a record has on its minute: from 1 to the last minute of extra
  * time, and added time (1 to 15 minutes) only after the end of a half: 45, 90, 105 or 120.
  */
 function minuteChecks(table: string, minute: AnyMySqlColumn, stoppage: AnyMySqlColumn, optional = false) {
@@ -3295,16 +3295,16 @@ function minuteChecks(table: string, minute: AnyMySqlColumn, stoppage: AnyMySqlC
   const needsMinute = optional ? sql` and ${minute} is not null` : sql``
 
   return [
-    check(`${table}_minute_range`, sql`${minute} between 1 and ${sql.raw(String(matchReportLimits.lastMinute))}`),
+    check(`${table}_minute_range`, sql`${minute} between 1 and ${sql.raw(String(matchRecordLimits.lastMinute))}`),
     check(
       `${table}_stoppage_range`,
-      sql`${stoppage} is null or (${stoppage} between 1 and ${sql.raw(String(matchReportLimits.stoppageMinutes))}${needsMinute} and ${minute} in (45, 90, 105, 120))`,
+      sql`${stoppage} is null or (${stoppage} between 1 and ${sql.raw(String(matchRecordLimits.stoppageMinutes))}${needsMinute} and ${minute} in (45, 90, 105, 120))`,
     ),
   ]
 }
 
 /**
- * A substitution in a match report: the player who goes off (`appearance_out_id`), the player
+ * A substitution in a match record: the player who goes off (`appearance_out_id`), the player
  * who
  * comes on (`appearance_in_id`), the minute on the clock and the minutes of added time after it
  * (`45` and `2` for "45+2"). `ours` is the team of both. A player goes off once and comes on
@@ -3350,7 +3350,7 @@ export const matchCardKinds = ['geel', 'geel-rood', 'rood'] as const
 export type MatchCardKind = (typeof matchCardKinds)[number]
 
 /**
- * A card for a player in a match report, with the minute on the clock and the minutes of added
+ * A card for a player in a match record, with the minute on the clock and the minutes of added
  * time after it. `geel-rood` is the second yellow card of the player, which sends him off, and
  * is a card of its own next to his `geel`. A player has each kind once. The minute of a yellow
  * card may be empty (the old fansite did not know it for most), but a red or yellow-red card
@@ -3393,7 +3393,7 @@ export const matchIncidentKinds = ['strafschop-gemist', 'strafschop-gestopt'] as
 export type MatchIncidentKind = (typeof matchIncidentKinds)[number]
 
 /**
- * Something that happened in a match report next to the goals, the cards and the substitutions,
+ * Something that happened in a match record next to the goals, the cards and the substitutions,
  * of a player and with the minute on the clock: for now a penalty that was missed or stopped,
  * with the player who took it. It is a table with a kind, so the next kind needs no table.
  */
@@ -3428,17 +3428,17 @@ export const shootoutOutcomes = ['raak', 'naast', 'gestopt'] as const
 
 export type ShootoutOutcome = (typeof shootoutOutcomes)[number]
 
-/** The last round of a shoot-out the database accepts. The rules of a report do not need it. */
+/** The last round of a shoot-out the database accepts. The rules of a record do not need it. */
 export const shootoutLimits = { lastRound: 50 } as const
 
 /**
- * A kick in the penalty shoot-out of a match with a report (#844): the team (`ours`), the round
+ * A kick in the penalty shoot-out of a match with a record (#844): the team (`ours`), the round
  * (`1` is the first kick of each team), the player who took it and what came of it. One kick
- * for each team in each round. The player is empty for an opponent whose side of the report is
- * not complete, as with a goal; the rules of a report check that. A kick is not a goal: it
+ * for each team in each round. The player is empty for an opponent whose side of the record is
+ * not complete, as with a goal; the rules of a record check that. A kick is not a goal: it
  * counts for no goals of the match or of the player, and not for the minutes. The result of the
  * series is `penalties_for` and `penalties_against` of the match, which the rules check the
- * kicks against. The order in which the teams kicked is not kept. The kicks go with the report.
+ * kicks against. The order in which the teams kicked is not kept. The kicks go with the record.
  */
 export const matchShootoutKicks = mysqlTable(
   'match_shootout_kicks',
@@ -3446,7 +3446,7 @@ export const matchShootoutKicks = mysqlTable(
     id: int('id', { unsigned: true }).autoincrement().primaryKey(),
     matchId: int('match_id', { unsigned: true })
       .notNull()
-      .references(() => matchReports.matchId, { onDelete: 'cascade' }),
+      .references(() => matchRecords.matchId, { onDelete: 'cascade' }),
     ours: boolean('ours').notNull(),
     round: int('round', { unsigned: true }).notNull(),
     appearanceId: int('appearance_id', { unsigned: true }),
@@ -3497,7 +3497,7 @@ export type SquadImport = typeof squadImports.$inferSelect
  * article. `shirt_number` and `position` are empty when the table has none. `read_at` is the
  * last time the article was read and the row was in it. A player who is no longer in the table
  * is removed, so the rows are the squad as it stands. Beheer uses them to complete the names of
- * opponents and to tie a line of a match report to the right person.
+ * opponents and to tie a line of a match record to the right person.
  */
 export const clubSquadPlayers = mysqlTable(
   'club_squad_players',
@@ -3787,9 +3787,9 @@ export type MatchCoachRating = typeof matchCoachRatings.$inferSelect
 
 /**
  * The ratings that supporters give the players of the last match in the game Uitblinker (issue
- * 1470): one grade from 3 to 9.5, in halves (issue 1956), for one player of the report of a
+ * 1470): one grade from 3 to 9.5, in halves (issue 1956), for one player of the record of a
  * match, by one supporter. The player is the appearance in the match (`match_appearances`), so
- * a rating goes with the match and its report. A supporter has one row for each appearance,
+ * a rating goes with the match and its record. A supporter has one row for each appearance,
  * which they can change until the window closes. `supporter_id` is emptied when the account is
  * closed (`ON DELETE SET NULL`), so the grade stays as an anonymous grade, without a link to a
  * person. `blocked` is set when the account is closed while the editors had blocked it (issue

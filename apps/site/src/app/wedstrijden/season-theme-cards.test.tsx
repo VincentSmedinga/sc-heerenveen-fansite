@@ -34,7 +34,7 @@ import CurrentSeasonThemeRoute from './verloop/page'
  */
 
 // The pages of the matches come from the database; a test that needs one gives it.
-vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
+vi.mock('#src/record-data', () => ({ getRecordAddresses: vi.fn() }))
 
 // Only the query is replaced: the split into the programme and the results is the real one.
 vi.mock('#src/matches', async (importOriginal) => ({

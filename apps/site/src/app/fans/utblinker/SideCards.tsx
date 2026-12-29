@@ -4,7 +4,7 @@ import { LastRoundCard } from '#src/fans/GameCards'
 import { resultLine, type SeasonWinner } from '#src/fans/match-ratings'
 import { ownGradeText } from '#src/fans/rating'
 import { gradeText } from '#src/MatchRatingsCard'
-import { reportAddress } from '#src/report-data'
+import { recordAddress } from '#src/record-data'
 
 /** The grades of a supporter for the players and the coach of one match, the highest first. */
 export type OwnGrades = readonly { grade: number; name: string }[]
@@ -34,7 +34,7 @@ export function LastRound({ own, winner }: { own: OwnGrades | undefined; winner:
         </Text>
       )}
       <Text appearance="meta">{resultLine(winner)}</Text>
-      <CardLink href={reportAddress(winner.season, winner.matchDate, winner.clubSlug)}>
+      <CardLink href={recordAddress(winner.season, winner.matchDate, winner.clubSlug)}>
         Alle cijfers bij de wedstrijd
       </CardLink>
     </LastRoundCard>

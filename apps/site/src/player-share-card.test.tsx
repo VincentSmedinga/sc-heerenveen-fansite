@@ -99,7 +99,7 @@ describe('the share image of a player', () => {
   it('names no nought we do not know, and has another mark without it (#2911)', () => {
     const nought = { assists: 0, goals: 0, played: 0 }
     const sure = cardOf(pageOf('Jan', 'de Vries'), [season('2002/03', nought)])
-    const unsure = cardOf(pageOf('Jan', 'de Vries'), [season('2002/03', { ...nought, reportsPartly: true })])
+    const unsure = cardOf(pageOf('Jan', 'de Vries'), [season('2002/03', { ...nought, recordsPartly: true })])
     const mark = (over: Partial<PlayerSeason>) =>
       shareCardVersion(
         playerCardElement(playerCardOf(pageOf('Jan', 'de Vries'), [season('2002/03', { ...nought, ...over })])),
@@ -118,12 +118,12 @@ describe('the share image of a player', () => {
       'doelpunten',
     ])
     expect(unsure.alt).toBe('Jan de Vries, aanvaller, 2002/03. 1 seizoen; 0 doelpunten. sc.heerenveen.org')
-    expect(mark({ reportsPartly: true })).not.toBe(mark({}))
+    expect(mark({ recordsPartly: true })).not.toBe(mark({}))
   })
 
   it('has only the line, the years and the name when no figure but the seasons is sure', () => {
     const { alt, texts } = cardOf(pageOf('Jan', 'de Vries'), [
-      season('2002/03', { assists: 0, goals: 0, played: 0, reportsPartly: true, scorersPartly: true }),
+      season('2002/03', { assists: 0, goals: 0, played: 0, recordsPartly: true, scorersPartly: true }),
     ])
 
     expect(texts).toEqual([...header, 'Aanvaller', '2002/03', 'Jan', 'de Vries'])

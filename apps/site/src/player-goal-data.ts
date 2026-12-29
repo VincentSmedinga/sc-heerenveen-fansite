@@ -1,7 +1,7 @@
 import { type AllTimeMatch, matchKey, type PlayerRecords } from './all-time-players'
 import { reasonOf } from './errors'
 import { getMatchSeasons, getPersonBirthDates } from './matches'
-import { getReportAddresses } from './report-data'
+import { getRecordAddresses } from './record-data'
 
 /**
  * What the theme page Doelpunten of Spelers, for a season and for all seasons, and the list
@@ -12,7 +12,7 @@ import { getReportAddresses } from './report-data'
 
 /**
  * The addresses of one season as the other cards key them: by season, competition and round
- * (see `matchKey`), from the addresses of `readSeasonReportHrefs`.
+ * (see `matchKey`), from the addresses of `readSeasonRecordHrefs`.
  */
 export function keyedBySeason(season: string, hrefs: ReadonlyMap<string, string>): ReadonlyMap<string, string> {
   return new Map(
@@ -44,7 +44,7 @@ export async function readBirthDates(path: string): Promise<ReadonlyMap<number, 
  * `matchKey`). Every played match has a page (#2744), so every season of the matches is asked.
  * A season that can't be read has no links.
  */
-export async function readReportHrefs(
+export async function readRecordHrefs(
   path: string,
   records: PlayerRecords,
   listed: readonly { match: Pick<AllTimeMatch, 'season'> }[],
@@ -75,13 +75,13 @@ export async function readReportHrefs(
     }
 
     try {
-      for (const [key, href] of await getReportAddresses(season)) {
+      for (const [key, href] of await getRecordAddresses(season)) {
         const [competition = '', round = ''] = key.split('|')
 
         hrefs.set(matchKey(season, competition, round), href)
       }
     } catch (error) {
-      console.error(`Could not read the match reports for ${path}: ${reasonOf(error)}`)
+      console.error(`Could not read the match records for ${path}: ${reasonOf(error)}`)
     }
   }
 
@@ -94,11 +94,11 @@ export async function readReportHrefs(
  * scoorden. A season that can't be read has no links: the matches are then shown as plain text
  * and the error is logged.
  */
-export async function readSeasonReportHrefs(path: string, season: string): Promise<ReadonlyMap<string, string>> {
+export async function readSeasonRecordHrefs(path: string, season: string): Promise<ReadonlyMap<string, string>> {
   try {
-    return (await getMatchSeasons()).includes(season) ? await getReportAddresses(season) : new Map()
+    return (await getMatchSeasons()).includes(season) ? await getRecordAddresses(season) : new Map()
   } catch (error) {
-    console.error(`Could not read the match reports of ${season} for ${path}: ${reasonOf(error)}`)
+    console.error(`Could not read the match records of ${season} for ${path}: ${reasonOf(error)}`)
 
     return new Map()
   }

@@ -15,8 +15,8 @@ import {
   matchGoals,
   matchPenaltyMisses,
   matchPlayerRatings,
-  matchReportedAssists,
-  matchUnreportedCards,
+  matchSourceAssists,
+  matchUnrecordedCards,
   oldSeasonRatings,
   opponentPersonChoices,
   opponentScorerChoices,
@@ -46,7 +46,7 @@ export type MergedRow = Pick<Player, 'id' | 'season'> & { name: string }
  * confirmation page of the admin shows it and the row of the log is written from it.
  */
 export type PersonMergePlan = {
-  /** How many appearances in our reports are on the rows of the person that goes. */
+  /** How many appearances in our records are on the rows of the person that goes. */
   appearances: number
   /** The seasons in which both have a row: `gone` goes into `stays` (`mergePlayerInto`). */
   doubles: { gone: MergedRow; season: string; stays: MergedRow }[]
@@ -247,7 +247,7 @@ export async function mergePersonInto(tx: MergeDatabase, other: Person, kept: Pe
   await tx.update(matchAppearances).set({ personId: kept.id }).where(eq(matchAppearances.personId, other.id))
   await tx.update(matchPenaltyMisses).set({ personId: kept.id }).where(eq(matchPenaltyMisses.personId, other.id))
   // The cards of a season page (#2729) would lose their person with the one that goes.
-  await tx.update(matchUnreportedCards).set({ personId: kept.id }).where(eq(matchUnreportedCards.personId, other.id))
+  await tx.update(matchUnrecordedCards).set({ personId: kept.id }).where(eq(matchUnrecordedCards.personId, other.id))
   await tx.update(clubSquadPlayers).set({ personId: kept.id }).where(eq(clubSquadPlayers.personId, other.id))
   await tx.update(opponentPersonChoices).set({ personId: kept.id }).where(eq(opponentPersonChoices.personId, other.id))
   // The choices for a scorer of an opponent in one match (#2392) would go with him too.
@@ -387,10 +387,10 @@ export async function mergePersons(
 
 /**
  * Points whatever points to the player `fromId` to the player `intoId`, a row of the same
- * season, and removes the first: the goals, the appearances, the reported assists, the numbers
+ * season, and removes the first: the goals, the appearances, the recorded assists, the numbers
  * of the season and the differences in those numbers, and the grades, the choices and the line
  * of the games of fans. A match or a competition the player that stays has already keeps its
- * own row: the other appearance stays in the report without a player, and the other numbers go
+ * own row: the other appearance stays in the record without a player, and the other numbers go
  * with the row. The name of the row that goes becomes a spelling of the person
  * (`rememberName`). Returns the competitions whose numbers went and were not the same, so the
  * run can say so. Use the transaction of the step.
@@ -412,18 +412,18 @@ export async function mergePlayerInto(db: MergeDatabase, fromId: number, intoId:
       ),
     )
 
-  // The reported assists of a match that the player that stays has go with the row (#2840).
-  const assisted = (await db.select().from(matchReportedAssists).where(eq(matchReportedAssists.playerId, intoId))).map(
+  // The recorded assists of a match that the player that stays has go with the row (#2840).
+  const assisted = (await db.select().from(matchSourceAssists).where(eq(matchSourceAssists.playerId, intoId))).map(
     (row) => row.matchId,
   )
 
   await db
-    .update(matchReportedAssists)
+    .update(matchSourceAssists)
     .set({ playerId: intoId })
     .where(
       and(
-        eq(matchReportedAssists.playerId, fromId),
-        assisted.length === 0 ? undefined : notInArray(matchReportedAssists.matchId, assisted),
+        eq(matchSourceAssists.playerId, fromId),
+        assisted.length === 0 ? undefined : notInArray(matchSourceAssists.matchId, assisted),
       ),
     )
 

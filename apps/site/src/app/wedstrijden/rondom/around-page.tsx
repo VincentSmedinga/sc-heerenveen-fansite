@@ -20,7 +20,7 @@ import {
   type PageContent,
   withoutCards,
 } from '#src/page-cards'
-import { keyedBySeason, readSeasonReportHrefs } from '#src/player-goal-data'
+import { keyedBySeason, readSeasonRecordHrefs } from '#src/player-goal-data'
 import { dutchRefereesOf, refereeCountOf } from '#src/referees'
 import { RefereesCard } from '#src/RefereesCard'
 import { aroundPath, loadSeasonPage, type SearchParams } from '#src/season-page'
@@ -139,10 +139,10 @@ const readAroundPage = cache(async (season: string, chosen: CompetitionChoice | 
   const { known: refereesKnown, referees: refereeCount } = refereeCountOf(data.matches, competition)
   const referees = dutchRefereesOf(matches, competition)
   const europe = europeanRefereesOf(matches, competition)
-  const reportHrefs =
+  const recordHrefs =
     europe.referees.length === 0
       ? new Map<string, string>()
-      : keyedBySeason(season, await readSeasonReportHrefs(aroundPath, season))
+      : keyedBySeason(season, await readSeasonRecordHrefs(aroundPath, season))
   const main = pageCards(
     pageCard(
       'toeschouwers',
@@ -162,7 +162,7 @@ const readAroundPage = cache(async (season: string, chosen: CompetitionChoice | 
           pageCard(
             europeanRefereesCard.id,
             'Scheidsrechters in Europa',
-            EuropeanRefereesCard({ ...europe, reportHrefs }),
+            EuropeanRefereesCard({ ...europe, recordHrefs }),
           ),
         )
   const page = (

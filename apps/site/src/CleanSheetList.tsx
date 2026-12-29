@@ -2,7 +2,7 @@ import type { PublicMatch } from '@fansite/db/queries'
 
 import { DotLine, List, ShortMatch, Text } from '@fansite/design-system'
 
-import type { ReportAddresses } from './report-data'
+import type { RecordAddresses } from './record-data'
 
 import { shortMatchProps } from './short-match-props'
 
@@ -34,13 +34,13 @@ type Sheet = Pick<
  */
 export function CleanSheetList({
   id,
-  reportAddresses,
+  recordAddresses,
   sheets,
 }: {
   /** The id of the heading of the card. */
   id: string
   /** The addresses of the pages of the matches of the season, by `<competition>|<round>`. */
-  reportAddresses?: ReportAddresses | undefined
+  recordAddresses?: RecordAddresses | undefined
   sheets: readonly Sheet[]
 }) {
   const shootOut = sheets.some((sheet) => sheet.penaltiesFor !== null && sheet.penaltiesAgainst !== null)
@@ -58,7 +58,7 @@ export function CleanSheetList({
 
           return (
             <List.Item key={`${sheet.matchDate}-${sheet.competition}-${sheet.round}`}>
-              <SheetLine href={reportAddresses?.get(key)} sheet={sheet} />
+              <SheetLine href={recordAddresses?.get(key)} sheet={sheet} />
             </List.Item>
           )
         })}

@@ -16,7 +16,7 @@ import { dateTimeOf, dayOf, formatArticleDate, formatNewsTime } from '../news'
 import { DiscussionsCard, EpisodesCard, loadArticle } from '../NewsCards'
 import { pageAreas } from '../page-areas'
 import { getLatestEpisodes } from '../podcasts'
-import { getLiveReports, getPreviewAddresses, getReportAddresses } from '../report-data'
+import { getLiveRecords, getPreviewAddresses, getRecordAddresses } from '../record-data'
 import { ServerError, serverErrorTitle } from '../ServerError'
 import { withBranch } from '../title'
 
@@ -50,13 +50,13 @@ async function loadMatchLinks(data: MatchData | undefined) {
   }
 
   try {
-    const [reportAddresses, previewAddresses, liveReports] = await Promise.all([
-      getReportAddresses(data.season),
+    const [recordAddresses, previewAddresses, liveRecords] = await Promise.all([
+      getRecordAddresses(data.season),
       getPreviewAddresses(data.season),
-      getLiveReports(data.season, new Date()),
+      getLiveRecords(data.season, new Date()),
     ])
 
-    return { liveReports, previewAddresses, reportAddresses }
+    return { liveRecords, previewAddresses, recordAddresses }
   } catch (error) {
     console.error(`Could not read the pages of the matches for the homepage: ${reasonOf(error)}`)
 
@@ -193,10 +193,10 @@ export default async function HomePage() {
             <>
               <MatchesCard
                 data={matches}
-                liveReports={matchLinks?.liveReports}
+                liveRecords={matchLinks?.liveRecords}
                 now={now}
                 previewAddresses={matchLinks?.previewAddresses}
-                reportAddresses={matchLinks?.reportAddresses}
+                recordAddresses={matchLinks?.recordAddresses}
               />
               <StandingsCard data={matches} now={now} />
             </>

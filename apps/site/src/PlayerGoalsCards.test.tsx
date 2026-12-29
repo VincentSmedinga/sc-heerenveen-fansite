@@ -40,8 +40,8 @@ describe('PlayerRecordsCard', () => {
     PlayerRecordsCard({
       competition: 'all',
       matches: [],
+      recordHrefs: new Map(),
       records: {},
-      reportHrefs: new Map(),
       seasonOnImage,
     }) as ReactElement<{
       shareable?: { season?: string }
@@ -84,8 +84,8 @@ describe('PlayerRecordsCard', () => {
     <PlayerRecordsCard
       competition="league"
       matches={[]}
+      recordHrefs={new Map([['1993/94|Eredivisie|1', '/wedstrijden/x']])}
       records={records}
-      reportHrefs={new Map([['1993/94|Eredivisie|1', '/wedstrijden/x']])}
     />,
   )
   // The text of each definition: the figure, its word and the players, without tags.

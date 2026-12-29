@@ -8,7 +8,7 @@ import {
   matchAppearances,
   matches,
   matchPlayerRatings,
-  matchReports,
+  matchRecords,
   playerRatings,
   players,
   supporterLoginLinks,
@@ -291,7 +291,7 @@ describe('the closing of the window of the Uitblinker in the import', () => {
       .values({ searchTerm: 'Speler', season: '2026/27', source: 'selectie', sourceName: 'Test Speler' })
       .$returningId()
 
-    await database.db.insert(matchReports).values({ matchId: match?.id ?? 0, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId: match?.id ?? 0, status: 'klaar' })
 
     const [appearance] = await database.db
       .insert(matchAppearances)

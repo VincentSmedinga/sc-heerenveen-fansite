@@ -29,7 +29,7 @@ import {
 import { formatNumber } from '@fansite/design-system/number'
 
 import type { OnThisDay as OnThisDayCard, Question } from './match-search-start'
-import type { ReportAddresses } from './report-data'
+import type { RecordAddresses } from './record-data'
 
 import { matchKey } from './all-time-players'
 import {
@@ -263,13 +263,13 @@ const optionOf = ({ count, label, value }: { count: number; label: string; value
 export function MatchSearchResults({
   filters,
   now,
-  reportAddresses,
+  recordAddresses,
   view,
 }: {
   filters: Filters
   now: Date
   /** By `matchKey`: the season, the competition and the round of a match. */
-  reportAddresses: ReportAddresses
+  recordAddresses: RecordAddresses
   view: SearchView
 }) {
   const { result } = view
@@ -342,7 +342,7 @@ export function MatchSearchResults({
                     <MatchLine
                       match={matchOf(match)}
                       now={now}
-                      reportHref={reportAddresses.get(matchKey(match.season, match.competition, match.round))}
+                      recordHref={recordAddresses.get(matchKey(match.season, match.competition, match.round))}
                     />
                   </List.Item>
                 ))}

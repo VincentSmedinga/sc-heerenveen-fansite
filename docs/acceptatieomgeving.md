@@ -329,7 +329,7 @@ Elke run van _Import season_, _Import seasons_, _Import squads_, _Import tables_
 Dat gebeurt in de stap _Back up the database on the host_ (`scripts/back-up-host.sh`, hetzelfde script als bij de deploys), over SSH, met dezelfde Node en hetzelfde bestand voor `DATABASE_URL` als de import.
 Faalt de back-up, dan wordt de run rood en importeert hij niets.
 De samenvatting van de run noemt het bestand van de back-up, zodat je weet wat je kunt terugzetten (zie [Back-ups](back-ups.md)).
-De acties `report` en `status` van _Import old site_ schrijven niets en maken geen back-up.
+De acties `record` en `status` van _Import old site_ schrijven niets en maken geen back-up.
 De map houdt de back-ups 14 dagen, of zoveel dagen als `BACKUP_KEEP_DAYS` zegt; daarna ruimt de volgende back-up ze op.
 
 - De run wordt rood als de opdracht een andere exitcode geeft dan 0: de opdracht weigert het seizoen, een controle faalt, Wikipedia vraagt om te wachten of een run van cron houdt de lock vast.
@@ -450,7 +450,7 @@ Hij leest de bestanden die met de deploy op de host staan (`apps/importer/data/o
 Start hem na elke deploy die een stap aan de opdracht toevoegt of wijzigt:
 
 1. Open in GitHub _Actions → Import old site_ en kies _Run workflow_, met de branch `main`.
-   De workflow heeft één keuze, `action`: `import` (de standaard) draait de stappen, `report` schrijft alleen het controleverslag en `status` toont de stand van acceptatie (zie hieronder).
+   De workflow heeft één keuze, `action`: `import` (de standaard) draait de stappen, `record` schrijft alleen het controleverslag en `status` toont de stand van acceptatie (zie hieronder).
 2. Lees het logboek van de stap _Import on the host_.
    Daar staat per stap één regel, zoals `Old site, step clubs: 63 new, 6 updated, 22 unchanged, 0 skipped`, met daaronder een regel voor elke nieuwe club en elke club die aan een bestaande is gekoppeld.
    De laatste regel is `Old site: 16 of 16 steps done.`
@@ -459,7 +459,7 @@ Start hem na elke deploy die een stap aan de opdracht toevoegt of wijzigt:
    Daarna zijn de datums goed, en een tweede run meldt `0 updated`.
    De eerste run na #2734 past ook GVVV (1992/93) aan: die wedstrijd wordt een thuiswedstrijd.
 
-- Met de keuze `report` draait de workflow `--old-site --report`.
+- Met de keuze `record` draait de workflow `--old-site --report`.
   Dat schrijft niets in de database: het zet een controleverslag in Markdown in het logboek en in de samenvatting van de run, over wat er nog ontbreekt of niet klopt.
   Voor het hoofdstuk over de kruistabellen vraagt het Wikipedia om één pagina per seizoen van de competitie.
   Het controleverslag van de laatste run staat in [`docs/oude-wedstrijden-hiaten.md`](oude-wedstrijden-hiaten.md).

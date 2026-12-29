@@ -5,7 +5,7 @@ import { articleIdOf, testArticles } from './articles'
 import { clubPair } from './club-pair'
 import { earlierSeasonSlug } from './earlier-season'
 import { heldMatchId, statSeasonSlug } from './held-changes'
-import { cupReportMatchId, matchId, playedMatchId, quotedMatchId } from './matches'
+import { cupRecordMatchId, matchId, playedMatchId, quotedMatchId } from './matches'
 import { mergePair } from './persons'
 import { squadPlayerId } from './players'
 import { refereePair } from './referee-pair'
@@ -84,7 +84,7 @@ async function withNumbers(path: string) {
     .replace('{match}', path.includes('{match}') ? String(await matchId()) : '')
     .replace('{held}', path.includes('{held}') ? String(await heldMatchId()) : '')
     .replace('{played}', path.includes('{played}') ? String(await playedMatchId()) : '')
-    .replace('{cupMatch}', path.includes('{cupMatch}') ? String(await cupReportMatchId()) : '')
+    .replace('{cupMatch}', path.includes('{cupMatch}') ? String(await cupRecordMatchId()) : '')
     .replace('{quotedMatch}', path.includes('{quotedMatch}') ? String(await quotedMatchId()) : '')
     .replace('{player}', path.includes('{player}') ? String(await squadPlayerId()) : '')
     .replace('{person}', path.includes('{person}') ? String((await mergePair()).person) : '')

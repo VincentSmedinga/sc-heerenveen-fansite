@@ -52,7 +52,7 @@ export type RatedCoach = {
 
 /** One player of a match with the average of his ratings. */
 export type RatedPlayer = {
-  /** The row of the player in the line-up of the report, or `null` when the report has none. */
+  /** The row of the player in the line-up of the record, or `null` when the record has none. */
   appearanceId: null | number
   average: number
   count: number
@@ -86,14 +86,14 @@ const hundredths = (average: number) => Math.round(average * 100)
  * The ratings that visitors of the old fansite gave in one match, 2001 to 2007, from the
  * averages that the import keeps. A match without ratings has none (`undefined`). The players
  * stand in the order of `orderRatings`; where that leaves them equal, they stand in the order
- * of the line-up of the report, and a player the report does not have, such as one who is no
+ * of the line-up of the record, and a player the record does not have, such as one who is no
  * longer in the squad of the season, stands last, by name. The name is the one of the table of
  * players, which keeps a player who left the squad.
  */
 export const loadOldMatchRatings = (db: Database, matchId: number) => loadMatchRatings(db, matchId, 'oude-fansite')
 
 /**
- * Puts the rows of a match in the order of the line-up: the players the report has, by their
+ * Puts the rows of a match in the order of the line-up: the players the record has, by their
  * place in it, and then the others as they came, which is by name.
  */
 export function inLineUpOrder<T extends { appearanceId: null | number }>(rows: readonly T[]): T[] {

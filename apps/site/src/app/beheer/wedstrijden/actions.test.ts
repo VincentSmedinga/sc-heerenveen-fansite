@@ -11,7 +11,7 @@ import {
   matches,
   matchGoals,
   matchRecaps,
-  matchReports,
+  matchRecords,
   type NewMatch,
   players,
   predictions,
@@ -26,9 +26,9 @@ import { emptyAddValues } from '#src/beheer/match-add-fields'
 import { type MatchFormState } from '#src/beheer/match-fields'
 import { emptyFields, emptyGoal } from '#src/beheer/match-fields'
 import { hideRecap, showRecap } from '#src/beheer/match-recaps'
-import { saveReport } from '#src/beheer/match-reports'
-import { report as reportOf, squadOf } from '#src/beheer/report-fixtures'
-import { checkReportForm } from '#src/beheer/report-form'
+import { saveRecord } from '#src/beheer/match-records'
+import { record as recordOf, squadOf } from '#src/beheer/record-fixtures'
+import { checkRecordForm } from '#src/beheer/record-form'
 import { sessionCookieName } from '#src/beheer/require-role'
 import { startSession } from '#src/beheer/sessions'
 
@@ -657,11 +657,11 @@ describe('submitConflict', () => {
     })
   })
 
-  it('refuses to take the goals of Wikipedia over for a match with a report, and says to change the report (#1077)', async () => {
+  it('refuses to take the goals of Wikipedia over for a match with a record, and says to change the record (#1077)', async () => {
     const id = await waiting()
     const [match] = await database.db.select().from(matches)
 
-    await database.db.insert(matchReports).values({ matchId, savedBy: userId, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId, savedBy: userId, status: 'klaar' })
     await database.db
       .update(matchChanges)
       .set({ part: 'goals', proposal: encodePartProposal('goals', { goals: [], match: match! }) })
@@ -936,9 +936,9 @@ describe('submitHeldChange', () => {
   })
 })
 
-describe('submitMatch for a match with a report', () => {
-  /** A 2-1 win with a report that is klaar: its goals are the goals of the match. */
-  async function withReport() {
+describe('submitMatch for a match with a record', () => {
+  /** A 2-1 win with a record that is klaar: its goals are the goals of the match. */
+  async function withRecord() {
     await database.db.insert(players).values(
       squadOf(1).map((player) => ({
         searchTerm: player.name,
@@ -953,7 +953,7 @@ describe('submitMatch for a match with a report', () => {
 
     await submit(matchId, form({ ...(await threeGoals()) }))
 
-    const plan = checkReportForm(reportOf(choices), {
+    const plan = checkRecordForm(recordOf(choices), {
       match: {
         afterNinetyAgainst: null,
         afterNinetyFor: null,
@@ -970,17 +970,17 @@ describe('submitMatch for a match with a report', () => {
       squad: choices,
     }).plan
 
-    await saveReport(database.db, userId, matchId, plan!)
+    await saveRecord(database.db, userId, matchId, plan!)
   }
 
-  it('saves the kick-off and leaves the goals as the report made them, with their players', async () => {
-    await withReport()
+  it('saves the kick-off and leaves the goals as the record made them, with their players', async () => {
+    await withRecord()
 
     const before = await database.db.select().from(matchGoals).orderBy(matchGoals.id)
 
     expect(before.every((goal) => goal.appearanceId !== null || !goal.ours)).toBe(true)
 
-    // The form of a match with a report has no goals: the request holds none.
+    // The form of a match with a record has no goals: the request holds none.
     expect(await submit(matchId, form({ 'aftrap-tijd': '19:45' }))).toEqual({
       redirect: `/beheer/wedstrijden/${matchId}?gedaan=opgeslagen`,
     })
@@ -989,8 +989,8 @@ describe('submitMatch for a match with a report', () => {
     expect((await log()).at(-1)).toMatchObject({ action: 'match.edit', detail: expect.stringContaining('Aftrap:') })
   })
 
-  it('keeps a match with a report played, and says so at the status', async () => {
-    await withReport()
+  it('keeps a match with a record played, and says so at the status', async () => {
+    await withRecord()
 
     const answer = await submit(matchId, form({ status: 'postponed', 'uitslag-wij': '', 'uitslag-zij': '' }))
 
@@ -1124,7 +1124,7 @@ describe('submitHideRecap and submitShowRecap (issue 2873)', () => {
     await database.db.insert(matchRecaps).values({ matchId, summary: 'Een verzonnen samenvatting.' })
   })
 
-  it('writes who hid or showed the report of which match, and when, and nothing of the text', async () => {
+  it('writes who hid or showed the record of which match, and when, and nothing of the text', async () => {
     const before = Date.now() - 1000
 
     await hide(matchId)
@@ -1170,7 +1170,7 @@ describe('submitHideRecap and submitShowRecap (issue 2873)', () => {
     expect(await log()).toEqual([])
   })
 
-  it('hides the written report and shows it again, with a notice each time', async () => {
+  it('hides the written record and shows it again, with a notice each time', async () => {
     expect(await hide(matchId)).toEqual(after('verslag-verborgen'))
     expect(await hiddenAt()).toBeInstanceOf(Date)
 
@@ -1178,7 +1178,7 @@ describe('submitHideRecap and submitShowRecap (issue 2873)', () => {
     expect(await hiddenAt()).toBeNull()
   })
 
-  it('keeps the moment a report was hidden when it is hidden once more', async () => {
+  it('keeps the moment a record was hidden when it is hidden once more', async () => {
     const first = new Date('2026-12-01T12:00:00Z')
     await database.db.update(matchRecaps).set({ hiddenAt: first })
 
@@ -1186,7 +1186,7 @@ describe('submitHideRecap and submitShowRecap (issue 2873)', () => {
     expect(await hiddenAt()).toEqual(first)
   })
 
-  it('says a match has no written report, or that there is no match', async () => {
+  it('says a match has no written record, or that there is no match', async () => {
     await database.db.delete(matchRecaps)
     const none = { redirect: `/beheer/wedstrijden/${matchId}?gedaan=geen-geschreven-verslag` }
 
@@ -1196,13 +1196,13 @@ describe('submitHideRecap and submitShowRecap (issue 2873)', () => {
     expect(await show('abc')).toEqual({ redirect: '/beheer/wedstrijden?fout=weg' })
   })
 
-  it('lets the owner hide a report too', async () => {
+  it('lets the owner hide a record too', async () => {
     await database.db.update(adminUsers).set({ role: 'owner' }).where(eq(adminUsers.id, userId))
 
     expect(await hide(matchId)).toEqual(after('verslag-verborgen'))
   })
 
-  it('is not for an author: the report stays as it was', async () => {
+  it('is not for an author: the record stays as it was', async () => {
     jar.set(sessionCookieName, await startSession(database.db, authorId))
 
     await expect(hide(matchId)).rejects.toThrow('not found')

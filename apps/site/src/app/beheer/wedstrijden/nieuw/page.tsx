@@ -23,7 +23,7 @@ export const metadata: Metadata = { robots: { follow: false, index: false }, tit
 
 // The form that adds a match no import reads, such as one from a newspaper archive. The match
 // gets the source `redactie` and the line that says where it comes from; no import changes or
-// removes it. Afterwards the goals and the report are filled in as for any other match.
+// removes it. Afterwards the goals and the record are filled in as for any other match.
 export default async function AddMatchPage() {
   await requireRole('owner', 'editor')
 

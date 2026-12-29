@@ -1,10 +1,10 @@
-// The check report of the import of the old fansite (#880): what the import could not fill or
+// The check record of the import of the old fansite (#880): what the import could not fill or
 // did not trust, as a Markdown text in Dutch for the project owner and for #414, which fills in
 // what Wikipedia still has to add. It reads the files and the database and writes nothing: the
 // functions take only `select`, so the type forbids a write. It does not work anything out
 // itself: it asks the steps, which hand over their notices as data (`deriveOldSiteMatches`,
 // `deriveOldSiteGoals`, `deriveOldSitePlayers`, `judgeStoredOldSiteMatch`, `findOldSiteClubs`),
-// so the report and the import can't disagree. The chapter about the cross tables of Wikipedia
+// so the record and the import can't disagree. The chapter about the cross tables of Wikipedia
 // (#976) is worked out in `old-site-cross-tables.ts` and only written here.
 import type { Match } from '@fansite/db/schema'
 
@@ -15,7 +15,7 @@ import { and, asc, eq, isNull } from 'drizzle-orm'
 import type { OldSiteCrossTable } from './old-site-cross-tables.ts'
 import type { OldSiteData } from './old-site-file.ts'
 import type { OldSiteNameSpelling } from './old-site-name-clusters.ts'
-import type { OldSiteReportAbout, OldSiteReportAnomalyCode, OldSiteReportNoteCode } from './old-site-report.ts'
+import type { OldSiteReportAbout, OldSiteReportAnomalyCode, OldSiteReportNoteCode } from './old-site-record.ts'
 import type { OldSiteDatabase } from './old-site-step.ts'
 import type { OldSiteSubstitutionCorrection } from './old-site-substitution-corrections.ts'
 
@@ -28,9 +28,9 @@ import { deriveOldSitePlayers, oldSitePlayerIds } from './old-site-players.ts'
 import { placeOldSiteRecaps } from './old-site-recaps.ts'
 import { oldSiteSubstitutionCorrections } from './old-site-substitution-corrections.ts'
 
-/** Everything the report says. */
+/** Everything the record says. */
 export type OldSiteCheck = {
-  /** Assists the report left empty. */
+  /** Assists the record left empty. */
   assists: OldSiteCheckItem[]
   /** Cards and line-ups the import left out (no minute or place), and yellow cards it added. */
   cards: OldSiteCheckItem[]
@@ -55,23 +55,23 @@ export type OldSiteCheck = {
   personless: string[]
   /** Players whose name comes from their code. */
   players: OldSiteCheckPlayer[]
-  /** The written reports (issue 2871): in the files and in the database. */
+  /** The written records (issue 2871): in the files and in the database. */
   recaps: OldSiteCheckRecaps
+  /** Records that are `bezig`, each with the reasons. */
+  recordsBezig: OldSiteCheckItem[]
   /** The remarks of the old editors, with whether the import copied them. */
   remarks: (OldSiteCheckItem & { copied: boolean })[]
-  /** Reports that are `bezig`, each with the reasons. */
-  reportsBezig: OldSiteCheckItem[]
   /** Rounds that have another number than the old fansite gave them. */
   rounds: OldSiteCheckItem[]
   /** Scorers who are not in the line-up of their team. */
   scorers: OldSiteCheckItem[]
   seasons: OldSiteCheckSeason[]
   total: OldSiteCheckSeason
-  /** Yellow cards the report has with an empty minute. */
+  /** Yellow cards the record has with an empty minute. */
   yellowWithoutMinute: number
 }
 
-/** The database as the report uses it: it can only read. */
+/** The database as the record uses it: it can only read. */
 export type OldSiteCheckDatabase = Pick<OldSiteDatabase, 'select'>
 
 /** One line of a list: a match and what is wrong with it. */
@@ -83,7 +83,7 @@ export type OldSiteCheckMatch = { competition: string; date: string; opponent: s
 /** A player whose code has no row in the old table `speler`. */
 export type OldSiteCheckPlayer = { code: string; name: string; seasons: string[] }
 
-/** The written reports of the files and of the database, counted. */
+/** The written records of the files and of the database, counted. */
 export type OldSiteCheckRecaps = {
   /** Rows of `match_recaps`. */
   inDatabase: number
@@ -109,8 +109,8 @@ export type OldSiteCheckSeason = {
   inDatabase: number
   /** Matches in the files. */
   inFile: number
-  reportsBezig: number
-  reportsKlaar: number
+  recordsBezig: number
+  recordsKlaar: number
   season: string
   withAttendance: number
   withLineup: number
@@ -151,7 +151,7 @@ const cardName = (kind: string | undefined) => cardNames[kind ?? ''] ?? 'kaart'
 const minuteText = (minute: null | number | undefined) =>
   minute === null || minute === undefined ? 'minuut onbekend' : `minuut ${minute}`
 
-/** What a notice of the report says, in Dutch, from its code and what it is about. */
+/** What a notice of the record says, in Dutch, from its code and what it is about. */
 export function describeNotice(
   code: OldSiteReportAnomalyCode | OldSiteReportNoteCode,
   about: OldSiteReportAbout,
@@ -205,12 +205,12 @@ export function describeNotice(
   }
 }
 
-/** The text of a rule of `@fansite/shared/match-report`, without its closing full stop. */
+/** The text of a rule of `@fansite/shared/match-record`, without its closing full stop. */
 const ruleText = (code: string, message: string) =>
   `regel \`${code}\`: ${message
     .replace(/\s+/gu, ' ')
     .replace(/[.!?]+$/u, '')
-    // A rule may say two sentences; the report keeps one sentence to a line.
+    // A rule may say two sentences; the record keeps one sentence to a line.
     .replace(/[.!?] (\p{Lu})/gu, (_, letter: string) => `; ${letter.toLowerCase()}`)}`
 
 const emptySeason = (season: string): OldSiteCheckSeason => ({
@@ -220,8 +220,8 @@ const emptySeason = (season: string): OldSiteCheckSeason => ({
   goalsPartial: 0,
   inDatabase: 0,
   inFile: 0,
-  reportsBezig: 0,
-  reportsKlaar: 0,
+  recordsBezig: 0,
+  recordsKlaar: 0,
   season,
   withAttendance: 0,
   withLineup: 0,
@@ -230,7 +230,7 @@ const emptySeason = (season: string): OldSiteCheckSeason => ({
 })
 
 /**
- * Works out the report from the files and the database. It reads and never writes. A match
+ * Works out the record from the files and the database. It reads and never writes. A match
  * that is not in the database as a match of the old fansite counts in the files and in the
  * list `notInDatabase`, and has no numbers of the database. `corrections` are the substitutions
  * the step `opstellingen` takes from its list (#1915).
@@ -279,8 +279,8 @@ export async function buildOldSiteCheck(
     personless: [],
     players: [],
     recaps: { inDatabase: 0, withHalves: 0, withoutHalves: 0, withoutMatch: [] },
+    recordsBezig: [],
     remarks: [],
-    reportsBezig: [],
     rounds: [],
     scorers: [],
     seasons: [],
@@ -394,10 +394,10 @@ export async function buildOldSiteCheck(
     )
 
     if (verdict.status === 'klaar') {
-      season.reportsKlaar += 1
+      season.recordsKlaar += 1
     } else {
-      season.reportsBezig += 1
-      check.reportsBezig.push({
+      season.recordsBezig += 1
+      check.recordsBezig.push({
         match: label,
         text: [
           ...wanted.anomalies.map((anomaly) => describeNotice(anomaly.code, anomaly.about)),
@@ -481,7 +481,7 @@ export async function buildOldSiteCheck(
     .map(([name, seasons]) => `${name}, ${[...seasons].toSorted().join(', ')}`)
   check.nameClusters = findOldSiteNameClusters(countOldSiteNames(data))
 
-  // The written reports: how many the files have, how many the database has and which have no
+  // The written records: how many the files have, how many the database has and which have no
   // match.
   for (const recap of data.recaps) {
     if (recap.firstHalf === undefined && recap.secondHalf === undefined) {
@@ -525,8 +525,8 @@ const tableColumns: readonly [header: string, value: (season: OldSiteCheckSeason
   ['Geen goals', (season) => season.goalsNone],
   ['Deel van goals', (season) => season.goalsPartial],
   ['Opstelling', (season) => season.withLineup],
-  ['Klaar', (season) => season.reportsKlaar],
-  ['Bezig', (season) => season.reportsBezig],
+  ['Klaar', (season) => season.recordsKlaar],
+  ['Bezig', (season) => season.recordsBezig],
   ['Scheids', (season) => season.withReferee],
   ['Publiek', (season) => season.withAttendance],
   ['Cijfers', (season) => season.withStatistics],
@@ -537,7 +537,7 @@ const itemText = ({ match, text }: OldSiteCheckItem) =>
   `${match.season}, ${match.competition}, ${dutchDate(match.date)}, ${match.opponent}: ${text}`
 
 /**
- * The report as Markdown: an introduction, a table per season and the lists. `crossTables` is
+ * The record as Markdown: an introduction, a table per season and the lists. `crossTables` is
  * the comparison with the cross tables of Wikipedia, a part for each season that was asked for.
  */
 export function formatOldSiteCheck(
@@ -564,7 +564,7 @@ export function formatOldSiteCheck(
     'Dit controleverslag laat zien wat de import van de wedstrijden van de oude fansite (1990 tot 2007) niet kon vullen, of niet vertrouwde.',
     'De projecteigenaar leest het, en het issue over de aanvulling met Wikipedia (#414) gebruikt het om te zien wat daar nog bij moet.',
     `Gemaakt op ${dutchDate(today)}, op een database met de import van de bestanden in \`apps/importer/data/oude-fansite\`.`,
-    'Maak het opnieuw na de import met `pnpm --silent import:old-site --report > docs/oude-wedstrijden-hiaten.md`, of met de workflow _Import old site_ en de keuze `report`.',
+    'Maak het opnieuw na de import met `pnpm --silent import:old-site --report > docs/oude-wedstrijden-hiaten.md`, of met de workflow _Import old site_ en de keuze `record`.',
     'De opdracht leest de bestanden en de database en schrijft niets in de database.',
     'Voor de kruistabellen vraagt ze Wikipedia om één pagina per seizoen.',
     'Het controleverslag noemt namen zoals ze in de wedstrijd stonden, op de samengevoegde spellingen na.',
@@ -671,7 +671,7 @@ export function formatOldSiteCheck(
       'Wedstrijdgegevens zijn klaar als de regels geen fout vinden en er niets is weggelaten of twijfelachtig is.',
       'Anders is het bezig, met de reden hier.',
     ],
-    check.reportsBezig.map(itemText),
+    check.recordsBezig.map(itemText),
   )
   section(
     'Spelers van wie de code geen rij in de oude tabel had',

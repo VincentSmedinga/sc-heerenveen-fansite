@@ -6,7 +6,7 @@
 import { hasListedScore, type ListedResult, listedResultFor, listedResults } from '@fansite/db/listed-results'
 import { lockedFields } from '@fansite/db/match-edits'
 import { readSpelledPersons } from '@fansite/db/person-spellings'
-import { matchEdits, matches, matchGoals, matchReports, players } from '@fansite/db/schema'
+import { matchEdits, matches, matchGoals, matchRecords, players } from '@fansite/db/schema'
 import { readNamedPlayers } from '@fansite/db/shown-name'
 import { and, eq, isNull } from 'drizzle-orm'
 
@@ -22,7 +22,7 @@ export async function importListedResults(
   oldMatches: readonly Pick<OldSiteMatch, 'dateTime'>[],
   list: readonly ListedResult[] = listedResults,
 ): Promise<OldSiteStepReport> {
-  const report: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
+  const record: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
 
   // A line whose match is not in the files at all is not for these files.
   for (const line of list.filter((one) => oldMatches.some((match) => match.dateTime.startsWith(one.date)))) {
@@ -42,8 +42,8 @@ export async function importListedResults(
     const [match] = found
 
     if (found.length !== 1 || match === undefined) {
-      report.skipped += 1
-      report.lines.push(`${label}: not filled, the archive has ${found.length} matches that fit`)
+      record.skipped += 1
+      record.lines.push(`${label}: not filled, the archive has ${found.length} matches that fit`)
       continue
     }
 
@@ -58,10 +58,10 @@ export async function importListedResults(
         .set({ goalsAgainst: line.goalsAgainst, goalsFor: line.goalsFor, status: 'played' })
         .where(and(eq(matches.id, match.id), isNull(matches.goalsFor), isNull(matches.goalsAgainst)))
       changed = true
-      report.lines.push(`${label}: result ${line.goalsFor}-${line.goalsAgainst} filled from the list`)
+      record.lines.push(`${label}: result ${line.goalsFor}-${line.goalsAgainst} filled from the list`)
     } else if (!hasListedScore(match, line)) {
-      report.skipped += 1
-      report.lines.push(
+      record.skipped += 1
+      record.lines.push(
         `${label}: left as it is, the database has ${match.goalsFor ?? '?'}-${match.goalsAgainst ?? '?'} and the list ${line.goalsFor}-${line.goalsAgainst}`,
       )
       continue
@@ -69,22 +69,22 @@ export async function importListedResults(
 
     if (await storeListedGoals(db, match.id, line, edit?.goalsEdited === true)) {
       changed = true
-      report.lines.push(`${label}: ${line.goals.length} goals stored from the list`)
+      record.lines.push(`${label}: ${line.goals.length} goals stored from the list`)
     }
 
     if (changed) {
-      report.changed += 1
+      record.changed += 1
     } else {
-      report.unchanged += 1
+      record.unchanged += 1
     }
   }
 
-  return report
+  return record
 }
 
 /**
  * Stores the goals of a line on a match that has none, unless the editors filled in its goals
- * or saved a report. A goal of ours is linked to the player of the season, by `playerLinker`.
+ * or saved a record. A goal of ours is linked to the player of the season, by `playerLinker`.
  */
 async function storeListedGoals(
   db: OldSiteDatabase,
@@ -97,9 +97,9 @@ async function storeListedGoals(
   }
 
   const [stored] = await db.select().from(matchGoals).where(eq(matchGoals.matchId, matchId)).limit(1)
-  const [report] = await db.select().from(matchReports).where(eq(matchReports.matchId, matchId))
+  const [record] = await db.select().from(matchRecords).where(eq(matchRecords.matchId, matchId))
 
-  if (stored !== undefined || (report !== undefined && report.savedBy !== null)) {
+  if (stored !== undefined || (record !== undefined && record.savedBy !== null)) {
     return false
   }
 

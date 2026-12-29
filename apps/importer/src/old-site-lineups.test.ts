@@ -1,5 +1,5 @@
 import type { TestDatabase } from '@fansite/db/test-database'
-import type { ReportMatch, MatchReport as SharedReport } from '@fansite/shared/match-report'
+import type { RecordMatch, MatchRecord as SharedReport } from '@fansite/shared/match-record'
 
 import { mergeChosenPersons } from '@fansite/db/person-merge'
 import {
@@ -9,13 +9,13 @@ import {
   matchEdits,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   matchSubstitutions,
   persons,
   players,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
-import { checkMatchReport, formationProblem } from '@fansite/shared/match-report'
+import { checkMatchRecord, formationProblem } from '@fansite/shared/match-record'
 import { asc, eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -28,7 +28,7 @@ import { importOldSiteLineups, judgeStoredOldSiteMatch } from './old-site-lineup
 import { deriveOldSiteMatches, importOldSiteMatches, matchKey } from './old-site-matches.ts'
 import { importOldSitePlayers } from './old-site-players.ts'
 import { oldSitePlayerIds } from './old-site-players.ts'
-import { deriveOldSiteReport, judgeOldSiteReport, looseNameKey } from './old-site-report.ts'
+import { deriveOldSiteRecord, judgeOldSiteRecord, looseNameKey } from './old-site-record.ts'
 import {
   type OldSiteSubstitutionCorrection,
   oldSiteSubstitutionCorrections,
@@ -41,7 +41,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-  // Undefined when the server wasn't there, which beforeAll has already reported.
+  // Undefined when the server wasn't there, which beforeAll has already recorded.
   await database?.drop()
 })
 
@@ -126,7 +126,7 @@ function lineup(
   return list
 }
 
-/** A league match at home that sc Heerenveen won 2-1, with the goals of a normal report. */
+/** A league match at home that sc Heerenveen won 2-1, with the goals of a normal record. */
 function oldMatch(overrides: Partial<OldSiteMatch> = {}): OldSiteMatch {
   return {
     attendance: null,
@@ -169,8 +169,8 @@ function goals(): OldSiteEvent[] {
   ]
 }
 
-/** The report of a match as the step works it out, with the goals the step before stores. */
-function report(
+/** The record of a match as the step works it out, with the goals the step before stores. */
+function record(
   match: OldSiteMatch,
   extraTime = false,
   corrections: readonly OldSiteSubstitutionCorrection[] = oldSiteSubstitutionCorrections,
@@ -181,7 +181,7 @@ function report(
   const derived = deriveOldSiteGoals(match, score, byCode)
   const events = orderedOldSiteGoalEvents(match)
 
-  return deriveOldSiteReport(match, {
+  return deriveOldSiteRecord(match, {
     corrections,
     extraTime,
     goals: derived.goals.map((goal, index) => ({ event: events[index]!, goal })),
@@ -191,9 +191,9 @@ function report(
   })
 }
 
-describe('the report of a match', () => {
+describe('the record of a match', () => {
   it('has the players of both teams, ours by their full name, with the line-up first', () => {
-    const { appearances, opponentComplete } = report(oldMatch())
+    const { appearances, opponentComplete } = record(oldMatch())
 
     expect(appearances).toHaveLength(22)
     expect(appearances[0]).toEqual({
@@ -213,11 +213,11 @@ describe('the report of a match', () => {
   it('says the opponent is not complete without exactly eleven players in his line-up', () => {
     const short = oldMatch({ lineup: lineup().filter((one) => one.playerName !== theirName(10)) })
 
-    expect(report(short).opponentComplete).toBe(false)
+    expect(record(short).opponentComplete).toBe(false)
   })
 
   it('takes a player in as a substitute when he comes on at the minute another player goes off', () => {
-    const { anomalies, appearances, substitutions } = report(
+    const { anomalies, appearances, substitutions } = record(
       oldMatch({ lineup: lineup({ ours: { 10: [0, 60], 11: [60, 90] } }) }),
     )
 
@@ -229,7 +229,7 @@ describe('the report of a match', () => {
   })
 
   it('takes the order of the file when two players come on at the same minute', () => {
-    const { anomalies, appearances, substitutions } = report(
+    const { anomalies, appearances, substitutions } = record(
       oldMatch({ lineup: lineup({ ours: { 2: [0, 60], 10: [0, 60], 11: [60, 90], 12: [60, 90] } }) }),
     )
 
@@ -242,7 +242,7 @@ describe('the report of a match', () => {
   })
 
   it('replaces a player who came on earlier, and not a player who is on the bench', () => {
-    const { anomalies, appearances, substitutions } = report(
+    const { anomalies, appearances, substitutions } = record(
       oldMatch({ lineup: lineup({ ours: { 10: [0, 50], 11: [50, 80], 12: [80, 90] } }) }),
     )
 
@@ -254,7 +254,7 @@ describe('the report of a match', () => {
   })
 
   it('does not replace a player who is sent off, and has no early exit for him', () => {
-    const { anomalies, cards, substitutions } = report(
+    const { anomalies, cards, substitutions } = record(
       oldMatch({
         events: [...goals(), event(4, 70, { code: ourCode(3) })],
         lineup: lineup({ ours: { 3: [0, 70] } }),
@@ -273,11 +273,11 @@ describe('the report of a match', () => {
       }),
     })
 
-    expect(report(extra, true).anomalies).toEqual([])
+    expect(record(extra, true).anomalies).toEqual([])
   })
 
   it('names a substitute whom nobody replaces, and a player who goes off early without a substitute', () => {
-    const { anomalies, substitutions } = report(
+    const { anomalies, substitutions } = record(
       oldMatch({ lineup: lineup({ ours: { 4: [0, 40], 10: [0, 60], 11: [55, 90] } }) }),
     )
 
@@ -287,21 +287,21 @@ describe('the report of a match', () => {
 
   it('leaves a name that is twice in a team out the second time', () => {
     const twice = oldMatch({ lineup: [...lineup(), entry({ code: ourCode(0) }, 70, 90, 20)] })
-    const { anomalies, appearances } = report(twice)
+    const { anomalies, appearances } = record(twice)
 
     expect(appearances).toHaveLength(22)
     expect(anomalies.map((one) => one.code)).toContain('duplicate-player')
   })
 
   it('makes minute 0 of a yellow card an empty minute', () => {
-    const { anomalies, cards } = report(oldMatch({ events: [...goals(), event(2, 0, { code: ourCode(2) })] }))
+    const { anomalies, cards } = record(oldMatch({ events: [...goals(), event(2, 0, { code: ourCode(2) })] }))
 
     expect(anomalies).toEqual([])
     expect(cards).toEqual([{ appearance: 4, kind: 'geel', minute: null }])
   })
 
   it('gives a red or yellow-red card without a minute the minute the player left', () => {
-    const { anomalies, cards } = report(
+    const { anomalies, cards } = record(
       oldMatch({
         events: [...goals(), event(3, 0, { name: theirName(5) })],
         lineup: lineup({ theirs: { 5: [0, 77] } }),
@@ -315,7 +315,7 @@ describe('the report of a match', () => {
   })
 
   it('leaves a red card out that has no minute and no minute of leaving, and says so', () => {
-    const { anomalies, cards } = report(
+    const { anomalies, cards } = record(
       oldMatch({
         events: [...goals(), event(4, 0, { code: ourCode(3) })],
         lineup: lineup({ ours: { 3: [0, 0] } }),
@@ -327,7 +327,7 @@ describe('the report of a match', () => {
   })
 
   it('leaves a card out for someone who is not in the line-up, such as the trainer', () => {
-    const { cards, notes } = report(
+    const { cards, notes } = record(
       oldMatch({ events: [...goals(), event(2, 0, { code: 'foppe.dehaan' }), event(2, 12, { code: ourCode(2) })] }),
     )
 
@@ -336,7 +336,7 @@ describe('the report of a match', () => {
   })
 
   it('keeps one card of a kind for a player', () => {
-    const { cards, notes } = report(
+    const { cards, notes } = record(
       oldMatch({ events: [...goals(), event(2, 12, { code: ourCode(2) }), event(2, 40, { code: ourCode(2) })] }),
     )
 
@@ -345,7 +345,7 @@ describe('the report of a match', () => {
   })
 
   it('gives a yellow-red card without a yellow card a yellow card without a minute before it, and says so', () => {
-    const { anomalies, cards, notes } = report(
+    const { anomalies, cards, notes } = record(
       oldMatch({
         events: [...goals(), event(3, 0, { name: theirName(5) })],
         lineup: lineup({ theirs: { 5: [0, 77] } }),
@@ -367,12 +367,12 @@ describe('the report of a match', () => {
   })
 
   it('adds nothing to a yellow-red card of a player who has a yellow card, whatever the order in the file', () => {
-    const before = report(
+    const before = record(
       oldMatch({
         events: [...goals(), event(2, 30, { code: ourCode(2) }), event(3, 70, { code: ourCode(2) })],
       }),
     )
-    const after = report(
+    const after = record(
       oldMatch({
         events: [...goals(), event(3, 70, { code: ourCode(2) }), event(2, 30, { code: ourCode(2) })],
       }),
@@ -390,7 +390,7 @@ describe('the report of a match', () => {
 
 describe('the links from goals and assists to the players', () => {
   it('links a scorer of ours by his code, an assist by the code, and the opponent by his name', () => {
-    const { appearances, goalLinks } = report(oldMatch())
+    const { appearances, goalLinks } = record(oldMatch())
     const name = (place: null | number) => (place === null ? null : appearances[place]?.name)
 
     expect(goalLinks.map((link) => [name(link.appearance), name(link.assist)])).toEqual([
@@ -413,7 +413,7 @@ describe('the links from goals and assists to the players', () => {
       ],
     })
     const swapped = oldMatch({ ...accented, events: [accented.events[0]!, accented.events[2]!, accented.events[1]!] })
-    const { appearances, goalLinks } = report({
+    const { appearances, goalLinks } = record({
       ...swapped,
       events: [
         event(1, 10, { code: ourCode(9) }),
@@ -429,7 +429,7 @@ describe('the links from goals and assists to the players', () => {
   })
 
   it('leaves an assist empty when it is not a player of the team of the scorer, and notes it', () => {
-    const { goalLinks, notes } = report(
+    const { goalLinks, notes } = record(
       oldMatch({
         events: [
           event(1, 10, { code: ourCode(8) }, { assist: theirName(2) }),
@@ -444,7 +444,7 @@ describe('the links from goals and assists to the players', () => {
   })
 
   it('leaves the assist of a penalty or of the scorer himself empty', () => {
-    const { goalLinks, notes } = report(
+    const { goalLinks, notes } = record(
       oldMatch({
         events: [
           event(1, 10, { code: ourCode(8) }, { assist: ourCode(7), kind: 'penalty' }),
@@ -459,7 +459,7 @@ describe('the links from goals and assists to the players', () => {
   })
 
   it('links an own goal to the player of the team that does not benefit', () => {
-    const { appearances, goalLinks } = report(
+    const { appearances, goalLinks } = record(
       oldMatch({
         events: [
           event(1, 10, { code: ourCode(8) }),
@@ -474,8 +474,8 @@ describe('the links from goals and assists to the players', () => {
   })
 })
 
-describe('the status of a report', () => {
-  const played: ReportMatch = {
+describe('the status of a record', () => {
+  const played: RecordMatch = {
     extraTime: false,
     goalsAgainst: 1,
     goalsFor: 2,
@@ -491,30 +491,30 @@ describe('the status of a report', () => {
   ]
 
   it('is klaar when the rules find no error and nothing is left out', () => {
-    const derived = report(oldMatch())
+    const derived = record(oldMatch())
 
-    expect(judgeOldSiteReport(derived, played, stored, derived.goalLinks)).toMatchObject({ status: 'klaar' })
+    expect(judgeOldSiteRecord(derived, played, stored, derived.goalLinks)).toMatchObject({ status: 'klaar' })
   })
 
   it('is bezig when the rules find an error, such as ten players in the line-up', () => {
-    const derived = report(oldMatch({ lineup: lineup().filter((one) => one.playerCode !== ourCode(4)) }))
-    const verdict = judgeOldSiteReport(derived, played, stored, derived.goalLinks)
+    const derived = record(oldMatch({ lineup: lineup().filter((one) => one.playerCode !== ourCode(4)) }))
+    const verdict = judgeOldSiteRecord(derived, played, stored, derived.goalLinks)
 
     expect(verdict.status).toBe('bezig')
     expect(verdict.check.errors.map((issue) => issue.code)).toContain('lineup-size')
   })
 
   it('is bezig when the goals do not add up to the score', () => {
-    const derived = report(oldMatch())
-    const verdict = judgeOldSiteReport(derived, played, stored.slice(0, 2), derived.goalLinks)
+    const derived = record(oldMatch())
+    const verdict = judgeOldSiteRecord(derived, played, stored.slice(0, 2), derived.goalLinks)
 
     expect(verdict.status).toBe('bezig')
     expect(verdict.check.errors.map((issue) => issue.code)).toContain('goals-differ-from-score')
   })
 
   it('is bezig when something is doubtful although the rules find no error', () => {
-    const derived = report(oldMatch({ lineup: lineup({ ours: { 4: [0, 40] } }) }))
-    const verdict = judgeOldSiteReport(derived, played, stored, derived.goalLinks)
+    const derived = record(oldMatch({ lineup: lineup({ ours: { 4: [0, 40] } }) }))
+    const verdict = judgeOldSiteRecord(derived, played, stored, derived.goalLinks)
 
     expect(verdict.check.errors).toEqual([])
     expect(verdict).toMatchObject({ status: 'bezig' })
@@ -522,7 +522,7 @@ describe('the status of a report', () => {
 })
 
 describe('a substitute at the end of the match (#1915)', () => {
-  const played: ReportMatch = {
+  const played: RecordMatch = {
     extraTime: false,
     goalsAgainst: 1,
     goalsFor: 2,
@@ -549,11 +549,11 @@ describe('a substitute at the end of the match (#1915)', () => {
     source: 'a test',
     ...more,
   })
-  const pairs = (derived: ReturnType<typeof report>) =>
+  const pairs = (derived: ReturnType<typeof record>) =>
     derived.substitutions.map((one) => [derived.appearances[one.out]?.name, derived.appearances[one.in]?.name])
 
-  it('names nobody when more players go off at the end than substitutes come on, and the report is bezig', () => {
-    const derived = report(atTheEnd, false, [])
+  it('names nobody when more players go off at the end than substitutes come on, and the record is bezig', () => {
+    const derived = record(atTheEnd, false, [])
 
     expect(derived.substitutions).toEqual([])
     expect(derived.anomalies).toEqual([
@@ -563,30 +563,30 @@ describe('a substitute at the end of the match (#1915)', () => {
         text: `${ourName(12)} comes on in minute 90, at the end of the match, and the files do not say who went off: 10 players of the team go off then`,
       },
     ])
-    expect(judgeOldSiteReport(derived, played, stored, derived.goalLinks).status).toBe('bezig')
+    expect(judgeOldSiteRecord(derived, played, stored, derived.goalLinks).status).toBe('bezig')
   })
 
-  it('takes the player of the list of corrections, and the report is klaar', () => {
-    const derived = report(atTheEnd, false, [line(ourCode(9))])
+  it('takes the player of the list of corrections, and the record is klaar', () => {
+    const derived = record(atTheEnd, false, [line(ourCode(9))])
 
     expect(derived.anomalies).toEqual([])
     expect(derived.notes).toEqual([])
     expect(pairs(derived)).toEqual([[ourName(9), ourName(12)]])
     expect(derived.substitutions[0]).toMatchObject({ minute: 90, ours: true })
-    expect(judgeOldSiteReport(derived, played, stored, derived.goalLinks).status).toBe('klaar')
+    expect(judgeOldSiteRecord(derived, played, stored, derived.goalLinks).status).toBe('klaar')
   })
 
   it('takes a line only for its own match and season', () => {
     for (const other of [line(ourCode(9), { matchCode: 'ajax.thuis' }), line(ourCode(9), { season: '0001' })]) {
-      expect(report(atTheEnd, false, [other]).anomalies.map((one) => one.code)).toEqual(['unknown-substitute-out'])
+      expect(record(atTheEnd, false, [other]).anomalies.map((one) => one.code)).toEqual(['unknown-substitute-out'])
     }
   })
 
   it('notes a line that does not fit and works the substitution out as without it', () => {
     // Aap goes off in minute 90, but is in the list for a substitute who does not come on.
-    const notOn = report(atTheEnd, false, [line(ourCode(9), { playerIn: ourCode(13) })])
+    const notOn = record(atTheEnd, false, [line(ourCode(9), { playerIn: ourCode(13) })])
     // Dik was sent off in minute 70, so he does not go off in minute 90.
-    const notOff = report(atTheEnd, false, [line(ourCode(3))])
+    const notOff = record(atTheEnd, false, [line(ourCode(3))])
 
     for (const derived of [notOn, notOff]) {
       expect(derived.substitutions).toEqual([])
@@ -599,14 +599,14 @@ describe('a substitute at the end of the match (#1915)', () => {
 
   it('still replaces the one player who goes off in minute 90 when the others have 91', () => {
     const changes = Object.fromEntries([...Array(11).keys()].map((index) => [index, [0, 91]]))
-    const derived = report(oldMatch({ lineup: lineup({ ours: { ...changes, 10: [0, 90], 11: [90, 91] } }) }), false, [])
+    const derived = record(oldMatch({ lineup: lineup({ ours: { ...changes, 10: [0, 90], 11: [90, 91] } }) }), false, [])
 
     expect(derived.anomalies).toEqual([])
     expect(pairs(derived)).toEqual([[ourName(10), ourName(11)]])
   })
 
   it('replaces the players who go off when as many substitutes come on at the end', () => {
-    const derived = report(
+    const derived = record(
       oldMatch({ lineup: lineup({ ours: { 9: [0, 90], 10: [0, 90], 11: [90, 90], 12: [90, 90] } }) }),
       false,
       [],
@@ -615,7 +615,7 @@ describe('a substitute at the end of the match (#1915)', () => {
     // All eleven go off in minute 90, so two substitutes are fewer than the players who go off.
     expect(derived.anomalies.map((one) => one.code)).toEqual(['unknown-substitute-out', 'unknown-substitute-out'])
 
-    const twoOff = report(
+    const twoOff = record(
       oldMatch({
         lineup: lineup({
           ours: {
@@ -640,7 +640,7 @@ describe('a substitute at the end of the match (#1915)', () => {
 
   it('counts the last minute as the end after extra time, and minute 90 then as before', () => {
     const changes = Object.fromEntries([...Array(11).keys()].map((index) => [index, [0, 120]]))
-    const derived = report(
+    const derived = record(
       oldMatch({ lineup: lineup({ ours: { ...changes, 10: [0, 90], 11: [90, 120], 12: [120, 120] } }) }),
       true,
       [],
@@ -668,7 +668,7 @@ describe('the step opstellingen', () => {
     adminId = (await database.db.select().from(adminUsers))[0]?.id ?? 0
   })
 
-  /** Runs the steps before this one, then this one; gives the report of this one. */
+  /** Runs the steps before this one, then this one; gives the record of this one. */
   async function run(
     list: OldSiteMatch[],
     players: OldSitePlayer[] = oldPlayers,
@@ -712,17 +712,17 @@ describe('the step opstellingen', () => {
       appearances: await appearanceRows(),
       cards: await database.db.select().from(matchCards).orderBy(asc(matchCards.id)),
       goals: await goalRows(),
-      reports: await database.db.select().from(matchReports).orderBy(asc(matchReports.matchId)),
+      records: await database.db.select().from(matchRecords).orderBy(asc(matchRecords.matchId)),
       substitutions: await database.db.select().from(matchSubstitutions).orderBy(asc(matchSubstitutions.id)),
     }
   }
 
-  it('makes a report with the source Oude fansite, no formation and no editor, and klaar when the rules pass', async () => {
+  it('makes a record with the source Oude fansite, no formation and no editor, and klaar when the rules pass', async () => {
     const result = await run([oldMatch({ events: [...goals(), event(2, 0, { code: ourCode(2) })] })])
-    const [row] = await database.db.select().from(matchReports)
+    const [row] = await database.db.select().from(matchRecords)
 
     expect(result).toMatchObject({ changed: 0, created: 1, skipped: 0, unchanged: 0 })
-    expect(result.lines[0]).toBe('1 reports: 1 klaar, 0 bezig')
+    expect(result.lines[0]).toBe('1 records: 1 klaar, 0 bezig')
     expect(row).toMatchObject({
       formationOpponent: null,
       formationOurs: null,
@@ -775,7 +775,7 @@ describe('the step opstellingen', () => {
     ])
   })
 
-  it('links the goals and assists to the players of the report', async () => {
+  it('links the goals and assists to the players of the record', async () => {
     await run([oldMatch()])
 
     const rows = await appearanceRows()
@@ -802,34 +802,34 @@ describe('the step opstellingen', () => {
     expect((await goalRows())[2]).toMatchObject({ assistAppearanceId: null, noAssist: true })
   })
 
-  it('gives a match without a line-up no report, also when it has goals', async () => {
+  it('gives a match without a line-up no record, also when it has goals', async () => {
     const result = await run([oldMatch({ lineup: [] })])
 
     expect(result).toMatchObject({ changed: 0, created: 0, skipped: 0, unchanged: 0 })
-    expect(await database.db.select().from(matchReports)).toEqual([])
+    expect(await database.db.select().from(matchRecords)).toEqual([])
     expect((await goalRows()).every((goal) => goal.appearanceId === null)).toBe(true)
   })
 
-  it('stores a report that the rules do not approve as bezig, with the reason in the log', async () => {
+  it('stores a record that the rules do not approve as bezig, with the reason in the log', async () => {
     const result = await run([oldMatch({ lineup: lineup().filter((one) => one.playerCode !== ourCode(4)) })])
-    const [row] = await database.db.select().from(matchReports)
+    const [row] = await database.db.select().from(matchRecords)
 
     expect(row).toMatchObject({ status: 'bezig' })
-    expect(result.lines[0]).toBe('1 reports: 0 klaar, 1 bezig')
-    expect(result.lines).toContain('2001/02 nec.thuis: the report is bezig: rule lineup-size')
+    expect(result.lines[0]).toBe('1 records: 0 klaar, 1 bezig')
+    expect(result.lines).toContain('2001/02 nec.thuis: the record is bezig: rule lineup-size')
   })
 
-  it('stores a report with a doubtful line-up as bezig and names the player', async () => {
+  it('stores a record with a doubtful line-up as bezig and names the player', async () => {
     const result = await run([oldMatch({ lineup: lineup({ ours: { 4: [0, 40] } }) })])
 
-    expect((await database.db.select().from(matchReports))[0]).toMatchObject({ status: 'bezig' })
+    expect((await database.db.select().from(matchRecords))[0]).toMatchObject({ status: 'bezig' })
     expect(result.lines.join('\n')).toContain(`${ourName(4)} goes off in minute 40 without a substitute`)
   })
 
-  it('stores a report of a match whose goals do not add up as bezig, without links', async () => {
+  it('stores a record of a match whose goals do not add up as bezig, without links', async () => {
     await run([oldMatch({ events: goals().slice(0, 2) })])
 
-    expect((await database.db.select().from(matchReports))[0]).toMatchObject({ status: 'bezig' })
+    expect((await database.db.select().from(matchRecords))[0]).toMatchObject({ status: 'bezig' })
     expect(await goalRows()).toEqual([])
   })
 
@@ -866,7 +866,7 @@ describe('the step opstellingen', () => {
     const [sub] = await database.db.select().from(matchSubstitutions)
     const rows = await appearanceRows()
 
-    expect(result.lines[0]).toBe('1 reports: 1 klaar, 0 bezig')
+    expect(result.lines[0]).toBe('1 records: 1 klaar, 0 bezig')
     expect(result.lines).toContain(
       `the correction '${ourCode(12)}' on for '${ourCode(9)}' does not fit: 0102 nec.uit is not a match with a line-up in the files`,
     )
@@ -881,12 +881,12 @@ describe('the step opstellingen', () => {
     })
     expect(await snapshot()).toEqual(before)
 
-    // Without the line, the step names nobody: the substitution goes and the report is bezig.
+    // Without the line, the step names nobody: the substitution goes and the record is bezig.
     const without = await importOldSiteLineups(database.db, list, oldPlayers, [])
 
     expect(without.lines.join('\n')).toContain('the files do not say who went off')
     expect(await database.db.select().from(matchSubstitutions)).toEqual([])
-    expect((await database.db.select().from(matchReports))[0]).toMatchObject({ status: 'bezig' })
+    expect((await database.db.select().from(matchRecords))[0]).toMatchObject({ status: 'bezig' })
   })
 
   it('follows a change in the files in place', async () => {
@@ -922,7 +922,7 @@ describe('the step opstellingen', () => {
     expect(await database.db.select().from(matchCards)).toEqual([])
   })
 
-  it('leaves a report that the editors saved, goals they filled in, and a match of another source alone', async () => {
+  it('leaves a record that the editors saved, goals they filled in, and a match of another source alone', async () => {
     const list = [
       oldMatch(),
       oldMatch({ code: 'ajax.thuis', dateTime: '2001-09-08 20:00:00' }),
@@ -937,10 +937,10 @@ describe('the step opstellingen', () => {
     await importOldSiteClubs(database.db, oldClubs)
     await importOldSiteMatches(database.db, list, oldClubs, await oldSiteClubIds(database.db, oldClubs))
 
-    const [reported, edited, other] = await database.db.select().from(matches).orderBy(asc(matches.matchDate))
+    const [recorded, edited, other] = await database.db.select().from(matches).orderBy(asc(matches.matchDate))
 
-    await database.db.insert(matchReports).values({
-      matchId: reported!.id,
+    await database.db.insert(matchRecords).values({
+      matchId: recorded!.id,
       opponentComplete: false,
       savedBy: adminId,
       source: 'Wedstrijdformulier',
@@ -960,11 +960,11 @@ describe('the step opstellingen', () => {
     await importOldSiteGoals(database.db, list, oldPlayers)
 
     const result = await importOldSiteLineups(database.db, list, oldPlayers)
-    const [row, ...rest] = await database.db.select().from(matchReports)
+    const [row, ...rest] = await database.db.select().from(matchRecords)
 
     expect(result).toMatchObject({ changed: 0, created: 0, skipped: 3, unchanged: 0 })
     expect(rest).toEqual([])
-    expect(row).toMatchObject({ matchId: reported!.id, opponentComplete: false, source: 'Wedstrijdformulier' })
+    expect(row).toMatchObject({ matchId: recorded!.id, opponentComplete: false, source: 'Wedstrijdformulier' })
     expect(await appearanceRows()).toEqual([])
   })
 
@@ -1035,7 +1035,7 @@ describe('the step opstellingen', () => {
     const result = await run(list, withLines(...fourFourTwo))
 
     expect(result).toMatchObject({ changed: 0, created: 1, unchanged: 0 })
-    expect((await database.db.select().from(matchReports))[0]).toMatchObject({
+    expect((await database.db.select().from(matchRecords))[0]).toMatchObject({
       formationOpponent: null,
       formationOurs: '4-4-2',
       opponentComplete: true,
@@ -1054,7 +1054,7 @@ describe('the step opstellingen', () => {
     const namesOf = (ours: boolean) => rows.filter((row) => row.ours === ours).map((row) => row.sourceName)
     const backwards = [0, 4, 3, 2, 1, 8, 7, 6, 5, 10, 9, 11]
 
-    expect((await database.db.select().from(matchReports))[0]).toMatchObject({ formationOurs: '4-4-2' })
+    expect((await database.db.select().from(matchRecords))[0]).toMatchObject({ formationOurs: '4-4-2' })
     expect(namesOf(true)).toEqual(backwards.map(ourName))
     expect(namesOf(false)).toEqual(Array.from({ length: 12 }, (_nothing, index) => theirName(index)))
     expect(await importOldSiteLineups(database.db, list, withLines(...fourFourTwo, 'aanvaller'))).toMatchObject({
@@ -1063,7 +1063,7 @@ describe('the step opstellingen', () => {
     })
   })
 
-  it('turns a report around that was stored in the order of the file, and keeps ids and events (#2221)', async () => {
+  it('turns a record around that was stored in the order of the file, and keeps ids and events (#2221)', async () => {
     const list = [
       oldMatch({
         events: [...goals(), event(2, 30, { code: ourCode(1) })],
@@ -1102,12 +1102,12 @@ describe('the step opstellingen', () => {
     })
   })
 
-  it('leaves the places of a report the editors saved as they are (#2221)', async () => {
+  it('leaves the places of a record the editors saved as they are (#2221)', async () => {
     const list = [oldMatch()]
     const players = withLines(...fourFourTwo)
 
     await run(list, players)
-    await database.db.update(matchReports).set({ savedBy: adminId })
+    await database.db.update(matchRecords).set({ savedBy: adminId })
     await database.db.update(matchAppearances).set({ place: 7 })
 
     expect(await importOldSiteLineups(database.db, list, players)).toMatchObject({ changed: 0, skipped: 1 })
@@ -1120,7 +1120,7 @@ describe('the step opstellingen', () => {
     lines[10] = 'verdediger'
     await run([oldMatch()], withLines(...lines))
 
-    expect((await database.db.select().from(matchReports))[0]).toMatchObject({ formationOurs: null })
+    expect((await database.db.select().from(matchRecords))[0]).toMatchObject({ formationOurs: null })
   })
 
   it('changes nothing in a second run, and follows a change of the lines, also to empty', async () => {
@@ -1141,46 +1141,46 @@ describe('the step opstellingen', () => {
 
     three[4] = 'middenvelder'
     expect(await importOldSiteLineups(database.db, list, withLines(...three))).toMatchObject({ changed: 1 })
-    expect((await database.db.select().from(matchReports))[0]).toMatchObject({ formationOurs: '3-5-2' })
+    expect((await database.db.select().from(matchRecords))[0]).toMatchObject({ formationOurs: '3-5-2' })
 
     // Lines that disagree with the order take the formation away again.
     const back = [...fourFourTwo]
 
     back[10] = 'verdediger'
     expect(await importOldSiteLineups(database.db, list, withLines(...back))).toMatchObject({ changed: 1 })
-    expect((await database.db.select().from(matchReports))[0]).toMatchObject({ formationOurs: null })
+    expect((await database.db.select().from(matchRecords))[0]).toMatchObject({ formationOurs: null })
   })
 
-  it('keeps the formation of a report the editors saved', async () => {
+  it('keeps the formation of a record the editors saved', async () => {
     const list = [oldMatch()]
 
     await run(list, withLines(...fourFourTwo))
-    await database.db.update(matchReports).set({ formationOpponent: '4-3-3', formationOurs: '5-3-2', savedBy: adminId })
+    await database.db.update(matchRecords).set({ formationOpponent: '4-3-3', formationOurs: '5-3-2', savedBy: adminId })
 
     const result = await importOldSiteLineups(database.db, list, withLines(...fourFourTwo.toReversed()))
 
     expect(result).toMatchObject({ changed: 0, skipped: 1 })
-    expect((await database.db.select().from(matchReports))[0]).toMatchObject({
+    expect((await database.db.select().from(matchRecords))[0]).toMatchObject({
       formationOpponent: '4-3-3',
       formationOurs: '5-3-2',
     })
   })
 
-  it('makes a report for a match whose report an earlier run made, and keeps a report with no editor', async () => {
+  it('makes a record for a match whose record an earlier run made, and keeps a record with no editor', async () => {
     const list = [oldMatch()]
 
     await run(list)
-    await database.db.update(matchReports).set({ status: 'bezig' })
+    await database.db.update(matchRecords).set({ status: 'bezig' })
 
     const result = await importOldSiteLineups(database.db, list, oldPlayers)
 
     expect(result).toMatchObject({ changed: 1, created: 0 })
-    expect((await database.db.select().from(matchReports))[0]).toMatchObject({ savedBy: null, status: 'klaar' })
+    expect((await database.db.select().from(matchRecords))[0]).toMatchObject({ savedBy: null, status: 'klaar' })
   })
 })
 
 describe('the files of the old fansite', () => {
-  it('make 566 reports with their players, substitutions and cards, and a second run changes nothing', async () => {
+  it('make 566 records with their players, substitutions and cards, and a second run changes nothing', async () => {
     for (const table of ['match_edits', 'match_statistics', 'matches', 'players', 'clubs']) {
       await database.pool.query(`DELETE FROM ${table}`)
     }
@@ -1197,29 +1197,29 @@ describe('the files of the old fansite', () => {
       appearances: await database.db.select().from(matchAppearances).orderBy(asc(matchAppearances.id)),
       cards: await database.db.select().from(matchCards).orderBy(asc(matchCards.id)),
       goals: await database.db.select().from(matchGoals).orderBy(asc(matchGoals.id)),
-      reports: await database.db.select().from(matchReports).orderBy(asc(matchReports.matchId)),
+      records: await database.db.select().from(matchRecords).orderBy(asc(matchRecords.matchId)),
       substitutions: await database.db.select().from(matchSubstitutions).orderBy(asc(matchSubstitutions.id)),
     }
     const second = await importOldSiteLineups(database.db, data.matches, data.players)
 
     expect(first).toMatchObject({ changed: 0, created: 566, skipped: 0, unchanged: 0 })
-    expect(first.lines[0]).toBe('566 reports: 505 klaar, 61 bezig')
-    // 36 yellow-red cards of 35 reports had no yellow card, so they got one. 4 of those reports
-    // stay bezig for another reason, so 31 reports went from bezig (92) to klaar.
+    expect(first.lines[0]).toBe('566 records: 505 klaar, 61 bezig')
+    // 36 yellow-red cards of 35 records had no yellow card, so they got one. 4 of those records
+    // stay bezig for another reason, so 31 records went from bezig (92) to klaar.
     const derived = first.lines.filter((line) => line.includes('so a yellow card without a minute is added'))
     const derivedFor = new Set(derived.map((line) => line.split(': ')[0]))
 
     expect(derived).toHaveLength(36)
     expect(derivedFor.size).toBe(35)
     expect(
-      first.lines.filter((line) => line.includes('the report is bezig') && derivedFor.has(line.split(': ')[0])),
+      first.lines.filter((line) => line.includes('the record is bezig') && derivedFor.has(line.split(': ')[0])),
     ).toHaveLength(4)
     expect(second).toMatchObject({ changed: 0, created: 0, skipped: 0, unchanged: 566 })
     expect({
       appearances: await database.db.select().from(matchAppearances).orderBy(asc(matchAppearances.id)),
       cards: await database.db.select().from(matchCards).orderBy(asc(matchCards.id)),
       goals: await database.db.select().from(matchGoals).orderBy(asc(matchGoals.id)),
-      reports: await database.db.select().from(matchReports).orderBy(asc(matchReports.matchId)),
+      records: await database.db.select().from(matchRecords).orderBy(asc(matchRecords.matchId)),
       substitutions: await database.db.select().from(matchSubstitutions).orderBy(asc(matchSubstitutions.id)),
     }).toEqual(stored)
 
@@ -1264,36 +1264,36 @@ describe('the files of the old fansite', () => {
 
     expect(leftOut).toHaveLength(2)
     expect(leftOut.every((line) => line.includes("'foppe.dehaan'"))).toBe(true)
-    // Every goal has its scorer in the report, and 649 of the assists are linked.
+    // Every goal has its scorer in the record, and 649 of the assists are linked.
     expect(stored.goals.filter((goal) => goal.appearanceId !== null)).toHaveLength(1763)
     expect(stored.goals.filter((goal) => goal.assistAppearanceId !== null)).toHaveLength(649)
     expect(stored.appearances.filter((one) => one.ours)).toHaveLength(7351)
-    expect(stored.reports.filter((one) => one.opponentComplete)).toHaveLength(534)
+    expect(stored.records.filter((one) => one.opponentComplete)).toHaveLength(534)
 
-    // 269 of the 566 reports have a formation for our team (the issue said about 270): the
+    // 269 of the 566 records have a formation for our team (the issue said about 270): the
     // order and the lines of the others disagree, or the line of a starter is not known. The
     // opponent has none. The lines come from `speler.linie`, which the files have for 168
     // players. The match against FC Volendam of 25 August 1990 has none: Verbeek, a defender,
     // stands in place eleven.
-    const formations = stored.reports.filter((one) => one.formationOurs !== null)
+    const formations = stored.records.filter((one) => one.formationOurs !== null)
 
     expect(formations).toHaveLength(269)
-    expect(stored.reports.filter((one) => one.formationOpponent !== null)).toHaveLength(0)
+    expect(stored.records.filter((one) => one.formationOpponent !== null)).toHaveLength(0)
     expect(formations.every((one) => formationProblem(one.formationOurs!) === undefined)).toBe(true)
     expect(formations.every((one) => one.formationOurs!.includes('-'))).toBe(true)
 
     const [volendam] = await database.db.select().from(matches).where(eq(matches.matchDate, '1990-08-25'))
 
-    expect(stored.reports.find((one) => one.matchId === volendam!.id)).toMatchObject({ formationOurs: null })
+    expect(stored.records.find((one) => one.matchId === volendam!.id)).toMatchObject({ formationOurs: null })
 
-    // Every report is klaar if and only if the rules find no error and nothing was left out.
+    // Every record is klaar if and only if the rules find no error and nothing was left out.
     const allMatches = await database.db.select().from(matches)
     let klaarWithErrors = 0
     let bezigWithoutErrors = 0
 
-    for (const row of stored.reports) {
+    for (const row of stored.records) {
       const match = allMatches.find((one) => one.id === row.matchId)!
-      const reportMatch: ReportMatch = {
+      const recordMatch: RecordMatch = {
         extraTime: match.extraTime,
         goalsAgainst: match.goalsAgainst,
         goalsFor: match.goalsFor,
@@ -1338,7 +1338,7 @@ describe('the files of the old fansite', () => {
             stoppageMinutes: one.stoppageMinutes,
           })),
       }
-      const errors = checkMatchReport(toCheck, reportMatch).errors
+      const errors = checkMatchRecord(toCheck, recordMatch).errors
 
       if (row.status === 'klaar' && errors.length > 0) {
         klaarWithErrors += 1
@@ -1349,7 +1349,7 @@ describe('the files of the old fansite', () => {
     }
 
     expect(klaarWithErrors).toBe(0)
-    // The 22 reports that the rules approve and that are bezig all have a line that says what
+    // The 22 records that the rules approve and that are bezig all have a line that says what
     // was left out or is doubtful, and no line about a rule.
     expect(bezigWithoutErrors).toBe(22)
     expect(first.lines.filter((line) => line.includes('is bezig: ') && !line.includes('rule '))).toHaveLength(22)

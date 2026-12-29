@@ -228,9 +228,9 @@ export function MatchPageHeader({ data, preview = false, titleId = 'titel' }: Pa
 }
 
 /**
- * The notice at the top of a page whose report is not complete: in words, not in colour or an
+ * The notice at the top of a page whose record is not complete: in words, not in colour or an
  * icon alone, and not a `status` that a screen reader announces, since it is there from the
- * start. It goes when the report is `klaar`.
+ * start. It goes when the record is `klaar`.
  */
 function MatchPageNotice() {
   return (

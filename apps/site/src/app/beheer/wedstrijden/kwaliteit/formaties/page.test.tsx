@@ -1,7 +1,7 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
-import { matches, matchReports, type NewMatch } from '@fansite/db/schema'
+import { matches, matchRecords, type NewMatch } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -41,13 +41,13 @@ const base: Omit<NewMatch, 'clubId'> = {
 
 let rounds = 0
 
-/** A match with a report that has this formation of ours (or none), and its id. */
+/** A match with a record that has this formation of ours (or none), and its id. */
 async function addMatch(overrides: Partial<NewMatch>, formation: null | string, source: null | string = null) {
   const [row] = await withClubs(database.db, [{ ...base, round: String(++rounds), ...overrides }])
   const [{ insertId }] = await database.db.insert(matches).values(row!)
 
   await database.db
-    .insert(matchReports)
+    .insert(matchRecords)
     .values({ formationOurs: formation, matchId: insertId, source, status: 'klaar' })
 
   return insertId
@@ -60,7 +60,7 @@ beforeEach(async () => {
 })
 
 describe('the unusual formations', () => {
-  it('lists only a formation of ours that is not 4-3-3 or 4-2-3-1, and not a report without one', async () => {
+  it('lists only a formation of ours that is not 4-3-3 or 4-2-3-1, and not a record without one', async () => {
     await addMatch({ opponent: 'Eén' }, '4-3-3')
     await addMatch({ opponent: 'Twee' }, '4-2-3-1')
     await addMatch({ opponent: 'Drie' }, null)
@@ -101,7 +101,7 @@ describe('the page Afwijkende formaties', () => {
     expect(renderToStaticMarkup(await UnusualFormationsPage())).toContain('Geen afwijkende formaties.')
   })
 
-  it('lists a season at a time, each match as a link to its report that names the match', async () => {
+  it('lists a season at a time, each match as a link to its record that names the match', async () => {
     const id = await addMatch({ home: false, matchDate: '2005-08-13', opponent: 'Vroeg' }, '4-4-2', 'Oude fansite')
 
     await addMatch({ matchDate: '2006-08-19', opponent: 'Later', season: '2006/07' }, '4-6')

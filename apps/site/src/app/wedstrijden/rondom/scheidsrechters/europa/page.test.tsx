@@ -18,7 +18,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchSeasons: vi.fn(),
 }))
 vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
-vi.mock('#src/player-goal-data', () => ({ readReportHrefs: vi.fn().mockResolvedValue(new Map()) }))
+vi.mock('#src/player-goal-data', () => ({ readRecordHrefs: vi.fn().mockResolvedValue(new Map()) }))
 
 const european: AllMatch = {
   ...themeMatches[0]!,

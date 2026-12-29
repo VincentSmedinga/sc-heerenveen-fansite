@@ -145,7 +145,7 @@ describe('completenessSentence', () => {
     }
   })
 
-  it('says the list comes from the reports, without a percentage, whatever the level', () => {
+  it('says the list comes from the records, without a percentage, whatever the level', () => {
     for (const level of ['weinig', 'deels', 'bijna', 'compleet'] as const) {
       expect(completenessSentence({ bestSource: 'verslag', level, markedComplete: false, playerCount: 25 })).toBe(
         'We kennen 25 spelers van dit seizoen, uit de wedstrijdgegevens. Wie niet speelde, ontbreekt waarschijnlijk.',
@@ -175,7 +175,7 @@ describe('completenessSentence for a list from goals or the editors (#1040)', ()
 
 describe('a squad the editors marked as complete (#1675)', () => {
   const marked = { level: 'compleet', markedComplete: true, playerCount: 26 } as const
-  const withReports = [player({ name: 'Uit de selectie' }), player({ name: 'Uit een verslag', source: 'verslag' })]
+  const withRecords = [player({ name: 'Uit de selectie' }), player({ name: 'Uit een verslag', source: 'verslag' })]
 
   it.each(['selectie', 'statistieken', 'doelpunten', 'redactie', 'verslag'] as const)(
     'says that the editors say so, whatever the best source: %s',
@@ -186,17 +186,17 @@ describe('a squad the editors marked as complete (#1675)', () => {
     },
   )
 
-  it('shows every player, also those from the reports', () => {
+  it('shows every player, also those from the records', () => {
     const completeness = { ...marked, bestSource: 'selectie' as const }
 
-    expect(cardPlayers({ ...squadData, completeness, players: withReports })).toHaveLength(2)
+    expect(cardPlayers({ ...squadData, completeness, players: withRecords })).toHaveLength(2)
   })
 
   it('follows the sentences and the list as without a mark when a scorer is missing', () => {
     const completeness = { ...marked, bestSource: 'doelpunten' as const, level: 'deels' as const }
 
     expect(completenessSentence(completeness, 26)).toContain('De selectie is niet compleet.')
-    expect(cardPlayers({ ...squadData, completeness, players: withReports })).toHaveLength(1)
+    expect(cardPlayers({ ...squadData, completeness, players: withRecords })).toHaveLength(1)
   })
 
   it('says nothing about the editors for a complete squad without a mark', () => {
@@ -210,8 +210,8 @@ describe('the players the cards on Selecties count (#1954)', () => {
     level,
     markedComplete,
   })
-  // 2001/02 has a better source than the reports, 2002/03 has only the reports, and 2003/04 is
-  // complete by the mark of the editors. 2004/05 has a better source, but only report rows.
+  // 2001/02 has a better source than the records, 2002/03 has only the records, and 2003/04 is
+  // complete by the mark of the editors. 2004/05 has a better source, but only record rows.
   const rows: PersonSeason[] = [
     { personId: 1, season: '2001/02', source: 'selectie' },
     { personId: 2, season: '2001/02', source: 'verslag' },
@@ -228,7 +228,7 @@ describe('the players the cards on Selecties count (#1954)', () => {
     ['2004/05', sources('selectie')],
   ])
 
-  it('leaves out the players from the reports as the card Selectie does, and a season left without players', () => {
+  it('leaves out the players from the records as the card Selectie does, and a season left without players', () => {
     expect(squadPersonsOf(rows, completeness)).toEqual(
       new Map([
         ['2001/02', [1]],
@@ -238,7 +238,7 @@ describe('the players the cards on Selecties count (#1954)', () => {
     )
   })
 
-  it('counts a person once in a season, also with a row from the reports next to a better one', () => {
+  it('counts a person once in a season, also with a row from the records next to a better one', () => {
     const twice: PersonSeason[] = [
       { personId: 1, season: '2001/02', source: 'selectie' },
       { personId: 1, season: '2001/02', source: 'transfers' },
@@ -248,7 +248,7 @@ describe('the players the cards on Selecties count (#1954)', () => {
     expect(squadPersonsOf(twice, new Map([['2001/02', sources('verslag')]]))).toEqual(new Map([['2001/02', [1]]]))
   })
 
-  it('leaves the players from the reports out of a season without completeness, as the card does', () => {
+  it('leaves the players from the records out of a season without completeness, as the card does', () => {
     expect(squadPersonsOf(rows.slice(0, 2), new Map())).toEqual(new Map([['2001/02', [1]]]))
     expect(cardPlayers({ ...squadData, completeness: undefined, players: [player({ source: 'verslag' })] })).toEqual([])
   })

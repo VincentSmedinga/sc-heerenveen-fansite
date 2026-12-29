@@ -129,7 +129,7 @@ describe('the cards beside Fjouwer', () => {
 describe('the link to the earlier matches', () => {
   const earlier = { ...lastFour, match: { ...lastFour.match, id: 4 } }
 
-  it('is in the card "Vorige ronde" when there is an earlier match with a finished report', async () => {
+  it('is in the card "Vorige ronde" when there is an earlier match with a finished record', async () => {
     currentSupporter.mockResolvedValue({ disabledAt: null, id: 7 })
     supporterFours.mockResolvedValue([lastFour, earlier])
 

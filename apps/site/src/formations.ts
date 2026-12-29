@@ -8,14 +8,14 @@ import { playedMatchesOf } from './matches'
 /** One formation of the card Formaties: the matches we played in it and how they ended. */
 export type FormationRow = { drawn: number; formation: string; lost: number; played: number; won: number }
 
-/** The formation of ours in a played match with a finished report (`listSeasonFormations`). */
+/** The formation of ours in a played match with a finished record (`listSeasonFormations`). */
 export type MatchFormation = Scored & { competition: Competition; formation: string }
 
 /**
  * What the card Formaties counts (#1216): our formations in the played matches of one choice of
  * competition, the one with the most matches first and then by name. `played` is the number of
  * played matches of the choice, `known` how many of them have a formation. A match without a
- * finished report or without a formation counts in `played` only, so the card can say it.
+ * finished record or without a formation counts in `played` only, so the card can say it.
  * `formations` has the formation of each played match that has one (`listSeasonFormations`).
  */
 export function formationsOf(

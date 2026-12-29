@@ -12,10 +12,10 @@ import { CountryTallyCard } from './CountryTallyCard'
 import { AttendanceCard, MatchFlowCard } from './MatchViews'
 import { ClubPlacesCard, ClubSummaryCard } from './OpponentViews'
 import { PlayerSeasonsCard } from './PlayerSeasonsCard'
+import { AllPlayersCard, GoalkeepersCard } from './RecordFiguresCards'
 import { RefereesCard } from './RefereesCard'
-import { AllPlayersCard, GoalkeepersCard } from './ReportFiguresCards'
 import { SeasonsCard } from './SeasonBySeasonCard'
-import { reportPlayer } from './test-report-figures'
+import { recordPlayer } from './test-record-figures'
 
 // The tables with matches played, won, drawn and lost and one more column of figures show won,
 // drawn and lost after the button Toon meer where they have little room (#1761). Every club,
@@ -223,8 +223,8 @@ describe('the columns of the other tables that hide some (#1782)', () => {
           known: 1,
           maxMinutes: 90,
           played: 1,
-          players: [reportPlayer(1, 'Een Proef', { matches: 1, minutes: 90 })],
-          seasonHasReports: true,
+          players: [recordPlayer(1, 'Een Proef', { matches: 1, minutes: 90 })],
+          seasonHasRecords: true,
         }}
         season="2026/27"
       />,
@@ -244,8 +244,8 @@ describe('the columns of the other tables that hide some (#1782)', () => {
           known: 1,
           maxMinutes: 90,
           played: 1,
-          players: [reportPlayer(1, 'Een Doelman', { matches: 1, minutes: 90, personLine: 'doelman' })],
-          seasonHasReports: true,
+          players: [recordPlayer(1, 'Een Doelman', { matches: 1, minutes: 90, personLine: 'doelman' })],
+          seasonHasRecords: true,
         }}
         season="2026/27"
       />,

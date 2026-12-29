@@ -37,7 +37,7 @@ const card = (list: MultipleGoals[], props: Partial<Parameters<typeof MultipleGo
       coverage={{ known: 10, played: 10 }}
       list={list}
       matches={[]}
-      reportHrefs={new Map()}
+      recordHrefs={new Map()}
       {...props}
     />,
   )

@@ -25,7 +25,7 @@ import {
   getPlayerSlugs,
   playerAddress,
 } from '../player-page'
-import { getAllReportAddresses } from '../report-data'
+import { getAllRecordAddresses } from '../record-data'
 
 // Reads SITE_ENV on every request, like robots.txt. Without this, Next.js builds sitemap.xml
 // once, with the variables of the build.
@@ -87,11 +87,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   try {
-    for (const address of await getAllReportAddresses()) {
+    for (const address of await getAllRecordAddresses()) {
       entries.push({ url: urlOf(address) })
     }
   } catch (error) {
-    console.error(`Could not read the match reports for the sitemap: ${reasonOf(error)}`)
+    console.error(`Could not read the match records for the sitemap: ${reasonOf(error)}`)
   }
 
   try {

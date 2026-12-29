@@ -6,9 +6,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 import { loadHighestGrades, placesOfHighest, readHighestGradeRows } from './highest-grades'
 
-const { getReportAddresses } = vi.hoisted(() => ({ getReportAddresses: vi.fn() }))
+const { getRecordAddresses } = vi.hoisted(() => ({ getRecordAddresses: vi.fn() }))
 
-vi.mock('#src/report-data', async (importOriginal) => ({ ...(await importOriginal<object>()), getReportAddresses }))
+vi.mock('#src/record-data', async (importOriginal) => ({ ...(await importOriginal<object>()), getRecordAddresses }))
 
 const row = (name: string, average: number, count: number, matchDate = '2003-11-22') => ({
   average,
@@ -89,7 +89,7 @@ describe('the highest grades in the database', () => {
     await database.db.delete(staff)
     await database.db.delete(matches)
     await database.db.delete(players)
-    getReportAddresses.mockResolvedValue(new Map())
+    getRecordAddresses.mockResolvedValue(new Map())
   })
 
   async function newMatch(matchDate: string, season: string, round: string) {
@@ -174,7 +174,7 @@ describe('the highest grades in the database', () => {
 
     await ratePlayer(withPage, 'Eerste Speler', '9.00', 10)
     await rateCoach(without, '8.00', 10)
-    getReportAddresses.mockResolvedValue(new Map([['Eredivisie|Speelronde 1', '/wedstrijden/a']]))
+    getRecordAddresses.mockResolvedValue(new Map([['Eredivisie|Speelronde 1', '/wedstrijden/a']]))
 
     const rows = await readHighestGradeRows(database.db)
 
@@ -183,6 +183,6 @@ describe('the highest grades in the database', () => {
       'Eerste Speler',
       'Robin Veldman (trainer)',
     ])
-    expect(getReportAddresses).toHaveBeenCalledExactlyOnceWith('2003/04')
+    expect(getRecordAddresses).toHaveBeenCalledExactlyOnceWith('2003/04')
   })
 })

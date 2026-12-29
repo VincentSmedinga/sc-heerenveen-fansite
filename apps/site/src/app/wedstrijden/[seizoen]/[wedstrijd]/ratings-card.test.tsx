@@ -12,9 +12,9 @@ import { findRatingWindow, type RatingMatch, type RatingWindow } from '#src/fans
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import { getClubNews, getClubPage, getSquadPersonIds, getStadiumPlace } from '#src/opponents'
-import { getPreviewMatch, getPublicReport } from '#src/report-data'
+import { getPreviewMatch, getPublicRecord } from '#src/record-data'
 import { matchData } from '#src/test-matches'
-import { reportedMatch } from '#src/test-reports'
+import { recordedMatch } from '#src/test-records'
 import { withoutIcons } from '#src/without-icons'
 
 import MatchPage from './page'
@@ -52,11 +52,11 @@ vi.mock('#src/opponents', async (importOriginal) => ({
   getSquadPersonIds: vi.fn(),
   getStadiumPlace: vi.fn(),
 }))
-vi.mock('#src/report-data', async (importOriginal) => ({
+vi.mock('#src/record-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPreviewMatch: vi.fn(),
-  getPublicReport: vi.fn(),
-  getUnreportedMatch: vi.fn(() => Promise.resolve(undefined)),
+  getPublicRecord: vi.fn(),
+  getUnrecordedMatch: vi.fn(() => Promise.resolve(undefined)),
 }))
 
 let clock = 0
@@ -104,12 +104,12 @@ beforeEach(() => {
   vi.mocked(getSquadPersonIds).mockResolvedValue([])
   vi.mocked(getStadiumPlace).mockResolvedValue('Testdorp')
   vi.mocked(getPreviewMatch).mockResolvedValue(undefined)
-  vi.mocked(getPublicReport).mockImplementation((season, slug) => {
-    const reported = reportedMatch()
+  vi.mocked(getPublicRecord).mockImplementation((season, slug) => {
+    const recorded = recordedMatch()
 
     return Promise.resolve(
       season === '2026/27' && slug === '2026-10-24-testdorp-fc'
-        ? { ...reported, match: { ...reported.match, dataSource: 'oude-fansite' as const } }
+        ? { ...recorded, match: { ...recorded.match, dataSource: 'oude-fansite' as const } }
         : undefined,
     )
   })
@@ -202,7 +202,7 @@ describe('the head coach in the card Útblinker (issues 1479 and 2925)', () => {
   })
 
   it('stays out of the card of a new match with fewer than five supporters, which has only the number', async () => {
-    vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
+    vi.mocked(getPublicRecord).mockResolvedValue(recordedMatch())
     vi.mocked(fansMatchRatings).mockResolvedValue({
       coach: { average: 9, count: 3, name: 'Robin Veldman' },
       players: [player(3, 'Speler 3', 8.9, 3)],
@@ -271,7 +271,7 @@ describe('the card Útblinker on the page of an old match', () => {
   })
 
   it('is not on the page of a match of today, which has no old ratings', async () => {
-    vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
+    vi.mocked(getPublicRecord).mockResolvedValue(recordedMatch())
 
     expect(headings(await render())).not.toContain('Útblinker')
     expect(oldMatchRatings).not.toHaveBeenCalled()
@@ -306,10 +306,10 @@ const openWindow = (matchId: number): RatingWindow => ({
 
 describe('the card Útblinker on the page of a new match', () => {
   beforeEach(() => {
-    vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
+    vi.mocked(getPublicRecord).mockResolvedValue(recordedMatch())
   })
 
-  const matchId = reportedMatch().match.id
+  const matchId = recordedMatch().match.id
 
   it('shows, once the window closed, the mark, the list and the number of supporters, without a source line', async () => {
     vi.mocked(fansMatchRatings).mockResolvedValue(ratings())
@@ -358,7 +358,7 @@ describe('the card Útblinker on the page of a new match', () => {
     expect(headings(await render())).not.toContain('Útblinker')
   })
 
-  it('has no card while the window is open for another match, or the report is not finished', async () => {
+  it('has no card while the window is open for another match, or the record is not finished', async () => {
     vi.mocked(findRatingWindow).mockResolvedValue(openWindow(matchId + 1))
     vi.mocked(loadRunningRatings).mockResolvedValue([player(1, 'Tjerk Brandsma', 8, 31)])
 
@@ -518,7 +518,7 @@ describe('the Uitblinker in the line-up (issue 2914)', () => {
   })
 
   it('marks the player of a new match once the window closed', async () => {
-    vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
+    vi.mocked(getPublicRecord).mockResolvedValue(recordedMatch())
     vi.mocked(fansMatchRatings).mockResolvedValue(ratings())
 
     expect((await lineUp()).marked).toHaveLength(1)
@@ -528,7 +528,7 @@ describe('the Uitblinker in the line-up (issue 2914)', () => {
     [
       'while the window is open',
       () => {
-        vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
+        vi.mocked(getPublicRecord).mockResolvedValue(recordedMatch())
         vi.mocked(findRatingWindow).mockResolvedValue(openWindow(7))
         vi.mocked(loadRunningRatings).mockResolvedValue([{ count: 4 } as never])
       },

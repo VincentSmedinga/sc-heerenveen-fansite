@@ -8,7 +8,7 @@ import { fixedFactsSchema, playerFixedFacts } from './player-fixed-facts'
 import { introductionsSchema, playerIntroductions } from './player-introductions'
 
 /**
- * Checks the texts of `slugs`, or all texts when there are none. It reports what is wrong
+ * Checks the texts of `slugs`, or all texts when there are none. It records what is wrong
  * with them, and names the players whose fact sheet changed since the text was written.
  */
 export async function checkTexts(db: Database, slugs: readonly string[], introductions = playerIntroductions) {

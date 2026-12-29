@@ -48,7 +48,7 @@ export function MatchWinnersCard({
   allSeasons = false,
   competition,
   matches,
-  reportHrefs,
+  recordHrefs,
   seasonOnImage,
   surface = 'default',
   winners,
@@ -57,7 +57,7 @@ export function MatchWinnersCard({
   allSeasons?: boolean
   competition: CompetitionChoice
   matches: readonly Pick<PublicMatch, 'competition' | 'dataSource'>[]
-  reportHrefs: ReadonlyMap<string, string>
+  recordHrefs: ReadonlyMap<string, string>
   /** The season that the image of a season that is over says it is about. */
   seasonOnImage?: string | undefined
   /** The surface of the card: white, unless it stands among white cards and is not. */
@@ -114,7 +114,7 @@ export function MatchWinnersCard({
           <TopScorersTable
             caption={`De spelers die ${theWins}`}
             figure={decidedColumn}
-            rows={oneEach(matchWinnerRowsOf({ all, winsOf }, new Map(), reportHrefs))}
+            rows={oneEach(matchWinnerRowsOf({ all, winsOf }, new Map(), recordHrefs))}
             shownRows={shown.length}
           />
         </ShowAll>

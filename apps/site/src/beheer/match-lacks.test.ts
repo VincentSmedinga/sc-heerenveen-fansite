@@ -18,8 +18,8 @@ const match = (overrides: Partial<LackFacts> = {}): LackFacts => ({
   held: 0,
   kickoffAt: new Date('2026-12-06T13:30:00Z'),
   matchDate: '2026-12-06',
-  reportStatus: 'klaar',
-  reportToCheck: false,
+  recordStatus: 'klaar',
+  recordToCheck: false,
   status: 'played',
   ...overrides,
 })
@@ -34,7 +34,7 @@ const upcoming = (overrides: Partial<LackFacts> = {}) =>
     halfTimeFor: null,
     kickoffAt: new Date('2026-12-12T17:45:00Z'),
     matchDate: '2026-12-12',
-    reportStatus: null,
+    recordStatus: null,
     status: 'scheduled',
     ...overrides,
   })
@@ -56,14 +56,14 @@ describe('lacksOf', () => {
           differs: 1,
           halfTimeFor: null,
           held: 2,
-          reportStatus: null,
+          recordStatus: null,
         }),
         current,
       ),
     ).toEqual(['gegevens', 'ruststand', 'toeschouwers', 'wikipedia-wacht', 'wikipedia-wijkt-af'])
   })
 
-  it('finds a missing result two hours after the kick-off, with the report, in every season', () => {
+  it('finds a missing result two hours after the kick-off, with the record, in every season', () => {
     const lacking = upcoming({ kickoffAt: new Date('2026-12-07T09:30:00Z'), matchDate: '2026-12-07' })
 
     expect(lacksOf(lacking, current)).toEqual(['uitslag', 'gegevens'])
@@ -74,15 +74,15 @@ describe('lacksOf', () => {
     ).toEqual([])
   })
 
-  it('finds a report that is missing or not done, only in the current season', () => {
-    expect(lacksOf(match({ reportStatus: null }), current)).toEqual(['gegevens'])
-    expect(lacksOf(match({ reportStatus: 'bezig' }), current)).toEqual(['gegevens'])
-    expect(lacksOf(match({ reportStatus: 'bezig' }), older)).toEqual([])
+  it('finds a record that is missing or not done, only in the current season', () => {
+    expect(lacksOf(match({ recordStatus: null }), current)).toEqual(['gegevens'])
+    expect(lacksOf(match({ recordStatus: 'bezig' }), current)).toEqual(['gegevens'])
+    expect(lacksOf(match({ recordStatus: 'bezig' }), older)).toEqual([])
   })
 
-  it('finds a report that is not right any more, in every season', () => {
-    expect(lacksOf(match({ reportToCheck: true }), current)).toEqual(['gegevens-nakijken'])
-    expect(lacksOf(match({ reportToCheck: true }), older)).toEqual(['gegevens-nakijken'])
+  it('finds a record that is not right any more, in every season', () => {
+    expect(lacksOf(match({ recordToCheck: true }), current)).toEqual(['gegevens-nakijken'])
+    expect(lacksOf(match({ recordToCheck: true }), older)).toEqual(['gegevens-nakijken'])
   })
 
   it('finds a missing half-time score of a match with a score, only in the current season', () => {
@@ -100,8 +100,8 @@ describe('lacksOf', () => {
   it('finds no half-time score or attendance in a match without a result, that is postponed or cancelled', () => {
     const empty = { attendance: null, goalsAgainst: null, goalsFor: null, halfTimeAgainst: null, halfTimeFor: null }
 
-    expect(lacksOf(match({ ...empty, reportStatus: null, status: 'result_unknown' }), current)).toEqual([])
-    expect(lacksOf(match({ ...empty, reportStatus: null, status: 'cancelled' }), current)).toEqual([])
+    expect(lacksOf(match({ ...empty, recordStatus: null, status: 'result_unknown' }), current)).toEqual([])
+    expect(lacksOf(match({ ...empty, recordStatus: null, status: 'cancelled' }), current)).toEqual([])
     expect(lacksOf(upcoming({ status: 'postponed' }), current)).toEqual([])
   })
 

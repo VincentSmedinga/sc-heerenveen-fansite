@@ -8,7 +8,7 @@ import {
   matchCards,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   type NewMatch,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
@@ -88,7 +88,7 @@ beforeEach(async () => {
   const [inserted] = await database.db.insert(matches).values(values!).$returningId()
 
   matchId = inserted?.id ?? 0
-  await database.db.insert(matchReports).values({ matchId, opponentComplete: false, status: 'bezig' })
+  await database.db.insert(matchRecords).values({ matchId, opponentComplete: false, status: 'bezig' })
 
   const [added] = await database.db
     .insert(matchAppearances)
@@ -155,8 +155,8 @@ describe('submitLiveEvent', () => {
     expect(revalidatePath).not.toHaveBeenCalled()
   })
 
-  it('says a match without a report needs its line-up first', async () => {
-    await database.db.delete(matchReports)
+  it('says a match without a record needs its line-up first', async () => {
+    await database.db.delete(matchRecords)
 
     expect(await submitLiveEvent(matchId, 'kaart', { version: 0 }, form({ kant: 'wij' }))).toMatchObject({
       errors: { 'live-kaart-kant': expect.stringContaining('opstelling') as string },

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getAllMatches, getLeagueResults, getMatchData, getMatchSeasons } from '#src/matches'
 import { matchShortcutsOf } from '#src/matchShortcuts'
-import { getLiveReports, getPreviewAddresses, getReportAddresses } from '#src/report-data'
+import { getLiveRecords, getPreviewAddresses, getRecordAddresses } from '#src/record-data'
 import { getNameBook } from '#src/season-names'
 import { allMatchesOf, leagueRoundOf, matchData } from '#src/test-matches'
 import { withoutIcons } from '#src/without-icons'
@@ -34,11 +34,11 @@ vi.mock('#src/season-names', async (importOriginal) => {
   return { ...original, getNameBook: vi.fn(() => Promise.resolve(original.emptyNameBook)) }
 })
 
-vi.mock('#src/report-data', async (importOriginal) => ({
+vi.mock('#src/record-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  getLiveReports: vi.fn(),
+  getLiveRecords: vi.fn(),
   getPreviewAddresses: vi.fn(),
-  getReportAddresses: vi.fn(),
+  getRecordAddresses: vi.fn(),
 }))
 
 // The afternoon of Friday 23 October 2026 in the Netherlands, in the season 2026/27.
@@ -85,10 +85,10 @@ beforeEach(() => {
   vi.mocked(getLeagueResults).mockReset()
   vi.mocked(getLeagueResults).mockResolvedValue([])
   vi.mocked(getMatchData).mockReset()
-  vi.mocked(getReportAddresses).mockReset()
-  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
-  vi.mocked(getLiveReports).mockReset()
-  vi.mocked(getLiveReports).mockResolvedValue(new Set())
+  vi.mocked(getRecordAddresses).mockReset()
+  vi.mocked(getRecordAddresses).mockResolvedValue(new Map())
+  vi.mocked(getLiveRecords).mockReset()
+  vi.mocked(getLiveRecords).mockResolvedValue(new Set())
   vi.mocked(getPreviewAddresses).mockReset()
   vi.mocked(getPreviewAddresses).mockResolvedValue(new Map())
   vi.mocked(getMatchSeasons).mockReset()

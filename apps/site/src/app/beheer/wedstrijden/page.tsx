@@ -20,7 +20,7 @@ import { getDatabase } from '#src/database'
 import { describeShowDelay, hasBegun } from '#src/matches'
 import { seasonChoices, seasonFromSlug, seasonSlug } from '#src/seasons'
 
-import { addPath, livePath, matchesPath, matchPath, reportPath, todoAnchor } from './paths'
+import { addPath, livePath, matchesPath, matchPath, recordPath, todoAnchor } from './paths'
 import { UpNextCard } from './UpNextCard'
 
 // Render on each request: who is logged in and which matches have an entry are not known when
@@ -173,7 +173,7 @@ function tableRows(matches: readonly AdminMatchRow[]) {
     return {
       cells: [
         { content: <ResultCell key="uitslag" match={match} />, sortValue: resultWordOf(match) },
-        { content: <ReportCell key="gegevens" match={match} />, sortValue: reportWordOf(match) },
+        { content: <RecordCell key="gegevens" match={match} />, sortValue: recordWordOf(match) },
       ],
       header: names.indexOf(clubs) === names.lastIndexOf(clubs) ? clubs : `${clubs} (${match.round})`,
       href: targetOf(match),
@@ -184,17 +184,17 @@ function tableRows(matches: readonly AdminMatchRow[]) {
   })
 }
 
-/** What the report column sorts on: the word of the state of the report. */
-const reportWordOf = (match: AdminMatchRow) =>
-  !match.reportable
+/** What the record column sorts on: the word of the state of the record. */
+const recordWordOf = (match: AdminMatchRow) =>
+  !match.recordable
     ? null
     : match.live
       ? 'Live'
-      : match.reportToCheck
+      : match.recordToCheck
         ? 'Klopt niet'
-        : match.reportStatus === 'klaar'
+        : match.recordStatus === 'klaar'
           ? 'Klaar'
-          : match.reportStatus === 'bezig'
+          : match.recordStatus === 'bezig'
             ? 'Niet af'
             : 'Geen'
 
@@ -205,11 +205,11 @@ const resultWordOf = (match: AdminMatchRow) =>
     : null
 
 /**
- * The state of the report in one word: `Geen`, `Niet af`, `Klaar`, or `Live` while the match is
- * being played. A report that was done and does not fit the match any more is `Klopt niet`.
+ * The state of the record in one word: `Geen`, `Niet af`, `Klaar`, or `Live` while the match is
+ * being played. A record that was done and does not fit the match any more is `Klopt niet`.
  */
-function ReportCell({ match }: { match: AdminMatchRow }) {
-  if (!match.reportable) {
+function RecordCell({ match }: { match: AdminMatchRow }) {
+  if (!match.recordable) {
     return (
       <>
         <Text aria-hidden="true" as="span">
@@ -226,31 +226,31 @@ function ReportCell({ match }: { match: AdminMatchRow }) {
     return 'Live'
   }
 
-  if (match.reportToCheck) {
+  if (match.recordToCheck) {
     return <Tag tone="attention">Klopt niet</Tag>
   }
 
-  if (match.reportStatus === 'klaar') {
+  if (match.recordStatus === 'klaar') {
     return 'Klaar'
   }
 
-  const word = match.reportStatus === 'bezig' ? 'Niet af' : 'Geen'
+  const word = match.recordStatus === 'bezig' ? 'Niet af' : 'Geen'
 
-  // In the current season a report that is missing or not done is work to do; in an older one
+  // In the current season a record that is missing or not done is work to do; in an older one
   // it is a plain word, because most old matches have none.
   return match.lacks.includes('gegevens') ? <Tag tone="todo">{word}</Tag> : word
 }
 
 /** Where the link of a match goes: what the editor wants to do with it in its state. */
-function targetOf(match: Pick<AdminMatchRow, 'id' | 'live' | 'reportable'>) {
+function targetOf(match: Pick<AdminMatchRow, 'id' | 'live' | 'recordable'>) {
   if (match.live) {
     return livePath(match.id)
   }
 
-  return match.reportable ? reportPath(match.id) : matchPath(match.id)
+  return match.recordable ? recordPath(match.id) : matchPath(match.id)
 }
 
-/** The tags of the result column, for what a match lacks; the report has its own column. */
+/** The tags of the result column, for what a match lacks; the record has its own column. */
 const lackTags: Partial<Record<MatchLack, string>> = {
   ruststand: 'Ruststand ontbreekt',
   toeschouwers: 'Toeschouwers ontbreken',

@@ -126,7 +126,7 @@ export function completenessSentence(
     return `${known}. Volgens de redactie is de selectie compleet.`
   }
 
-  // The list of the reports is our own and the weakest: say where it comes from.
+  // The list of the records is our own and the weakest: say where it comes from.
   if (completeness.bestSource === 'verslag') {
     return `${known}, uit de wedstrijdgegevens. Wie niet speelde, ontbreekt waarschijnlijk.`
   }
@@ -185,8 +185,8 @@ export function linesOf(players: PublicSeasonPlayer[], seasonNumbers: SeasonSqua
 
 /**
  * The players of a season that the card Selectie and the cards on Selecties count (#1954):
- * all of them, except the players from our reports when a better source has the season (#935).
- * The reports are the last source, so their players count only when nothing better is there. A
+ * all of them, except the players from our records when a better source has the season (#935).
+ * The records are the last source, so their players count only when nothing better is there. A
  * squad that is complete by the mark of the editors (#1675) leaves nobody out.
  */
 export function shownPlayers<T extends { source: PublicSeasonPlayer['source'] }>(

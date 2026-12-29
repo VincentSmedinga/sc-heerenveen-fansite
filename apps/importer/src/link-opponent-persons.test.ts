@@ -1,6 +1,6 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { clubs, matchAppearances, matches, matchGoals, matchReports, persons } from '@fansite/db/schema'
+import { clubs, matchAppearances, matches, matchGoals, matchRecords, persons } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -159,7 +159,7 @@ describe('importOpponentPersons', () => {
       .$returningId()
     const matchId = match?.id ?? 0
 
-    await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId, status: 'klaar' })
 
     const [person] = await database.db.insert(persons).values({ name: 'Jan de Vries' }).$returningId()
 
@@ -210,7 +210,7 @@ describe('importOpponentPersons', () => {
       .$returningId()
     const matchId = match?.id ?? 0
 
-    await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId, status: 'klaar' })
     await database.db.insert(persons).values({ name: 'Kees Mulder' })
     await database.db
       .insert(matchAppearances)

@@ -5,11 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import Shortcuts from '#src/app/@shortcuts/spelers/doelpunten/[seizoen]/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
-import { getAllTimeMatches, getMatchData, getMatchSeasons, getPersonBirthDates, getReportSeasons } from '#src/matches'
-import { getReportAddresses } from '#src/report-data'
-import { getSeasonReportFigures } from '#src/season-report-figures'
+import { getAllTimeMatches, getMatchData, getMatchSeasons, getPersonBirthDates, getRecordSeasons } from '#src/matches'
+import { getRecordAddresses } from '#src/record-data'
+import { getSeasonRecordFigures } from '#src/season-record-figures'
 import { matchData } from '#src/test-matches'
-import { figuresData, noReports } from '#src/test-report-figures'
+import { figuresData, noRecords } from '#src/test-record-figures'
 import { withoutIcons } from '#src/without-icons'
 
 import SeasonPlayerGoalsPage, { generateMetadata } from './page'
@@ -21,10 +21,10 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
   getPersonBirthDates: vi.fn(),
-  getReportSeasons: vi.fn(),
+  getRecordSeasons: vi.fn(),
 }))
-vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
-vi.mock('#src/season-report-figures', () => ({ getSeasonReportFigures: vi.fn(), seasonHasReports: vi.fn() }))
+vi.mock('#src/record-data', () => ({ getRecordAddresses: vi.fn() }))
+vi.mock('#src/season-record-figures', () => ({ getSeasonRecordFigures: vi.fn(), seasonHasRecords: vi.fn() }))
 
 // The afternoon of Friday 23 October 2026 in the Netherlands, in the season 2026/27.
 const now = new Date('2026-10-23T13:40:00Z')
@@ -92,10 +92,10 @@ beforeEach(() => {
   vi.mocked(getMatchSeasons).mockReset()
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2024/25'])
   vi.mocked(getPersonBirthDates).mockResolvedValue(new Map())
-  vi.mocked(getReportSeasons).mockResolvedValue([])
-  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
-  vi.mocked(getSeasonReportFigures).mockReset()
-  vi.mocked(getSeasonReportFigures).mockResolvedValue(noReports)
+  vi.mocked(getRecordSeasons).mockResolvedValue([])
+  vi.mocked(getRecordAddresses).mockResolvedValue(new Map())
+  vi.mocked(getSeasonRecordFigures).mockReset()
+  vi.mocked(getSeasonRecordFigures).mockResolvedValue(noRecords)
 })
 
 afterEach(() => {
@@ -105,18 +105,18 @@ afterEach(() => {
 })
 
 describe('the page /spelers/doelpunten/2025-26', () => {
-  it('has the line about the missing line-ups of a season without a report, and links to the latest season with them', async () => {
-    vi.mocked(getReportSeasons).mockResolvedValue(['2005/06', '2026/27'])
+  it('has the line about the missing line-ups of a season without a record, and links to the latest season with them', async () => {
+    vi.mocked(getRecordSeasons).mockResolvedValue(['2005/06', '2026/27'])
 
     const html = await render({ competitie: 'eredivisie' })
 
     expect(html).toContain('Van 2025/26 hebben we geen opstellingen, dus er staan geen assists en invallers. ')
     expect(html).toContain('<a href="/spelers/speeltijd?competitie=eredivisie">Bekijk Speeltijd van 2026/27</a>')
-    expect(getSeasonReportFigures).toHaveBeenCalledWith('2025/26', 'league')
+    expect(getSeasonRecordFigures).toHaveBeenCalledWith('2025/26', 'league')
   })
 
-  it('has the assists and the substitutes, and no line, for an earlier season with a report', async () => {
-    vi.mocked(getSeasonReportFigures).mockResolvedValue(figuresData)
+  it('has the assists and the substitutes, and no line, for an earlier season with a record', async () => {
+    vi.mocked(getSeasonRecordFigures).mockResolvedValue(figuresData)
 
     const html = await render()
 

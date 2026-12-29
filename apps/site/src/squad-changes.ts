@@ -81,7 +81,7 @@ export function seasonBefore(season: string) {
 
 /**
  * Compares two seasons. A player of the card Selectie of one season is a change when no row of
- * the other season is that player, whatever its source: a player who is only in our reports in
+ * the other season is that player, whatever its source: a player who is only in our records in
  * one of them is not new and not gone. `in_squad` and `left_squad_at` play no part.
  */
 export function squadChanges(current: ComparedSeason, before: ComparedSeason): SquadChanges {

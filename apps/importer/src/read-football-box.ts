@@ -10,7 +10,7 @@
 // leaves open stays empty.
 import type { Competition } from '@fansite/db/schema'
 
-import { matchGoalPlayerMaxLength, matchUnreportedCardNameMaxLength } from '@fansite/db/schema'
+import { matchGoalPlayerMaxLength, matchUnrecordedCardNameMaxLength } from '@fansite/db/schema'
 
 import type { CardRow, ReadCard, ReadCards } from './read-season-cards.ts'
 import type { ReadGoal, ReadMatch, ReadProgramme, Template } from './read-wikipedia.ts'
@@ -550,7 +550,7 @@ function boxCards(value: string): { cards: ReadCard[] } | { problem: string } {
       .replace(/[,;]$/u, '')
       .trim()
 
-    if (name === '' || name.length > matchUnreportedCardNameMaxLength) {
+    if (name === '' || name.length > matchUnrecordedCardNameMaxLength) {
       return { problem: `a card has no usable name: '${short}'` }
     }
 

@@ -13,7 +13,7 @@ import {
   type PitchSpot,
 } from './pitch-layout'
 
-// The formations the form offers, some with more rows, and the fullest rows of the old reports.
+// The formations the form offers, some with more rows, and the fullest rows of the old records.
 const formations = [
   '4-3-3',
   '4-4-2',

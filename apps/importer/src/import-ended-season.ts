@@ -14,7 +14,7 @@ import { eq } from 'drizzle-orm'
 import type { Fetcher } from './fetcher.ts'
 import type { MatchImportOptions } from './import-matches.ts'
 
-import { formatMatchReport, importPastSeason } from './import-matches.ts'
+import { formatMatchRecord, importPastSeason } from './import-matches.ts'
 import { formatSquadReport, importSquad } from './import-squad.ts'
 import { describeError } from './text.ts'
 
@@ -74,16 +74,16 @@ export async function importEndedSeason(
     const [before] = await db.select().from(matchImports).where(eq(matchImports.season, season))
 
     if (!isPaused(before, clock())) {
-      const report = await importPastSeason(db, fetcher, season, options)
+      const record = await importPastSeason(db, fetcher, season, options)
 
-      lines.push(formatMatchReport(report))
-      if (report.kind === 'imported' || report.kind === 'error') {
+      lines.push(formatMatchRecord(record))
+      if (record.kind === 'imported' || record.kind === 'error') {
         const retryAt = new Date(clock().getTime() + rereadEveryMs)
 
         // The read wrote the row; the values to insert are there for the types only.
         await db
           .insert(matchImports)
-          .values({ lastOutcome: report.kind, retryAt, season })
+          .values({ lastOutcome: record.kind, retryAt, season })
           .onDuplicateKeyUpdate({ set: { retryAt } })
       }
     }
@@ -94,15 +94,15 @@ export async function importEndedSeason(
     const [before] = await db.select().from(squadImports).where(eq(squadImports.season, season))
 
     if (!isPaused(before, clock())) {
-      const report = await importSquad(db, fetcher, { ...options, endedSeason: season })
+      const record = await importSquad(db, fetcher, { ...options, endedSeason: season })
 
-      lines.push(formatSquadReport(report))
-      if (report.kind === 'imported' || report.kind === 'error') {
+      lines.push(formatSquadReport(record))
+      if (record.kind === 'imported' || record.kind === 'error') {
         const retryAt = new Date(clock().getTime() + rereadEveryMs)
 
         await db
           .insert(squadImports)
-          .values({ lastOutcome: report.kind, retryAt, season })
+          .values({ lastOutcome: record.kind, retryAt, season })
           .onDuplicateKeyUpdate({ set: { retryAt } })
       }
     }

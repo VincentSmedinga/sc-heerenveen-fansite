@@ -2,12 +2,12 @@ import { shortMatchPlace } from '@fansite/design-system'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import type { ReportFigures } from './report-figures'
+import type { RecordFigures } from './record-figures'
 
 import { cleanSheetsOf } from './matches'
-import { CleanSheetsShortCard, ReportShortCard, TopScorersShortCard } from './PlayersTopCards'
+import { CleanSheetsShortCard, RecordShortCard, TopScorersShortCard } from './PlayersTopCards'
 import { matchData } from './test-matches'
-import { reportPlayer } from './test-report-figures'
+import { recordPlayer } from './test-record-figures'
 import { withoutIcons } from './without-icons'
 
 /** The text of some HTML, as a screen reader and a copy have it. */
@@ -15,19 +15,19 @@ const plain = (html: string) => html.replaceAll(/<[^>]*>/g, '').replaceAll('\u20
 
 /** Players with an assist each: the places are 5 (one), 3 (two), 2 (four players) and 1. */
 const players = [
-  reportPlayer(1, 'Een Alleen', { assists: 5, minutes: 1170 }),
-  reportPlayer(2, 'Twee Eerste', { assists: 3, minutes: 90 }),
-  reportPlayer(3, 'Twee Tweede', { assists: 3, minutes: 90 }),
-  reportPlayer(4, 'Vier Een', { assists: 2, minutes: 45 }),
-  reportPlayer(5, 'Vier Twee', { assists: 2, minutes: 45 }),
-  reportPlayer(6, 'Vier Drie', { assists: 2, minutes: 45 }),
-  reportPlayer(7, 'Vier Vier', { assists: 2, minutes: 45 }),
-  reportPlayer(8, 'Laatste Plaats', { assists: 1, minutes: 10 }),
+  recordPlayer(1, 'Een Alleen', { assists: 5, minutes: 1170 }),
+  recordPlayer(2, 'Twee Eerste', { assists: 3, minutes: 90 }),
+  recordPlayer(3, 'Twee Tweede', { assists: 3, minutes: 90 }),
+  recordPlayer(4, 'Vier Een', { assists: 2, minutes: 45 }),
+  recordPlayer(5, 'Vier Twee', { assists: 2, minutes: 45 }),
+  recordPlayer(6, 'Vier Drie', { assists: 2, minutes: 45 }),
+  recordPlayer(7, 'Vier Vier', { assists: 2, minutes: 45 }),
+  recordPlayer(8, 'Laatste Plaats', { assists: 1, minutes: 10 }),
 ]
-const figures: ReportFigures = { goalsFor: 4, known: 3, maxMinutes: 300, played: 3, players, seasonHasReports: true }
+const figures: RecordFigures = { goalsFor: 4, known: 3, maxMinutes: 300, played: 3, players, seasonHasRecords: true }
 
 const cardOf = (figure: 'assists' | 'minutes') =>
-  withoutIcons(renderToStaticMarkup(<ReportShortCard figure={figure} figures={figures} href={`/x#${figure}`} />))
+  withoutIcons(renderToStaticMarkup(<RecordShortCard figure={figure} figures={figures} href={`/x#${figure}`} />))
 
 describe('the small cards with a ranking', () => {
   it('show three places, a line each, with a place of one or two players named and a bigger place as a number', () => {
@@ -79,9 +79,9 @@ describe('the small cards with a ranking', () => {
   })
 
   it('are left out when nobody has a number', () => {
-    const empty: ReportFigures = { ...figures, players: [reportPlayer(1, 'Geen Assist')] }
+    const empty: RecordFigures = { ...figures, players: [recordPlayer(1, 'Geen Assist')] }
 
-    expect(renderToStaticMarkup(<ReportShortCard figure="assists" figures={empty} href="/x" />)).toBe('')
+    expect(renderToStaticMarkup(<RecordShortCard figure="assists" figures={empty} href="/x" />)).toBe('')
   })
 
   it('show the top scorers of the season with the link to the large card', () => {
@@ -104,7 +104,7 @@ describe('the small cards with a ranking', () => {
 describe('the small card De nul gehouden', () => {
   const render = (matches = matchData.matches, over?: string, addresses?: ReadonlyMap<string, string>) =>
     withoutIcons(
-      renderToStaticMarkup(<CleanSheetsShortCard matches={matches} over={over} reportAddresses={addresses} />),
+      renderToStaticMarkup(<CleanSheetsShortCard matches={matches} over={over} recordAddresses={addresses} />),
     )
 
   it('has the sentence with the number of times in bold, without the last time, and no link to the large card', () => {
@@ -177,11 +177,11 @@ describe('the small card De nul gehouden', () => {
 })
 
 describe('the small card Assists under the limit (#2609)', () => {
-  const partly = { ...figures, players: [reportPlayer(1, 'Een Alleen', { assists: 6, goals: 50 })] }
-  const html = withoutIcons(renderToStaticMarkup(<ReportShortCard figure="assists" figures={partly} href="/x" />))
+  const partly = { ...figures, players: [recordPlayer(1, 'Een Alleen', { assists: 6, goals: 50 })] }
+  const html = withoutIcons(renderToStaticMarkup(<RecordShortCard figure="assists" figures={partly} href="/x" />))
 
   it('names a season that is over in the sentence', () => {
-    const over = renderToStaticMarkup(<ReportShortCard figure="assists" figures={partly} href="/x" over="2023/24" />)
+    const over = renderToStaticMarkup(<RecordShortCard figure="assists" figures={partly} href="/x" over="2023/24" />)
 
     expect(plain(over)).toContain('Van de 50 doelpunten zonder strafschop in 2023/24 kennen we er bij 6 de assist.')
   })

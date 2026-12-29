@@ -42,7 +42,7 @@ import { describeClubStadiums, readClubStadiums } from './import-club-stadiums.t
 import { importEndedSeason } from './import-ended-season.ts'
 import {
   englishWikipediaOrigin,
-  formatMatchReport,
+  formatMatchRecord,
   importMatches,
   repairKnownClubs,
   wikipediaOrigin,
@@ -65,7 +65,7 @@ import { readForum } from './read-forum.ts'
 import { youtubeDomain } from './read-youtube.ts'
 import { judgeRelevance, opponentsAround } from './relevance.ts'
 import { robotsStoreFor } from './robots-store.ts'
-import { finishRun, reasonOf, recordLockTaken, recordReport, removeOldRuns, startRun } from './run-log.ts'
+import { finishRun, reasonOf, recordLockTaken, recordRecord, removeOldRuns, startRun } from './run-log.ts'
 import { importOpponentSearch } from './search-opponent-persons.ts'
 import { syncItemClubs } from './store-item-clubs.ts'
 import { describeError } from './text.ts'
@@ -192,26 +192,26 @@ const batchSize = 500
 type YoutubeKey = { apiKey?: string; problem?: string }
 
 /**
- * Writes a report as lines of text: one for the feed, and one for each item we left out.
+ * Writes a record as lines of text: one for the feed, and one for each item we left out.
  * Whatever came from the source is cleaned of control characters and cut off, so a feed can't
  * mess up the terminal or the log.
  */
-export function formatReport(report: FeedReport): string {
-  switch (report.kind) {
+export function formatReport(record: FeedReport): string {
+  switch (record.kind) {
     case 'blocked-by-robots':
-      return `${report.url}: not read, robots.txt does not allow it`
+      return `${record.url}: not read, robots.txt does not allow it`
     case 'error':
-      return `${report.url}: failed, ${reasonOf(report)}`
+      return `${record.url}: failed, ${reasonOf(record)}`
     case 'imported':
       return [
-        `${report.url}: ${report.added} new, ${report.updated} updated, ${report.unchanged} unchanged, ${report.skipped.length} skipped${formatRelevance(report.relevance)}`,
-        ...report.skipped.map((item) => `  item ${item.position} skipped: ${item.reason}`),
+        `${record.url}: ${record.added} new, ${record.updated} updated, ${record.unchanged} unchanged, ${record.skipped.length} skipped${formatRelevance(record.relevance)}`,
+        ...record.skipped.map((item) => `  item ${item.position} skipped: ${item.reason}`),
       ].join('\n')
     case 'not-modified':
-      return `${report.url}: not modified since the last time`
+      return `${record.url}: not modified since the last time`
     case 'postponed':
     case 'wait':
-      return `${report.url}: not read, ${reasonOf(report)}`
+      return `${record.url}: not read, ${reasonOf(record)}`
   }
 }
 
@@ -231,7 +231,7 @@ export function formatReport(report: FeedReport): string {
  * `seasonMatches` are the matches of the current season, for the relevance of an item about the
  * opponent (see `storeItems`); without them the filter looks at the headline alone.
  *
- * It throws when the database fails; `importFeeds` turns that into a report.
+ * It throws when the database fails; `importFeeds` turns that into a record.
  */
 export async function importFeed(
   db: Database,
@@ -311,7 +311,7 @@ export async function importFeed(
 }
 
 /**
- * Reads every feed of every source that is switched on, one after the other, and reports on
+ * Reads every feed of every source that is switched on, one after the other, and records on
  * each. A feed that fails, because the source is down or the database refuses something, stops
  * no other feed. A feed whose time to try again has not come yet is not asked for. What came of
  * each feed goes in the log of the run, and into its health.
@@ -331,25 +331,25 @@ export async function importFeeds(
     youtubeEnv = process.env,
   }: Pick<ImportOptions, 'alerts' | 'clock' | 'write' | 'youtubeEnv'> & { runId: number },
 ): Promise<FeedReport[]> {
-  const reports: FeedReport[] = []
+  const records: FeedReport[] = []
   const seasonMatches = await listSeasonMatches(db, seasonOf(clock()))
   const youtube = youtubeKeyOf(youtubeEnv)
 
   for (const feed of await listFeedsToImport(db)) {
-    const report = await importDueFeed(db, fetcher, feed, clock(), seasonMatches, youtube)
+    const record = await importDueFeed(db, fetcher, feed, clock(), seasonMatches, youtube)
 
     // The time after the request, so a wait counts from the moment the source answered.
-    await recordReport(db, runId, feed, report, clock())
+    await recordRecord(db, runId, feed, record, clock())
 
-    const alertRun = alertRunOf(feedSubject(feed), report)
+    const alertRun = alertRunOf(feedSubject(feed), record)
 
     if (alertRun !== undefined) {
       await recordRun(db, alertRun, { ...alerts, clock, write })
     }
-    reports.push(report)
+    records.push(record)
   }
 
-  return reports
+  return records
 }
 
 /** The feeds of the sources that are switched on, in the order we added them. */
@@ -379,7 +379,7 @@ export function listFeedsToImport(db: Database) {
  * from Wikipedia, at most once an hour each (see `importMatches` and `importSquad`), and in
  * July and August those of the season that has just ended, once a week. The feeds
  * and Wikipedia start together and do not depend on each other: a failure of one stops neither
- * the other nor its report. The pages of Wikipedia are read one after the other: the matches
+ * the other nor its record. The pages of Wikipedia are read one after the other: the matches
  * first, then the squad, and the squad is read also when the matches fail.
  * Returns the exit code: 1 when a feed failed, so a scheduler can tell. A match import
  * that finds a check failing or a page changed is a warning in the output and in the
@@ -440,10 +440,10 @@ export async function runImport(
         ...supporterOptions,
         accounts: firstOfDay,
       }).then(
-        async (report) => {
+        async (record) => {
           await keepTrackOfSupporters()
 
-          return describeCleanUp(report)
+          return describeCleanUp(record)
         },
         async (error: unknown) => {
           await keepTrackOfSupporters(error)
@@ -493,7 +493,7 @@ export async function runImport(
         ...(await repairKnownClubs(db, fetcher, origin, clock)),
         ...(origin === null ? [] : await importPlayerList(db, fetcher, origin, clock)),
       ]
-      const [reports, wikipedia] = await Promise.allSettled([
+      const [records, wikipedia] = await Promise.allSettled([
         importFeeds(db, fetcher, { alerts, clock, runId, write, ...(youtubeEnv === undefined ? {} : { youtubeEnv }) }),
         origin === null
           ? []
@@ -586,7 +586,7 @@ export async function runImport(
           ...stadiumLines,
           ...halfTimeLines,
         ],
-        reports,
+        records,
         wikipedia,
       }
     })
@@ -598,17 +598,17 @@ export async function runImport(
       return 0
     }
 
-    const { clubLines, itemLines, mailLines, personLines, reports, wikipedia } = run.result
+    const { clubLines, itemLines, mailLines, personLines, records, wikipedia } = run.result
 
     for (const line of clubLines) {
       write(line)
     }
 
-    if (reports.status === 'fulfilled' && reports.value.length === 0) {
+    if (records.status === 'fulfilled' && records.value.length === 0) {
       write('There are no feeds to read: no source that is switched on has a feed. See `pnpm db:seed`.')
     }
-    for (const report of reports.status === 'fulfilled' ? reports.value : []) {
-      write(formatReport(report))
+    for (const record of records.status === 'fulfilled' ? records.value : []) {
+      write(formatReport(record))
     }
     // A run that finds the hour not over yet is the usual case, three in four, and says
     // nothing.
@@ -618,11 +618,11 @@ export async function runImport(
     for (const line of [...itemLines, ...mailLines, ...personLines]) {
       write(line)
     }
-    if (reports.status === 'rejected') {
-      throw reports.reason
+    if (records.status === 'rejected') {
+      throw records.reason
     }
 
-    return reports.value.some((report) => report.kind === 'error') ? 1 : 0
+    return records.value.some((record) => record.kind === 'error') ? 1 : 0
   } finally {
     await close()
   }
@@ -703,7 +703,7 @@ function discussionKey(url: string): string {
 }
 
 /**
- * The part of a report line about the relevance, or nothing for a feed without items. A feed
+ * The part of a record line about the relevance, or nothing for a feed without items. A feed
  * without a filter has `relevant` only.
  */
 function formatRelevance({ doubtful, irrelevant, relevant }: RelevanceCounts): string {
@@ -720,9 +720,9 @@ async function importClubData(
 ): Promise<string[]> {
   try {
     const { pause, ...rest } = options
-    const report = await readClubData(db, fetcher, { ...rest, ...(pause === undefined ? {} : { pause }) })
+    const record = await readClubData(db, fetcher, { ...rest, ...(pause === undefined ? {} : { pause }) })
 
-    return [...report.warnings, ...describeClubData(report)]
+    return [...record.warnings, ...describeClubData(record)]
   } catch (error) {
     return [`Clubs: warning, not read from Wikidata: ${describeError(error)}`]
   }
@@ -742,9 +742,9 @@ async function importClubSearch(
 ): Promise<string[]> {
   try {
     const { pause, ...rest } = options
-    const report = await searchClubNumbers(db, fetcher, { ...rest, ...(pause === undefined ? {} : { pause }) })
+    const record = await searchClubNumbers(db, fetcher, { ...rest, ...(pause === undefined ? {} : { pause }) })
 
-    return [...report.warnings, ...describeClubSearch(report)]
+    return [...record.warnings, ...describeClubSearch(record)]
   } catch (error) {
     return [`Clubs: warning, no numbers searched on Wikipedia: ${describeError(error)}`]
   }
@@ -758,17 +758,17 @@ async function importClubStadiums(
 ): Promise<string[]> {
   try {
     const { pause, ...rest } = options
-    const report = await readClubStadiums(db, fetcher, { ...rest, ...(pause === undefined ? {} : { pause }) })
+    const record = await readClubStadiums(db, fetcher, { ...rest, ...(pause === undefined ? {} : { pause }) })
 
-    return [...report.warnings, ...describeClubStadiums(report)]
+    return [...record.warnings, ...describeClubStadiums(record)]
   } catch (error) {
     return [`Stadiums: warning, not read from Wikidata: ${describeError(error)}`]
   }
 }
 
 /**
- * Reads a feed whose time has come, or reports that it waits. A failure of the database becomes
- * an error report.
+ * Reads a feed whose time has come, or records that it waits. A failure of the database becomes
+ * an error record.
  */
 async function importDueFeed(
   db: Database,
@@ -792,7 +792,7 @@ async function importDueFeed(
 /**
  * Reads `YOUTUBE_API_KEY` once for a run. No key is no failure of the run and no failure of the
  * source: the source is skipped with a line in the log (see `importYoutube`). A key that isn't
- * one is reported with the name of the variable and never with its value.
+ * one is recorded with the name of the variable and never with its value.
  */
 function youtubeKeyOf(env: Record<string, string | undefined>): YoutubeKey {
   try {
@@ -813,7 +813,7 @@ function youtubeKeyOf(env: Record<string, string | undefined>): YoutubeKey {
  */
 const youtubeRoundMs = 24 * 60 * 60 * 1000
 
-/** Stores what `readForum` found, or reports why it could not. */
+/** Stores what `readForum` found, or records why it could not. */
 async function importForum(db: Database, feed: StoredFeed, read: ReturnType<typeof readForum>): Promise<FeedReport> {
   if (read.kind === 'error') {
     return { kind: 'error', message: read.message, url: feed.url }
@@ -858,14 +858,14 @@ async function importPersonData(
   const lines: string[] = []
 
   try {
-    const report = await readPersonData(db, fetcher, {
+    const record = await readPersonData(db, fetcher, {
       clock,
       origin,
       wikidata,
       ...(pause === undefined ? {} : { pause }),
     })
 
-    lines.push(...report.warnings, ...describePersonData(report))
+    lines.push(...record.warnings, ...describePersonData(record))
   } catch (error) {
     lines.push(`Persons: warning, not read from Wikidata: ${describeError(error)}`)
   }
@@ -897,24 +897,24 @@ async function importWikipedia(
   const origin = origins.nl
 
   try {
-    const report = await importMatches(db, fetcher, { clock, origin })
+    const record = await importMatches(db, fetcher, { clock, origin })
 
-    if (report.kind !== 'postponed') {
-      lines.push(formatMatchReport(report))
+    if (record.kind !== 'postponed') {
+      lines.push(formatMatchRecord(record))
     }
 
-    await recordWikipediaRun(db, matchesSubject(report.season), report, alerts)
+    await recordWikipediaRun(db, matchesSubject(record.season), record, alerts)
   } catch (error) {
     lines.push(`Matches: warning, not imported: ${describeError(error)}`)
   }
   try {
-    const report = await importSquad(db, fetcher, { clock, origin })
+    const record = await importSquad(db, fetcher, { clock, origin })
 
-    if (report.kind !== 'postponed') {
-      lines.push(formatSquadReport(report))
+    if (record.kind !== 'postponed') {
+      lines.push(formatSquadReport(record))
     }
 
-    await recordWikipediaRun(db, squadSubject(report.season), report, alerts)
+    await recordWikipediaRun(db, squadSubject(record.season), record, alerts)
   } catch (error) {
     lines.push(`Squad: warning, not imported: ${describeError(error)}`)
   }
@@ -1061,10 +1061,10 @@ async function listSeasonMatches(db: Database, season: string): Promise<MatchDay
 async function recordWikipediaRun(
   db: Database,
   subject: { label: string; subject: string },
-  report: HealthReport,
+  record: HealthReport,
   alerts: AlertOptions,
 ) {
-  const alertRun = alertRunOf(subject, report)
+  const alertRun = alertRunOf(subject, record)
 
   if (alertRun !== undefined) {
     await recordRun(db, alertRun, alerts)

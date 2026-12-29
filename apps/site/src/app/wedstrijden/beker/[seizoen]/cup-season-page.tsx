@@ -13,7 +13,7 @@ import { type CupSeason, cupSeasonsOf, cupStageOf } from '#src/cup-europe-season
 import { resultsCardOf } from '#src/matchShortcuts'
 import { MatchLines } from '#src/MatchViews'
 import { cupPath } from '#src/season-page'
-import { getSeasonReportFigures } from '#src/season-report-figures'
+import { getSeasonRecordFigures } from '#src/season-record-figures'
 import { cupSeasonKeyFigures } from '#src/statistics-key-figures'
 
 /** The title, description and canonical address of the cup of a season. */
@@ -54,7 +54,7 @@ const cup: CompetitionSeasonConfig<CupSeason> = {
   noMatch: (season, current) =>
     current ? `Van ${season} hebben we nog geen bekerwedstrijden.` : `In ${season} speelden we niet in de beker.`,
   path: cupPath,
-  playerFigures: (season) => getSeasonReportFigures(season, 'cup'),
+  playerFigures: (season) => getSeasonRecordFigures(season, 'cup'),
   seasonsOf: cupSeasonsOf,
   stageOf: cupStageOf,
   theme: 'Beker',

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
-import { readMatchReport } from '@fansite/db/match-reports'
+import { readMatchRecord } from '@fansite/db/match-records'
 import { seasonOf } from '@fansite/db/season'
 import { Page } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
@@ -23,7 +23,7 @@ import { chosenOf, findOwnCoachRating, findOwnRatings, findRatingWindow, ratingP
 import { currentSupporter } from '#src/fans/require-supporter'
 import { gameMetadata } from '#src/metadata'
 import { contentPage, contentShortcuts, type PageCardLink, type PageContent } from '#src/page-cards'
-import { hasStatsApiReport } from '#src/stats-api-credit'
+import { hasStatsApiRecord } from '#src/stats-api-credit'
 
 import { PageLogIn } from '../inloggen/PageLogIn'
 import {
@@ -58,7 +58,7 @@ export const generateMetadata = (): Metadata =>
 
 /**
  * The page of the game Uitblinker: the last match, with the form for a supporter who is logged
- * in and may take part, and the way in for a visitor. Without a finished report there is no
+ * in and may take part, and the way in for a visitor. Without a finished record there is no
  * form, and when the window is closed there is a card for the next match. The page is the same
  * for a visitor, so it names no personal data; the grades of a supporter are read only with a
  * session. A blocked account goes to the page that says so. Once the window is closed the page
@@ -168,11 +168,11 @@ const readRatingPage = cache(async (wijzigen: string | string[] | undefined): Pr
   const figures = supporter === undefined ? await ratingFigures(season) : undefined
   const highest = await highestGradeRows()
 
-  // The line-up of the match to rate comes from its report, which may be of TheStatsAPI
+  // The line-up of the match to rate comes from its record, which may be of TheStatsAPI
   // (#2177).
   const rated = window.state === 'none' ? undefined : window.match.id
-  const report = rated === undefined ? undefined : await readMatchReport(db, rated)
-  const fromStatsApi = hasStatsApiReport([report?.report.source ?? null])
+  const record = rated === undefined ? undefined : await readMatchRecord(db, rated)
+  const fromStatsApi = hasStatsApiRecord([record?.record.source ?? null])
 
   const side: GameSideCards = {
     everyone: [

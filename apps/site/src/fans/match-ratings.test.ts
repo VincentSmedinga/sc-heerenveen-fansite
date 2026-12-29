@@ -7,7 +7,7 @@ import {
   matchCoachRatings,
   matches,
   matchPlayerRatings,
-  matchReports,
+  matchRecords,
   playerRatings,
   players,
   staff,
@@ -51,7 +51,7 @@ beforeEach(async () => {
   await database.db.delete(supporters)
   await database.db.delete(matchPlayerRatings)
   await database.db.delete(matchAppearances)
-  await database.db.delete(matchReports)
+  await database.db.delete(matchRecords)
   await database.db.delete(matches)
   await database.db.delete(players)
 
@@ -81,7 +81,7 @@ async function addPlayer(name: string, options: { inLineUp: boolean; inSquad?: b
 
   if (options.inLineUp) {
     await database.db
-      .insert(matchReports)
+      .insert(matchRecords)
       .values({ matchId, status: 'klaar' })
       .onDuplicateKeyUpdate({ set: { matchId } })
     await database.db.insert(matchAppearances).values({

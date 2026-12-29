@@ -23,11 +23,11 @@ import { fillResultsFromCrossTables, hasCrossTable } from './fill-results-from-c
 import { groupStagesOf, importGroupStages } from './import-group-standings.ts'
 import {
   englishWikipediaOrigin,
-  formatMatchReport,
+  formatMatchRecord,
   importPastSeason,
   isPastSeason,
   isSeason,
-  type MatchReport,
+  type MatchRecord,
   repairKnownClubs,
   wikipediaOrigin,
 } from './import-matches.ts'
@@ -161,7 +161,7 @@ export async function runSeasonImport(
         write(line)
       }
 
-      const report = await importPastSeason(db, fetcher, parsed.season, {
+      const record = await importPastSeason(db, fetcher, parsed.season, {
         clock,
         englishOrigin,
         origin,
@@ -170,7 +170,7 @@ export async function runSeasonImport(
       return {
         fill: await fillResults(db, fetcher, parsed.season, { englishOrigin, origin }),
         groups: await readGroupStages(db, fetcher, parsed.season, origin, clock),
-        report,
+        record,
       }
     })
 
@@ -180,7 +180,7 @@ export async function runSeasonImport(
       return 1
     }
 
-    write(describeReport(run.result.report))
+    write(describeRecord(run.result.record))
     for (const line of run.result.fill) {
       write(line)
     }
@@ -188,7 +188,7 @@ export async function runSeasonImport(
       write(line)
     }
 
-    return (run.result.report.kind === 'imported' || isArchiveGap(run.result.report)) && run.result.groups.ok ? 0 : 1
+    return (run.result.record.kind === 'imported' || isArchiveGap(run.result.record)) && run.result.groups.ok ? 0 : 1
   } finally {
     await close()
   }
@@ -240,7 +240,7 @@ export async function runSeasonsImport(
         const once = askingOnce(fetcher)
         const lines = await repairKnownClubs(db, once, origin, clock)
 
-        const report = await importPastSeason(db, once, season, { clock, englishOrigin, origin }).catch(
+        const record = await importPastSeason(db, once, season, { clock, englishOrigin, origin }).catch(
           (error: unknown) => ({ kind: 'error', message: describeError(error), season }) as const,
         )
 
@@ -248,7 +248,7 @@ export async function runSeasonsImport(
           fill: await fillResults(db, once, season, { englishOrigin, origin }),
           groups: await readGroupStages(db, once, season, origin, clock),
           lines,
-          report,
+          record,
         }
       })
 
@@ -263,7 +263,7 @@ export async function runSeasonsImport(
         write(line)
       }
 
-      const text = describeReport(run.result.report)
+      const text = describeRecord(run.result.record)
 
       write(text)
       for (const line of run.result.fill) {
@@ -272,7 +272,7 @@ export async function runSeasonsImport(
       for (const line of run.result.groups.lines) {
         write(line)
       }
-      if (run.result.report.kind !== 'imported' && !isArchiveGap(run.result.report)) {
+      if (run.result.record.kind !== 'imported' && !isArchiveGap(run.result.record)) {
         failed.push({ reason: text.slice(`Matches ${season}: `.length), season })
       } else if (!run.result.groups.ok) {
         failed.push({ reason: run.result.groups.lines.join('; '), season })
@@ -318,11 +318,11 @@ function checkSeason(argument: string | undefined): Checked {
   return { kind: 'season', season: argument }
 }
 
-/** The line of the log for a report: a season of the old fansite without a page is no fault. */
-function describeReport(report: MatchReport): string {
-  return isArchiveGap(report)
-    ? `Matches ${report.season}: no matches page for this season, the matches come from the archive of the Fansite`
-    : formatMatchReport(report)
+/** The line of the log for a record: a season of the old fansite without a page is no fault. */
+function describeRecord(record: MatchRecord): string {
+  return isArchiveGap(record)
+    ? `Matches ${record.season}: no matches page for this season, the matches come from the archive of the Fansite`
+    : formatMatchRecord(record)
 }
 
 /**
@@ -330,7 +330,7 @@ function describeReport(report: MatchReport): string {
  * and for 2006/07 the results and goals from the programme of the season (#1623), for a season
  * of the old fansite, after the matches of the season. It costs no request for any
  * other season. Then the line-ups on the page of the season of 2014/15 to 2016/17 become match
- * reports (#2203). Last, a goal of an opponent and a missed penalty with a page but no person
+ * records (#2203). Last, a goal of an opponent and a missed penalty with a page but no person
  * get the person of that page (#918), for any season. A failure is a line in the log and
  * nothing more: the season was stored.
  */
@@ -371,15 +371,15 @@ async function fillResults(
   }
 
   // When the goals have their players (#2203): the line-ups of 2014/15 to 2016/17 become
-  // match reports.
+  // match records.
   try {
     lines.push(...(await importWikipediaLineups(db, fetcher, season, { origin })))
   } catch (error) {
     lines.push(`Line-ups ${season}: not stored. ${describeError(error)}`)
   }
 
-  // The cards of the matches without a report, from the page of the season (#2729). After the
-  // line-ups, so a match that got a report this run keeps none.
+  // The cards of the matches without a record, from the page of the season (#2729). After the
+  // line-ups, so a match that got a record this run keeps none.
   try {
     lines.push(...(await importSeasonCards(db, fetcher, season, { englishOrigin, origin })))
   } catch (error) {
@@ -398,12 +398,12 @@ async function fillResults(
 }
 
 /**
- * Whether a report is the lack of a page with matches for a season of the old fansite (#1637):
+ * Whether a record is the lack of a page with matches for a season of the old fansite (#1637):
  * Wikipedia has no such page for 1990/91 to 2006/07, and the matches come from the files. Any
  * other fault stays one, also a 404 for a season outside that range.
  */
-function isArchiveGap(report: MatchReport): boolean {
-  return report.kind === 'error' && report.missing === true && hasCrossTable(report.season)
+function isArchiveGap(record: MatchRecord): boolean {
+  return record.kind === 'error' && record.missing === true && hasCrossTable(record.season)
 }
 
 /**

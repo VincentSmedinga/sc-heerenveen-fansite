@@ -8,10 +8,10 @@ import { getLeagueResults, getMatchData } from '#src/matches'
 import { readNewMatchRatings, readOldMatchRatings } from '#src/MatchRatingsCard'
 import { getClubNews, getClubPage, getSquadPersonIds, getStadiumPlace, getStandingsPlaces } from '#src/opponents'
 import { readOldPredictionCrowd, readPredictionCrowd } from '#src/PredictionCrowdCard'
-import { getPreviewMatch, getPublicReport } from '#src/report-data'
+import { getPreviewMatch, getPublicRecord } from '#src/record-data'
 import { readStories } from '#src/stories-read'
 import { matchData } from '#src/test-matches'
-import { reportedMatch } from '#src/test-reports'
+import { recordedMatch } from '#src/test-records'
 import { withoutIcons } from '#src/without-icons'
 
 import MatchPage from './page'
@@ -63,17 +63,17 @@ vi.mock('#src/opponents', async (importOriginal) => ({
   getStadiumPlace: vi.fn(),
   getStandingsPlaces: vi.fn(),
 }))
-vi.mock('#src/report-data', async (importOriginal) => ({
+vi.mock('#src/record-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPreviewMatch: vi.fn(),
-  getPublicReport: vi.fn(),
-  getUnreportedMatch: vi.fn(() => Promise.resolve(undefined)),
+  getPublicRecord: vi.fn(),
+  getUnrecordedMatch: vi.fn(() => Promise.resolve(undefined)),
 }))
 
 const render = async (wedstrijd: string) =>
   withoutIcons(renderToStaticMarkup(await MatchPage({ params: Promise.resolve({ seizoen: '2026-27', wedstrijd }) })))
 
-const report = () => render('2026-10-24-testdorp-fc')
+const record = () => render('2026-10-24-testdorp-fc')
 const preview = () => render('2026-11-21-testdorp-fc')
 
 /**
@@ -142,7 +142,7 @@ const fjouwer = { count: 12 }
 const scheduled = (values = {}) => ({
   clubSlug: 'testdorp-fc',
   match: {
-    ...reportedMatch().match,
+    ...recordedMatch().match,
     goalsAgainst: null,
     goalsFor: null,
     home: false,
@@ -155,7 +155,7 @@ const scheduled = (values = {}) => ({
 
 /** An earlier away match against Testdorp FC with a goal of ours: Onderling and schutters. */
 const earlier = {
-  ...reportedMatch().match,
+  ...recordedMatch().match,
   competition: 'Eredivisie',
   goals: [{ minute: 5, ours: true, ownGoal: false, penalty: false, personId: null, player: 'Piet Proefman' }],
   goalsAgainst: 0,
@@ -204,8 +204,8 @@ beforeEach(() => {
   vi.mocked(getStadiumPlace).mockResolvedValue('Testdorp')
   vi.mocked(getStandingsPlaces).mockReset()
   vi.mocked(getPreviewMatch).mockResolvedValue(scheduled())
-  vi.mocked(getPublicReport).mockImplementation((_season, slug) =>
-    Promise.resolve(slug === '2026-10-24-testdorp-fc' ? reportedMatch() : undefined),
+  vi.mocked(getPublicRecord).mockImplementation((_season, slug) =>
+    Promise.resolve(slug === '2026-10-24-testdorp-fc' ? recordedMatch() : undefined),
   )
   vi.mocked(readNewMatchRatings).mockResolvedValue({ ratings, state: 'closed' })
   vi.mocked(readOldMatchRatings).mockResolvedValue(ratings)
@@ -223,15 +223,15 @@ const quotes = {
   thread: null,
 }
 
-/** The match of the report while it is being played. */
+/** The match of the record while it is being played. */
 function playing() {
-  const reported = reportedMatch()
+  const recorded = recordedMatch()
 
-  Object.assign(reported.match, { goalsAgainst: null, goalsFor: null, status: 'scheduled' })
-  Object.assign(reported.match, { kickoffAt: new Date('2026-11-20T12:30:00Z'), matchDate: '2026-11-20' })
-  reported.stored.report.status = 'bezig'
+  Object.assign(recorded.match, { goalsAgainst: null, goalsFor: null, status: 'scheduled' })
+  Object.assign(recorded.match, { kickoffAt: new Date('2026-11-20T12:30:00Z'), matchDate: '2026-11-20' })
+  recorded.stored.record.status = 'bezig'
 
-  return reported
+  return recorded
 }
 
 afterEach(() => {
@@ -239,22 +239,22 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-/** The match of the report after a shoot-out of which we know the kicks, with the notice. */
+/** The match of the record after a shoot-out of which we know the kicks, with the notice. */
 function withShootOut() {
-  const reported = reportedMatch()
+  const recorded = recordedMatch()
 
-  Object.assign(reported.match, { penaltiesAgainst: 3, penaltiesFor: 4 })
-  reported.stored.report.status = 'bezig'
-  reported.stored.shootout = [{ appearanceId: 9, id: 1, matchId: 7, ours: true, outcome: 'raak', round: 1 }]
+  Object.assign(recorded.match, { penaltiesAgainst: 3, penaltiesFor: 4 })
+  recorded.stored.record.status = 'bezig'
+  recorded.stored.shootout = [{ appearanceId: 9, id: 1, matchId: 7, ours: true, outcome: 'raak', round: 1 }]
 
-  return reported
+  return recorded
 }
 
 describe('the order of the page of a match', () => {
   it('has the link back, the result, the cards of the fans, the line-up, the course, the shoot-out, the facts, the round, the previous and next match and the credit', async () => {
-    vi.mocked(getPublicReport).mockResolvedValue(withShootOut())
+    vi.mocked(getPublicRecord).mockResolvedValue(withShootOut())
 
-    const html = await report()
+    const html = await record()
 
     expectInOrder(html, [
       'href="/wedstrijden"',
@@ -276,7 +276,7 @@ describe('the order of the page of a match', () => {
   })
 
   it('names the same areas for a narrow screen, and puts the cards of the fans on top of the narrow column on a wide one', async () => {
-    const html = await report()
+    const html = await record()
 
     expect(rowsOf(html, 'narrow')).toEqual(sourceAreas(html))
     expect(rowsOf(html, 'wide')).toEqual(['head head', 'main fans', 'main side', 'neighbours neighbours', 'source .'])
@@ -286,9 +286,9 @@ describe('the order of the page of a match', () => {
   })
 
   it('has the line-up, the course and the shoot-out in one column, and the facts and the round in the other', async () => {
-    vi.mocked(getPublicReport).mockResolvedValue(withShootOut())
+    vi.mocked(getPublicRecord).mockResolvedValue(withShootOut())
 
-    const html = await report()
+    const html = await record()
 
     expectInOrder(cellOf(html, 'main'), ['id="opstelling"', 'id="verloop"', 'Strafschoppenserie'])
     expectInOrder(cellOf(html, 'side'), ['id="gegevens"', 'hf-round-results'])
@@ -298,12 +298,12 @@ describe('the order of the page of a match', () => {
   })
 
   it('keeps the width of the line-up and its column without a narrow column', async () => {
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
-    Object.assign(reported.match, { attendance: null, competition: 'KNVB Beker', referee: null, stadium: null })
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
+    Object.assign(recorded.match, { attendance: null, competition: 'KNVB Beker', referee: null, stadium: null })
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
 
-    const html = await report()
+    const html = await record()
 
     expect(cellOf(html, 'side')).toBe('')
     expect(rowsOf(html, 'wide')).toEqual(['head head', 'main fans', 'neighbours neighbours', 'source .'])
@@ -315,7 +315,7 @@ describe('the cards of the fans on the page of a match', () => {
   const rows = (html: string) => html.match(/class="hf-card-columns hf-cards hf-card-columns-row"/gu)?.length ?? 0
 
   it('are one section "Van de fans" with Útblinker, Foarsizzing and Fjouwer in one row', async () => {
-    const html = await report()
+    const html = await record()
     const section = sectionOf(html, fansName)
 
     expect(headings(section)).toEqual([
@@ -333,7 +333,7 @@ describe('the cards of the fans on the page of a match', () => {
     vi.mocked(readStories).mockResolvedValue([story])
     vi.mocked(readMatchQuotes).mockResolvedValue(quotes)
 
-    const html = await report()
+    const html = await record()
     const section = sectionOf(html, fansName)
 
     expectInOrder(section, ['id="fjouwer-supporters"', 'id="tribune"', 'id="citaten"'])
@@ -344,7 +344,7 @@ describe('the cards of the fans on the page of a match', () => {
   it('has an empty Fan ’e tribune too when there is another card of the fans', async () => {
     vi.mocked(readStories).mockResolvedValue([])
 
-    expect(sectionOf(await report(), fansName)).toContain('id="tribune"')
+    expect(sectionOf(await record(), fansName)).toContain('id="tribune"')
   })
 
   it('has no row of short cards for stories alone', async () => {
@@ -353,7 +353,7 @@ describe('the cards of the fans on the page of a match', () => {
     vi.mocked(readFjouwerCard).mockResolvedValue(undefined)
     vi.mocked(readStories).mockResolvedValue([story])
 
-    const section = sectionOf(await report(), fansName)
+    const section = sectionOf(await record(), fansName)
 
     expect(section).toContain('id="tribune"')
     expect(rows(section)).toBe(0)
@@ -365,7 +365,7 @@ describe('the cards of the fans on the page of a match', () => {
     vi.mocked(readFjouwerCard).mockResolvedValue(undefined)
     vi.mocked(readStories).mockResolvedValue([])
 
-    const html = await report()
+    const html = await record()
 
     expect(html).not.toContain(fansName)
     expectInOrder(cellOf(html, 'side'), ['id="tribune"', 'id="gegevens"'])
@@ -377,7 +377,7 @@ describe('the cards of the fans on the page of a match', () => {
     vi.mocked(readPredictionCrowd).mockResolvedValue(undefined)
     vi.mocked(readFjouwerCard).mockResolvedValue(undefined)
 
-    const html = await report()
+    const html = await record()
 
     expect(html).not.toContain(fansName)
     expect(html).not.toMatch(/<section[^>]*aria-label=/u)
@@ -387,9 +387,9 @@ describe('the cards of the fans on the page of a match', () => {
   })
 
   it('stand under the line-up and the course while the match is being played', async () => {
-    vi.mocked(getPublicReport).mockResolvedValue(playing())
+    vi.mocked(getPublicRecord).mockResolvedValue(playing())
 
-    const html = await report()
+    const html = await record()
 
     expect(sourceAreas(html)).toEqual(['head', 'main', 'fans', 'side', 'neighbours', 'source'])
     expect(rowsOf(html, 'narrow')).toEqual(sourceAreas(html))
@@ -402,17 +402,17 @@ describe('the parts of a live page of a match that a refresh replaces', () => {
   /** The start tag of an element. */
   const startTag = (element: string) => element.slice(0, element.indexOf('>') + 1)
 
-  /** The page of the report while the match is being played. */
-  const liveReport = () => {
-    vi.mocked(getPublicReport).mockResolvedValue(playing())
+  /** The page of the record while the match is being played. */
+  const liveRecord = () => {
+    vi.mocked(getPublicRecord).mockResolvedValue(playing())
 
-    return report()
+    return record()
   }
 
   it('are the result, the line-up and the course, also before a shoot-out', async () => {
     vi.mocked(getLeagueResults).mockResolvedValue([])
 
-    const html = await liveReport()
+    const html = await liveRecord()
     const lineup = elementOf(html, 'div', 'data-live-region="lineup"')
     const course = elementOf(html, 'div', 'data-live-region="course"')
 
@@ -433,7 +433,7 @@ describe('the parts of a live page of a match that a refresh replaces', () => {
   })
 
   it('are flows of their own, and the cards beside them are in neither', async () => {
-    const html = await liveReport()
+    const html = await liveRecord()
     const part = elementOf(html, 'div', 'data-live-region="course"')
 
     expect(startTag(part)).toContain('class="hf-page-cell"')
@@ -445,7 +445,7 @@ describe('the parts of a live page of a match that a refresh replaces', () => {
   })
 
   it('are, in the head, the notice and the result in a flow of their own, between the link back and the control', async () => {
-    const head = cellOf(await liveReport(), 'head')
+    const head = cellOf(await liveRecord(), 'head')
     const part = elementOf(head, 'div', 'data-live-region="header"')
 
     // The wrapper has no box, so only a flow of its own spaces the two cards. The hidden line
@@ -464,7 +464,7 @@ describe('the parts of a live page of a match that a refresh replaces', () => {
   })
 
   it('are there on the page of a match that was played too, which has no refresh', async () => {
-    const html = await report()
+    const html = await record()
 
     expect([...html.matchAll(/data-live-region="(\w+)"/gu)].map((region) => region[1])).toEqual([
       'header',
@@ -478,7 +478,7 @@ describe('the parts of a live page of a match that a refresh replaces', () => {
   })
 
   it('leave the result as the last child of the head on a page that is not live', async () => {
-    const head = cellOf(await report(), 'head')
+    const head = cellOf(await record(), 'head')
     const part = elementOf(head, 'div', 'data-live-region="header"')
 
     // A hidden line after the result would add a margin to the space between the cells.

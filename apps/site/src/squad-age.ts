@@ -6,7 +6,7 @@ import { type PersonSeason, squadPersonsOf, type SquadSources } from './season-s
  * The card Leeftijd van de selectie on Selecties of Spelers: per season the average age of the
  * players of the squad, once per person, on 1 September of the first year of the season. These
  * are the players that the card Selectie counts (`squadPersonsOf`,
- * #1954): without the players we know only from a match report, unless the reports are the best
+ * #1954): without the players we know only from a match record, unless the records are the best
  * source of the season or the editors marked the squad as complete. Only a player whose full
  * birth date we know counts: one with only a year or a month has no age to the day. The average
  * is over every player of the squad, also those who left during the season. The birth dates

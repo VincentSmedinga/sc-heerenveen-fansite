@@ -15,10 +15,10 @@ import {
   getStadiumPlace,
   getStandingsPlaces,
 } from '#src/opponents'
-import { getPreviewMatch, getPublicReport } from '#src/report-data'
+import { getPreviewMatch, getPublicRecord } from '#src/record-data'
 import { legendsOf } from '#src/test-legend'
 import { matchData } from '#src/test-matches'
-import { reportedMatch } from '#src/test-reports'
+import { recordedMatch } from '#src/test-records'
 import { withoutIcons } from '#src/without-icons'
 
 import MatchPage, { generateMetadata } from './page'
@@ -64,11 +64,11 @@ vi.mock('#src/opponents', async (importOriginal) => ({
   getStadiumPlace: vi.fn(),
   getStandingsPlaces: vi.fn(),
 }))
-vi.mock('#src/report-data', async (importOriginal) => ({
+vi.mock('#src/record-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPreviewMatch: vi.fn(),
-  getPublicReport: vi.fn(),
-  getUnreportedMatch: vi.fn(() => Promise.resolve(undefined)),
+  getPublicRecord: vi.fn(),
+  getUnrecordedMatch: vi.fn(() => Promise.resolve(undefined)),
 }))
 
 // The afternoon of Friday 20 November 2026 in the Netherlands.
@@ -85,11 +85,11 @@ const plain = (html: string) =>
     .replaceAll(/\s+/g, ' ')
     .trim()
 
-/** An away match of the next day at 20:00 Dutch time, without a report. */
-const scheduled = (values: Partial<ReturnType<typeof reportedMatch>['match']> = {}) => ({
+/** An away match of the next day at 20:00 Dutch time, without a record. */
+const scheduled = (values: Partial<ReturnType<typeof recordedMatch>['match']> = {}) => ({
   clubSlug: 'testdorp-fc',
   match: {
-    ...reportedMatch().match,
+    ...recordedMatch().match,
     attendance: null,
     goalsAgainst: null,
     goalsFor: null,
@@ -123,7 +123,7 @@ const playedAway = (
   goals: unknown[] = [],
   more: Record<string, unknown> = {},
 ) => ({
-  ...reportedMatch().match,
+  ...recordedMatch().match,
   afterNinetyAgainst: null,
   afterNinetyFor: null,
   competition: 'Eredivisie',
@@ -159,8 +159,8 @@ beforeEach(() => {
     { ...leagueResult, awayClub: 'Testdorp FC', awayGoals: 0, homeClub: 'Voorbeeld United', homeGoals: 2 },
     { ...leagueResult, awayClub: 'Voorbeeld United', awayGoals: 1, homeClub: 'Testdorp FC', homeGoals: 1, round: 2 },
   ])
-  vi.mocked(getPublicReport).mockReset()
-  vi.mocked(getPublicReport).mockResolvedValue(undefined)
+  vi.mocked(getPublicRecord).mockReset()
+  vi.mocked(getPublicRecord).mockResolvedValue(undefined)
   vi.mocked(getPreviewMatch).mockReset()
   vi.mocked(getPreviewMatch).mockImplementation((season, slug) =>
     Promise.resolve(season === '2026/27' && slug === '2026-11-21-testdorp-fc' ? scheduled() : undefined),
@@ -483,8 +483,8 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(await generateMetadata({ params: params('2026-27', '2026-11-22-testdorp-fc') })).toEqual({})
   })
 
-  it('goes to the report when the match has one, whatever its phase', async () => {
-    vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
+  it('goes to the record when the match has one, whatever its phase', async () => {
+    vi.mocked(getPublicRecord).mockResolvedValue(recordedMatch())
     vi.mocked(getMatchNeighbours).mockResolvedValue({ next: undefined, previous: undefined })
 
     expect(plain(await render())).toContain('Eindstand')

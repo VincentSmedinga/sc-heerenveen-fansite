@@ -7,7 +7,7 @@ import { type AgainstMatch, loadAgainstMatches } from '#src/player-against'
 import { loadPlayerPage, periodsOf, type PlayerPage, playerPageOf } from '#src/player-page'
 import { loadPlayerRatings, type PlayerRatings } from '#src/player-ratings'
 import { loadPlayerSeasonFacts, loadPlayerSeasons, type PlayerSeason, playerSeasonsOf } from '#src/player-seasons'
-import { getReportAddresses } from '#src/report-data'
+import { getRecordAddresses } from '#src/record-data'
 import { readStories } from '#src/stories-read'
 import { dots, undots } from '#src/test-dots'
 import { withoutIcons } from '#src/without-icons'
@@ -61,7 +61,7 @@ vi.mock('#src/player-ratings', async (importOriginal) => ({
   loadPlayerRatings: vi.fn(),
 }))
 
-vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
+vi.mock('#src/record-data', () => ({ getRecordAddresses: vi.fn() }))
 vi.mock('#src/stories-read', () => ({ readStories: vi.fn() }))
 
 // A made-up season of the player.
@@ -78,8 +78,8 @@ const madeUpSeason: PlayerSeason = {
   minutes: 2500,
   played: 30,
   playedHow: undefined,
+  recordedMatches: 34,
   red: 0,
-  reportedMatches: 34,
   season: '2003/04',
   shirtNumber: 9,
   source: 'lineups',
@@ -181,17 +181,17 @@ const cupFacts = {
     season: '2003/04',
     stoppage: null,
   })),
-  matchCounts: [{ played: 2, reported: 2, season: '2003/04' }],
+  matchCounts: [{ played: 2, recorded: 2, season: '2003/04' }],
   minutes: [],
   players: [{ season: '2003/04', shirtNumber: 9 }],
   tables: [],
 }
 
-describe('the credit of the cards of matches without a report (#2730)', () => {
+describe('the credit of the cards of matches without a record (#2730)', () => {
   it('names the page of the season of a card on Wikipedia', async () => {
     vi.mocked(loadPlayerSeasonFacts).mockResolvedValue({
       ...cupFacts,
-      unreportedCards: [{ kind: 'geel', match: matchOf(9, 'Eredivisie'), minute: null, stoppage: null }],
+      unrecordedCards: [{ kind: 'geel', match: matchOf(9, 'Eredivisie'), minute: null, stoppage: null }],
     })
 
     const season = matchOf(9, 'Eredivisie').season
@@ -213,7 +213,7 @@ describe('the card Basis of bank (#1880, #2474)', () => {
       starter: index !== 1,
       substituted: index === 2,
     })),
-    matchCounts: [{ played: 6, reported: 6, season: '2003/04' }],
+    matchCounts: [{ played: 6, recorded: 6, season: '2003/04' }],
   }
 
   beforeEach(() => {
@@ -262,7 +262,7 @@ describe('the card Basis of bank (#1880, #2474)', () => {
       ...facts,
       appearances: matches.map((match) => ({ ...cupFacts.appearances[0]!, match })),
       clubMatches: matches.map((match) => ({ ...match, counted: true, extraTime: false })),
-      matchCounts: [{ played: 5, reported: 5, season: '2003/04' }],
+      matchCounts: [{ played: 5, recorded: 5, season: '2003/04' }],
     }
 
     vi.mocked(loadPlayerSeasonFacts).mockResolvedValue({ ...league, goals: cupFacts.goals })
@@ -384,7 +384,7 @@ describe('the page of a player', () => {
 
   it('has no row of figures and no line under it without a sure figure (#2911)', async () => {
     vi.mocked(loadPlayerSeasons).mockResolvedValue([
-      { ...madeUpSeason, assists: 0, goals: 0, played: 0, reportsPartly: true, scorersPartly: true },
+      { ...madeUpSeason, assists: 0, goals: 0, played: 0, recordsPartly: true, scorersPartly: true },
     ])
     const html = await render()
 
@@ -564,7 +564,7 @@ describe('the page of a player', () => {
         lineupMatches: [],
       },
     ])
-    vi.mocked(getReportAddresses).mockResolvedValue(
+    vi.mocked(getRecordAddresses).mockResolvedValue(
       new Map([['Eredivisie|30', '/wedstrijden/2003-04/2004-04-10-testclub']]),
     )
 
@@ -599,7 +599,7 @@ describe('the page of a player', () => {
     vi.mocked(loadPlayerSeasons).mockResolvedValue([
       { ...madeUpSeason, goalMoments: [{ match, minute: undefined, stoppage: undefined }] },
     ])
-    vi.mocked(getReportAddresses).mockResolvedValue(new Map())
+    vi.mocked(getRecordAddresses).mockResolvedValue(new Map())
 
     const html = await render()
 
@@ -793,7 +793,7 @@ describe('the page of a player', () => {
   })
 
   it('names his goals in the description only when we have every scorer', async () => {
-    const counts = { played: 1, reported: 0, season: '2002/03' }
+    const counts = { played: 1, recorded: 0, season: '2002/03' }
     const facts = {
       appearances: [],
       assists: [],
@@ -978,7 +978,7 @@ describe('the card Cijfers van de fans on the page of a player', () => {
 
   it('stands between the seasons and the career, with a link to the match, the tag and the source line', async () => {
     vi.mocked(loadPlayerRatings).mockResolvedValue(ratings)
-    vi.mocked(getReportAddresses).mockResolvedValue(
+    vi.mocked(getRecordAddresses).mockResolvedValue(
       new Map([['Eredivisie|3', '/wedstrijden/2003-04/2003-10-13-oefenstad']]),
     )
 
@@ -1074,7 +1074,7 @@ describe('the card Tegen ons (#1545)', () => {
 
   it('stands after the career, with a link to the match, and is in the bar Op deze pagina', async () => {
     vi.mocked(loadAgainstMatches).mockResolvedValue([against(1, '2000/01', '2000-10-13')])
-    vi.mocked(getReportAddresses).mockResolvedValue(
+    vi.mocked(getRecordAddresses).mockResolvedValue(
       new Map([['Eredivisie|1', '/wedstrijden/2000-01/2000-10-13-oefenstad']]),
     )
     vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'found', page: player })
@@ -1132,8 +1132,8 @@ describe('the addresses of the matches (#2406)', () => {
         season,
       })),
     )
-    vi.mocked(getReportAddresses).mockReset()
-    vi.mocked(getReportAddresses).mockImplementation(async () => {
+    vi.mocked(getRecordAddresses).mockReset()
+    vi.mocked(getRecordAddresses).mockImplementation(async () => {
       most = Math.max(most, ++busy)
       await new Promise((resolve) => setTimeout(resolve, 1))
       busy -= 1
@@ -1143,7 +1143,7 @@ describe('the addresses of the matches (#2406)', () => {
 
     await Promise.all([render(), render()])
 
-    expect(vi.mocked(getReportAddresses).mock.calls.length).toBeGreaterThan(2)
+    expect(vi.mocked(getRecordAddresses).mock.calls.length).toBeGreaterThan(2)
     expect(most).toBe(1)
   })
 })
@@ -1176,7 +1176,7 @@ describe('the card Mijlpalen (#2475)', () => {
       { ...madeUpSeason, goalMoments: [{ match, minute: 10, stoppage: undefined }], lineupMatches: [match] },
     ])
     vi.mocked(loadPlayerSeasonFacts).mockResolvedValue(facts)
-    vi.mocked(getReportAddresses).mockResolvedValue(new Map())
+    vi.mocked(getRecordAddresses).mockResolvedValue(new Map())
   })
 
   it('stands after Per seizoen, as in the bar Op deze pagina, and Loopbaan does not repeat it', async () => {

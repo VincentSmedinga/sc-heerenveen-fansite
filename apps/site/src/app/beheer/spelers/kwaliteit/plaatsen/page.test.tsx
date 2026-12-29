@@ -1,7 +1,7 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
-import { matchAppearances, matches, matchReports, type NewMatch, players } from '@fansite/db/schema'
+import { matchAppearances, matches, matchRecords, type NewMatch, players } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -53,7 +53,7 @@ async function addMatches(count: number) {
   for (const row of rows) {
     const [{ insertId }] = await database.db.insert(matches).values(row)
 
-    await database.db.insert(matchReports).values({ formationOurs: '4-3-3', matchId: insertId, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ formationOurs: '4-3-3', matchId: insertId, status: 'klaar' })
     await database.db.insert(matchAppearances).values(
       Array.from({ length: 11 }, (_nothing, index) => ({
         matchId: insertId,
@@ -73,7 +73,7 @@ async function addMatch(formation: string, starters: string[], playerIds: Record
   const [row] = await withClubs(database.db, [{ ...base, round: String(++rounds) }])
   const [{ insertId }] = await database.db.insert(matches).values(row!)
 
-  await database.db.insert(matchReports).values({ formationOurs: formation, matchId: insertId, status: 'klaar' })
+  await database.db.insert(matchRecords).values({ formationOurs: formation, matchId: insertId, status: 'klaar' })
   await database.db.insert(matchAppearances).values(
     starters.map((name) => ({
       matchId: insertId,

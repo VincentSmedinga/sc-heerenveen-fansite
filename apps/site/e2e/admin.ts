@@ -11,7 +11,7 @@ import {
   items,
   matchAppearances,
   matches,
-  matchReports,
+  matchRecords,
   players,
   predictions,
   readerMessages,
@@ -322,7 +322,7 @@ export const ratingCoach = 'Robin Veldman'
 const otherCoach = 'Cijfer Interim'
 
 /**
- * A match that was played ten minutes ago, with a finished report of three players of ours who
+ * A match that was played ten minutes ago, with a finished record of three players of ours who
  * played 90 minutes, for the checks of the game Uitblinker (issue 1470). It is the last match
  * played and the one after it (the made-up match in three days) is far enough away to keep the
  * window open. The account with this address is made older than the match, because the
@@ -374,7 +374,7 @@ export async function addRatingMatch(email: string, { coach = false }: { coach?:
 
     const matchId = match.insertId
 
-    await db.insert(matchReports).values({ matchId, opponentComplete: false, status: 'klaar' })
+    await db.insert(matchRecords).values({ matchId, opponentComplete: false, status: 'klaar' })
 
     for (const [index, name] of ratingPlayers.entries()) {
       const [player] = await db
@@ -396,7 +396,7 @@ export async function addRatingMatch(email: string, { coach = false }: { coach?:
       const connection = connect(localDatabaseUrl())
 
       try {
-        // The report, its players and their grades go with the match.
+        // The record, its players and their grades go with the match.
         await connection.db.delete(matches).where(eq(matches.id, matchId))
         await connection.db.delete(players).where(inArray(players.sourceName, [...ratingPlayers]))
         await connection.db.delete(staff).where(eq(staff.name, otherCoach))

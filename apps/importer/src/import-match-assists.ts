@@ -1,13 +1,13 @@
 // The command that reads the files of TheStatsAPI and stores how many assists each player of
-// ours gave in every match of them with a report (#2840):
+// ours gave in every match of them with a record (#2840):
 // `pnpm --filter @fansite/importer import:match-assists`, and on the host
-// `import.mjs --match-assists`. The files don't say at which goal, so the report stays as it
+// `import.mjs --match-assists`. The files don't say at which goal, so the record stays as it
 // is, also one that an editor saved: the numbers go to `match_reported_assists`, and the site
-// says how many of them count (`@fansite/db/reported-assists`). It reads the folder of
+// says how many of them count (`@fansite/db/source-assists`). It reads the folder of
 // `THESTATSAPI_FOLDER` and never asks the API. It takes the lock of the import and runs in one
 // transaction; with `--dry-run` that is rolled back. A second run changes nothing.
 import { lockNameFor, withLock } from '@fansite/db/lock'
-import { matches, matchReportedAssists, matchReports } from '@fansite/db/schema'
+import { matches, matchRecords, matchSourceAssists } from '@fansite/db/schema'
 import { parseEnv } from '@fansite/shared/env'
 import { eq, inArray } from 'drizzle-orm'
 
@@ -22,8 +22,8 @@ import {
   statsApiFolderSchema,
   statsApiPlayerAliases,
   statsApiStoppedMatches,
-} from './import-match-reports.ts'
-import { type ReportStore } from './store-match-report.ts'
+} from './import-match-records.ts'
+import { type RecordStore } from './store-match-record.ts'
 import { describeError } from './text.ts'
 import { readStatsApiData, type StatsApiData, type StatsApiMatchFiles } from './thestatsapi-files.ts'
 
@@ -131,11 +131,11 @@ function assistsInFiles({ lineups, stats }: StatsApiMatchFiles, home: boolean): 
 }
 
 /**
- * Writes the numbers of every match of the lists that has its report, and only where they
+ * Writes the numbers of every match of the lists that has its record, and only where they
  * differ from the stored ones. Returns the lines for the log, the line with the numbers last.
  */
 async function importMatchAssists(
-  db: ReportStore,
+  db: RecordStore,
   { files, matches: list }: StatsApiData,
   aliases: Readonly<Record<string, string>>,
   stoppedMatches: Readonly<Record<string, string>>,
@@ -145,20 +145,20 @@ async function importMatchAssists(
     .select()
     .from(matches)
     .where(inArray(matches.season, [...new Set(list.map((match) => match.season))]))
-  const reported = new Set(
+  const recorded = new Set(
     rows.length === 0
       ? []
       : (
           await db
-            .select({ matchId: matchReports.matchId })
-            .from(matchReports)
+            .select({ matchId: matchRecords.matchId })
+            .from(matchRecords)
             .where(
               inArray(
-                matchReports.matchId,
+                matchRecords.matchId,
                 rows.map((row) => row.id),
               ),
             )
-        ).map((report) => report.matchId),
+        ).map((record) => record.matchId),
   )
   const squads = new Map<string, SeasonSquad>()
   let written = 0
@@ -169,7 +169,7 @@ async function importMatchAssists(
     const { label, row } = findRow(rows, match, stoppedMatches)
     const matchFiles = files.get(match.id)
 
-    if (row === undefined || matchFiles === undefined || !reported.has(row.id)) {
+    if (row === undefined || matchFiles === undefined || !recorded.has(row.id)) {
       continue
     }
 
@@ -193,7 +193,7 @@ async function importMatchAssists(
     }
 
     const stored = new Map(
-      (await db.select().from(matchReportedAssists).where(eq(matchReportedAssists.matchId, row.id))).map((one) => [
+      (await db.select().from(matchSourceAssists).where(eq(matchSourceAssists.matchId, row.id))).map((one) => [
         one.playerId,
         one.assists,
       ]),
@@ -209,11 +209,11 @@ async function importMatchAssists(
       continue
     }
 
-    await db.delete(matchReportedAssists).where(eq(matchReportedAssists.matchId, row.id))
+    await db.delete(matchSourceAssists).where(eq(matchSourceAssists.matchId, row.id))
 
     if (wanted.size > 0) {
       await db
-        .insert(matchReportedAssists)
+        .insert(matchSourceAssists)
         .values([...wanted].map(([playerId, assists]) => ({ assists, matchId: row.id, playerId })))
     }
   }

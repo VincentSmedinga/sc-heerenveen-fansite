@@ -7,7 +7,7 @@ import { nameInFront, shownPlayerName } from '@fansite/db/shown-name'
 import { splitStoredName } from '@fansite/shared/player-name'
 import { and, desc, eq, gte, inArray, sql } from 'drizzle-orm'
 
-import { shirtNumberOn } from '../beheer/match-reports'
+import { shirtNumberOn } from '../beheer/match-records'
 import { personNameParts, personSortName, shortNameWith, withLeads } from '../player-name'
 import {
   checkPicks,

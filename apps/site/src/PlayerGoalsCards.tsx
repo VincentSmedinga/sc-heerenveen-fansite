@@ -68,7 +68,7 @@ export function MultipleGoalsCard({
   coverage,
   list,
   matches,
-  reportHrefs,
+  recordHrefs,
   season,
   seasonOnImage,
 }: {
@@ -79,7 +79,7 @@ export function MultipleGoalsCard({
   /** Every time, in order (see `multipleGoalsOf`). */
   list: readonly MultipleGoals[]
   matches: readonly Pick<PublicMatch, 'dataSource'>[]
-  reportHrefs: ReadonlyMap<string, string>
+  recordHrefs: ReadonlyMap<string, string>
   season?: string | undefined
   seasonOnImage?: string | undefined
 }) {
@@ -91,7 +91,7 @@ export function MultipleGoalsCard({
   const rest = moreGoalsSentence(left, shown.length > 0)
   const lines = (items: readonly MultipleGoals[]) => (
     <FigureList aria-label={`${multipleGoalsCard.name}, de meeste eerst`}>
-      {items.map((item) => multipleGoalsLine(item, reportHrefs))}
+      {items.map((item) => multipleGoalsLine(item, recordHrefs))}
     </FigureList>
   )
   const times = `${formatNumber(list.length)} keer meerdere doelpunten`
@@ -225,7 +225,7 @@ function moreGoalsSentence(left: readonly MultipleGoals[], after: boolean) {
 }
 
 /** A line of the card: the number of goals, the player and the match in which. */
-function multipleGoalsLine({ goals, id, match, scorer }: MultipleGoals, reportHrefs: ReadonlyMap<string, string>) {
+function multipleGoalsLine({ goals, id, match, scorer }: MultipleGoals, recordHrefs: ReadonlyMap<string, string>) {
   return (
     <FigureList.Item
       detail={
@@ -235,7 +235,7 @@ function multipleGoalsLine({ goals, id, match, scorer }: MultipleGoals, reportHr
             goalsAgainst={match.goalsAgainst}
             goalsFor={match.goalsFor}
             home={match.home}
-            href={reportHrefs.get(matchKey(match.season, match.competition, match.round))}
+            href={recordHrefs.get(matchKey(match.season, match.competition, match.round))}
             neutral={match.neutral}
             opponent={match.opponent}
             stadium={match.stadium}

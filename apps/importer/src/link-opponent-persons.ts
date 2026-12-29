@@ -1,4 +1,4 @@
-// Gives the players of the opponent in the match reports their person (#1544), in the style
+// Gives the players of the opponent in the match records their person (#1544), in the style
 // of `link-players.ts`: the rules are `linkOpponentPersons` in `@fansite/db/opponent-persons`,
 // and this file is the step of the hourly import and the lines for its log. The step runs
 // after the steps that make persons, and a second run finds nothing left to link.

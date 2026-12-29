@@ -1,6 +1,6 @@
 import type { Competition, PlayerPosition } from '@fansite/db/schema'
 
-import { cardsCounted } from '@fansite/shared/match-report'
+import { cardsCounted } from '@fansite/shared/match-record'
 
 import { type CompetitionChoice, competitionMembers, competitionQuery, countsFor, optionsOf } from './competition'
 import {
@@ -75,23 +75,23 @@ function assistsOf(facts: PlayerSeasonFacts): Found<ListedAssist>[] {
 }
 
 /**
- * His cards in the reports that count, and those of the matches without one that the pages of
+ * His cards in the records that count, and those of the matches without one that the pages of
  * the seasons name (#2729). A yellow-red card takes the yellow card before it with it: the two
  * are one line, that counts as two cards (`cardsOfLine`).
  */
 function cardsOf(facts: PlayerSeasonFacts): Found<ListedCard>[] {
   const seasons = new Set(seasonsOfHim(facts))
 
-  const unreported = new Map<number, { cards: AppearanceCard[]; match: CareerMatch }>()
+  const unrecorded = new Map<number, { cards: AppearanceCard[]; match: CareerMatch }>()
 
-  for (const { match, ...card } of facts.unreportedCards ?? []) {
-    const found = unreported.get(match.id) ?? { cards: [], match }
+  for (const { match, ...card } of facts.unrecordedCards ?? []) {
+    const found = unrecorded.get(match.id) ?? { cards: [], match }
 
     found.cards.push(card)
-    unreported.set(match.id, found)
+    unrecorded.set(match.id, found)
   }
 
-  return [...facts.appearances, ...[...unreported.values()].map((one) => ({ ...one, season: one.match.season }))]
+  return [...facts.appearances, ...[...unrecorded.values()].map((one) => ({ ...one, season: one.match.season }))]
     .filter(({ season }) => seasons.has(season))
     .flatMap(({ cards = [], match }) => {
       const sentOffTwice = cards.some((card) => card.kind === 'geel-rood')
@@ -165,7 +165,7 @@ function missingAssists(facts: PlayerSeasonFacts, season: string, choice: Compet
 }
 
 /** Whether we don't know everything of the cards or line-ups of a season in the choice. */
-function missingReports(facts: PlayerSeasonFacts, season: string, choice: CompetitionChoice) {
+function missingRecords(facts: PlayerSeasonFacts, season: string, choice: CompetitionChoice) {
   const { complete, played } = coverage(facts, season, competitionMembers(choice))
 
   return played > 0 && !complete
@@ -206,10 +206,10 @@ export const assistSeasonsOf = (facts: PlayerSeasonFacts, choice: CompetitionCho
   seasonsOfList(facts, choice, assistsOf(facts), (season) => missingAssists(facts, season, choice), byClock)
 
 export const cardSeasonsOf = (facts: PlayerSeasonFacts, choice: CompetitionChoice = 'all') =>
-  seasonsOfList(facts, choice, cardsOf(facts), (season) => missingReports(facts, season, choice), byClock, cardsOfLine)
+  seasonsOfList(facts, choice, cardsOf(facts), (season) => missingRecords(facts, season, choice), byClock, cardsOfLine)
 
 export const cleanSheetSeasonsOf = (facts: PlayerSeasonFacts, choice: CompetitionChoice = 'all') =>
-  seasonsOfList(facts, choice, cleanSheetsOf(facts), (season) => missingReports(facts, season, choice))
+  seasonsOfList(facts, choice, cleanSheetsOf(facts), (season) => missingRecords(facts, season, choice))
 
 /**
  * How many cases a list has with a choice, as its page shows them: a choice the list does not

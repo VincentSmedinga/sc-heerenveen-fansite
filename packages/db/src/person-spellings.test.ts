@@ -20,7 +20,7 @@ import {
   clubSquadPlayers,
   matchAppearances,
   matches,
-  matchReports,
+  matchRecords,
   persons,
   personSpellings,
 } from './schema.ts'
@@ -75,7 +75,7 @@ beforeEach(async () => {
     .$returningId()
 
   matchId = match?.id ?? 0
-  await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+  await database.db.insert(matchRecords).values({ matchId, status: 'klaar' })
 })
 
 const addPerson = async (name: string, values: Partial<typeof persons.$inferInsert> = {}) => {

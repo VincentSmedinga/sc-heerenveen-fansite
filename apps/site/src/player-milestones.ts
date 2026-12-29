@@ -3,13 +3,13 @@ import type { PlayerPage } from './player-page'
 import type { CareerMatch, PlayerSeasonFacts } from './player-seasons'
 
 import { listText } from './player-career'
-import { everyReport } from './player-seasons'
+import { everyRecord } from './player-seasons'
 
 /** One row of the card Mijlpalen: a match, or words such as "Nooit in de basis". */
 export type Milestone = ({ match: CareerMatch } | { text: string }) & { term: string }
 
 export type PlayerMilestones = {
-  /** Which rows are left out because line-ups or reports are missing, in words. */
+  /** Which rows are left out because line-ups or records are missing, in words. */
   note: string | undefined
   rows: readonly Milestone[]
   /** The moments of Loopbaan that the card already says (see `careerMoments`). */
@@ -32,7 +32,7 @@ const byDay = (first: { match: CareerMatch }, second: { match: CareerMatch }) =>
  * is the season that is running, and `playsNow` whether he is in its squad: a player who left
  * during it has a last match.
  *
- * A debut is certain when the report of every match of that season, and of each season of his
+ * A debut is certain when the record of every match of that season, and of each season of his
  * before it, counts (`countsForPlayers`: it has our line-up of eleven). The last match is the
  * same for that season and each later one. A first goal needs the maker of every goal up to
  * that season (`everyScorer`), a first clean sheet every line-up up to it, as a debut does.
@@ -47,7 +47,7 @@ export function playerMilestonesOf(
   const countsOf = (season: string) => facts.matchCounts.find((row) => row.season === season)
   // A season that runs and has no match yet misses nothing.
   const lacksLineups = (season: string) =>
-    countsOf(season) === undefined ? season < current : !everyReport(countsOf(season))
+    countsOf(season) === undefined ? season < current : !everyRecord(countsOf(season))
   const lacksScorers = (season: string) => {
     const counts = countsOf(season)
 

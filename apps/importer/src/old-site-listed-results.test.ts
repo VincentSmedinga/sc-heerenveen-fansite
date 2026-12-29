@@ -29,14 +29,14 @@ beforeAll(async () => {
 }, 120_000)
 
 afterAll(async () => {
-  // Undefined when the server wasn't there, which beforeAll has already reported.
+  // Undefined when the server wasn't there, which beforeAll has already recorded.
   await database?.drop()
 })
 
 /** The steps of the import of the old site that bear on the listed results, in their order. */
 async function runImport() {
   await importOldSiteClubs(database.db, data.clubs)
-  const matchReport = await importOldSiteMatches(
+  const matchRecord = await importOldSiteMatches(
     database.db,
     data.matches,
     data.clubs,
@@ -45,7 +45,7 @@ async function runImport() {
   await importOldSitePlayers(database.db, data.matches, data.players)
   await importOldSiteGoals(database.db, data.matches, data.players)
 
-  return { listed: await importListedResults(database.db, data.matches), matches: matchReport }
+  return { listed: await importListedResults(database.db, data.matches), matches: matchRecord }
 }
 
 const stored = async () =>
@@ -107,10 +107,10 @@ describe('the list of results (#2725)', () => {
 
   it('changes nothing on a second run, and the step of the matches leaves the results', async () => {
     const goalsBefore = await database.db.select().from(matchGoals).orderBy(asc(matchGoals.id))
-    const report = await runImport()
+    const record = await runImport()
 
-    expect(report.listed).toMatchObject({ changed: 0, skipped: 0, unchanged: 6 })
-    expect(report.matches.lines.join('\n')).not.toMatch(/result_unknown|goalsFor|status/u)
+    expect(record.listed).toMatchObject({ changed: 0, skipped: 0, unchanged: 6 })
+    expect(record.matches.lines.join('\n')).not.toMatch(/result_unknown|goalsFor|status/u)
     expect(await results()).toEqual(expected)
     expect(await database.db.select().from(matchGoals).orderBy(asc(matchGoals.id))).toEqual(goalsBefore)
   })
@@ -133,9 +133,9 @@ describe('the list of results (#2725)', () => {
     await database.db.insert(matchEdits).values({ ...edited, goalsEdited: true, matchId: lens!.id })
     await database.db.delete(matchGoals).where(and(eq(matchGoals.matchId, lens!.id)))
 
-    const report = await runImport()
+    const record = await runImport()
 
-    expect(report.listed).toMatchObject({ changed: 0, skipped: 1, unchanged: 5 })
+    expect(record.listed).toMatchObject({ changed: 0, skipped: 1, unchanged: 5 })
     expect((await results())[3]).toEqual(['2006-11-02', 'played', 0, 3])
     expect(await goalsOf('2006-12-14')).toEqual([])
   })

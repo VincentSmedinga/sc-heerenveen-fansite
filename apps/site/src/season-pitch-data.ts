@@ -1,9 +1,9 @@
-import { readSeasonLineUps } from '@fansite/db/match-reports'
+import { readSeasonLineUps } from '@fansite/db/match-records'
 
 import { cacheForKey } from './cache'
 import { getDatabase } from './database'
 
-/** How long the line-ups of a season are kept: as long as the other figures of its reports. */
+/** How long the line-ups of a season are kept: as long as the other figures of its records. */
 const keptFor = 5 * 60 * 1000
 
 /**

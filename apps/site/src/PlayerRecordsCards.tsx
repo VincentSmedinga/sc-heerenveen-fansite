@@ -60,11 +60,11 @@ type Row = {
 /** The card Leeftijd: the youngest and the oldest scorer, with their age on the day. */
 export function PlayerAgeCard({
   matches,
+  recordHrefs,
   records,
-  reportHrefs,
 }: CardProps & {
+  recordHrefs: ReadonlyMap<string, string>
   records: Pick<PlayerRecords, 'oldest' | 'youngest'>
-  reportHrefs: ReadonlyMap<string, string>
 }) {
   const rows: Row[] = (
     [
@@ -76,7 +76,7 @@ export function PlayerAgeCard({
 
     return record === undefined
       ? []
-      : [{ ...recordFigure(key, record), holders: record.entries.map(recordHolder(reportHrefs)), key, term }]
+      : [{ ...recordFigure(key, record), holders: record.entries.map(recordHolder(recordHrefs)), key, term }]
   })
 
   return recordsCard({
@@ -103,14 +103,14 @@ export function PlayerExtremesCard({
   competition,
   feats,
   matches,
+  recordHrefs,
   records,
-  reportHrefs,
   seasonHref,
 }: CardProps & {
   competition: CompetitionChoice
   feats: PlayerFeats
+  recordHrefs: ReadonlyMap<string, string>
   records: Pick<PlayerRecords, 'mostInSeason'>
-  reportHrefs: ReadonlyMap<string, string>
   seasonHref: (season: string) => string | undefined
 }) {
   const goals = (value: number) => ({ figure: `${value}`, word: value === 1 ? 'doelpunt' : 'doelpunten' })
@@ -139,7 +139,7 @@ export function PlayerExtremesCard({
     name: <HolderName scorer={scorer} />,
   })
   const rows: Row[] = [
-    ...featRow('match', 'Meeste doelpunten in één wedstrijd', feats.mostInMatch, goals, inMatch(reportHrefs)),
+    ...featRow('match', 'Meeste doelpunten in één wedstrijd', feats.mostInMatch, goals, inMatch(recordHrefs)),
     ...(records.mostInSeason === undefined
       ? []
       : [
@@ -276,12 +276,12 @@ export function PlayerPositionsCard({
 export function PlayerSpeedCard({
   feats,
   matches,
+  recordHrefs,
   records,
-  reportHrefs,
 }: CardProps & {
   feats: PlayerFeats
+  recordHrefs: ReadonlyMap<string, string>
   records: Pick<PlayerRecords, 'fastest'>
-  reportHrefs: ReadonlyMap<string, string>
 }) {
   const [latest] = feats.latest?.entries ?? []
   const added = latest?.stoppage === undefined ? '' : `+${latest.stoppage}`
@@ -291,7 +291,7 @@ export function PlayerSpeedCard({
       : [
           {
             ...recordFigure('fastest', records.fastest),
-            holders: records.fastest.entries.map(recordHolder(reportHrefs)),
+            holders: records.fastest.entries.map(recordHolder(recordHrefs)),
             key: 'fastest',
             term: 'Snelste doelpunt',
           },
@@ -301,7 +301,7 @@ export function PlayerSpeedCard({
       'Snelste hattrick',
       feats.hattrick,
       (value) => ({ figure: `${value}`, word: value === 1 ? 'minuut' : 'minuten' }),
-      inMatch(reportHrefs),
+      inMatch(recordHrefs),
     ),
     ...featRow(
       'latest',
@@ -311,7 +311,7 @@ export function PlayerSpeedCard({
         figure: `${value}${added}’`,
         figureSpoken: `minuut ${value}${added === '' ? '' : ` plus ${latest?.stoppage}`}`,
       }),
-      inMatch(reportHrefs),
+      inMatch(recordHrefs),
     ),
   ]
 
@@ -395,17 +395,17 @@ function Day({ date, withYear = true }: { date: string; withYear?: boolean }) {
 
 /** The holder of a record of a match: the name, and under it the match and its day. */
 const recordHolder =
-  (reportHrefs: ReadonlyMap<string, string>) =>
+  (recordHrefs: ReadonlyMap<string, string>) =>
   ({ id, match, scorer, season }: RecordEntry): RecordHolder => ({
-    detail: match === undefined ? undefined : recordMatch(match, reportHrefs),
+    detail: match === undefined ? undefined : recordMatch(match, recordHrefs),
     key: `${id}-${match?.round ?? season}-${match?.date ?? ''}`,
     name: <HolderName scorer={scorer} />,
   })
 
 const inMatch =
-  (reportHrefs: ReadonlyMap<string, string>) =>
+  (recordHrefs: ReadonlyMap<string, string>) =>
   ({ id, match, scorer }: FeatEntry): RecordHolder => ({
-    detail: match === undefined ? undefined : recordMatch(match, reportHrefs),
+    detail: match === undefined ? undefined : recordMatch(match, recordHrefs),
     key: `${id}-${match?.season}-${match?.date}-${match?.round}`,
     name: <HolderName scorer={scorer} />,
   })

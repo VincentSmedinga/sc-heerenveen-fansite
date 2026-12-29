@@ -68,7 +68,7 @@ export default async function NamesQualityPage() {
           )}
         </Card>
         <SameNamesCard groups={same} />
-        <PlayerListCard report={list} />
+        <PlayerListCard record={list} />
       </Page.Cell>
     </Page.Main>
   )
@@ -78,22 +78,22 @@ export default async function NamesQualityPage() {
  * What the list of players of sc Heerenveen on Wikipedia says about our names. It is
  * information: nothing is made, changed or merged from it.
  */
-function PlayerListCard({ report }: { report: PlayerListReport }) {
+function PlayerListCard({ record }: { record: PlayerListReport }) {
   const groups = [
     {
       empty: 'Elke persoon van ons staat op de lijst.',
       text: 'Deze personen staan niet op de lijst van spelers van sc Heerenveen. Dat kan kloppen: de lijst is niet altijd compleet.',
-      titles: report.notOnList,
+      titles: record.notOnList,
     },
     {
       empty: 'Elke titel op de lijst is een persoon van ons.',
       text: 'Deze titels staan op de lijst en zijn geen persoon van ons. Het kan een speler zijn die we nog niet hebben.',
-      titles: report.notOurs,
+      titles: record.notOurs,
     },
     {
       empty: 'Geen titel verschilt alleen in een teken.',
       text: 'Deze titels verschillen alleen in een teken: onze titel en die van de lijst.',
-      titles: report.spelling.map(([ours, listed]) => sentenceList([ours, listed])),
+      titles: record.spelling.map(([ours, listed]) => sentenceList([ours, listed])),
     },
   ]
 
@@ -102,7 +102,7 @@ function PlayerListCard({ report }: { report: PlayerListReport }) {
       <Heading id="lijst-kop" level={2}>
         Namen en de lijst van spelers
       </Heading>
-      {report.read === 0 ? (
+      {record.read === 0 ? (
         <Text>De lijst van spelers van sc Heerenveen is nog niet gelezen.</Text>
       ) : (
         groups.map(({ empty, text, titles }) =>

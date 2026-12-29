@@ -77,7 +77,7 @@ const decidingRounds: MatchPenaltyRound[] = [
   { ours: scored('Sven', 'Kuipers'), theirs: saved('Arjen', 'Dekker') },
 ]
 
-// A kicker of the opponent whom the report does not name.
+// A kicker of the opponent whom the record does not name.
 const unknownPlayer: MatchPenaltyRound[] = [
   { ours: scored('Joost', 'Haverkamp'), theirs: { result: 'scored' } },
   { ours: scored('Gerrit', 'Stellingwerf'), theirs: { result: 'saved' } },

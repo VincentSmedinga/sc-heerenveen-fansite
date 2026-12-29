@@ -5,7 +5,7 @@ import {
   matchAppearances,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   persons,
   players,
   playerSeasonStats,
@@ -113,7 +113,7 @@ describe('the page with the missing shirt numbers', () => {
     const played = await gone('2004/05', 'Wim Gespeeld')
     const netted = await gone('2004/05', 'Arie Gescoord')
 
-    await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId, status: 'klaar' })
     await database.db.insert(matchAppearances).values({
       matchId,
       ours: true,

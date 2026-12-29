@@ -3,10 +3,10 @@ import type { TestDatabase } from '@fansite/db/test-database'
 import {
   adminUsers,
   matches,
-  matchReports,
-  oldSiteReportSource,
+  matchRecords,
+  oldSiteRecordSource,
   stadiums,
-  statsApiReportSource,
+  statsApiRecordSource,
 } from '@fansite/db/schema'
 import { readSeasonCoverage } from '@fansite/db/season-coverage'
 import { createTestDatabase } from '@fansite/db/test-database'
@@ -57,7 +57,7 @@ describe('the gaps of the matches of a season (#1163)', () => {
     expect(gaps.get(ids.complete)?.doelpunten).toBeUndefined()
   })
 
-  it('has … for a report that is not finished, and ? for no report', async () => {
+  it('has … for a record that is not finished, and ? for no record', async () => {
     const gaps = await gapsOf()
 
     expect(gaps.get(ids.unfinished)?.gegevens).toEqual({ sign: '…', total: 1 })
@@ -65,26 +65,26 @@ describe('the gaps of the matches of a season (#1163)', () => {
     expect(gaps.get(ids.withoutGoals)?.gegevens).toEqual({ sign: '?', total: 1 })
   })
 
-  it('has ! for places to check until an editor saves the report (#2201)', async () => {
+  it('has ! for places to check until an editor saves the record (#2201)', async () => {
     const [{ insertId: userId }] = await database.db
       .insert(adminUsers)
       .values({ email: 'redactie@example.org', role: 'editor' })
-    const plaatsen = async (report: Partial<typeof matchReports.$inferInsert>) => {
+    const plaatsen = async (record: Partial<typeof matchRecords.$inferInsert>) => {
       await database.db
-        .update(matchReports)
-        .set({ formationOurs: null, savedBy: null, source: null, ...report })
-        .where(eq(matchReports.matchId, ids.complete))
+        .update(matchRecords)
+        .set({ formationOurs: null, savedBy: null, source: null, ...record })
+        .where(eq(matchRecords.matchId, ids.complete))
 
       return (await gapsOf()).get(ids.complete)?.plaatsen
     }
     const check = { sign: '!', total: 1 }
 
     expect(await plaatsen({})).toBeUndefined()
-    expect(await plaatsen({ source: statsApiReportSource })).toEqual(check)
-    expect(await plaatsen({ savedBy: userId, source: statsApiReportSource })).toBeUndefined()
-    expect(await plaatsen({ formationOurs: '4-3-3', source: oldSiteReportSource })).toEqual(check)
-    expect(await plaatsen({ source: oldSiteReportSource })).toBeUndefined()
-    expect(await plaatsen({ formationOurs: '4-3-3', savedBy: userId, source: oldSiteReportSource })).toBeUndefined()
+    expect(await plaatsen({ source: statsApiRecordSource })).toEqual(check)
+    expect(await plaatsen({ savedBy: userId, source: statsApiRecordSource })).toBeUndefined()
+    expect(await plaatsen({ formationOurs: '4-3-3', source: oldSiteRecordSource })).toEqual(check)
+    expect(await plaatsen({ source: oldSiteRecordSource })).toBeUndefined()
+    expect(await plaatsen({ formationOurs: '4-3-3', savedBy: userId, source: oldSiteRecordSource })).toBeUndefined()
 
     await plaatsen({})
     await database.db.delete(adminUsers).where(eq(adminUsers.id, userId))
@@ -137,13 +137,13 @@ describe('the gaps of the matches of a season (#1163)', () => {
     expect(gaps.get(ids.complete)?.uitslag).toBeUndefined()
   })
 
-  it('counts as many goals and reports as the coverage of the season', async () => {
+  it('counts as many goals and records as the coverage of the season', async () => {
     const coverage = (await readSeasonCoverage(database.db, now)).find((row) => row.season === season)
     const rows = await readMatchGaps(database.db, season, now)
 
     expect(rows.filter((row) => row.gaps.doelpunten?.sign === '?')).toHaveLength(coverage?.playedWithoutGoalList ?? -1)
     expect(rows.filter((row) => row.gaps.gegevens?.sign === '…')).toHaveLength(
-      (coverage?.reports ?? 0) - (coverage?.reportsDone ?? 0),
+      (coverage?.records ?? 0) - (coverage?.recordsDone ?? 0),
     )
     expect(
       rows.reduce((sum, row) => sum + (row.gaps.doelpunten?.sign === '?' ? 0 : (row.gaps.doelpunten?.total ?? 0)), 0),

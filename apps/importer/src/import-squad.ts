@@ -36,7 +36,7 @@ import { pageUrl } from './read-wikipedia.ts'
 import { describeChange, storeCompleteness } from './store-completeness.ts'
 import { describeError, formatTime, printable } from './text.ts'
 
-/** What came of the import of the squad. Like a match report, every result is a value. */
+/** What came of the import of the squad. Like a match record, every result is a value. */
 export type SquadReport =
   | {
       /** Nothing changed in the database: the reason says which check failed. */
@@ -101,28 +101,28 @@ export function editorsByPerson<Row extends Player>(rows: readonly Row[]): Map<n
   return found
 }
 
-/** Writes a report as a line of text. */
-export function formatSquadReport(report: SquadReport): string {
-  const head = `Squad ${report.season}`
+/** Writes a record as a line of text. */
+export function formatSquadReport(record: SquadReport): string {
+  const head = `Squad ${record.season}`
 
-  switch (report.kind) {
+  switch (record.kind) {
     case 'blocked-by-robots':
-      return `${head}: not read, robots.txt does not allow ${report.url}`
+      return `${head}: not read, robots.txt does not allow ${record.url}`
     case 'error':
-      return `${head}: warning, nothing changed and the last good copy stays: ${printable(report.message)}`
+      return `${head}: warning, nothing changed and the last good copy stays: ${printable(record.message)}`
     case 'imported':
       return [
-        `${head}: ${report.players.added} new, ${report.players.updated} updated, ${report.players.unchanged} unchanged, ${report.players.left} left the squad`,
-        `${head}: numbers of the players: ${report.stats.added} new, ${report.stats.updated} updated, ${report.stats.unchanged} unchanged`,
-        `${head}: countries of the players: ${report.countries.known} of ${report.countries.total} have one`,
-        ...report.persons.map((line) => `${head}: ${printable(line)}`),
-        ...(report.completeness === undefined ? [] : [report.completeness]),
-        ...report.warnings.map((warning) => `${head}: warning, ${printable(warning)}`),
+        `${head}: ${record.players.added} new, ${record.players.updated} updated, ${record.players.unchanged} unchanged, ${record.players.left} left the squad`,
+        `${head}: numbers of the players: ${record.stats.added} new, ${record.stats.updated} updated, ${record.stats.unchanged} unchanged`,
+        `${head}: countries of the players: ${record.countries.known} of ${record.countries.total} have one`,
+        ...record.persons.map((line) => `${head}: ${printable(line)}`),
+        ...(record.completeness === undefined ? [] : [record.completeness]),
+        ...record.warnings.map((warning) => `${head}: warning, ${printable(warning)}`),
       ].join('\n')
     case 'postponed':
-      return `${head}: not read, the next time is from ${formatTime(report.retryAt)}`
+      return `${head}: not read, the next time is from ${formatTime(record.retryAt)}`
     case 'wait':
-      return `${head}: not read, Wikipedia asks us to wait${report.retryAfterSeconds === null ? '' : ` ${report.retryAfterSeconds} seconds`}`
+      return `${head}: not read, Wikipedia asks us to wait${record.retryAfterSeconds === null ? '' : ` ${record.retryAfterSeconds} seconds`}`
   }
 }
 
@@ -131,9 +131,9 @@ export function formatSquadReport(report: SquadReport): string {
  * with their numbers (appearances, goals and assists), once an hour at most. The squad goes in
  * the database only when the table is found and every check passes (`checkSquad`), and then
  * all at once in one transaction. Otherwise nothing changes: the last good squad stays, and
- * the report says why. A number we cannot read or link to a player is a warning and a skipped
+ * the record says why. A number we cannot read or link to a player is a warning and a skipped
  * row: they never stop the import. A player whose goals in the table differ from the goals in
- * the matches or the match reports is kept for the editors (`player_stat_differences`).
+ * the matches or the match records is kept for the editors (`player_stat_differences`).
  *
  * It reads the current season only, unless `endedSeason` names the season that has just ended:
  * the hourly import reads that one in July and August, from the same page and with the same
@@ -143,7 +143,7 @@ export function formatSquadReport(report: SquadReport): string {
  * The one exception is the first good read of a season, which replaces the made-up squad of the
  * seed (see `readAndStore`).
  * It throws when the health in the database can't be written; the data itself fails into an
- * error report.
+ * error record.
  */
 export async function importSquad(
   db: Database,
@@ -161,10 +161,10 @@ export async function importSquad(
     return { kind: 'postponed', retryAt: before.retryAt, season }
   }
 
-  let report: SquadReport
+  let record: SquadReport
 
   try {
-    report = await readAndStore(
+    record = await readAndStore(
       db,
       fetcher,
       season,
@@ -173,10 +173,10 @@ export async function importSquad(
       endedSeason === undefined && (before?.lastSuccessAt === null || before?.lastSuccessAt === undefined),
     )
   } catch (error) {
-    report = { kind: 'error', message: describeError(error), season }
+    record = { kind: 'error', message: describeError(error), season }
   }
 
-  const health = healthAfter(before, report, clock())
+  const health = healthAfter(before, record, clock())
 
   if (health !== undefined) {
     await db
@@ -185,7 +185,7 @@ export async function importSquad(
       .onDuplicateKeyUpdate({ set: health })
   }
 
-  return report
+  return record
 }
 
 /**
@@ -295,7 +295,7 @@ export async function storeChosenSpellings(
 }
 
 /**
- * Reads, checks and stores. A database failure throws; `importSquad` turns it into a report.
+ * Reads, checks and stores. A database failure throws; `importSquad` turns it into a record.
  */
 async function readAndStore(
   db: Database,
@@ -398,13 +398,13 @@ async function readAndStore(
 
   warnings.push(...guessedNameWarnings(personNames.guessed))
 
-  // The goals of the table against the matches and the match reports: a difference is kept for
+  // The goals of the table against the matches and the match records: a difference is kept for
   // the editors, once, until they decide or it is gone (#974). A failure to keep it is a
   // warning that undoes nothing.
   try {
     await db.transaction((transaction) => comparePlayerGoals(transaction, season, now))
   } catch (error) {
-    warnings.push(`the goals of the table are not compared with the matches and the reports: ${describeError(error)}`)
+    warnings.push(`the goals of the table are not compared with the matches and the records: ${describeError(error)}`)
   }
 
   // The chance that the list is whole is a result of its own: a failure to store it is a

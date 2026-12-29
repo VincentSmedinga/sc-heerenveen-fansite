@@ -36,8 +36,8 @@ const seasonOf = (season: string, extra: Partial<PlayerSeason> = {}, complete = 
   minutes: 2500,
   played: undefined,
   playedHow: undefined,
+  recordedMatches: complete ? 34 : 10,
   red: undefined,
-  reportedMatches: complete ? 34 : 10,
   season,
   shirtNumber: undefined,
   source: complete ? 'lineups' : 'some-lineups',
@@ -197,7 +197,7 @@ describe('the career as periods', () => {
     const [period] = careerPeriods(
       [
         seasonOf('2003/04', { goalsByCompetition: { Eredivisie: 11, 'Europa League': 3 }, shirtNumber: 9 }),
-        seasonOf('2002/03', { reportedMatches: 0, source: 'none' }, false),
+        seasonOf('2002/03', { recordedMatches: 0, source: 'none' }, false),
         seasonOf('2001/02', {}, false),
       ],
       options,
@@ -222,8 +222,8 @@ describe('the career as periods', () => {
 describe('the sentence above the career', () => {
   const complete = seasonOf('2003/04')
   const partial = seasonOf('2004/05', {}, false)
-  // A season with figures of Wikipedia and no report at all.
-  const none = seasonOf('2005/06', { reportedMatches: 0, source: 'wikipedia' }, false)
+  // A season with figures of Wikipedia and no record at all.
+  const none = seasonOf('2005/06', { recordedMatches: 0, source: 'wikipedia' }, false)
 
   it.each([
     ['all complete', [complete, complete, complete], 'Van alle 3 seizoenen hebben we de opstellingen.'],
@@ -247,10 +247,10 @@ describe('the sentence above the career', () => {
     expect(careerCoverage(seasons)).toBe(sentence)
   })
 
-  it('goes by the reports of a season, not by where its figures are from', () => {
-    const wikipediaWithReports = seasonOf('2005/06', { reportedMatches: 45, source: 'wikipedia' }, false)
+  it('goes by the records of a season, not by where its figures are from', () => {
+    const wikipediaWithRecords = seasonOf('2005/06', { recordedMatches: 45, source: 'wikipedia' }, false)
 
-    expect(careerCoverage([wikipediaWithReports])).toBe(
+    expect(careerCoverage([wikipediaWithRecords])).toBe(
       'Van zijn enige seizoen hebben we een deel van de opstellingen.',
     )
   })

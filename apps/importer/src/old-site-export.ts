@@ -82,7 +82,7 @@ export type OldSiteRows = {
   predictions: PredictionRow[]
   predictionsEarly: EarlyPredictionRow[]
   ratings: RatingRow[]
-  reports: ReportRow[]
+  reports: RecordRow[]
   results: ResultRow[]
   seasonRatings: SeasonRatingRow[]
 }
@@ -102,7 +102,7 @@ export type PlayerRow = {
  * The columns of a report that the export may read: the referee, the attendance and the five
  * texts of the written report. The writer is not one of them.
  */
-export type ReportRow = RecapRow & {
+export type RecordRow = RecapRow & {
   scheidsrechter: null | string
   toeschouwers: null | number
 }

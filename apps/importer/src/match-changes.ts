@@ -234,17 +234,17 @@ async function decideWaiting(
       return {
         change,
         message:
-          'the match has input of fans, quotes of the forum or a report, so removing it is confirmed in the admin: open the match there, or reject the change',
+          'the match has input of fans, quotes of the forum or a record, so removing it is confirmed in the admin: open the match there, or reject the change',
         ok: false,
       }
     case 'no-proposal':
       return { change, message: 'the change has no proposal to apply', ok: false }
     case 'not-waiting':
       return { change, message: 'the change does not wait any more', ok: false }
-    case 'report':
+    case 'record':
       return {
         change,
-        message: "the match has a report, and its goals are the report's: change the report, or reject the change",
+        message: "the match has a record, and its goals are the record's: change the record, or reject the change",
         ok: false,
       }
   }

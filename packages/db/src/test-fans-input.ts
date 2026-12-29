@@ -11,7 +11,7 @@ import {
   matches,
   matchPlayerRatings,
   matchPredictionCounts,
-  matchReports,
+  matchRecords,
   playerRatings,
   players,
   predictions,
@@ -53,7 +53,7 @@ export async function fillFansInput(db: Database) {
     },
   ])
   const [match] = await db.insert(matches).values(row!).$returningId()
-  await db.insert(matchReports).values({ matchId: match!.id, opponentComplete: true, status: 'klaar' })
+  await db.insert(matchRecords).values({ matchId: match!.id, opponentComplete: true, status: 'klaar' })
 
   const [player] = await db
     .insert(players)

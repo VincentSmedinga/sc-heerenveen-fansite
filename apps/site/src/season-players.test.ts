@@ -1,8 +1,8 @@
-import type { PlayerReportStats } from '@fansite/db/match-reports'
+import type { PlayerRecordStats } from '@fansite/db/match-records'
 
 import { describe, expect, it } from 'vitest'
 
-import type { ReportFigures } from './report-figures'
+import type { RecordFigures } from './record-figures'
 
 import { partlyLineUpSentences, playersWithoutLineUps, withEveryGoal } from './season-players'
 import { earlierResults } from './test-results'
@@ -33,7 +33,7 @@ const carded = (name: string, redCards: number, yellowCards: number) =>
     playerId: 7,
     redCards,
     yellowCards,
-  }) as PlayerReportStats
+  }) as PlayerRecordStats
 
 const match = { ...cup, goals: [goal('Jan Jansen', 5), goal('Piet Pieters', 8), goal('Jan Jansen', 9)], goalsFor: 3 }
 
@@ -82,15 +82,15 @@ describe('playersWithoutLineUps', () => {
 
 describe('withEveryGoal', () => {
   const scored = (player: string, playerId: number) => ({ ...goal(player, 5), playerId })
-  const report = { goals: 1, matches: 1, name: 'Jan Jansen', personSlug: null, playerId: 7 } as PlayerReportStats
-  const figures = { known: 1, played: 2, players: [report] } as ReportFigures
+  const record = { goals: 1, matches: 1, name: 'Jan Jansen', personSlug: null, playerId: 7 } as PlayerRecordStats
+  const figures = { known: 1, played: 2, players: [record] } as RecordFigures
   const matches = [
     { ...match, goals: [scored('Jan Jansen', 7), scored('Jan Jansen', 7)], goalsFor: 2 },
     { ...match, goals: [scored('Piet Pieters', 8)], goalsFor: 1 },
     { ...match, goals: [], goalsFor: 2 },
   ] as never
 
-  it('counts the goals of every match, keeps the goals of the reports and adds a scorer without one', () => {
+  it('counts the goals of every match, keeps the goals of the records and adds a scorer without one', () => {
     const counted = withEveryGoal(figures, matches, 'all')
 
     expect([...counted.everyGoal!]).toEqual([

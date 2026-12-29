@@ -9,7 +9,7 @@
 // is a problem for that row, never a guess.
 import type { Competition, MatchCardKind } from '@fansite/db/schema'
 
-import { matchUnreportedCardNameMaxLength } from '@fansite/db/schema'
+import { matchUnrecordedCardNameMaxLength } from '@fansite/db/schema'
 
 import { clean, clubName, linkedPage, months, plain } from './read-wikipedia.ts'
 import { readHeading } from './wikitext-headings.ts'
@@ -262,7 +262,7 @@ function readCardCell(cell: string): { cards: ReadCard[] } | { problem: string }
         .map((param) => param.trim())
       const made = cardsOfTemplate(found[1] ?? '', params)
 
-      if (name === '' || name.length > matchUnreportedCardNameMaxLength) {
+      if (name === '' || name.length > matchUnrecordedCardNameMaxLength) {
         return { problem: `a card has no usable name: '${short}'` }
       }
       if (made === undefined) {
@@ -319,7 +319,7 @@ function readPictureCell(cell: string): { cards: ReadCard[] } | { problem: strin
     }
 
     for (const { name, playerPage } of names) {
-      if (name === '' || name.length > matchUnreportedCardNameMaxLength) {
+      if (name === '' || name.length > matchUnrecordedCardNameMaxLength) {
         return { problem: `a card has no usable name: '${plain(after).slice(0, 40)}'` }
       }
 

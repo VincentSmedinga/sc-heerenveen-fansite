@@ -17,7 +17,7 @@ const sheet: FactSheet = {
       score: '0–5',
     },
   ],
-  allReports: false,
+  allRecords: false,
   allScorers: false,
   birthPlace: 'Testdorp',
   birthYear: 1989,
@@ -38,14 +38,14 @@ const sheet: FactSheet = {
     },
   ],
   name: 'Piet de Proef',
-  seasons: [{ missingReports: 3, season: '2020/21', shirtNumber: 6, source: 'some-lineups' }],
+  seasons: [{ missingRecords: 3, season: '2020/21', shirtNumber: 6, source: 'some-lineups' }],
   totals: { seasons: 1 },
 }
 
-/** The same player with every report and every scorer. */
+/** The same player with every record and every scorer. */
 const complete: FactSheet = {
   ...sheet,
-  allReports: true,
+  allRecords: true,
   allScorers: true,
   totals: { goals: 1, matches: 21, seasons: 1, starts: 1 },
 }
@@ -102,9 +102,9 @@ describe('checkIntroduction', () => {
   const seven = [...complete.matches, ...times(6, { ...sheet.matches[0]!, date: '2021-02-20', goals: [] })]
 
   it.each([
-    ['his matches', 'Hij speelde zeven wedstrijden.', { allReports: false }],
+    ['his matches', 'Hij speelde zeven wedstrijden.', { allRecords: false }],
     ['his goals per opponent', 'Tegen Testclub maakte hij vijf keer een doelpunt.', { allScorers: false }],
-  ])('reports a count of %s that is not complete', (_name, text, missing) => {
+  ])('records a count of %s that is not complete', (_name, text, missing) => {
     const matches = text.includes('wedstrijden') ? seven : [...complete.matches, twice]
 
     expect(check(text, { ...complete, matches })).toEqual([])
@@ -132,12 +132,12 @@ describe('checkIntroduction', () => {
     ['Van dat jaar kennen we de 4–3.', 'kennen we'],
     ['Meer weten we niet.', 'weten we'],
     ['In onze gegevens staat de 4–3.', 'In onze gegevens'],
-  ])('refuses the doubt in "%s", also with every report', (text, word) => {
+  ])('refuses the doubt in "%s", also with every record', (text, word) => {
     expect(check(text, complete)).toContainEqual(expect.stringContaining(`"${word}" can't be said`))
   })
 
   it.each(['meestal', 'vaak', 'altijd', 'laatste', 'eerst', 'eerste', 'enige', 'nooit'])(
-    'refuses "%s" without every report',
+    'refuses "%s" without every record',
     (word) => {
       expect(check(`Hij scoorde ${word}.`)).toEqual([expect.stringContaining(`"${word}" can't be said`)])
       expect(check(`Hij scoorde ${word}.`, complete)).toEqual([])
@@ -212,7 +212,7 @@ describe('checkIntroduction', () => {
     expect(check(text).length).toBeGreaterThan(5)
   })
 
-  it('reports a fact of a match that is not on the sheet', () => {
+  it('records a fact of a match that is not on the sheet', () => {
     const matches = [{ ...fixedFacts.matches![0]!, date: '2021-02-18' }]
 
     expect(check('Hij speelde.', { ...sheet, fixedFacts: { matches } })).toEqual([
@@ -232,7 +232,7 @@ describe('checkIntroduction', () => {
     ['a score in the wrong order', 'Wij verloren met 5–0.', 'the home club first: 0–5'],
     ['a name', 'Daarna ging hij naar Ajax.', '"Ajax" is no name'],
     ['a name at the start of a sentence', 'Ajax haalde hem.', '"Ajax" is no name'],
-  ])('reports %s', (_name, text, finding) => {
+  ])('records %s', (_name, text, finding) => {
     expect(check(text)).toEqual([expect.stringContaining(finding)])
   })
 })
@@ -279,7 +279,7 @@ describe('the rules of the introductions of #2553', () => {
     ])
   })
 
-  it('takes his first season without every report, and no other first season', () => {
+  it('takes his first season without every record, and no other first season', () => {
     expect(check('In zijn eerste seizoen speelde hij in de KNVB Beker.')).toEqual([])
     expect(check('Het was het eerste seizoen in de KNVB Beker.')).toEqual([
       expect.stringContaining(`"eerste" can't be said`),

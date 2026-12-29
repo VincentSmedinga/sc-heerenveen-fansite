@@ -1,4 +1,4 @@
-import type { Match, MatchAppearance, MatchCard, MatchGoal, MatchReport, MatchSubstitution } from '@fansite/db/schema'
+import type { Match, MatchAppearance, MatchCard, MatchGoal, MatchRecord, MatchSubstitution } from '@fansite/db/schema'
 
 import {
   matchAppearances,
@@ -6,48 +6,48 @@ import {
   matchEdits,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   matchSubstitutions,
-  oldSiteReportSource,
+  oldSiteRecordSource,
 } from '@fansite/db/schema'
 import { asc, eq, inArray } from 'drizzle-orm'
 
 import type { OldSiteMatch, OldSitePlayer } from './old-site-file.ts'
 import type {
-  DerivedOldSiteReport,
+  DerivedOldSiteRecord,
   OldSiteGoalWithEvent,
-  OldSiteReportVerdict,
+  OldSiteRecordVerdict,
   OldSiteStoredGoal,
-} from './old-site-report.ts'
+} from './old-site-record.ts'
 import type { OldSiteDatabase, OldSiteStepReport } from './old-site-step.ts'
 import type { OldSiteSubstitutionCorrection } from './old-site-substitution-corrections.ts'
 
 import { deriveOldSiteGoals, orderedOldSiteGoalEvents } from './old-site-goals.ts'
 import { deriveOldSiteMatches, matchKey, oldSiteSource } from './old-site-matches.ts'
 import { oldSitePlayerIds } from './old-site-players.ts'
-import { deriveOldSiteReport, judgeOldSiteReport, looseNameKey } from './old-site-report.ts'
+import { deriveOldSiteRecord, judgeOldSiteRecord, looseNameKey } from './old-site-record.ts'
 import { oldSiteSubstitutionCorrections } from './old-site-substitution-corrections.ts'
 
-/** The key of an appearance within a match, the same as the derived report uses. */
+/** The key of an appearance within a match, the same as the derived record uses. */
 const appearanceKey = (ours: boolean, name: string) => `${ours ? 'ours' : 'theirs'}|${looseNameKey(name)}`
 
-/** What is stored of the report of a match. */
-type StoredReport = {
+/** What is stored of the record of a match. */
+type StoredRecord = {
   appearances: MatchAppearance[]
   cards: MatchCard[]
-  report: MatchReport
+  record: MatchRecord
   substitutions: MatchSubstitution[]
 }
 
 /**
- * The step `opstellingen`: makes the report of every match with the source `oude-fansite` that
+ * The step `opstellingen`: makes the record of every match with the source `oude-fansite` that
  * has a line-up in the files (566 of 671): a row in `match_reports` with the source 'Oude
  * fansite', the players of both teams in `match_appearances`, the substitutions, the cards, and
  * the links from the goals and the assists to the players, and the formation of our team when
  * the order of the starters and their lines agree (#899). Needs the matches, the players and
  * the goals of the steps before it. The status is `klaar` when the rules of
- * `@fansite/shared/match-report` find no error and nothing in the line-up is left out or
- * doubtful, else `bezig`; a match without a line-up gets no report. A match whose report the
+ * `@fansite/shared/match-record` find no error and nothing in the line-up is left out or
+ * doubtful, else `bezig`; a match without a line-up gets no record. A match whose record the
  * editors saved (`match_reports.saved_by`) or whose goals they filled in (`goals_edited`) is
  * left as it is, and so is a match from another source. A second run changes nothing.
  * `corrections` say who went off where the files don't (#1915); a line whose match is not
@@ -59,14 +59,14 @@ export async function importOldSiteLineups(
   oldPlayers: readonly OldSitePlayer[],
   corrections: readonly OldSiteSubstitutionCorrection[] = oldSiteSubstitutionCorrections,
 ): Promise<OldSiteStepReport> {
-  const report: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
+  const record: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
   const byCode = new Map(oldPlayers.map((player) => [player.code, player]))
   const derived = deriveOldSiteMatches(oldMatches)
   const seasons = [...new Set(derived.flatMap((one) => (one.values === null ? [] : [one.values.season])))]
   const playerIds = await oldSitePlayerIds(db, seasons)
   const stored = new Map<string, Match>()
   const editors = new Set<number>()
-  const reports = new Map<number, MatchReport>()
+  const records = new Map<number, MatchRecord>()
   const goalsOf = new Map<number, MatchGoal[]>()
 
   for (const row of await db.select().from(matches).where(eq(matches.dataSource, oldSiteSource))) {
@@ -79,8 +79,8 @@ export async function importOldSiteLineups(
     for (const row of await db.select().from(matchEdits).where(eq(matchEdits.goalsEdited, true))) {
       editors.add(row.matchId)
     }
-    for (const row of await db.select().from(matchReports).where(inArray(matchReports.matchId, ids))) {
-      reports.set(row.matchId, row)
+    for (const row of await db.select().from(matchRecords).where(inArray(matchRecords.matchId, ids))) {
+      records.set(row.matchId, row)
 
       if (row.savedBy !== null) {
         editors.add(row.matchId)
@@ -95,7 +95,7 @@ export async function importOldSiteLineups(
 
   for (const line of corrections) {
     if (!oldMatches.some((one) => one.season === line.season && one.code === line.matchCode && one.lineup.length > 0)) {
-      report.lines.push(
+      record.lines.push(
         `the correction '${line.playerIn}' on for '${line.playerOut}' does not fit: ${line.season} ${line.matchCode} is not a match with a line-up in the files`,
       )
     }
@@ -112,14 +112,14 @@ export async function importOldSiteLineups(
     const before = stored.get(matchKey(values))
 
     if (before === undefined) {
-      report.skipped += 1
-      report.lines.push(`skipped the report of ${label}: it is not in the database as a match of the old fansite`)
+      record.skipped += 1
+      record.lines.push(`skipped the record of ${label}: it is not in the database as a match of the old fansite`)
       continue
     }
     if (editors.has(before.id)) {
-      report.skipped += 1
-      report.lines.push(
-        `skipped the report of ${label}: the editors saved a report or filled in the goals, so it stays`,
+      record.skipped += 1
+      record.lines.push(
+        `skipped the record of ${label}: the editors saved a record or filled in the goals, so it stays`,
       )
       continue
     }
@@ -138,7 +138,7 @@ export async function importOldSiteLineups(
     counts[verdict.status] += 1
 
     for (const note of wanted.notes) {
-      report.lines.push(`${label}: ${note.text}`)
+      record.lines.push(`${label}: ${note.text}`)
     }
     if (verdict.status === 'bezig') {
       const reasons = [
@@ -146,28 +146,28 @@ export async function importOldSiteLineups(
         ...[...new Set(verdict.check.errors.map((issue) => issue.code))].map((code) => `rule ${code}`),
       ]
 
-      report.lines.push(`${label}: the report is bezig: ${reasons.join('; ')}`)
+      record.lines.push(`${label}: the record is bezig: ${reasons.join('; ')}`)
     }
 
-    const result = await storeReport(db, before.id, wanted, verdict.status, playerIds, reports.get(before.id), {
+    const result = await storeRecord(db, before.id, wanted, verdict.status, playerIds, records.get(before.id), {
       aligned,
       storedGoals,
     })
 
-    report[result] += 1
+    record[result] += 1
   }
 
-  report.lines.unshift(`${counts.klaar + counts.bezig} reports: ${counts.klaar} klaar, ${counts.bezig} bezig`)
+  record.lines.unshift(`${counts.klaar + counts.bezig} records: ${counts.klaar} klaar, ${counts.bezig} bezig`)
 
-  return report
+  return record
 }
 
 /**
- * The report of a match of the files and what the rules make of it, given the match and its
+ * The record of a match of the files and what the rules make of it, given the match and its
  * goals as the database has them and the players of the season. The step `opstellingen` stores
- * the result, and the check report (#880) reads the same result, so they can't drift apart.
+ * the result, and the check record (#880) reads the same result, so they can't drift apart.
  * `aligned` says whether the stored goals are the goals of the files, the only case in which
- * the report links to them. `corrections` say who went off where the files don't (#1915).
+ * the record links to them. `corrections` say who went off where the files don't (#1915).
  */
 export function judgeStoredOldSiteMatch(
   match: OldSiteMatch,
@@ -180,20 +180,20 @@ export function judgeStoredOldSiteMatch(
   byCode: ReadonlyMap<string, OldSitePlayer>,
   playerIds: ReadonlyMap<string, number>,
   corrections: readonly OldSiteSubstitutionCorrection[] = oldSiteSubstitutionCorrections,
-): { aligned: boolean; verdict: OldSiteReportVerdict; wanted: DerivedOldSiteReport } {
+): { aligned: boolean; verdict: OldSiteRecordVerdict; wanted: DerivedOldSiteRecord } {
   const { goals, state } = deriveOldSiteGoals(
     match,
     { against: stored.goalsAgainst ?? 0, for: stored.goalsFor ?? 0 },
     byCode,
   )
   const events = orderedOldSiteGoalEvents(match)
-  // The stored goals are the goals of the step before this one: they link to the report only
+  // The stored goals are the goals of the step before this one: they link to the record only
   // when they are the goals of the files.
   const aligned = state === 'adds-up' && storedGoals.length === goals.length && events.length === goals.length
   const pairs: OldSiteGoalWithEvent[] = aligned
     ? goals.flatMap((goal, index) => (events[index] === undefined ? [] : [{ event: events[index], goal }]))
     : []
-  const wanted = deriveOldSiteReport(match, {
+  const wanted = deriveOldSiteRecord(match, {
     corrections,
     extraTime: stored.extraTime,
     goals: pairs,
@@ -201,7 +201,7 @@ export function judgeStoredOldSiteMatch(
     oldPlayers: byCode,
     season,
   })
-  const verdict = judgeOldSiteReport(
+  const verdict = judgeOldSiteRecord(
     wanted,
     {
       extraTime: stored.extraTime,
@@ -220,7 +220,7 @@ export function judgeStoredOldSiteMatch(
 }
 
 /** The players, substitutions and cards stored for a match. */
-async function readStored(db: Pick<OldSiteDatabase, 'select'>, matchId: number): Promise<Omit<StoredReport, 'report'>> {
+async function readStored(db: Pick<OldSiteDatabase, 'select'>, matchId: number): Promise<Omit<StoredRecord, 'record'>> {
   return {
     appearances: await db.select().from(matchAppearances).where(eq(matchAppearances.matchId, matchId)),
     cards: await db.select().from(matchCards).where(eq(matchCards.matchId, matchId)),
@@ -229,46 +229,46 @@ async function readStored(db: Pick<OldSiteDatabase, 'select'>, matchId: number):
 }
 
 /**
- * Makes the stored report of a match as the derived one, changing only what differs. Returns
- * what happened to the report: `created`, `changed` or `unchanged`.
+ * Makes the stored record of a match as the derived one, changing only what differs. Returns
+ * what happened to the record: `created`, `changed` or `unchanged`.
  */
-async function storeReport(
+async function storeRecord(
   db: Pick<OldSiteDatabase, 'delete' | 'insert' | 'select' | 'update'>,
   matchId: number,
-  wanted: DerivedOldSiteReport,
+  wanted: DerivedOldSiteRecord,
   status: 'bezig' | 'klaar',
   playerIds: ReadonlyMap<string, number>,
-  existing: MatchReport | undefined,
+  existing: MatchRecord | undefined,
   { aligned, storedGoals }: { aligned: boolean; storedGoals: readonly MatchGoal[] },
 ): Promise<'changed' | 'created' | 'unchanged'> {
   let touched = false
 
   if (existing === undefined) {
-    await db.insert(matchReports).values({
+    await db.insert(matchRecords).values({
       formationOurs: wanted.formationOurs,
       matchId,
       opponentComplete: wanted.opponentComplete,
-      source: oldSiteReportSource,
+      source: oldSiteRecordSource,
       status,
     })
     touched = true
   } else if (
     existing.status !== status ||
     existing.opponentComplete !== wanted.opponentComplete ||
-    existing.source !== oldSiteReportSource ||
+    existing.source !== oldSiteRecordSource ||
     existing.formationOurs !== wanted.formationOurs ||
     existing.formationOpponent !== null
   ) {
     await db
-      .update(matchReports)
+      .update(matchRecords)
       .set({
         formationOpponent: null,
         formationOurs: wanted.formationOurs,
         opponentComplete: wanted.opponentComplete,
-        source: oldSiteReportSource,
+        source: oldSiteRecordSource,
         status,
       })
-      .where(eq(matchReports.matchId, matchId))
+      .where(eq(matchRecords.matchId, matchId))
     touched = true
   }
 

@@ -102,7 +102,7 @@ export async function submitKeepSpelling(personId: number, name: string): Promis
 
 /**
  * Decides a difference in the goals of a player between the squad table and the matches or the
- * match reports (issue 974): "overnemen" puts the other number in the squad table, "houden"
+ * match records (issue 974): "overnemen" puts the other number in the squad table, "houden"
  * keeps the table. The reason is optional. Only an editor decides. The
  * number of the difference and the season of the page are bound to the action and checked
  * again, and a difference that is decided already or gone ends on the page with a notice.

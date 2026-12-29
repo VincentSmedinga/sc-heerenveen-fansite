@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { refereeNamesOf } from '#src/match-search'
 import { findScorerMatches, getSearchWorld } from '#src/match-search-data'
 import { getAllTimeMatches } from '#src/matches'
-import { getReportAddresses } from '#src/report-data'
+import { getRecordAddresses } from '#src/record-data'
 import { dots } from '#src/test-dots'
 import { withoutIcons } from '#src/without-icons'
 
@@ -14,7 +14,7 @@ import MatchSearchPage, { generateMetadata } from './page'
 
 // Only the reading of the database is replaced: the search, the filters and the lines are real.
 vi.mock('#src/match-search-data', () => ({ findScorerMatches: vi.fn(), getSearchWorld: vi.fn() }))
-vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
+vi.mock('#src/record-data', () => ({ getRecordAddresses: vi.fn() }))
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getAllTimeMatches: vi.fn(async () => []),
@@ -117,7 +117,7 @@ const rowsOf = (html: string) =>
 beforeEach(() => {
   nextId = 1
   vi.mocked(getSearchWorld).mockResolvedValue(world(few))
-  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
+  vi.mocked(getRecordAddresses).mockResolvedValue(new Map())
   vi.mocked(findScorerMatches).mockResolvedValue(new Set([few[0]!.id]))
 })
 
@@ -291,8 +291,8 @@ describe('the page Zoeken in wedstrijden', () => {
     expect(html).not.toContain('<summary>Filters')
   })
 
-  it('links a match that has a report to its page', async () => {
-    vi.mocked(getReportAddresses).mockResolvedValue(
+  it('links a match that has a record to its page', async () => {
+    vi.mocked(getRecordAddresses).mockResolvedValue(
       new Map([[`Eredivisie|${few[0]!.round}`, '/wedstrijden/2001-02/2001-09-01-testdorp-fc']]),
     )
 
@@ -310,7 +310,7 @@ describe('the page Zoeken in wedstrijden', () => {
 
     beforeEach(() => {
       vi.mocked(getSearchWorld).mockResolvedValue(world(twoSeasons()))
-      vi.mocked(getReportAddresses).mockImplementation(async (season) =>
+      vi.mocked(getRecordAddresses).mockImplementation(async (season) =>
         season === '2001/02'
           ? new Map([['Eredivisie|Speelronde 1', own]])
           : new Map([['Eredivisie|Speelronde 1', other]]),
@@ -333,8 +333,8 @@ describe('the page Zoeken in wedstrijden', () => {
       expect(html.indexOf(other)).toBeLessThan(html.indexOf(own))
     })
 
-    it('gives no link to a match without a report, not even the address of another match with that round', async () => {
-      vi.mocked(getReportAddresses).mockImplementation(async (season) =>
+    it('gives no link to a match without a record, not even the address of another match with that round', async () => {
+      vi.mocked(getRecordAddresses).mockImplementation(async (season) =>
         season === '2001/02' ? new Map([['Eredivisie|Speelronde 1', own]]) : new Map(),
       )
 
@@ -505,8 +505,8 @@ describe('the addresses of the matches (#2406)', () => {
     let most = 0
 
     vi.mocked(getSearchWorld).mockResolvedValue(world(seasons.map((season) => made({ season }))))
-    vi.mocked(getReportAddresses).mockReset()
-    vi.mocked(getReportAddresses).mockImplementation(async () => {
+    vi.mocked(getRecordAddresses).mockReset()
+    vi.mocked(getRecordAddresses).mockImplementation(async () => {
       most = Math.max(most, ++busy)
       await new Promise((resolve) => setTimeout(resolve, 1))
       busy -= 1
@@ -516,7 +516,7 @@ describe('the addresses of the matches (#2406)', () => {
 
     await Promise.all([render({ tegen: 'testdorp-fc' }), render({ tegen: 'testdorp-fc', thuisuit: 'thuis' })])
 
-    expect(getReportAddresses).toHaveBeenCalledTimes(6)
+    expect(getRecordAddresses).toHaveBeenCalledTimes(6)
     expect(most).toBe(1)
   })
 })

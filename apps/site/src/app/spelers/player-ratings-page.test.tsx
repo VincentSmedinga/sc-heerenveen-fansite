@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadPlayerPage, type PlayerPage } from '#src/player-page'
 import { type PlayerRatingList, readPlayerRatingList } from '#src/player-ratings'
 import { loadPlayerSeasonFacts } from '#src/player-seasons'
-import { getReportAddresses } from '#src/report-data'
+import { getRecordAddresses } from '#src/record-data'
 import { dots } from '#src/test-dots'
 import { withoutIcons } from '#src/without-icons'
 
@@ -21,7 +21,7 @@ vi.mock('#src/player-ratings', async (importOriginal) => ({
   readPlayerRatingList: vi.fn(),
 }))
 vi.mock('#src/player-seasons', () => ({ loadPlayerSeasonFacts: vi.fn() }))
-vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
+vi.mock('#src/record-data', () => ({ getRecordAddresses: vi.fn() }))
 vi.mock('./player-page', () => ({
   readMatchAddresses: vi.fn(async () => new Map()),
   readPlayerCredit: vi.fn(async () => null),
@@ -80,7 +80,7 @@ beforeEach(() => {
   vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'found', page: player })
   vi.mocked(readPlayerRatingList).mockResolvedValue(list)
   vi.mocked(loadPlayerSeasonFacts).mockRejectedValue(new Error('not needed'))
-  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
+  vi.mocked(getRecordAddresses).mockResolvedValue(new Map())
   vi.spyOn(console, 'error').mockImplementation(() => undefined)
 })
 

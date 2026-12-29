@@ -4,7 +4,7 @@ import type { NewMatch } from './schema.ts'
 import type { TestDatabase } from './test-database.ts'
 
 import { withClubs } from './clubs.ts'
-import { matches, matchGoals, matchReports, players, squadCompleteness, standings } from './schema.ts'
+import { matches, matchGoals, matchRecords, players, squadCompleteness, standings } from './schema.ts'
 import { readSeasonCoverage, seasonsBetween } from './season-coverage.ts'
 import { createTestDatabase } from './test-database.ts'
 
@@ -30,7 +30,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-  // Undefined when the server wasn't there, which beforeAll has already reported.
+  // Undefined when the server wasn't there, which beforeAll has already recorded.
   await database?.drop()
 })
 
@@ -60,7 +60,7 @@ describe('the coverage per season', () => {
       { matchId: insertId, ours: true, sourceName: 'Onbekend' },
       { matchId: insertId, ours: false, sourceName: 'Tegen' },
     ])
-    await database.db.insert(matchReports).values({ matchId: insertId, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId: insertId, status: 'klaar' })
     await database.db.insert(players).values({ searchTerm: 'Speler', season: '1990/91', sourceName: 'A Speler' })
     await database.db.insert(squadCompleteness).values({
       bestSource: 'verslag',
@@ -97,8 +97,8 @@ describe('the coverage per season', () => {
       played: 2,
       playedWithoutGoalList: 1,
       playerCount: 1,
-      reports: 1,
-      reportsDone: 1,
+      records: 1,
+      recordsDone: 1,
       season: '1990/91',
       squad: { bestSource: 'verslag', level: 'deels' },
       withAttendance: 1,
@@ -113,8 +113,8 @@ describe('the coverage per season', () => {
       played: 0,
       playedWithoutGoalList: 0,
       playerCount: 0,
-      reports: 0,
-      reportsDone: 0,
+      records: 0,
+      recordsDone: 0,
       season: '1991/92',
       squad: null,
       withAttendance: 0,

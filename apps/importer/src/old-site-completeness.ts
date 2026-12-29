@@ -1,5 +1,5 @@
 // The step `selecties` of the import of the old site (#935): stores the completeness of the
-// squad of every season that has players from our match reports (the source `verslag`). The
+// squad of every season that has players from our match records (the source `verslag`). The
 // step `spelers` makes those rows, but nobody else works out the completeness for a season
 // without a better source, so the card Selectie on the site would stay empty. The calculation
 // is the one of every other import (`storeCompleteness`): the site reads the row and never
@@ -17,7 +17,7 @@ import { describeChange, storeCompleteness } from './store-completeness.ts'
  * nothing. The sums of the table of a Wikipedia page stay as they were.
  */
 export async function importOldSiteCompleteness(db: OldSiteDatabase, now: Date): Promise<OldSiteStepReport> {
-  const report: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
+  const record: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
   const rows = await db
     .select({ season: players.season })
     .from(players)
@@ -29,12 +29,12 @@ export async function importOldSiteCompleteness(db: OldSiteDatabase, now: Date):
     const change = await storeCompleteness(db, season, undefined, now)
 
     if (change.kind === 'unchanged') {
-      report.unchanged += 1
+      record.unchanged += 1
     } else if (change.kind === 'changed') {
-      report[change.was === null ? 'created' : 'changed'] += 1
-      report.lines.push(describeChange(season, change))
+      record[change.was === null ? 'created' : 'changed'] += 1
+      record.lines.push(describeChange(season, change))
     }
   }
 
-  return report
+  return record
 }

@@ -8,13 +8,13 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createAccount } from '#src/beheer/accounts'
-import { saveReport } from '#src/beheer/match-reports'
-import { report as baseReport, squadOf } from '#src/beheer/report-fixtures'
-import { checkReportForm } from '#src/beheer/report-form'
-import { readPastedReport } from '#src/beheer/report-paste'
-import { pasteExample } from '#src/beheer/report-paste-state'
+import { saveRecord } from '#src/beheer/match-records'
+import { record as baseRecord, squadOf } from '#src/beheer/record-fixtures'
+import { checkRecordForm } from '#src/beheer/record-form'
+import { readPastedRecord } from '#src/beheer/record-paste'
+import { pasteExample } from '#src/beheer/record-paste-state'
 
-import PasteReportPage, { metadata } from './page'
+import PasteRecordPage, { metadata } from './page'
 import { PasteOutcome } from './PasteScreen'
 
 const { requireRole } = vi.hoisted(() => ({ requireRole: vi.fn() }))
@@ -87,7 +87,7 @@ beforeEach(async () => {
 })
 
 const page = async (id: number | string) =>
-  renderToStaticMarkup(await PasteReportPage({ params: Promise.resolve({ id: String(id) }) }))
+  renderToStaticMarkup(await PasteRecordPage({ params: Promise.resolve({ id: String(id) }) }))
 const headings = (html: string, level: number) =>
   [...html.matchAll(new RegExp(`<h${level}[^>]*>(.*?)</h${level}>`, 'g'))].map(([, text]) => text)
 
@@ -150,12 +150,12 @@ describe('the screen Tekst plakken', () => {
     }
   })
 
-  it('has no box to replace for a match without a report', async () => {
+  it('has no box to replace for a match without a record', async () => {
     expect(await page(matchId)).not.toContain('name="vervangen"')
   })
 
-  it('asks first, with what the report has now, for a match that has a report', async () => {
-    const checked = checkReportForm(baseReport(squad), {
+  it('asks first, with what the record has now, for a match that has a record', async () => {
+    const checked = checkRecordForm(baseRecord(squad), {
       match: {
         afterNinetyAgainst: null,
         afterNinetyFor: null,
@@ -172,7 +172,7 @@ describe('the screen Tekst plakken', () => {
       squad,
     })
 
-    await saveReport(database.db, userId, matchId, { ...checked.plan!, status: 'klaar' })
+    await saveRecord(database.db, userId, matchId, { ...checked.plan!, status: 'klaar' })
 
     const html = await page(matchId)
 
@@ -183,7 +183,7 @@ describe('the screen Tekst plakken', () => {
   })
 
   it('has an example that its own reading takes without an unread line', () => {
-    const result = readPastedReport(pasteExample, squadOf(1))
+    const result = readPastedRecord(pasteExample, squadOf(1))
 
     expect(result.unread).toEqual([])
     expect(result.read.length).toBeGreaterThan(10)
@@ -191,7 +191,7 @@ describe('the screen Tekst plakken', () => {
 })
 
 describe('what the reading says', () => {
-  const result = readPastedReport('Opstelling\n1\n9 Speler 40\nvoor de opstelling\nDoelpunten\n12 onbekend', squadOf(1))
+  const result = readPastedRecord('Opstelling\n1\n9 Speler 40\nvoor de opstelling\nDoelpunten\n12 onbekend', squadOf(1))
   const html = renderToStaticMarkup(
     <PasteOutcome
       state={{

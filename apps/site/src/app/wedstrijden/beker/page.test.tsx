@@ -6,7 +6,7 @@ import type { AllMatch } from '#src/matches'
 import { matchPageKey } from '#src/match-pages'
 import { getAllMatches, getEditedMatches, getMatchSeasons } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
-import { getMatchPages } from '#src/report-data'
+import { getMatchPages } from '#src/record-data'
 import { earlierResults } from '#src/test-results'
 import { withoutIcons } from '#src/without-icons'
 
@@ -23,7 +23,7 @@ vi.mock('#src/opponents', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getSourcePages: vi.fn(),
 }))
-vi.mock('#src/report-data', () => ({ getMatchPages: vi.fn() }))
+vi.mock('#src/record-data', () => ({ getMatchPages: vi.fn() }))
 
 const [league, draw, cupDefeatOf2025] = earlierResults as [AllMatch, AllMatch, AllMatch]
 

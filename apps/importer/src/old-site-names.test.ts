@@ -7,7 +7,7 @@ import { deriveOldSiteGoals, orderedOldSiteGoalEvents } from './old-site-goals.t
 import { deriveOldSiteMatches } from './old-site-matches.ts'
 import { countOldSiteNames, editDistance, findOldSiteNameClusters, nameClusterKey } from './old-site-name-clusters.ts'
 import { cleanOldSiteName, oldSiteNameCorrections } from './old-site-names.ts'
-import { deriveOldSiteReport } from './old-site-report.ts'
+import { deriveOldSiteRecord } from './old-site-record.ts'
 import { manualNames } from './person-name.ts'
 import { personNames, personsWhoDiffer, personTitleAliases } from './person-names.ts'
 
@@ -216,7 +216,7 @@ const oldMatch = (events: OldSiteEvent[], lineup: OldSiteLineupEntry[]): OldSite
   statistics: { awayCorners: 0, awayFouls: 0, awayOffside: 0, homeCorners: 0, homeFouls: 0, homeOffside: 0 },
 })
 
-function reportOf(match: OldSiteMatch) {
+function recordOf(match: OldSiteMatch) {
   const [one] = deriveOldSiteMatches([match])
   const derived = deriveOldSiteGoals(
     match,
@@ -227,7 +227,7 @@ function reportOf(match: OldSiteMatch) {
 
   return {
     derived,
-    report: deriveOldSiteReport(match, {
+    report: deriveOldSiteRecord(match, {
       extraTime: false,
       goals: derived.goals.map((one, index) => ({ event: events[index]!, goal: one })),
       hasPlayerRow: () => true,
@@ -246,7 +246,7 @@ describe('the names in a report', () => {
   ]
 
   it('links a goal and an assist of the opponent to the player in the line-up, whatever the spelling', () => {
-    const { derived, report } = reportOf(
+    const { derived, report } = recordOf(
       oldMatch(
         [
           goal(10, { code: 'rene.hake' }),
@@ -265,7 +265,7 @@ describe('the names in a report', () => {
   })
 
   it('names the assist code lars.nilsson Lasse Nilsson, as the player record does', () => {
-    const { report } = reportOf(
+    const { report } = recordOf(
       oldMatch(
         [
           goal(10, { code: 'rene.hake' }, 'lars.nilsson'),

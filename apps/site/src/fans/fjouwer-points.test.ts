@@ -7,7 +7,7 @@ import {
   matchCards,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   matchSubstitutions,
   players,
   supporters,
@@ -94,12 +94,12 @@ async function addMatch(days: number, more: Partial<typeof matches.$inferInsert>
 }
 
 /**
- * A finished report like the example of the issue: the goalkeeper keeps the ball, but an own
+ * A finished record like the example of the issue: the goalkeeper keeps the ball, but an own
  * goal of the defender is the only goal against, the midfielder gives an assist and goes off at
  * 72 minutes, and the attacker scores twice and gets a yellow card.
  */
-async function addReport(matchId: number, status: 'bezig' | 'klaar' = 'klaar') {
-  await database.db.insert(matchReports).values({ matchId, status })
+async function addRecord(matchId: number, status: 'bezig' | 'klaar' = 'klaar') {
+  await database.db.insert(matchRecords).values({ matchId, status })
 
   for (const [index, [name]] of squad.entries()) {
     const [added] = await database.db
@@ -165,10 +165,10 @@ const pick = (supporterId: number, matchId: number, ...names: string[]) => {
 const theFour = ['Noppert', 'Hilgers', 'Proper', 'Vente'] as const
 
 describe('the results of a match', () => {
-  it('works out the points of every player of ours from the finished report', async () => {
+  it('works out the points of every player of ours from the finished record', async () => {
     const matchId = await addMatch(-3, { goalsAgainst: 1, goalsFor: 2 })
 
-    await addReport(matchId)
+    await addRecord(matchId)
 
     const results = await matchResults(database.db, matchId)
 
@@ -180,20 +180,20 @@ describe('the results of a match', () => {
     expect(results?.get(id('Hilgers'))?.summary).toBe('90 min, eigen goal, tegengoal')
   })
 
-  it('gives nothing while the report is not finished, or when there is none', async () => {
+  it('gives nothing while the record is not finished, or when there is none', async () => {
     const busy = await addMatch(-3)
     const none = await addMatch(-2)
 
-    await addReport(busy, 'bezig')
+    await addRecord(busy, 'bezig')
 
     expect(await matchResults(database.db, busy)).toBeUndefined()
     expect(await matchResults(database.db, none)).toBeUndefined()
   })
 
-  it('gives new points for a corrected report, without a job', async () => {
+  it('gives new points for a corrected record, without a job', async () => {
     const matchId = await addMatch(-3, { goalsAgainst: 1, goalsFor: 2 })
 
-    await addReport(matchId)
+    await addRecord(matchId)
     await database.db.delete(matchGoals).where(eq(matchGoals.minute, 50))
 
     const results = await matchResults(database.db, matchId)
@@ -232,7 +232,7 @@ describe('the fours of a supporter', () => {
     const second = await addMatch(-3, { goalsAgainst: 0, goalsFor: 0 })
     const coming = await addMatch(4)
 
-    await addReport(first)
+    await addRecord(first)
     await pick(tjalle, first, ...theFour)
     await pick(tjalle, coming, ...theFour)
 
@@ -247,7 +247,7 @@ describe('the fours of a supporter', () => {
       ['Proper', 13, '72 min, assist'],
       ['Vente', 22, '90 min, 2 goals, geel'],
     ])
-    // The second has no report yet: only the names.
+    // The second has no record yet: only the names.
     expect(fours[0]).toMatchObject({ ready: false, rows: [], total: undefined })
     expect(fours[0]?.names).toEqual(['Noppert', 'Hilgers', 'Proper', 'Vente'])
   })
@@ -256,7 +256,7 @@ describe('the fours of a supporter', () => {
     const nobody = await addSupporter('Nieuw')
     const matchId = await addMatch(-3)
 
-    await addReport(matchId)
+    await addRecord(matchId)
 
     expect(await supporterFours(database.db, nobody, now, read)).toEqual([])
   })
@@ -266,7 +266,7 @@ describe('the ranking of a match', () => {
   it('ranks everybody with a four, shares a place for equal points and skips blocked accounts', async () => {
     const matchId = await addMatch(-3, { goalsAgainst: 1, goalsFor: 2 })
 
-    await addReport(matchId)
+    await addRecord(matchId)
 
     const best = await addSupporter('Best')
     const tjalle = await addSupporter('Tjalle99')
@@ -290,23 +290,23 @@ describe('the ranking of a match', () => {
     expect(standing?.places.has(blocked)).toBe(false)
   })
 
-  it('is undefined while the report is not finished', async () => {
+  it('is undefined while the record is not finished', async () => {
     const matchId = await addMatch(-3)
 
-    await addReport(matchId, 'bezig')
+    await addRecord(matchId, 'bezig')
 
     expect(await matchStanding(database.db, matchId, read)).toBeUndefined()
   })
 })
 
 describe('the points of a player this season', () => {
-  it('adds up his points over the matches with a finished report', async () => {
+  it('adds up his points over the matches with a finished record', async () => {
     const first = await addMatch(-10, { goalsAgainst: 1, goalsFor: 2 })
     const busy = await addMatch(-3)
 
-    await addReport(first)
+    await addRecord(first)
     await database.db.delete(matchAppearances).where(eq(matchAppearances.matchId, busy))
-    await database.db.insert(matchReports).values({ matchId: busy, status: 'bezig' })
+    await database.db.insert(matchRecords).values({ matchId: busy, status: 'bezig' })
 
     const totals = await seasonPoints(database.db, '2026/27', read)
 

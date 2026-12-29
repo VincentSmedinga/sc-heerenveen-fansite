@@ -1,4 +1,4 @@
-import type { ScheduledMatch } from '@fansite/db/match-reports'
+import type { ScheduledMatch } from '@fansite/db/match-records'
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
@@ -15,7 +15,7 @@ import { MatchRecapCard } from '#src/MatchRecapCard'
 import { seasonPageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
 import { type PageContent, withoutCards } from '#src/page-cards'
-import { getUnreportedMatch, reportAddress } from '#src/report-data'
+import { getUnrecordedMatch, recordAddress } from '#src/record-data'
 import { matchesPath } from '#src/season-page'
 import { seasonAddress, seasonFromSlug } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
@@ -25,19 +25,19 @@ import { TribuneCard } from '#src/TribuneCard'
 import { headToHeadCard } from './match-page-parts'
 import { resultMetadata, ResultPage } from './result-page'
 
-// The page of a match without a report. A match that was played and has no known result
+// The page of a match without a record. A match that was played and has no known result
 // (`result_unknown`, #1622) has the clubs, the day and the words "Uitslag onbekend", with the
 // match before and after it: no score, half-time, goals or line-up. A played match with a
 // result
-// has `ResultPage` (#2744). The page stays at the address of the match, so a report that comes
-// later takes the address over (see `ReportPage`).
+// has `ResultPage` (#2744). The page stays at the address of the match, so a record that comes
+// later takes the address over (see `RecordPage`).
 
 const longDay = new Intl.DateTimeFormat('nl-NL', { dateStyle: 'long', timeZone: 'UTC' })
 
 /** The match of the address, or undefined when it is not one without a result. */
 const loadUnknown = cache(async (seizoen: string, wedstrijd: string) => {
   const season = seasonFromSlug(seizoen)
-  const found = season === undefined ? undefined : await getUnreportedMatch(season, wedstrijd)
+  const found = season === undefined ? undefined : await getUnrecordedMatch(season, wedstrijd)
 
   return season === undefined || found === undefined ? undefined : { found, season }
 })
@@ -64,7 +64,7 @@ export async function unknownResultMetadata(seizoen: string, wedstrijd: string):
   const day = longDay.format(new Date(`${match.matchDate}T00:00:00Z`))
 
   return {
-    ...seasonPageMetadata(matchesPath, reportAddress(loaded.season, match.matchDate, clubSlug), {
+    ...seasonPageMetadata(matchesPath, recordAddress(loaded.season, match.matchDate, clubSlug), {
       description: `${first} – ${second} op ${day}, ${match.competition}: de uitslag is onbekend.`,
       title: `${first} – ${second}, ${day}: uitslag onbekend`,
     }),
@@ -74,7 +74,7 @@ export async function unknownResultMetadata(seizoen: string, wedstrijd: string):
 }
 
 /**
- * The page of a match without a report. A match with a result has `ResultPage`. One without has
+ * The page of a match without a record. A match with a result has `ResultPage`. One without has
  * the header with "Uitslag onbekend", one sentence that says what we miss, and the match before
  * and after it. Returns undefined when the address is not the one of such a match.
  */

@@ -37,7 +37,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-  // Undefined when the server wasn't there, which beforeAll has already reported.
+  // Undefined when the server wasn't there, which beforeAll has already recorded.
   await database?.drop()
 })
 
@@ -139,7 +139,7 @@ describe('the overview', () => {
         '  line: 0 from Wikidata, 0 from the old fansite, 0 from the squad, 0 set by hand, 0 without',
         '  persons per line: 0 doelman, 0 verdediger, 0 middenvelder, 0 aanvaller',
         '  country: 0 from Wikidata (first nationality), 0 from the country he plays for, 0 from the country of birth, 0 set by hand, 0 from the list of players, 0 from the old fansite, 0 from the squad, 0 without',
-        'Formations of match reports: no report has a line-up yet',
+        'Formations of match records: no record has a line-up yet',
       ],
     })
   })
@@ -220,7 +220,7 @@ describe('the overview', () => {
         '  line: 0 from Wikidata, 0 from the old fansite, 0 from the squad, 0 set by hand, 0 without',
         '  persons per line: 0 doelman, 0 verdediger, 0 middenvelder, 0 aanvaller',
         '  country: 0 from Wikidata (first nationality), 0 from the country he plays for, 0 from the country of birth, 0 set by hand, 0 from the list of players, 0 from the old fansite, 0 from the squad, 0 without',
-        'Formations of match reports: no report has a line-up yet',
+        'Formations of match records: no record has a line-up yet',
       ],
     })
   })
@@ -315,12 +315,12 @@ describe('the overview', () => {
     ])
   })
 
-  it('shows per season how many match reports have a line-up and a formation', async () => {
+  it('shows per season how many match records have a line-up and a formation', async () => {
     await database.pool.query("INSERT INTO clubs (name, slug) VALUES ('Testdorp FC', 'testdorp-fc')")
 
     // Two matches of 2004/05: one with a formation for both teams, one with a formation for us.
     // One of 2003/04 without a formation. One of 2004/05 with a bench only, and one without a
-    // report at all: neither counts.
+    // record at all: neither counts.
     for (const [index, season] of ['2004/05', '2004/05', '2003/04', '2004/05', '2004/05'].entries()) {
       await database.pool.query(
         "INSERT INTO matches (season, competition, round, opponent, club_id, home, status, goals_for, goals_against, match_date, date_text) VALUES (?, 'Eredivisie', ?, 'Testdorp FC', 1, 1, 'played', 1, 1, '2005-01-01', 'x')",
@@ -339,7 +339,7 @@ describe('the overview', () => {
 
     expect((await statusAt(start)).lines.slice(-4)).toEqual([
       '  country: 0 from Wikidata (first nationality), 0 from the country he plays for, 0 from the country of birth, 0 set by hand, 0 from the list of players, 0 from the old fansite, 0 from the squad, 0 without',
-      'Formations of match reports, by season, of the reports with a line-up:',
+      'Formations of match records, by season, of the records with a line-up:',
       '  2004/05: 2 with a line-up, 2 with a formation for us, 1 for the opponent',
       '  2003/04: 1 with a line-up, 0 with a formation for us, 0 for the opponent',
     ])
@@ -361,7 +361,7 @@ describe('the overview', () => {
     // The title, a line of the legend for each column, the headers and the 37 seasons.
     expect(table).toHaveLength(1 + 14 + 1 + 37)
     expect(table.slice(15, 17)).toEqual([
-      '  season   wiki  old  edit  played  nolist  reports  att  ref  players  best  level  noscorer  table',
+      '  season   wiki  old  edit  played  nolist  records  att  ref  players  best  level  noscorer  table',
       '  1990/91     0    0     0       0       0      0/0    0    0        0  -     -             0  no   ',
     ])
     expect(table.at(-1)).toBe(
@@ -378,8 +378,8 @@ describe('the overview', () => {
       played: 0,
       playedWithoutGoalList: 0,
       playerCount: 0,
-      reports: 0,
-      reportsDone: 0,
+      records: 0,
+      recordsDone: 0,
       squad: null,
       withAttendance: 0,
       withReferee: 0,
@@ -392,8 +392,8 @@ describe('the overview', () => {
         hasStanding: true,
         matchesBySource: { 'oude-fansite': 12345, redactie: 3, wikipedia: 38 },
         played: 38,
-        reports: 38,
-        reportsDone: 38,
+        records: 38,
+        recordsDone: 38,
         season: '2004/05',
         squad: { bestSource: 'selectie', level: 'compleet' },
       }),
@@ -412,13 +412,13 @@ describe('the overview', () => {
     it('has a legend with a line for each column, the header padded to the longest one', () => {
       expect(legend).toHaveLength(14)
       expect(legend).toContain('edit      matches added by the editors')
-      expect(legend).toContain('reports   match reports: done / all')
+      expect(legend).toContain('records   match records: done / all')
       expect(legend).toContain('noscorer  goals of ours without a player')
     })
 
     it('pads each column to its widest value, with two spaces between the columns', () => {
       expect(table).toEqual([
-        'season   wiki    old  edit  played  nolist  reports  att  ref  players  best      level     noscorer  table',
+        'season   wiki    old  edit  played  nolist  records  att  ref  players  best      level     noscorer  table',
         '1990/91     0      0     0       0       0      0/0    0    0        0  -         -                0  no   ',
         '2004/05    38  12345     3      38       0    38/38    0    0        0  selectie  compleet       120  yes  ',
       ])

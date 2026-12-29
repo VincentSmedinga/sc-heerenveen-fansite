@@ -1,4 +1,4 @@
-import type { HalfTimeScore } from './match-report.ts'
+import type { HalfTimeScore } from './match-record.ts'
 
 /** What the rule needs of a goal: the side, the minute on the clock and the added time. */
 export type HalfTimeGoal = {
@@ -31,7 +31,7 @@ export type HalfTimeMatch = {
  *
  * The score counts the goals up to and including minute 45, added time of the first half
  * included (45+2 is the first half, minute 46 the second). An own goal counts for the side that
- * benefits, which `ours` already says. A match without goals and with 0-0 gives 0-0. The report
+ * benefits, which `ours` already says. A match without goals and with 0-0 gives 0-0. The record
  * doesn't have to be finished: only the goals and the result count.
  */
 export function halfTimeFromGoals(match: HalfTimeMatch, goals: HalfTimeGoal[]): HalfTimeScore | null {

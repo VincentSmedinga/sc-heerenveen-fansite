@@ -28,7 +28,7 @@ const refereesOf = (count: number): EuropeanReferee[] =>
 const card = (count: number, { hrefs = new Map<string, string>(), known = count, played = count, top = true } = {}) =>
   withoutIcons(
     renderToStaticMarkup(
-      <EuropeanRefereesCard known={known} played={played} referees={refereesOf(count)} reportHrefs={hrefs} top={top} />,
+      <EuropeanRefereesCard known={known} played={played} recordHrefs={hrefs} referees={refereesOf(count)} top={top} />,
     ),
   )
 

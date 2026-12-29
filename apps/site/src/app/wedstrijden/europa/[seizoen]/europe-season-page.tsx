@@ -13,7 +13,7 @@ import { GroupStageTable, withGroupPages } from '#src/GroupStageTable'
 import { resultsCardOf } from '#src/matchShortcuts'
 import { MatchLines } from '#src/MatchViews'
 import { europePath } from '#src/season-page'
-import { getSeasonReportFigures } from '#src/season-report-figures'
+import { getSeasonRecordFigures } from '#src/season-record-figures'
 import { europeSeasonKeyFigures } from '#src/statistics-key-figures'
 
 /** The title, description and canonical address of a European season. */
@@ -50,7 +50,7 @@ const europe: CompetitionSeasonConfig<EuropeSeason> = {
   noMatch: (season, current) =>
     current ? `Van ${season} hebben we geen Europese wedstrijden.` : `In ${season} speelden we niet in Europa.`,
   path: europePath,
-  playerFigures: (season) => getSeasonReportFigures(season, 'europe'),
+  playerFigures: (season) => getSeasonRecordFigures(season, 'europe'),
   seasonsOf: europeSeasonsOf,
   sourcePages: withGroupPages,
   stageOf: europeStageOf,

@@ -27,7 +27,7 @@ import {
 import { pageMetadata } from '#src/metadata'
 import { getSourcePages } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
-import { readReportHrefs } from '#src/player-goal-data'
+import { readRecordHrefs } from '#src/player-goal-data'
 import { playerGoalsOf } from '#src/player-goals'
 import { allMatchWinnersPath, playerGoalsPath, type SearchParams } from '#src/season-page'
 import { allSeasonsAddress } from '#src/seasons'
@@ -106,7 +106,7 @@ export default async function AllMatchWinnersPage({ searchParams }: { searchPara
 
   const winners = matchWinnersOf(matches, competition)
   const total = winners.all.length
-  const reportHrefs = await readReportHrefs(allMatchWinnersPath, {}, [...winners.winsOf.values()].flat())
+  const recordHrefs = await readRecordHrefs(allMatchWinnersPath, {}, [...winners.winsOf.values()].flat())
   const words = competitionWords(
     competition,
     matches.map((match) => match.competition),
@@ -127,7 +127,7 @@ export default async function AllMatchWinnersPage({ searchParams }: { searchPara
         <TopScorersTable
           caption={`De spelers die zeges van sc Heerenveen beslisten sinds ${since}, in ${words}, met de jaren bij de club`}
           figure={decidedColumn}
-          rows={matchWinnerRowsOf(winners, personSeasons, reportHrefs)}
+          rows={matchWinnerRowsOf(winners, personSeasons, recordHrefs)}
           showYears
         />
       )}

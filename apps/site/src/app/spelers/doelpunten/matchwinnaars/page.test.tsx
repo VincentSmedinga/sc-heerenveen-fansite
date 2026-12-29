@@ -9,10 +9,10 @@ import {
   getMatchSeasons,
   getMatchSource,
   getPersonSeasons,
-  getReportSeasons,
+  getRecordSeasons,
 } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
-import { getReportAddresses } from '#src/report-data'
+import { getRecordAddresses } from '#src/record-data'
 import { matchSeasons, sourcePages } from '#src/test-opponents'
 import { withoutIcons } from '#src/without-icons'
 
@@ -26,9 +26,9 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchSeasons: vi.fn(),
   getMatchSource: vi.fn(),
   getPersonSeasons: vi.fn(),
-  getReportSeasons: vi.fn(),
+  getRecordSeasons: vi.fn(),
 }))
-vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
+vi.mock('#src/record-data', () => ({ getRecordAddresses: vi.fn() }))
 vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
 
 type Goal = AllTimeMatch['goals'][number]
@@ -132,8 +132,8 @@ beforeEach(() => {
   vi.mocked(getMatchSeasons).mockResolvedValue(matchSeasons)
   vi.mocked(getMatchSource).mockResolvedValue('wikipedia')
   vi.mocked(getPersonSeasons).mockResolvedValue(new Map([[personOf('Proefman'), ['1998/99', '2004/05']]]))
-  vi.mocked(getReportSeasons).mockResolvedValue([])
-  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
+  vi.mocked(getRecordSeasons).mockResolvedValue([])
+  vi.mocked(getRecordAddresses).mockResolvedValue(new Map())
   vi.mocked(getSourcePages).mockResolvedValue(sourcePages)
 })
 
@@ -185,7 +185,7 @@ describe('the page /spelers/doelpunten/matchwinnaars', () => {
       match('2005-04-22', [goal('Proefman', 10, { personSlug: 'pier-proefman' })], { season: '2004/05' }),
     ])
     vi.mocked(getMatchSeasons).mockResolvedValue([...matchSeasons, '2004/05'])
-    vi.mocked(getReportAddresses).mockResolvedValue(
+    vi.mocked(getRecordAddresses).mockResolvedValue(
       new Map([['Eredivisie|Speelronde 1', '/wedstrijden/2004-05/2005-04-22-fc-proef']]),
     )
 

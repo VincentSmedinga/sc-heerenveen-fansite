@@ -5,16 +5,16 @@ import { type KeyFigure, SeasonNeighbours } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
 import type { AllMatch, MatchData } from './matches'
-import type { ReportFigures } from './report-figures'
+import type { RecordFigures } from './record-figures'
 
 import { CompetitionSeasonPicker } from './CompetitionSeasonPicker'
 import { reasonOf } from './errors'
 import { seasonSourceOf, sourceName, sourceOf } from './match-sources'
 import { SourceCredit } from './MatchViews'
 import { seasonPageMetadata } from './metadata'
-import { getLiveReports, getPreviewAddresses, getReportAddresses } from './report-data'
+import { getLiveRecords, getPreviewAddresses, getRecordAddresses } from './record-data'
 import { competitionSeasonAddress, type cupPath, type europePath, loadSeasonPage } from './season-page'
-import { getSeasonReportFigures } from './season-report-figures'
+import { getSeasonRecordFigures } from './season-record-figures'
 import { SeasonPlayersCard } from './SeasonPlayersCard'
 import { ServerError } from './ServerError'
 import { errorMetadata, loadAllSeasons } from './theme-data'
@@ -36,7 +36,7 @@ export type CompetitionSeasonConfig<Season extends { season: string }> = {
   /** The address of the page of all seasons. */
   path: CompetitionPath
   /** The figures of the players of those matches of a season. */
-  playerFigures: (season: string) => Promise<ReportFigures>
+  playerFigures: (season: string) => Promise<RecordFigures>
   /** The seasons with a match of the competition, the newest first. */
   seasonsOf: (matches: AllMatch[], current: string) => Season[]
   /** The pages of the credit, when they are more than those of the season. */
@@ -49,9 +49,9 @@ export type CompetitionSeasonConfig<Season extends { season: string }> = {
 
 /** The links of the match lines to the pages of the matches, all left out when unknown. */
 export type MatchPageLinks = {
-  liveReports: Awaited<ReturnType<typeof getLiveReports>> | undefined
+  liveRecords: Awaited<ReturnType<typeof getLiveRecords>> | undefined
   previewAddresses: Awaited<ReturnType<typeof getPreviewAddresses>> | undefined
-  reportAddresses: Awaited<ReturnType<typeof getReportAddresses>> | undefined
+  recordAddresses: Awaited<ReturnType<typeof getRecordAddresses>> | undefined
 }
 
 /** A match of the season of the page. */
@@ -158,7 +158,7 @@ export async function CompetitionSeasonPage<Season extends { season: string }>({
     players =
       figures.length === 0
         ? undefined
-        : await Promise.all([config.playerFigures(season), getSeasonReportFigures(season, 'all')])
+        : await Promise.all([config.playerFigures(season), getSeasonRecordFigures(season, 'all')])
   } catch (error) {
     console.error(`Could not read the figures of the players for ${path}: ${reasonOf(error)}`)
 
@@ -211,16 +211,16 @@ export async function CompetitionSeasonPage<Season extends { season: string }>({
  */
 async function matchPagesOf(season: string, path: string): Promise<MatchPageLinks> {
   try {
-    const reportAddresses = await getReportAddresses(season)
-    const [liveReports, previewAddresses] = await Promise.all([
-      getLiveReports(season, new Date()),
+    const recordAddresses = await getRecordAddresses(season)
+    const [liveRecords, previewAddresses] = await Promise.all([
+      getLiveRecords(season, new Date()),
       getPreviewAddresses(season),
     ])
 
-    return { liveReports, previewAddresses, reportAddresses }
+    return { liveRecords, previewAddresses, recordAddresses }
   } catch (error) {
-    console.error(`Could not read the match reports for ${path}: ${reasonOf(error)}`)
+    console.error(`Could not read the match records for ${path}: ${reasonOf(error)}`)
 
-    return { liveReports: undefined, previewAddresses: undefined, reportAddresses: undefined }
+    return { liveRecords: undefined, previewAddresses: undefined, recordAddresses: undefined }
   }
 }

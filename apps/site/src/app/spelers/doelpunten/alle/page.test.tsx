@@ -11,11 +11,11 @@ import {
   getPersonBirthDates,
   getPersonSeasons,
   getPersonTraits,
-  getReportSeasons,
+  getRecordSeasons,
 } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
-import { getReportAddresses } from '#src/report-data'
-import { getSeasonReportFigures } from '#src/season-report-figures'
+import { getRecordAddresses } from '#src/record-data'
+import { getSeasonRecordFigures } from '#src/season-record-figures'
 import { matchSeasons, sourcePages } from '#src/test-opponents'
 import { withoutIcons } from '#src/without-icons'
 
@@ -31,10 +31,10 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getPersonBirthDates: vi.fn(),
   getPersonSeasons: vi.fn(),
   getPersonTraits: vi.fn(),
-  getReportSeasons: vi.fn(),
+  getRecordSeasons: vi.fn(),
 }))
-vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
-vi.mock('#src/season-report-figures', () => ({ getSeasonReportFigures: vi.fn(), seasonHasReports: vi.fn() }))
+vi.mock('#src/record-data', () => ({ getRecordAddresses: vi.fn() }))
+vi.mock('#src/season-record-figures', () => ({ getSeasonRecordFigures: vi.fn(), seasonHasRecords: vi.fn() }))
 vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
 
 type Goal = AllTimeMatch['goals'][number]
@@ -134,8 +134,8 @@ beforeEach(() => {
   vi.mocked(getMatchSource).mockResolvedValue('wikipedia')
   vi.mocked(getPersonBirthDates).mockResolvedValue(new Map())
   vi.mocked(getPersonSeasons).mockResolvedValue(new Map())
-  vi.mocked(getReportSeasons).mockResolvedValue([])
-  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
+  vi.mocked(getRecordSeasons).mockResolvedValue([])
+  vi.mocked(getRecordAddresses).mockResolvedValue(new Map())
   vi.mocked(getPersonTraits).mockResolvedValue(new Map())
   vi.mocked(getSourcePages).mockResolvedValue(sourcePages)
 })
@@ -178,10 +178,10 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(html).not.toContain('Op deze pagina')
   })
 
-  it('reads no match reports and has none of the cards or lines that come from them, and keeps its own columns (#2311)', async () => {
+  it('reads no match records and has none of the cards or lines that come from them, and keeps its own columns (#2311)', async () => {
     const html = await render()
 
-    expect(getSeasonReportFigures).not.toHaveBeenCalled()
+    expect(getSeasonRecordFigures).not.toHaveBeenCalled()
     expect(html).not.toMatch(/aria-labelledby="(?:assists|betrokken|minuten-per-doelpunt|invallers-die-scoorden)"/)
     expect(html).not.toContain('hebben we geen opstellingen')
     expect(html).toContain('--hf-page-columns:var(--hf-page-columns-side)')

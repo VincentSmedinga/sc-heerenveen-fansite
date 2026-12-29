@@ -934,11 +934,11 @@ function isRestOfStopped(box: Template, boxes: Template[]): boolean {
  * the match was stopped, as the page of 2011/12 does for Excelsior - AZ: `0 – 0` and "In de
  * rust gestaakt". The block under an `Inhaalronde` with the same number finishes it.
  */
-function isStoppedByReport(box: Template): boolean {
+function isStoppedByRecord(box: Template): boolean {
   return (
     /^Speelronde \d{1,2}(?: \(was \d{1,2}\))?$/u.test(box.heading ?? '') &&
     parseScore(box.params.get('score') ?? '').kind === 'score' &&
-    /gestaakt/iu.test(reportText(box))
+    /gestaakt/iu.test(recordText(box))
   )
 }
 
@@ -1895,7 +1895,7 @@ function readScoreParts(text: string): Omit<Extract<ParsedScore, { kind: 'score'
  * links, since an address such as `nos.nl/artikel/2311740-...-gestaakt-duel` is no statement
  * of ours to read, only a link text is.
  */
-function reportText(box: Template): string {
+function recordText(box: Template): string {
   return plain((box.params.get('report') ?? '').replace(/\[(?:https?:)?\/\/\S+\s*([^\]]*)\]/gu, '$1'))
 }
 
@@ -2094,7 +2094,7 @@ function officialResultOf(box: Template, boxes: Template[], season: string | und
  * its `report` says so. A block under the same heading is read as it always was.
  */
 function stoppedAgain(box: Template, rest: Template): boolean {
-  return rest.heading !== box.heading && /gestaakt/iu.test(reportText(rest))
+  return rest.heading !== box.heading && /gestaakt/iu.test(recordText(rest))
 }
 
 /**
@@ -2129,18 +2129,18 @@ function stoppedNote(
 /**
  * What a block says about being stopped: undefined when it is not. A score like `Gestaakt 82'
  * (2 – 0)` is a stopped match, with the minute. A plain score with the word in `report` is one
- * too (see `isStoppedByReport`), and has no minute. Either may say in `report` that it was
+ * too (see `isStoppedByRecord`), and has no minute. Either may say in `report` that it was
  * "in de rust".
  */
 function stoppedOf(box: Template): undefined | { inBreak: boolean; minute: null | number } {
   const score = parseScore(box.params.get('score') ?? '')
 
-  if (score.kind !== 'stopped' && !isStoppedByReport(box)) {
+  if (score.kind !== 'stopped' && !isStoppedByRecord(box)) {
     return undefined
   }
 
   return {
-    inBreak: /\bin de rust\b/iu.test(reportText(box)),
+    inBreak: /\bin de rust\b/iu.test(recordText(box)),
     minute: score.kind === 'stopped' ? score.minute : null,
   }
 }

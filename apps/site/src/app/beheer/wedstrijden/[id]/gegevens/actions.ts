@@ -2,31 +2,31 @@
 
 import { redirect } from 'next/navigation'
 
-import { matchesPath, reportPath } from '#src/app/beheer/wedstrijden/paths'
+import { matchesPath, recordPath } from '#src/app/beheer/wedstrijden/paths'
 import { parseItemId, parseReason } from '#src/beheer/items'
 import {
   contextOf,
   findPreviousLineUp,
   findPreviousOpponentLineUp,
-  findReportScreen,
+  findRecordScreen,
   finishMatch,
-  removeReport,
-  saveReport,
-} from '#src/beheer/match-reports'
+  removeRecord,
+  saveRecord,
+} from '#src/beheer/match-records'
 import {
-  applyReportButton,
+  applyRecordButton,
   isEmptyLineUp,
   listId,
-  readReportButton,
-  readReportValues,
-  type ReportFormState,
-} from '#src/beheer/report-fields'
-import { checkReportForm } from '#src/beheer/report-form'
+  readRecordButton,
+  readRecordValues,
+  type RecordFormState,
+} from '#src/beheer/record-fields'
+import { checkRecordForm } from '#src/beheer/record-form'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 import { forgettingPlayerPages } from '#src/player-cache'
 
-// The actions of the screen of a match report. Only an editor fills in a report, as with the
+// The actions of the screen of a match record. Only an editor fills in a record, as with the
 // matches. The number of the match is bound to the action and is input from outside all the
 // same, so each action checks it again. A form that is wrong returns to the form with the
 // values kept, and one that works ends on the screen with a notice: both work without
@@ -40,68 +40,35 @@ export type FinishFormState = {
   values?: Record<'uitslag-wij' | 'uitslag-zij', string>
 }
 
-/** Where the form for taking the report away comes back to, with its error. */
-export type RemoveReportFormState = { error?: string }
-
-/**
- * Takes the report of a match away: its rows go and the goals go back to what Wikipedia said.
- * The reason is optional.
- */
-export async function submitRemoveReport(
-  matchId: number,
-  _previous: RemoveReportFormState,
-  formData: FormData,
-): Promise<RemoveReportFormState> {
-  const { userId } = await requireRole('owner', 'editor')
-  const id = parseItemId(matchId)
-
-  if (id === undefined) {
-    redirect(`${matchesPath}?fout=weg`)
-  }
-
-  const reason = parseReason(formData.get('reden'))
-
-  if ('error' in reason) {
-    return {
-      error: 'Schrijf hoogstens 300 tekens.',
-    }
-  }
-
-  const outcome = await forgettingPlayerPages(() => removeReport(getDatabase().db, userId, id, reason.reason))
-
-  redirect(
-    outcome === 'missing'
-      ? `${matchesPath}?fout=weg`
-      : reportPath(id, outcome === 'done' ? 'weggehaald' : 'geen-gegevens'),
-  )
-}
+/** Where the form for taking the record away comes back to, with its error. */
+export type RemoveRecordFormState = { error?: string }
 
 /**
  * What a button of the form does: a row is added or removed and the form comes back with the
- * values kept, or the report is checked and saved. A report that can not be stored comes back
+ * values kept, or the record is checked and saved. A record that can not be stored comes back
  * with its errors and is not saved. One that can be stored is saved as `klaar` only when the
  * rules have nothing to say; otherwise it is saved as `bezig` and the screen says why. A match
  * that is gone, or was not played, ends on the list with a notice. `basis` is what stands for
- * the report the form was opened on (`reportBasis`): a report that changed since is not
+ * the record the form was opened on (`recordBasis`): a record that changed since is not
  * overwritten, and the form comes back with what was typed. The page binds it to the action.
  */
-export async function submitReport(
+export async function submitRecord(
   matchId: number,
   basis: string | undefined,
-  previous: ReportFormState,
+  previous: RecordFormState,
   formData: FormData,
-): Promise<ReportFormState> {
+): Promise<RecordFormState> {
   const { userId } = await requireRole('owner', 'editor')
   const id = parseItemId(matchId)
   const { db } = getDatabase()
-  const screen = id === undefined ? undefined : await findReportScreen(db, id)
+  const screen = id === undefined ? undefined : await findRecordScreen(db, id)
 
   if (id === undefined || screen === undefined) {
     redirect(`${matchesPath}?fout=weg`)
   }
 
-  const values = readReportValues(formData)
-  const button = readReportButton(formData)
+  const values = readRecordValues(formData)
+  const button = readRecordButton(formData)
   const version = previous.version + 1
 
   if (button.kind === 'previous') {
@@ -150,7 +117,7 @@ export async function submitReport(
   }
 
   if (button.kind !== 'save') {
-    const moved = applyReportButton(values, button)
+    const moved = applyRecordButton(values, button)
 
     return {
       errors: {},
@@ -162,22 +129,22 @@ export async function submitReport(
     }
   }
 
-  const checked = checkReportForm(values, contextOf(screen))
+  const checked = checkRecordForm(values, contextOf(screen))
 
   if (checked.plan === undefined) {
     return { errors: checked.errors, values, version, warnings: checked.warnings }
   }
 
-  // `klaar` only without errors; the report is kept as `bezig` otherwise.
+  // `klaar` only without errors; the record is kept as `bezig` otherwise.
   const downgraded = checked.plan.status === 'klaar' && Object.keys(checked.errors).length > 0
   const plan = downgraded ? { ...checked.plan, status: 'bezig' as const } : checked.plan
-  const outcome = await forgettingPlayerPages(() => saveReport(db, userId, id, plan, new Date(), basis))
+  const outcome = await forgettingPlayerPages(() => saveRecord(db, userId, id, plan, new Date(), basis))
 
   if (outcome.status === 'missing' || outcome.status === 'not-played') {
     redirect(`${matchesPath}?fout=weg`)
   }
   if (outcome.status === 'stale') {
-    // Someone else saved the report since this form was opened: nothing is written, and the
+    // Someone else saved the record since this form was opened: nothing is written, and the
     // form keeps what was typed so it is not lost.
     return {
       errors: {
@@ -191,7 +158,7 @@ export async function submitReport(
   }
 
   redirect(
-    reportPath(
+    recordPath(
       id,
       // A save that asked for klaar and could not have it says so, even if nothing changed.
       downgraded
@@ -205,15 +172,48 @@ export async function submitReport(
   )
 }
 
+/**
+ * Takes the record of a match away: its rows go and the goals go back to what Wikipedia said.
+ * The reason is optional.
+ */
+export async function submitRemoveRecord(
+  matchId: number,
+  _previous: RemoveRecordFormState,
+  formData: FormData,
+): Promise<RemoveRecordFormState> {
+  const { userId } = await requireRole('owner', 'editor')
+  const id = parseItemId(matchId)
+
+  if (id === undefined) {
+    redirect(`${matchesPath}?fout=weg`)
+  }
+
+  const reason = parseReason(formData.get('reden'))
+
+  if ('error' in reason) {
+    return {
+      error: 'Schrijf hoogstens 300 tekens.',
+    }
+  }
+
+  const outcome = await forgettingPlayerPages(() => removeRecord(getDatabase().db, userId, id, reason.reason))
+
+  redirect(
+    outcome === 'missing'
+      ? `${matchesPath}?fout=weg`
+      : recordPath(id, outcome === 'done' ? 'weggehaald' : 'geen-gegevens'),
+  )
+}
+
 /** The most goals a team scores in a match we accept, as the form of the match has it. */
 const mostGoals = 99
 
 /**
  * Ends a match that is still being played with the score the editor confirmed: the match gets
- * its result as an entry of the editors and is `played` from then on. The report stays as is.
+ * its result as an entry of the editors and is `played` from then on. The record stays as is.
  * A score that is not a whole number comes back with an error at its field. If the match is not
  * being played any more, such as when the import was first, nothing is written and the screen
- * of the report says so.
+ * of the record says so.
  */
 export async function submitFinish(
   matchId: number,
@@ -261,6 +261,6 @@ export async function submitFinish(
   redirect(
     outcome === 'missing'
       ? `${matchesPath}?fout=weg`
-      : reportPath(id, outcome === 'done' ? 'afgelopen' : 'al-afgelopen'),
+      : recordPath(id, outcome === 'done' ? 'afgelopen' : 'al-afgelopen'),
   )
 }

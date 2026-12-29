@@ -7,7 +7,7 @@ import {
   matchCards,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   matchSubstitutions,
   players,
   supporters,
@@ -87,12 +87,12 @@ async function addMatch(days: number, more: Partial<typeof matches.$inferInsert>
 }
 
 /**
- * A finished report like the example of the issue: the goalkeeper keeps the ball, but an own
+ * A finished record like the example of the issue: the goalkeeper keeps the ball, but an own
  * goal of the defender is the only goal against, the midfielder gives an assist and goes off at
  * 72 minutes, and the attacker scores twice and gets a yellow card.
  */
-async function addReport(matchId: number, status: 'bezig' | 'klaar' = 'klaar') {
-  await database.db.insert(matchReports).values({ matchId, status })
+async function addRecord(matchId: number, status: 'bezig' | 'klaar' = 'klaar') {
+  await database.db.insert(matchRecords).values({ matchId, status })
 
   for (const [index, [name]] of squad.entries()) {
     const [added] = await database.db
@@ -160,7 +160,7 @@ describe('the ranking of a season', () => {
   it('ranks on points, shares a place for equal points and orders by name within a place', async () => {
     const matchId = await addMatch(-3)
 
-    await addReport(matchId)
+    await addRecord(matchId)
 
     const zed = await addSupporter('Zed')
     const abe = await addSupporter('Abe')
@@ -184,8 +184,8 @@ describe('the ranking of a season', () => {
     const first = await addMatch(-6)
     const second = await addMatch(-3)
 
-    await addReport(first)
-    await addReport(second)
+    await addRecord(first)
+    await addRecord(second)
 
     const fan = await addSupporter('Fan')
     const nobody = await addSupporter('ZonderVier')
@@ -202,7 +202,7 @@ describe('the ranking of a season', () => {
   it('leaves out a blocked account and an account without a four, and shows a closed account', async () => {
     const matchId = await addMatch(-3)
 
-    await addReport(matchId)
+    await addRecord(matchId)
 
     const fan = await addSupporter('Fan')
     const blocked = await addSupporter('Geblokkeerd', { disabledAt: new Date() })
@@ -224,7 +224,7 @@ describe('the ranking of a season', () => {
   it('keeps a name that is left out of the rows, and tells its owner the place that fits', async () => {
     const matchId = await addMatch(-3)
 
-    await addReport(matchId)
+    await addRecord(matchId)
 
     const shy = await addSupporter('Schuw', { inRankings: false })
     const fan = await addSupporter('Fan')
@@ -238,10 +238,10 @@ describe('the ranking of a season', () => {
     expect(ranking.hidden.get(shy)).toMatchObject({ place: 2 })
   })
 
-  it('has no ranking for a season without a finished report', async () => {
+  it('has no ranking for a season without a finished record', async () => {
     const matchId = await addMatch(-3)
 
-    await addReport(matchId, 'bezig')
+    await addRecord(matchId, 'bezig')
 
     const fan = await addSupporter('Fan')
 
@@ -251,10 +251,10 @@ describe('the ranking of a season', () => {
     expect(await loadSeasonRanking(database.db, '2026/27', read)).toMatchObject({ matchCount: 0, rows: [] })
   })
 
-  it('changes when a report is corrected', async () => {
+  it('changes when a record is corrected', async () => {
     const matchId = await addMatch(-3)
 
-    await addReport(matchId)
+    await addRecord(matchId)
 
     const fan = await addSupporter('Fan')
 

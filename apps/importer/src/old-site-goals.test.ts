@@ -8,7 +8,7 @@ import {
   matchEdits,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   persons,
   players,
   playerSeasonStats,
@@ -32,7 +32,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-  // Undefined when the server wasn't there, which beforeAll has already reported.
+  // Undefined when the server wasn't there, which beforeAll has already recorded.
   await database?.drop()
 })
 
@@ -337,7 +337,7 @@ describe('the steps spelers and doelpunten', () => {
     adminId = (await database.db.select().from(adminUsers))[0]?.id ?? 0
   })
 
-  /** Runs the clubs, the matches, the players and the goals; gives the last two reports. */
+  /** Runs the clubs, the matches, the players and the goals; gives the last two records. */
   async function run(list: OldSiteMatch[]) {
     await importOldSiteClubs(database.db, oldClubs)
     await importOldSiteMatches(database.db, list, oldClubs, await oldSiteClubIds(database.db, oldClubs))
@@ -461,10 +461,10 @@ describe('the steps spelers and doelpunten', () => {
     await importOldSiteClubs(database.db, oldClubs)
     await importOldSiteMatches(database.db, [match], oldClubs, await oldSiteClubIds(database.db, oldClubs))
 
-    const report = await importOldSitePlayers(database.db, [match], list)
+    const record = await importOldSitePlayers(database.db, [match], list)
     const rows = await playerRows()
 
-    expect(report).toMatchObject({ created: 0, unchanged: 1 })
+    expect(record).toMatchObject({ created: 0, unchanged: 1 })
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ source: 'selectie', sourceName: 'Ronny Venema' })
 
@@ -549,7 +549,7 @@ describe('the steps spelers and doelpunten', () => {
     await database.db
       .insert(matchGoals)
       .values({ matchId: row!.id, minute: 10, ours: true, playerId: stale!.id, sourceName: 'Ronnie Venema' })
-    await database.db.insert(matchReports).values([
+    await database.db.insert(matchRecords).values([
       { matchId: row!.id, status: 'klaar' },
       { matchId: other!.id, status: 'klaar' },
     ])
@@ -1108,7 +1108,7 @@ describe('the steps spelers and doelpunten', () => {
     expect(await goalRows()).toHaveLength(0)
   })
 
-  it('leaves a match with goals of the editors or a saved report alone, and a match of another source', async () => {
+  it('leaves a match with goals of the editors or a saved record alone, and a match of another source', async () => {
     const list = [
       oldMatch({ events: winGoals }),
       oldMatch({ code: 'ajax.thuis', dateTime: '2001-09-08 20:00:00', events: winGoals }),
@@ -1123,7 +1123,7 @@ describe('the steps spelers and doelpunten', () => {
     await importOldSiteClubs(database.db, oldClubs)
     await importOldSiteMatches(database.db, list, oldClubs, await oldSiteClubIds(database.db, oldClubs))
 
-    const [edited, reported, other] = await database.db.select().from(matches).orderBy(asc(matches.matchDate))
+    const [edited, recorded, other] = await database.db.select().from(matches).orderBy(asc(matches.matchDate))
 
     await database.db.insert(matchEdits).values({
       beforeGoals: '[]',
@@ -1134,18 +1134,18 @@ describe('the steps spelers and doelpunten', () => {
       matchId: edited!.id,
       reason: 'De redactie wist het beter',
     })
-    await database.db.insert(matchReports).values({ matchId: reported!.id, savedBy: adminId, status: 'bezig' })
+    await database.db.insert(matchRecords).values({ matchId: recorded!.id, savedBy: adminId, status: 'bezig' })
     await database.db.update(matches).set({ dataSource: 'wikipedia' }).where(eq(matches.id, other!.id))
     await database.db.insert(matchGoals).values({ matchId: edited!.id, minute: 1, ours: true, sourceName: 'Handmatig' })
     await importOldSitePlayers(database.db, list, oldPlayers)
 
-    const report = await importOldSiteGoals(database.db, list, oldPlayers)
+    const record = await importOldSiteGoals(database.db, list, oldPlayers)
 
-    expect(report).toMatchObject({ changed: 0, created: 0, skipped: 3 })
+    expect(record).toMatchObject({ changed: 0, created: 0, skipped: 3 })
     expect(await goalRows()).toMatchObject([{ matchId: edited!.id, sourceName: 'Handmatig' }])
   })
 
-  it('makes a goal list for a match with a report that has no editor yet', async () => {
+  it('makes a goal list for a match with a record that has no editor yet', async () => {
     const list = [oldMatch({ events: winGoals })]
 
     await importOldSiteClubs(database.db, oldClubs)
@@ -1153,7 +1153,7 @@ describe('the steps spelers and doelpunten', () => {
 
     const [stored] = await database.db.select().from(matches)
 
-    await database.db.insert(matchReports).values({ matchId: stored!.id, status: 'bezig' })
+    await database.db.insert(matchRecords).values({ matchId: stored!.id, status: 'bezig' })
     await importOldSitePlayers(database.db, list, oldPlayers)
 
     expect(await importOldSiteGoals(database.db, list, oldPlayers)).toMatchObject({ created: 3 })

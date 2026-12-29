@@ -9,7 +9,7 @@ import {
   matchAppearances,
   matches,
   matchGoals,
-  matchReports,
+  matchRecords,
   persons,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
@@ -78,7 +78,7 @@ async function addClub(name: string, wikidataId: null | string) {
   return club!.id
 }
 
-/** A played match against a club, with a report and these opponents on the pitch. */
+/** A played match against a club, with a record and these opponents on the pitch. */
 async function addMatch(clubId: number, season: string, ...names: string[]) {
   matchCount += 1
 
@@ -101,7 +101,7 @@ async function addMatch(clubId: number, season: string, ...names: string[]) {
     .$returningId()
   const matchId = match!.id
 
-  await connection.db.insert(matchReports).values({ matchId, status: 'klaar' })
+  await connection.db.insert(matchRecords).values({ matchId, status: 'klaar' })
 
   if (names.length > 0) {
     await connection.db
@@ -406,9 +406,9 @@ describe('searchOpponentPersons', () => {
     })
 
     const served = await serve()
-    const report = await search(served, { exceptions: [{ club: 'N.E.C.', name: 'Op De Lijst' }] })
+    const record = await search(served, { exceptions: [{ club: 'N.E.C.', name: 'Op De Lijst' }] })
 
-    expect(report.searched).toBe(0)
+    expect(record.searched).toBe(0)
     expect(asked(served.nl)).toEqual([])
     expect(await rows('SELECT * FROM opponent_name_searches')).toEqual([])
   })
@@ -537,10 +537,10 @@ describe('searchOpponentPersons', () => {
       data: { [itemPath('Q100')]: reply(500) },
       nl: { ...raw('Piet Smit'), ...infoRoute('Piet Smit', 7, 'Q100') },
     })
-    const report = await search(broken)
+    const record = await search(broken)
 
-    expect(report).toMatchObject({ linked: 0, searched: 0 })
-    expect(report.warnings).toEqual([
+    expect(record).toMatchObject({ linked: 0, searched: 0 })
+    expect(record.warnings).toEqual([
       "Opponents' names: warning, a request failed for 1 name, which a next run searches again",
     ])
     expect(await rows('SELECT * FROM opponent_name_searches')).toEqual([])

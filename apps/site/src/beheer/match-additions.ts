@@ -78,7 +78,7 @@ export async function addMatch(db: Database, userId: number, entry: AddEntry, no
 }
 
 /**
- * Deletes a match the editors added, with its goals, report, entry, quotes of forum members and
+ * Deletes a match the editors added, with its goals, record, entry, quotes of forum members and
  * link to the forum thread (they go with it), and writes `match.delete` with the reason and the
  * link. Each quote gets a `quote.remove` line of its own, so it is in the log in full and can
  * be found (#2187). A match from an import is never deleted here.

@@ -1,6 +1,6 @@
 import type { Match, MatchGoal } from '@fansite/db/schema'
 
-import { type ReportGoal } from '@fansite/db/match-reports'
+import { type RecordGoal } from '@fansite/db/match-records'
 import { competitions, hiddenReasonMaxLength, matchGoalPlayerMaxLength, matchLimits } from '@fansite/db/schema'
 import { amsterdamToUtc, utcToAmsterdam } from '@fansite/db/season'
 import { formatNumber } from '@fansite/design-system/number'
@@ -46,7 +46,7 @@ export type EntryGoal = Omit<
   'appearanceId' | 'assistAppearanceId' | 'id' | 'matchId' | 'noAssist' | 'personId' | 'sourceName'
 > & {
   /**
-   * What the import stored of the goal, and the players of its report; the form can not give
+   * What the import stored of the goal, and the players of its record; the form can not give
    * them.
    */
   appearanceId?: null | number
@@ -480,7 +480,7 @@ export function validate(
  * with more goals than are stored gets empty goals for the rest, so the editor sees what is
  * missing.
  */
-export function valuesOf(match: Match, goals: ReportGoal[], stadiumBesideText = false): MatchValues {
+export function valuesOf(match: Match, goals: RecordGoal[], stadiumBesideText = false): MatchValues {
   const local = match.kickoffAt === null ? undefined : utcToAmsterdam(match.kickoffAt)
   const number = (value: null | number) => (value === null ? '' : String(value))
   const played = match.status === 'played'

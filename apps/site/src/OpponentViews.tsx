@@ -899,7 +899,7 @@ export function OpponentsCredit({
   data?: string | undefined
   edited: boolean
   /**
-   *  Whether the page adds up figures from a report of TheStatsAPI, as `SourceCredit` has it.
+   *  Whether the page adds up figures from a record of TheStatsAPI, as `SourceCredit` has it.
    */
   fromStatsApi?: boolean
   pages: PublicSeasonWikipediaPage[]

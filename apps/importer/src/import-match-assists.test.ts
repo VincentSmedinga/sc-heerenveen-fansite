@@ -1,7 +1,7 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
-import { matches, matchGoals, matchReportedAssists, matchReports, players } from '@fansite/db/schema'
+import { matches, matchGoals, matchRecords, matchSourceAssists, players } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
@@ -10,7 +10,7 @@ import path from 'node:path'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { runMatchAssistsImport } from './import-match-assists.ts'
-import { runMatchReportsImport } from './import-match-reports.ts'
+import { runMatchRecordsImport } from './import-match-records.ts'
 
 // Every name, id and number here is made up: the data of TheStatsAPI is never in the
 // repository.
@@ -24,7 +24,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-  // Undefined when the server wasn't there, which beforeAll has already reported.
+  // Undefined when the server wasn't there, which beforeAll has already recorded.
   await database?.drop()
 })
 
@@ -195,19 +195,19 @@ async function playedMatch(
   return inserted!.id
 }
 
-const reports = () => database.db.select().from(matchReports)
+const records = () => database.db.select().from(matchRecords)
 
 const stored = async () =>
-  (await database.db.select().from(matchReportedAssists)).map((row) => row.assists).toSorted((a, b) => a - b)
+  (await database.db.select().from(matchSourceAssists)).map((row) => row.assists).toSorted((a, b) => a - b)
 
-/** A squad, a played match and its report as the step of the reports makes it. */
+/** A squad, a played match and its record as the step of the records makes it. */
 async function setUp(assists: Record<string, number> = { [ourId(1)]: 2, [ourId(11)]: 1 }) {
   await addSquad()
 
   const matchId = await playedMatch()
 
   await writeFiles(filesOf({ assists: { ...assists, [theirId(2)]: 1 } }))
-  await runMatchReportsImport(database.url, { env: { THESTATSAPI_FOLDER: folder }, write: () => {} })
+  await runMatchRecordsImport(database.url, { env: { THESTATSAPI_FOLDER: folder }, write: () => {} })
 
   return matchId
 }
@@ -240,31 +240,31 @@ describe('the import of the assists of TheStatsAPI (#2840)', () => {
     expect(await stored()).toEqual([1, 2])
   })
 
-  it('stores for a report an editor saved, and leaves that report as it is', async () => {
+  it('stores for a record an editor saved, and leaves that record as it is', async () => {
     const matchId = await setUp()
 
-    await database.db.update(matchReports).set({ status: 'bezig' }).where(eq(matchReports.matchId, matchId))
-    const before = await reports()
+    await database.db.update(matchRecords).set({ status: 'bezig' }).where(eq(matchRecords.matchId, matchId))
+    const before = await records()
 
     await run()
 
-    expect(await reports()).toEqual(before)
+    expect(await records()).toEqual(before)
     expect(await stored()).toEqual([1, 2])
   })
 
-  it('keeps the numbers when a report is made anew', async () => {
+  it('keeps the numbers when a record is made anew', async () => {
     const matchId = await setUp()
 
     await run()
-    const [report] = await reports()
+    const [record] = await records()
 
-    await database.db.delete(matchReports).where(eq(matchReports.matchId, matchId))
-    await database.db.insert(matchReports).values(report!)
+    await database.db.delete(matchRecords).where(eq(matchRecords.matchId, matchId))
+    await database.db.insert(matchRecords).values(record!)
 
     expect(await stored()).toEqual([1, 2])
   })
 
-  it('leaves out a match without a report', async () => {
+  it('leaves out a match without a record', async () => {
     await addSquad()
     await playedMatch()
     await writeFiles(filesOf())

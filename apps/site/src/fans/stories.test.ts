@@ -5,7 +5,7 @@ import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getPreviewMatch, getPublicReport, getUnreportedMatch } from '../report-data'
+import { getPreviewMatch, getPublicRecord, getUnrecordedMatch } from '../record-data'
 import { closeAccount } from './close-account'
 import {
   deleteStory,
@@ -21,11 +21,11 @@ import {
   storyFigures,
 } from './stories'
 
-vi.mock('../report-data', async (importOriginal) => ({
+vi.mock('../record-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPreviewMatch: vi.fn(),
-  getPublicReport: vi.fn(),
-  getUnreportedMatch: vi.fn(),
+  getPublicRecord: vi.fn(),
+  getUnrecordedMatch: vi.fn(),
 }))
 
 const now = new Date('2026-12-20T12:00:00Z')
@@ -168,14 +168,14 @@ describe('findStoryMatch', () => {
   const after = new Date('2026-12-21T14:30:00Z')
 
   beforeEach(() => {
-    vi.mocked(getPublicReport).mockResolvedValue(undefined)
-    vi.mocked(getUnreportedMatch).mockResolvedValue(undefined)
+    vi.mocked(getPublicRecord).mockResolvedValue(undefined)
+    vi.mocked(getUnrecordedMatch).mockResolvedValue(undefined)
     vi.mocked(getPreviewMatch).mockResolvedValue(undefined)
   })
 
   it.each([
-    [getPublicReport, 'played', before],
-    [getUnreportedMatch, 'result_unknown', before],
+    [getPublicRecord, 'played', before],
+    [getUnrecordedMatch, 'result_unknown', before],
     [getPreviewMatch, 'scheduled', before],
   ] as const)('gives a match with a page that has begun (%#)', async (reader, status, kickoffAt) => {
     vi.mocked(reader).mockResolvedValue(match(status, kickoffAt) as never)
@@ -345,7 +345,7 @@ describe('the stories of Fan ’e tribune as a whole (#2275)', () => {
   })
 
   it('finds the form of the newest played match that has a page', async () => {
-    vi.mocked(getPublicReport).mockImplementation((_season, slug) =>
+    vi.mocked(getPublicRecord).mockImplementation((_season, slug) =>
       Promise.resolve(
         slug === '2026-11-11-fc-twente'
           ? ({
@@ -354,14 +354,14 @@ describe('the stories of Fan ’e tribune as a whole (#2275)', () => {
           : undefined,
       ),
     )
-    vi.mocked(getUnreportedMatch).mockResolvedValue(undefined)
+    vi.mocked(getUnrecordedMatch).mockResolvedValue(undefined)
     vi.mocked(getPreviewMatch).mockResolvedValue(undefined)
 
     expect(await latestStoryMatchPath(database.db, now)).toBe(
       '/fans/fan-e-tribune/wedstrijden/2026-27/2026-11-11-fc-twente',
     )
 
-    vi.mocked(getPublicReport).mockResolvedValue(undefined)
+    vi.mocked(getPublicRecord).mockResolvedValue(undefined)
 
     expect(await latestStoryMatchPath(database.db, now)).toBeUndefined()
   })

@@ -7,7 +7,7 @@ import type { TestDatabase } from './test-database.ts'
 import { withClubs } from './clubs.ts'
 import { updateMatch } from './match-changes.ts'
 import { removeEntry } from './match-edits.ts'
-import { listReportedMatches, listScheduledMatches } from './match-reports.ts'
+import { listRecordedMatches, listScheduledMatches } from './match-records.ts'
 import {
   linkMatchesToReferees,
   linkMatchToReferee,
@@ -17,7 +17,7 @@ import {
   substituteNote,
   withRefereeName,
 } from './referees.ts'
-import { adminUsers, matchEdits, matches, matchReports, referees, refereeSpellings } from './schema.ts'
+import { adminUsers, matchEdits, matches, matchRecords, referees, refereeSpellings } from './schema.ts'
 import { createTestDatabase } from './test-database.ts'
 
 let database: TestDatabase
@@ -245,14 +245,14 @@ describe('the pages of a match', () => {
     const coming = await addMatch('Proef Persoon (Oos)', { goalsAgainst: null, goalsFor: null, status: 'scheduled' })
     const played = await addMatch('Proef Persoon (Sch)')
 
-    await database.db.insert(matchReports).values({ matchId: played, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId: played, status: 'klaar' })
     await linkMatchesToReferees(database.db)
 
     const [preview] = await listScheduledMatches(database.db, '2001/02')
-    const [report] = await listReportedMatches(database.db, '2001/02')
+    const [record] = await listRecordedMatches(database.db, '2001/02')
 
     expect(preview?.match).toMatchObject({ id: coming, referee: 'Proef Persoon' })
-    expect(report?.match).toMatchObject({ id: played, referee: 'Proef Persoon' })
+    expect(record?.match).toMatchObject({ id: played, referee: 'Proef Persoon' })
   })
 })
 

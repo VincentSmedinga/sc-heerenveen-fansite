@@ -209,7 +209,7 @@ export function playerSeasonsNotes(
   if (dashed.length > 0) {
     // A season of Wikipedia can have line-ups of some matches: then it is that figure we miss.
     notes.push(
-      dashed.some((season) => season.reportedMatches > 0)
+      dashed.some((season) => season.recordedMatches > 0)
         ? 'Een streepje: dat cijfer hebben we niet van dat seizoen.'
         : 'Een streepje: van dat seizoen hebben we geen opstellingen.',
     )
@@ -221,7 +221,7 @@ export function playerSeasonsNotes(
   const some = seasons.filter((season) => season.source === 'some-lineups')
 
   if (some.length > 0) {
-    const counted = ({ matchesInSeason, reportedMatches }: PlayerSeason) => `${reportedMatches} van ${matchesInSeason}`
+    const counted = ({ matchesInSeason, recordedMatches }: PlayerSeason) => `${recordedMatches} van ${matchesInSeason}`
 
     notes.push(`Opstellingen: ${some.map((season) => `${season.season} (${counted(season)})`).join(', ')}.`)
   }

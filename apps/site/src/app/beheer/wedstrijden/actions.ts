@@ -71,7 +71,7 @@ export type RemoveFormState = { error?: string }
 /**
  * Adds a match that no import reads (issue 970). A form that is wrong comes back with the
  * values kept and an error at each field, and one that works ends on the form of the new match,
- * where the goals and the report are filled in as for any other match.
+ * where the goals and the record are filled in as for any other match.
  */
 export async function submitAddMatch(_previous: AddFormState, formData: FormData): Promise<AddFormState> {
   const { userId } = await requireRole('owner', 'editor')
@@ -151,7 +151,7 @@ export async function submitConflict(
       ? matchPath(difference.matchId, `${notice}${decision === 'overnemen' ? 'overgenomen' : 'gehouden'}`)
       : outcome === 'no-proposal'
         ? matchPath(difference.matchId, keptGoals ? 'lijst-niet-gelukt' : 'niet-gelukt')
-        : outcome === 'report'
+        : outcome === 'record'
           ? matchPath(difference.matchId, 'van-de-gegevens')
           : `${matchesPath}?fout=besloten`,
   )
@@ -263,7 +263,7 @@ export async function submitHeldChange(
 }
 
 /**
- * Takes the written report of a match off the site (issue 2873). The page of the match on the
+ * Takes the written record of a match off the site (issue 2873). The page of the match on the
  * site reads it on each request, so it is gone at once.
  */
 export async function submitHideRecap(matchId: number) {
@@ -339,7 +339,7 @@ export async function submitRemoveEntry(
   )
 }
 
-/** Puts a hidden written report on the site again. */
+/** Puts a hidden written record on the site again. */
 export async function submitShowRecap(matchId: number) {
   await setRecap(matchId, 'tonen')
 }
@@ -380,8 +380,8 @@ async function submitForm(
   const read = readValues(formData)
   const sent =
     part === undefined ? read : mergePart(part, read, valuesOf(found.match, found.goals, found.stadiumBesideText))
-  // The goals of a match with a report are the report's: the form shows them, and sends none.
-  const values = found.hasReport ? { ...sent, doelpunten: [] } : sent
+  // The goals of a match with a record are the record's: the form shows them, and sends none.
+  const values = found.hasRecord ? { ...sent, doelpunten: [] } : sent
   const button = readButton(formData)
 
   if (button.kind === 'add') {
@@ -416,15 +416,15 @@ async function submitForm(
 
   if (checked.errors !== undefined) {
     // The form comes back with as many goals as the result asks for, as the page opens.
-    return { errors: checked.errors, values: found.hasReport ? given : padGoals(given) }
+    return { errors: checked.errors, values: found.hasRecord ? given : padGoals(given) }
   }
-  // A match with a report is played, or still being played: it is `scheduled` until the button
+  // A match with a record is played, or still being played: it is `scheduled` until the button
   // "Wedstrijd afgelopen" or the import gives it a result.
-  const keepsReport =
+  const keepsRecord =
     checked.entry.result.status === 'played' ||
     (checked.entry.result.status === 'scheduled' && found.match.status === 'scheduled')
 
-  if (found.hasReport && !keepsReport) {
+  if (found.hasRecord && !keepsRecord) {
     return {
       errors: {
         status:
@@ -434,8 +434,8 @@ async function submitForm(
     }
   }
 
-  // The goals stay what the report made them.
-  const entry = found.hasReport ? { ...checked.entry, goals: storedEntryGoals(found.goals) } : checked.entry
+  // The goals stay what the record made them.
+  const entry = found.hasRecord ? { ...checked.entry, goals: storedEntryGoals(found.goals) } : checked.entry
   const outcome = await forgettingPlayerPages(() => saveEntry(getDatabase().db, userId, id, entry, checked.reason))
 
   const done = outcome.status === 'saved' ? 'opgeslagen' : 'ongewijzigd'

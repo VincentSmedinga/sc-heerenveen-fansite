@@ -11,9 +11,9 @@ import {
   assistsKnownEnough,
   cardsPartly,
   figureRows,
-  type ReportFigures,
+  type RecordFigures,
   unknownCardsNote,
-} from './report-figures'
+} from './record-figures'
 import { allPlayersAddress } from './season-page'
 import { partlyLineUpSentences, playersWithoutLineUps, withEveryGoal } from './season-players'
 
@@ -47,12 +47,12 @@ export function SeasonPlayersCard({
   whole,
 }: {
   competition: 'cup' | 'europe'
-  figures: ReportFigures
+  figures: RecordFigures
   /** The matches of the competition in the season, the Schaal among the cup's, with goals. */
   matches: PublicMatch[]
   season: string
   /** The figures of the whole season; a nought of assists is judged on these. */
-  whole: ReportFigures
+  whole: RecordFigures
 }) {
   const lineUps = figures.known > 0
   const without = lineUps ? undefined : playersWithoutLineUps(matches, figures.players, competition)

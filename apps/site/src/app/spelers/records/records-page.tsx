@@ -37,7 +37,7 @@ import {
 } from '#src/page-cards'
 import { listText } from '#src/player-career'
 import { loyaltyOf, opponentRecordsOf, playerStreaksOf, positionRecordsOf } from '#src/player-career-records'
-import { readBirthDates, readReportHrefs } from '#src/player-goal-data'
+import { readBirthDates, readRecordHrefs } from '#src/player-goal-data'
 import { playerGoalsOf } from '#src/player-goals'
 import { getEveryPlayerFacts } from '#src/player-seasons'
 import {
@@ -157,7 +157,7 @@ const readPlayerRecordsPage = cache(async (chosen: CompetitionChoice | undefined
   const records = playerRecordsOf(matches, competition, await readBirthDates(playerRecordsPath))
   const feats = playerFeatsOf(matches, competition)
   const inMatches = [feats.mostInMatch, feats.hattrick, feats.latest].flatMap((feat) => feat?.entries ?? [])
-  const reportHrefs = await readReportHrefs(
+  const recordHrefs = await readRecordHrefs(
     playerRecordsPath,
     records,
     inMatches.flatMap(({ match }) => (match === undefined ? [] : [{ match }])),
@@ -172,13 +172,13 @@ const readPlayerRecordsPage = cache(async (chosen: CompetitionChoice | undefined
     pageCard(
       playerExtremesCard.id,
       playerExtremesCard.name,
-      PlayerExtremesCard({ competition, feats, matches, records, reportHrefs, seasonHref }),
+      PlayerExtremesCard({ competition, feats, matches, recordHrefs, records, seasonHref }),
     ),
-    pageCard(playerSpeedCard.id, playerSpeedCard.name, PlayerSpeedCard({ feats, matches, records, reportHrefs })),
+    pageCard(playerSpeedCard.id, playerSpeedCard.name, PlayerSpeedCard({ feats, matches, recordHrefs, records })),
     pageCard(playerStreaksCard.id, playerStreaksCard.name, PlayerStreaksCard({ matches, streaks })),
   )
   const side = pageCards(
-    pageCard(playerAgeCard.id, playerAgeCard.name, PlayerAgeCard({ matches, records, reportHrefs })),
+    pageCard(playerAgeCard.id, playerAgeCard.name, PlayerAgeCard({ matches, recordHrefs, records })),
     pageCard(
       playerLoyaltyCard.id,
       playerLoyaltyCard.name,

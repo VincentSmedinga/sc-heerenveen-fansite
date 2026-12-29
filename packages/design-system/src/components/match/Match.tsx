@@ -61,7 +61,7 @@ export type MatchProps =
          */
         live?: never
         preview?: never
-        reportHref?: string | undefined
+        recordHref?: string | undefined
         resultMissing?: never
         status: 'played'
       })
@@ -75,10 +75,10 @@ export type MatchProps =
       goalsAgainst?: never
       goalsFor?: never
       /**
-       * Whether the match is being played and has a page with a report that is filled in as it
+       * Whether the match is being played and has a page with a record that is filled in as it
        * goes. The name of the link then ends with "live verslag" for a screen reader, and the
        * line does not say that the data is not available. It shows nothing more: the line of
-       * the clubs looks the same. It needs `reportHref`.
+       * the clubs looks the same. It needs `recordHref`.
        */
       live?: boolean
       penaltiesAgainst?: never
@@ -86,16 +86,16 @@ export type MatchProps =
       /**
        * Whether the page of this match is its Voorbeschouwing, the page before the kick-off.
        * The name of the link then ends with "voorbeschouwing" for a screen reader, instead of
-       * "wedstrijd". It shows nothing more. It needs `reportHref`.
+       * "wedstrijd". It shows nothing more. It needs `recordHref`.
        */
       preview?: boolean
       /**
        * The address of the page of this match, when it has one before the match is over: a
-       * report that is filled in while the match is played (`live`), or a line-up before the
+       * record that is filled in while the match is played (`live`), or a line-up before the
        * kick-off. The line with the two clubs is then the link. Leave it out for a match
        * without a page.
        */
-      reportHref?: string | undefined
+      recordHref?: string | undefined
       /**
        * Whether the match has begun, long enough ago to be over, and has no result yet. Instead
        * of a result it says "Gegevens nog niet beschikbaar", in a muted red, as the last
@@ -119,7 +119,7 @@ export type MatchProps =
        * The address of the page of this match, when it has one. The line with the two clubs is
        * then the link, as for any other match.
        */
-      reportHref?: string | undefined
+      recordHref?: string | undefined
       resultMissing?: never
       /**
        * A match that was played, of which nobody recorded the result (for instance a match of
@@ -205,7 +205,7 @@ type MatchCalledOffProps<Status extends 'cancelled' | 'postponed'> = MatchBasePr
   penaltiesAgainst?: never
   penaltiesFor?: never
   preview?: never
-  reportHref?: never
+  recordHref?: never
   resultMissing?: never
   status: Status
   time?: never
@@ -242,7 +242,7 @@ const sides = (home: boolean, ours: number, theirs: number, dash: string) => hom
 /**
  * A match of sc Heerenveen 1 as a line in a list: what it is and when, the two clubs with the
  * result between them, the scorers, and where and who. It is plain text, with no club badge,
- * only the names. Only a match that has a page of its own (`reportHref`) has a link, and the
+ * only the names. Only a match that has a page of its own (`recordHref`) has a link, and the
  * link is the line with the two clubs and the result: no separate line says "Het verslag" or
  * "Voorbeschouwing". The others have no link. match.css gives it its look, and row-lines.css
  * draws the lines between the matches of a List.
@@ -288,8 +288,8 @@ const sides = (home: boolean, ours: number, theirs: number, dash: string) => hom
  * lines, for the match that needs a word more, such as "Gestaakt in minuut 82. Het restant is
  * op 11 mei gespeeld in het Abe Lenstra Stadion."
  *
- * A match that is being played and has a report that is filled in as it goes (`live`, with
- * `reportHref`) has no result between the names: the stand changes, and the page of the match
+ * A match that is being played and has a record that is filled in as it goes (`live`, with
+ * `recordHref`) has no result between the names: the stand changes, and the page of the match
  * has it. Its line is the link like any other, and the page says that it is live.
  *
  * The scorers of a played match are one line under the clubs, in the order of
@@ -320,8 +320,8 @@ export const Match = ({
   penaltiesAgainst,
   penaltiesFor,
   preview,
+  recordHref,
   referee,
-  reportHref,
   resultMissing,
   round,
   stadium,
@@ -447,10 +447,10 @@ export const Match = ({
         ))}
       </Text>
       <p className="hf-match-clubs">
-        {reportHref === undefined ? (
+        {recordHref === undefined ? (
           clubs
         ) : (
-          <a className="hf-match-link" href={reportHref}>
+          <a className="hf-match-link" href={recordHref}>
             {clubs}
             <span className="hf-visually-hidden">
               {status === 'result_unknown'
@@ -463,7 +463,7 @@ export const Match = ({
             </span>
           </a>
         )}
-        {status === 'result_unknown' && reportHref === undefined ? (
+        {status === 'result_unknown' && recordHref === undefined ? (
           <span className="hf-visually-hidden">, uitslag onbekend</span>
         ) : null}
       </p>

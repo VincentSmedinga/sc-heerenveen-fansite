@@ -8,7 +8,7 @@ import {
   matches,
   matchPlayerRatings,
   matchPredictionCounts,
-  matchReports,
+  matchRecords,
   playerRatings,
   players,
   predictions,
@@ -137,7 +137,7 @@ describe('the fans of the card In cijfers', () => {
   it('counts the fans who graded a player, once each, and not a blocked grade', async () => {
     const matchId = await addMatch('2028/29', 1)
 
-    await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId, status: 'klaar' })
 
     const [{ insertId: appearanceId }] = await database.db.insert(matchAppearances).values({
       matchId,

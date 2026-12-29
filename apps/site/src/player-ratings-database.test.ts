@@ -6,7 +6,7 @@ import {
   matchCoachRatings,
   matches,
   matchPlayerRatings,
-  matchReports,
+  matchRecords,
   oldSeasonRatings,
   persons,
   players,
@@ -171,7 +171,7 @@ describe('reading the ratings of a person', () => {
     for (const day of days) {
       const matchId = await match('2026/27', day)
 
-      await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+      await database.db.insert(matchRecords).values({ matchId, status: 'klaar' })
       // His row comes first, so it has the lower id, and the other stands before him.
       for (const [playerId, place] of [
         [him.ids['2026/27']!, 2],

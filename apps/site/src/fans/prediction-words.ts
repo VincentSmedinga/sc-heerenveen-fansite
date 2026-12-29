@@ -2,7 +2,7 @@ import type { MatchProps, PredictionOutcome, PredictionOutcomeBlock } from '@fan
 import type { PartPoints } from '@fansite/shared/prediction-points'
 
 import { matchMoment } from '#src/match-format'
-import { reportAddress } from '#src/report-data'
+import { recordAddress } from '#src/record-data'
 
 import type { PredictionState, ScoredMatch, ScoredPrediction } from './prediction-results'
 
@@ -67,7 +67,7 @@ export function outcomeBlockOf(item: ScoredPrediction): PredictionOutcomeBlock |
 
 /**
  * The match of a row of a list, as the `Match` takes it: played with its result and the link to
- * the report, called off or postponed, still to be played, or being played, which says "Bezig".
+ * the record, called off or postponed, still to be played, or being played, which says "Bezig".
  * The list shows the day alone, also for a match that has not begun.
  */
 export function rowMatchOf(match: Omit<ScoredMatch, 'state'>, state: PredictionState, now: Date): MatchProps {
@@ -91,7 +91,7 @@ export function rowMatchOf(match: Omit<ScoredMatch, 'state'>, state: PredictionS
         ...moment,
         goalsAgainst,
         goalsFor,
-        reportHref: reportAddress(match.season, match.matchDate, match.clubSlug),
+        recordHref: recordAddress(match.season, match.matchDate, match.clubSlug),
         status: 'played',
       }
     : { ...base, ...moment, ...(state === 'live' ? { note: 'Bezig' } : {}), status: 'scheduled' }

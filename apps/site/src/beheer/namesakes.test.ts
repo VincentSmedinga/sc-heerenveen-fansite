@@ -1,7 +1,7 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
-import { matchAppearances, matches, matchGoals, matchReports, persons, players } from '@fansite/db/schema'
+import { matchAppearances, matches, matchGoals, matchRecords, persons, players } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -56,7 +56,7 @@ const addMatch = async (season: string, opponent = 'Ajax') => {
   ])
   const [added] = await database.db.insert(matches).values(values!).$returningId()
 
-  await database.db.insert(matchReports).values({ matchId: added!.id, status: 'klaar' })
+  await database.db.insert(matchRecords).values({ matchId: added!.id, status: 'klaar' })
 
   return added!.id
 }

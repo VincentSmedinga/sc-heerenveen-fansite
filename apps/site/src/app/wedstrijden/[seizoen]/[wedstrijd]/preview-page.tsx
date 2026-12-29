@@ -1,4 +1,4 @@
-import type { ScheduledMatch } from '@fansite/db/match-reports'
+import type { ScheduledMatch } from '@fansite/db/match-records'
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
@@ -31,7 +31,7 @@ import { PredictionCrowdCard, readPredictionCrowd } from '#src/PredictionCrowdCa
 import { readPreviewHeadToHead } from '#src/preview-head-to-head'
 import { scorersOf } from '#src/preview-scorers'
 import { formsOf, standingSentenceOf, standingSliceOf } from '#src/preview-standing'
-import { getPreviewMatch, reportAddress } from '#src/report-data'
+import { getPreviewMatch, recordAddress } from '#src/record-data'
 import { matchesPath } from '#src/season-page'
 import { seasonAddress, seasonFromSlug } from '#src/seasons'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
@@ -41,9 +41,9 @@ import { TribuneCard } from '#src/TribuneCard'
 
 import { headToHeadCard } from './match-page-parts'
 
-// The page of a match that is still `scheduled` and has no report: the Voorbeschouwing. It has
-// the address of the match, so once there is a report it is the page of the match (see
-// `ReportPage`); until then it stays, also after the kick-off. Each part that comes after the
+// The page of a match that is still `scheduled` and has no record: the Voorbeschouwing. It has
+// the address of the match, so once there is a record it is the page of the match (see
+// `RecordPage`); until then it stays, also after the kick-off. Each part that comes after the
 // header is a card of its own.
 
 /** How many headlines the card Nieuws shows at most. */
@@ -135,12 +135,12 @@ export async function previewMetadata(seizoen: string, wedstrijd: string): Promi
   const day = longDay.format(new Date(`${match.matchDate}T00:00:00Z`))
 
   return {
-    ...seasonPageMetadata(matchesPath, reportAddress(loaded.season, match.matchDate, clubSlug), {
+    ...seasonPageMetadata(matchesPath, recordAddress(loaded.season, match.matchDate, clubSlug), {
       // The description says nothing about a result: there is none.
       description: `De voorbeschouwing van ${first} – ${second} op ${day}, ${match.competition}.`,
       title: `Voorbeschouwing ${first} – ${second}, ${day}`,
     }),
-    // Never indexed: the page has no result, and the report has its own page.
+    // Never indexed: the page has no result, and the record has its own page.
     robots: { index: false },
   }
 }

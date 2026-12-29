@@ -12,8 +12,8 @@ import { addFinalPlaces } from './final-places'
 import { addHattricks } from './hattricks'
 import { addHeadlines } from './headlines'
 import { addHeldChange } from './held-changes'
-import { addIncompleteReport } from './incomplete-report'
-import { addLiveReport } from './live-report'
+import { addIncompleteRecord } from './incomplete-record'
+import { addLiveRecord } from './live-record'
 import { addLongScoreList } from './long-score-list'
 import { addOlderMeetings } from './older-meetings'
 import { addPersons } from './persons'
@@ -36,9 +36,9 @@ import { addTestSources } from './test-sources'
 // matches against Testdorp FC (see older-meetings.ts), with made-up scorers in some of the
 // older seasons (see club-scorers.ts), and
 // a list of stadiums and a list of names of its own for SV Proefdorp (see stadiums.ts and
-// club-names.ts), and a made-up report that is still being filled in (see
-// incomplete-report.ts), and a made-up match that is being played, with its report (see
-// live-report.ts), and made-up persons without a line or a country (see persons.ts), and two
+// club-names.ts), and a made-up record that is still being filled in (see
+// incomplete-record.ts), and a made-up match that is being played, with its record (see
+// live-record.ts), and made-up persons without a line or a country (see persons.ts), and two
 // made-up quizzes of the Fankwis (see fantest.ts), and a season of made-up line-ups (see
 // season-line-ups.ts), and made-up matches against a club with many different scores (see
 // long-score-list.ts).
@@ -66,8 +66,8 @@ export default async function globalSetup() {
   const removeLongScoreList = await addLongScoreList()
   const removeStadiums = await addStadiums()
   const removeClubNames = await addClubNames()
-  const removeIncompleteReport = await addIncompleteReport()
-  const removeLiveReport = await addLiveReport()
+  const removeIncompleteRecord = await addIncompleteRecord()
+  const removeLiveRecord = await addLiveRecord()
   const removePersons = await addPersons()
   const removeFantest = await addFantest()
   const removeSeasonLineUps = await addSeasonLineUps()
@@ -77,8 +77,8 @@ export default async function globalSetup() {
     await removeLongScoreList()
     await removeFantest()
     await removePersons()
-    await removeLiveReport()
-    await removeIncompleteReport()
+    await removeLiveRecord()
+    await removeIncompleteRecord()
     await removeHeadlines()
     await removeDiscussions()
     await removeEpisodes()

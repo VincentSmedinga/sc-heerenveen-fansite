@@ -5,16 +5,16 @@
 // `THESTATSAPI_FOLDER`, outside the repository; the command never asks the API. It takes the
 // lock of the import and runs in one transaction, so an error leaves nothing behind. With
 // `--dry-run` that transaction is rolled back. It replaces only a row of its own source, and a
-// second run changes nothing. It doesn't need the match report.
+// second run changes nothing. It doesn't need the match record.
 import { lockNameFor, withLock } from '@fansite/db/lock'
-import { matches, matchStatistics, statsApiReportSource } from '@fansite/db/schema'
+import { matches, matchStatistics, statsApiRecordSource } from '@fansite/db/schema'
 import { parseEnv } from '@fansite/shared/env'
 import { inArray } from 'drizzle-orm'
 import path from 'node:path'
 import * as z from 'zod'
 
 import { connect } from './connect.ts'
-import { describeMissingMatches, findRow, type MatchRow, statsApiStoppedMatches } from './import-match-reports.ts'
+import { describeMissingMatches, findRow, type MatchRow, statsApiStoppedMatches } from './import-match-records.ts'
 import { describeError } from './text.ts'
 import {
   readStatsApiLists,
@@ -269,7 +269,7 @@ async function importMatchStatistics(
 
     const existing = stored.get(row.id)
 
-    if (existing !== undefined && existing.source !== statsApiReportSource) {
+    if (existing !== undefined && existing.source !== statsApiRecordSource) {
       skip('with a row of another source', `it has a row from ${existing.source} already`)
       continue
     }
@@ -287,8 +287,8 @@ async function importMatchStatistics(
 
     await db
       .insert(matchStatistics)
-      .values({ ...numbers, matchId: row.id, source: statsApiReportSource })
-      .onDuplicateKeyUpdate({ set: { ...numbers, source: statsApiReportSource } })
+      .values({ ...numbers, matchId: row.id, source: statsApiRecordSource })
+      .onDuplicateKeyUpdate({ set: { ...numbers, source: statsApiRecordSource } })
     counts.written += 1
   }
 

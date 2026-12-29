@@ -68,7 +68,7 @@ export default defineConfig({
       use: browser,
     },
   ],
-  // Not the default HTML report, which opens a server after a failure.
+  // Not the default HTML record, which opens a server after a failure.
   reporter: 'list',
   testDir: 'e2e',
   // The service worker of the site (public/sw.js) stays out of the checks, so a check sees each

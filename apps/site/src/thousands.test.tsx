@@ -21,7 +21,7 @@ import { validate as validateArticle } from './beheer/article-form'
 import { describeClubMerge } from './beheer/club-merge'
 import { plural } from './beheer/plural'
 import { validateQuiz } from './beheer/quiz-form'
-import { previewMatchOf } from './beheer/report-preview-match'
+import { previewMatchOf } from './beheer/record-preview-match'
 import { DataLine, missingData } from './DataLine'
 import { pointsText } from './fans/fjouwer-form'
 import { placeText, placeFigure as prognosePlace } from './fans/prediction-ranking'
@@ -40,13 +40,13 @@ import { AttendanceCard, CleanSheetsCard, ExtremesCard, GoalsPerQuarterCard, Sco
 import { clubAttendanceOf } from './opponents'
 import { ClubAttendanceCard, LastWinCard } from './OpponentViews'
 import { playerKeyFigures } from './player-key-figures'
-import { ReportShortCard } from './PlayersTopCards'
+import { RecordShortCard } from './PlayersTopCards'
 import { crowdProps } from './PredictionCrowdCard'
 import { RefereesCard } from './RefereesCard'
 import { SearchCard } from './SearchViews'
 import { allSeasonsKeyFigures } from './statistics-key-figures'
 import { scoreCell } from './table-values'
-import { reportPlayer } from './test-report-figures'
+import { recordPlayer } from './test-record-figures'
 
 // Every count from 1.000 has a point between the thousands, also with four digits, wherever
 // the site writes it (#1760). Each test gives a place such a number. Every club, match and
@@ -402,15 +402,15 @@ describe('more places that write a count', () => {
 
   it('writes the most minutes a player could have played', () => {
     const html = textOf(
-      <ReportShortCard
+      <RecordShortCard
         figure="minutes"
         figures={{
           goalsFor: 0,
           known: 34,
           maxMinutes: 3060,
           played: 34,
-          players: [reportPlayer(1, 'Een Proef', { minutes: 3000 })],
-          seasonHasReports: true,
+          players: [recordPlayer(1, 'Een Proef', { minutes: 3000 })],
+          seasonHasRecords: true,
         }}
         href="/x"
       />,
@@ -585,7 +585,7 @@ describe('more counts of the admin and of the forms', () => {
     expect(errors.tekst).toContain('hoogstens 20.000 tekens, nu zijn het er 20.001.')
   })
 
-  it('writes the crowd in the preview of a report', () => {
+  it('writes the crowd in the preview of a record', () => {
     const match = { attendance: 20000, home: true, opponent: 'Testdorp FC', status: 'played' }
     const preview = previewMatchOf(
       { ...match, competition: 'Eredivisie', matchDate: '2001-01-01', round: '1' } as never,

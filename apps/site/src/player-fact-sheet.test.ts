@@ -52,29 +52,29 @@ const facts: PlayerSeasonFacts = {
   ],
   assists: [{ competition: 'Eredivisie', matchId: 7, season: '2020/21' }],
   goals: [{ competition: 'Eredivisie', match, minute: 90, season: '2020/21', stoppage: 2 }],
-  matchCounts: [{ played: 3, reported: 1, season: '2020/21' }],
+  matchCounts: [{ played: 3, recorded: 1, season: '2020/21' }],
   minutes: [],
   players: [{ season: '2020/21', shirtNumber: 9 }],
   tables: [],
 }
 
 describe('factSheetOf', () => {
-  const counts = { played: 1, reported: 1, season: '2020/21' }
+  const counts = { played: 1, recorded: 1, season: '2020/21' }
 
   it.each([
     ['everything', [counts], true, true],
-    ['a missing report', [{ ...counts, played: 2 }], false, true],
+    ['a missing record', [{ ...counts, played: 2 }], false, true],
     ['a goal of ours without a maker', [{ ...counts, unknownScorers: 1 }], true, false],
     ['a match without a known result', [{ ...counts, unknownResults: 1 }], false, false],
     ['a season without a match we know', [], false, false],
-  ])('says what is complete: %s', (_name, matchCounts, reports, scorers) => {
+  ])('says what is complete: %s', (_name, matchCounts, records, scorers) => {
     const sheet = factSheetOf(page, { ...facts, matchCounts }, [])
 
-    expect([sheet.allReports, sheet.allScorers]).toEqual([reports, scorers])
+    expect([sheet.allRecords, sheet.allScorers]).toEqual([records, scorers])
     for (const figures of [sheet.totals, sheet.seasons[0]!]) {
       expect(figures.goals).toBe(scorers ? 1 : undefined)
       for (const name of ['cleanSheets', 'conceded', 'matches', 'red', 'starts', 'yellow'] as const) {
-        expect(figures[name] !== undefined).toBe(reports)
+        expect(figures[name] !== undefined).toBe(records)
       }
       expect(figures).not.toHaveProperty('assists')
     }
@@ -85,7 +85,7 @@ describe('factSheetOf', () => {
       page,
       {
         ...facts,
-        matchCounts: [counts, { ...counts, reported: 0, season: '2021/22' }],
+        matchCounts: [counts, { ...counts, recorded: 0, season: '2021/22' }],
         players: [...facts.players, { season: '2021/22', shirtNumber: 9 }],
       },
       [],
@@ -131,7 +131,7 @@ describe('factSheetOf', () => {
     expect(sheet.totals).toEqual({})
     expect(sheet.seasons[0]).toHaveProperty('matches', 1)
     expect(sheet.seasons[1]).toEqual({
-      missingReports: expect.any(Number) as number,
+      missingRecords: expect.any(Number) as number,
       season: '2021/22',
       shirtNumber: 10,
       source: expect.any(String) as string,
@@ -166,7 +166,7 @@ describe('factSheetOf', () => {
       },
     ])
     expect(sheet.totals).toEqual({ goals: 1, seasons: 1 })
-    expect(sheet.seasons[0]).toMatchObject({ missingReports: 2, season: '2020/21', shirtNumber: 9 })
+    expect(sheet.seasons[0]).toMatchObject({ missingRecords: 2, season: '2020/21', shirtNumber: 9 })
     expect(sheet.country).toBe('Nederland')
   })
 

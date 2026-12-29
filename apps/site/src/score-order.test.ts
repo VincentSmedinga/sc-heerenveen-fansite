@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 // - a figure with braces of its own, such as `${format({ n: ours })}`;
 // - two figures in two elements or two cells of a table, or handed to a component as two props;
 // - an order chosen with a ternary that writes no figure itself, such as two objects;
-// - the importer, whose logs and reports are no part of the site or Beheer.
+// - the importer, whose logs and records are no part of the site or Beheer.
 const repositoryRoot = join(import.meta.dirname, '..', '..', '..')
 const roots = ['apps/site/src', 'packages/db/src', 'packages/design-system/src', 'packages/shared/src']
 

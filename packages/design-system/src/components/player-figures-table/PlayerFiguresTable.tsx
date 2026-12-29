@@ -107,7 +107,7 @@ const columns = [
 const columnsThatFit = 4
 
 /**
- * The figures of every player of the match reports: a real `table` with a caption that is not
+ * The figures of every player of the match records: a real `table` with a caption that is not
  * shown, column headers with `scope` and a row header for each player, whose name is a
  * `PlayerName`. The first column numbers the rows, 1 for the top one, in the order they are
  * given, in a `PlaceCell`: players with as many minutes get a number each. The columns are

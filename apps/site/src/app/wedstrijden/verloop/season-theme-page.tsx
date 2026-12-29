@@ -25,7 +25,7 @@ import { PlacePerRoundCard } from '#src/PlacePerRoundCard'
 import { pointsOfSeason } from '#src/points'
 import { seasonBefore, seasonComparisonOf } from '#src/season-comparison'
 import { loadSeasonPage, pickerPathOf, seasonThemePath } from '#src/season-page'
-import { readReportAddresses } from '#src/season-report-addresses'
+import { readRecordAddresses } from '#src/season-record-addresses'
 import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { seasonKeyFigures } from '#src/statistics-key-figures'
@@ -117,7 +117,7 @@ const readSeasonThemePage = cache(async (season: string): Promise<PageContent> =
   const comparison = current ? undefined : await readComparison({ data, season, seasons })
   const points = pointsOfSeason(season)
   // The matches of the card Uitschieters link to their pages.
-  const reportAddresses = await readReportAddresses(seasonThemePath, season)
+  const recordAddresses = await readRecordAddresses(seasonThemePath, season)
   const [places, allMatches] = await Promise.all([readFinalPlaces(seasonThemePath), readAllMatches(seasonThemePath)])
   const main = pageCards(
     pageCard(
@@ -147,7 +147,7 @@ const readSeasonThemePage = cache(async (season: string): Promise<PageContent> =
         competition: 'all',
         gaps: leagueGapsOf(places, allMatches, 'all', season),
         matches: data.matches,
-        reportAddresses,
+        recordAddresses,
         season: imageSeason,
       }),
     ),

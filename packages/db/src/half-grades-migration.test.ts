@@ -38,11 +38,11 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await rm(oldFolder, { force: true, recursive: true })
-  // Undefined when the server wasn't there, which beforeEach has already reported.
+  // Undefined when the server wasn't there, which beforeEach has already recorded.
   await database?.drop()
 })
 
-/** A played match with three of our players in its report, a head coach, three supporters. */
+/** A played match with three of our players in its record, a head coach, three supporters. */
 async function addMatch() {
   await database.pool.query("INSERT IGNORE INTO clubs (slug, name) VALUES ('nec', 'NEC')")
 

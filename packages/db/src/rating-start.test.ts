@@ -16,7 +16,7 @@ import {
   matchAppearances,
   matches,
   matchPlayerRatings,
-  matchReports,
+  matchRecords,
   playerRatings,
   players,
   supporters,
@@ -64,10 +64,10 @@ async function match(values: Partial<NewMatch>) {
   return inserted!.id
 }
 
-/** A played match with a finished report and one player of 90 minutes, to be rated. */
+/** A played match with a finished record and one player of 90 minutes, to be rated. */
 async function playedMatch(matchDate: string, kickoffAt: Date) {
   const matchId = await match({ kickoffAt, matchDate })
-  await database.db.insert(matchReports).values({ matchId, opponentComplete: true, status: 'klaar' })
+  await database.db.insert(matchRecords).values({ matchId, opponentComplete: true, status: 'klaar' })
   const [player] = await database.db
     .insert(players)
     .values({
@@ -163,9 +163,9 @@ describe('Útblinker counts only matches from 1 January 2027', () => {
     // A grade from before the rule, as on acceptance, put in directly.
     await database.db.insert(playerRatings).values({ appearanceId, grade: 7, supporterId })
 
-    const report = await closeRatingWindows(database.db, new Date('2027-02-01T12:00:00Z'))
+    const record = await closeRatingWindows(database.db, new Date('2027-02-01T12:00:00Z'))
 
-    expect(report).toEqual({ closed: 0 })
+    expect(record).toEqual({ closed: 0 })
     expect(await database.db.select().from(matchPlayerRatings)).toHaveLength(0)
     expect(matchId).toBeGreaterThan(0)
   })

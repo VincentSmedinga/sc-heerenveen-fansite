@@ -21,12 +21,12 @@ import {
   type PageContent,
   withoutCards,
 } from '#src/page-cards'
-import { CleanSheetsShortCard, ReportShortCard, TopScorersShortCard } from '#src/PlayersTopCards'
-import { reportsCoverSeason } from '#src/report-figures'
-import { sortedPlayersAddress } from '#src/ReportFiguresCards'
+import { CleanSheetsShortCard, RecordShortCard, TopScorersShortCard } from '#src/PlayersTopCards'
+import { recordsCoverSeason } from '#src/record-figures'
+import { sortedPlayersAddress } from '#src/RecordFiguresCards'
 import { loadSeasonPage, pickerPathOf, playerGoalsPath, playersPath } from '#src/season-page'
-import { readReportAddresses } from '#src/season-report-addresses'
-import { getSeasonReportFigures } from '#src/season-report-figures'
+import { readRecordAddresses } from '#src/season-record-addresses'
+import { getSeasonRecordFigures } from '#src/season-record-figures'
 import { getSeasonSquad, type SeasonSquad } from '#src/season-squad'
 import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
 import { SeasonSquadCard } from '#src/SeasonSquadCard'
@@ -81,7 +81,7 @@ export async function playersMetadata(season: string): Promise<Metadata> {
  * the lists Thuis and Uit. It ends with the credit, which also names the pages of the squad of
  * the season before while the changes are shown. A card without figures is left out, and so
  * are Assists and Minuten when less than half of the played matches of the season have a match
- * report that counts (`reportsCoverSeason`). The sidebar follows the main column on a
+ * record that counts (`recordsCoverSeason`). The sidebar follows the main column on a
  * phone, so the squad comes first there. With five cards or more the page has the bar "Op deze
  * pagina:" (see `playersShortcuts`). A season that has no matches in the database is the page
  * "niet gevonden".
@@ -116,11 +116,11 @@ const readPlayersPage = cache(async (season: string): Promise<PageContent> => {
   const changes = await loadChanges(squad, season, seasons)
   const figures = await loadFigures(season)
   const uitblinker = await readSeasonUitblinker(season)
-  const reportAddresses = await readReportAddresses(playersPath, season)
+  const recordAddresses = await readRecordAddresses(playersPath, season)
   const current = seasonOf(new Date())
   const over = season === current ? undefined : season
   const playerGoals = seasonAddress(playerGoalsPath, season, current)
-  const showsReports = figures !== undefined && reportsCoverSeason(figures)
+  const showsRecords = figures !== undefined && recordsCoverSeason(figures)
   const squadSource = {
     pages: [...squad.pages, ...(changes?.source.pages.map((page) => ({ ...page, season: changes.previous })) ?? [])],
     wikidata: squad.players.some((player) => player.source === 'wikidata') || changes?.source.wikidata === true,
@@ -138,22 +138,22 @@ const readPlayersPage = cache(async (season: string): Promise<PageContent> => {
       'Doelpuntenmakers',
       TopScorersShortCard({ href: `${playerGoals}#${scorersCard.id}`, matches: data.matches }),
     ),
-    showsReports &&
+    showsRecords &&
       pageCard(
         'kort-assists',
         'Assists',
-        ReportShortCard({ figure: 'assists', figures, href: sortedPlayersAddress(season, 'all', 'assists'), over }),
+        RecordShortCard({ figure: 'assists', figures, href: sortedPlayersAddress(season, 'all', 'assists'), over }),
       ),
-    showsReports &&
+    showsRecords &&
       pageCard(
         'kort-minuten',
         'Minuten',
-        ReportShortCard({ figure: 'minutes', figures, href: sortedPlayersAddress(season, 'all', 'minutes') }),
+        RecordShortCard({ figure: 'minutes', figures, href: sortedPlayersAddress(season, 'all', 'minutes') }),
       ),
     pageCard(
       'kort-de-nul-gehouden',
       'De nul gehouden',
-      CleanSheetsShortCard({ matches: data.matches, over, reportAddresses }),
+      CleanSheetsShortCard({ matches: data.matches, over, recordAddresses }),
     ),
   )
   const page = (
@@ -172,7 +172,7 @@ const readPlayersPage = cache(async (season: string): Promise<PageContent> => {
         {(data.matches.length > 0 || data.standings.length > 0 || squad.pages.length > 0) && (
           <SourceCredit
             edited={data.edited}
-            fromStatsApi={showsReports && figures.fromStatsApi === true}
+            fromStatsApi={showsRecords && figures.fromStatsApi === true}
             pages={data.pages}
             season={data.season}
             source={sourceOf(data.matches)}
@@ -201,14 +201,14 @@ async function loadChanges(squad: SeasonSquad, season: string, seasons: readonly
 }
 
 /**
- * The figures of the match reports for the cards Assists and Minuten, or undefined when they
+ * The figures of the match records for the cards Assists and Minuten, or undefined when they
  * could not be read (the error is logged): the two cards are left out and the page stays.
  */
 async function loadFigures(season: string) {
   try {
-    return await getSeasonReportFigures(season, 'all')
+    return await getSeasonRecordFigures(season, 'all')
   } catch (error) {
-    console.error(`Could not read the match reports for ${playersPath}: ${reasonOf(error)}`)
+    console.error(`Could not read the match records for ${playersPath}: ${reasonOf(error)}`)
 
     return undefined
   }

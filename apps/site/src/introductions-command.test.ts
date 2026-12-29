@@ -144,7 +144,7 @@ describe('checkTexts', () => {
     })
   })
 
-  it('reports a text of a player who is not here', async () => {
+  it('records a text of a player who is not here', async () => {
     await expect(checkTexts(database.db, [], { 'piet-test': entry })).resolves.toMatchObject({
       findings: ['piet-test: is no player here'],
     })

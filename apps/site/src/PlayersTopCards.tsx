@@ -20,9 +20,9 @@ import {
   maxMinutesSentence,
   partlyKnownAssists,
   rankedPlaces,
-  type ReportFigures,
+  type RecordFigures,
   withPlayingTimeShares,
-} from './report-figures'
+} from './record-figures'
 
 // The four small cards of the page Spelers (#1286): the top of the season in a few lines each.
 // Doelpuntenmakers ends with a link to the large card of the same figures, Assists and Minuten
@@ -59,13 +59,13 @@ const barRowsOf = (places: readonly TopScorersTableRow[]) =>
 export function CleanSheetsShortCard({
   matches,
   over,
-  reportAddresses,
+  recordAddresses,
 }: {
   matches: PublicMatch[]
   /** The season when it is over, such as "2025/26"; the current one has none. */
   over?: string | undefined
   /** The addresses of the pages of the matches of the season, by `<competition>|<round>`. */
-  reportAddresses?: ReadonlyMap<string, string> | undefined
+  recordAddresses?: ReadonlyMap<string, string> | undefined
 }) {
   const { matches: sheets, played } = cleanSheetsOf(matches, 'all')
 
@@ -89,7 +89,7 @@ export function CleanSheetsShortCard({
         {rest}
       </Text>
       {sheets.length === 0 ? null : (
-        <CleanSheetList id="kort-de-nul-gehouden" reportAddresses={reportAddresses} sheets={sheets} />
+        <CleanSheetList id="kort-de-nul-gehouden" recordAddresses={recordAddresses} sheets={sheets} />
       )}
     </Card>
   )
@@ -99,14 +99,14 @@ export function CleanSheetsShortCard({
  * The card Assists or Minuten: the first three places, and no card without a number. Minuten
  * shows each place as a share of the most minutes a player could have played (#1998).
  */
-export function ReportShortCard({
+export function RecordShortCard({
   figure,
   figures,
   href,
   over,
 }: {
   figure: 'assists' | 'minutes'
-  figures: ReportFigures
+  figures: RecordFigures
   href: string
   /** The season when it is over, such as "2025/26", which the sentence of Assists names. */
   over?: string | undefined

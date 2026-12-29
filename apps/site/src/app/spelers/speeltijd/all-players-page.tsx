@@ -43,7 +43,7 @@ import { CompetitionSwitch } from '#src/CompetitionSwitch'
 import { DataLine, missingData } from '#src/DataLine'
 import { reasonOf } from '#src/errors'
 import { seasonSourceOf, sourceName, sourceOf } from '#src/match-sources'
-import { choiceFor, getReportSeasons, homeAwayOf, scorersCoverage } from '#src/matches'
+import { choiceFor, getRecordSeasons, homeAwayOf, scorersCoverage } from '#src/matches'
 import { SourceCredit } from '#src/MatchViews'
 import { pageMetadata, seasonPageMetadata } from '#src/metadata'
 import { basedOnSentence } from '#src/player-goals'
@@ -51,8 +51,8 @@ import { seasonFigureTable } from '#src/player-season-figures'
 import { playersWithoutMatches } from '#src/players-without-matches'
 import { loadSeasonRoster } from '#src/players-without-matches-data'
 import { PlayersWithoutMatches } from '#src/PlayersWithoutMatches'
-import { cardsPartly, listedPlayers, unknownCardsNote } from '#src/report-figures'
-import { noAssistListSentence } from '#src/ReportFiguresCards'
+import { cardsPartly, listedPlayers, unknownCardsNote } from '#src/record-figures'
+import { noAssistListSentence } from '#src/RecordFiguresCards'
 import {
   allPlayersAddress,
   allPlayersPath,
@@ -63,13 +63,13 @@ import {
   type SearchParams,
 } from '#src/season-page'
 import { partlyLineUpSentences, playersWithoutLineUps, type SeasonPlayerRow, withEveryGoal } from '#src/season-players'
-import { getSeasonReportFigures, seasonHasReports } from '#src/season-report-figures'
+import { getSeasonRecordFigures, seasonHasRecords } from '#src/season-record-figures'
 import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { errorMetadata } from '#src/theme-data'
 import { NoMatchesYet, ThemeNotice } from '#src/ThemePage'
 
-import { noReportLinks } from './playing-time-page'
+import { noRecordLinks } from './playing-time-page'
 
 const title = 'Alle spelers, alle cijfers'
 
@@ -90,7 +90,7 @@ export async function allPlayersMetadata(season: string): Promise<Metadata> {
   const source = `met de bron erbij: ${sourceName(seasonSourceOf(data))}.`
 
   // A season without a line-up has goals and cards alone, so it promises no more (#2824).
-  if (data !== undefined && homeAwayOf(data.matches, 'all').total.played > 0 && !(await seasonHasReports(season))) {
+  if (data !== undefined && homeAwayOf(data.matches, 'all').total.played > 0 && !(await seasonHasRecords(season))) {
     return seasonPageMetadata(allPlayersPath, allPlayersAddress(season, current), {
       description: `De spelers van sc Heerenveen in ${season} met een doelpunt of een kaart, ${source}`,
       title: pageTitle,
@@ -117,7 +117,7 @@ export async function allPlayersMetadata(season: string): Promise<Metadata> {
  * starts on the minutes, the most first, or on the column of `?sorteer=`
  * (see `startingOrder`), which a link from a card gives. A choice without any line-up has the
  * goals and the cards of whoever has one instead (#2824, see `GoalsAndCards`). A season without
- * reports and without those, one without a played match, a season that we have no matches of
+ * records and without those, one without a played match, a season that we have no matches of
  * and a `?competitie=` that is not known or is given twice do what Speeltijd does.
  */
 export async function AllPlayersPage({
@@ -194,7 +194,7 @@ export async function AllPlayersPage({
     <SourceCredit
       edited={data.edited}
       extraPages={
-        figures.unreported === undefined || figures.unreported.fromReportsOnly === true ? [] : cardPagesOf([season])
+        figures.unrecorded === undefined || figures.unrecorded.fromRecordsOnly === true ? [] : cardPagesOf([season])
       }
       fromStatsApi={figures.fromStatsApi === true}
       pages={data.pages}
@@ -227,11 +227,11 @@ export async function AllPlayersPage({
         />
       </Card>,
       {
-        // Speeltijd has the card Kaarten with cards alone, and no card without a report.
+        // Speeltijd has the card Kaarten with cards alone, and no card without a record.
         card:
-          figures.seasonHasReports && sorteer !== allPlayersCardLinks.cards.slug
+          figures.seasonHasRecords && sorteer !== allPlayersCardLinks.cards.slug
             ? { anchor: allPlayersCardId, page: 'playingTime' }
-            : figures.seasonHasReports || figures.unreported !== undefined
+            : figures.seasonHasRecords || figures.unrecorded !== undefined
               ? allPlayersCardLinks.cards
               : { page: 'playingTime' },
         credit,
@@ -241,12 +241,12 @@ export async function AllPlayersPage({
     )
   }
 
-  if (!figures.seasonHasReports && figures.unreported === undefined) {
-    const reportSeasons = await loadReportSeasons()
+  if (!figures.seasonHasRecords && figures.unrecorded === undefined) {
+    const recordSeasons = await loadRecordSeasons()
 
     return layout(
       competition,
-      <ThemeNotice links={noReportLinks(season, competitionQuery(competition), reportSeasons?.at(-1))}>
+      <ThemeNotice links={noRecordLinks(season, competitionQuery(competition), recordSeasons?.at(-1))}>
         {`Van ${season} hebben we geen opstellingen, minuten of assists.`}
       </ThemeNotice>,
       // Speeltijd has no cards then.
@@ -255,10 +255,10 @@ export async function AllPlayersPage({
   }
 
   const counted = withEveryGoal(figures, data.matches, competition)
-  // Everybody with a row, and who got a card in a match without a report (#2730).
+  // Everybody with a row, and who got a card in a match without a record (#2730).
   const rowed = new Set(listedPlayers(counted.players, counted.everyGoal))
   const listed = counted.players.filter(
-    (player) => rowed.has(player) || counted.unreported?.carded.has(player.playerId) === true,
+    (player) => rowed.has(player) || counted.unrecorded?.carded.has(player.playerId) === true,
   )
   const table = seasonFigureTable({ ...counted, players: listed }, whole)
   const count = table.rows.length
@@ -266,7 +266,7 @@ export async function AllPlayersPage({
   const sentences = (
     counted.everyGoal === undefined
       ? [
-          // Without any report the sentence of the cards says it all.
+          // Without any record the sentence of the cards says it all.
           figures.known === 0 && partly ? undefined : basedOnSentence(figures),
           ...missingSentences(table.columns),
           partly ? unknownCardsNote : undefined,
@@ -332,7 +332,7 @@ export async function AllPlayersPage({
     {
       assistList: noAssistListSentence({ competition, figures, whole }) === undefined,
       // A season with only cards has no card Speeltijd per speler to go back to.
-      card: !figures.seasonHasReports && sorteer === undefined ? allPlayersCardLinks.cards : cardOfSort(sorteer),
+      card: !figures.seasonHasRecords && sorteer === undefined ? allPlayersCardLinks.cards : cardOfSort(sorteer),
       credit,
       // A table with fewer than two rows does not sort, so it gives the picker nothing.
       sort: count < 2 ? keptSort : {},
@@ -452,26 +452,26 @@ function GoalsAndCards({
 }
 
 /**
- * The figures from the match reports of the season, or undefined when they could not be read
+ * The figures from the match records of the season, or undefined when they could not be read
  * (the error is logged): without them the page can't say what it has, so it shows the error
  * page.
  */
-async function loadFigures(season: string, competition: Parameters<typeof getSeasonReportFigures>[1]) {
+async function loadFigures(season: string, competition: Parameters<typeof getSeasonRecordFigures>[1]) {
   try {
-    return await getSeasonReportFigures(season, competition)
+    return await getSeasonRecordFigures(season, competition)
   } catch (error) {
-    console.error(`Could not read the match reports for ${allPlayersPath}: ${reasonOf(error)}`)
+    console.error(`Could not read the match records for ${allPlayersPath}: ${reasonOf(error)}`)
 
     return undefined
   }
 }
 
-/** The seasons that have a match report, or undefined when they could not be read (logged). */
-async function loadReportSeasons() {
+/** The seasons that have a match record, or undefined when they could not be read (logged). */
+async function loadRecordSeasons() {
   try {
-    return await getReportSeasons()
+    return await getRecordSeasons()
   } catch (error) {
-    console.error(`Could not read the seasons with reports for ${allPlayersPath}: ${reasonOf(error)}`)
+    console.error(`Could not read the seasons with records for ${allPlayersPath}: ${reasonOf(error)}`)
 
     return undefined
   }

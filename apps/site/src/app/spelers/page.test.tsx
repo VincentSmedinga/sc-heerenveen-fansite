@@ -5,12 +5,12 @@ import Shortcuts from '#src/app/@shortcuts/spelers/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
 import { readSeasonUitblinker } from '#src/fans/season-uitblinker'
 import { getMatchData, getMatchSeasons } from '#src/matches'
-import { getSeasonReportFigures } from '#src/season-report-figures'
+import { getSeasonRecordFigures } from '#src/season-record-figures'
 import { getSeasonSquad } from '#src/season-squad'
 import { getSquadChanges } from '#src/squad-changes'
 import { getSquadSummary } from '#src/squad-summary'
 import { matchData } from '#src/test-matches'
-import { figuresData, noReports } from '#src/test-report-figures'
+import { figuresData, noRecords } from '#src/test-record-figures'
 import { squadData } from '#src/test-squad'
 import { withoutIcons } from '#src/without-icons'
 
@@ -18,7 +18,7 @@ import PlayersPage, { generateMetadata } from './page'
 import { PlayersPage as PlayersPageOf } from './players-page'
 
 // The pages of the matches come from the database; a test that needs one gives it.
-vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
+vi.mock('#src/record-data', () => ({ getRecordAddresses: vi.fn() }))
 
 // Only the query is replaced: the split into the programme and the results is the real one.
 vi.mock('#src/matches', async (importOriginal) => ({
@@ -27,8 +27,8 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchSeasons: vi.fn(),
 }))
 
-// The figures of the match reports are made up too, and by default there are none.
-vi.mock('#src/season-report-figures', () => ({ getSeasonReportFigures: vi.fn(), seasonHasReports: vi.fn() }))
+// The figures of the match records are made up too, and by default there are none.
+vi.mock('#src/season-record-figures', () => ({ getSeasonRecordFigures: vi.fn(), seasonHasRecords: vi.fn() }))
 
 // The squad is made up too: the page reads it from the database.
 vi.mock('#src/season-squad', async (importOriginal) => ({
@@ -61,8 +61,8 @@ beforeEach(() => {
   vi.stubEnv('SITE_ENV', 'production')
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchSeasons).mockReset()
-  vi.mocked(getSeasonReportFigures).mockReset()
-  vi.mocked(getSeasonReportFigures).mockResolvedValue(noReports)
+  vi.mocked(getSeasonRecordFigures).mockReset()
+  vi.mocked(getSeasonRecordFigures).mockResolvedValue(noRecords)
   vi.mocked(getSeasonSquad).mockReset()
   vi.mocked(getSeasonSquad).mockResolvedValue(squadData)
   vi.mocked(getSquadSummary).mockReset()
@@ -113,7 +113,7 @@ describe('the page /spelers', () => {
     expect(sidebar.indexOf('kort-doelpuntenmakers')).toBeLessThan(sidebar.indexOf('hf-sources-disclosure'))
   })
 
-  it('has the cards Doelpuntenmakers with a link to its large card and De nul gehouden with its list, and no Assists or Minuten without a match report', async () => {
+  it('has the cards Doelpuntenmakers with a link to its large card and De nul gehouden with its list, and no Assists or Minuten without a match record', async () => {
     const html = await render()
     const sidebar = html.slice(html.indexOf('style="grid-area:side"'), html.indexOf('</main>'))
 
@@ -126,8 +126,8 @@ describe('the page /spelers', () => {
     expect(sidebar).not.toContain('kort-minuten')
   })
 
-  it('has the four cards in the order Doelpuntenmakers, Assists, Minuten and De nul gehouden for a season with match reports', async () => {
-    vi.mocked(getSeasonReportFigures).mockResolvedValue(figuresData)
+  it('has the four cards in the order Doelpuntenmakers, Assists, Minuten and De nul gehouden for a season with match records', async () => {
+    vi.mocked(getSeasonRecordFigures).mockResolvedValue(figuresData)
 
     const html = await render()
     const ids = [...html.matchAll(/<section [^>]*aria-labelledby="(kort-[a-z-]+)"/g)].map((match) => match[1])
@@ -139,13 +139,13 @@ describe('the page /spelers', () => {
     expect(withoutIcons(html)).toContain(
       '<a href="/spelers/speeltijd/alle-spelers?sorteer=minuten">Alle spelers op minuten</a>',
     )
-    expect(getSeasonReportFigures).toHaveBeenCalledWith('2026/27', 'all')
+    expect(getSeasonRecordFigures).toHaveBeenCalledWith('2026/27', 'all')
   })
 
-  it('leaves out only Assists and Minuten, and logs it, when the match reports can not be read', async () => {
+  it('leaves out only Assists and Minuten, and logs it, when the match records can not be read', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
-    vi.mocked(getSeasonReportFigures).mockRejectedValue(new Error('connect ECONNREFUSED 127.0.0.1:3306'))
+    vi.mocked(getSeasonRecordFigures).mockRejectedValue(new Error('connect ECONNREFUSED 127.0.0.1:3306'))
 
     const html = await render()
 
@@ -153,7 +153,7 @@ describe('the page /spelers', () => {
     expect(html).toContain('kort-de-nul-gehouden')
     expect(html).not.toContain('kort-assists')
     expect(error).toHaveBeenCalledWith(
-      'Could not read the match reports for /spelers: connect ECONNREFUSED 127.0.0.1:3306',
+      'Could not read the match records for /spelers: connect ECONNREFUSED 127.0.0.1:3306',
     )
   })
 
@@ -214,8 +214,8 @@ describe('the page /spelers', () => {
     expect(sidebar).toContain('<a href="/spelers/doelpunten#doelpuntenmakers">Alle doelpuntenmakers</a>')
   })
 
-  it('has no card Meer van, also with a match report (#2704)', async () => {
-    vi.mocked(getSeasonReportFigures).mockResolvedValue(figuresData)
+  it('has no card Meer van, also with a match record (#2704)', async () => {
+    vi.mocked(getSeasonRecordFigures).mockResolvedValue(figuresData)
 
     expect(plain(await render())).not.toContain('Meer van')
   })
@@ -275,7 +275,7 @@ describe('the page /spelers', () => {
 
   it('keeps the season of the page in the links to Doelpunten and to all players', async () => {
     vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26'])
-    vi.mocked(getSeasonReportFigures).mockResolvedValue(figuresData)
+    vi.mocked(getSeasonRecordFigures).mockResolvedValue(figuresData)
     const html = withoutIcons(renderToStaticMarkup(await PlayersPageOf({ season: '2025/26' })))
 
     expect(html).toContain('href="/spelers/doelpunten/2025-26#doelpuntenmakers"')
@@ -469,7 +469,7 @@ describe('the card Selectie on /spelers', () => {
     expect(await sentences('onbekend')).toBe('Van dit seizoen kennen we de selectie niet.')
   })
 
-  it('shows the players from the reports as one list of names, with a sentence that says where they come from', async () => {
+  it('shows the players from the records as one list of names, with a sentence that says where they come from', async () => {
     withSquad({
       completeness: { bestSource: 'verslag', level: 'weinig', markedComplete: false, playerCount: 3 },
       players: squadData.players
@@ -499,7 +499,7 @@ describe('the card Selectie on /spelers', () => {
     expect(sentenceOf(await render())).toContain('We kennen 5 spelers')
   })
 
-  it('leaves the players from the reports off the card when a better source has the season', async () => {
+  it('leaves the players from the records off the card when a better source has the season', async () => {
     withSquad({
       players: [
         ...squadData.players,

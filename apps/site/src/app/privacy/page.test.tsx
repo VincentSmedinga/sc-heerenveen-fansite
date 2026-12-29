@@ -162,7 +162,7 @@ describe('the page Privacy', () => {
     expect(paragraph).toContain('Het teken bevat geen gegevens, gaat nergens heen en verandert alleen dat menu')
   })
 
-  it('says that the browser of that editor keeps the input of a match report on the device, until it is saved', () => {
+  it('says that the browser of that editor keeps the input of a match record on the device, until it is saved', () => {
     const paragraph = html.match(/<p[^>]*>(Een redacteur die inlogt.*?)<\/p>/)?.[1] ?? ''
 
     expect(paragraph).toContain('bewaart ook de invoer van dat formulier op dit apparaat')

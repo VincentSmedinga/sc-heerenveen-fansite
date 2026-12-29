@@ -1,15 +1,15 @@
-import type { ReportGoal } from '@fansite/db/match-reports'
+import type { RecordGoal } from '@fansite/db/match-records'
 
 import { describe, expect, it } from 'vitest'
 
 import { buildMatchPage, type MatchPageData, type MatchPagePlayer, ourClub } from './match-page'
-import { matchPageDataOf } from './report-view'
-import { reportedMatch } from './test-reports'
+import { matchPageDataOf } from './record-view'
+import { recordedMatch } from './test-records'
 
-// The made-up match of test-reports.ts: a home win of 2–1 over Testdorp FC with a goal, an own
+// The made-up match of test-records.ts: a home win of 2–1 over Testdorp FC with a goal, an own
 // goal and a penalty, a missed penalty, a yellow and a red card and a substitution of both
 // teams.
-const data = () => matchPageDataOf(reportedMatch(), [], true)
+const data = () => matchPageDataOf(recordedMatch(), [], true)
 const built = () => buildMatchPage(data())
 
 const player = (id: number, ours: boolean, shirtNumber: null | number, starter = true): MatchPagePlayer => ({
@@ -229,7 +229,7 @@ describe('the header', () => {
 describe('the pitch', () => {
   const { pitch } = built()
 
-  it('has the eleven starters of each team in the order of the report, and not the bench', () => {
+  it('has the eleven starters of each team in the order of the record, and not the bench', () => {
     expect(pitch.ours.players.map((one) => one.shirtNumber)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
     expect(pitch.opponent?.players.map((one) => one.shirtNumber)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
     expect(pitch.ours).toMatchObject({ formation: '4-3-3', name: ourClub })
@@ -320,7 +320,7 @@ describe('the pitch', () => {
     ])
   })
 
-  it('has no opponent on the pitch when his side of the report is not complete', () => {
+  it('has no opponent on the pitch when his side of the record is not complete', () => {
     const open = { ...data(), opponentComplete: false }
     const result = buildMatchPage(open)
 
@@ -410,7 +410,7 @@ describe('the bench that did not come on', () => {
     expect(bench.ours.map((one) => one.name.givenName)).not.toContain('Speler 3')
   })
 
-  it('puts the bench on shirt number, and a player without a number last, in the order of the report', () => {
+  it('puts the bench on shirt number, and a player without a number last, in the order of the record', () => {
     const { bench } = buildMatchPage(withBench())
 
     expect(bench.ours.map((one) => one.shirtNumber)).toEqual([15, 20, null, null])
@@ -434,7 +434,7 @@ describe('the bench that did not come on', () => {
     expect(buildMatchPage(cup()).bench.ours).toEqual([])
   })
 
-  it('leaves out the bench of an opponent whose side of the report is not complete', () => {
+  it('leaves out the bench of an opponent whose side of the record is not complete', () => {
     const changed = withBench()
 
     changed.opponentComplete = false
@@ -489,23 +489,23 @@ describe('a highlighted event', () => {
 })
 
 describe('the score bar and the result', () => {
-  it('agree when the goals of the report add up to the result', () => {
+  it('agree when the goals of the record add up to the result', () => {
     expect(built().scoreBarAgrees).toBe(true)
   })
 
-  it('do not agree for a match without a report whose goals are not all known (#2744)', () => {
+  it('do not agree for a match without a record whose goals are not all known (#2744)', () => {
     const changed = data()
 
-    changed.withoutReport = true
+    changed.withoutRecord = true
     changed.goals = []
 
     expect(buildMatchPage(changed).scoreBarAgrees).toBe(false)
   })
 
-  it('agree for a goalless match without a report', () => {
+  it('agree for a goalless match without a record', () => {
     const changed = data()
 
-    changed.withoutReport = true
+    changed.withoutRecord = true
     changed.goals = []
     changed.goalsAgainst = 0
     changed.goalsFor = 0
@@ -513,7 +513,7 @@ describe('the score bar and the result', () => {
     expect(buildMatchPage(changed).scoreBarAgrees).toBe(true)
   })
 
-  it('do not agree when the report has fewer goals than the result, such as a report still being filled in', () => {
+  it('do not agree when the record has fewer goals than the result, such as a record still being filled in', () => {
     const changed = data()
 
     changed.complete = false
@@ -585,7 +585,7 @@ describe('a goal and a yellow card without a minute', () => {
 })
 
 describe('the minutes of a player', () => {
-  // The way the page worked out the minutes before it used the rules of the report form.
+  // The way the page worked out the minutes before it used the rules of the record form.
   const oldMinutes = (page: MatchPageData, id: number) => {
     const length = page.extraTime ? 120 : 90
     const starter = page.players.find((one) => one.id === id)?.starter === true
@@ -632,12 +632,12 @@ describe('the minutes of a player', () => {
 
 describe('a player with a namesake', () => {
   const shared = () => {
-    const reported = reportedMatch()
-    const hove = reported.names.get(4)!
+    const recorded = recordedMatch()
+    const hove = recorded.names.get(4)!
 
-    reported.names.set(4, { ...hove, namesakes: [{ givenName: 'Dirk', seasons: ['2027/28'] }], seasons: ['2026/27'] })
+    recorded.names.set(4, { ...hove, namesakes: [{ givenName: 'Dirk', seasons: ['2027/28'] }], seasons: ['2026/27'] })
 
-    return buildMatchPage(matchPageDataOf(reported, [], true))
+    return buildMatchPage(matchPageDataOf(recorded, [], true))
   }
 
   it('gets the initial before his surname on the pitch, and the rest of the players nothing', () => {
@@ -666,7 +666,7 @@ describe('a player with a namesake', () => {
   })
 
   it('has the surname with a capital on the pitch without a namesake', () => {
-    const { pitch } = buildMatchPage(matchPageDataOf(reportedMatch(), [], true))
+    const { pitch } = buildMatchPage(matchPageDataOf(recordedMatch(), [], true))
 
     expect(pitch.ours.players[3]).toMatchObject({ name: { surname: 'ten Hove' }, shortName: 'Ten Hove' })
   })
@@ -674,23 +674,23 @@ describe('a player with a namesake', () => {
 
 describe('an opponent who has a page as a player of ours', () => {
   const page = () => {
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
     // Frank Dummydijk scores, and is sent off.
-    reported.opponentPersons.set(109, {
+    recorded.opponentPersons.set(109, {
       familyName: 'Dummydijk',
       familyNamePrefix: null,
       givenName: 'Frank',
       slug: 'frank-dummydijk',
     })
-    reported.opponentPersons.set(105, {
+    recorded.opponentPersons.set(105, {
       familyName: 'Proef',
       familyNamePrefix: null,
       givenName: 'Anna',
       slug: null,
     })
 
-    return buildMatchPage(matchPageDataOf(reported, [], true))
+    return buildMatchPage(matchPageDataOf(recorded, [], true))
   }
   const href = '/spelers/frank-dummydijk'
   const linked = (players: readonly { name: { href?: string | undefined } }[]) =>
@@ -714,19 +714,19 @@ describe('an opponent who has a page as a player of ours', () => {
 
 describe('a scorer without a line-up row who has a page as a player of ours', () => {
   it('has a link among the scorers and in the course of the match', () => {
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
-    reported.stored.goals.push({
-      ...reported.stored.goals[1]!,
+    recorded.stored.goals.push({
+      ...recorded.stored.goals[1]!,
       appearanceId: null,
       id: 90,
       name: 'Gijs Proef',
       penalty: false,
       sourceName: 'Gijs Proef',
     })
-    reported.scorerSlugs.set(90, 'gijs-proef')
+    recorded.scorerSlugs.set(90, 'gijs-proef')
 
-    const { events, scorersAgainst } = buildMatchPage(matchPageDataOf(reported, [], true))
+    const { events, scorersAgainst } = buildMatchPage(matchPageDataOf(recorded, [], true))
     const href = '/spelers/gijs-proef'
 
     expect(scorersAgainst.flatMap((scorer) => scorer.href ?? [])).toEqual([href])
@@ -738,16 +738,16 @@ describe('a scorer without a line-up row who has a page as a player of ours', ()
 
 describe('a player of the opponent', () => {
   const page = () => {
-    const reported = reportedMatch()
+    const recorded = recordedMatch()
 
-    reported.opponentPersons.set(103, {
+    recorded.opponentPersons.set(103, {
       familyName: 'Proefland',
       familyNamePrefix: 'van',
       givenName: 'Dirk',
       slug: null,
     })
 
-    return buildMatchPage(matchPageDataOf(reported, [], true))
+    return buildMatchPage(matchPageDataOf(recorded, [], true))
   }
 
   it('has no given name on the pitch, from the person or from the text', () => {
@@ -770,12 +770,12 @@ describe('a player of the opponent', () => {
   })
 
   it('gets the initial on the pitch when he shares his name, and keeps the whole name above the score', () => {
-    const reported = reportedMatch()
-    const other = reported.stored.appearances.find((player) => player.id === 110)!
+    const recorded = recordedMatch()
+    const other = recorded.stored.appearances.find((player) => player.id === 110)!
 
     other.name = 'Ronald Dummydijk'
 
-    const built = buildMatchPage(matchPageDataOf(reported, [], true))
+    const built = buildMatchPage(matchPageDataOf(recorded, [], true))
 
     expect(built.pitch.opponent?.players[8]?.lead).toBe('F.')
     expect(built.scorersAgainst[0]?.player).toBe('Frank Dummydijk')
@@ -788,18 +788,18 @@ describe('a goal of which only the name of the scorer is known (#1934)', () => {
    * The made-up match without the line-up of the opponent: the goals of the opponent have no
    * player, only the name of their scorer. `change` changes those goals further.
    */
-  function withoutTheirLineup(change: (goal: ReportGoal) => Partial<ReportGoal> = () => ({})) {
-    const reported = reportedMatch()
+  function withoutTheirLineup(change: (goal: RecordGoal) => Partial<RecordGoal> = () => ({})) {
+    const recorded = recordedMatch()
 
-    reported.stored.report.opponentComplete = false
-    reported.stored.appearances = reported.stored.appearances.filter((one) => one.ours)
-    reported.stored.cards = reported.stored.cards.filter((card) => card.ours)
-    reported.stored.substitutions = reported.stored.substitutions.filter((one) => one.ours)
-    reported.stored.goals = reported.stored.goals.map((goal) =>
+    recorded.stored.record.opponentComplete = false
+    recorded.stored.appearances = recorded.stored.appearances.filter((one) => one.ours)
+    recorded.stored.cards = recorded.stored.cards.filter((card) => card.ours)
+    recorded.stored.substitutions = recorded.stored.substitutions.filter((one) => one.ours)
+    recorded.stored.goals = recorded.stored.goals.map((goal) =>
       goal.ours !== goal.ownGoal ? goal : { ...goal, appearanceId: null, ...change(goal) },
     )
 
-    return buildMatchPage(matchPageDataOf(reported, [], true))
+    return buildMatchPage(matchPageDataOf(recorded, [], true))
   }
 
   it('is in the course of the match with the name of its scorer, without a link, and the score after it', () => {
@@ -874,7 +874,7 @@ describe('a goal of which only the name of the scorer is known (#1934)', () => {
     expect(page.events.filter((event) => event.kind === 'goal')).toHaveLength(2)
   })
 
-  it('changes nothing for a report in which every goal has a player of the line-up', () => {
+  it('changes nothing for a record in which every goal has a player of the line-up', () => {
     const page = built()
 
     expect(data().goals.every((goal) => goal.playerId !== null && goal.scorerName === undefined)).toBe(true)

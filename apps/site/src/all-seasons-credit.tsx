@@ -21,7 +21,7 @@ type SeasonsCreditOptions = {
   also?: readonly string[]
   /** Articles besides the pages of the seasons, such as that of a club (#2586). */
   articles?: readonly { href: string; name: string; readAt: Date }[]
-  /** Whether the page shows figures from a report of TheStatsAPI (see `hasStatsApiReport`). */
+  /** Whether the page shows figures from a record of TheStatsAPI (see `hasStatsApiRecord`). */
   fromStatsApi?: boolean
   seasons?: CreditSeasons
   /** The seasons of the squads the page shows, when not those of its matches. */

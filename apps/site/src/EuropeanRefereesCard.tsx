@@ -13,7 +13,7 @@ import { shortMatchProps } from './short-match-props'
 /** The referees as the list of the design system shows them, with a link to each match page. */
 export const refereeListOf = (
   referees: readonly EuropeanReferee[],
-  reportHrefs: ReadonlyMap<string, string>,
+  recordHrefs: ReadonlyMap<string, string>,
 ): RefereeListReferee[] =>
   referees.map(({ country, givenName, matches, name, surname, years }) => ({
     country,
@@ -21,7 +21,7 @@ export const refereeListOf = (
     id: name,
     matches: matches.map((match) => {
       const id = matchKey(match.season, match.competition, match.round)
-      const href = reportHrefs.get(id)
+      const href = recordHrefs.get(id)
       const day = formatShortDay(match.matchDate)
 
       return {
@@ -47,14 +47,14 @@ export const refereeListOf = (
 export function EuropeanRefereesCard({
   known,
   played,
+  recordHrefs,
   referees,
-  reportHrefs,
   top = false,
 }: {
   known: number
   played: number
+  recordHrefs: ReadonlyMap<string, string>
   referees: readonly EuropeanReferee[]
-  reportHrefs: ReadonlyMap<string, string>
   top?: boolean
 }) {
   if (referees.length === 0) {
@@ -69,7 +69,7 @@ export function EuropeanRefereesCard({
       <Heading anchor id={europeanRefereesCard.id} level={2}>
         {europeanRefereesCard.name}
       </Heading>
-      <RefereeList referees={refereeListOf(shown, reportHrefs)} />
+      <RefereeList referees={refereeListOf(shown, recordHrefs)} />
       <DataLine
         missing={[
           more && `De ${formatNumber(recentRefereeCount)} die ons het laatst floten.`,
@@ -89,13 +89,13 @@ export function EuropeanRefereesCard({
 export function EuropeanRefereesList({
   known,
   played,
+  recordHrefs,
   referees,
-  reportHrefs,
 }: {
   known: number
   played: number
+  recordHrefs: ReadonlyMap<string, string>
   referees: readonly EuropeanReferee[]
-  reportHrefs: ReadonlyMap<string, string>
 }) {
   if (referees.length === 0) {
     return <Text>We kennen nog geen scheidsrechter van een Europese wedstrijd.</Text>
@@ -103,7 +103,7 @@ export function EuropeanRefereesList({
 
   return (
     <>
-      <RefereeList referees={refereeListOf(referees, reportHrefs)} />
+      <RefereeList referees={refereeListOf(referees, recordHrefs)} />
       <DataLine missing={[missingData(known, played, 'de scheidsrechter')]} />
     </>
   )

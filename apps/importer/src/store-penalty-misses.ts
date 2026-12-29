@@ -94,7 +94,7 @@ export async function storePenaltyMisses(
     .from(matchAppearances)
     .where(inArray(matchAppearances.matchId, ids))
   const reported = new Set(sides.map((row) => row.id))
-  const theirsReported = new Set(sides.filter((row) => !row.ours).map((row) => row.id))
+  const theirsRecorded = new Set(sides.filter((row) => !row.ours).map((row) => row.id))
   const stored = new Map<number, MatchPenaltyMiss[]>()
 
   for (const row of await db
@@ -107,7 +107,7 @@ export async function storePenaltyMisses(
 
   for (const [id, before] of stored) {
     if (reported.has(id)) {
-      const gone = before.filter((row) => row.ours || theirsReported.has(id))
+      const gone = before.filter((row) => row.ours || theirsRecorded.has(id))
 
       await deleteRows(db, gone)
       counts.reported += gone.length

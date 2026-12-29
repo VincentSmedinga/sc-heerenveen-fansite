@@ -4,8 +4,8 @@ import { eq } from 'drizzle-orm'
 // keeps of it in `match_changes`, and the decision about it. The importer records a difference
 // and takes Wikipedia over after seven days; an editor decides in the admin; and the command
 // `import:changes` decides too. All of them call `decideConflict`, so the same decision has the
-// same outcome wherever it is made. The goals of a match with a report are never taken over
-// from Wikipedia (issue 1077): they are the report's, which links them to the line-up.
+// same outcome wherever it is made. The goals of a match with a record are never taken over
+// from Wikipedia (issue 1077): they are the record's, which links them to the line-up.
 import type { Database } from './client.ts'
 import type { FactsFields, GoalFields, GoalSnapshot, KickoffFields, ResultFields } from './match-edits.ts'
 import type { Match, MatchChange, MatchDataSource, MatchPart } from './schema.ts'
@@ -13,7 +13,7 @@ import type { Match, MatchChange, MatchDataSource, MatchPart } from './schema.ts
 import { recordAction } from './audit-log.ts'
 import { clearParts, dropHalfTimeThatNoLongerFits, insertGoals } from './match-edits.ts'
 import { linkMatchToReferee } from './referees.ts'
-import { matchChanges, matchEdits, matches, matchGoals, matchReports } from './schema.ts'
+import { matchChanges, matchEdits, matches, matchGoals, matchRecords } from './schema.ts'
 import { seasonOf } from './season.ts'
 import { linkMatchToStadium } from './stadiums.ts'
 import { storeCompleteness } from './store-completeness.ts'
@@ -49,10 +49,10 @@ export type ConflictDecision = {
 /**
  * What a decision came to: `done`; `not-waiting` when the difference was decided already or
  * does not exist; `gone` when its match is gone; `no-proposal` when the difference has nothing
- * to take over; `report` when Wikipedia's goals were asked for a match with a report, which is
+ * to take over; `record` when Wikipedia's goals were asked for a match with a record, which is
  * refused.
  */
-export type ConflictOutcome = 'done' | 'gone' | 'no-proposal' | 'not-waiting' | 'report'
+export type ConflictOutcome = 'done' | 'gone' | 'no-proposal' | 'not-waiting' | 'record'
 
 /**
  * What the importer proposes for a part: that part of the match as Wikipedia has it. `compare`
@@ -167,8 +167,8 @@ export const partLabels: Record<MatchPart, string> = {
  * no part is left) and writes `match.take-over`; keeping the entry writes `match.keep`. Either
  * way the change is decided. The decision is one transaction with its log line, so there is no
  * decision without a line and no line without a decision. Taking Wikipedia's goals over for a
- * match with a report is refused (`report`), and the change keeps waiting: Wikipedia's goals
- * have no link to the line-up and no assist, so the editors change the report or keep it.
+ * match with a record is refused (`record`), and the change keeps waiting: Wikipedia's goals
+ * have no link to the line-up and no assist, so the editors change the record or keep it.
  */
 export async function decideConflict(
   db: Writer,
@@ -199,8 +199,8 @@ export async function decideConflict(
   }
 
   if (decision.kind === 'take-over') {
-    if (part === 'goals' && !quietReasons.includes(change.reason) && (await hasReport(db, match.id))) {
-      return 'report'
+    if (part === 'goals' && !quietReasons.includes(change.reason) && (await hasRecord(db, match.id))) {
+      return 'record'
     }
 
     const proposal = decodePartProposal(change.proposal)
@@ -395,12 +395,12 @@ async function applyPart(db: Writer, matchId: number, proposal: PartProposal, no
   await linkMatchToReferee(db, matchId, before)
 }
 
-/** Whether the match has a report, bezig or klaar. */
-async function hasReport(db: Pick<Database, 'select'>, matchId: number): Promise<boolean> {
+/** Whether the match has a record, bezig or klaar. */
+async function hasRecord(db: Pick<Database, 'select'>, matchId: number): Promise<boolean> {
   const found = await db
-    .select({ id: matchReports.matchId })
-    .from(matchReports)
-    .where(eq(matchReports.matchId, matchId))
+    .select({ id: matchRecords.matchId })
+    .from(matchRecords)
+    .where(eq(matchRecords.matchId, matchId))
     .limit(1)
 
   return found.length > 0

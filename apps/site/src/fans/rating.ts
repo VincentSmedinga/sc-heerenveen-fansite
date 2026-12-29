@@ -27,7 +27,7 @@ export const ratingPath = '/fans/utblinker'
 /** The name of the button that saves the form: its value is the number of the match. */
 export const ratingMatchField = 'wedstrijd'
 
-/** The name of the form field of one player: the number of the appearance in the report. */
+/** The name of the form field of one player: the number of the appearance in the record. */
 export const gradeField = (appearanceId: number) => `cijfer-${appearanceId}`
 
 /** The name of the form field of the half point of a player (issue 1956): its value is `1`. */
@@ -84,7 +84,7 @@ export const closedMessage = 'Het venster is dicht. Je cijfers zijn niet opgesla
 /** The words for an account that was made after the match began. */
 export const lateMessage = 'Je account is gemaakt nadat deze wedstrijd begon. Je doet mee vanaf de volgende wedstrijd.'
 
-/** What the page shows when the report of the match is not finished. */
+/** What the page shows when the record of the match is not finished. */
 export const waitingText =
   'De wedstrijdgegevens van deze wedstrijd zijn nog niet af. Zodra de redactie weet wie hoe lang speelde, kun je hier cijfers geven.'
 

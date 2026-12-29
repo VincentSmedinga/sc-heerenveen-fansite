@@ -112,7 +112,7 @@ describe('arrangeStarters', () => {
     const result = arrangeStarters(list, '4-3-3', season, noFixed)
 
     expect(orderOf(list, result)![9]).toBe(13)
-    expect(result!.unreported).toEqual(['Speler 13'])
+    expect(result!.unrecorded).toEqual(['Speler 13'])
   })
 
   it('lets the line of the files settle a player whose reports differ', () => {
@@ -169,7 +169,7 @@ describe('arrangeStarters', () => {
     expect(second).toEqual(first)
     // Nothing is known: everyone keeps his place of the file.
     expect(first!.order).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
-    expect(first!.unreported).toHaveLength(11)
+    expect(first!.unrecorded).toHaveLength(11)
   })
 
   it('gives nothing for a formation that is not usable, or a number of players other than eleven', () => {

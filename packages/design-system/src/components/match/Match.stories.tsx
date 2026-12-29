@@ -22,7 +22,7 @@ const meta = preview.meta({
           'De twee metaregels hebben elk een vaste volgorde: competitie, ronde, dag bij een uitslag; dag, stadion, toeschouwers (alleen bij een uitslag), scheidsrechter bij een wedstrijd zonder uitslag. De onderste regel is er dan altijd, ook voor "Uitgesteld" en "Geannuleerd". Een onderdeel breekt niet in tweeën, dus een regel die te lang is, breekt tussen twee onderdelen. De pagina bepaalt wat er staat door iets door te geven of weg te laten: laat `competition` weg onder een kop die de competitie al noemt, en geef `stadium` en `referee` alleen mee waar de lijst die details wil.',
           'Kies hem waar de kop over wedstrijden gaat. Dat is een lijst om door te bladeren, zoals een seizoen of alle wedstrijden tegen één club. Het is ook één wedstrijd waarvoor je kiest, voorspelt of cijfers geeft, of waarvan je de uitslag ziet. Gaat de kop over iets anders, zoals een speler of je punten, en zegt de wedstrijd alleen waar dat vandaan komt, kies dan `ShortMatch`.',
           'De thuisclub staat eerst en de uitslag heeft de kleur van de uitkomst voor sc Heerenveen, nooit als enig teken. Een wedstrijd kan nog moeten komen, uitgesteld of geannuleerd zijn, live gaan, na verlenging of strafschoppen eindigen, of nog geen uitslag hebben.',
-          'Een wedstrijd met een eigen pagina (`reportHref`) heeft de regel met de twee clubs en de uitslag als link. De namen en het streepje hebben de kleur van een link, de uitslag houdt de kleur van de uitkomst, en de regel is onderstreept als een gewone link, en dikker onder de muis en bij focus van het toetsenbord. Een schermlezer hoort wat er staat en dan waar de link heen gaat, en bij een gespeelde wedstrijd de dag, zoals "sc Heerenveen 2 tegen 0 Ajax, wedstrijd, 24 okt 2015". Zo heten twee wedstrijden met dezelfde uitslag niet hetzelfde. Een wedstrijd zonder pagina is gewone tekst. De andere regels staan buiten de link.',
+          'Een wedstrijd met een eigen pagina (`recordHref`) heeft de regel met de twee clubs en de uitslag als link. De namen en het streepje hebben de kleur van een link, de uitslag houdt de kleur van de uitkomst, en de regel is onderstreept als een gewone link, en dikker onder de muis en bij focus van het toetsenbord. Een schermlezer hoort wat er staat en dan waar de link heen gaat, en bij een gespeelde wedstrijd de dag, zoals "sc Heerenveen 2 tegen 0 Ajax, wedstrijd, 24 okt 2015". Zo heten twee wedstrijden met dezelfde uitslag niet hetzelfde. Een wedstrijd zonder pagina is gewone tekst. De andere regels staan buiten de link.',
           'Zet hem in een `List.Item` met `role="list"` op de `List`, in een `Card` onder een kop van niveau 2. Hij is gebouwd uit `Time` en `Text`, met de uitkomst die ook de andere onderdelen met een uitslag gebruiken.',
           'In een `List` staat boven elke wedstrijd een dunne lijn, met de ruime maat die wedstrijden, nieuws en discussies delen. De eerste heeft er geen als de lijst direct onder haar kop of term staat, of bovenaan haar kaart. Een wedstrijd buiten een lijst, of als omschrijving in een `DescriptionList`, heeft geen lijn.',
         ].join('\n'),
@@ -747,9 +747,9 @@ export const Cancelled = meta.story({
   render: renderCancelled,
 })
 
-// A match with a report has a page of its own, and the line with the clubs is the link. The
+// A match with a record has a page of its own, and the line with the clubs is the link. The
 // club and the address are made up.
-const renderWithReport = () => (
+const renderWithRecord = () => (
   <div style={{ maxInlineSize: '24rem' }}>
     <Card aria-labelledby="uitslagen-wedstrijd-kop">
       <Heading id="uitslagen-wedstrijd-kop" level={2}>
@@ -763,7 +763,7 @@ const renderWithReport = () => (
             goalsFor={6}
             home
             opponent="Testdorp FC"
-            reportHref="#wedstrijd"
+            recordHref="#wedstrijd"
             round="Speelronde 1"
             stadium="Stadion Proeflaan"
             status="played"
@@ -788,9 +788,9 @@ const renderWithReport = () => (
   </div>
 )
 
-export const WithReport = meta.story({
+export const WithRecord = meta.story({
   name: 'Met een pagina: de regel met de clubs is de link naar de wedstrijd, de andere regel is gewone tekst',
-  render: renderWithReport,
+  render: renderWithRecord,
 })
 
 // A match that is being played and has a page: its line is the link, with no result.
@@ -807,7 +807,7 @@ const renderLive = () => (
             home
             live
             opponent="Voorbeeld United"
-            reportHref="#live"
+            recordHref="#live"
             round="Speelronde 12"
             stadium="Stadion Proeflaan"
             status="scheduled"
@@ -838,7 +838,7 @@ const renderPreview = () => (
             home={false}
             opponent="Voorbeeld United"
             preview
-            reportHref="#voorbeschouwing"
+            recordHref="#voorbeschouwing"
             round="Speelronde 13"
             stadium="Voorbeeldpark"
             status="scheduled"

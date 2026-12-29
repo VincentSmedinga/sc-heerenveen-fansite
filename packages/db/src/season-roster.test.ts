@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { TestDatabase } from './test-database.ts'
 
 import { listSeasonRoster } from './queries.ts'
-import { clubs, matchAppearances, matches, matchGoals, matchReports, persons, players } from './schema.ts'
+import { clubs, matchAppearances, matches, matchGoals, matchRecords, persons, players } from './schema.ts'
 import { createTestDatabase } from './test-database.ts'
 
 // Who we know a goal of in a season, for the sentence with those who did not play (#2606).
@@ -54,7 +54,7 @@ beforeAll(async () => {
 
   const league = await match('Eredivisie', 1)
   const cup = await match('KNVB Beker', 2)
-  await database.db.insert(matchReports).values({ matchId: league, status: 'bezig' })
+  await database.db.insert(matchRecords).values({ matchId: league, status: 'bezig' })
   const [{ insertId: appearanceId }] = await database.db.insert(matchAppearances).values({
     matchId: league,
     ours: true,
@@ -86,7 +86,7 @@ const scorers = async (competitions?: ('Eredivisie' | 'KNVB Beker')[]) =>
     .sort()
 
 describe('listSeasonRoster', () => {
-  it('knows a goal by the row of the player, the person or the line-up, also without a report', async () => {
+  it('knows a goal by the row of the player, the person or the line-up, also without a record', async () => {
     expect(await scorers()).toEqual(['Byappearance', 'Byperson', 'Byplayer', 'Cuponly'])
   })
 

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { TestDatabase } from './test-database.ts'
 
 import { readOpponentNames } from './opponent-names.ts'
-import { clubs, clubSquadPlayers, matchAppearances, matches, matchReports } from './schema.ts'
+import { clubs, clubSquadPlayers, matchAppearances, matches, matchRecords } from './schema.ts'
 import { createTestDatabase } from './test-database.ts'
 
 let database: TestDatabase
@@ -17,7 +17,7 @@ afterAll(async () => {
 })
 
 describe('readOpponentNames (#1542)', () => {
-  it('lists the squad first, then the names of earlier reports, each name once', async () => {
+  it('lists the squad first, then the names of earlier records, each name once', async () => {
     const [club] = await database.db.insert(clubs).values({ name: 'N.E.C.', slug: 'nec' }).$returningId()
     const [other] = await database.db.insert(clubs).values({ name: 'Ajax', slug: 'ajax' }).$returningId()
     const clubId = club?.id ?? 0
@@ -30,7 +30,7 @@ describe('readOpponentNames (#1542)', () => {
     ])
 
     let round = 0
-    const report = async (forClub: number, names: string[], ours = false) => {
+    const record = async (forClub: number, names: string[], ours = false) => {
       round += 1
 
       const [match] = await database.db
@@ -51,7 +51,7 @@ describe('readOpponentNames (#1542)', () => {
         .$returningId()
       const matchId = match?.id ?? 0
 
-      await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+      await database.db.insert(matchRecords).values({ matchId, status: 'klaar' })
       await database.db.insert(matchAppearances).values(
         names.map((name, index) => ({
           matchId,
@@ -64,10 +64,10 @@ describe('readOpponentNames (#1542)', () => {
       )
     }
 
-    await report(clubId, ['jan jansen', 'Kees de Boer', 'Aad Mulder'])
-    await report(clubId, ['Kees de Boer'])
-    await report(clubId, ['Onze Speler'], true)
-    await report(other?.id ?? 0, ['Henk Vos'])
+    await record(clubId, ['jan jansen', 'Kees de Boer', 'Aad Mulder'])
+    await record(clubId, ['Kees de Boer'])
+    await record(clubId, ['Onze Speler'], true)
+    await record(other?.id ?? 0, ['Henk Vos'])
 
     expect(await readOpponentNames(database.db, clubId)).toEqual([
       'Jan Jansen',
@@ -77,7 +77,7 @@ describe('readOpponentNames (#1542)', () => {
     ])
   })
 
-  it('is the names of earlier reports alone when no squad was read, and empty without any', async () => {
+  it('is the names of earlier records alone when no squad was read, and empty without any', async () => {
     const [club] = await database.db.insert(clubs).values({ name: 'Vitesse', slug: 'vitesse' }).$returningId()
 
     expect(await readOpponentNames(database.db, club?.id ?? 0)).toEqual([])

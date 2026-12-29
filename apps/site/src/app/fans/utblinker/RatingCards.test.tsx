@@ -100,7 +100,7 @@ describe('the card with the form', () => {
 })
 
 describe('the other cards', () => {
-  it('has the tag "Nog niet open" and the words of the report that is not finished', () => {
+  it('has the tag "Nog niet open" and the words of the record that is not finished', () => {
     const waiting = renderToStaticMarkup(<WaitingCard match={match} now={now} />)
 
     expect(waiting).toContain('Nog niet open')

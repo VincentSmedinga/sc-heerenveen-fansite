@@ -375,7 +375,7 @@ esac
       )
     })
 
-    it('says why when SSH fails, and still reports the check', async () => {
+    it('says why when SSH fails, and still records the check', async () => {
       command('ssh', `echo '${account}@host.example: Permission denied (publickey).' >&2; exit 255\n`)
 
       const { url } = await host(other)

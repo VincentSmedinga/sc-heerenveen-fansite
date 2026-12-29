@@ -10,7 +10,7 @@ import { impossibleAge } from '@fansite/db/impossible-ages'
 import { findChosenScorerGoals } from '@fansite/db/opponent-choices'
 import { readSpelledPersons, readSpellings } from '@fansite/db/person-spellings'
 import { isEditorsSurname, opponentGoalNamesakes, personsWhoDiffer } from '@fansite/db/persons'
-import { matchEdits, matches, matchGoals, matchReports, persons, players } from '@fansite/db/schema'
+import { matchEdits, matches, matchGoals, matchRecords, persons, players } from '@fansite/db/schema'
 import { nameKey } from '@fansite/shared/player-name'
 import { and, asc, eq, inArray, isNotNull, isNull } from 'drizzle-orm'
 
@@ -26,7 +26,7 @@ export type OpponentGoalExclusions = {
   namesakes: readonly string[]
 }
 
-/** What the step and the report read: the goals of the old seasons and the persons of ours. */
+/** What the step and the record read: the goals of the old seasons and the persons of ours. */
 type Reader = Pick<Database, 'select'>
 
 export const defaultExclusions: OpponentGoalExclusions = {
@@ -84,13 +84,13 @@ export function decideName(
  * name). A second person with the name takes no link away: the goal keeps its person, and no
  * new goal of that name gets one (#2395). It makes no new link to a person whose age cannot
  * be on the day of the match, and takes no link away for that (#2396). A goal of a match the
- * editors filled in or reported is skipped. A second run changes nothing.
+ * editors filled in or recorded is skipped. A second run changes nothing.
  */
 export async function importOldSiteOpponentGoals(
   db: OldSiteDatabase,
   exclusions: OpponentGoalExclusions = defaultExclusions,
 ): Promise<OldSiteStepReport> {
-  const report: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
+  const record: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
   const people = await db
     .select({
       birthDate: persons.birthDate,
@@ -147,7 +147,7 @@ export async function importOldSiteOpponentGoals(
     }
 
     if (goal.personId === wanted) {
-      report.unchanged += 1
+      record.unchanged += 1
     } else if (wanted === null) {
       toClear.push(goal.id)
     } else if (impossibleAge(born.get(wanted)!, goal.matchDate) !== undefined) {
@@ -169,7 +169,7 @@ export async function importOldSiteOpponentGoals(
         .set({ personId })
         .where(inArray(matchGoals.id, ids.slice(start, start + 500)))
     }
-    report.created += ids.length
+    record.created += ids.length
   }
   for (let start = 0; start < toClear.length; start += 500) {
     await db
@@ -177,23 +177,23 @@ export async function importOldSiteOpponentGoals(
       .set({ personId: null })
       .where(inArray(matchGoals.id, toClear.slice(start, start + 500)))
   }
-  report.changed += toClear.length
+  record.changed += toClear.length
 
   const linked = [...decisions.values()].filter((one) => one.kind === 'linked').length
   const ambiguous = [...open]
 
-  report.lines.push(
-    `${report.created} goals against us linked to a person (${linked} names), ${toClear.length} links taken away, ${report.unchanged} unchanged`,
+  record.lines.push(
+    `${record.created} goals against us linked to a person (${linked} names), ${toClear.length} links taken away, ${record.unchanged} unchanged`,
   )
   if (tooOldOrYoung > 0) {
-    report.skipped += tooOldOrYoung
-    report.lines.push(`${tooOldOrYoung} goals against us left without a new link, because the age cannot be`)
+    record.skipped += tooOldOrYoung
+    record.lines.push(`${tooOldOrYoung} goals against us left without a new link, because the age cannot be`)
   }
   if (ambiguous.length > 0) {
-    report.lines.push(`${ambiguous.length} names fit more than one person and stay a name: ${ambiguous.join(', ')}`)
+    record.lines.push(`${ambiguous.length} names fit more than one person and stay a name: ${ambiguous.join(', ')}`)
   }
 
-  return report
+  return record
 }
 
 /**
@@ -271,7 +271,7 @@ export function personIdsByName(rows: readonly { id: number; name: null | string
 
 /**
  * The goals of the opponents in the matches of the old fansite, minus the matches whose goals
- * the editors filled in or whose report they saved: those stay as they are. An own goal is the
+ * the editors filled in or whose record they saved: those stay as they are. An own goal is the
  * goal of the player of ours who scored it, so it is not here. A goal with a `wikipedia_page`
  * is not here either: the season programme linked it through Wikipedia, so its name may differ.
  */
@@ -281,7 +281,7 @@ export async function readOpponentGoals(db: Reader): Promise<OpponentGoal[]> {
   for (const row of await db.select().from(matchEdits).where(eq(matchEdits.goalsEdited, true))) {
     edited.add(row.matchId)
   }
-  for (const row of await db.select().from(matchReports).where(isNotNull(matchReports.savedBy))) {
+  for (const row of await db.select().from(matchRecords).where(isNotNull(matchRecords.savedBy))) {
     edited.add(row.matchId)
   }
 

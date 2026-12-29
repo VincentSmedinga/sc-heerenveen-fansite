@@ -4,7 +4,7 @@ import type { ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import type { ReportFigures } from './report-figures'
+import type { RecordFigures } from './record-figures'
 
 import { GoalsPerLineCard } from './GoalGroupsCards'
 import {
@@ -17,7 +17,7 @@ import {
   SeasonCard,
   TopScorersCard,
 } from './MatchViews'
-import { AllPlayersCard, GoalkeepersCard, RankingCard } from './ReportFiguresCards'
+import { AllPlayersCard, GoalkeepersCard, RankingCard } from './RecordFiguresCards'
 import { SeasonSquadCard } from './SeasonSquadCard'
 import { matchData } from './test-matches'
 import { withoutIcons } from './without-icons'
@@ -250,8 +250,8 @@ describe('the card Per linie', () => {
   })
 })
 
-describe('the cards with the figures of the reports in a season that is over', () => {
-  const empty: ReportFigures = { goalsFor: 0, known: 0, maxMinutes: 0, played: 12, players: [], seasonHasReports: true }
+describe('the cards with the figures of the records in a season that is over', () => {
+  const empty: RecordFigures = { goalsFor: 0, known: 0, maxMinutes: 0, played: 12, players: [], seasonHasRecords: true }
   const props = { competition: 'league', competitions: ['Eredivisie'], figures: empty, season: over } as const
 
   it.each([
