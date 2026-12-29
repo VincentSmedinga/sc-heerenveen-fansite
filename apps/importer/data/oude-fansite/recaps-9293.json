@@ -1,0 +1,18 @@
+{
+  "recaps": [
+    {
+      "summary": "Ajax won gisteren voor de twaalfde maal in zijn bestaan het nationale bekertoernooi.",
+      "matchCode": "ajax.bekeruit"
+    },
+    {
+      "summary": "Met veel meer dan de gebruikelijke belangstelling wordt de strijd om het kampioenschap in de eredivisie de komende maanden gevolgd bij Heerenveen.",
+      "matchCode": "fcdenbosch.bekerthuis"
+    },
+    {
+      "summary": "Na FC Zwolle is Heerenveen de tweede eerste-divisieploeg in de kwartfinale van de KNVB-beker. Fortuna Sittard moest in een matig gevulde Baandert na verlenging zijn meerdere erkennen in de Friezen.",
+      "matchCode": "fortunasittard.bekeruit"
+    }
+  ],
+  "season": "9293",
+  "version": 3
+}

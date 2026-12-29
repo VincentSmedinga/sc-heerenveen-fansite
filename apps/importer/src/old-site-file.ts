@@ -9,10 +9,11 @@ import * as z from 'zod'
  * files and never the old database, which production can't reach.
  *
  * The files hold the facts of the old database in a tidy form and nothing more: no
- * interpretation, no prose and no data of people beyond a name, a code, the line they play in
- * and the country they play for. A number or text means what the old database meant by it: a
- * `0` for corners, offside or fouls is "not known", for instance, and `home` is the side the
- * old database called `t`.
+ * interpretation and no data of people beyond a name, a code, the line they play in and the
+ * country they play for. The one prose in them is the written report of a match (`recaps-*`,
+ * issue 2871), as plain text and without a writer. A number or text means what the old
+ * database meant by it: a `0` for corners, offside or fouls is "not known", for instance, and
+ * `home` is the side the old database called `t`.
  * Every schema is strict, so a field that isn't listed here makes a file unreadable. That is
  * the guard against personal data slipping in.
  */
@@ -235,6 +236,35 @@ export const oldSiteFantestFileSchema = z.strictObject({
   version: z.literal(oldSiteFileVersion),
 })
 
+const recapPart = z.string().min(1).optional()
+
+/**
+ * The written report of one match (issue 2871): the summary and the text of the first half, the
+ * second half, the reactions and the conclusion, each as plain text with line breaks. A part
+ * that is empty is not there, and a recap has at least one. There is no writer.
+ */
+export const oldSiteRecapSchema = z
+  .strictObject({
+    conclusion: recapPart,
+    firstHalf: recapPart,
+    matchCode: z.string().min(1),
+    reactions: recapPart,
+    secondHalf: recapPart,
+    summary: recapPart,
+  })
+  .refine(
+    ({ conclusion, firstHalf, reactions, secondHalf, summary }) =>
+      [conclusion, firstHalf, reactions, secondHalf, summary].some((part) => part !== undefined),
+    { message: 'A recap needs at least one part.' },
+  )
+
+/** The recaps of the matches of one season, in `recaps-<season>.json`. */
+export const oldSiteRecapsFileSchema = z.strictObject({
+  recaps: z.array(oldSiteRecapSchema),
+  season: z.string().regex(/^\d{4}$/),
+  version: z.literal(oldSiteFileVersion),
+})
+
 export const oldSiteFileSchema = z.union([
   oldSiteFantestFileSchema,
   oldSiteClubsFileSchema,
@@ -243,6 +273,7 @@ export const oldSiteFileSchema = z.union([
   oldSiteRatingsFileSchema,
   oldSitePredictionsFileSchema,
   oldSiteSeasonRatingsFileSchema,
+  oldSiteRecapsFileSchema,
 ])
 
 export type OldSiteClub = z.output<typeof oldSiteClubSchema>
@@ -261,6 +292,8 @@ export type OldSiteData = {
   predictions: OldSitePredictionOfSeason[]
   /** The averages per match and player, each with the season of its file. */
   ratings: OldSiteRatingOfSeason[]
+  /** The written reports per match, each with the season of its file (issue 2871). */
+  recaps: OldSiteRecapOfSeason[]
   seasonRatings: OldSiteSeasonRating[]
 }
 export type OldSiteEvent = z.output<typeof oldSiteEventSchema>
@@ -275,6 +308,8 @@ export type OldSitePredictionOfSeason = OldSitePrediction & { season: string }
 export type OldSitePredictionScore = z.output<typeof oldSitePredictionScoreSchema>
 export type OldSiteRating = z.output<typeof oldSiteRatingSchema>
 export type OldSiteRatingOfSeason = OldSiteRating & { season: string }
+export type OldSiteRecap = z.output<typeof oldSiteRecapSchema>
+export type OldSiteRecapOfSeason = OldSiteRecap & { season: string }
 export type OldSiteSeasonRating = z.output<typeof oldSiteSeasonRatingSchema>
 
 /**
@@ -317,6 +352,7 @@ export async function readOldSiteData(folder: string | URL = oldSiteDataFolder):
     players: [],
     predictions: [],
     ratings: [],
+    recaps: [],
     seasonRatings: [],
   }
   let clubFiles = 0
@@ -341,6 +377,8 @@ export async function readOldSiteData(folder: string | URL = oldSiteDataFolder):
     } else if ('ratings' in file) {
       data.ratings.push(...file.ratings.map((rating) => ({ ...rating, season: file.season })))
       data.coachRatings.push(...file.coachRatings.map((rating) => ({ ...rating, season: file.season })))
+    } else if ('recaps' in file) {
+      data.recaps.push(...file.recaps.map((recap) => ({ ...recap, season: file.season })))
     } else if ('seasonRatings' in file) {
       seasonRatingFiles += 1
       data.seasonRatings.push(...file.seasonRatings)
@@ -428,6 +466,18 @@ export async function readOldSiteData(folder: string | URL = oldSiteDataFolder):
       throw new Error(`The rating of ${rating.coachCode} in the match ${key} is in the files twice.`)
     }
     coachKeys.add(`${key}/${rating.coachCode}`)
+  }
+
+  const recapKeys = new Set<string>()
+
+  // A recap of a match that the match files don't have is no fault: the import reports it.
+  for (const recap of data.recaps) {
+    const key = `${recap.season}/${recap.matchCode}`
+
+    if (recapKeys.has(key)) {
+      throw new Error(`The recap of the match ${key} is in the files twice.`)
+    }
+    recapKeys.add(key)
   }
 
   data.matches.sort((a, b) => a.dateTime.localeCompare(b.dateTime) || a.code.localeCompare(b.code))

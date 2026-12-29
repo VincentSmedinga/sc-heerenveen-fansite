@@ -2992,25 +2992,35 @@ Het schrijft:
 - de bestanden in [`data/oude-fansite/`](data/oude-fansite/): `clubs.json`, `players.json` en een bestand per seizoen, `matches-<seizoen>.json` (het seizoen `9091` is 1990/91);
 - de cijfers van de fans van de oude Fansite (#1465): `ratings-<seizoen>.json` per seizoen van 2001/02 tot 2006/07, met per wedstrijd en speler het gemiddelde, het aantal cijfers en de spreiding, en `season-ratings.json` met de seizoencijfers van 1998/99 tot 2000/01 en de uitblinkers van het jaar;
 - de voorspellingen van de fans van de oude Fansite (#1457): `predictions-<seizoen>.json` per seizoen van 2001/02 tot 2006/07, met per wedstrijd hoeveel bezoekers elke eindstand en elke ruststand voorspelden;
+- de geschreven verslagen van de oude Fansite (#2871): `recaps-<seizoen>.json`, met per wedstrijd met tekst de samenvatting (`summary`), de eerste helft, de tweede helft, de reacties en de conclusie, elk apart en als gewone tekst; een leeg deel ontbreekt;
 - de Fantest van de oude Fansite (#1480): `fantest.json`, met per maand de vragen, de vier antwoorden, het goede antwoord en het percentage bezoekers dat elk antwoord koos, het aantal deelnemers en de gemiddelde score;
 - [`docs/oefenwedstrijden-2002-03.md`](../../docs/oefenwedstrijden-2002-03.md): de negen oefenwedstrijden van de zomer van 2002, met de uitslag en de doelpuntenmakers van sc Heerenveen;
 - [`docs/cijfers-buiten-opstelling.md`](../../docs/cijfers-buiten-opstelling.md): de cijfers voor spelers die niet in de opstelling van die wedstrijd staan, per wedstrijd, voor de redactie.
 
-Een tweede run geeft dezelfde bytes: de bestanden zijn gesorteerd, hebben vaste sleutels en een versienummer (`version`), en zijn samen ongeveer 2,6 MB.
+Een tweede run geeft dezelfde bytes: de bestanden zijn gesorteerd, hebben vaste sleutels en een versienummer (`version`), en zijn samen ongeveer 3,7 MB.
 Na afloop meldt het script wat niet aan elkaar hangt: wedstrijden zonder uitslag, wedstrijden met een tegenstander die niet in `club` staat, rijen met doelpunten, kaarten, opstellingen, uitslagen of verslagen zonder wedstrijd, en codes van spelers zonder rij in `speler`.
 Het stopt daar niet op.
 Nu is dat één verslagregel zonder wedstrijd (`nec.bekeruit` in 1997/98) en de codes `foppe.dehaan` en `ivan.tzvekov`.
 
 ### Wat erin staat
 
-Alleen feiten: per wedstrijd de code, het seizoen, de datum en tijd zoals de oude database ze heeft, de competitiecode, het rondenummer, de opmerking, de uitslag (rust en eindstand met de opmerking), de cijfers over hoekschoppen, buitenspel en overtredingen, de scheidsrechter, de toeschouwers, de doelpunten en kaarten en de opstelling met de minuten erin en eruit.
+Feiten, en de geschreven verslagen.
+De feiten: per wedstrijd de code, het seizoen, de datum en tijd zoals de oude database ze heeft, de competitiecode, het rondenummer, de opmerking, de uitslag (rust en eindstand met de opmerking), de cijfers over hoekschoppen, buitenspel en overtredingen, de scheidsrechter, de toeschouwers, de doelpunten en kaarten en de opstelling met de minuten erin en eruit.
 Daarbij de tegenstanders (code, naam, land) en de spelers van ons die erin voorkomen (code, voornaam, tussenvoegsel, achternaam).
-Van de verslagen leest het script alleen `scheidsrechter` en `toeschouwers`.
-Er staan geen teksten van verslagen of voorbeschouwingen in, niets van leden, e-mail of de nieuwsbrief, en van een speler geen geboortedatum, biografie, contract, lengte, gewicht of foto.
+Van de verslagen leest het script `scheidsrechter`, `toeschouwers` en de vijf teksten.
+De schrijver (`fm`) leest het niet.
+Er staan geen voorbeschouwingen in, niets van leden, e-mail of de nieuwsbrief, en van een speler geen geboortedatum, biografie, contract, lengte, gewicht of foto.
 Bij de cijfers staan alleen gemiddelden, aantallen en spreidingen, nooit wie een cijfer gaf, en bij de voorspellingen alleen aantallen per stand, nooit wie voorspelde.
 Bij de Fantest staan alleen de vragen met de percentages per antwoord, nooit de antwoorden van een bezoeker.
 Van de Fantest gaan de inleiding en het slot van een maand niet mee, en ook geen vraag met een plaatje.
 De import zet het bestand met de stap `fantest` in de tabellen `quizzes` en `quiz_questions`.
+
+De geschreven verslagen maakt `cleanRecapText` in [`src/old-site-recaps-export.ts`](src/old-site-recaps-export.ts) tot gewone tekst.
+De tekst was Windows-1252 en komt als UTF-8 in de bestanden.
+Van een koppeling blijven de zichtbare woorden over, een afbeelding verdwijnt met haar adres en onderschrift, en elke andere code tussen vierkante haken verdwijnt.
+Regeleinden blijven, met hoogstens één lege regel achter elkaar.
+Een tekst die alleen uit een adres bestaat, is leeg: dat zijn vier samenvattingen met een video.
+Negen wedstrijden staan in `excludedRecaps`, omdat hun verslag zelf een bron buiten de Fansite noemt: daarvan komt geen deel in de bestanden.
 
 De bestanden leggen niets uit.
 `home` is de kant die de oude database `t` noemt, een `0` bij hoekschoppen, buitenspel of overtredingen is "onbekend", en een minuut `0` bij een doelpunt of gele kaart ook.
@@ -3069,7 +3079,7 @@ Beide weigeren een bestand met een ander versienummer, een veld dat niet in de v
 `pnpm import:old-site` (op de host `import.mjs --old-site`) leest de bestanden van hierboven en schrijft ze naar de database.
 Hij raakt de oude database nooit, want productie kan die niet bereiken.
 Hij draait de stappen één voor één, in een vaste volgorde, omdat een wedstrijd een club nodig heeft en een doelpunt een wedstrijd.
-Nu zijn er vijftien stappen: `clubs`, `matches`, `spelers`, `doelpunten`, `uitslagenlijst`, `opstellingen`, `personen`, `doelpunten tegen ons`, `linie en land`, `cijfers`, `trainercijfers`, `voorspellingen`, `fantest`, `seizoencijfers` en `selecties`.
+Nu zijn er zestien stappen: `clubs`, `matches`, `spelers`, `doelpunten`, `uitslagenlijst`, `opstellingen`, `personen`, `doelpunten tegen ons`, `linie en land`, `cijfers`, `trainercijfers`, `voorspellingen`, `fantest`, `seizoencijfers`, `recaps` en `selecties`.
 
 ```sh
 pnpm import:old-site --dry-run
@@ -3286,6 +3296,16 @@ Hij vraagt niets en leest geen naam: de persoon is die van de rijen in `players`
 De andere twee bronnen van #1052, de lijst van spelers en de selectielijsten, vult de import van de feeds bij elke run (zie _De gegevens van de personen uit Wikidata_).
 `pnpm run import:status` toont per bron hoeveel personen er een linie en een land van hebben, en hoeveel zonder zijn.
 
+#### De stap recaps
+
+De stap `recaps` ([`src/old-site-recaps.ts`](src/old-site-recaps.ts)) zet de geschreven verslagen in `match_recaps`.
+Die tabel staat los van `match_reports`, het verslag met opstellingen en gebeurtenissen.
+De wedstrijd is die tegen dezelfde club binnen een dag, uit welke bron ook.
+Vindt de stap er zo niet precies één, dan neemt hij de wedstrijd van de oude fansite in dezelfde competitie en ronde.
+Een verslag zonder wedstrijd komt als regel in het logboek en in het controleverslag, en de stap gaat door.
+Hij schrijft alleen wat verschilt en haalt een verslag weg dat niet meer in de bestanden staat.
+`hidden_at`, of de redactie het verslag verborgen heeft, raakt hij niet aan.
+
 #### De stap selecties
 
 De stap `selecties` ([`src/old-site-completeness.ts`](src/old-site-completeness.ts)) bewaart de volledigheid van de selectie van elk seizoen waarin een speler met de bron `verslag` staat, met `storeCompleteness`.
@@ -3302,6 +3322,7 @@ Het neemt de lock van de import niet, want het leest alleen, en het kan niet sam
 Voor de kruistabellen vraagt het de Nederlandse Wikipedia om één pagina per seizoen van de competitie, met de fetcher van de importer.
 
 - Een tabel per seizoen telt de wedstrijden in het bestand en in de database, de doelpunten die optellen, ontbreken of een deel zijn, de opstellingen, de verslagen `klaar` en `bezig`, de scheidsrechters, de toeschouwers, de cijfers en de wedstrijden zonder aanvangstijd.
+- Het hoofdstuk _Geschreven verslagen_ telt de verslagen in de bestanden, met en zonder verslag van een helft, en in de database, en noemt de verslagen zonder wedstrijd.
 - Daarna komen de lijsten: wedstrijden die in het bestand maar niet in de database staan, en omgekeerd; rondes met een ander nummer; opmerkingen van de oude redacteuren; doelpunten die niet optellen; verslagen die `bezig` zijn, met de reden per regel; spelers van wie de code geen rij in de oude tabel had; kaarten die de import oversloeg of afleidde; regels van `oldSiteSubstitutionCorrections` die niet passen; doelpuntenmakers en assists zonder speler; nieuwe clubs en clubs die aan een bestaande zijn gekoppeld.
 - Het hoofdstuk _Uitslagen naast de kruistabellen van Wikipedia_ heeft een deel per seizoen van 1990/91 tot en met 2006/07 ([`src/old-site-cross-tables.ts`](src/old-site-cross-tables.ts)).
   `readCrossTable` in [`src/read-cross-table.ts`](src/read-cross-table.ts) leest de tabel onder het kopje _Uitslagen_ van `Eredivisie <seizoen>`, of van `Eerste divisie <seizoen>` voor 1991/92 en 1992/93.

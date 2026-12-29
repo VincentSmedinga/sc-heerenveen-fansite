@@ -124,6 +124,7 @@ const dataOf = (list: OldSiteMatch[]): OldSiteData => ({
   players: [],
   predictions: [],
   ratings: [],
+  recaps: [],
   seasonRatings: [],
 })
 
@@ -342,6 +343,36 @@ describe('the check report', () => {
 
     expect(await rowCounts()).toEqual(before)
     expect(await database.pool.query('SELECT * FROM matches ORDER BY id')).toEqual(edited)
+  })
+})
+
+describe('the written reports in the check report (issue 2871)', () => {
+  it('counts them with and without a half, in the files and in the database', async () => {
+    const data = {
+      ...dataOf(matchesOfTheSeason),
+      recaps: [
+        {
+          firstHalf: 'Verzonnen helft.',
+          matchCode: matchesOfTheSeason[0]!.code,
+          season: matchesOfTheSeason[0]!.season,
+        },
+        { matchCode: 'weg.thuis', season: '0102', summary: 'Verzonnen.' },
+      ],
+    }
+
+    await importAll(data)
+
+    const check = await buildOldSiteCheck(database.db, data)
+
+    expect(check.recaps).toEqual({
+      inDatabase: 1,
+      withHalves: 1,
+      withoutHalves: 1,
+      withoutMatch: ['2001/02 weg.thuis'],
+    })
+    expect(formatOldSiteCheck(check, '2026-12-29')).toContain(
+      'De bestanden hebben 2 geschreven verslagen: 1 met een verslag van een helft en 1 zonder.',
+    )
   })
 })
 

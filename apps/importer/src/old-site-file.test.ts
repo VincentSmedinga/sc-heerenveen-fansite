@@ -11,6 +11,7 @@ import {
   readOldSiteData,
   readOldSiteFile,
 } from './old-site-file.ts'
+import { excludedRecaps } from './old-site-recaps-export.ts'
 
 // Every field name the files may hold. A new name needs a person to add it here, and to check
 // that it is no personal data: no birth date, e-mail, biography, contract, height, weight,
@@ -31,12 +32,15 @@ const allowedFieldNames = new Set([
   'coachRatings',
   'code',
   'competition',
+  // The written reports (issue 2871): the five parts, and no writer.
+  'conclusion',
   'correct',
   'count',
   'country',
   'dateTime',
   'event',
   'events',
+  'firstHalf',
   'firstName',
   'fullTime',
   'halfTime',
@@ -70,13 +74,17 @@ const allowedFieldNames = new Set([
   'predictions',
   'questions',
   'ratings',
+  'reactions',
+  'recaps',
   'referee',
   'result',
   'round',
   'season',
   'seasonRatings',
+  'secondHalf',
   'spread',
   'statistics',
+  'summary',
   'text',
   'version',
   'year',
@@ -145,7 +153,47 @@ describe('the files of the old fansite in the repository', () => {
   })
 })
 
+describe('the written reports in the repository (issue 2871)', () => {
+  it('are 337 recaps: 168 with the text of a half and 169 without', async () => {
+    const { recaps } = await readOldSiteData()
+
+    expect(recaps).toHaveLength(337)
+    expect(recaps.filter((one) => one.firstHalf !== undefined || one.secondHalf !== undefined)).toHaveLength(168)
+  })
+
+  it('have no part of the nine matches whose report names a source outside the Fansite', async () => {
+    const { recaps } = await readOldSiteData()
+
+    expect(excludedRecaps.size).toBe(9)
+    expect(recaps.filter((one) => excludedRecaps.has(`${one.season}/${one.matchCode}`))).toEqual([])
+  })
+
+  it('are plain text: no forum code, no address and no control character', async () => {
+    const { recaps } = await readOldSiteData()
+    const unwanted = /[[\]]|https?:\/\/|www\.\S+\.\S+\/|[^\P{Cc}\n]/u
+
+    expect(
+      recaps.flatMap(({ matchCode, season, ...parts }) =>
+        Object.entries(parts)
+          .filter(([, text]) => text !== undefined && unwanted.test(text))
+          .map(([part]) => `${season}/${matchCode} ${part}`),
+      ),
+    ).toEqual([])
+  })
+})
+
 describe('parseOldSiteFile', () => {
+  it('reads a recap and refuses a writer or a recap without a part (issue 2871)', () => {
+    const file = (recap: object) =>
+      JSON.stringify({ recaps: [{ matchCode: 'psv.thuis', ...recap }], season: '0102', version: 3 })
+
+    expect(parseOldSiteFile(file({ summary: 'Een verzonnen samenvatting.' }))).toMatchObject({ season: '0102' })
+    expect(() => parseOldSiteFile(file({}), 'recaps-0102.json')).toThrow('recaps-0102.json does not match')
+    expect(() => parseOldSiteFile(file({ summary: 'Tekst.', writer: 'ab' }), 'recaps-0102.json')).toThrow(
+      'recaps-0102.json does not match',
+    )
+  })
+
   const clubs = { clubs: [{ code: 'psv', country: 'NL', name: 'PSV' }], version: 3 }
 
   it('reads a file that fits the format', () => {

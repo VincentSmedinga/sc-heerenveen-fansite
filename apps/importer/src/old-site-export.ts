@@ -5,6 +5,7 @@ import type {
   OldSiteLineupEntry,
   OldSiteMatch,
   OldSitePlayer,
+  OldSiteRecap,
 } from './old-site-file.ts'
 
 import {
@@ -21,6 +22,7 @@ import {
   type SeasonRatingRow,
   writeRatingsOutsideLineup,
 } from './old-site-ratings-export.ts'
+import { excludedRecaps, recapOfRow, type RecapRow } from './old-site-recaps-export.ts'
 
 /**
  * The part of `pnpm export:old-site` that needs no database: it turns the rows of the old
@@ -95,12 +97,13 @@ export type PlayerRow = {
   voornaam: string
 }
 
-/** Only the two columns of a report that the export may read. */
-export type ReportRow = {
+/**
+ * The columns of a report that the export may read: the referee, the attendance and the five
+ * texts of the written report. The writer is not one of them.
+ */
+export type ReportRow = RecapRow & {
   scheidsrechter: null | string
   toeschouwers: null | number
-  wsd_code: string
-  wsd_seizoen: string
 }
 
 export type ResultRow = {
@@ -400,6 +403,26 @@ export function buildOldSiteExport(rows: OldSiteRows): OldSiteExport {
     write(`matches-${season}.json`, { matches: seasonMatches, season, version: oldSiteFileVersion })
   }
 
+  // A recap goes by its own row, so one of a match that isn't exported is still in the files
+  // and the import reports it.
+  const recapsBySeason = new Map<string, OldSiteRecap[]>()
+
+  for (const row of [...rows.reports].sort((a, b) => a.wsd_code.localeCompare(b.wsd_code))) {
+    const recap = recapOfRow(row)
+
+    if (recap) {
+      recapsBySeason.set(row.wsd_seizoen, [...(recapsBySeason.get(row.wsd_seizoen) ?? []), recap])
+    }
+  }
+  for (const [season, recaps] of [...recapsBySeason].sort(([a], [b]) => (a < b ? -1 : 1))) {
+    // One part on a line, so a correction of a text is a change of one line.
+    const name = `recaps-${season}.json`
+    const body = `${JSON.stringify({ recaps, season, version: oldSiteFileVersion }, null, 2)}\n`
+
+    parseOldSiteFile(body, name)
+    files.set(name, body)
+  }
+
   const ratings = buildOldSiteRatings(
     rows.ratings,
     rows.seasonRatings,
@@ -445,6 +468,7 @@ export function buildOldSiteExport(rows: OldSiteRows): OldSiteExport {
     ...ratings.report,
     ...predictions.report,
     ...fantest.report,
+    `written reports: ${[...recapsBySeason.values()].flat().length}, left out for an outside source: ${excludedRecaps.size}`,
   ]
 
   return {

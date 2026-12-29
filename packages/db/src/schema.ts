@@ -1897,6 +1897,37 @@ export const matchQuotes = mysqlTable(
 export type MatchQuote = typeof matchQuotes.$inferSelect
 
 /**
+ * The written report of a match from the archive of the Fansite of 1997 to 2006 (issue 2871):
+ * the "recap", not to be confused with `match_reports`, which holds line-ups and events. The
+ * import writes the five parts from the files of the old site, as plain text with line breaks
+ * and without a writer, and removes a row that the files no longer have. `hidden_at` is filled
+ * when the editors have hidden the recap (issue 2873): the import never touches it. A recap
+ * goes with its match.
+ */
+export const matchRecaps = mysqlTable(
+  'match_recaps',
+  {
+    matchId: int('match_id', { unsigned: true })
+      .primaryKey()
+      .references(() => matches.id, { onDelete: 'cascade' }),
+    summary: text('summary'),
+    firstHalf: text('first_half'),
+    secondHalf: text('second_half'),
+    reactions: text('reactions'),
+    conclusion: text('conclusion'),
+    hiddenAt: datetime('hidden_at'),
+  },
+  (table) => [
+    check(
+      'match_recaps_has_text',
+      sql`coalesce(${table.summary}, ${table.firstHalf}, ${table.secondHalf}, ${table.reactions}, ${table.conclusion}) is not null`,
+    ),
+  ],
+)
+
+export type MatchRecap = typeof matchRecaps.$inferSelect
+
+/**
  * A match of ours that is drawn but has no opponent yet: Wikipedia names two clubs, as in
  * `Excelsior '31 of N.E.C.` (#1980). It is not a row of `matches`, which needs a club: only the
  * card Programma shows it. The import replaces the rows of a season on every read that

@@ -9,7 +9,7 @@
 import type { Match } from '@fansite/db/schema'
 
 import { normaliseClubName } from '@fansite/db/clubs'
-import { clubs, matches, matchGoals, matchStatistics, players } from '@fansite/db/schema'
+import { clubs, matches, matchGoals, matchRecaps, matchStatistics, players } from '@fansite/db/schema'
 import { and, asc, eq, isNull } from 'drizzle-orm'
 
 import type { OldSiteCrossTable } from './old-site-cross-tables.ts'
@@ -22,9 +22,10 @@ import type { OldSiteSubstitutionCorrection } from './old-site-substitution-corr
 import { findOldSiteClubs } from './old-site-clubs.ts'
 import { deriveOldSiteGoals } from './old-site-goals.ts'
 import { judgeStoredOldSiteMatch } from './old-site-lineups.ts'
-import { deriveOldSiteMatches, matchKey, oldSiteSource } from './old-site-matches.ts'
+import { deriveOldSiteMatches, matchKey, oldSiteSeason, oldSiteSource } from './old-site-matches.ts'
 import { countOldSiteNames, findOldSiteNameClusters } from './old-site-name-clusters.ts'
 import { deriveOldSitePlayers, oldSitePlayerIds } from './old-site-players.ts'
+import { placeOldSiteRecaps } from './old-site-recaps.ts'
 import { oldSiteSubstitutionCorrections } from './old-site-substitution-corrections.ts'
 
 /** Everything the report says. */
@@ -54,6 +55,8 @@ export type OldSiteCheck = {
   personless: string[]
   /** Players whose name comes from their code. */
   players: OldSiteCheckPlayer[]
+  /** The written reports (issue 2871): in the files and in the database. */
+  recaps: OldSiteCheckRecaps
   /** The remarks of the old editors, with whether the import copied them. */
   remarks: (OldSiteCheckItem & { copied: boolean })[]
   /** Reports that are `bezig`, each with the reasons. */
@@ -79,6 +82,18 @@ export type OldSiteCheckMatch = { competition: string; date: string; opponent: s
 
 /** A player whose code has no row in the old table `speler`. */
 export type OldSiteCheckPlayer = { code: string; name: string; seasons: string[] }
+
+/** The written reports of the files and of the database, counted. */
+export type OldSiteCheckRecaps = {
+  /** Rows of `match_recaps`. */
+  inDatabase: number
+  /** Recaps of the files with the text of at least one half. */
+  withHalves: number
+  /** Recaps of the files with a summary only, or with no half at all. */
+  withoutHalves: number
+  /** Recaps of the files that no match takes, each as `season code`. */
+  withoutMatch: string[]
+}
 
 /** The numbers of one season, or of all of them. */
 export type OldSiteCheckSeason = {
@@ -263,6 +278,7 @@ export async function buildOldSiteCheck(
     notInFile: [],
     personless: [],
     players: [],
+    recaps: { inDatabase: 0, withHalves: 0, withoutHalves: 0, withoutMatch: [] },
     remarks: [],
     reportsBezig: [],
     rounds: [],
@@ -465,6 +481,20 @@ export async function buildOldSiteCheck(
     .map(([name, seasons]) => `${name}, ${[...seasons].toSorted().join(', ')}`)
   check.nameClusters = findOldSiteNameClusters(countOldSiteNames(data))
 
+  // The written reports: how many the files have, how many the database has and which have no
+  // match.
+  for (const recap of data.recaps) {
+    if (recap.firstHalf === undefined && recap.secondHalf === undefined) {
+      check.recaps.withoutHalves += 1
+    } else {
+      check.recaps.withHalves += 1
+    }
+  }
+  check.recaps.inDatabase = (await db.select({ id: matchRecaps.matchId }).from(matchRecaps)).length
+  check.recaps.withoutMatch = (await placeOldSiteRecaps(db, data)).skipped.map(
+    ({ recap }) => `${oldSiteSeason(recap.season)} ${recap.matchCode}`,
+  )
+
   // The clubs: new, linked to a club that was there, or the same.
   const clubRows = new Map((await db.select().from(clubs)).map((row) => [row.id, row]))
 
@@ -626,6 +656,15 @@ export function formatOldSiteCheck(
     }
   }
 
+  section(
+    'Geschreven verslagen',
+    [
+      `De bestanden hebben ${check.recaps.withHalves + check.recaps.withoutHalves} geschreven verslagen: ${check.recaps.withHalves} met een verslag van een helft en ${check.recaps.withoutHalves} zonder.`,
+      `In de database staan er ${check.recaps.inDatabase}.`,
+      'Hieronder staan de geschreven verslagen die bij geen wedstrijd horen.',
+    ],
+    check.recaps.withoutMatch,
+  )
   section(
     'Verslagen die bezig zijn',
     [

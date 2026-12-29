@@ -83,6 +83,7 @@ function dataOf(overrides: Partial<OldSiteData> = {}): OldSiteData {
     players: [],
     predictions: [],
     ratings: [],
+    recaps: [],
     seasonRatings: [],
     ...overrides,
   }

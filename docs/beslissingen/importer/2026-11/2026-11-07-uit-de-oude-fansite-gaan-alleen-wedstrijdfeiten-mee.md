@@ -7,3 +7,4 @@
 - **Waarom:** de gegevens zijn van de projecteigenaar, wat de vraag naar de rechten van #414 voor wedstrijdgegevens oplost.
   Teksten uit kranten en gegevens van personen horen er niet in.
 - **Alternatieven:** ook de teksten overnemen (de rechten van de krantenteksten zijn onduidelijk).
+- **Later:** zie _De geschreven verslagen van de oude Fansite gaan via bestanden in de repository_: de teksten van `wedstrijd_vsg` gaan sinds 29 december 2026 mee; de rest blijft gelden.

@@ -1,0 +1,22 @@
+{
+  "recaps": [
+    {
+      "summary": "Ajax en Heerenveen hebben patent op extreme resultaten. Gisteren versierden zij het samenzijn in de derde bekerronde met een handbaluitslag van 8-3.",
+      "matchCode": "ajax.bekeruit"
+    },
+    {
+      "summary": "Door een overwinning op Volendam had Heerenveen zich van de degradatiestrijd in de eredivisie kunnen distantieren.",
+      "matchCode": "fcvolendam.uit"
+    },
+    {
+      "summary": "Begin 1994 pakte SC Heerenveen door een bloedeloos gelijkspelletje voor het laatst een punt in Rotterdam.",
+      "matchCode": "feyenoord.uit"
+    },
+    {
+      "summary": "De winterstop heeft Roda JC geen goed gedaan. De Kerkraadse club is het winnen verleerd.",
+      "matchCode": "rodajc.uit"
+    }
+  ],
+  "season": "9394",
+  "version": 3
+}
