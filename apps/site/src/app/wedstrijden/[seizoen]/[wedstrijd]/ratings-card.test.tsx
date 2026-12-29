@@ -335,6 +335,18 @@ describe('the card Útblinker on the page of a new match', () => {
     expect(oldMatchRatings).not.toHaveBeenCalled()
   })
 
+  it('has the short form: the compact star and the table behind "Alle cijfers" (issue 2891)', async () => {
+    vi.mocked(fansMatchRatings).mockResolvedValue(ratings())
+
+    const html = await render()
+    const fold = html.match(/<details class="hf-disclosure"[\s\S]*?<\/details>/)?.[0] ?? ''
+
+    expect(html).toContain('hf-winner-compact')
+    expect(plain(fold)).toContain('Alle cijfers van de fans per speler')
+    expect(fold).toContain('<table')
+    expect(html.match(/<table/g)).toHaveLength(fold.match(/<table/g)?.length ?? 0)
+  })
+
   it('says "nog te weinig cijfers" for a player with fewer than five ratings', async () => {
     vi.mocked(fansMatchRatings).mockResolvedValue(ratings())
 
