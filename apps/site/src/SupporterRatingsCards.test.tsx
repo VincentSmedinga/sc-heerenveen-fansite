@@ -147,7 +147,7 @@ describe('the cards of the Útblinkers van het jaar', () => {
       ...html.matchAll(/<div[^>]*class="(hf-winner(?:| [^"]*))"[\s\S]*?Útblinker van (de útblinkers|het jaar)/g),
     ]
 
-    expect(marks.map(([, classes, label]) => [classes.includes('hf-winner-gold'), label])).toEqual([
+    expect(marks.map(([, classes, label]) => [classes!.includes('hf-winner-gold'), label])).toEqual([
       [true, 'de útblinkers'],
       [true, 'de útblinkers'],
       [false, 'het jaar'],
