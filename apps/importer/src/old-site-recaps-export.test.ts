@@ -46,6 +46,13 @@ describe('recapOfRow', () => {
     expect(recapOfRow(row)).toEqual({ matchCode: 'psv.thuis', secondHalf: 'Na rust.', summary: 'Kort.' })
   })
 
+  it('leaves out the summary that is only the name of the referee', () => {
+    const named = { kort: 'Jan Fluit', wsd_code: 'nec.uit', wsd_seizoen: '9596' }
+
+    expect(recapOfRow(named)).toBeNull()
+    expect(recapOfRow({ ...named, tweedehelft: 'Na rust.' })).toEqual({ matchCode: 'nec.uit', secondHalf: 'Na rust.' })
+  })
+
   it('is null without any text', () => {
     expect(recapOfRow({ kort: '', wsd_code: 'psv.thuis', wsd_seizoen: '0102' })).toBeNull()
   })

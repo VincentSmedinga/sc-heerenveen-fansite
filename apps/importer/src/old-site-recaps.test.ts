@@ -155,6 +155,29 @@ describe('the step recaps', () => {
     expect(await stored()).toMatchObject([{ matchId: match.id }])
   })
 
+  it('takes the match of the same round when there is none within a day', async () => {
+    const match = await matchOn('2001-09-01')
+
+    await database.db.update(matches).set({ matchDate: '2001-09-05' }).where(eq(matches.id, match.id))
+
+    expect(await run([first])).toMatchObject({ created: 1, skipped: 0 })
+    expect(await stored()).toMatchObject([{ matchId: match.id }])
+  })
+
+  it('gives a match one recap and reports a second one for it', async () => {
+    const data = dataOf([first, recap('nec.uit', { summary: 'Een tweede verzinsel.' })])
+
+    data.matches.push(oldMatch('nec.uit', '2001-09-02 20:00:00', 3))
+
+    const result = await importOldSiteRecaps(database.db, data)
+
+    expect(result).toMatchObject({ created: 1, skipped: 1 })
+    expect(result.lines).toEqual([
+      'skipped the recap of 2001/02 nec.uit: its match has the recap of another match of the files',
+    ])
+    expect(await stored()).toMatchObject([{ summary: first.summary }])
+  })
+
   it('leaves the match report with the line-up as it is', async () => {
     const match = await matchOn('2001-09-01')
 

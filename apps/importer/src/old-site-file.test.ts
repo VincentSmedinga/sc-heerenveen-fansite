@@ -154,10 +154,10 @@ describe('the files of the old fansite in the repository', () => {
 })
 
 describe('the written reports in the repository (issue 2871)', () => {
-  it('are 337 recaps: 168 with the text of a half and 169 without', async () => {
+  it('are 336 recaps: 168 with the text of a half and 168 without', async () => {
     const { recaps } = await readOldSiteData()
 
-    expect(recaps).toHaveLength(337)
+    expect(recaps).toHaveLength(336)
     expect(recaps.filter((one) => one.firstHalf !== undefined || one.secondHalf !== undefined)).toHaveLength(168)
   })
 

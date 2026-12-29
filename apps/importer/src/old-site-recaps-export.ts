@@ -59,16 +59,24 @@ export function cleanRecapText(value: null | string | undefined): null | string 
   return text === '' || onlyAddress.test(text) ? null : text
 }
 
+/**
+ * Matches whose summary is nothing but the name of the referee, as `season/code`. That is no
+ * report, so the summary is left out. The referee has no column of its own for these matches.
+ */
+const refereeOnlySummaries: ReadonlySet<string> = new Set(['9596/nec.uit'])
+
 /** The recap of one row, or null when the row has no text or is one we don't take over. */
 export function recapOfRow(row: RecapRow): null | OldSiteRecap {
-  if (excludedRecaps.has(`${row.wsd_seizoen}/${row.wsd_code}`)) {
+  const key = `${row.wsd_seizoen}/${row.wsd_code}`
+
+  if (excludedRecaps.has(key)) {
     return null
   }
 
   const parts = Object.entries(recapColumns).flatMap(([part, column]) => {
     const text = cleanRecapText(row[column])
 
-    return text === null ? [] : [[part, text] as const]
+    return text === null || (part === 'summary' && refereeOnlySummaries.has(key)) ? [] : [[part, text] as const]
   })
 
   return parts.length === 0 ? null : { ...Object.fromEntries(parts), matchCode: row.wsd_code }
