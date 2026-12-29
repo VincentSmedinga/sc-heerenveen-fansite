@@ -143,6 +143,7 @@ export function PreviewHeader({
   home,
   meta,
   opponent,
+  opponentHref,
   pill = 'Voorbeschouwing',
   title,
 }: {
@@ -152,6 +153,8 @@ export function PreviewHeader({
   /** The line above the clubs, with the day and the competition. */
   meta?: ReactNode
   opponent: string
+  /** The page of the club of the opponent, when it has one. */
+  opponentHref?: string | undefined
   /** The words in the pill: "Voorbeschouwing", or "Uitslag onbekend" without a result. */
   pill?: string
   title: string
@@ -168,6 +171,7 @@ export function PreviewHeader({
         goalsFor={0}
         home={home}
         opponent={opponent}
+        opponentHref={opponentHref}
         phase="upcoming"
         pill={pill}
       />

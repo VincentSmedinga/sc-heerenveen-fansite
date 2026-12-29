@@ -7,6 +7,7 @@ import { expectShortcuts } from '#src/expect-shortcuts'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { readMatchRecap } from '#src/match-recap-read'
 import { getLeagueResults, getMatchData } from '#src/matches'
+import { clubPageAddress } from '#src/opponents'
 import { getPublicReport } from '#src/report-data'
 import { matchData } from '#src/test-matches'
 import { reportedMatch } from '#src/test-reports'
@@ -15,6 +16,10 @@ import { withoutIcons } from '#src/without-icons'
 import MatchReportPage, { generateMetadata } from './page'
 
 vi.mock('#src/match-recap-read', () => ({ readMatchRecap: vi.fn() }))
+vi.mock('#src/opponents', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  clubPageAddress: vi.fn(),
+}))
 vi.mock('#src/match-neighbours', () => ({ getMatchNeighbours: vi.fn() }))
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -45,6 +50,8 @@ const plain = (html: string) =>
     .trim()
 
 beforeEach(() => {
+  vi.mocked(clubPageAddress).mockReset()
+  vi.mocked(clubPageAddress).mockResolvedValue('/tegenstanders/testdorp-fc')
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
@@ -87,6 +94,14 @@ describe('the page of a match', () => {
     expect(html).toMatch(/<h1[^>]*class="[^"]*hf-visually-hidden/u)
     // The header of a match is white, before, during and after it.
     expect(html).toContain('<section class="hf-card" aria-labelledby="titel">')
+  })
+
+  it('links the opponent in the header to the page of its club, and not without one (#2899)', async () => {
+    expect(await render()).toContain('<a href="/tegenstanders/testdorp-fc">Testdorp FC</a>')
+
+    vi.mocked(clubPageAddress).mockResolvedValue(undefined)
+
+    expect(await render()).not.toContain('<a href="/tegenstanders/testdorp-fc">Testdorp FC</a>')
   })
 
   it('puts the header, the score bar, the line-up, the course of the match and the credit in this order', async () => {

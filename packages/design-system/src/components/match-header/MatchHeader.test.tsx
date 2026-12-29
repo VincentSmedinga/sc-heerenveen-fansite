@@ -83,6 +83,24 @@ describe('MatchHeader', () => {
     expect(scorers.map((scorer) => heard(scorer))).toEqual(['Demo, eigen doelpunt', 'Dummydijk'])
   })
 
+  it('links the name of the opponent, at home and away, and never our own', () => {
+    for (const home of [true, false]) {
+      const { container, unmount } = render(
+        <MatchHeader {...props} home={home} opponentHref="/tegenstanders/testdorp-fc" />,
+      )
+
+      expect([...container.querySelectorAll('a')].map((link) => [link.textContent, link.getAttribute('href')])).toEqual(
+        [['Testdorp FC', '/tegenstanders/testdorp-fc']],
+      )
+      expect(names(container)).toContain('sc Heerenveen')
+      unmount()
+    }
+  })
+
+  it('keeps the name of an opponent without a page plain text', () => {
+    expect(render(<MatchHeader {...props} />).container.querySelector('a')).toBeNull()
+  })
+
   it('shows the goals of each club beside its name, for a narrow place', () => {
     const { container } = render(<MatchHeader {...props} />)
 

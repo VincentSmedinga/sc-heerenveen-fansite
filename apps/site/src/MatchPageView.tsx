@@ -173,7 +173,16 @@ export function MatchLineupCard({ data, preview = false }: PartProps) {
  * the score bar "Wedstrijdverloop". Without extra time the page is as it was. A preview has no
  * `h1`, since the page it is in has one.
  */
-export function MatchPageHeader({ data, preview = false, titleId = 'titel' }: PartProps & { titleId?: string }) {
+export function MatchPageHeader({
+  data,
+  opponentHref,
+  preview = false,
+  titleId = 'titel',
+}: PartProps & {
+  /** The page of the club of the opponent, when it has one. */
+  opponentHref?: string | undefined
+  titleId?: string
+}) {
   const built = buildMatchPage(data)
 
   return (
@@ -199,6 +208,7 @@ export function MatchPageHeader({ data, preview = false, titleId = 'titel' }: Pa
           goalsFor={data.goalsFor}
           home={data.home}
           opponent={data.opponent}
+          opponentHref={opponentHref}
           scorersAgainst={built.scorersAgainst}
           scorersFor={built.scorersFor}
         />

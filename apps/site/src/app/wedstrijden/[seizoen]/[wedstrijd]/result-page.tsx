@@ -27,6 +27,7 @@ import { MatchFactsCard, MatchPageHeader } from '#src/MatchPageView'
 import { MatchRecapCard } from '#src/MatchRecapCard'
 import { SourceCredit } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
+import { clubPageAddress } from '#src/opponents'
 import { withoutCards } from '#src/page-cards'
 import { getResultGoals, reportAddress } from '#src/report-data'
 import { nameOfPlayer } from '#src/report-view'
@@ -55,7 +56,7 @@ export function resultMetadata(season: string, { clubSlug, match }: ScheduledMat
 }
 
 export async function ResultPage({
-  found: { match },
+  found: { clubSlug, match },
   season,
   seizoen,
   slug,
@@ -74,6 +75,7 @@ export async function ResultPage({
       getMatchNeighbours(match.id, now),
       getMatchData(season),
       readMatchRecap(match.id),
+      clubPageAddress(clubSlug),
     ])
   } catch (error) {
     console.error(`Could not read the match for ${matchesPath}/${seizoen}/${slug}: ${reasonOf(error)}`)
@@ -81,7 +83,7 @@ export async function ResultPage({
     return withoutCards(<ServerError retryHref={`${matchesPath}/${seizoen}/${slug}`} />)
   }
 
-  const [goals, neighbours, data, recap] = loaded
+  const [goals, neighbours, data, recap, clubHref] = loaded
   const [round, stories, supporters] = await Promise.all([
     readRoundResults(match, data),
     readStories({ matchId: match.id }),
@@ -123,7 +125,7 @@ export async function ResultPage({
             {`Wedstrijden ${season}`}
           </Link>
         </Text>
-        <MatchPageHeader data={headerDataOf(match, goals, now)} />
+        <MatchPageHeader data={headerDataOf(match, goals, now)} opponentHref={clubHref} />
       </Page.Cell>
       {fans === null ? null : (
         <Page.Section area="fans" aria-label="Van de fans">

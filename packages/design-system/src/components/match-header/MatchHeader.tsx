@@ -4,6 +4,7 @@ import { homeFirst } from '../../score'
 import { classNames } from '../classNames'
 import { DescriptionList } from '../description-list/DescriptionList'
 import { Dot, dotted } from '../dot-line/DotLine'
+import { Link } from '../link/Link'
 import { type Outcome, outcomeOf } from '../outcome'
 
 /** The name of our own club, which a match always has on one side. */
@@ -95,6 +96,11 @@ type MatchHeaderBase = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   meta?: ReactNode
   /** The club sc Heerenveen played, as plain text. */
   opponent: string
+  /**
+   * The page of that club. The name of the opponent is then a link; the name of
+   * sc Heerenveen stays plain text. Leave it out for a club without a page.
+   */
+  opponentHref?: string | undefined
 }
 
 /** The two numbers from the home club's side, with a dash or in words. */
@@ -211,6 +217,7 @@ export const MatchHeader = ({
   home,
   meta,
   opponent,
+  opponentHref,
   penaltiesAgainst,
   penaltiesFor,
   phase,
@@ -257,7 +264,9 @@ export const MatchHeader = ({
             )}
             key={club.name}
           >
-            <p className={classNames('hf-match-header-name hf-heading-3', club.ours && 'hf-match-own')}>{club.name}</p>
+            <p className={classNames('hf-match-header-name hf-heading-3', club.ours && 'hf-match-own')}>
+              {club.ours || opponentHref === undefined ? club.name : <Link href={opponentHref}>{club.name}</Link>}
+            </p>
             <p
               aria-hidden="true"
               className={classNames(

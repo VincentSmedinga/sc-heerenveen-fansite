@@ -13,6 +13,9 @@ const meta = preview.meta({
     goalsFor: { description: 'De doelpunten van sc Heerenveen.' },
     home: { description: 'Of sc Heerenveen thuis speelt. De thuisclub staat vooraan.' },
     meta: { description: 'De regel boven de uitslag met de dag, de competitie en de ronde.' },
+    opponentHref: {
+      description: 'De pagina van de club. De naam van de tegenstander is dan een link; die van sc Heerenveen niet.',
+    },
     phase: {
       description:
         '`live` voor een wedstrijd die wordt gespeeld, `upcoming` voor een wedstrijd die nog niet begonnen is. Laat het weg voor een wedstrijd die is gespeeld.',
@@ -37,6 +40,7 @@ const meta = preview.meta({
         component: [
           'De kop van de pagina van een wedstrijd: de twee clubs met de uitslag, de uitkomst in een pil en onder elke club zijn doelpuntenmakers.',
           'Met `meta` staat boven de uitslag een kleine regel met de dag, de competitie en de ronde. De lijst met feiten is optioneel.',
+          'Heeft de tegenstander een eigen pagina, geef dan `opponentHref`: zijn naam is dan een link daarheen.',
           'Kies hem alleen voor de pagina van één wedstrijd; een regel in een lijst is een `Match`. Na een verlenging of strafschoppen staat dat in woorden onder de uitslag, een wedstrijd die nog wordt gespeeld zegt "Live" (`phase`), en een wedstrijd die nog niet begon heeft streepjes in plaats van een stand.',
           'De uitslag heeft de kleur van de uitkomst voor sc Heerenveen, en het woord in de pil is het teken: een schermlezer hoort "6 tegen 0". De `h1` van de pagina hoort er niet bij.',
           'De ruststand is een feit en geen tweede uitslag: hij staat als "Ruststand" in de lijst met feiten, met de thuisclub vooraan, en ontbreekt als niemand hem kent.',
@@ -82,6 +86,15 @@ export const Default = meta.story({
     ],
   },
   name: 'Een wedstrijd van 90 minuten',
+})
+
+// The opponent has a page of its own, so its name is a link.
+export const OpponentWithPage = meta.story({
+  args: {
+    ...Default.input.args,
+    opponentHref: '/tegenstanders/testdorp-fc',
+  },
+  name: 'De tegenstander met een eigen pagina',
 })
 
 // What the head looks like without facts: the line above the result says the day and the

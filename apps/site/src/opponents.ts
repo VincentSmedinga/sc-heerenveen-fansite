@@ -34,6 +34,7 @@ import {
   countsFor,
 } from './competition'
 import { getDatabase } from './database'
+import { reasonOf } from './errors'
 import { ownListPeriods, stadiumPeriods } from './match-format'
 import { letterOf, resultOf } from './match-result'
 import { type Attendance, attendanceOf, type FinalPlace, getFinalPlaces, programmeOf } from './matches'
@@ -979,6 +980,20 @@ export function clubNamesOf(page: Pick<ClubPage, 'club' | 'matches' | 'names'>):
 }
 
 const clubNews = cacheForKey(period, (slug) => getClubPage(slug).then((page) => page && readClubNews(page)))
+
+/**
+ * The address of the page of the club with that slug, or undefined when it has no page. A read
+ * that fails gives no link either, so the page that asks still comes.
+ */
+export async function clubPageAddress(slug: string): Promise<string | undefined> {
+  try {
+    return (await isClubSlug(slug)) ? `${opponentsPath}/${slug}` : undefined
+  } catch (error) {
+    console.error(`Could not read the clubs for ${opponentsPath}/${slug}: ${reasonOf(error)}`)
+
+    return undefined
+  }
+}
 
 /**
  * The newest headlines that name the club, at most `clubNewsLimit`, newest first (see

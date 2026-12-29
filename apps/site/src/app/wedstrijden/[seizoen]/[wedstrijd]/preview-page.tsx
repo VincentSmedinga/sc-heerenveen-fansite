@@ -25,7 +25,7 @@ import {
 } from '#src/MatchPreviewViews'
 import { seasonPageMetadata } from '#src/metadata'
 import { getOldAcquaintances } from '#src/old-acquaintances'
-import { getClubNews, getClubPage, getSquadPersonIds, getStadiumPlace } from '#src/opponents'
+import { getClubNews, getClubPage, getSquadPersonIds, getStadiumPlace, opponentsPath } from '#src/opponents'
 import { pageAreas } from '#src/page-areas'
 import { contentPage, type PageContent, withoutCards } from '#src/page-cards'
 import { PredictionCrowdCard, readPredictionCrowd } from '#src/PredictionCrowdCard'
@@ -92,6 +92,8 @@ const loadPreview = cache(async (seizoen: string, wedstrijd: string) => {
 
     return {
       acquaintances,
+      // A club that has a page, and the page of this match can link to it.
+      clubHref: club === undefined ? undefined : `${opponentsPath}/${found.clubSlug}`,
       data,
       forms,
       found,
@@ -172,6 +174,7 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
 
   const {
     acquaintances,
+    clubHref,
     data,
     forms,
     found,
@@ -248,6 +251,7 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
           home={match.home}
           meta={<MatchMetaLine meta={matchMeta(match, now, false)} />}
           opponent={match.opponent}
+          opponentHref={clubHref}
           title={`${first} – ${second}`}
         />
       </Page.Cell>

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { readMatchRecap } from '#src/match-recap-read'
 import { getMatchData } from '#src/matches'
+import { clubPageAddress } from '#src/opponents'
 import { getPreviewMatch, getPublicReport, getResultGoals, getUnreportedMatch } from '#src/report-data'
 import { matchData } from '#src/test-matches'
 import { reportedMatch } from '#src/test-reports'
@@ -16,6 +17,10 @@ vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getLeagueResults: vi.fn(),
   getMatchData: vi.fn(),
+}))
+vi.mock('#src/opponents', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  clubPageAddress: vi.fn(),
 }))
 vi.mock('#src/match-neighbours', () => ({ getMatchNeighbours: vi.fn() }))
 vi.mock('#src/report-data', async (importOriginal) => ({
@@ -57,6 +62,8 @@ const plain = (html: string) =>
     .trim()
 
 beforeEach(() => {
+  vi.mocked(clubPageAddress).mockReset()
+  vi.mocked(clubPageAddress).mockResolvedValue('/tegenstanders/testdorp-fc')
   vi.stubEnv('SITE_ENV', 'production')
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchData).mockResolvedValue(matchData)
@@ -84,6 +91,13 @@ describe('the page of a match without a result (#1622)', () => {
     expect(text).toContain('Datum zo 8 mrt 1992')
     expect(text).toContain('Speelronde 27')
     expect(text).not.toMatch(/\d–\d|Eindstand|Ruststand|Opstelling/u)
+  })
+
+  it('links the opponent in the header to the page of its club (#2899)', async () => {
+    const html = withoutIcons(renderToStaticMarkup(await MatchPage({ params: params() })))
+
+    expect(html).toContain('<a href="/tegenstanders/testdorp-fc">Testdorp FC</a>')
+    expect(clubPageAddress).toHaveBeenCalledWith('testdorp-fc')
   })
 
   it('has the written report of the archive, when there is one (#2872)', async () => {

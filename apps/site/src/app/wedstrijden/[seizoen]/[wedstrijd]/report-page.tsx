@@ -28,6 +28,7 @@ import { MatchQuotesCard } from '#src/MatchQuotesCard'
 import { MatchRecapCard } from '#src/MatchRecapCard'
 import { SourceCredit } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
+import { clubPageAddress } from '#src/opponents'
 import { contentPage, contentShortcuts, type PageContent, withoutCards } from '#src/page-cards'
 import { getPublicReport, isCompleteReport, reportAddress } from '#src/report-data'
 import { matchPageDataOf, ourClub } from '#src/report-view'
@@ -62,13 +63,14 @@ const loadReport = cache(async (seizoen: string, wedstrijd: string) => {
       return { kind: 'unknown' } as const
     }
 
-    const [data, neighbours, recap] = await Promise.all([
+    const [data, neighbours, recap, clubHref] = await Promise.all([
       getMatchData(season),
       getMatchNeighbours(reported.match.id, new Date()),
       readMatchRecap(reported.match.id),
+      clubPageAddress(reported.clubSlug),
     ])
 
-    return { data, kind: 'found', neighbours, recap, reported, season } as const
+    return { clubHref, data, kind: 'found', neighbours, recap, reported, season } as const
   } catch (error) {
     console.error(`Could not read the match report for ${matchesPath}/${seizoen}/${wedstrijd}: ${reasonOf(error)}`)
 
@@ -172,7 +174,7 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
     return withoutCards(<ServerError retryHref={`${matchesPath}/${seizoen}/${slug}`} />)
   }
 
-  const { data, neighbours, recap, reported, season } = loaded
+  const { clubHref, data, neighbours, recap, reported, season } = loaded
   const now = new Date()
   const phase = phaseOf(reported.match, now)
   // The card "Wat fans ervan vonden" is one of the cards of the fans, and only when an editor
@@ -257,7 +259,7 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
           {/* The wrapper has no box (`display: contents`), so the cell can't space what is in
               it: the wrapper is a flow container itself and spaces its cards. */}
           <Contents className="hf-flow" data-live-region="header">
-            <MatchPageHeader data={page} />
+            <MatchPageHeader data={page} opponentHref={clubHref} />
             {live ? liveState : null}
           </Contents>
           {live && (

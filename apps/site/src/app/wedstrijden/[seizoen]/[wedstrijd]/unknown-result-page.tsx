@@ -12,6 +12,7 @@ import { readMatchRecap } from '#src/match-recap-read'
 import { PreviewHeader } from '#src/MatchPreviewViews'
 import { MatchRecapCard } from '#src/MatchRecapCard'
 import { seasonPageMetadata } from '#src/metadata'
+import { clubPageAddress } from '#src/opponents'
 import { pageAreas } from '#src/page-areas'
 import { type PageContent, withoutCards } from '#src/page-cards'
 import { getUnreportedMatch, reportAddress } from '#src/report-data'
@@ -100,14 +101,18 @@ export async function UnknownResultPage({
   let loadedParts
 
   try {
-    loadedParts = await Promise.all([getMatchNeighbours(match.id, now), readMatchRecap(match.id)])
+    loadedParts = await Promise.all([
+      getMatchNeighbours(match.id, now),
+      readMatchRecap(match.id),
+      clubPageAddress(loaded.found.clubSlug),
+    ])
   } catch (error) {
     console.error(`Could not read the match for ${matchesPath}/${seizoen}/${slug}: ${reasonOf(error)}`)
 
     return withoutCards(<ServerError retryHref={`${matchesPath}/${seizoen}/${slug}`} />)
   }
 
-  const [neighbours, recap] = loadedParts
+  const [neighbours, recap, clubHref] = loadedParts
   // This match has been played, so a fan can write a story at it (#2232).
   const stories = await readStories({ matchId: match.id })
   const [first, second] = clubsOf(match)
@@ -124,6 +129,7 @@ export async function UnknownResultPage({
           facts={factsOf(match)}
           home={match.home}
           opponent={match.opponent}
+          opponentHref={clubHref}
           pill="Uitslag onbekend"
           title={`${first} – ${second}`}
         />

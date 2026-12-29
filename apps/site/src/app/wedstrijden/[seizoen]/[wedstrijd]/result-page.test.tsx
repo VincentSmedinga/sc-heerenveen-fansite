@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { readMatchRecap } from '#src/match-recap-read'
 import { getLeagueResults, getMatchData } from '#src/matches'
+import { clubPageAddress } from '#src/opponents'
 import { getPreviewMatch, getPublicReport, getResultGoals, getUnreportedMatch } from '#src/report-data'
 import { matchData } from '#src/test-matches'
 import { reportedMatch } from '#src/test-reports'
@@ -19,6 +20,10 @@ vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getLeagueResults: vi.fn(),
   getMatchData: vi.fn(),
+}))
+vi.mock('#src/opponents', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  clubPageAddress: vi.fn(),
 }))
 vi.mock('#src/match-neighbours', () => ({ getMatchNeighbours: vi.fn() }))
 vi.mock('#src/report-data', async (importOriginal) => ({
@@ -86,6 +91,8 @@ const plain = (html: string) =>
 const fold = (html: string) => plain(/<details[\s\S]*?<\/details>/u.exec(html)?.[0] ?? '')
 
 beforeEach(() => {
+  vi.mocked(clubPageAddress).mockReset()
+  vi.mocked(clubPageAddress).mockResolvedValue('/tegenstanders/testdorp-fc')
   vi.stubEnv('SITE_ENV', 'production')
   vi.mocked(readMatchRecap).mockReset()
   vi.mocked(getMatchData).mockReset()
@@ -113,6 +120,17 @@ describe('the page of a played match without a report (#2744)', () => {
     expect(text).not.toContain('Speelronde 16 ·')
     expect(html).not.toContain('id="speelronde"')
     expect(text).not.toContain('Van de fans')
+  })
+
+  it('links the opponent in the header to the page of its club, and not without one (#2899)', async () => {
+    expect(await page()).toContain('<a href="/tegenstanders/testdorp-fc">Testdorp FC</a>')
+
+    vi.mocked(clubPageAddress).mockResolvedValue(undefined)
+
+    const html = await page()
+
+    expect(html).not.toContain('href="/tegenstanders/')
+    expect(plain(html)).toContain('Testdorp FC')
   })
 
   it('has the written report under a sentence that only misses the line-ups (#2872)', async () => {

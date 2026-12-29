@@ -208,6 +208,14 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(text).not.toMatch(/Eindstand|Tussenstand/u)
   })
 
+  it('links the opponent in the header to the page of its club, and not without one (#2899)', async () => {
+    expect(await render()).toContain('<a href="/tegenstanders/testdorp-fc">Testdorp FC</a>')
+
+    vi.mocked(getClubPage).mockResolvedValue(undefined)
+
+    expect(await render()).not.toContain('<a href="/tegenstanders/testdorp-fc">Testdorp FC</a>')
+  })
+
   it('shows the referee after the stadium when the match has one, and nothing when it has not', async () => {
     vi.mocked(getPreviewMatch).mockResolvedValue(scheduled({ referee: 'Pieter Maquette' }))
 
