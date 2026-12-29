@@ -11,7 +11,7 @@ Bij een wedstrijd uit een eerder seizoen duurt dat hoogstens een uur, want de si
 1. Open `/beheer/wedstrijden`.
    Bovenaan de zijbalk staat de kaart **Aan de beurt**, alleen in het lopende seizoen.
    Ze toont de wedstrijd die nu aan de beurt is, wat er nog moet en één link voor de eerste stap.
-   Tijdens een wedstrijd is dat "Bijhouden", op de wedstrijddag voor de aftrap "Opstelling klaarzetten", en na de wedstrijd de link voor het eerste wat ontbreekt, zoals "Verslag maken".
+   Tijdens een wedstrijd is dat "Bijhouden", op de wedstrijddag voor de aftrap "Opstelling klaarzetten", en na de wedstrijd de link voor het eerste wat ontbreekt, zoals "Gegevens invullen".
    Is alles bij, dan noemt de kaart de volgende wedstrijd, zonder link.
    Dezelfde stap staat als eerste regel in Te doen op de startpagina van het beheer.
    Daaronder staan in de zijbalk de kaarten "Nieuwe wedstrijd" en "Kwaliteit".
@@ -21,15 +21,15 @@ Bij een wedstrijd uit een eerder seizoen duurt dat hoogstens een uur, want de si
    **Gespeeld** heeft de wedstrijden die begonnen of voorbij zijn, de laatste eerst, en **Nog te spelen** de rest, de eerste eerst.
    Een wedstrijd in Te doen staat ook in zijn eigen groep.
    Wat ontbreekt, zegt een label in de kolom Uitslag: "Uitslag ontbreekt", "Ruststand ontbreekt", "Toeschouwers ontbreken", "Wikipedia wacht", "Wikipedia wijkt af" of "Verschil wacht".
-   In het lopende seizoen mist een wedstrijd ook een verslag, een ruststand of het aantal toeschouwers.
+   In het lopende seizoen mist een wedstrijd ook de wedstrijdgegevens, een ruststand of het aantal toeschouwers.
    Bij de KNVB Beker en de Johan Cruijff Schaal tellen de toeschouwers niet.
-   Een verslag dat er in het lopende seizoen niet is of niet af is, staat in de kolom Verslag als label "Geen" of "Niet af".
-   In een ouder seizoen telt alleen een uitslag die ontbreekt, een verslag dat niet meer klopt en Wikipedia.
+   Zijn de wedstrijdgegevens in het lopende seizoen er niet of niet af, dan staat in de kolom Gegevens het label "Geen" of "Niet af".
+   In een ouder seizoen telt alleen een uitslag die ontbreekt, wedstrijdgegevens die niet meer kloppen en Wikipedia.
    Wat er verder ontbreekt in een ouder seizoen, staat op Kwaliteit van wedstrijden.
    Een ouder seizoen kies je naast de titel.
 2. Kies de wedstrijd.
    De naam in de eerste kolom is de enige koppeling in een regel, en onder de naam staan de dag, de tijd en de competitie.
-   Tijdens de wedstrijd opent de koppeling het scherm Bijhouden, bij een wedstrijd die een verslag kan hebben het verslag, en anders de pagina van de wedstrijd.
+   Tijdens de wedstrijd opent de koppeling het scherm Bijhouden, bij een wedstrijd die wedstrijdgegevens kan hebben de wedstrijdgegevens, en anders de pagina van de wedstrijd.
 3. Vul in wat je weet.
    Je hoeft niet alles in te vullen:
    - de **aftrap**: de datum en de tijd, of de datum en een tekst als de tijd nog niet bekend is (zoals "12-14 februari 2027");
@@ -37,7 +37,7 @@ Bij een wedstrijd uit een eerder seizoen duurt dat hoogstens een uur, want de si
    - de **uitslag**, bij een gespeelde wedstrijd.
      De clubs staan in de volgorde van de wedstrijd: bij een uitwedstrijd staat de tegenstander voorop.
      Bij de beker en de play-offs staat er een kaart met de verlenging, de stand na 90 minuten en de strafschoppen;
-   - de **gegevens**: de toeschouwers (alleen bij een gespeelde wedstrijd), de scheidsrechter, het stadion en een opmerking.
+   - de **details**: de toeschouwers (alleen bij een gespeelde wedstrijd), de scheidsrechter, het stadion en een opmerking.
      Laat een veld leeg als je het niet weet;
    - de **doelpunten**, in een tabel met twee regels per doelpunt: de minuut, de blessuretijd en de soort (gewoon, strafschop of eigen doelpunt), en daaronder het team dat het doelpunt krijgt en de speler.
      Vul je de uitslag in, dan krijg je zoveel doelpunten als de uitslag vraagt.
@@ -55,7 +55,7 @@ Bij een wedstrijd uit een eerder seizoen duurt dat hoogstens een uur, want de si
    Het veld staat in het blok "Opslaan" onder het formulier.
 5. Kies "Opslaan", in hetzelfde blok.
 
-Wil je maar één deel invullen, kies het dan bovenaan in "Delen van de wedstrijd": Uitslag (met de aftrap), Gegevens of Doelpunten.
+Wil je maar één deel invullen, kies het dan bovenaan in "Delen van de wedstrijd": Uitslag (met de aftrap), Details of Doelpunten.
 Je ziet dan alleen dat deel, met de reden en "Opslaan", en je slaat alleen dat deel op.
 Wat iemand intussen in een ander deel opsloeg, blijft staan.
 Zonder speler binnengekomen doelpunten staan in een zin boven de tabel, met de naam waarmee ze binnenkwamen.
@@ -80,7 +80,7 @@ Dan voeg je hem zelf toe.
 4. Bewaar de wedstrijd.
    Staat dezelfde wedstrijd er al, ook uit een andere bron, dan weigert het formulier hem en zegt het welke.
 
-De wedstrijd staat daarna op de pagina van de wedstrijd, en je vult er de doelpunten, de gegevens en het verslag in zoals bij elke andere wedstrijd.
+De wedstrijd staat daarna op de pagina van de wedstrijd, en je vult er de doelpunten, de details en de wedstrijdgegevens in zoals bij elke andere wedstrijd.
 Geen import wijzigt of verwijdert hem.
 De bron staat in het beheer, op de pagina van de wedstrijd.
 De site noemt hem niet (#2566).
@@ -88,7 +88,7 @@ Het logboek heeft een regel `match.add` met de bron als reden.
 
 Een wedstrijd die je toevoegde, kun je verwijderen met "Wedstrijd verwijderen" op de pagina van de wedstrijd.
 Je mag een reden schrijven.
-Dat haalt de doelpunten, het verslag, de citaten van het forum en de link naar de draad mee weg en kan niet terug.
+Dat haalt de doelpunten, de wedstrijdgegevens, de citaten van het forum en de link naar de draad mee weg en kan niet terug.
 De citaten en de link staan wel in het logboek.
 Een wedstrijd uit een import kun je niet verwijderen.
 
@@ -100,7 +100,7 @@ Zolang de redactie bij minstens één wedstrijd iets invulde, of zelf een wedstr
 
 ## Wat de import doet
 
-De import leest Wikipedia elk uur, en kijkt voor elk onderdeel dat jij invulde (de aftrap, de uitslag, de doelpunten en de gegevens, elk apart):
+De import leest Wikipedia elk uur, en kijkt voor elk onderdeel dat jij invulde (de aftrap, de uitslag, de doelpunten en de details, elk apart):
 
 - **Wikipedia heeft nog niets:** jouw invoer blijft staan.
   Je hoeft niets te doen.
@@ -122,7 +122,7 @@ Wikipedia zet meestal eerst de uitslag, en pas later de doelpuntenmakers.
 
 Open de wedstrijd met het label "Wikipedia wijkt af".
 Per onderdeel dat afwijkt, toont een tabel wat er verschilt, met onze invoer en wat Wikipedia zegt naast elkaar.
-Bij de doelpunten en de gegevens staan de volledige regels eronder.
+Bij de doelpunten en de details staan de volledige regels eronder.
 Is een verschil niet in delen te splitsen, zoals een verschil dat al wachtte, dan staat er één rij met de twee volledige waarden en niets eronder.
 Schrijf bij "Reden" waarom je beslist, als dat iets toevoegt, en kies:
 
@@ -135,9 +135,9 @@ Het besluit komt in het logboek, met wie en waarom.
 Beslist niemand, dan neemt de import het onderdeel over na zeven dagen, als Wikipedia dan nog hetzelfde zegt.
 De eigenaar en de redacteuren krijgen daarover een mail.
 
-De doelpunten van een wedstrijd met een verslag zijn een uitzondering: ze zijn van het verslag.
+De doelpunten van een wedstrijd met wedstrijdgegevens zijn een uitzondering: ze zijn van de wedstrijdgegevens.
 "Neem Wikipedia over" verandert daar niets, en de import neemt ze ook na zeven dagen niet over.
-Heeft Wikipedia gelijk, pas dan het verslag aan; anders kies je "Houd onze invoer".
+Heeft Wikipedia gelijk, pas dan de wedstrijdgegevens aan; anders kies je "Houd onze invoer".
 Dat geldt alleen in het lopende seizoen: in een seizoen dat voorbij is blijft jullie invoer staan tot iemand beslist.
 Zet Wikipedia zelf de waarde van de redactie terug, dan vervalt de afwijking.
 
@@ -169,15 +169,15 @@ Een verschil dat je afwijst, komt niet terug zolang beide bronnen hetzelfde blij
 ## Spelerscijfers die verschillen
 
 De selectietabel van Wikipedia heeft per speler het aantal doelpunten in een competitie.
-Is dat een ander aantal dan in de wedstrijden of de verslagen, dan staat op `/beheer/wedstrijden/kwaliteit` bij het seizoen "spelerscijfers verschillen".
+Is dat een ander aantal dan in de wedstrijden of de wedstrijdgegevens, dan staat op `/beheer/wedstrijden/kwaliteit` bij het seizoen "spelerscijfers verschillen".
 De pagina erachter noemt de speler, de competitie en de twee aantallen.
 Schrijf een reden als dat iets toevoegt, en kies:
 
-- **Neem de wedstrijden over** of **Neem de verslagen over:** het andere aantal komt in de selectietabel.
+- **Neem de wedstrijden over** of **Neem de wedstrijdgegevens over:** het andere aantal komt in de selectietabel.
   De import laat het staan zolang de tabel van Wikipedia hetzelfde zegt als nu.
 - **Houd de selectietabel:** de tabel blijft zoals hij is.
 
-Klopt een wedstrijd of een verslag niet, verbeter dan die: het verschil verdwijnt daarna vanzelf.
+Kloppen een wedstrijd of de wedstrijdgegevens niet, verbeter dan die: het verschil verdwijnt daarna vanzelf.
 
 ## Spelersgegevens die verschillen
 
@@ -211,7 +211,7 @@ Schrijf bij "Reden" waarom je beslist, en kies:
 
 - **Neem Wikipedia over:** de wedstrijd en de doelpunten worden wat Wikipedia nu zegt.
   Staat de wedstrijd niet meer op de pagina, dan gaat hij van de site.
-  Hangt er inbreng van fans, een citaat of een verslag aan, dan noemt het scherm eerst wat verloren gaat.
+  Hangen er inbreng van fans, een citaat of wedstrijdgegevens aan, dan noemt het scherm eerst wat verloren gaat.
   Pas met "Haal de wedstrijd weg" gaat de wedstrijd weg.
 - **Wijs af:** de wedstrijd blijft zoals hij is.
   De import meldt de wijziging niet nog eens, zolang Wikipedia dezelfde waarde toont.
@@ -226,27 +226,27 @@ Alleen de eigenaar of een redacteur ziet deze schermen en kan beslissen.
 Een wedstrijd met inbreng van fans haalt de import nooit zelf weg, ook niet na zeven dagen.
 Inbreng van fans is een voorspelling, een keuze in Fjouwer, een cijfer, een geteld antwoord uit het archief van de Fansite of een stukje.
 De eigenaar en de redacteuren krijgen er één mail over, als zij de mail over afwijkingen van Wikipedia aan hebben.
-Een wedstrijd met een citaat, een link naar de draad, een verslag of eigen invoer haalt de import ook niet zelf weg.
+Een wedstrijd met een citaat, een link naar de draad, wedstrijdgegevens of eigen invoer haalt de import ook niet zelf weg.
 
 Noemt Wikipedia alleen de ronde anders, dan past de import de ronde aan.
 Dat doet hij als precies één nieuwe en precies één verdwenen wedstrijd op dezelfde dag tegen dezelfde club in dezelfde competitie zijn.
 
 Wie op de server werkt, kan hetzelfde met `pnpm run import:changes`: `accept` neemt Wikipedia over, `reject` laat de wedstrijd staan.
-Een wedstrijd met inbreng van fans, een citaat of een verslag haalt de opdracht niet weg: dat doe je in het beheer.
+Een wedstrijd met inbreng van fans, een citaat of wedstrijdgegevens haalt de opdracht niet weg: dat doe je in het beheer.
 
-## Het verslag invullen
+## De wedstrijdgegevens invullen
 
-Van een gespeelde wedstrijd kun je ook het verslag invullen: wie speelde, wie er inviel, de doelpunten met wie de assist gaf, de kaarten, de gemiste strafschoppen en, bij een beslissing op strafschoppen, de schoten van de serie.
-Kies de wedstrijd in de lijst: de koppeling opent het verslag.
-Of open de wedstrijd en kies "Verslag" bij "Delen van de wedstrijd".
-De kolom Verslag zegt in één woord hoe het ervoor staat: "Geen", "Niet af", "Klaar" of "Live".
-Het verslag heeft een eigen scherm, `/beheer/wedstrijden/<nummer>/verslag`.
+Van een gespeelde wedstrijd kun je ook de wedstrijdgegevens invullen: wie speelde, wie er inviel, de doelpunten met wie de assist gaf, de kaarten, de gemiste strafschoppen en, bij een beslissing op strafschoppen, de schoten van de serie.
+Kies de wedstrijd in de lijst: de koppeling opent de wedstrijdgegevens.
+Of open de wedstrijd en kies "Wedstrijdgegevens" bij "Delen van de wedstrijd".
+De kolom Gegevens zegt in één woord hoe het ervoor staat: "Geen", "Niet af", "Klaar" of "Live".
+De wedstrijdgegevens hebben een eigen scherm, `/beheer/wedstrijden/<nummer>/gegevens`.
 
 Het formulier is één pagina.
 Onder de titel kies je Formulier of Voorbeeld: het voorbeeld is de pagina van de wedstrijd zoals die wordt.
 Met "Voorbeeld in nieuw venster" zet je het voorbeeld naast het formulier, bijvoorbeeld op een tweede scherm.
 Dat venster loopt mee terwijl je typt, ook zonder op te slaan.
-Sluit je het formulier, dan toont het venster het opgeslagen verslag.
+Sluit je het formulier, dan toont het venster de opgeslagen wedstrijdgegevens.
 De balk met Gegevens, Opstellingen, Doelpunten, Wissels, Kaarten en Strafschoppen brengt je naar dat deel en telt de fouten erin.
 De uitleg bij een kaart staat onder "Uitleg".
 
@@ -254,13 +254,13 @@ De uitleg bij een kaart staat onder "Uitleg".
    Schrijf nooit een tekst van een verslag, en neem geen hele tabellen over van een site met statistieken.
 2. Kies voor sc Heerenveen de spelers uit de selectie, of kies "Andere speler" en schrijf zijn naam.
    Een speler die de selectie heeft verlaten, staat niet meer in de lijst.
-   Speelde hij in een oudere wedstrijd, kies dan "Andere speler" en schrijf zijn naam: het verslag koppelt hem bij het opslaan aan zijn eigen rij.
+   Speelde hij in een oudere wedstrijd, kies dan "Andere speler" en schrijf zijn naam: het beheer koppelt hem bij het opslaan aan zijn eigen rij.
    Een speler uit de selectie krijgt het rugnummer van de selectie: de lijst toont het voor zijn naam, en er staat geen veld Nr. bij.
    Alleen bij "Andere speler" en bij een speler zonder nummer staat het veld Nr., voor het rugnummer.
    Laat het leeg als de speler geen rugnummer had.
-   Voor de tegenstander schrijf je de naam, en de velden bieden de selectie van de club en de namen uit eerdere verslagen aan: begin te typen en kies een naam, of schrijf zelf een naam.
+   Voor de tegenstander schrijf je de naam, en de velden bieden de selectie van de club en de namen uit eerdere wedstrijden aan: begin te typen en kies een naam, of schrijf zelf een naam.
    Een naam uit de selectie krijgt bij het opslaan zijn persoon.
-   Een speler staat in het verslag één keer, in de basis of op de bank (de rol).
+   Een speler staat in de gegevens één keer, in de basis of op de bank (de rol).
    De lijst van een plek op de bank toont de spelers die niet in de basis staan, en kies je een speler van de bank voor de basis, dan wordt zijn plek op de bank leeg.
 3. Vul de wissels, de doelpunten, de kaarten en de gemiste strafschoppen in.
    Bij 45+1 schrijf je 45 als minuut en 1 bij Extra, voor de blessuretijd.
@@ -270,9 +270,9 @@ De uitleg bij een kaart staat onder "Uitleg".
 4. Is de kant van de tegenstander ook af, kies dan bij "Is de kant van de tegenstander ook af?" voor Ja.
    Dan tellen elf spelers, de bank en wie scoorde ook voor hem mee.
 5. Kies bij Opstelling en bank van elk team de formatie, zoals 4-3-3, als je hem weet.
-   Zonder formatie kan het verslag ook klaar zijn.
+   Zonder formatie kunnen de wedstrijdgegevens ook klaar zijn.
 6. Is de wedstrijd op strafschoppen beslist, vul dan eerst bij de wedstrijd de uitslag van de serie in (bij Strafschoppen, op de kaart Verlenging en strafschoppen).
-   Dan staat op het scherm van het verslag voor elk team de lijst Strafschoppenserie.
+   Dan staat op het scherm van de wedstrijdgegevens voor elk team de lijst Strafschoppenserie.
    Zet in de volgorde van de rondes één rij per schot: de speler en de uitkomst (Raak, Naast of Gestopt).
    Bij een tegenstander wiens kant niet af is, mag je de speler leeg laten.
    Het aantal schoten dat raak is, moet de uitslag van de serie geven.
@@ -284,29 +284,29 @@ Een formatie is getallen met een koppelteken ertussen, zonder spaties, en de get
 Zonder JavaScript staat het veld altijd op het scherm en telt het alleen bij de keuze Anders.
 De formatie komt op de pagina van de wedstrijd bij de naam van het team, en staat er niets als er geen is.
 
-Je kunt een verslag in meerdere keren invullen.
+Je kunt de wedstrijdgegevens in meerdere keren invullen.
 Zolang de status "Bezig" is (de lijst zegt "Niet af"), mag er nog iets ontbreken.
-Het verslag staat dan al op de pagina van de wedstrijd, binnen vijf minuten, met de melding "We vullen dit verslag nog in", en Wedstrijden en Uitslagen linken ernaar.
+De gegevens staan dan al op de pagina van de wedstrijd, binnen vijf minuten, met de melding "We vullen de gegevens van deze wedstrijd nog aan", en Wedstrijden en Uitslagen linken ernaar.
 Kies "Klaar" als alles erin staat.
 Dat lukt alleen als de regels niets vinden: elf spelers in de opstelling, een wissel van iemand die op het veld staat, doelpunten die samen de uitslag geven, en zo verder.
 Vinden de regels nog iets, dan bewaart het scherm je gegevens als "Bezig" en zegt bij het veld wat er mis is.
 
-Verandert de uitslag daarna, bijvoorbeeld omdat Wikipedia hem verbetert, dan blijft het verslag staan en zegt de lijst "Klopt niet" bij de wedstrijd.
+Verandert de uitslag daarna, bijvoorbeeld omdat Wikipedia hem verbetert, dan blijven de gegevens staan en zegt de lijst "Klopt niet" bij de wedstrijd.
 Het scherm laat zien wat niet meer klopt.
 
-De doelpunten van een wedstrijd met een verslag pas je alleen in het verslag aan.
-Het formulier van de wedstrijd laat ze dan zien, met een link naar het verslag.
+De doelpunten van een wedstrijd met wedstrijdgegevens pas je alleen daar aan.
+Het formulier van de wedstrijd laat ze dan zien, met een link naar de wedstrijdgegevens.
 
-"Verslag weghalen" (in de rij onder het formulier, met een reden als je die wilt geven) haalt het verslag weg en zet de doelpunten terug op wat Wikipedia zei.
+"Wedstrijdgegevens weghalen" (in de rij onder het formulier, met een reden als je die wilt geven) haalt de gegevens weg en zet de doelpunten terug op wat Wikipedia zei.
 
-### Een verslag tijdens de wedstrijd
+### Wedstrijdgegevens tijdens de wedstrijd
 
-Vanaf de dag van de wedstrijd kun je het verslag al invullen, terwijl de wedstrijd nog wordt gespeeld.
+Vanaf de dag van de wedstrijd kun je de wedstrijdgegevens al invullen, terwijl de wedstrijd nog wordt gespeeld.
 De wedstrijd blijft dan gepland, zonder uitslag, en op de pagina van de wedstrijd staat "Live" zodra de aftrap voorbij is, met de stand uit de doelpunten die je invult.
 Voor de aftrap staan de aftrap en de opstelling erop.
 De doelpunten van zo'n wedstrijd tellen nergens mee, tot hij is afgelopen.
 
-Wil je het verslag bijhouden vanaf je telefoon, kies dan "Verslag bijhouden" in de rij onder het formulier van het verslag, of de naam van de wedstrijd in de lijst, zolang de wedstrijd bezig is.
+Wil je de gegevens bijhouden vanaf je telefoon, kies dan "Gegevens bijhouden" in de rij onder het formulier van de wedstrijdgegevens, of de naam van de wedstrijd in de lijst, zolang de wedstrijd bezig is.
 De opstelling maak je eerst in het volledige formulier.
 Op het snelle scherm voeg je een doelpunt, een kaart of een wissel toe: kies bij "Voor wie" sc Heerenveen of de tegenstander, vul de minuut in en kies de speler.
 Bij minuut 45, 90, 105 en 120 verschijnt het veld Blessuretijd naast de minuut.
@@ -315,21 +315,21 @@ Bovenaan staat de balk "Op deze pagina:" met sprongen naar Doelpunt, Kaart, Wiss
 Elke gebeurtenis is meteen opgeslagen en staat in de lijst eronder, de laatste bovenaan.
 Zie je een fout, kies dan "Haal weg" bij de gebeurtenis en daarna "Ja, haal weg".
 Slaat een collega tegelijk iets op, dan blijven allebei de gebeurtenissen staan.
-Heb je het volledige formulier open terwijl iemand anders iets bewaart, dan weigert het formulier te bewaren en zegt het dat iemand anders het verslag heeft bewaard.
+Heb je het volledige formulier open terwijl iemand anders iets bewaart, dan weigert het formulier te bewaren en zegt het dat iemand anders de gegevens heeft bewaard.
 Wat je typte blijft staan.
 
-Is de wedstrijd afgelopen, kies dan de link "Wedstrijd afgelopen" in de blauwe balk onder het formulier van het verslag.
-Je ziet de stand uit de doelpunten van het bewaarde verslag, die je kunt aanpassen, en kiest dan nog eens "Wedstrijd afgelopen".
+Is de wedstrijd afgelopen, kies dan de link "Wedstrijd afgelopen" in de blauwe balk onder het formulier van de wedstrijdgegevens.
+Je ziet de stand uit de doelpunten in de bewaarde gegevens, die je kunt aanpassen, en kiest dan nog eens "Wedstrijd afgelopen".
 De wedstrijd heeft dan zijn uitslag en "Live" is weg.
-Het verslag blijft bezig: maak het af (de bank, de minuten) en zet het dan op klaar.
+De gegevens blijven bezig: maak ze af (de bank, de minuten) en zet ze dan op klaar.
 Verlenging en strafschoppen vul je in met het formulier van de wedstrijd.
 
-## Een verslag plakken
+## Gegevens plakken
 
-Typ je het verslag liever als tekst uit een bron die je naast je hebt?
-Kies dan in de rij onder het formulier van het verslag "Tekst plakken", of ga naar `/beheer/wedstrijden/<nummer>/verslag/plakken`.
-Je plakt de tekst in een eenvoudig formaat en krijgt het formulier van het verslag terug, met alles ingevuld.
-Plakken bewaart niets: pas "Opslaan" in het formulier doet dat, met dezelfde controle als bij een verslag dat je met de hand invulde.
+Typ je de wedstrijdgegevens liever als tekst uit een bron die je naast je hebt?
+Kies dan in de rij onder het formulier van de wedstrijdgegevens "Tekst plakken", of ga naar `/beheer/wedstrijden/<nummer>/gegevens/plakken`.
+Je plakt de tekst in een eenvoudig formaat en krijgt het formulier van de wedstrijdgegevens terug, met alles ingevuld.
+Plakken bewaart niets: pas "Opslaan" in het formulier doet dat, met dezelfde controle als bij gegevens die je met de hand invulde.
 
 Het scherm laat het formaat zien, met een voorbeeld dat je kunt kopiëren.
 De tekst heeft kopjes, elk op een eigen regel, en daaronder een regel per speler of gebeurtenis:
@@ -360,7 +360,7 @@ Het scherm zoekt een speler van ons eerst op rugnummer in de selectie van het se
 Vindt het niet precies één speler, dan staat de regel onder "Kies een speler" en moet je in het formulier kiezen.
 Het zet nooit zelf een speler in de selectie.
 Een regel die het niet kan lezen, staat onder "Niet gelezen", met het nummer van de regel en de reden, en verandert niets in het formulier.
-Staat er al een verslag, dan vraagt het scherm eerst of het formulier vervangen mag.
+Staan er al gegevens, dan vraagt het scherm eerst of het formulier vervangen mag.
 De tekst komt niet in het logboek en is hoogstens 20.000 tekens.
 
 ## Invoer weghalen
@@ -371,8 +371,8 @@ Dat zet wat jij invulde terug naar wat er stond voor de eerste invoer.
 Daarna leest de import weer wat Wikipedia zegt, zoals bij elke andere wedstrijd.
 Een afwijking die nog wachtte, vervalt.
 
-Heeft de wedstrijd een verslag, dan blijven de doelpunten staan: ze horen bij het verslag.
-Die haal je weg met "Verslag weghalen".
+Heeft de wedstrijd wedstrijdgegevens, dan blijven de doelpunten staan: ze horen bij die gegevens.
+Die haal je weg met "Wedstrijdgegevens weghalen".
 
 Een onderdeel dat Wikipedia al had overgenomen, blijft zoals het is.
 

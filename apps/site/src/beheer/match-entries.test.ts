@@ -713,7 +713,7 @@ describe('the facts of a match', () => {
     expect(await stored(id)).toMatchObject(facts)
     expect(await edit(id)).toMatchObject({ factsEdited: true, resultEdited: true })
     expect(await log()).toHaveLength(1)
-    expect((await log())[0]?.detail).toContain('Gegevens: toeschouwers geen, scheidsrechter geen')
+    expect((await log())[0]?.detail).toContain('Details: toeschouwers geen, scheidsrechter geen')
     expect((await log())[0]?.detail).toContain('→ toeschouwers 21.022, scheidsrechter Bas Nijhuis')
 
     // The same facts again are no change.
@@ -741,7 +741,7 @@ describe('the facts of a match', () => {
     // The match was never linked; taking the entry away links it to the referee of its text.
     expect(await stored(id)).toEqual({ ...before, refereeId: expect.any(Number) })
     expect(await edit(id)).toBeUndefined()
-    expect((await log())[1]?.detail).toBe('Teruggezet: gegevens')
+    expect((await log())[1]?.detail).toBe('Teruggezet: details')
   })
 
   it('lets a change of Wikipedia for the facts go when they are entered again', async () => {
@@ -749,7 +749,7 @@ describe('the facts of a match', () => {
 
     await saveEntry(database.db, userId, id, entry({ facts }), 'Eerst', t0)
     await database.db.insert(matchChanges).values({
-      changed: 'gegevens',
+      changed: 'details',
       class: 'suspicious',
       competition: 'Eredivisie',
       firstSeenAt: t0,
@@ -793,7 +793,7 @@ describe('neutral ground (#1855)', () => {
       t1,
     )
     expect(await stored(id)).toMatchObject({ attendance: 8000, neutral: false })
-    expect((await log())[1]?.detail).toContain('Gegevens: toeschouwers geen')
+    expect((await log())[1]?.detail).toContain('Details: toeschouwers geen')
     expect((await log())[1]?.detail).toContain('Neutraal terrein uit')
   })
 
@@ -1127,12 +1127,12 @@ describe('readStartWork', () => {
     // The match being played is up; it lacks nothing yet, so the three others are counted.
     expect(await readStartWork(database.db, t0)).toEqual({
       others: 3,
-      step: { href: `/beheer/wedstrijden/${live}/verslag/live`, label: 'Bijhouden: PEC Zwolle - sc Heerenveen' },
+      step: { href: `/beheer/wedstrijden/${live}/gegevens/live`, label: 'Bijhouden: PEC Zwolle - sc Heerenveen' },
     })
     // The card shows the score of the screen Bijhouden, in the order of the match.
     const { rows } = await listAdminMatches(database.db, '2026/27', t0)
 
-    expect((await readUpNext(database.db, rows, t0))?.state).toBe('Live · stand 2 - 1 uit het verslag')
+    expect((await readUpNext(database.db, rows, t0))?.state).toBe('Live · stand 2 - 1 uit de gegevens')
 
     // Two hours on it lacks its result: it is the step, and not one of the others.
     expect(await readStartWork(database.db, new Date('2026-11-01T15:00:00Z'))).toEqual({
@@ -1169,9 +1169,9 @@ describe('listAdminMatches and findMatch', () => {
     const { rows } = await listAdminMatches(database.db, '2026/27', new Date('2026-11-01T12:00:00Z'))
 
     expect(rows.map((row) => [row.id, row.lacksResult, row.edited, row.lacks])).toEqual([
-      [played, false, [], ['verslag', 'ruststand', 'toeschouwers']],
-      [noResult, false, ['result'], ['verslag', 'ruststand', 'toeschouwers']],
-      [soon, true, [], ['uitslag', 'verslag']],
+      [played, false, [], ['gegevens', 'ruststand', 'toeschouwers']],
+      [noResult, false, ['result'], ['gegevens', 'ruststand', 'toeschouwers']],
+      [soon, true, [], ['uitslag', 'gegevens']],
       [future, false, [], []],
     ])
   })
@@ -1192,7 +1192,7 @@ describe('listAdminMatches and findMatch', () => {
 
     const { rows } = await listAdminMatches(database.db, '2026/27', new Date('2026-11-01T12:00:00Z'))
 
-    expect(rows.find((row) => row.id === id)?.lacks).toEqual(['verslag', 'toeschouwers'])
+    expect(rows.find((row) => row.id === id)?.lacks).toEqual(['gegevens', 'toeschouwers'])
 
     // A goal without a minute: the score is not certain any more, and it goes.
     await saveEntry(database.db, userId, id, entry({ goals: [goal({ minute: null }), goal({ minute: 80 })] }), 'x', t0)

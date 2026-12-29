@@ -71,8 +71,8 @@ type MatchPagePart = 'wijzigingen' | FormPart
 
 /** The parts in the navigation, in order, with what they say. */
 const pageLabels: Record<MatchPagePart, string> = {
+  details: 'Details',
   doelpunten: 'Doelpunten',
-  gegevens: 'Gegevens',
   uitslag: 'Uitslag',
   wijzigingen: 'Wijzigingen',
 }
@@ -141,11 +141,11 @@ const notices: Record<string, { text: string; title: string }> = {
     title: 'Speler toegevoegd',
   },
   toegevoegd: {
-    text: 'De wedstrijd is toegevoegd. Vul hieronder de doelpunten en de gegevens in, en maak daarna het verslag.',
+    text: 'De wedstrijd is toegevoegd. Vul hieronder de doelpunten en de details in, en vul daarna de wedstrijdgegevens in.',
     title: 'Toegevoegd',
   },
-  'van-het-verslag': {
-    text: 'Er is niets veranderd: de doelpunten van deze wedstrijd zijn van het verslag. Heeft Wikipedia gelijk? Pas dan het verslag aan. Anders houd je onze invoer.',
+  'van-de-gegevens': {
+    text: 'Er is niets veranderd: de doelpunten van deze wedstrijd zijn van de wedstrijdgegevens. Heeft Wikipedia gelijk? Pas dan de gegevens aan. Anders houd je onze invoer.',
     title: 'Niet overgenomen',
   },
   'volgende-ongewijzigd': {
@@ -248,12 +248,12 @@ export default async function MatchPage({ params, searchParams }: Props) {
   )
   const navigation = [
     { current: part === undefined, href: matchPath(match.id), label: 'Alles' },
-    ...(['uitslag', 'gegevens', 'doelpunten'] as const).map((shown) => ({
+    ...(['uitslag', 'details', 'doelpunten'] as const).map((shown) => ({
       current: part === shown,
       href: matchPartPath(match.id, shown, { back }),
       label: pageLabels[shown],
     })),
-    ...(mayHaveReport(match, now) ? [{ href: reportPath(match.id), label: 'Verslag' }] : []),
+    ...(mayHaveReport(match, now) ? [{ href: reportPath(match.id), label: 'Wedstrijdgegevens' }] : []),
     { href: quotesPath(match.id), label: 'Citaten van het forum' },
     ...(waiting
       ? [

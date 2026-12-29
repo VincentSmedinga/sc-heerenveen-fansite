@@ -92,13 +92,13 @@ describe('the page Kwaliteit van wedstrijden', () => {
       'Doelpunten',
       'Opstelling',
       'Plaatsen',
-      'Verslag',
       'Gegevens',
+      'Details',
       'Stadion',
       'Wacht',
     ])
     expect(legendsOf(html)).toEqual([
-      'U Uitslag, A Aftrap, D Doelpunten, O Opstelling, P Plaatsen, V Verslag, G Gegevens, S Stadion, W Wacht, Een getal: zoveel ontbreekt, ?: ontbreekt, …: niet af, !: nakijken, Leeg: compleet',
+      'U Uitslag, A Aftrap, D Doelpunten, O Opstelling, P Plaatsen, G Gegevens, T Details, S Stadion, W Wacht, Een getal: zoveel ontbreekt, ?: ontbreekt, …: niet af, !: nakijken, Leeg: compleet',
     ])
     expect(seasons.at(-1)).toBe('1990/91')
     expect(seasons).toEqual(seasons.toSorted().reverse())
@@ -181,7 +181,7 @@ describe('the table of a season (#1163)', () => {
     expect(row).toContain(
       `href="/beheer/wedstrijden/${ids.unlinked}/doelpunten?terug=%2Fbeheer%2Fwedstrijden%2Fkwaliteit%2F2005-06&amp;kolom=doelpunten" class="hf-data-table-mark">2 <span class="hf-visually-hidden">doelpunten zonder speler bij Nepstad Rangers (t), 17 september 2005</span>`,
     )
-    expect(row).toContain(`href="/beheer/wedstrijden/${ids.unlinked}/verslag"`)
+    expect(row).toContain(`href="/beheer/wedstrijden/${ids.unlinked}/gegevens"`)
     expect(row).toContain(
       `href="/beheer/wedstrijden/${ids.unlinked}/uitslag?terug=%2Fbeheer%2Fwedstrijden%2Fkwaliteit%2F2005-06&amp;kolom=aftrap#aftrap-kop"`,
     )
@@ -208,7 +208,7 @@ describe('the table of a season (#1163)', () => {
       expect(html).toContain('1 van de 6 wedstrijden mist gegevens in de kolom Plaatsen.')
       expect(legendsOf(html)[0]).toContain('!: nakijken, Leeg: compleet')
       expect(html).toContain(
-        `href="/beheer/wedstrijden/${ids.complete}/verslag" class="hf-data-table-mark">! <span class="hf-visually-hidden">plaatsen nakijken bij `,
+        `href="/beheer/wedstrijden/${ids.complete}/gegevens" class="hf-data-table-mark">! <span class="hf-visually-hidden">plaatsen nakijken bij `,
       )
       expect(rowOf(renderToStaticMarkup(await QualityPage()), '2005/06')).toContain('?kolom=plaatsen')
     } finally {

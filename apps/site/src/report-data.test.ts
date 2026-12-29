@@ -198,7 +198,6 @@ describe('the addresses of the pages', () => {
     const addresses = await getReportAddresses('2026/27')
 
     expect(addresses.get('Eredivisie|Speelronde 3')).toBe('/wedstrijden/2026-27/2026-09-12-testdorp-fc')
-    expect([...(addresses.withoutReport ?? [])]).toEqual(['Eredivisie|Speelronde 3'])
     expect(await getAllReportAddresses()).toEqual([
       '/wedstrijden/2026-27/2026-10-24-testdorp-fc',
       '/wedstrijden/2026-27/2026-09-12-testdorp-fc',
@@ -207,7 +206,7 @@ describe('the addresses of the pages', () => {
       (await getMatchPages([{ competition: 'Eredivisie', round: 'Speelronde 3', season: '2026/27' }])).get(
         '2026/27|Eredivisie|Speelronde 3',
       ),
-    ).toMatchObject({ withoutReport: true })
+    ).toMatchObject({ href: '/wedstrijden/2026-27/2026-09-12-testdorp-fc' })
   })
 
   it('gives all the addresses of all the seasons, for the sitemap', async () => {

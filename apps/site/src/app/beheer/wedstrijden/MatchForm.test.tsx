@@ -123,11 +123,11 @@ describe('the parts of the form of a match (#1162)', () => {
 
     render(
       <MatchFormProvider action={() => Promise.resolve({ errors: {}, values })} choices={choices} initial={values}>
-        <MatchFields part="gegevens" />
+        <MatchFields part="details" />
       </MatchFormProvider>,
     )
 
-    expect([...document.querySelectorAll('h2')].map((heading) => heading.textContent)).toEqual(['Gegevens'])
+    expect([...document.querySelectorAll('h2')].map((heading) => heading.textContent)).toEqual(['Details'])
   })
 
   it('says which goals came in without a player, and with which name', () => {

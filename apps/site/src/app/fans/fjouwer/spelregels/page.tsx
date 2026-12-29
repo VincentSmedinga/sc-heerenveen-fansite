@@ -97,17 +97,16 @@ export default function FjouwerRulesPage() {
             doelpunt van onze club telt als tegendoelpunt.
           </List.Item>
         </List>
-        <Heading level={3}>Het verslag beslist</Heading>
+        <Heading level={3}>De wedstrijdgegevens beslissen</Heading>
         <Text>
-          De punten komen uit het verslag van de wedstrijd dat de redactie maakt. Een assist is het oordeel van de bron
-          die zij gebruikt. De punten verschijnen als het verslag klaar is, en een correctie in het verslag corrigeert
-          ook je punten.
+          De punten komen uit de wedstrijdgegevens die de redactie invult. Een assist is het oordeel van de bron die zij
+          gebruikt. De punten verschijnen als de gegevens klaar zijn, en een correctie daarin corrigeert ook je punten.
         </Text>
         <Heading level={3}>De stand</Heading>
         <Text>
-          De <Link href={`${fansPath}/fjouwer/stand`}>stand</Link> telt per seizoen en alleen de wedstrijden met een
-          klaar verslag. Gelijk aantal punten? Dan delen jullie een plaats. Je naam staat alleen in een stand als je dat
-          wilt: dat zet je aan of uit op <Link href={`${fansPath}/mijn-account`}>Mijn account</Link>.
+          De <Link href={`${fansPath}/fjouwer/stand`}>stand</Link> telt per seizoen en alleen de wedstrijden waarvan de
+          gegevens klaar zijn. Gelijk aantal punten? Dan delen jullie een plaats. Je naam staat alleen in een stand als
+          je dat wilt: dat zet je aan of uit op <Link href={`${fansPath}/mijn-account`}>Mijn account</Link>.
         </Text>
       </Card>
     </RulesPage>

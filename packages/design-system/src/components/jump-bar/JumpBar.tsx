@@ -19,7 +19,7 @@ export type JumpBarItem = {
 export type JumpBarProps = Omit<ComponentPropsWithoutRef<'nav'>, 'aria-label' | 'aria-labelledby' | 'children'> & {
   /** The links, in the order of the parts on the page. */
   items: readonly JumpBarItem[]
-  /** The name of the navigation for a screen reader, such as "Onderdelen van het verslag". */
+  /** The name of the navigation for a screen reader, such as "Onderdelen van het formulier". */
   label: string
 }
 

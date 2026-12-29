@@ -370,7 +370,7 @@ describe('submitMatch', () => {
 })
 
 describe('submitMatchPart', () => {
-  const part = (name: 'doelpunten' | 'gegevens' | 'uitslag', formData: FormData, back?: string) =>
+  const part = (name: 'details' | 'doelpunten' | 'uitslag', formData: FormData, back?: string) =>
     resultOf(() => submitMatchPart(matchId, name, back, undefined, initial, formData))
 
   /** Only the fields of a part, as the page of that part sends them, and a reason. */
@@ -387,8 +387,8 @@ describe('submitMatchPart', () => {
   it('saves the fields of its part and keeps every other field as the database has it', async () => {
     await submit(matchId, form({ ...(await threeGoals()), scheidsrechter: 'Kevin Blom' }))
 
-    expect(await part('gegevens', only({ stadion: 'Abe Lenstra Stadion', toeschouwers: '26100' }))).toEqual({
-      redirect: `/beheer/wedstrijden/${matchId}/gegevens?gedaan=opgeslagen`,
+    expect(await part('details', only({ stadion: 'Abe Lenstra Stadion', toeschouwers: '26100' }))).toEqual({
+      redirect: `/beheer/wedstrijden/${matchId}/details?gedaan=opgeslagen`,
     })
     expect((await database.db.select().from(matches))[0]).toMatchObject({
       attendance: 26100,
@@ -436,12 +436,12 @@ describe('submitMatchPart', () => {
     await submit(matchId, form())
 
     expect(
-      await part('gegevens', only({ stadion: 'Abe Lenstra Stadion' }), '/beheer/wedstrijden/kwaliteit/2026-27'),
+      await part('details', only({ stadion: 'Abe Lenstra Stadion' }), '/beheer/wedstrijden/kwaliteit/2026-27'),
     ).toEqual({
-      redirect: `/beheer/wedstrijden/${matchId}/gegevens?gedaan=opgeslagen&terug=%2Fbeheer%2Fwedstrijden%2Fkwaliteit%2F2026-27`,
+      redirect: `/beheer/wedstrijden/${matchId}/details?gedaan=opgeslagen&terug=%2Fbeheer%2Fwedstrijden%2Fkwaliteit%2F2026-27`,
     })
-    expect(await part('gegevens', only({ stadion: 'De Vliert' }), 'https://example.org/beheer')).toEqual({
-      redirect: `/beheer/wedstrijden/${matchId}/gegevens?gedaan=opgeslagen`,
+    expect(await part('details', only({ stadion: 'De Vliert' }), 'https://example.org/beheer')).toEqual({
+      redirect: `/beheer/wedstrijden/${matchId}/details?gedaan=opgeslagen`,
     })
   })
 
@@ -465,8 +465,8 @@ describe('submitMatchPart', () => {
     formData.set('knop', 'volgende')
     await submit(matchId, form())
 
-    expect(await resultOf(() => submitMatchPart(matchId, 'gegevens', back, 'gegevens', initial, formData))).toEqual({
-      redirect: `/beheer/wedstrijden/${next?.id}/gegevens?gedaan=volgende-opgeslagen&terug=%2Fbeheer%2Fwedstrijden%2Fkwaliteit%2F2026-27&kolom=gegevens`,
+    expect(await resultOf(() => submitMatchPart(matchId, 'details', back, 'details', initial, formData))).toEqual({
+      redirect: `/beheer/wedstrijden/${next?.id}/details?gedaan=volgende-opgeslagen&terug=%2Fbeheer%2Fwedstrijden%2Fkwaliteit%2F2026-27&kolom=details`,
     })
 
     // A stadium name with no stadium behind it is a gap too (#1297), so the match has both.
@@ -477,14 +477,16 @@ describe('submitMatchPart', () => {
       .set({ attendance: 1, referee: 'Iemand', stadium: 'Ergens', stadiumId: stadium?.id ?? null })
       .where(eq(matches.id, next?.id ?? 0))
 
-    expect(await resultOf(() => submitMatchPart(matchId, 'gegevens', back, 'gegevens', initial, formData))).toEqual({
+    expect(await resultOf(() => submitMatchPart(matchId, 'details', back, 'details', initial, formData))).toEqual({
       redirect: '/beheer/wedstrijden/kwaliteit/2026-27?gedaan=kolom-compleet',
     })
   })
 
   it('sends an unknown part to the list', async () => {
     expect(
-      await resultOf(() => submitMatchPart(matchId, 'verslag' as 'uitslag', undefined, undefined, initial, only({}))),
+      await resultOf(() =>
+        submitMatchPart(matchId, 'wedstrijdgegevens' as 'uitslag', undefined, undefined, initial, only({})),
+      ),
     ).toEqual({ redirect: '/beheer/wedstrijden?fout=weg' })
   })
 })
@@ -667,7 +669,7 @@ describe('submitConflict', () => {
     const before = await database.db.select().from(matchGoals)
 
     expect(await decide(id, { besluit: 'overnemen', reden: 'Wikipedia heeft de bron' })).toEqual({
-      redirect: `/beheer/wedstrijden/${matchId}?gedaan=van-het-verslag`,
+      redirect: `/beheer/wedstrijden/${matchId}?gedaan=van-de-gegevens`,
     })
     expect(await database.db.select().from(matchGoals)).toEqual(before)
     expect(await database.db.select().from(matchChanges)).toMatchObject([{ status: 'pending' }])
@@ -994,7 +996,8 @@ describe('submitMatch for a match with a report', () => {
 
     expect(answer).toMatchObject({
       errors: {
-        status: 'Een wedstrijd met een verslag blijft gespeeld, of wordt nog gespeeld. Haal eerst het verslag weg.',
+        status:
+          'Een wedstrijd met wedstrijdgegevens blijft gespeeld, of wordt nog gespeeld. Haal eerst de gegevens weg.',
       },
     })
     expect((await database.db.select().from(matches))[0]).toMatchObject({ status: 'played' })

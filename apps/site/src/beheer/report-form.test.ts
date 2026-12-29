@@ -201,7 +201,7 @@ describe('checkReportForm', () => {
       const rows = [...report().wij.speler]
 
       rows[13] = { ...emptyRow('speler'), keuze: 'andere', naam: 'speler 3', rol: 'bank', rugnummer: '40' }
-      fails(report({ wij: { speler: rows } }), 'speler-wij-14-naam', /staat al in het verslag, bij Speler 3/u)
+      fails(report({ wij: { speler: rows } }), 'speler-wij-14-naam', /staat al in de gegevens, bij Speler 3/u)
     })
 
     it('does not take a player of ours in the line-up and on the bench, or twice on the bench', () => {
@@ -209,14 +209,14 @@ describe('checkReportForm', () => {
 
       // Number 3 is in the line-up; a place on the bench takes him again.
       rows[13] = { ...rows[2]!, rol: 'bank' }
-      fails(report({ wij: { speler: rows } }), 'speler-wij-14-keuze', /Speler 3 staat al in het verslag, bij Speler 3/u)
+      fails(report({ wij: { speler: rows } }), 'speler-wij-14-keuze', /Speler 3 staat al in de gegevens, bij Speler 3/u)
 
       // Number 12 is on the bench; a second place on the bench takes him again.
       rows[13] = { ...rows[11]! }
       fails(
         report({ wij: { speler: rows } }),
         'speler-wij-14-keuze',
-        /Speler 12 staat al in het verslag, bij Speler 12/u,
+        /Speler 12 staat al in de gegevens, bij Speler 12/u,
       )
     })
 
@@ -231,7 +231,7 @@ describe('checkReportForm', () => {
       fails(
         report({ zij: { speler: [opponent('Sibbing', '7', 'basis'), opponent('SIBBING', '8', 'bank')] } }),
         'speler-zij-2-naam',
-        /SIBBING staat al in het verslag, bij Speler 1/u,
+        /SIBBING staat al in de gegevens, bij Speler 1/u,
       )
     })
 
@@ -380,7 +380,7 @@ describe('checkReportForm', () => {
       const values = report({ wij: { wissel: [sub({ minuut: '0' })] } })
 
       expect(errorOrder(values).slice(0, 6)).toEqual([
-        'verslag',
+        'gegevens',
         'bron',
         'status',
         'ruststand-wij',
@@ -687,7 +687,7 @@ describe('checkReportForm', () => {
     it('tells a match that was not played', () => {
       const checked = checkReportForm(report(), { match: { ...match, status: 'postponed' }, squad })
 
-      expect(checked.errors.verslag).toBe('Alleen een gespeelde wedstrijd heeft een verslag.')
+      expect(checked.errors.gegevens).toBe('Alleen een gespeelde wedstrijd heeft wedstrijdgegevens.')
     })
 
     it('tells a report of a match that is still being played to stay bezig until the match is over', () => {
@@ -695,7 +695,7 @@ describe('checkReportForm', () => {
       const klaar = checkReportForm(report(), { match: live, squad })
       const bezig = checkReportForm({ ...report(), status: 'bezig' }, { match: live, squad })
 
-      expect(klaar.errors.verslag).toContain('De wedstrijd is nog niet afgelopen')
+      expect(klaar.errors.gegevens).toContain('De wedstrijd is nog niet afgelopen')
       expect(bezig.errors).toEqual({})
       expect(bezig.plan?.status).toBe('bezig')
     })

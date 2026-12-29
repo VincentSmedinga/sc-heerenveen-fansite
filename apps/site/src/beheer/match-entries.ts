@@ -687,7 +687,7 @@ function describeChanges(
 
     // Neutral ground has its own line (#1855), so the facts line is only for what else changed.
     if (!neutralChanged || before !== after) {
-      lines.push(`Gegevens: ${before} → ${after}`)
+      lines.push(`Details: ${before} → ${after}`)
     }
     if (neutralChanged) {
       lines.push(`Neutraal terrein ${entry.facts.neutral ? 'aan' : 'uit'}`)

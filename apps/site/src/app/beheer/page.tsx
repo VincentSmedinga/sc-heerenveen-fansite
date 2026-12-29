@@ -59,7 +59,7 @@ const notes: Record<string, string> = {
   '/beheer/stadions': 'Namen, adressen, thuisvelden',
   '/beheer/supporters': 'Schermnamen en blokkades',
   '/beheer/tribune': 'Stukjes goedkeuren',
-  '/beheer/wedstrijden': 'Uitslagen, verslagen, citaten',
+  '/beheer/wedstrijden': 'Uitslagen, wedstrijdgegevens, citaten',
 }
 
 const authorNotes: Record<string, string> = {
@@ -197,7 +197,7 @@ const readAdminPage = cache(async (): Promise<PageContent> => {
   if (wrong > 0) {
     improve.push({
       href: wrongSeason === undefined ? matchesPath : listPath(wrongSeason, { todo: true }),
-      text: plural(wrong, 'verslag klopt niet', 'verslagen kloppen niet'),
+      text: plural(wrong, 'wedstrijd met gegevens die niet kloppen', 'wedstrijden met gegevens die niet kloppen'),
     })
   }
 

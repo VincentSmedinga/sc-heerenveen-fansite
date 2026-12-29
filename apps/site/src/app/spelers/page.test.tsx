@@ -480,7 +480,7 @@ describe('the card Selectie on /spelers', () => {
     const html = await render()
 
     expect(sentenceOf(html)).toBe(
-      'We kennen 3 spelers van dit seizoen, uit de verslagen. Wie niet speelde, ontbreekt waarschijnlijk.',
+      'We kennen 3 spelers van dit seizoen, uit de wedstrijdgegevens. Wie niet speelde, ontbreekt waarschijnlijk.',
     )
     expect(card(html).match(/<h3/g)).toBeNull()
     expect(linesOf(html).map(([number]) => number)).toEqual(['', '', ''])

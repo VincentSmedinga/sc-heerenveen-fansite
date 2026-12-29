@@ -184,7 +184,7 @@ describe('the page of a match of the list of results (#2725)', () => {
     expect(text).toContain('Budan')
     expect(text).toContain('21')
     expect(html).toContain('href="/spelers/danijel-pranjic"')
-    expect(text).toContain('geen opstellingen en geen verslag')
+    expect(text).toContain('geen opstellingen en geen andere wedstrijdgegevens')
     expect(text).not.toContain('Uitslag onbekend')
   })
 

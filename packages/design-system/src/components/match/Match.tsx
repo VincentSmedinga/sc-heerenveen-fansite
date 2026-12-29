@@ -55,21 +55,15 @@ export type MatchProps =
         /** The goals of sc Heerenveen. */
         goalsFor: number
         /**
-         * The address of the page of this match, when it has one: a played match has a page,
-         * with a report or without (`withoutReport`). The line with the two clubs and the
-         * result is then the link. Leave it out for a match without a page, which is plain
-         * text.
+         * The address of the page of this match, when it has one. The line with the two clubs
+         * and the result is then the link. Leave it out for a match without a page, which is
+         * plain text.
          */
         live?: never
         preview?: never
         reportHref?: string | undefined
         resultMissing?: never
         status: 'played'
-        /**
-         * Whether the page at `reportHref` has no report: the name of the link then says
-         * "wedstrijd" instead of "verslag". It shows nothing more.
-         */
-        withoutReport?: boolean
       })
   | MatchCalledOffProps<'cancelled'>
   | MatchCalledOffProps<'postponed'>
@@ -92,7 +86,7 @@ export type MatchProps =
       /**
        * Whether the page of this match is its Voorbeschouwing, the page before the kick-off.
        * The name of the link then ends with "voorbeschouwing" for a screen reader, instead of
-       * "verslag". It shows nothing more. It needs `reportHref`.
+       * "wedstrijd". It shows nothing more. It needs `reportHref`.
        */
       preview?: boolean
       /**
@@ -109,7 +103,6 @@ export type MatchProps =
        */
       resultMissing?: boolean
       status: 'scheduled'
-      withoutReport?: never
     })
   | (MatchWithTimeProps & {
       afterNinetyAgainst?: never
@@ -134,7 +127,6 @@ export type MatchProps =
        * where the result would be: no score, no dash and no goals.
        */
       status: 'result_unknown'
-      withoutReport?: never
     })
 
 export type MatchStatus = (typeof matchStatuses)[number]
@@ -217,7 +209,6 @@ type MatchCalledOffProps<Status extends 'cancelled' | 'postponed'> = MatchBasePr
   resultMissing?: never
   status: Status
   time?: never
-  withoutReport?: never
 }
 
 /** The shoot-out of a cup match that was level after extra time: both scores, or none. */
@@ -260,10 +251,8 @@ const sides = (home: boolean, ours: number, theirs: number, dash: string) => hom
  * which match has a page; the result keeps the colour of the outcome. It is underlined like any
  * other link, thicker under the mouse and with the focus of the keyboard. A screen reader hears
  * what is on the line and then where the link goes, and for a played match the day, which tells
- * two like results apart, as "sc Heerenveen 2 tegen 0 Ajax, verslag, 24 okt 2015",
- * "Ajax tegen sc Heerenveen, voorbeschouwing" or "sc Heerenveen tegen Ajax, live verslag". The
- * link to the page of a played match without a report says "wedstrijd" instead of "verslag"
- * (`withoutReport`).
+ * two like results apart, as "sc Heerenveen 2 tegen 0 Ajax, wedstrijd, 24 okt 2015",
+ * "Ajax tegen sc Heerenveen, voorbeschouwing" or "sc Heerenveen tegen Ajax, live verslag".
  *
  * A match has at most two small lines of its own, each with a fixed order. A match with a
  * result, a live one too, has above the clubs the competition, the round and the day
@@ -338,7 +327,6 @@ export const Match = ({
   stadium,
   status,
   time,
-  withoutReport,
   ...props
 }: MatchProps) => {
   const [first, second] = homeFirst(home, ourClub, opponent)
@@ -471,7 +459,7 @@ export const Match = ({
                   ? ', live verslag'
                   : preview === true
                     ? ', voorbeschouwing'
-                    : `, ${withoutReport === true ? 'wedstrijd' : 'verslag'}${status === 'played' ? `, ${time}` : ''}`}
+                    : `, wedstrijd${status === 'played' ? `, ${time}` : ''}`}
             </span>
           </a>
         )}

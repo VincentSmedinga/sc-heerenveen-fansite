@@ -133,8 +133,8 @@ describe('the page /spelers/speeltijd/<season>', () => {
 
     const html = await render('2005-06')
 
-    expect(cardText(html, 'speeltijd-per-speler')).toContain('In de verslagen van 2005/06 staan geen spelers.')
-    expect(cardText(html, 'minuten')).toContain('In de verslagen van 2005/06 staan geen minuten.')
+    expect(cardText(html, 'speeltijd-per-speler')).toContain('In de wedstrijdgegevens van 2005/06 staan geen spelers.')
+    expect(cardText(html, 'minuten')).toContain('In de wedstrijdgegevens van 2005/06 staan geen minuten.')
     expect(cardText(html, 'finishers')).toContain('In 2005/06 viel niemand in.')
     expect(html).not.toContain('Nog niemand')
   })

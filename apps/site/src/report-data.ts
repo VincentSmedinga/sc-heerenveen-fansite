@@ -76,12 +76,8 @@ const currentReports = cacheForKey(currentSeasonPeriod, loadSeasonReports)
 const liveReports = cacheForKey(liveSeasonPeriod, loadSeasonReports)
 const pastReports = cacheForKey(pastSeasonPeriod, loadSeasonReports)
 
-/**
- * The addresses of the pages of the matches of a season, by `<competition>|<round>`, and which
- * of them are of a played match without a report: the name of a link to such a page says
- * "wedstrijd" and not "verslag".
- */
-export type ReportAddresses = ReadonlyMap<string, string> & { readonly withoutReport?: ReadonlySet<string> }
+/** The addresses of the pages of the matches of a season, by `<competition>|<round>`. */
+export type ReportAddresses = ReadonlyMap<string, string>
 
 /**
  * The addresses of the pages of matches for the sitemap: those with a complete report, and
@@ -166,7 +162,6 @@ export async function getPublicReports(season: string) {
 export async function getReportAddresses(season: string): Promise<ReportAddresses> {
   const [reports, unreported] = await Promise.all([getPublicReports(season), getUnreportedMatches(season)])
   const addresses = new Map<string, string>()
-  const withoutReport = new Set<string>()
 
   // A match without a report has a page too (#2744). A report that came since the matches
   // without one were read wins.
@@ -174,20 +169,15 @@ export async function getReportAddresses(season: string): Promise<ReportAddresse
     const key = `${match.competition}|${match.round}`
 
     addresses.set(key, reportAddress(season, match.matchDate, clubSlug))
-
-    if (match.status === 'played') {
-      withoutReport.add(key)
-    }
   }
 
   for (const reported of reports) {
     const key = `${reported.match.competition}|${reported.match.round}`
 
     addresses.set(key, reportAddress(season, reported.match.matchDate, reported.clubSlug))
-    withoutReport.delete(key)
   }
 
-  return Object.assign(addresses, { withoutReport })
+  return addresses
 }
 
 const currentUnreported = cacheForKey(currentSeasonPeriod, (season) => listUnreportedMatches(getDatabase().db, season))
@@ -246,7 +236,6 @@ export async function getMatchPages(matches: readonly MatchPageKey[], now = new 
             href: href ?? preview ?? '',
             live: live.has(key),
             preview: preview !== undefined,
-            ...(reports.withoutReport?.has(key) === true ? { withoutReport: true } : {}),
           })
         }
       }

@@ -492,7 +492,7 @@ De rij van `/bronnen` komt uit een eerdere meting van dezelfde dag met 10 runs: 
 Op 23 november 2026 antwoordde het IPv6-adres van acceptatie (`2a11:4881:1:9523::1`) niet meer vanaf de computer van de projecteigenaar.
 `ping6` meldde 100% pakketverlies, `curl -6` kwam niet aan, en Node viel na 250 ms terug op IPv4, wat in één meting een TCP-tijd van 273 ms gaf.
 IPv4 bleef gewoon werken, en IPv6 op de computer zelf ook (`https://ipv6.google.com`).
-In het eerste verslag stond dat het adres van de host misschien niet antwoordde.
+In de eerste meting stond dat het adres van de host misschien niet antwoordde.
 Dat klopte niet: mijn.host meldde dat de beveiliging van de server rond 08:29 150 verbindingen binnen 30 seconden zag vanaf de thuisverbinding, tijdens deze meting, en de IPv6-reeks blokkeerde.
 De blokkade is opgeheven en die reeks staat nu op de uitzonderingslijst.
 Het IPv6-adres hoort bij het pakket, dus de AAAA-record blijft staan.

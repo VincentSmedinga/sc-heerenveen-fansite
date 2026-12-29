@@ -70,7 +70,7 @@ export type SeasonFigureTable = {
 }
 
 const involvementReason = 'de assists zijn niet compleet'
-const coverageReason = 'de verslagen dekken minder dan de helft van de wedstrijden'
+const coverageReason = 'de wedstrijdgegevens dekken minder dan de helft van de wedstrijden'
 
 const value = (number: number, text?: string): SeasonFigure =>
   text === undefined ? { status: 'value', value: number } : { status: 'value', text, value: number }

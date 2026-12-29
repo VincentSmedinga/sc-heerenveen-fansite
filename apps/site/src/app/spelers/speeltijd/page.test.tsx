@@ -294,7 +294,7 @@ describe('the page /spelers/speeltijd', () => {
         [...row!.matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/gs)].map(([, cell]) => cell!.replaceAll(/<[^>]*>/g, '')),
       )
     expect(rows).toEqual([['Pim Mees', '10', '900', '4']])
-    expect(cardText(html, 'doelmannen')).not.toContain('staan in de verslagen')
+    expect(cardText(html, 'doelmannen')).not.toContain('staan in de wedstrijdgegevens')
     expect(cardText(html, 'doelmannen')).toContain(
       'Van deze spelers kennen we nog geen wedstrijden in de Eredivisie: Kees Reserve .',
     )
@@ -327,7 +327,7 @@ describe('the page /spelers/speeltijd', () => {
       html.indexOf('aria-labelledby="minuten"'),
     )
 
-    expect(card).not.toContain('staan in de verslagen')
+    expect(card).not.toContain('staan in de wedstrijdgegevens')
     expect(card).toContain('href="/spelers/joost-van-aken"')
     expect(cardText(html, 'speeltijd-per-speler')).toContain(
       'Van deze spelers kennen we nog geen wedstrijden: Joost van Aken en Kees Reserve .',
@@ -341,7 +341,7 @@ describe('the page /spelers/speeltijd', () => {
     })
     const html = await render()
 
-    expect(cardText(html, 'doelmannen')).toContain('Nog geen doelman in de verslagen.')
+    expect(cardText(html, 'doelmannen')).toContain('Nog geen doelman in de wedstrijdgegevens.')
     expect(html).toContain('class="hf-card hf-card-soft" aria-labelledby="doelmannen"')
     expect(
       html.slice(html.indexOf('aria-labelledby="doelmannen"'), html.indexOf('aria-labelledby="kaarten"')),

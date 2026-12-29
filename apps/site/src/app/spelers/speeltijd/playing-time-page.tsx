@@ -45,7 +45,7 @@ import { NoMatchesYet, ThemeChoices, ThemeNotice, ThemePage } from '#src/ThemePa
 export const playerPlayingTimeMetadata = (season: string): Promise<Metadata> =>
   themeSeasonMetadata({
     description: (source) =>
-      `De minuten, opstellingen, wissels en kaarten van de spelers van sc Heerenveen in ${season}, uit de wedstrijdverslagen. Bron: ${source}.`,
+      `De minuten, opstellingen, wissels en kaarten van de spelers van sc Heerenveen in ${season}, uit de wedstrijdgegevens. Bron: ${source}.`,
     path: playerPlayingTimePath,
     season,
     theme: 'Speeltijd',

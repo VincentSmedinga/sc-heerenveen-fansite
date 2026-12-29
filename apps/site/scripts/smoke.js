@@ -1487,7 +1487,10 @@ await withEmptyDatabase((database) =>
     const goalsHtml = await (await fetch(`${origin}/wedstrijden/doelpunten`)).text()
     assert.deepEqual(wayOf(goalsHtml, 'wie-scoorden')[0], '/spelers/doelpunten#doelpuntenmakers')
     assert.match(wayOf(goalsHtml, 'wie-scoorden')[1], /Naar de doelpuntenmakers$/)
-    assert.match(goalsHtml, /Een gemiste strafschop kennen we alleen als Wikipedia of een verslag hem noemt\./)
+    assert.match(
+      goalsHtml,
+      /Een gemiste strafschop kennen we alleen als Wikipedia of de wedstrijdgegevens hem noemen\./,
+    )
     // Doelpunten in een wedstrijd (#1823): the chart with two bars on each of five places, and
     // its table with the same two squares in the headers as the legend.
     const inAMatch = /id="doelpunten-in-een-wedstrijd".*?<\/section>/s.exec(goalsHtml)?.[0] ?? ''
@@ -3377,7 +3380,7 @@ await withEmptyDatabase((database) =>
     assert.match(fourRankingHtml, /class="hf-page-back".*?<a href="\/fans\/fjouwer">.*?<h1/s)
     // The rules are public and the same for everybody; the points of a four are not there.
     assert.match(fourHtml, /<h2[^>]*>Spelregels<\/h2>/)
-    assert.match(fourHtml, /De punten komen uit het verslag van de redactie\./)
+    assert.match(fourHtml, /De punten komen uit de wedstrijdgegevens van de redactie\./)
     assert.doesNotMatch(fourHtml, /Eerdere wedstrijden/)
     assert.equal(four.headers.get('cache-control'), 'no-store')
     assert.equal(four.headers.get('x-robots-tag'), 'noindex, nofollow')

@@ -18,3 +18,5 @@
 - **Waarom:** het formulier van de wedstrijd gaat over de uitslag en de aftrap, het verslag is veel groter.
   Twee schermen houden beide klein, en een beheerder kan een wedstrijd opslaan zonder het verslag te raken.
 - **Alternatieven:** alles in één formulier (honderd velden op één pagina, en elke kleine correctie bewaart ook het verslag).
+- **Later:** zie _De gegevens van een wedstrijd heten wedstrijdgegevens, een link ernaar zegt wedstrijd en het deel van het formulier heet Details_.
+  Het scherm blijft een eigen scherm, nu op `/beheer/wedstrijden/<nummer>/gegevens`.

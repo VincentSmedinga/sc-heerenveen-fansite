@@ -44,9 +44,9 @@ export type FormationValue = { eigen: string; keuze: string }
 export type ReportErrors = {
   [id: string]: string | undefined
   bron?: string
+  gegevens?: string
   status?: string
   tegenstander?: string
-  verslag?: string
 }
 
 /** What the form shows after a button or a save that did not work. */

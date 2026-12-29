@@ -713,7 +713,7 @@ describe('the cards Records van spelers, Meerdere doelpunten and Strafschopnemer
       const html = await render({ competitie: 'beker' })
 
       expect(cardsOf(html)).not.toContain('assists')
-      expect(html).toContain('Er is nog geen assist in de verslagen.')
+      expect(html).toContain('Er is nog geen assist in de wedstrijdgegevens.')
       expect(cardsOf(html)).toContain('invallers-die-scoorden')
       expect(getSeasonReportFigures).toHaveBeenCalledWith('2026/27', 'cup')
     })
@@ -739,7 +739,7 @@ describe('the cards Records van spelers, Meerdere doelpunten and Strafschopnemer
 
       expect(cardsOf(html)).toContain('assists')
       expect(html).not.toContain('de assist.')
-      expect(html).not.toContain('geen assist in de verslagen')
+      expect(html).not.toContain('geen assist in de wedstrijdgegevens')
     })
 
     it('opens each player of Assists to the matches of his assists (#2722)', async () => {
@@ -889,7 +889,7 @@ describe('the cards Records van spelers, Meerdere doelpunten and Strafschopnemer
         const html = await render({ competitie: 'eredivisie' })
 
         expect(getSeasonReportFigures).toHaveBeenCalledWith('2026/27', 'all')
-        expect(cardText(html, 'betrokken')).toContain('Er is nog geen doelpunt of assist in de verslagen.')
+        expect(cardText(html, 'betrokken')).toContain('Er is nog geen doelpunt of assist in de wedstrijdgegevens.')
       })
 
       it('counts the goals of every match when only some matches have a line-up (#2834)', async () => {

@@ -173,12 +173,12 @@ export const pages = [
   },
   {
     description:
-      'De minuten, opstellingen, wissels en kaarten van de spelers van sc Heerenveen dit seizoen, uit de wedstrijdverslagen.',
+      'De minuten, opstellingen, wissels en kaarten van de spelers van sc Heerenveen dit seizoen, uit de wedstrijdgegevens.',
     path: '/spelers/speeltijd',
   },
   {
     description:
-      'Alle spelers van sc Heerenveen dit seizoen in één tabel, met hun wedstrijden, minuten, wissels, doelpunten, assists en kaarten, uit de wedstrijdverslagen.',
+      'Alle spelers van sc Heerenveen dit seizoen in één tabel, met hun wedstrijden, minuten, wissels, doelpunten, assists en kaarten, uit de wedstrijdgegevens.',
     path: '/spelers/speeltijd/alle-spelers',
   },
   {

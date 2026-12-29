@@ -120,12 +120,12 @@ export async function reportMetadata(seizoen: string, wedstrijd: string): Promis
   const phase = phaseOf(reported.match, new Date())
   const description =
     phase === 'live'
-      ? `Het verslag van ${first} – ${second} op ${day}, ${reported.match.competition}, terwijl de wedstrijd wordt gespeeld: de opstelling en de gebeurtenissen tot nu toe. We vullen het verslag nog in.`
+      ? `${first} – ${second} op ${day}, ${reported.match.competition}, terwijl er wordt gespeeld: de opstelling en de gebeurtenissen tot nu toe. We vullen de gegevens nog in.`
       : phase === 'upcoming'
-        ? `De opstelling van ${first} – ${second} op ${day}, ${reported.match.competition}, voor de wedstrijd begint. We vullen het verslag nog in.`
+        ? `De opstelling van ${first} – ${second} op ${day}, ${reported.match.competition}, voor de wedstrijd begint. We vullen de gegevens nog in.`
         : complete
-          ? `Het verslag van ${first} – ${second} op ${day}, ${reported.match.competition}: de uitslag was ${scoreOf(reported)}${contentsOf(reported)}.`
-          : `Wat we tot nu toe hebben van het verslag van ${first} – ${second} op ${day}, ${reported.match.competition}: de uitslag was ${scoreOf(reported)}. We vullen het verslag nog in.`
+          ? `${first} – ${second} op ${day}, ${reported.match.competition}: de uitslag was ${scoreOf(reported)}${contentsOf(reported)}.`
+          : `Wat we tot nu toe weten van ${first} – ${second} op ${day}, ${reported.match.competition}: de uitslag was ${scoreOf(reported)}. We vullen de gegevens nog in.`
   const metadata = seasonPageMetadata(matchesPath, reportAddress(season, reported.match.matchDate, reported.clubSlug), {
     // A report that is not complete claims nothing about what is missing, and is not indexed.
     description,

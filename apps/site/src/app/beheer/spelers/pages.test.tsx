@@ -186,7 +186,7 @@ describe('the list of the players', () => {
     expect(rowsOf(html)).toEqual([
       ['Luca Oyen', '7', 'Aanvaller', 'Wikipedia: selectie', 'In de selectie'],
       ['Pelle van Amersfoort', '14', 'Middenvelder', 'Redactie', 'In de selectie'],
-      ['Jan Vos', '–geen rugnummer', 'Positie onbekend', 'Verslag van de redactie', 'Uit de selectie'],
+      ['Jan Vos', '–geen rugnummer', 'Positie onbekend', 'Wedstrijdgegevens van de redactie', 'Uit de selectie'],
     ])
     expect(html).toContain('<span aria-hidden="true">–</span><span class="hf-visually-hidden">geen rugnummer</span>')
     // Under the name, where the columns fold, the number says what it is.
@@ -699,7 +699,7 @@ describe('the page that merges two persons', () => {
 
     expect(html).toContain('1 doelpunt')
     expect(html).toContain('1 spelersrij: Pelle van Amersfoort in 2019/20')
-    expect(html).toContain('0 wedstrijdoptredens in onze verslagen')
+    expect(html).toContain('0 wedstrijdoptredens in onze wedstrijdgegevens')
     expect(html).toContain('0 titels van Wikipedia-pagina’s')
     // The shirt number and the position the editors set on his row, and his name.
     expect(html).toContain('3 handmatige wijzigingen van de redactie')

@@ -15,7 +15,7 @@ export function backPathOf(back: unknown): string | undefined {
 
 /** The address of the screen that ends a match that is still being played. */
 export function finishPath(id: number) {
-  return `${matchesPath}/${id}/verslag/afgelopen`
+  return `${matchesPath}/${id}/gegevens/afgelopen`
 }
 
 /** The anchor of the group Te doen in the list of the matches. */
@@ -33,7 +33,7 @@ export function listPath(season?: string, { todo = false }: { todo?: boolean } =
 
 /** The address of the quick screen that keeps a report up to date during the match. */
 export function livePath(id: number) {
-  return `${matchesPath}/${id}/verslag/live`
+  return `${matchesPath}/${id}/gegevens/live`
 }
 
 /**
@@ -111,7 +111,7 @@ export function opponentsPath(
 
 /** The address of the screen that reads a pasted text into the report of a match. */
 export function pastePath(id: number) {
-  return `${matchesPath}/${id}/verslag/plakken`
+  return `${matchesPath}/${id}/gegevens/plakken`
 }
 
 /**
@@ -136,10 +136,10 @@ export function recapPath(id: number, done: string) {
 
 /** The address of the report screen of a match, with what the last action left to say. */
 export function reportPath(id: number, done?: string) {
-  return done === undefined ? `${matchesPath}/${id}/verslag` : `${matchesPath}/${id}/verslag?gedaan=${done}`
+  return done === undefined ? `${matchesPath}/${id}/gegevens` : `${matchesPath}/${id}/gegevens?gedaan=${done}`
 }
 
 /** The address of the preview of the report of a match in a window of its own. */
 export function reportPreviewPath(id: number) {
-  return `${matchesPath}/${id}/verslag/voorbeeld`
+  return `${matchesPath}/${id}/gegevens/voorbeeld`
 }

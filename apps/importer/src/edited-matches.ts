@@ -72,7 +72,7 @@ export type Verdict = 'different' | 'nothing' | 'same'
 export const conflictReason = 'wijkt af van de invoer van de redactie'
 
 const partNames: Record<MatchPart, { dutch: string; english: string }> = {
-  facts: { dutch: 'gegevens', english: 'facts' },
+  facts: { dutch: 'details', english: 'facts' },
   goals: { dutch: 'doelpunten', english: 'goals' },
   kickoff: { dutch: 'aftrap', english: 'kick-off' },
   result: { dutch: 'uitslag', english: 'result' },

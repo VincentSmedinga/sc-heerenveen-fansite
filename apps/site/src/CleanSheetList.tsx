@@ -58,11 +58,7 @@ export function CleanSheetList({
 
           return (
             <List.Item key={`${sheet.matchDate}-${sheet.competition}-${sheet.round}`}>
-              <SheetLine
-                href={reportAddresses?.get(key)}
-                sheet={sheet}
-                withoutReport={reportAddresses?.withoutReport?.has(key) === true}
-              />
+              <SheetLine href={reportAddresses?.get(key)} sheet={sheet} />
             </List.Item>
           )
         })}
@@ -74,17 +70,18 @@ export function CleanSheetList({
 
 /**
  * One clean sheet: the match as a `ShortMatch`, a link only when the match has a page of its
- * own (`href`), whose name then ends with "verslag", or with "wedstrijd" for the page of a
- * match without a report (#2744). Under it, small and grey, stand the competition and the
- * round, and no day or stadium.
+ * own (`href`), whose name then ends with "wedstrijd". Under it, small and grey, stand the
+ * competition and the round, and no day or stadium.
  */
-function SheetLine({ href, sheet, withoutReport }: { href: string | undefined; sheet: Sheet; withoutReport: boolean }) {
-  const kind = withoutReport ? 'wedstrijd' : 'verslag'
-
+function SheetLine({ href, sheet }: { href: string | undefined; sheet: Sheet }) {
   return (
     <>
       <Text>
-        <ShortMatch {...shortMatchProps(sheet)} href={href} linkContext={href === undefined ? undefined : kind} />
+        <ShortMatch
+          {...shortMatchProps(sheet)}
+          href={href}
+          linkContext={href === undefined ? undefined : 'wedstrijd'}
+        />
       </Text>
       <Text appearance="meta">
         <DotLine parts={[sheet.competition, sheet.round]} />

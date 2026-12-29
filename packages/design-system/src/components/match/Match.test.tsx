@@ -198,7 +198,7 @@ describe('Match', () => {
           extra={<p>Vorige keer</p>}
           note="Een woord erbij."
           referee="Jan Voorbeeld"
-          reportHref="/verslag"
+          reportHref="/wedstrijd"
           resultMissing
         />,
       )
@@ -1001,22 +1001,15 @@ describe('Match with a page of its own', () => {
     expect(link?.getAttribute('href')).toBe('/wedstrijden/2026-27/2026-10-11-testdorp-fc')
     expect(link?.className).toBe('hf-match-link')
     expect(link?.parentElement?.className).toBe('hf-match-clubs')
-    expect(link?.textContent).toMatch(/^sc Heerenveen.*2–0.*2 tegen 0.*Testdorp FC, verslag, zo 11 okt$/)
+    expect(link?.textContent).toMatch(/^sc Heerenveen.*2–0.*2 tegen 0.*Testdorp FC, wedstrijd, zo 11 okt$/)
     expect(link?.querySelector('.hf-match-score')?.className).toContain('hf-match-win')
-    expect(link?.lastElementChild?.textContent).toBe(', verslag, zo 11 okt')
-  })
-
-  it('says "wedstrijd" and not "verslag" for a match without a report, and shows nothing more', () => {
-    const { container } = render(<Match {...played} reportHref="#wedstrijd" withoutReport />)
-
-    expect(container.querySelector('a')?.textContent).toMatch(/Testdorp FC, wedstrijd, zo 11 okt$/)
-    expect(container.firstElementChild?.hasAttribute('withoutreport')).toBe(false)
+    expect(link?.lastElementChild?.textContent).toBe(', wedstrijd, zo 11 okt')
   })
 
   it('names the clubs of a match away in the order they are announced', () => {
-    const { container } = render(<Match {...played} home={false} reportHref="#verslag" />)
+    const { container } = render(<Match {...played} home={false} reportHref="#wedstrijd" />)
 
-    expect(container.querySelector('a')?.textContent).toMatch(/^Testdorp FC.*sc Heerenveen, verslag, zo 11 okt$/)
+    expect(container.querySelector('a')?.textContent).toMatch(/^Testdorp FC.*sc Heerenveen, wedstrijd, zo 11 okt$/)
   })
 
   it('tells two like results apart by the day at the end of the name (issue 2667)', () => {
@@ -1029,11 +1022,11 @@ describe('Match with a page of its own', () => {
     const names = [...container.querySelectorAll('a')].map((link) => link.textContent)
 
     expect(names[0]).not.toBe(names[1])
-    expect(names[1]).toMatch(/verslag, zo 7 mrt$/)
+    expect(names[1]).toMatch(/wedstrijd, zo 7 mrt$/)
   })
 
   it('has no separate line with a link, and no class of one', () => {
-    const { container } = render(<Match {...played} reportHref="#verslag" />)
+    const { container } = render(<Match {...played} reportHref="#wedstrijd" />)
 
     expect(container.querySelectorAll('a')).toHaveLength(1)
     expect(container.querySelector('.hf-match-report')).toBeNull()
@@ -1044,7 +1037,7 @@ describe('Match with a page of its own', () => {
   it('keeps the lines under the clubs outside the link', () => {
     const scorers = [{ minute: 34, ours: true, player: 'Trenskow' }]
     const { container } = render(
-      <Match {...played} goals={scorers} note="Gestaakt." reportHref="#verslag" stadium="Stadion Proeflaan" />,
+      <Match {...played} goals={scorers} note="Gestaakt." reportHref="#wedstrijd" stadium="Stadion Proeflaan" />,
     )
 
     expect(container.querySelector('a')?.textContent).not.toContain('Stadion Proeflaan')
@@ -1092,7 +1085,7 @@ describe('Match that is being played', () => {
   it('links a match before its kick-off that has a page, named as a report', () => {
     const { container } = render(<Match {...scheduled} reportHref="#opstelling" />)
 
-    expect(container.querySelector('a')?.textContent).toMatch(/sc Heerenveen, verslag$/)
+    expect(container.querySelector('a')?.textContent).toMatch(/sc Heerenveen, wedstrijd$/)
   })
 
   it('links the Voorbeschouwing of a match before its kick-off, named so for a screen reader', () => {

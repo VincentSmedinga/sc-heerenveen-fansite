@@ -214,7 +214,7 @@ describe('the admin', () => {
     ])
     expect(hrefs(cards(html))).toEqual([...screens.football, ...screens.editorial, ...screens.fans, ...account])
     expect(lines(cards(html))).toContain('Mijn account: Je gegevens en mails')
-    expect(lines(cards(html))).toContain('Wedstrijden: Uitslagen, verslagen, citaten')
+    expect(lines(cards(html))).toContain('Wedstrijden: Uitslagen, wedstrijdgegevens, citaten')
   })
 
   it('keeps the card Te doen when nothing waits, also when data is missing', async () => {
@@ -241,7 +241,7 @@ describe('the admin', () => {
     )
 
     readMatchGaps.mockResolvedValue([
-      { gaps: { doelpunten: { sign: '2', total: 2 }, verslag: { sign: '?', total: 1 } }, id: 1 },
+      { gaps: { doelpunten: { sign: '2', total: 2 }, gegevens: { sign: '?', total: 1 } }, id: 1 },
       { gaps: {}, id: 2 },
       { gaps: { uitslag: { sign: '?', total: 1 } }, id: 3 },
     ])
@@ -386,16 +386,16 @@ describe('the admin', () => {
     countWaitingDifferences.mockResolvedValue(waitingWith({ seasons: [currentSeason], total: 1 }))
     readStartWork.mockResolvedValue({
       others: 3,
-      step: { href: '/beheer/wedstrijden/412/verslag', label: 'Verslag maken: sc Heerenveen - SC Cambuur' },
+      step: { href: '/beheer/wedstrijden/412/gegevens', label: 'Gegevens invullen: sc Heerenveen - SC Cambuur' },
     })
 
     const html = todo(renderToStaticMarkup(await AdminPage()))
 
     expect(headings(html)).toEqual(['h2 Te doen', 'h3 Nu', 'h3 Wacht op jouw besluit', 'h3 Aanvullen en verbeteren'])
-    expect(html).toMatch(/<strong><a [^>]*href="\/beheer\/wedstrijden\/412\/verslag"/)
+    expect(html).toMatch(/<strong><a [^>]*href="\/beheer\/wedstrijden\/412\/gegevens"/)
     expect(html.match(/<strong>/g)).toHaveLength(1)
     expect(lines(html).map((line) => line.replace(/: $/, ''))).toEqual([
-      'Verslag maken: sc Heerenveen - SC Cambuur',
+      'Gegevens invullen: sc Heerenveen - SC Cambuur',
       '1 afwijking van Wikipedia',
       '3 andere wedstrijden waar nog iets ontbreekt',
     ])
@@ -403,7 +403,7 @@ describe('the admin', () => {
     // Only the step, without other matches: no line about them.
     readStartWork.mockResolvedValue({
       others: 0,
-      step: { href: '/beheer/wedstrijden/413/verslag/live', label: 'Bijhouden: SC Cambuur - sc Heerenveen' },
+      step: { href: '/beheer/wedstrijden/413/gegevens/live', label: 'Bijhouden: SC Cambuur - sc Heerenveen' },
     })
     expect(todo(renderToStaticMarkup(await AdminPage()))).not.toContain('ontbreekt')
 
@@ -441,14 +441,14 @@ describe('the admin', () => {
     const slug = currentSeason.replace('/', '-')
 
     countReportsToCheck.mockResolvedValue({ seasons: [currentSeason, '2024/25'], total: 1 })
-    expect(renderToStaticMarkup(await AdminPage())).toContain('>1 verslag klopt niet</a>')
+    expect(renderToStaticMarkup(await AdminPage())).toContain('>1 wedstrijd met gegevens die niet kloppen</a>')
 
     expect(hrefs(todo(renderToStaticMarkup(await AdminPage())))).toEqual([
       `/beheer/wedstrijden?seizoen=${slug}#te-doen`,
     ])
 
     countReportsToCheck.mockResolvedValue({ seasons: ['2024/25', '2023/24'], total: 2 })
-    expect(renderToStaticMarkup(await AdminPage())).toContain('>2 verslagen kloppen niet</a>')
+    expect(renderToStaticMarkup(await AdminPage())).toContain('>2 wedstrijden met gegevens die niet kloppen</a>')
 
     requireRole.mockResolvedValue({ email: 'sanne@example.org', role: 'author', userId: 2 })
     countReportsToCheck.mockClear()

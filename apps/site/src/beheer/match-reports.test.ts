@@ -342,7 +342,7 @@ describe('a report after a name is changed (#1697)', () => {
     const third = { ...values, zij: { ...values.zij, speler: [...values.zij.speler, opponent('Jan Jansen')] } }
 
     expect(Object.values(checkReportForm(third, contextOf(screen)).errors).join(' ')).toContain(
-      'staat al in het verslag',
+      'staat al in de gegevens',
     )
   })
 
@@ -527,9 +527,9 @@ describe('saveReport', () => {
     expect(await log()).toMatchObject([
       {
         action: 'match.edit',
-        detail: 'Verslag (klaar), 14 spelers, 0 wissels, 3 doelpunten, 0 kaarten, 0 strafschoppen',
+        detail: 'Wedstrijdgegevens (klaar), 14 spelers, 0 wissels, 3 doelpunten, 0 kaarten, 0 strafschoppen',
         itemId: matchId,
-        reason: 'Verslag van de wedstrijd',
+        reason: 'Wedstrijdgegevens',
         userId,
       },
     ])
@@ -1453,7 +1453,7 @@ describe('removeReport', () => {
     ])
     expect((await log()).at(-1)).toMatchObject({
       action: 'match.undo',
-      detail: 'Verslag weggehaald; doelpunten teruggezet',
+      detail: 'Wedstrijdgegevens weggehaald; doelpunten teruggezet',
       itemId: matchId,
       reason: 'Het was een proef',
       userId,
@@ -1472,7 +1472,7 @@ describe('removeReport', () => {
     await removeReport(database.db, userId, matchId, 'Weg', t1)
 
     expect((await goalsOf()).map((row) => row.sourceName)).toEqual(['Speler 9', 'Sibbing', 'Speler 10'])
-    expect((await log()).at(-1)?.detail).toBe('Verslag weggehaald')
+    expect((await log()).at(-1)?.detail).toBe('Wedstrijdgegevens weggehaald')
   })
 })
 

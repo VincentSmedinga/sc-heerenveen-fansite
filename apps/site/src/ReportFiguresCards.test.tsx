@@ -99,10 +99,10 @@ describe('the card Assists under the limit (#2609)', () => {
     const none = { ...figuresData, players: [] }
 
     expect(noAssistListSentence({ competition: 'all', figures: none, whole: none })).toBe(
-      'Er is nog geen assist in de verslagen.',
+      'Er is nog geen assist in de wedstrijdgegevens.',
     )
     expect(noAssistListSentence({ competition: 'all', figures: none, seasonOnImage: '2025/26', whole: none })).toBe(
-      'In de verslagen van 2025/26 staat geen assist.',
+      'In de wedstrijdgegevens van 2025/26 staat geen assist.',
     )
   })
 

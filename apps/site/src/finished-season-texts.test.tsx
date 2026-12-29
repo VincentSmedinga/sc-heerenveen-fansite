@@ -256,7 +256,11 @@ describe('the cards with the figures of the reports in a season that is over', (
 
   it.each([
     // Assists has no card without a list (#2707): see `noAssistListSentence`.
-    ['minutes', 'Er zijn nog geen minuten in de verslagen.', 'In de verslagen van 2007/08 staan geen minuten.'],
+    [
+      'minutes',
+      'Er zijn nog geen minuten in de wedstrijdgegevens.',
+      'In de wedstrijdgegevens van 2007/08 staan geen minuten.',
+    ],
     ['substituteGoals', 'Nog geen invaller scoorde.', 'In 2007/08 scoorde geen invaller.'],
     ['wholeMatches', 'Nog niemand speelde een volle wedstrijd.', 'In 2007/08 speelde niemand een volle wedstrijd.'],
     ['substitutedOff', 'Nog niemand werd gewisseld.', 'In 2007/08 werd niemand gewisseld.'],
@@ -264,8 +268,8 @@ describe('the cards with the figures of the reports in a season that is over', (
     ['cards', 'Nog geen kaarten.', 'In 2007/08 kreeg niemand een kaart.'],
     [
       'goalInvolvement',
-      'Er is nog geen doelpunt of assist in de verslagen.',
-      'In de verslagen van 2007/08 staat geen doelpunt of assist.',
+      'Er is nog geen doelpunt of assist in de wedstrijdgegevens.',
+      'In de wedstrijdgegevens van 2007/08 staat geen doelpunt of assist.',
     ],
   ] as const)('names the season on the ranking of %s', (figure, current, finished) => {
     expect(plain(html(<RankingCard {...props} figure={figure} seasonOnImage={over} />))).toContain(finished)
@@ -277,16 +281,16 @@ describe('the cards with the figures of the reports in a season that is over', (
 
   it('names the season on the table Alle spelers', () => {
     expect(plain(html(<AllPlayersCard {...props} seasonOnImage={over} />))).toContain(
-      'In de verslagen van 2007/08 staan geen spelers.',
+      'In de wedstrijdgegevens van 2007/08 staan geen spelers.',
     )
-    expect(plain(html(<AllPlayersCard {...props} />))).toContain('Er staan nog geen spelers in de verslagen.')
+    expect(plain(html(<AllPlayersCard {...props} />))).toContain('Er staan nog geen spelers in de wedstrijdgegevens.')
   })
 
   it('names the season on the card Doelmannen', () => {
     expect(plain(html(<GoalkeepersCard {...props} seasonOnImage={over} />))).toContain(
-      'In 2007/08 stond geen doelman in de verslagen.',
+      'In 2007/08 stond geen doelman in de wedstrijdgegevens.',
     )
-    expect(plain(html(<GoalkeepersCard {...props} />))).toContain('Nog geen doelman in de verslagen.')
+    expect(plain(html(<GoalkeepersCard {...props} />))).toContain('Nog geen doelman in de wedstrijdgegevens.')
   })
 })
 

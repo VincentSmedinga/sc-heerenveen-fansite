@@ -32,7 +32,7 @@ const items = [
 ]
 
 export const Default = meta.story({
-  args: { items, label: 'Onderdelen van het verslag' },
+  args: { items, label: 'Onderdelen van de wedstrijdgegevens' },
   name: 'Sprongbalk',
 })
 
@@ -45,7 +45,7 @@ export const WithErrors = meta.story({
           ? { ...item, errors: 2 }
           : item,
     ),
-    label: 'Onderdelen van het verslag',
+    label: 'Onderdelen van de wedstrijdgegevens',
   },
   name: 'Met fouten',
 })

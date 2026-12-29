@@ -28,8 +28,8 @@ export const gapColumns = [
   { key: 'doelpunten', letter: 'D', name: 'Doelpunten' },
   { key: 'opstelling', letter: 'O', name: 'Opstelling' },
   { key: 'plaatsen', letter: 'P', name: 'Plaatsen' },
-  { key: 'verslag', letter: 'V', name: 'Verslag' },
   { key: 'gegevens', letter: 'G', name: 'Gegevens' },
+  { key: 'details', letter: 'T', name: 'Details' },
   { key: 'stadion', letter: 'S', name: 'Stadion' },
   { key: 'wacht', letter: 'W', name: 'Wacht' },
 ] as const
@@ -41,7 +41,7 @@ export const formColumns = [
   'uitslag',
   'aftrap',
   'doelpunten',
-  'gegevens',
+  'details',
   'stadion',
 ] as const satisfies readonly GapColumn[]
 
@@ -50,9 +50,9 @@ export type FormColumn = (typeof formColumns)[number]
 /** The part of the form of a match that each of those columns leads to. */
 export const columnParts = {
   aftrap: 'uitslag',
+  details: 'details',
   doelpunten: 'doelpunten',
-  gegevens: 'gegevens',
-  stadion: 'gegevens',
+  stadion: 'details',
   uitslag: 'uitslag',
 } as const satisfies Record<FormColumn, string>
 
@@ -224,12 +224,12 @@ export async function readMatchGaps(db: Pick<Database, 'select'>, season?: strin
       gaps.plaatsen = { sign: '!', total: 1 }
     }
     if (played && report === undefined) {
-      gaps.verslag = { sign: '?', total: 1 }
+      gaps.gegevens = { sign: '?', total: 1 }
     } else if (report?.status === 'bezig') {
-      gaps.verslag = { sign: '…', total: 1 }
+      gaps.gegevens = { sign: '…', total: 1 }
     }
     if (played && missingFacts > 0) {
-      gaps.gegevens = { sign: String(missingFacts), total: missingFacts }
+      gaps.details = { sign: String(missingFacts), total: missingFacts }
     }
     // Without a stadium: the import was not sure of it (a neutral ground, a home club without a
     // ground), and the editors have not chosen one (#1301).

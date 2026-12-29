@@ -124,7 +124,7 @@ export async function addLiveEvent(
           return ''
         }
         if (place === undefined) {
-          errors[liveFieldId(kind, field)] = `${label}: kies een speler uit het verslag.`
+          errors[liveFieldId(kind, field)] = `${label}: kies een speler uit de wedstrijdgegevens.`
 
           return ''
         }
@@ -602,7 +602,7 @@ async function settle(
       action: 'match.edit',
       detail,
       itemId: match.id,
-      reason: 'Verslag bijgehouden tijdens de wedstrijd',
+      reason: 'Wedstrijdgegevens bijgehouden tijdens de wedstrijd',
       userId,
     },
     now,

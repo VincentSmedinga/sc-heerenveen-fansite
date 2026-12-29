@@ -561,13 +561,13 @@ export function formatOldSiteCheck(
   lines.push(
     '# Oude wedstrijden: wat ontbreekt of niet klopt',
     '',
-    'Dit verslag laat zien wat de import van de wedstrijden van de oude fansite (1990 tot 2007) niet kon vullen, of niet vertrouwde.',
+    'Dit controleverslag laat zien wat de import van de wedstrijden van de oude fansite (1990 tot 2007) niet kon vullen, of niet vertrouwde.',
     'De projecteigenaar leest het, en het issue over de aanvulling met Wikipedia (#414) gebruikt het om te zien wat daar nog bij moet.',
     `Gemaakt op ${dutchDate(today)}, op een database met de import van de bestanden in \`apps/importer/data/oude-fansite\`.`,
     'Maak het opnieuw na de import met `pnpm --silent import:old-site --report > docs/oude-wedstrijden-hiaten.md`, of met de workflow _Import old site_ en de keuze `report`.',
     'De opdracht leest de bestanden en de database en schrijft niets in de database.',
     'Voor de kruistabellen vraagt ze Wikipedia om één pagina per seizoen.',
-    'Het verslag noemt namen zoals ze in de wedstrijd stonden, op de samengevoegde spellingen na.',
+    'Het controleverslag noemt namen zoals ze in de wedstrijd stonden, op de samengevoegde spellingen na.',
     '',
     '## Per seizoen',
     '',
@@ -580,7 +580,7 @@ export function formatOldSiteCheck(
     'Bestand en Database zijn het aantal wedstrijden in de bestanden en in de database.',
     'Goals kloppen telt de wedstrijden waarvan de doelpunten optellen tot de uitslag, ook een wedstrijd zonder doelpunten.',
     'Geen goals en Deel van goals zijn de wedstrijden waarvan de doelpunten ontbreken of niet optellen: die krijgen geen doelpunten in de database.',
-    'Opstelling telt de wedstrijden met een opstelling in de bestanden, Klaar en Bezig de verslagen van die wedstrijden.',
+    'Opstelling telt de wedstrijden met een opstelling in de bestanden, Klaar en Bezig de wedstrijdgegevens van die wedstrijden.',
     'Scheids, Publiek en Cijfers zijn de wedstrijden met een scheidsrechter, toeschouwers en statistieken in de database.',
     'Alleen datum zijn de wedstrijden met een dag en zonder aanvangstijd.',
   )
@@ -666,9 +666,9 @@ export function formatOldSiteCheck(
     check.recaps.withoutMatch,
   )
   section(
-    'Verslagen die bezig zijn',
+    'Wedstrijdgegevens die bezig zijn',
     [
-      'Een verslag is klaar als de regels van het verslag geen fout vinden en er niets is weggelaten of twijfelachtig is.',
+      'Wedstrijdgegevens zijn klaar als de regels geen fout vinden en er niets is weggelaten of twijfelachtig is.',
       'Anders is het bezig, met de reden hier.',
     ],
     check.reportsBezig.map(itemText),
@@ -691,7 +691,7 @@ export function formatOldSiteCheck(
     [
       'Kaarten van de trainer en van iemand die niet in de opstelling staat, en rode kaarten zonder minuut en zonder minuut van weggaan.',
       'Een geel-rode kaart zonder gele kaart krijgt een gele kaart zonder minuut: de oude fansite schreef de twee als één kaart.',
-      `Daarnaast hebben ${check.yellowWithoutMinute} gele kaarten een lege minuut in het verslag, want de oude fansite kende de minuut niet (ook de afgeleide).`,
+      `Daarnaast hebben ${check.yellowWithoutMinute} gele kaarten een lege minuut in de gegevens, want de oude fansite kende de minuut niet (ook de afgeleide).`,
     ],
     check.cards.map(itemText),
   )
@@ -705,10 +705,10 @@ export function formatOldSiteCheck(
   )
   section(
     'Doelpuntenmakers die niet in de opstelling staan',
-    ["Zo'n doelpunt heeft in het verslag geen speler."],
+    ["Zo'n doelpunt heeft in de gegevens geen speler."],
     check.scorers.map(itemText),
   )
-  section('Assists zonder speler', ['Deze assists zijn leeg gelaten in het verslag.'], check.assists.map(itemText))
+  section('Assists zonder speler', ['Deze assists zijn leeg gelaten in de gegevens.'], check.assists.map(itemText))
   section(
     'Namen om te beslissen',
     [

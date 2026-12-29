@@ -272,7 +272,7 @@ Zo test je het: zoek in de HTML naar `lang`, en luister of je schermlezer van ui
 
 ## In de review
 
-Het verslag noemt bij toegankelijkheid per onderwerp wat er is gecontroleerd, en hoe: het verhaal of de pagina, de opdracht en de uitkomst.
+De reviewer noemt bij toegankelijkheid per onderwerp wat er is gecontroleerd, en hoe: het verhaal of de pagina, de opdracht en de uitkomst.
 Raakt een onderwerp de wijziging niet, dan staat er "niet van toepassing", met de reden.
 Wat alleen een mens kan beoordelen, zoals het gedrag met een schermlezer, staat er als open punt voor de projecteigenaar.
 

@@ -1,7 +1,7 @@
 # @fansite/site
 
 De site van de sc Heerenveen Fansite.
-De site heeft deze pagina's, en een pagina per tegenstander: de homepage met het nieuwste artikel van de redactie, de nieuwste koppen, de wedstrijden en het forum, `/nieuws` met alle koppen en een filter per bron, `/wedstrijden` met het programma, de uitslagen en de stand, de zes themapagina's van Wedstrijden met de cijfers over de wedstrijden (zoals `/wedstrijden/resultaten`), `/spelers` met de selectie, `/spelers/doelpunten` met de doelpunten en assists van de spelers en `/spelers/speeltijd` met de minuten, wissels en kaarten uit de verslagen en `/spelers/selecties` met wat alle seizoenen vertellen, `/tegenstanders` met de onderlinge resultaten (en een pagina per club), `/nieuws/podcasts` met de afleveringen van de podcasts, `/nieuws/zoeken` om te zoeken in onze koppen, `/spelers/zoeken` om een speler op zijn naam te zoeken, `/redactie` met alle artikelen van de redactie, tien per pagina, `/bronnen` met de bronnen uit het register, `/over-ons` over de site, `/privacy` met de privacyverklaring, `/contact` met het contactformulier (`?onderwerp=bron` kiest het onderwerp "Een bron voorstellen" vooraf, zoals de kaart op `/bronnen` doet), `/meehelpen` met het korte formulier van _Help mee_, en `/updates` met wat er per versie veranderd is, met een RSS-feed.
+De site heeft deze pagina's, en een pagina per tegenstander: de homepage met het nieuwste artikel van de redactie, de nieuwste koppen, de wedstrijden en het forum, `/nieuws` met alle koppen en een filter per bron, `/wedstrijden` met het programma, de uitslagen en de stand, de zes themapagina's van Wedstrijden met de cijfers over de wedstrijden (zoals `/wedstrijden/resultaten`), `/spelers` met de selectie, `/spelers/doelpunten` met de doelpunten en assists van de spelers en `/spelers/speeltijd` met de minuten, wissels en kaarten uit de wedstrijdgegevens en `/spelers/selecties` met wat alle seizoenen vertellen, `/tegenstanders` met de onderlinge resultaten (en een pagina per club), `/nieuws/podcasts` met de afleveringen van de podcasts, `/nieuws/zoeken` om te zoeken in onze koppen, `/spelers/zoeken` om een speler op zijn naam te zoeken, `/redactie` met alle artikelen van de redactie, tien per pagina, `/bronnen` met de bronnen uit het register, `/over-ons` over de site, `/privacy` met de privacyverklaring, `/contact` met het contactformulier (`?onderwerp=bron` kiest het onderwerp "Een bron voorstellen" vooraf, zoals de kaart op `/bronnen` doet), `/meehelpen` met het korte formulier van _Help mee_, en `/updates` met wat er per versie veranderd is, met een RSS-feed.
 De andere pagina's komen met de volgende issues.
 De keuzes over de site staan in [`docs/beslissingen/site/`](../../docs/beslissingen/site/).
 
@@ -337,17 +337,17 @@ De gegevens komen van de importer (zie _De wedstrijden en de stand_ in de [READM
 Elk seizoen heeft één adres: `/wedstrijden` is het lopende seizoen en `/wedstrijden/2025-26` een eerder seizoen (`app/wedstrijden/[seizoen]`).
 Het lopende seizoen op zijn eigen adres (`/wedstrijden/2026-27`) verwijst door naar `/wedstrijden`, en een seizoen dat niet in de database staat, een seizoen in de toekomst en een adres dat geen seizoen is, geven "niet gevonden".
 Elke gespeelde wedstrijd heeft een pagina op `/wedstrijden/2026-27/2026-10-24-testdorp-fc`: het seizoen, de datum en de `slug` van de tegenstander (`app/wedstrijden/[seizoen]/[wedstrijd]`).
-`src/report-data.ts` leest die verslagen (`getPublicReports`, bewaard zoals de wedstrijden), met elke status.
-`isCompleteReport` laat de regels van `@fansite/shared/match-report` over een verslag lopen: een verslag dat `klaar` is en klopt, is af.
-Een verslag dat `bezig` is of niet klopt, heeft een pagina met de melding "We vullen de gegevens van deze wedstrijd nog aan", met `noindex` en zonder plek in de sitemap, en de lijsten linken ernaar.
-Een gespeelde wedstrijd zonder verslag heeft een kleine pagina (`result-page.tsx`, #2744); komt er later een verslag, dan neemt dat het adres over.
-Ze toont de clubs, de uitslag en de doelpuntenmakers, de balk Wedstrijdverloop als de doelpunten met een minuut samen de uitslag zijn, en de zin "Van deze wedstrijd hebben we geen opstellingen en geen verslag.".
+`src/report-data.ts` leest die wedstrijdgegevens (`getPublicReports`, bewaard zoals de wedstrijden), met elke status.
+`isCompleteReport` laat de regels van `@fansite/shared/match-report` over de wedstrijdgegevens lopen: gegevens die `klaar` zijn en kloppen, zijn af.
+Een wedstrijd met gegevens die `bezig` zijn of niet kloppen, heeft een pagina met de melding "We vullen de gegevens van deze wedstrijd nog aan", met `noindex` en zonder plek in de sitemap, en de lijsten linken ernaar.
+Een gespeelde wedstrijd zonder wedstrijdgegevens heeft een kleine pagina (`result-page.tsx`, #2744); komen er later gegevens, dan neemt de pagina daarvan het adres over.
+Ze toont de clubs, de uitslag en de doelpuntenmakers, de balk Wedstrijdverloop als de doelpunten met een minuut samen de uitslag zijn, en de zin "Van deze wedstrijd hebben we geen opstellingen en geen andere wedstrijdgegevens.".
 Heeft de wedstrijd een geschreven verslag, dan zegt de zin alleen dat we de opstellingen niet hebben, en staat de kaart Verslag eronder (#2872).
-De kaarten staan zoals op de pagina met een verslag: die van de fans waar cijfers of stukjes voor zijn boven, dan Onderling, Gegevens en, met de andere uitslagen van de ronde, Speelronde.
+De kaarten staan zoals op de pagina met wedstrijdgegevens: die van de fans waar cijfers of stukjes voor zijn boven, dan Onderling, Gegevens en, met de andere uitslagen van de ronde, Speelronde.
 Daaronder staan de wedstrijd ervoor en erna en "Bronnen".
 De bron volgt `matches.data_source`; bij een wedstrijd van de lijst `listedResults` van `@fansite/db` (#2725) staan Wikipedia en RSSSF erbij.
-De pagina staat in de sitemap, na de pagina's met een verslag, en wordt bij elk verzoek gemaakt, niet bij de build.
-Een link ernaartoe zegt voor een schermlezer "wedstrijd" met de datum, niet "verslag": `getReportAddresses` zet de sleutels van deze wedstrijden in `withoutReport`, en `Match` krijgt dat als eigenschap.
+De pagina staat in de sitemap, na de pagina's met wedstrijdgegevens, en wordt bij elk verzoek gemaakt, niet bij de build.
+Een link ernaartoe zegt voor een schermlezer "wedstrijd" met de datum, zoals elke link naar een gespeelde wedstrijd.
 Een wedstrijd zonder uitslag (`result_unknown`) heeft de pagina "Uitslag onbekend" (`unknown-result-page.tsx`), met `noindex` en niet in de sitemap.
 Heeft die wedstrijd een geschreven verslag, dan staat de kaart Verslag onder de zin van die pagina.
 Daar heeft de kaart Onderling alleen de kop en de link.
@@ -385,20 +385,20 @@ Een verborgen verslag toont de pagina niet, en kan de tekst niet gelezen worden,
 `readMatchQuotes` in `src/match-quotes-read.ts` leest de citaten bij elk verzoek, zonder geheugen, zodat een citaat dat een redacteur weghaalt meteen van de pagina is.
 Een citaat zonder adres van een bericht op `https://forum.heerenveen.org/` komt er niet op, er staan er hoogstens drie, en de pagina laadt niets van het forum: de links zijn gewone links.
 Onder de citaten staat de link naar de draad, als die er is, en een zin met een link naar het contactformulier voor wie zijn bericht weg wil (`/contact?onderwerp=verwijderen`).
-De voorvertoning van het verslag in Beheer toont dezelfde kaart onder Verloop, met daaronder de kaart Gegevens (`MatchPageData.quotes`).
+De voorvertoning van de wedstrijdgegevens in Beheer toont dezelfde kaart onder Verloop, met daaronder de kaart Gegevens (`MatchPageData.quotes`).
 Onder de kolommen staan de vorige en volgende wedstrijd, en de bronvermelding sluit de pagina af, op een breed scherm in de linkerkolom.
-Een wedstrijd die nog `scheduled` is, heeft een pagina zodra hij een verslag heeft (`getPublicReports`): vanaf de aftrap zegt de kop "Live" met de stand uit de doelpunten van het verslag (`phaseOf` van `@fansite/db/match-reports`, `MatchPageData.phase`), ervoor staat "Nog niet begonnen", de titel en de beschrijving noemen geen stand, en zijn doelpunten tellen nergens mee.
+Een wedstrijd die nog `scheduled` is, heeft een pagina zodra hij wedstrijdgegevens heeft (`getPublicReports`): vanaf de aftrap zegt de kop "Live" met de stand uit de doelpunten uit die gegevens (`phaseOf` van `@fansite/db/match-reports`, `MatchPageData.phase`), ervoor staat "Nog niet begonnen", de titel en de beschrijving noemen geen stand, en zijn doelpunten tellen nergens mee.
 Een pagina van een wedstrijd die live is, ververst zichzelf (`LiveRefresh` in `src/LiveRefresh.tsx`): elke 60 seconden vraagt hij de pagina aan onze eigen server, met `Accept: */*` en zonder cookies, en vervangt hij de delen met `data-live-region` als ze veranderd zijn.
 Die delen zijn de melding en de kaart met de uitslag (samen in `Contents`) en de cellen van Opstelling en van Verloop met Strafschoppenserie.
 `Contents` heeft geen eigen vorm, dus hij is zelf een flow (`hf-flow`) die de ruimte tussen zijn kaarten zet.
-Elke pagina van een verslag markeert die delen, ook na het einde: de verversing die het einde ziet, vervangt ze nog een keer en daarna stopt het verversen.
+Elke pagina met wedstrijdgegevens markeert die delen, ook na het einde: de verversing die het einde ziet, vervangt ze nog een keer en daarna stopt het verversen.
 Stond de focus op "Ververs nu" of op de schakelaar, dan gaat hij naar de regel "Laatst bijgewerkt om".
 Hij wacht als het tabblad verborgen is, stopt als de pagina niet meer live is en uiterlijk vier uur na de aftrap, en laat bij een mislukt verzoek de pagina staan.
 De regel met `role="status"` zegt alleen een nieuw doelpunt en het einde van de wedstrijd, uit de verborgen regel `LiveState`; zonder JavaScript is er een link "Ververs nu".
 `getPublicReports` bewaart het seizoen met een wedstrijd die live is 15 seconden, en anders 5 minuten.
-Op een telefoon heeft de pagina van een wedstrijd, met of zonder verslag, de balk "Op deze pagina:" vanaf vijf kaarten (`app/@shortcuts/wedstrijden/[seizoen]/[wedstrijd]`, #2489).
+Op een telefoon heeft de pagina van een wedstrijd, met of zonder wedstrijdgegevens, de balk "Op deze pagina:" vanaf vijf kaarten (`app/@shortcuts/wedstrijden/[seizoen]/[wedstrijd]`, #2489).
 Een live verversing laat de balk staan, dus een kaart die erbij komt, krijgt haar link na opnieuw laden.
-Een wedstrijd die `scheduled` is, een club heeft en geen verslag, heeft de Voorbeschouwing op hetzelfde adres, tot er uitslaggegevens zijn (een verslag, of een andere status), dus ook na de aftrap (`getPreviewMatch` in `src/report-data.ts`, `listScheduledMatches` van `@fansite/db/match-reports`, de pagina in `preview-page.tsx`).
+Een wedstrijd die `scheduled` is, een club heeft en geen wedstrijdgegevens, heeft de Voorbeschouwing op hetzelfde adres, tot er uitslaggegevens zijn (wedstrijdgegevens, of een andere status), dus ook na de aftrap (`getPreviewMatch` in `src/report-data.ts`, `listScheduledMatches` van `@fansite/db/match-reports`, de pagina in `preview-page.tsx`).
 De kop is `MatchHeader` met fase `upcoming` en de pil "Voorbeschouwing", in een witte kaart zoals de kop van elke wedstrijd, daaronder staat de kaart Nieuws over de tegenstander (hoogstens drie koppen uit `getClubNews`) en de Bron.
 Direct na Gegevens staat de kaart Onderling (#2909), met alle duels tot nu toe (`src/preview-head-to-head.ts`).
 Ze zegt hoe het ging, noemt een reeks die nog loopt, en zegt wat er is geteld, met het resultaat thuis of uit.
@@ -409,17 +409,17 @@ Kunnen de club of de eindstanden niet gelezen worden, dan is er geen kaart.
 De kaarten van de smalle kolom staan samen in één `Page.Section`.
 Op een telefoon staan de kaarten in de volgorde van de HTML (zie _De kaarten in de smalle kolom van een wedstrijdpagina staan in één sectie_ in `docs/beslissingen/site/`).
 De pagina heeft `noindex` en staat niet in de sitemap, en in Programma en in de kaart Wedstrijden op de homepage is de regel met de twee clubs de link ernaar (`getPreviewAddresses`).
-Een wedstrijd met een verslag toont altijd het verslag, ook de geplande wedstrijd met een verslag.
-`src/report-view.ts` zet een verslag om in gewone gegevens (`matchPageDataOf`, het type `MatchPageData` van `src/match-page.ts`), en `buildMatchPage` maakt daar de eigenschappen van de onderdelen van: de gebeurtenissen voor `MatchTimeline`, het veld met de spelers en hun minuten voor `MatchPitch`, de wissels, de doelpuntenmakers van de kop, de balk Wedstrijdverloop en de rondes van de strafschoppenserie.
+Een wedstrijd met gegevens toont altijd die gegevens, ook de geplande wedstrijd met gegevens.
+`src/report-view.ts` zet de wedstrijdgegevens om in gewone gegevens (`matchPageDataOf`, het type `MatchPageData` van `src/match-page.ts`), en `buildMatchPage` maakt daar de eigenschappen van de onderdelen van: de gebeurtenissen voor `MatchTimeline`, het veld met de spelers en hun minuten voor `MatchPitch`, de wissels, de doelpuntenmakers van de kop, de balk Wedstrijdverloop en de rondes van de strafschoppenserie.
 Een doelpunt van een tegenstander zonder opstelling heeft alleen de naam van zijn scorer: het staat in de kop, in het Verloop en op de balk (`scorerName`, #1934).
 De naam is alleen een link als de scorer een spelerspagina heeft (#2472).
 Ook een tegenstander in de opstelling is een link als hij die pagina heeft; `matchPageDataOf` geeft het adres mee.
 De kleur van de tegenstander (`opponentColour`, uit `clubColourOf` in `@fansite/db/club-colours`: de keuze van de redactie, anders de lijst) vult zijn rondjes op het veld, bij zijn naam en bij de wisselspelers (#1677).
 `MatchPageView` (`src/MatchPageView.tsx`) zet die onderdelen op de pagina, uit die gegevens en uit niets anders.
-Het voorbeeld bij het formulier van het verslag (`ReportPreview`, `src/beheer/report-preview.ts`) maakt die gegevens uit de waarden van het formulier en gebruikt datzelfde onderdeel, met `preview` aan.
-Het voorbeeld in een eigen venster (`/beheer/wedstrijden/<nummer>/verslag/voorbeeld`, `ReportWindow.tsx`) krijgt de waarden van het formulier over een `BroadcastChannel` van die wedstrijd (`src/beheer/report-window.ts`), zonder opslag of verzoek aan de server.
+Het voorbeeld bij het formulier van de wedstrijdgegevens (`ReportPreview`, `src/beheer/report-preview.ts`) maakt die gegevens uit de waarden van het formulier en gebruikt datzelfde onderdeel, met `preview` aan.
+Het voorbeeld in een eigen venster (`/beheer/wedstrijden/<nummer>/gegevens/voorbeeld`, `ReportWindow.tsx`) krijgt de waarden van het formulier over een `BroadcastChannel` van die wedstrijd (`src/beheer/report-window.ts`), zonder opslag of verzoek aan de server.
 In de lijst is de regel met de twee clubs en de uitslag de link naar die pagina (`Match` met `reportHref`); er is geen aparte regel meer met "Het verslag", "Voorbeschouwing" of "Live".
-Een schermlezer hoort waar de link heen gaat aan het einde van zijn naam: "verslag" met daarachter de dag van een gespeelde wedstrijd (#2667), "voorbeschouwing" of "live verslag" (`Match` met `preview` en `live`, de sleutels uit `getLiveReports`).
+Een schermlezer hoort waar de link heen gaat aan het einde van zijn naam: "wedstrijd" met daarachter de dag van een gespeelde wedstrijd (#2667), "voorbeschouwing" of "live verslag" (`Match` met `preview` en `live`, de sleutels uit `getLiveReports`).
 Ook de lijst met wedstrijden op de pagina van een club linkt zo, met de adressen uit `getMatchPages`.
 In de werkbalk (naast de kop vanaf 52 rem, op een telefoon eronder) staat de seizoenskiezer (`SeasonPicker` in `Page.Toolbar`), zolang er meer dan één seizoen is: een formulier dat zonder JavaScript met de knop "Toon" werkt, via `app/wedstrijden/kies`, die doorverwijst (303).
 Met JavaScript verdwijnen de knop en het zichtbare label en wisselt de pagina bij een keuze, en met het toetsenbord bevestig je een keuze met Enter; een verborgen regel legt dat aan een schermlezer uit.
@@ -447,7 +447,7 @@ Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
 - **De tegenstander op het veld:** op het veld staat een speler van de tegenstander zonder voornaam (`shortOpponentNames` in `src/player-name.ts`).
   Met een persoon komt de naam uit de persoon, anders valt het eerste woord weg.
   Een naam van één woord, of een die met een voorvoegsel begint, blijft heel.
-  Delen twee spelers van de tegenstander in het verslag een naam, dan krijgen ze de beginletter van hun voornaam, of de hele voornaam bij dezelfde letter.
+  Delen twee spelers van de tegenstander in de wedstrijdgegevens een naam, dan krijgen ze de beginletter van hun voornaam, of de hele voornaam bij dezelfde letter.
 - **Stand:** de volledige tabel met een balk naast de punten, en een bijschrift met de dag waarvoor de stand geldt; alleen een schermlezer krijgt dat bijschrift.
   Heeft een club een puntenaftrek, dan staat onder de tabel een regel als "FC Twente: 6 punten aftrek."; de punten in de tabel zijn die na de aftrek, en "Laatste 5" heeft de regel niet.
   Een eerder seizoen noemt de kaart en het bijschrift "Eindstand", met het anker `eindstand`.
@@ -489,7 +489,7 @@ Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
   Een cijfer staat er alleen als het iets toevoegt aan de uitslag (`DescriptionList.Record`): de doelpunten bij de meeste doelpunten, de minuut bij het vroegste en het laatste doelpunt, met de speler als houder, en het aantal keer dat strafschoppen beslisten, met eronder hoe vaak we wonnen.
   De `dt` zegt alleen de naam.
   De kaart Strafschoppen zet haar twee cijfers naast elkaar, met `short`, en de gemiste strafschoppen als een tweede paar eronder.
-  De gemiste komen uit het verslag van een wedstrijd (`match_incidents`) en, voor een wedstrijd zonder verslag, van Wikipedia (`match_penalty_misses`); die van de tegenstander ook bij een verslag zonder spelers van de tegenstander; `listSeasonMatches` en `listAllMatches` geven ze als `missedPenalties`.
+  De gemiste komen uit de wedstrijdgegevens (`match_incidents`) en, voor een wedstrijd zonder gegevens, van Wikipedia (`match_penalty_misses`); die van de tegenstander ook bij gegevens zonder spelers van de tegenstander; `listSeasonMatches` en `listAllMatches` geven ze als `missedPenalties`.
 - **Homepage:** het blok "Wedstrijden" toont in één lijst de vorige wedstrijd (de eerste van Uitslagen, ook zonder uitslag, maar niet een geannuleerde) en de volgende (de eerste in het programma die een datum heeft, dus niet een uitgestelde).
   Beide zien eruit als de bovenste regel van Uitslagen en van Programma op de pagina Wedstrijden: `MatchLines` tekent ze op beide plaatsen, met dezelfde links (`getReportAddresses`, `getPreviewAddresses`) en dezelfde kleine regels, alleen met de competitie op de regel.
   Het blok "Stand" toont drie clubs met sc Heerenveen in het midden, als dat kan, zonder balk naast de punten, en onder de tabel dezelfde regel "Gegevens nog niet bijgewerkt" als de kaart Stand op Wedstrijden.
@@ -877,8 +877,8 @@ Het land komt uit `persons.country`, en anders uit `players.country` (#946, #128
 De tabel van de pagina Spelers in het beheer volgt dezelfde regel (#1070): de linie van de persoon staat er als "Aanvaller (linie van de persoon)".
 Een speler met een land zonder tekening in het designsysteem toont de landcode in een kader van dezelfde breedte, een speler zonder land krijgt een lege plek, en een deel waarin niemand een land heeft, heeft geen plek voor een vlag.
 Onder de kop staat de zin over de volledigheid van de lijst, uit `squad_completeness` (`completenessSentence` in `src/season-squad.ts`); bij `onbekend` of zonder spelers staat er alleen de kop en die zin.
-Telt de markering van de redactie (`markedComplete` en het niveau `compleet`, #1675), dan zegt de zin "Volgens de redactie is de selectie compleet." en toont de kaart alle spelers, ook die uit de verslagen.
-Bij de beste bron `verslag` (een seizoen met alleen spelers uit onze verslagen) zegt de zin dat de lijst uit de verslagen komt, en staat er één lijst met alleen namen; spelers uit verslagen staan niet op de kaart als een betere bron het seizoen heeft (`cardPlayers`).
+Telt de markering van de redactie (`markedComplete` en het niveau `compleet`, #1675), dan zegt de zin "Volgens de redactie is de selectie compleet." en toont de kaart alle spelers, ook die uit de wedstrijdgegevens.
+Bij de beste bron `verslag` (een seizoen met alleen spelers uit onze wedstrijdgegevens) zegt de zin dat de lijst uit de wedstrijdgegevens komt, en staat er één lijst met alleen namen; spelers uit wedstrijdgegevens staan niet op de kaart als een betere bron het seizoen heeft (`cardPlayers`).
 De spelers komen uit `listSeasonPlayers` in `@fansite/db/queries`, in de volgorde van het rugnummer en daarna de zoekterm en de naam.
 De werkbalk van `/spelers` heeft alleen de seizoenskiezer, zonder keuze van competitie, en `/spelers` leest `?competitie=` niet.
 Onder de selectie, in de hoofdkolom, staat de witte kaart "Mutaties" (`SquadChangesCard` in `src/SquadChangesCard.tsx`, de vergelijking uit `getSquadChanges` in `src/squad-changes.ts`, #788), met de delen "Plus x" en "Min y" en het aantal namen in elke kop.
@@ -909,20 +909,20 @@ Daarna staan vier kleine zachte kaarten (`src/PlayersTopCards.tsx`, #1286): Doel
 De drie kaarten met een ranglijst tonen de eerste drie plaatsen als een regel per plaats (`BarList`): de naam of namen, het getal en een balk.
 Delen drie of meer spelers een plaats, dan staat er "4 spelers" zonder namen (`src/players-top.ts`).
 De getallen komen uit dezelfde functies als de grote kaarten (`topScorersOf`, `rankedPlaces`), en tellen alle competities van het gekozen seizoen.
-Onder Minuten staat het maximum: 90 minuten voor elke wedstrijd met een verslag dat telt, en 120 voor een wedstrijd met verlenging (`maxMinutes` in `getSeasonReportFigures`).
+Onder Minuten staat het maximum: 90 minuten voor elke wedstrijd met gegevens die tellen, en 120 voor een wedstrijd met verlenging (`maxMinutes` in `getSeasonReportFigures`).
 De kleine kaart Doelpuntenmakers eindigt met een link naar de grote kaart Doelpuntenmakers (`#doelpuntenmakers` op Doelpunten) voor hetzelfde seizoen.
 Assists en Minuten gaan rechtstreeks naar de tabel met alle spelers van dat seizoen, gesorteerd op assists en op minuten, met "Alle spelers op assists" en "Alle spelers op minuten" (#2588).
 De nul gehouden toont de zin met het aantal keren dikgedrukt (`cleanSheetsOf`, `cleanSheetsSentence`), en daaronder alle wedstrijden van het seizoen in één lijst (`src/CleanSheetList.tsx`, #2002, #2546).
 De grote kaart op Wedstrijden › Doelpunten toont bij een seizoen dezelfde zin en dezelfde lijst, dus de kleine kaart heeft geen link.
 De nieuwste wedstrijd staat bovenaan.
-Een regel is de wedstrijd als `ShortMatch`, zoals "Ajax thuis 2–0" en "Ajax uit 0–2" (#2644), in de kleur van de uitkomst, met "n.v." of "n.s.", en "verslag" in de naam van de link.
+Een regel is de wedstrijd als `ShortMatch`, zoals "Ajax thuis 2–0" en "Ajax uit 0–2" (#2644), in de kleur van de uitkomst, met "n.v." of "n.s.", en "wedstrijd" in de naam van de link.
 De regel is een link als de wedstrijd een eigen pagina heeft (`getReportAddresses`), en anders gewone tekst.
 Eronder staan klein en grijs de competitie en de ronde.
 Elke wedstrijd heeft een dunne lijn erboven en geen opsommingsteken (`List` met `lines`).
 Een kaart zonder gegevens staat er niet.
 Kennen we de assists van het seizoen niet genoeg (zie _Doelpunten van de spelers_), dan heeft de kaart Assists in plaats van de eerste drie plaatsen en de link één zin over wat we weten (#2609).
-Assists en Minuten staan er alleen als minstens de helft van de gespeelde wedstrijden van het seizoen een verslag heeft dat telt (`reportsCoverSeason` in `src/report-figures.ts`).
-Een verslag dat niet te lezen is, laat alleen die twee kaarten weg.
+Assists en Minuten staan er alleen als minstens de helft van de gespeelde wedstrijden van het seizoen wedstrijdgegevens heeft die tellen (`reportsCoverSeason` in `src/report-figures.ts`).
+Gegevens die niet te lezen zijn, laten alleen die twee kaarten weg.
 `/spelers` en zijn seizoenen hebben de balk "Op deze pagina:" met een link naar elke kaart, vanaf vijf kaarten (`app/@shortcuts/spelers`, #2489).
 De pagina van een speler heeft die balk ook (`playerShortcutsOf` in `src/player-shortcuts.ts`, `app/@shortcuts/spelers/[seizoen]`): korte links naar Per seizoen, Mijlpalen, Loopbaan, Basis of bank, Uitslagen, de grafiek per seizoen en Wanneer hij scoort, voor de kaarten die er voor deze speler zijn; met minder dan twee links is er geen balk.
 Wanneer hij scoort heet Wanneer hij scoorde, op de kaart en in de balk, voor een speler die niet in de selectie van het lopende seizoen staat (#2807); het anker is bij beide `wanneer-hij-scoort`.
@@ -943,7 +943,7 @@ De regels staan in `docs/beslissingen/site/`, en Loopbaan laat die momenten weg.
 Een speler met een bekend doelpunt voor ons heeft daarnaast de pagina `/spelers/<speler>/doelpunten` (`app/spelers/player-goals-page.tsx`, #2525), met onder Per seizoen een strook "Alle doelpunten".
 Per seizoen een kaart met zijn wedstrijden (`PlayerMatchSeasons`): elke wedstrijd is een `ShortMatch`, met in klein de dag, de competitie en de ronde, en daaronder zijn minuten (#2830); `src/player-goal-list.ts` rekent uit wat erop staat.
 Op dezelfde manier heeft hij `/assists`, `/kaarten` en, als doelman of verdediger, `/de-nul` (#2526), elk alleen bij een bekend geval.
-De kaartenpagina toont ook de kaarten van 2008/09 tot en met 2013/14 uit Wikipedia (`match_unreported_cards`, #2729, #2731), van wedstrijden zonder verslag, en noemt die pagina's in de bronvermelding (`cardPageOfSeason`).
+De kaartenpagina toont ook de kaarten van 2008/09 tot en met 2013/14 uit Wikipedia (`match_unreported_cards`, #2729, #2731), van wedstrijden zonder wedstrijdgegevens, en noemt die pagina's in de bronvermelding (`cardPageOfSeason`).
 De cijfers van de kaarten tellen ze ook (#2730): Speeltijd, Alle spelers, alle cijfers, het kerngetal en Per seizoen, elk met de opmerking dat we niet van elke wedstrijd de kaarten kennen (`readUnreportedCards` in `@fansite/db/unreported-cards`).
 Met genoeg cijfers van fans heeft hij ook `/cijfers` (#2647, `app/spelers/player-ratings-page.tsx`): elke wedstrijd met vijf cijfers of meer, per seizoen, in dezelfde volgorde als hieronder.
 De kaart Cijfers van de fans toont er vijf: voor een speler in de selectie van het lopende seizoen "Laatste wedstrijden", en voor elke andere speler "Beste wedstrijden", op gemiddelde, dan op aantal cijfers, dan de nieuwste (#2728).
@@ -959,8 +959,8 @@ De naam van een speler is hier een link naar zijn pagina als hij er een heeft.
 De kaart Doelpuntenmakers heeft het anker `#doelpuntenmakers`, zonder het oude anker `#topscorers`.
 Dit is de enige plek voor de doelpuntenmakers: de top 5 bij de cijfers van de wedstrijden is vervallen (#774).
 De kaart komt uit `TopScorersCard` in `src/MatchViews.tsx`, op het witte vlak (`surface="default"`), met een rij per speler.
-De kaart toont naast de doelpunten de minuten per doelpunt (#2484), als de verslagen minstens de helft van de gespeelde wedstrijden van de gekozen competitie dekken (`reportsCoverSeason`).
-Elke speler met een doelpunt in een verslag dat telt, heeft een cijfer (`scorerMinutesOf` in `src/scorer-minutes.ts`); zonder cijfer staat er een streepje.
+De kaart toont naast de doelpunten de minuten per doelpunt (#2484), als de wedstrijdgegevens minstens de helft van de gespeelde wedstrijden van de gekozen competitie dekken (`reportsCoverSeason`).
+Elke speler met een doelpunt in wedstrijdgegevens die tellen, heeft een cijfer (`scorerMinutesOf` in `src/scorer-minutes.ts`); zonder cijfer staat er een streepje.
 Beide kolommen zijn te sorteren (`showMinutesPerGoal` van `TopScorersTable`), de tabel begint op doelpunten, en de plaats volgt de kolom die sorteert, met ⋮ bij een gedeelde plaats (#2611).
 Onder de tabel staat, alleen als wedstrijden of doelpunten ontbreken, hoeveel doelpunten het cijfer telt (`minutesPerGoalSentence`), en de link "Alle spelers op minuten per doelpunt".
 De kaart op de pagina van een club heeft de kolom niet.
@@ -995,11 +995,11 @@ De jaren bij de club komen uit de seizoenen in de selectie (`getPersonSeasons`, 
 Onder de kaart staat van hoeveel gespeelde wedstrijden we de doelpuntenmakers niet kennen.
 De kaarten Meerdere doelpunten (`#meerdere-doelpunten`) en Strafschopnemers (`#strafschopnemers`, zie _Doelpunten van de spelers_) en Meeste seizoenen in de selectie (`#meeste-seizoenen-in-de-selectie`, `SquadSeasonsCard`: de top 5 met de jaren bij de club en het aantal seizoenen, uit `getPersonSeasons` en `getSquadPeople`; ze volgt de keuze van competitie niet), dan de kaart Doelpunten per land (`#doelpunten-per-land`, de vijf landen met de meeste doelpunten; `GoalGroupsCards`, geteld door `goalsByCountryOf` met `getPersonTraits`; ze volgt de keuze van competitie en laat een doelpunt zonder persoon of land buiten de staven, met een zin die zegt van hoeveel doelpunten we het land niet kennen), en de bronvermelding.
 Een kaart zonder inhoud in de gekozen competitie ontbreekt.
-De kaarten Assists, Betrokken bij doelpunten en Invallers die scoorden staan hier niet: we hebben de opstellingen van alle seizoenen niet, en `/spelers/doelpunten/alle` leest de verslagen niet.
-De kaarten Speeltijd per speler, Minuten, Kaarten, Doelmannen, Negentig minuten, Starters en Finishers (`AllPlayersCard`, `RankingCard` en `GoalkeepersCard` in `src/ReportFiguresCards.tsx`, #832, #1224, #1881, #1893 en #1894) staan op Speeltijd, alleen bij een seizoen met minstens één verslag dat telt (zie hieronder).
+De kaarten Assists, Betrokken bij doelpunten en Invallers die scoorden staan hier niet: we hebben de opstellingen van alle seizoenen niet, en `/spelers/doelpunten/alle` leest de wedstrijdgegevens niet.
+De kaarten Speeltijd per speler, Minuten, Kaarten, Doelmannen, Negentig minuten, Starters en Finishers (`AllPlayersCard`, `RankingCard` en `GoalkeepersCard` in `src/ReportFiguresCards.tsx`, #832, #1224, #1881, #1893 en #1894) staan op Speeltijd, alleen bij een seizoen met minstens één wedstrijd met gegevens die tellen (zie hieronder).
 De link terug boven de tabel met alle spelers gaat naar de kaart waarvan de link deze `?sorteer=` geeft, op Speeltijd of Doelpunten, met seizoen en competitie (`cardOfSort` en `allPlayersCardLinks`); zonder zo'n kaart naar Speeltijd per speler op Speeltijd (#2588).
 **Opstellingen van een deel van de wedstrijden** (#2834, `withEveryGoal` in `src/season-players.ts`): Speeltijd per speler, Alle spelers, alle cijfers en de kaart Spelers van de beker en Europa tellen dan doelpunten en kaarten van elke wedstrijd, en de andere cijfers alleen van de wedstrijden met een opstelling.
-De doelpunten zijn die van de pagina's Doelpunten (`topScorersOf`); de kaarten ook die van een verslag zonder precies elf basisspelers, elk één keer (`readUnreportedCards` met `incompleteReports`).
+De doelpunten zijn die van de pagina's Doelpunten (`topScorersOf`); de kaarten ook die uit wedstrijdgegevens zonder precies elf basisspelers, elk één keer (`readUnreportedCards` met `incompleteReports`).
 Een speler zonder wedstrijd met een opstelling heeft een rij met streepjes, en onder de tabel staan `partlyLineUpSentences`.
 Betrokken bij doelpunten telt dezelfde doelpunten; minuten per doelpunt alleen de wedstrijden met een opstelling.
 Heeft de gekozen competitie geen enkele opstelling, dan toont die pagina alleen de spelers met een doelpunt of een kaart, met die cijfers (`goalsAndCardsTable` en `playersWithoutLineUps`, #2824).
@@ -1010,12 +1010,12 @@ De route `alle-spelers/kies` laat alleen bekende waarden door.
 Doelpunten van een seizoen (`PlayerGoalsPage` in `app/spelers/doelpunten/goals-page.tsx`) heeft twee kolommen van gelijke breedte (`columns="equal"` van `ThemePage`, #2311): links de spelers, op het witte vlak, rechts de doelpunten zelf, op het zachte.
 Links staan Doelpuntenmakers, Assists en Betrokken bij doelpunten (de laatste twee niet bij elk seizoen), rechts Matchwinnaars, Records van spelers (alleen de jongste en de oudste doelpuntenmaker en het snelste doelpunt, `PlayerRecordsCard`), Meerdere doelpunten, Strafschopnemers en Invallers die scoorden.
 `RankingCard` en `MatchWinnersCard` hebben daarvoor een prop `surface`.
-De drie kaarten en de kolom minuten per doelpunt uit de verslagen lezen de verslagen van het seizoen en de gekozen competitie (`loadReportFigures` in `src/report-page-data.ts`, dat Speeltijd deelt).
-Invallers die scoorden staat er bij elk seizoen met minstens één verslag dat telt, ook als de gekozen competitie er geen heeft.
+De drie kaarten en de kolom minuten per doelpunt uit de wedstrijdgegevens lezen de gegevens van het seizoen en de gekozen competitie (`loadReportFigures` in `src/report-page-data.ts`, dat Speeltijd deelt).
+Invallers die scoorden staat er bij elk seizoen met minstens één wedstrijd met gegevens die tellen, ook als de gekozen competitie er geen heeft.
 Assists staat er alleen met een lijst (zie hieronder).
 Betrokken bij doelpunten (`#betrokken`, #2289) telt de doelpunten en assists samen, met de kolommen Doelpunten, Assists en een derde kolom "doelpunten en assists" (`thirdFigure` van `TopScorersTable`).
 Van een speler zonder wedstrijd met een opstelling kennen we de assists niet: die kolom en het totaal zijn dan een streepje, de plaats volgt de doelpunten, en een zin onder de tabel zegt dat (#2847).
-De kaart staat alleen bij een seizoen waarvan de verslagen genoeg zeggen: ze dekken het seizoen (`reportsCoverSeason`), hebben minstens 10 doelpunten van onze spelers en minstens 70% daarvan heeft een assist (`hasGoalInvolvement` in `src/report-figures.ts`).
+De kaart staat alleen bij een seizoen waarvan de wedstrijdgegevens genoeg zeggen: ze dekken het seizoen (`reportsCoverSeason`), hebben minstens 10 doelpunten van onze spelers en minstens 70% daarvan heeft een assist (`hasGoalInvolvement` in `src/report-figures.ts`).
 Die doelpunten zijn zonder strafschoppen (#2299), want een strafschop heeft nooit een assist, en eigen doelpunten tellen voor geen speler.
 Bij het aandeel van 70% telt ook een doelpunt met "Geen assist" niet mee (#2300); de ondergrens van 10 doelpunten telt het wel.
 Dat geldt voor het hele seizoen, ook bij een gekozen competitie, die alleen de cijfers verandert.
@@ -1025,20 +1025,20 @@ De link terug boven de tabel met alle spelers heeft dan geen anker.
 In de tabellen van een selectie is 0 assists dan een streepje; op de pagina van een speler ook in Per seizoen, waar het totaal en het kerngetal zeggen dat niet alles bekend is.
 Op die pagina telt de gekozen competitie, zoals bij zijn lijst met assists, en de cijfers van Wikipedia worden niet beoordeeld.
 Het gemaakte seizoen van de rooktest heeft 8 doelpunten en dus niet de kaart; het seizoen van de opstellingen heeft er 12 met 9 assists en wel.
-Een seizoen zonder verslag heeft onder de kerngetallen één regel met een link naar Speeltijd van het laatste seizoen met opstellingen (`NoReportsLine`), een seizoen met een deel van de verslagen niet: elke kaart zegt zelf van hoeveel wedstrijden het verslag ontbreekt.
-Kunnen de verslagen niet gelezen worden, dan staat de pagina zonder de vier kaarten en zonder de regel, met de kerngetallen van een pagina zonder verslagen, en zegt het log waarom.
-Het derde kerngetal is dan "doelpunten met een assist", met de dekking in de noot (`playerGoalsKeyFigures` met `reports`), alleen als een verslag een assist heeft; anders blijft het "strafschoppen benut".
+Een seizoen zonder wedstrijdgegevens heeft onder de kerngetallen één regel met een link naar Speeltijd van het laatste seizoen met opstellingen (`NoReportsLine`), een seizoen met een deel van de wedstrijdgegevens niet: elke kaart zegt zelf van hoeveel wedstrijden de gegevens ontbreken.
+Kunnen de wedstrijdgegevens niet gelezen worden, dan staat de pagina zonder de vier kaarten en zonder de regel, met de kerngetallen van een pagina zonder wedstrijdgegevens, en zegt het log waarom.
+Het derde kerngetal is dan "doelpunten met een assist", met de dekking in de noot (`playerGoalsKeyFigures` met `reports`), alleen als de wedstrijdgegevens een assist hebben; anders blijft het "strafschoppen benut".
 Op Invallers die scoorden heeft elke speler een eigen rij, ook op een gedeelde plaats, die opent met de wedstrijden waarin de speler als invaller scoorde (`substituteMatches` van `readPlayerReportStats` en `substituteMatchesOf` in `src/scorer-matches.ts`, #2098).
 Zo werkt ook Assists (#2722): elke speler heeft een eigen rij, die opent met de wedstrijden waarin de speler een assist gaf (`assistMatches` en `assistMatchesOf`).
-De zin boven de tabel van Invallers die scoorden zet de doelpunten van de invallers tegenover al onze doelpunten uit dezelfde verslagen.
+De zin boven de tabel van Invallers die scoorden zet de doelpunten van de invallers tegenover al onze doelpunten uit dezelfde wedstrijdgegevens.
 Negentig minuten telt de wedstrijden waarin een speler in de basis stond, niet werd gewisseld en geen rode of geel-rode kaart kreeg (`wholeMatches` van `readPlayerReportStats`); Starters en Finishers tellen de kolommen gewisseld en ingevallen van Speeltijd per speler.
 De tabel Speeltijd per speler heeft de kolommen minuten, basis, gewisseld, ingevallen, doelpunten, assists, geel en rood, in die volgorde.
-Ze lezen alleen de verslagen (`getSeasonReportFigures` in `src/season-report-figures.ts`, vijf minuten bewaard per seizoen en keuze, met `readPlayerReportStats` van `@fansite/db/match-reports`), volgen de schakelaar, en zeggen onder de kaart van hoeveel gespeelde wedstrijden ze geen verslag met onze elf basisspelers hebben, met "Bron: eigen administratie".
+Ze lezen alleen de wedstrijdgegevens (`getSeasonReportFigures` in `src/season-report-figures.ts`, vijf minuten bewaard per seizoen en keuze, met `readPlayerReportStats` van `@fansite/db/match-reports`), volgen de schakelaar, en zeggen onder de kaart van hoeveel gespeelde wedstrijden ze geen gegevens met onze elf basisspelers hebben, met "Bron: eigen administratie".
 `src/report-figures.ts` zet de cijfers in volgorde: de top 5 met gedeelde plekken (`rankedPlaces`, zie hieronder) en de rijen van de tabel op minuten en dan naam (`figureRows`).
 Deze kaarten knippen hun top 5 op dezelfde manier (`cutTopPlaces` in `src/top-places.ts`, #2611): de ranglijsten van Speeltijd en Doelpunten (ook Matchwinnaars), Meerdere doelpunten en Strafschopnemers, Meeste seizoenen in de selectie, Doelpuntenmakers tegen een club en "Het vaakst" van Onze schutters.
 Vaakst raak tegen en Vaakst de nul tegen op de pagina van een speler volgen dezelfde regel bij vier clubs, en hebben de andere clubs achter de knop "Toon alle N clubs" (#2647).
 Een gelijke stand op de rand blijft staan tot drie namen; een grotere groep wordt een zin, zoals "en 8 spelers met één kaart" (`restSentence`).
-Slaat de redactie een verslag als `klaar` op, dan bewaart `saveReport` elke speler wiens doelpunten in de verslagen afwijken van de tabel van Wikipedia als een rij in `player_stat_differences` (`compareReportGoals`, #974).
+Slaat de redactie wedstrijdgegevens als `klaar` op, dan bewaart `saveReport` elke speler wiens doelpunten in de wedstrijdgegevens afwijken van de tabel van Wikipedia als een rij in `player_stat_differences` (`compareReportGoals`, #974).
 De redactie beslist erover op `/beheer/spelers/kwaliteit/spelerscijfers/<seizoen>` (zie _De kwaliteit van de gegevens_).
 Kan de database niet worden gelezen, dan blijven de kaarten weg en houdt de rest van de pagina zijn inhoud.
 
@@ -1100,8 +1100,8 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Onder de kop staat de uitleg: "De matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd." (`matchWinnerExplanation`).
   `matchWinnersOf` in `src/match-winners.ts` telt per speler de zeges waarin hij matchwinnaar was (#2096).
   Dat kan alleen bij een zege met precies één doelpunt verschil waarin het laatste doelpunt van de wedstrijd van ons is.
-  De doelpunten van beide clubs staan daarvoor op minuut, dan op blessuretijd en dan in de volgorde van het verslag.
-  We volgen zo'n zege als de doelpunten in het verslag samen de uitslag zijn, en bij een andere uitslag dan 1–0 elk doelpunt een minuut heeft.
+  De doelpunten van beide clubs staan daarvoor op minuut, dan op blessuretijd en dan in de volgorde in de wedstrijdgegevens.
+  We volgen zo'n zege als de doelpunten in de wedstrijdgegevens samen de uitslag zijn, en bij een andere uitslag dan 1–0 elk doelpunt een minuut heeft.
   Was het beslissende doelpunt een eigen doelpunt van de tegenstander, dan is er geen matchwinnaar van ons.
   De regel over de gegevens zegt van hoeveel zeges met één doelpunt verschil we niet weten of er een matchwinnaar was, en in hoeveel zeges een eigen doelpunt beslissend was.
   Bij een seizoen heeft elke speler een eigen rij, ook op een gedeelde plaats, die opent met de zeges die de speler besliste, de nieuwste eerst, zoals op de lijstpagina (#2485).
@@ -1160,28 +1160,28 @@ Op een breed scherm staan Uitschieters, Snelheid en Reeksen in de brede kolom en
 `Page.Main` heeft daarom vier gebieden: de eerste kaart van de brede kolom, de eerste van de smalle, de rest van de brede en de rest van de smalle.
 Een gebied met meer dan één kaart is een `Page.Section` met de namen van de kaarten.
 Een gebied met één kaart is een `Page.Cell`, want de kaart heeft die naam al.
-De bronvermelding noemt TheStatsAPI als een verslag daarvan meetelt (`hasStatsApiReport`).
+De bronvermelding noemt TheStatsAPI als er wedstrijdgegevens daarvan meetellen (`hasStatsApiReport`).
 
 ### Speeltijd van de spelers
 
-`/spelers/speeltijd` is de tweede themapagina van Spelers (#1885, #1888), voor wat alleen de seizoenen met wedstrijdverslagen hebben.
+`/spelers/speeltijd` is de tweede themapagina van Spelers (#1885, #1888), voor wat alleen de seizoenen met wedstrijdgegevens hebben.
 Het is een themapagina op `ThemePage` zoals Doelpunten, met de adressen `/spelers/speeltijd` en `/spelers/speeltijd/<seizoen>`, en de route `app/spelers/speeltijd/kies` voor de kiezer (`playerPlayingTimePath` in `src/season-page.ts`).
 Er is geen `/spelers/speeltijd/alle`: dat adres is "niet gevonden", en de kiezer heeft geen "Alle seizoenen" (`ThemeChoices` met `allSeasons={false}`).
 De link staat in de balk van Spelers (zie _De balk van Spelers_).
 
 - **De pagina van een seizoen** is `PlayerPlayingTimePage` in `app/spelers/speeltijd/playing-time-page.tsx`.
   De brede kolom heeft Speeltijd per speler (`AllPlayersCard`), Basisspelers per positie (`SeasonPitchCard`), Formaties (`FormationsCard`) en Cijfers van de fans (`SeasonRankingCard`), de smalle kolom Minuten, Doelmannen (`GoalkeepersCard`), Kaarten, Negentig minuten, Starters en Finishers (`RankingCard`).
-  Formaties telt onze formaties in de gespeelde wedstrijden met een afgerond verslag, met de keuze van competitie (`formationsOf` in `src/formations.ts`).
+  Formaties telt onze formaties in de gespeelde wedstrijden met afgeronde wedstrijdgegevens, met de keuze van competitie (`formationsOf` in `src/formations.ts`).
   Een seizoen zonder opstellingen toont de kaart onder de zin daarover.
   Heeft zo'n seizoen losse kaarten, dan staan onder de zin ook de kerngetallen en de kaart Kaarten.
   Assists, Betrokken bij doelpunten, Invallers die scoorden en de minuten per doelpunt staan op Doelpunten (#2311, zie _Doelpunten van de spelers_), en hun ankers op Speeltijd zijn weg, zonder alias.
-  De kaarten hebben de ankers die ze op de pagina Cijfers hadden, en tellen de verslagen van de gekozen competitie (`getSeasonReportFigures`).
+  De kaarten hebben de ankers die ze op de pagina Cijfers hadden, en tellen de wedstrijdgegevens van de gekozen competitie (`getSeasonReportFigures`).
   Kaarten (`#kaarten`, #1893) staat op het totaal van geel en rood, met twee keer geel in een wedstrijd als een van elk, en heeft de kolommen Geel en Rood (`secondFigure` van `TopScorersTable`).
   Doelmannen (`#doelmannen`, #1894) heeft een rij voor elke speler met de linie `doelman` die speelde, met zijn wedstrijden, minuten en keren de nul gehouden (`cleanSheets` van `readPlayerReportStats`).
   De nul telt alleen als hij in de basis stond, niet werd gewisseld of weggestuurd en we niets tegenkregen, ook niet in de verlenging.
 - **Basisspelers per positie** (`#basisspelers-per-positie`, #2074, eerst "Wie stond waar?") toont op onze helft van het veld wie er per plek het vaakst begon, met `SeasonPitch` uit het designsysteem, en in een uitklapblok iedereen die er begon.
   `getSeasonLineUps` (`src/season-pitch-data.ts`) leest de opstellingen van het seizoen met `readSeasonLineUps` en bewaart ze vijf minuten, en `seasonPitchFigures` (`src/season-pitch.ts`) telt ze.
-  Een opstelling telt met een verslag met onze elf basisspelers en een formatie die het veld kan tekenen, niet uit het jubileumboek of een niet opgeslagen verslag van TheStatsAPI, en alleen in de meest gespeelde formatie.
+  Een opstelling telt met wedstrijdgegevens met onze elf basisspelers en een formatie die het veld kan tekenen, niet uit het jubileumboek of niet opgeslagen gegevens van TheStatsAPI, en alleen in de meest gespeelde formatie.
   Met minder dan 5 zulke wedstrijden in het seizoen is er geen kaart, en met minder dan 5 in de gekozen competitie alleen de reden.
   De afbeelding van de kaart heeft het veld en de legenda, niet het uitklapblok.
   Kunnen de opstellingen niet gelezen worden, dan staat de pagina er zonder de kaart en zegt het log waarom.
@@ -1190,19 +1190,19 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Een ander seizoen laat haar weg.
 - **Geen rijen met nullen** (#2606): Speeltijd per speler, Alle spelers, alle cijfers en Doelmannen hebben alleen rijen voor wie een wedstrijd speelde (`whoPlayed` in `src/report-figures.ts`).
   Met opstellingen van een deel van de wedstrijden krijgt ook wie alleen een doelpunt of een kaart heeft een rij (zie _Opstellingen van een deel van de wedstrijden_).
-  Onder de tabel noemt een alinea wie niet speelde, met links: de selectie zoals de kaart Selectie hem telt, en elke andere speler uit de verslagen (`playersWithoutMatches` in `src/players-without-matches.ts`, `PlayersWithoutMatches.tsx`).
+  Onder de tabel noemt een alinea wie niet speelde, met links: de selectie zoals de kaart Selectie hem telt, en elke andere speler uit de wedstrijdgegevens (`playersWithoutMatches` in `src/players-without-matches.ts`, `PlayersWithoutMatches.tsx`).
   Wie we in de gekozen competitie kennen van een wedstrijd, een doelpunt of een kaart, staat er niet in; het doelpunt mag uit een wedstrijd zonder opstelling komen (`listSeasonRoster` in `packages/db/src/queries.ts`).
   Is van elke gespeelde wedstrijd onze opstelling bekend, dan begint ze met "Nog geen wedstrijden:" (lopend seizoen) of "Geen wedstrijden:", en anders met "Van deze spelers kennen we (nog) geen wedstrijden:".
-- **De kerngetallen** komen uit `playerPlayingTimeKeyFigures` (`src/statistics-key-figures.ts`): de spelers die speelden, hoe vaak een doelman de nul hield (de som van de kolom "de nul" van Doelmannen, "keer de nul gehouden"), de kaarten met de verdeling in de naam, en hoeveel van de gespeelde wedstrijden een verslag met onze elf basisspelers hebben.
-  Heeft geen enkele gespeelde wedstrijd van de gekozen competitie zo'n verslag, dan blijft alleen dat laatste kerngetal over, bijvoorbeeld "0 van 5 wedstrijden met een opstelling".
+- **De kerngetallen** komen uit `playerPlayingTimeKeyFigures` (`src/statistics-key-figures.ts`): de spelers die speelden, hoe vaak een doelman de nul hield (de som van de kolom "de nul" van Doelmannen, "keer de nul gehouden"), de kaarten met de verdeling in de naam, en hoeveel van de gespeelde wedstrijden gegevens met onze elf basisspelers hebben.
+  Heeft geen enkele gespeelde wedstrijd van de gekozen competitie zulke gegevens, dan blijft alleen dat laatste kerngetal over, bijvoorbeeld "0 van 5 wedstrijden met een opstelling".
   Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart (`cardsCounted` in `@fansite/shared/match-report`), zoals in de kolommen Geel en Rood van Speeltijd per speler, de kaart Per seizoen en de lijst met kaarten van een speler.
 - **De regel eronder** zegt van welke seizoenen we opstellingen hebben, uit de gegevens (`lineupLine` in `src/all-time-players.ts`).
   Seizoenen die op elkaar volgen zijn één periode, en een periode die tot het lopende seizoen loopt, begint met "vanaf".
-- **Een seizoen zonder verslag** heeft de kop, de keuzes en één zin met twee links: de doelpunten van dat seizoen en het laatste seizoen met opstellingen.
+- **Een seizoen zonder wedstrijdgegevens** heeft de kop, de keuzes en één zin met twee links: de doelpunten van dat seizoen en het laatste seizoen met opstellingen.
   Met losse kaarten (#2730) staan er ook de kerngetallen van de kaarten en de wedstrijden, en de kaart Kaarten.
-  Een seizoen met een deel van de verslagen toont zijn kaarten, en elke kaart zegt van hoeveel wedstrijden we de cijfers niet kennen.
+  Een seizoen met een deel van de wedstrijdgegevens toont zijn kaarten, en elke kaart zegt van hoeveel wedstrijden we de cijfers niet kennen.
   Een seizoen zonder gespeelde wedstrijd heeft de zin van `NoMatchesYet`, zonder link naar alle seizoenen.
-  Kunnen de verslagen niet worden gelezen, dan toont de pagina de foutpagina.
+  Kunnen de wedstrijdgegevens niet worden gelezen, dan toont de pagina de foutpagina.
 
 ### Selecties
 
@@ -1220,7 +1220,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Kan de database niet worden gelezen, dan toont de pagina de foutpagina.
 - **De kaart Leeftijd van de selectie telt dezelfde spelers** als de kaart Selectie (`squadPersonsOf` in `src/season-squad.ts`, #1954).
   Ze leest de seizoenen van elke persoon met de bron van de rij (`getPersonSeasonSources`) en per seizoen het niveau, de beste bron en de markering van de redactie (`getSquadCompleteness`).
-  Een speler die we alleen uit een verslag kennen, telt niet mee als een betere bron het seizoen heeft, tenzij de redactie de selectie compleet heeft gemaakt (`shownPlayers`).
+  Een speler die we alleen uit wedstrijdgegevens kennen, telt niet mee als een betere bron het seizoen heeft, tenzij de redactie de selectie compleet heeft gemaakt (`shownPlayers`).
   De kerngetallen, Meeste seizoenen in de selectie en de jaren bij de club tellen elk seizoen met een rij (`getPersonSeasons`).
 - **Leeftijd van de selectie** toont per seizoen de gemiddelde leeftijd van de selectie op 1 september (`squadAgeOf` in `src/squad-age.ts`), als een lijn met een tooltip per seizoen.
   Alleen een speler met een volledige geboortedatum telt mee (`getPersonBirthDates`), en de regel over de gegevens zegt van hoeveel spelers die ontbreekt.
@@ -1724,7 +1724,7 @@ Zonder ze, alleen lokaal, schrijft `sendMail` de mail in het logboek van `pnpm d
 
 Wie het beheer in mag, logt in met een link die de site per e-mail stuurt, zonder wachtwoord (zie `src/beheer` en `src/app/beheer`).
 Er is geen aanmeldpagina.
-Op een telefoon hebben de startpagina en het voorbeeld van een verslag vanaf vijf kaarten de balk "Op deze pagina:", onder de balk met de schermen (`app/@shortcuts/beheer`, #2489).
+Op een telefoon hebben de startpagina en het voorbeeld van de wedstrijdgegevens vanaf vijf kaarten de balk "Op deze pagina:", onder de balk met de schermen (`app/@shortcuts/beheer`, #2489).
 Het voorbeeld loopt mee met het formulier, en de balk ook (`ReportWindowShortcuts`).
 De balk tekent niets voor wie de pagina niet mag zien.
 
@@ -1790,7 +1790,7 @@ De server stuurt op elke pagina de link Inloggen, voor iedereen gelijk.
 `SupporterButton` leest het teken met `useSyncExternalStore` en toont de initialen en de link naar Mijn account.
 Het teken geeft geen toegang, en `src/public-pages.test.ts` bewaakt dat geen publieke pagina de sessie of het cookie van een fan noemt.
 
-Het formulier van een wedstrijdverslag bewaart zijn invoer ook in `localStorage`, onder de sleutel `fansite-verslag-<id van de wedstrijd>` (`src/beheer/report-draft.ts`), zodat een opslag die mislukt niets kost.
+Het formulier van de wedstrijdgegevens bewaart zijn invoer ook in `localStorage`, onder de sleutel `fansite-verslag-<id van de wedstrijd>` (`src/beheer/report-draft.ts`), zodat een opslag die mislukt niets kost.
 Bij het verlaten van een veld staan de waarden van het formulier en het moment van bewaren erin, en niets meer.
 De sleutel gaat weg na een geslaagde opslag (`ReportDraftNotice`, op de pagina met `?gedaan=`, één keer per opslag dankzij `fansite-verslag-<id>-opgeslagen`), bij uitloggen (`AdminMarker` met `loggedOut`, op de inlogpagina na `?uitgelogd=1`) en na dertig dagen.
 Een sessie die verloopt haalt hem niet weg: daar is hij voor.
@@ -1816,9 +1816,9 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
   Op 320 pixels en smaller (20em) loopt de regel door op een nieuwe regel.
   De kaart "Te doen" staat over de hele breedte in een sectie met een naam (`Page.Section`), vóór de kaarten van de groepen, en heeft drie delen, elk een lijst met zijn kopje als naam.
   Een leeg deel staat er niet, en zonder werk zegt de kaart "Niets te doen. Alles is bij."
-  - **Nu:** de stap van de kaart Aan de beurt van de lijst, vet en met de wedstrijd erbij ("Verslag maken: sc Heerenveen - SC Cambuur").
+  - **Nu:** de stap van de kaart Aan de beurt van de lijst, vet en met de wedstrijd erbij ("Gegevens invullen: sc Heerenveen - SC Cambuur").
   - **Wacht op jouw besluit:** stukjes van Fan ’e tribune, afwijkingen van Wikipedia, verschillen uit het archief van de Fansite, vastgehouden wijzigingen (`countHeldChanges`), spelerscijfers en spelersgegevens die verschillen, en de open berichten van Lezerspost.
-  - **Aanvullen en verbeteren:** wedstrijden van het lopende seizoen waar een uitslag, een verslag, een ruststand of de toeschouwers ontbreken (`readStartWork` in `src/beheer/up-next.ts`, met `lacksOf`), en verslagen die klaar waren en niet meer kloppen (`countReportsToCheck`, alleen verslagen die een redacteur opsloeg).
+  - **Aanvullen en verbeteren:** wedstrijden van het lopende seizoen waar een uitslag, wedstrijdgegevens, een ruststand of de toeschouwers ontbreken (`readStartWork` in `src/beheer/up-next.ts`, met `lacksOf`), en gegevens die klaar waren en niet meer kloppen (`countReportsToCheck`, alleen gegevens die een redacteur opsloeg).
     Is er een stap bij Nu, dan heet de eerste regel "n andere wedstrijden waar nog iets ontbreekt": hij telt de wedstrijd van de stap niet mee.
     Een volgend scherm voegt een regel toe door een item aan een deel in `src/app/beheer/page.tsx` toe te voegen.
 - `/beheer/berichten` is alleen voor de eigenaar en de redacteuren: de 50 nieuwste verhalen van alle bronnen die op de site staan of die er niet op staan, met bronnen, kop als link, tijd en wie een verhaal verborg (zie _Berichten verbergen_).
@@ -1936,7 +1936,7 @@ Lokaal zie je de pagina na `pnpm run import` (of met `pnpm --filter site test-da
 
 Vanaf de aftrap staat op de pagina van een wedstrijd de kaart "Fan ’e tribune" (`src/TribuneCard.tsx`), met de drie nieuwste goedgekeurde stukjes (#2232).
 Het is een witte kaart van een spel (`game="tribune"`); in een brede kaart staan de drie stukjes naast elkaar (#2892).
-Op de pagina van een gespeelde of lopende wedstrijd, met of zonder verslag, staat ze bij de kaarten van de fans bovenaan de smalle kolom, en zonder stukjes en zonder andere kaart van de fans direct vóór Onderling bij een gespeelde wedstrijd en anders vóór Gegevens (#2890, #2908).
+Op de pagina van een gespeelde of lopende wedstrijd, met of zonder wedstrijdgegevens, staat ze bij de kaarten van de fans bovenaan de smalle kolom, en zonder stukjes en zonder andere kaart van de fans direct vóór Onderling bij een gespeelde wedstrijd en anders vóór Gegevens (#2890, #2908).
 Op de voorbeschouwing staat ze onder in de smalle kolom, en bij "Uitslag onbekend" onder de tekst.
 Op de pagina van een speler van ons staat dezelfde kaart onder in de zijkolom, boven de bronregel (#2233).
 `/wedstrijden/<seizoen>/<wedstrijd>/tribune` en `/spelers/<naam>/tribune` tonen alle stukjes, elk op een eigen kaart, in twee even brede kolommen over de hele pagina (`CardColumns`).
@@ -2006,24 +2006,24 @@ De fouten staan in een `ErrorSummary` en bij het veld, en met JavaScript krijgt 
 ### Wedstrijden invullen
 
 `/beheer/wedstrijden` (`src/app/beheer/wedstrijden`) is alleen voor de eigenaar en de redacteuren: een auteur krijgt "niet gevonden".
-De lijst heeft geen filters, maar drie groepen, elk een eigen kaart met een h2 met het aantal als naam en een tabel met de wedstrijd als enige koppeling in een rij, de uitslag en de status in woorden, en het verslag.
+De lijst heeft geen filters, maar drie groepen, elk een eigen kaart met een h2 met het aantal als naam en een tabel met de wedstrijd als enige koppeling in een rij, de uitslag en de status in woorden, en de wedstrijdgegevens.
 **Te doen** (anker `#te-doen`) heeft elke wedstrijd die iets mist, de laatste eerst, en staat er alleen als hij niet leeg is.
 **Gespeeld** heeft elke wedstrijd die begonnen of voorbij is (`hasBegun`), de laatste eerst, en **Nog te spelen** de rest, de eerste eerst.
 Een wedstrijd in Te doen staat ook in zijn eigen groep, en een groep zonder wedstrijden staat er niet.
 Wat een wedstrijd mist, bepaalt één functie, `lacksOf` in `src/beheer/match-lacks.ts`, voor de lijst, de startpagina en de kaart Aan de beurt.
-In elk seizoen: een uitslag twee uur na de aftrap (`lacksResult`), een verslag dat niet meer klopt en een wijziging of verschil dat wacht, ook bij een wedstrijd die nog niet gespeeld is.
-Alleen in het lopende seizoen ook: een verslag dat er niet is of niet af is, een ruststand en de toeschouwers, behalve bij de KNVB Beker en de Johan Cruijff Schaal.
+In elk seizoen: een uitslag twee uur na de aftrap (`lacksResult`), wedstrijdgegevens die niet meer kloppen en een wijziging of verschil dat wacht, ook bij een wedstrijd die nog niet gespeeld is.
+Alleen in het lopende seizoen ook: wedstrijdgegevens die er niet zijn of niet af zijn, een ruststand en de toeschouwers, behalve bij de KNVB Beker en de Johan Cruijff Schaal.
 Een ruststand die uit de doelpunten volgt, staat bij de wedstrijd bewaard (bron `doelpunten`, zie _De ruststand uit de doelpunten wordt bewaard_), dus "Ruststand ontbreekt" telt alleen wedstrijden waarvan de doelpunten er geen geven.
 De kolom Uitslag heeft een label met de toon `attention` per punt: "Uitslag ontbreekt", "Ruststand ontbreekt", "Toeschouwers ontbreken", "Wikipedia wacht", "Wikipedia wijkt af" en "Verschil wacht".
 "Wikipedia wijkt af" staat er bij een verschil waarbij Wikipedia iets anders zegt, "Verschil wacht" bij een verschil uit het archief van de Fansite.
-In de kolom Verslag zijn "Geen" en "Niet af" in het lopende seizoen een label met de toon `todo`, en "Klopt niet" een label met de toon `attention`.
+In de kolom Gegevens zijn "Geen" en "Niet af" in het lopende seizoen een label met de toon `todo`, en "Klopt niet" een label met de toon `attention`.
 Een oud adres met `?tonen=` toont de lijst: de parameter doet niets meer.
 Vanaf 52rem staan de lijsten in de brede kolom (ongeveer 70%) en de kaarten met links in de zijbalk (#2843, `areasOf` in `page.tsx`): in het lopende seizoen **Aan de beurt** (`UpNextCard.tsx`), een sterke kaart, en altijd "Nieuwe wedstrijd" (de link "Wedstrijd toevoegen") en "Kwaliteit" (de link "Kwaliteit van wedstrijden").
 Op een smaller scherm en in de leesvolgorde komt de zijbalk vóór de lijsten, na de melding van een actie.
 Aan de beurt toont één wedstrijd met één stap: een `Link` met een pijl, op een eigen regel, met de wedstrijd in zijn naam voor een schermlezer.
 `upNextOf` in `src/beheer/up-next.ts` kiest ze, en de startpagina gebruikt dezelfde functie.
-De volgorde: een wedstrijd die bezig is ("Bijhouden", met de stand uit de doelpunten van het verslag), de wedstrijd van vandaag voor de aftrap ("Opstelling klaarzetten"), en dan de laatste wedstrijd die voorbij is, als hij iets mist.
-De link hoort dan bij het eerste wat hij mist: "Uitslag invullen" (deel `uitslag`), "Verslag maken", "Verslag afmaken", "Verslag nakijken" of "Ruststand invullen" (het verslag), of "Toeschouwers invullen" (deel `gegevens`).
+De volgorde: een wedstrijd die bezig is ("Bijhouden", met de stand uit de doelpunten in de wedstrijdgegevens), de wedstrijd van vandaag voor de aftrap ("Opstelling klaarzetten"), en dan de laatste wedstrijd die voorbij is, als hij iets mist.
+De link hoort dan bij het eerste wat hij mist: "Uitslag invullen" (deel `uitslag`), "Gegevens invullen", "Gegevens afmaken", "Gegevens nakijken" of "Ruststand invullen" (de wedstrijdgegevens), of "Toeschouwers invullen" (deel `details`).
 Wikipedia telt hier niet mee.
 Anders is de kaart rustig, zonder link, met de volgende wedstrijd en alleen de dag en de aftrap: "Alles is bij" als Te doen leeg is, en anders "Volgende wedstrijd".
 Zonder volgende wedstrijd, en in een ouder seizoen, staat er geen kaart.
@@ -2066,21 +2066,21 @@ De knop zet `hidden_at` (`src/beheer/match-recaps.ts`); de import blijft daarvan
 Na de actie staat de melding in de kaart, en `FocusOnLoad` geeft haar de focus, zodat een schermlezer haar voorleest.
 Verbergen en tonen schrijven, als er iets verandert, in dezelfde transactie `recap.hide` of `recap.show` in het logboek `audit_log`, met het nummer van de wedstrijd (#2881).
 Een reden is er niet.
-Dit is niet het verslag met de opstellingen en de gebeurtenissen.
+Dit is niet de wedstrijdgegevens met de opstellingen en de gebeurtenissen.
 
-### Het verslag van een wedstrijd invullen
+### De wedstrijdgegevens invullen
 
-`/beheer/wedstrijden/<nummer>/verslag` (`src/app/beheer/wedstrijden/[id]/verslag`) is het scherm voor het verslag van een gespeelde wedstrijd, of van een wedstrijd die nog wordt gespeeld (`scheduled`, vanaf zijn dag): de bron en de status, en voor sc Heerenveen en de tegenstander de opstelling en de bank, de wissels, de doelpunten, de kaarten en de gemiste strafschoppen, en bij een wedstrijd met een uitslag van de strafschoppenserie ook de schoten van de serie.
+`/beheer/wedstrijden/<nummer>/gegevens` (`src/app/beheer/wedstrijden/[id]/gegevens`) is het scherm voor de wedstrijdgegevens van een gespeelde wedstrijd, of van een wedstrijd die nog wordt gespeeld (`scheduled`, vanaf zijn dag): de bron en de status, en voor sc Heerenveen en de tegenstander de opstelling en de bank, de wissels, de doelpunten, de kaarten en de gemiste strafschoppen, en bij een wedstrijd met een uitslag van de strafschoppenserie ook de schoten van de serie.
 Een wedstrijd die niet bestaat, van een latere dag is, uitgesteld of afgelast is, geeft "niet gevonden".
-Bij een wedstrijd die nog wordt gespeeld staat in de rij onder het formulier de link "Wedstrijd afgelopen", in de blauwe balk van de kaart, die naar `/beheer/wedstrijden/<nummer>/verslag/afgelopen` gaat: daar bevestigt de redactie de stand uit de doelpunten van het verslag (`finishMatch`), de wedstrijd krijgt zijn uitslag en wordt `played`, en het verslag blijft `bezig`.
-De lijst met wedstrijden heeft een kolom Verslag (Leeg, Bezig, Klaar of Controleer), en de pagina van een wedstrijd linkt naar het scherm.
-`/beheer/wedstrijden/<nummer>/verslag/live` (`src/app/beheer/wedstrijden/[id]/verslag/live`) is het snelle scherm om het verslag bij te houden vanaf een telefoon: een formulier voor een doelpunt, een kaart en een wissel.
+Bij een wedstrijd die nog wordt gespeeld staat in de rij onder het formulier de link "Wedstrijd afgelopen", in de blauwe balk van de kaart, die naar `/beheer/wedstrijden/<nummer>/gegevens/afgelopen` gaat: daar bevestigt de redactie de stand uit de doelpunten in de wedstrijdgegevens (`finishMatch`), de wedstrijd krijgt zijn uitslag en wordt `played`, en de gegevens blijven `bezig`.
+De lijst met wedstrijden heeft een kolom Gegevens (Leeg, Bezig, Klaar of Controleer), en de pagina van een wedstrijd linkt naar het scherm.
+`/beheer/wedstrijden/<nummer>/gegevens/live` (`src/app/beheer/wedstrijden/[id]/gegevens/live`) is het snelle scherm om de wedstrijdgegevens bij te houden vanaf een telefoon: een formulier voor een doelpunt, een kaart en een wissel.
 Blessuretijd staat naast Minuut en is er met JavaScript alleen bij 45, 90, 105 en 120 (`MomentFields` in `LiveForms.tsx`); zonder JavaScript is het altijd zichtbaar.
 Een tweede gele kaart voor een speler wordt `geel-rood` (`addLiveEvent`).
-De balk "Op deze pagina:" staat in de slot `@shortcuts` (`src/app/@shortcuts/beheer/wedstrijden/[id]/verslag/live`).
+De balk "Op deze pagina:" staat in de slot `@shortcuts` (`src/app/@shortcuts/beheer/wedstrijden/[id]/gegevens/live`).
 Elk formulier slaat meteen op (`addLiveEvent`, een transactie met een slot op de wedstrijd).
 Onder de formulieren staan de stand en de gebeurtenissen met "Haal weg" (`removeLiveEvent`).
-Het volledige formulier draagt `reportBasis` mee en weigert te bewaren als het verslag veranderde sinds het werd geopend.
+Het volledige formulier draagt `reportBasis` mee en weigert te bewaren als de wedstrijdgegevens veranderden sinds ze werden geopend.
 
 - Bij elk doelpunt van sc Heerenveen kiest de redactie bij Assist een speler, "Geen assist" of "Onbekend", ook op het snelle scherm (#2300).
   Een gewoon doelpunt op "Kies…" wordt niet bewaard; een strafschop, een eigen doelpunt en een doelpunt van de tegenstander vragen niets.
@@ -2096,33 +2096,33 @@ Het volledige formulier draagt `reportBasis` mee en weigert te bewaren als het v
   Een veld heet `<soort>-<kant>-<nummer>-<veld>`, zoals `wissel-wij-2-minuut`.
 - `src/beheer/report-form.ts` controleert wat het formulier stuurt, altijd opnieuw op de server (`checkReportForm`).
   Eerst de eisen van de database, dan de regels van `@fansite/shared/match-report`, met elke fout bij het veld van de rij waar ze over gaat.
-  Een verslag dat de database niet kan bewaren, wordt niet bewaard; een verslag dat alleen de regels niet goedkeuren, kan als `bezig` worden bewaard, en als `klaar` niet.
-- `src/beheer/match-reports.ts` leest het scherm (`findReportScreen`), zet een bewaard verslag terug in een formulier (`valuesOfReport`), slaat op (`saveReport`) en haalt weg (`removeReport`).
-  Opslaan schrijft het verslag, de spelers, de gebeurtenissen en de doelpunten met `appearance_id`, de markering `goals_edited` en een regel `match.edit` in één transactie.
+  Gegevens die de database niet kan bewaren, worden niet bewaard; gegevens die alleen de regels niet goedkeuren, kunnen als `bezig` worden bewaard, en als `klaar` niet.
+- `src/beheer/match-reports.ts` leest het scherm (`findReportScreen`), zet bewaarde wedstrijdgegevens terug in een formulier (`valuesOfReport`), slaat op (`saveReport`) en haalt weg (`removeReport`).
+  Opslaan schrijft de wedstrijdgegevens, de spelers, de gebeurtenissen en de doelpunten met `appearance_id`, de markering `goals_edited` en een regel `match.edit` in één transactie.
   Een opslag zonder verschil schrijft niets.
-- De lijst Strafschoppenserie (`serie`, een rij per schot: speler en uitkomst) staat alleen op het scherm als de wedstrijd een uitslag van de serie heeft, of als het verslag al schoten heeft.
+- De lijst Strafschoppenserie (`serie`, een rij per schot: speler en uitkomst) staat alleen op het scherm als de wedstrijd een uitslag van de serie heeft, of als de wedstrijdgegevens al schoten hebben.
   Anders zegt een kaart waar je de uitslag invult: in het formulier van de wedstrijd.
   De ronde van een schot volgt uit de volgorde van de rijen van een team, en een rij zonder speler en zonder uitkomst telt niet mee.
-  De regels van het verslag controleren de schoten tegen de uitslag van de serie; wat ze zeggen, staat bij het veld van het schot of bij de lijst.
+  De regels van de wedstrijdgegevens controleren de schoten tegen de uitslag van de serie; wat ze zeggen, staat bij het veld van het schot of bij de lijst.
   Het voorbeeld toont de serie voordat ze is opgeslagen.
-  Tekst plakken leest geen serie: `keepShootout` laat de schoten van het opgeslagen verslag staan, bij dezelfde spelers (op rugnummer).
-- Heeft een wedstrijd een verslag, dan toont het formulier van de wedstrijd de doelpunten als tekst met een link naar het verslag, en bewaart het de doelpunten zoals ze zijn (`storedEntryGoals`).
+  Tekst plakken leest geen serie: `keepShootout` laat de schoten uit de opgeslagen wedstrijdgegevens staan, bij dezelfde spelers (op rugnummer).
+- Heeft een wedstrijd gegevens, dan toont het formulier van de wedstrijd de doelpunten als tekst met een link naar de wedstrijdgegevens, en bewaart het de doelpunten zoals ze zijn (`storedEntryGoals`).
 - Elk team heeft in het formulier een formatie (`formatie-wij` en `formatie-zij`): een keuzelijst met de gebruikelijke formaties (`formationChoices`), "Geen formatie" en "Anders", en een tekstveld voor een eigen formatie (`formatie-wij-eigen`) dat alleen bij "Anders" telt.
   `formationProblem` uit `@fansite/shared/match-report` keurt de tekst; `formationValueOf` zet een bewaarde formatie terug als keuze of als "Anders" met zijn tekst.
   De formatie staat in `match_reports` en op de pagina van de wedstrijd bij de naam van het team boven het veld (`MatchPitch`).
   Een formatie die de import van de oude fansite afleidde en de redactie niet opsloeg (bron `Oude fansite`, `saved_by` leeg), krijgt onder het veld één zin die zegt dat ze is afgeleid en kan afwijken (`formationOursDerived`).
-- `/beheer/wedstrijden/<nummer>/verslag/plakken` (`src/app/beheer/wedstrijden/[id]/verslag/plakken`) leest een tekst in een eenvoudig formaat in de waarden van dit formulier.
+- `/beheer/wedstrijden/<nummer>/gegevens/plakken` (`src/app/beheer/wedstrijden/[id]/gegevens/plakken`) leest een tekst in een eenvoudig formaat in de waarden van dit formulier.
   `readPastedReport` in `src/beheer/report-paste.ts` heeft geen database en geeft de waarden, wat het las, de keuzes bij een twijfel en de regels die het niet las.
   `submitPaste` schrijft niets, ook niet in het logboek, als het de tekst leest: het geeft het formulier terug (`PasteScreen`).
   Een post van dat formulier gaat naar dezelfde actie, die `submitReport` aanroept: dezelfde controle en dezelfde plek om te bewaren.
-  Staat er al een verslag, dan vraagt het scherm eerst of het formulier vervangen mag.
+  Staan er al gegevens, dan vraagt het scherm eerst of het formulier vervangen mag.
   Het werkt zonder JavaScript: de tekst en daarna het formulier zijn gewone posts naar dezelfde actie, met één `useActionState` voor het hele scherm.
 
 ### De spelers van de tegenstander
 
 `/beheer/wedstrijden/<nummer>/tegenstander` (`src/app/beheer/wedstrijden/[id]/tegenstander`, #2356 en #2392) is het scherm waar de redactie zegt welke persoon een speler van de tegenstander is.
-Het heeft geen verslag nodig.
-De kaart "Spelers van de tegenstander" (`OpponentPlayersCard.tsx`) leidt erheen, onder het verslag en op de pagina van de wedstrijd onder de velden (ook bij het deel "Doelpunten"), alleen als het scherm iets te tonen heeft.
+Het heeft geen wedstrijdgegevens nodig.
+De kaart "Spelers van de tegenstander" (`OpponentPlayersCard.tsx`) leidt erheen, onder de wedstrijdgegevens en op de pagina van de wedstrijd onder de velden (ook bij het deel "Doelpunten"), alleen als het scherm iets te tonen heeft.
 Alleen wie de wedstrijd mag bewerken, kan het openen en er iets opslaan.
 Een profiel is wat we over iemand bewaren; in de code en de database heet het een persoon.
 Bovenaan staan "Terug naar de wedstrijd" en een inleiding, en daaronder de kaart met de opstelling in hoogstens drie groepen met een tussenkop en het aantal: "Nog niet gekoppeld", "Gekoppeld" en "Geen profiel" (de spelers voor wie de redactie "Heeft geen profiel" koos).
@@ -2169,7 +2169,7 @@ Een naam telt pas als gekoppeld als al zijn doelpunten dezelfde persoon hebben.
 De keuze (`?doelpunt=<nummer>`) geldt voor de doelpunten met die naam in deze wedstrijd, en het scherm noemt geen andere wedstrijden.
 
 De gegevens en het opslaan staan in `src/beheer/opponent-choices.ts`; de regels van de keuze staan in de [README van de importer](../importer/README.md).
-Het formulier van het verslag weigert een opslag als een speler of scorer van de tegenstander sinds het openen een andere persoon kreeg (`reportBasis`).
+Het formulier van de wedstrijdgegevens weigert een opslag als een speler of scorer van de tegenstander sinds het openen een andere persoon kreeg (`reportBasis`).
 
 ### De stadions
 
@@ -2329,9 +2329,9 @@ Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hi
   Verandert de redactie het nummer van een speler die met zijn oude nummer in een opgeslagen opstelling staat, dan vraagt het formulier eerst wat er met het nummer is gebeurd (#1930).
   Veranderde het tijdens het seizoen, dan zet het formulier het oude nummer in Vorig rugnummer en vraagt het om de dag.
   Was het vanaf het begin fout, dan krijgen de opgeslagen opstellingen van dat seizoen met het oude nummer ook het nieuwe nummer, behalve bij een botsing met een andere speler.
-  `readSquad` (`src/beheer/match-reports.ts`) geeft de selectie met het nummer van de dag van de wedstrijd, voor het formulier van het verslag, het plakken en het live verslag; een opgeslagen verslag houdt zijn nummers tot het weer wordt opgeslagen.
+  `readSquad` (`src/beheer/match-reports.ts`) geeft de selectie met het nummer van de dag van de wedstrijd, voor het formulier van de wedstrijdgegevens, het plakken en het live verslag; opgeslagen gegevens houden hun nummers tot ze weer worden opgeslagen.
   De knop die de vorige opstelling overneemt, geeft elke speler uit de selectie het nummer van de dag van deze wedstrijd (#1122).
-  In het formulier van het verslag heeft een speler uit de selectie met een nummer op die dag geen veld Nr.: de keuzelijst Speler toont het nummer, en `checkReportForm` slaat altijd dat nummer op, ook als het verzoek een ander meestuurt (`squadShirtNumberOf` en `showsShirtNumber` in `src/beheer/report-fields.ts`; #1996).
+  In het formulier van de wedstrijdgegevens heeft een speler uit de selectie met een nummer op die dag geen veld Nr.: de keuzelijst Speler toont het nummer, en `checkReportForm` slaat altijd dat nummer op, ook als het verzoek een ander meestuurt (`squadShirtNumberOf` en `showsShirtNumber` in `src/beheer/report-fields.ts`; #1996).
   Het veld staat alleen bij Andere speler, bij een speler zonder nummer en bij de tegenstander.
 - Onder het formulier staat "Dezelfde persoon als", voor een speler die er als twee personen in staat, zoals na een naamswijziging (#977).
   De redactie zoekt de andere persoon (`?zoek=`, een formulier met GET) en kiest hem uit een lijst met de seizoenen en de Wikipedia-pagina erbij.
@@ -2359,7 +2359,7 @@ Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hi
   De knop "Uit de selectie halen" zet `in_squad` uit, met het moment; de rij blijft staan.
   Kan hij er niet uit, dan staat de reden in de kaart.
   Is hij eruit, dan staat daar de knop "Weer in de selectie zetten" (#2412): `restorePlayer` zet `in_squad` weer aan en schrijft `player.edit` in het logboek.
-  Een speler met een doelpunt, een optreden in een verslag of cijfers in de tabel hoort bij het seizoen: de kaart heeft voor hem geen knop.
+  Een speler met een doelpunt, een optreden in de wedstrijdgegevens of cijfers in de tabel hoort bij het seizoen: de kaart heeft voor hem geen knop.
 - Wat de redactie zet, is daarna van de redactie (`players.editors_fields`, #1022): bij toevoegen elk ingevuld veld, bij aanpassen de velden die veranderden.
   De naam hoort daar niet bij: die staat bij de persoon (#1697).
   De import schrijft die velden niet meer, en een andere waarde van de import wacht op `/beheer/spelers/kwaliteit/spelersgegevens/<seizoen>`.
@@ -2374,24 +2374,24 @@ Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hi
 De adressen staan als constanten in `src/beheer/quality.ts` (`matchQualityPath`), `quality-table.ts` (`seasonTablePath`) en `formations.ts` (`unusualFormationsPath`); `playerQualityPath` (`quality.ts`) is het begin van de kwaliteit van spelers en personen (#1305), en `clubCountryListPath` (`club-country.ts`) is die van de clubs zonder land (#1306).
 De zijbalk van de lijst van wedstrijden heeft een link naar deze pagina, en de startpagina heeft onder Voetbal, Kwaliteit een link erheen met het aantal ontbrekende gegevens.
 De link terug naar Wedstrijden staat boven de titel, en onder de inleiding staat de link "Afwijkende formaties".
-De pagina toont een tabel met een rij per seizoen sinds 1990/91, het nieuwste bovenaan, en een kolom voor elk deel van een wedstrijd (#1163): Uitslag, Aftrap, Doelpunten, Opstelling, Plaatsen, Verslag, Gegevens, Stadion en Wacht.
-Plaatsen (P) is een `!` bij een gespeelde wedstrijd met een verslag dat de redactie niet opsloeg en waarvan de plaatsen een schatting zijn: een verslag van TheStatsAPI (`reportPlacesUnknown`) of een formatie die uit het archief van de Fansite is afgeleid (`reportFormationDerived`) (#2201).
-De link leidt naar het verslag, dat dan de melding "Plaatsen nakijken" toont; opslaan haalt het teken en de melding weg, ook als de redactie niets verandert.
+De pagina toont een tabel met een rij per seizoen sinds 1990/91, het nieuwste bovenaan, en een kolom voor elk deel van een wedstrijd (#1163): Uitslag, Aftrap, Doelpunten, Opstelling, Plaatsen, Gegevens, Details, Stadion en Wacht.
+Plaatsen (P) is een `!` bij een gespeelde wedstrijd met gegevens die de redactie niet opsloeg en waarvan de plaatsen een schatting zijn: gegevens van TheStatsAPI (`reportPlacesUnknown`) of een formatie die uit het archief van de Fansite is afgeleid (`reportFormationDerived`) (#2201).
+De link leidt naar de wedstrijdgegevens, die dan de melding "Plaatsen nakijken" tonen; opslaan haalt het teken en de melding weg, ook als de redactie niets verandert.
 Stadion (S) is een `?` bij een gespeelde wedstrijd zonder stadion (#1307): de import was er niet zeker van, of de wedstrijd is neutraal, en de redactie koos er nog geen.
-Het stadion telt dus niet meer mee in Gegevens, dat alleen het aantal toeschouwers en de scheidsrechter telt.
-De link in de kolom leidt naar het deel Gegevens van de wedstrijd, waar de keuzelijst Stadion staat.
+Het stadion telt dus niet meer mee in Details, dat alleen het aantal toeschouwers en de scheidsrechter telt.
+De link in de kolom leidt naar het deel Details van de wedstrijd, waar de keuzelijst Stadion staat.
 `readMatchGaps` in `src/beheer/quality-table.ts` bepaalt per wedstrijd wat er ontbreekt, en `countGapsBySeason` telt per seizoen de wedstrijden waaraan in een kolom iets ontbreekt.
 Een getal in de tabel is een link naar het seizoen met die kolom gekozen; een leeg vak is compleet.
 Op een telefoon is de kop van een kolom een letter (`abbreviation` van `DataTable`), en een regel boven de tabel zegt wat de letters en de tekens betekenen.
 
 `/beheer/wedstrijden/kwaliteit/<seizoen>` (`src/app/beheer/wedstrijden/kwaliteit/[seizoen]/page.tsx`) toont de wedstrijden van het seizoen met ontbrekende gegevens, de oudste eerst, in een kaart per competitie.
 Wachten er verschillen in spelerscijfers of spelersgegevens, dan staan de links daarheen op één rij onder "Vorig seizoen · Volgend seizoen".
-Een vak toont een getal (zoveel ontbreekt), `?` (het hele deel ontbreekt), `…` (het verslag is niet af) of `!` (de plaatsen zijn na te kijken), als `DataTable.Mark`, een link naar het deel van de wedstrijd of naar het verslag.
+Een vak toont een getal (zoveel ontbreekt), `?` (het hele deel ontbreekt), `…` (de wedstrijdgegevens zijn niet af) of `!` (de plaatsen zijn na te kijken), als `DataTable.Mark`, een link naar het deel van de wedstrijd of naar de wedstrijdgegevens.
 `?kolom=<kolom>` houdt alleen de wedstrijden over die in die kolom gegevens missen.
 De link naar een deel heeft `terug` en `kolom`, zodat het deel de knop "Opslaan en volgende" heeft: die slaat op en opent de volgende wedstrijd die daar iets mist (`nextWithGap`), of keert terug naar de tabel als de kolom compleet is.
 Heeft het seizoen geen enkele speler (`seasonHasPlayers`), dan staat dat in een zin boven de tabel, met een link naar `/beheer/spelers?seizoen=<seizoen>`.
 De oude werklijsten, zoals `/beheer/kwaliteit/<seizoen>/zonder-doelpunten`, en de oude adressen onder `/beheer/kwaliteit` sturen niet meer door (#1304, #1306).
-De tellingen van de doelpunten en de verslagen zijn die van `readSeasonCoverage`; `src/beheer/quality.test.ts` houdt ze daaraan.
+De tellingen van de doelpunten en de wedstrijdgegevens zijn die van `readSeasonCoverage`; `src/beheer/quality.test.ts` houdt ze daaraan.
 Een adres zonder seizoen sinds 1990/91 geeft "niet gevonden".
 
 `/beheer/stadions/kwaliteit` (`src/app/beheer/stadions/kwaliteit`, `stadiumQualityPath` in `quality.ts`) is alleen voor de eigenaar en de redacteuren: wat de stadions en de clubs nog missen (#1307).
@@ -2400,7 +2400,7 @@ Elk van de vier soorten heeft een warme kaart met een lijst van links naar het s
 Een club mist een thuisveld als hij thuis speelde tegen ons en geen thuisveld heeft, of zijn eerste thuisveld begon na zijn eerste thuiswedstrijd; de thuisvelden van sc Heerenveen tellen niet.
 `readStadiumGaps` in `src/beheer/stadium-quality.ts` leest de vier lijsten.
 
-Verschillen de doelpunten van een speler in de selectietabel van die in de wedstrijden of de verslagen, dan heeft de pagina van het seizoen een koppeling "spelerscijfers verschillen" (#974).
+Verschillen de doelpunten van een speler in de selectietabel van die in de wedstrijden of de wedstrijdgegevens, dan heeft de pagina van het seizoen een koppeling "spelerscijfers verschillen" (#974).
 Ze leidt naar `/beheer/spelers/kwaliteit/spelerscijfers/<seizoen>` (`src/app/beheer/spelers/kwaliteit/spelerscijfers/[seizoen]`, onder Spelers sinds #1305, met het seizoen achter de naam van de lijst, zodat een seizoen en een vaste naam nooit op één niveau staan), met per verschil de speler, de competitie en de twee aantallen.
 Elk verschil heeft een formulier met een reden (die mag leeg) en twee knoppen: het andere aantal overnemen, of de selectietabel houden (`submitStatDifference` in `src/app/beheer/spelers/kwaliteit/actions.ts`).
 Het besluit staat in het logboek als `player.stats-take-over` of `player.stats-keep`.
@@ -2446,7 +2446,7 @@ Een getal leidt naar de letter, `/beheer/spelers/kwaliteit/personen/<letter>` (`
 Daar staat een rij per persoon met ontbrekende gegevens; een `?` leidt naar het deel van zijn formulier, met "Opslaan en volgende" binnen de letter en de kolom (`src/beheer/person-table.ts`).
 Onder de rij letters staan op één rij de links "Linie en land" en "Namen die op elkaar lijken".
 `/beheer/spelers/kwaliteit/namen` toont de personen die op elkaar lijken en wat de lijst van spelers van Wikipedia over onze namen zegt.
-`/beheer/wedstrijden/kwaliteit/formaties` toont per seizoen de wedstrijden waarvan de formatie van ons niet 4-3-3 of 4-2-3-1 is (`usualFormations` in `src/beheer/formations.ts`, #1191), met een link naar het verslag.
+`/beheer/wedstrijden/kwaliteit/formaties` toont per seizoen de wedstrijden waarvan de formatie van ons niet 4-3-3 of 4-2-3-1 is (`usualFormations` in `src/beheer/formations.ts`, #1191), met een link naar de wedstrijdgegevens.
 De link naar die pagina staat boven de tabel van de wedstrijden.
 `/beheer/spelers/kwaliteit/plaatsen` toont per speler met minstens 10 wedstrijden in een 4-3-3 op welke plaats van zijn rij hij het vaakst stond en in hoeveel procent van die wedstrijden (`src/beheer/usual-slots.ts`, #1193).
 De plaats komt uit de volgorde van de opstelling; er verandert niets in de gegevens.
@@ -2469,7 +2469,7 @@ De tabel (`readPersonGaps`) negeert een markering op een veld met een waarde, de
 De knoppen en velden van de lijst zijn 44 pixels hoog, ook al is het beheer compact: de kaarten zetten het token `--hf-size-control` terug.
 
 Op de pagina van een wedstrijd staat een wachtend verschil als een kaart met een tabel van wat verschilt (`src/beheer/DifferenceTable.tsx`).
-De rijen zijn die van de mail (`conflictRows` uit `@fansite/db/conflict-rows`), met bij de doelpunten en de gegevens de volledige regels eronder.
+De rijen zijn die van de mail (`conflictRows` uit `@fansite/db/conflict-rows`), met bij de doelpunten en de details de volledige regels eronder.
 Is een verschil niet in delen te splitsen, zoals een verschil dat al wachtte, dan staat er één rij met de twee volledige waarden en niets eronder (#2868).
 De bewaarde doelpunten van de Fansite zijn geen verschil met Wikipedia en staan als twee volledige regels.
 Bij een verschil tussen twee bronnen heten de kolommen naar de bronnen (`differenceWords` in `src/beheer/difference-words.ts`).
@@ -2562,7 +2562,7 @@ Op `production` verwijst `/robots.txt` naar `/sitemap.xml`.
 De sitemap, de canonieke URL's en de Open Graph-tags beginnen met het adres van de omgeving (`originOf()` in `src/env.ts`).
 Een pagina die een zoekmachine mag vinden, staat met zijn beschrijving in `src/pages.ts`, en haalt zijn metadata uit `pageMetadata()` in `src/metadata.ts`.
 Het nieuws van gekozen bronnen en een volgende pagina van het nieuws krijgen een eigen beschrijving (`archiveDescription` in `src/archive-query.ts`).
-De beschrijving van een wedstrijd met een volledig verslag noemt alleen wat op de pagina staat.
+De beschrijving van een wedstrijd met volledige wedstrijdgegevens noemt alleen wat op de pagina staat.
 De spellen Foarsizzing, Útblinker en Fjouwer zijn `noindex`, maar hebben wel een beschrijving en deelgegevens (`gameMetadata`).
 De opmerkingen bij de opstelling over wat we niet weten, staan in een `span` met `data-nosnippet`, zodat ze niet het fragment in de zoekresultaten worden.
 Zo'n pagina rendert bij elk verzoek (`dynamic = 'force-dynamic'`), omdat een statische pagina het adres van de build zou bewaren.
@@ -2637,7 +2637,7 @@ De pagina toont dit seizoen en met `?alle=ja` alle seizoenen, en stuurt een bezo
 
 `/fans/utblinker` (`app/fans/utblinker`) laat een fan de spelers en de trainer van de laatste wedstrijd een cijfer van 3 tot 9½ geven.
 Een cijfer is een heel cijfer van 3 tot 9, met of zonder +½: het formulier stuurt twee velden, `cijfer-<id>` en `half-<id>`, en voor de trainer `cijfer-trainer` en `half-trainer` (#1956).
-De regels van het venster staan op één plek, `packages/db/src/rating-window.ts`: welke wedstrijd, wie in de lijst staat (minstens 30 minuten volgens het verslag, `ratingMinimumMinutes`), wanneer het venster sluit en het opslaan, dat het sluitmoment in de `INSERT` nog eens met de klok van de database controleert.
+De regels van het venster staan op één plek, `packages/db/src/rating-window.ts`: welke wedstrijd, wie in de lijst staat (minstens 30 minuten volgens de wedstrijdgegevens, `ratingMinimumMinutes`), wanneer het venster sluit en het opslaan, dat het sluitmoment in de `INSERT` nog eens met de klok van de database controleert.
 De pagina en de actie roepen alleen `src/fans/rating.ts` aan, en het formulier (`RatingForm.tsx`) is een gewone `POST` die zonder JavaScript werkt.
 Iedereen ziet in de zijkolom de kaart "Uitblinkers" (`EarlierWinnersCard`), een tabel met de uitblinker van elke wedstrijd van het seizoen en de link "Útblinker van het jaar" (#1661 en #2683).
 Zonder wedstrijd om cijfers over te geven gaat de kaart over het lopende seizoen.
@@ -2646,7 +2646,7 @@ Onder de naam staat de wedstrijd en daarachter de datum (#2722).
 Ze toont de vijf hoogste gemiddelde cijfers van één wedstrijd ooit, uit het archief en uit het spel, van spelers en hoofdtrainers met minstens vijf cijfers (`src/fans/highest-grades.ts`, één minuut in het geheugen).
 Bij een gelijk gemiddelde gaat wie meer cijfers heeft voor, en wie ook dan gelijk staat, deelt de plaats, ook op de vijfde.
 Zonder cijfers die meetellen is er geen kaart.
-De cijfers staan in `player_ratings`, per fan en verschijning in het verslag.
+De cijfers staan in `player_ratings`, per fan en verschijning in de wedstrijdgegevens.
 De hoofdtrainer van de wedstrijd (`findRatingCoach`, uit `staff`) krijgt als laatste groep ook een cijfer, in `coach_ratings`, en alleen als één persoon de dag zeker had.
 Een stap van de import (`closeRatingWindows`) zet de gemiddelden na het sluiten in `match_player_ratings` en `match_coach_ratings` met de bron `fans`.
 De cijfers van een geblokkeerd account tellen niet mee in de gemiddelden van de spelers en de trainer.
@@ -2661,7 +2661,7 @@ De Útblinker van het jaar en de seizoencijfers zijn van spelers alleen.
 Op Spelers › Speeltijd toont de kaart "Cijfers van de fans" (`SeasonRankingCard`) de stand van het seizoen van de pagina (#1691): in het lopende seizoen zonder speler die telt "Dit seizoen zijn er nog geen cijfers.", in een eerder seizoen "Geen verkiezing in 2007/08".
 Ze toont de eerste vijf spelers van de stand, en de knop "Toon alle N spelers" zet de rest in dezelfde tabel (`ShowAll`, #1647 en #1690).
 Op `/fans` staat een kaart van het spel (`app/fans/uitblinker-card.ts`, zie _De pagina Fans_) en onder "Alles wat we van je bewaren" de eigen cijfers (`src/fans/rating-data.ts`).
-`e2e/fans-rating.spec.ts` zet met `addRatingMatch` (`e2e/admin.ts`) een gespeelde wedstrijd met verslag in de database, omdat de verzonnen gegevens er geen hebben, en met `coach: true` ook een hoofdtrainer.
+`e2e/fans-rating.spec.ts` zet met `addRatingMatch` (`e2e/admin.ts`) een gespeelde wedstrijd met gegevens in de database, omdat de verzonnen gegevens er geen hebben, en met `coach: true` ook een hoofdtrainer.
 
 ### De Fankwis van de maand
 

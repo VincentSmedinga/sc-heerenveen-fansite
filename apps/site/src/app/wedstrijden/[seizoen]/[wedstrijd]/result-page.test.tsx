@@ -107,7 +107,7 @@ describe('the page of a played match without a report (#2744)', () => {
 
     expect(text).toMatch(/1\s*–\s*3/u)
     expect(text).toContain('Berg')
-    expect(text).toContain('Van deze wedstrijd hebben we geen opstellingen en geen verslag.')
+    expect(text).toContain('Van deze wedstrijd hebben we geen opstellingen en geen andere wedstrijdgegevens.')
     expect(text).toContain('De Proefhal')
     expect(text).toContain('Jan Janssen')
     expect(text).not.toContain('Speelronde 16 ·')

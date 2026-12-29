@@ -66,11 +66,11 @@ export type UpNextRow = Pick<
  * not for this card.
  */
 const cardLacks: ReadonlySet<MatchLack> = new Set([
+  'gegevens',
+  'gegevens-nakijken',
   'ruststand',
   'toeschouwers',
   'uitslag',
-  'verslag',
-  'verslag-nakijken',
 ])
 
 const dutchDay = new Intl.DateTimeFormat('en-CA', {
@@ -163,7 +163,7 @@ export function upNextOf<Row extends UpNextRow>(
 
   if (live !== undefined) {
     const state =
-      score === undefined ? 'Live' : `Live · stand ${scoreOf(live, score.ours, score.opponent)} uit het verslag`
+      score === undefined ? 'Live' : `Live · stand ${scoreOf(live, score.ours, score.opponent)} uit de gegevens`
 
     return at(live, { href: livePath(live.id), label: 'Bijhouden' }, state)
   }
@@ -188,7 +188,7 @@ export function upNextOf<Row extends UpNextRow>(
     return at(
       over,
       actionOf(lacks[0] as MatchLack, over),
-      done ? `${result} · Verslag klaar` : result,
+      done ? `${result} · Gegevens klaar` : result,
       lacks.map((lack) => lackWordOf(lack, over)),
     )
   }
@@ -212,30 +212,33 @@ export function upNextOf<Row extends UpNextRow>(
 /** The step for the first lack of a match that is over. */
 function actionOf(lack: MatchLack, match: UpNextRow): UpNextAction {
   switch (lack) {
+    case 'gegevens': {
+      return {
+        href: reportPath(match.id),
+        label: match.reportStatus === null ? 'Gegevens invullen' : 'Gegevens afmaken',
+      }
+    }
     case 'ruststand': {
       // The half-time score is in the report.
       return { href: reportPath(match.id), label: 'Ruststand invullen' }
     }
     case 'toeschouwers': {
-      return { href: matchPartPath(match.id, 'gegevens'), label: 'Toeschouwers invullen' }
+      return { href: matchPartPath(match.id, 'details'), label: 'Toeschouwers invullen' }
     }
     case 'uitslag': {
       return { href: matchPartPath(match.id, 'uitslag'), label: 'Uitslag invullen' }
     }
-    case 'verslag': {
-      return { href: reportPath(match.id), label: match.reportStatus === null ? 'Verslag maken' : 'Verslag afmaken' }
-    }
     default: {
-      return { href: reportPath(match.id), label: 'Verslag nakijken' }
+      return { href: reportPath(match.id), label: 'Gegevens nakijken' }
     }
   }
 }
 
 /** What a lack is called in the sentence "Nog te doen: …". */
 function lackWordOf(lack: MatchLack, match: UpNextRow) {
-  if (lack === 'verslag') {
-    return match.reportStatus === null ? 'verslag (nog niet begonnen)' : 'verslag (niet af)'
+  if (lack === 'gegevens') {
+    return match.reportStatus === null ? 'gegevens (nog niet begonnen)' : 'gegevens (niet af)'
   }
 
-  return lack === 'verslag-nakijken' ? 'verslag nakijken' : lack
+  return lack === 'gegevens-nakijken' ? 'gegevens nakijken' : lack
 }

@@ -254,7 +254,7 @@ export function writeRatingsOutsideLineup(
     '# Cijfers voor spelers die niet in de opstelling stonden',
     '',
     'Bezoekers van de oude fansite gaven van 2001 tot 2007 cijfers aan spelers van sc Heerenveen.',
-    'Soms gaven ze een cijfer aan een speler die in het verslag van die wedstrijd niet in de opstelling staat.',
+    'Soms gaven ze een cijfer aan een speler die in de gegevens van die wedstrijd niet in de opstelling staat.',
     'Die cijfers komen niet in de database van de site.',
     'De redactie beoordeelt per wedstrijd of de opstelling of het cijfer klopt.',
     'De lijst bevat alleen aantallen en gemiddelden, niemand die een cijfer gaf.',

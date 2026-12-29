@@ -82,8 +82,8 @@ export default async function StatDifferencesPage({ params, searchParams }: Prop
           {title} in {season}
         </Heading>
         <Text appearance="intro">
-          Deze spelers hebben in de selectietabel een ander aantal doelpunten dan in de wedstrijden of de verslagen.
-          Neem het andere getal over, of houd de selectietabel.
+          Deze spelers hebben in de selectietabel een ander aantal doelpunten dan in de wedstrijden of de
+          wedstrijdgegevens. Neem het andere getal over, of houd de selectietabel.
         </Text>
       </Page.Cell>
       <Page.Cell area="main">

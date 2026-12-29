@@ -128,7 +128,7 @@ export function completenessSentence(
 
   // The list of the reports is our own and the weakest: say where it comes from.
   if (completeness.bestSource === 'verslag') {
-    return `${known}, uit de verslagen. Wie niet speelde, ontbreekt waarschijnlijk.`
+    return `${known}, uit de wedstrijdgegevens. Wie niet speelde, ontbreekt waarschijnlijk.`
   }
 
   // The list of the matches and the editors: who scored and who the editors added.

@@ -341,7 +341,7 @@ De map houdt de back-ups 14 dagen, of zoveel dagen als `BACKUP_KEEP_DAYS` zegt; 
   Dat kan ook een deploy zijn: de samengevoegde wijziging staat dan niet op acceptatie.
   Mist een run in _Actions_, start hem dan opnieuw (de deploy met _Actions → Acceptance → Run workflow_).
 - De uitvoer komt in het logboek van de run en niet in `~/fansite-import.log`.
-- De site houdt de verslagen en de lijsten van een afgelopen seizoen een uur in het geheugen.
+- De site houdt de wedstrijdgegevens en de lijsten van een afgelopen seizoen een uur in het geheugen.
   Een pagina van dat seizoen kan na de import nog tot een uur de oude gegevens tonen.
 - De site laat een afgelopen seizoen nog niet zien (zie de [README van de importer](../apps/importer/README.md), _Een afgelopen seizoen_).
 - Of het gelukt is, controleer je met het logboek van de run, of met SSH (zie _Controleren_).
@@ -460,12 +460,12 @@ Start hem na elke deploy die een stap aan de opdracht toevoegt of wijzigt:
    De eerste run na #2734 past ook GVVV (1992/93) aan: die wedstrijd wordt een thuiswedstrijd.
 
 - Met de keuze `report` draait de workflow `--old-site --report`.
-  Dat schrijft niets in de database: het zet een verslag in Markdown in het logboek en in de samenvatting van de run, over wat er nog ontbreekt of niet klopt.
+  Dat schrijft niets in de database: het zet een controleverslag in Markdown in het logboek en in de samenvatting van de run, over wat er nog ontbreekt of niet klopt.
   Voor het hoofdstuk over de kruistabellen vraagt het Wikipedia om één pagina per seizoen van de competitie.
-  Het verslag van de laatste run staat in [`docs/oude-wedstrijden-hiaten.md`](oude-wedstrijden-hiaten.md).
+  Het controleverslag van de laatste run staat in [`docs/oude-wedstrijden-hiaten.md`](oude-wedstrijden-hiaten.md).
 - Met de keuze `status` draait de workflow `--status`: het overzicht van de import op de host, zonder SSH.
   Dat schrijft niets in de database: de uitvoer staat in het logboek en, in een codeblok, in de samenvatting van de run.
-  Naast de feeds en de wedstrijden telt hij hoeveel personen gegevens van Wikidata hebben (gelezen, met Q-nummer, geboortedatum, nationaliteit en linie, en uit welke bron de linie komt), hoeveel personen er per linie zijn, en per seizoen hoeveel verslagen een opstelling hebben en hoeveel daarvan een formatie voor sc Heerenveen en voor de tegenstander.
+  Naast de feeds en de wedstrijden telt hij hoeveel personen gegevens van Wikidata hebben (gelezen, met Q-nummer, geboortedatum, nationaliteit en linie, en uit welke bron de linie komt), hoeveel personen er per linie zijn, en per seizoen hoeveel wedstrijden met wedstrijdgegevens een opstelling hebben en hoeveel daarvan een formatie voor sc Heerenveen en voor de tegenstander.
   De uitvoer bevat geen gegevens van bezoekers en geen namen van forumleden: alleen aantallen, de namen van bronnen en de titels van artikelen over spelers.
   De run wordt rood als een feed ongezond is, maar toont dan eerst alles.
 - Wil je eerst zien wat de opdracht zou doen, dan kan dat alleen over SSH, met `--old-site --dry-run` achter `import.mjs` (zie _Controleren_).
@@ -793,9 +793,9 @@ Log daarvoor in met SSH: `ssh -p 26 <gebruiker>@<host>`.
     Op je eigen computer, met pnpm, doe je hetzelfde met `pnpm admin:create <e-mailadres> <rol> [voornaam]` en `pnpm admin:revoke <e-mailadres>`.
     Dat leest `DATABASE_URL` uit de `.env` in de root.
 
-## De wedstrijdverslagen van TheStatsAPI
+## De wedstrijdgegevens van TheStatsAPI
 
-De wedstrijden van 2020/21 tot en met 2025/26 krijgen één keer een verslag uit de bestanden van TheStatsAPI (zie _De wedstrijdverslagen van TheStatsAPI_ in de [README van de importer](../apps/importer/README.md)).
+De wedstrijden van 2020/21 tot en met 2025/26 krijgen één keer wedstrijdgegevens uit de bestanden van TheStatsAPI (zie _De wedstrijdgegevens van TheStatsAPI_ in de [README van de importer](../apps/importer/README.md)).
 De bestanden staan niet in de repository, dus er is geen workflow: je zet ze met SSH op de host en draait de opdracht daar.
 Zet de bestanden van alle seizoenen in één map, plat, zoals ze op je computer staan: de lijsten `matches-<seizoen>.json` en per wedstrijd de bestanden `<id>-timeline.json`, `<id>-player-stats.json` en `<id>-lineups.json`.
 De opdracht maakt zelf de spelers aan die niet in de selectie van een seizoen vóór 2025/26 staan.
@@ -821,30 +821,30 @@ Voor 2025/26 voeg je ze eerst in het beheer toe, want daar stopt de opdracht op 
 
    Lees de regels met `skipped`, `created`, `bezig` en `no match in the files`.
    De laatste regel telt de gekoppelde, geschreven, overgeslagen, `klaar` en `bezig` wedstrijden, en de gespeelde wedstrijden van ons die de bestanden missen (`not in the files`).
-   Zo'n wedstrijd krijgt geen verslag van deze opdracht en staat met datum en tegenstander in het logboek.
+   Zo'n wedstrijd krijgt geen wedstrijdgegevens van deze opdracht en staat met datum en tegenstander in het logboek.
    Voor 2020/21 tot en met 2024/25 verwacht je 182 gekoppelde wedstrijden, ook de twee bekerwedstrijden met een verlenging (tegen HSV Hoek en Quick Boys).
-   Drie bekerwedstrijden slaat de opdracht over omdat de bestanden geen basiself hebben (TOP Oss, Amsterdamsche FC en HSV Hoek), dus 179 wedstrijden krijgen een verslag, 175 daarvan `klaar`.
+   Drie bekerwedstrijden slaat de opdracht over omdat de bestanden geen basiself hebben (TOP Oss, Amsterdamsche FC en HSV Hoek), dus 179 wedstrijden krijgen wedstrijdgegevens, 175 daarvan `klaar`.
    Vier daarvan blijven `bezig`, met de reden erbij: FC Emmen en Almere City (een ander doelpunt dan Wikipedia), VV IJsselmeervogels (een doelpuntenmaker die niet in de opstelling van de bestanden staat) en Fortuna Sittard (een wissel waarvan de bestanden elkaar tegenspreken).
    De regels `created` zijn de spelers die de opdracht aanmaakte, 19 voor deze seizoenen.
 
    Na de wijziging van #2355 koppelt de gewone import elk uur ook de regels van de tegenstanders met een naam die alleen in leestekens, een begin of één letter verschilt (zie _Een speler van de tegenstander krijgt een persoon_ in de README van de importer), zonder dat je iets draait.
    Een derde ronde koppelt daarna nog het doelpunt van Almere City – sc Heerenveen van 3 mei 2024, waarvan de bestanden de achternaam van de maker anders schrijven.
-   Daardoor toont `--match-reports --dry-run` `1 written` en is één verslag minder `bezig`: 176 `klaar` en 3 `bezig` voor 2020/21 tot en met 2024/25.
+   Daardoor toont `--match-reports --dry-run` `1 written` en is er één wedstrijd minder `bezig`: 176 `klaar` en 3 `bezig` voor 2020/21 tot en met 2024/25.
    Draai dezelfde opdracht daarna zonder `--dry-run`.
    Staat de map niet meer op de host, zet hem dan terug met stap 1 en 2.
    Lees in het logboek elke regel `Opponents' players: '…' of … got the person '…' through …`: die noemt elke koppeling die niet op de hele naam rust, zodat je een verkeerde ziet.
 
 4. Klopt het, draai dan dezelfde opdracht zonder `--dry-run`, en loop de aangemaakte spelers uit de uitvoer na.
    Een tweede keer draaien verandert niets.
-   De site houdt de verslagen en de lijsten van een afgelopen seizoen een uur in het geheugen.
+   De site houdt de wedstrijdgegevens en de lijsten van een afgelopen seizoen een uur in het geheugen.
    Een pagina van een van deze seizoenen kan na de opdracht nog tot een uur de oude gegevens tonen.
 5. De bestanden mogen daarna van de host af, en de regel uit `~/fansite-acceptatie.env` ook.
 
 ## De statistieken per wedstrijd van TheStatsAPI
 
-Na de verslagen draai je de opdracht die de statistieken per wedstrijd uit dezelfde bestanden in de database zet (zie _De statistieken per wedstrijd van TheStatsAPI_ in de [README van de importer](../apps/importer/README.md)).
+Na de wedstrijdgegevens draai je de opdracht die de statistieken per wedstrijd uit dezelfde bestanden in de database zet (zie _De statistieken per wedstrijd van TheStatsAPI_ in de [README van de importer](../apps/importer/README.md)).
 De map met de bestanden staat al op de host en `THESTATSAPI_FOLDER` staat al in `~/fansite-acceptatie.env`, van de stappen hierboven.
-De opdracht heeft per wedstrijd het bestand `<id>-stats.json` nodig, en geen verslag.
+De opdracht heeft per wedstrijd het bestand `<id>-stats.json` nodig, en geen wedstrijdgegevens.
 Er is geen workflow en geen aanroep van de API.
 
 1. Kijk eerst wat de opdracht zou doen, op één regel:
@@ -869,13 +869,13 @@ Er is geen workflow en geen aanroep van de API.
    ```
 
 De site toont de statistieken pas met #2345.
-De bestanden mogen van de host af en de regel uit `~/fansite-acceptatie.env` ook, zoals bij de verslagen, als je ze niet meer nodig hebt.
+De bestanden mogen van de host af en de regel uit `~/fansite-acceptatie.env` ook, zoals bij de wedstrijdgegevens, als je ze niet meer nodig hebt.
 
 ## De assists van TheStatsAPI
 
-Na de verslagen draai je de opdracht die de aantallen assists per speler en wedstrijd uit dezelfde bestanden bewaart (zie _De assists van TheStatsAPI_ in de [README van de importer](../apps/importer/README.md)).
-De map met de bestanden moet op de host staan en `THESTATSAPI_FOLDER` in `~/fansite-acceptatie.env`, zoals bij de verslagen.
-Staat de map niet meer op de host, zet hem dan terug met stap 1 en 2 van _De wedstrijdverslagen van TheStatsAPI_.
+Na de wedstrijdgegevens draai je de opdracht die de aantallen assists per speler en wedstrijd uit dezelfde bestanden bewaart (zie _De assists van TheStatsAPI_ in de [README van de importer](../apps/importer/README.md)).
+De map met de bestanden moet op de host staan en `THESTATSAPI_FOLDER` in `~/fansite-acceptatie.env`, zoals bij de wedstrijdgegevens.
+Staat de map niet meer op de host, zet hem dan terug met stap 1 en 2 van _De wedstrijdgegevens van TheStatsAPI_.
 Er is geen workflow.
 
 1. Kijk eerst wat de opdracht zou doen, op één regel:

@@ -479,7 +479,7 @@ describe('the limit of the assists of a season (#2609)', () => {
 
   it('names the matches with a report when those are under half of the season', () => {
     expect(partlyKnownAssists({ ...of(48), known: 2 })).toBe(
-      'Van de 48 doelpunten zonder strafschop in de 2 wedstrijden met een verslag kennen we er bij 48 de assist.',
+      'Van de 48 doelpunten zonder strafschop in de 2 wedstrijden met wedstrijdgegevens kennen we er bij 48 de assist.',
     )
   })
 

@@ -1964,7 +1964,7 @@ describe('the card Strafschoppen of a season', () => {
 
     expect(section(html, 'strafschoppen')).toContain('Geen strafschoppen')
     expect(section(html, 'strafschoppen')).toContain(
-      'Een gemiste strafschop kennen we alleen als Wikipedia of een verslag hem noemt.',
+      'Een gemiste strafschop kennen we alleen als Wikipedia of de wedstrijdgegevens hem noemen.',
     )
   })
 })

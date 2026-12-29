@@ -33,7 +33,7 @@ type SearchParams = Record<string, string | string[] | undefined>
 
 const done: Record<string, string> = {
   verwijderd: 'De wedstrijd is weggehaald, omdat hij niet meer op de pagina van Wikipedia staat.',
-  'wedstrijd-weg': 'De wedstrijd is verwijderd, met zijn doelpunten en zijn verslag.',
+  'wedstrijd-weg': 'De wedstrijd is verwijderd, met zijn doelpunten en zijn gegevens.',
 }
 
 const notices: Record<string, string> = {
@@ -137,7 +137,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
                 <DataTable
                   appearance="text"
                   caption={`${group.title} in het seizoen ${season}`}
-                  columns={[{ date: true, name: 'Wedstrijd' }, 'Uitslag', 'Verslag']}
+                  columns={[{ date: true, name: 'Wedstrijd' }, 'Uitslag', 'Gegevens']}
                   rows={tableRows(group.matches)}
                 />
               </Card>
@@ -173,7 +173,7 @@ function tableRows(matches: readonly AdminMatchRow[]) {
     return {
       cells: [
         { content: <ResultCell key="uitslag" match={match} />, sortValue: resultWordOf(match) },
-        { content: <ReportCell key="verslag" match={match} />, sortValue: reportWordOf(match) },
+        { content: <ReportCell key="gegevens" match={match} />, sortValue: reportWordOf(match) },
       ],
       header: names.indexOf(clubs) === names.lastIndexOf(clubs) ? clubs : `${clubs} (${match.round})`,
       href: targetOf(match),
@@ -216,7 +216,7 @@ function ReportCell({ match }: { match: AdminMatchRow }) {
           –
         </Text>
         <Text as="span" className="hf-visually-hidden">
-          Geen verslag: de wedstrijd is niet gespeeld
+          Geen gegevens: de wedstrijd is niet gespeeld
         </Text>
       </>
     )
@@ -238,7 +238,7 @@ function ReportCell({ match }: { match: AdminMatchRow }) {
 
   // In the current season a report that is missing or not done is work to do; in an older one
   // it is a plain word, because most old matches have none.
-  return match.lacks.includes('verslag') ? <Tag tone="todo">{word}</Tag> : word
+  return match.lacks.includes('gegevens') ? <Tag tone="todo">{word}</Tag> : word
 }
 
 /** Where the link of a match goes: what the editor wants to do with it in its state. */

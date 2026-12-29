@@ -107,7 +107,7 @@ describe('Card', () => {
   it('is an article, or a complementary landmark, when it is one of those', () => {
     render(
       <>
-        <Card aria-label="Verslag" as="article">
+        <Card aria-label="Wedstrijdgegevens" as="article">
           Inhoud
         </Card>
         <Card aria-label="Zijkant" as="aside">
@@ -116,7 +116,7 @@ describe('Card', () => {
       </>,
     )
 
-    expect(screen.getByRole('article', { name: 'Verslag' })).toBeTruthy()
+    expect(screen.getByRole('article', { name: 'Wedstrijdgegevens' })).toBeTruthy()
     expect(screen.getByRole('complementary', { name: 'Zijkant' })).toBeTruthy()
   })
 
