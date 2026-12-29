@@ -23,7 +23,7 @@ import { sessionCookieName } from '#src/beheer/require-role'
 import { startSession } from '#src/beheer/sessions'
 
 import { submitPlayer } from './app/beheer/spelers/actions'
-import { submitReport } from './app/beheer/wedstrijden/[id]/verslag/actions'
+import { submitReport } from './app/beheer/wedstrijden/[id]/gegevens/actions'
 import { playerMetadata, PlayerPageView } from './app/spelers/player-page'
 import { forgetPlayerPages, playerCacheMilliseconds } from './player-cache'
 import { loadPlayerPage } from './player-page'

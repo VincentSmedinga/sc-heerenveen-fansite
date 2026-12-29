@@ -417,7 +417,7 @@ Ook een tegenstander in de opstelling is een link als hij die pagina heeft; `mat
 De kleur van de tegenstander (`opponentColour`, uit `clubColourOf` in `@fansite/db/club-colours`: de keuze van de redactie, anders de lijst) vult zijn rondjes op het veld, bij zijn naam en bij de wisselspelers (#1677).
 `MatchPageView` (`src/MatchPageView.tsx`) zet die onderdelen op de pagina, uit die gegevens en uit niets anders.
 Het voorbeeld bij het formulier van de wedstrijdgegevens (`ReportPreview`, `src/beheer/report-preview.ts`) maakt die gegevens uit de waarden van het formulier en gebruikt datzelfde onderdeel, met `preview` aan.
-Het voorbeeld in een eigen venster (`/beheer/wedstrijden/<nummer>/verslag/voorbeeld`, `ReportWindow.tsx`) krijgt de waarden van het formulier over een `BroadcastChannel` van die wedstrijd (`src/beheer/report-window.ts`), zonder opslag of verzoek aan de server.
+Het voorbeeld in een eigen venster (`/beheer/wedstrijden/<nummer>/gegevens/voorbeeld`, `ReportWindow.tsx`) krijgt de waarden van het formulier over een `BroadcastChannel` van die wedstrijd (`src/beheer/report-window.ts`), zonder opslag of verzoek aan de server.
 In de lijst is de regel met de twee clubs en de uitslag de link naar die pagina (`Match` met `reportHref`); er is geen aparte regel meer met "Het verslag", "Voorbeschouwing" of "Live".
 Een schermlezer hoort waar de link heen gaat aan het einde van zijn naam: "wedstrijd" met daarachter de dag van een gespeelde wedstrijd (#2667), "voorbeschouwing" of "live verslag" (`Match` met `preview` en `live`, de sleutels uit `getLiveReports`).
 Ook de lijst met wedstrijden op de pagina van een club linkt zo, met de adressen uit `getMatchPages`.
@@ -2023,7 +2023,7 @@ Op een smaller scherm en in de leesvolgorde komt de zijbalk vóór de lijsten, n
 Aan de beurt toont één wedstrijd met één stap: een `Link` met een pijl, op een eigen regel, met de wedstrijd in zijn naam voor een schermlezer.
 `upNextOf` in `src/beheer/up-next.ts` kiest ze, en de startpagina gebruikt dezelfde functie.
 De volgorde: een wedstrijd die bezig is ("Bijhouden", met de stand uit de doelpunten in de wedstrijdgegevens), de wedstrijd van vandaag voor de aftrap ("Opstelling klaarzetten"), en dan de laatste wedstrijd die voorbij is, als hij iets mist.
-De link hoort dan bij het eerste wat hij mist: "Uitslag invullen" (deel `uitslag`), "Gegevens invullen", "Gegevens afmaken", "Gegevens nakijken" of "Ruststand invullen" (de wedstrijdgegevens), of "Toeschouwers invullen" (deel `gegevens`).
+De link hoort dan bij het eerste wat hij mist: "Uitslag invullen" (deel `uitslag`), "Gegevens invullen", "Gegevens afmaken", "Gegevens nakijken" of "Ruststand invullen" (de wedstrijdgegevens), of "Toeschouwers invullen" (deel `details`).
 Wikipedia telt hier niet mee.
 Anders is de kaart rustig, zonder link, met de volgende wedstrijd en alleen de dag en de aftrap: "Alles is bij" als Te doen leeg is, en anders "Volgende wedstrijd".
 Zonder volgende wedstrijd, en in een ouder seizoen, staat er geen kaart.
@@ -2070,14 +2070,14 @@ Dit is niet de wedstrijdgegevens met de opstellingen en de gebeurtenissen.
 
 ### De wedstrijdgegevens invullen
 
-`/beheer/wedstrijden/<nummer>/verslag` (`src/app/beheer/wedstrijden/[id]/verslag`) is het scherm voor de wedstrijdgegevens van een gespeelde wedstrijd, of van een wedstrijd die nog wordt gespeeld (`scheduled`, vanaf zijn dag): de bron en de status, en voor sc Heerenveen en de tegenstander de opstelling en de bank, de wissels, de doelpunten, de kaarten en de gemiste strafschoppen, en bij een wedstrijd met een uitslag van de strafschoppenserie ook de schoten van de serie.
+`/beheer/wedstrijden/<nummer>/gegevens` (`src/app/beheer/wedstrijden/[id]/gegevens`) is het scherm voor de wedstrijdgegevens van een gespeelde wedstrijd, of van een wedstrijd die nog wordt gespeeld (`scheduled`, vanaf zijn dag): de bron en de status, en voor sc Heerenveen en de tegenstander de opstelling en de bank, de wissels, de doelpunten, de kaarten en de gemiste strafschoppen, en bij een wedstrijd met een uitslag van de strafschoppenserie ook de schoten van de serie.
 Een wedstrijd die niet bestaat, van een latere dag is, uitgesteld of afgelast is, geeft "niet gevonden".
-Bij een wedstrijd die nog wordt gespeeld staat in de rij onder het formulier de link "Wedstrijd afgelopen", in de blauwe balk van de kaart, die naar `/beheer/wedstrijden/<nummer>/verslag/afgelopen` gaat: daar bevestigt de redactie de stand uit de doelpunten in de wedstrijdgegevens (`finishMatch`), de wedstrijd krijgt zijn uitslag en wordt `played`, en de gegevens blijven `bezig`.
+Bij een wedstrijd die nog wordt gespeeld staat in de rij onder het formulier de link "Wedstrijd afgelopen", in de blauwe balk van de kaart, die naar `/beheer/wedstrijden/<nummer>/gegevens/afgelopen` gaat: daar bevestigt de redactie de stand uit de doelpunten in de wedstrijdgegevens (`finishMatch`), de wedstrijd krijgt zijn uitslag en wordt `played`, en de gegevens blijven `bezig`.
 De lijst met wedstrijden heeft een kolom Gegevens (Leeg, Bezig, Klaar of Controleer), en de pagina van een wedstrijd linkt naar het scherm.
-`/beheer/wedstrijden/<nummer>/verslag/live` (`src/app/beheer/wedstrijden/[id]/verslag/live`) is het snelle scherm om de wedstrijdgegevens bij te houden vanaf een telefoon: een formulier voor een doelpunt, een kaart en een wissel.
+`/beheer/wedstrijden/<nummer>/gegevens/live` (`src/app/beheer/wedstrijden/[id]/gegevens/live`) is het snelle scherm om de wedstrijdgegevens bij te houden vanaf een telefoon: een formulier voor een doelpunt, een kaart en een wissel.
 Blessuretijd staat naast Minuut en is er met JavaScript alleen bij 45, 90, 105 en 120 (`MomentFields` in `LiveForms.tsx`); zonder JavaScript is het altijd zichtbaar.
 Een tweede gele kaart voor een speler wordt `geel-rood` (`addLiveEvent`).
-De balk "Op deze pagina:" staat in de slot `@shortcuts` (`src/app/@shortcuts/beheer/wedstrijden/[id]/verslag/live`).
+De balk "Op deze pagina:" staat in de slot `@shortcuts` (`src/app/@shortcuts/beheer/wedstrijden/[id]/gegevens/live`).
 Elk formulier slaat meteen op (`addLiveEvent`, een transactie met een slot op de wedstrijd).
 Onder de formulieren staan de stand en de gebeurtenissen met "Haal weg" (`removeLiveEvent`).
 Het volledige formulier draagt `reportBasis` mee en weigert te bewaren als de wedstrijdgegevens veranderden sinds ze werden geopend.
@@ -2111,11 +2111,11 @@ Het volledige formulier draagt `reportBasis` mee en weigert te bewaren als de we
   `formationProblem` uit `@fansite/shared/match-report` keurt de tekst; `formationValueOf` zet een bewaarde formatie terug als keuze of als "Anders" met zijn tekst.
   De formatie staat in `match_reports` en op de pagina van de wedstrijd bij de naam van het team boven het veld (`MatchPitch`).
   Een formatie die de import van de oude fansite afleidde en de redactie niet opsloeg (bron `Oude fansite`, `saved_by` leeg), krijgt onder het veld één zin die zegt dat ze is afgeleid en kan afwijken (`formationOursDerived`).
-- `/beheer/wedstrijden/<nummer>/verslag/plakken` (`src/app/beheer/wedstrijden/[id]/verslag/plakken`) leest een tekst in een eenvoudig formaat in de waarden van dit formulier.
+- `/beheer/wedstrijden/<nummer>/gegevens/plakken` (`src/app/beheer/wedstrijden/[id]/gegevens/plakken`) leest een tekst in een eenvoudig formaat in de waarden van dit formulier.
   `readPastedReport` in `src/beheer/report-paste.ts` heeft geen database en geeft de waarden, wat het las, de keuzes bij een twijfel en de regels die het niet las.
   `submitPaste` schrijft niets, ook niet in het logboek, als het de tekst leest: het geeft het formulier terug (`PasteScreen`).
   Een post van dat formulier gaat naar dezelfde actie, die `submitReport` aanroept: dezelfde controle en dezelfde plek om te bewaren.
-  Staat er al gegevens, dan vraagt het scherm eerst of het formulier vervangen mag.
+  Staan er al gegevens, dan vraagt het scherm eerst of het formulier vervangen mag.
   Het werkt zonder JavaScript: de tekst en daarna het formulier zijn gewone posts naar dezelfde actie, met één `useActionState` voor het hele scherm.
 
 ### De spelers van de tegenstander
@@ -2374,12 +2374,12 @@ Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hi
 De adressen staan als constanten in `src/beheer/quality.ts` (`matchQualityPath`), `quality-table.ts` (`seasonTablePath`) en `formations.ts` (`unusualFormationsPath`); `playerQualityPath` (`quality.ts`) is het begin van de kwaliteit van spelers en personen (#1305), en `clubCountryListPath` (`club-country.ts`) is die van de clubs zonder land (#1306).
 De zijbalk van de lijst van wedstrijden heeft een link naar deze pagina, en de startpagina heeft onder Voetbal, Kwaliteit een link erheen met het aantal ontbrekende gegevens.
 De link terug naar Wedstrijden staat boven de titel, en onder de inleiding staat de link "Afwijkende formaties".
-De pagina toont een tabel met een rij per seizoen sinds 1990/91, het nieuwste bovenaan, en een kolom voor elk deel van een wedstrijd (#1163): Uitslag, Aftrap, Doelpunten, Opstelling, Plaatsen, Wedstrijdgegevens, Gegevens, Stadion en Wacht.
+De pagina toont een tabel met een rij per seizoen sinds 1990/91, het nieuwste bovenaan, en een kolom voor elk deel van een wedstrijd (#1163): Uitslag, Aftrap, Doelpunten, Opstelling, Plaatsen, Gegevens, Details, Stadion en Wacht.
 Plaatsen (P) is een `!` bij een gespeelde wedstrijd met gegevens die de redactie niet opsloeg en waarvan de plaatsen een schatting zijn: gegevens van TheStatsAPI (`reportPlacesUnknown`) of een formatie die uit het archief van de Fansite is afgeleid (`reportFormationDerived`) (#2201).
 De link leidt naar de wedstrijdgegevens, die dan de melding "Plaatsen nakijken" tonen; opslaan haalt het teken en de melding weg, ook als de redactie niets verandert.
 Stadion (S) is een `?` bij een gespeelde wedstrijd zonder stadion (#1307): de import was er niet zeker van, of de wedstrijd is neutraal, en de redactie koos er nog geen.
-Het stadion telt dus niet meer mee in Gegevens, dat alleen het aantal toeschouwers en de scheidsrechter telt.
-De link in de kolom leidt naar het deel Gegevens van de wedstrijd, waar de keuzelijst Stadion staat.
+Het stadion telt dus niet meer mee in Details, dat alleen het aantal toeschouwers en de scheidsrechter telt.
+De link in de kolom leidt naar het deel Details van de wedstrijd, waar de keuzelijst Stadion staat.
 `readMatchGaps` in `src/beheer/quality-table.ts` bepaalt per wedstrijd wat er ontbreekt, en `countGapsBySeason` telt per seizoen de wedstrijden waaraan in een kolom iets ontbreekt.
 Een getal in de tabel is een link naar het seizoen met die kolom gekozen; een leeg vak is compleet.
 Op een telefoon is de kop van een kolom een letter (`abbreviation` van `DataTable`), en een regel boven de tabel zegt wat de letters en de tekens betekenen.
@@ -2469,7 +2469,7 @@ De tabel (`readPersonGaps`) negeert een markering op een veld met een waarde, de
 De knoppen en velden van de lijst zijn 44 pixels hoog, ook al is het beheer compact: de kaarten zetten het token `--hf-size-control` terug.
 
 Op de pagina van een wedstrijd staat een wachtend verschil als een kaart met een tabel van wat verschilt (`src/beheer/DifferenceTable.tsx`).
-De rijen zijn die van de mail (`conflictRows` uit `@fansite/db/conflict-rows`), met bij de doelpunten en de gegevens de volledige regels eronder.
+De rijen zijn die van de mail (`conflictRows` uit `@fansite/db/conflict-rows`), met bij de doelpunten en de details de volledige regels eronder.
 Is een verschil niet in delen te splitsen, zoals een verschil dat al wachtte, dan staat er één rij met de twee volledige waarden en niets eronder (#2868).
 De bewaarde doelpunten van de Fansite zijn geen verschil met Wikipedia en staan als twee volledige regels.
 Bij een verschil tussen twee bronnen heten de kolommen naar de bronnen (`differenceWords` in `src/beheer/difference-words.ts`).

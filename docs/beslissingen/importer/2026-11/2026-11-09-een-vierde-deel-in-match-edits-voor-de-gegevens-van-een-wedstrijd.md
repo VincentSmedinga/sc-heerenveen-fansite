@@ -17,3 +17,5 @@
   Een verbeterde scheidsrechter of een toeschouwersaantal verdween bij de volgende import.
 - **Alternatieven:** een algemene tabel met entiteit, veld en waarde (meer werk nu, en de import moet anders lezen; die komt pas als ook selecties of personen dat nodig hebben, zie #977).
 - **Later:** zie _Een naam die Wikipedia alleen korter of voller schrijft, is geen afwijking_: een scheidsrechter wiens naam alleen korter of voller is, wordt geen wachtende wijziging.
+- **Later:** zie _De gegevens van een wedstrijd heten wedstrijdgegevens, een link ernaar zegt wedstrijd en het deel van het formulier heet Details_.
+  Het deel blijft hetzelfde en heet in Beheer "Details".

@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import ReportPreviewPage from '#src/app/beheer/wedstrijden/[id]/verslag/voorbeeld/page'
+import ReportPreviewPage from '#src/app/beheer/wedstrijden/[id]/gegevens/voorbeeld/page'
 import { emptyRow, emptySide, noFormation } from '#src/beheer/report-fields'
 
 import PreviewShortcuts from './page'

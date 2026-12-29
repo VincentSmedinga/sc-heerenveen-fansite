@@ -1480,11 +1480,11 @@ describe('the cards of the current season', () => {
     const programmeKey = 'Eredivisie|Speelronde 10'
 
     vi.mocked(getPreviewAddresses).mockResolvedValue(new Map([[programmeKey, '/voorbeschouwing']]))
-    vi.mocked(getReportAddresses).mockResolvedValue(new Map([[programmeKey, '/verslag']]))
+    vi.mocked(getReportAddresses).mockResolvedValue(new Map([[programmeKey, '/wedstrijd']]))
 
     const programme = section(await render(), 'programma')
 
-    expect(programme).toContain('href="/verslag"')
+    expect(programme).toContain('href="/wedstrijd"')
     expect(programme).not.toContain('voorbeschouwing')
   })
 

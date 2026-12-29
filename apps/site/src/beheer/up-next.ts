@@ -223,7 +223,7 @@ function actionOf(lack: MatchLack, match: UpNextRow): UpNextAction {
       return { href: reportPath(match.id), label: 'Ruststand invullen' }
     }
     case 'toeschouwers': {
-      return { href: matchPartPath(match.id, 'gegevens'), label: 'Toeschouwers invullen' }
+      return { href: matchPartPath(match.id, 'details'), label: 'Toeschouwers invullen' }
     }
     case 'uitslag': {
       return { href: matchPartPath(match.id, 'uitslag'), label: 'Uitslag invullen' }

@@ -130,7 +130,7 @@ describe('the screen Tekst plakken', () => {
     expect(headings(html, 2)).toEqual(['Tekst plakken', 'Het formaat'])
     expect(html).not.toContain('Kruimelpad')
     expect(html.replaceAll(/<[^>]+>/gu, '')).toContain('Terug naar de wedstrijdgegevens')
-    expect(html).toContain(`href="/beheer/wedstrijden/${matchId}/verslag"`)
+    expect(html).toContain(`href="/beheer/wedstrijden/${matchId}/gegevens"`)
     expect(html).toContain('Annuleren')
   })
 

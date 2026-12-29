@@ -166,7 +166,7 @@ describe('the page Privacy', () => {
     const paragraph = html.match(/<p[^>]*>(Een redacteur die inlogt.*?)<\/p>/)?.[1] ?? ''
 
     expect(paragraph).toContain('bewaart ook de invoer van dat formulier op dit apparaat')
-    expect(paragraph).toContain('tot de gegevens is opgeslagen, hij uitlogt of er dertig dagen voorbij zijn')
+    expect(paragraph).toContain('tot de gegevens zijn opgeslagen, hij uitlogt of er dertig dagen voorbij zijn')
     expect(paragraph).toContain('Die invoer gaat nergens heen.')
   })
 

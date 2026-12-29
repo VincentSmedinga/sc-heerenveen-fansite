@@ -139,11 +139,11 @@ describe('the small card De nul gehouden', () => {
     const html = render(
       matchData.matches,
       undefined,
-      new Map([[`${first!.competition}|${first!.round}`, '/wedstrijden/2026-27/verslag']]),
+      new Map([[`${first!.competition}|${first!.round}`, '/wedstrijden/2026-27/wedstrijd']]),
     )
 
     expect(html).toContain(
-      `<a class="hf-short-match-link" href="/wedstrijden/2026-27/verslag">${first!.opponent} ${first!.home ? 'thuis' : 'uit'} `,
+      `<a class="hf-short-match-link" href="/wedstrijden/2026-27/wedstrijd">${first!.opponent} ${first!.home ? 'thuis' : 'uit'} `,
     )
     expect(html.match(/<a /g)).toHaveLength(1)
   })

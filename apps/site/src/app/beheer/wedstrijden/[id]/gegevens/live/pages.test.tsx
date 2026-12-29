@@ -104,7 +104,7 @@ describe('the screen "Gegevens bijhouden"', () => {
     expect(html).toContain('Stand 1–1')
     expect(html).toMatch(
       new RegExp(
-        `<div class="hf-card-strip[^"]*"><a href="/beheer/wedstrijden/${matchId}/verslag/afgelopen">Wedstrijd afgelopen</a></div>`,
+        `<div class="hf-card-strip[^"]*"><a href="/beheer/wedstrijden/${matchId}/gegevens/afgelopen">Wedstrijd afgelopen</a></div>`,
         'u',
       ),
     )
@@ -164,6 +164,6 @@ describe('the screen "Gegevens bijhouden"', () => {
 
     expect(html).toContain('Eerst de opstelling')
     expect(html).not.toContain('Doelpunt opslaan')
-    expect(html).toContain(`href="/beheer/wedstrijden/${matchId}/verslag"`)
+    expect(html).toContain(`href="/beheer/wedstrijden/${matchId}/gegevens"`)
   })
 })

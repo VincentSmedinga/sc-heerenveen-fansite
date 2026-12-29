@@ -37,7 +37,7 @@ Bij een wedstrijd uit een eerder seizoen duurt dat hoogstens een uur, want de si
    - de **uitslag**, bij een gespeelde wedstrijd.
      De clubs staan in de volgorde van de wedstrijd: bij een uitwedstrijd staat de tegenstander voorop.
      Bij de beker en de play-offs staat er een kaart met de verlenging, de stand na 90 minuten en de strafschoppen;
-   - de **gegevens**: de toeschouwers (alleen bij een gespeelde wedstrijd), de scheidsrechter, het stadion en een opmerking.
+   - de **details**: de toeschouwers (alleen bij een gespeelde wedstrijd), de scheidsrechter, het stadion en een opmerking.
      Laat een veld leeg als je het niet weet;
    - de **doelpunten**, in een tabel met twee regels per doelpunt: de minuut, de blessuretijd en de soort (gewoon, strafschop of eigen doelpunt), en daaronder het team dat het doelpunt krijgt en de speler.
      Vul je de uitslag in, dan krijg je zoveel doelpunten als de uitslag vraagt.
@@ -55,7 +55,7 @@ Bij een wedstrijd uit een eerder seizoen duurt dat hoogstens een uur, want de si
    Het veld staat in het blok "Opslaan" onder het formulier.
 5. Kies "Opslaan", in hetzelfde blok.
 
-Wil je maar één deel invullen, kies het dan bovenaan in "Delen van de wedstrijd": Uitslag (met de aftrap), Gegevens of Doelpunten.
+Wil je maar één deel invullen, kies het dan bovenaan in "Delen van de wedstrijd": Uitslag (met de aftrap), Details of Doelpunten.
 Je ziet dan alleen dat deel, met de reden en "Opslaan", en je slaat alleen dat deel op.
 Wat iemand intussen in een ander deel opsloeg, blijft staan.
 Zonder speler binnengekomen doelpunten staan in een zin boven de tabel, met de naam waarmee ze binnenkwamen.
@@ -80,7 +80,7 @@ Dan voeg je hem zelf toe.
 4. Bewaar de wedstrijd.
    Staat dezelfde wedstrijd er al, ook uit een andere bron, dan weigert het formulier hem en zegt het welke.
 
-De wedstrijd staat daarna op de pagina van de wedstrijd, en je vult er de doelpunten, de gegevens en de wedstrijdgegevens in zoals bij elke andere wedstrijd.
+De wedstrijd staat daarna op de pagina van de wedstrijd, en je vult er de doelpunten, de details en de wedstrijdgegevens in zoals bij elke andere wedstrijd.
 Geen import wijzigt of verwijdert hem.
 De bron staat in het beheer, op de pagina van de wedstrijd.
 De site noemt hem niet (#2566).
@@ -100,7 +100,7 @@ Zolang de redactie bij minstens één wedstrijd iets invulde, of zelf een wedstr
 
 ## Wat de import doet
 
-De import leest Wikipedia elk uur, en kijkt voor elk onderdeel dat jij invulde (de aftrap, de uitslag, de doelpunten en de gegevens, elk apart):
+De import leest Wikipedia elk uur, en kijkt voor elk onderdeel dat jij invulde (de aftrap, de uitslag, de doelpunten en de details, elk apart):
 
 - **Wikipedia heeft nog niets:** jouw invoer blijft staan.
   Je hoeft niets te doen.
@@ -122,7 +122,7 @@ Wikipedia zet meestal eerst de uitslag, en pas later de doelpuntenmakers.
 
 Open de wedstrijd met het label "Wikipedia wijkt af".
 Per onderdeel dat afwijkt, toont een tabel wat er verschilt, met onze invoer en wat Wikipedia zegt naast elkaar.
-Bij de doelpunten en de gegevens staan de volledige regels eronder.
+Bij de doelpunten en de details staan de volledige regels eronder.
 Is een verschil niet in delen te splitsen, zoals een verschil dat al wachtte, dan staat er één rij met de twee volledige waarden en niets eronder.
 Schrijf bij "Reden" waarom je beslist, als dat iets toevoegt, en kies:
 
@@ -240,7 +240,7 @@ Van een gespeelde wedstrijd kun je ook de wedstrijdgegevens invullen: wie speeld
 Kies de wedstrijd in de lijst: de koppeling opent de wedstrijdgegevens.
 Of open de wedstrijd en kies "Wedstrijdgegevens" bij "Delen van de wedstrijd".
 De kolom Gegevens zegt in één woord hoe het ervoor staat: "Geen", "Niet af", "Klaar" of "Live".
-De wedstrijdgegevens hebben een eigen scherm, `/beheer/wedstrijden/<nummer>/verslag`.
+De wedstrijdgegevens hebben een eigen scherm, `/beheer/wedstrijden/<nummer>/gegevens`.
 
 Het formulier is één pagina.
 Onder de titel kies je Formulier of Voorbeeld: het voorbeeld is de pagina van de wedstrijd zoals die wordt.
@@ -327,7 +327,7 @@ Verlenging en strafschoppen vul je in met het formulier van de wedstrijd.
 ## Gegevens plakken
 
 Typ je de wedstrijdgegevens liever als tekst uit een bron die je naast je hebt?
-Kies dan in de rij onder het formulier van de wedstrijdgegevens "Tekst plakken", of ga naar `/beheer/wedstrijden/<nummer>/verslag/plakken`.
+Kies dan in de rij onder het formulier van de wedstrijdgegevens "Tekst plakken", of ga naar `/beheer/wedstrijden/<nummer>/gegevens/plakken`.
 Je plakt de tekst in een eenvoudig formaat en krijgt het formulier van de wedstrijdgegevens terug, met alles ingevuld.
 Plakken bewaart niets: pas "Opslaan" in het formulier doet dat, met dezelfde controle als bij gegevens die je met de hand invulde.
 

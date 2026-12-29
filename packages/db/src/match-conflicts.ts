@@ -155,7 +155,7 @@ export function secondSourceOf(reason: string): SecondSource | undefined {
 
 /** The parts of a match in the words of the admin, the log and the mails. */
 export const partLabels: Record<MatchPart, string> = {
-  facts: 'gegevens',
+  facts: 'details',
   goals: 'doelpunten',
   kickoff: 'aftrap',
   result: 'uitslag',

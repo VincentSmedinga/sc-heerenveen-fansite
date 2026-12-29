@@ -93,14 +93,14 @@ export const emptyFields: Record<MatchFieldName, string> = Object.fromEntries(
  * The parts of the form of a match that have a form of their own (issue 1162), as the address
  * names them: `/beheer/wedstrijden/412/doelpunten`.
  */
-export const formParts = ['uitslag', 'gegevens', 'doelpunten'] as const
+export const formParts = ['uitslag', 'details', 'doelpunten'] as const
 
 export type FormPart = (typeof formParts)[number]
 
 /** The fields of a part that are not goals. The part `doelpunten` has the goals only. */
 const partFields: Record<FormPart, readonly MatchFieldName[]> = {
+  details: ['toeschouwers', 'neutraal', 'scheidsrechter', 'stadion', 'stadion-id', 'opmerking'],
   doelpunten: [],
-  gegevens: ['toeschouwers', 'neutraal', 'scheidsrechter', 'stadion', 'stadion-id', 'opmerking'],
   uitslag: matchFieldNames.filter(
     (name) => !['neutraal', 'opmerking', 'scheidsrechter', 'stadion', 'stadion-id', 'toeschouwers'].includes(name),
   ),

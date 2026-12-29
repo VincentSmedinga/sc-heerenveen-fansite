@@ -152,7 +152,7 @@ async function resultOf<T>(action: () => Promise<T>): Promise<T | { redirect: st
 const submit = async (id: unknown, values: ReportValues, knop = 'opslaan') =>
   resultOf(async () => submitReport(id as number, undefined, initial, formDataOf(await asShown(id, values), knop)))
 const reports = () => database.db.select().from(matchReports)
-const reportAddress = (done: string) => `/beheer/wedstrijden/${matchId}/verslag?gedaan=${done}`
+const reportAddress = (done: string) => `/beheer/wedstrijden/${matchId}/gegevens?gedaan=${done}`
 
 describe('submitReport', () => {
   it('stores a report that is right as klaar, for the account of the session, and leads to the screen with a notice', async () => {
@@ -507,7 +507,7 @@ describe('submitFinish', () => {
     await beginMatch()
 
     expect(await finish(matchId, scores)).toEqual({
-      redirect: `/beheer/wedstrijden/${matchId}/verslag?gedaan=afgelopen`,
+      redirect: `/beheer/wedstrijden/${matchId}/gegevens?gedaan=afgelopen`,
     })
     expect((await database.db.select().from(matches))[0]).toMatchObject({
       goalsAgainst: 1,
@@ -560,7 +560,7 @@ describe('submitFinish', () => {
       .where(eq(matches.id, matchId))
 
     expect(await finish(matchId, scores)).toEqual({
-      redirect: `/beheer/wedstrijden/${matchId}/verslag?gedaan=al-afgelopen`,
+      redirect: `/beheer/wedstrijden/${matchId}/gegevens?gedaan=al-afgelopen`,
     })
     expect((await database.db.select().from(matches))[0]).toMatchObject({ goalsFor: 3 })
   })
@@ -589,7 +589,7 @@ describe('submitReport with the button for the line-up of the previous match', (
     const [inserted] = await database.db.insert(matches).values(values!).$returningId()
     const id = inserted?.id ?? 0
 
-    expect(await submit(id, report())).toEqual({ redirect: `/beheer/wedstrijden/${id}/verslag?gedaan=klaar` })
+    expect(await submit(id, report())).toEqual({ redirect: `/beheer/wedstrijden/${id}/gegevens?gedaan=klaar` })
 
     return id
   }
@@ -681,7 +681,7 @@ describe('submitReport with the button for the line-up of the opponent of the pr
     })
     const typed = { ...base, formatie: { ...base.formatie, zij: { eigen: '', keuze: '4-2-3-1' } } }
 
-    expect(await submit(id, typed)).toEqual({ redirect: `/beheer/wedstrijden/${id}/verslag?gedaan=klaar` })
+    expect(await submit(id, typed)).toEqual({ redirect: `/beheer/wedstrijden/${id}/gegevens?gedaan=klaar` })
   }
 
   const empty = (): ReportValues => {

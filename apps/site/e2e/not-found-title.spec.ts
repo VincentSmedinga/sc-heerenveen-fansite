@@ -85,11 +85,11 @@ const adminPaths = [
   '/beheer/wedstrijden/999999999',
   '/beheer/wedstrijden/999999999/citaten',
   '/beheer/wedstrijden/999999999/tegenstander',
-  '/beheer/wedstrijden/999999999/verslag',
-  '/beheer/wedstrijden/999999999/verslag/afgelopen',
-  '/beheer/wedstrijden/999999999/verslag/live',
-  '/beheer/wedstrijden/999999999/verslag/plakken',
-  '/beheer/wedstrijden/999999999/verslag/voorbeeld',
+  '/beheer/wedstrijden/999999999/gegevens',
+  '/beheer/wedstrijden/999999999/gegevens/afgelopen',
+  '/beheer/wedstrijden/999999999/gegevens/live',
+  '/beheer/wedstrijden/999999999/gegevens/plakken',
+  '/beheer/wedstrijden/999999999/gegevens/voorbeeld',
   `/beheer/wedstrijden/kwaliteit/${empty}`,
 ]
 

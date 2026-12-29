@@ -190,12 +190,12 @@ describe('the report screen', () => {
   it('has a card with a link to the screen that reads a pasted text, for a new report and for one that is stored', async () => {
     const card = (html: string) => html.match(/<section[^>]*aria-labelledby="plakken-kop".*?<\/section>/su)?.[0] ?? ''
 
-    expect(card(await page(matchId))).toContain(`href="/beheer/wedstrijden/${matchId}/verslag/plakken"`)
+    expect(card(await page(matchId))).toContain(`href="/beheer/wedstrijden/${matchId}/gegevens/plakken"`)
     expect(card(await page(matchId))).toContain('Plak de wedstrijdgegevens als tekst')
 
     await store()
 
-    expect(card(await page(matchId))).toContain(`href="/beheer/wedstrijden/${matchId}/verslag/plakken"`)
+    expect(card(await page(matchId))).toContain(`href="/beheer/wedstrijden/${matchId}/gegevens/plakken"`)
   })
 
   it('opens a new report with a title, the data, and for each team the five parts under a heading', async () => {
@@ -390,7 +390,7 @@ describe('the preview of the report in a window of its own', () => {
 
     expect(headings(html, 1)).toEqual(['Voorbeeld — Zo ziet de pagina eruit'])
     expect(html).toContain('Het formulier is niet open. Dit zijn de opgeslagen wedstrijdgegevens.')
-    expect(html).toContain(`href="/beheer/wedstrijden/${matchId}/verslag"`)
+    expect(html).toContain(`href="/beheer/wedstrijden/${matchId}/gegevens"`)
     expect(html).not.toContain('<form')
     expect(html).toContain('Speler 9')
   })
@@ -591,7 +591,7 @@ describe('the report screen of a match that is being played', () => {
     // A link to the confirmation, so it works without JavaScript, and no button for it.
     expect(html).toMatch(
       new RegExp(
-        `<div class="hf-card-strip[^"]*"><a href="/beheer/wedstrijden/${matchId}/verslag/afgelopen">Wedstrijd afgelopen</a></div>`,
+        `<div class="hf-card-strip[^"]*"><a href="/beheer/wedstrijden/${matchId}/gegevens/afgelopen">Wedstrijd afgelopen</a></div>`,
         'u',
       ),
     )

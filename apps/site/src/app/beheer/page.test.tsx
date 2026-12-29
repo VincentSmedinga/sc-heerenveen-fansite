@@ -241,7 +241,7 @@ describe('the admin', () => {
     )
 
     readMatchGaps.mockResolvedValue([
-      { gaps: { doelpunten: { sign: '2', total: 2 }, wedstrijdgegevens: { sign: '?', total: 1 } }, id: 1 },
+      { gaps: { doelpunten: { sign: '2', total: 2 }, gegevens: { sign: '?', total: 1 } }, id: 1 },
       { gaps: {}, id: 2 },
       { gaps: { uitslag: { sign: '?', total: 1 } }, id: 3 },
     ])
@@ -386,13 +386,13 @@ describe('the admin', () => {
     countWaitingDifferences.mockResolvedValue(waitingWith({ seasons: [currentSeason], total: 1 }))
     readStartWork.mockResolvedValue({
       others: 3,
-      step: { href: '/beheer/wedstrijden/412/verslag', label: 'Gegevens invullen: sc Heerenveen - SC Cambuur' },
+      step: { href: '/beheer/wedstrijden/412/gegevens', label: 'Gegevens invullen: sc Heerenveen - SC Cambuur' },
     })
 
     const html = todo(renderToStaticMarkup(await AdminPage()))
 
     expect(headings(html)).toEqual(['h2 Te doen', 'h3 Nu', 'h3 Wacht op jouw besluit', 'h3 Aanvullen en verbeteren'])
-    expect(html).toMatch(/<strong><a [^>]*href="\/beheer\/wedstrijden\/412\/verslag"/)
+    expect(html).toMatch(/<strong><a [^>]*href="\/beheer\/wedstrijden\/412\/gegevens"/)
     expect(html.match(/<strong>/g)).toHaveLength(1)
     expect(lines(html).map((line) => line.replace(/: $/, ''))).toEqual([
       'Gegevens invullen: sc Heerenveen - SC Cambuur',
@@ -403,7 +403,7 @@ describe('the admin', () => {
     // Only the step, without other matches: no line about them.
     readStartWork.mockResolvedValue({
       others: 0,
-      step: { href: '/beheer/wedstrijden/413/verslag/live', label: 'Bijhouden: SC Cambuur - sc Heerenveen' },
+      step: { href: '/beheer/wedstrijden/413/gegevens/live', label: 'Bijhouden: SC Cambuur - sc Heerenveen' },
     })
     expect(todo(renderToStaticMarkup(await AdminPage()))).not.toContain('ontbreekt')
 

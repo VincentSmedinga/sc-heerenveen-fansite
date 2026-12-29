@@ -78,7 +78,7 @@ describe('the words of a difference', () => {
         now,
       ),
     ).toEqual({
-      heading: 'Wikipedia wijkt af: gegevens',
+      heading: 'Wikipedia wijkt af: details',
       keep: 'Houd de sc Heerenveen Fansite',
       note: 'De wedstrijd komt van de sc Heerenveen Fansite, en die waarde blijft staan tot je beslist. De import neemt hier niets vanzelf over.',
       ours: 'De sc Heerenveen Fansite',

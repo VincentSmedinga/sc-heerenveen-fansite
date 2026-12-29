@@ -352,7 +352,7 @@ describe('submitPaste for the post of the form after the text was read', () => {
     const values = { ...baseReport(squad), status: 'bezig' }
 
     expect(await resultOf(() => submitPaste(matchId, undefined, read, formDataOf(values, 'opslaan')))).toEqual({
-      redirect: `/beheer/wedstrijden/${matchId}/verslag?gedaan=opgeslagen`,
+      redirect: `/beheer/wedstrijden/${matchId}/gegevens?gedaan=opgeslagen`,
     })
     expect(await database.db.select().from(matchReports)).toHaveLength(1)
   })

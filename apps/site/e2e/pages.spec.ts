@@ -646,35 +646,35 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { admin: 'editor', path: '/beheer/wedstrijden/999999', status: 404 },
   // A part of the form of a match on its own (#1162), and the changes that wait on their own.
   { admin: 'editor', path: '/beheer/wedstrijden/{played}/uitslag', status: 200 },
-  { admin: 'editor', path: '/beheer/wedstrijden/{played}/gegevens', status: 200 },
+  { admin: 'editor', path: '/beheer/wedstrijden/{played}/details', status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/{played}/doelpunten?gedaan=opgeslagen', status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/{held}/wijzigingen', status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/{played}/iets', status: 404 },
   // The report of a match: a played match has one, and the notice after an action. A match that
   // was not played or does not exist says "niet gevonden".
   { admin: 'editor', path: '/beheer/wedstrijden/{played}', status: 200 },
-  { admin: 'editor', path: '/beheer/wedstrijden/{played}/verslag', status: 200 },
-  { admin: 'editor', path: '/beheer/wedstrijden/{played}/verslag?gedaan=opgeslagen', status: 200 },
-  { admin: 'editor', path: '/beheer/wedstrijden/{played}/verslag/voorbeeld', status: 200 },
+  { admin: 'editor', path: '/beheer/wedstrijden/{played}/gegevens', status: 200 },
+  { admin: 'editor', path: '/beheer/wedstrijden/{played}/gegevens?gedaan=opgeslagen', status: 200 },
+  { admin: 'editor', path: '/beheer/wedstrijden/{played}/gegevens/voorbeeld', status: 200 },
   // The screen with the opponent's players of the report and their persons (#2356).
   { admin: 'editor', path: '/beheer/wedstrijden/{played}/tegenstander', status: 200 },
   { admin: 'author', path: '/beheer/wedstrijden/{played}/tegenstander', status: 404 },
   // The cup tie with a shoot-out has the lists of the kicks, and the series in the preview.
-  { admin: 'editor', path: '/beheer/wedstrijden/{cupMatch}/verslag', status: 200 },
+  { admin: 'editor', path: '/beheer/wedstrijden/{cupMatch}/gegevens', status: 200 },
   // The match that is being played: its report with the link "Wedstrijd afgelopen", and the
   // confirmation with the stand.
-  { admin: 'editor', path: '/beheer/wedstrijden/{liveMatch}/verslag', status: 200 },
-  { admin: 'editor', path: '/beheer/wedstrijden/{liveMatch}/verslag/afgelopen', status: 200 },
-  { admin: 'author', path: '/beheer/wedstrijden/{liveMatch}/verslag/afgelopen', status: 404 },
+  { admin: 'editor', path: '/beheer/wedstrijden/{liveMatch}/gegevens', status: 200 },
+  { admin: 'editor', path: '/beheer/wedstrijden/{liveMatch}/gegevens/afgelopen', status: 200 },
+  { admin: 'author', path: '/beheer/wedstrijden/{liveMatch}/gegevens/afgelopen', status: 404 },
   // The quick screen that keeps a report up to date during the match (#907).
-  { admin: 'editor', path: '/beheer/wedstrijden/{liveMatch}/verslag/live', status: 200 },
-  { admin: 'editor', path: '/beheer/wedstrijden/{played}/verslag/live', status: 200 },
-  { admin: 'author', path: '/beheer/wedstrijden/{liveMatch}/verslag/live', status: 404 },
-  { admin: 'editor', path: '/beheer/wedstrijden/{match}/verslag/live', status: 404 },
+  { admin: 'editor', path: '/beheer/wedstrijden/{liveMatch}/gegevens/live', status: 200 },
+  { admin: 'editor', path: '/beheer/wedstrijden/{played}/gegevens/live', status: 200 },
+  { admin: 'author', path: '/beheer/wedstrijden/{liveMatch}/gegevens/live', status: 404 },
+  { admin: 'editor', path: '/beheer/wedstrijden/{match}/gegevens/live', status: 404 },
   // The screen that reads a pasted text into the form of the report.
-  { admin: 'editor', path: '/beheer/wedstrijden/{played}/verslag/plakken', status: 200 },
-  { admin: 'editor', path: '/beheer/wedstrijden/{match}/verslag/plakken', status: 404 },
-  { admin: 'author', path: '/beheer/wedstrijden/{played}/verslag/plakken', status: 404 },
+  { admin: 'editor', path: '/beheer/wedstrijden/{played}/gegevens/plakken', status: 200 },
+  { admin: 'editor', path: '/beheer/wedstrijden/{match}/gegevens/plakken', status: 404 },
+  { admin: 'author', path: '/beheer/wedstrijden/{played}/gegevens/plakken', status: 404 },
   // The quotes of forum members at a match (#2187): a match without quotes, and
   // `{quotedMatch}`, the match of the seed that has a link to a thread and two made-up quotes.
   // A match that doesn't exist says "niet gevonden", and so does an author.
@@ -684,10 +684,10 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { admin: 'editor', path: '/beheer/wedstrijden/{played}/citaten?gedaan=draad-opgeslagen', status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/999999/citaten', status: 404 },
   { admin: 'author', path: '/beheer/wedstrijden/{match}/citaten', status: 404 },
-  { admin: 'editor', path: '/beheer/wedstrijden/{match}/verslag', status: 404 },
-  { admin: 'editor', path: '/beheer/wedstrijden/999999/verslag', status: 404 },
-  { admin: 'author', path: '/beheer/wedstrijden/{played}/verslag', status: 404 },
-  { admin: 'author', path: '/beheer/wedstrijden/{played}/verslag/voorbeeld', status: 404 },
+  { admin: 'editor', path: '/beheer/wedstrijden/{match}/gegevens', status: 404 },
+  { admin: 'editor', path: '/beheer/wedstrijden/999999/gegevens', status: 404 },
+  { admin: 'author', path: '/beheer/wedstrijden/{played}/gegevens', status: 404 },
+  { admin: 'author', path: '/beheer/wedstrijden/{played}/gegevens/voorbeeld', status: 404 },
   { admin: 'author', path: '/beheer/wedstrijden', status: 404 },
   // The players of a season (#1020): the list with its notices, the form that adds one with the
   // search for a person we know, and the form of a player of the made-up squad (`{player}`).

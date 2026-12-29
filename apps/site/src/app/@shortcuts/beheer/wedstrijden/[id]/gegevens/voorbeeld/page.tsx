@@ -1,4 +1,4 @@
-import { reportPreviewShortcuts } from '#src/app/beheer/wedstrijden/[id]/verslag/voorbeeld/page'
+import { reportPreviewShortcuts } from '#src/app/beheer/wedstrijden/[id]/gegevens/voorbeeld/page'
 import { AdminBar } from '#src/beheer/AdminBar'
 
 // Render on each request: who is logged in and what the report holds are not known at build.

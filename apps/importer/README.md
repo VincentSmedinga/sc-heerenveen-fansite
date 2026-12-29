@@ -2133,7 +2133,7 @@ De tabel `match_changes` verzamelt dat vanaf nu zelf: na een paar maanden telt d
 ### Een wedstrijd die de redactie invulde
 
 Een redacteur kan een wedstrijd invullen of verbeteren (`/beheer/wedstrijden`, zie [`docs/wedstrijden-invullen.md`](../../docs/wedstrijden-invullen.md)).
-De invoer staat in `matches` en `match_goals`, en de tabel `match_edits` markeert welke onderdelen van de wedstrijd van de redactie zijn: de aftrap, de uitslag (met de status), de doelpunten en de gegevens (de toeschouwers, de scheidsrechter, het stadion en de opmerking).
+De invoer staat in `matches` en `match_goals`, en de tabel `match_edits` markeert welke onderdelen van de wedstrijd van de redactie zijn: de aftrap, de uitslag (met de status), de doelpunten en de details (de toeschouwers, de scheidsrechter, het stadion en de opmerking).
 Voor de import is zo'n wedstrijd eigen invoer, ook voor `pnpm run import:season`.
 `src/edited-matches.ts` beoordeelt elk onderdeel met een markering apart, want Wikipedia zet meestal eerst de uitslag en pas later de doelpuntenmakers:
 
@@ -2180,7 +2180,7 @@ Voor de import is zo'n wedstrijd eigen invoer, ook voor `pnpm run import:season`
 #### Een afwijking met de invoer van de redactie
 
 Zegt Wikipedia iets anders dan de invoer, dan komt er een rij in `match_changes` met `part` (`kickoff`, `result` of `goals`), `old_value` (de invoer), `new_value` (Wikipedia) en in `proposal` dat onderdeel zoals Wikipedia het heeft.
-Bij de doelpunten en de gegevens staat in `proposal` ook `compare`: de invoer en Wikipedia naast elkaar, met dezelfde speler of scheidsrechter aan beide kanten geschreven zoals in de invoer.
+Bij de doelpunten en de details staat in `proposal` ook `compare`: de invoer en Wikipedia naast elkaar, met dezelfde speler of scheidsrechter aan beide kanten geschreven zoals in de invoer.
 De rij komt één keer, en bij elke run die dezelfde waarde ziet telt `times_seen` op.
 Wat daarna gebeurt:
 
@@ -2202,7 +2202,7 @@ Wat daarna gebeurt:
 #### Een verschil tussen twee bronnen
 
 Vindt een import een wedstrijd van een andere bron op datum en club (`findMatchByDate`), dan vult hij alleen de lege velden.
-Zegt hij iets anders over de aftrap, de uitslag, thuis of uit, of de gegevens, dan komt er een rij in `match_changes` met `part`, `old_value` (de wedstrijd), `new_value` (de tweede bron) en in `proposal` dat onderdeel zoals de tweede bron het heeft (`keepSourceDifferences` in `@fansite/db/source-differences`, #974).
+Zegt hij iets anders over de aftrap, de uitslag, thuis of uit, of de details, dan komt er een rij in `match_changes` met `part`, `old_value` (de wedstrijd), `new_value` (de tweede bron) en in `proposal` dat onderdeel zoals de tweede bron het heeft (`keepSourceDifferences` in `@fansite/db/source-differences`, #974).
 Bij de gegevens staan in `proposal` ook die van beide bronnen naast elkaar (#2868).
 De `reason` zegt welke bron de tweede is: `Wikipedia zegt iets anders dan de bron van de wedstrijd` of `de oude fansite zegt iets anders dan de bron van de wedstrijd`.
 De wedstrijd houdt de waarde van zijn eigen bron.

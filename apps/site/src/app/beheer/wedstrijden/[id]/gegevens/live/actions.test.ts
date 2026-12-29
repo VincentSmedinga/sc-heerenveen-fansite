@@ -119,7 +119,7 @@ describe('submitLiveEvent', () => {
 
     expect(state).toEqual({ saved: 'Doelpunt opgeslagen: 23e minuut, Speler 9', version: 4 })
     expect(await database.db.select().from(matchGoals)).toHaveLength(1)
-    expect(revalidatePath).toHaveBeenCalledWith(`/beheer/wedstrijden/${matchId}/verslag/live`)
+    expect(revalidatePath).toHaveBeenCalledWith(`/beheer/wedstrijden/${matchId}/gegevens/live`)
   })
 
   it('stores a second yellow card of a player as a yellow-red card and says so', async () => {

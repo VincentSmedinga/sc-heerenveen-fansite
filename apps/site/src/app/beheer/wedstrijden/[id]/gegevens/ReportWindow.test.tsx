@@ -76,7 +76,7 @@ const form = ({ answer = values, matchId = 7, saved = values } = {}) => (
     initial={state(saved)}
     title="Dit is nog niet af"
   >
-    <ReportWindowLink href={`/beheer/wedstrijden/${matchId}/verslag/voorbeeld`} />
+    <ReportWindowLink href={`/beheer/wedstrijden/${matchId}/gegevens/voorbeeld`} />
     <ReportDraftNotice />
     <ReportWorkspace />
   </ReportFormProvider>
@@ -84,7 +84,7 @@ const form = ({ answer = values, matchId = 7, saved = values } = {}) => (
 
 const own = (matchId = 7) => (
   <ReportWindowPreview
-    formHref={`/beheer/wedstrijden/${matchId}/verslag`}
+    formHref={`/beheer/wedstrijden/${matchId}/gegevens`}
     match={preview}
     matchId={matchId}
     saved={values}
@@ -104,7 +104,7 @@ describe('the link to the preview in a window of its own', () => {
     const view = render(form())
     const link = view.getByRole('link', { name: 'Voorbeeld in nieuw venster' })
 
-    expect(link.getAttribute('href')).toBe('/beheer/wedstrijden/7/verslag/voorbeeld')
+    expect(link.getAttribute('href')).toBe('/beheer/wedstrijden/7/gegevens/voorbeeld')
     expect(link.getAttribute('target')).toBe('_blank')
     // The icon is decoration: the name says the new window, and says it once.
     expect(link.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
@@ -119,7 +119,7 @@ describe('the link to the preview in a window of its own', () => {
     // `fireEvent` says false when the default, following the link, was prevented.
     expect(fireEvent.click(link)).toBe(false)
     expect(open).toHaveBeenCalledWith(
-      '/beheer/wedstrijden/7/verslag/voorbeeld',
+      '/beheer/wedstrijden/7/gegevens/voorbeeld',
       'fansite-voorbeeld',
       expect.stringContaining('popup'),
     )
@@ -141,8 +141,8 @@ describe('the link to the preview in a window of its own', () => {
 
     fireEvent.click(other.getByRole('link', { name: 'Voorbeeld in nieuw venster' }))
     expect(open.mock.calls.map(([href, name]) => [href, name])).toEqual([
-      ['/beheer/wedstrijden/7/verslag/voorbeeld', 'fansite-voorbeeld'],
-      ['/beheer/wedstrijden/8/verslag/voorbeeld', 'fansite-voorbeeld'],
+      ['/beheer/wedstrijden/7/gegevens/voorbeeld', 'fansite-voorbeeld'],
+      ['/beheer/wedstrijden/8/gegevens/voorbeeld', 'fansite-voorbeeld'],
     ])
     open.mockRestore()
   })
@@ -157,7 +157,7 @@ describe('the preview in a window of its own', () => {
     const html = renderToStaticMarkup(own())
 
     expect(html).toContain(closed)
-    expect(html).toContain('href="/beheer/wedstrijden/7/verslag"')
+    expect(html).toContain('href="/beheer/wedstrijden/7/gegevens"')
     expect(html.match(/<h1/gu)).toHaveLength(1)
     expect(html).toContain('minuut 12')
   })

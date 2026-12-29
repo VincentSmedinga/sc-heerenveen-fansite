@@ -84,7 +84,7 @@ describe('the screen "Wedstrijd afgelopen"', () => {
     const html = await page(matchId)
 
     expect(html.match(/<h1[^>]*>(.*?)<\/h1>/u)?.[1]).toBe('Wedstrijd afgelopen: N.E.C. - sc Heerenveen')
-    expect(html).toContain(`href="/beheer/wedstrijden/${matchId}/verslag"`)
+    expect(html).toContain(`href="/beheer/wedstrijden/${matchId}/gegevens"`)
     expect(html).toContain('Is de wedstrijd afgelopen?')
   })
 
@@ -121,7 +121,7 @@ describe('the screen "Wedstrijd afgelopen"', () => {
       .set({ goalsAgainst: 1, goalsFor: 2, status: 'played' })
       .where(eq(matches.id, matchId))
     await expect(page(matchId)).rejects.toThrow(
-      `redirect to /beheer/wedstrijden/${matchId}/verslag?gedaan=al-afgelopen`,
+      `redirect to /beheer/wedstrijden/${matchId}/gegevens?gedaan=al-afgelopen`,
     )
 
     await database.db
@@ -129,7 +129,7 @@ describe('the screen "Wedstrijd afgelopen"', () => {
       .set({ goalsAgainst: null, goalsFor: null, status: 'scheduled' })
       .where(eq(matches.id, matchId))
     await database.db.delete(matchReports)
-    await expect(page(matchId)).rejects.toThrow(`redirect to /beheer/wedstrijden/${matchId}/verslag`)
+    await expect(page(matchId)).rejects.toThrow(`redirect to /beheer/wedstrijden/${matchId}/gegevens`)
 
     await expect(page(999_999)).rejects.toThrow('not found')
     await expect(page('x')).rejects.toThrow('not found')

@@ -443,10 +443,10 @@ export function MatchFields({ part }: { part?: FormPart | undefined }) {
           ) : null}
         </>
       ) : null}
-      {shows('gegevens') ? (
-        <Card aria-labelledby="gegevens-kop">
-          <Heading id="gegevens-kop" level={2}>
-            Gegevens
+      {shows('details') ? (
+        <Card aria-labelledby="details-kop">
+          <Heading id="details-kop" level={2}>
+            Details
           </Heading>
           <Field
             error={errors.toeschouwers}

@@ -71,8 +71,8 @@ type MatchPagePart = 'wijzigingen' | FormPart
 
 /** The parts in the navigation, in order, with what they say. */
 const pageLabels: Record<MatchPagePart, string> = {
+  details: 'Details',
   doelpunten: 'Doelpunten',
-  gegevens: 'Gegevens',
   uitslag: 'Uitslag',
   wijzigingen: 'Wijzigingen',
 }
@@ -141,7 +141,7 @@ const notices: Record<string, { text: string; title: string }> = {
     title: 'Speler toegevoegd',
   },
   toegevoegd: {
-    text: 'De wedstrijd is toegevoegd. Vul hieronder de doelpunten en de gegevens in, en vul daarna de wedstrijdgegevens in.',
+    text: 'De wedstrijd is toegevoegd. Vul hieronder de doelpunten en de details in, en vul daarna de wedstrijdgegevens in.',
     title: 'Toegevoegd',
   },
   'van-de-gegevens': {
@@ -248,7 +248,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
   )
   const navigation = [
     { current: part === undefined, href: matchPath(match.id), label: 'Alles' },
-    ...(['uitslag', 'gegevens', 'doelpunten'] as const).map((shown) => ({
+    ...(['uitslag', 'details', 'doelpunten'] as const).map((shown) => ({
       current: part === shown,
       href: matchPartPath(match.id, shown, { back }),
       label: pageLabels[shown],

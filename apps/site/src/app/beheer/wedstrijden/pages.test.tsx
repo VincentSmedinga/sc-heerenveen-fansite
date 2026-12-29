@@ -21,6 +21,7 @@ import { eq } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import ReportPage from '#src/app/beheer/wedstrijden/[id]/gegevens/page'
 import { createAccount } from '#src/beheer/accounts'
 import { saveEntry } from '#src/beheer/match-entries'
 import { whenOf } from '#src/beheer/match-line'
@@ -560,7 +561,7 @@ describe('the card Aan de beurt', () => {
     // The step is a link with an arrow in the blue strip at the foot of the card, after
     // "Daarna", named with the match for a screen reader; "Daarna" is plain text.
     expect(stepOf(html)).toEqual({
-      href: `/beheer/wedstrijden/${id}/verslag`,
+      href: `/beheer/wedstrijden/${id}/gegevens`,
       name: 'Gegevens invullen: sc Heerenveen - N.E.C.',
     })
     expect(card).toMatch(
@@ -581,7 +582,7 @@ describe('the card Aan de beurt', () => {
 
     expect(linesOf(html).slice(3)).toEqual(['Live'])
     expect(stepOf(html)).toEqual({
-      href: `/beheer/wedstrijden/${id}/verslag/live`,
+      href: `/beheer/wedstrijden/${id}/gegevens/live`,
       name: 'Bijhouden: sc Heerenveen - N.E.C.',
     })
   })
@@ -1611,7 +1612,7 @@ describe('the parts of the form of a match (#1162)', () => {
     expect(parts(await form(id))).toEqual([
       'Alles (hier)',
       'Uitslag',
-      'Gegevens',
+      'Details',
       'Doelpunten',
       'Wedstrijdgegevens',
       'Citaten van het forum',
@@ -1628,17 +1629,17 @@ describe('the parts of the form of a match (#1162)', () => {
 
   it('shows only the cards of a part, with the save panel and a link to the whole form', async () => {
     const id = await addMatch({ goalsAgainst: 0, goalsFor: 1, status: 'played' })
-    const html = await partForm(id, 'gegevens')
+    const html = await partForm(id, 'details')
 
     expect(parts(html)).toEqual([
       'Alles',
       'Uitslag',
-      'Gegevens (hier)',
+      'Details (hier)',
       'Doelpunten',
       'Wedstrijdgegevens',
       'Citaten van het forum',
     ])
-    expect(html).toContain('id="gegevens-kop"')
+    expect(html).toContain('id="details-kop"')
     expect(html).not.toContain('id="aftrap-kop"')
     expect(html).not.toContain('id="doelpunten"')
     expect(html).toContain('id="opslaan-kop"')
@@ -1653,7 +1654,7 @@ describe('the parts of the form of a match (#1162)', () => {
 
     expect(result).toContain('id="aftrap-kop"')
     expect(result).toContain('id="uitslag-kop"')
-    expect(result).not.toContain('id="gegevens-kop"')
+    expect(result).not.toContain('id="details-kop"')
     expect(goals).toContain('id="doelpunten"')
     expect(goals).not.toContain('id="uitslag-kop"')
   })
@@ -1677,6 +1678,18 @@ describe('the parts of the form of a match (#1162)', () => {
     )
   })
 
+  it('gives the part Details at /details and leaves /gegevens to the match data (#2917)', async () => {
+    const id = await addMatch({ goalsAgainst: 0, goalsFor: 1, status: 'played' })
+
+    expect(await partForm(id, 'details')).toContain('id="details-kop"')
+    // The folder `gegevens` is the screen of the match data, which wins from the catch-all.
+    await expect(partForm(id, 'gegevens')).rejects.toThrow('not found')
+
+    const data = await ReportPage({ params: Promise.resolve({ id: String(id) }), searchParams: Promise.resolve({}) })
+
+    expect(renderToStaticMarkup(data)).toMatch(/<h1[^>]*>Wedstrijdgegevens: /u)
+  })
+
   it('is not found for an unknown part, or for the changes when none wait', async () => {
     const id = await addMatch({ goalsAgainst: 0, goalsFor: 1, status: 'played' })
 
@@ -1689,22 +1702,22 @@ describe('the parts of the form of a match (#1162)', () => {
   it('has "Opslaan en volgende" when the editor comes from a column of the table that leads to the part (#1163)', async () => {
     const id = await addMatch({ goalsAgainst: 0, goalsFor: 1, status: 'played' })
 
-    expect(await partForm(id, 'gegevens', { kolom: 'gegevens' })).toContain('value="volgende"')
-    expect(await partForm(id, 'gegevens', { gedaan: 'volgende-opgeslagen', kolom: 'gegevens' })).toContain(
+    expect(await partForm(id, 'details', { kolom: 'details' })).toContain('value="volgende"')
+    expect(await partForm(id, 'details', { gedaan: 'volgende-opgeslagen', kolom: 'details' })).toContain(
       'De vorige wedstrijd is opgeslagen. Dit is de volgende wedstrijd die dit gegeven mist.',
     )
     expect(await partForm(id, 'uitslag', { kolom: 'aftrap' })).toContain('value="volgende"')
-    expect(await partForm(id, 'gegevens', { kolom: 'doelpunten' })).not.toContain('value="volgende"')
-    expect(await partForm(id, 'gegevens')).not.toContain('value="volgende"')
+    expect(await partForm(id, 'details', { kolom: 'doelpunten' })).not.toContain('value="volgende"')
+    expect(await partForm(id, 'details')).not.toContain('value="volgende"')
   })
 
   it('goes back to where the editor came from, only for a page of the admin', async () => {
     const id = await addMatch({ goalsAgainst: 0, goalsFor: 1, status: 'played' })
 
-    expect(await partForm(id, 'gegevens', { terug: '/beheer/wedstrijden/kwaliteit' })).toContain(
+    expect(await partForm(id, 'details', { terug: '/beheer/wedstrijden/kwaliteit' })).toContain(
       'href="/beheer/wedstrijden/kwaliteit">Annuleren</a>',
     )
-    expect(await partForm(id, 'gegevens', { terug: 'https://example.org' })).toContain(
+    expect(await partForm(id, 'details', { terug: 'https://example.org' })).toContain(
       'href="/beheer/wedstrijden">Annuleren</a>',
     )
   })
@@ -1752,8 +1765,8 @@ describe('the report in the list and on the match', () => {
     const html = await list()
     const link = (id: number) => new RegExp(`<a href="/beheer/wedstrijden/${id}[^"]*">`, 'u').exec(html)?.[0]
 
-    expect(link(live)).toBe(`<a href="/beheer/wedstrijden/${live}/verslag/live">`)
-    expect(link(played)).toBe(`<a href="/beheer/wedstrijden/${played}/verslag">`)
+    expect(link(live)).toBe(`<a href="/beheer/wedstrijden/${live}/gegevens/live">`)
+    expect(link(played)).toBe(`<a href="/beheer/wedstrijden/${played}/gegevens">`)
     expect(link(planned)).toBe(`<a href="/beheer/wedstrijden/${planned}">`)
     expect(link(postponed)).toBe(`<a href="/beheer/wedstrijden/${postponed}">`)
     expect(html).toMatch(/<td>Live<\/td>/u)
@@ -1763,7 +1776,7 @@ describe('the report in the list and on the match', () => {
     const id = await withReport('klaar')
     const html = await form(id)
 
-    expect(html).toMatch(new RegExp(`href="/beheer/wedstrijden/${id}/verslag"[^>]*>Wedstrijdgegevens</a>`, 'u'))
+    expect(html).toMatch(new RegExp(`href="/beheer/wedstrijden/${id}/gegevens"[^>]*>Wedstrijdgegevens</a>`, 'u'))
     expect(html).toContain('De doelpunten van deze wedstrijd staan in de wedstrijdgegevens.')
     expect(html).toContain('12’ Speler 9')
     expect(html).not.toContain('doelpunt-1-minuut')
@@ -1779,13 +1792,13 @@ describe('the report in the list and on the match', () => {
     const today = await addMatch({ round: 'Speelronde 13' })
 
     expect(await form(played)).toMatch(
-      new RegExp(`href="/beheer/wedstrijden/${played}/verslag"[^>]*>Wedstrijdgegevens</a>`, 'u'),
+      new RegExp(`href="/beheer/wedstrijden/${played}/gegevens"[^>]*>Wedstrijdgegevens</a>`, 'u'),
     )
     expect(await form(played)).toContain('value="doelpunt-toevoegen"')
-    expect(await form(planned)).not.toContain('/verslag')
+    expect(await form(planned)).not.toContain('/gegevens')
     // A match that is still being played, from its day on, can have a report too.
     expect(await form(today)).toMatch(
-      new RegExp(`href="/beheer/wedstrijden/${today}/verslag"[^>]*>Wedstrijdgegevens</a>`, 'u'),
+      new RegExp(`href="/beheer/wedstrijden/${today}/gegevens"[^>]*>Wedstrijdgegevens</a>`, 'u'),
     )
   })
 })
@@ -1821,7 +1834,7 @@ describe('the card with the opponent’s players (#2392)', () => {
 
     expect(await form(id)).toContain(link)
     expect(await partForm(id, 'doelpunten')).toContain(link)
-    expect(await partForm(id, 'gegevens')).not.toContain(link)
+    expect(await partForm(id, 'details')).not.toContain(link)
   })
 })
 
@@ -1885,6 +1898,6 @@ describe('the written report on the page of a match (issue 2873)', () => {
     const without = await addMatch({ opponent: 'Ajax', round: 'Speelronde 12' })
 
     expect(await form(without)).not.toContain('Geschreven verslag')
-    expect(await partForm(await withRecap(), 'gegevens')).not.toContain('Geschreven verslag')
+    expect(await partForm(await withRecap(), 'details')).not.toContain('Geschreven verslag')
   })
 })

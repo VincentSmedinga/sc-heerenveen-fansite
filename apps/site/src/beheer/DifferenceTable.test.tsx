@@ -112,7 +112,7 @@ describe('the table of what differs on the page of a match', () => {
     )
 
     expect(rowsOf(html).slice(1)).toEqual([['Toeschouwers', '10.000', '11.000']])
-    expect(html).toMatch(/<h3[^>]*>Alle gegevens<\/h3>/u)
+    expect(html).toMatch(/<h3[^>]*>Alle details<\/h3>/u)
   })
 
   it('names the two sources in the heads, and shows one row of full values once', () => {
@@ -125,9 +125,9 @@ describe('the table of what differs on the page of a match', () => {
 
     expect(rowsOf(html)).toEqual([
       ['Verschil', 'Het boek', 'Wikipedia'],
-      ['Gegevens', '10.000', '11.000'],
+      ['Details', '10.000', '11.000'],
     ])
-    expect(html).not.toContain('Alle gegevens')
+    expect(html).not.toContain('Alle details')
     expect(html).not.toContain('Het boek: 10.000')
   })
 

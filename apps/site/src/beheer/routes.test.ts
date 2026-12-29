@@ -114,14 +114,14 @@ describe('the admin', () => {
       expect.arrayContaining([
         'app/beheer/wedstrijden/actions.ts',
         'app/beheer/wedstrijden/[id]/citaten/actions.ts',
-        'app/beheer/wedstrijden/[id]/verslag/actions.ts',
+        'app/beheer/wedstrijden/[id]/gegevens/actions.ts',
       ]),
     )
     expect(routes).toEqual(
       expect.arrayContaining([
         'app/beheer/wedstrijden/[id]/[[...deel]]/page.tsx',
         'app/beheer/wedstrijden/[id]/citaten/page.tsx',
-        'app/beheer/wedstrijden/[id]/verslag/page.tsx',
+        'app/beheer/wedstrijden/[id]/gegevens/page.tsx',
         'app/beheer/wedstrijden/page.tsx',
       ]),
     )

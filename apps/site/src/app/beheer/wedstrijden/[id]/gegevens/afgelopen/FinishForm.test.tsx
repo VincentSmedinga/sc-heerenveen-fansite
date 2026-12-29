@@ -17,7 +17,7 @@ function form(answer: FinishFormState = {}, home = true) {
   return (
     <FinishForm
       action={() => Promise.resolve(answer)}
-      cancelHref="/beheer/wedstrijden/7/verslag"
+      cancelHref="/beheer/wedstrijden/7/gegevens"
       counted={{ against: 1, for: 2 }}
       home={home}
       opponent="N.E.C."
@@ -41,7 +41,7 @@ describe('the confirmation that ends a match', () => {
 
     expect(document.querySelector('fieldset legend')?.textContent).toBe('Eindstand')
     expect(getByRole('button', { name: 'Wedstrijd afgelopen' })).not.toBeNull()
-    expect(getByRole('link', { name: 'Annuleren' }).getAttribute('href')).toBe('/beheer/wedstrijden/7/verslag')
+    expect(getByRole('link', { name: 'Annuleren' }).getAttribute('href')).toBe('/beheer/wedstrijden/7/gegevens')
   })
 
   it('shows an error at the field and in a list that gets the focus, with a link to the field', async () => {
