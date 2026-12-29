@@ -119,7 +119,7 @@ Het blad noemt per seizoen dat voorbij is op welke plaats we eindigden (`finish`
 Het blad geeft alleen totalen die volledig zijn:
 
 - doelpunten, per seizoen en in totaal, alleen als van elk doelpunt van sc Heerenveen in die seizoenen de maker bekend is (`allScorers`);
-- wedstrijden, keren in de basis, kaarten, keren de nul en tegendoelpunten alleen als we van elke gespeelde wedstrijd in die seizoenen een verslag met onze elf basisspelers hebben (`allReports`);
+- wedstrijden, keren in de basis, kaarten, keren de nul en tegendoelpunten alleen als we van elke gespeelde wedstrijd in die seizoenen wedstrijdgegevens met onze elf basisspelers hebben (`allReports`);
 - nooit een totaal van assists, en nooit een totaal van zijn doelpunten tegen ons.
 
 Losse gebeurtenissen staan er wel altijd op: een wedstrijd, een uitslag, een datum en de doelpunten in één wedstrijd.
