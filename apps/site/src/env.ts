@@ -114,6 +114,11 @@ export function reviewBranch(source: Record<string, string | undefined> = proces
   return source['NODE_ENV'] === 'development' ? parseEnv(reviewEnvSchema, source).REVIEW_BRANCH : undefined
 }
 
+/** SITE_ENV alone, such as for the signature of a mail. */
+export function siteEnvironment(source: Record<string, string | undefined> = process.env) {
+  return parseEnv(siteEnvSchema, source).SITE_ENV
+}
+
 /**
  * Where to send page views, or nothing when the site doesn't count them. Like isIndexable, it
  * reads the environment when the server runs.

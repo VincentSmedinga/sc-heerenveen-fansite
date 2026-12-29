@@ -3,16 +3,17 @@
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
+import { toMail } from '#src/contact-mail'
 import {
   type ContactState,
   type ContactValues,
   honeypotName,
   isOwnOrigin,
   readValues,
-  toMail,
   toReaderMessage,
   validate,
 } from '#src/contact-message'
+import { siteEnvironment } from '#src/env'
 import { MailError, sendMail } from '#src/mail'
 import { createLimit } from '#src/rate-limit'
 import { saveReaderMessage } from '#src/reader-messages'
@@ -77,7 +78,7 @@ export async function sendContactMessage(_previous: ContactState, formData: Form
 /** Mails the message and says whether that worked. */
 async function mail(values: ContactValues) {
   try {
-    await sendMail(toMail(values))
+    await sendMail(toMail(values, siteEnvironment()))
 
     return true
   } catch (error) {

@@ -2,6 +2,7 @@ import type { Mail } from '@fansite/shared/mail'
 
 import { sendMail } from '@fansite/shared/mail'
 import { readMailEnv } from '@fansite/shared/mail-env'
+import { frameMail } from '@fansite/shared/mail-frame'
 import { environmentNames, siteOrigins } from '@fansite/shared/site-env'
 import { and, asc, eq, gte, inArray, isNotNull, isNull, notExists, sql } from 'drizzle-orm'
 
@@ -228,8 +229,8 @@ async function storeMail(db: Database, moment: string, lines: readonly Line<Copy
 const oneLine = (text: string) => text.replaceAll(/[\p{Cc}\s]+/gu, ' ').trim()
 
 /**
- * The mail, the same for every recipient: plain text, per line the headline, the sources, the
- * link to the source and the link to our page. Nothing else of a source.
+ * The mail, the same for every recipient: per line the headline, the sources, the link to the
+ * source and the link to our page. Nothing else of a source.
  */
 export function composeMail(
   lines: readonly Line<Copy>[],
@@ -240,28 +241,42 @@ export function composeMail(
   const page = `${origin}${doubtfulMailPath(mailId)}`
   const one = lines.length === 1
 
-  return {
+  return frameMail({
+    blocks: [
+      {
+        text: `Het relevantiefilter houdt ${one ? 'dit bericht' : 'deze berichten'} van de site tot iemand van de redactie ${one ? 'het' : 'ze'} bekijkt.\nNa het inloggen beslis je erover.`,
+        type: 'paragraph',
+      },
+      {
+        items: lines.map(({ copies, title }) => {
+          const source = linkedCopy(copies).url
+
+          return {
+            links: [
+              // An address that is no web address would stop the mail about every item.
+              ...(/^https?:\/\//iu.test(source) ? [{ href: source, text: 'Bij de bron' }] : []),
+              { href: `${page}#${lineAnchor(copies[0]!.id)}`, text: 'Beslissen' },
+            ],
+            meta: sourcesOfCopies(copies)
+              .map(({ name, paywalled }) => `${oneLine(name)}${paywalled ? ' (voor abonnees)' : ''}`)
+              .join(', '),
+            title: oneLine(title),
+          }
+        }),
+        type: 'list',
+      },
+      { href: page, text: 'Alle regels samen', type: 'link' },
+      {
+        link: { href: `${origin}/beheer/mijn-account`, text: 'Zet hem uit' },
+        quiet: true,
+        text: 'Je krijgt deze mail omdat de mail over twijfelgevallen bij je account aan staat.',
+        type: 'paragraph',
+      },
+    ],
+    environment: siteEnv,
+    environmentLine: false,
     subject: `[${environmentNames[siteEnv]}] ${lines.length} ${one ? 'nieuw twijfelgeval' : 'nieuwe twijfelgevallen'}`,
-    text: [
-      `Het relevantiefilter houdt ${one ? 'dit bericht' : 'deze berichten'} van de site tot iemand van de redactie ${one ? 'het' : 'ze'} bekijkt.`,
-      'Na het inloggen beslis je erover.',
-      '',
-      ...lines.flatMap(({ copies, title }, index) => [
-        `${index + 1}. ${oneLine(title)}`,
-        sourcesOfCopies(copies)
-          .map(({ name, paywalled }) => `${oneLine(name)}${paywalled ? ' (voor abonnees)' : ''}`)
-          .join(', '),
-        `Bij de bron: ${linkedCopy(copies).url}`,
-        `Beslissen: ${page}#${lineAnchor(copies[0]!.id)}`,
-        '',
-      ]),
-      `Alle regels samen: ${page}`,
-      '',
-      'Je krijgt deze mail omdat de mail over twijfelgevallen bij je account aan staat.',
-      `Zet hem uit op ${origin}/beheer/mijn-account`,
-      '',
-    ].join('\n'),
-  }
+  })
 }
 
 /**

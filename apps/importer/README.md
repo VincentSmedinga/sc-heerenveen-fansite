@@ -165,7 +165,7 @@ De stap draait in elke run, na de feeds en onder dezelfde lock.
   Een kop die al gemaild is, komt niet terug, ook niet van een andere bron.
   Er staan hoogstens 25 regels in (`maxLines`), de oudste eerst; de rest volgt op het volgende moment.
   Is er niets, dan komt er geen mail.
-- **De tekst** is platte tekst: per regel de kop, de bronnen (met "voor abonnees" waar dat geldt), de link naar de bron en de link naar onze pagina.
+- **De tekst** staat in het kader van de huisstijl, met HTML en platte tekst: een genummerde lijst met per regel de kop, de bronnen (met "voor abonnees" waar dat geldt), de link naar de bron en de link naar onze pagina.
   Het onderwerp begint met de omgeving, zoals `[acceptatie]`, en het adres van onze site komt uit `SITE_ENV`.
 - **Wat bewaard blijft:** in `doubtful_mails` het moment, wanneer de run klaar was en wanneer de mail wegging, en in `doubtful_mail_items` welke berichten erin stonden, met hun kop.
   Niet wie de mail kreeg.

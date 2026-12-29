@@ -1,8 +1,10 @@
 import type { Mail } from '@fansite/shared/mail'
+import type { siteOrigins } from '@fansite/shared/site-env'
 
 import { sendMail } from '@fansite/shared/mail'
 import { readAlertEnv, readMailEnv } from '@fansite/shared/mail-env'
-import { environmentNames, siteOrigins } from '@fansite/shared/site-env'
+import { frameMail } from '@fansite/shared/mail-frame'
+import { environmentNames } from '@fansite/shared/site-env'
 import { formatTime } from '@fansite/shared/time'
 import { eq } from 'drizzle-orm'
 
@@ -50,9 +52,9 @@ const timeZone = 'Europe/Amsterdam'
 
 /** The label and the fields of a stored alert, and what the mail needs of the environment. */
 type Context = {
-  address: string
   environment: string
   label: string
+  siteEnv: keyof typeof siteOrigins
   to: string
 }
 
@@ -142,6 +144,18 @@ export function scrubError(text: string): string {
   return clean.length > reasonMaxLength ? `${clean.slice(0, reasonMaxLength - 1)}…` : clean
 }
 
+/** A mail to the owner in the frame: the sentences under each other, to `ALERT_MAIL_TO`. */
+function alertMail(context: Context, subject: string, paragraphs: string[]): Mail {
+  return {
+    ...frameMail({
+      blocks: paragraphs.map((text) => ({ text, type: 'paragraph' })),
+      environment: context.siteEnv,
+      subject,
+    }),
+    to: context.to,
+  }
+}
+
 /** Sends a mail. True when the mail server took it; false after a line in the log when not. */
 async function deliver(
   run: AlertRun,
@@ -176,20 +190,14 @@ function failureMail(
     ? `[${context.environment}] Herinnering: ${label} staat nog steeds stil sinds ${formatDate(failing.since)}`
     : `[${context.environment}] ${label} staat stil sinds ${formatDate(failing.since)}`
 
-  const text = [
-    `${label} is ${failing.times} keer achter elkaar mislukt.`,
-    `De eerste mislukte keer was op ${formatDateTime(failing.since)}.`,
+  return alertMail(context, subject, [
+    `${label} is ${failing.times} keer achter elkaar mislukt.\nDe eerste mislukte keer was op ${formatDateTime(failing.since)}.`,
     `De laatste foutmelding: ${failing.error ?? 'onbekend'}`,
-    '',
-    `Omgeving: ${context.environment} (${context.address}).`,
     'Het logboek van de import op de host zegt meer.',
     reminder
       ? 'Dit is een herinnering. Zolang het misgaat, komt er hoogstens één per dag.'
       : 'Zolang het misgaat, komt er hoogstens één herinnering per dag. Gaat het weer goed, dan volgt een laatste mail.',
-    '',
-  ].join('\n')
-
-  return { subject, text, to: context.to } satisfies Mail
+  ])
 }
 
 /** The date as a supporter reads it, in Dutch time: "1 november 2026". */
@@ -222,9 +230,9 @@ function readContext(run: AlertRun, options: AlertOptions & Required<Pick<AlertO
     }
 
     return {
-      address: siteOrigins[SITE_ENV],
       environment: environmentNames[SITE_ENV],
       label: run.label.replaceAll(/\s+/gu, ' ').trim(),
+      siteEnv: SITE_ENV,
       to: ALERT_MAIL_TO,
     }
   } catch (error) {
@@ -238,18 +246,10 @@ function readContext(run: AlertRun, options: AlertOptions & Required<Pick<AlertO
 
 /** The mail for an import that works again. */
 function recoveryMail(context: Context, failing: { since: Date; times: number }, now: Date) {
-  return {
-    subject: `[${context.environment}] ${context.label} werkt weer`,
-    text: [
-      `${context.label} werkt weer sinds ${formatDateTime(now)}.`,
-      `Het ging mis vanaf ${formatDateTime(failing.since)}, ${failing.times} keer achter elkaar.`,
-      '',
-      `Omgeving: ${context.environment} (${context.address}).`,
-      'Je hoeft niets te doen.',
-      '',
-    ].join('\n'),
-    to: context.to,
-  } satisfies Mail
+  return alertMail(context, `[${context.environment}] ${context.label} werkt weer`, [
+    `${context.label} werkt weer sinds ${formatDateTime(now)}.\nHet ging mis vanaf ${formatDateTime(failing.since)}, ${failing.times} keer achter elkaar.`,
+    'Je hoeft niets te doen.',
+  ])
 }
 
 /** A web address without what can hold a secret. Text that is no address becomes a word. */

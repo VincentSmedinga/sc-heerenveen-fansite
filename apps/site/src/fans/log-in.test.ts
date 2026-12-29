@@ -10,7 +10,7 @@ import { findSession } from '../login/sessions'
 import { hashOf } from '../login/tokens'
 import { handleLogIn, landingOf, logInLinkState, mailsPerQuarter, noteMail, returnPathOf } from './log-in'
 import { codeTriesLeft, confirmWithCode, confirmWithLink, handleSignUp } from './sign-up'
-import { logInMailText } from './sign-up-mail'
+import { logInMail } from './sign-up-mail'
 import { supporterKind } from './supporter-login'
 
 const minute = 60 * 1000
@@ -323,10 +323,18 @@ describe('the page to go back to', () => {
 
 describe('the mail to log in', () => {
   it('has the link, the code and how long they work', () => {
-    const text = logInMailText({ code: '012345', url: 'https://example.org/fans/inloggen/bevestigen?token=t' })
+    const { html, text } = logInMail(
+      { code: '012345', url: 'https://example.org/fans/inloggen/bevestigen?token=t' },
+      'acceptance',
+    )
 
     expect(text).toContain('https://example.org/fans/inloggen/bevestigen?token=t')
     expect(text).toContain('012345')
     expect(text).toContain('15 minuten en één keer')
+    expect(text).toContain('Zonder de link of de code komt niemand in je account.')
+    expect(html).toContain('Gebruik de knop of vul de code in.')
+    expect(html).toContain('>Inloggen bij Fans</a>')
+    expect(html).toContain('Werkt de knop niet?')
+    expect(`${html}${text}`).not.toContain('Omgeving')
   })
 })

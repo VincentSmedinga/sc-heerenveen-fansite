@@ -42,6 +42,7 @@ function formWith(values: Record<string, string> = {}) {
 }
 
 beforeEach(() => {
+  vi.stubEnv('SITE_ENV', 'acceptance')
   sendMail.mockReset()
   sendMail.mockResolvedValue(undefined)
   saveReaderMessage.mockReset().mockResolvedValue(true)
@@ -51,6 +52,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
+  vi.unstubAllEnvs()
   vi.restoreAllMocks()
 })
 
@@ -59,12 +61,14 @@ describe('sendContactMessage', () => {
     await expect(sendContactMessage(emptyState, formWith())).rejects.toThrow('redirect to /contact/verstuurd')
 
     expect(sendMail).toHaveBeenCalledTimes(1)
-    expect(sendMail).toHaveBeenCalledWith({
-      replyTo: 'jan@example.org',
-      subject: 'Contact: Een bericht laten verwijderen',
-      text: expect.stringContaining('Dit artikel moet weg.'),
-      to: 'fansite@heerenveen.org',
-    })
+    expect(sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        replyTo: 'jan@example.org',
+        subject: 'Contact: Een bericht laten verwijderen',
+        text: expect.stringContaining('Dit artikel moet weg.'),
+        to: 'fansite@heerenveen.org',
+      }),
+    )
   })
 
   it('returns an error for each wrong field, keeps what was filled in, and sends nothing', async () => {

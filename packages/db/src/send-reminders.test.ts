@@ -153,7 +153,8 @@ describe('the mail', () => {
     const code = mail?.text.match(/uitzetten\?code=(\S+)/)?.[1] ?? ''
 
     expect(readReminderCode(code, secret, now)).toBe(id)
-    expect(mail?.text.trimEnd().split('\n').at(-1)).toContain('/fans/herinnering/uitzetten?code=')
+    // The way to turn it off comes last, above the signature.
+    expect(mail?.text.split('\n--\n')[0]?.trimEnd().split('\n').at(-1)).toContain('/fans/herinnering/uitzetten?code=')
     expect(mail?.text).not.toContain('Tjalle99')
     // The reminder is about Foarsizzing: it never asks for grades of Útblinker (issue 2340).
     expect(`${mail?.subject} ${mail?.text}`).not.toMatch(/cijfer|útblinker|uitblinker/i)

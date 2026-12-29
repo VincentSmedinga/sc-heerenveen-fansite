@@ -8,7 +8,8 @@ import type { Mail } from '@fansite/shared/mail'
 
 import { MailError, sendMail, verifyMail } from '@fansite/shared/mail'
 import { readMailCheckEnv } from '@fansite/shared/mail-env'
-import { environmentNames, siteOrigins } from '@fansite/shared/site-env'
+import { frameMail } from '@fansite/shared/mail-frame'
+import { environmentNames } from '@fansite/shared/site-env'
 
 export const mailCheckPrefix = 'Mail check: '
 
@@ -91,15 +92,17 @@ function testMail(env: Record<string, string | undefined>): Mail {
   const environment = environmentNames[SITE_ENV]
 
   return {
-    subject: `[${environment}] Proefmelding van de importer`,
-    text: [
-      'Dit is een proefmelding van de importer.',
-      'Komt zij aan, dan komen ook de meldingen over een import die blijft falen aan.',
-      '',
-      `Omgeving: ${environment} (${siteOrigins[SITE_ENV]}).`,
-      'Je hoeft niets te doen.',
-      '',
-    ].join('\n'),
+    ...frameMail({
+      blocks: [
+        {
+          text: 'Dit is een proefmelding van de importer.\nKomt zij aan, dan komen ook de meldingen over een import die blijft falen aan.',
+          type: 'paragraph',
+        },
+        { text: 'Je hoeft niets te doen.', type: 'paragraph' },
+      ],
+      environment: SITE_ENV,
+      subject: `[${environment}] Proefmelding van de importer`,
+    }),
     to: ALERT_MAIL_TO,
   }
 }
