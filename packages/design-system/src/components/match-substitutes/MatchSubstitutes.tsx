@@ -6,6 +6,7 @@ import { MatchIcon } from '../match-icon/MatchIcon'
 import { pitchMinute, type PitchPlayerCard, type PitchPlayerGoal, pitchRingArc } from '../match-pitch/PitchPlayer'
 import { PlayerDisc } from '../match-pitch/PlayerDisc'
 import { markWords, PlayerMarks } from '../match-pitch/PlayerMarks'
+import { UitblinkerName } from '../match-pitch/UitblinkerName'
 import { type MatchPlayerName } from '../match-timeline/MatchTimeline'
 import { PlayerName } from '../player-name/PlayerName'
 
@@ -33,6 +34,11 @@ export type MatchSubstitute = {
   shirtNumber: null | number
   /** The minutes of added time after `minute`, as the 2 of 90+2. */
   stoppageMinutes?: number | undefined
+  /**
+   * Whether the supporters graded him the Uitblinker of the match: the mark stands before his
+   * name and the sentence has the word.
+   */
+  uitblinker?: boolean | undefined
 }
 
 export type MatchSubstitutesProps = Omit<ComponentPropsWithoutRef<'section'>, 'children'> & {
@@ -101,6 +107,10 @@ export function substituteSentence(substitute: MatchSubstitute): string {
 
   if (substitute.shirtNumber !== null) {
     parts.push(`rugnummer ${substitute.shirtNumber}`)
+  }
+
+  if (substitute.uitblinker === true) {
+    parts.push('uitblinker')
   }
 
   parts.push(...markWords({ cards: substitute.cards ?? [], goals: substitute.goals ?? [] }))
@@ -186,7 +196,9 @@ export const MatchSubstitutes = ({
                   />
                   <span className="hf-match-substitutes-text">
                     <span className="hf-match-substitutes-title">
-                      <PlayerName givenName={substitute.name.givenName} surname={substitute.name.surname} />
+                      <UitblinkerName marked={substitute.uitblinker}>
+                        <PlayerName givenName={substitute.name.givenName} surname={substitute.name.surname} />
+                      </UitblinkerName>
                       <PlayerMarks cards={substitute.cards ?? []} goals={substitute.goals ?? []} />
                     </span>
                     <span className="hf-meta hf-match-substitutes-detail">

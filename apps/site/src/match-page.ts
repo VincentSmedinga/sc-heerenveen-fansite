@@ -124,6 +124,11 @@ export type MatchPageData = {
   quotes?: MatchQuotes
   substitutions: readonly MatchPageSubstitution[]
   /**
+   * The `id` of our player the supporters graded the Uitblinker, as the card Útblinker shows
+   * him. Leave it out without one, or when the head coach is it.
+   */
+  uitblinkerId?: number | undefined
+  /**
    * Whether the page is of a played match without a report (#2744): nothing says that its
    * goals are all of them, so the bar needs them to add up to the result.
    */
@@ -451,6 +456,9 @@ function teamOf(data: MatchPageData, byId: ReadonlyMap<number, ShownPlayer>, our
     off: data.substitutions.find((substitution) => substitution.outId === player.id)?.minute,
     played: Math.max(1, minutesPlayed(report, data, player.id)),
   })
+  // Only ours have the mark: the supporters grade our players.
+  const uitblinkerOf = (player: MatchPagePlayer) =>
+    ours && player.id === data.uitblinkerId ? { uitblinker: true } : {}
   const goalsOf = (player: MatchPagePlayer) =>
     data.goals
       .filter((goal) => goal.playerId === player.id)
@@ -509,6 +517,7 @@ function teamOf(data: MatchPageData, byId: ReadonlyMap<number, ShownPlayer>, our
         ...pitchNameOf(player),
         shirtNumber: player.shirtNumber,
         substitutedOffAt: minutes.off,
+        ...uitblinkerOf(player),
       }
     })
   const substitutes = data.substitutions.flatMap((substitution) => {
@@ -528,6 +537,7 @@ function teamOf(data: MatchPageData, byId: ReadonlyMap<number, ShownPlayer>, our
         playerOut: byId.get(substitution.outId)?.name ?? { surname: '' },
         shirtNumber: player.shirtNumber,
         stoppageMinutes: added(substitution.stoppageMinutes),
+        ...uitblinkerOf(player),
       } satisfies MatchSubstitute,
     ]
   })

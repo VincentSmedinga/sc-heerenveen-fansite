@@ -23,6 +23,9 @@ const meta = preview.meta({
         'Wat onder het vlak staat in plaats van de achternaam, zoals bij een tegenstander. De zin voor een schermlezer houdt de hele naam.',
     },
     substitutedOffAt: { description: 'De minuut waarop hij eruit ging. Een speler die bleef staan laat het weg.' },
+    uitblinker: {
+      description: 'Of de fans hem de uitblinker vonden. Zijn teken staat dan voor de naam, nooit op de schijf.',
+    },
   },
   component: PitchPlayer,
   decorators: [
@@ -208,4 +211,15 @@ export const WithoutShirtNumber = meta.story({
     shirtNumber: null,
   },
   name: 'Zonder rugnummer: het vlak blijft leeg',
+})
+
+export const Uitblinker = meta.story({
+  args: {
+    minutesPlayed: 90,
+    name: { givenName: 'Sjoerd', surname: 'Voorbeeld' },
+    ours: true,
+    shirtNumber: 10,
+    uitblinker: true,
+  },
+  name: 'De uitblinker: het teken voor zijn naam',
 })

@@ -353,3 +353,13 @@ export const BothTeamsWithBench = meta.story({
     </MatchSubstitutes.Group>
   ),
 })
+
+export const Uitblinker = meta.story({
+  args: {
+    headingLevel: 3,
+    ours: true,
+    substitutes: ours.map((substitute, index) => (index === 1 ? { ...substitute, uitblinker: true } : substitute)),
+    team: 'sc Heerenveen',
+  },
+  name: 'De uitblinker viel in: het teken voor zijn naam',
+})
