@@ -56,6 +56,17 @@ const facts = (html: string) =>
     ([, term, value]) => `${term}: ${value!.replaceAll(/<[^>]*>/g, '')}`,
   )
 
+/** Each button as its first word, with its class and whether it has an icon. */
+const buttons = (html: string) =>
+  [...html.matchAll(/<button([^>]*)>(.*?)<\/button>/g)].map(([, attributes, content]) => ({
+    className: /class="([^"]*)"/.exec(attributes!)?.[1] ?? '',
+    icon: /<path d="([^"]*)"/.exec(content!)?.[1],
+    name: content!.replaceAll(/<svg.*?<\/svg>|<[^>]*>/g, '').split(',')[0],
+  }))
+
+/** The first line of each icon, which tells them apart. */
+const icons = { check: 'M3 8.5 6.5 12 13 4.5', save: 'M3.5 2.5h7l3 3', trash: 'M2.5 4.5h11' }
+
 const note = (text: string) => {
   const formData = new FormData()
   formData.set('notitie', text)
@@ -147,6 +158,24 @@ describe('the page Lezerspost', () => {
     expect(html).toContain(`Afhandelen<span class="hf-visually-hidden">${which(open)}`)
     expect(html.match(/Afhandelen bewaart de notitie ook\./g)).toHaveLength(1)
     expect(html.indexOf(`id="bericht-${open}"`)).toBeLessThan(html.indexOf(`id="bericht-${handled}"`))
+  })
+
+  it('gives each button its look and its icon', async () => {
+    const id = await add()
+    const look = (className: string, name: string, icon: string) => ({
+      className,
+      icon: expect.stringContaining(icon),
+      name,
+    })
+
+    expect(buttons(await render())).toEqual([
+      look('hf-button-soft', 'Opslaan', icons.save),
+      look('', 'Afhandelen', icons.check),
+      look('hf-button-danger', 'Verwijderen', icons.trash),
+    ])
+    expect(buttons(await render({ verwijder: String(id) }))).toEqual([
+      look('hf-button-danger', 'Verwijderen', icons.trash),
+    ])
   })
 
   it('asks before it deletes', async () => {

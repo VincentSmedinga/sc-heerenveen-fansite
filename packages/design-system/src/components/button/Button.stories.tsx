@@ -84,8 +84,9 @@ export const Disabled = meta.story({
 })
 
 export const WithIcon = meta.story({
-  args: { children: 'Opslaan', icon: 'save', type: 'button' },
+  args: { type: 'button' },
   name: 'Met pictogram',
+  parameters: { controls: { disable: true } },
   render: () => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--hf-space-s)' }}>
       <Button appearance="soft" icon="save" type="button">
