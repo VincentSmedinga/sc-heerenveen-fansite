@@ -180,6 +180,16 @@ export type PlayerSeason = {
   red: number | undefined
   /** The matches of the season that have a report with a line-up. */
   reportedMatches: number
+  /**
+   * Not every match of the season has a report that counts and a result (`everyReport`): a
+   * nought of a figure from the line-ups is then unknown.
+   */
+  reportsPartly?: true
+  /**
+   * We don't know the maker of every goal of ours in the season (`everyScorer`): a nought of
+   * his goals is then unknown.
+   */
+  scorersPartly?: true
   /** The season, such as `2004/05`. */
   season: string
   /** His shirt number in that season, or `undefined` for a season without one. */
@@ -544,6 +554,8 @@ export function playerSeasonsOf(allFacts: PlayerSeasonFacts, only?: readonly Com
           ? sum(lineups, (appearance) => fromLineups && appearance.red) + loose.filter(({ red }) => red).length
           : undefined,
       reportedMatches,
+      ...(everyReport(counts) ? {} : { reportsPartly: true as const }),
+      ...(everyScorer(counts) ? {} : { scorersPartly: true as const }),
       season,
       shirtNumber: shirtNumber ?? undefined,
       source,

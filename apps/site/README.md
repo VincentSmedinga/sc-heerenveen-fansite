@@ -1035,6 +1035,8 @@ De redactie beslist erover op `/beheer/spelers/kwaliteit/spelerscijfers/<seizoen
 Kan de database niet worden gelezen, dan blijven de kaarten weg en houdt de rest van de pagina zijn inhoud.
 
 De kerngetallen van een speler staan in een compacte rij, met één regel eronder die de jaren noemt en wat de telling beperkt (`playerKeyFigures` in `src/player-key-figures.ts`).
+Een 0 staat er alleen als we zeker weten dat het er 0 zijn (#2911): bij doelpunten weten we elke maker, bij de andere cijfers hebben we elke opstelling en uitslag.
+Anders valt het cijfer weg, ook op de deelafbeelding; blijven er minder dan twee over, dan is er geen rij en geen regel.
 Een speler kan boven die cijfers een inleiding hebben die een taalmodel schreef: [`src/player-introductions.md`](src/player-introductions.md) zegt hoe je er een maakt en controleert.
 Rust zo'n tekst op een feit dat alleen uit de Nederlandse Wikipedia komt, dan staat dat artikel onder Bronnen.
 De beschrijving van de pagina voor zoekmachines maakt code voor elke speler (`src/player-description.ts`).

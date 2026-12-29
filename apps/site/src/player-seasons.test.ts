@@ -68,6 +68,24 @@ describe('the seasons of a player', () => {
     ])
   })
 
+  it('says of a season whether a nought of it is sure (#2911)', () => {
+    const flagsOf = (counts: Partial<PlayerSeasonFacts['matchCounts'][number]>) => {
+      const [season] = playerSeasonsOf({
+        ...none,
+        matchCounts: [{ played: 3, reported: 3, season: '2003/04', ...counts }],
+        players: [{ season: '2003/04', shirtNumber: 9 }],
+      })
+
+      return [season?.reportsPartly ?? false, season?.scorersPartly ?? false]
+    }
+
+    expect(flagsOf({})).toEqual([false, false])
+    expect(flagsOf({ reported: 2 })).toEqual([true, false])
+    expect(flagsOf({ unknownScorers: 1 })).toEqual([false, true])
+    expect(flagsOf({ unknownResults: 1 })).toEqual([true, true])
+    expect(flagsOf({ season: '2004/05' })).toEqual([true, true])
+  })
+
   it('takes a season with every line-up from the line-ups', () => {
     const [season] = playerSeasonsOf({
       ...none,

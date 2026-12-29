@@ -13,3 +13,4 @@
 - **Alternatieven:** alleen klein bij een speler met een inleiding.
 - **Later:** sinds 27 december 2026 zijn de cijfers van een compacte rij even groot als de andere kerncijfers; alleen de kaarten zijn krapper.
   Zie _Grote cijfers hebben twee maten, 24 en 18 pixels_ in `designsysteem/` (#2768).
+- **Later:** zie _Een nul die we niet zeker weten, valt uit de kerngetallen van een speler_ (29 december 2026, #2911): zo'n cijfer valt weg uit de rij.
