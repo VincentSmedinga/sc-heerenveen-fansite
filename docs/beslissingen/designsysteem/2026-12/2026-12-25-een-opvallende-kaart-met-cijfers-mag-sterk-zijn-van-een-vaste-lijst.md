@@ -9,3 +9,4 @@
 - **Waarom:** zo valt een bijzonder cijfer op, zonder dat elke maker zelf oordeelt wat opvallend is.
 - **Alternatieven:** de maker laten kiezen (zo verloor warm zijn betekenis).
   Geen opvallend vlak voor cijfers.
+- **Later:** zie _Sterk is niet meer beperkt tot mensen, plekken en een vaste lijst_.

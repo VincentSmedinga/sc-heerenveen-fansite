@@ -10,7 +10,6 @@ import { Fragment } from 'react'
 import type { AdminMatchRow } from '#src/beheer/match-entries'
 import type { MatchLack } from '#src/beheer/match-lacks'
 
-import { rowStyle } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { listAdminMatches } from '#src/beheer/match-entries'
 import { clubsOf, whenOf } from '#src/beheer/match-line'
@@ -43,13 +42,14 @@ const notices: Record<string, string> = {
   weg: 'Deze wedstrijd bestaat niet. Er is niets veranderd. Kies hieronder een wedstrijd.',
 }
 
-// The matches of a season for an editor, to fill in or to correct, in three groups: Te doen,
-// what a match still lacks (`lacksOf`), only when something does; Gespeeld, the latest first;
-// and Nog te spelen, the first first. A match in Te doen is in its own group too. What a match
-// lacks is told in words, never in colour alone. An old address with `?tonen=` shows the list:
-// the filters it chose are gone (issue 1991). Above the list stand the cards with the links to
-// add a match and to the quality; in the current season the card Aan de beurt, which says what
-// is up now, with one step (issue 1992), stands before them.
+// The matches of a season for an editor, to fill in or to correct, in three groups, each in a
+// card of its own: Te doen, what a match still lacks (`lacksOf`), only when something does;
+// Gespeeld, the latest first; and Nog te spelen, the first first. A match in Te doen is in its
+// own group too. What a match lacks is told in words, never in colour alone. An old address
+// with `?tonen=` shows the list: the filters it chose are gone (issue 1991). The sidebar has
+// the cards with the links to add a match and to the quality, and in the current season, above
+// them, the card Aan de beurt, which says what is up now, with one step (issues 1992 and
+// 2843).
 export default async function MatchesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireRole('owner', 'editor')
 
@@ -76,7 +76,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
   ]
   const notice = typeof fout === 'string' ? notices[fout] : typeof gedaan === 'string' ? done[gedaan] : undefined
 
-  const areas = areasOf({ notice: notice !== undefined, upNext: upNext !== undefined })
+  const areas = areasOf(notice !== undefined)
 
   return (
     <Page.Main areas={areas} className={compact} columns="narrow-side">
@@ -95,18 +95,9 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
           <Notice>{notice}</Notice>
         </Page.Cell>
       )}
-      {upNext === undefined ? null : (
-        // A grid stretches the card over the height of the cards beside it.
-        <Page.Cell area="next" style={{ display: 'grid' }}>
-          <UpNextCard upNext={upNext} />
-        </Page.Cell>
-      )}
-      <Page.Section
-        area="more"
-        aria-label="Toevoegen en kwaliteit"
-        // Beside Aan de beurt the two cards share its height; without it they are side by side.
-        style={{ alignContent: 'stretch', alignSelf: 'stretch', ...(upNext === undefined ? rowStyle : {}) }}
-      >
+      {/* The sidebar comes before the lists in reading order, as on a phone (issue 2843). */}
+      <Page.Section area="side" aria-label="Naast de wedstrijden">
+        {upNext === undefined ? null : <UpNextCard upNext={upNext} />}
         <Card aria-labelledby="nieuwe-wedstrijd-kop" surface="soft">
           <Heading id="nieuwe-wedstrijd-kop" level={2}>
             Nieuwe wedstrijd
@@ -130,48 +121,42 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
           </Card.Strip>
         </Card>
       </Page.Section>
-      <Page.Cell area="main">
-        {rows.length === 0 ? (
+      {rows.length === 0 ? (
+        <Page.Cell area="main">
           <Text>Er zijn nog geen wedstrijden in het seizoen {season}.</Text>
-        ) : (
-          <Card aria-labelledby="wedstrijden-kop">
-            <Heading className="hf-visually-hidden" id="wedstrijden-kop" level={2}>
-              Wedstrijden in het seizoen {season}
-            </Heading>
-            {groups
-              .filter((group) => group.matches.length > 0)
-              .map((group) => (
-                <Fragment key={group.id}>
-                  <Heading id={group.id} level={2}>
-                    {group.title} ({group.matches.length})
-                  </Heading>
-                  <DataTable
-                    appearance="text"
-                    caption={`${group.title} in het seizoen ${season}`}
-                    columns={[{ date: true, name: 'Wedstrijd' }, 'Uitslag', 'Verslag']}
-                    rows={tableRows(group.matches)}
-                  />
-                </Fragment>
-              ))}
-          </Card>
-        )}
-      </Page.Cell>
+        </Page.Cell>
+      ) : (
+        <Page.Section area="main" aria-label={`Wedstrijden in het seizoen ${season}`}>
+          {groups
+            .filter((group) => group.matches.length > 0)
+            .map((group) => (
+              <Card aria-labelledby={group.id} key={group.id}>
+                <Heading id={group.id} level={2}>
+                  {group.title} ({group.matches.length})
+                </Heading>
+                <DataTable
+                  appearance="text"
+                  caption={`${group.title} in het seizoen ${season}`}
+                  columns={[{ date: true, name: 'Wedstrijd' }, 'Uitslag', 'Verslag']}
+                  rows={tableRows(group.matches)}
+                />
+              </Card>
+            ))}
+        </Page.Section>
+      )}
     </Page.Main>
   )
 }
 
 /**
- * The areas of the page (issue 2424): the cards say what to do next, so they stand above the
- * list, which keeps the whole width. With Aan de beurt it takes the wide column, and the two
- * other cards stand beside it; without it they stand side by side. A row without a cell is left
- * out, or the grid would keep its space.
+ * The areas of the page (issue 2843): the lists take the wide column and the cards with what
+ * to do next the sidebar. On a phone the sidebar comes first. A row without a cell is left out,
+ * or the grid would keep its space.
  */
-function areasOf({ notice, upNext }: { notice: boolean; upNext: boolean }): NonNullable<PageMainProps['areas']> {
-  const noticeRow = notice ? ['notice'] : []
-
+function areasOf(notice: boolean): NonNullable<PageMainProps['areas']> {
   return {
-    narrow: ['head', ...noticeRow, ...(upNext ? ['next'] : []), 'more', 'main'],
-    wide: ['head head', ...noticeRow.map(() => 'notice notice'), upNext ? 'next more' : 'more more', 'main main'],
+    narrow: ['head', ...(notice ? ['notice'] : []), 'side', 'main'],
+    wide: ['head head', ...(notice ? ['notice notice'] : []), 'main side'],
   }
 }
 

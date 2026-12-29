@@ -19,3 +19,4 @@
   - **Niet:** de pagina van een wedstrijd, het wedstrijdverslag en de pagina van een persoon veranderen niet van indeling.
 - **Waarom:** de pagina's groeiden een voor een, waardoor links en formulieren onder lange tabellen terechtkwamen.
 - **Alternatieven:** een zijkolom naast brede tabellen (de namen en letters worden dan te krap), of het tweede formulier in de zijkolom (op een telefoon zakt het dan onder de tabel).
+- **Later:** zie _De lijsten van Wedstrijden staan in de brede kolom, naast de zijbalk_. De andere werklijsten houden de volle breedte.

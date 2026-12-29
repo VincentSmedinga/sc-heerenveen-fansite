@@ -9,3 +9,4 @@
 - **Nadeel:** op een zachte kaart heeft de balk de kleur van de kaart; de lijn, de onderstreping en de pijl laten hem dan zien.
   Op een witte kaart is de balk in donker iets donkerder dan de kaart.
 - **Alternatieven:** de eigen tint houden (`#e8eef8`); de zachte kaart donkerder maken; in donker blauw 800 houden, dat lichter is dan de kaart.
+- **Later:** zie _Op een zachte kaart heeft de blauwe balk de kleuren van de sterke kaart_. Op een witte en een sterke kaart blijft deze vulling.

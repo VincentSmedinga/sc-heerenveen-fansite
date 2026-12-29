@@ -106,6 +106,17 @@
   }
 
   /*
+   * A soft card has the fill of the blue strip itself, so on it the blue strip takes the fill
+   * and the line of the strong card (#2843). That is the blue strip by its class, and the strip
+   * without a tone in a card that belongs to no game. The red strip and the games keep theirs.
+   */
+  .hf-card-soft:not(.hf-card-game) > .hf-card-strip:not(.hf-card-strip-red),
+  .hf-card-soft > .hf-card-strip-blue {
+    --hf-card-strip-background: var(--hf-colour-background-surface-strong);
+    --hf-card-strip-line: var(--hf-colour-border-surface-strong);
+  }
+
+  /*
    * In forced colours the fills are gone: the line above the strip stays a visible line, the
    * underline and the arrow stay, and the links have the colour of links of the system.
    */

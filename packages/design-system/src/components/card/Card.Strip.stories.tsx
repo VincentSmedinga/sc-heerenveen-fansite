@@ -32,7 +32,7 @@ const meta = preview.meta({
       description: {
         component: [
           'De balk onderaan een kaart met de link van de kaart erin. Een stap die alleen naar een andere pagina gaat, is een link en geen knop, en de balk geeft die link toch een vaste plek en een duidelijke omgeving.',
-          'Alleen de tekst is de link, niet de balk. In een kaart van een spel heeft de balk de kleur van het spel. Een balk buiten een spel is blauw, en rood voor een link die iets weghaalt. Er mogen twee links in één balk; past de tweede niet naast de eerste, dan staat hij eronder.',
+          'Alleen de tekst is de link, niet de balk. In een kaart van een spel heeft de balk de kleur van het spel. Een balk buiten een spel is blauw, en rood voor een link die iets weghaalt. Op een zachte kaart heeft de blauwe balk de kleuren van het sterke vlak, zodat hij tegen de kaart afsteekt. Er mogen twee links in één balk; past de tweede niet naast de eerste, dan staat hij eronder.',
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -163,6 +163,23 @@ export const Blue = meta.story({
   ),
 })
 
+const softCard = (id: string) => (
+  <Card aria-labelledby={id} surface="soft">
+    <Heading appearance={3} id={id} level={2}>
+      Zacht, blauwe balk
+    </Heading>
+    <Text>De balk steekt af tegen de zachte kaart.</Text>
+    <Card.Strip tone="blue">
+      <CardLink href="#wedstrijden">Alle wedstrijden</CardLink>
+    </Card.Strip>
+  </Card>
+)
+
+export const Soft = meta.story({
+  name: 'Blauwe balk op een zachte kaart',
+  render: () => softCard('strip-zacht'),
+})
+
 export const Red = meta.story({
   name: 'Rode balk, met één en met twee links',
   render: () => (
@@ -248,6 +265,7 @@ export const Dark = meta.story({
           </CardLink>
         </Card.Strip>,
       )}
+      {softCard('strip-zacht-donker')}
       {card(
         'Rood in donker',
         <Card.Strip tone="red">

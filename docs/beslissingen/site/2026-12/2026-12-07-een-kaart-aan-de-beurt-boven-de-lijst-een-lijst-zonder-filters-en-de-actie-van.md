@@ -16,3 +16,4 @@
   Alleen de startpagina laat het werk zien en de lijst verliest alleen zijn filters: wie Wedstrijden direct opent, ziet dan niets bijzonders.
 - **Later:** zie _De stap op de kaart Aan de beurt is een link met een pijl, geen knop_ (7 december 2026): de knop van de kaart is een link met een pijl; de rest van dit besluit blijft gelden.
 - **Later:** sinds 23 december 2026 staan naast Aan de beurt de kaarten "Nieuwe wedstrijd" en "Kwaliteit", in plaats van twee losse links onder de inleiding; zie _De lijsten van Wedstrijden en Spelers houden de volle breedte, met hun links in kaarten_.
+- **Later:** zie _De kaart Aan de beurt staat bovenaan de zijbalk, als sterke kaart_.

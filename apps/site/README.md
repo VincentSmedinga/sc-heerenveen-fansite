@@ -1953,7 +1953,7 @@ De fouten staan in een `ErrorSummary` en bij het veld, en met JavaScript krijgt 
 ### Wedstrijden invullen
 
 `/beheer/wedstrijden` (`src/app/beheer/wedstrijden`) is alleen voor de eigenaar en de redacteuren: een auteur krijgt "niet gevonden".
-De lijst heeft geen filters, maar drie groepen in één kaart, elk met een h2 met het aantal en een tabel met de wedstrijd als enige koppeling in een rij, de uitslag en de status in woorden, en het verslag.
+De lijst heeft geen filters, maar drie groepen, elk een eigen kaart met een h2 met het aantal als naam en een tabel met de wedstrijd als enige koppeling in een rij, de uitslag en de status in woorden, en het verslag.
 **Te doen** (anker `#te-doen`) heeft elke wedstrijd die iets mist, de laatste eerst, en staat er alleen als hij niet leeg is.
 **Gespeeld** heeft elke wedstrijd die begonnen of voorbij is (`hasBegun`), de laatste eerst, en **Nog te spelen** de rest, de eerste eerst.
 Een wedstrijd in Te doen staat ook in zijn eigen groep, en een groep zonder wedstrijden staat er niet.
@@ -1964,8 +1964,8 @@ Een ruststand die uit de doelpunten volgt, staat bij de wedstrijd bewaard (bron 
 De kolom Uitslag heeft een label met de toon `attention` per punt: "Uitslag ontbreekt", "Ruststand ontbreekt", "Toeschouwers ontbreken", "Wikipedia wacht" en "Wikipedia wijkt af".
 In de kolom Verslag zijn "Geen" en "Niet af" in het lopende seizoen een label met de toon `todo`, en "Klopt niet" een label met de toon `attention`.
 Een oud adres met `?tonen=` toont de lijst: de parameter doet niets meer.
-Boven de lijst staan kaarten, na de melding van een actie (#2424): in het lopende seizoen **Aan de beurt** (`UpNextCard.tsx`), en altijd "Nieuwe wedstrijd" (de link "Wedstrijd toevoegen") en "Kwaliteit" (de link "Kwaliteit van wedstrijden").
-Vanaf 52rem staat Aan de beurt in de brede kolom (ongeveer 70%) en staan de andere twee onder elkaar ernaast; zonder Aan de beurt staan die twee naast elkaar (`areasOf` in `page.tsx`).
+Vanaf 52rem staan de lijsten in de brede kolom (ongeveer 70%) en de kaarten met links in de zijbalk (#2843, `areasOf` in `page.tsx`): in het lopende seizoen **Aan de beurt** (`UpNextCard.tsx`), een sterke kaart, en altijd "Nieuwe wedstrijd" (de link "Wedstrijd toevoegen") en "Kwaliteit" (de link "Kwaliteit van wedstrijden").
+Op een smaller scherm en in de leesvolgorde komt de zijbalk vóór de lijsten, na de melding van een actie.
 Aan de beurt toont één wedstrijd met één stap: een `Link` met een pijl, op een eigen regel, met de wedstrijd in zijn naam voor een schermlezer.
 `upNextOf` in `src/beheer/up-next.ts` kiest ze, en de startpagina gebruikt dezelfde functie.
 De volgorde: een wedstrijd die bezig is ("Bijhouden", met de stand uit de doelpunten van het verslag), de wedstrijd van vandaag voor de aftrap ("Opstelling klaarzetten"), en dan de laatste wedstrijd die voorbij is, als hij iets mist.
@@ -2310,7 +2310,7 @@ Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hi
 
 `/beheer/wedstrijden/kwaliteit` (`src/app/beheer/wedstrijden/kwaliteit`, onder Wedstrijden sinds #1304) is alleen voor de eigenaar en de redacteuren: een auteur krijgt "niet gevonden".
 De adressen staan als constanten in `src/beheer/quality.ts` (`matchQualityPath`), `quality-table.ts` (`seasonTablePath`) en `formations.ts` (`unusualFormationsPath`); `playerQualityPath` (`quality.ts`) is het begin van de kwaliteit van spelers en personen (#1305), en `clubCountryListPath` (`club-country.ts`) is die van de clubs zonder land (#1306).
-Bovenaan de lijst van wedstrijden staat een link naar deze pagina, en de startpagina heeft onder Voetbal, Kwaliteit een link erheen met het aantal ontbrekende gegevens.
+De zijbalk van de lijst van wedstrijden heeft een link naar deze pagina, en de startpagina heeft onder Voetbal, Kwaliteit een link erheen met het aantal ontbrekende gegevens.
 De link terug naar Wedstrijden staat boven de titel, en onder de inleiding staat de link "Afwijkende formaties".
 De pagina toont een tabel met een rij per seizoen sinds 1990/91, het nieuwste bovenaan, en een kolom voor elk deel van een wedstrijd (#1163): Uitslag, Aftrap, Doelpunten, Opstelling, Plaatsen, Verslag, Gegevens, Stadion en Wacht.
 Plaatsen (P) is een `!` bij een gespeelde wedstrijd met een verslag dat de redactie niet opsloeg en waarvan de plaatsen een schatting zijn: een verslag van TheStatsAPI (`reportPlacesUnknown`) of een formatie die uit het archief van de Fansite is afgeleid (`reportFormationDerived`) (#2201).

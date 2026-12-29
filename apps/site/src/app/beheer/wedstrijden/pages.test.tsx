@@ -247,7 +247,6 @@ describe('the list', () => {
 
     expect(headings(withoutCard(html))).toEqual([
       'h1 Wedstrijden',
-      'h2 Wedstrijden in het seizoen ' + season,
       'h2 Te doen (1)',
       'h2 Gespeeld (2)',
       'h2 Nog te spelen (1)',
@@ -287,11 +286,7 @@ describe('the list', () => {
 
     const html = await list()
 
-    expect(headings(withoutCard(html))).toEqual([
-      'h1 Wedstrijden',
-      'h2 Wedstrijden in het seizoen ' + season,
-      'h2 Gespeeld (1)',
-    ])
+    expect(headings(withoutCard(html))).toEqual(['h1 Wedstrijden', 'h2 Gespeeld (1)'])
     expect(html).not.toContain('id="te-doen"')
   })
 
@@ -357,11 +352,7 @@ describe('the list', () => {
 
     const html = await list()
 
-    expect(headings(withoutCard(html))).toEqual([
-      'h1 Wedstrijden',
-      'h2 Wedstrijden in het seizoen ' + season,
-      'h2 Gespeeld (2)',
-    ])
+    expect(headings(withoutCard(html))).toEqual(['h1 Wedstrijden', 'h2 Gespeeld (2)'])
     expect(html).toContain('Geannuleerd')
     expect(html).toContain('Uitslag onbekend')
     expect(html).not.toContain('hf-tag')
@@ -406,12 +397,7 @@ describe('the list', () => {
 
     const html = await list({ seizoen: '2025-26' })
 
-    expect(headings(withoutCard(html))).toEqual([
-      'h1 Wedstrijden',
-      'h2 Wedstrijden in het seizoen 2025/26',
-      'h2 Te doen (1)',
-      'h2 Gespeeld (2)',
-    ])
+    expect(headings(withoutCard(html))).toEqual(['h1 Wedstrijden', 'h2 Te doen (1)', 'h2 Gespeeld (2)'])
     expect(html).toContain('Uitslag ontbreekt')
     expect(html).not.toContain('Ruststand ontbreekt')
     expect(html).not.toContain('Toeschouwers ontbreken')
@@ -558,7 +544,7 @@ describe('the card Aan de beurt', () => {
     const html = await list({ fout: 'weg' })
     const card = cardOf(html)
 
-    expect(card).toMatch(/^<section class="hf-card hf-card-soft[^"]*" aria-labelledby="aan-de-beurt-kop">/u)
+    expect(card).toMatch(/^<section class="hf-card hf-card-strong" aria-labelledby="aan-de-beurt-kop">/u)
     expect(linesOf(html)).toEqual([
       'Aan de beurt',
       'sc Heerenveen - N.E.C.',
@@ -582,7 +568,7 @@ describe('the card Aan de beurt', () => {
     expect(card.match(/<a /g)).toHaveLength(1)
     // The notice of an action, then the card, then the list, in reading order.
     expect(html.indexOf('hf-notice')).toBeLessThan(html.indexOf('aan-de-beurt-kop'))
-    expect(html.indexOf('aan-de-beurt-kop')).toBeLessThan(html.indexOf('wedstrijden-kop'))
+    expect(html.indexOf('aan-de-beurt-kop')).toBeLessThan(html.indexOf('id="gespeeld"'))
   })
 
   it('keeps up a match that is being played, without a line of what lacks', async () => {
@@ -604,7 +590,7 @@ describe('the card Aan de beurt', () => {
 
     const html = await list()
 
-    expect(cardOf(html)).toMatch(/^<section class="hf-card"[^>]* aria-labelledby="aan-de-beurt-kop">/u)
+    expect(cardOf(html)).toMatch(/^<section class="hf-card hf-card-strong" aria-labelledby="aan-de-beurt-kop">/u)
     expect(linesOf(html)).toEqual([
       'Alles is bij',
       'Volgende: sc Heerenveen - Go Ahead Eagles',
@@ -633,38 +619,65 @@ describe('the card Aan de beurt', () => {
     expect(headings(withoutCard(html))).toContain('h2 Te doen (1)')
   })
 
-  it('takes the wide column beside the cards that add a match and lead to the quality', async () => {
+  it('puts the cards in the sidebar, before the lists in the wide column', async () => {
     await addMatch(coming('12-12T17:45:00'))
 
     const html = await list()
     const main = /<main[^>]*style="([^"]*)"/u.exec(html)?.[1] ?? ''
 
-    expect(main).toContain('&quot;next more&quot;')
+    expect(main).toContain('&quot;main side&quot;')
     expect(main).toContain('--hf-page-columns:var(--hf-page-columns-narrow-side)')
-    // Aan de beurt, then Nieuwe wedstrijd, then Kwaliteit, then the list.
-    expect(html.indexOf('aan-de-beurt-kop')).toBeLessThan(html.indexOf('nieuwe-wedstrijd-kop'))
-    expect(html.indexOf('nieuwe-wedstrijd-kop')).toBeLessThan(html.indexOf('kwaliteit-kop'))
-    expect(html.indexOf('kwaliteit-kop')).toBeLessThan(html.indexOf('wedstrijden-kop'))
+    // On a phone and for the keyboard: the sidebar first, then the lists.
+    expect(main).toContain('&quot;head&quot; &quot;side&quot; &quot;main&quot;')
+
+    const side = /<section[^>]*aria-label="Naast de wedstrijden"[\s\S]*?(?=<section[^>]*aria-label="Wedstrijden)/u.exec(
+      html,
+    )?.[0]
+
+    // Aan de beurt, then Nieuwe wedstrijd, then Kwaliteit, then the lists.
+    expect([...(side ?? '').matchAll(/aria-labelledby="([^"]+)"/gu)].map(([, id]) => id)).toEqual([
+      'aan-de-beurt-kop',
+      'nieuwe-wedstrijd-kop',
+      'kwaliteit-kop',
+    ])
+    expect(html.indexOf('kwaliteit-kop')).toBeLessThan(html.indexOf('id="nog-te-spelen"'))
   })
 
-  it('gives the notice of an action a row of its own, above the cards', async () => {
+  it('gives the notice of an action a row of its own, above the columns', async () => {
     await addMatch(coming('12-12T17:45:00'))
 
     const html = await list({ gedaan: 'wedstrijd-weg' })
 
-    expect(html).toContain('&quot;head head&quot; &quot;notice notice&quot; &quot;next more&quot;')
+    expect(html).toContain('&quot;head head&quot; &quot;notice notice&quot; &quot;main side&quot;')
     expect(html.indexOf('De wedstrijd is verwijderd')).toBeLessThan(html.indexOf('aan-de-beurt-kop'))
   })
 
-  it('leaves the two cards side by side where there is no Aan de beurt', async () => {
+  it('gives each group a card of its own with the heading as its name', async () => {
+    await addMatch({
+      goalsAgainst: 1,
+      goalsFor: 2,
+      kickoffAt: at('12-05T19:00:00'),
+      matchDate: `${year}-12-05`,
+      status: 'played',
+    })
+    await addMatch(coming('12-12T17:45:00'))
+
+    const html = await list()
+
+    for (const id of ['te-doen', 'gespeeld', 'nog-te-spelen']) {
+      expect(html).toMatch(new RegExp(`<section class="hf-card" aria-labelledby="${id}"><h2 [^>]*id="${id}"`, 'u'))
+    }
+
+    expect(html).not.toContain('wedstrijden-kop')
+    expect(html.match(/<caption/gu)).toHaveLength(3)
+  })
+
+  it('has no card Aan de beurt at the top of the sidebar in an older season', async () => {
     await addMatch({ season: '2024/25' })
 
     const html = await list({ seizoen: '2024-25' })
 
-    expect(html).not.toContain('&quot;next')
-    expect(html).toContain('&quot;more more&quot;')
-    expect(html).toMatch(/grid-template-columns:repeat\(auto-fit[^"]*" aria-label="Toevoegen en kwaliteit"/u)
-    expect(html).toContain('nieuwe-wedstrijd-kop')
+    expect(html).toMatch(/aria-label="Naast de wedstrijden"><section[^>]*aria-labelledby="nieuwe-wedstrijd-kop"/u)
     expect(html).toContain('kwaliteit-kop')
   })
 
@@ -1197,12 +1210,7 @@ describe('the match', () => {
 
       const html = await list()
 
-      expect(headings(withoutCard(html))).toEqual([
-        'h1 Wedstrijden',
-        'h2 Wedstrijden in het seizoen ' + season,
-        'h2 Te doen (1)',
-        'h2 Nog te spelen (1)',
-      ])
+      expect(headings(withoutCard(html))).toEqual(['h1 Wedstrijden', 'h2 Te doen (1)', 'h2 Nog te spelen (1)'])
       expect(html).toContain('hf-tag-attention">Wikipedia wijkt af</span>')
     })
 
@@ -1494,12 +1502,7 @@ describe('the match', () => {
         .set({ ...nextWeek, goalsAgainst: null, goalsFor: null, resultSetAt: null, status: 'scheduled' })
         .where(eq(matches.id, id))
 
-      expect(headings(withoutCard(await list()))).toEqual([
-        'h1 Wedstrijden',
-        'h2 Wedstrijden in het seizoen ' + season,
-        'h2 Te doen (1)',
-        'h2 Nog te spelen (1)',
-      ])
+      expect(headings(withoutCard(await list()))).toEqual(['h1 Wedstrijden', 'h2 Te doen (1)', 'h2 Nog te spelen (1)'])
     })
 
     it('tells the list that the match is removed, from the address', async () => {
