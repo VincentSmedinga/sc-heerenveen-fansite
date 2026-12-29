@@ -38,12 +38,6 @@
       "to": "voor veld, man,"
     },
     {
-      "matchCode": "ajax.uit",
-      "part": "secondHalf",
-      "from": "3-2 stand",
-      "to": "3-2-stand"
-    },
-    {
       "matchCode": "az.thuis",
       "part": "firstHalf",
       "from": "dit maal",
