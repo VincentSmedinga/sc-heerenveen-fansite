@@ -13,7 +13,14 @@ const head = /<span class="hf-table-legend-head">([\s\S]*?)<\/span>/gu
  * there are no commas.
  */
 export const legendsOf = (html: string) =>
-  [...html.replaceAll('<!-- -->', '').replaceAll(sign, '').replaceAll(head, '$1').matchAll(legend)].map((match) =>
+  [
+    ...html
+      .replaceAll('<!-- -->', '')
+      .replaceAll(/&nbsp;|\u00a0/gu, ' ')
+      .replaceAll(sign, '')
+      .replaceAll(head, '$1')
+      .matchAll(legend),
+  ].map((match) =>
     [...(match[1] ?? '').matchAll(item)]
       .map((words) => (words[1] ?? '').replace(/<svg[\s\S]*?<\/svg>/u, '').trim())
       .join(', '),
