@@ -20,6 +20,21 @@ export const excludedRecaps: ReadonlySet<string> = new Set([
   '9900/sparta.uit',
 ])
 
+/**
+ * Matches before 1997/98 whose summary, their only part, reads like newspaper copy while
+ * nothing shows where it comes from, as `season/code` (issue 2884). We don't risk showing
+ * another's text.
+ */
+export const unsourcedRecaps: ReadonlySet<string> = new Set([
+  '9293/ajax.bekeruit',
+  '9394/ajax.bekeruit',
+  '9495/feyenoord.bekerthuis',
+  '9495/rkcwaalwijk.thuis',
+  '9495/rkcwaalwijk.uit',
+  '9596/rkcwaalwijk.uit',
+  '9697/lillestrom.thuis',
+])
+
 /** The text columns of a row of `wedstrijd_vsg`, by the part of the file they become. */
 export const recapColumns = {
   conclusion: 'conclusies',
@@ -69,7 +84,7 @@ const refereeOnlySummaries: ReadonlySet<string> = new Set(['9596/nec.uit'])
 export function recapOfRow(row: RecapRow): null | OldSiteRecap {
   const key = `${row.wsd_seizoen}/${row.wsd_code}`
 
-  if (excludedRecaps.has(key)) {
+  if (excludedRecaps.has(key) || unsourcedRecaps.has(key)) {
     return null
   }
 

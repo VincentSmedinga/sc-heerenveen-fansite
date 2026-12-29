@@ -23,7 +23,7 @@ import {
   writeRatingsOutsideLineup,
 } from './old-site-ratings-export.ts'
 import { applyRecapCorrections, type RecapCorrection } from './old-site-recap-corrections.ts'
-import { excludedRecaps, recapOfRow, type RecapRow } from './old-site-recaps-export.ts'
+import { excludedRecaps, recapOfRow, type RecapRow, unsourcedRecaps } from './old-site-recaps-export.ts'
 
 /**
  * The part of `pnpm export:old-site` that needs no database: it turns the rows of the old
@@ -482,7 +482,7 @@ export function buildOldSiteExport(rows: OldSiteRows, corrections: RecapCorrecti
     ...ratings.report,
     ...predictions.report,
     ...fantest.report,
-    `written reports: ${[...recapsBySeason.values()].flat().length}, left out for an outside source: ${excludedRecaps.size}`,
+    `written reports: ${[...recapsBySeason.values()].flat().length}, left out for an outside source: ${excludedRecaps.size}, without a known source: ${unsourcedRecaps.size}`,
     `corrections of the written reports: ${corrections.length - unfit.length} applied, ${unfit.length} no longer fit`,
     ...unfit.map((one) => `the correction does not fit: ${one.season} ${one.matchCode} ${one.part} "${one.from}"`),
   ]
