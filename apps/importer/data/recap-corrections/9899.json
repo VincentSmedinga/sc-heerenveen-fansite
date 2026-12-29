@@ -365,7 +365,7 @@
       "matchCode": "sparta.thuis",
       "part": "firstHalf",
       "from": "Abe Lenstra stadion",
-      "to": "Abe Lenstra-stadion"
+      "to": "Abe Lenstra Stadion"
     },
     {
       "matchCode": "sparta.thuis",
@@ -864,6 +864,24 @@
       "part": "firstHalf",
       "from": "Rzasa",
       "to": "Rząsa"
+    },
+    {
+      "matchCode": "ksamicawronki.uit",
+      "part": "conclusion",
+      "from": "Abe Lenstra-stadion",
+      "to": "Abe Lenstra Stadion"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "summary",
+      "from": "Abe Lenstrastadion",
+      "to": "Abe Lenstra Stadion"
+    },
+    {
+      "matchCode": "rkcwaalwijk.thuis",
+      "part": "secondHalf",
+      "from": "Abe Lenstrastadion",
+      "to": "Abe Lenstra Stadion"
     }
   ]
 }

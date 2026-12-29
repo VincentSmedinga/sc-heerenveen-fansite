@@ -1005,6 +1005,18 @@
       "part": "firstHalf",
       "from": "Ronnie Venema",
       "to": "Ronny Venema"
+    },
+    {
+      "matchCode": "fctwente.uit",
+      "part": "firstHalf",
+      "from": "kunst en vliegwerk",
+      "to": "kunst- en vliegwerk"
+    },
+    {
+      "matchCode": "feyenoord.thuis",
+      "part": "summary",
+      "from": "Abe Lenstrastadion",
+      "to": "Abe Lenstra Stadion"
     }
   ]
 }

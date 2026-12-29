@@ -300,6 +300,24 @@
       "part": "summary",
       "from": "NEC",
       "to": "N.E.C."
+    },
+    {
+      "matchCode": "az.bekerthuis",
+      "part": "firstHalf",
+      "from": "Fortez",
+      "to": "Fortes"
+    },
+    {
+      "matchCode": "az.bekerthuis",
+      "part": "secondHalf",
+      "from": "Fortez",
+      "to": "Fortes"
+    },
+    {
+      "matchCode": "fctwente.thuis",
+      "part": "firstHalf",
+      "from": "dichtbij een doelpunt",
+      "to": "dicht bij een doelpunt"
     }
   ]
 }

@@ -1018,7 +1018,7 @@
       "matchCode": "psv.uit",
       "part": "secondHalf",
       "from": "Eén van ijzeren voetbalcliché's",
-      "to": "Eén van de ijzeren voetbalclichés"
+      "to": "Eén van ijzeren voetbalclichés"
     },
     {
       "matchCode": "rkcwaalwijk.thuis",
@@ -1272,6 +1272,60 @@
       "part": "firstHalf",
       "from": "NEC",
       "to": "N.E.C."
+    },
+    {
+      "matchCode": "cambuurleeuwarden.thuis",
+      "part": "firstHalf",
+      "from": "Robbie Alflen",
+      "to": "Rob Alflen"
+    },
+    {
+      "matchCode": "fcdenbosch.thuis",
+      "part": "firstHalf",
+      "from": "Abe Lenstra stadion",
+      "to": "Abe Lenstra Stadion"
+    },
+    {
+      "matchCode": "fctwente.thuis",
+      "part": "summary",
+      "from": "Abe Lenstrastadion",
+      "to": "Abe Lenstra Stadion"
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "firstHalf",
+      "from": "dichtbij een snelle",
+      "to": "dicht bij een snelle"
+    },
+    {
+      "matchCode": "psv.uit",
+      "part": "firstHalf",
+      "from": "Jurgen Dirkx",
+      "to": "Jürgen Dirkx"
+    },
+    {
+      "matchCode": "rkcwaalwijk.uit",
+      "part": "secondHalf",
+      "from": "Lankohr",
+      "to": "Lanckohr"
+    },
+    {
+      "matchCode": "sparta.thuis",
+      "part": "secondHalf",
+      "from": "Ali Elkhattabi",
+      "to": "Ali El Khattabi"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "secondHalf",
+      "from": "Abe Lenstrastadion",
+      "to": "Abe Lenstra Stadion"
+    },
+    {
+      "matchCode": "willemii.thuis",
+      "part": "secondHalf",
+      "from": "Osmane Sanouh",
+      "to": "Ousmane Sanou"
     }
   ]
 }

@@ -1,35 +1,35 @@
 {
- "season": "9596",
- "corrections": [
-  {
-   "matchCode": "fcgirondinsbordeaux.uit",
-   "part": "conclusion",
-   "from": "Gert-Jan Verbeek",
-   "to": "Gertjan Verbeek"
-  },
-  {
-   "matchCode": "psv.thuis",
-   "part": "reactions",
-   "from": "rechtsback positie",
-   "to": "rechtsbackpositie"
-  },
-  {
-   "matchCode": "rkcwaalwijk.thuis",
-   "part": "summary",
-   "from": "Abe-Lenstrastadion",
-   "to": "Abe Lenstrastadion"
-  },
-  {
-   "matchCode": "nec.thuis",
-   "part": "summary",
-   "from": "SC Heerenveen",
-   "to": "sc Heerenveen"
-  },
-  {
-   "matchCode": "psv.thuis",
-   "part": "summary",
-   "from": "SC Heerenveen",
-   "to": "sc Heerenveen"
-  }
- ]
+  "season": "9596",
+  "corrections": [
+    {
+      "matchCode": "fcgirondinsbordeaux.uit",
+      "part": "conclusion",
+      "from": "Gert-Jan Verbeek",
+      "to": "Gertjan Verbeek"
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "reactions",
+      "from": "rechtsback positie",
+      "to": "rechtsbackpositie"
+    },
+    {
+      "matchCode": "rkcwaalwijk.thuis",
+      "part": "summary",
+      "from": "Abe-Lenstrastadion",
+      "to": "Abe Lenstra Stadion"
+    },
+    {
+      "matchCode": "nec.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "psv.thuis",
+      "part": "summary",
+      "from": "SC Heerenveen",
+      "to": "sc Heerenveen"
+    }
+  ]
 }

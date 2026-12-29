@@ -175,6 +175,31 @@
       "part": "summary",
       "from": "SC Heerenveen",
       "to": "sc Heerenveen"
+    },
+    {
+      "matchCode": "feyenoord.bekerthuis",
+      "part": "conclusion",
+      "from": "Abe Lenstra-stadion",
+      "to": "Abe Lenstra Stadion"
+    },
+    {
+      "matchCode": "feyenoord.bekerthuis",
+      "part": "conclusion",
+      "from": "Tomeck Iwan",
+      "to": "Tomasz Iwan",
+      "count": 2
+    },
+    {
+      "matchCode": "feyenoord.bekerthuis",
+      "part": "conclusion",
+      "from": "dichtbij de gelijkmaker",
+      "to": "dicht bij de gelijkmaker"
+    },
+    {
+      "matchCode": "helmondsport.bekerthuis",
+      "part": "firstHalf",
+      "from": "kunst en vliegwerk",
+      "to": "kunst- en vliegwerk"
     }
   ]
 }

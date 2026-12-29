@@ -1262,6 +1262,42 @@
       "part": "secondHalf",
       "from": "Ronnie Venema",
       "to": "Ronny Venema"
+    },
+    {
+      "matchCode": "degraafschap.uit",
+      "part": "conclusion",
+      "from": "Abe Lenstrastadion",
+      "to": "Abe Lenstra Stadion"
+    },
+    {
+      "matchCode": "fkmetalurgsliepaja.thuis",
+      "part": "conclusion",
+      "from": "Abe Lenstrastadion",
+      "to": "Abe Lenstra Stadion"
+    },
+    {
+      "matchCode": "fkmetalurgsliepaja.uit",
+      "part": "conclusion",
+      "from": "Abe Lenstrastadion",
+      "to": "Abe Lenstra Stadion"
+    },
+    {
+      "matchCode": "vitesse.thuis",
+      "part": "secondHalf",
+      "from": "Abe Lenstrastadion",
+      "to": "Abe Lenstra Stadion"
+    },
+    {
+      "matchCode": "willemii.bekerthuis",
+      "part": "secondHalf",
+      "from": "Raymon Victoria",
+      "to": "Raymond Victoria"
+    },
+    {
+      "matchCode": "willemii.bekerthuis",
+      "part": "summary",
+      "from": "Abe Lenstrastadion",
+      "to": "Abe Lenstra Stadion"
     }
   ]
 }

@@ -765,6 +765,48 @@
       "part": "firstHalf",
       "from": "Ronnie Venema",
       "to": "Ronny Venema"
+    },
+    {
+      "matchCode": "degraafschap.uit",
+      "part": "firstHalf",
+      "from": "dichtbij een doelpunt",
+      "to": "dicht bij een doelpunt"
+    },
+    {
+      "matchCode": "fcgroningen.thuis",
+      "part": "secondHalf",
+      "from": "dichtbij een doelpunt",
+      "to": "dicht bij een doelpunt"
+    },
+    {
+      "matchCode": "feyenoord.thuis",
+      "part": "secondHalf",
+      "from": "dichtbij Vonk te",
+      "to": "dicht bij Vonk te"
+    },
+    {
+      "matchCode": "nac.thuis",
+      "part": "conclusion",
+      "from": "dichtbij een treffer",
+      "to": "dicht bij een treffer"
+    },
+    {
+      "matchCode": "olympiakospiraeus.thuis",
+      "part": "secondHalf",
+      "from": "Abe Lenstrastadion",
+      "to": "Abe Lenstra Stadion"
+    },
+    {
+      "matchCode": "valenciacf.thuis",
+      "part": "summary",
+      "from": "Abe Lenstrastadion",
+      "to": "Abe Lenstra Stadion"
+    },
+    {
+      "matchCode": "willemii.uit",
+      "part": "firstHalf",
+      "from": "Abe Lenstrastadion",
+      "to": "Abe Lenstra Stadion"
     }
   ]
 }

@@ -656,6 +656,12 @@
       "from": "NEC",
       "to": "N.E.C.",
       "count": 2
+    },
+    {
+      "matchCode": "vitesse.uit",
+      "part": "secondHalf",
+      "from": "Giorgios Samaras",
+      "to": "Georgios Samaras"
     }
   ]
 }
