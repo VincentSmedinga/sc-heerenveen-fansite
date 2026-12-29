@@ -652,7 +652,7 @@ describe('the metadata of the page of a match', () => {
     change(reported)
     vi.mocked(getPublicReport).mockResolvedValue(reported)
 
-    return (await generateMetadata({ params: params() })).description?.split('de uitslag was 2–1')[1]
+    return (await generateMetadata({ params: params() })).description?.split(/de uitslag was \d+–\d+/u)[1]
   }
 
   it('names the course, the substitutions, the cards and both line-ups of a report that has them', async () => {
@@ -674,6 +674,19 @@ describe('the metadata of the page of a match', () => {
         reported.stored.substitutions = []
       }),
     ).toBe(', met het verloop en de opstellingen.')
+  })
+
+  it('promises no course for a match in which nothing happened', async () => {
+    expect(
+      await contents((reported) => {
+        reported.match.goalsFor = 0
+        reported.match.goalsAgainst = 0
+        reported.stored.goals = []
+        reported.stored.incidents = []
+        reported.stored.cards = []
+        reported.stored.substitutions = []
+      }),
+    ).toBe(', met de opstellingen.')
   })
 
   it('has no noindex for a report that is klaar', async () => {
