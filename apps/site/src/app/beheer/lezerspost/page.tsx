@@ -48,7 +48,7 @@ type SearchParams = Record<string, string | string[] | undefined>
 const noticeId = 'melding'
 
 /** The space between the cards of the messages. */
-const cardSpace = { gap: 'var(--hf-space-l)' } as const
+const cardSpace = { gap: 'var(--hf-space-xl)' } as const
 
 /** A long link or address breaks instead of widening the page. */
 const breaks = { overflowWrap: 'anywhere' } as const

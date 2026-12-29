@@ -63,7 +63,7 @@ export const CardColumns = ({
     <div
       {...props}
       className={classNames(
-        'hf-card-columns',
+        'hf-card-columns hf-cards',
         columns === 3 && 'hf-card-columns-three',
         compact && 'hf-card-columns-compact',
         equal && 'hf-card-columns-equal',

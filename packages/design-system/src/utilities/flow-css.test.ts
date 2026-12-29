@@ -136,6 +136,36 @@ describe('the flow', () => {
     expect(article).toContain('> hr:not(:last-child)')
   })
 
+  it('gives a card with a card under it the extra large step, unless the container is in a card (#2901)', () => {
+    const card = ':is(.hf-card, .hf-cards)'
+    const outside = block(
+      flow.replaceAll(/\s+/gu, ' '),
+      ':where( .hf-page-cell, .hf-article, .hf-disclosure-content, .hf-flow, .hf-form:not(:has(> .hf-card), .hf-form-inline) ):where(:not(.hf-card, .hf-card *))',
+    )
+    const found = rules(outside)
+
+    expect(found.map((rule) => rule.body)).toEqual(Array(2).fill('margin-block-end: var(--hf-space-xl);'))
+    const [under] = found[0]!.selectors
+
+    expect(under).toContain(`.hf-form:has(> ${card}:last-child)`)
+    expect(under).toContain(`+ ${card}:not([hidden]),`)
+    expect(under).toContain(`+ :is([hidden], .hf-visually-hidden, .hf-notice:empty) + ${card}:not([hidden])`)
+    expect(under).toContain(`+ .hf-form > ${card}:first-child`)
+    expect(under).toContain(`+ .hf-page-cell > ${card}:first-child`)
+    expect(found[1]!.selectors).toEqual([`> .hf-contents:has(+ ${card}) > ${card}`])
+  })
+
+  it.each([
+    'card-columns/CardColumns',
+    'card-group/CardGroup',
+    'key-figures/KeyFigures',
+    'open-game-cards/OpenGameCards',
+    'question-card/QuestionCard',
+    'tile/Tile',
+  ])('knows %s as a row or group of cards (#2901)', (component) => {
+    expect(read(`components/${component}.tsx`)).toMatch(/'[\w -]* hf-cards'/u)
+  })
+
   it('has no step above a child anywhere: the space is only under a child', () => {
     expect(flow).not.toMatch(/margin-block-start: var/u)
   })

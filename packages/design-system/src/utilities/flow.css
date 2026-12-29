@@ -13,12 +13,15 @@
  *   a card or a cell, and the extra large step in the text of an article, where a long text
  *   needs a clear pause;
  * - a rule: the same space as above it;
+ * - a card with a card under it: the extra large step, the same as between cards side by side;
+ *   a row or a group of cards counts as a card, and the space inside a card does not change;
  * - anything else: the medium step;
  * - the last child: none, also when only a hidden line for the screen reader
  *   (hf-visually-hidden) or a notice without text follows it;
  * - a notice without text: none.
  * Text just above a large block keeps the medium step, and between two large blocks is the
- * large step. The extra large step is otherwise only between cells, in Page.Body.
+ * large step. The extra large step is otherwise only between cells, in Page.Body, and before a
+ * heading or a rule in an article.
  *
  * The rules are in a layer of their own, hf.flow, between hf.components and hf.utilities: the
  * flow wins over the rules of a component, whatever their specificity, and loses to a utility
@@ -114,6 +117,47 @@
   .hf-article {
     > :has(+ :is(h1, h2, h3, h4, h5, h6, hr)),
     > hr:not(:last-child) {
+      margin-block-end: var(--hf-space-xl);
+    }
+  }
+
+  /*
+   * Two cards under each other are as far apart as the cards of a grid. A row, a grid or a
+   * group of cards has the class hf-cards and counts as a card. So does a form or a cell, as far
+   * as a card is what stands at its edge: the card before it looks into it with a path, as a
+   * `:has` can't stand in another one. What shows nothing between two cards, such as an empty
+   * notice, does not count. A container that is a card or stands in one is left out: its cards
+   * are parts of that card. These rules come last and are more specific, so they win over the
+   * large step before a card to log in.
+   */
+  :where(
+    .hf-page-cell,
+    .hf-article,
+    .hf-disclosure-content,
+    .hf-flow,
+    .hf-form:not(:has(> .hf-card), .hf-form-inline)
+  ):where(:not(.hf-card, .hf-card *)) {
+    > :is(
+        .hf-card,
+        .hf-cards,
+        .hf-form:has(> :is(.hf-card, .hf-cards):last-child),
+        .hf-page-cell:has(
+          > :is(.hf-card, .hf-cards):last-child,
+          > .hf-form:last-child > :is(.hf-card, .hf-cards):last-child,
+          > .hf-form:last-child > .hf-contents:last-child > :is(.hf-card, .hf-cards):last-child
+        )
+      ):has(
+        + :is(.hf-card, .hf-cards):not([hidden]),
+        + :is([hidden], .hf-visually-hidden, .hf-notice:empty) + :is(.hf-card, .hf-cards):not([hidden]),
+        + .hf-form > :is(.hf-card, .hf-cards):first-child,
+        + .hf-form > :is([type='hidden'], .hf-visually-hidden) + :is(.hf-card, .hf-cards),
+        + .hf-page-cell > :is(.hf-card, .hf-cards):first-child
+      ) {
+      margin-block-end: var(--hf-space-xl);
+    }
+
+    /* A wrapper without a box (Contents) passes the step on to the cards in it. */
+    > .hf-contents:has(+ :is(.hf-card, .hf-cards)) > :is(.hf-card, .hf-cards) {
       margin-block-end: var(--hf-space-xl);
     }
   }

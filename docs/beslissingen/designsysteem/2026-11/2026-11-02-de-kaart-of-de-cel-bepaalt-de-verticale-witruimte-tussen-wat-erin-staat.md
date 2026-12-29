@@ -24,3 +24,4 @@
   De legenda als `caption` onderaan de tabel, met `caption-side: bottom` (de legenda wordt dan de naam van de tabel).
   De gemiddelde ruimte onder een tabel met een legenda, zoals het issue eerst zei (de projecteigenaar koos op 2 november 2026 voor de tabel en de legenda als één blok).
   De grote ruimte onder de schakelaar boven de stand, zoals `segmented-control.css` zette (die regel is weg; de schakelaar krijgt de gemiddelde ruimte van de stroom).
+- **Later:** zie _Tussen twee kaarten staat overal de extra grote ruimte, onder en naast elkaar_ (29 december 2026): een kaart met een kaart eronder krijgt de extra grote ruimte; de rest van de stroom blijft gelden.

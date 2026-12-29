@@ -7,3 +7,4 @@
 - **Waarom:** de kaarten zien er zo uit als de andere kaarten die naast elkaar staan.
 - **Alternatieven:** een rij kleine kaarten dichter bij elkaar houden, met 0,5 of 1 rem.
 - **Later:** zie _`JumpBar` brengt je naar de delen van een lange pagina, en `SideBySide` is weg_ (20 december 2026): `SideBySide` bestaat niet meer.
+- **Later:** zie _Tussen twee kaarten staat overal de extra grote ruimte, onder en naast elkaar_ (29 december 2026): dat geldt nu overal tussen twee kaarten, ook onder elkaar in een cel.

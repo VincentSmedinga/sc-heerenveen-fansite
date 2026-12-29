@@ -83,19 +83,10 @@
   }
 
   /*
-   * Compact: cards with less padding and only the word, for a summary above the tables. The
-   * columns are 1rem apart, and 0.75rem in a row of 28rem or more: the percentage is the width
-   * of the list itself, which a container query on the list can't set.
+   * Compact: cards with less padding and only the word, for a summary above the tables. They
+   * are as far apart as other cards, so four stand in one row only from 32rem, where each then
+   * still has 6.5rem, and two by two in a narrower column.
    */
-  .hf-key-figures-compact {
-    --hf-key-figures-pair-gap: var(--hf-space-m);
-    --hf-key-figures-row: 28rem;
-    --hf-key-figures-row-gap: calc(var(--hf-space-m) * 0.75);
-
-    gap: var(--hf-space-m)
-      clamp(var(--hf-key-figures-row-gap), (var(--hf-key-figures-row) - 100%) * 999, var(--hf-key-figures-pair-gap));
-  }
-
   .hf-key-figures-compact > .hf-key-figure {
     padding: var(--hf-space-s);
   }
@@ -104,15 +95,9 @@
     flex-basis: 6rem;
   }
 
-  @container hf-key-figures (inline-size >= 14rem) {
+  @container hf-key-figures (inline-size >= 32rem) {
     .hf-key-figures-compact.hf-key-figures-four > .hf-key-figure {
-      flex-basis: calc((100% - var(--hf-key-figures-pair-gap)) / 2);
-    }
-  }
-
-  @container hf-key-figures (inline-size >= 28rem) {
-    .hf-key-figures-compact.hf-key-figures-four > .hf-key-figure {
-      flex-basis: calc((100% - 3 * var(--hf-key-figures-row-gap)) / 4);
+      flex-basis: calc((100% - 3 * var(--hf-space-xl)) / 4);
     }
   }
 

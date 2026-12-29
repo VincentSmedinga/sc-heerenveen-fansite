@@ -23,7 +23,7 @@ export type QuestionCardProps = Omit<ComponentPropsWithoutRef<'li'>, 'children' 
  */
 const Grid = ({ className, ...props }: QuestionCardGridProps) => (
   // role="list" keeps the list for a screen reader when the list style is none (Safari).
-  <ul className={classNames('hf-question-grid', className)} role="list" {...props} />
+  <ul className={classNames('hf-question-grid hf-cards', className)} role="list" {...props} />
 )
 
 // The name in React's developer tools and in the code examples in Storybook.
