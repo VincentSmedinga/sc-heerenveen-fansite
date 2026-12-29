@@ -10,6 +10,7 @@ import { reportedMatch } from '#src/test-reports'
 import { withoutIcons } from '#src/without-icons'
 
 import MatchPage, { generateMetadata } from './page'
+import { ResultPage } from './result-page'
 
 // The page of a played match without a report (#2744).
 
@@ -130,6 +131,37 @@ describe('the page of a played match without a report (#2744)', () => {
     expect(html.indexOf('id="verslag"')).toBeGreaterThan(html.indexOf('geen opstellingen'))
     expect(html.indexOf('id="verslag"')).toBeLessThan(html.indexOf('id="gegevens"'))
     expect(plain(html)).toContain('Uit het archief van de Fansite, seizoen 2009/10.')
+  })
+
+  it('gives the written report a link for the bar, before the facts (#2872)', async () => {
+    vi.mocked(getResultGoals).mockResolvedValue([])
+    vi.mocked(readMatchRecap).mockResolvedValue({
+      conclusion: null,
+      firstHalf: null,
+      reactions: null,
+      secondHalf: null,
+      summary: 'Een verzonnen samenvatting.',
+    })
+
+    const content = await ResultPage({
+      found: found(),
+      season: '2009/10',
+      seizoen: '2009-10',
+      slug: '2009-12-12-testdorp-fc',
+    })
+
+    expect(content?.cards.slice(0, 2)).toEqual([
+      { id: 'verslag', label: 'Verslag' },
+      { id: 'gegevens', label: 'Gegevens' },
+    ])
+  })
+
+  it('is the error page when the written report cannot be read (#2872)', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(readMatchRecap).mockRejectedValue(new Error('verzonnen storing'))
+
+    expect(plain(await page())).not.toContain('geen opstellingen')
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('verzonnen storing'))
   })
 
   it('leaves out the card Gegevens when nothing of it is known', async () => {

@@ -101,6 +101,16 @@ describe('the page of a match without a result (#1622)', () => {
     expect(text).toContain('seizoen 1991/92.')
   })
 
+  it('is the error page when the written report cannot be read (#2872)', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(readMatchRecap).mockRejectedValue(new Error('verzonnen storing'))
+
+    const text = plain(renderToStaticMarkup(await MatchPage({ params: params() })))
+
+    expect(text).not.toContain('maar niet de uitslag')
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('verzonnen storing'))
+  })
+
   it('is not indexed, and says the result is unknown in its title', async () => {
     const metadata = await generateMetadata({ params: params() })
 
