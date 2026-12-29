@@ -82,6 +82,8 @@ describe('the clean-up of unused accounts', () => {
     expect(mails[0]?.text).toContain('over 30 dagen'.replace('over', 'Over'))
     expect(mails[0]?.text).toContain('https://acc.sc.heerenveen.org/fans/inloggen')
     expect(mails[0]?.text).toContain('zonder je naam')
+    expect(mails[0]?.html).toContain('class="m-button-text" href="https://acc.sc.heerenveen.org/fans/inloggen"')
+    expect(mails[0]?.html).toContain('Werkt de knop niet?')
   })
 
   it('uses the day of sign-up for an account that never came back', async () => {

@@ -4,6 +4,7 @@ import { contactEmail } from '@fansite/shared/contact-email'
 import { parseEnv } from '@fansite/shared/env'
 import { readReminderSecret, readReminderSettings } from '@fansite/shared/fans-env'
 import { sendMail } from '@fansite/shared/mail'
+import { frameMail } from '@fansite/shared/mail-frame'
 import { makeReminderCode } from '@fansite/shared/reminder-code'
 import { siteEnvSchema, siteOrigins } from '@fansite/shared/site-env'
 import { formatTime } from '@fansite/shared/time'
@@ -92,18 +93,36 @@ export function matchTitle(match: Pick<PredictionMatch, 'home' | 'opponent'>) {
   return match.home ? `sc Heerenveen – ${match.opponent}` : `${match.opponent} – sc Heerenveen`
 }
 
-/** The mail: plain text, the kick-off first, the link, and the way to turn the reminder off. */
-export function reminderMail(match: PredictionMatch, to: string, origin: string, unsubscribeCode: string): Mail {
+/** The mail: the kick-off first, the button, and the way to turn the reminder off. */
+export function reminderMail(
+  match: PredictionMatch,
+  to: string,
+  environment: keyof typeof siteOrigins,
+  unsubscribeCode: string,
+): Mail {
+  const origin = siteOrigins[environment]
+  const address = `${origin}/fans/foarsizzing`
+
   return {
-    subject: `Voorspel ${matchTitle(match)}`,
-    text: [
-      `${match.kickoffAt === null ? '' : kickoffWords(match.kickoffAt)} is de aftrap van ${matchTitle(match)}. Tot dan kun je nog voorspellen.`,
-      '',
-      `Voorspel de rust- en eindstand: ${origin}/fans/foarsizzing`,
-      '',
-      `Geen herinnering meer? Zet hem uit: ${origin}/fans/herinnering/uitzetten?code=${unsubscribeCode}`,
-      '',
-    ].join('\n'),
+    ...frameMail({
+      blocks: [
+        {
+          text: `${match.kickoffAt === null ? '' : kickoffWords(match.kickoffAt)} is de aftrap van ${matchTitle(match)}. Tot dan kun je nog voorspellen.`,
+          type: 'paragraph',
+        },
+        { href: address, text: 'Voorspel de rust- en eindstand', type: 'button' },
+        { href: address, type: 'address' },
+        {
+          link: { href: `${origin}/fans/herinnering/uitzetten?code=${unsubscribeCode}`, text: 'Zet hem uit' },
+          quiet: true,
+          text: 'Geen herinnering meer?',
+          type: 'paragraph',
+        },
+      ],
+      environment,
+      environmentLine: false,
+      subject: `Voorspel ${matchTitle(match)}`,
+    }),
     to,
   }
 }
@@ -164,6 +183,7 @@ export async function sendReminders(
       ),
     )
 
+  const environment = parseEnv(siteEnvSchema, env).SITE_ENV
   let secret: string | undefined
   let streak = 0
 
@@ -180,8 +200,6 @@ export async function sendReminders(
     // Only now: a server without the secret says so when there is something to send.
     secret ??= readReminderSecret(env)
 
-    const origin = siteOrigins[parseEnv(siteEnvSchema, env).SITE_ENV]
-
     for (const { email, id } of waiting.slice(0, left)) {
       if (streak >= failuresInARow) {
         break
@@ -194,7 +212,7 @@ export async function sendReminders(
       }
 
       try {
-        await send(reminderMail(match, email, origin, makeReminderCode(id, secret, now)))
+        await send(reminderMail(match, email, environment, makeReminderCode(id, secret, now)))
         report.sent += 1
         streak = 0
       } catch {
@@ -214,22 +232,26 @@ export async function sendReminders(
   // One mail to the editors, from the run that begins the reminders of tomorrow's matches, so
   // it doesn't come every quarter of an hour, or once for each match.
   if (report.limited && streak < failuresInARow && (already?.count ?? 0) === 0) {
-    await send(limitMail(limit)).catch(() => undefined)
+    await send(limitMail(limit, environment)).catch(() => undefined)
   }
 
   return report
 }
 
 /** The mail to the editors when the limit of a run is reached. */
-function limitMail(limit: number): Mail {
+function limitMail(limit: number, environment: keyof typeof siteOrigins): Mail {
   return {
-    subject: 'Herinneringen voor de Foarsizzing: de limiet is bereikt',
-    text: [
-      `Een run van de import stuurde ${limit} herinneringen en er wachten nog meer supporters.`,
-      'De rest volgt bij de volgende runs. Is dat te langzaam, verhoog dan FANS_REMINDER_LIMIT,',
-      'maar kijk eerst naar de zendlimiet per uur van de hosting.',
-      '',
-    ].join('\n'),
+    ...frameMail({
+      blocks: [
+        {
+          text: `Een run van de import stuurde ${limit} herinneringen en er wachten nog meer supporters.\nDe rest volgt bij de volgende runs. Is dat te langzaam, verhoog dan FANS_REMINDER_LIMIT, maar kijk eerst naar de zendlimiet per uur van de hosting.`,
+          type: 'paragraph',
+        },
+      ],
+      environment,
+      environmentLine: false,
+      subject: 'Herinneringen voor de Foarsizzing: de limiet is bereikt',
+    }),
     to: contactEmail,
   }
 }

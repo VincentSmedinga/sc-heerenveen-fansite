@@ -4,14 +4,9 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 import { honeypotName, isOwnOrigin } from '#src/contact-message'
-import {
-  type HelpState,
-  type HelpValues,
-  readHelpValues,
-  toHelpMail,
-  toHelpReaderMessage,
-  validateHelp,
-} from '#src/help-message'
+import { siteEnvironment } from '#src/env'
+import { toHelpMail } from '#src/help-mail'
+import { type HelpState, type HelpValues, readHelpValues, toHelpReaderMessage, validateHelp } from '#src/help-message'
 import { findHelpPage } from '#src/help-page'
 import { helpPath, helpRouteOf, parsePagePath } from '#src/help-routes'
 import { MailError, sendMail } from '#src/mail'
@@ -79,7 +74,13 @@ async function mail(values: HelpValues, page: undefined | { name?: string; path:
   try {
     const address = page === undefined ? undefined : urlOf(page.path)
 
-    await sendMail(toHelpMail(values, address === undefined ? undefined : { address, name: page?.name ?? address }))
+    await sendMail(
+      toHelpMail(
+        values,
+        address === undefined ? undefined : { address, name: page?.name ?? address },
+        siteEnvironment(),
+      ),
+    )
 
     return true
   } catch (error) {

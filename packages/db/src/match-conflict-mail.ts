@@ -102,23 +102,22 @@ function compose(
 ) {
   const clubs = match.home ? `sc Heerenveen - ${match.opponent}` : `${match.opponent} - sc Heerenveen`
   const title = `${match.round} (${match.competition}): ${clubs}`
-  const address = siteOrigins[siteEnv]
   const environment = environmentNames[siteEnv]
-  const link = `${address}/beheer/wedstrijden/${match.id}`
+  const link = `${siteOrigins[siteEnv]}/beheer/wedstrijden/${match.id}`
 
   if (kind === 'missing') {
-    return {
+    return frameMail({
+      blocks: [
+        {
+          text: `${title} staat niet meer op de pagina van Wikipedia. Er hangt inbreng van fans aan, dus de import haalt de wedstrijd niet weg.`,
+          type: 'paragraph',
+        },
+        { text: 'De wedstrijd blijft staan tot iemand beslist.', type: 'paragraph' },
+        { href: link, text: 'Beslis op de pagina van de wedstrijd', type: 'link' },
+      ],
+      environment: siteEnv,
       subject: `[${environment}] Wikipedia noemt een wedstrijd niet meer: ${title}`,
-      text: [
-        `${title} staat niet meer op de pagina van Wikipedia. Er hangt inbreng van fans aan, dus de import haalt de wedstrijd niet weg.`,
-        '',
-        'De wedstrijd blijft staan tot iemand beslist.',
-        `Beslis op de pagina van de wedstrijd: ${link}`,
-        '',
-        `Omgeving: ${environment} (${address}).`,
-        '',
-      ].join('\n'),
-    }
+    })
   }
 
   const part = change.part === null ? '' : partLabels[change.part]

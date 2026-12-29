@@ -25,9 +25,19 @@ export function sentMails() {
   )
 }
 
-function decode(mail: string) {
+/**
+ * A mail with HTML and the shield has parts inside parts, each with an encoding of its own, so
+ * every part is decoded on its own.
+ */
+function decode(mail: string): string {
   const [head = '', ...rest] = mail.split('\r\n\r\n')
   const body = rest.join('\r\n\r\n')
+  // The header of the type can go on over a second line.
+  const boundary = /content-type: multipart\/[\s\S]*?boundary="?([^"\r\n;]+)/i.exec(head)?.[1]
+
+  if (boundary !== undefined) {
+    return [head, ...body.split(`--${boundary}`).map((part) => decode(part.replace(/^\r\n/, '')))].join('\r\n\r\n')
+  }
 
   if (/content-transfer-encoding: base64/i.test(head)) {
     return `${head}\r\n\r\n${Buffer.from(body, 'base64').toString('utf8')}`

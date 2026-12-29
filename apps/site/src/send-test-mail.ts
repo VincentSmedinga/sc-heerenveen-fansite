@@ -4,15 +4,25 @@
 // the environment, as `node --env-file=<file> send-test-mail.mjs <address>`. It runs as soon as
 // it loads, like the import command, and says nothing about the settings or the address except
 // what is wrong with them.
-import { readMailEnv } from './env'
-import { MailError, sendMail } from './mail'
+import { readMailEnv, siteEnvironment } from './env'
+import { frameMail, MailError, sendMail } from './mail'
 
 /** Sends the test mail, and returns the exit code. */
 async function sendTestMail(to: string) {
   try {
     await sendMail({
-      subject: 'Proefmail van de sc Heerenveen Fansite',
-      text: 'Dit is een proefmail. Ontvang je hem, dan kan de site mailen. Je hoeft niets te doen.\n',
+      ...frameMail({
+        blocks: [
+          {
+            text: 'Dit is een proefmail. Ontvang je hem, dan kan de site mailen. Je hoeft niets te doen.',
+            type: 'paragraph',
+          },
+        ],
+        environment: siteEnvironment(),
+        environmentLine: false,
+        heading: 'Proefmail',
+        subject: 'Proefmail van de sc Heerenveen Fansite',
+      }),
       to,
     })
 

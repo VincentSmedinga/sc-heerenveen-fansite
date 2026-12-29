@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
+import { toMail } from './contact-mail'
 import {
   type ContactValues,
   isOwnOrigin,
   readValues,
   subjectFromParam,
   subjects,
-  toMail,
   toOwnMail,
   toReaderMessage,
   validate,
@@ -161,7 +161,7 @@ describe('validate', () => {
 
 describe('toMail', () => {
   it('goes to the editors, with the address of the visitor as the reply address and the subject as the subject', () => {
-    expect(toMail(valid)).toEqual({
+    expect(toMail(valid, 'acceptance')).toMatchObject({
       replyTo: 'jan@example.org',
       subject: 'Contact: Een bericht laten verwijderen',
       text: [
@@ -171,18 +171,46 @@ describe('toMail', () => {
         'Link: https://example.org/artikel',
         '',
         'Dit artikel staat er zonder toestemming op.',
+        '',
+        '--',
+        'sc Heerenveen Fansite',
+        'https://acc.sc.heerenveen.org',
+        '',
       ].join('\n'),
       to: 'fansite@heerenveen.org',
     })
   })
 
   it('says so when the name and the link are left out, and trims what the visitor typed', () => {
-    const { text } = toMail({ ...valid, bericht: '  Hallo  ', 'e-mail': ' jan@example.org ', link: '', naam: '' })
+    const { text } = toMail(
+      { ...valid, bericht: '  Hallo  ', 'e-mail': ' jan@example.org ', link: '', naam: '' },
+      'acceptance',
+    )
 
     expect(text).toContain('Naam: (niet ingevuld)')
     expect(text).toContain('E-mailadres: jan@example.org\n')
     expect(text).toContain('Link: (niet ingevuld)')
-    expect(text.endsWith('\n\nHallo')).toBe(true)
+    expect(text).toContain('\n\nHallo\n\n--\n')
+  })
+})
+
+describe('the mail about a message', () => {
+  it('escapes what the visitor wrote, and links only to the address and the link', () => {
+    const { html } = toMail(
+      { ...valid, bericht: 'Regel <b>een</b>\nRegel & twee', link: '', naam: '<script>x</script>' },
+      'production',
+    )
+
+    expect(html).toContain('&#60;script&#62;x&#60;/script&#62;')
+    expect(html).toContain('Regel &#60;b&#62;een&#60;/b&#62;<br>Regel &#38; twee')
+    expect(html).not.toContain('<script>')
+    expect(html).toContain('href="mailto:jan@example.org"')
+  })
+
+  it('has no parameters of its own in the link to an address', () => {
+    const { html } = toMail({ ...valid, 'e-mail': 'jan?bcc=x@example.org' }, 'acceptance')
+
+    expect(html).toContain('href="mailto:jan%3Fbcc%3Dx@example.org"')
   })
 })
 
@@ -194,7 +222,7 @@ describe('the link that we keep', () => {
     ['HTTPS://Voorbeeld.nl', 'HTTPS://Voorbeeld.nl'],
   ])('turns %j into %j, in the database, the mail and the mail the visitor can send', (link, kept) => {
     expect(toReaderMessage({ ...valid, link }).link).toBe(kept)
-    expect(toMail({ ...valid, link }).text).toContain(`Link: ${kept}\n`)
+    expect(toMail({ ...valid, link }, 'acceptance').text).toContain(`Link: ${kept}\n`)
     expect(toOwnMail({ ...valid, link }).text).toContain(`Link: ${kept}\n`)
   })
 

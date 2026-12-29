@@ -193,3 +193,101 @@ describe('the frame of a mail', () => {
     ).toThrow('http or https')
   })
 })
+
+describe('the parts of a mail that asks or passes something on', () => {
+  const parts: MailBlock[] = [
+    { plain: 'Zonder knop.', text: 'Gebruik de knop.', type: 'paragraph' },
+    { href: 'https://example.org/in?t=a&u=b', plain: 'Open deze link', text: 'Inloggen', type: 'button' },
+    { code: '012345', type: 'code' },
+    { lead: 'Niet zelf?', text: 'Doe niets.', type: 'paragraph' },
+    {
+      rows: [
+        { label: 'Naam', value: '<i>Jan</i>' },
+        { href: 'mailto:jan@example.org', label: 'E-mailadres', value: 'jan@example.org' },
+      ],
+      type: 'fields',
+    },
+    {
+      items: [
+        {
+          links: [{ href: 'https://example.org/a', text: 'Bij de bron' }],
+          meta: 'Bron & zoon',
+          title: 'Kop <b>',
+        },
+      ],
+      type: 'list',
+    },
+    { link: { href: 'https://example.org/uit', text: 'Zet hem uit' }, quiet: true, text: 'Genoeg?', type: 'paragraph' },
+    { href: 'https://example.org/in?t=a&u=b', type: 'address' },
+  ]
+  const mail = () => frameMail({ blocks: parts, environment: 'acceptance', environmentLine: false, subject: 'Kop' })
+
+  it('has a button, the code, a table of fields with row heads and a numbered list', () => {
+    const html = mail().html ?? ''
+
+    expect(html).toContain('<td class="m-button" style="background-color:#05326f;border-radius:6px">')
+    expect(html).toContain('<a class="m-button-text" href="https://example.org/in?t=a&#38;u=b"')
+    expect(html).toContain('Werkt de knop niet? Open dit adres:<br>')
+    expect(html).toContain('>012345</strong>')
+    expect(html).toContain('<strong>Niet zelf?</strong> Doe niets.')
+    expect(html.match(/<th [^>]*scope="row"/gu)).toHaveLength(2)
+    // A label never breaks inside a word, however long the value beside it is.
+    expect(html.match(/<th [^>]*scope="row" style="[^"]*white-space:nowrap/gu)).toHaveLength(2)
+    expect(html).toContain('<ol ')
+    expect(html).not.toContain('<i>')
+    expect(html).not.toContain('<b>')
+    expect(html).toContain('Bron &#38; zoon')
+  })
+
+  it('gives the text of the button 4.5:1 on it, and has its dark colours only with a button', () => {
+    const { button, buttonText } = mailColours
+
+    expect(contrast(buttonText.light, button.light)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(buttonText.dark, button.dark)).toBeGreaterThanOrEqual(4.5)
+    expect(mail().html).toContain('.m-button { background-color: #8fbbf0 !important; }')
+    expect(frameMail({ blocks: [], environment: 'local', subject: 'x' }).html).not.toContain('.m-button')
+  })
+
+  it('says it in plain text, with its own wording where a part has one', () => {
+    expect(mail().text).toBe(
+      [
+        'Zonder knop.',
+        '',
+        'Open deze link:',
+        'https://example.org/in?t=a&u=b',
+        '',
+        '012345',
+        '',
+        'Niet zelf? Doe niets.',
+        '',
+        'Naam: <i>Jan</i>',
+        'E-mailadres: jan@example.org',
+        '',
+        '1. Kop <b>',
+        'Bron & zoon',
+        'Bij de bron: https://example.org/a',
+        '',
+        'Genoeg? Zet hem uit: https://example.org/uit',
+        '',
+        '--',
+        'sc Heerenveen Fansite',
+        'https://acc.sc.heerenveen.org',
+        '',
+      ].join('\n'),
+    )
+  })
+
+  it('takes a heading of its own and leaves the environment out when asked', () => {
+    const { html, subject, text } = frameMail({
+      blocks: [],
+      environment: 'acceptance',
+      environmentLine: false,
+      heading: 'Kort',
+      subject: 'Lang onderwerp',
+    })
+
+    expect(subject).toBe('Lang onderwerp')
+    expect(html).toContain('>Kort</h1>')
+    expect(`${html}${text}`).not.toContain('Omgeving')
+  })
+})

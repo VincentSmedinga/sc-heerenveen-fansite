@@ -9,19 +9,38 @@ import { shieldPng } from './mail-shield.ts'
 import { environmentNames, siteOrigins } from './site-env.ts'
 
 /**
- * A part of the body. A `paragraph` keeps its line breaks, and `quiet` makes it lighter. A
- * `link` shows its text in HTML; in plain text the address follows on a line of its own. A
- * `table` has a head for each column and for the first cell of each row; in plain text a row is
- * a short block under `name`, which HTML only gives to a screen reader.
+ * A part of the body. `plain` is the wording of a part in plain text, where that differs: a
+ * mail without a button says where to find the link.
+ *
+ * - `paragraph` keeps its line breaks. `quiet` makes it lighter, `lead` is a bold first
+ *   sentence and `link` follows the text.
+ * - `link` shows its text in HTML; in plain text the address follows on a line of its own.
+ * - `button` is such a link as a button, for the one thing we ask of a visitor. Put an
+ *   `address` block after it: the full address as text, for when the button doesn't work.
+ * - `code` is a code to type over, on a line of its own.
+ * - `fields` is what a visitor filled in: a label and a value per row.
+ * - `list` is a numbered list with a line between the items.
+ * - `table` has a head for each column and for the first cell of each row; in plain text a row
+ *   is a short block under `name`, which HTML only gives to a screen reader.
  */
 export type MailBlock =
+  | { code: string; type: 'code' }
   | { columns: string[]; name: string; rows: string[][]; type: 'table' }
+  | { href: string; plain?: string; text: string; type: 'button' }
   | { href: string; text: string; type: 'link' }
-  | { quiet?: boolean; text: string; type: 'paragraph' }
+  | { href: string; type: 'address' }
+  | { items: { links: MailLink[]; meta: string; title: string }[]; type: 'list' }
+  | { lead?: string; link?: MailLink; plain?: string; quiet?: boolean; text: string; type: 'paragraph' }
+  | { rows: { href?: string | undefined; label: string; value: string }[]; type: 'fields' }
   | { text: string; type: 'heading' }
+
+/** A link inside a part of the body: http or https, and `mailto:` for an address of a form. */
+export type MailLink = { href: string; text: string }
 
 /** The colours in light and in dark: the roles of the design tokens with these names. */
 export const mailColours = {
+  button: { dark: '#8fbbf0', light: '#05326f', token: 'background-button' },
+  buttonText: { dark: '#041433', light: '#ffffff', token: 'text-on-button' },
   heading: { dark: '#eff6ff', light: '#04214e', token: 'text-heading' },
   line: { dark: '#07458e', light: '#e3dfd7', token: 'border-default' },
   link: { dark: '#8fbbf0', light: '#07458e', token: 'text-link' },
@@ -35,15 +54,22 @@ export const mailSpace = { l: 24, m: 16, s: 8, xs: 4 } as const
 
 /**
  * The sizes of the letters in pixels, after the type tokens: `body`, `name` (the headline),
- * `small` (meta) and `table` (heading 4). `title` lies in the range of heading 2.
+ * `small` (meta) and `table` (heading 4). `title` lies in the range of heading 2, `code` in
+ * that of heading 1.
  */
-export const mailSizes = { body: 16, name: 18, small: 14, table: 15, title: 21 } as const
+export const mailSizes = { body: 16, code: 28, name: 18, small: 14, table: 15, title: 21 } as const
 
 const font = "system-ui, -apple-system, 'Segoe UI', sans-serif"
 const shieldId = 'schild@fansite'
 
 const { l, m, s, xs } = mailSpace
 const light = <Name extends keyof typeof mailColours>(name: Name) => mailColours[name].light
+
+/** The dark colours of a button, only in a mail that has one. */
+const darkButtonStyle = [
+  `.m-button { background-color: ${mailColours.button.dark} !important; }`,
+  `.m-button-text { color: ${mailColours.buttonText.dark} !important; }`,
+].join('\n')
 
 /** The dark colours, for a mail program that has a dark view and keeps the style block. */
 const darkStyle = (() => {
@@ -64,8 +90,8 @@ const escape = (text: string) => text.replace(/[&<>"']/gu, (sign) => `&#${sign.c
 const lines = (text: string) => escape(text).replaceAll('\n', '<br>')
 
 function anchor(href: string, text: string, style = '') {
-  if (!/^https?:\/\//u.test(href)) {
-    throw new Error('A link in a mail needs an http or https address')
+  if (!/^(?:https?:\/\/|mailto:)/iu.test(href)) {
+    throw new Error('A link in a mail needs an http or https address, or a mailto one')
   }
 
   return `<a class="m-link" href="${escape(href)}" style="color:${light('link')};${style}">${escape(text)}</a>`
@@ -76,25 +102,32 @@ const paragraph = (content: string, quiet = false) =>
     quiet ? `font-size:${mailSizes.small}px;color:${light('secondary')}` : `color:${light('text')}`
   }">${content}</p>`
 
+/** An address of a visitor as a link that can't carry anything but the address. */
+export const mailtoOf = (address: string) => `mailto:${encodeURIComponent(address).replace('%40', '@')}`
+
 /**
  * The mail with the frame of the house style: `subject` as it is, `html` and `text` with the
  * blocks between the shield and the signature, and the shield as an inline image. The heading
- * of the HTML is the subject without the environment in square brackets. Outside production a
- * line says which environment sent the mail.
+ * of the HTML is `heading`, or else the subject without the environment in square brackets.
+ * Outside production a line says which environment sent the mail, unless `environmentLine` is
+ * false.
  */
 export function frameMail({
   blocks,
   environment,
+  environmentLine = true,
   subject,
+  heading = subject.replace(/^\[[^\]]*\]\s*/u, ''),
 }: {
   blocks: MailBlock[]
   environment: keyof typeof siteOrigins
+  environmentLine?: boolean
+  heading?: string
   subject: string
 }): Pick<Mail, 'attachments' | 'html' | 'subject' | 'text'> {
   const address = siteOrigins[environment]
   const host = new URL(address).host
-  const where = environment === 'production' ? undefined : environmentNames[environment]
-  const heading = subject.replace(/^\[[^\]]*\]\s*/u, '')
+  const where = !environmentLine || environment === 'production' ? undefined : environmentNames[environment]
 
   const text = [
     textOf([
@@ -124,7 +157,7 @@ export function frameMail({
 <style>
 :root { color-scheme: light dark; }
 @media (prefers-color-scheme: dark) {
-${darkStyle}
+${blocks.some((block) => block.type === 'button') ? `${darkStyle}\n${darkButtonStyle}` : darkStyle}
 }
 </style>
 </head>
@@ -161,17 +194,73 @@ ${content}
   }
 }
 
+function button({ href, text }: Extract<MailBlock, { type: 'button' }>) {
+  const link = anchor(
+    href,
+    text,
+    `display:inline-block;padding:${s + xs}px ${l}px;font-weight:700;text-decoration:none`,
+  )
+    .replace('class="m-link"', 'class="m-button-text"')
+    .replace(`color:${light('link')};`, `color:${light('buttonText')};`)
+
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 ${m}px"><tr><td class="m-button" style="background-color:${light('button')};border-radius:6px">${link}</td></tr></table>`
+}
+
+function fields({ rows }: Extract<MailBlock, { type: 'fields' }>) {
+  const cell = `text-align:left;vertical-align:top;padding:${s}px ${s + xs}px ${s}px 0;border-bottom:1px solid ${light('line')}`
+  const body = rows
+    .map(({ href, label, value }) => {
+      const content = href === undefined ? escape(value) : anchor(href, value)
+
+      return `<tr><th class="m-quiet m-line" scope="row" style="${cell};font-weight:400;white-space:nowrap;font-size:${mailSizes.small}px;color:${light('secondary')}">${escape(label)}</th><td class="m-text m-line" style="${cell};overflow-wrap:anywhere">${content}</td></tr>`
+    })
+    .join('')
+
+  return `<table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:0 0 ${m}px">${body}</table>`
+}
+
 function htmlOf(block: MailBlock): string {
   switch (block.type) {
+    case 'address':
+      return paragraph(
+        `Werkt de knop niet? Open dit adres:<br>${anchor(block.href, block.href, 'overflow-wrap:anywhere')}`,
+        true,
+      )
+    case 'button':
+      return button(block)
+    case 'code':
+      return paragraph(
+        `<strong style="font-size:${mailSizes.code}px;letter-spacing:0.08em;font-variant-numeric:tabular-nums">${escape(block.code)}</strong>`,
+      )
+    case 'fields':
+      return fields(block)
     case 'heading':
       return `<h2 class="m-heading" style="margin:${l}px 0 ${xs}px;font-size:${mailSizes.name}px;line-height:1.15;font-weight:700;color:${light('heading')}">${escape(block.text)}</h2>`
     case 'link':
       return paragraph(anchor(block.href, block.text, 'font-weight:700'))
-    case 'paragraph':
-      return paragraph(lines(block.text), block.quiet)
+    case 'list':
+      return list(block)
+    case 'paragraph': {
+      const lead = block.lead === undefined ? '' : `<strong>${escape(block.lead)}</strong> `
+      const after = block.link === undefined ? '' : ` ${anchor(block.link.href, block.link.text)}`
+
+      return paragraph(`${lead}${lines(block.text)}${after}`, block.quiet)
+    }
     case 'table':
       return table(block)
   }
+}
+
+function list({ items }: Extract<MailBlock, { type: 'list' }>) {
+  const body = items
+    .map(({ links, meta, title }) => {
+      const anchors = links.map(({ href, text }) => anchor(href, text)).join(' &nbsp;·&nbsp; ')
+
+      return `<li class="m-line" style="padding:${s + xs}px 0;border-bottom:1px solid ${light('line')}"><div style="font-weight:700">${escape(title)}</div><div class="m-quiet" style="font-size:${mailSizes.small}px;color:${light('secondary')}">${escape(meta)}</div><div>${anchors}</div></li>`
+    })
+    .join('')
+
+  return `<ol style="margin:0 0 ${m}px;padding-left:${l}px">${body}</ol>`
 }
 
 function table({ columns, name, rows }: Extract<MailBlock, { type: 'table' }>) {
@@ -197,18 +286,38 @@ function table({ columns, name, rows }: Extract<MailBlock, { type: 'table' }>) {
 /** The blocks as plain text. A heading sits directly on the block under it. */
 function textOf(blocks: MailBlock[]): string {
   const upper = (text: string) => text.toLocaleUpperCase('nl')
+  // The address of a button is already under its words.
+  const said = blocks.filter((block) => block.type !== 'address')
 
-  return blocks
+  return said
     .map((block, at) => {
-      const gap = at === blocks.length - 1 ? '' : block.type === 'heading' ? '\n' : '\n\n'
+      const gap = at === said.length - 1 ? '' : block.type === 'heading' ? '\n' : '\n\n'
 
       switch (block.type) {
+        case 'button':
+          return `${block.plain ?? block.text}:\n${block.href}${gap}`
+        case 'code':
+          return block.code + gap
+        case 'fields':
+          return block.rows.map(({ label, value }) => `${label}: ${value}`).join('\n') + gap
         case 'heading':
           return upper(block.text) + gap
         case 'link':
           return `${block.text}:\n${block.href}${gap}`
-        case 'paragraph':
-          return block.text + gap
+        case 'list':
+          return (
+            block.items
+              .map(({ links, meta, title }, index) =>
+                [`${index + 1}. ${title}`, meta, ...links.map(({ href, text }) => `${text}: ${href}`)].join('\n'),
+              )
+              .join('\n\n') + gap
+          )
+        case 'paragraph': {
+          const sentences = block.plain ?? [block.lead, block.text].filter((part) => part !== undefined).join(' ')
+          const after = block.link === undefined ? '' : ` ${block.link.text}: ${block.link.href}`
+
+          return sentences + after + gap
+        }
         case 'table': {
           const rows = block.rows.map(([first = '', ...rest]) =>
             [first, ...rest.map((value, index) => `${block.columns[index + 1]}: ${value}`)].join('\n'),

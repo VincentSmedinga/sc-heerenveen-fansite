@@ -89,6 +89,8 @@ describe('recordRun', () => {
     expect(mails[0]?.text).toContain('De eerste mislukte keer was op 1 november 2026 om 11:00.')
     expect(mails[0]?.text).toContain('De laatste foutmelding: Wikipedia: HTTP 500')
     expect(mails[0]?.text).toContain('https://acc.sc.heerenveen.org')
+    expect(mails[0]?.html).toContain('>De laatste foutmelding: Wikipedia: HTTP 500</p>')
+    expect(mails[0]?.html).toContain('Omgeving: acceptatie (acc.sc.heerenveen.org).')
   })
 
   it('does not mail again in the same failure, except for one reminder after a day', async () => {
