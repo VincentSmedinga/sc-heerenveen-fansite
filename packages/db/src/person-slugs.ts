@@ -4,6 +4,7 @@ import { QueryBuilder, union } from 'drizzle-orm/mysql-core'
 import type { Database } from './client.ts'
 
 import { countsForPlayers } from './counted-reports.ts'
+import { readExtraAssists } from './reported-assists.ts'
 import {
   matchAppearances,
   matchCards,
@@ -166,8 +167,24 @@ export async function playerAssistSlugs(db: Pick<Database, 'select'>): Promise<s
     .innerJoin(players, and(eq(players.id, matchAppearances.playerId), eq(players.season, matches.season)))
     .innerJoin(persons, eq(persons.id, players.personId))
     .where(and(eq(matchGoals.ownGoal, false), isNotNull(persons.slug), tookPart()))
+  // Also the assists of which we don't know the goal (#2840).
+  const extra = await readExtraAssists(db)
+  const unplaced =
+    extra.length === 0
+      ? []
+      : await db
+          .select({ slug: persons.slug })
+          .from(players)
+          .innerJoin(persons, eq(persons.id, players.personId))
+          .where(
+            and(
+              inArray(players.id, [...new Set(extra.map((row) => row.playerId))]),
+              isNotNull(persons.slug),
+              tookPart(),
+            ),
+          )
 
-  return slugsOf(rows)
+  return slugsOf([...rows, ...unplaced])
 }
 
 /**

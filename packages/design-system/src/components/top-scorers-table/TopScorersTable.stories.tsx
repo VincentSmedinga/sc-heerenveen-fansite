@@ -897,11 +897,22 @@ const assistMatches = [
     home: false,
     opponent: 'FC Voorbeeld',
   },
+  // Of one assist we don't know the goal: it has no minute.
+  {
+    date: '2026-11-22',
+    dateText: '22 nov 2026',
+    goals: [],
+    goalsAgainst: 0,
+    goalsFor: 1,
+    home: true,
+    opponent: 'SV Proefveld',
+    unplaced: 1,
+  },
 ].map((match, index) => ({ ...match, href: `#wedstrijd-${index + 1}`, id: index + 1 }))
 
 const assistRows: TopScorersTableRow[] = [
   {
-    goals: 3,
+    goals: 4,
     players: [
       {
         givenName: 'Wouter',

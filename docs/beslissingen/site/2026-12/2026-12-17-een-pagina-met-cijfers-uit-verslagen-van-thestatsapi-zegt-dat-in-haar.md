@@ -15,3 +15,4 @@
 - **Waarom:** de gegevens van TheStatsAPI zijn niet CC BY-SA 4.0, en principe 4 van de Redactie vraagt dat de bronvermelding precies de bronnen noemt.
 - **Alternatieven:** de zin over de licentie weglaten op die pagina's (dan weet de lezer niet meer wat hij mag hergebruiken); TheStatsAPI ook in de samenvatting noemen (de voorwaarden vragen het niet, en de regel wordt lang op een telefoon); niets doen (de pagina zegt dan iets wat niet waar is).
 - **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
+- **Later:** de zin voor pagina's met veel verslagen noemt sinds 29 december 2026 ook de assists: "Opstellingen, wissels, kaarten en assists komen deels van TheStatsAPI." De cijfers tellen nu ook assists uit die bron (#2840). De zin op de wedstrijdpagina is gelijk gebleven.

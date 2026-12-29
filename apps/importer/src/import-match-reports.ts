@@ -55,14 +55,14 @@ import {
 } from './thestatsapi-report.ts'
 
 /** What the command says when a run holds the lock of the import. */
-const lockBusy =
+export const lockBusy =
   'An import is still running on this database, so this command does nothing. Try again in a few minutes.'
 
 /** What the command says when it gets a wrong argument. */
 export const matchReportsUsage = 'Usage: pnpm run import:match-reports [--dry-run]'
 
 /** Where the files are. Empty switches the step off. */
-const envSchema = z.object({
+export const statsApiFolderSchema = z.object({
   THESTATSAPI_FOLDER: z
     .string()
     .refine((folder) => path.isAbsolute(folder), 'must be an absolute path')
@@ -130,12 +130,8 @@ export type MatchReportsOptions = {
 
 export type MatchRow = typeof matches.$inferSelect
 
-type PersonName = { id: number; name: string }
-
-type PlayerRow = typeof players.$inferSelect
-
 /** The players of a season, with the persons they point to, by the name of the person. */
-type SeasonSquad = {
+export type SeasonSquad = {
   byPerson: Map<string, PlayerRow>
   /** Also with the spellings the editors took away, for a report that is there already. */
   everSpelled: Map<string, Set<number>>
@@ -144,10 +140,14 @@ type SeasonSquad = {
   spelled: Map<string, Set<number>>
 }
 
+type PersonName = { id: number; name: string }
+
+type PlayerRow = typeof players.$inferSelect
+
 type Transaction = ReportStore
 
 /** Thrown to roll back the transaction of a dry run; it is no fault. */
-class DryRunDone extends Error {}
+export class DryRunDone extends Error {}
 
 /**
  * The matches of ours that were played in the seasons of the lists and that the lists lack
@@ -171,6 +171,34 @@ export function describeMissingMatches(
     .filter((row) => row.status === 'played' && !listed.has(row.id))
     .toSorted((a, b) => a.matchDate.localeCompare(b.matchDate) || a.id - b.id)
     .map((row) => `no match in the files: ${row.matchDate} ${row.opponent}`)
+}
+
+/**
+ * The row of the squad of the season for a name of the files: by name, by person, by alias.
+ * With `reported`, a match that has its report, a spelling that was taken away still finds the
+ * row, so the report keeps its player.
+ */
+export function findOurPlayer(
+  squad: SeasonSquad,
+  name: string,
+  aliases: Readonly<Record<string, string>>,
+  reported: boolean,
+): PlayerRow | undefined {
+  const key = looseNameKey(name)
+  // A spelling on a profile counts as its name (#2398).
+  // The spellings in use go first: one that moved to another profile fits two persons in
+  // `everSpelled`.
+  const spelled =
+    rowOfSpelling(squad.rows, squad.spelled, name) ??
+    (reported ? rowOfSpelling(squad.rows, squad.everSpelled, name) : undefined)
+  const aliasKey = aliases[name] === undefined ? undefined : looseNameKey(aliases[name])
+
+  return (
+    squad.rows.find((player) => looseNameKey(player.sourceName) === key) ??
+    squad.byPerson.get(key) ??
+    spelled ??
+    (aliasKey === undefined ? undefined : squad.rows.find((player) => looseNameKey(player.sourceName) === aliasKey))
+  )
 }
 
 /** A match of the lists with its row, when it fits one. */
@@ -207,6 +235,35 @@ export function formatMatchReportsCounts(counts: MatchReportsCounts): string {
   return `Match reports: ${linked} linked, ${written} written, ${unchanged} unchanged, ${skipped} skipped, ${klaar} klaar, ${bezig} bezig, ${missing} not in the files.`
 }
 
+export async function readSeasonSquad(db: Transaction, season: string): Promise<SeasonSquad> {
+  const rows = await db.select().from(players).where(eq(players.season, season))
+  const personIds = rows.flatMap((player) => (player.personId === null ? [] : [player.personId]))
+  const named =
+    personIds.length === 0
+      ? []
+      : await db
+          .select({ id: persons.id, name: persons.name })
+          .from(persons)
+          .where(and(inArray(persons.id, personIds), isNotNull(persons.name)))
+  const nameOf = new Map(named.map((person) => [person.id, person.name!]))
+  const byPerson = new Map<string, PlayerRow>()
+
+  for (const player of rows) {
+    const name = player.personId === null ? undefined : nameOf.get(player.personId)
+
+    if (name !== undefined) {
+      byPerson.set(looseNameKey(name), player)
+    }
+  }
+
+  return {
+    byPerson,
+    everSpelled: await readSpelledPersons(db, 'ever'),
+    rows,
+    spelled: await readSpelledPersons(db),
+  }
+}
+
 /**
  * Returns the exit code: 0 when the step ran or there is no folder, 1 for a variable or files
  * that don't fit, a name of ours that is not in the squad, a run that holds the lock and an
@@ -226,7 +283,7 @@ export async function runMatchReportsImport(
   let data: StatsApiData
 
   try {
-    const { THESTATSAPI_FOLDER: folder } = parseEnv(envSchema, env)
+    const { THESTATSAPI_FOLDER: folder } = parseEnv(statsApiFolderSchema, env)
 
     if (folder === undefined) {
       write('Match reports: THESTATSAPI_FOLDER is not set, so nothing was done.')
@@ -283,34 +340,6 @@ export async function runMatchReportsImport(
   } finally {
     await close()
   }
-}
-
-/**
- * The row of the squad of the season for a name of the files: by name, by person, by alias.
- * With `reported`, a match that has its report, a spelling that was taken away still finds the
- * row, so the report keeps its player.
- */
-function findOurPlayer(
-  squad: SeasonSquad,
-  name: string,
-  aliases: Readonly<Record<string, string>>,
-  reported: boolean,
-): PlayerRow | undefined {
-  const key = looseNameKey(name)
-  // A spelling on a profile counts as its name (#2398).
-  // The spellings in use go first: one that moved to another profile fits two persons in
-  // `everSpelled`.
-  const spelled =
-    rowOfSpelling(squad.rows, squad.spelled, name) ??
-    (reported ? rowOfSpelling(squad.rows, squad.everSpelled, name) : undefined)
-  const aliasKey = aliases[name] === undefined ? undefined : looseNameKey(aliases[name])
-
-  return (
-    squad.rows.find((player) => looseNameKey(player.sourceName) === key) ??
-    squad.byPerson.get(key) ??
-    spelled ??
-    (aliasKey === undefined ? undefined : squad.rows.find((player) => looseNameKey(player.sourceName) === aliasKey))
-  )
 }
 
 /**
@@ -569,35 +598,6 @@ async function readSavedPlaces(db: Transaction, matchIds: readonly number[]) {
       starters: starters.filter((one) => one.matchId === report.matchId).map((one) => one.playerId),
     })),
   )
-}
-
-async function readSeasonSquad(db: Transaction, season: string): Promise<SeasonSquad> {
-  const rows = await db.select().from(players).where(eq(players.season, season))
-  const personIds = rows.flatMap((player) => (player.personId === null ? [] : [player.personId]))
-  const named =
-    personIds.length === 0
-      ? []
-      : await db
-          .select({ id: persons.id, name: persons.name })
-          .from(persons)
-          .where(and(inArray(persons.id, personIds), isNotNull(persons.name)))
-  const nameOf = new Map(named.map((person) => [person.id, person.name!]))
-  const byPerson = new Map<string, PlayerRow>()
-
-  for (const player of rows) {
-    const name = player.personId === null ? undefined : nameOf.get(player.personId)
-
-    if (name !== undefined) {
-      byPerson.set(looseNameKey(name), player)
-    }
-  }
-
-  return {
-    byPerson,
-    everSpelled: await readSpelledPersons(db, 'ever'),
-    rows,
-    spelled: await readSpelledPersons(db),
-  }
 }
 
 const positionNames: Readonly<Record<Position, PlayerPosition>> = {

@@ -11,6 +11,8 @@ export type PlayerEvent = {
   label: string
   minute: number | undefined
   stoppage: number | undefined
+  /** We don't know the goal of an assist: the line has the icon and `label`, no minute. */
+  unplaced?: true | undefined
   /** A word after the minute, such as `strafschop`. */
   word?: string | undefined
 }
@@ -18,7 +20,7 @@ export type PlayerEvent = {
 /**
  * The line under a match on a list page of a player: the icon and the minute of each thing he
  * did, in the order of the clock. A screen reader hears the icon by its name and the minute as
- * a minute.
+ * a minute. Of an `unplaced` thing the name stands in words, so both read it.
  */
 export function PlayerEventLine({ events }: { events: readonly PlayerEvent[] }) {
   return (
@@ -45,7 +47,15 @@ export function PlayerGoalLine({ goals }: { goals: readonly ListedGoal[] }) {
   )
 }
 
-function Event({ event: { icon, label, minute, stoppage, word } }: { event: PlayerEvent }) {
+function Event({ event: { icon, label, minute, stoppage, unplaced, word } }: { event: PlayerEvent }) {
+  if (unplaced) {
+    return (
+      <Text as="span" style={{ whiteSpace: 'nowrap' }}>
+        <MatchIcon name={icon} /> {label}
+      </Text>
+    )
+  }
+
   const added = stoppage === undefined || stoppage === 0 ? '' : `+${stoppage}`
 
   // Only the icon and the first word after it stay together: the rest may wrap, so a long line

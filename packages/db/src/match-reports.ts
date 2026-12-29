@@ -25,6 +25,7 @@ import { withSeasonNames } from './club-name-periods.ts'
 import { countsForPlayers } from './counted-reports.ts'
 import { hasPlayer } from './person-slugs.ts'
 import { refereeNameColumns, withRefereeName } from './referees.ts'
+import { readExtraAssists } from './reported-assists.ts'
 import {
   clubs,
   matchAppearances,
@@ -62,6 +63,8 @@ export type AssistMatch = {
     stoppageMinutes: null | number
   }[]
   round: string
+  /** His assists of the match of which we don't know the goal (`readExtraAssists`, #2840). */
+  unplaced?: number
 }
 
 /** A played match of a season with our line-up, as `readSeasonLineUps` reads it. */
@@ -104,7 +107,8 @@ export type LineUpPlayer = {
  * of ours who was on the bench and did not come on has an entry with zeros, so he does not
  * disappear from a list of all the players of the reports. `substituteMatches` are the matches
  * of the `substituteGoals` (#2098), in no particular order: their goals by the player add up to
- * that number. `assistMatches` are those of the `assists` (#2722), in the same way.
+ * that number. `assistMatches` are those of the `assists` (#2722), in the same way. The
+ * `assists` also have those of which we don't know the goal (`readExtraAssists`, #2840).
  */
 export type PlayerReportStats = {
   assistMatches: AssistMatch[]
@@ -634,11 +638,12 @@ export async function readPlayerReportStats(
   }
 
   const ids = counted.map((match) => match.id)
-  const [appearances, substitutions, cards, goals] = await Promise.all([
+  const [appearances, substitutions, cards, goals, extra] = await Promise.all([
     selectReportAppearances(db).where(inArray(matchAppearances.matchId, ids)),
     db.select().from(matchSubstitutions).where(inArray(matchSubstitutions.matchId, ids)),
     db.select().from(matchCards).where(inArray(matchCards.matchId, ids)),
     selectReportGoals(db).where(inArray(matchGoals.matchId, ids)),
+    readExtraAssists(db, inArray(matches.id, ids)),
   ])
   const stats = new Map<number, PlayerReportStats>()
 
@@ -797,6 +802,20 @@ export async function readPlayerReportStats(
       }
     }
 
+    // The assists of which we don't know the goal (#2840).
+    const unplaced = new Map<PlayerReportStats, number>()
+
+    for (const { assists, playerId } of ofMatch(extra)) {
+      const player = players.find((one) => one.ours && one.playerId === playerId)
+      const found = player === undefined ? undefined : entry(player)
+
+      if (found !== undefined) {
+        found.assists += assists
+        unplaced.set(found, assists)
+        assisted.set(found, assisted.get(found) ?? new Set<number>())
+      }
+    }
+
     for (const [player, goalIds] of assisted) {
       player.assistMatches.push({
         competition: match.competition,
@@ -810,6 +829,7 @@ export async function readPlayerReportStats(
             stoppageMinutes: goal.stoppageMinutes,
           })),
         round: match.round,
+        ...(unplaced.has(player) ? { unplaced: unplaced.get(player)! } : {}),
       })
     }
 

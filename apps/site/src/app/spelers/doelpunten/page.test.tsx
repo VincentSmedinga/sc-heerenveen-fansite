@@ -200,6 +200,14 @@ describe('the page /spelers/doelpunten', () => {
     })
   })
 
+  it('names TheStatsAPI in the credit when the reports of the season come from it (#2840)', async () => {
+    expect(await render()).not.toContain('TheStatsAPI')
+
+    vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...noReports, fromStatsApi: true })
+
+    expect(await render()).toContain('TheStatsAPI')
+  })
+
   it('has the choices beside the heading, with the season chosen and Alle seizoenen first', async () => {
     const html = await render()
     const options = [...html.matchAll(/<option value="([^"]+)"( selected="")?>/g)].map(([, value]) => value)

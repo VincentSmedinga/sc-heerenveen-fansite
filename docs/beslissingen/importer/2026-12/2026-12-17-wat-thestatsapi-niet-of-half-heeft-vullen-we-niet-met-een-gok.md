@@ -9,3 +9,5 @@
 - **Waarom:** de rugnummers van de API zijn die van nu, en een verkeerd feit is erger dan een leeg veld.
 - **Alternatieven:** de rugnummers van de API overnemen; assists verdelen over de doelpunten in de volgorde van de tijdlijn.
 - **Later:** een naam van ons die niet past, is vanaf 22 december 2026 alleen nog een fout in 2025/26; in eerdere seizoenen maakt de stap de speler aan (zie _Een speler die niet in de selectie van het seizoen staat, maakt de stap aan_).
+- **Later:** een assist die zo leeg blijft, telt vanaf 29 december 2026 in de totalen en de lijsten van assists, zonder doelpunt (zie _We bewaren het aantal assists per speler per wedstrijd_).
+  Bij het doelpunt blijft hij leeg.

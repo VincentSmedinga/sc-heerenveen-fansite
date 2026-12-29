@@ -7,6 +7,7 @@ import {
   matches,
   matchGoals,
   matchPlayerRatings,
+  matchReportedAssists,
   matchReports,
   matchSubstitutions,
   persons,
@@ -456,6 +457,11 @@ async function addLineups(db: ReturnType<typeof connect>['db']) {
       await db
         .insert(matchGoals)
         .values({ assistAppearanceId: forward.id, matchId, minute: 30, ours: true, sourceName: forwardGoalName })
+    }
+    // An assist of which we don't know the goal (#2840): a line without a minute in his list.
+    if (index === 1) {
+      await db.insert(matchGoals).values({ matchId, minute: 40, ours: true, sourceName: 'Verzonnen Wissel' })
+      await db.insert(matchReportedAssists).values({ assists: 1, matchId, playerId: player.id })
     }
     if (way === 'sent-off') {
       await db.insert(matchCards).values({ appearanceId: forward.id, kind: 'rood', matchId, minute: 70, ours: true })

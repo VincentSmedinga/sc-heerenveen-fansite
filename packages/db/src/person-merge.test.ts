@@ -25,6 +25,7 @@ import {
   matchGoals,
   matchPenaltyMisses,
   matchPlayerRatings,
+  matchReportedAssists,
   matchReports,
   matchUnreportedCards,
   oldSeasonRatings,
@@ -1024,6 +1025,26 @@ describe('what hangs at a player and a person who go (#2430)', () => {
       [second, stays, '7.10'],
       [third, stays, '6.20'],
       [fourth, stays, '6.30'],
+    ])
+  })
+
+  it('takes the reported assists along, and keeps those of the row that stays (#2840)', async () => {
+    const { goes, gone, kept, stays } = await doubled()
+    const [first, second] = [await addMatch('2004-10-01'), await addMatch('2004-10-08')]
+
+    await database.db.insert(matchReportedAssists).values([
+      { assists: 2, matchId: first, playerId: goes },
+      { assists: 1, matchId: second, playerId: stays },
+      { assists: 3, matchId: second, playerId: goes },
+    ])
+
+    await merge(kept, gone)
+
+    const rows = await database.db.select().from(matchReportedAssists).orderBy(asc(matchReportedAssists.matchId))
+
+    expect(rows.map((row) => [row.matchId, row.playerId, row.assists])).toEqual([
+      [first, stays, 2],
+      [second, stays, 1],
     ])
   })
 

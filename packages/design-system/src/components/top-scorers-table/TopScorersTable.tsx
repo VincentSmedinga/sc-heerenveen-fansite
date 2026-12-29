@@ -65,6 +65,12 @@ export type TopScorersTableMatch = ShortMatchShootOut & {
   opponent: string
   /** The stadium, by its name on the day. The line only says it on neutral ground. */
   stadium?: null | string | undefined
+  /**
+   * How many things of this match we know nothing of but that they happened, such as an assist
+   * of which we don't know the goal. Each shows after the `goals` as its icon and word, such as
+   * "Assist", which a screen reader hears too.
+   */
+  unplaced?: number | undefined
 }
 
 export type TopScorersTablePlayer = {
@@ -251,7 +257,7 @@ const MatchMeta = ({
   match: TopScorersTableMatch
   noun: string
 }) => {
-  const { cameOn, competition, date, dateText, goals, home } = match
+  const { cameOn, competition, date, dateText, goals, home, unplaced = 0 } = match
   const { icon, word } = events[event]
   const toldApart = goals.filter(hasShortGoal)
   // Without a minute or a score a penalty says only "str.", so the number of goals comes first.
@@ -286,6 +292,14 @@ const MatchMeta = ({
           <span className="hf-visually-hidden">{`${word}, `}</span>
           <ShortGoal {...goal} home={home} lead={<MatchIcon name={icon} />} />
         </>
+      ),
+    })),
+    ...Array.from({ length: unplaced }, () => ({
+      className: moment,
+      content: (
+        <span className="hf-top-scorers-start">
+          <MatchIcon name={icon} /> {word}
+        </span>
       ),
     })),
   ]

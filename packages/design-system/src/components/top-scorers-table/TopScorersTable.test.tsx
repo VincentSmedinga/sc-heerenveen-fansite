@@ -798,6 +798,22 @@ describe('TopScorersTable with matches', () => {
     expect(heard(line)).toBe('24 okt, 2 assists')
   })
 
+  it('adds the boot and the word "Assist" for each assist of which we know nothing', () => {
+    const [row] = assistRows([{ minute: 82 }])
+    const match = { ...matches[0]!, goals: [{ minute: 82 }], unplaced: 2 }
+    const { container } = render(
+      <TopScorersTable
+        caption={props.caption}
+        rows={[{ ...row!, players: [{ ...row!.players[0], matches: [match] }] }]}
+      />,
+    )
+    const line = items(container)[0]!.children[1]!
+
+    expect(icons(line)).toEqual(['assist', 'assist', 'assist'])
+    expect(heard(line)).toBe('24 okt, Assist, Minuut 82, Assist, Assist')
+    expect(seen(line)).toBe('24 okt · 82’ · Assist · Assist')
+  })
+
   it('passes extra time on to the short match, so the line says "n.v." (#2644)', () => {
     const extra = matches.map((match, index) => (index === 0 ? { ...match, extraTime: true } : match))
     const first = rows[0]!

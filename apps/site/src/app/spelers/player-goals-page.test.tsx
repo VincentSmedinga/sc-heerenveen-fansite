@@ -243,6 +243,27 @@ describe('the other lists of a player (#2526)', () => {
     )
   })
 
+  it('shows an assist of which we do not know the goal as "Assist", without a minute (#2840)', async () => {
+    const unplaced = {
+      competition: 'Eredivisie' as const,
+      match,
+      matchId: 1,
+      minute: null,
+      season: '2003/04',
+      stoppage: null,
+      unplaced: true as const,
+    }
+
+    vi.mocked(loadPlayerSeasonFacts).mockResolvedValue({ ...withLists, assists: [unplaced, unplaced] })
+
+    const html = await renderList('assists')
+
+    expect(withoutIcons(html)).toContain('Assists 2')
+    expect(html.match(/> Assist</gu)).toHaveLength(2)
+    expect(html).not.toContain('aria-label="Assist"')
+    expect(html).not.toContain('minuut')
+  })
+
   it('has the four lists in the switch, each with its count', async () => {
     const html = withoutIcons(await renderList('assists'))
 

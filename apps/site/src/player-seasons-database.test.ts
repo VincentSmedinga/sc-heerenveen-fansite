@@ -7,6 +7,7 @@ import {
   matchCards,
   matches,
   matchGoals,
+  matchReportedAssists,
   matchReports,
   matchSubstitutions,
   matchUnreportedCards,
@@ -23,8 +24,9 @@ import { readUnreportedCards } from '@fansite/db/unreported-cards'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { cardSeasonsOf, listCount, playerListLinks } from './player-lists'
+import { assistSeasonsOf, cardSeasonsOf, listCount, playerListLinks } from './player-lists'
 import {
+  assistsKnownInSeason,
   playerCompetitionOptions,
   playerSeasonsOf,
   readEveryPlayerFacts,
@@ -95,6 +97,34 @@ const appear = async (matchId: number, playerId: number, shirtNumber: number, st
 
   return insertId
 }
+
+describe('an assist of which we do not know the goal (#2840)', () => {
+  it('counts in his seasons and his list, and for the limit of the team', async () => {
+    const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Aangever' })
+    const [{ insertId: playerId }] = await database.db
+      .insert(players)
+      .values({ personId, searchTerm: 'aangever', season: '2003/04', sourceName: 'Verzonnen Aangever' })
+    const only = await match('2003/04', 1, 0)
+
+    await appear(only, playerId, 7)
+    await database.db.insert(matchGoals).values({ matchId: only, minute: 10, ours: true, sourceName: 'Iemand' })
+    await database.db.insert(matchReportedAssists).values({ assists: 1, matchId: only, playerId })
+
+    const facts = await readPlayerSeasonFacts(personId)
+
+    expect(facts.fromStatsApi).toBe(true)
+    expect(facts.assists).toMatchObject([{ matchId: only, minute: null, season: '2003/04', unplaced: true }])
+    expect(facts.teamAssists).toMatchObject([{ assisted: 1, goals: 1, known: 1 }])
+    expect(assistsKnownInSeason(facts, '2003/04')).toBe(true)
+    expect(playerSeasonsOf(facts)[0]?.assists).toBe(1)
+    expect(assistSeasonsOf(facts)[0]?.count).toBe(1)
+
+    const figures = await getSeasonReportFigures('2003/04', 'all')
+
+    expect(figures.fromStatsApi).toBe(true)
+    expect(figures.players.find((player) => player.playerId === playerId)?.assists).toBe(1)
+  })
+})
 
 describe('reading every person at once', () => {
   it('counts the matches and clean sheets as reading one person does', async () => {

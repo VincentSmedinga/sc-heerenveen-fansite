@@ -2265,6 +2265,37 @@ export type NewMatchPenaltyMiss = typeof matchPenaltyMisses.$inferInsert
 export const matchUnreportedCardNameMaxLength = 100
 
 /**
+ * How many assists a player of ours gave in a match, as the files of TheStatsAPI count them
+ * (#2840): the files don't say at which goal. The importer writes the rows
+ * (`import:match-assists`). They hang on the match and the player and not on the report, so
+ * they stay when an editor saves it. `readExtraAssists` says how many count beside the assists
+ * at the goals. A row goes with its match and with its player.
+ */
+export const matchReportedAssists = mysqlTable(
+  'match_reported_assists',
+  {
+    matchId: int('match_id', { unsigned: true }).notNull(),
+    playerId: int('player_id', { unsigned: true }).notNull(),
+    assists: int('assists', { unsigned: true }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.matchId, table.playerId], name: 'match_reported_assists_pk' }),
+    foreignKey({
+      columns: [table.matchId],
+      foreignColumns: [matches.id],
+      name: 'match_reported_assists_match_fk',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.playerId],
+      foreignColumns: [players.id],
+      name: 'match_reported_assists_player_fk',
+    }).onDelete('cascade'),
+    index('match_reported_assists_player_id_idx').on(table.playerId),
+    check('match_reported_assists_given', sql`${table.assists} > 0`),
+  ],
+)
+
+/**
  * A card of a match that has no report with a line-up, from the page of the season on the
  * Dutch Wikipedia (#2729): the side, the name as the page writes it, the person when the name
  * fits one player of the squad of that season, the kind, and the minute and added time when the

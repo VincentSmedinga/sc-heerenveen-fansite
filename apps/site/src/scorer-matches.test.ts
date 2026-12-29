@@ -387,6 +387,16 @@ describe('the matches of the penalty takers (#2722)', () => {
 })
 
 describe('assistMatchesOf (#2722)', () => {
+  it('passes on how many assists of a match have no known goal, with no goal for them (#2840)', () => {
+    const [line] = assistMatchesOf(
+      [{ competition: 'Eredivisie', goals: [], round: 'Speelronde 1', unplaced: 2 }],
+      [match('Speelronde 1', '2026-08-01', [], { goalsAgainst: 0, goalsFor: 2 })],
+      new Map(),
+    )
+
+    expect(line).toMatchObject({ goals: [], unplaced: 2 })
+  })
+
   const told = (minute: number, assisted: boolean) => ({
     assisted,
     minute,

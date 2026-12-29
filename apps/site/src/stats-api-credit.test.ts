@@ -18,7 +18,7 @@ describe('statsApiCreditProps', () => {
   it('narrows the licence and names the second source', () => {
     expect(statsApiCreditProps(true)).toEqual({
       data: 'uitslagen en doelpunten',
-      otherSource: 'Opstellingen, wissels en kaarten komen deels van TheStatsAPI.',
+      otherSource: 'Opstellingen, wissels, kaarten en assists komen deels van TheStatsAPI.',
     })
     expect(statsApiCreditProps(true, 'selectiegegevens').data).toBe('selectiegegevens, uitslagen en doelpunten')
   })

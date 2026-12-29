@@ -3431,6 +3431,22 @@ De beslissingen staan in [`docs/beslissingen/importer/`](../../docs/beslissingen
   Met `--dry-run` staat er hetzelfde, zonder dat ze iets schrijft.
   Ze draait in één transactie met het slot van de import.
 
+## De assists van TheStatsAPI
+
+`pnpm --filter @fansite/importer import:match-assists` (op de host `import.mjs --match-assists`) bewaart per wedstrijd hoeveel assists elke speler van ons gaf, uit de bestanden `<id>-player-stats.json` (#2840).
+De bestanden zeggen niet bij welk doelpunt, dus het verslag blijft zoals het is, ook een verslag dat een redacteur opsloeg.
+De aantallen staan in `match_reported_assists`, per wedstrijd en speler, en blijven staan als iemand het verslag opslaat.
+Hoeveel ervan meetellen naast de assists bij de doelpunten, rekent de site uit bij het lezen ([`reported-assists.ts`](../../packages/db/src/reported-assists.ts)).
+
+- De opdracht leest dezelfde map als die van de verslagen (`THESTATSAPI_FOLDER`, buiten `public_html`) en vraagt de API nooit iets.
+  Is de variabele leeg, dan doet ze niets en zegt ze dat.
+- Ze schrijft voor elke wedstrijd uit de lijsten die een rij met dezelfde uitslag en een verslag heeft.
+- Een speler zoekt ze zoals de opdracht van de verslagen dat doet.
+  Een naam die niet in de selectie staat, meldt ze in een regel, en die assists laat ze weg.
+- De laatste regel telt de geschreven, ongewijzigde en weggehaalde aantallen.
+  Met `--dry-run` schrijft ze niets.
+  Een tweede keer draaien verandert niets.
+
 ## Ongebruikte accounts van fans
 
 De import ruimt ook de accounts van fans op (`cleanUpSupporters`, onder dezelfde lock), één keer per dag: de eerste run van de dag doet de accounts, en een mail die mislukt, wordt de volgende dag opnieuw geprobeerd.

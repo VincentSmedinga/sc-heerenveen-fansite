@@ -286,6 +286,8 @@ const readPlayerGoalsPage = cache(
             {assists?.without === undefined ? null : <Text appearance="meta">{assists.without}</Text>}
             <SourceCredit
               edited={data.edited}
+              // The assists of the card and the key figure can come from TheStatsAPI (#2840).
+              fromStatsApi={figures?.fromStatsApi === true}
               pages={data.pages}
               season={data.season}
               source={sourceOf(data.matches)}

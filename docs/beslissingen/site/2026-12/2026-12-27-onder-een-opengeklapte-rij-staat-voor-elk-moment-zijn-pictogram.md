@@ -9,3 +9,5 @@
 - **Waarom:** de site gebruikt die pictogrammen al.
   Sinds Assists openklapt en Invallers die scoorden "erin" heeft, staan er niet meer alleen doelpunten in deze lijsten.
 - **Alternatieven:** het woord schrijven; een bal bij een assist (die leest als zijn eigen doelpunt); alles laten zoals het was.
+- **Later:** een assist waarvan we het doelpunt niet weten, staat vanaf 29 december 2026 er per stuk als de schoen met het woord "Assist" (#2840).
+  Zie _Een assist zonder doelpunt staat in de totalen en de lijsten van assists_.
