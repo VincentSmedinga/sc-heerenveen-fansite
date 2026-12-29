@@ -8,6 +8,7 @@ import { connect } from '@fansite/db/client'
 import { readDatabaseEnv } from '@fansite/db/env'
 
 import { checkTexts } from './introductions-check-texts'
+import { readAppreciation } from './player-appreciation'
 import { factsHashOf, readSheetAndHints } from './player-fact-sheet'
 import { readHintedWithoutText } from './player-hints'
 
@@ -42,9 +43,11 @@ async function run() {
         console.error(`There is no player at /spelers/${slugs[0]}.`)
         process.exitCode = 1
       } else {
-        const { hints, sheet } = read
+        const { hints, personId, sheet } = read
+        // Beside the sheet, as the hints are, but not in the hash (#2888).
+        const appreciation = await readAppreciation(db, personId)
 
-        console.log(JSON.stringify({ factsHash: factsHashOf(sheet, hints), hints, sheet }, null, 2))
+        console.log(JSON.stringify({ appreciation, factsHash: factsHashOf(sheet, hints), hints, sheet }, null, 2))
       }
     } else {
       const { changed, checked, findings } = await checkTexts(db, slugs)

@@ -3,7 +3,7 @@
 // here.
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { persons, personSlugs, players, standings } from '@fansite/db/schema'
+import { oldSeasonRatings, persons, personSlugs, players, standings } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { execFile } from 'node:child_process'
@@ -42,6 +42,8 @@ afterAll(async () => {
   await database?.drop()
 })
 
+type Printed = { appreciation?: unknown; factsHash: string; sheet: FactSheet }
+
 async function run(...args: string[]) {
   try {
     const { stdout } = await promisify(execFile)(
@@ -66,6 +68,26 @@ describe('the introductions command', () => {
     expect(code).toBe(0)
     expect(printed.sheet.name).toBe('Jan Voorbeeld')
     expect(printed.factsHash).toMatch(/^[0-9a-f]{64}$/u)
+  })
+
+  it('shows the appreciation beside the sheet of a player above the threshold, outside the hash', async () => {
+    const before = JSON.parse((await run('facts', 'jan-voorbeeld')).stdout) as Printed
+
+    expect(before).not.toHaveProperty('appreciation')
+
+    const [player] = await database.db.select({ id: players.id }).from(players)
+    // A season rating alone makes him the Útblinker of that year.
+    await database.db
+      .insert(oldSeasonRatings)
+      .values({ average: '8.00', name: 'Jan', playerId: player!.id, season: '1999/00' })
+
+    const after = JSON.parse((await run('facts', 'jan-voorbeeld')).stdout) as Printed
+
+    expect(after.appreciation).toMatchObject({ yearWinner: ['1999/00'] })
+    expect(after.factsHash).toBe(factsHashOf(after.sheet))
+    expect(after.sheet).not.toHaveProperty('appreciation')
+
+    await database.db.delete(oldSeasonRatings)
   })
 
   it('fails on a player without a text', async () => {
