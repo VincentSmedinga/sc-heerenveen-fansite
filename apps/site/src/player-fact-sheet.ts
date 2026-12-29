@@ -87,7 +87,7 @@ export type SheetFigures = {
 }
 
 /** A match with the home club first, as every score on the site is. */
-type SheetMatch = {
+export type SheetMatch = {
   away: string
   competition: Competition | string
   date: string
