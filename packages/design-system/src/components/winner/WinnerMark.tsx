@@ -41,3 +41,5 @@ export function WinnerMark({ appearance = 'small', className, ...props }: Winner
     </svg>
   )
 }
+
+WinnerMark.displayName = 'Winner.Mark'

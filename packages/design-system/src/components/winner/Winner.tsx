@@ -54,6 +54,5 @@ const WinnerCard = ({ appearance = 'default', average, className, label, line, n
 )
 
 WinnerCard.displayName = 'Winner'
-WinnerMark.displayName = 'Winner.Mark'
 
 export const Winner = Object.assign(WinnerCard, { Mark: WinnerMark })
