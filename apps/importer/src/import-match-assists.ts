@@ -2,7 +2,7 @@
 // ours gave in every match of them with a record (#2840):
 // `pnpm --filter @fansite/importer import:match-assists`, and on the host
 // `import.mjs --match-assists`. The files don't say at which goal, so the record stays as it
-// is, also one that an editor saved: the numbers go to `match_reported_assists`, and the site
+// is, also one that an editor saved: the numbers go to `match_source_assists`, and the site
 // says how many of them count (`@fansite/db/source-assists`). It reads the folder of
 // `THESTATSAPI_FOLDER` and never asks the API. It takes the lock of the import and runs in one
 // transaction; with `--dry-run` that is rolled back. A second run changes nothing.

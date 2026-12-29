@@ -2308,26 +2308,26 @@ export const matchUnrecordedCardNameMaxLength = 100
  * at the goals. A row goes with its match and with its player.
  */
 export const matchSourceAssists = mysqlTable(
-  'match_reported_assists',
+  'match_source_assists',
   {
     matchId: int('match_id', { unsigned: true }).notNull(),
     playerId: int('player_id', { unsigned: true }).notNull(),
     assists: int('assists', { unsigned: true }).notNull(),
   },
   (table) => [
-    primaryKey({ columns: [table.matchId, table.playerId], name: 'match_reported_assists_pk' }),
+    primaryKey({ columns: [table.matchId, table.playerId], name: 'match_source_assists_pk' }),
     foreignKey({
       columns: [table.matchId],
       foreignColumns: [matches.id],
-      name: 'match_reported_assists_match_fk',
+      name: 'match_source_assists_match_fk',
     }).onDelete('cascade'),
     foreignKey({
       columns: [table.playerId],
       foreignColumns: [players.id],
-      name: 'match_reported_assists_player_fk',
+      name: 'match_source_assists_player_fk',
     }).onDelete('cascade'),
-    index('match_reported_assists_player_id_idx').on(table.playerId),
-    check('match_reported_assists_given', sql`${table.assists} > 0`),
+    index('match_source_assists_player_id_idx').on(table.playerId),
+    check('match_source_assists_given', sql`${table.assists} > 0`),
   ],
 )
 

@@ -53,6 +53,8 @@ async function fill() {
     "INSERT INTO match_appearances (match_id, ours, name, starter, place) VALUES (1, 1, 'Demo', 1, 1)",
     "INSERT INTO match_shootout_kicks (match_id, ours, round, appearance_id, outcome) VALUES (1, 1, 1, 1, 'raak')",
     "INSERT INTO match_unreported_cards (match_id, ours, name, kind, created_at) VALUES (1, 1, 'Demo', 'geel', '2026-08-08 20:00:00')",
+    "INSERT INTO players (season, source, name, search_term) VALUES ('2026/27', 'selectie', 'Demo', 'Demo')",
+    'INSERT INTO match_reported_assists (match_id, player_id, assists) VALUES (1, 1, 1)',
   ]) {
     await database.pool.query(sql)
   }
@@ -73,7 +75,13 @@ async function statements() {
     .filter((statement) => statement !== '')
 }
 
-const tables = ['match_records', 'match_appearances', 'match_shootout_kicks', 'match_unrecorded_cards']
+const tables = [
+  'match_records',
+  'match_appearances',
+  'match_shootout_kicks',
+  'match_unrecorded_cards',
+  'match_source_assists',
+]
 
 async function expectDeletedWithMatch() {
   await database.pool.query('DELETE FROM matches WHERE id = 1')
@@ -93,6 +101,7 @@ async function expectRenamed() {
   ])
   expect(await rows("SHOW TABLES LIKE 'match_reports'")).toEqual([])
   expect(await rows("SHOW TABLES LIKE 'match_unreported_cards'")).toEqual([])
+  expect(await rows("SHOW TABLES LIKE 'match_reported_assists'")).toEqual([])
 
   const names = await rows(
     `SELECT constraint_name AS name FROM information_schema.table_constraints
@@ -117,6 +126,10 @@ async function expectRenamed() {
       'match_unrecorded_cards_stoppage_needs_minute',
       'match_unrecorded_cards_match_id_idx',
       'match_unrecorded_cards_person_id_idx',
+      'match_source_assists_match_fk',
+      'match_source_assists_player_fk',
+      'match_source_assists_given',
+      'match_source_assists_player_id_idx',
     ]),
   )
 }

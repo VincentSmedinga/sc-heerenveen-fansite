@@ -1,5 +1,5 @@
 // The assists that the files of TheStatsAPI count for a player of ours in a match without
-// saying at which goal (#2840, `match_reported_assists`), and how many of them count beside
+// saying at which goal (#2840, `match_source_assists`), and how many of them count beside
 // the assists at the goals. Every place that counts the assists of our players uses this
 // rule.
 import { and, eq, inArray, type SQL } from 'drizzle-orm'

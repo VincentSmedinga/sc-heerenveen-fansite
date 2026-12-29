@@ -3485,7 +3485,7 @@ De beslissingen staan in [`docs/beslissingen/importer/`](../../docs/beslissingen
 
 `pnpm --filter @fansite/importer import:match-assists` (op de host `import.mjs --match-assists`) bewaart per wedstrijd hoeveel assists elke speler van ons gaf, uit de bestanden `<id>-player-stats.json` (#2840).
 De bestanden zeggen niet bij welk doelpunt, dus de wedstrijdgegevens blijven zoals ze zijn, ook die een redacteur opsloeg.
-De aantallen staan in `match_reported_assists`, per wedstrijd en speler, en blijven staan als iemand de gegevens opslaat.
+De aantallen staan in `match_source_assists`, per wedstrijd en speler, en blijven staan als iemand de gegevens opslaat.
 Hoeveel ervan meetellen naast de assists bij de doelpunten, rekent de site uit bij het lezen ([`source-assists.ts`](../../packages/db/src/source-assists.ts)).
 
 - De opdracht leest dezelfde map als die van de wedstrijdgegevens (`THESTATSAPI_FOLDER`, buiten `public_html`) en vraagt de API nooit iets.

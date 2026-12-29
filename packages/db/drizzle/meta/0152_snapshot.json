@@ -4881,8 +4881,8 @@
         }
       }
     },
-    "match_reported_assists": {
-      "name": "match_reported_assists",
+    "match_source_assists": {
+      "name": "match_source_assists",
       "columns": {
         "match_id": {
           "name": "match_id",
@@ -4907,8 +4907,8 @@
         }
       },
       "indexes": {
-        "match_reported_assists_player_id_idx": {
-          "name": "match_reported_assists_player_id_idx",
+        "match_source_assists_player_id_idx": {
+          "name": "match_source_assists_player_id_idx",
           "columns": [
             "player_id"
           ],
@@ -4916,9 +4916,9 @@
         }
       },
       "foreignKeys": {
-        "match_reported_assists_match_fk": {
-          "name": "match_reported_assists_match_fk",
-          "tableFrom": "match_reported_assists",
+        "match_source_assists_match_fk": {
+          "name": "match_source_assists_match_fk",
+          "tableFrom": "match_source_assists",
           "tableTo": "matches",
           "columnsFrom": [
             "match_id"
@@ -4929,9 +4929,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "match_reported_assists_player_fk": {
-          "name": "match_reported_assists_player_fk",
-          "tableFrom": "match_reported_assists",
+        "match_source_assists_player_fk": {
+          "name": "match_source_assists_player_fk",
+          "tableFrom": "match_source_assists",
           "tableTo": "players",
           "columnsFrom": [
             "player_id"
@@ -4944,8 +4944,8 @@
         }
       },
       "compositePrimaryKeys": {
-        "match_reported_assists_pk": {
-          "name": "match_reported_assists_pk",
+        "match_source_assists_pk": {
+          "name": "match_source_assists_pk",
           "columns": [
             "match_id",
             "player_id"
@@ -4954,9 +4954,9 @@
       },
       "uniqueConstraints": {},
       "checkConstraint": {
-        "match_reported_assists_given": {
-          "name": "match_reported_assists_given",
-          "value": "`match_reported_assists`.`assists` > 0"
+        "match_source_assists_given": {
+          "name": "match_source_assists_given",
+          "value": "`match_source_assists`.`assists` > 0"
         }
       }
     },
