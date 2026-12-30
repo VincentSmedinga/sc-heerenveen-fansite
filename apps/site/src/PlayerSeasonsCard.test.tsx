@@ -483,18 +483,18 @@ describe('a season with line-ups of only some matches and none with him (issue 2
     const table = playerSeasonsTable([season('2004/05'), unknown], false)
     const cells = cellsOf(table, '2003/04')
 
-    expect(cells.played).toEqual({ missing: 'niet bekend' })
-    expect(cells.started).toEqual({ missing: 'niet bekend' })
-    expect(cells.yellow).toEqual({ missing: 'niet bekend' })
-    expect(cells.goals).toBe(0)
-    expect(cellsOf(table, 'Totaal').played).toBe(30)
-    expect(table.complete.played).toBe(false)
+    expect(cells['played']).toEqual({ missing: 'niet bekend' })
+    expect(cells['started']).toEqual({ missing: 'niet bekend' })
+    expect(cells['yellow']).toEqual({ missing: 'niet bekend' })
+    expect(cells['goals']).toBe(0)
+    expect(cellsOf(table, 'Totaal')['played']).toBe(30)
+    expect(table.complete['played']).toBe(false)
   })
 
   it('has no total of nought matches when that is all we have', () => {
     const table = playerSeasonsTable([unknown, season('2002/03', { ...unknown, season: '2002/03' })], false)
 
-    expect(cellsOf(table, 'Totaal').played).toEqual({ missing: 'niet bekend' })
+    expect(cellsOf(table, 'Totaal')['played']).toEqual({ missing: 'niet bekend' })
   })
 })
 
