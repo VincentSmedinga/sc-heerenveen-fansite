@@ -169,7 +169,7 @@ describe('the head coach in the card Útblinker (issues 1479 and 2925)', () => {
     vi.mocked(oldMatchRatings).mockResolvedValue(withCoach(27))
 
     expect(listOf(await render())).toContain(
-      '<span class="hf-player-name-given">Robin</span> <span class="hf-player-name-surname">Veldman (trainer)</span>',
+      '<span class="hf-player-name-given">Robin</span> <span class="hf-player-name-surname">Veldman</span> <span class="hf-player-name-suffix">(trainer)</span></span>',
     )
   })
 

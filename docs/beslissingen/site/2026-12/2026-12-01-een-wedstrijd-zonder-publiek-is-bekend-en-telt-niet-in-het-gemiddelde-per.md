@@ -11,3 +11,4 @@
   Op de kopie van acceptatie van 25 november 2026 kennen we van 2020/21 alle 20 thuiswedstrijden: 17 zonder publiek en 3 met, gemiddeld 4.167.
 - **Nadeel:** het punt van 2020/21 rust op 3 wedstrijden.
 - **Alternatieven:** de lege wedstrijden meetellen in het gemiddelde (2020/21 wordt dan 625, anders dan op de pagina van het seizoen); geen punt voor zo'n seizoen, met een eigen zin.
+- **Later (30 december 2026):** de zin onder de grafiek telt de wedstrijden zonder publiek niet meer per seizoen; zie _De regel onder de kaart Toeschouwers bij alle seizoenen is drie korte zinnen_.

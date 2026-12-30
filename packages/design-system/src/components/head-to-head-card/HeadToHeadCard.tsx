@@ -16,9 +16,9 @@ export type HeadToHeadCardProps = Omit<ComponentPropsWithoutRef<'section'>, 'chi
   extra?: string | undefined
   /** The id of the heading, for a link to the card. Made up when left out. */
   headingId?: string
-  /** The small line under the sentences, such as since when the card counts. */
+  /** For the line at the foot of the card: since when the card counts, for instance. */
   meta?: string | undefined
-  /** A second small line, such as that matches of a season are missing. */
+  /** A second sentence of that line, such as that matches of a season are missing. */
   note?: string | undefined
   /** The one sentence in bold. */
   sentence?: string | undefined
@@ -76,8 +76,9 @@ export const HeadToHeadCard = ({
           {extra}
         </Text>
       )}
-      {meta === undefined ? null : <Text appearance="meta">{meta}</Text>}
-      {note === undefined ? null : <Text appearance="meta">{note}</Text>}
+      {meta === undefined && note === undefined ? null : (
+        <Card.Note>{[meta, note].filter((part) => part !== undefined).join(' ')}</Card.Note>
+      )}
       {clubHref === undefined ? null : <CardLink href={clubHref}>{`Alles over ${club}`}</CardLink>}
     </Card>
   )

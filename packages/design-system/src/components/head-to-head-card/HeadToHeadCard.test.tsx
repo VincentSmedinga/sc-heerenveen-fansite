@@ -53,6 +53,22 @@ describe('HeadToHeadCard', () => {
     expect(paragraph?.querySelector('strong')?.textContent).toBe('Onze 3e zege in 7 duels.')
   })
 
+  it.each([
+    [
+      { meta: 'Alle wedstrijden.', note: 'Van 1991/92 missen we wedstrijden.' },
+      'Alle wedstrijden. Van 1991/92 missen we wedstrijden.',
+    ],
+    [{ meta: 'Alle wedstrijden.' }, 'Alle wedstrijden.'],
+    [{ note: 'Van 1991/92 missen we wedstrijden.' }, 'Van 1991/92 missen we wedstrijden.'],
+  ])('puts what it counted and what it misses in one line at the foot (%j)', (lines, text) => {
+    render(<HeadToHeadCard club="Testclub" clubHref="/testclub" {...lines} />)
+
+    const notes = screen.getByRole('region').querySelectorAll('p.hf-text-remark')
+
+    expect(notes).toHaveLength(1)
+    expect(notes[0]?.textContent).toBe(text)
+  })
+
   it('has only the heading without anything to show', () => {
     render(<HeadToHeadCard club="Testclub" />)
 

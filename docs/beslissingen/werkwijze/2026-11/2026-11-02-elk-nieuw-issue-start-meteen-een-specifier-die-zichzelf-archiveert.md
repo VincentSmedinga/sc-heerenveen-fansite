@@ -15,3 +15,4 @@
 - **Later:** dit herziet het besluit over de ronden in _Zuinig werken is een regel, met harde grenzen_ (één ronde voor de Coordinator, twee voor een Specifier): alleen een Specifier specificeert nog, in hooguit twee rondes.
   Het herziet ook _Een Specifier voor een lang gesprek, en de Action List voor de status_: elk nieuw issue gaat naar een Specifier, niet alleen een lang gesprek.
 - **Later:** zie _De regels van het project blijven openbaar, de rollen komen uit de plugin `roles`_ (29 november 2026): de Specifier heet nu Analyst, met dezelfde regels, uit de plugin.
+- **Later (30 december 2026):** de Action List bestaat niet meer; zie _De Action List vervalt_.

@@ -10,3 +10,4 @@
     Beheer toetst hij niet.
 - **Waarom:** de goede vorm is dan de makkelijke, en de stijl staat op één plek.
 - **Alternatieven:** een eigenschap `note` op `Card` (de link en de balk zijn gewone inhoud van de kaart, dus de regel zou eronder komen); `DataLine` zelf verhuizen (de zinnen over onze gegevens horen bij de site); alleen Gegevens tonen aanvullen.
+- **Later (30 december 2026):** `card-notes.test.ts` leest ook de kaarten van het designsysteem (#2958).

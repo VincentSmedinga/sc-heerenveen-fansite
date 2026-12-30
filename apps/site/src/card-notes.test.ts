@@ -1,13 +1,14 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
 /*
- * The line at the foot of a card is a Card.Note (#2949). This reads the sources of the site,
- * follows each <Card> through its conditions and through the components of the site in it, and
- * works out what can stand in it, in order. A card then fails when it can show two such lines,
+ * The line at the foot of a card is a Card.Note (#2949). This reads the sources of the site and
+ * of the components of the design system that show a card (#2958), follows each <Card> through
+ * its conditions and through the components in it, and works out what can stand in it, in
+ * order. A card then fails when it can show two such lines,
  * or when it can end, before its links and credits, on a paragraph in Meta written by hand.
  */
 
@@ -126,6 +127,16 @@ const exceptions: { file: string; reason: string; text: string }[] = [
     text: 'Alleen om in te loggen. Niemand anders ziet het.',
   },
   {
+    file: 'design-system/components/game-status-card/GameStatusCard.tsx',
+    reason: 'a line about one match or item (date, competition, round, count), not about the figures',
+    text: 'Vorige ronde',
+  },
+  {
+    file: 'design-system/components/head-to-head-card/HeadToHeadCard.tsx',
+    reason: 'the counts of the bar in words, which is what the card shows',
+    text: '{dotted(`${tally.won} gewonnen',
+  },
+  {
     file: 'fans/StoryPageView.tsx',
     reason: 'what happens to a text of a fan, not about figures',
     text: 'Pas je stukje aan, dan gaat het opnieuw naar de redactie.',
@@ -189,6 +200,11 @@ function parse(path: string, text = readFileSync(path, 'utf8')): Source {
 }
 
 const sourceRoot = fileURLToPath(new URL('./', import.meta.url))
+const designRoot = resolve(sourceRoot, '../../../packages/design-system/src')
+
+/** The name of a file in the messages: from the sources of the site or of the design system. */
+const nameOf = (path: string) =>
+  path.startsWith(sourceRoot) ? path.slice(sourceRoot.length) : `design-system/${relative(designRoot, path)}`
 
 type Component = { body: ts.Node; source: Source }
 
@@ -227,7 +243,7 @@ function component(name: string, source: Source): Component | undefined {
   return undefined
 }
 
-/** The source file an import of the site points at, or undefined for a package. */
+/** The source file an import points at, or undefined for a package. */
 function imported(from: string, specifier: string): Source | undefined {
   const base = specifier.startsWith('#src/')
     ? resolve(sourceRoot, specifier.slice('#src/'.length))
@@ -327,7 +343,7 @@ function cards(source: Source): { orders: Orders; where: string }[] {
     if (ts.isJsxElement(node) && node.openingElement.tagName.getText(at.file) === 'Card') {
       const line = at.file.getLineAndCharacterOfPosition(node.getStart(at.file)).line + 1
       const orders = node.children.reduce((all, child) => then(all, walk(child, at)), nothing)
-      found.push({ orders, where: `${at.path.slice(sourceRoot.length)}:${line}` })
+      found.push({ orders, where: `${nameOf(at.path)}:${line}` })
     }
 
     let own: Component | undefined
@@ -383,7 +399,7 @@ function jsx(node: ts.JsxElement | ts.JsxSelfClosingElement, source: Source): Or
       .join('\n')
     const line = source.file.getLineAndCharacterOfPosition(node.getStart(source.file)).line + 1
 
-    return [[{ file: source.path.slice(sourceRoot.length), kind: 'meta', line, text }]]
+    return [[{ file: nameOf(source.path), kind: 'meta', line, text }]]
   }
 
   // A card in a card has its own foot.
@@ -523,7 +539,7 @@ const sourceFiles = (directory: string): string[] =>
       return sourceFiles(path)
     }
 
-    return /\.tsx$/.test(entry.name) && !/\.test\.tsx$/.test(entry.name) ? [path] : []
+    return /\.tsx$/.test(entry.name) && !/\.(test|stories)\.tsx$/.test(entry.name) ? [path] : []
   })
 
 describe('the line at the foot of a card', () => {
@@ -584,11 +600,11 @@ describe('the line at the foot of a card', () => {
 
   const used = new Set<object>()
   // Beheer is for the editors: its cards have their own small print about forms and lists.
-  const found = sourceFiles(sourceRoot)
-    .filter((path) => !/\/beheer\//.test(path))
-    .map((path) => footProblems(parse(path), exceptions, used))
+  const found = [...sourceFiles(sourceRoot).filter((path) => !/\/beheer\//.test(path)), ...sourceFiles(designRoot)].map(
+    (path) => footProblems(parse(path), exceptions, used),
+  )
 
-  it('is one for each card of the site', () => {
+  it('is one for each card of the site and the design system', () => {
     expect(
       found.flatMap((problem) => problem.two),
       'A card has at most one Card.Note or DataLine: put the sentences in one.',
