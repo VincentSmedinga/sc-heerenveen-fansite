@@ -468,3 +468,75 @@ describe('Page.Columns in page.css', () => {
     expect(css.replace(screen, '')).not.toMatch(/float: inline-(start|end)/)
   })
 })
+
+describe('the row of the header that stays in page.css', () => {
+  const screens = (query: string) => {
+    // The last: Page.Columns has a block with the same query as the wide row.
+    const start = css.lastIndexOf(`@media screen and ${query} {`)
+
+    expect(start).toBeGreaterThan(-1)
+
+    return css.slice(start, css.indexOf('\n  }\n', start))
+  }
+  const narrow = screens('(width >= 20em) and (height >= 32rem)')
+  const wide = screens('(width >= 52rem) and (height >= 32rem)')
+
+  it('is sticky in a window of 20em by 32rem or more, and on no other window or on paper', () => {
+    expect(narrow).toContain('position: sticky;')
+    expect([...css.matchAll(/\.hf-page-header \{[^}]*position: sticky/g)]).toHaveLength(1)
+  })
+
+  it('lies over what scrolls under it and under the strip over the status bar', () => {
+    const header = Number(narrow.match(/z-index: (\d+)/)?.[1])
+    const strip = Number(css.match(/\.hf-page-top-edge \{[^}]*z-index: (\d+)/)?.[1])
+
+    expect(header).toBeGreaterThan(1)
+    expect(strip).toBeGreaterThan(header)
+  })
+
+  it('keeps 4px round the row, and 8px from 52rem, and says how far down it reaches', () => {
+    expect(narrow).toContain(
+      '--hf-page-header-stuck: calc(var(--hf-top-edge, 0px) + 2.75rem + 2 * var(--hf-space-xs));',
+    )
+    expect(wide).toContain('--hf-page-header-stuck: calc(var(--hf-top-edge, 0px) + 2.75rem + 2 * var(--hf-space-s));')
+  })
+
+  it('shrinks the shield and the wordmark from 52rem only, to 5/9, over the first 80px', () => {
+    expect(narrow).not.toContain('scale:')
+    expect(wide).toContain('animation-range: 0 80px;')
+    expect(css).toMatch(/@keyframes hf-page-header-mark \{\s*to \{\s*scale: calc\(5 \/ 9\);/)
+  })
+
+  it('changes size in one step with less motion', () => {
+    expect(wide).toMatch(
+      /prefers-reduced-motion: reduce\) \{[^}]*animation-range: 0 16px;\s*animation-timing-function: steps\(1, jump-end\);/,
+    )
+  })
+
+  it('takes how far the page has scrolled from the script, without scroll animations', () => {
+    expect(wide).toMatch(/@supports not \(\(animation-timeline: scroll\(\)\)[^{]*\{[\s\S]*--hf-page-header-shrink/)
+  })
+
+  it('shows where it ends in forced colours, without a change of height', () => {
+    expect(narrow).toMatch(
+      /forced-colors: active\) \{\s*border-block-end: 1px solid CanvasText;\s*padding-block-end: calc\(var\(--hf-space-xs\) - 1px\);/,
+    )
+  })
+
+  it('has a line of 1px beside the bars on the closed iPhone Duo only', () => {
+    const duo = screens('(device-width: 466px) and (device-height: 678px) and (width: 382px)')
+
+    for (const bar of [
+      '.hf-page-top-edge',
+      '.hf-page-header',
+      '.hf-page > .hf-navigation-header',
+      '.hf-page-shortcuts',
+    ]) {
+      expect(duo).toContain(bar)
+    }
+
+    expect(duo).toContain('border-inline-end: 1px solid var(--hf-colour-background-header);')
+    expect(duo).toContain('border-inline-end-color: var(--hf-colour-border-shortcuts);')
+    expect([...css.matchAll(/border-inline-end: 1px/g)]).toHaveLength(1)
+  })
+})

@@ -9,11 +9,11 @@
      * top inset, and in Safari on an iPhone or iPad (the only browsers that know
      * -webkit-touch-callout) at least 8px, which is what Safari needs to tint the status bar
      * with it. The scroll padding keeps an element with focus from scrolling in behind the
-     * strip.
+     * strip, and behind the row of the header where that stays (see page.css).
      */
     --hf-top-edge: env(safe-area-inset-top, 0px);
 
-    scroll-padding-block-start: var(--hf-top-edge);
+    scroll-padding-block-start: var(--hf-page-header-stuck, var(--hf-top-edge));
 
     @supports (-webkit-touch-callout: none) {
       --hf-top-edge: max(env(safe-area-inset-top, 0px), 8px);

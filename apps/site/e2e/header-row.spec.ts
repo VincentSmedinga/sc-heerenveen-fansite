@@ -1,0 +1,125 @@
+import type { Page } from '@playwright/test'
+
+import { expect, test } from '@playwright/test'
+
+// The top row of the header stays at the top while the page scrolls. Where it stays, what
+// lies under it and where a link or the focus comes out are the work of the browser's layout,
+// which the tests of the design system can't see.
+const phone = { height: 700, width: 375 }
+const wide = { height: 700, width: 1000 }
+
+const box = (page: Page, selector: string) =>
+  page.locator(selector).evaluate((element) => element.getBoundingClientRect().toJSON() as DOMRect)
+
+const scrollTo = async (page: Page, top: number) => {
+  await page.evaluate((y) => window.scrollTo({ behavior: 'instant', top: y }), top)
+}
+
+test.describe('the row of the header on a phone', () => {
+  test.use({ viewport: phone })
+
+  test('stays at the top with 4px round the row, and the bar with links sticks right under it', async ({ page }) => {
+    await page.goto('/wedstrijden')
+    await scrollTo(page, 1000)
+
+    await expect.poll(async () => (await box(page, '.hf-page-header')).bottom).toBe(52)
+    expect((await box(page, '.hf-page-shortcuts')).top).toBe(52)
+  })
+
+  test('has a link of the bar put the heading under both', async ({ page }) => {
+    await page.goto('/wedstrijden')
+    await page.locator('.hf-page-shortcuts a').nth(1).click()
+    const target = await page.locator('.hf-page-shortcuts a').nth(1).getAttribute('href')
+    const bottom = (await box(page, '.hf-page-shortcuts')).bottom
+
+    await expect.poll(async () => (await box(page, `${target}`)).top).toBeGreaterThanOrEqual(bottom)
+  })
+
+  test('keeps what gets the focus out from under the row and the bar, also going back', async ({ page }) => {
+    await page.goto('/wedstrijden')
+    await scrollTo(page, 100_000)
+    const links = page.locator('main a')
+    const count = await links.count()
+
+    await links.nth(count - 1).focus()
+
+    for (let step = 0; step < 12; step += 1) {
+      await page.keyboard.press('Shift+Tab')
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const focused = document.activeElement
+
+            if (focused === null || focused.closest('main') === null) {
+              return 0
+            }
+
+            const bar = document.querySelector('.hf-page-shortcuts')!.getBoundingClientRect().bottom
+
+            return Math.min(0, focused.getBoundingClientRect().top - bar)
+          }),
+        )
+        .toBe(0)
+    }
+  })
+
+  test('does not scroll the page when a button in the row gets the focus', async ({ page }) => {
+    await page.goto('/wedstrijden')
+    await scrollTo(page, 1000)
+    await page.getByRole('banner').getByRole('button', { name: 'Donker' }).focus()
+
+    expect(await page.evaluate(() => window.scrollY)).toBe(1000)
+  })
+})
+
+test.describe('the row of the header on a wide screen', () => {
+  test.use({ viewport: wide })
+
+  const markWidth = async (page: Page) => Math.round((await box(page, '.hf-page-header .hf-logo-mark')).width)
+
+  test('shrinks the shield to 31px in 60px of row, and back', async ({ page }) => {
+    await page.goto('/over-ons')
+    expect(await markWidth(page)).toBe(56)
+
+    await scrollTo(page, 200)
+    await expect.poll(() => markWidth(page)).toBe(31)
+    expect(Math.round((await box(page, '.hf-page-header')).bottom)).toBe(60)
+
+    await scrollTo(page, 0)
+    await expect.poll(() => markWidth(page)).toBe(56)
+  })
+
+  test('changes size in one step with less motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/over-ons')
+
+    await scrollTo(page, 15)
+    await expect.poll(() => markWidth(page)).toBe(56)
+    await scrollTo(page, 40)
+    await expect.poll(() => markWidth(page)).toBe(31)
+  })
+
+  test('has no row that stays in a window lower than 32rem, or on paper', async ({ page }) => {
+    await page.goto('/over-ons')
+    await expect(page.locator('.hf-page-header')).toHaveCSS('position', 'sticky')
+
+    await page.emulateMedia({ media: 'print' })
+    await expect(page.locator('.hf-page-header')).toHaveCSS('position', 'static')
+
+    await page.emulateMedia({ media: 'screen' })
+    await page.setViewportSize({ height: 500, width: 1000 })
+    await expect(page.locator('.hf-page-header')).toHaveCSS('position', 'static')
+  })
+})
+
+test.describe('the row of the header without JavaScript', () => {
+  test.use({ javaScriptEnabled: false, viewport: phone })
+
+  test('stays, with the bar with links right under it', async ({ page }) => {
+    await page.goto('/wedstrijden')
+    await page.mouse.wheel(0, 1000)
+
+    await expect.poll(async () => (await box(page, '.hf-page-header')).bottom).toBe(52)
+    await expect.poll(async () => (await box(page, '.hf-page-shortcuts')).top).toBe(52)
+  })
+})

@@ -20,7 +20,7 @@ describe('the top edge in root.css', () => {
 
 describe('the scroll padding in root.css', () => {
   it('keeps an element with focus below the top edge, so behind neither the inset nor the strip', () => {
-    expect(css).toContain('scroll-padding-block-start: var(--hf-top-edge);')
+    expect(css).toContain('scroll-padding-block-start: var(--hf-page-header-stuck, var(--hf-top-edge));')
   })
 })
 

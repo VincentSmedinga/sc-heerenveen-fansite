@@ -2,6 +2,8 @@ import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { ExampleBanner } from '../../docs/ExamplePage'
+import { Text } from '../text/Text'
+import { Page } from './Page'
 
 const meta = preview.meta({
   parameters: {
@@ -10,6 +12,7 @@ const meta = preview.meta({
         component: [
           'De bovenkant van de pagina: een `header` met het logo als link naar de homepage en de `ThemeButton`.',
           'Je kiest hem voor elke pagina; alles erin krijgt zelf de kleuren die bij de donkere achtergrond horen.',
+          'De rij blijft bovenaan staan als de pagina scrolt, in een venster dat daar breed en hoog genoeg voor is; op een breed scherm krimpen het schild en het woordmerk dan.',
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -35,6 +38,26 @@ const render = (_args: unknown, { globals }: { globals: Record<string, unknown> 
 )
 
 export const Default = meta.story({ name: 'Header', render })
+
+/** A page that is longer than the window, so the row stays at the top while it scrolls. */
+export const Stays = meta.story({
+  name: 'Blijft staan',
+  parameters: {
+    docs: { description: { story: 'Scrol de pagina: de rij blijft staan en het menu scrollt weg.' } },
+  },
+  render: (_args, { globals }) => (
+    <Page>
+      <ExampleBanner dark={globals['theme'] === 'dark'} />
+      <Page.Body>
+        <Page.Main>
+          {Array.from({ length: 40 }, (_unused, index) => (
+            <Text key={index}>Alinea {index + 1}: de rij met het logo blijft bovenaan staan.</Text>
+          ))}
+        </Page.Main>
+      </Page.Body>
+    </Page>
+  ),
+})
 
 /** The header at a given width, which is what a phone gets. */
 const bannerAt = (width: number) => (
