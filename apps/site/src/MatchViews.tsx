@@ -848,8 +848,8 @@ export function HomeAwayCard({
               )}
             </Text>
           )}
-          {/* A match on neutral ground is in neither side (#1855): say so. */}
           {leagueOnly && <PointsLine points={points} />}
+          {/* A match on neutral ground is in neither side (#1855): say so. */}
           <DataLine
             missing={[neutral > 0 && 'Een wedstrijd op neutraal terrein telt bij geen van beide.', ...gaps.sentences]}
           />
