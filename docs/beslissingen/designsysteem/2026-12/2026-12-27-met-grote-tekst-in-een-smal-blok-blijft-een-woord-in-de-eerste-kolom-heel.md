@@ -13,3 +13,4 @@
   Het is dezelfde grens als die van `stickyColumns`.
 - **Nadeel:** met grote tekst staan de cijfers buiten beeld tot je opzij schuift.
 - **Alternatieven:** `stickyColumns` op deze tabellen (dan staat de naam vast en past er naast niets); kleinere letters; namen overal heel houden (dan schuift een tabel ook met gewone letters).
+- **Later:** zie _Elke tabel op de publieke site heeft dezelfde ruimte opzij_ (30 december 2026): alleen de tabellen van een groep met `rowLength` hebben nog geen blok dat schuift.

@@ -352,6 +352,23 @@ describe('DataTable', () => {
   })
 })
 
+describe('a row with an abbreviation', () => {
+  it('has the short word for the eye and the whole word for a screen reader (#2976)', () => {
+    const { container } = render(
+      <DataTable
+        caption="Wedstrijden per dag"
+        columns={['Dag', 'Wedstrijden']}
+        rows={[{ abbreviation: 'wo', cells: [3], header: 'woensdag' }]}
+        sortable={false}
+      />,
+    )
+
+    expect(container.querySelector('.hf-data-table-row-short')?.textContent).toBe('wo')
+    expect(container.querySelector('.hf-data-table-row-short')?.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelector('.hf-data-table-row-long')?.textContent).toBe('woensdag')
+  })
+})
+
 describe('DataTable with text', () => {
   const textProps = {
     appearance: 'text',

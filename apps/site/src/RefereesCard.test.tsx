@@ -79,6 +79,13 @@ describe('RefereesCard', () => {
     expect(container.querySelectorAll('th.hf-more-column')).toHaveLength(3)
   })
 
+  it('lets the years wait behind the button on the narrowest card only (#2976)', () => {
+    const { container } = render(card())
+    const years = [...container.querySelectorAll('thead th')].find((header) => header.textContent === 'Jaren')
+
+    expect(years?.className).toContain('hf-more-narrowest')
+  })
+
   it('ends the top of all seasons with a link to the page of all, without a choice', () => {
     const html = renderToStaticMarkup(card({ top: true, total: 1099 }))
 

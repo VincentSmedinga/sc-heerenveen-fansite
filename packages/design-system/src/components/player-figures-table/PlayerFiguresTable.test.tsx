@@ -131,6 +131,18 @@ describe('PlayerFiguresTable', () => {
     expect(container.querySelector('.hf-bar-legend')?.textContent).not.toContain('Twee keer geel')
   })
 
+  it('lets the assists and then the goals wait on the narrowest blocks (#2976)', () => {
+    render(<PlayerFiguresTable {...props} />)
+
+    const classOf = (name: string) => screen.getByRole('columnheader', { name }).className
+
+    // The goals show from a card of 360 pixels on, and the assists only from 390.
+    expect(classOf('minuten')).not.toContain('hf-more')
+    expect(classOf('doelpunten')).toContain('hf-more-narrowest')
+    expect(classOf('assists')).toContain('hf-more-narrower')
+    expect(classOf('basis')).toContain('hf-more-column')
+  })
+
   it('has no bars', () => {
     const { container } = render(<PlayerFiguresTable {...props} />)
 

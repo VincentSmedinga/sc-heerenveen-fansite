@@ -4,6 +4,7 @@ import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { Card } from '../card/Card'
+import { DataTable } from '../data-table/DataTable'
 import { brokenWords } from '../data-table/linesOfWords'
 import { Heading } from '../heading/Heading'
 import { type TableColumn, tableColumns } from '../table-columns'
@@ -47,7 +48,7 @@ const meta = preview.meta({
           'Spelers met evenveel doelpunten hebben dezelfde plaats; een korte lijst voegt ze samen in één rij, een lange lijst houdt een rij per speler. Met `figure` telt de lijst iets anders, zoals de assists of de minuten.',
           'Met `secondFigure` krijgt de tabel een tweede kolom met cijfers, zoals de gele en de rode kaarten. De plaats volgt dan beide samen, dus er is geen balk en geen vette kolom.',
           'Met `thirdFigure` komt er een derde kolom bij, zoals het totaal van doelpunten en assists. De plaats volgt dat totaal, dus die kolom is vet.',
-          'Met `showMinutesPerGoal` staat naast de doelpunten het cijfer minuten per doelpunt, en zijn beide kolommen te sorteren: op doelpunten met het meeste eerst, zo begint de tabel, en op minuten met het minste eerst. Een speler zonder cijfer staat altijd onderaan. De plaats volgt de kolom die sorteert, met ⋮ bij een gedeelde plaats; zonder cijfer is er bij de minuten geen plaats. Zonder script zijn de koppen gewone tekst en staat de tabel op doelpunten.',
+          'Met `showMinutesPerGoal` staat naast de doelpunten het cijfer minuten per doelpunt, en zijn beide kolommen te sorteren: op doelpunten met het meeste eerst, zo begint de tabel, en op minuten met het minste eerst. Een speler zonder cijfer staat altijd onderaan. De plaats volgt de kolom die sorteert, met ⋮ bij een gedeelde plaats; zonder cijfer is er bij de minuten geen plaats. Zonder script zijn de koppen gewone tekst en staat de tabel op doelpunten. In een `DataTable.More` gaan de minuten op het smalste blok achter "Toon meer".',
           'Een speler die alleen op zijn plaats staat, kan een rij hebben die opent: met `matches` krijgt de rij een pijl aan het einde. Onder de rij staan dan de wedstrijden waarin hij scoorde, als lijst met lijnen: eerst de korte wedstrijdregel, dan de dag met per doelpunt de minuut en de stand erna. Wat we niet weten, laat de regel weg. Een strafschop heeft "str.", met een legenda. Telt de lijst iets anders dan doelpunten, dan zegt `matchesNoun` wat, voor een wedstrijd waarvan we verder niets weten. In een zachte kaart heeft het opengeklapte vlak de kleur van een witte kaart. Zonder script is er geen pijl en blijft de tabel zoals hij was.',
           'Gaat een lijst over meer seizoenen, dan zegt de dag niet om welk toernooi het ging. Een wedstrijd kan daarom haar `competition` krijgen: die staat achter de dag. Met `matchesCaption` krijgt de lijst onder de rij een eigen naam voor een schermlezer, zoals voor de zeges die een speler besliste.',
           'De balk is versiering die een schermlezer overslaat. Hij staat er alleen als het hoogste getal 6 of meer is en de laatste getoonde rij hoogstens driekwart daarvan (zie de pagina Gegevens tonen). Is een volle balk een bekend geheel (`whole`), dan staat hij er altijd. En op een te smalle plek verdwijnt hij. Zonder doelpunten geeft de pagina geen tabel maar een zin in de kaart.',
@@ -461,6 +462,44 @@ export const YearsNarrow = meta.story({
           Doelpuntenmakers
         </Heading>
         <TopScorersTable caption={caption} rows={yearsLongRows} showYears />
+      </Card>
+    </div>
+  ),
+})
+
+export const MinutesBehindButton = meta.story({
+  name: 'Minuten per doelpunt achter Toon meer op een smal blok',
+  play: async ({ canvas }) => {
+    await document.fonts.ready
+
+    await expect(canvas.queryByRole('columnheader', { name: 'minuten per doelpunt' })).toBeNull()
+    await userEvent.click(canvas.getByRole('button', { name: /^Toon meer/u }))
+    await expect(canvas.getByRole('columnheader', { name: 'minuten per doelpunt' })).toBeVisible()
+  },
+  render: () => (
+    <div style={{ maxInlineSize: '18rem' }}>
+      <Card aria-labelledby="minuten-smal-kop">
+        <Heading id="minuten-smal-kop" level={2}>
+          Doelpuntenmakers
+        </Heading>
+        <DataTable.More>
+          <TopScorersTable
+            caption={caption}
+            rows={[
+              {
+                goals: 8,
+                players: [{ givenName: 'Wouter', id: 1, minutesPerGoal: 163, surname: 'Proefman' }],
+                position: 1,
+              },
+              {
+                goals: 4,
+                players: [{ givenName: 'Gerrit', id: 2, minutesPerGoal: 287, surname: 'Nepper' }],
+                position: 2,
+              },
+            ]}
+            showMinutesPerGoal
+          />
+        </DataTable.More>
       </Card>
     </div>
   ),

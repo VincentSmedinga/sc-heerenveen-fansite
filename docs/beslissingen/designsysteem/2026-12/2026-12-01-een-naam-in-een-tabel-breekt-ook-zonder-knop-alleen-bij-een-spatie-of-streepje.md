@@ -19,3 +19,4 @@
 - **Later:** sinds 14 december 2026 breekt een naam op de afbeelding van een kaart met een uitgeklapte tabel niet meer middenin (#1852).
   Zie _De afbeelding van een kaart met een uitgeklapte tabel wordt zo breed als de tabel nodig heeft_.
 - **Later:** sinds 16 december 2026 geldt dat voor de afbeelding van elke kaart met een tabel (#2167); zie _Op de afbeelding van een kaart breekt geen naam middenin_.
+- **Later:** zie _Elke tabel op de publieke site heeft dezelfde ruimte opzij_ (30 december 2026): in een groep zonder `rowLength` staat elke tabel in een vlak dat schuift, en daar breekt een naam niet meer af.

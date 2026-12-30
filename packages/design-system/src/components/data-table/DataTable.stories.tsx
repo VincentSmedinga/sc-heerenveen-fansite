@@ -363,6 +363,37 @@ export const NarrowColumn = meta.story({
   ),
 })
 
+export const ShortRowHeaders = meta.story({
+  name: 'Een korte rijkop op een smal blok',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Een rij met een `abbreviation` toont die waar de tabel weinig ruimte heeft, zoals `ma` voor maandag. Een schermlezer hoort altijd het hele woord.',
+      },
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await document.fonts.ready
+
+    await expect(canvasElement.querySelector('.hf-data-table-row-short')).toBeVisible()
+    await expect(canvas.getByRole('rowheader', { name: 'woensdag' })).toBeInTheDocument()
+  },
+  render: () => (
+    <div style={{ maxInlineSize: '16rem' }}>
+      <DataTable
+        caption="Wedstrijden per dag van de week"
+        columns={['Dag', 'gewonnen', 'gelijk', 'verloren']}
+        rows={[
+          { abbreviation: 'wo', cells: [12, 5, 7], header: 'woensdag' },
+          { abbreviation: 'za', cells: [118, 64, 71], header: 'zaterdag' },
+        ]}
+        sortable={false}
+      />
+    </div>
+  ),
+})
+
 export const Footnotes = meta.story({
   name: 'Uitleg bij een rij als voetnoot',
   parameters: {
