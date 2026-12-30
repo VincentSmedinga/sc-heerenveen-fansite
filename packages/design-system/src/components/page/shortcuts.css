@@ -134,8 +134,9 @@
    * The row scrolls sideways, with no scrollbar. Tab goes along the links and scrolls the one
    * with the focus into view. The list has 6px of room above and below the links and 5px on the
    * sides, so a bar is 48px high (in this bar 5px below, where its line takes the sixth); the
-   * row takes the 5px at the start back from the space between the label and the links. The focus ring is drawn inside
-   * its link (see .hf-page-shortcuts-link), so the scroll area does not cut it off.
+   * row takes the 5px at the start back from the space between the label and the links. The
+   * focus ring is drawn inside its link (see .hf-page-shortcuts-link), so the scroll area does
+   * not cut it off.
    *
    * The row snaps: the start of a link comes to rest at the start of the row, after the fade
    * (the scroll padding: the width of the fade and the 5px of room), on both sides. A browser
