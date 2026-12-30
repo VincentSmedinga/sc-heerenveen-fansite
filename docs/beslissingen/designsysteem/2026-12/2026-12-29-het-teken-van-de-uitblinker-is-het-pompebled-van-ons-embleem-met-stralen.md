@@ -7,4 +7,4 @@
 - **Waarom:** een uitblinker straalt, en het teken hoort bij de club.
   De ster was vreemd aan de vormtaal van de site.
 - **Alternatieven:** de ster houden; een blad met alleen een omtrek; een kroon; een prijslint; een schildje; een krans; een waterlelie; een ronde medaille.
-- **Later:** het pictogram is nu alleen het blad, zie _Het kleine teken van de uitblinker is alleen het blad_ (30 december 2026).
+- **Later:** het pictogram is nu alleen het blad, zie _Het pictogram van de uitblinker is alleen het blad_ (30 december 2026).
