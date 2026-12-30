@@ -89,6 +89,27 @@ test.describe('the row of the header on a wide screen', () => {
     await expect.poll(() => markWidth(page)).toBe(56)
   })
 
+  test('keeps the whole focus ring of the logo in the window', async ({ page }) => {
+    await page.goto('/over-ons')
+    await scrollTo(page, 200)
+    await expect.poll(() => markWidth(page)).toBe(31)
+
+    const logo = page.getByRole('banner').getByRole('link').first()
+
+    // By keyboard, so the ring shows.
+    await logo.focus()
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Shift+Tab')
+
+    const top = await logo.evaluate((element) => {
+      const { outlineOffset, outlineWidth } = getComputedStyle(element)
+
+      return element.getBoundingClientRect().top - parseFloat(outlineOffset) - parseFloat(outlineWidth)
+    })
+
+    expect(top).toBeGreaterThanOrEqual(0)
+  })
+
   test('changes size in one step with less motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/over-ons')
