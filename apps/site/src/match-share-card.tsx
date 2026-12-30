@@ -100,10 +100,10 @@ export function matchCardAlt(card: MatchCard) {
     .map((atHome) => {
       const ours = atHome === card.home
       const list = scorersOf(state.goals, ours)
-        .map(({ goals, name }) => {
-          const minutes = joined(goals.map((goal) => minuteOf(goal, "'")).filter((minute) => minute !== ''))
+        .map((scorer) => {
+          const words = { own: '(eigen doelpunt)', penalty: '(strafschop)', sign: "'" }
 
-          return [name, minutes === '' && goals.length > 1 ? `${goals.length}×` : minutes].filter(Boolean).join(' ')
+          return [scorer.name, joined(detailOf(scorer, words))].filter(Boolean).join(' ')
         })
         .join(', ')
 
@@ -134,22 +134,35 @@ export function matchCardElement(card: MatchCard) {
   })
 }
 
-function entryOf(scorer: Scorer): Entry {
-  const { goals, name } = scorer
-  const minutes = goals
-    .map((goal) => {
-      const minute = minuteOf(goal, '’')
-      const marks = [goal.penalty ? '(pen.)' : '', goal.ownGoal ? 'e.d.' : '']
+/**
+ * The goals of a scorer, each as its minute with its marks, in the words of the card or of the
+ * alt text. When a minute of more than one goal is unknown, the number of goals stands for
+ * them, so none goes missing.
+ */
+function detailOf({ goals }: Scorer, words: { own: string; penalty: string; sign: string }) {
+  if (goals.length > 1 && goals.some((goal) => goal.minute === null)) {
+    const penalties = goals.filter((goal) => goal.penalty).length
+    const marks = [
+      penalties === 0 ? '' : `(${penalties}× ${words.penalty.replaceAll(/[()]/g, '')})`,
+      goals.every((goal) => goal.ownGoal) ? words.own : '',
+    ]
 
-      return [minute, ...marks].filter(Boolean).join(' ')
+    return [[`${goals.length}×`, ...marks].filter(Boolean).join(' ')]
+  }
+
+  return goals
+    .map((goal) => {
+      const marks = [goal.penalty ? words.penalty : '', goal.ownGoal ? words.own : '']
+
+      return [minuteOf(goal, words.sign), ...marks].filter(Boolean).join(' ')
     })
     .filter(Boolean)
-  const known = goals.some((goal) => goal.minute !== null)
+}
 
-  return {
-    detail: drawable([...minutes, ...(!known && goals.length > 1 ? [`${goals.length}×`] : [])].join(' ')),
-    name: drawable(name),
-  }
+function entryOf(scorer: Scorer): Entry {
+  const detail = detailOf(scorer, { own: 'e.d.', penalty: '(pen.)', sign: '’' })
+
+  return { detail: drawable(detail.join(' ')), name: drawable(scorer.name) }
 }
 
 /** The largest size up to `size` at which a text fits a width. */
@@ -178,13 +191,22 @@ function Kicker(card: MatchCard) {
     }
   }
 
+  const aside = notes.join(', ')
+  // A long round with extra time and a shoot-out is drawn smaller, so the line stays one.
+  const width =
+    textWidth(first, 26, 600) +
+    26 +
+    textWidth(drawable(card.day), 26, 400) +
+    (aside === '' ? 0 : 26 + textWidth(aside, 26, 400))
+  const size = width <= shareCardTextWidth ? 26 : Math.floor((26 * shareCardTextWidth) / width)
+
   return (
-    <div key="kicker" style={{ display: 'flex', fontSize: 26, justifyContent: 'space-between', lineHeight: '36px' }}>
+    <div key="kicker" style={{ display: 'flex', fontSize: size, justifyContent: 'space-between', lineHeight: '36px' }}>
       <div style={{ display: 'flex', gap: 26 }}>
         <div style={{ display: 'flex', fontWeight: 600 }}>{first}</div>
         <div style={{ color: shareColours['grey-600'], display: 'flex' }}>{drawable(card.day)}</div>
       </div>
-      <div style={{ color: shareColours['grey-600'], display: 'flex' }}>{notes.join(', ')}</div>
+      <div style={{ color: shareColours['grey-600'], display: 'flex' }}>{aside}</div>
     </div>
   )
 }

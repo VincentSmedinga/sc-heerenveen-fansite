@@ -148,7 +148,27 @@ describe('the share image of a match', () => {
     })
 
     expect(texts(card)).toEqual(expect.arrayContaining(['45+2’ (pen.)', '50’ e.d.']))
-    expect(matchCardAlt(card)).toContain("Aalders 45+2', Proefman 50'")
+    expect(matchCardAlt(card)).toContain("Aalders 45+2' (strafschop), Proefman 50' (eigen doelpunt)")
+  })
+
+  it('counts the goals of a scorer when a minute of one is unknown', () => {
+    const card = played({
+      goals: [goal('Aalders', 45, true, { penalty: true }), goal('Aalders', null)],
+      goalsFor: 2,
+    })
+
+    expect(texts(card)).toEqual(expect.arrayContaining(['Aalders', '2× (1× pen.)']))
+    expect(matchCardAlt(card)).toContain('Aalders 2× (1× strafschop).')
+  })
+
+  it('makes a long top line smaller', () => {
+    const card = played(
+      { extraTime: true, goalsAgainst: 1, goalsFor: 1, penalties: { against: 4, for: 5 } },
+      { competition: 'Play-offs Conference League', round: 'halve finale, terugwedstrijd' },
+    )
+
+    expect(markup(card)).not.toContain('"fontSize":26,"justifyContent"')
+    expect(markup(played())).toContain('"fontSize":26,"justifyContent"')
   })
 
   const names = Array.from({ length: 30 }, (_, index) => `Verzonnenaam${String.fromCharCode(65 + index)}`)
