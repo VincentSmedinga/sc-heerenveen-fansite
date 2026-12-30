@@ -445,6 +445,7 @@ test.describe('the pages of Fans', () => {
       }
 
       await page.goto('/wedstrijden')
+      await hydrated(page)
       await page.getByRole('navigation', { name: 'Hoofdmenu' }).getByRole('link', { name: 'Fans' }).click()
       await expect(page).toHaveURL(/\/fans$/)
       await expect(page.locator('.hf-page-shortcuts')).toHaveCount(0)
