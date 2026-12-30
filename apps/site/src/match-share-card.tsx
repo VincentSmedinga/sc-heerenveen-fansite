@@ -4,6 +4,7 @@ import { homeFirst } from '@fansite/design-system/score'
 import { scoreBarLayout } from '@fansite/design-system/score-bar'
 
 import { isScoreCertain } from './goal-score'
+import { shootOutText } from './match-format'
 import { ShareCardFrame, shareCardSite, shareCardTextWidth, shareColours } from './share-card'
 import { drawable, type FontWeight, textWidth } from './share-card-font'
 
@@ -346,13 +347,7 @@ function scorersOf(goals: readonly MatchCardGoal[], ours: boolean): Scorer[] {
 
 /** "; FC Twente won de strafschoppen met 4–5", the home club first; empty without kicks. */
 function shootOutSentence(card: MatchCard, { penalties }: Played) {
-  if (penalties === null) {
-    return ''
-  }
-
-  const winner = penalties.for > penalties.against ? ourClub : card.opponent
-
-  return `; ${winner} won de strafschoppen met ${homeFirst(card.home, penalties.for, penalties.against).join('–')}`
+  return penalties === null ? '' : `; ${shootOutText(card.home, card.opponent, penalties.for, penalties.against)}`
 }
 
 /**

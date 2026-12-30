@@ -693,6 +693,18 @@ describe('the metadata of the page of a match', () => {
     ).toBe(', met de opstellingen.')
   })
 
+  it('names the extra time and the shoot-out, the home club first (issue 2926)', async () => {
+    const recorded = recordedMatch()
+
+    Object.assign(recorded.match, { extraTime: true, penaltiesAgainst: 3, penaltiesFor: 4 })
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
+
+    const { description } = await generateMetadata({ params: params() })
+
+    expect(description).toContain('de uitslag was 2–1, na verlenging, met het verloop')
+    expect(description).toMatch(/\. sc Heerenveen won de strafschoppen met 4–3\.$/u)
+  })
+
   it('has no noindex for a record that is klaar', async () => {
     expect((await generateMetadata({ params: params() })).robots).toBeUndefined()
   })

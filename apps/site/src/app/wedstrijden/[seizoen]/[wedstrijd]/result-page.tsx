@@ -17,7 +17,7 @@ import type { PageContent } from '#src/page-cards'
 
 import { reasonOf } from '#src/errors'
 import { listedCredit } from '#src/listed-result-credit'
-import { matchMeta } from '#src/match-format'
+import { afterNinetyText, matchMeta } from '#src/match-format'
 import { type MatchHeadToHead, readMatchHeadToHead } from '#src/match-head-to-head'
 import { MatchMetaLine } from '#src/match-meta-line'
 import { getMatchNeighbours } from '#src/match-neighbours'
@@ -55,9 +55,10 @@ const goalsOf = cache(getResultGoals)
  */
 export function resultMetadata(season: string, { clubSlug, match }: ScheduledMatch): Metadata {
   const { day, first, score, second } = summaryOf(match)
+  const { after, shootOut } = afterNinetyText(match)
 
   return seasonPageMetadata(matchesPath, recordAddress(season, match.matchDate, clubSlug), {
-    description: `${first} – ${second} op ${day}, ${match.competition}: de uitslag was ${score}.`,
+    description: `${first} – ${second} op ${day}, ${match.competition}: de uitslag was ${score}${after}.${shootOut === '' ? '' : ` ${shootOut}`}`,
     title: `${first} ${score} ${second}, ${day}`,
   })
 }
