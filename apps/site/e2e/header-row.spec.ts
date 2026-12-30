@@ -18,13 +18,40 @@ const scrollTo = async (page: Page, top: number) => {
 test.describe('the row of the header on a phone', () => {
   test.use({ viewport: phone })
 
-  test('stays at the top with 4px round the row, and the bar with links sticks right under it', async ({ page }) => {
+  test('stays at the top with 8px round the row, and the bar with links sticks right under it', async ({ page }) => {
     await page.goto('/wedstrijden')
     await scrollTo(page, 1000)
 
-    await expect.poll(async () => (await box(page, '.hf-page-header')).bottom).toBe(52)
-    expect((await box(page, '.hf-page-shortcuts')).top).toBe(52)
+    await expect.poll(async () => (await box(page, '.hf-page-header')).bottom).toBe(60)
+    expect((await box(page, '.hf-page-shortcuts')).top).toBe(60)
   })
+
+  // A top inset can't be faked in Chromium, but the strip over the status bar can: Safari
+  // has one of 8px, and a phone with a camera in the screen a taller one.
+  for (const strip of ['0px', '8px', '47px']) {
+    test(`does not move the row when the page scrolls, with a strip of ${strip}`, async ({ page }) => {
+      await page.goto('/wedstrijden')
+      await page.evaluate((height) => document.documentElement.style.setProperty('--hf-top-edge', height), strip)
+
+      const places = () =>
+        Promise.all(
+          ['.hf-page-header .hf-logo-mark', '.hf-page-header .hf-logo-wordmark', '.hf-page-header button'].map(
+            async (selector) =>
+              await page
+                .locator(selector)
+                .first()
+                .evaluate((element) => element.getBoundingClientRect().top),
+          ),
+        )
+
+      const atTop = await places()
+
+      for (const top of [1, 4, 12, 1000]) {
+        await scrollTo(page, top)
+        expect(await places()).toEqual(atTop)
+      }
+    })
+  }
 
   test('has a link of the bar put the heading under both', async ({ page }) => {
     await page.goto('/wedstrijden')
@@ -160,7 +187,7 @@ test.describe('the row of the header without JavaScript', () => {
     await page.goto('/wedstrijden')
     await page.mouse.wheel(0, 1000)
 
-    await expect.poll(async () => (await box(page, '.hf-page-header')).bottom).toBe(52)
-    await expect.poll(async () => (await box(page, '.hf-page-shortcuts')).top).toBe(52)
+    await expect.poll(async () => (await box(page, '.hf-page-header')).bottom).toBe(60)
+    await expect.poll(async () => (await box(page, '.hf-page-shortcuts')).top).toBe(60)
   })
 })

@@ -494,9 +494,18 @@ describe('the row of the header that stays in page.css', () => {
     expect(strip).toBeGreaterThan(header)
   })
 
-  it('keeps 4px round the row, and 8px from 52rem, and says how far down it reaches', () => {
-    expect(narrow).toContain(
-      '--hf-page-header-stuck: calc(var(--hf-top-edge, 0px) + 2.75rem + 2 * var(--hf-space-xs));',
+  it('sticks under 52rem where it stands at the top of the page, so the row does not move', () => {
+    // At the top of the page the header starts at the top of the window, so any other offset
+    // would let the row travel before it sticks.
+    expect(narrow).toContain('inset-block-start: 0;')
+    expect(css).toMatch(
+      /@media screen and \(width < 52rem\) \{\s*padding-block: max\(var\(--hf-space-s\), var\(--hf-top-edge, env\(safe-area-inset-top, 0px\)\)\) var\(--hf-space-s\);\s*\}/,
+    )
+  })
+
+  it('says how far down the row that stays reaches, with 8px above and below it', () => {
+    expect(narrow).toMatch(
+      /--hf-page-header-stuck: calc\(\s*max\(var\(--hf-space-s\), var\(--hf-top-edge, env\(safe-area-inset-top, 0px\)\)\) \+ 2\.75rem \+ var\(--hf-space-s\)\s*\);/,
     )
     expect(wide).toContain('--hf-page-header-stuck: calc(var(--hf-top-edge, 0px) + 2.75rem + 2 * var(--hf-space-s));')
   })
@@ -563,6 +572,7 @@ describe('the row of the header that stays in page.css', () => {
     expect(narrow).toMatch(
       /forced-colors: active\) \{\s*border-block-end: 1px solid CanvasText;\s*padding-block-end: calc\(var\(--hf-space-xs\) - 1px\);/,
     )
+    expect(narrow).toMatch(/@media \(width < 52rem\) \{\s*padding-block-end: calc\(var\(--hf-space-s\) - 1px\);/)
   })
 
   it('has a line of 1px beside the bars on the closed iPhone Duo only', () => {

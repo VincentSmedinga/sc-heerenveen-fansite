@@ -70,9 +70,10 @@
    * 1.4.10).
    * The main menu is not in it. The menu is a navigation of its own right after the header, on
    * the same blue, with a thin line above it, so the two read as one band (see
-   * .hf-navigation-header in navigation.css). The space under the logo is 0.25rem, the space
-   * that was between the logo and the line. Without the button, which only a browser with
-   * JavaScript draws, the row holds the logo alone.
+   * .hf-navigation-header in navigation.css). Under 52rem there is 0.5rem above and below the
+   * row, also where it doesn't stay at the top; from 52rem 1rem above it and 0.25rem below.
+   * Without the button, which only a browser with JavaScript draws, the row holds the logo
+   * alone.
    *
    * The logo is in the column with its shield, so on a narrow screen the text of the page is in line with the shield. On a
    * wide screen the shield hangs in the margin to the left of the column, and the text of the page is in line with the
@@ -128,6 +129,14 @@
     /* The room is before the first button only, not between the buttons. */
     > :where(:first-child + *) {
       margin-inline-start: var(--hf-space-s);
+    }
+
+    /*
+     * The room a row that stays has, so it can stand still from the first pixel of scrolling
+     * (see below). Above it is at least the strip over the status bar.
+     */
+    @media screen and (width < 52rem) {
+      padding-block: max(var(--hf-space-s), var(--hf-top-edge, env(safe-area-inset-top, 0px))) var(--hf-space-s);
     }
   }
 
@@ -634,11 +643,13 @@
 
   /*
    * The row of the header stays at the top while the page scrolls; the main menu after it
-   * scrolls away. The header is sticky with a negative offset, so only the room above the row
-   * scrolls off: under 52rem 4px stays above and below the row, and from 52rem 8px, where the
-   * shield and the wordmark shrink as the page scrolls (see below). It stays under the strip
-   * over the status bar and over everything that scrolls under it (z-index 2; the bars that
-   * stick under it have 1).
+   * scrolls away. Under 52rem the whole header is sticky at the top of the window, with 8px
+   * above and below the row (or the strip over the status bar above it, where that is taller),
+   * so the row does not move at all. From 52rem it is sticky with a negative offset, so only
+   * the room above the row scrolls off and 8px stays above and below it, where the shield and
+   * the wordmark shrink as the page scrolls (see below). It stays under the strip over the
+   * status bar and over everything that scrolls under it (z-index 2; the bars that stick under
+   * it have 1).
    *
    * --hf-page-header-stuck is how far the bottom of the row that stays is from the top of the
    * window. The bars that stick (shortcuts.css, jump-bar.css) start there, and so does the
@@ -651,13 +662,13 @@
    */
   @media screen and (width >= 20em) and (height >= 32rem) {
     :root:has(.hf-page > .hf-page-header) {
-      --hf-page-header-stuck: calc(var(--hf-top-edge, 0px) + 2.75rem + 2 * var(--hf-space-xs));
+      --hf-page-header-stuck: calc(
+        max(var(--hf-space-s), var(--hf-top-edge, env(safe-area-inset-top, 0px))) + 2.75rem + var(--hf-space-s)
+      );
     }
 
     .hf-page-header {
-      inset-block-start: calc(
-        var(--hf-top-edge, 0px) - max(var(--hf-space-m), env(safe-area-inset-top, 0px)) + var(--hf-space-xs)
-      );
+      inset-block-start: 0;
       position: sticky;
       z-index: 2;
 
@@ -678,6 +689,10 @@
       @media (forced-colors: active) {
         border-block-end: 1px solid CanvasText;
         padding-block-end: calc(var(--hf-space-xs) - 1px);
+
+        @media (width < 52rem) {
+          padding-block-end: calc(var(--hf-space-s) - 1px);
+        }
       }
     }
   }
