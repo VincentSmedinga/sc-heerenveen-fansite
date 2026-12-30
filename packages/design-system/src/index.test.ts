@@ -29,6 +29,7 @@ const components = [
   'Form',
   'ForumQuote',
   'FormChart',
+  'FormTable',
   'FormTimeline',
   'HeadToHeadCard',
   'Heading',

@@ -15,7 +15,7 @@ import {
   getStadiumPlace,
   getStandingsPlaces,
 } from '#src/opponents'
-import { getPreviewMatch, getPublicRecord } from '#src/record-data'
+import { getPreviewMatch, getPublicRecord, getRecordAddresses } from '#src/record-data'
 import { legendsOf } from '#src/test-legend'
 import { matchData } from '#src/test-matches'
 import { recordedMatch } from '#src/test-records'
@@ -68,6 +68,7 @@ vi.mock('#src/record-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getPreviewMatch: vi.fn(),
   getPublicRecord: vi.fn(),
+  getRecordAddresses: vi.fn(),
   getUnrecordedMatch: vi.fn(() => Promise.resolve(undefined)),
 }))
 
@@ -159,6 +160,8 @@ beforeEach(() => {
     { ...leagueResult, awayClub: 'Testdorp FC', awayGoals: 0, homeClub: 'Voorbeeld United', homeGoals: 2 },
     { ...leagueResult, awayClub: 'Voorbeeld United', awayGoals: 1, homeClub: 'Testdorp FC', homeGoals: 1, round: 2 },
   ])
+  vi.mocked(getRecordAddresses).mockReset()
+  vi.mocked(getRecordAddresses).mockResolvedValue(new Map())
   vi.mocked(getPublicRecord).mockReset()
   vi.mocked(getPublicRecord).mockResolvedValue(undefined)
   vi.mocked(getPreviewMatch).mockReset()
@@ -278,14 +281,51 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(html).toContain('href="/wedstrijden#stand"')
   })
 
-  it('shows the card Vorm with one line for each club, ours first', async () => {
+  it('shows the card Vorm as a table with a row for each club, ours first', async () => {
     const html = await render()
-    const text = plain(html)
+    const card = html.slice(html.indexOf('id="vorm"'))
+    const text = plain(card)
 
     expect(text).toContain('De laatste vijf in de competitie, de oudste eerst')
-    expect(text).toContain('sc Heerenveen: winst, winst, gelijk 7 punten · doelpunten 7–3')
-    expect(text).toContain('Testdorp FC: verlies, gelijk, verlies 1 punt · doelpunten 1–5')
-    expect(text.indexOf('sc Heerenveen: winst')).toBeLessThan(text.indexOf('Testdorp FC: verlies'))
+    expect(card).toContain('<th scope="row">sc Heerenveen')
+    expect(card).toContain('<th scope="row">Testdorp FC')
+    expect(card.indexOf('<th scope="row">sc Heerenveen')).toBeLessThan(card.indexOf('<th scope="row">Testdorp FC'))
+    // The marks in words, and no points or goals beside them.
+    expect(text).toContain('winst, winst, gelijk')
+    expect(text).toContain('verlies, gelijk, verlies')
+    expect(card.slice(0, card.indexOf('</section>'))).not.toMatch(/hf-numeric|punten|doelpunt/u)
+    // Without JavaScript the matches are there, with both clubs and the result.
+    expect(text).toMatch(/Voorbeeld United 2–0 ?2 tegen 0, (winst|verlies) Testdorp FC/u)
+    // Only our own matches have a page, and the server sends no arrow.
+    expect(card).not.toContain('<button')
+  })
+
+  it('links only our own matches in the card Vorm, also in the row of the opponent', async () => {
+    const ourMatch = { ...matchData.matches[0]!, competition: 'Eredivisie' as const, goalsAgainst: 1, goalsFor: 2 }
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...matchData,
+      matches: [{ ...ourMatch, home: true, matchDate: '2026-09-05', opponent: 'Testdorp FC', round: 'Ronde 3' }],
+    })
+    vi.mocked(getRecordAddresses).mockResolvedValue(new Map([['Eredivisie|Ronde 3', '/wedstrijden/onze-wedstrijd']]))
+
+    const html = await render()
+    const card = html.slice(html.indexOf('id="vorm"'), html.indexOf('</section>', html.indexOf('id="vorm"')))
+
+    expect(card.match(/href="\/wedstrijden\/onze-wedstrijd"/gu)).toHaveLength(2)
+    expect(card.match(/<a /gu)).toHaveLength(2)
+  })
+
+  it('keeps the card Vorm without links when the match pages cannot be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(getRecordAddresses).mockRejectedValue(new Error('no database'))
+
+    const html = await render()
+    const card = html.slice(html.indexOf('id="vorm"'), html.indexOf('</section>', html.indexOf('id="vorm"')))
+
+    expect(card).toContain('<th scope="row">sc Heerenveen')
+    expect(card).not.toContain('<a ')
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('card Vorm: no database'))
+    error.mockRestore()
   })
 
   it('leaves out the card Stand for a cup match, and the lines of a club without a league result', async () => {

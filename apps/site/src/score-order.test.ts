@@ -49,9 +49,6 @@ const allowed: Record<string, { line: string; reason: string }[]> = {
     { line: "uitslag ${filters.ours ?? '?'}–${filters.theirs ?? '?'}", reason: 'a filter over home and away' },
   ],
   'apps/site/src/matches.ts': [{ line: '`${goalsFor}–${goalsAgainst} ${outcome}`', reason: 'a key, never shown' }],
-  'apps/site/src/MatchPreviewViews.tsx': [
-    { line: 'doelpunten ${form.goalsFor}–${form.goalsAgainst}', reason: 'the goals of the last matches' },
-  ],
   'apps/site/src/MatchViews.tsx': [
     { line: '`${goalsFor}–${goalsAgainst}`.length', reason: 'a score counted over home and away' },
     { line: '`${count.goalsFor}–${count.goalsAgainst}`', reason: 'a score counted over home and away' },

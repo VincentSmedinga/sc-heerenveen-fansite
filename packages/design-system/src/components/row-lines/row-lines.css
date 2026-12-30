@@ -102,6 +102,8 @@
   dt + dd > :first-child,
   summary + .hf-disclosure-content > :first-child,
   .hf-card > :first-child,
+  /* The panel under a row of a FormTable opens with its matches. */
+  .hf-form-table-matches > :first-child,
   /* A ShowAll holds the list, and while it is closed its style stands in front of it. */
   :is(h1, h2, h3, h4, h5, h6, .hf-card-share) + .hf-show-all > :first-child,
   :is(h1, h2, h3, h4, h5, h6, .hf-card-share) + .hf-show-all > style:first-child + * {

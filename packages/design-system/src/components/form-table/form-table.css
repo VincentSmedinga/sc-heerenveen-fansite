@@ -1,0 +1,143 @@
+/*
+ * The form of a few clubs: a table with a row for each and its marks, and an arrow that opens
+ * the matches in a row under it. The cells and the marks have the room of
+ * other tables. Where the card is too narrow for the column of the marks, they go under the
+ * name.
+ */
+
+@layer hf.components {
+  .hf-form-table {
+    container: hf-form-table / inline-size;
+  }
+
+  .hf-form-table-block {
+    min-inline-size: 0;
+    overflow-x: auto;
+    position: relative;
+  }
+
+  .hf-form-table :is(th, td) {
+    vertical-align: middle;
+  }
+
+  /* The name takes the room that is left; it breaks at a space. */
+  .hf-form-table tr > th:first-child {
+    inline-size: 100%;
+    overflow-wrap: break-word;
+  }
+
+  /* The marks next to each other, with the space of a line of marks (mark-row.css). */
+  .hf-form-table-signs {
+    display: inline-flex;
+    gap: var(--hf-space-s);
+  }
+
+  .hf-form-table-under {
+    display: none;
+  }
+
+  /* A mark in a table is as large as the text, not as large as in a line of its own. */
+  .hf-form-table .hf-mark-row-mark {
+    font-size: var(--hf-body-font-size);
+  }
+
+  .hf-form-table :is(th, td).hf-form-table-toggle {
+    padding-inline: 0;
+  }
+
+  .hf-form-table td.hf-form-table-toggle {
+    text-align: end;
+  }
+
+  /* The column of the arrow is as wide as the target, with no space of its own. */
+  .hf-form-table-toggle-button {
+    align-items: center;
+    appearance: none;
+    background: none;
+    block-size: var(--hf-size-control);
+    border: 0;
+    border-radius: 0.5rem;
+    color: var(--hf-colour-text-link);
+    cursor: pointer;
+    display: inline-flex;
+    inline-size: var(--hf-size-control);
+    justify-content: center;
+
+    /* The block of the table would cut off a ring outside the arrow. */
+    outline-offset: -2px;
+    padding: 0;
+
+    .hf-icon {
+      transition: transform var(--hf-motion-duration-short) var(--hf-motion-ease-change);
+    }
+
+    &[aria-expanded='true'] .hf-icon {
+      transform: rotate(180deg);
+    }
+  }
+
+  /* The row of the matches has no line of its own: it belongs to the row above it. */
+  .hf-form-table tbody > tr.hf-form-table-panel {
+    border-block-start-width: 0;
+  }
+
+  .hf-form-table tr.hf-form-table-panel > td {
+    padding-block: 0 var(--hf-space-s);
+    padding-inline: 0;
+  }
+
+  .hf-form-table-matches {
+    /* The lines between the matches take the colour of the lines on this tint. */
+    --hf-card-line: var(--hf-colour-border-surface-soft);
+
+    background-color: var(--hf-colour-background-surface-soft);
+    border-radius: 0.5rem;
+    padding-block: 0 var(--hf-space-s);
+    padding-inline: var(--hf-space-s);
+  }
+
+  /* In a soft card the tint is the card itself, so the block has the colour of a white card. */
+  .hf-card-soft .hf-form-table-matches {
+    background-color: var(--hf-colour-background-surface);
+
+    --hf-card-background: var(--hf-colour-background-surface);
+    --hf-card-line: var(--hf-colour-border-surface);
+  }
+
+  /*
+   * Too narrow for the column of the marks, as in a card on a phone of 320 pixels: they stand
+   * under the name. The column stays for a screen reader, with no room, so it hears them once.
+   * The width is that of the card. "sc Heerenveen" stays on one line beside the column from
+   * about 17.5rem.
+   */
+  @container hf-form-table (inline-size < 18rem) {
+    .hf-form-table-under {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .hf-form-table-beside {
+      display: none;
+    }
+
+    .hf-form-table :is(th, td).hf-form-table-marks {
+      padding-inline: 0;
+    }
+  }
+
+  /* With JavaScript the matches are hidden before React has run, so the page does not jump. */
+  @media (scripting: enabled) {
+    .hf-form-table-panel:not([data-ready]) {
+      display: none;
+    }
+  }
+}
+
+@layer hf.print {
+  /* The arrow opens nothing on paper. A row that the reader opened keeps its matches. */
+  @media print {
+    .hf-form-table-toggle {
+      display: none;
+    }
+  }
+}

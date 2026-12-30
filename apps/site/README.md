@@ -414,6 +414,10 @@ Mist van 1991/92 een wedstrijd tegen die club, dan zegt de kaart niet dat iets n
 Is van een eerder duel de uitslag onbekend, dan staan er alleen de balk, de aantallen en de link.
 Kunnen de club of de eindstanden niet gelezen worden, dan is er geen kaart.
 De kaarten van de smalle kolom staan samen in één `Page.Section`.
+De kaart Vorm (#2974) is een `FormTable`: een rij per club, sc Heerenveen eerst, met de tekens van de laatste vijf competitiewedstrijden.
+Een pijl opent de wedstrijden van die club in een rij eronder, elk een `Match` voor die club: de dag, beide clubs en de uitslag in de kleur van haar resultaat.
+Alleen een wedstrijd van sc Heerenveen linkt naar haar pagina (`getRecordAddresses`).
+Zonder JavaScript is er geen pijl en staan de wedstrijden open.
 Op een telefoon staan de kaarten in de volgorde van de HTML (zie _De kaarten in de smalle kolom van een wedstrijdpagina staan in één sectie_ in `docs/beslissingen/site/`).
 De pagina heeft `noindex` en staat niet in de sitemap, en in Programma en in de kaart Wedstrijden op de homepage is de regel met de twee clubs de link ernaar (`getPreviewAddresses`).
 Een wedstrijd met gegevens toont altijd die gegevens, ook de geplande wedstrijd met gegevens.

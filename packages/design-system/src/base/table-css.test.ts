@@ -87,6 +87,10 @@ describe('the room between the columns of figures', () => {
       .filter((rule) => !/^components\/streak-table\/.*\.hf-streak-table-more > td \{/u.test(rule))
       // The table of places of a season pitch, only on a phone, so a long surname fits (#2863).
       .filter((rule) => !/^components\/match-pitch\/season-pitch\.css: :is\(th, td\)/u.test(rule))
+      // In the table of the form, the column of the arrow has no space of its own, the cell
+      // of a row that opens holds a block of matches with its own space, and a column of marks
+      // that is hidden has no width.
+      .filter((rule) => !/^components\/form-table\/.*(?:toggle|panel > td|hf-form-table-marks)/u.test(rule))
 
     expect(tighter).toEqual([])
   })

@@ -31,7 +31,7 @@ import { PredictionCrowdCard, readPredictionCrowd } from '#src/PredictionCrowdCa
 import { readPreviewHeadToHead } from '#src/preview-head-to-head'
 import { scorersOf } from '#src/preview-scorers'
 import { formsOf, standingSentenceOf, standingSliceOf } from '#src/preview-standing'
-import { getPreviewMatch, recordAddress } from '#src/record-data'
+import { getPreviewMatch, getRecordAddresses, recordAddress } from '#src/record-data'
 import { matchesPath } from '#src/season-page'
 import { seasonAddress, seasonFromSlug } from '#src/seasons'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
@@ -83,6 +83,16 @@ const loadPreview = cache(async (seizoen: string, wedstrijd: string) => {
     // The table is for a league match only: a cup match against a club of the league has none.
     const slice = found.match.competition === 'Eredivisie' ? standingSliceOf(data.standings, opponent) : undefined
     const forms = formsOf(leagueResultsOfAllClubs(data.matches, leagueResults), opponent)
+    // Where our matches in the card Vorm link to. Without the pages of the season the card is
+    // there without links.
+    const addresses =
+      forms.length > 0
+        ? await getRecordAddresses(season).catch((error: unknown) => {
+            console.error(`Could not read the match pages of ${season} for the card Vorm: ${reasonOf(error)}`)
+
+            return new Map<string, string>()
+          })
+        : new Map<string, string>()
     const headToHead = club === undefined ? undefined : await readPreviewHeadToHead(club, found.match, found.clubSlug)
     const scorers =
       club === undefined ? undefined : scorersOf(club.matches, found.match.home, new Set(await getSquadPersonIds()))
@@ -96,6 +106,7 @@ const loadPreview = cache(async (seizoen: string, wedstrijd: string) => {
 
     return {
       acquaintances,
+      addresses,
       data,
       forms,
       found,
@@ -172,8 +183,20 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
     return withoutCards(<ServerError retryHref={`${matchesPath}/${seizoen}/${slug}`} />)
   }
 
-  const { acquaintances, data, forms, found, headlines, headToHead, place, scorers, season, shownMatches, slice } =
-    loaded
+  const {
+    acquaintances,
+    addresses,
+    data,
+    forms,
+    found,
+    headlines,
+    headToHead,
+    place,
+    scorers,
+    season,
+    shownMatches,
+    slice,
+  } = loaded
   const { match } = found
   const now = new Date()
   const prediction = await readPredictionCrowd(match)
@@ -248,7 +271,7 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
           <MatchFactsCard facts={facts} />
           {headToHeadCard(match.opponent, headToHead)}
           {standing && <PreviewStandingCard opponent={match.opponent} slice={slice} standings={data.standings} />}
-          {form && <PreviewFormCard forms={forms} />}
+          {form && <PreviewFormCard addresses={addresses} forms={forms} matches={data.matches} />}
           <PreviewAcquaintancesCard club={match.opponent} players={acquaintances?.players} />
           {shooters && (
             <PreviewScorersCard

@@ -48,16 +48,6 @@ const exceptions: { file: string; reason: string; text: string }[] = [
     text: '{dotted(amount)}',
   },
   {
-    file: 'MatchPreviewViews.tsx',
-    reason: 'a caption of the row of marks above it, which ends one of two sides',
-    text: 'De laatste vijf in de competitie, de oudste eerst',
-  },
-  {
-    file: 'MatchPreviewViews.tsx',
-    reason: 'a line about one match or item (date, competition, round, count), not about the figures',
-    text: "{dotted(\n`${form.points} ${form.points === 1 ? 'punt' : 'punten'} · doelpunten ${form.goalsFor}–${form.goalsAgainst}`,\n)}",
-  },
-  {
     file: 'MatchViews.tsx',
     reason: 'a notice that data are behind, in its own colour, not a line about figures',
     text: 'Gegevens nog niet bijgewerkt',

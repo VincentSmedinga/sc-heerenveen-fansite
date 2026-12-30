@@ -116,6 +116,7 @@ const starts = [
   'dt + dd > :first-child',
   'summary + .hf-disclosure-content > :first-child',
   '.hf-card > :first-child',
+  '.hf-form-table-matches > :first-child',
   ':is(h1, h2, h3, h4, h5, h6, .hf-card-share) + .hf-show-all > :first-child',
   ':is(h1, h2, h3, h4, h5, h6, .hf-card-share) + .hf-show-all > style:first-child + *',
 ]
