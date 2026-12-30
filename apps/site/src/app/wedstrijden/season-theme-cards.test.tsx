@@ -1303,7 +1303,8 @@ describe('the cards of the theme pages of a season', () => {
       expect(card).toContain('href="/wedstrijden/records#uitschieters"')
       expect(card.replaceAll(/<[^>]+>/g, '')).toContain('Naar de records van alle seizoenen')
       expect(lines(card)).toEqual([
-        expect.stringMatching(/^Grootste zege Testdorp FC thuis 2–0 , 2 tegen 0, gewonnen \d+ \w+ 20\d\d$/),
+        // 3–1 has the goal difference of the 2–0 of round 8 and more goals.
+        expect.stringMatching(/^Grootste zege Oud Resultaat thuis 3–1 , 3 tegen 1, gewonnen \d+ \w+ 20\d\d$/),
         expect.stringMatching(/^Meeste doelpunten 4 doelpunten Voorbeeld United uit 2–2 /),
         expect.stringMatching(/^Vroegste doelpunt 34’ minuut 34 Proefman Testdorp FC thuis 2–0 /),
         expect.stringMatching(/^Laatste doelpunt 63’ minuut 63 Kopie Voorbeeld United uit 2–2 /),

@@ -276,6 +276,18 @@ describe('summaryOf', () => {
     expect(summaryOf(meetingsOf([later, earlier], 'all')).biggestWin).toBe(later)
   })
 
+  it('takes the win and the loss with the most goals when the goal difference is level', () => {
+    // The newest first, so the date would pick 3–0 and 0–5.
+    const smallWin = match(3, 0, { matchDate: '2024-04-01' })
+    const smallLoss = match(0, 5, { matchDate: '2024-03-01' })
+    const bigWin = match(4, 1, { matchDate: '2001-02-01' })
+    const bigLoss = match(3, 8, { matchDate: '1993-01-01' })
+    const summary = summaryOf(meetingsOf([smallWin, smallLoss, bigWin, bigLoss], 'all'))
+
+    expect(summary.biggestWin).toBe(bigWin)
+    expect(summary.biggestLoss).toBe(bigLoss)
+  })
+
   it('has no biggest win or loss in a record of draws', () => {
     const summary = summaryOf(meetingsOf([match(1, 1), match(0, 0, { home: false })], 'all'))
 

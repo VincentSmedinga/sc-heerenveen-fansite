@@ -43,7 +43,7 @@ import { type CompetitionChoice, competitionWords, countsFor, leagueWords, optio
 import { getDatabase } from './database'
 import { isKnownEnough } from './known-enough'
 import { lastDayOf } from './match-format'
-import { letterOf, type MatchResult, resultOf, type Scored } from './match-result'
+import { compareResults, letterOf, type MatchResult, resultOf, type Scored } from './match-result'
 import { type MatchSource, sourceOf } from './match-sources'
 import { leagueTotalsOf } from './milestones'
 import { playerHref } from './player-address'
@@ -729,12 +729,7 @@ export function countScores(results: readonly Scored[]): ScoreCount[] {
     }
   }
 
-  return [...counts.values()].sort(
-    (a, b) =>
-      outcomeRank[a.outcome] - outcomeRank[b.outcome] ||
-      b.goalsFor - b.goalsAgainst - (a.goalsFor - a.goalsAgainst) ||
-      b.goalsFor + b.goalsAgainst - (a.goalsFor + a.goalsAgainst),
-  )
+  return [...counts.values()].sort((a, b) => outcomeRank[a.outcome] - outcomeRank[b.outcome] || compareResults(a, b))
 }
 
 /** A table of Uitslagen geteld with more rows than this makes the card a long one. */
@@ -827,10 +822,11 @@ export function playedMatchesOf<T extends PublicMatch>(
 /**
  * How often each score was played, from the side of sc Heerenveen (our goals first, at home or
  * away), best first: every win, then every draw, then every loss (a level score that a
- * shoot-out decided is among the wins or the losses); in a group by goal difference from large
- * to small, and a goal difference of 1 before one of 3 in the losses too; then by the goals in
- * the match from many to few. The outcome, the goal difference and the number of goals fix the
- * score, so the order is complete. Only played matches with a score
+ * shoot-out decided is among the wins or the losses); in a group by `compareResults`: the goal
+ * difference from large to small, so a goal difference of 1 before one of 3 in the losses too,
+ * then the goals in the match, from many to few in the wins and the draws and from few to many
+ * in the losses. The outcome, the goal difference and the number of goals fix the score, so the
+ * order is complete. Only played matches with a score
  * count, from every competition the choice counts (see `playedMatchesOf`), and the score is the
  * one after extra time, so a cup tie that a shoot-out decided has a level score. It counts
  * as a win or a loss, apart from the draws with the same score (see `countScores`).
@@ -1001,16 +997,17 @@ export type ScorerGoal = PublicMatch['goals'][number]
 type MatchWithGoals = PublicMatch & { goalsAgainst: number; goalsFor: number }
 
 /**
- * The extremes of the Eredivisie this season, from the played matches with a score: the biggest
- * win (the biggest difference in our favour), the biggest loss, and the match with the most
- * goals. They come from the score and so count every played match. Our earliest and our last
- * goal come from the goals, so they count only the matches whose goals are known, and leave
- * out a goal in extra time and one without a minute. An own goal of an opponent is a goal of
- * ours, because `ours` says who profits. When two matches are level, the one played last wins,
- * as the matches are in the order they were played; of two goals at the same minute, the later
- * one in the list. A win needs a difference in our favour, and a loss one against us, so a
- * season of draws has neither. The cup is left out, unless the choice is `all`: then a cup tie
- * counts on its score after extra time.
+ * The extremes of the Eredivisie this season, from the played matches with a score: the
+ * biggest win (the biggest difference in our favour), the biggest loss, and the match with the
+ * most goals. Of two wins or two losses with the same difference, the one with more goals is
+ * the bigger (see `compareResults`). They come from the score and so count every played match.
+ * Our earliest and our last goal come from the goals, so they count only the matches whose
+ * goals are known, and leave out a goal in extra time and one without a minute. An own goal of
+ * an opponent is a goal of ours, because `ours` says who profits. When two matches are level
+ * on all of that, the one played last wins, as the matches are in the order they were played;
+ * of two goals at the same minute, the later one in the list. A win needs a difference in our
+ * favour, and a loss one against us, so a season of draws has neither. The cup is left out,
+ * unless the choice is `all`: then a cup tie counts on its score after extra time.
  */
 export function extremesOf<Match extends PublicMatch>(
   matches: Match[],
@@ -1026,8 +1023,19 @@ export function extremesOf<Match extends PublicMatch>(
       .map((goal): ExtremeGoal => ({ goal, match })),
   )
   const minuteOf = ({ goal }: ExtremeGoal) => (goal.minute ?? 0) + (goal.stoppageMinutes ?? 0)
-  const biggestWin = best(played, difference)
-  const biggestLoss = best(played, (match) => -difference(match))
+  const scoreOf = (match: PublicMatch) => ({
+    goalsAgainst: match.goalsAgainst ?? 0,
+    goalsFor: match.goalsFor ?? 0,
+  })
+  // `played` runs from old to new, so of two equal results the newer one takes the place.
+  const biggestWin = played.reduce<Match | undefined>(
+    (top, match) => (top === undefined || compareResults(scoreOf(match), scoreOf(top)) <= 0 ? match : top),
+    undefined,
+  )
+  const biggestLoss = played.reduce<Match | undefined>(
+    (top, match) => (top === undefined || compareResults(scoreOf(match), scoreOf(top)) >= 0 ? match : top),
+    undefined,
+  )
 
   return {
     biggestLoss: biggestLoss !== undefined && difference(biggestLoss) < 0 ? biggestLoss : undefined,

@@ -620,6 +620,23 @@ describe('the parameters of the questions (#1151)', () => {
     expect(findMatches(leap, { ...none, date: { day: undefined, month: 2 } }, undefined)).toHaveLength(2)
   })
 
+  it('puts a defeat with more goals below one with fewer when the goal difference is level', () => {
+    const ordered = byGoalDifference([
+      // Newer than the 3–8, so the date would put it lower.
+      made({ goalsAgainst: 5, goalsFor: 0, matchDate: '2022-09-10' }),
+      made({ goalsAgainst: 8, goalsFor: 3, matchDate: '1993-11-10' }),
+      made({ goalsAgainst: 0, goalsFor: 3, matchDate: '2022-09-11' }),
+      made({ goalsAgainst: 1, goalsFor: 4, matchDate: '1993-11-11' }),
+    ])
+
+    expect(ordered.map((match) => [match.goalsFor, match.goalsAgainst])).toEqual([
+      [4, 1],
+      [3, 0],
+      [0, 5],
+      [3, 8],
+    ])
+  })
+
   it('orders on goal difference, then goals, then the newest, in one group without a season', () => {
     const ordered = byGoalDifference(matches)
 
