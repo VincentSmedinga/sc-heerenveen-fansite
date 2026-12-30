@@ -274,12 +274,32 @@ describe('the body in page.css', () => {
     expect(body).toContain('padding-block: var(--hf-page-body-cell-gap) var(--hf-page-body-end-space);')
   })
 
-  it('is one column of 43.5rem from 52rem to 66rem for a wide main beside a narrow sidebar', () => {
-    const rule = css.slice(css.indexOf('.hf-page-main-grid.hf-page-columns-wide-main {'))
+  describe('a wide main beside a narrow sidebar, from 52rem to 66rem', () => {
+    const range = '(width >= 52rem) and (width < 66rem) and (height >= 32rem)'
+    const rule =
+      css.match(/\.hf-page-main-grid\.hf-page-columns-wide-main \{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}/)?.[1] ?? ''
+    const [paper = '', screen = ''] = rule.split(`@media screen and ${range}`)
 
-    expect(rule).toContain('@media (width >= 52rem) and (width < 66rem) and (height >= 32rem)')
-    expect(rule).toContain('grid-template-areas: var(--hf-page-areas-narrow);')
-    expect(rule).toContain('grid-template-columns: minmax(0, 43.5rem);')
+    it('is one column in the order of the source', () => {
+      expect(paper).toContain(`@media ${range}`)
+      expect(paper).toContain('grid-template-areas: var(--hf-page-areas-narrow);')
+      expect(paper).toContain('grid-template-rows: none;')
+    })
+
+    it('fills the width of the page on a screen', () => {
+      expect(screen).toContain('grid-template-columns: minmax(0, 1fr);')
+    })
+
+    it('keeps a paragraph in a card as long as text elsewhere, but not the centred line of a result', () => {
+      expect(screen).toMatch(
+        /\.hf-card p:not\(\.hf-match-header-line\) \{\s*max-inline-size: var\(--hf-content-max-width\);/,
+      )
+      expect(paper).not.toContain('max-inline-size')
+    })
+
+    it('leaves paper as it was, with a column of 43.5rem', () => {
+      expect(paper).toContain('grid-template-columns: minmax(0, 43.5rem);')
+    })
   })
 
   it('leaves no trace of the old layout: no sidebar, introduction, wide page or subgrid', () => {

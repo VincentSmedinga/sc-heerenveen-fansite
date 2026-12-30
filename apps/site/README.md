@@ -362,7 +362,10 @@ Daaronder staan Onderling, Details, Cijfers en Speelronde.
 Onder elkaar komen de kaarten van de fans direct na de uitslag, dan de linkerkolom en dan de rest; zo staat het ook in de code, en de balk "Op deze pagina:" volgt die volgorde.
 Is de wedstrijd nog niet afgelopen (nog niet begonnen of live), dan staat de linkerkolom boven de kaarten van de fans.
 Heeft Fan ’e tribune geen stukjes en is er geen andere kaart van de fans, dan staat ze direct vóór Onderling.
-De twee kolommen staan naast elkaar vanaf 66 rem breed en 32 rem hoog; smaller staat alles onder elkaar, vanaf 52 rem hoogstens 43,5 rem breed.
+De twee kolommen staan naast elkaar vanaf 66 rem breed en 32 rem hoog; smaller staat alles onder elkaar.
+Van 52 tot 66 rem breed vult die kolom de ruimte tussen de marges van de pagina (#2938).
+Een alinea in een kaart is daar hoogstens 38 rem breed, de kaart zelf niet.
+Op papier blijft de kolom daar hoogstens 43,5 rem.
 De kaart Onderling (`HeadToHeadCard`, #2908) staat bij een gespeelde wedstrijd en op de Voorbeschouwing (zie hieronder).
 Bij een gespeelde wedstrijd zegt ze dit.
 Ze telt onze duels met de club tot en met deze wedstrijd, met een balk, één zin in vet met hoogstens één zin erachter in dezelfde alinea (#2925), en de link "Alles over <club>".
