@@ -355,18 +355,25 @@ function formTableClubsOf(
     club,
     goalsAgainst,
     goalsFor,
-    matches: results.map((result, index) => ({
-      awayClub: result.awayClub,
-      awayGoals: result.awayGoals,
-      date: result.playedOn,
-      dateText: formatShortDay(result.playedOn),
-      homeClub: result.homeClub,
-      homeGoals: result.homeGoals,
-      href: hrefOf(result),
-      id: `${result.round}-${result.homeClub}`,
-      // The marks stand in the order of the results.
-      mark: markOf[marks[index]!],
-    })),
+    matches: results.map((result, index) => {
+      const home = result.homeClub === club
+      const [goalsFor, goalsAgainst] = home
+        ? [result.homeGoals, result.awayGoals]
+        : [result.awayGoals, result.homeGoals]
+
+      return {
+        date: result.playedOn,
+        dateText: formatShortDay(result.playedOn),
+        goalsAgainst,
+        goalsFor,
+        home,
+        href: hrefOf(result),
+        id: `${result.round}-${result.homeClub}`,
+        // The marks stand in the order of the results.
+        mark: markOf[marks[index]!],
+        opponent: home ? result.awayClub : result.homeClub,
+      }
+    }),
     points,
   }))
 }

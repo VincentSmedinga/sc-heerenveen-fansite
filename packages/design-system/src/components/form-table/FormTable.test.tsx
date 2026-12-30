@@ -8,14 +8,14 @@ import { FormTable, type FormTableClub } from './FormTable'
 const win = { label: 'winst', mark: 'W', tone: 'positive' } as const
 const loss = { label: 'verlies', mark: 'V', tone: 'negative' } as const
 const match = {
-  awayClub: 'Testclub',
-  awayGoals: 1,
   date: '2026-10-24',
   dateText: '24 okt 2026',
-  homeClub: 'Voorbeeld United',
-  homeGoals: 2,
+  goalsAgainst: 1,
+  goalsFor: 2,
+  home: true,
   id: 1,
   mark: win,
+  opponent: 'Testclub',
 }
 
 const clubs: FormTableClub[] = [
@@ -25,11 +25,17 @@ const clubs: FormTableClub[] = [
     goalsFor: 3,
     matches: [
       { ...match, href: '/wedstrijden/een' },
-      { ...match, awayClub: 'Voorbeeld United', homeClub: 'Testclub', id: 2, mark: loss },
+      { ...match, goalsAgainst: 3, goalsFor: 0, home: false, id: 2, mark: loss },
     ],
     points: 3,
   },
-  { club: 'Testclub', goalsAgainst: 2, goalsFor: 1, matches: [{ ...match, id: 3, mark: loss }], points: 0 },
+  {
+    club: 'Testclub',
+    goalsAgainst: 2,
+    goalsFor: 1,
+    matches: [{ ...match, goalsAgainst: 2, goalsFor: 1, id: 3, mark: loss, opponent: 'Voorbeeld United' }],
+    points: 0,
+  },
 ]
 
 const table = () => <FormTable caption="De vorm" clubs={clubs} />
@@ -82,15 +88,20 @@ describe('FormTable', () => {
     expect(panel(ours).hidden).toBe(true)
   })
 
-  it('says of each match the day, both clubs, the result and the outcome, and links only with a page', () => {
+  it('shows each match as a Match told for the club of the row, and links only with a page', () => {
     render(table())
     fireEvent.click(button('Voorbeeld United'))
     const [first, second] = within(screen.getByRole('list', { name: 'Wedstrijden van Voorbeeld United' })).getAllByRole(
       'listitem',
     )
 
-    expect(first?.textContent).toBe('24 okt 2026, Voorbeeld United 2–1, 2 tegen 1, Testclub W, winst')
-    expect(second?.textContent).toBe('24 okt 2026, Testclub 2–1, 2 tegen 1, Voorbeeld United V, verlies')
+    expect(first?.textContent).toContain('24 okt 2026')
+    expect(first?.textContent).toContain('Voorbeeld United 2–12 tegen 1, winst Testclub')
+    expect(second?.textContent).toContain('Testclub 3–03 tegen 0, verlies Voorbeeld United')
+    // The colour of the result is that of the club of the row, and no mark stands beside it.
+    expect(first?.querySelector('.hf-match-score')?.classList).toContain('hf-match-win')
+    expect(second?.querySelector('.hf-match-score')?.classList).toContain('hf-match-loss')
+    expect(second?.querySelector('.hf-mark-row-mark')).toBeNull()
     expect(within(first!).getByRole('link').getAttribute('href')).toBe('/wedstrijden/een')
     expect(within(second!).queryByRole('link')).toBeNull()
   })

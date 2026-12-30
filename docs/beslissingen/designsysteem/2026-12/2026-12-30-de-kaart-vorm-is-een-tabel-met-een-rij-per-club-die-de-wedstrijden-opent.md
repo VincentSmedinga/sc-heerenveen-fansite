@@ -7,6 +7,9 @@
     Smaller verdwijnt de kolom en staan de tekens onder de clubnaam, zoals in de kaart op een telefoon.
     De breedte van de kaart bepaalt dat (een container query), niet de breedte van het scherm.
     Een schermlezer hoort de tekens op elke breedte een keer, in hun eigen kolom.
+  - Elke wedstrijd in de geopende rij is een `Match`, verteld voor de club van de rij (`club`): de uitslag heeft de kleur van haar resultaat, en haar naam is de zwaarste.
+    Er staat geen W, G of V naast; de tekens staan alleen in de rij van de club.
+    De uitslag met de twee namen zegt ook zonder kleur wie won, en een schermlezer hoort winst, gelijk of verlies.
   - Elke club opent en sluit los van de andere, en beide zijn eerst dicht.
   - Zonder JavaScript is er geen pijl en staan de wedstrijden open.
   - De pijl is in deze tabel altijd even duidelijk, ook waar een muis boven de rij kan hangen.

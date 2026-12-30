@@ -5,10 +5,10 @@ import type { MarkRowMark } from '../mark-row/MarkRow'
 import { formatNumber } from '../../number'
 import { classNames } from '../classNames'
 import { List } from '../list/List'
+import { Match } from '../match/Match'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { legendOf, tableColumns } from '../table-columns'
 import { TableScroll } from '../table-scroll/TableScroll'
-import { Time } from '../time/Time'
 import { FormTableRow } from './FormTableRow'
 
 export type FormTableClub = {
@@ -24,27 +24,26 @@ export type FormTableClub = {
   points: number
 }
 
-/** A league match of a club, as a line of the list that opens under its row. */
+/** A league match of a club, as a `Match` in the list that opens under its row. */
 export type FormTableMatch = {
-  awayClub: string
-  /** The goals of the club that played away. */
-  awayGoals: number
   /** The day in a form a machine reads, such as `2026-10-24`. */
   date: string
   /** The day as it is shown, written by the page, such as `24 okt 2026`. */
   dateText: string
-  homeClub: string
-  /** The goals of the club that played at home. */
-  homeGoals: number
-  /**
-   * The address of the page of the match, when it has one: the clubs and the result are then
-   * a link.
-   */
+  /** The goals of the opponent. */
+  goalsAgainst: number
+  /** The goals of the club of the row. */
+  goalsFor: number
+  /** Whether the club of the row played at home. */
+  home: boolean
+  /** The address of the page of the match, when it has one: the clubs are then a link. */
   href?: string | undefined
   /** What tells the match from the others: the key of the line. */
   id: number | string
-  /** How the match ended for the club of the row. */
+  /** How the match ended for the club of the row, as its mark in the row. */
   mark: MarkRowMark
+  /** The club the club of the row played. */
+  opponent: string
 }
 
 export type FormTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
@@ -72,38 +71,25 @@ const Marks = ({ className, matches }: { className: string; matches: FormTableMa
   </span>
 )
 
-/** The matches of a club, under its row: the day, the clubs with the result, and the mark. */
-const FormMatches = ({ label, matches }: { label: string; matches: FormTableMatch[] }) => (
+/** The matches of a club, under its row, each a `Match` told for that club. */
+const FormMatches = ({ club, label, matches }: { club: string; label: string; matches: FormTableMatch[] }) => (
   <div className="hf-form-table-matches">
-    <List aria-label={label} lines role="list">
-      {matches.map(({ awayClub, awayGoals, date, dateText, homeClub, homeGoals, href, id, mark }) => {
-        const line = (
-          <>
-            {homeClub}{' '}
-            <span className="hf-form-table-score">
-              <span aria-hidden="true">{`${homeGoals}–${awayGoals}`}</span>
-              <span className="hf-visually-hidden">{`, ${homeGoals} tegen ${awayGoals},`}</span>
-            </span>{' '}
-            {awayClub}
-          </>
-        )
-
-        return (
-          <List.Item className="hf-form-table-match" key={id}>
-            <span className="hf-meta hf-form-table-day">
-              <Time dateTime={date}>{dateText}</Time>
-              <span className="hf-visually-hidden">,</span>
-            </span>{' '}
-            <span className="hf-form-table-clubs">{href === undefined ? line : <a href={href}>{line}</a>}</span>{' '}
-            <span className="hf-form-table-outcome">
-              <b aria-hidden="true" className={`hf-mark-row-mark hf-chart-tone-${mark.tone}`}>
-                {mark.mark}
-              </b>
-              <span className="hf-visually-hidden">{`, ${mark.label}`}</span>
-            </span>
-          </List.Item>
-        )
-      })}
+    <List aria-label={label} role="list">
+      {matches.map(({ date, dateText, goalsAgainst, goalsFor, home, href, id, opponent }) => (
+        <List.Item key={id}>
+          <Match
+            club={club}
+            dateTime={date}
+            goalsAgainst={goalsAgainst}
+            goalsFor={goalsFor}
+            home={home}
+            opponent={opponent}
+            recordHref={href}
+            status="played"
+            time={dateText}
+          />
+        </List.Item>
+      ))}
     </List>
   </div>
 )
@@ -157,7 +143,7 @@ export const FormTable = ({ caption, className, clubs, ...props }: FormTableProp
               }
               key={club}
               label={`Wedstrijden van ${club}`}
-              panel={<FormMatches label={`Wedstrijden van ${club}`} matches={matches} />}
+              panel={<FormMatches club={club} label={`Wedstrijden van ${club}`} matches={matches} />}
             />
           ))}
         </tbody>

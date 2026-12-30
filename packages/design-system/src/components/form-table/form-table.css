@@ -107,31 +107,6 @@
     --hf-card-line: var(--hf-colour-border-surface);
   }
 
-  /* The day above the clubs, and the mark of the club of the row at the end. */
-  .hf-form-table-match {
-    display: grid;
-    gap: 0 var(--hf-space-s);
-    grid-template-columns: minmax(0, 1fr) auto;
-    overflow-wrap: break-word;
-  }
-
-  .hf-form-table-day,
-  .hf-form-table-clubs {
-    grid-column: 1;
-  }
-
-  .hf-form-table-outcome {
-    align-self: center;
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-
-  .hf-form-table-score {
-    font-variant-numeric: tabular-nums;
-    font-weight: var(--hf-figure-font-weight);
-    white-space: nowrap;
-  }
-
   /*
    * Too narrow for the column of the marks, as in a card on a phone: they stand under the
    * name. The column stays for a screen reader, with no room, so it hears them once. The

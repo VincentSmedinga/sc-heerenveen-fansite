@@ -11,6 +11,9 @@ import { Time } from '../time/Time'
 /** The name of our own club, which a match always has on one side. */
 const ourClub = 'sc Heerenveen'
 
+/** What a screen reader hears after the result in a list for one club. */
+const outcomeWords = { draw: 'gelijk', loss: 'verlies', win: 'winst' } as const
+
 /**
  * Where a match stands: still to be played, played, called off without a new date, called
  * off for good, or played with a result that nobody knows.
@@ -154,6 +157,13 @@ type MatchBaseProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /** A match has no children: everything it shows comes from the props below. */
   children?: never
   /**
+   * The club the match is told for, when that is not sc Heerenveen 1 alone: in a list of the
+   * matches of one club, also another one. `goalsFor`, `home` and the colour of the result are
+   * then its, its name is the heavier one, and a screen reader also hears "winst", "gelijk" or
+   * "verlies" after the result of a played match.
+   */
+  club?: string | undefined
+  /**
    * The competition as a visitor knows it, such as `Eredivisie` or `KNVB Beker`. It stands in
    * the line above the clubs, between the day and the round. Leave it out where the heading
    * above the list or a switch already names it.
@@ -166,7 +176,7 @@ type MatchBaseProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
    * The match sets them in the small text of its other lines and has no say in what they say.
    */
   extra?: ReactNode
-  /** Whether sc Heerenveen plays at home. The home club is named first. */
+  /** Whether sc Heerenveen (or `club`) plays at home. The home club is named first. */
   home: boolean
   /**
    * A line of plain text under the match, in the small text of the other lines: something about
@@ -175,7 +185,7 @@ type MatchBaseProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
    * beschikbaar" when that is shown too.
    */
   note?: null | string | undefined
-  /** The club sc Heerenveen plays, as plain text. */
+  /** The club sc Heerenveen (or `club`) plays, as plain text. */
   opponent: string
   /**
    * The name of the referee, as plain text. It ends the line under the clubs, after the
@@ -183,8 +193,11 @@ type MatchBaseProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
    * a name.
    */
   referee?: null | string | undefined
-  /** The round as the source has it, such as `Speelronde 12` or `Tweede ronde`. */
-  round: string
+  /**
+   * The round as the source has it, such as `Speelronde 12` or `Tweede ronde`. Leave it out in
+   * a list where only the day matters.
+   */
+  round?: string | undefined
   /**
    * The stadium, as plain text. It starts the line under the clubs, with the spectators and the
    * referee after it. Without any of the three there is no such line.
@@ -306,6 +319,7 @@ export const Match = ({
   afterNinetyFor,
   attendance,
   className,
+  club,
   competition,
   dateTime,
   extra,
@@ -329,7 +343,8 @@ export const Match = ({
   time,
   ...props
 }: MatchProps) => {
-  const [first, second] = homeFirst(home, ourClub, opponent)
+  const own = club ?? ourClub
+  const [first, second] = homeFirst(home, own, opponent)
   const shootOut = penaltiesFor !== undefined && penaltiesAgainst !== undefined
   const afterNinety = extraTime && afterNinetyFor !== undefined && afterNinetyAgainst !== undefined
   // A shoot-out decides a level score, so the colour follows it; a level one has no winner.
@@ -351,6 +366,8 @@ export const Match = ({
             ]
               .filter((part) => part !== undefined)
               .join('; '),
+            // A list for one club also says how the match ended for it.
+            club === undefined || outcome === undefined ? '' : outcomeWords[outcome],
           ]
             .filter((part) => part !== '')
             .join(', '),
@@ -384,7 +401,7 @@ export const Match = ({
   // The two clubs with the result between them: the line that is the link with a page.
   const clubs = (
     <>
-      <span className={first === ourClub ? 'hf-match-own' : undefined}>{first}</span>{' '}
+      <span className={first === own ? 'hf-match-own' : undefined}>{first}</span>{' '}
       <span
         className={classNames(
           'hf-match-score',
@@ -432,7 +449,7 @@ export const Match = ({
         </span>
         <span className="hf-visually-hidden">{score.hidden}</span>
       </span>{' '}
-      <span className={second === ourClub ? 'hf-match-own' : undefined}>{second}</span>
+      <span className={second === own ? 'hf-match-own' : undefined}>{second}</span>
     </>
   )
 
@@ -478,7 +495,7 @@ export const Match = ({
                   <Dot />
                 </>
               ) : null}
-              <MatchGoalItem goal={goal} opponent={opponent} />
+              <MatchGoalItem goal={goal} opponent={opponent} own={own} />
             </Fragment>
           ))}
         </p>
@@ -514,7 +531,7 @@ export const Match = ({
  * keeps the minute, or the "?’" for an unknown one, with the name. Neither may end in a dash
  * or a hyphen: a browser may break a line after one, even before a non-breaking space.
  */
-function MatchGoalItem({ goal, opponent }: { goal: MatchGoal; opponent: string }) {
+function MatchGoalItem({ goal, opponent, own }: { goal: MatchGoal; opponent: string; own: string }) {
   const added = goal.stoppageMinutes ?? null
 
   return (
@@ -555,7 +572,7 @@ function MatchGoalItem({ goal, opponent }: { goal: MatchGoal; opponent: string }
           <span className="hf-visually-hidden">, strafschop</span>
         </>
       ) : null}
-      <span className="hf-visually-hidden">, {goal.ours ? ourClub : opponent}</span>
+      <span className="hf-visually-hidden">, {goal.ours ? own : opponent}</span>
     </span>
   )
 }
