@@ -18,6 +18,7 @@ const meta = preview.meta({
           'Een `Page.Main` met `areas` is een raster met benoemde gebieden: de pagina zegt welke gebieden ze heeft op een smal en op een breed scherm, en elke cel noemt zijn gebied met `area`.',
           'Je kiest het voor een pagina met meer dan één kolom, zodat een cel op een telefoon vóór de hoofdinhoud kan staan zonder dat de volgorde van de code verandert.',
           'De werkbalk staat op een telefoon onder de kop. Op een breed scherm staat hij in de tweede kolom, in de rij van de kop en op één lijn met de bovenkant van de paginanaam, ook als de inhoud eronder over beide kolommen loopt. Met de kop in de eerste kolom en de werkbalk in de tweede blijft de volgorde van lezen en van de tab-toets de kop eerst. Passen de bedieningselementen niet naast elkaar, dan staan ze onder elkaar. De terugkeerlink van een pagina staat in een gebied van zijn eigen, boven de kop, en neemt de hele breedte.',
+          'Op een middelbreed scherm, zoals een opengevouwen telefoon of een kleine tablet, zijn twee kolommen altijd even breed, zodat de ruimte ertussen op de vouw valt. Alleen de kolommen van een zoekpagina en van een pagina met iets breeds doen daar niet aan mee. Een lijst met een tabel van veel kolommen en niets ernaast krijgt `columns="wide-list"`: die neemt op zo’n scherm de hele breedte.',
         ].join('\n'),
       },
       page: ControlsDocsPage,

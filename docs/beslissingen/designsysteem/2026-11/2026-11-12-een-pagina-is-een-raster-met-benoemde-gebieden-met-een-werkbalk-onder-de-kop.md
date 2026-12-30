@@ -19,3 +19,6 @@
 - **Alternatieven:** een algemeen rastercomponent met kolommen en `span` (meer API voor weinig winst); de huidige varianten uitbreiden met een eigenschap per cel; `order`; een stap die de CSS uit de tokens maakt (een extra gereedschap dat geen issue vraagt).
 - **Later:** #1182 haalt de oude opbouw weg, zie _De oude opbouw van een pagina is weg_.
 - **Later:** zie _De werkbalk staat naast de kop_ (16 november 2026): vanaf 52 rem staat de werkbalk in de tweede kolom, in de rij van de kop, en niet meer in een rij onder de kop.
+- **Later:** zie _Op een middelbreed scherm staan twee kolommen in gelijke helften_ (30 december 2026, #2937):
+  van 52 tot 66 rem geven `side` en `narrow-side` twee even brede kolommen.
+  `wide-list` is een verdeling voor een brede lijst.

@@ -556,6 +556,10 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Een nieuwe kaart komt in die lijst, met een anker op haar kop en een korte naam.
 - **De opbouw** staat in `ThemePage` (`src/ThemePage.tsx`), en elke themapagina gebruikt haar: het thema als enige kop van niveau 1, de keuzes ernaast, de kerngetallen met desgewenst een regel eronder (`line`), desgewenst een kaart over de hele breedte (`full`), twee kolommen en de bronvermelding.
   `columns="side"` geeft een brede en een smalle kolom, `columns="equal"` twee even brede.
+  Van 52 tot 66 rem breed en vanaf 32 rem hoog zijn ook de kolommen van `side` en `narrow-side` even breed, zodat de ruimte ertussen in het midden van het venster ligt (#2937).
+  Dat geldt voor elke pagina met twee kolommen, ook in het beheer.
+  Wedstrijden zoeken (`start-side`) en de pagina van een wedstrijd (`wide-main`) doen niet mee.
+  Een lijstpagina met een brede tabel (`ListPage` met `wide`: `columns="wide-list"`) neemt daar de hele breedte.
   Elke kolom is een sectie met een naam, en elke kaart een kop van niveau 2.
   Een pagina zonder keuzes geeft geen `choices`.
   De volgorde in de bron is de volgorde op een telefoon.
@@ -1282,7 +1286,7 @@ De rijkop is een link dankzij `href` op een rij van `DataTable`.
 Een club met alleen wedstrijden die nog niet zijn gespeeld, staat erin met nullen.
 De regel onder de tabel noemt het aantal clubs in de lijst en het eerste seizoen, zoals "52 clubs, sinds 1990/91".
 De lijst staat in de hoofdkolom, op het witte vlak.
-Op een breed scherm is die kolom breder dan de zijkolom (`columns="side"` op `Page.Main`); de pagina van een club houdt twee even brede kolommen.
+Vanaf 66 rem is die kolom breder dan de zijkolom (`columns="side"` op `Page.Main`); de pagina van een club houdt twee even brede kolommen.
 De zijkolom heeft de zachte kaart "Het makkelijkst" (`RankingCard`) en de bronvermelding.
 De kaart toont de clubs waartegen we gemiddeld de meeste punten per wedstrijd haalden, van de clubs met genoeg gespeelde wedstrijden (`topPointsOf` in `src/opponents.ts`): een vaste top 5 in één tabel, zonder knop, met en zonder JavaScript.
 Hij telt dezelfde wedstrijden als de lijst en volgt dus de schakelaar.
@@ -1533,6 +1537,7 @@ De functies die het adres lezen en maken staan in `src/archive-query.ts`.
 Op een smal scherm staat de zijbalk onder de lijst en de paginering, want de zijbalk komt na de hoofdkolom in de bron en het designsysteem laat de volgorde van de bron en van het scherm gelijk.
 Zonder bronnen is er geen filter, en zonder filter en artikel geen zijbalk.
 De pagina heeft een hoofdkolom van 46 rem, 2 rem ruimte en een kolom van 16 rem voor het filter (`columns="narrow-side"` op `Page.Main`), samen de 64 rem van de pagina.
+Van 52 tot 66 rem zijn de twee kolommen even breed.
 Zonder zijbalk heeft de hoofdkolom de gewone breedte van 38 rem.
 De slug komt uit de kolom `slug` van `sources`, die de seed voor elke bron met koppen vastlegt (`packages/db/src/seed.ts`), dus een andere naam verandert het adres niet.
 Een bron zonder slug staat niet in het filter, maar haar koppen staan wel bij alle bronnen.

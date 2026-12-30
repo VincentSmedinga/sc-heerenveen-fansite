@@ -302,6 +302,43 @@ describe('the body in page.css', () => {
     })
   })
 
+  describe('equal halves on a medium screen', () => {
+    const tokens = readFileSync(join(import.meta.dirname, '../../tokens/layout.css'), 'utf8').replace(
+      /\/\*.*?\*\//gs,
+      '',
+    )
+    // From 52rem up to and not including 66rem, at least 32rem high, and not on paper.
+    const range = '@media screen and (width >= 52rem) and (width < 66rem) and (height >= 32rem)'
+    const halves = tokens.slice(tokens.indexOf(range))
+
+    it('makes the sets with a sidebar on the end side equal to "equal", in that range only', () => {
+      expect(tokens).toContain(range)
+      expect(halves).toContain('--hf-page-columns-side: var(--hf-page-columns-equal);')
+      expect(halves).toContain('--hf-page-columns-narrow-side: var(--hf-page-columns-equal);')
+      expect(tokens.match(/--hf-page-columns-(side|narrow-side): var/g)).toHaveLength(2)
+    })
+
+    it('leaves the sets of a search and of a wide main as they are', () => {
+      expect(halves).not.toMatch(/--hf-page-columns-(start-side|wide-main|equal):/)
+    })
+
+    it('gives a wide list one column over the width of the page in that range, on a screen', () => {
+      const rule =
+        css.match(/\.hf-page-main-grid\.hf-page-columns-wide-list \{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}/)?.[1] ??
+        ''
+
+      expect(rule.trim().startsWith(range)).toBe(true)
+      expect(rule).toContain('grid-template-areas: var(--hf-page-areas-narrow);')
+      expect(rule).toContain('grid-template-columns: minmax(0, 1fr);')
+      expect(rule).toContain('grid-template-rows: none;')
+      expect(rule).toMatch(/\.hf-card p \{\s*max-inline-size: var\(--hf-content-max-width\);/)
+    })
+
+    it('keeps a wide list in the main column of "narrow-side" from 66rem', () => {
+      expect(tokens).toContain('--hf-page-columns-wide-list: var(--hf-page-columns-narrow-side);')
+    })
+  })
+
   it('leaves no trace of the old layout: no sidebar, introduction, wide page or subgrid', () => {
     const layoutCss = readFileSync(join(import.meta.dirname, '../../tokens/layout.css'), 'utf8')
 
