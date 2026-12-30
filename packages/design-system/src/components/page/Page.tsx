@@ -156,7 +156,8 @@ export type PageTopLinkProps = Omit<ComponentPropsWithoutRef<'a'>, 'aria-label' 
  * is not in it: it is a Navigation with `appearance="header"` right after it, on the same
  * blue, so the two look like one band, and the menu is a navigation of its own and not part of
  * the banner. The row stays at the top of the window while the page scrolls, and from 52rem
- * the shield and the wordmark in it shrink (see page.css).
+ * the shield and the wordmark in it shrink. It scrolls away where it would cover more than a
+ * fifth of the height of the window (see page.css).
  */
 const Header = ({ className, ...props }: PageHeaderProps) => (
   <HeaderRow className={classNames('hf-page-header', className)} {...props} />
@@ -170,7 +171,8 @@ const Header = ({ className, ...props }: PageHeaderProps) => (
  * unless the page asks for it at every width (`everyWidth`).
  * The label stays and the row scrolls sideways when it is too long, snapping to the start of a
  * link, with the last link cut off and a fade at the edge, so the reader sees there is more.
- * The bar sticks under the row of the header that stays when the page scrolls. On a very
+ * The bar sticks under the row of the header where that stays when the page scrolls, and
+ * otherwise at the top of the window. On a very
  * narrow screen, or where the text is much larger, the row wraps instead, and the bar does not
  * stick.
  *

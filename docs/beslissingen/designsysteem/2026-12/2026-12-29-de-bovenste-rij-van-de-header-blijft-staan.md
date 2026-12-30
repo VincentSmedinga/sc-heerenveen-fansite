@@ -9,3 +9,4 @@
 - **Alternatieven:** een zwevend schild (leidt af); samenvoegen met "Op deze pagina" (geen woordmerk op een telefoon); het hoofdmenu in de rij (een tweede menu); een rand van 32 pixels (leest niet als de club); een zandkleurige streep onder de rij (onrustig).
 - **Later:** zie _Onder 52 rem houdt de rij 8 pixels boven en onder, ook bovenaan de pagina_.
   De rij blijft staan zoals hierboven staat.
+- **Later:** een rij die meer dan een vijfde van de hoogte van het venster zou bedekken, blijft niet staan; zie _Een te hoge rij van de header blijft niet staan_ (30 december 2026).

@@ -13,6 +13,7 @@ const meta = preview.meta({
           'De bovenkant van de pagina: een `header` met het logo als link naar de homepage en de `ThemeButton`.',
           'Je kiest hem voor elke pagina; alles erin krijgt zelf de kleuren die bij de donkere achtergrond horen.',
           'De rij blijft bovenaan staan als de pagina scrolt, in een venster dat daar breed en hoog genoeg voor is; op een breed scherm krimpen het schild en het woordmerk dan.',
+          'Zou de rij meer dan een vijfde van de hoogte van het venster bedekken, zoals met sterk vergrote tekst, dan scrolt ze mee weg.',
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -43,7 +44,12 @@ export const Default = meta.story({ name: 'Header', render })
 export const Stays = meta.story({
   name: 'Blijft staan',
   parameters: {
-    docs: { description: { story: 'Scrol de pagina: de rij blijft staan en het menu scrollt weg.' } },
+    docs: {
+      description: {
+        story:
+          'Scrol de pagina: de rij blijft staan en het menu scrollt weg. In een venster waar de rij meer dan een vijfde van de hoogte zou bedekken, scrolt ze mee.',
+      },
+    },
   },
   render: (_args, { globals }) => (
     <Page>

@@ -575,6 +575,18 @@ describe('the row of the header that stays in page.css', () => {
     expect(narrow).toMatch(/@media \(width < 52rem\) \{\s*padding-block-end: calc\(var\(--hf-space-s\) - 1px\);/)
   })
 
+  it('lets a released header scroll away, without shrinking and without room kept for it', () => {
+    const start = css.indexOf('@media screen {\n    :root:has(.hf-page > .hf-page-header[data-hf-row-released])')
+    const released = css.slice(start, css.indexOf('\n  }\n', start))
+
+    expect(start).toBeGreaterThan(css.lastIndexOf('position: sticky;'))
+    expect(released).toContain('--hf-page-header-stuck: initial;')
+    expect(released).toMatch(/\.hf-page-header\[data-hf-row-released\] \{\s*position: static;/)
+    expect(released).toMatch(
+      /> \*,\s*\.hf-logo-mark,\s*\.hf-logo-wordmark \{\s*animation-name: none;\s*scale: none;\s*translate: none;/,
+    )
+  })
+
   it('has a line of 1px beside the bars on the closed iPhone Duo only', () => {
     const duo = screens('(device-width: 466px) and (device-height: 678px) and (width: 382px)')
 

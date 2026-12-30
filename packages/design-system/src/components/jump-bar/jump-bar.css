@@ -32,7 +32,9 @@
   /*
    * It sticks on a screen that is wide and high enough, the same numbers as the two columns of
    * a page. On a phone, and with large text, it scrolls away: it would take too much of the
-   * window. The page keeps the height of a bar of two lines free at the top when it scrolls
+   * window. It sticks under the row of the header where that stays, and at the top of the
+   * window where it doesn't, such as when the row would cover more than a fifth of the window
+   * (see page.css). The page keeps the height of a bar of two lines free at the top when it scrolls
    * something into view, also a control that is partly behind the bar, which a margin of its
    * own doesn't move.
    * What follows the bar keeps a little more room above itself, such as for the label of a

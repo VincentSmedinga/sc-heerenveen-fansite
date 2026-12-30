@@ -180,6 +180,87 @@ test.describe('the row of the header on a wide screen', () => {
   })
 })
 
+// Text enlarged without the media queries knowing, as with "Zoom text only": the row grows,
+// and the window stays the same size to the browser.
+test.describe('the row of the header with text at 200%', () => {
+  test.use({ viewport: phone })
+
+  const enlarge = (page: Page) => page.addStyleTag({ content: 'html { font-size: 200% }' })
+  const header = (page: Page) => page.locator('.hf-page-header')
+  const scrollPadding = (page: Page) =>
+    page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockStart))
+
+  test('scrolls away, and the bar with links stands at the top of the window', async ({ page }) => {
+    await page.goto('/wedstrijden')
+    await enlarge(page)
+    await expect(header(page)).toHaveCSS('position', 'static')
+    await scrollTo(page, 1000)
+
+    await expect.poll(async () => (await box(page, '.hf-page-header')).bottom).toBeLessThan(0)
+    expect((await box(page, '.hf-page-shortcuts')).top).toBe(0)
+    // The room for the bar only, none for the row.
+    expect(await scrollPadding(page)).toBe((await box(page, '.hf-page-shortcuts')).height)
+  })
+
+  test('has a link of the bar and the focus come out under the bar', async ({ page }) => {
+    await page.goto('/wedstrijden')
+    await enlarge(page)
+    const link = page.locator('.hf-page-shortcuts a').nth(1)
+
+    await link.click()
+    const target = await link.getAttribute('href')
+    const bottom = (await box(page, '.hf-page-shortcuts')).bottom
+
+    await expect.poll(async () => (await box(page, `${target}`)).top).toBeGreaterThanOrEqual(bottom)
+
+    await scrollTo(page, 100_000)
+    await page.locator('main a').last().focus()
+
+    for (let step = 0; step < 6; step += 1) {
+      await page.keyboard.press('Shift+Tab')
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const focused = document.activeElement
+
+            if (focused === null || focused.closest('main') === null) {
+              return 0
+            }
+
+            const bar = document.querySelector('.hf-page-shortcuts')!.getBoundingClientRect().bottom
+
+            return Math.min(0, focused.getBoundingClientRect().top - bar)
+          }),
+        )
+        .toBe(0)
+    }
+  })
+
+  test('stays again when the window gets higher, and lets go when it gets lower', async ({ page }) => {
+    await page.goto('/wedstrijden')
+    await enlarge(page)
+    await expect(header(page)).toHaveCSS('position', 'static')
+
+    await page.setViewportSize({ height: 1400, width: phone.width })
+    await expect(header(page)).toHaveCSS('position', 'sticky')
+
+    await page.setViewportSize(phone)
+    await expect(header(page)).toHaveCSS('position', 'static')
+  })
+
+  test('keeps the shield large on a wide window that is too low for it', async ({ page }) => {
+    await page.setViewportSize({ height: 560, width: 1700 })
+    await page.goto('/over-ons')
+    await enlarge(page)
+    await expect(header(page)).toHaveCSS('position', 'static')
+
+    const width = (await box(page, '.hf-page-header .hf-logo-mark')).width
+
+    await scrollTo(page, 200)
+    expect((await box(page, '.hf-page-header .hf-logo-mark')).width).toBe(width)
+  })
+})
+
 test.describe('the row of the header without JavaScript', () => {
   test.use({ javaScriptEnabled: false, viewport: phone })
 
