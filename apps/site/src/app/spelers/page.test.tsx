@@ -472,15 +472,13 @@ describe('the card Selectie on /spelers', () => {
   it('shows the players from the records as one list of names, with a sentence that says where they come from', async () => {
     withSquad({
       completeness: { bestSource: 'wedstrijdgegevens', level: 'weinig', markedComplete: false, playerCount: 3 },
-      players: squadData.players
-        .slice(0, 3)
-        .map((player) => ({
-          ...player,
-          country: null,
-          position: null,
-          shirtNumber: null,
-          source: 'wedstrijdgegevens' as const,
-        })),
+      players: squadData.players.slice(0, 3).map((player) => ({
+        ...player,
+        country: null,
+        position: null,
+        shirtNumber: null,
+        source: 'wedstrijdgegevens' as const,
+      })),
     })
 
     const html = await render()

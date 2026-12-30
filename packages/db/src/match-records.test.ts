@@ -591,15 +591,13 @@ describe('the line-ups of a season', () => {
       status: 'scheduled',
     })
     await playedMatch({ round: 'Speelronde 1', season: '2025/26' })
-    await database.db
-      .insert(matchRecords)
-      .values({
-        formationOurs: '4-3-3',
-        matchId: late,
-        opponentComplete: true,
-        source: 'Wedstrijdboekje',
-        status: 'klaar',
-      })
+    await database.db.insert(matchRecords).values({
+      formationOurs: '4-3-3',
+      matchId: late,
+      opponentComplete: true,
+      source: 'Wedstrijdboekje',
+      status: 'klaar',
+    })
 
     // The order is that of `place`, not of the ids (#1937).
     const forward = await appearance(late, { place: 2, playerId: oyen, shirtNumber: 9, sourceName: 'Luca Oyen' })

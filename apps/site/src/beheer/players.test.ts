@@ -764,15 +764,13 @@ describe('editPlayer', () => {
 
     await database.db.update(players).set({ wikipediaPage: null })
 
-    const [{ insertId: id }] = await database.db
-      .insert(players)
-      .values({
-        searchTerm: 'Vos',
-        season,
-        source: 'wedstrijdgegevens',
-        sourceName: 'Jan Vos',
-        wikipediaPage: 'Luca Oyen',
-      })
+    const [{ insertId: id }] = await database.db.insert(players).values({
+      searchTerm: 'Vos',
+      season,
+      source: 'wedstrijdgegevens',
+      sourceName: 'Jan Vos',
+      wikipediaPage: 'Luca Oyen',
+    })
 
     expect(
       await editPlayer(
