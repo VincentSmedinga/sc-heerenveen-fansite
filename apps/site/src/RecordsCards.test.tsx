@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { AllMatch } from './matches'
 
-import { AllSeasonsExtremesCard } from './AllSeasonsCards'
+import { AllSeasonsExtremesCard, AttendanceRecordsCard } from './AllSeasonsCards'
 import { ExtremesCard, HomeAwayCard } from './MatchViews'
 import { MatchWithDay } from './MatchWithDay'
 import { withoutIcons } from './without-icons'
@@ -133,5 +133,18 @@ describe('a league season with results the table has and we do not', () => {
 
     expect(card(true)).toContain(gaps.sentences[0])
     expect(card(false)).not.toContain('competitiewedstrijden')
+  })
+})
+
+describe('the sentence over the chart of the card Toeschouwers (#2950)', () => {
+  it('stands before the chart and outside it, so a screen reader reads it', () => {
+    const matches = [{ ...match('played', 2), attendance: 12_000 } as AllMatch]
+    const html = renderToStaticMarkup(
+      <AttendanceRecordsCard competition="all" current="2026/27" matches={matches} since="1990/91" />,
+    )
+    const sentence = html.indexOf('Gemiddeld aantal toeschouwers per thuiswedstrijd, per seizoen.')
+
+    expect(sentence).toBeGreaterThan(-1)
+    expect(sentence).toBeLessThan(html.indexOf('class="hf-bar-chart'))
   })
 })

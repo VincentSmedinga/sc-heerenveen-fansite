@@ -1300,7 +1300,7 @@ Daaronder staat de zachte kaart "Het moeilijkst" (`RankingCard` met `low`) met d
 Ze is dezelfde kaart als "Het makkelijkst", met een andere kop, ander anker en de andere richting: dezelfde uitleg, keuze, tabel, legenda en regel over het aantal wedstrijden, van laag naar hoog.
 Ook bij een gelijk gemiddelde is de volgorde andersom, behalve de naam: die loopt van A tot Z.
 Daaronder staat de zachte kaart "Laatste zege" (`LastWinCard`) met de clubs van het nieuwste seizoen in de stand, zonder sc Heerenveen, van de langste tijd sinds onze laatste zege in de Eredivisie tot de kortste (`lastWinsOf` in `src/opponents.ts`), met de keuze Alle, Thuis en Uit (`VenueSwitch`) voor de laatste zege thuis en uit.
-De kaart volgt de schakelaar niet, maar haar links houden de keuze, en een zin onder de kop zegt dat alleen wedstrijden in de Eredivisie tellen.
+De kaart volgt de schakelaar niet, maar haar links houden de keuze, en de regel onderaan zegt dat alleen wedstrijden in de Eredivisie tellen.
 Het is een `DataTable` met tekst en twee kolommen: de club en "Dagen geleden", een kolom met `bar: true`.
 De dagen staan rechts uitgelijnd en een `Bar` erachter is zo lang als de dagen van de langste wachttijd.
 De datum van de laatste zege staat niet op de kaart.
@@ -1354,7 +1354,7 @@ Ze heeft acht delen:
   Daaronder staan drie tabellen naast elkaar, Winst, Gelijk en Verlies, met de vaakste uitslag bovenaan.
   De plek van een uitkomst zonder uitslag blijft leeg.
   Is er te weinig plaats, zoals op 320 pixels of met grote tekst, dan staan er minder naast elkaar.
-  De tabellen eindigen met de regel met het aantal wedstrijden ("81 wedstrijden.").
+  Boven de tabellen staat de zin met het aantal wedstrijden ("81 wedstrijden. Onze doelpunten eerst, de vaakste uitslag bovenaan.").
   Een lange kaart wordt ingekort en linkt naar _De pagina's met alle uitslagen_.
   De balk en de legenda zijn verborgen voor een schermlezer, die de zin "12 gewonnen, 4 gelijk en 3 verloren." hoort.
   Met minder dan vier wedstrijden staat die zin in plaats van de balk.
@@ -1454,7 +1454,7 @@ De kaart van één seizoen is altijd heel.
   Het getal telt elke uitslag één keer, ook een gelijke stand die door strafschoppen in twee tabellen staat.
   De afbeelding van de deelknop toont de regel en niet de link.
 - `/wedstrijden/resultaten/alle/uitslagen` en `/tegenstanders/<club>/uitslagen` zijn lijstpagina's (`ListPage`) met dezelfde balk en tabellen, zonder afkappen (`ScoreCountsBody` in `src/MatchViews.tsx`).
-  Ze hebben geen schakelaar: de keuze van competitie komt mee in de link, en de regel onder de tabellen noemt haar ("81 wedstrijden, in de Eredivisie.").
+  Ze hebben geen schakelaar: de keuze van competitie komt mee in de link, en de zin boven de tabellen noemt haar ("81 wedstrijden, in de Eredivisie. Onze doelpunten eerst, de vaakste uitslag bovenaan.").
 - De pagina van een club bestaat alleen als haar kaart over alle wedstrijden wordt ingekort (`hasScoreList`).
   Bij een andere of onbekende club, en bij een onbekende `?competitie=`, is het "niet gevonden".
   De sitemap vraagt hetzelfde aan `hasScoreList`.

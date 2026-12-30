@@ -48,3 +48,16 @@ describe('the line behind the name (#811)', () => {
     expect(html.match(/hf-player-name-meta/g)).toHaveLength(1)
   })
 })
+
+describe('the sentence about which squad we know (#2950)', () => {
+  it('is the line under the players', () => {
+    expect(html).toMatch(/<\/ul><p class="hf-meta hf-text-remark">[^<]+<\/p><\/section>$/u)
+  })
+
+  it('is plain text under the heading for a squad without players', () => {
+    const empty = renderToStaticMarkup(<SeasonSquadCard squad={{ ...squadData, players: [] }} />)
+
+    expect(empty).toMatch(/<\/h2><p>[^<]+<\/p><\/section>$/u)
+    expect(empty).not.toContain('hf-text-remark')
+  })
+})
