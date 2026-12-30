@@ -43,7 +43,14 @@ export async function checkPage(page: Page, requested: readonly string[] = []) {
     }
   })
 
-  const { violations } = await new AxeBuilder({ page }).withTags(tags).analyze()
+  // target-size gets a run of its own, from the top of the page. axe measures while a page may
+  // still be scrolling smoothly, such as to the summary of the errors in a form, or after its
+  // own rule for contrast has scrolled. A target that is then half under a row that sticks,
+  // such as the top row of the header, counts as too small. At the top nothing lies under it.
+  const others = await new AxeBuilder({ page }).withTags(tags).disableRules(['target-size']).analyze()
+  await page.evaluate(() => window.scrollTo({ behavior: 'instant', top: 0 }))
+  const targets = await new AxeBuilder({ page }).withRules(['target-size']).analyze()
+  const violations = [...others.violations, ...targets.violations]
 
   for (const { help, id, nodes } of violations) {
     for (const { html, target } of nodes) {
