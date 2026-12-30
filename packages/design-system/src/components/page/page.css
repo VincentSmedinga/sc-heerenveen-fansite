@@ -220,8 +220,11 @@
 
   /*
    * A main of 43.5rem beside a sidebar of 18.5rem (columns "wide-main") fits from 66rem. From
-   * 52rem to there the page is one column in the order of the source, no wider than the main is
-   * beside the sidebar, so a pitch in it lies down and text keeps its length.
+   * 52rem to there the page is one column in the order of the source. On a screen it fills the
+   * room between the margins of the page, so it stands in the middle and a pitch in it is as
+   * wide as it can be. A paragraph in a card stays as long as text is elsewhere, at the start of
+   * its card; the line above a result is centred in the card and keeps the width of it. On paper
+   * the column is no wider than the main is beside the sidebar.
    */
   .hf-page-main-grid.hf-page-columns-wide-main {
     @media (width >= 52rem) and (width < 66rem) and (height >= 32rem) {
@@ -230,6 +233,14 @@
       grid-template-columns: minmax(0, 43.5rem);
       grid-template-rows: none;
       /* stylelint-enable declaration-block-no-redundant-longhand-properties */
+    }
+
+    @media screen and (width >= 52rem) and (width < 66rem) and (height >= 32rem) {
+      grid-template-columns: minmax(0, 1fr);
+
+      .hf-card p:not(.hf-match-header-line) {
+        max-inline-size: var(--hf-content-max-width);
+      }
     }
   }
 
