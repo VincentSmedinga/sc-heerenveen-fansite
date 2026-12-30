@@ -12,3 +12,4 @@
   De gemarkeerde rij staat op de sterke achtergrond, niet vet (vet is voor het kerncijfer, zie `base/table.css`), met een balk aan het begin van de rij en een tekst voor een schermlezer, zodat kleur niet het enige onderscheid is.
   `DataTable` heeft daarvoor `highlight` gekregen, en een rij voor een onderbreking kan met `display` zeggen wat hij verbergt.
 - **Alternatieven:** de hele stand tonen, wat op een telefoon te lang is; `StandingsTable` uitbreiden, dat alleen onze eigen rij markeert en geen doelsaldo heeft.
+- **Later:** zie _De kaart Vorm is een tabel met een rij per club die de wedstrijden opent_ (30 december 2026): de kaart Vorm heeft een rij per club in een tabel, en de wedstrijden zijn te openen.

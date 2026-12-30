@@ -1,0 +1,176 @@
+/*
+ * The form of a few clubs: a table with a row for each, its marks, points and goals, and an
+ * arrow that opens its matches in a row under it. The columns stand closer than in other
+ * tables, so a club fits on one row on a phone of 360 pixels. In a narrower place the marks
+ * go under the name.
+ */
+
+@layer hf.components {
+  .hf-form-table {
+    container: hf-form-table / inline-size;
+    display: grid;
+    gap: var(--hf-space-m);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hf-form-table-block {
+    min-inline-size: 0;
+    overflow-x: auto;
+    position: relative;
+  }
+
+  .hf-form-table :is(th, td) {
+    padding-inline: var(--hf-space-xs);
+    vertical-align: middle;
+  }
+
+  .hf-form-table tr > :first-child {
+    padding-inline-start: 0;
+  }
+
+  /* The name takes the room that is left; it breaks at a space. */
+  .hf-form-table tr > th:first-child {
+    inline-size: 100%;
+    overflow-wrap: break-word;
+  }
+
+  /* Five marks next to each other, closer than in a line of their own. */
+  .hf-form-table-signs {
+    display: inline-flex;
+    gap: calc(var(--hf-space-xs) / 2);
+  }
+
+  .hf-form-table-under {
+    display: none;
+  }
+
+  /* A mark in a table is as large as the text, not as large as in a line of its own. */
+  .hf-form-table .hf-mark-row-mark {
+    font-size: var(--hf-body-font-size);
+  }
+
+  .hf-form-table :is(th, td).hf-form-table-toggle {
+    padding-inline: 0;
+  }
+
+  .hf-form-table td.hf-form-table-toggle {
+    text-align: end;
+  }
+
+  /* At least 24 by 24 pixels (WCAG 2.5.8); as high as a control, and narrow to save room. */
+  .hf-form-table-toggle-button {
+    align-items: center;
+    appearance: none;
+    background: none;
+    block-size: var(--hf-size-control);
+    border: 0;
+    border-radius: 0.5rem;
+    color: var(--hf-colour-text-link);
+    cursor: pointer;
+    display: inline-flex;
+    inline-size: 1.75rem;
+    justify-content: center;
+
+    /* A button has the width of a control at least; here the column is narrower. */
+    min-inline-size: 1.75rem;
+
+    /* The block of the table would cut off a ring outside the arrow. */
+    outline-offset: -2px;
+    padding: 0;
+
+    .hf-icon {
+      transition: transform var(--hf-motion-duration-short) var(--hf-motion-ease-change);
+    }
+
+    &[aria-expanded='true'] .hf-icon {
+      transform: rotate(180deg);
+    }
+  }
+
+  /* The row of the matches has no line of its own: it belongs to the row above it. */
+  .hf-form-table tbody > tr.hf-form-table-panel {
+    border-block-start-width: 0;
+  }
+
+  .hf-form-table tr.hf-form-table-panel > td {
+    padding-block: 0 var(--hf-space-s);
+    padding-inline: 0;
+  }
+
+  .hf-form-table-matches {
+    /* The lines between the matches take the colour of the lines on this tint. */
+    --hf-card-line: var(--hf-colour-border-surface-soft);
+
+    background-color: var(--hf-colour-background-surface-soft);
+    border-radius: 0.5rem;
+    padding-inline: var(--hf-space-s);
+  }
+
+  /* In a soft card the tint is the card itself, so the block has the colour of a white card. */
+  .hf-card-soft .hf-form-table-matches {
+    background-color: var(--hf-colour-background-surface);
+
+    --hf-card-background: var(--hf-colour-background-surface);
+    --hf-card-line: var(--hf-colour-border-surface);
+  }
+
+  /* The day above the clubs, and the mark of the club of the row at the end. */
+  .hf-form-table-match {
+    display: grid;
+    gap: 0 var(--hf-space-s);
+    grid-template-columns: minmax(0, 1fr) auto;
+    overflow-wrap: break-word;
+  }
+
+  .hf-form-table-day,
+  .hf-form-table-clubs {
+    grid-column: 1;
+  }
+
+  .hf-form-table-outcome {
+    align-self: center;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .hf-form-table-score {
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--hf-figure-font-weight);
+    white-space: nowrap;
+  }
+
+  /*
+   * Too narrow for one row, as on a screen of 320 pixels or with large text: the marks stand
+   * under the name. The column of the marks stays for a screen reader, with no room.
+   */
+  @container hf-form-table (inline-size < 17rem) {
+    .hf-form-table-under {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .hf-form-table-beside {
+      display: none;
+    }
+
+    .hf-form-table :is(th, td).hf-form-table-marks {
+      padding-inline: 0;
+    }
+  }
+
+  /* With JavaScript the matches are hidden before React has run, so the page does not jump. */
+  @media (scripting: enabled) {
+    .hf-form-table-panel:not([data-ready]) {
+      display: none;
+    }
+  }
+}
+
+@layer hf.print {
+  /* The arrow opens nothing on paper. A row that the reader opened keeps its matches. */
+  @media print {
+    .hf-form-table-toggle {
+      display: none;
+    }
+  }
+}

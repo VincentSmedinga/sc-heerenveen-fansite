@@ -1,4 +1,4 @@
-import type { PublicStandingsRow } from '@fansite/db/queries'
+import type { PublicLeagueResult, PublicMatch, PublicStandingsRow } from '@fansite/db/queries'
 import type { ReactNode } from 'react'
 
 import {
@@ -6,10 +6,10 @@ import {
   CardLink,
   DataTable,
   type DataTableRow,
-  dotted,
+  FormTable,
+  type FormTableClub,
   Heading,
   List,
-  MarkRow,
   MatchHeader,
   type MatchHeaderFact,
   NewsItem,
@@ -23,8 +23,11 @@ import {
 import { formatNumber } from '@fansite/design-system/number'
 
 import type { ClubHeadline } from './opponents'
+import type { RecordAddresses } from './record-data'
 
 import { DataLine } from './DataLine'
+import { roundNumberOf } from './last-five'
+import { formatShortDay } from './match-format'
 import { markOf } from './MatchViews'
 import { dateTimeOf, formatNewsTime } from './news'
 import { clubScorersAddress } from './opponents'
@@ -86,11 +89,19 @@ export function PreviewAcquaintancesCard({
 }
 
 /**
- * The card "Vorm": for each club a line of its own, under each other, with the last five league
- * results, the oldest first, and what they add up to. A club without a result has no line, and
- * with no line at all there is no card.
+ * The card "Vorm": a table with a row for each club, with its last five league results, the
+ * oldest first, and what they add up to, and the matches behind an arrow (see `FormTable`). A
+ * club without a result has no row, and with no row at all there is no card.
  */
-export function PreviewFormCard({ forms }: { forms: readonly ClubForm[] }): null | ReactNode {
+export function PreviewFormCard({
+  addresses,
+  forms,
+  matches,
+}: {
+  addresses: RecordAddresses
+  forms: readonly ClubForm[]
+  matches: readonly PublicMatch[]
+}): null | ReactNode {
   if (forms.length === 0) {
     return null
   }
@@ -101,18 +112,10 @@ export function PreviewFormCard({ forms }: { forms: readonly ClubForm[] }): null
         Vorm
       </Heading>
       <Text appearance="meta">De laatste vijf in de competitie, de oudste eerst</Text>
-      <List role="list">
-        {forms.map((form) => (
-          <List.Item key={form.club}>
-            <MarkRow marks={form.marks.map((result) => markOf[result])} title={form.club} />
-            <Text appearance="meta">
-              {dotted(
-                `${form.points} ${form.points === 1 ? 'punt' : 'punten'} · doelpunten ${form.goalsFor}–${form.goalsAgainst}`,
-              )}
-            </Text>
-          </List.Item>
-        ))}
-      </List>
+      <FormTable
+        caption={`De laatste vijf wedstrijden in de competitie van ${forms.map(({ club }) => club).join(' en ')}, met de punten en de doelpunten`}
+        clubs={formTableClubsOf(forms, matches, addresses)}
+      />
     </Card>
   )
 }
@@ -325,6 +328,47 @@ export function PreviewStandingCard({
       <CardLink href="/wedstrijden#stand">De hele stand</CardLink>
     </Card>
   )
+}
+
+/**
+ * The rows of the table of the card Vorm, with the matches that open under each. Only a match
+ * of sc Heerenveen has a page: its line links there, also in the row of the other club.
+ * `matches` are ours, and `addresses` those of the season (see `getRecordAddresses`).
+ */
+function formTableClubsOf(
+  forms: readonly ClubForm[],
+  matches: readonly PublicMatch[],
+  addresses: RecordAddresses,
+): FormTableClub[] {
+  const ourRounds = new Map(
+    matches
+      .filter((match) => match.competition === 'Eredivisie')
+      .map((match) => [roundNumberOf(match.round), match.round]),
+  )
+  const hrefOf = ({ awayClub, homeClub, round }: PublicLeagueResult) => {
+    const ours = homeClub === ourClub || awayClub === ourClub ? ourRounds.get(round) : undefined
+
+    return ours === undefined ? undefined : addresses.get(`Eredivisie|${ours}`)
+  }
+
+  return forms.map(({ club, goalsAgainst, goalsFor, marks, points, results }) => ({
+    club,
+    goalsAgainst,
+    goalsFor,
+    matches: results.map((result, index) => ({
+      awayClub: result.awayClub,
+      awayGoals: result.awayGoals,
+      date: result.playedOn,
+      dateText: formatShortDay(result.playedOn),
+      homeClub: result.homeClub,
+      homeGoals: result.homeGoals,
+      href: hrefOf(result),
+      id: `${result.round}-${result.homeClub}`,
+      // The marks stand in the order of the results.
+      mark: markOf[marks[index]!],
+    })),
+    points,
+  }))
 }
 
 /** The table of scorers: the player, the year of the last goal and the goals. */

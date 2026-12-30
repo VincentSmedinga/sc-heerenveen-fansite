@@ -13,7 +13,13 @@ const formLength = 5
  * for a draw) and the goals for and against in those matches.
  */
 export function formOf(results: readonly PublicLeagueResult[], club: string) {
-  const form = { goalsAgainst: 0, goalsFor: 0, marks: [] as FormResult[], points: 0 }
+  const form = {
+    goalsAgainst: 0,
+    goalsFor: 0,
+    marks: [] as FormResult[],
+    points: 0,
+    results: [] as PublicLeagueResult[],
+  }
 
   for (const result of results
     .filter((one) => one.homeClub === club || one.awayClub === club)
@@ -22,6 +28,7 @@ export function formOf(results: readonly PublicLeagueResult[], club: string) {
     const [own, other] =
       result.homeClub === club ? [result.homeGoals, result.awayGoals] : [result.awayGoals, result.homeGoals]
 
+    form.results.push(result)
     form.goalsFor += own
     form.goalsAgainst += other
     form.marks.push(own > other ? 'W' : own === other ? 'G' : 'V')

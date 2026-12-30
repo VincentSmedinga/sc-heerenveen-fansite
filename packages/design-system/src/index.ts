@@ -107,6 +107,8 @@ export { averagesOf, formatAverage, formResults, pointsOf } from './components/f
 export type { FormResult, PointsPerWin } from './components/form-chart/form'
 export { FormChart } from './components/form-chart/FormChart'
 export type { FormChartPrevious, FormChartProps } from './components/form-chart/FormChart'
+export { FormTable } from './components/form-table/FormTable'
+export type { FormTableClub, FormTableMatch, FormTableProps } from './components/form-table/FormTable'
 export { FormTimeline } from './components/form-timeline/FormTimeline'
 export type { FormTimelineProps } from './components/form-timeline/FormTimeline'
 export { Form } from './components/form/Form'

@@ -127,8 +127,22 @@ describe('formsOf', () => {
     ]
 
     expect(formsOf(results, 'Ajax')).toEqual([
-      { club: 'sc Heerenveen', goalsAgainst: 5, goalsFor: 10, marks: ['W', 'W', 'W', 'W', 'W'], points: 15 },
-      { club: 'Ajax', goalsAgainst: 11, goalsFor: 7, marks: ['V', 'V', 'V', 'V', 'G'], points: 1 },
+      {
+        club: 'sc Heerenveen',
+        goalsAgainst: 5,
+        goalsFor: 10,
+        marks: ['W', 'W', 'W', 'W', 'W'],
+        points: 15,
+        results: results.slice(1, 6),
+      },
+      {
+        club: 'Ajax',
+        goalsAgainst: 11,
+        goalsFor: 7,
+        marks: ['V', 'V', 'V', 'V', 'G'],
+        points: 1,
+        results: results.slice(2),
+      },
     ])
   })
 
