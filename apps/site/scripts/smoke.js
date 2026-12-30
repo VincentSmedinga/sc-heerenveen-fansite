@@ -3225,8 +3225,9 @@ await withEmptyDatabase((database) =>
     assert.match(html, /<h1[^>]*>Fans<\/h1>/)
     assert.match(html, /<a [^>]*href="\/fans"[^>]*>Fans<\/a>/, 'the main menu must have Fans')
     assert.equal(response.headers.get('cache-control'), 'no-store')
-    // The way in and the games are five cards or more, so there is a bar (#2489).
-    assertCardShortcuts(html)
+    // The way in and the games are five cards or more, and yet the pages of Fans have no bar
+    // "Op deze pagina:" (#2972).
+    assert.doesNotMatch(html, /Op deze pagina|class="hf-page-shortcuts-link"/, '/fans has no bar')
     // The pages of Fans with data of Wikipedia have the fold with its pages (#2168).
     for (const path of [
       '/fans',

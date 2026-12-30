@@ -23,6 +23,7 @@ export const rulesTests = [
   'src/card-links.test.ts',
   'src/card-notes.test.ts',
   'src/error-page.test.ts',
+  'src/fans-without-shortcuts.test.ts',
   'src/fans/routes.test.ts',
   'src/header-colour.test.ts',
   'src/help-routes.test.ts',

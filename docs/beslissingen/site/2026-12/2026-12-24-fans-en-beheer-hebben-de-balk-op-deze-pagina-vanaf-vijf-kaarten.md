@@ -10,3 +10,5 @@
 - **Waarom:** welke kaarten er zijn, hangt hier af van wie kijkt.
   Een balk mag niet verraden dat er een kaart is.
 - **Alternatieven:** per pagina een vaste lijst met links, zonder de gegevens van de pagina te lezen (dan staan er links bij een foutpagina).
+- **Later:** zie _De pagina's van Fans hebben geen balk "Op deze pagina:"_ (30 december 2026, #2972): voor Fans vervalt de balk.
+  Voor het beheer blijft dit gelden.
