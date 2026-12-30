@@ -183,7 +183,7 @@ const longMenu = (current: ExampleLongMenuPage) => ({
   } as const,
   globals: { viewport: { value: 'mobile2' } },
   parameters: story(
-    'Op een smal scherm staan het eerste onderdeel, de knop en het forum in de rij, en de rest in een lijst onder de knop die de pagina naar beneden duwt. Staat de huidige pagina achter de knop, dan komt hij naar voren in de rij.',
+    'Op een smal scherm staan het eerste onderdeel, de knop en het forum in de rij, en de rest in een lijst onder de knop die de pagina naar beneden duwt. Staat de huidige pagina achter de knop, dan komt hij naar voren in de rij. Past het forum er bij grote tekst niet naast, dan krijgt het een eigen regel.',
   ),
 })
 

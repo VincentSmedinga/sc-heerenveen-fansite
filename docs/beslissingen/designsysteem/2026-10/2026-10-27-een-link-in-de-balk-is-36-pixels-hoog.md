@@ -8,3 +8,4 @@
   De hoogte staat in rem, zodat hij met de lettergrootte van de bezoeker meegroeit.
 - **Alternatieven:** 44 pixels, zoals het menu; dan is de balk 54 pixels hoog.
 - **Later:** sinds 6 december 2026 is een link in een omlopende balk minstens 2,25 rem hoog, en hoger als hij over meer regels loopt (#1791); zie _Met grote tekst breken koppen, de balk Op deze pagina, lange woorden, korte regels en zoekvelden af_.
+- **Later:** de balk is 48 pixels hoog, met de lijn eronder erin; zie _De balken boven aan een pagina zijn in stappen van 4 pixels hoog_ (30 december 2026).

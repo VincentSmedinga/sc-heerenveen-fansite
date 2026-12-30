@@ -47,3 +47,4 @@
   De kolommen zijn de verdelingen uit `layout.css`, en 52 rem blijft de grens.
 - **Later:** op papier hangt het schild niet in de marge (14 december 2026, #2127).
   Safari kiest daar de regels voor een breedte naar het venster, en dan viel het schild van het vel.
+- **Later:** het schild is 14/9 keer de lettergrootte van het woordmerk in plaats van 1,55 keer; zie _De balken boven aan een pagina zijn in stappen van 4 pixels hoog_ (30 december 2026).
