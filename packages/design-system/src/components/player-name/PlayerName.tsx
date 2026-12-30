@@ -101,7 +101,12 @@ export const PlayerName = ({
         </>
       )}
       {surname === '' ? null : <span className="hf-player-name-surname">{surname}</span>}
-      {suffix === undefined || suffix === '' ? null : ` ${suffix}`}
+      {suffix === undefined || suffix === '' ? null : (
+        <>
+          {' '}
+          <span className="hf-player-name-suffix">{suffix}</span>
+        </>
+      )}
       {lineBehind ? null : line}
     </>
   )

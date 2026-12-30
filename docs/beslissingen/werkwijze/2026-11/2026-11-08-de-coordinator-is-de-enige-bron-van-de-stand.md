@@ -7,3 +7,4 @@
 - **Waarom:** de projecteigenaar kan de sessies zien en erin praten, maar hij hoeft ze niet af te lopen.
 - **Alternatieven:** sessies om tussenstanden vragen (verworpen: elk bericht start een beurt, zie _Zuinig werken is een regel, met harde grenzen_).
 - **Later:** dit sluit aan op _Een Specifier voor een lang gesprek, en de Action List voor de status_; de Action List blijft de plek.
+- **Later (30 december 2026):** de Action List bestaat niet meer; zie _De Action List vervalt_.

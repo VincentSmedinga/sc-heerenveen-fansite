@@ -12,3 +12,4 @@
 - **Later:** zie _Elk nieuw issue start meteen een Specifier, die zichzelf archiveert_ (2 november 2026): het gaat nu om elk nieuw issue en niet alleen om een gesprek van meer dan één ronde.
 - **Herzien:** als de Specifier in de praktijk te veel van de Coordinator vraagt om over te dragen.
 - **Later:** zie _De regels van het project blijven openbaar, de rollen komen uit de plugin `roles`_ (29 november 2026): de Specifier heet nu Analyst en komt uit de plugin; de Action List blijft.
+- **Later (30 december 2026):** de Action List bestaat niet meer; zie _De Action List vervalt_.

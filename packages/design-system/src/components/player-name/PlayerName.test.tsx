@@ -24,6 +24,7 @@ describe('PlayerName', () => {
 
     expect(container.textContent).toBe('Jakob Trenskow (trainer)')
     expect(container.querySelector('.hf-player-name-surname')?.textContent).toBe('Trenskow')
+    expect(container.querySelector('.hf-player-name-suffix')?.textContent).toBe('(trainer)')
   })
 
   it('has no strong, b or text for a screen reader only, because the weight is for the eye', () => {
