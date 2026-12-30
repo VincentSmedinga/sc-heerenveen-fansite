@@ -637,7 +637,7 @@ for (const [name, javaScriptEnabled] of [
       await page
         .getByLabel('Tekst van de wedstrijdgegevens', { exact: true })
         .fill(
-          ['Opstelling', '1 Verzonnen Keeper', '2 Een Verdediger (a)', '3x dit is geen regel van het verslag'].join(
+          ['Opstelling', '1 Verzonnen Keeper', '2 Een Verdediger (a)', '3x dit is geen regel van de wedstrijd'].join(
             '\n',
           ),
         )
@@ -741,7 +741,9 @@ test.describe('the input of a match record that the browser keeps', () => {
     await page.getByRole('button', { exact: true, name: 'Opslaan' }).first().click()
     await expect(page).toHaveURL(/gedaan=/u)
     expect(
-      await page.evaluate(() => Object.keys(localStorage).filter((key) => /^fansite-verslag-\d+$/u.test(key))),
+      await page.evaluate(() =>
+        Object.keys(localStorage).filter((key) => /^fansite-wedstrijdgegevens-\d+$/u.test(key)),
+      ),
     ).toEqual([])
 
     // Take the record away again, so the other tests start from a match without a record.

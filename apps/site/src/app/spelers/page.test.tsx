@@ -471,10 +471,14 @@ describe('the card Selectie on /spelers', () => {
 
   it('shows the players from the records as one list of names, with a sentence that says where they come from', async () => {
     withSquad({
-      completeness: { bestSource: 'verslag', level: 'weinig', markedComplete: false, playerCount: 3 },
-      players: squadData.players
-        .slice(0, 3)
-        .map((player) => ({ ...player, country: null, position: null, shirtNumber: null, source: 'verslag' as const })),
+      completeness: { bestSource: 'wedstrijdgegevens', level: 'weinig', markedComplete: false, playerCount: 3 },
+      players: squadData.players.slice(0, 3).map((player) => ({
+        ...player,
+        country: null,
+        position: null,
+        shirtNumber: null,
+        source: 'wedstrijdgegevens' as const,
+      })),
     })
 
     const html = await render()
@@ -492,7 +496,13 @@ describe('the card Selectie on /spelers', () => {
       completeness: { bestSource: 'selectie', level: 'compleet', markedComplete: false, playerCount: 6 },
       players: [
         ...squadData.players,
-        { ...squadData.players[0]!, name: 'Verslag Speler', position: null, shirtNumber: null, source: 'verslag' },
+        {
+          ...squadData.players[0]!,
+          name: 'Gegevens Speler',
+          position: null,
+          shirtNumber: null,
+          source: 'wedstrijdgegevens',
+        },
       ],
     })
 
@@ -503,13 +513,19 @@ describe('the card Selectie on /spelers', () => {
     withSquad({
       players: [
         ...squadData.players,
-        { ...squadData.players[0]!, name: 'Verslag Speler', position: null, shirtNumber: null, source: 'verslag' },
+        {
+          ...squadData.players[0]!,
+          name: 'Gegevens Speler',
+          position: null,
+          shirtNumber: null,
+          source: 'wedstrijdgegevens',
+        },
       ],
     })
 
     const html = await render()
 
-    expect(linesOf(html).map(([, name]) => name)).not.toContain('Verslag Speler')
+    expect(linesOf(html).map(([, name]) => name)).not.toContain('Gegevens Speler')
     expect(linesOf(html)).toHaveLength(5)
   })
 
@@ -521,8 +537,8 @@ describe('the card Selectie on /spelers', () => {
     expect(linesOf(await render()).map(([, name]) => name)).toContain('Redactie Speler')
 
     withSquad({
-      completeness: { bestSource: 'verslag', level: 'weinig', markedComplete: false, playerCount: 2 },
-      players: [{ ...squadData.players[1]!, source: 'verslag' }, added],
+      completeness: { bestSource: 'wedstrijdgegevens', level: 'weinig', markedComplete: false, playerCount: 2 },
+      players: [{ ...squadData.players[1]!, source: 'wedstrijdgegevens' }, added],
     })
 
     expect(linesOf(await render()).map(([, name]) => name)).toContain('Redactie Speler')

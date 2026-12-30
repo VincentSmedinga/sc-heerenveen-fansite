@@ -697,14 +697,14 @@ describe('listSquadCompleteness', () => {
   it('gives the level, the best source and the mark of the editors of every season with a row, in the order of the season', async () => {
     await database.pool.query('DELETE FROM squad_completeness')
     await database.pool.query(
-      "INSERT INTO squad_completeness (season, probability, level, player_count, best_source, checks, calculated_at) VALUES ('2026/27', 95, 'compleet', 28, 'selectie', '[]', UTC_TIMESTAMP()), ('1990/91', 40, 'deels', 24, 'verslag', '[]', UTC_TIMESTAMP())",
+      "INSERT INTO squad_completeness (season, probability, level, player_count, best_source, checks, calculated_at) VALUES ('2026/27', 95, 'compleet', 28, 'selectie', '[]', UTC_TIMESTAMP()), ('1990/91', 40, 'deels', 24, 'wedstrijdgegevens', '[]', UTC_TIMESTAMP())",
     )
     await database.pool.query(
       "INSERT INTO squad_complete_marks (season, marked_at) VALUES ('2026/27', UTC_TIMESTAMP())",
     )
 
     expect(await listSquadCompleteness(database.db)).toEqual([
-      { bestSource: 'verslag', level: 'deels', markedComplete: false, season: '1990/91' },
+      { bestSource: 'wedstrijdgegevens', level: 'deels', markedComplete: false, season: '1990/91' },
       { bestSource: 'selectie', level: 'compleet', markedComplete: true, season: '2026/27' },
     ])
     await database.pool.query('DELETE FROM squad_complete_marks')

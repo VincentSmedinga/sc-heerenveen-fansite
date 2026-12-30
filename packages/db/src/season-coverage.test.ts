@@ -63,7 +63,7 @@ describe('the coverage per season', () => {
     await database.db.insert(matchRecords).values({ matchId: insertId, status: 'klaar' })
     await database.db.insert(players).values({ searchTerm: 'Speler', season: '1990/91', sourceName: 'A Speler' })
     await database.db.insert(squadCompleteness).values({
-      bestSource: 'verslag',
+      bestSource: 'wedstrijdgegevens',
       calculatedAt: new Date('2026-01-01T00:00:00Z'),
       checks: [],
       level: 'deels',
@@ -100,7 +100,7 @@ describe('the coverage per season', () => {
       records: 1,
       recordsDone: 1,
       season: '1990/91',
-      squad: { bestSource: 'verslag', level: 'deels' },
+      squad: { bestSource: 'wedstrijdgegevens', level: 'deels' },
       withAttendance: 1,
       withReferee: 1,
     })

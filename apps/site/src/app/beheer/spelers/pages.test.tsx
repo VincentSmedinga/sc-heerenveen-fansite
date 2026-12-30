@@ -98,7 +98,7 @@ beforeEach(async () => {
       leftSquadAt: new Date('2020-01-31T12:00:00Z'),
       searchTerm: 'Vos',
       season,
-      source: 'verslag',
+      source: 'wedstrijdgegevens',
       sourceName: 'Jan Vos',
     },
   ])

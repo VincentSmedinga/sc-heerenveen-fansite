@@ -96,7 +96,7 @@ describe('playersWithoutMatches', () => {
   })
 
   it('leaves out the players of the records with another source when a better one has the season', () => {
-    const record = row(4, 'Dirk', 'Verslag', { source: 'verslag' })
+    const record = row(4, 'Dirk', 'Gegevens', { source: 'wedstrijdgegevens' })
 
     expect(names(sentence({ roster: roster([...squad, record]) }))).toEqual(['Afwezig', 'Bank'])
   })

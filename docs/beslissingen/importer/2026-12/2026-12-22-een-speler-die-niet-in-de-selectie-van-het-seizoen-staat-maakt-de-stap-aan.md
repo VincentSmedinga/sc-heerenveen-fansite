@@ -9,3 +9,5 @@
 - **Waarom:** de selecties van Wikipedia zijn voor deze seizoenen niet compleet: 21 van de 167 spelers ontbreken of staan onder een andere naam.
   Stoppen op elke naam zou de import voor vijf seizoenen laten vastlopen.
 - **Alternatieven:** stoppen op elke naam die niet past (de redactie zou eerst ongeveer twintig spelers moeten toevoegen); de spelers weglaten en hun wedstrijd `bezig` laten.
+- **Later:** de opgeslagen bron `verslag` heet sinds 30 december 2026 `wedstrijdgegevens` (#2940).
+  Zie _Ook opgeslagen waarden die niemand ziet, krijgen de nieuwe naam_.

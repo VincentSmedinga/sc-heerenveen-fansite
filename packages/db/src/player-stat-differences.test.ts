@@ -165,7 +165,7 @@ describe('keeping a difference', () => {
     ])
 
     // A comparison with the records does not close a difference with the matches.
-    await keepPlayerStatDifferences(database.db, season, 'reports', [], later)
+    await keepPlayerStatDifferences(database.db, season, 'records', [], later)
     expect((await rows()).at(-1)).toMatchObject({ status: 'pending' })
 
     await keepPlayerStatDifferences(database.db, season, 'matches', [], later)
@@ -230,7 +230,7 @@ describe('deciding a difference', () => {
     await keepPlayerStatDifferences(
       database.db,
       season,
-      'reports',
+      'records',
       [{ competition: 'Eredivisie', otherGoals: 1, playerId: vente, tableGoals: 0 }],
       first,
     )

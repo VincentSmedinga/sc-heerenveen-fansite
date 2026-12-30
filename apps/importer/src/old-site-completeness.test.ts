@@ -26,7 +26,7 @@ beforeEach(async () => {
   }
 })
 
-async function addPlayers(season: string, source: 'selectie' | 'verslag', count: number, prefix: string) {
+async function addPlayers(season: string, source: 'selectie' | 'wedstrijdgegevens', count: number, prefix: string) {
   await database.db.insert(players).values(
     Array.from({ length: count }, (_, index) => ({
       searchTerm: `${prefix} ${index}`,
@@ -39,17 +39,17 @@ async function addPlayers(season: string, source: 'selectie' | 'verslag', count:
 
 describe('importOldSiteCompleteness', () => {
   it('stores a row with the best source verslag for a season with only players from the records', async () => {
-    await addPlayers('2004/05', 'verslag', 25, 'Verslag')
+    await addPlayers('2004/05', 'wedstrijdgegevens', 25, 'Gegevens')
 
     const report = await importOldSiteCompleteness(database.db, first)
     const rows = await database.db.select().from(squadCompleteness)
 
     expect(report).toMatchObject({ changed: 0, created: 1, unchanged: 0 })
-    expect(rows).toMatchObject([{ bestSource: 'verslag', playerCount: 25, season: '2004/05' }])
+    expect(rows).toMatchObject([{ bestSource: 'wedstrijdgegevens', playerCount: 25, season: '2004/05' }])
   })
 
   it('writes nothing in a second run without new data', async () => {
-    await addPlayers('2004/05', 'verslag', 25, 'Verslag')
+    await addPlayers('2004/05', 'wedstrijdgegevens', 25, 'Gegevens')
     await importOldSiteCompleteness(database.db, first)
 
     const report = await importOldSiteCompleteness(database.db, later)
@@ -61,7 +61,7 @@ describe('importOldSiteCompleteness', () => {
 
   it('keeps the better source of a season that has a selection', async () => {
     await addPlayers('2013/14', 'selectie', 25, 'Selectie')
-    await addPlayers('2013/14', 'verslag', 3, 'Verslag')
+    await addPlayers('2013/14', 'wedstrijdgegevens', 3, 'Gegevens')
 
     await importOldSiteCompleteness(database.db, first)
 

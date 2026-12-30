@@ -4,10 +4,10 @@
  * the input back only when it answers.
  *
  * What is stored is the fields of the form and the moment of storing, under the key
- * `fansite-verslag-<match>`, and nothing more: no address, no name of the editor and nothing of
- * visitors. It never goes to the server. It goes away after a save that worked, at logging out
- * (`clearAllDrafts`, called from the admin like the mark of the menu in `admin-marker.ts`) and
- * after thirty days.
+ * `fansite-wedstrijdgegevens-<match>`, and nothing more: no address, no name of the editor and
+ * nothing of visitors. It never goes to the server. It goes away after a save that worked, at
+ * logging out (`clearAllDrafts`, called from the admin like the mark of the menu in
+ * `admin-marker.ts`) and after thirty days.
  */
 import {
   type FieldName,
@@ -20,7 +20,7 @@ import {
 } from './record-fields'
 
 /** The start of every key: logging out takes away every key that starts with it. */
-export const draftKeyPrefix = 'fansite-verslag-'
+export const draftKeyPrefix = 'fansite-wedstrijdgegevens-'
 
 /** How long a draft is kept, in milliseconds: thirty days. */
 export const draftLifetime = 30 * 24 * 60 * 60 * 1000

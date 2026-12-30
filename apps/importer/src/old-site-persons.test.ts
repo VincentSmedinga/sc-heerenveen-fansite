@@ -45,7 +45,7 @@ const row = (season: string, name: string, extra: Partial<typeof players.$inferI
   inSquad: true,
   searchTerm: name.split(' ').at(-1)!,
   season,
-  source: 'verslag' as const,
+  source: 'wedstrijdgegevens' as const,
   sourceName: name,
   ...extra,
 })

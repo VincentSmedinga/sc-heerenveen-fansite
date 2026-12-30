@@ -63,7 +63,10 @@ export type MergedPlayer = {
   source: PlayerSource
 }
 
-/** What came of reading the squad of a season that is over. Like a match report, a value. */
+/**
+ * What came of reading the squad of a season that is over. Like the outcome of an import of
+ * matches, a value.
+ */
 export type PastSquadReport =
   | {
       /** The chance that the list is the whole squad, as a line (see `storeCompleteness`). */

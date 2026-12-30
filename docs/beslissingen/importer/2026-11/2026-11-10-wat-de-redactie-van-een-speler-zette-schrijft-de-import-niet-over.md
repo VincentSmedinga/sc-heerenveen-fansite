@@ -38,3 +38,5 @@
 - **Later:** de pagina staat sinds 16 november 2026 op `/beheer/spelers/kwaliteit/spelersgegevens/<seizoen>` (#1305).
 - **Later:** zie _De import houdt de naam van de bron bij en koppelt ook op de naam van de persoon_ (26 november 2026): de naam is geen veld van de redactie meer.
   De import schrijft de naam van de bron, maakt er geen afwijking van en toont geen openstaande afwijking over een naam.
+- **Later:** de opgeslagen bron `verslag` heet sinds 30 december 2026 `wedstrijdgegevens` (#2940).
+  Zie _Ook opgeslagen waarden die niemand ziet, krijgen de nieuwe naam_.
