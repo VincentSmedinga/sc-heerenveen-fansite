@@ -437,10 +437,16 @@ export function RankingCard({
             />
           )}
           {figure === 'goalInvolvement' && rows.some((row) => row.second === undefined) ? (
-            <Text appearance="meta">{unknownAssistsSentence}</Text>
+            <Text appearance="meta" className="hf-text-remark">
+              {unknownAssistsSentence}
+            </Text>
           ) : null}
           {rest === null ? null : <Text>{rest}</Text>}
-          {words.note === undefined ? null : <Text appearance="meta">{words.note(figures)}</Text>}
+          {words.note === undefined ? null : (
+            <Text appearance="meta" className="hf-text-remark">
+              {words.note(figures)}
+            </Text>
+          )}
         </>
       )}
       {partly ? (

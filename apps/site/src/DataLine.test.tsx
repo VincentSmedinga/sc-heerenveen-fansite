@@ -37,25 +37,25 @@ describe('DataLine', () => {
 
   it('puts a full stop between another limit and a sentence about missing data', () => {
     expect(line({ limits: ['alleen de Eredivisie'], missing: [sentence] })).toBe(
-      `<p class="hf-meta">Alleen de Eredivisie. ${sentence}</p>`,
+      `<p class="hf-meta hf-text-remark">Alleen de Eredivisie. ${sentence}</p>`,
     )
   })
 
   it('joins other limits with a comma, without a full stop when nothing is missing', () => {
     expect(line({ limits: ['alleen de Eredivisie', 'sinds 1990/91'], missing: [undefined] })).toBe(
-      '<p class="hf-meta">Alleen de Eredivisie, sinds 1990/91</p>',
+      '<p class="hf-meta hf-text-remark">Alleen de Eredivisie, sinds 1990/91</p>',
     )
   })
 
   it('says of a card that doesn’t follow the choice what it counts, in the same words', () => {
     expect(line({ limits: whateverChosen('alle wedstrijden') })).toBe(
-      '<p class="hf-meta">Alle wedstrijden, ook bij een andere keuze</p>',
+      '<p class="hf-meta hf-text-remark">Alle wedstrijden, ook bij een andere keuze</p>',
     )
   })
 
   it('joins the sentences about missing data with a space', () => {
     expect(line({ missing: [sentence, false, 'Van 2 wedstrijden kennen we het eerste doelpunt niet.'] })).toBe(
-      `<p class="hf-meta">${sentence} Van 2 wedstrijden kennen we het eerste doelpunt niet.</p>`,
+      `<p class="hf-meta hf-text-remark">${sentence} Van 2 wedstrijden kennen we het eerste doelpunt niet.</p>`,
     )
   })
 

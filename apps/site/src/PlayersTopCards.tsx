@@ -221,7 +221,11 @@ function RankedCard({
         wide
         {...(whole === undefined ? {} : { whole })}
       />
-      {note === undefined ? null : <Text appearance="meta">{note}</Text>}
+      {note === undefined ? null : (
+        <Text appearance="meta" className="hf-text-remark">
+          {note}
+        </Text>
+      )}
       <CardLink href={href}>{linkText}</CardLink>
     </Card>
   )

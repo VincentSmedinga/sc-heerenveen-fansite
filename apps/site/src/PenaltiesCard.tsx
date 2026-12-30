@@ -56,7 +56,7 @@ export function PenaltiesCard({
           </DescriptionList.Item>
         </DescriptionList>
       )}
-      <Text appearance="meta">
+      <Text appearance="meta" className="hf-text-remark">
         Een gemiste strafschop kennen we alleen als Wikipedia of de wedstrijdgegevens hem noemen. Er zijn er in
         werkelijkheid meer.
       </Text>

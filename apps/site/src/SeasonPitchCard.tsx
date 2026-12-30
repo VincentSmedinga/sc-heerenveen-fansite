@@ -25,7 +25,9 @@ export function SeasonPitchCard({
       <Heading anchor id="basisspelers-per-positie" level={2}>
         Basisspelers per positie
       </Heading>
-      <Text appearance="meta">{line}</Text>
+      <Text appearance="meta" className="hf-text-remark">
+        {line}
+      </Text>
       {pitch === undefined ? (
         <Text>Voor percentages zijn dit er te weinig. Vanaf {fewestMatches} wedstrijden zie je wie waar stond.</Text>
       ) : (

@@ -849,7 +849,11 @@ export function HomeAwayCard({
             </Text>
           )}
           {/* A match on neutral ground is in neither side (#1855): say so. */}
-          {neutral > 0 && <Text appearance="meta">Een wedstrijd op neutraal terrein telt bij geen van beide.</Text>}
+          {neutral > 0 && (
+            <Text appearance="meta" className="hf-text-remark">
+              Een wedstrijd op neutraal terrein telt bij geen van beide.
+            </Text>
+          )}
           {leagueOnly && <PointsLine points={points} />}
           <DataLine missing={gaps.sentences} />
           {/* Over all seasons the search behind these would find hundreds of matches. */}
@@ -1021,7 +1025,10 @@ export function MatchFlowCard({
           </Text>
         </>
       )}
-      <Text appearance="meta">{`Telt de gespeelde wedstrijden met een uitslag in ${counts}.`}</Text>
+      <Text
+        appearance="meta"
+        className="hf-text-remark"
+      >{`Telt de gespeelde wedstrijden met een uitslag in ${counts}.`}</Text>
       {!tooFew && (
         <BasedOn
           known={known}
@@ -1263,7 +1270,7 @@ export function SeasonCard({
                 }
               })}
             />
-            <Text appearance="meta">
+            <Text appearance="meta" className="hf-text-remark">
               Gem is het gemiddelde aantal punten per wedstrijd over de laatste 5 wedstrijden, zoals de lijn.
               {comparison !== undefined &&
                 ` ${comparison.previous.slice(2)} is hetzelfde gemiddelde in ${comparison.previous}, zoals de stippellijn.`}
@@ -1453,7 +1460,9 @@ export function ScoreCountsBody({
           />
         </>
       )}
-      <Text appearance="meta">Onze doelpunten eerst, de vaakste uitslag bovenaan.</Text>
+      <Text appearance="meta" className="hf-text-remark">
+        Onze doelpunten eerst, de vaakste uitslag bovenaan.
+      </Text>
       <DataTable.Group rowLength={scoreRowLength(counts)}>
         {byOutcome.map(({ heading, outcome, rows, total }) => {
           if (rows.length === 0) {
@@ -1503,7 +1512,9 @@ export function ScoreCountsBody({
         })}
       </DataTable.Group>
       {children}
-      <Text appearance="meta">{words === undefined ? `${matchesLine}.` : `${matchesLine}, in ${words}.`}</Text>
+      <Text appearance="meta" className="hf-text-remark">
+        {words === undefined ? `${matchesLine}.` : `${matchesLine}, in ${words}.`}
+      </Text>
     </>
   )
 }
@@ -2091,7 +2102,11 @@ export function TopScorersCard({
       />
       {minutes !== undefined && scorers.length > 0 && (
         <>
-          {sentence === undefined ? null : <Text appearance="meta">{sentence}</Text>}
+          {sentence === undefined ? null : (
+            <Text appearance="meta" className="hf-text-remark">
+              {sentence}
+            </Text>
+          )}
           <AllPlayersLink competition={competition} figure="minutesPerGoal" season={season} />
         </>
       )}

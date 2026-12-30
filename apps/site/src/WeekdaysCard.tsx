@@ -97,7 +97,7 @@ export function WeekdaysCard({
         sortable={false}
       />
       {leagueOnly && <PointsLine points={points} />}
-      <Text appearance="meta">
+      <Text appearance="meta" className="hf-text-remark">
         {`Telt de gespeelde wedstrijden met een uitslag in ${counts}.`}
         {by === 'uur van de aftrap' && ' De aftrap is in Nederlandse tijd: 14:30 telt bij 14 uur.'}
       </Text>

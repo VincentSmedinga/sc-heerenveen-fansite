@@ -83,7 +83,7 @@ export function PlayerAgeCard({
     card: playerAgeCard,
     children: (
       <>
-        <Text appearance="meta">
+        <Text appearance="meta" className="hf-text-remark">
           De leeftijd is op de dag van de wedstrijd. Spelers zonder geboortedag tellen niet mee.
         </Text>
       </>
@@ -258,7 +258,9 @@ export function PlayerPositionsCard({
     card: playerPositionsCard,
     children: (
       <>
-        <Text appearance="meta">De positie is die waarop we de speler kennen.</Text>
+        <Text appearance="meta" className="hf-text-remark">
+          De positie is die waarop we de speler kennen.
+        </Text>
         <DataLine missing={[missingData(known, total, 'de positie van de doelpuntenmaker', counted.goals)]} />
         <CardLink href={`${allScorersPath}${competitionQuery(competition)}`}>Alle doelpuntenmakers</CardLink>
       </>
@@ -320,7 +322,7 @@ export function PlayerSpeedCard({
     children: (
       <>
         {feats.hattrick === undefined ? null : (
-          <Text appearance="meta">
+          <Text appearance="meta" className="hf-text-remark">
             Een hattrick is drie doelpunten in een wedstrijd: we tellen de minuten tussen het eerste en het derde.
           </Text>
         )}

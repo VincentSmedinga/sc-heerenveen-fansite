@@ -57,6 +57,13 @@ describe('CareerTimeline', () => {
     expect(screen.getByText('Geen opstellingen van dit seizoen.')).toBeTruthy()
   })
 
+  // The class balances the lines of the remark (see text.css).
+  it('gives the remark the style of a remark in a card', () => {
+    render(<CareerTimeline level={2} periods={periods} />)
+
+    expect(screen.getByText('Geen opstellingen van dit seizoen.').classList).toContain('hf-text-remark')
+  })
+
   it('leaves no empty line for a season with only the season', () => {
     const { container } = render(<CareerTimeline level={2} periods={[periods[1] as CareerPeriod]} />)
     const season = container.querySelector('.hf-career-season') as HTMLElement

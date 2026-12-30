@@ -68,7 +68,9 @@ export function PlayerMatchSeasons<Event>({
             seasonLink={seasonLink}
           />
           {season.matches.length === 0 ? (
-            <Text appearance="meta">{nothing}</Text>
+            <Text appearance="meta" className="hf-text-remark">
+              {nothing}
+            </Text>
           ) : (
             <>
               <List
@@ -84,7 +86,11 @@ export function PlayerMatchSeasons<Event>({
                   </List.Item>
                 ))}
               </List>
-              {season.incomplete ? <Text appearance="meta">{missing}</Text> : null}
+              {season.incomplete ? (
+                <Text appearance="meta" className="hf-text-remark">
+                  {missing}
+                </Text>
+              ) : null}
             </>
           )}
         </Card>

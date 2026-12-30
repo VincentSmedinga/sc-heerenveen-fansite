@@ -327,7 +327,11 @@ export async function AllPlayersPage({
           <PlayersWithoutMatches without={without} />
         </>
       )}
-      {sentences.length === 0 || (count === 0 && !partly) ? null : <Text appearance="meta">{sentences.join(' ')}</Text>}
+      {sentences.length === 0 || (count === 0 && !partly) ? null : (
+        <Text appearance="meta" className="hf-text-remark">
+          {sentences.join(' ')}
+        </Text>
+      )}
     </Card>,
     {
       assistList: noAssistListSentence({ competition, figures, whole }) === undefined,

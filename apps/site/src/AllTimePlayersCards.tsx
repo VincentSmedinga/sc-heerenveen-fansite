@@ -317,7 +317,7 @@ export function SquadSeasonsCard({
 /** What a number of seasons means, under the card and under the list page. */
 export function SquadSeasonsNote({ incomplete }: { incomplete?: string | undefined }) {
   return (
-    <Text appearance="meta">
+    <Text appearance="meta" className="hf-text-remark">
       Het aantal seizoenen waarin de speler in de selectie stond, niet zijn wedstrijden. Een speler die wegging en
       terugkwam, telt elk seizoen één keer.{incomplete === undefined ? '' : ` ${incomplete}`}
     </Text>
@@ -395,7 +395,7 @@ export function PlayerRecordsCard({
           )
         })}
       </DescriptionList>
-      <Text appearance="meta">
+      <Text appearance="meta" className="hf-text-remark">
         De leeftijd is op de dag van de wedstrijd. Spelers zonder geboortedag tellen niet mee voor de jongste en de
         oudste.
       </Text>

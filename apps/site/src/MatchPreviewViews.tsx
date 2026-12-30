@@ -77,9 +77,9 @@ export function PreviewAcquaintancesCard({
       <Heading id={acquaintancesId} level={2}>
         Oude bekenden
       </Heading>
-      <Text appearance="meta">{`Nu in de selectie van ${club}, eerder bij ons.`}</Text>
+      <Text appearance="meta" className="hf-text-remark">{`Nu in de selectie van ${club}, eerder bij ons.`}</Text>
       <PlayerList order="given-first" players={players} />
-      <Text appearance="meta">
+      <Text appearance="meta" className="hf-text-remark">
         Wie in onze eerste selectie zat of voor ons speelde. Doelpunten in alle competities, zonder eigen doelpunten.
       </Text>
     </Card>

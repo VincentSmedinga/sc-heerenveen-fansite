@@ -245,7 +245,7 @@ function ContinentsCard({ players }: { players: readonly OverviewPlayer[] }) {
       </Heading>
       <BarList rows={counts.map(({ count, name }) => ({ label: name, value: count }))} wide />
       {unknown > 0 && (
-        <Text appearance="meta">
+        <Text appearance="meta" className="hf-text-remark">
           Van {unknown === 1 ? '1 speler is' : `${unknown} spelers is`} het land niet bekend.
         </Text>
       )}

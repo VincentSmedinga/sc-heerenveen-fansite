@@ -173,7 +173,9 @@ export function PlayerQuartersCard({
       <Heading id={ids.quarters} level={2}>
         {goalQuartersTitle(inSquadNow)}
       </Heading>
-      <Text appearance="meta">Doelpunten per kwartier.</Text>
+      <Text appearance="meta" className="hf-text-remark">
+        Doelpunten per kwartier.
+      </Text>
       <BarChart
         axis={{ labels: quarters.map((text, index) => ({ at: index + 0.5, optional: true, text: joined(text) })) }}
         bars={goals.counts.map((value) => ({ label: String(value), tone: 'plain', value }))}

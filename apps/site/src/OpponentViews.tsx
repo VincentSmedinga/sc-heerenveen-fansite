@@ -738,7 +738,11 @@ export function ClubSummaryCard({
           total={row('Totaal', summary.total)}
         />
       </DataTable.More>
-      {summary.neutral > 0 && <Text appearance="meta">Een wedstrijd op neutraal terrein telt bij geen van beide.</Text>}
+      {summary.neutral > 0 && (
+        <Text appearance="meta" className="hf-text-remark">
+          Een wedstrijd op neutraal terrein telt bij geen van beide.
+        </Text>
+      )}
       {choice === 'league' && <PointsLine points={points} />}
       {lines.length > 0 && (
         <DescriptionList stacked>

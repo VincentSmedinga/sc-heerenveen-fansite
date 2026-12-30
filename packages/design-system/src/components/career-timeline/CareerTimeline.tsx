@@ -93,7 +93,7 @@ export const CareerTimeline = ({ className, level, periods, ...props }: CareerTi
                   <span className="hf-meta hf-career-moment-note">{dotted(moment.note)}</span>
                 </p>
               )}
-              {remark === undefined ? null : <p className="hf-meta hf-career-remark">{remark}</p>}
+              {remark === undefined ? null : <p className="hf-meta hf-text-remark hf-career-remark">{remark}</p>}
             </li>
           ))}
         </ol>

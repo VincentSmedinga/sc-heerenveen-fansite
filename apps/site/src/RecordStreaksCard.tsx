@@ -143,7 +143,7 @@ export function RecordStreaksCard({
       </DescriptionList>
       {streaks.length === 0 ? null : (
         <>
-          <Text appearance="meta">
+          <Text appearance="meta" className="hf-text-remark">
             {choice === 'league' ? countWords[choice] : `${countWords[choice]} Een zege na strafschoppen telt mee.`}
           </Text>
           {extraTime ? <Text appearance="meta">n.v. na verlenging</Text> : null}

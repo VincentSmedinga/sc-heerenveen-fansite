@@ -26,7 +26,11 @@ export function DataLine({ limits = [], missing = [] }: { limits?: readonly Part
     words === '' ? [] : [`${words.charAt(0).toUpperCase()}${words.slice(1)}${sentences.length > 0 ? '.' : ''}`]
   const line = [...first, ...sentences].join(' ')
 
-  return line === '' ? null : <Text appearance="meta">{line}</Text>
+  return line === '' ? null : (
+    <Text appearance="meta" className="hf-text-remark">
+      {line}
+    </Text>
+  )
 }
 
 /**
