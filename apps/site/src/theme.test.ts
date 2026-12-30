@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { adminMarkerKey } from './admin-marker'
 import { applyPreference, chooseTheme, readPreference, resolveTheme, savePreference, themeStorageKey } from './theme'
 
 /** A storage in memory, like localStorage. */
@@ -44,6 +45,28 @@ describe('public/theme.js', () => {
   it('sets data-theme only for a kept light or dark, and never throws when the storage is blocked', () => {
     expect(script).toContain("choice === 'light' || choice === 'dark'")
     expect(script).toMatch(/try \{[\s\S]*\} catch/)
+  })
+
+  it('reveals Beheer in the main menu before the first paint, only for the mark of an editor', () => {
+    const revealed = (value: null | string) => {
+      localStorage.clear()
+      document.documentElement.removeAttribute('data-hf-reveal')
+
+      if (value !== null) {
+        localStorage.setItem(adminMarkerKey, value)
+      }
+
+      new Function(script)()
+
+      return document.documentElement.hasAttribute('data-hf-reveal')
+    }
+
+    expect(revealed(null)).toBe(false)
+    expect(revealed('0')).toBe(false)
+    expect(revealed('1')).toBe(true)
+
+    localStorage.clear()
+    document.documentElement.removeAttribute('data-hf-reveal')
   })
 })
 

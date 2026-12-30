@@ -1,8 +1,12 @@
 'use client'
 
-import { type FocusEvent, type ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
+import { type FocusEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 
 import { followPage } from './followPage'
+import { restoreRowPosition, restoreRowScript, rowKey, saveRowPosition } from './rowMemory'
+import { showCurrentLink } from './showCurrentLink'
+
+const subscribeToNothing = () => () => undefined
 
 /**
  * The row of links in a Page.Shortcuts or the bar of sub-pages of a Navigation, which scrolls
@@ -19,44 +23,69 @@ import { followPage } from './followPage'
  * In a Page.Shortcuts it also makes the bar follow the page: the link to the heading that came
  * past last is marked as the current place and scrolled to the start of the row (see
  * followPage.ts). The links come from the server as they are, so the mark is an attribute that
- * the row sets on them. In the bar of a Navigation (`follow` is false) the current page is
- * marked by the server, and the row starts scrolled so that its link is in view, at the same
- * place.
+ * the row sets on them.
  *
- * The main menu with `scrolls` and a bar on its own give `current`: the address of the link of
- * the page or of its part of the site, or `null` for none. The row then brings that link into
- * view, also one with `aria-current="true"`, and does so again when the address changes, as on
- * a click on a link inside the site.
+ * In the bars of a Navigation (`follow` is false) the current page is marked by the server, and
+ * `memory` names the bar. The row keeps how far it is scrolled and is put back there before
+ * the page is drawn (see rowMemory.ts). When the marked link is then not shown whole, the row
+ * scrolls just far enough to show it (see showCurrentLink.ts), and does so again when
+ * `current`, the address of that link, changes, as on a click on a link inside the site, and
+ * when the browser brings the page back as it was, after going back.
  */
 export const ShortcutsRow = ({
   children,
   current: address,
   follow = true,
+  memory,
 }: {
   children: ReactNode
   current?: null | string
   follow?: boolean
+  memory?: string
 }) => {
   const rowRef = useRef<HTMLDivElement>(null)
+  const key = memory === undefined ? undefined : rowKey(memory)
+  // False on the server and while hydrating, so only the HTML of the server has the script:
+  // React does not run a script that it renders in the browser, and warns about it.
+  const scripted = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  )
 
   useEffect(() => (follow && rowRef.current !== null ? followPage(rowRef.current) : undefined), [follow])
 
-  // Before the first paint, so the row is not seen to move. It moves the row, never the page.
+  // Before the first paint, for a row that the script of the server did not put back.
   useLayoutEffect(() => {
-    const row = rowRef.current
-    // Without `current` only the page itself counts, as in the bar of sub-pages.
-    const selector = address === undefined ? '[aria-current="page"]' : '[aria-current]'
-    const current = follow ? null : row?.querySelector(selector)
+    if (key !== undefined && rowRef.current !== null) {
+      restoreRowPosition(rowRef.current, key)
+    }
+  }, [key])
 
-    if (!row || !current || row.scrollWidth <= row.clientWidth) {
-      return
+  useEffect(() => {
+    const row = rowRef.current
+
+    if (follow || row === null) {
+      return undefined
     }
 
-    // The room the row keeps at the start, for the fade and the focus ring (see shortcuts.css).
-    const room = parseFloat(getComputedStyle(row).scrollPaddingLeft) || 0
+    showCurrentLink(row)
 
-    row.scrollLeft += current.getBoundingClientRect().left - row.getBoundingClientRect().left - room
-  }, [address, follow])
+    // Going back can bring the page back as it was, with the row where it was then.
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        if (key !== undefined) {
+          restoreRowPosition(row, key)
+        }
+
+        showCurrentLink(row)
+      }
+    }
+
+    window.addEventListener('pageshow', onPageShow)
+
+    return () => window.removeEventListener('pageshow', onPageShow)
+  }, [address, follow, key])
 
   const reveal = (event: FocusEvent<HTMLDivElement>) => {
     const row = event.currentTarget
@@ -78,8 +107,15 @@ export const ShortcutsRow = ({
   }
 
   return (
-    <div className="hf-page-shortcuts-row" onFocus={reveal} ref={rowRef}>
+    <div
+      className="hf-page-shortcuts-row"
+      data-memory={key}
+      onFocus={reveal}
+      onScroll={key === undefined ? undefined : (event) => saveRowPosition(event.currentTarget, key)}
+      ref={rowRef}
+    >
       {children}
+      {key !== undefined && !scripted && <script>{restoreRowScript}</script>}
     </div>
   )
 }

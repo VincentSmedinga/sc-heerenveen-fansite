@@ -672,3 +672,53 @@ describe('a main menu with scrolls', () => {
     expect(screen.getByRole('navigation').className).not.toContain('hf-navigation-scrolls')
   })
 })
+
+describe('a main menu that can reveal items', () => {
+  const menu = [
+    { href: '/nieuws', label: 'Nieuws', subitems: [{ current: true, href: '/nieuws/podcasts', label: 'Podcasts' }] },
+    { href: '/beheer', label: 'Beheer', restricted: true },
+    { href: '/forum', label: 'Forum' },
+  ]
+  const names = () => screen.getAllByRole('link').map((link) => link.textContent)
+  const navigation = (reveal: boolean | null) => (
+    <Navigation appearance="header" items={menu} label="Hoofdmenu" reveal={reveal} />
+  )
+
+  it('has the restricted item and both places of the bar while it is not known who looks', () => {
+    const { container } = render(navigation(null))
+    const nav = screen.getByRole('navigation')
+
+    expect(nav.className).toContain('hf-navigation-reveals')
+    expect(nav.className).not.toContain('hf-navigation-scrolls')
+    expect(container.querySelector('li.hf-navigation-restricted a')?.getAttribute('href')).toBe('/beheer')
+    expect(container.querySelector('li > .hf-navigation-bar')).not.toBeNull()
+    expect(container.querySelector('nav > .hf-navigation-bar')).not.toBeNull()
+  })
+
+  it('leaves the item out and has the bar inside its item when the visitor does not get it', () => {
+    const { container } = render(navigation(false))
+
+    expect(names()).toEqual(['Nieuws', 'Podcasts', 'Forum'])
+    expect(container.querySelector('nav > .hf-navigation-bar')).toBeNull()
+  })
+
+  it('scrolls, with the bar after the row, when the visitor gets the item', () => {
+    const { container } = render(navigation(true))
+
+    expect(screen.getByRole('navigation').className).toContain('hf-navigation-scrolls')
+    expect(screen.getByRole('navigation').className).not.toContain('hf-navigation-reveals')
+    expect(names()).toEqual(['Nieuws', 'Beheer', 'Forum', 'Podcasts'])
+    expect(container.querySelector('li > .hf-navigation-bar')).toBeNull()
+    expect(container.querySelector('.hf-navigation-restricted')).toBeNull()
+  })
+
+  it('keeps the same list when that becomes known, so nothing is built anew', () => {
+    const { container, rerender } = render(navigation(null))
+    const list = container.querySelector('.hf-navigation-list')
+
+    rerender(navigation(false))
+    rerender(navigation(true))
+
+    expect(container.querySelector('.hf-navigation-list')).toBe(list)
+  })
+})

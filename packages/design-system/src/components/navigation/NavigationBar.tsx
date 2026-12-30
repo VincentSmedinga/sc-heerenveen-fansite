@@ -61,14 +61,21 @@ export type NavigationBarSubitem = Omit<NavigationSubitem, 'current'> & {
  * A page that has to build the links on the server, such as one that keeps a choice from its
  * address in them, draws it with this and hands it to the item as `bar`.
  *
+ * Both kinds keep how far they are scrolled from page to page, and show the current link (see
+ * ShortcutsRow).
+ *
  * With a `label` the bar stands on its own: a `nav` of its own between the main menu and the
  * Page.Body, outside the Page.Body, for a part of the site that has several screens but is not
  * an item of the main menu on every page, such as the admin. It looks like the bar in the menu,
  * may have an `end` button in the same `nav`, and scrolls sideways when it doesn't fit, as the
- * bar in the menu does. The row brings the current link into view. A second bar with
+ * bar in the menu does. A second bar with
  * `tone="light"` goes under it.
  */
 export const NavigationBar = ({ end, label, subitems, tone }: NavigationBarProps) => {
+  const current = subitems.find((subitem) => subitem.current)?.href ?? null
+  // The name of the bar for the position it keeps. A bar in the menu has none, so the texts of
+  // its links name it: they stay the same when a season in the addresses changes.
+  const memory = label ?? subitems.map((subitem) => subitem.label).join(', ')
   const list = (
     <ul className={`hf-page-shortcuts-list${label === undefined ? '' : ' hf-navigation-bar-list'}`} role="list">
       {subitems.map((subitem) => (
@@ -96,14 +103,16 @@ export const NavigationBar = ({ end, label, subitems, tone }: NavigationBarProps
 
   return label === undefined ? (
     <div className="hf-navigation-bar">
-      <ShortcutsRow follow={false}>{list}</ShortcutsRow>
+      <ShortcutsRow current={current} follow={false} memory={memory}>
+        {list}
+      </ShortcutsRow>
     </div>
   ) : (
     <nav
       aria-label={label}
       className={`hf-navigation-bar hf-navigation-bar-alone${tone === 'light' ? ' hf-navigation-bar-light' : ''}`}
     >
-      <ShortcutsRow current={subitems.find((subitem) => subitem.current)?.href ?? null} follow={false}>
+      <ShortcutsRow current={current} follow={false} memory={memory}>
         {list}
       </ShortcutsRow>
     </nav>

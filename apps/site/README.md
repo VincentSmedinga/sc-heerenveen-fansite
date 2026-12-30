@@ -217,6 +217,8 @@ De homepage (`/`) staat niet in het menu: het logo wijst ernaartoe.
 Nieuws heeft een balk met subpagina's onder het menu: Podcasts (`/nieuws/podcasts`), Van de redactie (`/redactie`) en Zoeken (`/nieuws/zoeken`), in die volgorde en altijd alle drie.
 Nieuws is zelf het overzicht van alle koppen, dus er is geen apart item Archief.
 De balk komt uit `Navigation` van het designsysteem (`subitems`), dus het menu en de balk zijn één navigatie, "Hoofdmenu".
+Schuif je een balk opzij, dan staat hij op de volgende pagina op dezelfde plek, ook de balken van Wedstrijden, Spelers, Fans en het beheer.
+De browser bewaart de plek in `sessionStorage`, en de balk schuift alleen om de gemarkeerde link te tonen (zie `ShortcutsRow` in het designsysteem).
 `currentOf` in hetzelfde bestand kiest uit het pad het huidige onderdeel en de huidige subpagina:
 
 - Nieuws is het huidige onderdeel op `/nieuws`, `/nieuws/podcasts`, `/redactie`, `/nieuws/zoeken` en `/redactie/<naam>`, en Wedstrijden en Spelers op hun pagina en elke pagina eronder, zoals een seizoen.
@@ -1780,7 +1782,7 @@ Daar werkt het beheer lokaal in elke browser, ook in Safari, dat een `Secure`-co
 Een gebouwde site (`pnpm build`, acceptatie en productie) zet het cookie altijd met `Secure`.
 
 Het hoofdmenu toont het item Beheer voor wie ingelogd is.
-Met dat item schuift het menu opzij als het niet past, in plaats van door te lopen (`scrolls` van `Navigation`).
+Met dat item schuift het menu opzij als het niet past, in plaats van door te lopen (`reveal` van `Navigation`).
 De balk met subpagina's staat dan in de code na alle links van het menu, en niet direct na de link van zijn onderdeel.
 Voor wie niet is ingelogd, verandert er niets.
 De publieke pagina's zijn voor elke bezoeker hetzelfde en het cookie van het beheer gaat er nooit heen, dus de server weet daar niet wie ingelogd is.
@@ -1789,12 +1791,14 @@ Daarom bewaart de browser van wie het beheer opent een teken in `localStorage`, 
 - `src/app/beheer/layout.tsx` controleert bij elke aanvraag onder `/beheer` de sessie op de server en geeft het antwoord aan `AdminMarker` (`src/AdminMarker.tsx`).
   Dat zet het teken bij een geldige sessie en haalt het weg bij een ongeldige.
   De inlogpagina haalt het zelf ook weg, voor een sessie die verloopt terwijl de redacteur in het beheer bladert: de layout wordt dan niet opnieuw gevraagd.
-- `SiteNavigation` leest het teken met `useSyncExternalStore` (`src/admin-marker.ts`), met `false` op de server en bij het hydrateren.
-  De HTML van de server heeft het item dus nooit, en de browser voegt het toe zodra de pagina geladen is.
-  Zonder JavaScript is er geen item.
+- De HTML van de server heeft het item voor iedereen, verborgen.
+  `public/theme.js` leest het teken vóór de eerste weergave en zet dan `data-hf-reveal` op het element `html`, waarmee de CSS het item toont.
+  Zo verschuift er na het laden niets.
+  `SiteNavigation` leest het teken met `useSyncExternalStore` (`src/admin-marker.ts`) en houdt het kenmerk bij na inloggen en uitloggen, ook in een ander tabblad.
+  Zonder JavaScript is het item niet te zien, niet met het toetsenbord te bereiken en niet voor een schermlezer.
 - Het teken bevat geen geheim en geen gegevens, en gaat nergens heen.
   Wie het zelf maakt, ziet een koppeling naar `/beheer` en komt bij de inlogpagina uit.
-- De rooktest controleert dat het HTML van geen enkele publieke pagina naar het beheer verwijst.
+- De rooktest controleert dat het HTML van een publieke pagina, naast de footer en dat verborgen item, niet naar het beheer verwijst.
 
 De kop toont de knop voor je account op dezelfde manier, voor fans met een account.
 De server stuurt op elke pagina de link Inloggen, voor iedereen gelijk.
