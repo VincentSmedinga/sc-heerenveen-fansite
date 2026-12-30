@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { winnerMarks } from '../winner/winnerMarkPaths'
+import { pompebledPath } from '../logo/Pompebled'
 import { type GameLinkItem, GameLinks } from './GameLinks'
 
 const match = 'sc Heerenveen – FC Twente'
@@ -33,13 +33,16 @@ describe('GameLinks', () => {
     expect(icons.every((icon) => icon.getAttribute('aria-hidden') === 'true')).toBe(true)
   })
 
-  it('has the small mark of an Uitblinker for the link to the Útblinker', () => {
+  it('has the leaf of an Uitblinker, without the dots, for the link to the Útblinker', () => {
     const { container } = render(
       <GameLinks items={[{ game: 'uitblinker', href: '/fans/utblinker', match, text: 'Cijfers' }]} />,
     )
     const icon = container.querySelector('svg')
 
-    expect(icon?.querySelector('g > path')?.getAttribute('d')).toBe(winnerMarks.small.beams)
+    const paths = icon?.querySelectorAll('path')
+
+    expect(paths).toHaveLength(1)
+    expect(paths?.[0]?.getAttribute('d')).toBe(pompebledPath)
   })
 
   it('keeps its space above it under the last match of a list, which has none of its own', () => {

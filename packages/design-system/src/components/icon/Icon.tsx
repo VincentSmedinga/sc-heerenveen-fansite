@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { classNames } from '../classNames'
 import { Football } from '../football/Football'
 import { pompebledPath, pompebledRotation } from '../logo/Pompebled'
-import { winnerMarks } from '../winner/winnerMarkPaths'
 
 /** The icons of the design system, by name. */
 export const iconNames = [
@@ -68,9 +67,9 @@ export type IconProps =
 // (match-icon.css), in their own drawing: the other icons stand upright.
 const turned = 'rotate(8 8 8)'
 
-// The view box of the small mark of an Uitblinker, scaled and moved into the 16 by 16 square.
-const [markX = 0, markY = 0, markSize = 16] = winnerMarks.small.viewBox.split(' ').map(Number)
-const winnerMarkTransform = `scale(${16 / markSize}) translate(${-markX} ${-markY})`
+// The leaf of the mark of an Uitblinker alone, in the middle of the 16 by 16 square. In one
+// colour and at this size, the dots round it read as a smudge (issue 2926).
+const winnerMarkTransform = `translate(8 8) scale(0.5) rotate(${pompebledRotation})`
 
 // A bus from the front: the body with its window, which stays open in the filled drawing, and
 // below it the wheels and at the sides the mirrors. Only the line drawing has the two lights,
@@ -264,12 +263,7 @@ const drawings: Record<Exclude<IconName, 'ball' | 'bus'>, ReactNode> = {
   // The pompeblêd with eleven dots, the mark of an Uitblinker (winnerMarkPaths.ts), filled and
   // without the rim, in the colour of the text: the game Uitblinker. Its own coordinates are
   // scaled into the square of the icons.
-  'winner-mark': (
-    <g transform={winnerMarkTransform}>
-      <path d={winnerMarks.small.beams} strokeWidth={winnerMarks.small.beamWidth} />
-      <path d={pompebledPath} fill="currentColor" stroke="none" transform={`rotate(${pompebledRotation})`} />
-    </g>
-  ),
+  'winner-mark': <path d={pompebledPath} fill="currentColor" stroke="none" transform={winnerMarkTransform} />,
 }
 
 /**
