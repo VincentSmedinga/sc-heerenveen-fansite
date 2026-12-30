@@ -26,6 +26,11 @@ export type MatchSubstitute = {
   goals?: readonly PitchPlayerGoal[] | undefined
   /** The minute he came on. */
   minute: number
+  /**
+   * The minute the ring starts at, when that is not `minute`: a substitute who came on in
+   * minute 46 counts from half time, so from 45.
+   */
+  minutesFrom?: number | undefined
   /** The minutes he played. The ring shows them. */
   minutesPlayed: number
   name: MatchPlayerName
@@ -140,18 +145,18 @@ const Line = ({ children, href }: { children: ReactNode; href: string | undefine
 
 /**
  * The substitutes of one team, under a heading "Wissels <team>", in one list. First those who
- * came on: each has a disc with the shirt number and a ring that starts at the minute he came
- * on (the same as on the pitch, without the quiet track under it) and his name. The Uitblinker
- * has `Winner.Word` behind his name. His goals and his cards follow on the same line
- * (`PlayerMarks`), each as an icon with its minute, after a dot. Under that, in small letters,
- * is the substitution: the icon "erin", the minute and "voor <name>". Right after them stand
- * the players who stayed on the bench, with only the shirt number and name, without a disc, a
- * ring or minutes, since they did not play. A team where nobody came on says "Geen wissels."
- * above its bench. With `benchUnknown` it says under the list that we don't know who stayed on
- * the bench. The list has a name for a screen reader and one sentence for each line
- * (`substituteSentence`, `benchSentence`); everything drawn is hidden from it. Put the lists
- * of the two teams in `MatchSubstitutes.Group`, which puts them side by side from 22 rem wide.
- * match-substitutes.css gives it its look.
+ * came on: each has a disc with the shirt number and a ring like the one on the pitch, without
+ * the quiet track under it, and his name. The ring starts at the minute he came on, or at
+ * `minutesFrom` when that is given. The Uitblinker has `Winner.Word` behind his name. His goals
+ * and his cards follow on the same line (`PlayerMarks`), each as an icon with its minute, after
+ * a dot. Under that, in small letters, is the substitution: the icon "erin", the minute and
+ * "voor <name>". Right after them stand the players who stayed on the bench, with only the
+ * shirt number and name, without a disc, a ring or minutes, since they did not play. A team
+ * where nobody came on says "Geen wissels." above its bench. With `benchUnknown` it says under
+ * the list that we don't know who stayed on the bench. The list has a name for a screen reader
+ * and one sentence for each line (`substituteSentence`, `benchSentence`); everything drawn is
+ * hidden from it. Put the lists of the two teams in `MatchSubstitutes.Group`, which puts them
+ * side by side from 22 rem wide. match-substitutes.css gives it its look.
  */
 export const MatchSubstitutes = ({
   bench = [],
@@ -185,7 +190,7 @@ export const MatchSubstitutes = ({
                   <PlayerDisc
                     arc={pitchRingArc(
                       {
-                        minutesFrom: substitute.minute,
+                        minutesFrom: substitute.minutesFrom ?? substitute.minute,
                         minutesPlayed: substitute.minutesPlayed,
                         name: substitute.name,
                         shirtNumber: substitute.shirtNumber,

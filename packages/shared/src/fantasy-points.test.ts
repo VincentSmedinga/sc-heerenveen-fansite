@@ -247,7 +247,7 @@ describe('the facts of a record', () => {
       ],
     })
 
-    expect(fantasyFacts(r, match, 12, 'verdediger').minutes).toBe(24)
+    expect(fantasyFacts(r, match, 12, 'verdediger').minutes).toBe(25)
     expect(pointsOf(r, 12, 'verdediger')).toBe(2)
   })
 

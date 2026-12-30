@@ -43,7 +43,7 @@
   /*
    * The ring: the full circle is the track (--hf-pitch-ring-track, a quiet tint unless a list
    * says otherwise), and the arc on it is the minutes he played. It
-   * starts at the minute he came on and runs as far as he played. Only the rim shows: the mask
+   * starts at the minute his minutes count from and runs as far as he played. Only the rim shows: the mask
    * cuts out the middle, so the gap between ring and disc is the colour of the pitch under it.
    */
   .hf-pitch-player-ring {

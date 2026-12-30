@@ -34,7 +34,10 @@ export type PitchPlayerData = {
    * the shown name and the given name.
    */
   lead?: string | undefined
-  /** The minute he came on. A player of the line-up leaves it out (0). */
+  /**
+   * The minute his minutes count from: the one he came on in, or 45 after a substitution at
+   * half time. A player of the line-up leaves it out (0).
+   */
   minutesFrom?: number | undefined
   /** The minutes he played, also when he was sent off. The ring shows them. */
   minutesPlayed: number
@@ -217,8 +220,9 @@ export function pitchPlayerSentence(player: PitchPlayerData, shownName?: string 
 }
 
 /**
- * The arc of the ring in degrees: where it starts (the minute he came on) and how far it runs
- * (the minutes he played). A full match is 360 degrees, whether it lasted 90 or 120 minutes.
+ * The arc of the ring in degrees: where it starts (`minutesFrom`, the minute his minutes count
+ * from) and how far it runs (the minutes he played). A full match is 360 degrees, whether it
+ * lasted 90 or 120 minutes.
  */
 export function pitchRingArc(player: PitchPlayerData, extraTime: boolean) {
   const length = extraTime ? 120 : 90
@@ -257,18 +261,18 @@ const Target = ({ children, href }: { children: ReactNode; href: string | undefi
 
 /**
  * A player on the pitch: a round disc with the shirt number, a ring round it that shows the
- * minutes he played (an arc that starts at the minute he came on, with a gap between disc and
- * ring), a mark for his goals (top right, with their number from two on; own goals have a red
- * ball and their own mark, and a player with both kinds has the two marks side by side above
- * the disc), the heaviest card
- * (top left), being substituted (bottom right) and the captain (an "A", bottom left), and his
- * surname in small letters under it (`PitchSurname`), with the mark of an Uitblinker after
- * it for the player with `uitblinker`. A long surname is never cut off, and a
- * word of it breaks only when it is wider than the pitch. It is a list item with one sentence
- * for a screen reader (`pitchPlayerSentence`); everything drawn is hidden from it. A player
- * whose `name` has an `href` is one link, named by that sentence, with only the name
- * underlined. The pitch (`MatchPitch`) puts it in place; on its own it is a column of disc and
- * name. pitch-player.css gives it its look.
+ * minutes he played (an arc that starts at `minutesFrom`, the minute his minutes count from,
+ * with a gap between disc and ring), a mark for his goals (top right, with their number from
+ * two on; own goals have a red ball and their own mark, and a player with both kinds has the
+ * two marks side by side above the disc), the heaviest card (top left), being substituted
+ * (bottom right) and the captain (an "A", bottom left), and his surname in small letters under
+ * it (`PitchSurname`), with the mark of an Uitblinker after it for the player with
+ * `uitblinker`. A long surname is never cut off, and a word of it breaks only when it is wider
+ * than the pitch. It is a list item with one sentence for a screen reader
+ * (`pitchPlayerSentence`); everything drawn is hidden from it. A player whose `name` has an
+ * `href` is one link, named by that sentence, with only the name underlined. The pitch
+ * (`MatchPitch`) puts it in place; on its own it is a column of disc and name. pitch-player.css
+ * gives it its look.
  */
 export const PitchPlayer = ({
   captain,

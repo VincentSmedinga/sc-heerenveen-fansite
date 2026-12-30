@@ -36,7 +36,7 @@ const meta = preview.meta({
       description: {
         component: [
           'De wissels van één team: wie erin kwam, met zijn doelpunten en kaarten achter zijn naam, en onder de naam in welke minuut en voor wie.',
-          'Elke speler heeft een stip met het rugnummer en een boog die begint bij de minuut van invallen, zoals op het veld. In dezelfde lijst volgen, als we het weten, de spelers die op de bank bleven, met alleen rugnummer en naam: ze speelden niet. Een team waarvan we de bank niet kennen, zegt niet dat de bank leeg was.',
+          'Elke speler heeft een stip met het rugnummer en een boog die begint bij de minuut van invallen, of bij de rust na een wissel in de rust, zoals op het veld. In dezelfde lijst volgen, als we het weten, de spelers die op de bank bleven, met alleen rugnummer en naam: ze speelden niet. Een team waarvan we de bank niet kennen, zegt niet dat de bank leeg was.',
           'Zet twee teams in `MatchSubstitutes.Group`: ze staan naast elkaar waar daar ruimte voor is, en anders onder elkaar, in de volgorde die je geeft. Zet de thuisclub eerst.',
           'Hij is gebouwd uit `PitchPlayer`, `PlayerDisc`, `MatchIcon`, `PlayerName` en `Heading`.',
         ].join('\n'),
@@ -291,7 +291,8 @@ export const ThreeGoals = meta.story({
       {
         goals: [{ minute: 61 }, { minute: 84 }, { minute: 90, stoppageMinutes: 3 }],
         minute: 46,
-        minutesPlayed: 47,
+        minutesFrom: 45,
+        minutesPlayed: 45,
         name: name('Kuipers', 'Sven'),
         playerOut: name('Dijkstra', 'Lars'),
         shirtNumber: 21,

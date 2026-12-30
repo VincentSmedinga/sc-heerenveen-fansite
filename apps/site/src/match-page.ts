@@ -12,7 +12,7 @@ import type {
 } from '@fansite/design-system'
 import type { ReactNode } from 'react'
 
-import { type MatchRecord, minutesPlayed } from '@fansite/shared/match-record'
+import { countedSubstitutionMinute, type MatchRecord, minutesPlayed } from '@fansite/shared/match-record'
 import { capitaliseName } from '@fansite/shared/player-name'
 
 import type { MatchQuotes } from './MatchQuotesCard'
@@ -532,6 +532,7 @@ function teamOf(data: MatchPageData, byId: ReadonlyMap<number, ShownPlayer>, our
         cards: cardsOf(player),
         goals: goalsOf(player).filter((goal) => goal.minute === null || goal.minute >= substitution.minute),
         minute: substitution.minute,
+        minutesFrom: countedSubstitutionMinute(substitution.minute),
         minutesPlayed: minutesOf(player).played,
         name: player.name,
         playerOut: byId.get(substitution.outId)?.name ?? { surname: '' },

@@ -947,6 +947,53 @@ describe('minutesPlayed', () => {
     expect(playedMatch(record, 12)).toBe(true)
   })
 
+  it.each([
+    { extraTime: false, minute: 46, off: 45, on: 45 },
+    { extraTime: true, minute: 46, off: 45, on: 75 },
+    { extraTime: true, minute: 91, off: 90, on: 30 },
+    { extraTime: true, minute: 106, off: 105, on: 15 },
+  ])(
+    'counts a substitution in minute $minute at the break (extra time: $extraTime)',
+    ({ extraTime, minute, off, on }) => {
+      const record = empty()
+
+      record.substitutions.push({ inId: 12, minute, outId: 1, stoppageMinutes: null })
+
+      expect(minutesPlayed(record, { extraTime }, 1)).toBe(off)
+      expect(minutesPlayed(record, { extraTime }, 12)).toBe(on)
+    },
+  )
+
+  it.each([
+    { minute: 45, off: 45, stoppageMinutes: null },
+    { minute: 45, off: 45, stoppageMinutes: 2 },
+    { minute: 47, off: 47, stoppageMinutes: null },
+    { minute: 90, off: 90, stoppageMinutes: 3 },
+  ])('counts a substitution in minute $minute+$stoppageMinutes as it is', ({ minute, off, stoppageMinutes }) => {
+    const record = empty()
+
+    record.substitutions.push({ inId: 12, minute, outId: 1, stoppageMinutes })
+
+    expect(minutesPlayed(record, match, 1)).toBe(off)
+  })
+
+  it('gives at least one minute to a player who comes on and goes off in minute 46', () => {
+    const record = empty()
+
+    record.substitutions.push({ inId: 12, minute: 46, outId: 1, stoppageMinutes: null })
+    record.substitutions.push({ inId: 13, minute: 46, outId: 12, stoppageMinutes: null })
+
+    expect(minutesPlayed(record, match, 12)).toBe(1)
+  })
+
+  it('counts a red card in minute 46 on that minute', () => {
+    const record = empty()
+
+    record.cards.push({ appearanceId: 2, kind: 'rood', minute: 46, stoppageMinutes: null })
+
+    expect(minutesPlayed(record, match, 2)).toBe(46)
+  })
+
   it('counts from the minute in extra time, until 120', () => {
     const record = empty()
 

@@ -249,8 +249,9 @@ export type Squad<Id> = {
  * Where each player stands on the clock: `on` is the moment he comes on (0 for the line-up,
  * `undefined` when he never does) and `off` the moment he goes off or is sent off (`undefined`
  * when he does not). `onMinute` and `offMinute` are the same moments as a minute on the clock,
- * without the added time, which is what `minutesPlayed` counts. The rules and `minutesPlayed`
- * both read it.
+ * without the added time and with a substitution just after a break counted at the break
+ * (`countedSubstitutionMinute`), which is what `minutesPlayed` counts. The rules and
+ * `minutesPlayed` both read it.
  */
 type Presence = {
   off: number | undefined
@@ -654,6 +655,18 @@ export function checkMatchRecord(record: MatchRecord, match: RecordMatch): Recor
   return { errors: issues, warnings }
 }
 
+/**
+ * The minute a substitution counts as for the minutes played. A source writes a substitution at
+ * a break as the first minute of the next part, so 46 counts as 45, and in extra time 91 as 90
+ * and 106 as 105. Every other minute counts as it is. The record keeps the minute as typed, and
+ * a red card counts on that minute.
+ */
+export function countedSubstitutionMinute(minute: number): number
+export function countedSubstitutionMinute(minute: null | number): null | number
+export function countedSubstitutionMinute(minute: null | number) {
+  return minute === 46 || minute === 91 || minute === 106 ? minute - 1 : minute
+}
+
 /** The clock of a moment as a sentence part: `45+2` or `67`. */
 export function formatRecordTime(time: RecordTime) {
   return time.stoppageMinutes === null ? String(time.minute) : `${time.minute}+${time.stoppageMinutes}`
@@ -688,9 +701,11 @@ export function halfTimeScore(record: Pick<MatchRecord, 'goals' | 'status'>): Ha
  * The minutes a player played, in whole minutes on the clock. A player in the line-up who is
  * not substituted or sent off plays 90 minutes (120 with extra time). Whoever comes on or goes
  * off counts from or to the minute on the clock, and added time counts as the last minute of
- * the half: 45+2 is 45, and 90+3 is 90. Whoever comes on in the added time of the second half
- * gets at least 1 minute. Whoever stayed on the bench played 0 minutes and does not count as an
- * appearance (`playedMatch`).
+ * the half: 45+2 is 45, and 90+3 is 90. A substitution in minute 46, 91 or 106 counts as one at
+ * the break before it (`countedSubstitutionMinute`), so both players of a substitution at half
+ * time get 45 minutes; a red card counts on its own minute. Whoever comes on in the added time
+ * of the second half gets at least 1 minute. Whoever stayed on the bench played 0 minutes and
+ * does not count as an appearance (`playedMatch`).
  *
  * The minutes follow from the substitutions and the red and yellow-red cards, so they never
  * differ from what happened. A player who is not in the record has none.
@@ -719,9 +734,8 @@ export function playedMatch(record: MatchRecord, appearanceId: number) {
 
 /**
  * The minutes a player played, or `undefined` while the record is not finished: a form that
- * asks for a rating waits for the record then. The minutes are those of `minutesPlayed`, so the
- * minute the editors typed counts as it is: 45 for a substitution in the added time of the
- * first half.
+ * asks for a rating waits for the record then. The minutes are those of `minutesPlayed`, with
+ * its rule for a substitution just after a break.
  */
 export function playerMinutes(record: MatchRecord, match: Pick<RecordMatch, 'extraTime'>, appearanceId: number) {
   return recordFinished(record) ? minutesPlayed(record, match, appearanceId) : undefined
@@ -1138,12 +1152,12 @@ function play(record: MatchRecord, issues: RecordIssue[]) {
 
     if (out !== undefined && out.off === undefined) {
       out.off = clock(step.time)
-      out.offMinute = step.time.minute
+      out.offMinute = countedSubstitutionMinute(step.time.minute)
     }
 
     if (entering !== undefined && entering.on === undefined) {
       entering.on = clock(step.time)
-      entering.onMinute = step.time.minute
+      entering.onMinute = countedSubstitutionMinute(step.time.minute)
     }
   }
 
