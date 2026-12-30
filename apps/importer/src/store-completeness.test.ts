@@ -208,7 +208,9 @@ describe('a season the editors marked as complete (#1675)', () => {
     await mark()
 
     await storeCompleteness(database.db, season, { goalsTotal: 0, matchesTotal: 1 }, first)
-    await database.db.insert(players).values({ searchTerm: 'Nieuw', season, source: 'verslag', sourceName: 'Nieuw' })
+    await database.db
+      .insert(players)
+      .values({ searchTerm: 'Nieuw', season, source: 'wedstrijdgegevens', sourceName: 'Nieuw' })
     // The import command works out every season again, from the database alone.
     await recalculateCompleteness(database.db, later)
 

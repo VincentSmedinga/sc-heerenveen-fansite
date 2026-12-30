@@ -17,7 +17,7 @@ const sheet: FactSheet = {
       score: '0–5',
     },
   ],
-  allReports: false,
+  allRecords: false,
   allScorers: false,
   birthPlace: 'Testdorp',
   birthYear: 1989,
@@ -38,14 +38,14 @@ const sheet: FactSheet = {
     },
   ],
   name: 'Piet de Proef',
-  seasons: [{ missingReports: 3, season: '2020/21', shirtNumber: 6, source: 'some-lineups' }],
+  seasons: [{ missingRecords: 3, season: '2020/21', shirtNumber: 6, source: 'some-lineups' }],
   totals: { seasons: 1 },
 }
 
 /** The same player with every record and every scorer. */
 const complete: FactSheet = {
   ...sheet,
-  allReports: true,
+  allRecords: true,
   allScorers: true,
   totals: { goals: 1, matches: 21, seasons: 1, starts: 1 },
 }
@@ -102,7 +102,7 @@ describe('checkIntroduction', () => {
   const seven = [...complete.matches, ...times(6, { ...sheet.matches[0]!, date: '2021-02-20', goals: [] })]
 
   it.each([
-    ['his matches', 'Hij speelde zeven wedstrijden.', { allReports: false }],
+    ['his matches', 'Hij speelde zeven wedstrijden.', { allRecords: false }],
     ['his goals per opponent', 'Tegen Testclub maakte hij vijf keer een doelpunt.', { allScorers: false }],
   ])('reports a count of %s that is not complete', (_name, text, missing) => {
     const matches = text.includes('wedstrijden') ? seven : [...complete.matches, twice]

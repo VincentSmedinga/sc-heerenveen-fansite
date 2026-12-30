@@ -121,9 +121,9 @@ describe('squadAgeOf', () => {
   it('leaves out the players from the records when a better source has the season, as Spelers does (#1954)', () => {
     const rows: PersonSeason[] = [
       ...rowsOf(new Map([1, 2, 3].map((person) => [person, ['1990/91', '1991/92']]))),
-      { personId: 4, season: '1990/91', source: 'verslag' },
-      { personId: 5, season: '1990/91', source: 'verslag' },
-      { personId: 4, season: '1991/92', source: 'verslag' },
+      { personId: 4, season: '1990/91', source: 'wedstrijdgegevens' },
+      { personId: 5, season: '1990/91', source: 'wedstrijdgegevens' },
+      { personId: 4, season: '1991/92', source: 'wedstrijdgegevens' },
     ]
     const born = new Map([1, 2, 3, 4].map((person) => [person, `${1969 + person}-09-01`]))
     const { missing, players, seasons } = squadAgeOf(
@@ -131,7 +131,7 @@ describe('squadAgeOf', () => {
       born,
       new Map([
         ['1990/91', { bestSource: 'selectie', level: 'compleet', markedComplete: false }],
-        ['1991/92', { bestSource: 'verslag', level: 'deels', markedComplete: false }],
+        ['1991/92', { bestSource: 'wedstrijdgegevens', level: 'deels', markedComplete: false }],
       ]),
     )
 

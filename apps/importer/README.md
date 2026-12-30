@@ -3185,12 +3185,12 @@ Hij doet dit:
 
 #### De stappen spelers en doelpunten
 
-De stap `spelers` ([`src/old-site-players.ts`](src/old-site-players.ts)) maakt een rij in `players` voor elke speler van ons in een doelpunt, een assist met een code of een opstelling, voor het seizoen van de wedstrijd, met de bron `verslag` en zonder rugnummer, positie, pagina en persoon.
+De stap `spelers` ([`src/old-site-players.ts`](src/old-site-players.ts)) maakt een rij in `players` voor elke speler van ons in een doelpunt, een assist met een code of een opstelling, voor het seizoen van de wedstrijd, met de bron `wedstrijdgegevens` en zonder rugnummer, positie, pagina en persoon.
 Een rij die er al is voor dat seizoen en die naam, van welke bron ook, blijft zoals ze is.
 De naam mag ook een andere naam van het profiel van de rij zijn, of een schrijfwijze die daarbij geldt (#2430).
 Zo maakt de import na een samenvoeging geen rij en geen profiel voor de volledige naam die verdween.
 Hebben twee namen uit de bestanden nu één speler, dan houdt de stap `cijfers` het cijfer met de meeste stemmen, en krijgt in een opstelling alleen de eerste de speler.
-Een rij die deze stap zelf onder een oude schrijfwijze maakte (`Ger Schaap`, bron `verslag`, geen pagina en geen persoon) voegt hij samen met de rij van de gekozen schrijfwijze (`Gerrie Schaap`) en haalt hij weg; de doelpunten, opstellingen en cijfers gaan mee.
+Een rij die deze stap zelf onder een oude schrijfwijze maakte (`Ger Schaap`, bron `wedstrijdgegevens`, geen pagina en geen persoon) voegt hij samen met de rij van de gekozen schrijfwijze (`Gerrie Schaap`) en haalt hij weg; de doelpunten, opstellingen en cijfers gaan mee.
 Het aantal staat bij de gewijzigde rijen, en elke rij heeft een regel in het logboek.
 Een code zonder rij in de oude tabel `speler` (`ivan.tzvekov`) krijgt de naam uit de code en een regel in het logboek.
 Een code met een spatie (`X. Alberts`) is een speler van de tegenstander en maakt geen rij.
@@ -3240,7 +3240,7 @@ Wat de gegevens worden, rekent [`src/old-site-record.ts`](src/old-site-record.ts
 
 #### De stap personen
 
-De stap `personen` ([`src/old-site-persons.ts`](src/old-site-persons.ts)) koppelt de spelers met de bron `verslag` en zonder persoon aan een persoon, een titel van de Nederlandse Wikipedia.
+De stap `personen` ([`src/old-site-persons.ts`](src/old-site-persons.ts)) koppelt de spelers met de bron `wedstrijdgegevens` en zonder persoon aan een persoon, een titel van de Nederlandse Wikipedia.
 Dezelfde functie, `linkPersonsByName`, geeft na het opslaan van een selectie ook de rijen van dat seizoen zonder pagina en zonder persoon een persoon (#1048), behalve rijen van de redactie en rijen die op een Engelse titel wachten.
 Hij koppelt alleen als het zeker is, en hergebruikt `createPersonBook`, dus titels en doorverwijzingen komen in `person_pages`.
 
@@ -3253,7 +3253,7 @@ Hij koppelt alleen als het zeker is, en hergebruikt `createPersonBook`, dus tite
   Zo'n rij komt in `personTitleAliases` of blijft staan, en `pnpm run import:status` noemt zijn naam bij "Players without a person".
   `--report` noemt de spelers die nog geen persoon hebben, onder _Spelers zonder persoon_.
 - De bestanden hebben geen geboortedatum, dus er is er geen om te vergelijken met die van Wikidata.
-  Een tweede run vraagt alleen nog naar de namen zonder persoon, en raakt geen rij met een andere bron dan `verslag`.
+  Een tweede run vraagt alleen nog naar de namen zonder persoon, en raakt geen rij met een andere bron dan `wedstrijdgegevens`.
 - De tests vragen Wikipedia nooit: ze geven de stap eigen antwoorden (`titles` in `runOldSiteImport`) of gebruiken een webserver op deze computer.
 
 #### De stap doelpunten tegen ons
@@ -3323,11 +3323,11 @@ Hij schrijft alleen wat verschilt en haalt een verslag weg dat niet meer in de b
 
 #### De stap selecties
 
-De stap `selecties` ([`src/old-site-completeness.ts`](src/old-site-completeness.ts)) bewaart de volledigheid van de selectie van elk seizoen waarin een speler met de bron `verslag` staat, met `storeCompleteness`.
+De stap `selecties` ([`src/old-site-completeness.ts`](src/old-site-completeness.ts)) bewaart de volledigheid van de selectie van elk seizoen waarin een speler met de bron `wedstrijdgegevens` staat, met `storeCompleteness`.
 Zonder die rij toont de kaart Selectie "onbekend" bij een seizoen met alleen spelers uit de wedstrijdgegevens.
-Een seizoen met alleen die spelers krijgt de beste bron `verslag`; een seizoen met een betere lijst houdt die bron.
+Een seizoen met alleen die spelers krijgt de beste bron `wedstrijdgegevens`; een seizoen met een betere lijst houdt die bron.
 Een tweede run zonder nieuwe gegevens schrijft niets.
-Spelers die een redacteur in het beheer aan wedstrijdgegevens toevoegt, hebben ook de bron `verslag`: het seizoen krijgt zijn rij bij de eerstvolgende `pnpm import:completeness` of import van de oude site.
+Spelers die een redacteur in het beheer aan wedstrijdgegevens toevoegt, hebben ook de bron `wedstrijdgegevens`: het seizoen krijgt zijn rij bij de eerstvolgende `pnpm import:completeness` of import van de oude site.
 
 #### Het controleverslag
 
@@ -3337,7 +3337,7 @@ Het neemt de lock van de import niet, want het leest alleen, en het kan niet sam
 Voor de kruistabellen vraagt het de Nederlandse Wikipedia om één pagina per seizoen van de competitie, met de fetcher van de importer.
 
 - Een tabel per seizoen telt de wedstrijden in het bestand en in de database, de doelpunten die optellen, ontbreken of een deel zijn, de opstellingen, de wedstrijdgegevens `klaar` en `bezig`, de scheidsrechters, de toeschouwers, de cijfers en de wedstrijden zonder aanvangstijd.
-- Het hoofdstuk _Geschreven verslagen_ telt de verslagen in de bestanden, met en zonder verslag van een helft, en in de database, en noemt de verslagen zonder wedstrijd.
+- Het hoofdstuk _Geschreven verslagen_ telt de verslagen in de bestanden, met een verslag van een helft en zonder, en in de database, en noemt de verslagen zonder wedstrijd.
 - Daarna komen de lijsten: wedstrijden die in het bestand maar niet in de database staan, en omgekeerd; rondes met een ander nummer; opmerkingen van de oude redacteuren; doelpunten die niet optellen; wedstrijdgegevens die `bezig` zijn, met de reden per regel; spelers van wie de code geen rij in de oude tabel had; kaarten die de import oversloeg of afleidde; regels van `oldSiteSubstitutionCorrections` die niet passen; doelpuntenmakers en assists zonder speler; nieuwe clubs en clubs die aan een bestaande zijn gekoppeld.
 - Het hoofdstuk _Uitslagen naast de kruistabellen van Wikipedia_ heeft een deel per seizoen van 1990/91 tot en met 2006/07 ([`src/old-site-cross-tables.ts`](src/old-site-cross-tables.ts)).
   `readCrossTable` in [`src/read-cross-table.ts`](src/read-cross-table.ts) leest de tabel onder het kopje _Uitslagen_ van `Eredivisie <seizoen>`, of van `Eerste divisie <seizoen>` voor 1991/92 en 1992/93.
@@ -3397,7 +3397,7 @@ Past een bestand niet bij het schema, of staat er geen enkele lijst in de map, d
 - Gegevens van iemand anders laat ze staan.
   Haar eigen wedstrijdgegevens (bron `TheStatsAPI`, niet opgeslagen door een redacteur) vervangt ze als de bestanden iets anders geven.
 - Een speler van ons zoekt ze op naam in de selectie van het seizoen van de wedstrijd, dan op de naam van de persoon die bij een speler van dat seizoen hoort (Rami Al Hajj bij Rami Hajal), en dan in de lijst met schrijfwijzen, `statsApiPlayerAliases`.
-  Staat een speler van vóór 2025/26 nergens, dan maakt ze hem aan: een rij in `players` voor dat seizoen, met de naam en de positie uit de bestanden, zonder rugnummer en met de bron `verslag`.
+  Staat een speler van vóór 2025/26 nergens, dan maakt ze hem aan: een rij in `players` voor dat seizoen, met de naam en de positie uit de bestanden, zonder rugnummer en met de bron `wedstrijdgegevens`.
   Bestaat er precies één persoon met zijn naam, dan wijst de rij daarheen en krijgt de speler de naam van die persoon ("Mitchell Van Bergen" in de bestanden wordt "Mitchell van Bergen"); anders blijft de persoon leeg en houdt hij de naam uit de bestanden.
   Elke aangemaakte speler staat met naam en seizoen in de uitvoer, zodat de redactie ze kan nalopen.
   Voor 2025/26 stopt ze nog steeds op een naam die niet past, zonder iets te schrijven, en noemt ze de naam en de wedstrijd.

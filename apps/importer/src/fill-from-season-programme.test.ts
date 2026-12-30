@@ -100,8 +100,8 @@ describe('fillFromSeasonProgramme', () => {
 
     ;[ajax, feyenoord, testdorp] = [id('Ajax'), id('Feyenoord'), id('Testdorp')]
     await database.db.insert(players).values([
-      { searchTerm: 'piet proef', season, source: 'verslag', sourceName: 'Piet Proef', wikipediaPage: null },
-      { searchTerm: 'kees test', season, source: 'verslag', sourceName: 'Kees Test', wikipediaPage: null },
+      { searchTerm: 'piet proef', season, source: 'wedstrijdgegevens', sourceName: 'Piet Proef', wikipediaPage: null },
+      { searchTerm: 'kees test', season, source: 'wedstrijdgegevens', sourceName: 'Kees Test', wikipediaPage: null },
     ])
   })
 

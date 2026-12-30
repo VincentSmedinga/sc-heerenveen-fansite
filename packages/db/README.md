@@ -792,7 +792,7 @@ De importer vergelijkt de doelpunten met die in `match_goals` en bewaart een ver
 | ------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `player_id`                     | De speler in `players`; de rij gaat met haar speler                                                |
 | `season`, `competition`         | Het seizoen en de competitie van de cijfers                                                        |
-| `compared_with`                 | Waarmee de tabel is vergeleken: `matches` of `reports`                                             |
+| `compared_with`                 | Waarmee de tabel is vergeleken: `matches` of `records`                                             |
 | `table_goals`, `other_goals`    | Het aantal in de selectietabel, en het aantal uit de wedstrijden of de wedstrijdgegevens           |
 | `status`                        | `pending` (wacht), `accepted` (het andere aantal overgenomen) of `rejected`                        |
 | `resolution`                    | `person`, `reverted` (het verschil is weg) of `replaced` (andere aantallen); leeg zolang het wacht |

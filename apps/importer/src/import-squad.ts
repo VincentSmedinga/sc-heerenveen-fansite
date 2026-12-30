@@ -36,7 +36,10 @@ import { pageUrl } from './read-wikipedia.ts'
 import { describeChange, storeCompleteness } from './store-completeness.ts'
 import { describeError, formatTime, printable } from './text.ts'
 
-/** What came of the import of the squad. Like a match report, every result is a value. */
+/**
+ * What came of the import of the squad. Like the outcome of an import of matches, every result
+ * is a value.
+ */
 export type SquadReport =
   | {
       /** Nothing changed in the database: the reason says which check failed. */

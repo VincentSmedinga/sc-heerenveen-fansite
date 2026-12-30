@@ -38,7 +38,7 @@ type Writer = Pick<Database, 'insert' | 'select' | 'update'>
 /** What the squad table is compared with, in the words of the admin and the log. */
 export const statSourceLabels: Record<PlayerStatSource, string> = {
   matches: 'wedstrijden',
-  reports: 'wedstrijdgegevens',
+  records: 'wedstrijdgegevens',
 }
 
 /**
@@ -62,7 +62,7 @@ export async function compareRecordGoals(db: Writer, season: string, now: Date):
     tableGoals: difference.fromWikipedia,
   }))
 
-  return keepPlayerStatDifferences(db, season, 'reports', found, now)
+  return keepPlayerStatDifferences(db, season, 'records', found, now)
 }
 
 /** How many differences wait for a decision, in each season that has any. */

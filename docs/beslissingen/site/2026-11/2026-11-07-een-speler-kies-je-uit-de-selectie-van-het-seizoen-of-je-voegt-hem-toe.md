@@ -17,3 +17,5 @@
 - **Later:** zie _Een speler die de selectie heeft verlaten, staat niet meer in de keuzelijst Speler van het verslag_ (7 december 2026): een speler met `in_squad` uit staat niet meer in de keuzelijst, behalve in de rij die hem al heeft, en voor een oudere wedstrijd typ je zijn naam bij Andere speler.
 - **Later:** zie _Een speler uit de selectie met een rugnummer krijgt in het verslag altijd dat nummer_ (7 december 2026): het verslag heeft geen eigen rugnummer meer voor een speler uit de selectie die op de dag van de wedstrijd een nummer heeft.
   Het veld Rugnummer staat alleen bij Andere speler, bij een speler zonder nummer en bij de tegenstander; de rest van deze beslissing geldt nog.
+- **Later:** de opgeslagen bron `verslag` heet sinds 30 december 2026 `wedstrijdgegevens` (#2940).
+  Zie _Ook opgeslagen waarden die niemand ziet, krijgen de nieuwe naam_.

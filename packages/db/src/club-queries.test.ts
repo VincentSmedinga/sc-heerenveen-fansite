@@ -403,7 +403,7 @@ describe('listSeasonPlayerPersons', () => {
     await database.db.insert(players).values([
       // Out of the squad and with nothing of this season: he did not take part (issue 2412).
       { inSquad: false, searchTerm: 'Test Verhuurd', season: '2026/27', sourceName: 'Test Verhuurd' },
-      { searchTerm: 'Test Naamloos', season: '2026/27', source: 'verslag', sourceName: 'Test Naamloos' },
+      { searchTerm: 'Test Naamloos', season: '2026/27', source: 'wedstrijdgegevens', sourceName: 'Test Naamloos' },
       { searchTerm: 'Test Vorig', season: '2025/26', sourceName: 'Test Vorig' },
     ])
 

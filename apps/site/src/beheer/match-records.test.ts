@@ -791,7 +791,7 @@ describe('saveRecord', () => {
     rows[13] = { ...emptyRow('speler'), keuze: otherPlayer, naam: 'Nieuwe Speler', rol: 'bank', rugnummer: '40' }
     await save(record({ wij: { speler: rows } }))
 
-    const added = (await database.db.select().from(players)).filter((player) => player.source === 'verslag')
+    const added = (await database.db.select().from(players)).filter((player) => player.source === 'wedstrijdgegevens')
 
     expect(added).toMatchObject([
       { searchTerm: 'Speler', season: '2026/27', shirtNumber: 40, sourceName: 'Nieuwe Speler' },
@@ -801,7 +801,9 @@ describe('saveRecord', () => {
     // The same name again, typed as another player, is the same row.
     rows[13] = { ...rows[13]!, naam: 'Speler 14', rugnummer: '14' }
     await save(record({ wij: { speler: rows } }), t1)
-    expect((await database.db.select().from(players)).filter((player) => player.source === 'verslag')).toHaveLength(1)
+    expect(
+      (await database.db.select().from(players)).filter((player) => player.source === 'wedstrijdgegevens'),
+    ).toHaveLength(1)
   })
 
   it('lets a change of Wikipedia that waited for the goals go, and writes nothing for a match that is called off', async () => {
@@ -870,7 +872,7 @@ describe('the goals of a record that is klaar against the squad table of Wikiped
     // The record has one goal for number 9, where the table has two; number 10 agrees.
     expect(await kept()).toMatchObject([
       {
-        comparedWith: 'reports',
+        comparedWith: 'records',
         competition: 'Eredivisie',
         firstSeenAt: t0,
         otherGoals: 1,
@@ -1629,7 +1631,7 @@ describe('findPreviousLineUp', () => {
   it('takes the most recent earlier match with a line-up, over seasons, and skips one without', async () => {
     const earlier = await addMatch({ matchDate: '2026-08-01', opponent: 'Eerste Tegenstander', season: '2026/27' })
     const lastSeason = await addMatch({ matchDate: '2025-09-14', opponent: 'Oude Tegenstander', season: '2025/26' })
-    const withoutRecord = await addMatch({ matchDate: '2026-10-10', opponent: 'Zonder Verslag', season: '2026/27' })
+    const withoutRecord = await addMatch({ matchDate: '2026-10-10', opponent: 'Zonder Gegevens', season: '2026/27' })
     const afterwards = await addMatch({ matchDate: '2026-11-20', opponent: 'Latere Tegenstander', season: '2026/27' })
 
     await lineUp(lastSeason, named('Vorig'))
@@ -1826,7 +1828,7 @@ describe('a player who left the squad (#1997)', () => {
     const all = await database.db.select().from(players)
     const appearance = (await database.db.select().from(matchAppearances)).find((one) => one.sourceName === 'Speler 15')
 
-    expect(all.filter((player) => player.source === 'verslag')).toEqual([])
+    expect(all.filter((player) => player.source === 'wedstrijdgegevens')).toEqual([])
     expect(all.filter((player) => player.sourceName === 'Speler 15')).toHaveLength(1)
     expect(appearance?.playerId).toBe(gone?.id)
   })

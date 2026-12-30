@@ -721,7 +721,7 @@ describe('the import of the match records of TheStatsAPI (#2174)', () => {
 
       expect(await run({ aliases: { 'Gijs Spelling': ourName(6) } })).toBe(0)
       expect((await appearancesOf(matchId)).slice(5, 7).map((row) => row.sourceName)).toEqual([ourName(5), ourName(6)])
-      expect(await database.db.select().from(players).where(eq(players.source, 'verslag'))).toEqual([])
+      expect(await database.db.select().from(players).where(eq(players.source, 'wedstrijdgegevens'))).toEqual([])
     })
 
     it('creates a player that the squad lacks, and links the one person with his name', async () => {
@@ -748,8 +748,13 @@ describe('the import of the match records of TheStatsAPI (#2174)', () => {
       const created = await database.db.select().from(players).where(eq(players.season, early))
       const wim = created.find((one) => one.sourceName === 'Wim Nieuw')!
 
-      expect(created.filter((one) => one.source === 'verslag')).toHaveLength(3)
-      expect(wim).toMatchObject({ personId: person!.id, shirtNumber: null, source: 'verslag', wikipediaPage: null })
+      expect(created.filter((one) => one.source === 'wedstrijdgegevens')).toHaveLength(3)
+      expect(wim).toMatchObject({
+        personId: person!.id,
+        shirtNumber: null,
+        source: 'wedstrijdgegevens',
+        wikipediaPage: null,
+      })
       expect(created.find((one) => one.sourceName === 'Dubbel Naam')?.personId).toBeNull()
       expect((await appearancesOf(matchId)).filter((row) => row.ours && row.playerId === null)).toEqual([])
 
@@ -770,7 +775,7 @@ describe('the import of the match records of TheStatsAPI (#2174)', () => {
       expect(await run()).toBe(0)
       expect(lines).toContain('created the player Mitchell van Bergen in 2022/23, with the person of that name')
 
-      const created = await database.db.select().from(players).where(eq(players.source, 'verslag'))
+      const created = await database.db.select().from(players).where(eq(players.source, 'wedstrijdgegevens'))
 
       expect(created.map((one) => one.sourceName).toSorted()).toEqual(['Mitchell van Bergen', 'Zonder Persoon'])
       expect(created.find((one) => one.personId === person!.id)?.sourceName).toBe('Mitchell van Bergen')
@@ -788,7 +793,7 @@ describe('the import of the match records of TheStatsAPI (#2174)', () => {
       await writeFiles(earlyFiles({ ourNames: { 5: 'Zonder Persoon' } }))
       await run({ dryRun: true })
 
-      expect(await database.db.select().from(players).where(eq(players.source, 'verslag'))).toEqual([])
+      expect(await database.db.select().from(players).where(eq(players.source, 'wedstrijdgegevens'))).toEqual([])
     })
 
     it('takes a goal that is up to three minutes off, and leaves a farther one and another scorer', async () => {

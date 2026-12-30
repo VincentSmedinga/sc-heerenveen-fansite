@@ -1,0 +1,17 @@
+-- Renames the stored values that still call the data of a match "verslag" or "report" (#2940): the source `verslag` of `players` and of `squad_completeness` becomes `wedstrijdgegevens`, `reports` of `player_stat_differences.compared_with` becomes `records`, and the reasons and details that the admin wrote in `match_edits` and `audit_log` get the new word. No row is added or removed, and who, when and which match stay. A reason an editor typed stays: only the exact texts of the code change, compared byte for byte.
+-- Each enum gets both values, then the rows change, then the old value goes. Every statement can run again: MariaDB can't undo DDL, so a migration that stopped halfway finishes on the next start.
+-- To undo it on the host, only together with the code from before and only if that code already has `match_reports` for the written reports (#2920): put back the dump that the deploy made just before it (see "Teruggaan" in docs/productie.md). Or, to keep what was saved since: run the statements below with the old and the new values and texts swapped (each enum with both values first), and then `DELETE FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1` if this is still the newest migration.
+ALTER TABLE `players` MODIFY COLUMN `source` enum('selectie','statistieken','engels','transfers','doelpunten','wikidata','verslag','wedstrijdgegevens','redactie') NOT NULL DEFAULT 'selectie';--> statement-breakpoint
+UPDATE `players` SET `source` = 'wedstrijdgegevens' WHERE `source` = 'verslag';--> statement-breakpoint
+ALTER TABLE `players` MODIFY COLUMN `source` enum('selectie','statistieken','engels','transfers','doelpunten','wikidata','wedstrijdgegevens','redactie') NOT NULL DEFAULT 'selectie';--> statement-breakpoint
+ALTER TABLE `squad_completeness` MODIFY COLUMN `best_source` enum('selectie','statistieken','engels','transfers','doelpunten','wikidata','verslag','wedstrijdgegevens','redactie') NOT NULL;--> statement-breakpoint
+UPDATE `squad_completeness` SET `best_source` = 'wedstrijdgegevens' WHERE `best_source` = 'verslag';--> statement-breakpoint
+ALTER TABLE `squad_completeness` MODIFY COLUMN `best_source` enum('selectie','statistieken','engels','transfers','doelpunten','wikidata','wedstrijdgegevens','redactie') NOT NULL;--> statement-breakpoint
+ALTER TABLE `player_stat_differences` MODIFY COLUMN `compared_with` enum('matches','reports','records') NOT NULL;--> statement-breakpoint
+UPDATE `player_stat_differences` SET `compared_with` = 'records' WHERE `compared_with` = 'reports';--> statement-breakpoint
+ALTER TABLE `player_stat_differences` MODIFY COLUMN `compared_with` enum('matches','records') NOT NULL;--> statement-breakpoint
+UPDATE `match_edits` SET `reason` = 'Wedstrijdgegevens' WHERE BINARY `reason` = 'Verslag van de wedstrijd';--> statement-breakpoint
+UPDATE `audit_log` SET `reason` = 'Wedstrijdgegevens' WHERE BINARY `reason` = 'Verslag van de wedstrijd';--> statement-breakpoint
+UPDATE `audit_log` SET `reason` = 'Wedstrijdgegevens bijgehouden tijdens de wedstrijd' WHERE BINARY `reason` = 'Verslag bijgehouden tijdens de wedstrijd';--> statement-breakpoint
+UPDATE `audit_log` SET `detail` = concat('Wedstrijdgegevens', substring(`detail`, char_length('Verslag') + 1)) WHERE `detail` LIKE BINARY 'Verslag (bezig), %' OR `detail` LIKE BINARY 'Verslag (klaar), %' OR `detail` LIKE BINARY 'Verslag weggehaald%';--> statement-breakpoint
+UPDATE `audit_log` SET `detail` = replace(`detail`, ', verslagen ', ', wedstrijdgegevens ') WHERE `detail` LIKE BINARY 'Doelpunten %: selectietabel %, verslagen %';

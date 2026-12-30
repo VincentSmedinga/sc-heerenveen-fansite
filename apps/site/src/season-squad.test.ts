@@ -130,14 +130,14 @@ describe('completenessSentence', () => {
     expect(completenessSentence(undefined, undefined, '2007/08')).toBe('Van 2007/08 kennen we de selectie niet.')
     expect(
       completenessSentence(
-        { bestSource: 'verslag', level: 'deels', markedComplete: false, playerCount: 25 },
+        { bestSource: 'wedstrijdgegevens', level: 'deels', markedComplete: false, playerCount: 25 },
         25,
         '2007/08',
       ),
     ).toBe('We kennen 25 spelers van 2007/08, uit de wedstrijdgegevens. Wie niet speelde, ontbreekt waarschijnlijk.')
 
     for (const level of ['weinig', 'deels', 'bijna', 'compleet'] as const) {
-      for (const bestSource of ['doelpunten', 'statistieken', 'selectie', 'verslag'] as const) {
+      for (const bestSource of ['doelpunten', 'statistieken', 'selectie', 'wedstrijdgegevens'] as const) {
         expect(
           completenessSentence({ bestSource, level, markedComplete: false, playerCount: 5 }, 5, '2007/08'),
         ).not.toMatch(/dit seizoen|\bnog\b/)
@@ -147,7 +147,9 @@ describe('completenessSentence', () => {
 
   it('says the list comes from the records, without a percentage, whatever the level', () => {
     for (const level of ['weinig', 'deels', 'bijna', 'compleet'] as const) {
-      expect(completenessSentence({ bestSource: 'verslag', level, markedComplete: false, playerCount: 25 })).toBe(
+      expect(
+        completenessSentence({ bestSource: 'wedstrijdgegevens', level, markedComplete: false, playerCount: 25 }),
+      ).toBe(
         'We kennen 25 spelers van dit seizoen, uit de wedstrijdgegevens. Wie niet speelde, ontbreekt waarschijnlijk.',
       )
     }
@@ -175,9 +177,12 @@ describe('completenessSentence for a list from goals or the editors (#1040)', ()
 
 describe('a squad the editors marked as complete (#1675)', () => {
   const marked = { level: 'compleet', markedComplete: true, playerCount: 26 } as const
-  const withRecords = [player({ name: 'Uit de selectie' }), player({ name: 'Uit een verslag', source: 'verslag' })]
+  const withRecords = [
+    player({ name: 'Uit de selectie' }),
+    player({ name: 'Uit wedstrijdgegevens', source: 'wedstrijdgegevens' }),
+  ]
 
-  it.each(['selectie', 'statistieken', 'doelpunten', 'redactie', 'verslag'] as const)(
+  it.each(['selectie', 'statistieken', 'doelpunten', 'redactie', 'wedstrijdgegevens'] as const)(
     'says that the editors say so, whatever the best source: %s',
     (bestSource) => {
       expect(completenessSentence({ ...marked, bestSource }, 26)).toBe(
@@ -205,7 +210,11 @@ describe('a squad the editors marked as complete (#1675)', () => {
 })
 
 describe('the players the cards on Selecties count (#1954)', () => {
-  const sources = (bestSource: 'selectie' | 'verslag', markedComplete = false, level = 'compleet' as const) => ({
+  const sources = (
+    bestSource: 'selectie' | 'wedstrijdgegevens',
+    markedComplete = false,
+    level = 'compleet' as const,
+  ) => ({
     bestSource,
     level,
     markedComplete,
@@ -214,16 +223,16 @@ describe('the players the cards on Selecties count (#1954)', () => {
   // complete by the mark of the editors. 2004/05 has a better source, but only record rows.
   const rows: PersonSeason[] = [
     { personId: 1, season: '2001/02', source: 'selectie' },
-    { personId: 2, season: '2001/02', source: 'verslag' },
-    { personId: 1, season: '2002/03', source: 'verslag' },
-    { personId: 3, season: '2002/03', source: 'verslag' },
+    { personId: 2, season: '2001/02', source: 'wedstrijdgegevens' },
+    { personId: 1, season: '2002/03', source: 'wedstrijdgegevens' },
+    { personId: 3, season: '2002/03', source: 'wedstrijdgegevens' },
     { personId: 1, season: '2003/04', source: 'selectie' },
-    { personId: 2, season: '2003/04', source: 'verslag' },
-    { personId: 4, season: '2004/05', source: 'verslag' },
+    { personId: 2, season: '2003/04', source: 'wedstrijdgegevens' },
+    { personId: 4, season: '2004/05', source: 'wedstrijdgegevens' },
   ]
   const completeness = new Map([
     ['2001/02', sources('selectie')],
-    ['2002/03', sources('verslag')],
+    ['2002/03', sources('wedstrijdgegevens')],
     ['2003/04', sources('selectie', true)],
     ['2004/05', sources('selectie')],
   ])
@@ -242,15 +251,19 @@ describe('the players the cards on Selecties count (#1954)', () => {
     const twice: PersonSeason[] = [
       { personId: 1, season: '2001/02', source: 'selectie' },
       { personId: 1, season: '2001/02', source: 'transfers' },
-      { personId: 1, season: '2001/02', source: 'verslag' },
+      { personId: 1, season: '2001/02', source: 'wedstrijdgegevens' },
     ]
 
-    expect(squadPersonsOf(twice, new Map([['2001/02', sources('verslag')]]))).toEqual(new Map([['2001/02', [1]]]))
+    expect(squadPersonsOf(twice, new Map([['2001/02', sources('wedstrijdgegevens')]]))).toEqual(
+      new Map([['2001/02', [1]]]),
+    )
   })
 
   it('leaves the players from the records out of a season without completeness, as the card does', () => {
     expect(squadPersonsOf(rows.slice(0, 2), new Map())).toEqual(new Map([['2001/02', [1]]]))
-    expect(cardPlayers({ ...squadData, completeness: undefined, players: [player({ source: 'verslag' })] })).toEqual([])
+    expect(
+      cardPlayers({ ...squadData, completeness: undefined, players: [player({ source: 'wedstrijdgegevens' })] }),
+    ).toEqual([])
   })
 })
 

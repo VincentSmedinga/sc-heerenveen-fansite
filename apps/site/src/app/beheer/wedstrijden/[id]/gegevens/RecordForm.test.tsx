@@ -1261,7 +1261,7 @@ describe('the input that the browser keeps for the form of a record', () => {
     expect(button('Herstel')).toBeUndefined()
     cleanup()
 
-    localStorage.setItem('fansite-verslag-7', JSON.stringify({ savedAt: Date.now(), values }))
+    localStorage.setItem('fansite-wedstrijdgegevens-7', JSON.stringify({ savedAt: Date.now(), values }))
     open()
 
     expect(notice().textContent).toBe('')
@@ -1271,11 +1271,11 @@ describe('the input that the browser keeps for the form of a record', () => {
     open()
     fireEvent.change(bron(), { target: { value: 'Uitzending' } })
 
-    expect(localStorage.getItem('fansite-verslag-7')).toBeNull()
+    expect(localStorage.getItem('fansite-wedstrijdgegevens-7')).toBeNull()
 
     fireEvent.blur(bron())
 
-    const stored = JSON.parse(localStorage.getItem('fansite-verslag-7') ?? '{}') as {
+    const stored = JSON.parse(localStorage.getItem('fansite-wedstrijdgegevens-7') ?? '{}') as {
       savedAt: number
       values: RecordValues
     }
@@ -1286,9 +1286,9 @@ describe('the input that the browser keeps for the form of a record', () => {
 
     fireEvent.blur(bron())
 
-    expect((JSON.parse(localStorage.getItem('fansite-verslag-7') ?? '{}') as { savedAt: number }).savedAt).toBe(
-      stored.savedAt,
-    )
+    expect(
+      (JSON.parse(localStorage.getItem('fansite-wedstrijdgegevens-7') ?? '{}') as { savedAt: number }).savedAt,
+    ).toBe(stored.savedAt)
   })
 
   it('keeps nothing when a field of a stored record is left without a change (#1996)', () => {
@@ -1313,7 +1313,7 @@ describe('the input that the browser keeps for the form of a record', () => {
     )
     fireEvent.blur(bron())
 
-    expect(localStorage.getItem('fansite-verslag-7')).toBeNull()
+    expect(localStorage.getItem('fansite-wedstrijdgegevens-7')).toBeNull()
   })
 
   it('says nothing about the input it keeps while the editor types on the same page', () => {
@@ -1321,7 +1321,7 @@ describe('the input that the browser keeps for the form of a record', () => {
     fireEvent.change(bron(), { target: { value: 'Uitzending' } })
     fireEvent.blur(bron())
 
-    expect(localStorage.getItem('fansite-verslag-7')).not.toBeNull()
+    expect(localStorage.getItem('fansite-wedstrijdgegevens-7')).not.toBeNull()
     expect(notice().textContent).toBe('')
     expect(button('Herstel')).toBeUndefined()
   })
@@ -1367,7 +1367,7 @@ describe('the input that the browser keeps for the form of a record', () => {
     open()
     fireEvent.click(button('Weggooien') as HTMLElement)
 
-    expect(localStorage.getItem('fansite-verslag-7')).toBeNull()
+    expect(localStorage.getItem('fansite-wedstrijdgegevens-7')).toBeNull()
     expect(bron().value).toBe('')
     expect(notice().textContent).toContain('weggegooid')
     expect(document.activeElement).toBe(notice())
@@ -1377,7 +1377,7 @@ describe('the input that the browser keeps for the form of a record', () => {
     keep()
     open({ savedAt: 1000 })
 
-    expect(localStorage.getItem('fansite-verslag-7')).toBeNull()
+    expect(localStorage.getItem('fansite-wedstrijdgegevens-7')).toBeNull()
     expect(notice().textContent).toBe('')
   })
 
@@ -1390,7 +1390,7 @@ describe('the input that the browser keeps for the form of a record', () => {
     keep({ ...typed, bron: 'Verder getypt' })
     open({ savedAt: 1000 })
 
-    expect(localStorage.getItem('fansite-verslag-7')).not.toBeNull()
+    expect(localStorage.getItem('fansite-wedstrijdgegevens-7')).not.toBeNull()
     expect(notice().textContent).toContain('bewaarde invoer')
     expect(button('Herstel')).toBeDefined()
     cleanup()
@@ -1398,11 +1398,11 @@ describe('the input that the browser keeps for the form of a record', () => {
     // The next save has its own moment, and takes the input away again.
     open({ savedAt: 2000 })
 
-    expect(localStorage.getItem('fansite-verslag-7')).toBeNull()
+    expect(localStorage.getItem('fansite-wedstrijdgegevens-7')).toBeNull()
   })
 
   it('works as it did when the text is broken or the storage is blocked', () => {
-    localStorage.setItem('fansite-verslag-7', 'geen json')
+    localStorage.setItem('fansite-wedstrijdgegevens-7', 'geen json')
 
     expect(() => open()).not.toThrow()
     expect(notice().textContent).toBe('')

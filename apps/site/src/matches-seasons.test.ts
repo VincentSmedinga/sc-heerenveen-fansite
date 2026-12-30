@@ -303,14 +303,14 @@ describe('getPersonSeasons and getPersonSeasonSources (#1954)', () => {
 
     await database.db.insert(players).values([
       { personId, searchTerm: 'Oud Jan', season: '2010/11', sourceName: 'Jan Oud' },
-      { personId, searchTerm: 'Oud', season: '2010/11', source: 'verslag', sourceName: 'Oud' },
-      { personId, searchTerm: 'Oud', season: '2011/12', source: 'verslag', sourceName: 'Oud' },
+      { personId, searchTerm: 'Oud', season: '2010/11', source: 'wedstrijdgegevens', sourceName: 'Oud' },
+      { personId, searchTerm: 'Oud', season: '2011/12', source: 'wedstrijdgegevens', sourceName: 'Oud' },
     ])
 
     expect(await getPersonSeasonSources()).toEqual([
       { personId, season: '2010/11', source: 'selectie' },
-      { personId, season: '2010/11', source: 'verslag' },
-      { personId, season: '2011/12', source: 'verslag' },
+      { personId, season: '2010/11', source: 'wedstrijdgegevens' },
+      { personId, season: '2011/12', source: 'wedstrijdgegevens' },
     ])
     // The years on Doelpunten and Meeste seizoenen count every season with a row, as before.
     expect(await getPersonSeasons()).toEqual(new Map([[personId, ['2010/11', '2011/12']]]))
