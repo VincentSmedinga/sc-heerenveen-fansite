@@ -120,7 +120,9 @@ describe('the card Reeksen', () => {
     const html = card({ streaks: [{ matches: [first, extraTime], running: false }] })
 
     expect(html).toContain('<abbr title="Na verlenging">n.v.</abbr>')
-    expect(html).toContain('<p class="hf-meta">n.v. na verlenging</p><p class="hf-meta hf-text-remark">')
+    expect(html).toContain(
+      '<p class="hf-meta hf-bar-legend"><span class="hf-table-legend"><span class="hf-table-legend-item">n.v. na verlenging</span></span></p><p class="hf-meta hf-text-remark">',
+    )
     expect(card()).not.toContain('n.v.')
   })
 
@@ -141,7 +143,9 @@ describe('the card Reeksen', () => {
     expect(textOf(html)).toContain(
       'Oefenstad FC thuis 1–1 , 1 tegen 1, na strafschoppen 4 tegen 3, gewonnen (4–3 n.s. ) 28 okt 2026',
     )
-    expect(html).toContain('<p class="hf-meta">n.s. na strafschoppen</p><p class="hf-meta hf-text-remark">')
+    expect(html).toContain(
+      '<p class="hf-meta hf-bar-legend"><span class="hf-table-legend"><span class="hf-table-legend-item">n.s. na strafschoppen</span></span></p><p class="hf-meta hf-text-remark">',
+    )
     // Without a shoot-out in the card there is no legend.
     expect(card()).not.toContain('n.s.')
   })

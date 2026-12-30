@@ -376,13 +376,15 @@ describe('the card Selectie on /spelers', () => {
   const withSquad = (overrides: Partial<typeof squadData>) =>
     vi.mocked(getSeasonSquad).mockResolvedValue({ ...squadData, ...overrides })
 
-  const sentenceOf = (html: string) => plain(card(html).match(/<\/h2><p>(.*?)<\/p>/s)?.[1])
+  // The line under the players; a card without players has it as text under the heading.
+  const sentenceOf = (html: string) =>
+    plain(card(html).match(/(?:<\/h2><p|<p class="hf-meta hf-text-remark")>(.*?)<\/p>/s)?.[1])
 
-  it('is the first card, before the side section, with the sentence under the heading and above the parts', async () => {
+  it('is the first card, before the side section, with the sentence under the parts', async () => {
     const html = await render()
 
     expect(html.indexOf('id="selectie"')).toBeLessThan(html.indexOf('style="grid-area:side"'))
-    expect(card(html).indexOf('<p>')).toBeLessThan(card(html).indexOf('<h3'))
+    expect(card(html).indexOf('hf-text-remark')).toBeGreaterThan(card(html).lastIndexOf('<h3'))
     expect(sentenceOf(html)).toBe(
       'We kennen 5 spelers van dit seizoen. Waarschijnlijk staat iedereen uit de selectie erbij.',
     )

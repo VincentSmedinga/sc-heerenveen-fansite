@@ -63,7 +63,8 @@ describe('the card Fan ’e tribune', () => {
 
     expect(html).toContain('<section class="hf-card hf-card-game hf-card-game-tribune" aria-labelledby="tribune">')
     expect(html).toContain('hf-list-across-three')
-    expect(html).toContain('<div class="hf-card-row">')
+    // The way to have a story taken away stands before the links (#2950).
+    expect(html.indexOf('weghalen')).toBeLessThan(html.indexOf('Schrijf zelf een stukje'))
   })
 
   it('speaks of the player on the page of a player, and leads to his pages (#2233)', () => {

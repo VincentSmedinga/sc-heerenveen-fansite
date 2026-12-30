@@ -4,8 +4,8 @@ import {
   CardLink,
   DataTable,
   Heading,
+  legendOf,
   ShowAll,
-  tableLegend,
   Text,
   Winner,
 } from '@fansite/design-system'
@@ -64,16 +64,13 @@ export function SeasonRankingCard({
                 { abbreviation: 'W', name: 'Wedstrijden met cijfers' },
                 { abbreviation: 'Gem', key: true, name: 'Gemiddeld cijfer' },
               ]}
-              legend={
-                <>
-                  {tableLegend([
-                    { abbreviation: 'W:', name: `wedstrijden met ${minimumRatings} cijfers of meer` },
-                    { abbreviation: 'Gem:', name: 'gemiddelde van alle cijfers van het seizoen' },
-                  ])}
-                  {`Een speler staat er vanaf ${minimumMatches} wedstrijden.`}
-                  {seasonOnly ? ' Een streepje: van dat seizoen is alleen het seizoencijfer bekend.' : ''}
-                </>
-              }
+              legend={legendOf(
+                [
+                  { abbreviation: 'W:', name: `wedstrijden met ${minimumRatings} cijfers of meer` },
+                  { abbreviation: 'Gem:', name: 'gemiddelde van alle cijfers van het seizoen' },
+                ],
+                [seasonOnly && 'Een streepje: van dat seizoen is alleen het seizoencijfer bekend.'],
+              )}
               rows={rows.map((row) => ({
                 cells: [row.matches ?? dash, gradeText(row.average)],
                 header: row.name,
@@ -83,7 +80,7 @@ export function SeasonRankingCard({
               sortable={false}
             />
           </ShowAll>
-          <DataLine limits={limits} />
+          <DataLine limits={limits} missing={[`Een speler staat er vanaf ${minimumMatches} wedstrijden.`]} />
         </>
       )}
       {oldSource ? <Text appearance="meta">{oldSourceLine}</Text> : null}

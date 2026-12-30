@@ -52,7 +52,7 @@ describe('MatchWinnersCard', () => {
       )
 
       // Right under the heading, before what the card shows.
-      expect(html).toContain(`</div><p>${explanation}</p>`)
+      expect(html).toContain(`</div><p class="hf-meta">${explanation}</p>`)
       expect(html.indexOf('</h2>')).toBeLessThan(html.indexOf(explanation))
     }
   })

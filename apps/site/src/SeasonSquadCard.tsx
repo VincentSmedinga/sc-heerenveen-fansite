@@ -1,6 +1,7 @@
 import { Card, Heading, List, PlayerName, ShortFact, Text } from '@fansite/design-system'
 import { Fragment } from 'react'
 
+import { DataLine } from './DataLine'
 import { cardPlayers, completenessSentence, type SeasonSquad, showsPlayers, squadParts } from './season-squad'
 
 /**
@@ -21,13 +22,15 @@ export function SeasonSquadCard({
   squad: SeasonSquad
 }) {
   const parts = showsPlayers(squad) ? squadParts(cardPlayers(squad), squad.seasonNumbers) : []
+  // Which squad we know is the line under the players, and alone it is the card's own text.
+  const completeness = completenessSentence(squad.completeness, cardPlayers(squad).length, over)
 
   return (
     <Card aria-labelledby="selectie">
       <Heading anchor id="selectie" level={2}>
         Selectie
       </Heading>
-      <Text>{completenessSentence(squad.completeness, cardPlayers(squad).length, over)}</Text>
+      {parts.length === 0 ? <Text>{completeness}</Text> : null}
       {parts.map((part) => (
         <Fragment key={part.label ?? 'selectie'}>
           {part.label === null ? null : <Heading level={3}>{part.label}</Heading>}
@@ -51,6 +54,7 @@ export function SeasonSquadCard({
           </List>
         </Fragment>
       ))}
+      {parts.length === 0 ? null : <DataLine missing={[completeness]} />}
     </Card>
   )
 }

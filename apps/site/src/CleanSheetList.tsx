@@ -1,10 +1,11 @@
 import type { PublicMatch } from '@fansite/db/queries'
 
-import { DotLine, List, ShortMatch, Text } from '@fansite/design-system'
+import { DotLine, List, ShortMatch, SignLegend, Text } from '@fansite/design-system'
 
 import type { RecordAddresses } from './record-data'
 
 import { shortMatchProps } from './short-match-props'
+import { signs } from './signs'
 
 /** A clean sheet: a played match with both scores, of which the opponent's is 0. */
 type Sheet = Pick<
@@ -46,9 +47,7 @@ export function CleanSheetList({
   const shootOut = sheets.some((sheet) => sheet.penaltiesFor !== null && sheet.penaltiesAgainst !== null)
   // After a shoot-out the line says "n.s." and no "n.v.".
   const extraTime = sheets.some((sheet) => sheet.extraTime && sheet.penaltiesFor === null)
-  const legend = [extraTime && 'n.v. na verlenging', shootOut && 'n.s. na strafschoppen'].filter(
-    (part) => part !== false,
-  )
+  const items = [extraTime && signs.extraTime, shootOut && signs.shootOut].filter((item) => item !== false)
 
   return (
     <>
@@ -63,7 +62,7 @@ export function CleanSheetList({
           )
         })}
       </List>
-      {legend.length > 0 ? <Text appearance="meta">{legend.join(', ')}</Text> : null}
+      <SignLegend items={items} />
     </>
   )
 }

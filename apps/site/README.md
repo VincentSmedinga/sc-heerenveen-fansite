@@ -823,10 +823,9 @@ Onder de twee kaarten van Historie staan hun zinnen in één alinea (`src/Season
 
 Onder de grafiek, in deze volgorde:
 
-- wat ze toont en waar de cijfers staan: "De cijfers van alle seizoenen staan in Seizoenen in cijfers.", met "Seizoenen in cijfers" als link naar de lijstpagina, die de keuze van competitie meeneemt.
-  Een schermlezer hoort als naam van de link "Seizoenen in cijfers sinds 1990/91", zodat hij anders heet dan de kop van de kaart Seizoenen in cijfers;
-- de afgetrokken punten;
-- de seizoenen in de Eerste divisie, met de zin over de gestippelde lijn.
+- de hoofdtrainers, als we die hebben;
+- de regel onderaan: dat alleen de competitie telt, de afgetrokken punten en de seizoenen in de Eerste divisie, met de zin over de gestippelde lijn;
+- de link "Naar Seizoenen in cijfers" naar de lijstpagina, die de keuze van competitie meeneemt.
 
 Zonder stand van welk seizoen ook staat er alleen "De plek kennen we nog niet.".
 

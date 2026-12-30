@@ -4,11 +4,11 @@ import {
   DataTable,
   type DataTableCell,
   Heading,
+  legendOf,
   type MoreColumn,
   ShirtNumber,
   type TableColumn,
   tableColumns,
-  tableLegend,
 } from '@fansite/design-system'
 
 import type { PlayerSeason } from './player-seasons'
@@ -147,18 +147,18 @@ export function PlayerSeasonsCard({
         })),
       ]}
       contextRowHeaders
-      legend={
-        <>
-          {tableLegend(table.columns)}
-          {playerSeasonsNotes(
+      legend={legendOf(
+        table.columns,
+        legendLines(
+          playerSeasonsNotes(
             // The notes that list single seasons name them in the order of the rows.
             oldestFirst ? seasons.toReversed() : seasons,
             table,
             goalkeeper,
             competition !== 'all',
-          ).join(' ')}
-        </>
-      }
+          ),
+        ),
+      )}
       rows={table.rows.map((row) => ({
         cells: row.cells,
         ...(row.gap === true ? { gap: true } : {}),
@@ -190,6 +190,13 @@ export function PlayerSeasonsCard({
       )}
     </Card>
   )
+}
+
+/** The notes in the lines of the legend: the dash on its own line, the others after it. */
+const legendLines = (notes: readonly string[]) => {
+  const isDash = (note: string) => note.startsWith('Een streepje:')
+
+  return [...notes.filter(isDash), notes.filter((note) => !isDash(note)).join(' ')]
 }
 
 /**

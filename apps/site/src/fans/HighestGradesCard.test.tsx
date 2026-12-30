@@ -81,7 +81,7 @@ describe('the card "Hoogste cijfers"', () => {
 
   it('says from how many ratings someone counts, and whose the old ratings are', () => {
     expect(words(render([row]))).toContain(
-      'Iemand telt mee vanaf 5 cijfers. Tot 2006/07: cijfers van bezoekers van de Fansite.',
+      'Iemand telt mee vanaf 5 cijfers.Tot 2006/07: cijfers van bezoekers van de Fansite.',
     )
   })
 

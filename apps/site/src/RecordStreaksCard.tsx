@@ -8,6 +8,7 @@ import {
   Link,
   List,
   ShortMatch,
+  SignLegend,
   StreakTable,
   type StreakTableRow,
   Tag,
@@ -27,6 +28,7 @@ import { imageCredit } from './MatchViews'
 import { seasonThemePath } from './season-page'
 import { seasonAddress } from './seasons'
 import { shortMatchProps } from './short-match-props'
+import { signs } from './signs'
 
 /** What the caption says the table holds, after "sinds 1990/91,", per choice. */
 const captionWords: Record<CompetitionChoice, string> = {
@@ -144,8 +146,9 @@ export function RecordStreaksCard({
       </DescriptionList>
       {streaks.length === 0 ? null : (
         <>
-          {extraTime ? <Text appearance="meta">n.v. na verlenging</Text> : null}
-          {shootOut ? <Text appearance="meta">n.s. na strafschoppen</Text> : null}
+          <SignLegend
+            items={[extraTime && signs.extraTime, shootOut && signs.shootOut].filter((item) => item !== false)}
+          />
           <DataLine
             missing={[countWords[choice], choice === 'league' ? undefined : 'Een zege na strafschoppen telt mee.']}
           />

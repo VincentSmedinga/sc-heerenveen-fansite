@@ -42,7 +42,7 @@ describe('the form of Uitslagen geteld', () => {
     expect(html).toContain('<p>1 gewonnen, 0 gelijk en 0 verloren.</p>')
     expect(html).not.toContain('hf-split-bar')
     expect(html).toContain('<table')
-    expect(html).toContain('>1 wedstrijd.</p>')
+    expect(html).toContain('<p class="hf-meta">1 wedstrijd. Onze doelpunten eerst, de vaakste uitslag bovenaan.</p>')
   })
 
   it('has the bar from four matches, without a part or a legend for a draw that did not happen', () => {

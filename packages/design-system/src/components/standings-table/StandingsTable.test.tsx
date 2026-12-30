@@ -282,20 +282,18 @@ describe('StandingsTable', () => {
 
   describe('a deduction of points', () => {
     const deducted = rows.map((row) => (row.club === 'Testdorp FC' ? { ...row, pointsDeducted: 6 } : row))
-    const lines = (container: HTMLElement) =>
-      [...container.querySelectorAll('.hf-bar-legend')].map((line) =>
-        line.querySelector('.hf-table-legend')
-          ? [...line.querySelectorAll('.hf-table-legend-item')].map((item) => item.textContent?.trim()).join(', ')
-          : line.textContent,
-      )
+    // The words of the abbreviations, then each line of its own under them.
+    const lines = (container: HTMLElement) => [
+      [...container.querySelectorAll('.hf-table-legend-item')].map((item) => item.textContent?.trim()).join(', '),
+      ...[...container.querySelectorAll('.hf-table-footnote')].map((line) => line.textContent),
+    ]
 
     it('gets a line under the table, after the words of the abbreviations, that names the club', () => {
       const { container } = render(<StandingsTable {...props} rows={deducted} />)
 
       expect(lines(container)).toEqual(['gespeeld, punten', 'Testdorp FC: 6 punten aftrek.'])
-      expect(container.querySelector('.hf-table-scroll')?.nextElementSibling?.lastElementChild?.textContent).toBe(
-        'Testdorp FC: 6 punten aftrek.',
-      )
+      // One block under the table, in which the line stands.
+      expect(container.querySelector('.hf-table-scroll')?.nextElementSibling?.children).toHaveLength(1)
     })
 
     it('says "punt" for one point, and has a line for each club', () => {

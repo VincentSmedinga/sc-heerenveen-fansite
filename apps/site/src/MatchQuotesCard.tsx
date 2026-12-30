@@ -1,4 +1,4 @@
-import { Card, CardLink, ForumQuote, Heading, Link, List, Text } from '@fansite/design-system'
+import { Card, CardLink, ForumQuote, Heading, Link, List } from '@fansite/design-system'
 
 // The card "Wat fans ervan vonden" on the page of a match (#2188): the quotes of forum
 // members that an editor entered (#2187), each with its source. We keep and show nothing else
@@ -45,11 +45,11 @@ export function MatchQuotesCard({ data, preview = false }: { data: MatchQuotes; 
           </List.Item>
         ))}
       </List>
-      {data.thread === null ? null : <CardLink href={data.thread}>Lees de hele draad op het forum</CardLink>}
-      <Text appearance="meta">
+      <Card.Note>
         Staat jouw bericht hier en wil je dat het weg is? Laat het ons weten via{' '}
         <Link href={removeQuoteHref}>het contactformulier</Link>.
-      </Text>
+      </Card.Note>
+      {data.thread === null ? null : <CardLink href={data.thread}>Lees de hele draad op het forum</CardLink>}
     </Card>
   )
 }

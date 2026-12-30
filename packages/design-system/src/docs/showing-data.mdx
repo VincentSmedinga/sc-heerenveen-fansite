@@ -101,14 +101,28 @@ De thuisclub staat eerst.
 ### 7. Een kaart van boven naar beneden
 
 1. Een titel: een zelfstandig naamwoord.
-2. Hoogstens één regel: een aantal of uitleg.
+2. Hoogstens één inleiding: wat de kaart toont, hoeveel, en hoe je het leest.
+   Ze is klein en grijs (`Text appearance="meta"`).
 3. De knop voor kolommen.
 4. De gegevens.
-5. De legenda.
-6. Voetnoten.
-7. Hoogstens één regel onder aan de kaart (`Card.Note`): wat er telt, hoe de punten tellen en wat mist.
+   Een zin die zelf het antwoord is, zoals "13 gewonnen, 4 gelijk en 5 verloren.", heeft de gewone stijl.
+5. De uitleg van tekens, in één blok direct onder de gegevens waar ze bij horen, ook in een uitklapper.
+6. Hoogstens één regel onder aan de kaart (`Card.Note`): wat er telt, hoe de punten tellen en wat mist.
    In de site maakt `DataLine` de zinnen.
-8. De link.
+7. De bronregel, klein en grijs, op een eigen regel.
+8. De link of de balk.
+   Heeft een kaart allebei, dan staat de balk onderaan.
+
+Na een link of een balk staat geen tekst.
+Een regel om iets te laten weghalen staat daarom ervoor, als `Card.Note`.
+
+Het blok met tekens ziet eruit als de legenda onder een tabel.
+Eerst staan de items met een pictogram of afkorting en hun betekenis.
+Daaronder staat, met witruimte ertussen, de uitleg zonder zo'n item, zoals "Een streepje: …", elk op een eigen regel.
+Na een legenda staat altijd witruimte voor de volgende tekst, ook voor de regel onder aan de kaart.
+Een tabel krijgt het blok als `legend`, met `legendOf`, en noemt het als zijn beschrijving.
+Andere gegevens, zoals een lijst wedstrijden, krijgen `SignLegend` eronder.
+De legenda's met een vlakje van de grafieken blijven zoals ze zijn.
 
 ### 8. Tweelingen zijn één kaart
 

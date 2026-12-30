@@ -4,7 +4,7 @@ import { Bar, sharesOf } from '../bar/Bar'
 import { classNames } from '../classNames'
 import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
-import { type TableColumn, tableColumns, tableLegend } from '../table-columns'
+import { legendOf, type TableColumn, tableColumns } from '../table-columns'
 import { TableScroll } from '../table-scroll/TableScroll'
 
 /** The name of our own club, whose row stands out. */
@@ -134,12 +134,14 @@ export const StandingsTable = ({ caption, className, columns: set = 'all', rows,
       </TableScroll>
       {set === 'all' && (
         <div className="hf-standings-notes">
-          <p className="hf-meta hf-bar-legend">{tableLegend(columns)}</p>
-          {deductions.map((row) => (
-            <p className="hf-meta hf-bar-legend" key={row.position}>
-              {row.club}: {row.pointsDeducted} {row.pointsDeducted === 1 ? 'punt' : 'punten'} aftrek.
-            </p>
-          ))}
+          <p className="hf-meta hf-bar-legend">
+            {legendOf(
+              columns,
+              deductions.map(
+                (row) => `${row.club}: ${row.pointsDeducted} ${row.pointsDeducted === 1 ? 'punt' : 'punten'} aftrek.`,
+              ),
+            )}
+          </p>
         </div>
       )}
     </div>

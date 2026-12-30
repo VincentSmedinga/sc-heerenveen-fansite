@@ -99,7 +99,7 @@ export function AllTimeScorersCard({
       <Heading anchor id={scorersCard.id} level={2}>
         Doelpuntenmakers
       </Heading>
-      <Text>
+      <Text appearance="meta">
         {cut
           ? `De top ${scorersShown} van ${formatNumber(total)} spelers die scoorden${sinceText}`
           : total === 1
@@ -146,7 +146,7 @@ export function ClubTopScorersCard({
       <Heading anchor id="clubtopscorer-per-seizoen" level={2}>
         Clubtopscorer per seizoen
       </Heading>
-      <Text>
+      <Text appearance="meta">
         {seasons.length > clubTopScorerSeasonsShown
           ? `De clubtopscorer van de laatste ${clubTopScorerSeasonsShown} seizoenen`
           : seasons.length === 1

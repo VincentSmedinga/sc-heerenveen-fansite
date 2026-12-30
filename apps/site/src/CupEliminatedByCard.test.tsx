@@ -47,7 +47,7 @@ describe('the card Uitgeschakeld door', () => {
 
   it('names the clubs of one time in a sentence under the table, each a link to its page, and says what it counts', () => {
     const html = card(clubs)
-    const sentence = html.match(/<p class="hf-meta">Eén keer: (.*?)<\/p>/)?.[1] ?? ''
+    const sentence = html.match(/<p>Eén keer: (.*?)<\/p>/)?.[1] ?? ''
 
     expect(sentence.replaceAll(/<[^>]*>/g, '')).toBe('FC Maquette, Oefenstad FC en SV Voorbeelddorp.')
     expect(sentence).toContain('<a href="/tegenstanders/fc-maquette">FC Maquette</a>')

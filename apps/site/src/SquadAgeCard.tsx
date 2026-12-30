@@ -1,4 +1,4 @@
-import { BarChart, Card, DataTable, Disclosure, Heading, Strong, Text } from '@fansite/design-system'
+import { BarChart, Card, DataTable, Disclosure, Heading, legendOf, Strong, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 import { type CSSProperties } from 'react'
 
@@ -112,6 +112,13 @@ export function SquadAgeCard({ age, seasonHref }: { age: SquadAge; seasonHref: S
             // on 320 pixels with the age.
             columns={[{ date: true, name: 'Seizoen' }, { more: 'narrowest', name: 'Spelers' }, 'Leeftijd']}
             contextRowHeaders
+            legend={legendOf(
+              [],
+              [
+                seasons.some(({ average }) => average === undefined) &&
+                  'Een streepje: van dat seizoen kennen we te weinig geboortedatums.',
+              ],
+            )}
             rows={seasons.toReversed().map(({ average, incomplete: unsure, players: squad, season }) => {
               const href = seasonHref(season)
 
@@ -131,9 +138,6 @@ export function SquadAgeCard({ age, seasonHref }: { age: SquadAge; seasonHref: S
             })}
           />
         </DataTable.More>
-        {seasons.some(({ average }) => average === undefined) && (
-          <Text appearance="meta">Een streepje: van dat seizoen kennen we te weinig geboortedatums.</Text>
-        )}
       </Disclosure>
       <DataLine missing={[missingData(players - missing, players, 'de volledige geboortedatum', counted.players)]} />
     </Card>

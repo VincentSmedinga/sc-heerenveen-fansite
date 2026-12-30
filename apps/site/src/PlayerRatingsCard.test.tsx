@@ -69,6 +69,11 @@ describe('the card with the grades of the fans', () => {
 
     expect(html.match(/<table[^>]*[ "]hf-data-table-context[ "]/g)).toHaveLength(2)
     expect(html.match(/<th scope="row">/g)).toHaveLength(2)
+    // The least number of matches is not a sign: it stands after the legend (#2950).
+    const legend = /<p class="hf-meta hf-bar-legend"[^>]*>.*?<\/p>/u.exec(html)?.[0] ?? ''
+    expect(legend).toContain('aantal cijfers')
+    expect(legend).not.toContain('Een seizoen staat er vanaf')
+    expect(html.indexOf('Een seizoen staat er vanaf')).toBeGreaterThan(html.indexOf('aantal cijfers'))
   })
 
   it('shows each match as a ShortMatch with its link and day, with the day in a second same link', () => {

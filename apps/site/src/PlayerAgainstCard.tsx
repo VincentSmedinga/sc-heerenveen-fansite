@@ -9,6 +9,7 @@ import {
   ShortGoal,
   ShortMatch,
   ShowAll,
+  SignLegend,
   Text,
   Time,
 } from '@fansite/design-system'
@@ -19,6 +20,7 @@ import { DataLine, whateverChosen } from './DataLine'
 import { formatShortDay } from './match-format'
 import { shootOutOf } from './match-result'
 import { MetaLine } from './MetaLine'
+import { signs } from './signs'
 
 /** The id of the heading of the card, which the bar "Op deze pagina" links to. */
 export const playerAgainstCardId = 'tegen-ons'
@@ -124,9 +126,7 @@ export function PlayerAgainstCard({
             </List.Item>
           ))}
         </List>
-        {matches.some(({ goals }) => goals.some(({ penalty }) => penalty)) ? (
-          <Text appearance="meta">str. strafschop</Text>
-        ) : null}
+        <SignLegend items={matches.some(({ goals }) => goals.some(({ penalty }) => penalty)) ? [signs.penalty] : []} />
       </ShowAll>
       <DataLine
         limits={hasChoice ? whateverChosen('alle competities') : []}

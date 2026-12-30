@@ -439,6 +439,9 @@ export function RankingCard({
             <TopScorersTable
               caption={`De top ${topFivePlaces} van de ${words.caption} in het seizoen ${season}, in ${competitionWords(competition, competitions)}`}
               figure={words.column}
+              notes={[
+                figure === 'goalInvolvement' && rows.some((row) => row.second === undefined) && unknownAssistsSentence,
+              ]}
               rows={rows}
               secondFigure={words.second}
               thirdFigure={words.third}
@@ -446,9 +449,6 @@ export function RankingCard({
               whole={words.shares ? figures.maxMinutes : undefined}
             />
           )}
-          {figure === 'goalInvolvement' && rows.some((row) => row.second === undefined) ? (
-            <Text appearance="meta">{unknownAssistsSentence}</Text>
-          ) : null}
           {rest === null ? null : <Text>{rest}</Text>}
         </>
       )}

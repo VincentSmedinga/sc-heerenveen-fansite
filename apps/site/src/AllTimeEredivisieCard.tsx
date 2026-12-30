@@ -40,7 +40,7 @@ export function AllTimeEredivisieCard({ clubs, last }: { clubs: readonly AllTime
       <Heading anchor id={allTimeCardId} level={2}>
         {allTimeHeading}
       </Heading>
-      <Text>{`Onze eindstanden opgeteld, tot en met ${last}.`}</Text>
+      <Text appearance="meta">{`Onze eindstanden opgeteld, tot en met ${last}.`}</Text>
       <DataTable
         caption={`${allTimeHeading}: ${rows.length === 3 ? 'drie' : 'de'} clubs rond sc Heerenveen, tot en met ${last}`}
         columns={['Club', ...figureColumns]}
