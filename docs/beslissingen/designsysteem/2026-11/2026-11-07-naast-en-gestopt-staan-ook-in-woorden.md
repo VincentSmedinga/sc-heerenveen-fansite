@@ -18,3 +18,4 @@
 - **Later:** sinds 5 december 2026 staat de tabel in `TableScroll` en schuift ze in haar eigen vak als ze niet past, zoals met grote tekst; op een kaart smaller dan 15rem breken de namen alleen tussen woorden (#1792).
   Zie _Met grote tekst past de pagina van een wedstrijd op een telefoon_.
   Bij gewone tekst past de tabel op 320 pixels nog, en breken de namen zoals eerst.
+- **Later:** zie _Elke tabel op de publieke site heeft dezelfde ruimte opzij_ (30 december 2026): de tabel is niet meer smaller opgemaakt dan andere tabellen.

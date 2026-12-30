@@ -87,9 +87,10 @@ const tableRows = (rows: readonly RefereeRow[], refereeLink?: RefereeLink) =>
  * Without a match that has a referee there is no card (#1214).
  *
  * Where the card has little room, won, drawn and lost wait behind the button "Toon meer"
- * (#2747). For all seasons (`top`) the table is the top of `rows` and does not sort. When the
- * card leaves referees out it ends with a link to the page that has everybody, with `total`,
- * the number of referees on it. For a season the card has every referee and sorts.
+ * (#2747), and on the narrowest phone the years too (#2976). For all seasons (`top`) the table
+ * is the top of `rows` and does not sort. When the card leaves referees out it ends with a link
+ * to the page that has everybody, with `total`, the number of referees on it. For a season the
+ * card has every referee and sorts.
  */
 export function RefereesCard({
   known,
@@ -126,7 +127,7 @@ export function RefereesCard({
             referee with the most. */}
         <DataTable
           caption={caption}
-          columns={['Scheidsrechter', yearsColumn, ...foldedFigures]}
+          columns={['Scheidsrechter', { ...yearsColumn, more: 'narrowest' }, ...foldedFigures]}
           legend={tableLegend(foldedFigures)}
           rows={tableRows(rows, refereeLink)}
           sortable={!top}

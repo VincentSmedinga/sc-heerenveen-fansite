@@ -2783,7 +2783,7 @@ export const ColumnGroups = meta.story({
 })
 
 export const Halves = meta.story({
-  name: 'Twee helften van één reeks, ook naast elkaar op een telefoon',
+  name: 'Twee helften van één reeks, naast of onder elkaar',
   render: () => (
     <div style={{ maxInlineSize: '22.5rem' }}>
       <Card aria-labelledby="helften-kop" surface="strong">

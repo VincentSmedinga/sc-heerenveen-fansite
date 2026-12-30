@@ -423,6 +423,7 @@ const onePlayerPerRow = (rows: TopScorersTableRow[]): TopScorersTableRow[] =>
  *
  * With `showMinutesPerGoal` there is a column of the minutes per goal after the goals, and both
  * columns sort (`SortableScorersTable`); the place then follows the column that sorts.
+ * In a `DataTable.More` those minutes wait behind the button on the narrowest phone.
  *
  * With `showYears` there is a column Jaren between the player and the goals, with the years the
  * player was with the club. Where the place of the table is narrow, as on a phone, the column
@@ -456,6 +457,9 @@ export const TopScorersTable = ({
   whole,
   ...props
 }: TopScorersTableProps) => {
+  // In a `DataTable.More` the minutes per goal wait behind the button on the narrowest phone
+  // (#2976).
+  const minutesColumn: TableColumn = { ...tableColumns.minutesPerGoal, more: 'narrowest' }
   const rows = showMinutesPerGoal || showYears ? onePlayerPerRow(placedRows) : placedRows
   const figuresOfRows = rows.map((row) => row.goals)
   const shares =
@@ -542,7 +546,7 @@ export const TopScorersTable = ({
         {showMinutesPerGoal ? (
           <SortableScorersTable
             caption={caption}
-            columns={[figure, tableColumns.minutesPerGoal]}
+            columns={[figure, minutesColumn]}
             expandable={expandable}
             headEnd={expandable ? toggleHead : null}
             headStart={headStart}
@@ -635,7 +639,7 @@ export const TopScorersTable = ({
         )}
       </TableScroll>
       <p className="hf-meta hf-bar-legend">
-        {legendOf(showMinutesPerGoal ? [...figures, tableColumns.minutesPerGoal] : figures, notes)}
+        {legendOf(showMinutesPerGoal ? [...figures, minutesColumn] : figures, notes)}
       </p>
     </div>
   )

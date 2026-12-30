@@ -545,8 +545,8 @@ const DataTableWithoutLegend = ({
 /**
  * Tables next to each other where there is room, and under each other where there is not, such
  * as the wins, the draws and the losses of a season. Its tables do not sort. Each table is as
- * wide as its content needs, and the cells have less space round them than in a table of its
- * own, so three small tables fit a phone. It only works round DataTable elements, so it is
+ * wide as its content needs, and the cells have the same space round them as in a table of its
+ * own. It only works round DataTable elements, so it is
  * written as DataTable.Group. Give `rowLength` to tables of a label and a count, such as the
  * scores, for at most three next to each other, so a label never breaks.
  */
@@ -560,8 +560,8 @@ const Group = ({
 }: ComponentPropsWithoutRef<'div'> & {
   /**
    * Two halves of one series, such as the goals per quarter of an hour: side by side where they
-   * fit, with smaller text and tighter cells than other tables, so they also fit on a phone,
-   * and else one under the other. A table that is still too wide, with large text, scrolls in
+   * fit, with the same text and cells as other tables, and else one under the other, as on a
+   * phone. A table that is still too wide, with large text, scrolls in
    * a block of its own. Not with `rowLength`.
    */
   pair?: boolean
@@ -595,9 +595,9 @@ const Group = ({
       style={rowLength === undefined ? style : ({ '--hf-data-table-group-row': rowLength, ...style } as CSSProperties)}
     >
       {Children.map(children, (child) =>
-        // The tables of a group fit by design, so they don't scroll in a block of their own. A
-        // pair with large text may not fit, so those tables keep their block.
-        !pair && isValidElement(child) && child.type === DataTable
+        // The tables of a group with `rowLength` fit by design, so they don't scroll in a block
+        // of their own. Other tables may not fit with large text, so they keep their block.
+        rowLength !== undefined && isValidElement(child) && child.type === DataTable
           ? cloneElement(child, { scrolls: false } as object)
           : child,
       )}

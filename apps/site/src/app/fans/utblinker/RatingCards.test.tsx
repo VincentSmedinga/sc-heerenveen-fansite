@@ -181,7 +181,7 @@ describe('what is shown after saving', () => {
   })
 
   it('has a table as wide as its content, in a group', () => {
-    expect(html).toMatch(/^<div class="hf-data-table-group"[^>]*><div class="hf-table-container">/)
+    expect(html).toMatch(/^<div class="hf-data-table-group"[^>]*><div class="hf-table-container hf-table-scroll"/)
   })
 
   it('shows the names in PlayerName, with the surname in the stronger weight and nothing bold of its own', () => {

@@ -225,6 +225,20 @@ export const groupColumnClass = (hidden: readonly boolean[] | undefined, index: 
   hidden?.[index] === true ? 'hf-group-hidden' : undefined
 
 /** The rows of the table: a row header, a link when the row has an `href`, and its cells. */
+/** The content of a row header: its `display`, or the header, in a few letters where short. */
+const rowHeaderContent = ({ abbreviation, display, header }: DataTableRow) =>
+  display ??
+  (abbreviation === undefined ? (
+    header
+  ) : (
+    <span className="hf-data-table-whole">
+      <span className="hf-data-table-row-long">{header}</span>
+      <span aria-hidden="true" className="hf-data-table-row-short">
+        {abbreviation}
+      </span>
+    </span>
+  ))
+
 export const TableRows = ({
   columns,
   footnotes,
@@ -308,11 +322,11 @@ export const TableRows = ({
             )}
             <th scope="row">
               {row.href === undefined ? (
-                wholeSeasons(row.display ?? row.header)
+                wholeSeasons(rowHeaderContent(row))
               ) : (
                 <Link href={row.href}>
                   {row.linkPrefix === undefined ? null : <span className="hf-visually-hidden">{row.linkPrefix} </span>}
-                  {wholeSeasons(row.display ?? row.header)}
+                  {wholeSeasons(rowHeaderContent(row))}
                 </Link>
               )}
               {row.footnote === undefined ? null : <FootnoteMark footnote={row.footnote} footnotes={footnotes} />}
@@ -537,7 +551,8 @@ export const TextTableRows = ({
  * The block round a table that is the container of its width (see base/table.css). A table with
  * folding columns or short headers has the container for that too, so it is one block. With
  * `label`, the caption of the table, the block scrolls sideways when the table does not fit
- * (see `TableScroll`). The tables of a DataTable.Group have none: they are made to fit.
+ * (see `TableScroll`). The tables of a DataTable.Group with `rowLength` have none: they are
+ * made to fit.
  */
 export const TableContainer = ({
   children,

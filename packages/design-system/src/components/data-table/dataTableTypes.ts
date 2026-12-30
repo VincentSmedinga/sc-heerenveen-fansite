@@ -144,6 +144,12 @@ export type DataTableDefaultSort = {
 
 export type DataTableRow = {
   /**
+   * The row header in a few letters, such as `ma` for `Maandag`, where the table has little
+   * room. A screen reader hears the whole header. It takes the place of the header, so leave
+   * `display` out. Only a table of numbers has it.
+   */
+  abbreviation?: string
+  /**
    * Words after the row header on the same line, in secondary text, such as the shirt number
    * after a season (`nr. 35`). A screen reader reads them as part of the row header. Keep them
    * short: on a phone they wrap under the header. Use `secondary` for a line of its own.

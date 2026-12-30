@@ -143,7 +143,7 @@ export const Narrow = meta.story({
       const club = row.querySelector('.hf-standout-results-club')!
       const home = row.querySelector('.hf-standout-results-home')!
 
-      // Narrower than 15em, a row is a grid, and its results stand on a line under the club.
+      // Narrower than 17em, a row is a grid, and its results stand on a line under the club.
       await expect(getComputedStyle(row).display).toBe('grid')
       await expect(home.getBoundingClientRect().top).toBeGreaterThanOrEqual(club.getBoundingClientRect().bottom - 1)
     }

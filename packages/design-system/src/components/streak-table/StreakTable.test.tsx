@@ -129,7 +129,7 @@ describe('the CSS of StreakTable', () => {
 
     expect(narrow).toMatch(/\.hf-streak-table-header \{[^}]*padding-inline: 0;/)
     expect(narrow).toMatch(
-      /\.hf-streak-table-more > td > \.hf-meta \{\s*margin-inline-end: calc\(-1 \* var\(--hf-space-xs\)\);/,
+      /\.hf-streak-table-more > td > \.hf-meta \{\s*margin-inline-end: calc\(-1 \* var\(--hf-space-s\)\);/,
     )
   })
 

@@ -6,3 +6,4 @@
 - **Waarom:** op 320 en 360 pixels braken "Constantinovici", "Vandenbussche" en "Ghoochannejhad" zonder koppelteken.
   Met hele namen en de oude ruimte schoof de tabel opzij.
 - **Alternatieven:** een kolom achter "Toon meer" (de cijfers zijn de reden van de tabel); de tabel laten schuiven.
+- **Later:** zie _Elke tabel op de publieke site heeft dezelfde ruimte opzij_ (30 december 2026): een naam blijft heel, en in plaats van de krappere cellen gaan kolommen achter "Toon meer".

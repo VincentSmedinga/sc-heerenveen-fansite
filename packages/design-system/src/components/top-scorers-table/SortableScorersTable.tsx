@@ -2,14 +2,13 @@
 
 import { type ReactNode, useState, useSyncExternalStore } from 'react'
 
-import type { TableColumn } from '../table-columns'
-
 import { formatNumber } from '../../number'
 import { classNames } from '../classNames'
 import { describeSorting, firstDirection, nextSorting, type Sorting, sortRows } from '../data-table/sortRows'
 import { Icon } from '../icon/Icon'
 import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
+import { moreColumnClass, type TableColumn } from '../table-columns'
 import { ExpandableScorerRow } from './ExpandableScorerRow'
 
 /** A player of the sortable table: what the server drew of the row, and what it sorts on. */
@@ -112,7 +111,7 @@ export const SortableScorersTable = ({
     return (
       <th
         aria-sort={scripted || active ? (active ? sorting.direction : 'none') : undefined}
-        className={classNames('hf-numeric', number === goalsColumn && 'hf-bar-head')}
+        className={classNames('hf-numeric', number === goalsColumn && 'hf-bar-head', moreColumnClass(column.more))}
         key={column.name}
         scope="col"
       >
@@ -164,7 +163,13 @@ export const SortableScorersTable = ({
                 <td className={classNames('hf-numeric', sorting.column === goalsColumn && 'hf-key')}>
                   {player.goalsCell}
                 </td>
-                <td className={classNames('hf-numeric', sorting.column === minutesColumn && 'hf-key')}>
+                <td
+                  className={classNames(
+                    'hf-numeric',
+                    sorting.column === minutesColumn && 'hf-key',
+                    moreColumnClass(columns[1].more),
+                  )}
+                >
                   {player.minutesPerGoal === null ? (
                     <>
                       <span aria-hidden="true">–</span>

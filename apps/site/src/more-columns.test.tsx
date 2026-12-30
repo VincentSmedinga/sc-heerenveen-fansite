@@ -129,7 +129,10 @@ describe.each(cards)('the columns behind Toon meer of %s', (name, card) => {
     for (const table of container.querySelectorAll('table')) {
       const headers = [...table.querySelectorAll(headersBehindButton)]
 
-      expect(headers.map((header) => header.textContent?.trim())).toEqual(['winst', 'gelijk', 'verlies'])
+      // On the narrowest phone the years of a referee wait behind the button too (#2976).
+      const years = name === 'Scheidsrechters in Nederland' ? ['Jaren'] : []
+
+      expect(headers.map((header) => header.textContent?.trim())).toEqual([...years, 'winst', 'gelijk', 'verlies'])
     }
 
     expect(container.querySelectorAll(legendBehindButton)).toHaveLength(3)
@@ -232,7 +235,8 @@ describe('the columns of the other tables that hide some (#1782)', () => {
       />,
     )
 
-    expect(hidden(container)).toEqual(['basis', 'gewisseld', 'ingevallen', 'geel', 'rood'])
+    // The goals and the assists go only where the card is narrower (#2976).
+    expect(hidden(container)).toEqual(['basis', 'gewisseld', 'ingevallen', 'doelpunten', 'assists', 'geel', 'rood'])
     expect(button('Speeltijd per speler')).toBeTruthy()
   })
 

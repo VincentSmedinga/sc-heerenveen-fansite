@@ -2,8 +2,10 @@
  * The table of the figures of the players. The table itself takes its look from base/table.css,
  * and the place, the name column and the legend from bar/bar.css. A column of figures is as
  * wide as its figures and the icon above them, with the same space beside them as in every
- * table, so the name takes what is left. Where the table has little room, DataTable.More hides
- * some of the columns.
+ * table, so the name takes what is left. A name stays whole (data-table.css leaves this table
+ * out of the rule that breaks it anywhere). Where the table has little room, DataTable.More
+ * hides some of the columns: first the line-ups, the substitutions and the cards, then the
+ * assists and then the goals (#2976).
  */
 
 @layer hf.components {
@@ -11,25 +13,6 @@
     th.hf-numeric,
     td.hf-numeric {
       min-inline-size: 0;
-    }
-  }
-
-  /*
-   * A name stays whole (data-table.css leaves this table out of the rule that breaks it
-   * anywhere), so on a narrow block the cells are tighter: the longest surname, of 14 letters,
-   * then fits a phone of 320 pixels (#2794).
-   */
-  @container hf-table (inline-size < 20rem) {
-    .hf-data-table-more .hf-player-figures .hf-bar-table :is(th, td),
-    .hf-player-figures .hf-bar-table :is(th, td) {
-      padding-inline: var(--hf-space-xs);
-    }
-  }
-
-  @container hf-table (inline-size < 17rem) {
-    .hf-data-table-more .hf-player-figures .hf-bar-table :is(th, td),
-    .hf-player-figures .hf-bar-table :is(th, td) {
-      padding-inline: 2px;
     }
   }
 

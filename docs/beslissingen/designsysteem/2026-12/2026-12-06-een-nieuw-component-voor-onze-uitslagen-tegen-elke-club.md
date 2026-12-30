@@ -19,3 +19,4 @@
   Op 320 en 360 pixels gebeurt dat bij een lang woord, zoals "Heerenveen": dat is dan bijna zo breed als de regel.
   Bij gewone tekst passen de vier kolommen op 320 pixels.
 - **Alternatieven:** `StandingsTable` uitbreiden met een kolom thuis en uit; op een smalle kaart de vier kolommen houden en de tabel laten schuiven met `TableScroll`; op een smalle kaart de tabelbetekenis laten vallen, zoals `InputTable`; een naam alleen tussen woorden laten breken en de tabel laten schuiven, zoals de strafschoppenserie (dan staan de uitslagen op 320 pixels met tekst op 200 procent buiten beeld, 57 pixels voorbij de kaart).
+- **Later:** zie _Elke tabel op de publieke site heeft dezelfde ruimte opzij_ (30 december 2026): een rij loopt al over twee regels onder 17em.

@@ -394,6 +394,16 @@ describe('TopScorersTable', () => {
         ])
     const sortHeader = (name: string) => screen.getByRole('columnheader', { name })
 
+    it('lets the minutes per goal wait behind the button on the narrowest block (#2976)', () => {
+      const { container } = table()
+      const marked = [...container.querySelectorAll('.hf-more-narrowest')]
+
+      // The header, one cell for each player and the item of the legend.
+      expect(marked).toHaveLength(1 + 3 + 1)
+      expect(marked[0]?.tagName).toBe('TH')
+      expect(marked[0]?.textContent).toContain('minuten per doelpunt')
+    })
+
     it('adds the column after the goals, gives every player a row with the place of the goals and says a missing figure', () => {
       table()
 

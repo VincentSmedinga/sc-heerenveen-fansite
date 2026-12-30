@@ -173,10 +173,10 @@ describe('StandoutResultsTable', () => {
     ])
   })
 
-  it('makes its block the container of its own width, and runs a row over two lines under 15em', () => {
+  it('makes its block the container of its own width, and runs a row over two lines under 17em', () => {
     expect(css).toMatch(/\.hf-standout-results \{[^}]*container: hf-standout-results \/ inline-size;/u)
     expect(css).toMatch(
-      /@container hf-standout-results \(inline-size < 15em\) \{[^@]*\.hf-standout-results-table tr \{[^}]*display: grid;[^}]*'place club club'\s*'home home away'/u,
+      /@container hf-standout-results \(inline-size < 17em\) \{[^@]*\.hf-standout-results-table tr \{[^}]*display: grid;[^}]*'place club club'\s*'home home away'/u,
     )
   })
 
@@ -188,12 +188,8 @@ describe('StandoutResultsTable', () => {
   })
 
   it('keeps room for the mark behind the last block, in a row on one line and on two', () => {
-    expect(css).toMatch(
-      /\.hf-standout-results-table \.hf-standout-results-away \{[^}]*padding-inline-end: var\(--hf-space-s\);/u,
-    )
-    expect(css).toMatch(
-      /@container hf-standout-results \(inline-size < 15em\) \{[^@]*\.hf-standout-results-away \{[^}]*padding-inline-end: var\(--hf-space-s\);/u,
-    )
+    // Every cell has the space of every table, so the block of the last column has it too.
+    expect(css).not.toMatch(/padding-inline(?:-end)?: (?:0|var\(--hf-space-xs\));/u)
   })
 
   it('never gives a club name a hyphen, and breaks it only as the last way out, as body.css does', () => {

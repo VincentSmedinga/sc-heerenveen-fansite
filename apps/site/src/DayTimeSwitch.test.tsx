@@ -39,7 +39,10 @@ const show = (given = matches) => render(<WeekdaysCard competition="all" matches
 const table = () => ({
   caption: screen.getByRole('table').querySelector('caption')?.textContent,
   column: screen.getAllByRole('columnheader')[0]?.textContent,
-  rows: screen.getAllByRole('rowheader').map((header) => header.textContent),
+  // A day has its first two letters too, for a narrow card: the whole word is what counts.
+  rows: screen
+    .getAllByRole('rowheader')
+    .map((header) => header.querySelector('.hf-data-table-row-long')?.textContent ?? header.textContent),
 })
 
 const list = (name: string) => screen.getByRole<HTMLSelectElement>('combobox', { name })

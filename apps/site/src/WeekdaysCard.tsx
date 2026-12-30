@@ -87,9 +87,12 @@ export function WeekdaysCard({
         legend={legend}
         rows={tallies.map(([header, row]) => ({
           cells: [row.played, row.won, row.drawn, row.lost, ...(leagueOnly ? [perMatch(row.pointsPerMatch)] : [])],
-          // A day or an hour never breaks inside a word, also with large text (#2747).
-          display: <WholeWords>{header}</WholeWords>,
           header,
+          // A day shows its first two letters where the card is narrow, such as `ma` (#2976).
+          // An hour never breaks inside a word, also with large text (#2747).
+          ...(by === 'dag van de week'
+            ? { abbreviation: header.slice(0, 2).toLowerCase() }
+            : { display: <WholeWords>{header}</WholeWords> }),
         }))}
         // The days stand in the order of the week and the hours in that of the day, so the
         // table does not sort.

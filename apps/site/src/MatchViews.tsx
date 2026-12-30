@@ -1882,16 +1882,21 @@ export function TopScorers({
       {shown.length === 0 ? null : (
         <>
           <Text appearance="meta">{count}</Text>
-          <TopScorersTable
-            caption={`${cut ? `De top ${topFivePlaces} van de doelpuntenmakers` : 'Doelpuntenmakers'} ${scope ?? `van sc Heerenveen in het seizoen ${season}, in ${competitionNames(matches, competition)}`}`}
-            rows={
-              topOnly
-                ? scorersByPlace(shown)
-                : shown.map((scorer) => onePlayerPlace(scorer, minutes?.get(scorer.id), scorerMatches?.get(scorer.id)))
-            }
-            showMinutesPerGoal={minutes !== undefined && !topOnly}
-            showPlaces={partly === undefined}
-          />
+          {/* The minutes per goal wait behind the button on the narrowest phone (#2976). */}
+          <DataTable.More about={`kolommen van ${scorersCard.name}`}>
+            <TopScorersTable
+              caption={`${cut ? `De top ${topFivePlaces} van de doelpuntenmakers` : 'Doelpuntenmakers'} ${scope ?? `van sc Heerenveen in het seizoen ${season}, in ${competitionNames(matches, competition)}`}`}
+              rows={
+                topOnly
+                  ? scorersByPlace(shown)
+                  : shown.map((scorer) =>
+                      onePlayerPlace(scorer, minutes?.get(scorer.id), scorerMatches?.get(scorer.id)),
+                    )
+              }
+              showMinutesPerGoal={minutes !== undefined && !topOnly}
+              showPlaces={partly === undefined}
+            />
+          </DataTable.More>
         </>
       )}
       {rest === null ? null : <Text>{rest}</Text>}

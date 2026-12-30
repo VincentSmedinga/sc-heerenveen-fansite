@@ -852,7 +852,7 @@ describe('DataTable with short signs', () => {
 })
 
 describe('DataTable.Group', () => {
-  it('lays out a pair with its own class, and leaves its tables their block to scroll in', () => {
+  it('lays out a pair with its own class, and leaves the tables of a group their block to scroll in', () => {
     const table = <DataTable caption="Cijfers" columns={['Helft', 'voor']} rows={[]} sortable={false} />
     const pair = render(<DataTable.Group pair>{table}</DataTable.Group>)
     const plain = render(<DataTable.Group>{table}</DataTable.Group>)
@@ -860,7 +860,7 @@ describe('DataTable.Group', () => {
     expect(pair.container.firstElementChild?.classList.contains('hf-data-table-group-pair')).toBe(true)
     expect(pair.container.querySelector('.hf-table-scroll')).not.toBeNull()
     expect(plain.container.firstElementChild?.classList.contains('hf-data-table-group-pair')).toBe(false)
-    expect(plain.container.querySelector('.hf-table-scroll')).toBeNull()
+    expect(plain.container.querySelector('.hf-table-scroll')).not.toBeNull()
   })
 
   it('is a div with the class of the group, and passes other props on', () => {
