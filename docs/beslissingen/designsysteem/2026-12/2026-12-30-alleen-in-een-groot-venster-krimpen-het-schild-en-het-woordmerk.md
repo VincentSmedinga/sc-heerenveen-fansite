@@ -5,3 +5,5 @@
   Daaronder veranderen de maten niet.
 - **Waarom:** op een smal scherm bepalen de knoppen van 44 pixels de hoogte, dus krimpen wint daar niets.
 - **Alternatieven:** een lage balk van 44 pixels op elk scherm.
+- **Later:** zie _Het woordmerk blijft staan en het schild schuift naar rechts_ voor welke kant het schild en het woordmerk houden.
+  De maten en de breedte blijven gelden.
