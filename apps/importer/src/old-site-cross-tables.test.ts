@@ -272,6 +272,25 @@ describe('compareCrossTables', () => {
     expect(other.lines).toContain('Thuis tegen Ajax, 1 september 1990: de database heeft 2-2, de kruistabel heeft 1-4')
   })
 
+  it('says whether a season has a match of the centenary book', async () => {
+    const id = await insertClubs()
+    const tables = [{ ...season('1993/94'), kind: 'page' as const, text: eredivisie199091 }]
+
+    // A made-up match in a season that the files of the book do not have.
+    await database.db.insert(matches).values({
+      ...played,
+      clubId: id('Ajax'),
+      matchDate: '1993-09-01',
+      opponent: 'Ajax',
+      round: 'Speelronde 1',
+      season: '1993/94',
+    })
+    expect(await compareCrossTables(database.db, tables)).toMatchObject([{ fromBook: false }])
+
+    await database.db.update(matches).set({ dataSource: 'jubileumboek' })
+    expect(await compareCrossTables(database.db, tables)).toMatchObject([{ fromBook: true }])
+  })
+
   it('lists the scores that differ and the matches the database does not have', async () => {
     const id = await insertClubs()
     const match = (name: string, round: number, values: Partial<NewMatch>): NewMatch => ({

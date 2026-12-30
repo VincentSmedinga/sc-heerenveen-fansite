@@ -2,9 +2,23 @@ import type { TestDatabase } from '@fansite/db/test-database'
 
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import { saveScorerChoice } from '@fansite/db/opponent-choices'
-import { clubNames, clubs, matchAppearances, matches, matchGoals, matchRecords, persons } from '@fansite/db/schema'
+import {
+  clubNames,
+  clubs,
+  matchAppearances,
+  matchCoachRatings,
+  matches,
+  matchGoals,
+  matchPlayerRatings,
+  matchPredictionCounts,
+  matchRecords,
+  matchReports,
+  oldSeasonRatings,
+  persons,
+  players,
+} from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
-import { eq } from 'drizzle-orm'
+import { asc, eq } from 'drizzle-orm'
 import { execFile } from 'node:child_process'
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -24,6 +38,7 @@ import {
 } from './import-old-site.ts'
 import { oldSiteClubIds } from './old-site-clubs.ts'
 import { oldSiteDataFolder, readOldSiteData } from './old-site-file.ts'
+import { madeUpMatch, madeUpPlayers } from './test-centenary-book.ts'
 
 let database: TestDatabase
 let folder: string
@@ -76,6 +91,7 @@ async function run(options: Parameters<typeof runOldSiteImport>[1] = {}) {
   const lines: string[] = []
   const code = await runOldSiteImport(database.url, {
     crossTables: noCrossTables,
+    env: {},
     folder,
     titles: noTitles,
     write: (line) => lines.push(line),
@@ -138,7 +154,9 @@ describe('the command', () => {
       'Old site, step seizoencijfers: 0 new, 0 updated, 0 unchanged, 0 skipped',
       'Old site, step reports: 0 new, 0 updated, 0 unchanged, 0 skipped',
       'Old site, step selecties: 0 new, 0 updated, 0 unchanged, 0 skipped',
-      'Old site: 16 of 16 steps done.',
+      'Old site, step jubileumboek: 0 new, 0 updated, 0 unchanged, 0 skipped',
+      '  CENTENARY_BOOK_FOLDER is not set, so nothing to do',
+      'Old site: 17 of 17 steps done.',
     ])
   })
 
@@ -174,7 +192,9 @@ describe('the command', () => {
         'Old site, step seizoencijfers: 0 new, 0 updated, 0 unchanged, 0 skipped',
         'Old site, step reports: 0 new, 0 updated, 0 unchanged, 0 skipped',
         'Old site, step selecties: 0 new, 0 updated, 0 unchanged, 0 skipped',
-        'Old site: 16 of 16 steps done.',
+        'Old site, step jubileumboek: 0 new, 0 updated, 0 unchanged, 0 skipped',
+        '  CENTENARY_BOOK_FOLDER is not set, so nothing to do',
+        'Old site: 17 of 17 steps done.',
       ].join('\n'),
     )
     expect({
@@ -232,7 +252,7 @@ describe('the command', () => {
     expect((await database.db.select().from(matchGoals))[0]?.personId).toBe(person!.id)
   })
 
-  it('has the steps clubs, matches, spelers, doelpunten, uitslagenlijst, opstellingen, personen, doelpunten tegen ons, linie en land, cijfers, trainercijfers, voorspellingen, fantest, seizoencijfers, reports and selecties, in that order', () => {
+  it('has the steps clubs, matches, spelers, doelpunten, uitslagenlijst, opstellingen, personen, doelpunten tegen ons, linie en land, cijfers, trainercijfers, voorspellingen, fantest, seizoencijfers, reports, selecties and jubileumboek, in that order', () => {
     expect(oldSiteSteps.map((step) => step.name)).toEqual([
       'clubs',
       'matches',
@@ -250,6 +270,7 @@ describe('the command', () => {
       'seizoencijfers',
       'reports',
       'selecties',
+      'jubileumboek',
     ])
   })
 
@@ -259,7 +280,7 @@ describe('the command', () => {
 
     expect(code).toBe(0)
     expect(text).toContain('Old site, step clubs: 1 new, 1 updated, 1 unchanged, 0 skipped')
-    expect(text).toContain('Dry run, nothing is written. Old site: 16 of 16 steps done.')
+    expect(text).toContain('Dry run, nothing is written. Old site: 17 of 17 steps done.')
     expect(await clubCount()).toBe(before)
     expect(await database.db.select().from(clubNames)).toEqual([])
   })
@@ -394,6 +415,7 @@ describe('the check report command', () => {
     const before = await rowCounts()
     const chunks: string[] = []
     const code = await runOldSiteReport(database.url, {
+      env: {},
       folder,
       today: '2026-11-08',
       write: (text) => chunks.push(text),
@@ -409,7 +431,13 @@ describe('the check report command', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation((line: string) => void errors.push(line))
 
     try {
-      expect(await runOldSiteReport(database.url, { folder: path.join(folder, 'missing'), write: () => {} })).toBe(1)
+      expect(
+        await runOldSiteReport(database.url, {
+          env: {},
+          folder: path.join(folder, 'missing'),
+          write: () => {},
+        }),
+      ).toBe(1)
       expect(errors.join('\n')).toContain("The files of the old fansite can't be used, so there is no report.")
     } finally {
       spy.mockRestore()
@@ -420,6 +448,7 @@ describe('the check report command', () => {
     const asked: string[] = []
     const chunks: string[] = []
     const code = await runOldSiteReport(database.url, {
+      env: {},
       fetcher: {
         fetch: async (url) => {
           asked.push(String(url))
@@ -469,6 +498,7 @@ describe('the check report command', () => {
       const asked: string[] = []
       const chunks: string[] = []
       const code = await runOldSiteReport(database.url, {
+        env: {},
         fetcher: {
           fetch: async (url) => {
             asked.push(String(url))
@@ -506,7 +536,12 @@ describe('the check report command', () => {
   it('does not wait for the lock of the import', async () => {
     const chunks: string[] = []
     const held = await withLock(database.pool, lockNameFor(database.url, 'import'), 0, async () =>
-      runOldSiteReport(database.url, { folder, today: '2026-11-08', write: (text) => chunks.push(text) }),
+      runOldSiteReport(database.url, {
+        env: {},
+        folder,
+        today: '2026-11-08',
+        write: (text) => chunks.push(text),
+      }),
     )
 
     expect(held.ran && held.result).toBe(0)
@@ -514,8 +549,168 @@ describe('the check report command', () => {
   })
 })
 
-// The limit of the tests that import all the real files: one runs the import twice, and one
-// writes the check report.
+/** The folders that the tests of the centenary book make, removed when they are done. */
+const made: string[] = []
+
+afterAll(() => {
+  for (const one of made) {
+    rmSync(one, { force: true, recursive: true })
+  }
+})
+
+describe('the files of the centenary book', () => {
+  // Everything in these files is made up: the club, the players and the match.
+  const madeUpClub = { code: 'hoofdstad', country: 'NL', name: 'Hoofdstad FC' }
+  /** The archive has a home match against the club on 1 September 1990, lost 1-2. */
+  const archiveMatch = {
+    attendance: null,
+    code: 'hoofdstad.thuis',
+    competition: 1,
+    dateTime: '1990-09-01 19:30:00',
+    events: [],
+    lineup: [],
+    note: null,
+    referee: null,
+    result: { awayFullTime: 2, awayHalfTime: 0, homeFullTime: 1, homeHalfTime: 0, note: null },
+    round: 1,
+    season: '9091',
+    statistics: { awayCorners: 0, awayFouls: 0, awayOffside: 0, homeCorners: 0, homeFouls: 0, homeOffside: 0 },
+  }
+  /** The file of the book has the same match as a 0-0, three days later. */
+  const bookSeason = { matches: [madeUpMatch()], season: '1990/91', version: 1 }
+
+  /**
+   * A copy of the small files with the match of the archive, and a folder of the book with one
+   * file.
+   */
+  async function foldersWith(book: unknown) {
+    const archive = mkdtempSync(path.join(tmpdir(), 'fansite-old-site-book-'))
+    const bookFolder = mkdtempSync(path.join(tmpdir(), 'fansite-centenary-book-'))
+
+    made.push(archive, bookFolder)
+    cpSync(folder, archive, { recursive: true })
+    writeFileSync(path.join(archive, 'clubs.json'), JSON.stringify({ clubs: [madeUpClub], version: 3 }))
+    writeFileSync(
+      path.join(archive, 'matches-9091.json'),
+      JSON.stringify({ matches: [archiveMatch], season: '9091', version: 3 }),
+    )
+    writeFileSync(path.join(bookFolder, '1990-91.json'), typeof book === 'string' ? book : JSON.stringify(book))
+    await database.pool.query('DELETE FROM players')
+    await database.db
+      .insert(players)
+      .values(madeUpPlayers.map((name) => ({ searchTerm: name, season: '1990/91', sourceName: name })))
+
+    return { env: { CENTENARY_BOOK_FOLDER: bookFolder }, folder: archive }
+  }
+
+  it('takes over the match of the archive, and the steps of the archive leave it alone in a second run', async () => {
+    const folders = await foldersWith(bookSeason)
+    const first = await run(folders)
+    const after = await rowCounts()
+    const rows = await database.db.select().from(matches)
+    const second = await run(folders)
+
+    expect(first.code).toBe(0)
+    expect(first.text).toContain('Old site, step matches: 1 new, 0 updated, 0 unchanged, 0 skipped')
+    expect(first.text).toContain('Old site, step jubileumboek: 0 new, 1 updated, 0 unchanged, 0 skipped')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ dataSource: 'jubileumboek', goalsAgainst: 0, goalsFor: 0, matchDate: '1990-09-04' })
+    // The log of the import is public: only counts, unless --book-details asks for more.
+    expect(first.text).toContain('  1 dates change')
+    expect(first.text).not.toContain('1990-09-04')
+    expect(second.code).toBe(0)
+    expect(second.text).toContain(
+      [
+        'Old site, step matches: 0 new, 0 updated, 0 unchanged, 0 skipped',
+        '  1 matches of 1990/91 are left as they are: they come from the centenary book',
+      ].join('\n'),
+    )
+    expect(second.text).toContain('Old site, step jubileumboek: 0 new, 0 updated, 1 unchanged, 0 skipped')
+    expect(await database.db.select().from(matches)).toEqual(rows)
+    expect(await rowCounts()).toEqual(after)
+  })
+
+  it('names the matches of the book with bookDetails', async () => {
+    const { text } = await run({ ...(await foldersWith(bookSeason)), bookDetails: true })
+
+    expect(text).toContain('1990/91 1990-09-04 Eredivisie Hoofdstad FC: the date changes from 1990-09-01 to 1990-09-04')
+  })
+
+  it('stops on an unknown player with a count, and with his name only with bookDetails', async () => {
+    const lineup = { ...madeUpMatch().lineup, goalkeeper: 'Onbekende Keeper' }
+    const folders = await foldersWith({ ...bookSeason, matches: [madeUpMatch({ lineup })] })
+    const quiet = await run(folders)
+    const named = await run({ ...folders, bookDetails: true })
+
+    expect(quiet.code).toBe(1)
+    expect(quiet.text).toContain('Old site, step jubileumboek: not done, nothing was changed by it. 1 players')
+    expect(quiet.text).not.toContain('Onbekende Keeper')
+    expect(named.code).toBe(1)
+    expect(named.text).toContain('Onbekende Keeper (1990/91, first 1990-09-04 Eredivisie Hoofdstad FC)')
+  })
+
+  it('refuses a file of the book that does not add up, before it writes anything', async () => {
+    const result = { against: 0, extraTime: false, for: 3, penalties: null }
+    const folders = await foldersWith({ ...bookSeason, matches: [madeUpMatch({ result })] })
+    const before = await rowCounts()
+    const { code, text } = await run(folders)
+
+    expect(code).toBe(1)
+    expect(text).toContain('1990-91.json does not add up (1 problems).')
+    expect(text).not.toContain('Hoofdstad FC')
+    expect(await rowCounts()).toEqual(before)
+  })
+
+  it('stops when the folder is not an absolute path', async () => {
+    const { code, text } = await run({ env: { CENTENARY_BOOK_FOLDER: 'files' } })
+
+    expect(code).toBe(1)
+    expect(text).toContain('CENTENARY_BOOK_FOLDER: must be an absolute path')
+  })
+
+  it('refuses a file of the book that does not fit, before it writes anything', async () => {
+    const folders = await foldersWith({ ...bookSeason, version: 2 })
+    const before = await rowCounts()
+    const { code, text } = await run(folders)
+
+    expect(code).toBe(1)
+    expect(text).toContain("The files of the centenary book can't be used, so nothing was written.")
+    expect(text).toContain('1990-91.json does not match the format of the files of the centenary book')
+    expect(await rowCounts()).toEqual(before)
+  })
+
+  it('lays the book next to the table on the page of the season in the check report, and writes nothing', async () => {
+    const folders = await foldersWith(bookSeason)
+    const before = await rowCounts()
+    const asked: string[] = []
+    const chunks: string[] = []
+    const code = await runOldSiteReport(database.url, {
+      ...folders,
+      fetcher: {
+        fetch: async (url) => {
+          asked.push(String(url))
+
+          return { kind: 'error', message: 'HTTP 404', reason: 'http-status', status: 404, url: String(url) }
+        },
+      },
+      pause: 0,
+      today: '2026-12-04',
+      write: (text) => chunks.push(text),
+    })
+
+    expect(code).toBe(0)
+    expect(asked).toContain('https://nl.wikipedia.org/wiki/Sc_Heerenveen_in_het_seizoen_1990/91?action=raw')
+    expect(chunks.join('')).toContain('## Het jubileumboek naast de tabel van Wikipedia')
+    expect(chunks.join('')).toContain('### 1990/91')
+    expect(chunks.join('')).toContain(
+      'De tabel is niet te lezen: de pagina Sc Heerenveen in het seizoen 1990/91 bestaat niet.',
+    )
+    expect(await rowCounts()).toEqual(before)
+  })
+})
+
+// The limit of the tests that import all the real files: two run the import more than once,
+// and one writes the check report.
 const realImportTimeout = 120_000
 
 describe('the files in the repository', () => {
@@ -542,11 +737,78 @@ describe('the files in the repository', () => {
       expect(second.text).toContain('Old site, step uitslagenlijst: 0 new, 0 updated, 6 unchanged, 0 skipped')
       expect(first.text).toContain('Old site, step opstellingen: 566 new, 0 updated, 0 unchanged, 0 skipped')
       expect(second.text).toContain('Old site, step opstellingen: 0 new, 0 updated, 566 unchanged, 0 skipped')
-      expect(second.text).toContain('Old site: 16 of 16 steps done.')
+      expect(second.text).toContain('Old site: 17 of 17 steps done.')
       expect(ids.size).toBe(oldClubs.length)
       // The two clubs the test started with are among them, so a club is one row, not two.
       expect((await database.db.select().from(clubs)).length).toBeLessThan(oldClubs.length + 2)
       expect(await database.db.select().from(clubs).where(eq(clubs.slug, 'sc-cambuur'))).toHaveLength(1)
+    },
+    realImportTimeout,
+  )
+
+  it(
+    'keeps the ratings, predictions, season ratings and written reports of a season the book takes over',
+    async () => {
+      const season = '2001/02'
+
+      await run({ folder: oldSiteDataFolder })
+
+      const names = new Map((await database.db.select().from(clubs)).map((row) => [row.id, row.name]))
+      const rows = await database.db.select().from(matches).where(eq(matches.season, season))
+      const attached = async () => ({
+        coachRatings: await database.db.select().from(matchCoachRatings).orderBy(asc(matchCoachRatings.id)),
+        playerRatings: await database.db.select().from(matchPlayerRatings).orderBy(asc(matchPlayerRatings.id)),
+        predictions: await database.db.select().from(matchPredictionCounts).orderBy(asc(matchPredictionCounts.id)),
+        reports: await database.db.select().from(matchReports).orderBy(asc(matchReports.matchId)),
+        seasonRatings: await database.db.select().from(oldSeasonRatings).orderBy(asc(oldSeasonRatings.id)),
+      })
+      const before = await attached()
+      const ids = new Set(rows.map((row) => row.id))
+
+      // The season has every kind of them, so the test says something.
+      // A coach rating needs the staff, which the test database does not have.
+      for (const list of [before.playerRatings, before.predictions, before.reports]) {
+        expect(list.some((one) => ids.has(one.matchId))).toBe(true)
+      }
+      expect(before.seasonRatings).not.toEqual([])
+
+      // A made-up file with the matches of the season, each three days later than we have it.
+      const book = {
+        matches: rows.map((row) =>
+          madeUpMatch({
+            competition: row.competition,
+            date: new Date(Date.parse(row.matchDate) + 3 * 86_400_000).toISOString().slice(0, 10),
+            home: row.home,
+            opponent: names.get(row.clubId) ?? '',
+            round: row.competition === 'Eredivisie' || row.competition === 'Eerste divisie' ? null : row.round,
+          }),
+        ),
+        season,
+        version: 1,
+      }
+      const bookFolder = mkdtempSync(path.join(tmpdir(), 'fansite-centenary-book-'))
+
+      made.push(bookFolder)
+      writeFileSync(path.join(bookFolder, '2001-02.json'), JSON.stringify(book))
+      await database.db
+        .insert(players)
+        .values(madeUpPlayers.map((name) => ({ searchTerm: name, season, sourceName: name })))
+
+      const options = { env: { CENTENARY_BOOK_FOLDER: bookFolder }, folder: oldSiteDataFolder }
+      const first = await run(options)
+
+      expect(first.code).toBe(0)
+      expect(first.text).toContain(`Old site, step jubileumboek: 0 new, ${rows.length} updated`)
+      expect(await attached()).toEqual(before)
+
+      const second = await run(options)
+
+      expect(second.code).toBe(0)
+      for (const step of ['cijfers', 'trainercijfers', 'voorspellingen', 'seizoencijfers', 'reports']) {
+        expect(second.text).toMatch(new RegExp(`Old site, step ${step}: 0 new, 0 updated`, 'u'))
+      }
+      expect(second.text).toContain(`Old site, step jubileumboek: 0 new, 0 updated, ${rows.length} unchanged`)
+      expect(await attached()).toEqual(before)
     },
     realImportTimeout,
   )
@@ -566,6 +828,7 @@ describe('the files in the repository', () => {
       const chunks: string[] = []
       const asked: string[] = []
       const code = await runOldSiteReport(database.url, {
+        env: {},
         // The real files have league matches, so the report asks for pages: never the real
         // Wikipedia in a test. Every page is missing here.
         fetcher: {
@@ -626,7 +889,7 @@ describe('the bundle', () => {
 
       expect(dry.stdout).toContain('Old site, step clubs:')
       expect(dry.stdout).toContain('Old site, step personen: 0 new')
-      expect(dry.stdout).toContain('Dry run, nothing is written. Old site: 16 of 16 steps done.')
+      expect(dry.stdout).toContain('Dry run, nothing is written. Old site: 17 of 17 steps done.')
       const report = await node('--old-site', '--report')
 
       expect(report.stdout).toContain('# Oude wedstrijden: wat ontbreekt of niet klopt')
@@ -635,6 +898,9 @@ describe('the bundle', () => {
       await expect(node('--old-site', '--report', '--dry-run')).rejects.toMatchObject({ code: 2 })
       // --dry-run belongs to --old-site alone.
       await expect(node('--dry-run')).rejects.toMatchObject({ code: 2 })
+      // So does --book-details, which goes with each of the others.
+      await expect(node('--book-details')).rejects.toMatchObject({ code: 2 })
+      expect((await node('--old-site', '--dry-run', '--book-details')).stdout).toContain('17 of 17 steps done.')
       await expect(node('--old-site', '--status')).rejects.toMatchObject({ code: 2 })
     } finally {
       rmSync(host, { force: true, recursive: true })

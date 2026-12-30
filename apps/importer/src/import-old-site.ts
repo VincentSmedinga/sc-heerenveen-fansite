@@ -9,15 +9,23 @@
 // The command checks the files before it connects, takes the lock of the import for the whole
 // run, and writes a line for each step. With `--dry-run` it does the same inside a transaction
 // that it rolls back, so the numbers are what a real run would write, and nothing is written.
+//
+// The last step reads the files of the centenary book from the folder of
+// `CENTENARY_BOOK_FOLDER`, outside the repository. The log on the host is public, so the lines
+// about the book only count; `--book-details` names the matches and the players.
 import type { Database } from '@fansite/db/client'
 
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import { applyOpponentChoices } from '@fansite/db/opponent-choices'
 import { existsSync } from 'node:fs'
 
+import type { CentenaryBookSeason } from './centenary-book-file.ts'
 import type { OldSiteData } from './old-site-file.ts'
 import type { OldSiteContext, OldSiteDatabase, OldSiteStep, OldSiteStepReport } from './old-site-step.ts'
 
+import { compareCentenaryBook, formatCentenaryBookCheck, statisticsSeasonsOf } from './centenary-book-check.ts'
+import { describeCentenaryBookError, readCentenaryBookOf } from './centenary-book-file.ts'
+import { importCentenaryBook, withoutCentenaryBookMatches } from './centenary-book.ts'
 import { connect } from './connect.ts'
 import { createFetcher, type Fetcher } from './fetcher.ts'
 import { wikipediaOrigin } from './import-matches.ts'
@@ -46,17 +54,34 @@ const lockBusy =
   'An import is still running on this database, so this command does nothing. Try again in a few minutes.'
 
 /** What the command says when it gets a wrong argument. */
-export const oldSiteUsage = 'Usage: pnpm run import:old-site [--dry-run | --report]'
+export const oldSiteUsage = 'Usage: pnpm run import:old-site [--dry-run | --report] [--book-details]'
 
 /** Thrown to roll back the transaction of a dry run; it is no fault. */
 class DryRunDone extends Error {}
+
+/**
+ * Runs a step of the archive on the matches of the files that the centenary book doesn't have
+ *, with one line for the log about those it leaves alone.
+ */
+const withoutTheBook =
+  (run: OldSiteStep['run']): OldSiteStep['run'] =>
+  async (db, data, context) => {
+    const { line, matches } = await withoutCentenaryBookMatches(db, data.matches, data.clubs)
+    const report = await run(db, { ...data, matches }, context)
+
+    if (line !== null) {
+      report.lines.unshift(line)
+    }
+
+    return report
+  }
 
 /** The steps, in the order they run. A step may use what the steps before it wrote. */
 export const oldSiteSteps: readonly OldSiteStep[] = [
   { name: 'clubs', run: (db, data) => importOldSiteClubs(db, data.clubs) },
   {
     name: 'matches',
-    run: async (db, data, context) =>
+    run: withoutTheBook(async (db, data, context) =>
       importOldSiteMatches(
         db,
         data.matches,
@@ -65,11 +90,12 @@ export const oldSiteSteps: readonly OldSiteStep[] = [
         new Date(),
         context.crossTables,
       ),
+    ),
   },
   { name: 'spelers', run: (db, data) => importOldSitePlayers(db, data.matches, data.players) },
-  { name: 'doelpunten', run: (db, data) => importOldSiteGoals(db, data.matches, data.players) },
-  { name: 'uitslagenlijst', run: (db, data) => importListedResults(db, data.matches) },
-  { name: 'opstellingen', run: (db, data) => importOldSiteLineups(db, data.matches, data.players) },
+  { name: 'doelpunten', run: withoutTheBook((db, data) => importOldSiteGoals(db, data.matches, data.players)) },
+  { name: 'uitslagenlijst', run: withoutTheBook((db, data) => importListedResults(db, data.matches)) },
+  { name: 'opstellingen', run: withoutTheBook((db, data) => importOldSiteLineups(db, data.matches, data.players)) },
   { name: 'personen', run: (db, _data, context) => importOldSitePersons(db, context.titles) },
   { name: 'doelpunten tegen ons', run: (db) => importOldSiteOpponentGoals(db) },
   { name: 'linie en land', run: (db, data) => importOldSitePersonFacts(db, data.matches, data.players) },
@@ -80,13 +106,23 @@ export const oldSiteSteps: readonly OldSiteStep[] = [
   { name: 'seizoencijfers', run: (db, data) => importOldSiteSeasonRatings(db, data) },
   { name: 'reports', run: (db, data) => importOldSiteMatchReports(db, data) },
   { name: 'selecties', run: (db) => importOldSiteCompleteness(db, new Date()) },
+  {
+    // Its own words for a failure: those of the error name matches and players.
+    describeFailure: (error, { bookDetails = false }) => describeCentenaryBookError(error, bookDetails),
+    name: 'jubileumboek',
+    run: (db, _data, { book, bookDetails = false }) => importCentenaryBook(db, book, { details: bookDetails }),
+  },
 ]
 
 export type OldSiteImportOptions = {
+  /** Names the matches and players of the centenary book in the lines (`--book-details`). */
+  bookDetails?: boolean
   /** Gets the cross tables of Wikipedia (#1622). By default the real ones. */
   crossTables?: OldSiteContext['crossTables']
   /** Shows what the run would do, and writes nothing. */
   dryRun?: boolean
+  /** The environment, for `CENTENARY_BOOK_FOLDER`. */
+  env?: Record<string, string | undefined>
   /** The folder with the files, by default the one next to `import.mjs`. */
   folder?: string | URL
   /** The steps to run. By default `oldSiteSteps`. */
@@ -98,6 +134,10 @@ export type OldSiteImportOptions = {
 }
 
 export type OldSiteReportOptions = {
+  /** Names the matches and players of the centenary book in the lines (`--book-details`). */
+  bookDetails?: boolean
+  /** The environment, for `CENTENARY_BOOK_FOLDER`. */
+  env?: Record<string, string | undefined>
   /** Gets the pages with the cross tables. By default the fetcher of the import. */
   fetcher?: Fetcher
   /** The folder with the files, by default the one next to `import.mjs`. */
@@ -143,8 +183,10 @@ export function formatStepReport(name: string, report: OldSiteStepReport): strin
 export async function runOldSiteImport(
   databaseUrl: string,
   {
+    bookDetails = false,
     crossTables,
     dryRun = false,
+    env = process.env,
     folder = defaultOldSiteFolder(),
     steps = oldSiteSteps,
     titles,
@@ -152,6 +194,7 @@ export async function runOldSiteImport(
   }: OldSiteImportOptions = {},
 ): Promise<number> {
   let data: OldSiteData
+  let book: CentenaryBookSeason[] | undefined
 
   try {
     data = await readOldSiteData(folder)
@@ -161,8 +204,23 @@ export async function runOldSiteImport(
     return 1
   }
 
+  try {
+    book = await readCentenaryBookOf(env)
+  } catch (error) {
+    write(
+      `The files of the centenary book can't be used, so nothing was written. ${describeCentenaryBookError(error, bookDetails)}`,
+    )
+
+    return 1
+  }
+
   const { close, db, pool } = connect(databaseUrl)
-  const context: OldSiteContext = { crossTables: crossTables ?? realCrossTables(db), titles: titles ?? realTitles(db) }
+  const context: OldSiteContext = {
+    book,
+    bookDetails,
+    crossTables: crossTables ?? realCrossTables(db),
+    titles: titles ?? realTitles(db),
+  }
   const prefix = dryRun ? 'Dry run, nothing is written. ' : ''
 
   try {
@@ -205,14 +263,17 @@ export async function runOldSiteImport(
  * The check report (#880): reads the files and the database and writes the report as Markdown.
  * It writes nothing to the database, takes no lock (it only reads) and does not run the steps.
  * For each season of a league in the files it asks Wikipedia for the page with the cross table
- * (#976). Its fetcher keeps robots.txt in memory and not in the database, so the report still
- * writes nothing, and files without a league match ask for nothing. A page that fails is a
- * season without a comparison in the report, never a failed report.
- * Returns the exit code: 0 when the report is written, 1 when the files can't be used.
+ * (#976), and for each season of the centenary book for the page of the season. Its
+ * fetcher keeps robots.txt in memory and not in the database, so the report still writes
+ * nothing, and files without a league match ask for nothing. A page that fails is a season
+ * without a comparison in the report, never a failed report. Returns the exit code: 0 when the
+ * report is written, 1 when the files can't be used.
  */
 export async function runOldSiteReport(
   databaseUrl: string,
   {
+    bookDetails = false,
+    env = process.env,
     fetcher,
     folder = defaultOldSiteFolder(),
     origin = wikipediaOrigin,
@@ -222,6 +283,7 @@ export async function runOldSiteReport(
   }: OldSiteReportOptions = {},
 ): Promise<number> {
   let data: OldSiteData
+  let book: CentenaryBookSeason[]
 
   try {
     data = await readOldSiteData(folder)
@@ -231,13 +293,31 @@ export async function runOldSiteReport(
     return 1
   }
 
+  try {
+    book = (await readCentenaryBookOf(env)) ?? []
+  } catch (error) {
+    console.error(
+      `The files of the centenary book can't be used, so there is no report. ${describeCentenaryBookError(error, bookDetails)}`,
+    )
+
+    return 1
+  }
+
   const { close, db } = connect(databaseUrl)
 
   try {
     const seasons = crossTableSeasonsOf(data)
-    const pages = seasons.length === 0 ? [] : await fetchCrossTables(fetcher ?? createFetcher(), origin, seasons, pause)
+    const asking = fetcher ?? createFetcher()
+    const pages = seasons.length === 0 ? [] : await fetchCrossTables(asking, origin, seasons, pause)
+    const bookSeasons = statisticsSeasonsOf(book)
+    // The pages of the seasons of the book, after those of the cross tables.
+    const bookPages = bookSeasons.length === 0 ? [] : await fetchCrossTables(asking, origin, bookSeasons, pause)
 
-    write(formatOldSiteCheck(await buildOldSiteCheck(db, data), today, await compareCrossTables(db, pages)))
+    write(
+      formatOldSiteCheck(await buildOldSiteCheck(db, data), today, await compareCrossTables(db, pages), {
+        bookDetails,
+      }) + formatCentenaryBookCheck(compareCentenaryBook(book, bookPages), { details: bookDetails }),
+    )
 
     return 0
   } finally {
@@ -288,7 +368,9 @@ async function runSteps(
 
       write(formatStepReport(step.name, report))
     } catch (error) {
-      write(`Old site, step ${step.name}: not done, nothing was changed by it. ${describeError(error)}`)
+      const failure = step.describeFailure?.(error, context) ?? describeError(error)
+
+      write(`Old site, step ${step.name}: not done, nothing was changed by it. ${failure}`)
 
       return 1
     }

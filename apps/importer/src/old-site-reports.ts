@@ -10,6 +10,7 @@ import { eq } from 'drizzle-orm'
 import type { OldSiteData, OldSiteMatchReportOfSeason } from './old-site-file.ts'
 import type { OldSiteDatabase, OldSiteStepReport } from './old-site-step.ts'
 
+import { bookMatchIds } from './centenary-book.ts'
 import { oldSiteClubIds } from './old-site-clubs.ts'
 import { deriveOldSiteMatches, matchKey, oldSiteSeason, oldSiteSource } from './old-site-matches.ts'
 
@@ -83,8 +84,9 @@ export async function importOldSiteMatchReports(db: OldSiteDatabase, data: OldSi
 }
 
 /**
- * Finds the match of each report. It is the one against the same club within a day, of whatever
- * source; failing that, the match of the old fansite in the same competition and round.
+ * Finds the match of each report. It is the one the centenary book took over, if it did; else
+ * the one against the same club within a day, of whatever source; failing that, the match of
+ * the old fansite in the same competition and round.
  */
 export async function placeOldSiteMatchReports(
   db: Pick<OldSiteDatabase, 'select'>,
@@ -100,6 +102,8 @@ export async function placeOldSiteMatchReports(
     own.set(matchKey(row), row)
   }
 
+  // A match the centenary book took over: its date can be another one now.
+  const taken = await bookMatchIds(db, data.matches, data.clubs)
   const result: PlacedOldSiteMatchReports = { placed: new Map(), skipped: [] }
 
   for (const matchReport of data.reports) {
@@ -117,7 +121,9 @@ export async function placeOldSiteMatchReports(
       })
       const inRound = own.get(matchKey(values))
 
-      matchId = found.kind === 'found' ? found.match.id : inRound?.clubId === clubId ? inRound.id : undefined
+      matchId =
+        taken.get(matchKey(values)) ??
+        (found.kind === 'found' ? found.match.id : inRound?.clubId === clubId ? inRound.id : undefined)
     }
 
     if (matchId === undefined) {

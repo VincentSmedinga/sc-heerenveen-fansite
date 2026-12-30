@@ -1,5 +1,5 @@
 import type { Database } from '@fansite/db/client'
-import type { Competition, Match, MatchGoal, MatchImport, WikipediaPageKind } from '@fansite/db/schema'
+import type { Competition, Match, MatchDataSource, MatchGoal, MatchImport, WikipediaPageKind } from '@fansite/db/schema'
 
 import { createClubBook, repairClubs } from '@fansite/db/clubs'
 import { conflictStandsMs } from '@fansite/db/match-conflicts'
@@ -607,6 +607,14 @@ async function lookUpArticles(db: Database, fetcher: Fetcher, origin: string, se
   personLookup.warnings.unshift(...mergedPersons)
 
   return { kind: 'found', lookup, personLookup } as const
+}
+
+/** Who a match is from, as a line of the log says it. */
+const otherSourceNames: Readonly<Record<MatchDataSource, string>> = {
+  jubileumboek: 'the centenary book',
+  'oude-fansite': 'the old fansite',
+  redactie: 'the editors',
+  wikipedia: 'Wikipedia',
 }
 
 /** The most names of players the warning about goals without a player lists. */
@@ -1539,7 +1547,7 @@ async function storeMatches(
 
     if (otherSource !== undefined) {
       warnings.push(
-        `${match.competition} ${match.round} left out: the match is already there from ${otherSource === 'redactie' ? 'the editors' : 'the old fansite'}, and the import of Wikipedia leaves those alone`,
+        `${match.competition} ${match.round} left out: the match is already there from ${otherSourceNames[otherSource]}, and the import of Wikipedia leaves those alone`,
       )
       counts.unchanged++
       continue
@@ -1578,11 +1586,15 @@ async function storeMatches(
           `${match.competition} ${match.round} (${match.matchDate}) fits ${lookup.matches.length} matches against the same club within a day, so it is not matched to one of them`,
         )
       }
-      if (lookup.kind === 'found' && lookup.match.dataSource === 'redactie') {
+      if (
+        lookup.kind === 'found' &&
+        (lookup.match.dataSource === 'redactie' || lookup.match.dataSource === 'jubileumboek')
+      ) {
         // A match the editors added is theirs: it is skipped whole, with one line, and never
-        // filled or compared, also when one of its fields is empty (#970).
+        // filled or compared, also when one of its fields is empty (#970). So is a match of the
+        // centenary book (#1919).
         warnings.push(
-          `${match.competition} ${match.round} (${match.matchDate}) left out: the editors added this match (match ${lookup.match.id}), and the import of Wikipedia leaves it as it is`,
+          `${match.competition} ${match.round} (${match.matchDate}) left out: ${lookup.match.dataSource === 'redactie' ? 'the editors added this match' : 'this match comes from the centenary book'} (match ${lookup.match.id}), and the import of Wikipedia leaves it as it is`,
         )
         counts.unchanged++
         continue
@@ -1908,10 +1920,13 @@ async function storeMatches(
   }
 
   // A scorer with a page becomes a player once his goal is stored. A season with matches of the
-  // old fansite has its players from there. A match whose goals the editors entered is
-  // compared with the page as it is: its scorer becomes a player once the entry is gone, so a
-  // goal they entered by name stays the same goal as the one on the page (`judgeGoals`).
-  const { adopted, left, linked } = seasonRows.some((row) => row.dataSource === 'oude-fansite')
+  // old fansite or the centenary book has its players from there. A match whose goals the
+  // editors entered is compared with the page as it is: its scorer becomes a player once the
+  // entry is gone, so a goal they entered by name stays the same goal as the one on the page
+  // (`judgeGoals`).
+  const { adopted, left, linked } = seasonRows.some(
+    (row) => row.dataSource === 'oude-fansite' || row.dataSource === 'jubileumboek',
+  )
     ? { adopted: [], left: 0, linked: 0 }
     : await adoptScorers(
         db,

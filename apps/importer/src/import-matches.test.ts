@@ -520,6 +520,39 @@ describe('a match the editors added (issue 970)', () => {
   })
 })
 
+describe('a match of the centenary book (issue 1919)', () => {
+  it('is never changed by the import of Wikipedia, on its key or on its day, with one line', async () => {
+    const { server } = await serve()
+
+    await importAt(server, first)
+    // As if a file of the book had two matches of the made-up season, one under another round.
+    await database.db
+      .update(matches)
+      .set({ dataSource: 'jubileumboek', kickoffAt: null, referee: null, round: 'Wedstrijd 11' })
+      .where(eq(matches.round, 'Speelronde 11'))
+    await database.db
+      .update(matches)
+      .set({ dataSource: 'jubileumboek', referee: null })
+      .where(eq(matches.round, 'Speelronde 12'))
+
+    const bookMatches = () =>
+      database.db.select().from(matches).where(eq(matches.dataSource, 'jubileumboek')).orderBy(asc(matches.id))
+    const before = await bookMatches()
+    const count = (await database.db.select().from(matches)).length
+    const report = await importAt(server, new Date(first.getTime() + hours(1)))
+
+    expect(before).toHaveLength(2)
+    expect(await bookMatches()).toEqual(before)
+    expect(await database.db.select().from(matches)).toHaveLength(count)
+    expect(report).toMatchObject({
+      warnings: expect.arrayContaining([
+        expect.stringMatching(/Speelronde 11 .*left out: this match comes from the centenary book/u),
+        expect.stringContaining('Speelronde 12 left out: the match is already there from the centenary book'),
+      ]),
+    })
+  })
+})
+
 describe('the same match from another source under another round', () => {
   it('is one row: Wikipedia fills what is empty and logs what differs', async () => {
     const { server } = await serve()

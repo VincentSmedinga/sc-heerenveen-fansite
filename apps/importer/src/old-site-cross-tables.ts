@@ -44,6 +44,11 @@ export type OldSiteCrossTable = CrossTableSeason & {
    * cell of the table is not the result of the league match, in Dutch.
    */
   corrected: string[]
+  /**
+   * Whether the database has a match of the centenary book in it (#1919). The report then only
+   * counts the lines, unless `--book-details` asks for them.
+   */
+  fromBook: boolean
   /** One line for each match that differs or is missing, in Dutch. */
   lines: string[]
   /** Why the table could not be read, in Dutch, or null when it was read. */
@@ -116,6 +121,7 @@ export async function compareCrossTables(
       compared: 0,
       competition,
       corrected: [],
+      fromBook: false,
       lines: [],
       season,
       title,
@@ -179,6 +185,9 @@ export async function compareCrossTables(
       const stored = (await findMatchesByClub(db, { clubId: club.id, competition, season })).filter(
         (match) => match.home === home,
       )
+
+      one.fromBook ||= stored.some((match) => match.dataSource === 'jubileumboek')
+
       const withScore = stored.filter((match) => scoreOf(match) !== null)
       const [match] = withScore.length > 0 ? withScore : stored
       const days = (rows: Match[]) => rows.map((row) => dutchDate(row.matchDate)).join(' en ')
