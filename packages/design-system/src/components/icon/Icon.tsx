@@ -83,8 +83,8 @@ const Bus = ({ lights }: { lights: boolean }) => (
 )
 
 // The drawings share one style: a line of the same width with round ends and round corners, no
-// fill (only the football has filled pentagons, and the mark of an Uitblinker is a filled leaf
-// with dots), and nothing that reaches the edge of the square they are drawn in. The filled
+// fill (only the football has filled pentagons, and the mark of an Uitblinker is a filled
+// leaf), and nothing that reaches the edge of the square they are drawn in. The filled
 // drawing of the sun, the moon, the house and the bus is the same paths with a fill. Lines
 // without an area, such as the rays of the sun, stay lines; the roof of the house has no fill,
 // and the filled bus has no lights.
