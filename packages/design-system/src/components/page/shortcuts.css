@@ -128,9 +128,9 @@
 
   /*
    * The row scrolls sideways, with no scrollbar. Tab goes along the links and scrolls the one
-   * with the focus into view. The list has 5px of room all round, so the focus ring (3px, 2px
-   * away from the link) is not cut off by the scroll area; the row takes the 5px at the start
-   * back from the space between the label and the links, so the links stay where they were.
+   * with the focus into view. The list has 5px of room all round; the row takes the 5px at the
+   * start back from the space between the label and the links. The focus ring is drawn inside
+   * its link (see .hf-page-shortcuts-link), so the scroll area does not cut it off.
    *
    * The row snaps: the start of a link comes to rest at the start of the row, after the fade
    * (the scroll padding: the width of the fade and the 5px of room), on both sides. A browser
@@ -231,7 +231,8 @@
    * row under it and may not take much room. It is the colour of links, without an underline.
    * Under the mouse (only where there is one, so nothing stays lit after a tap) it gets the
    * darker colour and the underline. Pressed and with the focus of the keyboard it gets a fill
-   * with the corners of a card, and with the focus the ordinary ring around it. The browser's
+   * with the corners of a card, and with the focus the ring inside its edge, as in every menu
+   * bar, so the ring touches neither the edges of the bar nor the next link. The browser's
    * own flash on a tap is off. The change of colour takes the short motion duration
    * (aanwijzen), the fill the quick one (ingedrukt); the underline can't fade, so it appears.
    */
@@ -266,6 +267,11 @@
 
     &:is(:active, :focus-visible) {
       background-color: var(--hf-colour-background-shortcuts-pressed);
+    }
+
+    /* Minus the width of the ring (see base/focus.css), so its outer edge is that of the link. */
+    &:focus-visible {
+      outline-offset: -0.1875rem;
     }
 
     &:active {
@@ -334,6 +340,9 @@
       block-size: auto;
       line-height: var(--hf-label-line-height);
       min-block-size: 2.25rem;
+
+      /* Over more lines the focus ring, inside the link, stays clear of the letters. */
+      padding-block: var(--hf-space-xs);
 
       /* Anywhere: a link in the row must get narrower than its longest word (#1791). */
       overflow-wrap: anywhere;

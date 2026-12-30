@@ -119,8 +119,8 @@ test.describe('how the bar under the header of /wedstrijden behaves', () => {
     const bar = page.getByRole('navigation', { name: 'Op deze pagina:' })
 
     await page.evaluate(() => window.scrollTo({ behavior: 'instant', top: 1500 }))
-    // The row of the header stays above the bar: 52px on a phone.
-    expect((await bar.boundingBox())?.y).toBe(52)
+    // The row of the header stays above the bar: 60px on a phone.
+    expect((await bar.boundingBox())?.y).toBe(60)
 
     await bar.getByRole('link', { name: 'Stand' }).click()
     await expect(page).toHaveURL(/#stand$/)
@@ -161,7 +161,7 @@ test.describe('how the bar under the header of /wedstrijden behaves', () => {
 
           return {
             end: parseFloat(style.getPropertyValue('--hf-shortcuts-fade-end')),
-            // The focus ring is 3px wide, 2px away from the link.
+            // The row keeps 5px of room round a link besides the fade (see shortcuts.css).
             fromEnd: edge.right - (box.right + 5),
             fromStart: box.left - 5 - edge.left,
             name: link.textContent,
@@ -312,7 +312,7 @@ test.describe('how the bar under the header of /wedstrijden behaves', () => {
 
     await expect(page).toHaveURL(/#stand$/)
     await expect(bar.locator('[aria-current]')).toHaveText('Stand')
-    await expect.poll(async () => (await bar.boundingBox())?.y).toBe(52)
+    await expect.poll(async () => (await bar.boundingBox())?.y).toBe(60)
     await expect(bar.locator('[aria-current]')).toHaveText('Stand')
   })
 

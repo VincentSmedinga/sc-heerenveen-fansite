@@ -156,7 +156,7 @@ export function followPage(row: HTMLElement, win: typeof globalThis & Window = w
 
       pending = false
 
-      // A wrapped row does not scroll. The room is the fade and the room for the focus ring
+      // A wrapped row does not scroll. The room is the fade and 5px more
       // (see shortcuts.css), where the row snaps to.
       const room = parseFloat(win.getComputedStyle(row).scrollPaddingLeft) || 0
       const delta = link.getBoundingClientRect().left - row.getBoundingClientRect().left - room
