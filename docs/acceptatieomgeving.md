@@ -548,7 +548,7 @@ Start hem na elke deploy die een stap aan de opdracht toevoegt of wijzigt:
 
 ### De bestanden van het jubileumboek op de host
 
-De laatste stap van _Import old site_ leest een bestand per seizoen met de wedstrijden uit het jubileumboek (zie _De wedstrijden uit het jubileumboek_ in de [README van de importer](../apps/importer/README.md)).
+De stap `jubileumboek` van _Import old site_ leest een bestand per seizoen met de wedstrijden uit het jubileumboek (zie _De wedstrijden uit het jubileumboek_ in de [README van de importer](../apps/importer/README.md)).
 Die bestanden staan niet in de repository, dus de deploy brengt ze niet mee.
 Zonder de map of zonder de variabele doet de stap niets.
 

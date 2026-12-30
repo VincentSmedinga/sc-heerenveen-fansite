@@ -1,4 +1,4 @@
--- Adds the source `jubileumboek` to `matches.data_source`: a match of the files of the centenary book, which the last step of `import:old-site` writes. Existing rows keep their source, and the CHECK rules already hold for it, because they only single out `wikipedia` and `redactie`.
+-- Adds the source `jubileumboek` to `matches.data_source`: a match of the files of the centenary book, which the step `jubileumboek` of `import:old-site` writes. Existing rows keep their source, and the CHECK rules already hold for it, because they only single out `wikipedia` and `redactie`.
 -- The statement can run again: MariaDB cannot undo DDL, so a migration that stopped halfway finishes on the next start.
 -- To undo it on the host: first give the rows of the book another source, as in `UPDATE matches SET data_source = 'oude-fansite' WHERE data_source = 'jubileumboek'`, then run this statement without `'jubileumboek'` in the list. The next import of the old fansite then writes those matches from the archive again.
 ALTER TABLE `matches` MODIFY COLUMN `data_source` enum('wikipedia','oude-fansite','redactie','jubileumboek') NOT NULL DEFAULT 'wikipedia';

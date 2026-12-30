@@ -10,7 +10,7 @@
 // run, and writes a line for each step. With `--dry-run` it does the same inside a transaction
 // that it rolls back, so the numbers are what a real run would write, and nothing is written.
 //
-// The last step reads the files of the centenary book from the folder of
+// The step `jubileumboek` reads the files of the centenary book from the folder of
 // `CENTENARY_BOOK_FOLDER`, outside the repository. The log on the host is public, so the lines
 // about the book only count; `--book-details` names the matches and the players.
 import type { Database } from '@fansite/db/client'

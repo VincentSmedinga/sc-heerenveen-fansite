@@ -39,9 +39,10 @@
 // With `--old-site` it reads the match data of the old fansite (1990 to 2007) from the files in
 // the repository, step by step (`pnpm run import:old-site`); `--dry-run` shows what it would do
 // and writes nothing, and `--report` writes the check report as Markdown, also without writing
-// anything to the database (`pnpm --silent run import:old-site --report`). Its last step reads
-// the files of the centenary book in the folder of `CENTENARY_BOOK_FOLDER`; `--book-details`
-// names the matches and players of the book in the lines, which only count without it.
+// anything to the database (`pnpm --silent run import:old-site --report`). Its step
+// `jubileumboek` reads the files of the centenary book in the folder of
+// `CENTENARY_BOOK_FOLDER`; `--book-details` names the matches and players of the book in the
+// lines, which only count without it.
 //
 // Before any of them it checks that the database has every migration of this version (see
 // `checkMigrations`), and stops with exit code 1 and one line when it doesn't.

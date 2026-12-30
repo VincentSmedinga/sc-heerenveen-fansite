@@ -3475,6 +3475,7 @@ Hieronder staat "een regel in het logboek" voor een aantal, en met `--book-detai
   Een deel met een markering in `match_edits` en wedstrijdgegevens die de redactie opsloeg (`saved_by`), laat hij staan, met een regel in het logboek.
 - **Het archief en Wikipedia laten de wedstrijd staan.**
   De stappen `matches`, `doelpunten`, `uitslagenlijst` en `opstellingen` laten een wedstrijd van het archief weg als het boek hem heeft, met één regel in het logboek.
+  In een competitie die het boek heeft, telt ook een wedstrijd van de redactie als een wedstrijd van het boek.
   Heeft het boek maar een deel van een competitie in een seizoen, dan stoppen ze: het archief nummert de rondes door te tellen, en de rest zou andere rondes krijgen.
   De import van Wikipedia slaat zo'n wedstrijd over, zoals een wedstrijd van de redactie.
 - **Cijfers, voorspellingen en wedstrijdverslagen blijven.**
