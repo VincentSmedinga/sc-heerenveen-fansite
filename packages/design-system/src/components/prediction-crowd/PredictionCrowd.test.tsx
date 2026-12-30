@@ -121,8 +121,8 @@ describe('PredictionCrowd', () => {
     const first = ['2–115', '2–211', '1–29', '3–0 (uitslag)4']
 
     expect(shownRows(container)).toEqual(first)
-    expect(screen.getByRole('button').textContent).toBe('Toon alle eindstanden')
-    click('Toon alle eindstanden')
+    expect(screen.getByRole('button').textContent).toBe('Toon alle voorspellingen')
+    click('Toon alle voorspellingen')
     // One list, the rows of before first and "anders" last, and each score once.
     expect(screen.getAllByRole('list')).toHaveLength(1)
     expect(shownRows(container)).toEqual([...first, '3–16', 'anders27'])
@@ -183,7 +183,7 @@ describe('PredictionCrowd', () => {
     )
 
     expect(shownRows(container)).toEqual(['1–03'])
-    expect(screen.getByRole('button').textContent).toBe('Toon alle eindstanden')
+    expect(screen.getByRole('button').textContent).toBe('Toon alle voorspellingen')
   })
 
   it('has no button when there is nothing more', () => {

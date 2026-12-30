@@ -64,6 +64,14 @@ const dash = { missing: 'niet bekend' } as const
 /** The line under the table when a season misses assists (#2609). */
 export const partlyAssistsNote = 'Niet van elk doelpunt weten we wie de assist gaf.'
 
+/**
+ * A figure of a season as the table knows it. In a season with only part of the line-ups and
+ * none with him in it (`playedUnknown`), a nought of anything but his goals is not a fact:
+ * we don't know whether he played (issue 2926).
+ */
+const figureOf = (season: PlayerSeason, id: FigureId) =>
+  id !== 'goals' && playedUnknown(season) && season[id] === 0 ? undefined : season[id]
+
 /** What the table shows for a player: the columns, the rows and the sentences under it. */
 export type PlayerSeasonsTable = {
   /** The icons and words of the columns, in order. */
@@ -200,7 +208,8 @@ export function playerSeasonsNotes(
   // Under the Eredivisie a season of the Wikipedia table has dashes, for the reason below.
   const dashed = seasons.filter(
     (season) =>
-      !(league && season.source === 'wikipedia') && shown.some((id) => id !== 'minutes' && season[id] === undefined),
+      !(league && season.source === 'wikipedia') &&
+      shown.some((id) => id !== 'minutes' && figureOf(season, id) === undefined),
   )
 
   if (goalkeeper) {
@@ -276,6 +285,10 @@ export function playerSeasonsTable(
   const more = ids.length > columnsThatFit ? moreColumns(goalkeeper) : {}
   const totals = (id: FigureId): DataTableCell => {
     const total = seasons.reduce((sum, season) => sum + (season[id] ?? 0), 0)
+    // A total of nought is no fact either when we don't know it of some season.
+    if (total === 0 && seasons.some((season) => season[id] === 0 && figureOf(season, id) === undefined)) {
+      return dash
+    }
     // No assist known, and we may miss one in some season: the total is not a nought either.
     const unsure =
       id === 'assists' && total === 0 && seasons.some((season) => season.assists === undefined || season.assistsPartly)
@@ -283,7 +296,7 @@ export function playerSeasonsTable(
     return known(id) && !unsure ? total : dash
   }
   const cellOf = (season: PlayerSeason, id: FigureId): DataTableCell =>
-    id === 'assists' && season.assists === 0 && season.assistsPartly ? dash : (season[id] ?? dash)
+    id === 'assists' && season.assists === 0 && season.assistsPartly ? dash : (figureOf(season, id) ?? dash)
 
   const counting = chosen
     ? seasons.filter((season) => playedUnknown(season) || !(season.played === 0 && !season.goals))
@@ -309,7 +322,7 @@ export function playerSeasonsTable(
   return {
     columns: ids.map((id) => ({ ...tableColumns[id], id, ...(more[id] === undefined ? {} : { more: more[id] }) })),
     complete: Object.fromEntries(
-      wanted.map((id) => [id, seasons.every((season) => season[id] !== undefined)]),
+      wanted.map((id) => [id, seasons.every((season) => figureOf(season, id) !== undefined)]),
     ) as Record<FigureId, boolean>,
     rows: [
       ...(oldestFirst ? rows.toReversed() : rows),

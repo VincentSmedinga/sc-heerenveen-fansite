@@ -249,6 +249,12 @@
     align-self: stretch;
   }
 
+  /* A grid of its own, so the one card in the cell takes the height of the row. */
+  .hf-page-cell-stretch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   /*
    * A section of the sidebar is a grid with rows of its own, so the cards in it stack by their own height and a tall
    * card does not stretch the row of the main content beside it.

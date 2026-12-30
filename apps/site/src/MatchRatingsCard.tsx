@@ -32,6 +32,7 @@ import {
   type Uitblinker,
 } from '#src/fans/match-ratings'
 import { closingText, coachRow, findRatingWindow, ratingPath } from '#src/fans/rating'
+import { splitPersonName } from '#src/player-name'
 import { nameOfPlayer } from '#src/record-view'
 
 // The card Uitblinker on the page of a match: for an old match (issue 1467) the ratings that
@@ -145,6 +146,16 @@ export function RatingsTable({
 }
 
 /**
+ * The name of the head coach in the list, with the surname bold like that of a player, and
+ * "(trainer)" behind it. We only have the name as text, so `splitPersonName` splits it.
+ */
+function coachName(name: string) {
+  const { givenName, surname } = splitPersonName(name)
+
+  return { givenName, surname: coachRow(surname) }
+}
+
+/**
  * The table of the players with their average and the number of ratings, in the order of
  * `ratings`. A player with fewer than `ratingMinimum` ratings has no average.
  */
@@ -185,46 +196,34 @@ function RatingsData({
  * The ratings in the card on the page of a match (issue 2891), short: the compact mark of the
  * Uitblinker, under it the next two with their average, and a button that adds the others to
  * that list (issue 2925). The head coach stands in the ranking among the players, after a
- * player with the same average and as many ratings. Without an Uitblinker a line says so, and
- * the button shows the whole list. A list with no row beyond those shown has no button.
+ * player with the same average and as many ratings. A list with no row beyond those shown has
+ * no button. Without an Uitblinker nobody has an average and nobody can rate any more, so one
+ * sentence says so, without a list and a button (issue 2926).
  */
 function ShortRatings({ names, ratings }: { names: ReadonlyMap<number, RecordedPlayerName>; ratings: MatchRatings }) {
   const { coach, players, winner } = ratings
+
+  if (winner === undefined) {
+    return <Text>Geen speler kreeg genoeg cijfers voor een gemiddelde.</Text>
+  }
+
   const others = orderRatings([
     ...players.map((player) => ({ ...player, trainer: false })),
     ...(coach === undefined ? [] : [{ ...coachCandidate(coach), name: coach.name, trainer: true as const }]),
-  ]).filter((row) =>
-    winner === undefined
-      ? true
-      : winner.trainer === true
-        ? !row.trainer
-        : row.trainer || row.playerId !== winner.playerId,
-  )
-  const shown =
-    winner === undefined ? 0 : Math.min(runnersUpShown, others.filter((row) => row.count >= ratingMinimum).length)
-
-  // A coach who is the Uitblinker stands above already, so he doesn't come with the button.
-  const trainerComes = coach !== undefined && winner?.trainer !== true
+  ]).filter((row) => (winner.trainer === true ? !row.trainer : row.trainer || row.playerId !== winner.playerId))
+  const shown = Math.min(runnersUpShown, others.filter((row) => row.count >= ratingMinimum).length)
 
   return (
     <>
-      {winner === undefined ? (
-        <Text>Nog geen speler heeft genoeg cijfers voor een gemiddelde.</Text>
-      ) : (
-        <Winner
-          appearance="compact"
-          average={gradeText(winner.average)}
-          label="Uitblinker van de wedstrijd"
-          line={`Gemiddelde van ${formatNumber(winner.count)} cijfers`}
-          name={winner.name}
-        />
-      )}
+      <Winner
+        appearance="compact"
+        average={gradeText(winner.average)}
+        label="Uitblinker van de wedstrijd"
+        line={`Gemiddelde van ${formatNumber(winner.count)} cijfers`}
+        name={winner.name}
+      />
       {others.length === 0 ? null : (
-        <ShowAll
-          moreLabel={`Toon alle ${players.length} spelers${trainerComes ? ' en de trainer' : ''}`}
-          shown={shown}
-          total={others.length}
-        >
+        <ShowAll moreLabel="Toon alle cijfers" shown={shown} total={others.length}>
           <DescriptionList aligned stacked>
             {others.map((row) => (
               <DescriptionList.Item
@@ -232,10 +231,7 @@ function ShortRatings({ names, ratings }: { names: ReadonlyMap<number, RecordedP
                 term={
                   row.trainer ? (
                     // "(trainer)" is part of the name, so it has the weight and colour of it.
-                    <PlayerName
-                      givenName={coachRow(nameOfPlayer(row.name, undefined).givenName ?? row.name)}
-                      surname=""
-                    />
+                    <PlayerName {...coachName(row.name)} />
                   ) : (
                     <PlayerName {...shownName(row, names)} />
                   )

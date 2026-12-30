@@ -463,6 +463,41 @@ describe('the row Totaal (#2608)', () => {
   })
 })
 
+describe('a season with line-ups of only some matches and none with him (issue 2926)', () => {
+  const unknown = season('2003/04', {
+    assists: 0,
+    goals: 0,
+    minutes: undefined,
+    played: 0,
+    red: 0,
+    source: 'some-lineups',
+    started: 0,
+    yellow: 0,
+  })
+  const cellsOf = (table: ReturnType<typeof playerSeasonsTable>, header: string) =>
+    Object.fromEntries(
+      table.columns.map(({ id }, index) => [id, table.rows.find((row) => row.header === header)!.cells[index]]),
+    )
+
+  it('has a dash and not a nought for what we do not know, and keeps the goals', () => {
+    const table = playerSeasonsTable([season('2004/05'), unknown], false)
+    const cells = cellsOf(table, '2003/04')
+
+    expect(cells['played']).toEqual({ missing: 'niet bekend' })
+    expect(cells['started']).toEqual({ missing: 'niet bekend' })
+    expect(cells['yellow']).toEqual({ missing: 'niet bekend' })
+    expect(cells['goals']).toBe(0)
+    expect(cellsOf(table, 'Totaal')['played']).toBe(30)
+    expect(table.complete['played']).toBe(false)
+  })
+
+  it('has no total of nought matches when that is all we have', () => {
+    const table = playerSeasonsTable([unknown, season('2002/03', { ...unknown, season: '2002/03' })], false)
+
+    expect(cellsOf(table, 'Totaal')['played']).toEqual({ missing: 'niet bekend' })
+  })
+})
+
 describe('the assists in Per seizoen under the limit (#2609)', () => {
   const column = (seasons: PlayerSeason[]) => {
     const table = playerSeasonsTable(seasons, false)

@@ -7,6 +7,7 @@
 import type { PublicMatch, PublicStandingsRow, PublicWikipediaPage } from '@fansite/db/queries'
 import type { DatePrecision } from '@fansite/db/schema'
 
+import { homeFirst } from '@fansite/design-system/score'
 import { formatTime } from '@fansite/shared/time'
 
 const timeZone = 'Europe/Amsterdam'
@@ -101,6 +102,32 @@ export type ListStart = { startDay: null | string; startSeason: null | string }
 
 /** A calendar day in a short form, such as "7 okt 2007". */
 export const formatShortDay = (day: string) => shortDayFormat.format(noonOf(day))
+
+/** How a match was decided after ninety minutes, as far as the match says. */
+export type AfterNinety = {
+  extraTime: boolean
+  home: boolean
+  opponent: string
+  penaltiesAgainst: null | number
+  penaltiesFor: null | number
+}
+
+/**
+ * What the description of a match says about extra time and the shoot-out (issue 2926).
+ * `after` goes behind the score (", na verlenging"), and `shootOut` is a sentence of its own,
+ * "FC Twente won de strafschoppen met 4–5.", the home club first. Each is empty when there was
+ * none.
+ */
+export function afterNinetyText(match: AfterNinety) {
+  const { extraTime, home, opponent, penaltiesAgainst, penaltiesFor } = match
+  const after = extraTime ? ', na verlenging' : ''
+
+  if (penaltiesFor === null || penaltiesAgainst === null) {
+    return { after, shootOut: '' }
+  }
+
+  return { after, shootOut: `${shootOutText(home, opponent, penaltiesFor, penaltiesAgainst)}.` }
+}
 
 /**
  * A date of the staff the way its precision allows: "14 mrt 2026" for a day, "mrt 2026" for a
@@ -250,6 +277,13 @@ export function ownListPeriods(starts: readonly ListStart[]): (string | undefine
 
     return begin === lastSeason ? begin : `${begin} ${end}`
   })
+}
+
+/** Who won the shoot-out and with what, "FC Twente won de strafschoppen met 4–5". */
+export function shootOutText(home: boolean, opponent: string, penaltiesFor: number, penaltiesAgainst: number) {
+  const winner = penaltiesFor > penaltiesAgainst ? 'sc Heerenveen' : opponent
+
+  return `${winner} won de strafschoppen met ${homeFirst(home, penaltiesFor, penaltiesAgainst).join('–')}`
 }
 
 /**

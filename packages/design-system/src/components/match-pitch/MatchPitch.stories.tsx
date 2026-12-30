@@ -717,6 +717,15 @@ export const HalfPitchOpponentLyingDown = meta.story({
   name: 'Het halve veld van alleen de tegenstander liggend',
 })
 
+export const HalfPitchWithList = meta.story({
+  args: {
+    headingLevel: 3,
+    opponent: opponent(null),
+    ours: ours('4-3-3'),
+  },
+  name: 'Het halve veld met de lijst van een tegenstander zonder formatie',
+})
+
 export const WithNote = meta.story({
   args: {
     headingLevel: 3,

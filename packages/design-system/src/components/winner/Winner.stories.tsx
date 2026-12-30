@@ -142,7 +142,7 @@ const ShortCard = () => (
       line="Gemiddelde van 14 cijfers"
       name="Testspeler A"
     />
-    <ShowAll moreLabel="Toon alle 4 spelers" shown={2} total={players.length - 1}>
+    <ShowAll moreLabel="Toon alle cijfers" shown={2} total={players.length - 1}>
       <DescriptionList aligned stacked>
         {players.slice(1).map(([name, average]) => (
           <DescriptionList.Item key={name} term={name}>
@@ -179,7 +179,7 @@ export const InShortCardOpen = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Toon alle 4 spelers' }))
+    await userEvent.click(canvas.getByRole('button', { name: 'Toon alle cijfers' }))
     await expect(canvas.getByText('Testspeler D')).toBeVisible()
   },
 })

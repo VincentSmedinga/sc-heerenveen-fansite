@@ -3,8 +3,9 @@
  * as there, never upright: it would read as a heart) with beams that follow its outline. The
  * large one has twelve beams, long and short in turn, and room for a grade in the lower half
  * of the leaf. The small one has eleven dots, and no grade. The coordinates are those of the
- * leaf before it is tilted. Winner.Mark, the icon `winner-mark` and the watermark of the
- * Útblinker draw it (card-watermark.css has the large one as text; a test keeps it equal).
+ * leaf before it is tilted. Winner.Mark and the watermark of the Útblinker draw it
+ * (card-watermark.css has the large one as text; a test keeps it equal). The icon
+ * `winner-mark` is the leaf alone.
  */
 
 /** The width of the white rim round the leaf, half of which shows. */

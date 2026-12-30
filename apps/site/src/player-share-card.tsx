@@ -22,6 +22,9 @@ export type PlayerCard = {
 /** A name longer than this takes two lines. */
 const oneLineCharacters = 18
 
+/** The size of each of the two lines of a long name. */
+const twoLineSize = 56
+
 /** The text of the image for `og:image:alt`: everything the card says. */
 export function playerCardAlt({ figures, givenName, kicker, surname }: PlayerCard) {
   const name = [givenName, surname].filter((part) => part !== undefined && part !== '').join(' ')
@@ -132,13 +135,14 @@ function Name({ givenName, surname }: { givenName: string; surname: string }) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1, marginTop: 22 }}>
+    // Two lines end about where the one large line ends, so the figures have as much air.
+    <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1, marginTop: 12 }}>
       {givenName === '' ? null : (
-        <div style={{ display: 'flex', fontSize: fitted(givenName, 64, 400), whiteSpace: 'nowrap', ...first }}>
+        <div style={{ display: 'flex', fontSize: fitted(givenName, twoLineSize, 400), whiteSpace: 'nowrap', ...first }}>
           {givenName}
         </div>
       )}
-      <div style={{ display: 'flex', fontSize: fitted(surname, 64, 700), whiteSpace: 'nowrap', ...family }}>
+      <div style={{ display: 'flex', fontSize: fitted(surname, twoLineSize, 700), whiteSpace: 'nowrap', ...family }}>
         {surname}
       </div>
     </div>

@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { classNames } from '../classNames'
 import { Football } from '../football/Football'
 import { pompebledPath, pompebledRotation } from '../logo/Pompebled'
-import { winnerMarks } from '../winner/winnerMarkPaths'
 
 /** The icons of the design system, by name. */
 export const iconNames = [
@@ -68,9 +67,9 @@ export type IconProps =
 // (match-icon.css), in their own drawing: the other icons stand upright.
 const turned = 'rotate(8 8 8)'
 
-// The view box of the small mark of an Uitblinker, scaled and moved into the 16 by 16 square.
-const [markX = 0, markY = 0, markSize = 16] = winnerMarks.small.viewBox.split(' ').map(Number)
-const winnerMarkTransform = `scale(${16 / markSize}) translate(${-markX} ${-markY})`
+// The leaf of the mark of an Uitblinker alone, in the middle of the 16 by 16 square. In one
+// colour and at this size, the dots round it read as a smudge (issue 2926).
+const winnerMarkTransform = `translate(8 8) scale(0.5) rotate(${pompebledRotation})`
 
 // A bus from the front: the body with its window, which stays open in the filled drawing, and
 // below it the wheels and at the sides the mirrors. Only the line drawing has the two lights,
@@ -84,8 +83,8 @@ const Bus = ({ lights }: { lights: boolean }) => (
 )
 
 // The drawings share one style: a line of the same width with round ends and round corners, no
-// fill (only the football has filled pentagons, and the mark of an Uitblinker is a filled leaf
-// with dots), and nothing that reaches the edge of the square they are drawn in. The filled
+// fill (only the football has filled pentagons, and the mark of an Uitblinker is a filled
+// leaf), and nothing that reaches the edge of the square they are drawn in. The filled
 // drawing of the sun, the moon, the house and the bus is the same paths with a fill. Lines
 // without an area, such as the rays of the sun, stay lines; the roof of the house has no fill,
 // and the filled bus has no lights.
@@ -261,15 +260,9 @@ const drawings: Record<Exclude<IconName, 'ball' | 'bus'>, ReactNode> = {
       <path d="M9.25 7v4" />
     </>
   ),
-  // The pompeblêd with eleven dots, the mark of an Uitblinker (winnerMarkPaths.ts), filled and
-  // without the rim, in the colour of the text: the game Uitblinker. Its own coordinates are
-  // scaled into the square of the icons.
-  'winner-mark': (
-    <g transform={winnerMarkTransform}>
-      <path d={winnerMarks.small.beams} strokeWidth={winnerMarks.small.beamWidth} />
-      <path d={pompebledPath} fill="currentColor" stroke="none" transform={`rotate(${pompebledRotation})`} />
-    </g>
-  ),
+  // The pompeblêd of the mark of an Uitblinker alone, filled and in the colour of the text:
+  // the game Uitblinker. Its own coordinates are scaled into the square of the icons.
+  'winner-mark': <path d={pompebledPath} fill="currentColor" stroke="none" transform={winnerMarkTransform} />,
 }
 
 /**

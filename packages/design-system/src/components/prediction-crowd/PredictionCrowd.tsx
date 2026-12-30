@@ -107,7 +107,11 @@ export const PredictionCrowd = ({
   // The rows that stand while it is closed come first, so they stay where they are.
   const ordered = [...shown, ...hidden]
   const moreLabel =
-    hidden.length === 0 ? 'Toon de cijfers' : `Toon alle eindstanden${keyFigures === null ? '' : ' en cijfers'}`
+    hidden.length === 0
+      ? 'Toon de cijfers'
+      : keyFigures === null
+        ? 'Toon alle voorspellingen'
+        : 'Toon alle eindstanden en cijfers'
 
   return (
     <>

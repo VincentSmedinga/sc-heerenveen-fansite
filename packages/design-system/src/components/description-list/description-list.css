@@ -54,6 +54,14 @@
     justify-content: space-between;
   }
 
+  /*
+   * A name as the term of such a row is in the ordinary text colour, so a name without a link
+   * doesn't look switched off beside names that are links (issue 2926).
+   */
+  .hf-description-list-aligned dt > .hf-player-name {
+    color: var(--hf-colour-text-default);
+  }
+
   .hf-description-list-aligned dd {
     flex: 1 0 auto;
     font-variant-numeric: tabular-nums;

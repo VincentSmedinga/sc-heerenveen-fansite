@@ -8,3 +8,4 @@
 - **Waarom:** de trainer krijgt cijfers zoals een speler en kan ook de Uitblinker worden.
 - **Nadeel:** we bewaren van de trainer alleen de hele naam, dus zijn achternaam staat niet vet zoals die van een speler.
 - **Alternatieven:** de trainer als laatste regel houden.
+- **Later:** de achternaam van de trainer is nu wel vet, zie _De achternaam van de trainer is vet_ (30 december 2026).

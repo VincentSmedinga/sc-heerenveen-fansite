@@ -165,6 +165,14 @@ describe('the head coach in the card Útblinker (issues 1479 and 2925)', () => {
     expect(plain(html)).toContain('Cijfers van bezoekers van de Fansite, 2001 tot 2007.')
   })
 
+  it('has a bold surname in the list, like a player, with "(trainer)" behind it', async () => {
+    vi.mocked(oldMatchRatings).mockResolvedValue(withCoach(27))
+
+    expect(listOf(await render())).toContain(
+      '<span class="hf-player-name-given">Robin</span> <span class="hf-player-name-surname">Veldman (trainer)</span>',
+    )
+  })
+
   it('comes after a player with the same average and as many ratings', async () => {
     vi.mocked(oldMatchRatings).mockResolvedValue(withCoach(29, 6.4))
 
@@ -185,7 +193,7 @@ describe('the head coach in the card Útblinker (issues 1479 and 2925)', () => {
     expect(html).toMatch(/hf-winner-name">Robin Veldman \(trainer\)</)
     expect(listOf(html)).not.toContain('Veldman')
     expect(rowsOf(html)[0]).toBe('Tjerk Brandsma gemiddeld 7,8')
-    expect(buttonOf(html)).toBe('Toon alle 3 spelers')
+    expect(buttonOf(html)).toBe('Toon alle cijfers')
   })
 
   it('has the same threshold as the players: under five ratings he stands at the bottom', async () => {
@@ -198,7 +206,7 @@ describe('the head coach in the card Útblinker (issues 1479 and 2925)', () => {
     const html = await render()
 
     expect(plain(html)).not.toContain('(trainer)')
-    expect(buttonOf(html)).toBe('Toon alle 3 spelers')
+    expect(buttonOf(html)).toBe('Toon alle cijfers')
   })
 
   it('stays out of the card of a new match with fewer than five supporters, which has only the number', async () => {
@@ -235,14 +243,15 @@ describe('the card Útblinker on the page of an old match', () => {
     expect(plain(html)).not.toContain('Gem gemiddeld cijfer')
   })
 
-  it('has no mark when nobody has five ratings, only the sentence and the button', async () => {
+  it('has no mark when nobody has five ratings, only the sentence', async () => {
     vi.mocked(oldMatchRatings).mockResolvedValue({ players: [player(3, 'Speler 3', 8.9, 3)], supporters: 3 })
 
     const html = await render()
 
     expect(html).not.toContain('hf-winner')
     expect(headings(html)).toContain('Útblinker')
-    expect(plain(html)).toContain('nog te weinig cijfers')
+    expect(plain(html)).toContain('Geen speler kreeg genoeg cijfers voor een gemiddelde.')
+    expect(plain(html)).not.toContain('nog te weinig cijfers')
   })
 
   it('has no card for a match without ratings', async () => {
@@ -425,7 +434,7 @@ describe('the short card Útblinker on the page of a match (issues 2891 and 2925
     expect(rowsOf(html)).toEqual(['Speler 2 gemiddeld 7,9', 'Speler 3 gemiddeld 7,6', 'Ruben ten Hove gemiddeld 7,4'])
     expect(shownOf(html)).toBe(2)
     // The number counts every player, also the ones that stand.
-    expect(buttonOf(html)).toBe('Toon alle 4 spelers')
+    expect(buttonOf(html)).toBe('Toon alle cijfers')
     expect(html).not.toContain('hf-disclosure')
     expect(html.indexOf('</dl>')).toBeLessThan(html.indexOf('Cijfers van bezoekers van de Fansite'))
   })
@@ -436,7 +445,7 @@ describe('the short card Útblinker on the page of a match (issues 2891 and 2925
     const html = await render()
 
     expect(rowsOf(html).slice(0, 2)).toEqual(['Robin Veldman (trainer) gemiddeld 8,0', 'Speler 2 gemiddeld 7,9'])
-    expect(buttonOf(html)).toBe('Toon alle 4 spelers en de trainer')
+    expect(buttonOf(html)).toBe('Toon alle cijfers')
   })
 
   it('has no button when no row is left beyond those shown', async () => {
@@ -452,7 +461,7 @@ describe('the short card Útblinker on the page of a match (issues 2891 and 2925
     expect(html).not.toContain('aria-expanded="false"')
   })
 
-  it('says that nobody has enough ratings, and hides the whole list behind the button', async () => {
+  it('says in one sentence that nobody got enough ratings, without a list and a button', async () => {
     vi.mocked(oldMatchRatings).mockResolvedValue({
       players: [player(2, 'Speler 2', 9.1, 4), player(3, 'Speler 3', 8.9, 3)],
       supporters: 4,
@@ -460,10 +469,10 @@ describe('the short card Útblinker on the page of a match (issues 2891 and 2925
 
     const html = await render()
 
-    expect(plain(html)).toContain('Nog geen speler heeft genoeg cijfers voor een gemiddelde.')
-    expect(rowsOf(html)).toEqual(['Speler 2 nog te weinig cijfers', 'Speler 3 nog te weinig cijfers'])
-    expect(shownOf(html)).toBe(0)
-    expect(buttonOf(html)).toBe('Toon alle 2 spelers')
+    expect(plain(html)).toContain('Geen speler kreeg genoeg cijfers voor een gemiddelde.')
+    expect(plain(html)).not.toContain('nog te weinig cijfers')
+    expect(rowsOf(html)).toEqual([])
+    expect(buttonOf(html)).toBe('')
   })
 })
 

@@ -226,4 +226,14 @@ describe('the page of a played match without a record (#2744)', () => {
     expect(metadata.description).not.toMatch(/verslag|opstelling/u)
     expect(metadata.robots).toBeUndefined()
   })
+
+  it('names the extra time and the shoot-out in the description (issue 2926)', async () => {
+    vi.mocked(getUnrecordedMatch).mockResolvedValue(
+      found({ extraTime: true, goalsAgainst: 2, goalsFor: 2, penaltiesAgainst: 5, penaltiesFor: 4 }),
+    )
+
+    const { description } = await generateMetadata({ params: params() })
+
+    expect(description).toContain('de uitslag was 2–2, na verlenging. Testdorp FC won de strafschoppen met 5–4.')
+  })
 })

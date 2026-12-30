@@ -15,7 +15,7 @@ import { joinNames } from '#src/filter-query'
 import { listedCredit } from '#src/listed-result-credit'
 import { LiveRefresh, LiveState } from '#src/LiveRefresh'
 import { readMatchFigures } from '#src/match-figures-read'
-import { matchMeta } from '#src/match-format'
+import { afterNinetyText, matchMeta } from '#src/match-format'
 import { type MatchHeadToHead, readMatchHeadToHead } from '#src/match-head-to-head'
 import { MatchMetaLine } from '#src/match-meta-line'
 import { getMatchNeighbours } from '#src/match-neighbours'
@@ -176,14 +176,17 @@ async function textMetadata(seizoen: string, wedstrijd: string): Promise<Metadat
   // A match that is being played has no result and its stand changes, so neither the title nor
   // the description names a stand (the page is not indexed either).
   const phase = phaseOf(recorded.match, new Date())
+  const { after, shootOut } = afterNinetyText(recorded.match)
+  const result = `de uitslag was ${scoreOf(recorded)}${after}`
+  const decided = shootOut === '' ? '' : ` ${shootOut}`
   const description =
     phase === 'live'
       ? `${first} – ${second} op ${day}, ${recorded.match.competition}, terwijl er wordt gespeeld: de opstelling en de gebeurtenissen tot nu toe. We vullen de gegevens nog in.`
       : phase === 'upcoming'
         ? `De opstelling van ${first} – ${second} op ${day}, ${recorded.match.competition}, voor de wedstrijd begint. We vullen de gegevens nog in.`
         : complete
-          ? `${first} – ${second} op ${day}, ${recorded.match.competition}: de uitslag was ${scoreOf(recorded)}${contentsOf(recorded)}.`
-          : `Wat we tot nu toe weten van ${first} – ${second} op ${day}, ${recorded.match.competition}: de uitslag was ${scoreOf(recorded)}. We vullen de gegevens nog in.`
+          ? `${first} – ${second} op ${day}, ${recorded.match.competition}: ${result}${contentsOf(recorded)}.${decided}`
+          : `Wat we tot nu toe weten van ${first} – ${second} op ${day}, ${recorded.match.competition}: ${result}.${decided} We vullen de gegevens nog in.`
   const metadata = seasonPageMetadata(matchesPath, recordAddress(season, recorded.match.matchDate, recorded.clubSlug), {
     // A record that is not complete claims nothing about what is missing, and is not indexed.
     description,

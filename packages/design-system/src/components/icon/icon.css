@@ -39,7 +39,7 @@
     overflow-wrap: anywhere;
   }
 
-  /* The dots of the mark of an Uitblinker run together under 1rem, so it is never smaller. */
+  /* The leaf of an Uitblinker reads as a blot when it is small, so it is never under 1rem. */
   .hf-icon-winner-mark {
     min-block-size: 1rem;
     min-inline-size: 1rem;

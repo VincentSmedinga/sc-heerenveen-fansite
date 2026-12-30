@@ -84,7 +84,7 @@ describe('Icon', () => {
     expect(draw(<Icon appearance="filled" name="bus" />)?.getAttribute('fill')).toBe('currentColor')
   })
 
-  it('never draws the mark of an Uitblinker under 1rem, where its dots would run together', () => {
+  it('never draws the mark of an Uitblinker under 1rem, where its leaf would read as a blot', () => {
     expect(css).toMatch(/\.hf-icon-winner-mark \{\s*min-block-size: 1rem;\s*min-inline-size: 1rem;/)
   })
 

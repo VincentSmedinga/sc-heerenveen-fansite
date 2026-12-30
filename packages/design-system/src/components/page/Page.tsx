@@ -41,6 +41,11 @@ export type PageCellProps = ComponentPropsWithoutRef<'div'> & {
    * `areas`.
    */
   area?: string
+  /**
+   * The card in the cell is as tall as the row, so cards beside each other are equally tall.
+   * For a cell with one card (issue 2926).
+   */
+  stretch?: boolean
 }
 
 export type PageColumnProps = ComponentPropsWithoutRef<'div'> & {
@@ -255,9 +260,9 @@ const Main = ({ areas, className, columns = 'side', style, ...props }: PageMainP
  * Puts what belongs together in one cell of a column, such as a heading with its introduction.
  * It has no margin to the outside, and nor does what is in it.
  */
-const Cell = ({ area, className, style, ...props }: PageCellProps) => (
+const Cell = ({ area, className, stretch, style, ...props }: PageCellProps) => (
   <div
-    className={classNames('hf-page-cell', className)}
+    className={classNames('hf-page-cell', stretch && 'hf-page-cell-stretch', className)}
     style={area === undefined ? style : { gridArea: area, ...style }}
     {...props}
   />
