@@ -203,3 +203,52 @@ test.describe('the row of the header without JavaScript', () => {
       .toBeCloseTo(0, 0)
   })
 })
+
+// A browser without scroll-driven animations shrinks the shield with the script of the header
+// and the `@supports not` block of page.css. Chromium has those animations, so this test takes
+// them away: in the CSS of the page the conditions of `@supports` ask for a property that
+// doesn't exist, and `CSS.supports` says no to them.
+test.describe('the row of the header without scroll-driven animations', () => {
+  test.use({ viewport: wide })
+
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/*.css*', async (route) => {
+      const response = await route.fetch()
+      const body = (await response.text()).replaceAll(/@supports[^{]*/g, (condition) =>
+        condition.replaceAll('animation-timeline', 'no-animation-timeline'),
+      )
+
+      await route.fulfill({ body, response })
+    })
+    await page.addInitScript(() => {
+      const supports = CSS.supports.bind(CSS) as (...condition: string[]) => boolean
+
+      CSS.supports = (...condition: string[]) =>
+        !condition.join(':').includes('animation-timeline') && supports(...condition)
+    })
+    await page.goto('/over-ons')
+    // Or the test would take the ordinary way without saying so.
+    await expect(page.locator('.hf-page-header .hf-logo-mark')).toHaveCSS('animation-name', 'none')
+  })
+
+  const markWidth = async (page: Page) => Math.round((await box(page, '.hf-page-header .hf-logo-mark')).width)
+
+  test('shrinks the shield to 31px by script, and back', async ({ page }) => {
+    expect(await markWidth(page)).toBe(56)
+
+    await scrollTo(page, 200)
+    await expect.poll(() => markWidth(page)).toBe(31)
+
+    await scrollTo(page, 0)
+    await expect.poll(() => markWidth(page)).toBe(56)
+  })
+
+  test('changes size in one step with less motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+
+    await scrollTo(page, 15)
+    await expect.poll(() => markWidth(page)).toBe(56)
+    await scrollTo(page, 40)
+    await expect.poll(() => markWidth(page)).toBe(31)
+  })
+})
