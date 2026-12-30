@@ -10,3 +10,5 @@
 - **Alternatieven:** alleen de langste pagina's; geen balk op de homepage.
 - **Later:** zie _De homepage heeft geen balk "Op deze pagina:"_ (24 december 2026, #2515): de homepage is de enige uitzondering.
 - **Later:** zie _Een pagina kan de balk "Op deze pagina:" op elke breedte vragen_ in `designsysteem/` (27 december 2026, #2745): op Spelers › Overzicht staat de balk ook op een breed scherm.
+- **Later:** zie _De pagina's van Fans hebben geen balk "Op deze pagina:"_ (30 december 2026, #2972): de pagina's onder `/fans` hebben de balk niet.
+  Voor de andere pagina's blijft dit gelden.

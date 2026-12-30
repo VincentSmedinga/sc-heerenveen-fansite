@@ -2,7 +2,6 @@ import { Heading, Page, Text } from '@fansite/design-system'
 import { Fragment, type ReactNode } from 'react'
 
 import { pageAreas } from '#src/page-areas'
-import { type PageCardLink } from '#src/page-cards'
 
 // The skeleton that the four games of Fans share (#2269): a heading with an intro, a wide
 // column with the game itself, and beside it a column of cards in a fixed order. On a phone the
@@ -28,7 +27,7 @@ export const gameAreas = (main: readonly string[]): ReturnType<typeof pageAreas>
  */
 export type GameSideCards = {
   /** Cards of one game for every visitor, before the rules: the Uitblinkers of Útblinker. */
-  everyone?: readonly (PageCardLink & { card: ReactNode })[]
+  everyone?: readonly { card: ReactNode; id: string }[]
   lastRound?: ReactNode
   /** A card of one game for a fan who is logged in, before the rules. */
   more?: ReactNode
@@ -75,25 +74,4 @@ export function GameSide({
       {cards.rules}
     </Page.Section>
   )
-}
-
-/**
- * The links of the bar "Op deze pagina:" to the cards of `GameSide`, in the same order. The
- * card `more` has no link: no page with it has a bar.
- */
-export function gameSideLinks(cards: GameSideCards, loggedIn: boolean): PageCardLink[] {
-  const link = (card: ReactNode, id: string, label: string) =>
-    card === null || card === undefined ? [] : [{ id, label }]
-
-  return [
-    ...(loggedIn
-      ? [
-          ...link(cards.points, 'je-punten', 'Je punten'),
-          ...link(cards.lastRound, 'vorige-ronde', 'Vorige ronde'),
-          ...link(cards.standing, 'stand-kop', 'Stand'),
-        ]
-      : link(cards.statistics, 'in-cijfers', 'In cijfers')),
-    ...(cards.everyone ?? []).flatMap(({ card, id, label }) => link(card, id, label)),
-    ...link(cards.rules, 'spelregels-kop', 'Spelregels'),
-  ]
 }

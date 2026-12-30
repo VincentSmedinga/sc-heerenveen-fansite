@@ -2,13 +2,11 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
 import { Heading, Link, Notice, Page, Text } from '@fansite/design-system'
-import { cache } from 'react'
 
 import { seasonsCredit } from '#src/all-seasons-credit'
 import { logInPaths } from '#src/fans/log-in'
 import { currentSupporter } from '#src/fans/require-supporter'
 import { pageMetadata } from '#src/metadata'
-import { contentPage, contentShortcuts, type PageCardLink, type PageContent } from '#src/page-cards'
 
 import { GameCard, GameIntroCard } from './GameCard'
 import { PageLogIn } from './inloggen/PageLogIn'
@@ -83,20 +81,6 @@ const justCreated = (createdAt: Date) => Date.now() - createdAt.getTime() < welc
  */
 export default async function FansPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { uitgelogd, welkom } = await searchParams
-
-  return contentPage(await readFansPage(uitgelogd, welkom))
-}
-
-/** The bar of the page Fans (see `cardShortcuts`). */
-export const fansShortcuts = (searchParams: Promise<SearchParams>) =>
-  contentShortcuts(async () => {
-    const { uitgelogd, welkom } = await searchParams
-
-    return readFansPage(uitgelogd, welkom)
-  })
-
-/** The cards and the page of `FansPage`, read once per request. */
-const readFansPage = cache(async (uitgelogd: SearchValue, welkom: SearchValue): Promise<PageContent> => {
   // A visit of a supporter who is logged in counts: the session stays open another 90 days, and
   // the account keeps the day of the visit. The session also decides what the page shows: the
   // way in and the figures for a visitor, and what is theirs on the cards for a supporter.
@@ -106,13 +90,10 @@ const readFansPage = cache(async (uitgelogd: SearchValue, welkom: SearchValue): 
   // it, the card "In cijfers". A supporter gets one grid of cards that say where they stand.
   const rows: Row[] = []
   const cells = new Map<string, ReactNode>()
-  // The links of the bar, one for each card in the order of the cells.
-  const links: PageCardLink[] = []
 
   if (supporter === undefined) {
     rows.push({ full: true, names: ['login'] })
     cells.set('login', <PageLogIn level={2} message="Log in om mee te doen." returnTo={logInPaths.home} />)
-    links.push({ id: 'inloggen-kop', label: 'Inloggen' })
 
     const [figures, texts] = await Promise.all([
       Promise.all(invitations.map(({ game, heading }) => readStatisticsCard(game, heading))),
@@ -131,10 +112,7 @@ const readFansPage = cache(async (uitgelogd: SearchValue, welkom: SearchValue): 
       })
       cells.set(game.game, <GameIntroCard {...game} invitation={texts[index] ?? invitation} />)
 
-      links.push({ id: `spel-${game.game}`, label: game.heading })
-
       if (statistics !== null && statistics !== undefined) {
-        links.push({ id: `in-cijfers-${game.game}`, label: `${game.heading} in cijfers` })
         cells.set(`${game.game}-cijfers`, statistics)
       }
     }
@@ -151,35 +129,31 @@ const readFansPage = cache(async (uitgelogd: SearchValue, welkom: SearchValue): 
 
       for (const card of pair) {
         cells.set(card.game, <GameCard {...card} />)
-        links.push({ id: `spel-${card.game}`, label: card.heading })
       }
     }
   }
 
-  return {
-    cards: links,
-    page: (
-      <Page.Main areas={areasOf(rows)} columns="equal">
-        <Page.Cell area="head">
-          <Heading level={1}>Fans</Heading>
-          <Text appearance="intro">{introOf(games.map(({ invitation }) => invitation))}</Text>
-          {uitgelogd === '1' ? <Notice>Je bent uitgelogd.</Notice> : null}
-          {welkom === '1' && supporter !== undefined && justCreated(supporter.createdAt) ? (
-            <Notice>Welkom, {supporter.screenName}. Je account is klaar en je blijft op dit apparaat ingelogd.</Notice>
-          ) : null}
+  return (
+    <Page.Main areas={areasOf(rows)} columns="equal">
+      <Page.Cell area="head">
+        <Heading level={1}>Fans</Heading>
+        <Text appearance="intro">{introOf(games.map(({ invitation }) => invitation))}</Text>
+        {uitgelogd === '1' ? <Notice>Je bent uitgelogd.</Notice> : null}
+        {welkom === '1' && supporter !== undefined && justCreated(supporter.createdAt) ? (
+          <Notice>Welkom, {supporter.screenName}. Je account is klaar en je blijft op dit apparaat ingelogd.</Notice>
+        ) : null}
+      </Page.Cell>
+      {[...cells].map(([name, card]) => (
+        <Page.Cell area={name} key={name} stretch>
+          {card}
         </Page.Cell>
-        {[...cells].map(([name, card]) => (
-          <Page.Cell area={name} key={name} stretch>
-            {card}
-          </Page.Cell>
-        ))}
-        <Page.Cell area="links">
-          {await seasonsCredit({ seasons: 'games' })}
-          <Text appearance="meta">
-            <Link href="/privacy#account">Wat we bewaren als je een account hebt</Link>
-          </Text>
-        </Page.Cell>
-      </Page.Main>
-    ),
-  }
-})
+      ))}
+      <Page.Cell area="links">
+        {await seasonsCredit({ seasons: 'games' })}
+        <Text appearance="meta">
+          <Link href="/privacy#account">Wat we bewaren als je een account hebt</Link>
+        </Text>
+      </Page.Cell>
+    </Page.Main>
+  )
+}

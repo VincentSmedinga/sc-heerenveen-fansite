@@ -3,10 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { OwnStory } from '#src/fans/stories'
 
-import DataShortcuts from '#src/app/@shortcuts/fans/mijn-account/gegevens/page'
-import AccountShortcuts from '#src/app/@shortcuts/fans/mijn-account/page'
-import { expectShortcuts } from '#src/expect-shortcuts'
-
 import ChangeEmailPage from './e-mailadres/page'
 import MyDataPage from './gegevens/page'
 import ClosedPage from './opgeheven/page'
@@ -136,6 +132,9 @@ describe('Mijn account', () => {
     expect(html).toMatch(/<h2[^>]*>Instellingen<\/h2>/)
     expect(html).toContain('>Opslaan<span class="hf-visually-hidden"> naam in de standen</span></button>')
     expect(html).toMatch(/<section[^>]*aria-label="Uitloggen en je account"[\s\S]*hf-card-soft/)
+    // The card to close the account is white, as on the page where you close it.
+    expect(html).toMatch(/<section[^>]*class="[^"]*hf-card[^"]*"[^>]*aria-labelledby="opheffen-kop"/)
+    expect(html).not.toMatch(/<section[^>]*(hf-card-soft[^>]*opheffen-kop|opheffen-kop[^>]*hf-card-soft)/)
   })
 
   it('says that a change was made, and only for the words it knows', async () => {
@@ -466,7 +465,7 @@ describe('the stories with the data, and no longer on Mijn account (issues 2230 
     expect(renderToStaticMarkup(await MyDataPage())).not.toContain('Je stukjes</h2>')
   })
 
-  it('links in the bar to the stories and to each game of all the data, once something was played', async () => {
+  it('has a card for the account, the stories and each game, once something was played', async () => {
     stories.value = [story]
     rated.value = {
       columns: ['Wedstrijd', 'Cijfer'],
@@ -475,7 +474,7 @@ describe('the stories with the data, and no longer on Mijn account (issues 2230 
     }
 
     // The account, the stories and the four games.
-    expect(expectShortcuts(await DataShortcuts(), renderToStaticMarkup(await MyDataPage()))).toBe(6)
+    expect(renderToStaticMarkup(await MyDataPage()).match(/<h2 [^>]*id="/g)).toHaveLength(6)
   })
 
   it('shows with the data how often a story was sent on the last day', async () => {
@@ -534,36 +533,5 @@ describe('Mijn account, with cards and short texts (#2276)', () => {
     })
 
     expect(await render()).not.toContain('id="instellingen-kop"')
-  })
-})
-
-describe('the bar "Op deze pagina:" of Mijn account', () => {
-  const bar = () => AccountShortcuts({ searchParams: Promise.resolve({}) })
-
-  it('links to each of the five cards, and is gone for a blocked account with four', async () => {
-    expect(expectShortcuts(await bar(), await render())).toBe(5)
-
-    blocked.value = true
-    requireSupporter.mockResolvedValue({
-      blocked: true,
-      email: 'tjalle@example.org',
-      screenName: 'Tjalle99',
-      supporterId: 1,
-    })
-
-    expect(expectShortcuts(await bar(), await render())).toBe(4)
-  })
-
-  it('follows the cards of all the data', async () => {
-    stories.value = []
-
-    expect(expectShortcuts(await DataShortcuts(), renderToStaticMarkup(await MyDataPage()))).toBeLessThan(5)
-  })
-
-  it('is not there when the visitor is not logged in', async () => {
-    requireSupporter.mockRejectedValue(new Error('NEXT_REDIRECT'))
-
-    expect(await bar()).toBeNull()
-    expect(await DataShortcuts()).toBeNull()
   })
 })
