@@ -513,7 +513,7 @@ Start hem na een wijziging in de lezers van de selectie, en eenmalig vanaf 1990/
 
 De workflow [`import-old-site.yml`](../.github/workflows/import-old-site.yml) leest de wedstrijdgegevens van de oude fansite (1990 tot en met 2007) in de database van acceptatie.
 Hij leest de bestanden die met de deploy op de host staan (`apps/importer/data/oude-fansite/`) en vraagt niemand iets.
-De laatste stap leest de bestanden van het jubileumboek, als die er zijn (zie _De bestanden van het jubileumboek op de host_).
+De stap `jubileumboek` leest de bestanden van het jubileumboek, als die er zijn (zie _De bestanden van het jubileumboek op de host_).
 Start hem na elke deploy die een stap aan de opdracht toevoegt of wijzigt:
 
 1. Open in GitHub _Actions → Import old site_ en kies _Run workflow_, met de branch `main`.

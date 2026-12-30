@@ -324,7 +324,7 @@ export function judgeOldSiteRecord(
 /**
  * Turns each line of our starters round: its players take each other's places the other way
  * round. `starters` begin with the keeper, who stays where he is, and `sizes` are the numbers
- * of players in the lines after him. The step of the centenary book uses it too (#1919).
+ * of players in the lines after him. The step of the centenary book uses it too.
  */
 export function turnLines(starters: readonly { place: number }[], sizes: readonly number[]): void {
   let from = 1

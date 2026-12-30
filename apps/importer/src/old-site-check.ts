@@ -38,7 +38,7 @@ export type OldSiteCheck = {
   cards: OldSiteCheckItem[]
   /**
    * The matches of the files that the centenary book has in the database, and their seasons:
-   * the report leaves them alone, as the steps of the archive do (#1919).
+   * the report leaves them alone, as the steps of the archive do.
    */
   centenaryBook: { matches: number; seasons: string[] }
   /** Clubs the old fansite spells in another way than the club in the database. */
@@ -243,7 +243,7 @@ const emptySeason = (season: string): OldSiteCheckSeason => ({
  * Works out the report from the files and the database. It reads and never writes. A match
  * that is not in the database as a match of the old fansite counts in the files and in the
  * list `notInDatabase`, and has no numbers of the database. A match that the centenary book has
- * in the database counts nowhere, as the steps of the archive leave it alone (#1919).
+ * in the database counts nowhere, as the steps of the archive leave it alone.
  * `corrections` are the substitutions the step `opstellingen` takes from its list (#1915).
  */
 export async function buildOldSiteCheck(
@@ -546,7 +546,7 @@ const tableColumns: readonly [header: string, value: (season: OldSiteCheckSeason
   ['Alleen datum', (season) => season.dateOnly],
 ]
 
-/** The line about the matches of the centenary book that the report leaves alone (#1919). */
+/** The line about the matches of the centenary book that the report leaves alone. */
 function centenaryBookLine({ matches, seasons }: OldSiteCheck['centenaryBook']): string {
   const named = seasons.length < 2 ? seasons.join('') : `${seasons.slice(0, -1).join(', ')} en ${seasons.at(-1)}`
 
@@ -560,7 +560,7 @@ const itemText = ({ match, text }: OldSiteCheckItem) =>
  * The report as Markdown: an introduction, a table per season and the lists. `crossTables` is
  * the comparison with the cross tables of Wikipedia, a part for each season that was asked for.
  * A season with matches of the centenary book has only the number of differences, because the
- * report on the host is public; `bookDetails` names them (#1919).
+ * report on the host is public; `bookDetails` names them.
  */
 export function formatOldSiteCheck(
   check: OldSiteCheck,

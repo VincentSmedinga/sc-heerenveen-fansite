@@ -384,7 +384,15 @@ export async function withoutCentenaryBookMatches(
   oldMatches: readonly OldSiteMatch[],
   oldClubs: readonly OldSiteClub[],
 ): Promise<{ line: null | string; matches: OldSiteMatch[]; seasons: string[] }> {
-  const rows = await db.select().from(matches).where(eq(matches.dataSource, centenaryBookSource))
+  const found = await db
+    .select()
+    .from(matches)
+    .where(inArray(matches.dataSource, [centenaryBookSource, 'redactie']))
+  const groupOf = (row: Pick<Match, 'competition' | 'season'>) => `${row.season} ${row.competition}`
+  const ofTheBook = new Set(found.filter((row) => row.dataSource === centenaryBookSource).map(groupOf))
+  // The book leaves a match the editors added as it is, so in a competition that the book has,
+  // such a row counts as the book's: the archive doesn't number or write it either.
+  const rows = found.filter((row) => ofTheBook.has(groupOf(row)))
 
   if (rows.length === 0) {
     return { line: null, matches: [...oldMatches], seasons: [] }
@@ -836,6 +844,21 @@ function planSeason(
   }))
   const pairs = new Map<BookMatch, Match>()
   const claimed = new Set<number>()
+  // Two matches of one competition against one club on the same side would both be new rows
+  // that no later run can tell apart.
+  const sides = new Set<string>()
+
+  for (const one of book) {
+    const side = `${one.match.competition}|${clubIds.get(one.match.opponent) ?? one.match.opponent}|${one.match.home}`
+
+    if (sides.has(side)) {
+      throw new CentenaryBookError(
+        'The file has two matches of one competition against one club on the same side, so the step could never tell them apart.',
+        `${one.label}: the file has two ${one.match.home ? 'home' : 'away'} matches of this competition against this club`,
+      )
+    }
+    sides.add(side)
+  }
 
   for (const one of book) {
     const clubId = clubIds.get(one.match.opponent)

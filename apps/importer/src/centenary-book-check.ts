@@ -1,7 +1,7 @@
 // The part of the check report (`import:old-site --report`, #880) about the files of the
 // centenary book: for each season of a file, the matches and the goals of each player,
 // counted from the file, next to the table on the page of the season on Wikipedia
-// (`read-statistics.ts`). It counts from the file and not from the database, so a report that
+// (`read-statistics.ts`). It counts from the file and not from the database, so a record that
 // stays `bezig` counts too. The report on the host is public, so it says how many players
 // differ, and names them only with `--book-details`. It writes nothing.
 import type { CentenaryBookSeason } from './centenary-book-file.ts'

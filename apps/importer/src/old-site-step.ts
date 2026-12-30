@@ -8,7 +8,7 @@ import type { TitleLookup } from './old-site-persons.ts'
 /** What a step may use besides the database and the files. */
 export type OldSiteContext = {
   /**
-   * The seasons of the files of the centenary book (#1919), or nothing when
+   * The seasons of the files of the centenary book, or nothing when
    * `CENTENARY_BOOK_FOLDER` is not set. Only the step `jubileumboek` uses them.
    */
   book?: readonly CentenaryBookSeason[] | undefined

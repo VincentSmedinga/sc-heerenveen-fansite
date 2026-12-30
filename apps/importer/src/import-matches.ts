@@ -1592,7 +1592,7 @@ async function storeMatches(
       ) {
         // A match the editors added is theirs: it is skipped whole, with one line, and never
         // filled or compared, also when one of its fields is empty (#970). So is a match of the
-        // centenary book (#1919).
+        // centenary book.
         warnings.push(
           `${match.competition} ${match.round} (${match.matchDate}) left out: ${lookup.match.dataSource === 'redactie' ? 'the editors added this match' : 'this match comes from the centenary book'} (match ${lookup.match.id}), and the import of Wikipedia leaves it as it is`,
         )

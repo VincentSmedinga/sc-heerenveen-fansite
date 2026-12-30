@@ -520,7 +520,7 @@ describe('a match the editors added (issue 970)', () => {
   })
 })
 
-describe('a match of the centenary book (issue 1919)', () => {
+describe('a match of the centenary book', () => {
   it('is never changed by the import of Wikipedia, on its key or on its day, with one line', async () => {
     const { server } = await serve()
 

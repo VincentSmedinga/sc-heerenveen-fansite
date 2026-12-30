@@ -45,7 +45,7 @@ export type OldSiteCrossTable = CrossTableSeason & {
    */
   corrected: string[]
   /**
-   * Whether the database has a match of the centenary book in it (#1919). The report then only
+   * Whether the database has a match of the centenary book in it. The report then only
    * counts the lines, unless `--book-details` asks for them.
    */
   fromBook: boolean

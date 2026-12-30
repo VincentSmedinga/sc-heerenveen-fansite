@@ -22,11 +22,11 @@
     Het archief nummert de rondes door de wedstrijden van een competitie in een seizoen te tellen.
     Zonder een deel ervan krijgt de rest andere rondes dan in de database, en dan werkt een stap de verkeerde rij bij.
     Heeft het boek maar een deel van zo'n competitie, dan stoppen de stappen `matches`, `doelpunten` en `opstellingen` en het controleverslag met een melding.
-  - **Een kaart van een speler die niet speelde** laat de stap weg, en het verslag blijft `bezig`.
+  - **Een kaart van een speler die niet speelde** laat de stap weg, en de wedstrijdgegevens blijven `bezig`.
   - **De dekking.**
     De kolom met oude wedstrijden in `import:status` telt de wedstrijden van het boek mee.
   - **De bronvermelding.**
-    Zolang het boek geen eigen bronvermelding heeft, telt een wedstrijd van het boek op de site als een wedstrijd van het archief, en onder het verslag staat geen regel "Bron: …".
+    Zolang het boek geen eigen bronvermelding heeft, telt een wedstrijd van het boek op de site als een wedstrijd van het archief, en onder de wedstrijdgegevens staat geen regel "Bron: …".
 - **Waarom:** elke keuze houdt de stap klein en voorspelbaar, en een fout in een bestand valt op in het logboek in plaats van op de site.
 - **Alternatieven:** de ronde altijd `Speelronde n` (klopt niet bij een seizoen met wedstrijden die ontbreken).
   Bij twee passende rijen de eerste nemen (raadt).

@@ -8,4 +8,4 @@
   - Een fout die we niet voorzagen, staat zonder haar tekst in het logboek, want die kan een wedstrijd of speler noemen.
 - **Waarom:** het logboek en de samenvatting van de workflow zijn openbaar.
 - **Alternatieven:** alles noemen, zoals de andere stappen (dan staan feiten uit het boek op GitHub).
-  Niets melden (dan ziet niemand dat een verslag `bezig` blijft).
+  Niets melden (dan ziet niemand dat wedstrijdgegevens `bezig` blijven).

@@ -47,7 +47,7 @@ function counted(match: LineUpMatch): CountedMatch[] {
   const rows = parseFormation(match.formation)
 
   // Eleven of ours in the line-up is the rule of `countsForPlayers`. A line-up of the
-  // centenary book (#1919) doesn't count: when this card was made, nobody knew which way a line
+  // centenary book doesn't count: when this card was made, nobody knew which way a line
   // of the book runs.
   return !match.placesUnknown &&
     rows !== null &&

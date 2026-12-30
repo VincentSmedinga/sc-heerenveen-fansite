@@ -13,9 +13,11 @@ import {
   matchPredictionCounts,
   matchRecords,
   matchReports,
+  matchStatistics,
   oldSeasonRatings,
   persons,
   players,
+  staff,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { asc, eq } from 'drizzle-orm'
@@ -153,9 +155,9 @@ describe('the command', () => {
       'Old site, step fantest: 0 new, 0 updated, 0 unchanged, 0 skipped',
       'Old site, step seizoencijfers: 0 new, 0 updated, 0 unchanged, 0 skipped',
       'Old site, step reports: 0 new, 0 updated, 0 unchanged, 0 skipped',
-      'Old site, step selecties: 0 new, 0 updated, 0 unchanged, 0 skipped',
       'Old site, step jubileumboek: 0 new, 0 updated, 0 unchanged, 0 skipped',
       '  CENTENARY_BOOK_FOLDER is not set, so nothing to do',
+      'Old site, step selecties: 0 new, 0 updated, 0 unchanged, 0 skipped',
       'Old site: 17 of 17 steps done.',
     ])
   })
@@ -191,9 +193,9 @@ describe('the command', () => {
         'Old site, step fantest: 0 new, 0 updated, 0 unchanged, 0 skipped',
         'Old site, step seizoencijfers: 0 new, 0 updated, 0 unchanged, 0 skipped',
         'Old site, step reports: 0 new, 0 updated, 0 unchanged, 0 skipped',
-        'Old site, step selecties: 0 new, 0 updated, 0 unchanged, 0 skipped',
         'Old site, step jubileumboek: 0 new, 0 updated, 0 unchanged, 0 skipped',
         '  CENTENARY_BOOK_FOLDER is not set, so nothing to do',
+        'Old site, step selecties: 0 new, 0 updated, 0 unchanged, 0 skipped',
         'Old site: 17 of 17 steps done.',
       ].join('\n'),
     )
@@ -252,7 +254,7 @@ describe('the command', () => {
     expect((await database.db.select().from(matchGoals))[0]?.personId).toBe(person!.id)
   })
 
-  it('has the steps clubs, matches, spelers, doelpunten, uitslagenlijst, opstellingen, personen, doelpunten tegen ons, linie en land, cijfers, trainercijfers, voorspellingen, fantest, seizoencijfers, reports, selecties and jubileumboek, in that order', () => {
+  it('has the steps clubs, matches, spelers, doelpunten, uitslagenlijst, opstellingen, personen, doelpunten tegen ons, linie en land, cijfers, trainercijfers, voorspellingen, fantest, seizoencijfers, reports, jubileumboek and selecties, in that order', () => {
     expect(oldSiteSteps.map((step) => step.name)).toEqual([
       'clubs',
       'matches',
@@ -269,8 +271,8 @@ describe('the command', () => {
       'fantest',
       'seizoencijfers',
       'reports',
-      'selecties',
       'jubileumboek',
+      'selecties',
     ])
   })
 
@@ -751,23 +753,38 @@ describe('the files in the repository', () => {
     async () => {
       const season = '2001/02'
 
+      // The head coach of that season, so the step trainercijfers can link his ratings.
+      await database.db.insert(staff).values({
+        endDate: '2002-06-30',
+        endPrecision: 'day',
+        name: 'Foppe de Haan',
+        role: 'coach',
+        startDate: '1992-10-01',
+        startPrecision: 'month',
+      })
       await run({ folder: oldSiteDataFolder })
 
       const names = new Map((await database.db.select().from(clubs)).map((row) => [row.id, row.name]))
       const rows = await database.db.select().from(matches).where(eq(matches.season, season))
+      // Statistics of one match of the season, as the archive has them.
+      await database.db
+        .insert(matchStatistics)
+        .values({ cornersAgainst: 3, cornersFor: 5, matchId: rows[0]!.id, source: 'Oude fansite' })
+        .onDuplicateKeyUpdate({ set: { cornersFor: 5 } })
+
       const attached = async () => ({
         coachRatings: await database.db.select().from(matchCoachRatings).orderBy(asc(matchCoachRatings.id)),
         playerRatings: await database.db.select().from(matchPlayerRatings).orderBy(asc(matchPlayerRatings.id)),
         predictions: await database.db.select().from(matchPredictionCounts).orderBy(asc(matchPredictionCounts.id)),
         reports: await database.db.select().from(matchReports).orderBy(asc(matchReports.matchId)),
         seasonRatings: await database.db.select().from(oldSeasonRatings).orderBy(asc(oldSeasonRatings.id)),
+        statistics: await database.db.select().from(matchStatistics).orderBy(asc(matchStatistics.matchId)),
       })
       const before = await attached()
       const ids = new Set(rows.map((row) => row.id))
 
       // The season has every kind of them, so the test says something.
-      // A coach rating needs the staff, which the test database does not have.
-      for (const list of [before.playerRatings, before.predictions, before.reports]) {
+      for (const list of [before.coachRatings, before.playerRatings, before.predictions, before.reports]) {
         expect(list.some((one) => ids.has(one.matchId))).toBe(true)
       }
       expect(before.seasonRatings).not.toEqual([])
@@ -801,9 +818,26 @@ describe('the files in the repository', () => {
       expect(first.text).toContain(`Old site, step jubileumboek: 0 new, ${rows.length} updated`)
       expect(await attached()).toEqual(before)
 
+      const tables = async () => {
+        const [names] = await database.pool.query('SHOW TABLES')
+        const all: Record<string, unknown> = {}
+
+        for (const name of (names as Record<string, string>[]).map((row) => Object.values(row)[0]!)) {
+          const [content] = await database.pool.query(`SELECT * FROM \`${name}\``)
+
+          // The one column every run writes anew: the moment the squads were counted.
+          all[name] = (content as unknown[])
+            .map((row) => JSON.stringify(row, (key, value: unknown) => (key === 'calculated_at' ? undefined : value)))
+            .toSorted()
+        }
+
+        return all
+      }
+      const afterFirst = await tables()
       const second = await run(options)
 
       expect(second.code).toBe(0)
+      expect(await tables()).toEqual(afterFirst)
       for (const step of ['cijfers', 'trainercijfers', 'voorspellingen', 'seizoencijfers', 'reports']) {
         expect(second.text).toMatch(new RegExp(`Old site, step ${step}: 0 new, 0 updated`, 'u'))
       }

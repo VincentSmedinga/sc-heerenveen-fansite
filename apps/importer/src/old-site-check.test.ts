@@ -337,6 +337,17 @@ describe('the check report', () => {
     )
   })
 
+  it('counts a match the editors added as one of the book, in a competition the book has', async () => {
+    await importAll(dataOf(matchesOfTheSeason))
+    await database.db.update(matches).set({ dataSource: 'jubileumboek' })
+    await database.db
+      .update(matches)
+      .set({ dataSource: 'redactie', sourceLine: 'Verzonnen krant' })
+      .where(eq(matches.matchDate, '2001-09-15'))
+
+    await expect(buildOldSiteCheck(database.db, dataOf(matchesOfTheSeason))).resolves.toBeDefined()
+  })
+
   it('lists a round of a league that has another number than the old fansite gave it', async () => {
     const season = Array.from({ length: 34 }, (_, index) =>
       oldMatch({

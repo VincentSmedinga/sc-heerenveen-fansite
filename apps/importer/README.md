@@ -3099,8 +3099,8 @@ Beide weigeren een bestand met een ander versienummer, een veld dat niet in de v
 `pnpm import:old-site` (op de host `import.mjs --old-site`) leest de bestanden van hierboven en schrijft ze naar de database.
 Hij raakt de oude database nooit, want productie kan die niet bereiken.
 Hij draait de stappen één voor één, in een vaste volgorde, omdat een wedstrijd een club nodig heeft en een doelpunt een wedstrijd.
-Nu zijn er zeventien stappen: `clubs`, `matches`, `spelers`, `doelpunten`, `uitslagenlijst`, `opstellingen`, `personen`, `doelpunten tegen ons`, `linie en land`, `cijfers`, `trainercijfers`, `voorspellingen`, `fantest`, `seizoencijfers`, `reports`, `selecties` en `jubileumboek`.
-De laatste leest de bestanden van het jubileumboek, die buiten de repository staan (zie _De wedstrijden uit het jubileumboek_).
+Nu zijn er zeventien stappen: `clubs`, `matches`, `spelers`, `doelpunten`, `uitslagenlijst`, `opstellingen`, `personen`, `doelpunten tegen ons`, `linie en land`, `cijfers`, `trainercijfers`, `voorspellingen`, `fantest`, `seizoencijfers`, `reports`, `jubileumboek` en `selecties`.
+De stap `jubileumboek` leest de bestanden van het jubileumboek, die buiten de repository staan (zie _De wedstrijden uit het jubileumboek_).
 
 ```sh
 pnpm import:old-site --dry-run
@@ -3400,9 +3400,11 @@ Per wedstrijd:
 
 - `competition`: een waarde uit `competitions` in [`packages/db/src/schema.ts`](../../packages/db/src/schema.ts), zoals `Eredivisie`, `KNVB Beker` of `UEFA Cup`;
 - `round`: de ronde, buiten de Eredivisie en de Eerste divisie verplicht en in die twee `null`;
+  Beide wedstrijden van een nieuw tweeluik hebben een eigen ronde nodig;
 - `opponent`, `home` en `date`, de datum zonder tijd;
 - `result`: `for` en `against`, onze doelpunten eerst, `extraTime` en `penalties`;
   verlenging kan niet in de Eredivisie en de Eerste divisie, en strafschoppen komen alleen na verlenging bij een gelijke stand;
+  een serie na een tweeluik dat alleen over twee wedstrijden gelijk is, kan de database niet bewaren;
 - `referee` en `attendance`, die allebei `null` mogen zijn;
 - `lineup`: `goalkeeper`, `defenders`, `midfielders` en `forwards`, elke linie in de volgorde van het boek, dus van rechts naar links (de stap draait haar om);
 - `substitutions`: `minute` (mag `null`), `out` en `in`;
@@ -3434,12 +3436,13 @@ pnpm import:old-site --dry-run --book-details
 
 #### De stap jubileumboek
 
-De stap `jubileumboek` ([`src/centenary-book.ts`](src/centenary-book.ts)) is de laatste van `import:old-site`.
+De stap `jubileumboek` ([`src/centenary-book.ts`](src/centenary-book.ts)) draait na de andere stappen van het archief, en voor `selecties`.
 Hieronder staat "een regel in het logboek" voor een aantal, en met `--book-details` voor een regel per wedstrijd of speler.
 
 - **Eerst controleren, dan schrijven.**
   De stap schrijft niets, van geen enkel seizoen, als een van deze dingen speelt:
   - een speler van ons staat niet in `players` van zijn seizoen, onder de schrijfwijze van Wikipedia; de melding telt ze allemaal, zodat je ze in één keer in Beheer toevoegt;
+  - het bestand heeft in een competitie twee wedstrijden tegen dezelfde club aan dezelfde kant (thuis of uit);
   - een wedstrijd past op twee rijen, of alleen op een rij aan de andere kant (thuis of uit);
   - we hebben een wedstrijd in een competitie van het bestand die het bestand niet heeft;
   - een nieuwe wedstrijd zou de ronde van een andere krijgen.

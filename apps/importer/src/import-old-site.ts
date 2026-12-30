@@ -60,8 +60,8 @@ export const oldSiteUsage = 'Usage: pnpm run import:old-site [--dry-run | --repo
 class DryRunDone extends Error {}
 
 /**
- * Runs a step of the archive on the matches of the files that the centenary book doesn't have
- *, with one line for the log about those it leaves alone.
+ * Runs a step of the archive on the matches of the files that the centenary book doesn't have,
+ * with one line for the log about those it leaves alone.
  */
 const withoutTheBook =
   (run: OldSiteStep['run']): OldSiteStep['run'] =>
@@ -105,13 +105,14 @@ export const oldSiteSteps: readonly OldSiteStep[] = [
   { name: 'fantest', run: (db, data) => importOldSiteFantest(db, data.fantest) },
   { name: 'seizoencijfers', run: (db, data) => importOldSiteSeasonRatings(db, data) },
   { name: 'reports', run: (db, data) => importOldSiteMatchReports(db, data) },
-  { name: 'selecties', run: (db) => importOldSiteCompleteness(db, new Date()) },
   {
     // Its own words for a failure: those of the error name matches and players.
     describeFailure: (error, { bookDetails = false }) => describeCentenaryBookError(error, bookDetails),
     name: 'jubileumboek',
     run: (db, _data, { book, bookDetails = false }) => importCentenaryBook(db, book, { details: bookDetails }),
   },
+  // After the book, so the score of a squad is counted from the matches as the run leaves them.
+  { name: 'selecties', run: (db) => importOldSiteCompleteness(db, new Date()) },
 ]
 
 export type OldSiteImportOptions = {

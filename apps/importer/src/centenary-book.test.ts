@@ -96,7 +96,7 @@ async function archive() {
     season: '1991/92',
   })
 
-  // The archive had a report of the home match, with one player.
+  // The archive had a record of the home match, with one player.
   await database.db.insert(matchRecords).values({ matchId: home, source: oldSiteRecordSource, status: 'bezig' })
   await database.db
     .insert(matchAppearances)
@@ -140,7 +140,7 @@ async function everything() {
     clubs: await database.db.select().from(clubs).orderBy(asc(clubs.id)),
     goals: await database.db.select().from(matchGoals).orderBy(asc(matchGoals.id)),
     matches: await database.db.select().from(matches).orderBy(asc(matches.id)),
-    reports: await database.db.select().from(matchRecords).orderBy(asc(matchRecords.matchId)),
+    records: await database.db.select().from(matchRecords).orderBy(asc(matchRecords.matchId)),
     substitutions: await database.db.select().from(matchSubstitutions).orderBy(asc(matchSubstitutions.id)),
   }
 }
@@ -187,12 +187,12 @@ describe('the step jubileumboek', () => {
     )
   })
 
-  it('replaces the report with that of the book, with the formation and the name of the book', async () => {
+  it('replaces the record with that of the book, with the formation and the name of the book', async () => {
     const { home } = await archive()
 
     await importCentenaryBook(database.db, madeUpSeasons())
 
-    const [report] = await database.db.select().from(matchRecords).where(eq(matchRecords.matchId, home))
+    const [record] = await database.db.select().from(matchRecords).where(eq(matchRecords.matchId, home))
     const appearances = await database.db
       .select()
       .from(matchAppearances)
@@ -205,7 +205,7 @@ describe('the step jubileumboek', () => {
       .orderBy(asc(matchGoals.id))
     const placeOf = (id: null | number) => appearances.find((one) => one.id === id)?.sourceName ?? null
 
-    expect(report).toMatchObject({
+    expect(record).toMatchObject({
       formationOurs: '4-4-2',
       opponentComplete: false,
       savedBy: null,
@@ -247,7 +247,7 @@ describe('the step jubileumboek', () => {
   })
 
   it('turns each line round by its own length, and keeps the substitutes in their order', () => {
-    const report = deriveCentenaryBookRecord(
+    const record = deriveCentenaryBookRecord(
       madeUpMatch({
         lineup: {
           defenders: ['Bauke Back', 'Cor Centrum', 'Dirk Dekker'],
@@ -263,8 +263,8 @@ describe('the step jubileumboek', () => {
       () => ({ id: 1, personId: null }),
     )
 
-    expect(report.formation).toBe('3-4-3')
-    expect(report.appearances.toSorted((a, b) => a.place - b.place).map((one) => one.name)).toEqual([
+    expect(record.formation).toBe('3-4-3')
+    expect(record.appearances.toSorted((a, b) => a.place - b.place).map((one) => one.name)).toEqual([
       'Ane Keeper',
       ...['Dirk Dekker', 'Cor Centrum', 'Bauke Back'],
       ...['Hylke Loper', 'Gerrit Spil', 'Fokke Midden', 'Eelke Flank'],
@@ -427,7 +427,7 @@ describe('the step jubileumboek', () => {
     expect(await everything()).toEqual(before)
   })
 
-  it('leaves the parts the editors marked, and a report they saved', async () => {
+  it('leaves the parts the editors marked, and a record they saved', async () => {
     const { away, home } = await archive()
 
     await database.db.insert(matchEdits).values({
@@ -484,6 +484,18 @@ describe('the step jubileumboek', () => {
     expect(report.lines).toContain(
       `skipped 1991/92 1991-10-08 KNVB Beker Havenstad: the editors added this match (match ${insertId}), so it stays`,
     )
+  })
+
+  it('refuses a file with two matches of one competition against one club on one side', async () => {
+    const [season] = madeUpSeasons()
+    const cup = (date: string, round: string) => madeUpMatch({ competition: 'KNVB Beker', date, round })
+
+    await expect(
+      importCentenaryBook(database.db, [
+        { ...season!, matches: [cup('1990-10-10', 'Eerste ronde'), cup('1990-11-10', 'Tweede ronde')] },
+      ]),
+    ).rejects.toThrow('the file has two home matches of this competition against this club')
+    expect(await database.db.select().from(matches)).toHaveLength(0)
   })
 
   it('pairs a European tie over two legs on home and away, and keeps the rounds it has', async () => {
