@@ -11,3 +11,4 @@
   `assemble` kopieert `public` mee naar de map voor de host, want Next.js laat die weg uit de standalone build.
   De Content Security Policy staat de afbeelding toe: `img-src 'self'`.
 - **Later:** zie _De server tekent een deelafbeelding met `next/og` als ze wordt opgevraagd_: een spelerspagina heeft een eigen afbeelding; het schild blijft voor de andere pagina's en als het tekenen mislukt.
+- **Later:** zie _De deelafbeelding van een wedstrijd toont de doelpuntenmakers en het scoreverloop_: ook een wedstrijdpagina heeft nu een eigen afbeelding.

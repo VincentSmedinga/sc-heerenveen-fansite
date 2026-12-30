@@ -28,6 +28,7 @@ export const rulesTests = [
   'src/icons.test.ts',
   'src/instrumentation-node.test.ts',
   'src/mail-links.test.ts',
+  'src/match-share-card.test.tsx',
   'src/no-next-link.test.ts',
   'src/no-old-fansite.test.ts',
   'src/player-cache-rules.test.ts',

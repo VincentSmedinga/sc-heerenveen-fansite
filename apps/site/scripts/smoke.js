@@ -519,6 +519,7 @@ async function checkAnchors() {
 
   if (matchPage !== undefined) {
     published[matchPage] = [...matchPageAnchors]
+    await checkMatchShareImage(await (await fetch(origin + matchPage)).text(), matchPage)
   }
 
   // The same for the page of a player: the first name in the sitemap that is no page Spelers.
@@ -711,6 +712,14 @@ async function checkLayerOrder(pageUrl, html) {
   )
 }
 
+/** The same for the page of a match (#2903), and no card for a match that does not exist. */
+async function checkMatchShareImage(html, address) {
+  const card = `/deelafbeelding${address.replace('/wedstrijden/', '/wedstrijd/')}`
+
+  await checkShareCard(html, card, /sc Heerenveen.*sc\.heerenveen\.org$/)
+  assert.equal((await fetch(`${origin}/deelafbeelding/wedstrijd/2026-27/1999-01-01-niemand`)).status, 404)
+}
+
 /**
  * Checks the tags of a page for search engines and for shared links: the description, the
  * canonical URL and the Open Graph tags with the address of `siteOrigin`, and a picture that
@@ -739,25 +748,32 @@ async function checkMetaTags(path, html, siteOrigin) {
 /**
  * Checks the share image of a player from the assembled folder (#2902): the page names it, with
  * the address of production, and the server draws it with the fonts and the shield of that
- * folder. A drawing that fails answers with the shield, which is kept a short time only.
+ * folder.
  */
 async function checkPlayerShareImage(html) {
+  const alt = /^Wouter Proefman, aanvaller, .*sc\.heerenveen\.org$/
+
+  await checkShareCard(html, '/deelafbeelding/speler/wouter-proefman', alt)
+  assert.equal((await fetch(`${origin}/deelafbeelding/speler/niemand`)).status, 404)
+}
+
+/** The page names the card of `path`, which is drawn: the shield is kept a short time only. */
+async function checkShareCard(html, path, altText) {
   const address = /<meta property="og:image" content="([^"]*)"/.exec(html)?.[1] ?? ''
   const { pathname, search } = new URL(address)
 
-  assert.equal(pathname, '/deelafbeelding/speler/wouter-proefman')
-  assert.match(html, /<meta property="og:image:alt" content="Wouter Proefman, aanvaller, [^"]*sc\.heerenveen\.org"/)
+  assert.equal(pathname, path)
+  assert.match(/<meta property="og:image:alt" content="([^"]*)"/.exec(html)?.[1] ?? '', altText, path)
 
   const image = await fetch(origin + pathname + search)
   const bytes = new Uint8Array(await image.arrayBuffer())
   const view = new DataView(bytes.buffer)
 
-  assert.equal(image.status, 200)
-  assert.equal(image.headers.get('content-type'), 'image/png')
-  assert.equal(image.headers.get('cache-control'), 'public, max-age=31536000, immutable', 'the card was not drawn')
+  assert.equal(image.status, 200, path)
+  assert.equal(image.headers.get('content-type'), 'image/png', path)
+  assert.equal(image.headers.get('cache-control'), 'public, max-age=31536000, immutable', `${path} was not drawn`)
   assert.deepEqual([view.getUint32(16), view.getUint32(20)], [shareImage.width, shareImage.height])
-  assert.ok(bytes.length < 600_000, `the card is ${bytes.length} bytes`)
-  assert.equal((await fetch(`${origin}/deelafbeelding/speler/niemand`)).status, 404)
+  assert.ok(bytes.length < 600_000, `the card ${path} is ${bytes.length} bytes`)
 }
 
 /** Checks that the site serves the picture for shared links itself, as a PNG. */
@@ -1210,6 +1226,7 @@ await withEmptyDatabase((database) =>
     assert.match(previewHtml, /class="hf-match-header-outcome">Voorbeschouwing</)
     assert.match(previewHtml, /Nog niet gespeeld: /)
     assert.match(previewHtml, /<meta name="robots" content="noindex/)
+    await checkMatchShareImage(previewHtml, previewAddress)
     assertOneCredit(previewHtml, 'the preview of a match')
     assertCardShortcuts(previewHtml)
     // It is the first match to come with a kick-off, so the form of the Foarsizzing is open for
