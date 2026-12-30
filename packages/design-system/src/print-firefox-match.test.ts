@@ -85,8 +85,11 @@ describe('the wide forms of a match on paper in Firefox', () => {
     const wide = queriedIn(file, '@container hf-match-pitch (min-width: 40rem)').filter(
       ({ conditions }) => !conditions.includes('@media screen'),
     )
-    const rosters = wide.filter((rule) => rule.selector === '.hf-match-pitch-rosters')
-    const pitch = wide.filter((rule) => rule.selector !== '.hf-match-pitch-rosters')
+    // The lists of the teams follow the pitch, in their own order: that of one list alone is
+    // stronger than that of the two side by side, so it stands after it.
+    const isRosters = ({ selector }: Rule) => selector.startsWith('.hf-match-pitch-rosters')
+    const rosters = wide.filter(isRosters)
+    const pitch = wide.filter((rule) => !isRosters(rule))
     // A player who stands a line lower, up to a width that paper does not reach.
     const lowered = queriedIn(file, '@container hf-match-pitch (min-width: 40rem) and (max-width: 50rem)')
 
@@ -108,7 +111,7 @@ describe('the wide forms of a match on paper in Firefox', () => {
     }))
 
     expect(pitch.length).toBeGreaterThan(50)
-    expect(rosters).toHaveLength(1)
+    expect(rosters).toHaveLength(7)
     expect(lowered.length).toBeGreaterThan(0)
     expect(written(copiesOf(file))).toEqual(written(expected))
   })

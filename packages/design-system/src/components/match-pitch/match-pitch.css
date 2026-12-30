@@ -1256,6 +1256,25 @@
         grid-template-columns: 1fr 1fr;
       }
 
+      /* A team alone in a list, in two columns. */
+      .hf-match-pitch .hf-match-pitch-rosters:has(> :only-child) {
+        grid-template-columns: minmax(0, 1fr);
+
+        .hf-match-pitch-roster-list {
+          column-gap: var(--hf-space-xl);
+          columns: 2;
+
+          > li {
+            break-inside: avoid;
+          }
+
+          > .hf-match-pitch-roster-line.hf-match-pitch-roster-line:first-child {
+            border-block-start-width: 1px;
+            padding-block-start: var(--hf-space-s);
+          }
+        }
+      }
+
       .hf-match-pitch .hf-match-pitch-team > .hf-pitch-player.hf-match-pitch-lowered {
         inset-block-start: 1rem;
         position: relative;
