@@ -2,7 +2,9 @@
 
 - **Datum:** 30 december 2026
 - **Besluit:** `checkPage` draait axe twee keer: eerst elke regel behalve `target-size`, daarna alleen `target-size`, nadat de pagina naar boven is gescrold.
-  Elke regel blijft aan voor elk element.
+  Elke regel blijft aan.
+  Wat bovenaan verborgen is, zoals de link "Naar boven", meet deze run niet.
+  De test van die link meet haar grootte zelf, terwijl ze in beeld is.
   Akkoord van de projecteigenaar.
 - **Waarom:** de bovenste rij van de header blijft bij het scrollen staan.
   axe meet soms terwijl de pagina nog vloeiend scrolt, bijvoorbeeld naar de foutmeldingen van een formulier, of nadat de regel voor contrast zelf heeft gescrold.
