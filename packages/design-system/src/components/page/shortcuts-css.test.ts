@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 const strip = (text: string) => text.replace(/\/\*.*?\*\//gs, '')
 const css = strip(readFileSync(join(import.meta.dirname, 'shortcuts.css'), 'utf8'))
 const page = strip(readFileSync(join(import.meta.dirname, 'page.css'), 'utf8'))
+const focus = strip(readFileSync(join(import.meta.dirname, '../../base/focus.css'), 'utf8'))
 
 // jsdom has no cascade layers and no scroll animations, so the test reads the text of the file.
 const rule = (selector: string) =>
@@ -124,7 +125,7 @@ describe('the row in shortcuts.css', () => {
     expect(css).not.toContain('mandatory')
   })
 
-  it('leaves room round the links for the focus ring, which the scroll area would cut off', () => {
+  it('leaves 5px of room round the links, which the row takes back at the start', () => {
     expect(rule('.hf-page-shortcuts-list')).toContain('padding: 5px;')
     expect(row).toContain('margin-inline-start: -5px;')
   })
@@ -186,8 +187,10 @@ describe('a link in shortcuts.css', () => {
     expect(link.indexOf("&[aria-current='location']")).toBeGreaterThan(link.indexOf('&:active'))
   })
 
-  it('leaves the focus ring to the base styles', () => {
-    expect(css).not.toMatch(/outline/)
+  it('draws the focus ring inside the link, its width and colour left to the base styles', () => {
+    expect(focus).toContain('outline: 0.1875rem solid;')
+    expect(link).toMatch(/&:focus-visible \{\s*outline-offset: -0\.1875rem;\s*\}/)
+    expect(css.match(/outline[^;]*;/g)).toEqual(['outline-offset: -0.1875rem;'])
   })
 })
 
@@ -213,6 +216,8 @@ describe('the wrapped bar in shortcuts.css', () => {
     expect(link).toContain('overflow-wrap: anywhere;')
     expect(link).toContain('block-size: auto;')
     expect(link).toContain('min-block-size: 2.25rem;')
+    // Room for the focus ring, which is inside the link.
+    expect(link).toContain('padding-block: var(--hf-space-xs);')
   })
 })
 

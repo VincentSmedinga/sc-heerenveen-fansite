@@ -161,7 +161,7 @@ test.describe('how the bar under the header of /wedstrijden behaves', () => {
 
           return {
             end: parseFloat(style.getPropertyValue('--hf-shortcuts-fade-end')),
-            // The focus ring is 3px wide, 2px away from the link.
+            // The row keeps 5px of room round a link besides the fade (see shortcuts.css).
             fromEnd: edge.right - (box.right + 5),
             fromStart: box.left - 5 - edge.left,
             name: link.textContent,

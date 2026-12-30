@@ -25,3 +25,4 @@
   Het forum gaat dan iets eerder naar een volgende regel.
 - **Alternatieven:** de ronde pillen; rechte hoeken; bij indrukken ook een rustige rand in de kleur van de vulling; alleen de oplichting van de browser, die per telefoon verschilt; de vulling ook onder de muis; een rode focusrand, zoals de streep van de huidige pagina, wat de focus twee kleuren op de site geeft.
   Voor de rand breder dan het woord: een schaduw in plaats van een bredere link (de focusrand volgt een schaduw niet).
+- **Later:** in het hoofdmenu, de balk met subpagina's, de balk van het beheer en de balk "Op deze pagina:" staat de rand nu binnen de link, in de footer niet; zie _De focusrand in een menubalk staat binnen de link_ (30 december 2026).

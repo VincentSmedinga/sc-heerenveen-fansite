@@ -12,7 +12,7 @@ export function showCurrentLink(row: HTMLElement) {
     return
   }
 
-  // The room the row keeps at both ends, for the fade and the focus ring (see shortcuts.css).
+  // The room the row keeps at both ends, for the fade and 5px more (see shortcuts.css).
   const room = parseFloat(getComputedStyle(row).scrollPaddingLeft) || 0
   const rowBox = row.getBoundingClientRect()
   // The position of the row that puts the start of an element after the fade at the start.

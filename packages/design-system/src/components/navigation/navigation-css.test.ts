@@ -218,6 +218,8 @@ describe('the bar on its own in navigation.css', () => {
     expect(link).toContain('overflow-wrap: anywhere;')
     expect(link).toContain('block-size: auto;')
     expect(link).toContain('min-block-size: 2.25rem;')
+    // Room for the focus ring, which is inside the link.
+    expect(link).toContain('padding-block: var(--hf-space-xs);')
   })
 
   it('puts the button at the end of the last line, and keeps it a pill', () => {
@@ -261,8 +263,9 @@ describe('a sub-page link in navigation.css', () => {
     expect(css).not.toMatch(/\d(ms|s)\b/)
   })
 
-  it('leaves the focus ring to the base styles, in the colour set on the bar', () => {
-    expect(css).not.toMatch(/outline/)
+  it('draws the focus ring inside the link, its width and colour left to the base styles', () => {
+    expect(link).toMatch(/&:focus-visible \{\s*outline-offset: -0\.1875rem;\s*\}/)
+    expect(css).not.toMatch(/outline(?!-offset: -0\.1875rem;)/)
   })
 
   const current = link.match(/&:is\(\[aria-current='page'\], \[aria-current='true'\]\) \{(.*)\n {4}\}/s)?.[1] ?? ''
@@ -297,6 +300,13 @@ describe('a sub-page link in navigation.css', () => {
 
 describe('a link of a menu in navigation.css', () => {
   const link = rule('.hf-navigation-link')
+
+  it('has the focus ring inside the link in the main menu, and outside it in a menu elsewhere', () => {
+    expect(rule('.hf-navigation-header .hf-navigation-link')).toMatch(
+      /&:focus-visible \{\s*outline-offset: -0\.1875rem;\s*\}/,
+    )
+    expect(link).not.toMatch(/outline/)
+  })
 
   it('is 0.5rem wider than its word on each side and takes it back, so the word stays where it was', () => {
     expect(link).toContain('padding-inline: var(--hf-space-s);')
@@ -523,7 +533,7 @@ describe('the main menu that scrolls in navigation.css', () => {
     expect(block).toContain('min-inline-size: 100%;')
   })
 
-  it('keeps room round the links for the fill and the focus ring, and the margins of the row take it back', () => {
+  it('keeps room round the links for the fill, and the margins of the row take it back', () => {
     expect(block).toContain('--hf-navigation-row-start: calc(5px + var(--hf-space-s));')
     expect(block).toContain('padding: 5px var(--hf-navigation-row-end) 5px var(--hf-navigation-row-start);')
     expect(block).toContain(

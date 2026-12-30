@@ -28,3 +28,5 @@
   De pagina houdt bij een link naar een kop ruimte voor de balk (`scroll-padding-block-start`, de hoogte in `--hf-shortcuts-height`), zodat de kop eronder staat en niet erachter.
 - **Alternatieven:** het label scrolt mee (de woorden verliezen hun uitleg); een balk die niet blijft plakken (na een stuk scrollen moet je terug naar boven voor de links); een schuifbalk (lelijk, en op een telefoon niet te zien); altijd omlopen op een smal scherm (de balk wordt twee of drie regels hoog); de vervaging met JavaScript (meer code, en het schuift pas na het laden op zijn plek).
 - **Later:** de balk plakt onder de bovenste rij van de header waar die blijft staan; zie _De bovenste rij van de header blijft staan_ (29 december 2026).
+- **Later:** de 5 pixels ruimte zijn niet meer nodig om de focusrand heel te houden; zie _De focusrand in een menubalk staat binnen de link_ (30 december 2026).
+  De ruimte zelf blijft.
