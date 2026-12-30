@@ -260,9 +260,8 @@ const drawings: Record<Exclude<IconName, 'ball' | 'bus'>, ReactNode> = {
       <path d="M9.25 7v4" />
     </>
   ),
-  // The pompeblêd with eleven dots, the mark of an Uitblinker (winnerMarkPaths.ts), filled and
-  // without the rim, in the colour of the text: the game Uitblinker. Its own coordinates are
-  // scaled into the square of the icons.
+  // The pompeblêd of the mark of an Uitblinker alone, filled and in the colour of the text:
+  // the game Uitblinker. Its own coordinates are scaled into the square of the icons.
   'winner-mark': <path d={pompebledPath} fill="currentColor" stroke="none" transform={winnerMarkTransform} />,
 }
 

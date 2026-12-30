@@ -99,6 +99,12 @@ describe('the watermark of a game card in card-watermark.css', () => {
     expect(body).not.toContain('fill-opacity')
   })
 
+  it('stays clear of the name beside a compact Winner: smaller, and higher over the edge', () => {
+    expect(css).toMatch(
+      /\.hf-card-game:has\(> \.hf-winner-compact\) \{\s*--hf-card-watermark-y: 42%;\s*&::before \{\s*inline-size: 7rem;/u,
+    )
+  })
+
   it('is gone in forced colours, where a mask would be painted in the text colour', () => {
     expect(css).toMatch(/forced-colors: active\) \{\s*display: none;/)
   })
