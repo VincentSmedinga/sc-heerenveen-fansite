@@ -62,6 +62,10 @@ async function fill() {
       ['Verslag van de wedstrijd', 'Verslag (klaar), 11 spelers'],
       ['Verslag van de wedstrijd', 'Verslag (bezig), 1 speler'],
       ['Verslag bijgehouden tijdens de wedstrijd', 'Uitslag: 1-1'],
+      // Older texts of the code: taking a record away, and a difference in the goals.
+      ['een reden van een redacteur', 'Verslag weggehaald'],
+      ['nog een reden', 'Verslag weggehaald; doelpunten teruggezet'],
+      ['', 'Doelpunten Eredivisie 2001/02: selectietabel 1, verslagen 2'],
       // Typed by an editor: the same words, but not the text of the code.
       ['verslag van de wedstrijd', 'verslag (klaar), getypt'],
       ['Ik zag het in het Verslag van de wedstrijd', 'Verslag (half), iets anders'],
@@ -110,12 +114,16 @@ async function read() {
 
 /** The new value of each old one. */
 const renamed: Record<string, string> = {
+  'Doelpunten Eredivisie 2001/02: selectietabel 1, verslagen 2':
+    'Doelpunten Eredivisie 2001/02: selectietabel 1, wedstrijdgegevens 2',
   reports: 'records',
   verslag: 'wedstrijdgegevens',
   'Verslag (bezig), 1 speler': 'Wedstrijdgegevens (bezig), 1 speler',
   'Verslag (klaar), 11 spelers': 'Wedstrijdgegevens (klaar), 11 spelers',
   'Verslag bijgehouden tijdens de wedstrijd': 'Wedstrijdgegevens bijgehouden tijdens de wedstrijd',
   'Verslag van de wedstrijd': 'Wedstrijdgegevens',
+  'Verslag weggehaald': 'Wedstrijdgegevens weggehaald',
+  'Verslag weggehaald; doelpunten teruggezet': 'Wedstrijdgegevens weggehaald; doelpunten teruggezet',
 }
 
 async function expectRenamed(before: Awaited<ReturnType<typeof read>>) {

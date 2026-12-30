@@ -13,4 +13,5 @@ ALTER TABLE `player_stat_differences` MODIFY COLUMN `compared_with` enum('matche
 UPDATE `match_edits` SET `reason` = 'Wedstrijdgegevens' WHERE BINARY `reason` = 'Verslag van de wedstrijd';--> statement-breakpoint
 UPDATE `audit_log` SET `reason` = 'Wedstrijdgegevens' WHERE BINARY `reason` = 'Verslag van de wedstrijd';--> statement-breakpoint
 UPDATE `audit_log` SET `reason` = 'Wedstrijdgegevens bijgehouden tijdens de wedstrijd' WHERE BINARY `reason` = 'Verslag bijgehouden tijdens de wedstrijd';--> statement-breakpoint
-UPDATE `audit_log` SET `detail` = concat('Wedstrijdgegevens', substring(`detail`, char_length('Verslag') + 1)) WHERE `detail` LIKE BINARY 'Verslag (bezig), %' OR `detail` LIKE BINARY 'Verslag (klaar), %';
+UPDATE `audit_log` SET `detail` = concat('Wedstrijdgegevens', substring(`detail`, char_length('Verslag') + 1)) WHERE `detail` LIKE BINARY 'Verslag (bezig), %' OR `detail` LIKE BINARY 'Verslag (klaar), %' OR `detail` LIKE BINARY 'Verslag weggehaald%';--> statement-breakpoint
+UPDATE `audit_log` SET `detail` = replace(`detail`, ', verslagen ', ', wedstrijdgegevens ') WHERE `detail` LIKE BINARY 'Doelpunten %: selectietabel %, verslagen %';
