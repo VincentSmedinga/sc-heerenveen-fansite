@@ -453,16 +453,15 @@ test.describe('the pages of Fans', () => {
   }
 
   test('bring a heading in view right under the header when a link goes to it', async ({ page }) => {
-    // A low window, so the page has to scroll to the heading.
-    await page.setViewportSize({ height: 500, width: 390 })
+    // Low enough that the page has to scroll to the heading, high enough that the row of the
+    // header stays: under 512 pixels it scrolls away.
+    await page.setViewportSize({ height: 600, width: 390 })
     await page.goto('/fans#spel-prognose')
 
     const heading = page.locator('#spel-prognose')
 
     await expect(heading).toBeInViewport({ ratio: 1 })
-    // The row of the header is 60 pixels on a phone. The bar that is gone was 39 more. The page
-    // may still be scrolling, so wait for the heading to arrive.
-    await expect.poll(async () => (await heading.boundingBox())?.y ?? 0).toBeLessThan(99)
-    expect((await heading.boundingBox())?.y).toBeGreaterThanOrEqual(60)
+    // The row of the header is 60 pixels on a phone. With the bar that is gone it was 99.
+    await expect.poll(async () => Math.round((await heading.boundingBox())?.y ?? 0)).toBe(60)
   })
 })
