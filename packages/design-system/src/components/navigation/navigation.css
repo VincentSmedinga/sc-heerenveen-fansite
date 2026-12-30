@@ -184,6 +184,31 @@
     }
   }
 
+  /*
+   * A main menu that can reveal items (class hf-navigation-reveals, see `reveal` of
+   * Navigation) is such a menu only with data-hf-reveal on the html element, which a script
+   * in the head sets before the first paint. Without it, as for most visitors and without
+   * JavaScript, the menu looks and works as one without the row: the row takes no box, and
+   * the items for some visitors and the bar after the row are not there for anyone, also not
+   * for the keyboard or a screen reader. With it, the bar inside the item is the one that
+   * goes, so there is one bar either way. The bars are named by where they are, not by their
+   * class: whatever follows the row is a bar, and the only div in an item of the list is one.
+   */
+  :root:not([data-hf-reveal]) .hf-navigation-reveals {
+    > .hf-page-shortcuts-row {
+      display: contents;
+    }
+
+    > .hf-page-shortcuts-row ~ *,
+    .hf-navigation-list > li.hf-navigation-restricted {
+      display: none;
+    }
+  }
+
+  :root[data-hf-reveal] .hf-navigation-reveals .hf-navigation-list > li > div {
+    display: none;
+  }
+
   @media (width > 20em) {
     :is(.hf-navigation-scrolls, :root[data-hf-reveal] .hf-navigation-reveals) > .hf-page-shortcuts-row {
       --hf-navigation-row-start: calc(5px + var(--hf-space-s));
@@ -428,30 +453,6 @@
     @media (width >= 66rem) {
       padding-inline-end: max(var(--hf-page-inset), env(safe-area-inset-right, 0px));
     }
-  }
-
-  /*
-   * A main menu that can reveal items (class hf-navigation-reveals, see `reveal` of
-   * Navigation) is such a menu only with data-hf-reveal on the html element, which a script
-   * in the head sets before the first paint. Without it, as for most visitors and without
-   * JavaScript, the menu looks and works as one without the row: the row takes no box, and
-   * the items for some visitors and the bar after the row are not there for anyone, also not
-   * for the keyboard or a screen reader. With it, the bar inside the item is the one that
-   * goes, so there is one bar either way.
-   */
-  :root:not([data-hf-reveal]) .hf-navigation-reveals {
-    > .hf-page-shortcuts-row {
-      display: contents;
-    }
-
-    > .hf-navigation-bar,
-    .hf-navigation-list > li.hf-navigation-restricted {
-      display: none;
-    }
-  }
-
-  :root[data-hf-reveal] .hf-navigation-reveals .hf-navigation-list > li > .hf-navigation-bar {
-    display: none;
   }
 
   /*

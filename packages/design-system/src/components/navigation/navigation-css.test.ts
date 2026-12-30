@@ -545,13 +545,13 @@ describe('the main menu that scrolls in navigation.css', () => {
 describe('the main menu that can reveal items in navigation.css', () => {
   it('shows a menu without the row, the restricted items and the bar after it, without data-hf-reveal', () => {
     expect(css).toMatch(
-      /:root:not\(\[data-hf-reveal\]\) \.hf-navigation-reveals \{\s*> \.hf-page-shortcuts-row \{\s*display: contents;\s*\}\s*> \.hf-navigation-bar,\s*\.hf-navigation-list > li\.hf-navigation-restricted \{\s*display: none;/,
+      /:root:not\(\[data-hf-reveal\]\) \.hf-navigation-reveals \{\s*> \.hf-page-shortcuts-row \{\s*display: contents;\s*\}\s*> \.hf-page-shortcuts-row ~ \*,\s*\.hf-navigation-list > li\.hf-navigation-restricted \{\s*display: none;/,
     )
   })
 
   it('drops the bar inside the item with it, so there is one bar', () => {
     expect(css).toMatch(
-      /:root\[data-hf-reveal\] \.hf-navigation-reveals \.hf-navigation-list > li > \.hf-navigation-bar \{\s*display: none;/,
+      /:root\[data-hf-reveal\] \.hf-navigation-reveals \.hf-navigation-list > li > div \{\s*display: none;/,
     )
   })
 })
