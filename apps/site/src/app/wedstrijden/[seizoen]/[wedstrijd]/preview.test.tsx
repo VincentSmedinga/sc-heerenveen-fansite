@@ -290,9 +290,10 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(card).toContain('<th scope="row">sc Heerenveen')
     expect(card).toContain('<th scope="row">Testdorp FC')
     expect(card.indexOf('<th scope="row">sc Heerenveen')).toBeLessThan(card.indexOf('<th scope="row">Testdorp FC'))
-    // The marks in words, and then the points and the goals for and against.
-    expect(text).toContain('winst, winst, gelijk 7 7–3')
-    expect(text).toContain('verlies, gelijk, verlies 1 1–5')
+    // The marks in words, and no points or goals beside them.
+    expect(text).toContain('winst, winst, gelijk')
+    expect(text).toContain('verlies, gelijk, verlies')
+    expect(card.slice(0, card.indexOf('</section>'))).not.toMatch(/hf-numeric|punten|doelpunt/u)
     // Without JavaScript the matches are there, with both clubs and the result.
     expect(text).toMatch(/Voorbeeld United 2–0 ?2 tegen 0, (winst|verlies) Testdorp FC/u)
     // Only our own matches have a page, and the server sends no arrow.

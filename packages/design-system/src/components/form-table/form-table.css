@@ -1,6 +1,6 @@
 /*
- * The form of a few clubs: a table with a row for each, its marks, points and goals, and an
- * arrow that opens its matches in a row under it. The cells and the marks have the room of
+ * The form of a few clubs: a table with a row for each and its marks, and an arrow that opens
+ * the matches in a row under it. The cells and the marks have the room of
  * other tables. Where the card is too narrow for the column of the marks, they go under the
  * name.
  */
@@ -8,9 +8,6 @@
 @layer hf.components {
   .hf-form-table {
     container: hf-form-table / inline-size;
-    display: grid;
-    gap: var(--hf-space-m);
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .hf-form-table-block {
@@ -108,12 +105,12 @@
   }
 
   /*
-   * Too narrow for the column of the marks, as in a card on a phone: they stand under the
-   * name. The column stays for a screen reader, with no room, so it hears them once. The
-   * width is that of the card, and it is the least one in which "sc Heerenveen" stays on one
-   * line beside the column.
+   * Too narrow for the column of the marks, as in a card on a phone of 320 pixels: they stand
+   * under the name. The column stays for a screen reader, with no room, so it hears them once.
+   * The width is that of the card. "sc Heerenveen" stays on one line beside the column from
+   * about 17.5rem.
    */
-  @container hf-form-table (inline-size < 24rem) {
+  @container hf-form-table (inline-size < 18rem) {
     .hf-form-table-under {
       display: flex;
       flex-wrap: wrap;

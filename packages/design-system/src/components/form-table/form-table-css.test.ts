@@ -27,7 +27,7 @@ describe('form-table.css', () => {
   })
 
   it('puts the marks under the name in a card without room for their column', () => {
-    const narrow = css.slice(css.indexOf('@container hf-form-table (inline-size < 24rem)'))
+    const narrow = css.slice(css.indexOf('@container hf-form-table (inline-size < 18rem)'))
 
     expect(rule('.hf-form-table-under')).toMatch(/display: none/u)
     expect(narrow).toMatch(/\.hf-form-table-under \{\s*display: flex/u)

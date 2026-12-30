@@ -18,7 +18,7 @@ export const FormTableRow = ({
   label,
   panel,
 }: {
-  /** The cells of the row: the club, its marks and its figures. */
+  /** The cells of the row: the club and its marks. */
   cells: ReactNode
   /** What the arrow is for, as a name for a screen reader, such as "Wedstrijden van Ajax". */
   label: string
@@ -56,8 +56,8 @@ export const FormTableRow = ({
         </td>
       </tr>
       <tr className="hf-form-table-panel" data-ready={ready ? '' : undefined} hidden={ready && !open} id={panelId}>
-        {/* Every column: the club, the marks, the points, the goals and the arrow. */}
-        <td colSpan={5}>{panel}</td>
+        {/* Every column: the club, the marks and the arrow. */}
+        <td colSpan={3}>{panel}</td>
       </tr>
     </>
   )

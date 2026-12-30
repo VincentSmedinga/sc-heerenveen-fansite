@@ -66,9 +66,6 @@ const allowed: Record<string, { line: string; reason: string }[]> = {
   'apps/site/src/ThemeLinks.tsx': [
     { line: '${formatNumber(total.goalsFor)}–${formatNumber(total.goalsAgainst)}', reason: 'the goals of all matches' },
   ],
-  'packages/design-system/src/components/form-table/FormTable.tsx': [
-    { line: '${formatNumber(goalsFor)}–${formatNumber(goalsAgainst)}', reason: 'the goals of the last matches' },
-  ],
 }
 
 const isSource = (name: string) => /\.(?:ts|tsx)$/u.test(name) && !/\.(?:test|spec|stories)\.tsx?$/u.test(name)

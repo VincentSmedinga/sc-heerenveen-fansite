@@ -113,7 +113,7 @@ export function PreviewFormCard({
       </Heading>
       <Text appearance="meta">De laatste vijf in de competitie, de oudste eerst</Text>
       <FormTable
-        caption={`De laatste vijf wedstrijden in de competitie van ${forms.map(({ club }) => club).join(' en ')}, met de punten en de doelpunten`}
+        caption={`De laatste vijf wedstrijden in de competitie van ${forms.map(({ club }) => club).join(' en ')}`}
         clubs={formTableClubsOf(forms, matches, addresses)}
       />
     </Card>
@@ -351,10 +351,8 @@ function formTableClubsOf(
     return ours === undefined ? undefined : addresses.get(`Eredivisie|${ours}`)
   }
 
-  return forms.map(({ club, goalsAgainst, goalsFor, marks, points, results }) => ({
+  return forms.map(({ club, marks, results }) => ({
     club,
-    goalsAgainst,
-    goalsFor,
     matches: results.map((result, index) => {
       const home = result.homeClub === club
       const [goalsFor, goalsAgainst] = home
@@ -374,7 +372,6 @@ function formTableClubsOf(
         opponent: home ? result.awayClub : result.homeClub,
       }
     }),
-    points,
   }))
 }
 

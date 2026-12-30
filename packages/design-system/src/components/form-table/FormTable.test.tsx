@@ -21,20 +21,14 @@ const match = {
 const clubs: FormTableClub[] = [
   {
     club: 'Voorbeeld United',
-    goalsAgainst: 4,
-    goalsFor: 3,
     matches: [
       { ...match, href: '/wedstrijden/een' },
       { ...match, goalsAgainst: 3, goalsFor: 0, home: false, id: 2, mark: loss },
     ],
-    points: 3,
   },
   {
     club: 'Testclub',
-    goalsAgainst: 2,
-    goalsFor: 1,
     matches: [{ ...match, goalsAgainst: 2, goalsFor: 1, id: 3, mark: loss, opponent: 'Voorbeeld United' }],
-    points: 0,
   },
 ]
 
@@ -47,22 +41,10 @@ describe('FormTable', () => {
     render(table())
 
     expect(screen.getByRole('table', { name: 'De vorm' })).toBeTruthy()
-    expect(screen.getAllByRole('columnheader').map((head) => head.textContent)).toEqual([
-      'Club',
-      'vorm',
-      'punten',
-      'doelpunten',
-      'wedstrijden',
-    ])
-    const row = screen.getByRole('row', { name: /^Voorbeeld United winst, verlies 3 3–4/u })
+    expect(screen.getAllByRole('columnheader').map((head) => head.textContent)).toEqual(['Club', 'vorm', 'wedstrijden'])
+    const row = screen.getByRole('row', { name: /^Voorbeeld United winst, verlies/u })
 
     expect(within(row).getByRole('rowheader').textContent).toContain('Voorbeeld United')
-  })
-
-  it('has a legend that says what the goals are', () => {
-    render(table())
-
-    expect(document.querySelector('.hf-bar-legend')?.textContent).toContain('doelpunten (voor–tegen)')
   })
 
   it('opens the matches of each club on its own, both closed at first', () => {

@@ -34,8 +34,6 @@ const match = (
 const clubs: FormTableClub[] = [
   {
     club: 'sc Heerenveen',
-    goalsAgainst: 7,
-    goalsFor: 9,
     matches: [
       match(1, 'Testclub', true, 2, 1, '#wedstrijd-een'),
       match(2, 'Voorbeeld United', false, 2, 2, '#wedstrijd-twee'),
@@ -43,12 +41,9 @@ const clubs: FormTableClub[] = [
       match(4, 'Excelsior Proefdorp', false, 3, 1, '#wedstrijd-vier'),
       match(5, 'Testclub', true, 2, 2, '#wedstrijd-vijf'),
     ],
-    points: 8,
   },
   {
     club: 'Excelsior Proefdorp',
-    goalsAgainst: 8,
-    goalsFor: 5,
     matches: [
       match(1, 'Proefstad FC', false, 1, 2),
       match(2, 'Testclub', true, 1, 1),
@@ -56,7 +51,6 @@ const clubs: FormTableClub[] = [
       match(4, 'sc Heerenveen', true, 1, 3, '#wedstrijd-vier'),
       match(5, 'Voorbeeld United', false, 0, 2),
     ],
-    points: 4,
   },
 ]
 
@@ -71,7 +65,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'De vorm van een paar clubs: per club de laatste wedstrijden als tekens, de punten en de doelpunten, en een pijl die de wedstrijden zelf opent. Kies deze tabel als de lezer wil zien welke wedstrijden achter de tekens zitten; voor alleen de tekens is er `MarkRow`. Zonder JavaScript staan de wedstrijden open.',
+          'De vorm van een paar clubs: per club de laatste wedstrijden als tekens, en een pijl die de wedstrijden zelf opent. Kies deze tabel als de lezer wil zien welke wedstrijden achter de tekens zitten; voor alleen de tekens is er `MarkRow`. Zonder JavaScript staan de wedstrijden open.',
       },
       page: ControlsDocsPage,
     },

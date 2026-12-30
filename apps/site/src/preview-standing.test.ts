@@ -120,7 +120,7 @@ const result = (
 })
 
 describe('formsOf', () => {
-  it('gives the last five of both clubs, ours first, with points and goals', () => {
+  it('gives the last five of both clubs, ours first', () => {
     const results = [
       ...Array.from({ length: 6 }, (_, index) => result(index + 1, 'sc Heerenveen', 2, 'Ajax', 1)),
       result(7, 'PSV', 3, 'Ajax', 3),
@@ -129,18 +129,12 @@ describe('formsOf', () => {
     expect(formsOf(results, 'Ajax')).toEqual([
       {
         club: 'sc Heerenveen',
-        goalsAgainst: 5,
-        goalsFor: 10,
         marks: ['W', 'W', 'W', 'W', 'W'],
-        points: 15,
         results: results.slice(1, 6),
       },
       {
         club: 'Ajax',
-        goalsAgainst: 11,
-        goalsFor: 7,
         marks: ['V', 'V', 'V', 'V', 'G'],
-        points: 1,
         results: results.slice(2),
       },
     ])

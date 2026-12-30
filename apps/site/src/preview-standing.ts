@@ -102,13 +102,10 @@ export function standingSentenceOf(rows: readonly PublicStandingsRow[], opponent
 /** The round the table holds for: the most matches any club has played. */
 export const standingRoundOf = (rows: readonly PublicStandingsRow[]) => Math.max(0, ...rows.map((row) => row.played))
 
-/** The form of one club: the marks and their results, the oldest first, and their sums. */
+/** The form of one club: the marks and their results, the oldest first. */
 export type ClubForm = {
   club: string
-  goalsAgainst: number
-  goalsFor: number
   marks: FormResult[]
-  points: number
   results: PublicLeagueResult[]
 }
 
