@@ -62,7 +62,7 @@ describe('the share image of a player', () => {
     const card = playerCardElement(playerCardOf(page, [season('2004/05')]))
     const markup = JSON.stringify(card, (key, value: unknown) => (key.startsWith('_') ? undefined : value))
 
-    expect(markup).toContain('"fontSize":64')
+    expect(markup).toContain('"fontSize":56')
     expect(markup).not.toContain('"fontSize":84')
     expect(playerCardAlt(playerCardOf(page, [season('2004/05')]))).toMatch(
       /^Jan-Willem van der Heidenstra, verdediger, 2004\/05\. 1 seizoen; /,

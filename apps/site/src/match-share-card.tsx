@@ -72,6 +72,9 @@ const scorerGap = 30
 const scorerSize = 26
 const timelineGap = 4
 const timelineHeight = 40
+const timelineSize = 22
+/** The least room between a stand and the final score. */
+const timelineSpace = 8
 
 /** The measures of the card as designed, and tighter ones for many scorers. */
 const roomy = { gap: 12, head: 90, line: 38, top: 22 }
@@ -352,16 +355,34 @@ function shootOutSentence(card: MatchCard, { penalties }: Played) {
   return `; ${winner} won de strafschoppen met ${homeFirst(card.home, penalties.for, penalties.against).join('–')}`
 }
 
-/** How the score ran: the pieces of the bar of the page, as wide as they lasted. */
+/**
+ * How the score ran: the pieces of the bar of the page, as wide as they lasted, each with its
+ * stand above it where that fits. The last piece always has its stand, the final score: on a
+ * short piece it sticks out to the left, and a stand that it would cover is left out (#2926).
+ */
 function Timeline(home: boolean, pieces: ReturnType<typeof scoreBarLayout>['segments']) {
   const room = shareCardTextWidth - timelineGap * (pieces.length - 1)
   const total = pieces.reduce((sum, piece) => sum + piece.end - piece.start, 0)
+  let at = 0
+  const placed = pieces.map((piece) => {
+    const width = ((piece.end - piece.start) / total) * room
+    const score = homeFirst(home, piece.goalsFor, piece.goalsAgainst).join('–')
+    const measured = textWidth(score, timelineSize, 400)
+    const left = at
+
+    at += width + timelineGap
+
+    return { left, measured, piece, score, width }
+  })
+  const last = placed.at(-1)!
+  // Where the final score starts: in the middle of its piece, or before it when it sticks out.
+  const lastStart = last.left + Math.min((last.width - last.measured) / 2, last.width - last.measured)
 
   return (
     <div key="timeline" style={{ display: 'flex', gap: timelineGap, marginTop: 'auto' }}>
-      {pieces.map((piece) => {
-        const width = ((piece.end - piece.start) / total) * room
-        const score = homeFirst(home, piece.goalsFor, piece.goalsAgainst).join('–')
+      {placed.map(({ left, measured, piece, score, width }) => {
+        const isLast = piece === last.piece
+        const fits = measured <= width && left + (width + measured) / 2 + timelineSpace <= lastStart
         const difference = piece.goalsFor - piece.goalsAgainst
         const colour = difference > 0 ? 'green-700' : difference < 0 ? 'red-700' : 'grey-550'
 
@@ -371,13 +392,13 @@ function Timeline(home: boolean, pieces: ReturnType<typeof scoreBarLayout>['segm
               style={{
                 color: shareColours['grey-600'],
                 display: 'flex',
-                fontSize: 22,
+                fontSize: timelineSize,
                 height: 30,
-                justifyContent: 'center',
+                justifyContent: isLast && measured > width ? 'flex-end' : 'center',
                 whiteSpace: 'nowrap',
               }}
             >
-              {textWidth(score, 22, 400) <= width ? score : ''}
+              {isLast || fits ? <div style={{ display: 'flex', flexShrink: 0 }}>{score}</div> : ''}
             </div>
             <div
               style={{

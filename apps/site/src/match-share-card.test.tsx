@@ -274,3 +274,26 @@ describe('the share image of a match', () => {
     expect(outside).toEqual([])
   })
 })
+
+describe('the stands above the timeline (issue 2926)', () => {
+  const late = played({
+    goals: [
+      goal('Aalders', 12),
+      goal('Proefman', 20, false),
+      goal('Aalders', 33),
+      goal('Voorbeeld', 41),
+      goal('Proefman', 55, false),
+      goal('De Testman', 70),
+      goal('Proefman', 87, false),
+      goal('De Testman', 90, true, { stoppageMinutes: 6 }),
+    ],
+    goalsAgainst: 3,
+    goalsFor: 5,
+  })
+
+  it('has the final score at a last piece that is too short for it, and leaves out what it covers', () => {
+    expect(texts(late)).toContain('5–3')
+    expect(texts(late)).not.toContain('4–3')
+    expect(texts(late)).toContain('4–2')
+  })
+})
