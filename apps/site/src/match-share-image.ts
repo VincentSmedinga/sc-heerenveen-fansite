@@ -8,7 +8,7 @@ import { matchCardAlt, matchCardElement } from './match-share-card'
 import { urlOf } from './metadata'
 import { shortOpponentNames } from './player-name'
 import { getPreviewMatch, getPublicRecord, getResultGoals, getUnrecordedMatch } from './record-data'
-import { matchPageDataOf, nameOfPlayer } from './record-view'
+import { matchPageDataOf } from './record-view'
 import { seasonFromSlug } from './seasons'
 import { shareCardSize, shareCardVersion } from './share-card'
 
@@ -133,6 +133,8 @@ const surnameOf = (lead: string | undefined, surname: string) =>
 
 const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`
 
+type ShortenedName = Parameters<typeof shortOpponentNames>[0][number]
+
 /** The same order as the page: a match with a record, without one, then still to be played. */
 async function matchCardOf(seizoen: string, wedstrijd: string): Promise<MatchCard | undefined> {
   const season = seasonFromSlug(seizoen)
@@ -168,59 +170,53 @@ async function matchCardOf(seizoen: string, wedstrijd: string): Promise<MatchCar
 function recordGoals(recorded: Parameters<typeof matchPageDataOf>[0]): MatchCardGoal[] {
   const data = matchPageDataOf(recorded, [], true)
   const byId = new Map(data.players.map((player) => [player.id, player]))
-  // Every player and every scorer without a line-up, so namesakes are told apart over all.
-  const names = data.goals.map((goal) => {
+  const scored = data.goals.flatMap((goal) => {
     const player = goal.playerId === null ? undefined : byId.get(goal.playerId)
     const name = player?.name ?? goal.scorerName
 
-    return { lead: player?.lead, name, person: player?.person }
+    return name === undefined ? [] : [{ goal, name, player }]
   })
-  const whole = names.map(({ name, person }) => ({
-    name: [name?.givenName, name?.surname].filter(Boolean).join(' '),
-    person,
-  }))
-  const short = shortOpponentNames(whole)
+  const short = shortNames(
+    scored.map(({ name, player }) => ({
+      name: [name.givenName, name.surname].filter(Boolean).join(' '),
+      person: player?.person,
+    })),
+  )
 
-  return data.goals.flatMap((goal, index) => {
-    const { lead, name } = names[index]!
-
-    if (name === undefined) {
-      return []
-    }
-
-    const scorer =
+  return scored.map(({ goal, name, player }, index) => ({
+    ...goal,
+    // A name in two parts is one of ours; a name in one part is shortened like an opponent.
+    scorer:
       name.givenName !== undefined && name.surname !== ''
-        ? surnameOf(lead, capital(name.surname))
-        : surnameOf(short[index]!.lead, capital(short[index]!.shortName))
-
-    return [{ ...goal, scorer }]
-  })
+        ? surnameOf(player?.lead, capital(name.surname))
+        : short[index]!,
+  }))
 }
 
-/** The goals of a match without a record, each with the surname of its scorer. */
+/** The goals of a match without a record, each with the short name of its scorer. */
 function resultGoals(goals: ResultGoal[]): MatchCardGoal[] {
-  const names = goals.map((goal) =>
-    nameOfPlayer(goal.sourceName, {
-      familyName: goal.familyName,
-      familyNamePrefix: goal.familyNamePrefix,
-      givenName: goal.givenName,
-      namesakes: [],
-      searchTerm: null,
-      seasons: [],
-      slug: goal.slug,
-    }),
-  )
-  const short = shortOpponentNames(
-    names.map(({ givenName, surname }) => ({ name: [givenName, surname].filter(Boolean).join(' ') })),
+  const short = shortNames(
+    goals.map((goal) => ({
+      name: goal.sourceName,
+      person: {
+        personFamilyName: goal.familyName,
+        personFamilyNamePrefix: goal.familyNamePrefix,
+        personGivenName: goal.givenName,
+      },
+    })),
   )
 
-  return goals.map((goal, index) => {
-    const name = names[index]!
-    const scorer =
-      name.givenName !== undefined && name.surname !== ''
-        ? capital(name.surname)
-        : surnameOf(short[index]!.lead, capital(short[index]!.shortName))
+  return goals.map((goal, index) => ({ ...goal, scorer: short[index]! }))
+}
 
-    return { ...goal, scorer }
-  })
+/**
+ * The names without the given name, as the page of a match writes an opponent. Each name goes
+ * in once, or someone who scored twice would count as their own namesake.
+ */
+function shortNames(players: ShortenedName[]) {
+  const distinct = [...new Map(players.map((player) => [player.name, player])).values()]
+  const short = shortOpponentNames(distinct)
+  const byName = new Map(distinct.map(({ name }, index) => [name, short[index]!]))
+
+  return players.map(({ name }) => surnameOf(byName.get(name)!.lead, capital(byName.get(name)!.shortName)))
 }

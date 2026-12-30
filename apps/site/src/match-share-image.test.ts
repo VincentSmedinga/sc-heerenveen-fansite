@@ -90,6 +90,142 @@ describe('the card of the match of an address', () => {
     )
   })
 
+  it('names a scorer of two goals once, and tells namesakes apart', async () => {
+    const goal = (sourceName: string, minute: number) => ({
+      familyName: null,
+      familyNamePrefix: null,
+      givenName: null,
+      minute,
+      ours: false,
+      ownGoal: false,
+      penalty: false,
+      slug: null,
+      sourceName,
+      stoppageMinutes: null,
+    })
+    vi.mocked(getUnrecordedMatch).mockResolvedValue(found({ goalsAgainst: 3, goalsFor: 0, status: 'played' }))
+    vi.mocked(getResultGoals).mockResolvedValue([
+      goal('Piet Proefman', 8),
+      goal('Piet Proefman', 20),
+      goal('Kees Proefman', 30),
+    ])
+
+    expect((await load())?.alt).toContain("Voorbeeld United: P. Proefman 8' en 20', K. Proefman 30'.")
+  })
+
+  it('takes the surname of a player of ours from a record', async () => {
+    const player = { captain: false, id: 1, name: 'Wouter Proefman', ours: true, shirtNumber: 9, starter: true }
+    const scored = {
+      appearanceId: 1,
+      assistAppearanceId: null,
+      id: 1,
+      minute: 8,
+      name: '',
+      ours: true,
+      ownGoal: false,
+      penalty: false,
+      stoppageMinutes: null,
+    }
+    vi.mocked(getPublicRecord).mockResolvedValue({
+      clubSlug: 'voorbeeld-united',
+      match: match({ goalsAgainst: 0, goalsFor: 1, status: 'played' }),
+      names: new Map([
+        [
+          1,
+          {
+            familyName: 'Proefman',
+            familyNamePrefix: null,
+            givenName: 'Wouter',
+            namesakes: [],
+            searchTerm: null,
+            seasons: [],
+            slug: 'wouter-proefman',
+          },
+        ],
+      ]),
+      opponentColour: null,
+      opponentPersons: new Map(),
+      scorerSlugs: new Map(),
+      stored: {
+        appearances: [player],
+        cards: [],
+        goals: [scored],
+        incidents: [],
+        record: { formationOpponent: null, formationOurs: null, opponentComplete: false },
+        shootout: [],
+        substitutions: [],
+      },
+    } as unknown as RecordedMatch)
+
+    expect((await load())?.alt).toContain("Doelpunten sc Heerenveen: Proefman 8'.")
+  })
+
+  it('names a scorer of two goals once, and tells namesakes apart', async () => {
+    const goal = (sourceName: string, minute: number) => ({
+      familyName: null,
+      familyNamePrefix: null,
+      givenName: null,
+      minute,
+      ours: false,
+      ownGoal: false,
+      penalty: false,
+      slug: null,
+      sourceName,
+      stoppageMinutes: null,
+    })
+    vi.mocked(getUnrecordedMatch).mockResolvedValue(found({ goalsAgainst: 3, goalsFor: 0, status: 'played' }))
+    vi.mocked(getResultGoals).mockResolvedValue([
+      goal('Piet Proefman', 8),
+      goal('Piet Proefman', 20),
+      goal('Kees Proefman', 30),
+    ])
+
+    expect((await load())?.alt).toContain("Voorbeeld United: P. Proefman 8' en 20', K. Proefman 30'.")
+  })
+
+  it('takes the surname of a player of ours from a record', async () => {
+    const player = { captain: false, id: 1, name: 'Wouter Proefman', ours: true, shirtNumber: 9, starter: true }
+    const scored = {
+      appearanceId: 1,
+      assistAppearanceId: null,
+      id: 1,
+      minute: 8,
+      name: '',
+      ours: true,
+      ownGoal: false,
+      penalty: false,
+      stoppageMinutes: null,
+    }
+    const known = {
+      familyName: 'Proefman',
+      familyNamePrefix: null,
+      givenName: 'Wouter',
+      namesakes: [],
+      searchTerm: null,
+      seasons: [],
+      slug: 'wouter-proefman',
+    }
+    vi.mocked(getPublicRecord).mockResolvedValue({
+      clubSlug: 'voorbeeld-united',
+      match: match({ goalsAgainst: 0, goalsFor: 1, status: 'played' }),
+      names: new Map([[1, known]]),
+      opponentColour: null,
+      opponentPersons: new Map(),
+      scorerSlugs: new Map(),
+      stored: {
+        appearances: [player],
+        cards: [],
+        goals: [scored],
+        incidents: [],
+        record: { formationOpponent: null, formationOurs: null, opponentComplete: false },
+        shootout: [],
+        substitutions: [],
+      },
+    } as unknown as RecordedMatch)
+
+    expect((await load())?.alt).toContain("Doelpunten sc Heerenveen: Proefman 8'.")
+  })
+
   it('has the clubs alone when the result is unknown', async () => {
     vi.mocked(getUnrecordedMatch).mockResolvedValue(found({ status: 'result_unknown' }))
 
