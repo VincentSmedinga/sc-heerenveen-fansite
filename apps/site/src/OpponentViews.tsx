@@ -738,7 +738,6 @@ export function ClubSummaryCard({
           total={row('Totaal', summary.total)}
         />
       </DataTable.More>
-      {summary.neutral > 0 && <Text appearance="meta">Een wedstrijd op neutraal terrein telt bij geen van beide.</Text>}
       {choice === 'league' && <PointsLine points={points} />}
       {lines.length > 0 && (
         <DescriptionList stacked>
@@ -751,7 +750,12 @@ export function ClubSummaryCard({
           ))}
         </DescriptionList>
       )}
-      <BasedOnSince choice={choice} competitions={competitions} since={since} />
+      <BasedOnSince
+        choice={choice}
+        competitions={competitions}
+        sentence={summary.neutral > 0 ? 'Een wedstrijd op neutraal terrein telt bij geen van beide.' : undefined}
+        since={since}
+      />
     </Card>
   )
 }

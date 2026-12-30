@@ -17,6 +17,7 @@ import { countByContinent } from '@fansite/shared/continents'
 import { Fragment } from 'react'
 
 import { seasonsCredit } from '#src/all-seasons-credit'
+import { DataLine } from '#src/DataLine'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { pageMetadata } from '#src/metadata'
@@ -245,9 +246,7 @@ function ContinentsCard({ players }: { players: readonly OverviewPlayer[] }) {
       </Heading>
       <BarList rows={counts.map(({ count, name }) => ({ label: name, value: count }))} wide />
       {unknown > 0 && (
-        <Text appearance="meta">
-          Van {unknown === 1 ? '1 speler is' : `${unknown} spelers is`} het land niet bekend.
-        </Text>
+        <DataLine missing={[`Van ${unknown === 1 ? '1 speler is' : `${unknown} spelers is`} het land niet bekend.`]} />
       )}
     </Card>
   )

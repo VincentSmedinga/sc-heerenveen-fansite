@@ -328,10 +328,6 @@ function elsewhereSentences(places: readonly FinalPlace[]) {
       ]
 }
 
-/** The sentences at the end of a card, which stand in one paragraph. */
-const Closing = ({ sentences }: { sentences: readonly string[] }) =>
-  sentences.length === 0 ? null : <Text appearance="meta">{sentences.join(' ')}</Text>
-
 /** A sentence for each season with matches of which we don't know the result. */
 const unknownSentences = (
   seasons: readonly string[],
@@ -459,8 +455,8 @@ export function SeasonsCard(props: SeasonsProps) {
           sortable={false}
         />
       </DataTable.More>
-      <Closing
-        sentences={[
+      <DataLine
+        missing={[
           'Een seizoen linkt naar zijn pagina Verloop.',
           ...tableSentences(choice, competitions, places, shown, leagueTallies, unknownResults, rows),
         ]}
@@ -491,7 +487,7 @@ export function SeasonsList(props: SeasonsProps) {
         rows={rows}
         stickyColumns
       />
-      <Closing sentences={tableSentences(choice, competitions, places, seasons, leagueTallies, unknownResults, rows)} />
+      <DataLine missing={tableSentences(choice, competitions, places, seasons, leagueTallies, unknownResults, rows)} />
     </>
   )
 }

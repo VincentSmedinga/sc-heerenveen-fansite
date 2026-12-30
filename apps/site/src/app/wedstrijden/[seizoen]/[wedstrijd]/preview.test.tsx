@@ -543,8 +543,8 @@ describe('the card Oude bekenden (#2586)', () => {
     expect(html).toMatch(/<ul[^>]*role="list"[^>]*><li[^>]*><a[^>]*href="\/spelers\/jan-oud"/u)
     expect(plain(html)).toContain('Nu in de selectie van Testdorp FC, eerder bij ons.')
     expect(plain(html)).toContain('2012/13 · 2 doelpunten')
-    expect(plain(html)).toContain(
-      'Wie in onze eerste selectie zat of voor ons speelde. Doelpunten in alle competities, zonder eigen doelpunten.',
+    expect(html).toContain(
+      '<p class="hf-meta hf-text-remark">Wie in onze eerste selectie zat of voor ons speelde. Doelpunten in alle competities, zonder eigen doelpunten.</p>',
     )
   })
 

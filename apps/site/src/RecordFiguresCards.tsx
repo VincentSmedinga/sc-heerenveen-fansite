@@ -106,8 +106,17 @@ export function sortedPlayersAddress(season: string, competition: CompetitionCho
 }
 
 /** What the figures rest on: the line under the content of a card. */
-function Footing({ figures, what }: { figures: Pick<RecordFigures, 'known' | 'played'>; what: string }) {
-  return <DataLine missing={[missingData(figures.known, figures.played, what)]} />
+function Footing({
+  figures,
+  note,
+  what,
+}: {
+  figures: Pick<RecordFigures, 'known' | 'played'>
+  /** What the card says about its figures, before what we don't know. */
+  note?: string | undefined
+  what: string
+}) {
+  return <DataLine missing={[note, missingData(figures.known, figures.played, what)]} />
 }
 
 /** What the dash on the card Betrokken bij doelpunten means (#2847). */
@@ -403,6 +412,8 @@ export function RankingCard({
           amount: words.amount(ranked.left[0], figures),
           count: ranked.left.reduce((sum, row) => sum + row.players.length, 0),
         })
+  const note = total === 0 ? undefined : words.note?.(figures)
+
   return (
     <Card
       aria-labelledby={words.anchor}
@@ -440,14 +451,14 @@ export function RankingCard({
             <Text appearance="meta">{unknownAssistsSentence}</Text>
           ) : null}
           {rest === null ? null : <Text>{rest}</Text>}
-          {words.note === undefined ? null : <Text appearance="meta">{words.note(figures)}</Text>}
         </>
       )}
       {partly ? (
-        <DataLine missing={[unknownCardsNote]} />
+        <DataLine missing={[note, unknownCardsNote]} />
       ) : (
         <Footing
           figures={figures}
+          note={note}
           // The goals of every match count then, so only the assists are missing (#2834).
           what={figure === 'goalInvolvement' && figures.everyGoal !== undefined ? 'de assists' : words.unknown}
         />

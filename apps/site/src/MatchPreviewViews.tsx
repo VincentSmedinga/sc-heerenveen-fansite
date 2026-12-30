@@ -24,6 +24,7 @@ import { formatNumber } from '@fansite/design-system/number'
 
 import type { ClubHeadline } from './opponents'
 
+import { DataLine } from './DataLine'
 import { markOf } from './MatchViews'
 import { dateTimeOf, formatNewsTime } from './news'
 import { clubScorersAddress } from './opponents'
@@ -79,9 +80,12 @@ export function PreviewAcquaintancesCard({
       </Heading>
       <Text appearance="meta">{`Nu in de selectie van ${club}, eerder bij ons.`}</Text>
       <PlayerList order="given-first" players={players} />
-      <Text appearance="meta">
-        Wie in onze eerste selectie zat of voor ons speelde. Doelpunten in alle competities, zonder eigen doelpunten.
-      </Text>
+      <DataLine
+        missing={[
+          'Wie in onze eerste selectie zat of voor ons speelde.',
+          'Doelpunten in alle competities, zonder eigen doelpunten.',
+        ]}
+      />
     </Card>
   )
 }

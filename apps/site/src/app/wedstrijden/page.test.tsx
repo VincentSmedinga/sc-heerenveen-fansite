@@ -1361,8 +1361,8 @@ describe('the card Opvallende uitslagen of the current season', () => {
     expect(html.indexOf('id="opvallende-uitslagen"')).toBeGreaterThan(html.indexOf('id="stand"'))
     expect(html).toContain('aria-label="De opvallende uitslagen"')
     expect(card).toContain('op volgorde van de stand van nu</caption>')
-    expect(card).toContain('<p class="hf-meta">Alleen de Eredivisie</p>')
-    expect(section(html, 'stand')).toContain('<p class="hf-meta">Alleen de Eredivisie</p>')
+    expect(card).toContain('<p class="hf-meta hf-text-remark">Alleen de Eredivisie</p>')
+    expect(section(html, 'stand')).toContain('<p class="hf-meta hf-text-remark">Alleen de Eredivisie</p>')
     expect(card.replaceAll(/<[^>]+>/g, '').replaceAll('\u00a0', ' ')).toContain(
       '! opvallend: winst 5+ plekken hoger, verlies 5+ lager, gelijk bij 8+ verschil',
     )

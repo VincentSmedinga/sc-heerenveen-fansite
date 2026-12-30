@@ -83,9 +83,9 @@ export function PlayerAgeCard({
     card: playerAgeCard,
     children: (
       <>
-        <Text appearance="meta">
-          De leeftijd is op de dag van de wedstrijd. Spelers zonder geboortedag tellen niet mee.
-        </Text>
+        <DataLine
+          missing={['De leeftijd is op de dag van de wedstrijd. Spelers zonder geboortedag tellen niet mee.']}
+        />
       </>
     ),
     matches,
@@ -258,8 +258,12 @@ export function PlayerPositionsCard({
     card: playerPositionsCard,
     children: (
       <>
-        <Text appearance="meta">De positie is die waarop we de speler kennen.</Text>
-        <DataLine missing={[missingData(known, total, 'de positie van de doelpuntenmaker', counted.goals)]} />
+        <DataLine
+          missing={[
+            'De positie is die waarop we de speler kennen.',
+            missingData(known, total, 'de positie van de doelpuntenmaker', counted.goals),
+          ]}
+        />
         <CardLink href={`${allScorersPath}${competitionQuery(competition)}`}>Alle doelpuntenmakers</CardLink>
       </>
     ),
@@ -319,12 +323,14 @@ export function PlayerSpeedCard({
     card: playerSpeedCard,
     children: (
       <>
-        {feats.hattrick === undefined ? null : (
-          <Text appearance="meta">
-            Een hattrick is drie doelpunten in een wedstrijd: we tellen de minuten tussen het eerste en het derde.
-          </Text>
-        )}
-        <DataLine missing={[missingData(feats.timed, feats.goals, 'de minuut', counted.goals)]} />
+        <DataLine
+          missing={[
+            feats.hattrick === undefined
+              ? undefined
+              : 'Een hattrick is drie doelpunten in een wedstrijd: we tellen de minuten tussen het eerste en het derde.',
+            missingData(feats.timed, feats.goals, 'de minuut', counted.goals),
+          ]}
+        />
       </>
     ),
     matches,

@@ -14,6 +14,7 @@ import {
 
 import { allPlayersCardLinks } from './all-players-table'
 import { CleanSheetList } from './CleanSheetList'
+import { DataLine } from './DataLine'
 import { cleanSheetsOf, partlyKnownScorers, scorersByPlace, topScorersOf } from './matches'
 import { cleanSheetsSentence, crowdedLabel, firstPlaces, isCrowded } from './players-top'
 import {
@@ -221,7 +222,7 @@ function RankedCard({
         wide
         {...(whole === undefined ? {} : { whole })}
       />
-      {note === undefined ? null : <Text appearance="meta">{note}</Text>}
+      <DataLine missing={[note]} />
       <CardLink href={href}>{linkText}</CardLink>
     </Card>
   )

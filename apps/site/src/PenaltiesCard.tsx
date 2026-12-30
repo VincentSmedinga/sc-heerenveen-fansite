@@ -56,11 +56,12 @@ export function PenaltiesCard({
           </DescriptionList.Item>
         </DescriptionList>
       )}
-      <Text appearance="meta">
-        Een gemiste strafschop kennen we alleen als Wikipedia of de wedstrijdgegevens hem noemen. Er zijn er in
-        werkelijkheid meer.
-      </Text>
-      <DataLine missing={[missingData(known, played, 'de doelpunten')]} />
+      <DataLine
+        missing={[
+          'Een gemiste strafschop kennen we alleen als Wikipedia of de wedstrijdgegevens hem noemen. Er zijn er in werkelijkheid meer.',
+          missingData(known, played, 'de doelpunten'),
+        ]}
+      />
     </Card>
   )
 }

@@ -317,10 +317,12 @@ export function SquadSeasonsCard({
 /** What a number of seasons means, under the card and under the list page. */
 export function SquadSeasonsNote({ incomplete }: { incomplete?: string | undefined }) {
   return (
-    <Text appearance="meta">
-      Het aantal seizoenen waarin de speler in de selectie stond, niet zijn wedstrijden. Een speler die wegging en
-      terugkwam, telt elk seizoen één keer.{incomplete === undefined ? '' : ` ${incomplete}`}
-    </Text>
+    <DataLine
+      missing={[
+        'Het aantal seizoenen waarin de speler in de selectie stond, niet zijn wedstrijden. Een speler die wegging en terugkwam, telt elk seizoen één keer.',
+        incomplete,
+      ]}
+    />
   )
 }
 
@@ -395,13 +397,12 @@ export function PlayerRecordsCard({
           )
         })}
       </DescriptionList>
-      <Text appearance="meta">
-        De leeftijd is op de dag van de wedstrijd. Spelers zonder geboortedag tellen niet mee voor de jongste en de
-        oudste.
-      </Text>
-      {coverage !== undefined && (
-        <DataLine missing={[missingData(coverage.known, coverage.played, 'de doelpuntenmakers')]} />
-      )}
+      <DataLine
+        missing={[
+          'De leeftijd is op de dag van de wedstrijd. Spelers zonder geboortedag tellen niet mee voor de jongste en de oudste.',
+          coverage && missingData(coverage.known, coverage.played, 'de doelpuntenmakers'),
+        ]}
+      />
       <CardLink href={`${recordsPath}${competitionQuery(competition)}#${extremesCard.id}`}>
         Naar de records van wedstrijden
       </CardLink>

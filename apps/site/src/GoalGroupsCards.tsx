@@ -38,8 +38,13 @@ export function CountryGoals({
           .map(({ goals, key }) => ({ label: <CountryName country={key} />, value: goals }))}
         wide
       />
-      <Text appearance="meta">Het land van de doelpuntenmaker. Eigen doelpunten tellen niet mee.</Text>
-      <DataLine missing={[scorersMissing(coverage), traitMissing(groups, 'het land')]} />
+      <DataLine
+        missing={[
+          'Het land van de doelpuntenmaker. Eigen doelpunten tellen niet mee.',
+          scorersMissing(coverage),
+          traitMissing(groups, 'het land'),
+        ]}
+      />
     </>
   )
 }

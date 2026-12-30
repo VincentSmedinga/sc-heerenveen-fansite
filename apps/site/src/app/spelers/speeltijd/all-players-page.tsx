@@ -327,7 +327,7 @@ export async function AllPlayersPage({
           <PlayersWithoutMatches without={without} />
         </>
       )}
-      {sentences.length === 0 || (count === 0 && !partly) ? null : <Text appearance="meta">{sentences.join(' ')}</Text>}
+      {count === 0 && !partly ? null : <DataLine missing={sentences} />}
     </Card>,
     {
       assistList: noAssistListSentence({ competition, figures, whole }) === undefined,

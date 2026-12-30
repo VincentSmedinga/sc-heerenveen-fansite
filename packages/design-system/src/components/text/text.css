@@ -65,6 +65,15 @@
   }
 
   /*
+   * A remark in a card: a short paragraph of whole sentences that says what the card counts,
+   * how to read it or what we don't know. Its lines are about as long as each other, so it
+   * doesn't end in one or two words. Add it to a Text next to the type style.
+   */
+  .hf-text-remark {
+    text-wrap: balance;
+  }
+
+  /*
    * A line that says data is missing or behind, in the muted red of "Gegevens nog niet
    * beschikbaar" in a match (see the token). Add it to a Text next to the type style. The
    * colour only adds to the words.

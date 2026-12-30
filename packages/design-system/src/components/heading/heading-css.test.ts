@@ -54,16 +54,16 @@ describe('the balanced line breaks in heading.css', () => {
 // The other type styles and components that balance their lines, each once, in its own file.
 // The headline is not in this list: it is in heading.css, with the headings.
 const elsewhere = [
-  ['text/text.css', '.hf-intro'],
-  ['match/match.css', '.hf-match-clubs'],
-  ['field/field.css', '.hf-field-hint, .hf-field-error'],
-  ['error-summary/error-summary.css', '.hf-error-summary li'],
+  ['text/text.css', ['.hf-intro', '.hf-text-remark']],
+  ['match/match.css', ['.hf-match-clubs']],
+  ['field/field.css', ['.hf-field-hint, .hf-field-error']],
+  ['error-summary/error-summary.css', ['.hf-error-summary li']],
 ] as const
 
-describe.each(elsewhere)('the balanced line breaks in %s', (file, selector) => {
-  it(`balance ${selector} once`, () => {
-    expect(balancedRules(read(file))).toEqual([selector])
-    expect(read(file).match(/text-wrap/g)).toHaveLength(1)
+describe.each(elsewhere)('the balanced line breaks in %s', (file, selectors) => {
+  it(`balance ${selectors.join(' and ')} once`, () => {
+    expect(balancedRules(read(file))).toEqual(selectors)
+    expect(read(file).match(/text-wrap/g)).toHaveLength(selectors.length)
   })
 })
 
