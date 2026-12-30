@@ -15,7 +15,7 @@ import * as z from 'zod'
 import { describeError } from './text.ts'
 
 /**
- * The files of the centenary book "100 jaar vv & sc Heerenveen" (2020), one for each season ,
+ * The files of the centenary book "100 jaar vv & sc Heerenveen" (2020), one for each season,
  * and the function that reads and checks them. The step `jubileumboek` of `import:old-site`
  * writes them (`centenary-book.ts`). The files are never in the repository: they are in the
  * folder of `CENTENARY_BOOK_FOLDER`, so no check of CI sees them, and the import checks them
