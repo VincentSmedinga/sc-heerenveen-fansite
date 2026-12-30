@@ -30,7 +30,8 @@
    * colour. It stays on the page whatever the scroll position, so the status bar is always
    * the blue of the theme, and it only changes with the theme (refreshTopEdge() in the site's
    * theme.ts). Nothing else that is fixed or sticks to the top may lie over it, or Safari
-   * takes its colour instead: the bar of shortcuts sticks under the strip (see shortcuts.css).
+   * takes its colour instead: the row of the header that stays lies under it, and the bar of
+   * shortcuts sticks under that row (see shortcuts.css).
    * Without an inset, and outside Safari on an iPhone or iPad, the strip has no height, so
    * there is none.
    */
@@ -49,7 +50,9 @@
     inset-inline-start: 0;
     pointer-events: none;
     position: fixed;
-    z-index: 1;
+
+    /* Above the header that stays at the top (z-index 2), so Safari keeps taking its colour. */
+    z-index: 3;
   }
 
   /*
@@ -81,6 +84,7 @@
    * well, inside the window. The logo is the first thing in the header. The hang is for the
    * screen only: Safari chooses the rules for a width on paper by the window, not by the sheet,
    * and the shield would hang off the sheet.
+   * The row stays at the top of the window while the page scrolls (see below).
    */
   .hf-page-header {
     --hf-colour-focus: var(--hf-colour-focus-on-header);
@@ -627,6 +631,172 @@
       }
     }
   }
+
+  /*
+   * The row of the header stays at the top while the page scrolls; the main menu after it
+   * scrolls away. The header is sticky with a negative offset, so only the room above the row
+   * scrolls off: under 52rem 4px stays above and below the row, and from 52rem 8px, where the
+   * shield and the wordmark shrink as the page scrolls (see below). It stays under the strip
+   * over the status bar and over everything that scrolls under it (z-index 2; the bars that
+   * stick under it have 1).
+   *
+   * --hf-page-header-stuck is how far the bottom of the row that stays is from the top of the
+   * window. The bars that stick (shortcuts.css, jump-bar.css) start there, and so does the
+   * scroll padding of the page, so a link to a heading and an element with focus come out under
+   * the row (WCAG 2.4.11). It is worked out here from the size of the round buttons (2.75rem),
+   * which are as high as the row; the script of the header sets it to the measured height, for
+   * a row that the wordmark makes higher (see followHeader.ts). It only has a value where the
+   * row stays: in a window at least 20em wide and 32rem high, so not on a phone on its side or
+   * with the page zoomed far, and not on paper.
+   */
+  @media screen and (width >= 20em) and (height >= 32rem) {
+    :root:has(.hf-page > .hf-page-header) {
+      --hf-page-header-stuck: calc(var(--hf-top-edge, 0px) + 2.75rem + 2 * var(--hf-space-xs));
+    }
+
+    .hf-page-header {
+      inset-block-start: calc(
+        var(--hf-top-edge, 0px) - max(var(--hf-space-m), env(safe-area-inset-top, 0px)) + var(--hf-space-xs)
+      );
+      position: sticky;
+      z-index: 2;
+
+      /*
+       * The shield is higher than the buttons, so its link starts a few pixels under the top
+       * of the window: its focus ring is drawn just inside it.
+       */
+      > a:first-child:focus-visible {
+        outline-offset: -2px;
+      }
+
+      /* What gets the focus in the row is already in view: it must not scroll the page. */
+      :is(a, button) {
+        scroll-margin-block-start: calc(-1 * var(--hf-page-header-stuck, 0px));
+      }
+
+      /* In forced colours the row has no colour of its own, so a line shows where it ends. */
+      @media (forced-colors: active) {
+        border-block-end: 1px solid CanvasText;
+        padding-block-end: calc(var(--hf-space-xs) - 1px);
+      }
+    }
+  }
+
+  /*
+   * From 52rem the row is 60px: 8px above and below the buttons. The shield goes from 56 to
+   * 31px and the wordmark from 2.25 to 1.25rem (5/9 of it), which is its size from 52rem on.
+   * The shield keeps its left side, and the wordmark moves along. Both are transforms, so the
+   * header keeps its height and nothing on the page jumps. The row moves down a little, to
+   * stand in the middle of what stays.
+   */
+  @media screen and (width >= 52rem) and (height >= 32rem) {
+    :root:has(.hf-page > .hf-page-header) {
+      --hf-page-header-stuck: calc(var(--hf-top-edge, 0px) + 2.75rem + 2 * var(--hf-space-s));
+    }
+
+    .hf-page-header {
+      /* What the row moves down by: half the shield, less the middle of the row that stays. */
+      --hf-page-header-shift: calc(var(--hf-logo-mark-size) / 2 + var(--hf-space-xs) - var(--hf-space-s) - 1.375rem);
+
+      inset-block-start: calc(
+        var(--hf-top-edge, 0px) - max(var(--hf-space-m), env(safe-area-inset-top, 0px)) - var(--hf-logo-mark-size) -
+          var(--hf-space-xs) + 2.75rem + 2 * var(--hf-space-s)
+      );
+
+      .hf-logo-mark,
+      .hf-logo-wordmark {
+        transform-origin: left center;
+      }
+
+      /*
+       * A browser without scroll-driven animations gets how far the page has scrolled, from 0
+       * to 1, from the script of the header. Without JavaScript the row keeps its large size.
+       */
+      @supports not ((animation-timeline: scroll()) and (animation-range: 1px 2px)) {
+        > * {
+          translate: 0 calc(var(--hf-page-header-shrink, 0) * var(--hf-page-header-shift));
+        }
+
+        .hf-logo-mark {
+          scale: calc(1 - var(--hf-page-header-shrink, 0) * 4 / 9);
+        }
+
+        .hf-logo-wordmark {
+          scale: calc(1 - var(--hf-page-header-shrink, 0) * 4 / 9);
+          translate: calc(var(--hf-page-header-shrink, 0) * -1.55 * (var(--hf-wordmark-font-size) - 1.25rem)) 0;
+        }
+      }
+
+      /* Over the first 80px of scrolling. With less motion the size changes at once, at 16px. */
+      @supports (animation-timeline: scroll()) and (animation-range: 1px 2px) {
+        > *,
+        .hf-logo-mark,
+        .hf-logo-wordmark {
+          animation-fill-mode: both;
+          animation-name: hf-page-header-row;
+          animation-range: 0 80px;
+          animation-timeline: scroll(root block);
+          animation-timing-function: linear;
+
+          @media (prefers-reduced-motion: reduce) {
+            animation-range: 0 16px;
+            animation-timing-function: steps(1, jump-end);
+          }
+        }
+
+        .hf-logo-mark {
+          animation-name: hf-page-header-mark;
+        }
+
+        .hf-logo-wordmark {
+          animation-name: hf-page-header-wordmark;
+        }
+      }
+    }
+  }
+
+  @keyframes hf-page-header-row {
+    to {
+      translate: 0 var(--hf-page-header-shift);
+    }
+  }
+
+  @keyframes hf-page-header-mark {
+    to {
+      scale: calc(5 / 9);
+    }
+  }
+
+  @keyframes hf-page-header-wordmark {
+    to {
+      scale: calc(5 / 9);
+      translate: calc(-1.55 * (var(--hf-wordmark-font-size) - 1.25rem)) 0;
+    }
+  }
+
+  /*
+   * The closed iPhone Duo shows a strip of the page beside the page, where the header ends in
+   * sand. A line of 1px keeps the bars under each other apart from it: in the blue of the
+   * header beside the header and the main menu (the bar of sub-pages draws its own colour
+   * over it), and in the colour of its line beside "Op deze pagina". Safari has no setting for
+   * the strip, so the query asks for that screen: closed, held upright. The open Duo and
+   * other devices get no line.
+   */
+  /* stylelint-disable plugin/use-baseline -- device-width is old; without it, no line */
+  @media screen and (device-width: 466px) and (device-height: 678px) and (width: 382px) {
+    .hf-page-top-edge,
+    .hf-page-header,
+    .hf-page > .hf-navigation-header,
+    .hf-page-shortcuts {
+      border-inline-end: 1px solid var(--hf-colour-background-header);
+      box-sizing: border-box;
+    }
+
+    .hf-page-shortcuts {
+      border-inline-end-color: var(--hf-colour-border-shortcuts);
+    }
+  }
+  /* stylelint-enable plugin/use-baseline */
 }
 
 @layer hf.print {

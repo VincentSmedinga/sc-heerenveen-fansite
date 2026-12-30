@@ -5,6 +5,7 @@ import { attachIcon } from '../icon/attachIcon'
 import { Icon } from '../icon/Icon'
 import { Link } from '../link/Link'
 import { RoundButton } from '../round-button/RoundButton'
+import { HeaderRow } from './HeaderRow'
 import { ShortcutsRow } from './ShortcutsRow'
 
 /**
@@ -154,10 +155,11 @@ export type PageTopLinkProps = Omit<ComponentPropsWithoutRef<'a'>, 'aria-label' 
  * banner landmark. It holds the logo and, if the page has one, the ThemeButton. The main menu
  * is not in it: it is a Navigation with `appearance="header"` right after it, on the same
  * blue, so the two look like one band, and the menu is a navigation of its own and not part of
- * the banner.
+ * the banner. The row stays at the top of the window while the page scrolls, and from 52rem
+ * the shield and the wordmark in it shrink (see page.css).
  */
 const Header = ({ className, ...props }: PageHeaderProps) => (
-  <header className={classNames('hf-page-header', className)} {...props} />
+  <HeaderRow className={classNames('hf-page-header', className)} {...props} />
 )
 
 /**
@@ -168,8 +170,9 @@ const Header = ({ className, ...props }: PageHeaderProps) => (
  * unless the page asks for it at every width (`everyWidth`).
  * The label stays and the row scrolls sideways when it is too long, snapping to the start of a
  * link, with the last link cut off and a fade at the edge, so the reader sees there is more.
- * The bar sticks to the top of the window when the page scrolls. On a very narrow screen, or
- * where the text is much larger, the row wraps instead, and the bar does not stick.
+ * The bar sticks under the row of the header that stays when the page scrolls. On a very
+ * narrow screen, or where the text is much larger, the row wraps instead, and the bar does not
+ * stick.
  *
  * It holds a label and a list of links and is not bound to anchors, so it can serve other rows
  * of links as well. It comes between the main menu (the Navigation after the Page.Header) and

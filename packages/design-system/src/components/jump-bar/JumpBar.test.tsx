@@ -53,7 +53,9 @@ describe('jump-bar.css', () => {
   })
 
   it('keeps the focus and the target of a link clear of the sticky bar (WCAG 2.4.11)', () => {
-    expect(sticky).toMatch(/:root:has\(\.hf-jump-bar\) \{\s*scroll-padding-block-start:[^;]*\+ 5rem\);/)
+    expect(sticky).toMatch(
+      /:root:has\(\.hf-jump-bar\) \{\s*scroll-padding-block-start:[^;]*--hf-page-header-stuck[^;]*\+ 5rem\s*\);/,
+    )
     expect(sticky).toMatch(/\.hf-jump-bar ~ \* :is\([^)]*\) \{\s*scroll-margin-block-start:/)
   })
 })

@@ -22,3 +22,4 @@
 - **Later:** zie _De site heeft vier onderdelen: Nieuws, Wedstrijden, Statistieken en Forum_ (31 oktober 2026): de balk geldt voor `/wedstrijden` en voor `/statistieken`, elk met de links naar zijn eigen kaarten.
 - **Later:** zie _Een pagina kan de balk "Op deze pagina:" op elke breedte vragen_ in `designsysteem/` (27 december 2026, #2745): Spelers › Overzicht heeft de balk ook op een breed scherm.
   De andere pagina's niet.
+- **Later:** de balk plakt niet meer als enige: hij staat onder de bovenste rij van de header; zie _De bovenste rij van de header blijft staan_ in `designsysteem/` (29 december 2026).

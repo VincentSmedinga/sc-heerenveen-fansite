@@ -41,13 +41,15 @@
    */
   @media (width >= 52rem) and (height >= 32rem) {
     .hf-jump-bar {
-      inset-block-start: var(--hf-top-edge, env(safe-area-inset-top, 0));
+      inset-block-start: var(--hf-page-header-stuck, var(--hf-top-edge, env(safe-area-inset-top, 0)));
       position: sticky;
       z-index: 1;
     }
 
     :root:has(.hf-jump-bar) {
-      scroll-padding-block-start: calc(var(--hf-top-edge, env(safe-area-inset-top, 0px)) + 5rem);
+      scroll-padding-block-start: calc(
+        var(--hf-page-header-stuck, var(--hf-top-edge, env(safe-area-inset-top, 0px))) + 5rem
+      );
     }
 
     .hf-jump-bar ~ * :is(a, button, input, select, textarea, summary, [tabindex]) {

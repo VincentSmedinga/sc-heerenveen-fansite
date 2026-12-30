@@ -38,13 +38,13 @@ describe('the bar in shortcuts.css', () => {
 
   it('keeps a bar that shows at every width, and keeps a heading clear of it on a wide screen too', () => {
     expect(css).toMatch(
-      /@media \(width > 20em\) \{\s*html:has\(\.hf-page-shortcuts-every-width\) \{\s*scroll-padding-block-start: calc\(var\(--hf-top-edge, env\(safe-area-inset-top, 0px\)\) \+ var\(--hf-shortcuts-height\)\);/,
+      /@media \(width > 20em\) \{\s*html:has\(\.hf-page-shortcuts-every-width\) \{\s*scroll-padding-block-start: calc\(\s*var\(--hf-page-header-stuck, var\(--hf-top-edge, env\(safe-area-inset-top, 0px\)\)\) \+ var\(--hf-shortcuts-height\)\s*\);/,
     )
   })
 
-  it('sticks to the top of the window under the strip over the status bar, over the cells, but not when it wraps', () => {
+  it('sticks under the row of the header that stays, or under the strip over the status bar, over the cells, but not when it wraps', () => {
     expect(bar).toMatch(
-      /@media \(width > 20em\) \{[^}]*inset-block-start: var\(--hf-top-edge, env\(safe-area-inset-top, 0\)\);/,
+      /@media \(width > 20em\) \{[^}]*inset-block-start: var\(--hf-page-header-stuck, var\(--hf-top-edge, env\(safe-area-inset-top, 0\)\)\);/,
     )
     expect(bar).toMatch(/@media \(width > 20em\) \{[^}]*position: sticky;/)
     expect(bar).toMatch(/@media \(width > 20em\) \{[^}]*z-index: 1;/)
@@ -52,7 +52,7 @@ describe('the bar in shortcuts.css', () => {
 
   it('keeps the heading of a link out from under the bar that sticks, as far as the bar shows and sticks', () => {
     expect(css).toMatch(
-      /@media \(20em < width\) and \(\(width < 52rem\) or \(height < 32rem\)\) \{\s*html:has\(\.hf-page-shortcuts\) \{\s*scroll-padding-block-start: calc\(var\(--hf-top-edge, env\(safe-area-inset-top, 0px\)\) \+ var\(--hf-shortcuts-height\)\);/,
+      /@media \(20em < width\) and \(\(width < 52rem\) or \(height < 32rem\)\) \{\s*html:has\(\.hf-page-shortcuts\) \{\s*scroll-padding-block-start: calc\(\s*var\(--hf-page-header-stuck, var\(--hf-top-edge, env\(safe-area-inset-top, 0px\)\)\) \+ var\(--hf-shortcuts-height\)\s*\);/,
     )
     expect(css).toContain('--hf-shortcuts-height: calc(2.25rem + 11px);')
   })

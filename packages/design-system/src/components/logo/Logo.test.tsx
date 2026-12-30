@@ -114,3 +114,26 @@ describe('Logo', () => {
     })
   })
 })
+
+describe('the wordmark', () => {
+  const read = (path: string) => readFileSync(join(import.meta.dirname, '../..', path), 'utf8')
+
+  it('has a weight of 800 and 0.01em between the letters', () => {
+    const tokens = read('tokens/typography.css')
+
+    expect(tokens).toContain('--hf-wordmark-font-weight: 800;')
+    expect(tokens).toContain('--hf-wordmark-letter-spacing: 0.01em;')
+  })
+
+  it.each(['fansite-on-light', 'fansite-on-dark', 'forum-on-light', 'forum-on-dark'])(
+    'is drawn that way in logo-%s.svg, without a year',
+    (name) => {
+      const logo = read(`assets/logo-${name}.svg`)
+
+      expect(logo).toContain('Truculenta 800, width 125,')
+      expect(logo).toContain('36px, +0.01em.')
+      expect(logo).not.toContain('1998')
+      expect(logo).not.toContain('<text')
+    },
+  )
+})

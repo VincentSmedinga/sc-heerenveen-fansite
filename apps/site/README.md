@@ -125,6 +125,8 @@ Faalt een pagina, dan noemt de log de pagina en het thema (in de naam van de tes
 
 `e2e/check-page.spec.ts` laat zien dat de controle een fout vangt: een link zonder naam, een tweede `h1`, een verkeerde `lang`, een pagina zonder titel, een verzoek naar een ander domein en een pagina die op 320 pixels opzij scrolt.
 De test serveert die pagina's zelf; ze staan niet op de site.
+`checkPage` draait de regel `target-size` van axe apart, bovenaan de pagina, met alle elementen.
+Onder een rij die blijft staan, zoals de bovenste rij van de header, telt axe een doel anders als te klein.
 Na een formulier dat doorstuurt komt de titel soms een paar milliseconden na de rest van de pagina.
 `checkPage` wacht daarom hoogstens twee seconden op een titel, en een pagina zonder titel faalt nog steeds.
 De stories in Storybook toetst axe niet in CI; dat doet het paneel Toegankelijkheid.
@@ -2815,7 +2817,7 @@ Safari op een iPhone of iPad gebruikt die niet voor zijn statusbalk.
 Daar krijgt de statusbalk de kleur van de strook `.hf-page-top-edge` bovenaan de pagina (zie `page.css` in het designsysteem).
 Die strook staat altijd op de pagina, ook als de kop is weggescrolt, zodat de statusbalk altijd het blauw van de modus heeft.
 De kleur verandert alleen als de modus wisselt: met de knop Licht of Donker of als het systeem van thema wisselt (`refreshTopEdge` in `src/theme.ts`, dat de strook twee beeldjes van de pagina haalt, omdat Safari de nieuwe kleur anders niet leest).
-Een vast element of een balk die vastplakt bovenaan mag niet over de strook liggen, want dan neemt Safari de kleur daarvan: de balk "Op deze pagina:" plakt onder de strook vast.
+Een vast element of een balk die vastplakt bovenaan mag niet over de strook liggen, want dan neemt Safari de kleur daarvan: de balk "Op deze pagina:" plakt daaronder vast, of onder de bovenste rij van de header waar die blijft staan.
 `e2e/safe-area.spec.ts` toetst de kleur van de strook in licht en donker, ook na het scrollen; de kleur van de statusbalk zelf is alleen op een telefoon of in de iOS-simulator te zien.
 
 ## De service worker

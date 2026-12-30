@@ -111,7 +111,7 @@ test.describe('how the bar under the header of /wedstrijden behaves', () => {
     await expect(bar.getByRole('link', { name: 'Eredivisie' })).toHaveCount(0)
   })
 
-  test('sticks to the top of the window, and a link brings its heading under the bar, not behind it', async ({
+  test('sticks under the row of the header, and a link brings its heading under the bar, not behind it', async ({
     page,
   }) => {
     await page.setViewportSize({ height: 800, width: 390 })
@@ -119,11 +119,12 @@ test.describe('how the bar under the header of /wedstrijden behaves', () => {
     const bar = page.getByRole('navigation', { name: 'Op deze pagina:' })
 
     await page.evaluate(() => window.scrollTo({ behavior: 'instant', top: 1500 }))
-    expect((await bar.boundingBox())?.y).toBe(0)
+    // The row of the header stays above the bar: 52px on a phone.
+    expect((await bar.boundingBox())?.y).toBe(52)
 
     await bar.getByRole('link', { name: 'Stand' }).click()
     await expect(page).toHaveURL(/#stand$/)
-    await expect.poll(async () => (await page.locator('#stand').boundingBox())?.y ?? 0).toBeGreaterThanOrEqual(47)
+    await expect.poll(async () => (await page.locator('#stand').boundingBox())?.y ?? 0).toBeGreaterThanOrEqual(99)
   })
 
   test('does not stick when it wraps at 320 pixels, where it would take too much of the window', async ({ page }) => {
@@ -311,7 +312,7 @@ test.describe('how the bar under the header of /wedstrijden behaves', () => {
 
     await expect(page).toHaveURL(/#stand$/)
     await expect(bar.locator('[aria-current]')).toHaveText('Stand')
-    await expect.poll(async () => (await bar.boundingBox())?.y).toBe(0)
+    await expect.poll(async () => (await bar.boundingBox())?.y).toBe(52)
     await expect(bar.locator('[aria-current]')).toHaveText('Stand')
   })
 

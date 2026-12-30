@@ -23,6 +23,15 @@ const mistakes = [
   { html: good.replace('lang="nl"', 'lang="en"'), name: 'lang="en"', rule: 'html-lang-nl' },
   { html: good.replace('<title>Test</title>', ''), name: 'a page without a title', rule: 'document-title' },
   {
+    // A button of 10 pixels with another one right against it.
+    html: good.replace(
+      '</main>',
+      '<div style="display: flex; margin-top: 40px"><button style="width: 10px; height: 10px; padding: 0" aria-label="Klein"></button><button style="width: 100px; height: 40px">Groot</button></div></main>',
+    ),
+    name: 'a target that is too small',
+    rule: 'target-size',
+  },
+  {
     // A request to another domain, such as a font or a script. It can't be answered here, so
     // the test answers it itself.
     html: good.replace('</main>', '<img src="https://derde-partij.test/pixel.gif" alt=""></main>'),
@@ -127,6 +136,18 @@ test('measures where the page ends up, not a transition on the way there', async
   )
 
   expect(await checkServed(page, sliding)).toEqual([])
+})
+
+test('does not count a target under a bar that sticks', async ({ page }) => {
+  // The page is scrolled so far that half of the button lies under the bar.
+  const scrolled = withBlock(
+    `<div class="bar"><a href="/">Voorpagina</a></div><div style="height: 600px"></div>
+      <button style="height: 30px">Verstuur</button><div style="height: 2000px"></div>
+      <script>addEventListener('load', () => scrollTo(0, document.querySelector('button').offsetTop - 25))</script>`,
+    '.bar { background: white; height: 40px; position: sticky; top: 0 } .bar a { display: block; height: 40px }',
+  )
+
+  expect(await checkServed(page, scrolled)).toEqual([])
 })
 
 test('leaves large text and text spacing out for the admin', async ({ page }) => {

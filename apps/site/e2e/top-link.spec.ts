@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
 import { checkPage } from './check-page'
@@ -249,6 +250,12 @@ test.describe('the link to the top in the footer', () => {
       await page.goto(longPage)
       await scrollTo(page, (await heights(page)).page)
       await expect(link(page)).toBeVisible()
+
+      // checkPage measures the size of targets from the top of the page, where this link is
+      // hidden, so it is measured here while it is in view.
+      const targets = await new AxeBuilder({ page }).include('.hf-page-top-link').withRules(['target-size']).analyze()
+      expect(targets.violations).toEqual([])
+      expect(targets.passes).toHaveLength(1)
 
       expect(await checkPage(page)).toEqual([])
     })
