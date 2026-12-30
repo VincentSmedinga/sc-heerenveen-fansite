@@ -600,6 +600,8 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Dat gebeurt alleen als we van beide seizoenen alle uitslagen van de competitie hebben.
   Het lopende seizoen staat alleen.
   Uitschieters (`#uitschieters`, `ExtremesCard`) toont de grootste zege en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt, met onderaan "Alle wedstrijden".
+  Bij een gelijk doelsaldo is de wedstrijd met meer doelpunten de grotere zege of nederlaag, en daarna de nieuwste (`compareResults`).
+  Dat geldt ook op Records, op Uitschieters van alle seizoenen en op de pagina van een club.
   De cijfers van de grafiek staan als tekst in "Per speelronde".
   De pagina leest `?competitie=` niet.
   De drie kerngetallen (`seasonKeyFigures`) zijn van de competitie: onze plek, de punten en de gespeelde wedstrijden.
@@ -1658,7 +1660,10 @@ Elke uitslag heeft de kleur van de uitkomst voor ons.
 Besliste een strafschoppenserie, dan staat de stand daarvan onder de uitslag, zoals "(5–4 n.s.)".
 De kaarten zijn `QuestionCard` en de kaart `OnThisDay` van het designsysteem.
 Een regel van `OnThisDay` is het jaar en de wedstrijd als `ShortMatch`, een link als de wedstrijd een pagina heeft (`withRecords`, #2644).
-De volgorde `doelsaldo` zet de grootste winst bovenaan (doelsaldo, dan doelpunten, dan de nieuwste) in één lijst zonder seizoenskoppen.
+De volgorde `doelsaldo` zet de grootste winst bovenaan in één lijst zonder seizoenskoppen.
+Het doelsaldo gaat voor, dan de doelpunten, dan de nieuwste.
+Bij winst en gelijkspel staat de wedstrijd met meer doelpunten hoger, bij een nederlaag lager (`compareResults` in `src/match-result.ts`).
+Een nederlaag na strafschoppen staat na de gelijke standen die niet verloren zijn.
 Elke rij toont de naam die de club op de dag van de wedstrijd had, als de club een lijst van namen heeft (`withSeasonNames`, #1968), zoals de andere lijsten met wedstrijden.
 Het filter op club en de chips houden de naam van nu.
 `match-search.ts` doet het werk op de lijst van alle gespeelde wedstrijden (`listSearchableMatches` in `@fansite/db/match-search`, vijf minuten vastgehouden door `match-search-data.ts`): het leest het adres, filtert, telt de aantallen achter elke waarde, schrijft de zin en de chips en groepeert de resultaten per seizoen.

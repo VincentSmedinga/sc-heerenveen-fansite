@@ -3,7 +3,7 @@ import type { SearchableMatch } from '@fansite/db/match-search'
 import { countryName as nameOfCountry } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
-import { type MatchResult, resultOf as matchResultOf } from './match-result'
+import { compareResults, type MatchResult, resultOf as matchResultOf } from './match-result'
 import { parseSearch } from './search'
 
 /**
@@ -774,14 +774,12 @@ export function relaxedChoices(
     })
 }
 
-/** The best result first: the highest goal difference, then the most goals, then the newest. */
+/**
+ * The best result first, by `compareResults` (the goal difference, then the number of goals),
+ * then the newest.
+ */
 export const byGoalDifference = (found: readonly SearchableMatch[]) =>
-  found.toSorted(
-    (first, second) =>
-      second.goalsFor - second.goalsAgainst - (first.goalsFor - first.goalsAgainst) ||
-      second.goalsFor - first.goalsFor ||
-      second.matchDate.localeCompare(first.matchDate),
-  )
+  found.toSorted((first, second) => compareResults(first, second) || second.matchDate.localeCompare(first.matchDate))
 
 /**
  * What a closed row of the filters says about its choice: the club, the seasons when they are

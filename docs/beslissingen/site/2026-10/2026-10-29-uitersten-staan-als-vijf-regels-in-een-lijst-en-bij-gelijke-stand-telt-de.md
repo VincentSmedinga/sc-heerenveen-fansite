@@ -22,3 +22,4 @@
   De naam staat nu boven de wedstrijd, met een middenpunt in plaats van een komma en een dubbele punt.
 - **Later:** zie _Een wedstrijd telt in Doelpunten per kwartier pas als van elk doelpunt de minuut bekend is_ in `redactie/` (30 november 2026): `goalsPerQuarter` is strenger geworden.
   Het vroegste en laatste doelpunt tellen nog steeds elk doelpunt met een minuut, ook uit een wedstrijd waarin een andere minuut ontbreekt.
+- **Later:** zie _Bij een gelijk doelsaldo is de wedstrijd met meer doelpunten de grotere zege of nederlaag_ (30 december 2026): bij een gelijk doelsaldo gaan eerst de doelpunten voor, en dan de laatste wedstrijd.
