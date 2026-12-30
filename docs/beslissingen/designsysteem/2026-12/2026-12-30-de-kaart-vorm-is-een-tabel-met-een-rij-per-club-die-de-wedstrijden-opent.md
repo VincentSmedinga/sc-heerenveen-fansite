@@ -2,16 +2,18 @@
 
 - **Datum:** 30 december 2026
 - **Besluit:** de kaart Vorm is een `FormTable`: een tabel met een rij per club en een pijl die de laatste vijf wedstrijden in een rij eronder opent (#2974).
-  - Vanaf 360 pixels breed staan de club, de tekens, de punten, de doelpunten en de pijl op één regel.
-    De tekens en de kolommen staan dichter op elkaar dan in andere tabellen, en de pijl heeft een smalle kolom van 1,75 rem.
-  - In een smallere ruimte, onder 17 rem, staan de tekens onder de clubnaam.
-    Een schermlezer hoort ze op elke breedte in hun eigen kolom.
+  - De cellen en de tekens hebben dezelfde ruimte als in andere tabellen.
+  - De tekens staan in een eigen kolom als de kaart daar ruimte voor heeft: vanaf 24 rem (384 pixels) aan inhoud.
+    Smaller verdwijnt de kolom en staan de tekens onder de clubnaam, zoals in de kaart op een telefoon.
+    De breedte van de kaart bepaalt dat (een container query), niet de breedte van het scherm.
+    Een schermlezer hoort de tekens op elke breedte een keer, in hun eigen kolom.
   - Elke club opent en sluit los van de andere, en beide zijn eerst dicht.
   - Zonder JavaScript is er geen pijl en staan de wedstrijden open.
   - De pijl is in deze tabel altijd even duidelijk, ook waar een muis boven de rij kan hangen.
 - **Waarom:** de cijfers van de twee clubs staan dan onder elkaar, en de wedstrijden staan bij de club waar ze bij horen.
-  Op een gewone telefoon hoort een club op één regel.
+  Met de gewone ruimte past de kolom niet op een telefoon: de tabel heeft dan 381 pixels nodig met "sc Heerenveen" op één regel, en de kaart heeft er op 390 pixels 324.
   De wedstrijden van de tegenstander staan nergens anders op de site, dus die verdwijnen niet zonder JavaScript.
 - **Alternatieven:** een `Disclosure` per club onder de lijst, of één `Disclosure` met beide clubs; dan staan de wedstrijden los van de rij.
+  De tekens en de kolommen dichter op elkaar, zodat de kolom ook op een telefoon past; de projecteigenaar wil dezelfde ruimte als in andere tabellen.
   De tekens altijd onder de naam, of de doelpunten alleen in de geopende rij.
   `TopScorersTable` of `DataTable` uitbreiden; die zijn voor spelers en voor sorteren, en hun rijen zien er anders uit.

@@ -14,17 +14,20 @@ const rule = (selector: string) => {
 }
 
 describe('form-table.css', () => {
-  it('makes the arrow narrow, at least 24 pixels wide, and as high as a control', () => {
+  it('makes the arrow a full touch target', () => {
     const button = rule('.hf-form-table-toggle-button')
 
     expect(button).toMatch(/block-size: var\(--hf-size-control\)/u)
-    expect(button).toMatch(/inline-size: 1\.75rem/u)
-    // Without this the button keeps the least width of a control, and the name has less room.
-    expect(button).toMatch(/min-inline-size: 1\.75rem/u)
+    expect(button).toMatch(/inline-size: var\(--hf-size-control\)/u)
   })
 
-  it('puts the marks under the name in a narrow place only', () => {
-    const narrow = css.slice(css.indexOf('@container hf-form-table (inline-size < 17rem)'))
+  it('gives the cells and the marks the room of other tables (#2974)', () => {
+    expect(rule('.hf-form-table :is(th, td)')).not.toMatch(/padding/u)
+    expect(rule('.hf-form-table-signs')).toMatch(/gap: var\(--hf-space-s\)/u)
+  })
+
+  it('puts the marks under the name in a card without room for their column', () => {
+    const narrow = css.slice(css.indexOf('@container hf-form-table (inline-size < 24rem)'))
 
     expect(rule('.hf-form-table-under')).toMatch(/display: none/u)
     expect(narrow).toMatch(/\.hf-form-table-under \{\s*display: flex/u)

@@ -112,9 +112,9 @@ const FormMatches = ({ label, matches }: { label: string; matches: FormTableMatc
  * The form of a few clubs: a real `table` with a row for each club, the marks of its latest
  * matches, the points and the goals for and against. An arrow at the end of a row opens the
  * matches in a row under it, each club on its own, both closed at first. Without JavaScript
- * there is no arrow and the matches are shown. In a narrow place, such as on a screen of 320
- * pixels, the marks stand under the name of the club. A screen reader gets the marks in words
- * in their own column at every width.
+ * there is no arrow and the matches are shown. Where the card has no room for the column of the
+ * marks, as on a phone, they stand under the name of the club. A screen reader gets the marks
+ * in words once, in their own column, at every width.
  */
 export const FormTable = ({ caption, className, clubs, ...props }: FormTableProps) => (
   <div {...props} className={classNames('hf-form-table', className)}>

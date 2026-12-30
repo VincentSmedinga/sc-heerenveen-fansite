@@ -314,6 +314,19 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(card.match(/<a /gu)).toHaveLength(2)
   })
 
+  it('keeps the card Vorm without links when the match pages cannot be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(getRecordAddresses).mockRejectedValue(new Error('no database'))
+
+    const html = await render()
+    const card = html.slice(html.indexOf('id="vorm"'), html.indexOf('</section>', html.indexOf('id="vorm"')))
+
+    expect(card).toContain('<th scope="row">sc Heerenveen')
+    expect(card).not.toContain('<a ')
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('card Vorm: no database'))
+    error.mockRestore()
+  })
+
   it('leaves out the card Stand for a cup match, and the lines of a club without a league result', async () => {
     vi.mocked(getPreviewMatch).mockResolvedValue(scheduled({ competition: 'KNVB Beker', opponent: 'SV Proefdorp' }))
     vi.mocked(getLeagueResults).mockResolvedValue([])
