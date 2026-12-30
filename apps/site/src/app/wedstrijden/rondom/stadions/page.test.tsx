@@ -69,6 +69,10 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/rondom/stadions', () => {
+  it('takes the whole width on a medium screen, as a list with a wide table', async () => {
+    expect(await render()).toContain('--hf-page-columns:var(--hf-page-columns-wide-list)')
+  })
+
   it('has one heading, the link back to the card and no choice of competition', async () => {
     const html = await render()
 

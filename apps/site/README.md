@@ -2044,7 +2044,8 @@ De kolom Uitslag heeft een label met de toon `attention` per punt: "Uitslag ontb
 "Wikipedia wijkt af" staat er bij een verschil waarbij Wikipedia iets anders zegt, "Verschil wacht" bij een verschil uit het archief van de Fansite.
 In de kolom Gegevens zijn "Geen" en "Niet af" in het lopende seizoen een label met de toon `todo`, en "Klopt niet" een label met de toon `attention`.
 Een oud adres met `?tonen=` toont de lijst: de parameter doet niets meer.
-Vanaf 52rem staan de lijsten in de brede kolom (ongeveer 70%) en de kaarten met links in de zijbalk (#2843, `areasOf` in `page.tsx`): in het lopende seizoen **Aan de beurt** (`UpNextCard.tsx`), een sterke kaart, en altijd "Nieuwe wedstrijd" (de link "Wedstrijd toevoegen") en "Kwaliteit" (de link "Kwaliteit van wedstrijden").
+Vanaf 66rem staan de lijsten in de brede kolom (ongeveer 70%) en de kaarten met links in de zijbalk (#2843, `areasOf` in `page.tsx`): in het lopende seizoen **Aan de beurt** (`UpNextCard.tsx`), een sterke kaart, en altijd "Nieuwe wedstrijd" (de link "Wedstrijd toevoegen") en "Kwaliteit" (de link "Kwaliteit van wedstrijden").
+Van 52 tot 66rem zijn de twee kolommen even breed.
 Op een smaller scherm en in de leesvolgorde komt de zijbalk vóór de lijsten, na de melding van een actie.
 Aan de beurt toont één wedstrijd met één stap: een `Link` met een pijl, op een eigen regel, met de wedstrijd in zijn naam voor een schermlezer.
 `upNextOf` in `src/beheer/up-next.ts` kiest ze, en de startpagina gebruikt dezelfde functie.

@@ -28,7 +28,7 @@
 
     /*
      * How a page with areas (Page.Main with `areas`) divides its 64rem from 52rem, as the
-     * tracks of the columns, in five sets (the fifth is described below): a main with a sidebar
+     * tracks of the columns, in six sets (the last two are described below): a main with a sidebar
      * of 24rem, two equal columns, a main with a narrow sidebar of 16rem, and a sidebar of
      * 17.5rem on the start side, for the filters of a search. With the space between the
      * columns (2rem) each fills the column of the page. A track shrinks only to a width that
