@@ -655,6 +655,14 @@
       position: sticky;
       z-index: 2;
 
+      /*
+       * The shield is higher than the buttons, so its link starts a few pixels under the top
+       * of the window: its focus ring is drawn just inside it.
+       */
+      > a:first-child:focus-visible {
+        outline-offset: -2px;
+      }
+
       /* What gets the focus in the row is already in view: it must not scroll the page. */
       :is(a, button) {
         scroll-margin-block-start: calc(-1 * var(--hf-page-header-stuck, 0px));
@@ -692,14 +700,6 @@
       .hf-logo-mark,
       .hf-logo-wordmark {
         transform-origin: left center;
-      }
-
-      /*
-       * The link of the logo starts 2px under the top of the window once the row has shrunk,
-       * so its focus ring is drawn just inside it.
-       */
-      > a:first-child:focus-visible {
-        outline-offset: -2px;
       }
 
       /*

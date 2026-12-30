@@ -63,6 +63,26 @@ test.describe('the row of the header on a phone', () => {
     }
   })
 
+  test('keeps the whole focus ring of the logo in a wider window too', async ({ page }) => {
+    await page.setViewportSize({ height: 700, width: 700 })
+    await page.goto('/over-ons')
+    await scrollTo(page, 600)
+
+    const logo = page.getByRole('banner').getByRole('link').first()
+
+    await logo.focus()
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Shift+Tab')
+
+    const top = await logo.evaluate((element) => {
+      const { outlineOffset, outlineWidth } = getComputedStyle(element)
+
+      return element.getBoundingClientRect().top - parseFloat(outlineOffset) - parseFloat(outlineWidth)
+    })
+
+    expect(top).toBeGreaterThanOrEqual(0)
+  })
+
   test('does not scroll the page when a button in the row gets the focus', async ({ page }) => {
     await page.goto('/wedstrijden')
     await scrollTo(page, 1000)
