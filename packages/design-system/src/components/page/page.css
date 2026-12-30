@@ -655,15 +655,16 @@
    * window. The bars that stick (shortcuts.css, jump-bar.css) start there, and so does the
    * scroll padding of the page, so a link to a heading and an element with focus come out under
    * the row (WCAG 2.4.11). It is worked out here from the size of the round buttons (2.75rem),
-   * which are as high as the row; the script of the header sets it to the measured height, for
-   * a row that the wordmark makes higher (see followHeader.ts). It only has a value where the
-   * row stays: in a window at least 20em wide and 32rem high, so not on a phone on its side or
-   * with the page zoomed far, and not on paper.
+   * and under 52rem from the shield where that is higher; the script of the header sets it to
+   * the measured height, for a row that the wordmark makes higher (see followHeader.ts). It
+   * only has a value where the row stays: in a window at least 20em wide and 32rem high, so not
+   * on a phone on its side or with the page zoomed far, and not on paper.
    */
   @media screen and (width >= 20em) and (height >= 32rem) {
     :root:has(.hf-page > .hf-page-header) {
       --hf-page-header-stuck: calc(
-        max(var(--hf-space-s), var(--hf-top-edge, env(safe-area-inset-top, 0px))) + 2.75rem + var(--hf-space-s)
+        max(var(--hf-space-s), var(--hf-top-edge, env(safe-area-inset-top, 0px))) +
+          max(2.75rem, var(--hf-logo-mark-size)) + var(--hf-space-s)
       );
     }
 

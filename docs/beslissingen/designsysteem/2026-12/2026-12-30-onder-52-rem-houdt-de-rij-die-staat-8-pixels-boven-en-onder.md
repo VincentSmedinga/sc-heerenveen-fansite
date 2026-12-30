@@ -4,6 +4,7 @@
 - **Besluit:** onder 52 rem breed staat boven en onder de bovenste rij van de header 8 pixels, bovenaan de pagina en bij het scrollen (#2959).
   De header plakt aan de bovenkant van het venster, dus de rij staat stil vanaf de eerste pixel.
   Is de strook voor de statusbalk hoger dan 8 pixels, dan komt de rij daar direct onder.
+  De CSS rekent onder 52 rem met het schild als dat hoger is dan de knoppen, zodat de balken ook zonder JavaScript direct onder de rij staan.
   Vanaf 52 rem verandert er niets.
 - **Waarom:** de rij kan alleen stilstaan als ze bovenaan net zoveel ruimte boven zich heeft als wanneer ze blijft staan.
   Met 8 pixels staat ze in het midden, net als vanaf 52 rem.

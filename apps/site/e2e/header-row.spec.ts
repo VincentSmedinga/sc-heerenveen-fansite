@@ -190,4 +190,16 @@ test.describe('the row of the header without JavaScript', () => {
     await expect.poll(async () => (await box(page, '.hf-page-header')).bottom).toBe(60)
     await expect.poll(async () => (await box(page, '.hf-page-shortcuts')).top).toBe(60)
   })
+
+  // In a wider window under 52rem the shield is higher than the buttons, so the row is too.
+  test('has the bar right under a row that the shield makes higher', async ({ page }) => {
+    await page.setViewportSize({ height: 700, width: 700 })
+    await page.goto('/wedstrijden')
+    await page.mouse.wheel(0, 1000)
+
+    await expect.poll(async () => (await box(page, '.hf-page-shortcuts')).top).toBeLessThan(100)
+    await expect
+      .poll(async () => (await box(page, '.hf-page-shortcuts')).top - (await box(page, '.hf-page-header')).bottom)
+      .toBeCloseTo(0, 0)
+  })
 })

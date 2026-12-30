@@ -505,7 +505,7 @@ describe('the row of the header that stays in page.css', () => {
 
   it('says how far down the row that stays reaches, with 8px above and below it', () => {
     expect(narrow).toMatch(
-      /--hf-page-header-stuck: calc\(\s*max\(var\(--hf-space-s\), var\(--hf-top-edge, env\(safe-area-inset-top, 0px\)\)\) \+ 2\.75rem \+ var\(--hf-space-s\)\s*\);/,
+      /--hf-page-header-stuck: calc\(\s*max\(var\(--hf-space-s\), var\(--hf-top-edge, env\(safe-area-inset-top, 0px\)\)\) \+ max\(2\.75rem, var\(--hf-logo-mark-size\)\) \+\s*var\(--hf-space-s\)\s*\);/,
     )
     expect(wide).toContain('--hf-page-header-stuck: calc(var(--hf-top-edge, 0px) + 2.75rem + 2 * var(--hf-space-s));')
   })
