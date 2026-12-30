@@ -504,7 +504,48 @@ describe('the row of the header that stays in page.css', () => {
   it('shrinks the shield and the wordmark from 52rem only, to 5/9, over the first 80px', () => {
     expect(narrow).not.toContain('scale:')
     expect(wide).toContain('animation-range: 0 80px;')
-    expect(css).toMatch(/@keyframes hf-page-header-mark \{\s*to \{\s*scale: calc\(5 \/ 9\);/)
+    expect(css).toMatch(/@keyframes hf-page-header-logo \{\s*to \{\s*scale: calc\(5 \/ 9\);/)
+  })
+
+  // The shield keeps its right side and the wordmark its left side, so the wordmark stays
+  // where it is and the space between them stays --hf-logo-gap. A scale does that from the
+  // origin; anything else that moves a part of the logo sideways breaks it.
+  describe.each([
+    ['the scroll animation', '@supports (animation-timeline'],
+    ['the fallback with the script', '@supports not ((animation-timeline'],
+  ])('keeps the wordmark in its place and the shield on its right side, in %s', (_, supports) => {
+    const start = wide.indexOf(supports)
+    const end = wide.indexOf('\n      }\n', start)
+    const block = wide.slice(start, end)
+    // The declarations of every rule in the block that names the part of the logo.
+    const declarations = (part: string) =>
+      [...block.matchAll(/([^{};]+)\{([^{}]*)\}/g)]
+        .filter(([, selector]) => new RegExp(String.raw`\.${part}(?![-\w])`).test(selector!))
+        .map(([, , body]) => body!)
+        .join('')
+
+    it.each(['hf-logo-mark', 'hf-logo-wordmark'])('only changes the size of .%s', (part) => {
+      expect(declarations(part)).not.toBe('')
+      expect(declarations(part)).not.toMatch(/translate|transform|margin|inset|position/)
+
+      const animations = [...declarations(part).matchAll(/animation-name: ([\w-]+);/g)].map(([, name]) => name!)
+      // The last one wins: the first is the move down of the row, which the parts don't take.
+      const animation = animations.at(-1)
+
+      if (animation === undefined) {
+        expect(declarations(part)).toMatch(/scale: calc\(1 - var\(--hf-page-header-shrink, 0\) \* 4 \/ 9\);/)
+      } else {
+        const frames = css.match(new RegExp(String.raw`@keyframes ${animation} \{\s*to \{([^{}]*)\}`))?.[1]
+
+        expect(frames?.trim()).toBe('scale: calc(5 / 9);')
+      }
+    })
+  })
+
+  it('scales the shield from its right side and the wordmark from its left side', () => {
+    expect(wide).toMatch(/\.hf-logo-mark \{\s*transform-origin: right center;\s*\}/)
+    expect(wide).toMatch(/\.hf-logo-wordmark \{\s*transform-origin: left center;\s*\}/)
+    expect([...css.matchAll(/transform-origin/g)]).toHaveLength(2)
   })
 
   it('changes size in one step with less motion', () => {

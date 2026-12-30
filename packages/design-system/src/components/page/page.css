@@ -685,9 +685,10 @@
   /*
    * From 52rem the row is 60px: 8px above and below the buttons. The shield goes from 56 to
    * 31px and the wordmark from 2.25 to 1.25rem (5/9 of it), which is its size from 52rem on.
-   * The shield keeps its left side, and the wordmark moves along. Both are transforms, so the
-   * header keeps its height and nothing on the page jumps. The row moves down a little, to
-   * stand in the middle of what stays.
+   * The wordmark keeps its left side, so it stays in line with the text of the page, and the
+   * shield keeps its right side and so moves to the right, with the same space beside the
+   * wordmark. Both are transforms, so the header keeps its height and nothing on the page
+   * jumps. The row moves down a little, to stand in the middle of what stays.
    */
   @media screen and (width >= 52rem) and (height >= 32rem) {
     :root:has(.hf-page > .hf-page-header) {
@@ -703,7 +704,10 @@
           var(--hf-space-xs) + 2.75rem + 2 * var(--hf-space-s)
       );
 
-      .hf-logo-mark,
+      .hf-logo-mark {
+        transform-origin: right center;
+      }
+
       .hf-logo-wordmark {
         transform-origin: left center;
       }
@@ -717,13 +721,9 @@
           translate: 0 calc(var(--hf-page-header-shrink, 0) * var(--hf-page-header-shift));
         }
 
-        .hf-logo-mark {
-          scale: calc(1 - var(--hf-page-header-shrink, 0) * 4 / 9);
-        }
-
+        .hf-logo-mark,
         .hf-logo-wordmark {
           scale: calc(1 - var(--hf-page-header-shrink, 0) * 4 / 9);
-          translate: calc(var(--hf-page-header-shrink, 0) * -1.55 * (var(--hf-wordmark-font-size) - 1.25rem)) 0;
         }
       }
 
@@ -744,12 +744,9 @@
           }
         }
 
-        .hf-logo-mark {
-          animation-name: hf-page-header-mark;
-        }
-
+        .hf-logo-mark,
         .hf-logo-wordmark {
-          animation-name: hf-page-header-wordmark;
+          animation-name: hf-page-header-logo;
         }
       }
     }
@@ -761,16 +758,9 @@
     }
   }
 
-  @keyframes hf-page-header-mark {
+  @keyframes hf-page-header-logo {
     to {
       scale: calc(5 / 9);
-    }
-  }
-
-  @keyframes hf-page-header-wordmark {
-    to {
-      scale: calc(5 / 9);
-      translate: calc(-1.55 * (var(--hf-wordmark-font-size) - 1.25rem)) 0;
     }
   }
 
