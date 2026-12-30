@@ -79,8 +79,7 @@ import { MatchSearchLink, rowLinkText } from './MatchSearchLink'
 import { extremesCard, recordStreaksCard, scoreCountsCard, scorersCard } from './matchShortcuts'
 import { MatchWithDay } from './MatchWithDay'
 import { cleanSheetsSentence, noCleanSheetSentence } from './players-top'
-import { type PointsCount, threePoints } from './points'
-import { PointsLine } from './PointsLine'
+import { type PointsCount, pointsSentence, threePoints } from './points'
 import { quarterHalves } from './quarter-halves'
 import { minutesPerGoalSentence, type RecordFigures } from './record-figures'
 import { AllPlayersLink } from './RecordFiguresCards'
@@ -848,10 +847,13 @@ export function HomeAwayCard({
               )}
             </Text>
           )}
-          {leagueOnly && <PointsLine points={points} />}
           {/* A match on neutral ground is in neither side (#1855): say so. */}
           <DataLine
-            missing={[neutral > 0 && 'Een wedstrijd op neutraal terrein telt bij geen van beide.', ...gaps.sentences]}
+            missing={[
+              leagueOnly && pointsSentence(points),
+              neutral > 0 && 'Een wedstrijd op neutraal terrein telt bij geen van beide.',
+              ...gaps.sentences,
+            ]}
           />
           {/* Over all seasons the search behind these would find hundreds of matches. */}
           {since === undefined && (
@@ -1011,7 +1013,6 @@ export function MatchFlowCard({
               sortable={false}
             />
           </DataTable.More>
-          {leagueOnly && <PointsLine points={points} />}
           <Text>
             {wonAfterTrailing === 0
               ? noWinAfterTrailing
@@ -1024,6 +1025,7 @@ export function MatchFlowCard({
       )}
       <DataLine
         missing={[
+          !tooFew && leagueOnly && pointsSentence(points),
           `Telt de gespeelde wedstrijden met een uitslag in ${counts}.`,
           !tooFew && missingData(known, played, 'de minuten van de doelpunten'),
           !tooFew &&
@@ -1270,9 +1272,6 @@ export function SeasonCard({
                 ' Een streepje betekent dat er in die ronde geen wedstrijd was.'}
             </Text>
           </Disclosure>
-          {comparison?.includesTwoPointSeasons === true && (
-            <PointsLine points={{ includesTwoPointSeasons: true, perWin }} />
-          )}
         </>
       )}
       <DataLine
@@ -1280,6 +1279,11 @@ export function SeasonCard({
           comparison?.league === undefined
             ? `alleen de ${league}`
             : `alleen de competitie: de ${league}, in ${comparison.previous} de ${comparison.league}`,
+        ]}
+        missing={[
+          results.length > 0 &&
+            comparison?.includesTwoPointSeasons === true &&
+            pointsSentence({ includesTwoPointSeasons: true, perWin }),
         ]}
       />
     </Card>

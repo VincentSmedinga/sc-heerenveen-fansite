@@ -43,7 +43,16 @@ export const pointsRule = ({ includesTwoPointSeasons = false, perWin }: PointsCo
 /**
  * The rule for a card that has no line about its points: only where it counts otherwise than a
  * visitor expects, so two for a win, or three in a season that gave two. Otherwise undefined.
- * `PointsLine` shows it under a table.
  */
 export const pointsNote = (count: PointsCount) =>
   count.perWin === 2 || count.includesTwoPointSeasons === true ? pointsRule(count) : undefined
+
+/**
+ * That rule as the sentence a card with points puts in its line at the foot, such as "Punten:
+ * 2 voor winst en 1 voor gelijk.". Undefined where the card has nothing to say about it.
+ */
+export const pointsSentence = (count: PointsCount) => {
+  const note = pointsNote(count)
+
+  return note === undefined ? undefined : `Punten: ${note}.`
+}

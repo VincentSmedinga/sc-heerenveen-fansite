@@ -21,6 +21,7 @@ export const rulesTests = [
   'src/browserslist.test.ts',
   'src/cache-headers.test.ts',
   'src/card-links.test.ts',
+  'src/card-notes.test.ts',
   'src/error-page.test.ts',
   'src/fans/routes.test.ts',
   'src/header-colour.test.ts',

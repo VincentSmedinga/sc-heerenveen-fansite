@@ -8,8 +8,7 @@ import { DataLine, missingData } from './DataLine'
 import { type DayTimeChoice, DayTimeSwitch } from './DayTimeSwitch'
 import { playedMatchesOf } from './matches'
 import { imageCredit, noResultsSentence, perMatch, scopeOf, whenOf } from './MatchViews'
-import { type PointsCount, threePoints } from './points'
-import { PointsLine } from './PointsLine'
+import { type PointsCount, pointsSentence, threePoints } from './points'
 import { kickoffHourOf, kickoffHoursOf, type Tally, weekdayOf, weekdaysOf } from './weekdays'
 import { WholeWords } from './WholeWords'
 
@@ -96,9 +95,9 @@ export function WeekdaysCard({
         // table does not sort.
         sortable={false}
       />
-      {leagueOnly && <PointsLine points={points} />}
       <DataLine
         missing={[
+          leagueOnly && pointsSentence(points),
           `Telt de gespeelde wedstrijden met een uitslag in ${counts}.`,
           by === 'uur van de aftrap' && 'De aftrap is in Nederlandse tijd: 14:30 telt bij 14 uur.',
           ...sentences,

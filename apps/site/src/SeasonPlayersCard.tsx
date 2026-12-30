@@ -79,10 +79,13 @@ export function SeasonPlayersCard({
             />
           </DataTable.More>
           {counted.everyGoal === undefined ? (
-            <>
-              <DataLine limits={[limit]} missing={[missingData(figures.known, figures.played, 'de spelers')]} />
-              {cardsPartly(figures) ? <DataLine missing={[unknownCardsNote]} /> : null}
-            </>
+            <DataLine
+              limits={[limit]}
+              missing={[
+                missingData(figures.known, figures.played, 'de spelers'),
+                cardsPartly(figures) && unknownCardsNote,
+              ]}
+            />
           ) : (
             <DataLine limits={[limit]} missing={partlyLineUpSentences(figures, matches, competition)} />
           )}
@@ -103,9 +106,12 @@ export function SeasonPlayersCard({
           </DataTable.More>
           <DataLine
             limits={[limit]}
-            missing={[noLineUps, missingData(coverage.known, coverage.played, 'de doelpuntenmakers')]}
+            missing={[
+              noLineUps,
+              missingData(coverage.known, coverage.played, 'de doelpuntenmakers'),
+              without.cards && cardsPartly(figures) && unknownCardsNote,
+            ]}
           />
-          {without.cards && cardsPartly(figures) ? <DataLine missing={[unknownCardsNote]} /> : null}
         </>
       )}
     </Card>
