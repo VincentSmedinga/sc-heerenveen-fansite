@@ -365,12 +365,15 @@ describe('TableScroll', () => {
     })
   })
 
-  it('is the block of every table of its own, and not of the tables of a group', () => {
+  it('is the block of every table, but not of the tables of a group with a row length', () => {
     const table = (
       <DataTable caption="Winst" columns={['Winst', 'Keer']} rows={[{ cells: [1], header: '1–0' }]} sortable={false} />
     )
 
     expect(renderToStaticMarkup(table)).toContain('hf-table-scroll')
-    expect(renderToStaticMarkup(<DataTable.Group>{table}</DataTable.Group>)).not.toContain('hf-table-scroll')
+    expect(renderToStaticMarkup(<DataTable.Group>{table}</DataTable.Group>)).toContain('hf-table-scroll')
+    expect(renderToStaticMarkup(<DataTable.Group rowLength={7}>{table}</DataTable.Group>)).not.toContain(
+      'hf-table-scroll',
+    )
   })
 })

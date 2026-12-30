@@ -5,7 +5,7 @@ import { classNames } from '../classNames'
 import { PlaceCell } from '../place-cell/PlaceCell'
 import { PlayerName } from '../player-name/PlayerName'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
-import { tableColumns, tableLegend } from '../table-columns'
+import { moreColumnClass, tableColumns, tableLegend } from '../table-columns'
 import { TableScroll } from '../table-scroll/TableScroll'
 
 export type PlayerFiguresRow = {
@@ -97,8 +97,8 @@ const columns = [
   { column: { ...tableColumns.started, more: true }, id: 'started' },
   { column: { ...tableColumns.substitutedOff, more: true }, id: 'substitutedOff' },
   { column: { ...tableColumns.substituted, more: true }, id: 'substituted' },
-  { column: tableColumns.goals, id: 'goals' },
-  { column: tableColumns.assists, id: 'assists' },
+  { column: { ...tableColumns.goals, more: 'narrowest' }, id: 'goals' },
+  { column: { ...tableColumns.assists, more: 'narrower' }, id: 'assists' },
   { column: { ...tableColumns.yellow, more: true }, id: 'yellow' },
   { column: { ...tableColumns.red, more: true }, id: 'red' },
 ] as const
@@ -121,7 +121,8 @@ const columnsThatFit = 4
  * Without line-ups (`lineUps={false}`) the table has only the goals, the key figure then, and
  * the cards; `cards={false}` leaves those out too.
  * The table has no bars: it is for looking a player up. Put it in `DataTable.More`: where it
- * has little room, the line-ups, the substitutions and the cards then wait behind the button.
+ * has little room, the line-ups, the substitutions and the cards then wait behind the button,
+ * and on narrower blocks the assists and then the goals too.
  * A table with at most four columns of figures, as without line-ups, keeps them all and has no
  * button (#2812).
  * player-figures.css gives the look.
@@ -156,7 +157,11 @@ export const PlayerFiguresTable = ({
               </th>
               <th scope="col">Speler</th>
               {shown.map(({ column, id }) => (
-                <th className={classNames('hf-numeric', 'more' in column && 'hf-more-column')} key={id} scope="col">
+                <th
+                  className={classNames('hf-numeric', 'more' in column && moreColumnClass(column.more))}
+                  key={id}
+                  scope="col"
+                >
                   <TableColumnHead icon={column.icon} name={column.name} />
                 </th>
               ))}
@@ -174,7 +179,7 @@ export const PlayerFiguresTable = ({
                     className={classNames(
                       'hf-numeric',
                       id === key && 'hf-key',
-                      'more' in column && 'hf-more-column',
+                      'more' in column && moreColumnClass(column.more),
                       row[id] === undefined && 'hf-player-figures-missing',
                     )}
                     key={id}

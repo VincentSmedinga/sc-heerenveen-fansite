@@ -89,17 +89,13 @@
       padding-inline: 0;
     }
 
-    .hf-streak-table-more > td {
-      padding-inline: var(--hf-space-xs);
-    }
-
     /* The arrow goes under the words when they need the whole line. */
     .hf-streak-table-more .hf-disclosure > summary {
       flex-wrap: wrap;
     }
 
     .hf-streak-table-more > td > .hf-meta {
-      margin-inline-end: calc(-1 * var(--hf-space-xs));
+      margin-inline-end: calc(-1 * var(--hf-space-s));
     }
   }
 }

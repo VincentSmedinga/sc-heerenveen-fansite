@@ -13,7 +13,7 @@ const meta = preview.meta({
         component: [
           'De cijfers van alle spelers die een wedstrijd speelden, als echte `table`: minuten, basis, gewisseld, ingevallen, doelpunten, assists, geel en rood.',
           'Kies hem voor een lijst van alle spelers van een seizoen; de tabel heeft alleen wie speelde, en de pagina noemt de anderen eronder.',
-          'Zet hem in `DataTable.More`: waar weinig ruimte is, wachten basis, gewisseld, ingevallen, geel en rood dan achter "Toon meer".',
+          'Zet hem in `DataTable.More`: waar weinig ruimte is, wachten basis, gewisseld, ingevallen, geel en rood dan achter "Toon meer", en op de smalste telefoons ook de doelpunten en de assists.',
           'Met hoogstens vier kolommen met cijfers, zoals zonder opstellingen, staan ze er allemaal en is er geen knop.',
           'De pagina geeft het bijschrift en de rijen mee, in de volgorde waarin ze staan: het component sorteert niet.',
           'De eerste kolom nummert de rijen in die volgorde, met 1 voor de bovenste speler.',

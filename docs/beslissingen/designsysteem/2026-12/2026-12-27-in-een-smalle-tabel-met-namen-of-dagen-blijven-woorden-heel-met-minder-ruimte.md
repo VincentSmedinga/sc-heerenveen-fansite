@@ -8,3 +8,4 @@
 - **Waarom:** op 320 pixels stonden er "Klaverboe / r", "Woens / dag" en "Stadi- / on".
 - **Nadeel:** tussen twee cijfers staat daar 8 pixels in plaats van 16.
 - **Alternatieven:** de tabel zijwaarts laten schuiven, waardoor de kolom verlies uit beeld raakt.
+- **Later:** zie _Elke tabel op de publieke site heeft dezelfde ruimte opzij_ (30 december 2026): woorden blijven heel, maar de krappere ruimte vervalt.

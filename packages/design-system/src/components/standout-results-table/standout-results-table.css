@@ -27,20 +27,11 @@
     hyphens: manual;
   }
 
-  /*
-   * The two columns of results are as wide as their blocks, with the block in the middle and a
-   * small room at its sides, so the four columns fit at 320 pixels. The last column keeps the
-   * room for the mark behind its block.
-   */
+  /* The two columns of results are as wide as their blocks, with the block in the middle. */
   .hf-standout-results-table :is(.hf-standout-results-home, .hf-standout-results-away) {
     inline-size: 1%;
-    padding-inline: var(--hf-space-xs);
     text-align: center;
     white-space: nowrap;
-  }
-
-  .hf-standout-results-table .hf-standout-results-away {
-    padding-inline-end: var(--hf-space-s);
   }
 
   /*
@@ -158,14 +149,15 @@
   }
 
   /*
-   * Narrower than 15em inside, the club no longer fits beside two blocks. A row then runs over
+   * Narrower than 17em inside, as on a phone of 320 pixels, the club no longer fits beside two
+   * blocks. A row then runs over
    * two lines: the place and the club, and under them the two results at the end, under the
    * icons of the header. The result at home takes the room under the place and the club, so the
    * place needs no room on the second line. Each result cell is as wide as a block, so an icon
    * stands in the middle above its blocks. The table elements get another display, and keep
    * their roles from the markup, so a screen reader still hears a table.
    */
-  @container hf-standout-results (inline-size < 15em) {
+  @container hf-standout-results (inline-size < 17em) {
     .hf-standout-results-table,
     .hf-standout-results-table :is(thead, tbody) {
       display: block;
@@ -188,48 +180,42 @@
       grid-template-columns: auto minmax(0, 1fr) auto;
     }
 
-    /*
-     * Each row is a grid of its own, so the place and the club keep their room small: the club
-     * needs the room for the longest word of a name. The bar of our own row takes the place of
-     * the room at the start, so its club starts where the others do.
-     */
+    /* Each row is a grid of its own, so the place keeps its room small. */
     .hf-standout-results-table .hf-standout-results-place {
       grid-area: place;
       inline-size: auto;
-      padding-inline: var(--hf-space-xs);
     }
 
-    .hf-standout-results-table .hf-standout-results-own > .hf-standout-results-place {
-      padding-inline-start: 0;
+    /*
+     * Our own row has a bar of 0.25rem at its start (standings-table.css), so the others keep
+     * that room too, as an unseen border, and every club starts at the same place.
+     */
+    .hf-standout-results-table tr:not(.hf-standout-results-own) > .hf-standout-results-place {
+      border-inline-start: 0.25rem solid transparent;
     }
 
     .hf-standout-results-table .hf-standout-results-club {
       grid-area: club;
-      padding-inline: var(--hf-space-xs);
     }
 
     /*
-     * The two blocks stand close together at the end of the second line, with a small space
-     * between them. The last one keeps the room for its mark behind it, so the mark stays
-     * inside the block that scrolls.
+     * The two blocks stand at the end of the second line. The last one keeps the room beside
+     * it, so its mark stays inside the block that scrolls.
      */
     .hf-standout-results-table :is(.hf-standout-results-home, .hf-standout-results-away) {
       box-sizing: content-box;
       inline-size: auto;
       min-inline-size: 2.75em;
       padding-block-start: 0;
-      padding-inline: 0;
     }
 
     .hf-standout-results-table .hf-standout-results-home {
       grid-area: home;
       justify-self: end;
-      padding-inline-end: var(--hf-space-xs);
     }
 
     .hf-standout-results-table .hf-standout-results-away {
       grid-area: away;
-      padding-inline-end: var(--hf-space-s);
     }
 
     /* Our own row has no results, so it has no second line. */

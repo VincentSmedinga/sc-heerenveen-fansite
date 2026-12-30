@@ -95,12 +95,15 @@ describe('data-table.css', () => {
   })
 
   it.each([
-    ['.hf-data-table-group .hf-data-table :is(tbody th, thead th:first-child) {', true],
+    ['.hf-data-table-group-fit .hf-data-table :is(tbody th, thead th:first-child) {', true],
     [`${closedMore} .hf-data-table :is(tbody th, thead th:first-child) {`, true],
-    [`${closedMore} .hf-bar-table:not(.hf-player-figures *) :is(tbody th, thead th:first-child) {`, false],
+    [
+      `${closedMore} .hf-bar-table:not(.hf-player-figures *, .hf-top-scorers *) :is(tbody th, thead th:first-child) {`,
+      false,
+    ],
   ])('lets a name break anywhere where a table has to fit: %s', (selector, hyphenates) => {
-    // The small tables of a group have no block that scrolls, and a table with columns behind
-    // the button fits its block.
+    // The small tables of a group with `rowLength` have no block that scrolls, and a table with
+    // columns behind the button fits its block.
     const rule = ruleOf(selector, flat)
 
     expect(rule).toMatch(/max-inline-size: none;/u)
@@ -113,12 +116,14 @@ describe('data-table.css', () => {
     const open = flat.indexOf('@container hf-data-table-more (inline-size < 25rem)')
 
     expect(flat.indexOf(`${closedMore} .hf-data-table :is(`)).toBeGreaterThan(open)
-    expect(flat.indexOf(`${closedMore} .hf-bar-table:not(.hf-player-figures *) :is(`)).toBeGreaterThan(open)
+    expect(
+      flat.indexOf(`${closedMore} .hf-bar-table:not(.hf-player-figures *, .hf-top-scorers *) :is(`),
+    ).toBeGreaterThan(open)
   })
 
   it('keeps the names of the figures of the players whole before the script runs too', () => {
     // Else a name would break until the script runs, and the table would jump (#2794).
-    expect(flat.match(/\.hf-bar-table:not\(\.hf-player-figures \*\) :is\(/gu)).toHaveLength(2)
+    expect(flat.match(/\.hf-bar-table:not\(\.hf-player-figures \*, \.hf-top-scorers \*\) :is\(/gu)).toHaveLength(2)
   })
 
   it('keeps a name in the image of a card whole, however wide it is', () => {
@@ -350,7 +355,7 @@ describe('data-table.css', () => {
     // `auto-fill` keeps the place of a table that isn't there.
     expect(css).toMatch(/\.hf-data-table-group-fit \{[^}]*grid-template-columns: repeat\(\s*auto-fill,/u)
     expect(css).toMatch(/calc\(\(100% - 2 \* var\(--hf-space-m\)\) \/ 3\)/u)
-    expect(css).toMatch(/min\(max\(calc\(var\(--hf-data-table-group-row\) \* 1ch \+ 1\.25rem\), 5\.75rem\), 100%\)/u)
+    expect(css).toMatch(/min\(max\(calc\(var\(--hf-data-table-group-row\) \* 1ch \+ 1\.75rem\), 6\.25rem\), 100%\)/u)
   })
 
   it('puts the third table of such a group directly under the second, beside the first', () => {
@@ -500,14 +505,6 @@ describe('data-table.css', () => {
   })
 })
 
-describe('a table of text with a column behind the button on a narrow phone (#2667)', () => {
-  it('has less padding between its columns, so it fits with every column open', () => {
-    expect(css).toMatch(
-      /@container hf-data-table-more \(inline-size < 17rem\) \{\s*\.hf-data-table-more \.hf-data-table-text :is\(th, td\):not\(\.hf-numeric\) \{\s*padding-inline: var\(--hf-space-xs\);/u,
-    )
-  })
-})
-
 describe('small finds of narrow tables (#2747)', () => {
   it('keeps the header of a fitted group from widening its column of labels', () => {
     expect(ruleOf('& thead th:first-child > .hf-data-table-heading')).toMatch(
@@ -515,23 +512,15 @@ describe('small finds of narrow tables (#2747)', () => {
     )
   })
 
-  it('has less padding where row headers hold whole words, so the columns fit', () => {
-    expect(css).toMatch(
-      /@container hf-table \(inline-size < 17rem\) \{\s*\.hf-data-table:has\(tbody \.hf-data-table-word\) :is\(th, td\) \{\s*padding-inline: var\(--hf-space-xs\);/u,
+  it('shows the few letters of a row header in a narrow place, and keeps the word for a screen reader (#2976)', () => {
+    expect(flat).toContain(
+      '@container hf-table (inline-size < 17rem) { .hf-data-table .hf-data-table-row-short { display: inline; } .hf-data-table .hf-data-table-row-long { block-size: 1px; clip-path: inset(50%);',
     )
   })
 
   it('lets a column of text that never folds break after its dash in a narrow place', () => {
     expect(css).toMatch(
       /@container hf-data-table-more \(inline-size < 20rem\) \{\s*\.hf-data-table-more \.hf-data-table:not\(\.hf-data-table-text\) \.hf-data-table-text-column \{\s*white-space: normal;/u,
-    )
-  })
-})
-
-describe('the table with the years of a referee on a narrow phone (#2747)', () => {
-  it('has less padding beside its text and its place, and keeps it between figures', () => {
-    expect(flat).toContain(
-      '.hf-data-table-more .hf-data-table:has(.hf-data-table-text-column) :is(th, td):not(.hf-numeric), .hf-data-table-more .hf-data-table:has(.hf-data-table-text-column) tr > :first-child {',
     )
   })
 })

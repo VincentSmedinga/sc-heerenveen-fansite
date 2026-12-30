@@ -165,7 +165,7 @@ describe('PlacePerRoundCard', () => {
 
     expect(disclosure).not.toContain('<details open')
     expect(disclosure).toContain('<summary>Per speelronde</summary>')
-    expect(disclosure).toContain('<div class="hf-data-table-group"><div class="hf-table-container"><table')
+    expect(disclosure).toContain('<div class="hf-data-table-group"><div class="hf-table-container hf-table-scroll"')
     expect(disclosure).not.toContain('<p')
     expect(tables.map(rounds)).toEqual([
       Array.from({ length: 17 }, (_, index) => String(index + 1)),
@@ -244,7 +244,7 @@ describe('PlacePerRoundCard', () => {
 
     expect(tablesOf(disclosure)).toHaveLength(2)
     // Nothing stands between the two tables of the group.
-    expect(disclosure).toMatch(/<\/table><\/div><div class="hf-table-container"/)
+    expect(disclosure).toMatch(/<\/table><\/div><div class="hf-table-container hf-table-scroll"/)
     expect(disclosure.match(/Nog niet alle wedstrijden gespeeld/g)).toHaveLength(1)
   })
 
