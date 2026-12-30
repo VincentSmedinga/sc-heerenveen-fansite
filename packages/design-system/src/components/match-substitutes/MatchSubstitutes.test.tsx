@@ -83,6 +83,22 @@ describe('substituteSentence', () => {
 })
 
 describe('MatchSubstitutes', () => {
+  it('starts the ring at minutesFrom when it is given, and still shows the minute', () => {
+    const atHalfTime = { ...kuipers, minute: 46, minutesPlayed: 45 }
+    const ring = (substitute: MatchSubstitute) => {
+      const { container } = render(
+        <MatchSubstitutes headingLevel={3} ours substitutes={[substitute]} team="sc Heerenveen" />,
+      )
+
+      return { html: container.querySelector('.hf-pitch-player-disc')?.outerHTML, text: container.textContent }
+    }
+    const halfTime = ring({ ...atHalfTime, minutesFrom: 45 })
+
+    expect(halfTime.html).toBe(ring({ ...atHalfTime, minute: 45 }).html)
+    expect(halfTime.html).not.toBe(ring(atHalfTime).html)
+    expect(halfTime.text).toContain('minuut 46')
+  })
+
   it('has the heading "Wissels <team>" at the level it is given', () => {
     const { container } = render(
       <MatchSubstitutes headingLevel={3} ours substitutes={[kuipers]} team="sc Heerenveen" />,

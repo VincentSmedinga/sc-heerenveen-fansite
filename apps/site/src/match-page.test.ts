@@ -348,6 +348,7 @@ describe('the substitutes', () => {
         cards: [],
         goals: [],
         minute: 60,
+        minutesFrom: 60,
         minutesPlayed: 30,
         name: { givenName: 'Gerrit Nepper', surname: '' },
         playerOut: { givenName: 'Thijs', surname: 'Idzenga' },
@@ -375,6 +376,20 @@ describe('the substitutes', () => {
 
     expect(substitute).toMatchObject({ minute: 100, minutesPlayed: 20 })
     expect(substitute?.goals).toEqual([{ minute: 105, ownGoal: false, stoppageMinutes: undefined }])
+  })
+
+  it('keeps minute 46 but counts a substitution there at half time', () => {
+    const changed = data()
+
+    changed.substitutions = [{ inId: 12, minute: 46, outId: 11, stoppageMinutes: null }]
+
+    const { pitch, substitutes } = buildMatchPage(changed)
+
+    expect(substitutes.ours[0]).toMatchObject({ minute: 46, minutesFrom: 45, minutesPlayed: 45 })
+    expect(pitch.ours.players.find((one) => one.substitutedOffAt !== undefined)).toMatchObject({
+      minutesPlayed: 45,
+      substitutedOffAt: 46,
+    })
   })
 
   it('counts at least a minute for a substitute who came on at the end', () => {

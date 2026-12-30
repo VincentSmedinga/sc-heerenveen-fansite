@@ -14,3 +14,4 @@
 - **Alternatieven:** de blessuretijd meetellen (we kennen het einde niet); wie invalt in de 90e minuut 0 minuten geven (hij staat dan wel in het verslag, maar niet in de optredens).
 - **Later:** zie _Gespeelde minuten komen uit één functie in `packages/shared`, en een verslag dat niet af is heeft er geen_ (22 november 2026): `playerMinutes` geeft de minuten alleen voor een verslag dat af is, en de pagina van een wedstrijd gebruikt `minutesPlayed` in plaats van een eigen berekening.
 - **Later:** zie _De cijfers van spelers tellen elk verslag met onze elf basisspelers_ (25 december 2026): voor de cijfers van onze spelers telt elk verslag met onze elf basisspelers, ook als het niet af is.
+- **Later:** zie _Een wissel in de eerste minuut na de rust telt als een wissel in de rust_ (30 december 2026): voor de gespeelde minuten telt een wissel in minuut 46 als minuut 45, in minuut 91 als 90 en in minuut 106 als 105.
