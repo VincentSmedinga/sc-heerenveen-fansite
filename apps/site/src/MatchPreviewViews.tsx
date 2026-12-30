@@ -80,11 +80,8 @@ export function PreviewAcquaintancesCard({
       </Heading>
       <Text appearance="meta">{`Nu in de selectie van ${club}, eerder bij ons.`}</Text>
       <PlayerList order="given-first" players={players} />
-      <DataLine
-        missing={[
-          'Wie in onze eerste selectie zat of voor ons speelde. Doelpunten in alle competities, zonder eigen doelpunten.',
-        ]}
-      />
+      <Text appearance="meta">Wie in onze eerste selectie zat of voor ons speelde.</Text>
+      <DataLine missing={['Doelpunten in alle competities, zonder eigen doelpunten.']} />
     </Card>
   )
 }
