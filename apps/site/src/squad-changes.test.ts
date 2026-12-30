@@ -121,7 +121,7 @@ describe('squadChanges', () => {
   })
 
   it('leaves a player who is only in our records in one season out of both lists', () => {
-    const record = { source: 'verslag' } as const
+    const record = { source: 'wedstrijdgegevens' } as const
     const changes = squadChanges(
       compared('2026/27', [
         ['Basis', 1],

@@ -356,8 +356,8 @@ describe('the steps spelers and doelpunten', () => {
 
     expect(playersReport).toMatchObject({ changed: 0, created: 2, skipped: 0, unchanged: 0 })
     expect(rows).toMatchObject([
-      { searchTerm: 'Janssen', season: '2001/02', source: 'verslag', sourceName: 'Jan Janssen' },
-      { searchTerm: 'van Aken', season: '2001/02', source: 'verslag', sourceName: 'Joost van Aken' },
+      { searchTerm: 'Janssen', season: '2001/02', source: 'wedstrijdgegevens', sourceName: 'Jan Janssen' },
+      { searchTerm: 'van Aken', season: '2001/02', source: 'wedstrijdgegevens', sourceName: 'Joost van Aken' },
     ])
     for (const row of rows) {
       expect(row).toMatchObject({
@@ -532,11 +532,11 @@ describe('the steps spelers and doelpunten', () => {
     // The stale rows of an earlier run, next to the player of the squad. Hennie Meijer is a row
     // of the squad itself, so it is not stale, whatever its name.
     await database.db.insert(players).values([
-      { searchTerm: 'Venema', season, source: 'verslag', sourceName: 'Ronnie Venema' },
+      { searchTerm: 'Venema', season, source: 'wedstrijdgegevens', sourceName: 'Ronnie Venema' },
       { searchTerm: 'Venema', season, source: 'selectie', sourceName: 'Ronny Venema' },
       { searchTerm: 'Meijer', season, source: 'selectie', sourceName: 'Hennie Meijer' },
-      { searchTerm: 'Meijer', season, source: 'verslag', sourceName: 'Henny Meijer' },
-      { searchTerm: 'Venema', season: '2002/03', source: 'verslag', sourceName: 'Ronnie Venema' },
+      { searchTerm: 'Meijer', season, source: 'wedstrijdgegevens', sourceName: 'Henny Meijer' },
+      { searchTerm: 'Venema', season: '2002/03', source: 'wedstrijdgegevens', sourceName: 'Ronnie Venema' },
     ])
     await importOldSiteClubs(database.db, oldClubs)
     await importOldSiteMatches(database.db, both, oldClubs, await oldSiteClubIds(database.db, oldClubs))
@@ -575,8 +575,8 @@ describe('the steps spelers and doelpunten', () => {
     expect(first.lines).toContain('Ronnie Venema (2001/02) is merged into Ronny Venema')
     expect(names).toEqual([
       '2001/02 Hennie Meijer selectie',
-      '2001/02 Henny Meijer verslag',
-      '2002/03 Ronnie Venema verslag',
+      '2001/02 Henny Meijer wedstrijdgegevens',
+      '2002/03 Ronnie Venema wedstrijdgegevens',
       '2001/02 Ronny Venema selectie',
     ])
     expect((await goalRows())[0]).toMatchObject({ playerId: target!.id })
@@ -694,7 +694,7 @@ describe('the steps spelers and doelpunten', () => {
           personId: made,
           searchTerm: 'Ilso Larsen',
           season: '2001/02',
-          source: 'verslag',
+          source: 'wedstrijdgegevens',
           sourceName: 'Ken Ilso Larsen',
         },
       ])
@@ -719,7 +719,7 @@ describe('the steps spelers and doelpunten', () => {
           personId: other,
           searchTerm: 'Ilso Larsen',
           season: '2001/02',
-          source: 'verslag',
+          source: 'wedstrijdgegevens',
           sourceName: 'Ken Ilso Larsen',
         },
       ])
@@ -760,10 +760,10 @@ describe('the steps spelers and doelpunten', () => {
     // run no longer makes a row of the chosen spelling to merge them into. Robert van
     // den Berg is in the squad of Wikipedia already, and the row of the squad stays.
     await database.db.insert(players).values([
-      { searchTerm: 'Samardzic', season, source: 'verslag', sourceName: 'Radoslav Samardzic' },
-      { searchTerm: 'Yildirim', season, source: 'verslag', sourceName: 'Ugur Yildirim' },
-      { searchTerm: 'Schippers', season, source: 'verslag', sourceName: 'Jan-Harm Schippers' },
-      { searchTerm: 'van der Berg', season, source: 'verslag', sourceName: 'Robert van der Berg' },
+      { searchTerm: 'Samardzic', season, source: 'wedstrijdgegevens', sourceName: 'Radoslav Samardzic' },
+      { searchTerm: 'Yildirim', season, source: 'wedstrijdgegevens', sourceName: 'Ugur Yildirim' },
+      { searchTerm: 'Schippers', season, source: 'wedstrijdgegevens', sourceName: 'Jan-Harm Schippers' },
+      { searchTerm: 'van der Berg', season, source: 'wedstrijdgegevens', sourceName: 'Robert van der Berg' },
       { searchTerm: 'van den Berg', season, source: 'selectie', sourceName: 'Robert van den Berg' },
     ])
     await importOldSiteClubs(database.db, oldClubs)
@@ -794,10 +794,10 @@ describe('the steps spelers and doelpunten', () => {
       'Robert van der Berg (2001/02) is merged into Robert van den Berg',
     ])
     expect(after.map((one) => `${one.sourceName} | ${one.searchTerm} | ${one.source}`)).toEqual([
-      'Jan Harm Schippers | Schippers | verslag',
-      'Radoslav Samardžić | Samardžić | verslag',
+      'Jan Harm Schippers | Schippers | wedstrijdgegevens',
+      'Radoslav Samardžić | Samardžić | wedstrijdgegevens',
       'Robert van den Berg | van den Berg | selectie',
-      'Uğur Yıldırım | Yıldırım | verslag',
+      'Uğur Yıldırım | Yıldırım | wedstrijdgegevens',
     ])
     // The renamed row keeps its `id`, and every goal has a player still.
     expect(after.find((one) => one.sourceName === 'Radoslav Samardžić')!.id).toBe(idOf('Radoslav Samardzic'))

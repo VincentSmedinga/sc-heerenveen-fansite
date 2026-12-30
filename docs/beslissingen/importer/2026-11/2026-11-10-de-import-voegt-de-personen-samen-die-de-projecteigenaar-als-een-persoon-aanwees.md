@@ -44,3 +44,5 @@
   De cijfers van twee rijen optellen (de twee rijen zijn dezelfde tabel van Wikipedia, dus dat telt dubbel).
 - **Later:** van twee rijen van één seizoen blijft sinds 10 november 2026 eerst de rij van de redactie, en een naam van de redactie gaat mee naar de persoon die blijft; zie _Een speler van de redactie en een speler van de import worden één rij_.
   Een rij met een naam of pagina van de redactie houdt die bij `storeChosenSpellings`.
+- **Later:** de opgeslagen bron `verslag` heet sinds 30 december 2026 `wedstrijdgegevens` (#2940).
+  Zie _Ook opgeslagen waarden die niemand ziet, krijgen de nieuwe naam_.

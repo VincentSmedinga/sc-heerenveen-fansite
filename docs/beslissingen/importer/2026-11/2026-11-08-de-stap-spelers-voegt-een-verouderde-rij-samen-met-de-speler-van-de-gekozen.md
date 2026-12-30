@@ -18,3 +18,5 @@
   De rij is door deze stap zelf gemaakt en bevat niets dan een naam, dus er gaat niets verloren.
 - **Alternatieven:** een eenmalige opdracht (het volgende geval, een nieuwe schrijfwijze in de lijst, vraagt weer om een opdracht); alle verouderde rijen samenvoegen, ook van Wikipedia (verlies van pagina, rugnummer en cijfers); niets doen en de projecteigenaar de rijen laten weghalen (de lijst is lang, en de fout komt bij elke nieuwe schrijfwijze terug).
 - **Later:** zie _De importer past een datum in dezelfde ronde aan, houdt één speler per persoon en laat gekoppelde doelpunten staan_ (24 november 2026): een rij met een persoon zonder artikel en niet van de redactie wordt ook samengevoegd, en een rij met bron `verslag` waarvan de oude naam een omzetting uit de lijst is, wordt hernoemd in plaats van samengevoegd.
+- **Later:** de opgeslagen bron `verslag` heet sinds 30 december 2026 `wedstrijdgegevens` (#2940).
+  Zie _Ook opgeslagen waarden die niemand ziet, krijgen de nieuwe naam_.

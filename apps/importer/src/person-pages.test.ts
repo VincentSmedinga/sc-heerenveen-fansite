@@ -610,7 +610,7 @@ describe('a player twice in a season', () => {
         searchTerm: 'Akchaoui',
         season: '2010/11',
         shirtNumber: 9,
-        source: 'verslag',
+        source: 'wedstrijdgegevens',
         sourceName: 'Youssef El-Akchaoui',
         wikipediaPage: 'Youssef El-Akchaoui',
       },
@@ -636,7 +636,7 @@ describe('a player twice in a season', () => {
 
   it.each([
     ['transfers', 'Youssef El-Akchaoui', 'Youssef El Akchaoui', '2010/11'],
-    ['verslag', 'Ugur Yildirim', 'Uğur Yıldırım', '2004/05'],
+    ['wedstrijdgegevens', 'Ugur Yildirim', 'Uğur Yıldırım', '2004/05'],
   ] as const)(
     'merges two rows of the source %s, and the chosen spelling stays',
     async (source, old, chosen, season) => {
@@ -657,7 +657,13 @@ describe('a player twice in a season', () => {
 
     await database.db.insert(players).values([
       { personId: id, searchTerm: 'Yıldırım', season: '2004/05', source: 'selectie', sourceName: 'Uğur Yıldırım' },
-      { personId: id, searchTerm: 'Yildirim', season: '2004/05', source: 'verslag', sourceName: 'Ugur Yildirim' },
+      {
+        personId: id,
+        searchTerm: 'Yildirim',
+        season: '2004/05',
+        source: 'wedstrijdgegevens',
+        sourceName: 'Ugur Yildirim',
+      },
     ])
 
     expect(await mergeListedPersons(database.db)).toEqual([
@@ -694,7 +700,7 @@ describe('a player twice in a season', () => {
         searchTerm: 'Akchaoui',
         season: '2000/01',
         shirtNumber: 7,
-        source: 'verslag',
+        source: 'wedstrijdgegevens',
         sourceName: 'Youssef El-Akchaoui',
       },
     ])

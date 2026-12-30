@@ -127,7 +127,7 @@ export function completenessSentence(
   }
 
   // The list of the records is our own and the weakest: say where it comes from.
-  if (completeness.bestSource === 'verslag') {
+  if (completeness.bestSource === 'wedstrijdgegevens') {
     return `${known}, uit de wedstrijdgegevens. Wie niet speelde, ontbreekt waarschijnlijk.`
   }
 
@@ -193,9 +193,9 @@ export function shownPlayers<T extends { source: PublicSeasonPlayer['source'] }>
   players: T[],
   completeness: SquadSources | undefined,
 ): T[] {
-  return completeness?.bestSource === 'verslag' || isCompleteByEditors(completeness)
+  return completeness?.bestSource === 'wedstrijdgegevens' || isCompleteByEditors(completeness)
     ? players
-    : players.filter((player) => player.source !== 'verslag')
+    : players.filter((player) => player.source !== 'wedstrijdgegevens')
 }
 
 /** Whether the card has a list: a season whose squad we don't know shows the sentence alone. */

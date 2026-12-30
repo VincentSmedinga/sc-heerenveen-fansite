@@ -17,3 +17,5 @@
   Dat blijft zo en hoort bij een eigen issue.
 - **Alternatieven:** alleen de naamstap, maar dan blijven nieuwe spelers zonder persoon; een speler zonder Nederlands artikel zonder persoon laten.
 - **Later:** op 10 november 2026 (#1048) geldt de naam van één persoon ook voor een rij zonder enige link, en een rij zonder link krijgt een persoon via de naam als titel (zie _Een selectierij zonder link krijgt een persoon op naam_).
+- **Later:** de opgeslagen bron `verslag` heet sinds 30 december 2026 `wedstrijdgegevens` (#2940).
+  Zie _Ook opgeslagen waarden die niemand ziet, krijgen de nieuwe naam_.

@@ -119,7 +119,7 @@ describe('the page of an earlier season, /spelers/2025-26', () => {
   it('names the season where a text says that something is missing, and never says "dit seizoen" or "nog" about it', async () => {
     vi.mocked(getSeasonSquad).mockResolvedValue({
       ...squadData,
-      completeness: { bestSource: 'verslag', level: 'deels', markedComplete: false, playerCount: 5 },
+      completeness: { bestSource: 'wedstrijdgegevens', level: 'deels', markedComplete: false, playerCount: 5 },
     })
     const html = await render()
     const text = html.replaceAll(/<[^>]*>/g, ' ')

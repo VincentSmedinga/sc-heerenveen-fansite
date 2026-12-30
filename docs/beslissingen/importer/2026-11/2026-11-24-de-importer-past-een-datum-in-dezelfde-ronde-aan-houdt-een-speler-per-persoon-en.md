@@ -19,3 +19,5 @@
 - **Eigen keuze bij het bouwen:** de koppeling van de zeven doelpunten zit in de stap van het seizoensprogramma, omdat de doelpunten daar al een pagina hadden en de stap `doelpunten tegen ons` ze niet meer aanraakt.
   Een rij met bron `verslag` die al onder een andere spelling bestond, krijgt de gekozen schrijfwijze (hij wordt hernoemd), in plaats van dat er een nieuwe rij komt die daarna samengevoegd wordt.
 - **Alternatieven:** de rij op acceptatie met de hand aanpassen (laat hetzelfde gat voor de volgende correctie); alleen deze ene naam in `oldSiteNameCorrections` zetten (de volgende speler met een andere spelling herhaalt het); de stap `doelpunten tegen ons` zelf op `wikipedia_page` laten koppelen (meer code, twee plekken die koppelen).
+- **Later:** de opgeslagen bron `verslag` heet sinds 30 december 2026 `wedstrijdgegevens` (#2940).
+  Zie _Ook opgeslagen waarden die niemand ziet, krijgen de nieuwe naam_.

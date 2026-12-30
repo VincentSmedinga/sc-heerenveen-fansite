@@ -669,7 +669,7 @@ describe('editPlayer', () => {
 
     const [{ insertId: id }] = await database.db
       .insert(players)
-      .values({ searchTerm: 'Vos', season, source: 'verslag', sourceName: 'Jan Vos' })
+      .values({ searchTerm: 'Vos', season, source: 'wedstrijdgegevens', sourceName: 'Jan Vos' })
 
     // The form of a player without a person has no line and no country, so both are empty.
     await editPlayer(
@@ -728,7 +728,7 @@ describe('editPlayer', () => {
   it('gives a player without a person who gets another name a person, who holds it', async () => {
     const [{ insertId: id }] = await database.db
       .insert(players)
-      .values({ searchTerm: 'Vos', season, source: 'verslag', sourceName: 'Jan Vos' })
+      .values({ searchTerm: 'Vos', season, source: 'wedstrijdgegevens', sourceName: 'Jan Vos' })
 
     await database.db.insert(matchGoals).values({ matchId, minute: 12, ours: true, playerId: id, sourceName: 'Vos' })
     await editPlayer(
@@ -764,9 +764,13 @@ describe('editPlayer', () => {
 
     await database.db.update(players).set({ wikipediaPage: null })
 
-    const [{ insertId: id }] = await database.db
-      .insert(players)
-      .values({ searchTerm: 'Vos', season, source: 'verslag', sourceName: 'Jan Vos', wikipediaPage: 'Luca Oyen' })
+    const [{ insertId: id }] = await database.db.insert(players).values({
+      searchTerm: 'Vos',
+      season,
+      source: 'wedstrijdgegevens',
+      sourceName: 'Jan Vos',
+      wikipediaPage: 'Luca Oyen',
+    })
 
     expect(
       await editPlayer(
@@ -853,7 +857,7 @@ describe('editPlayer', () => {
     const personId = await knownPerson('Pelle van Amersfoort', '2018/19')
     const [{ insertId: id }] = await database.db
       .insert(players)
-      .values({ searchTerm: 'van Amersfoort', season, source: 'verslag', sourceName: 'P. van Amersfoort' })
+      .values({ searchTerm: 'van Amersfoort', season, source: 'wedstrijdgegevens', sourceName: 'P. van Amersfoort' })
 
     await database.db
       .insert(matchGoals)
@@ -873,7 +877,7 @@ describe('editPlayer', () => {
       ),
     ).toEqual({ status: 'changed' })
     expect(await database.db.select().from(players).where(eq(players.id, id))).toMatchObject([
-      { personId, source: 'verslag', sourceName: 'P. van Amersfoort', wikipediaPage: 'Pelle van Amersfoort' },
+      { personId, source: 'wedstrijdgegevens', sourceName: 'P. van Amersfoort', wikipediaPage: 'Pelle van Amersfoort' },
     ])
     expect(await database.db.select().from(matchGoals)).toMatchObject([{ personId, playerId: id }])
     // The person keeps the name he had: the editor did not change the name of the row.
@@ -884,7 +888,7 @@ describe('editPlayer', () => {
   it('leaves a player without a person without one while he has no title', async () => {
     const [{ insertId: id }] = await database.db
       .insert(players)
-      .values({ searchTerm: 'van der Vos', season, source: 'verslag', sourceName: 'Jan Willem van der Vos' })
+      .values({ searchTerm: 'van der Vos', season, source: 'wedstrijdgegevens', sourceName: 'Jan Willem van der Vos' })
     const found = await findAdminPlayer(database.db, id)
 
     expect(found === undefined ? undefined : playerValuesOf(found)).toMatchObject({

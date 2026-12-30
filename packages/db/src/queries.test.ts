@@ -1020,35 +1020,35 @@ describe('a story that two sources of one publisher have', () => {
   const recent = async () => (await listRecentItems(database.db, { limit: 50, until: now })).map((item) => item.title)
 
   const searched = async () =>
-    (await searchPublic(database.db, { limit: 50, until: now, words: ['verslag'] })).hits.map((hit) =>
+    (await searchPublic(database.db, { limit: 50, until: now, words: ['nieuws'] })).hits.map((hit) =>
       hit.kind === 'article' ? hit.slug : hit.title,
     )
 
   it('shows the item of the local source, whichever source had it first', async () => {
     const { landelijk, lokaal } = await addPapers()
 
-    await addItem(landelijk, 'Verslag landelijk', '2026-10-22T08:00:00Z')
-    await addItem(lokaal, 'Verslag lokaal', '2026-10-22T08:05:00Z')
+    await addItem(landelijk, 'Nieuws landelijk', '2026-10-22T08:00:00Z')
+    await addItem(lokaal, 'Nieuws lokaal', '2026-10-22T08:05:00Z')
 
-    expect(await archive()).toEqual(['Verslag lokaal'])
-    expect(await recent()).toEqual(['Verslag lokaal'])
-    expect(await searched()).toEqual(['Verslag lokaal'])
+    expect(await archive()).toEqual(['Nieuws lokaal'])
+    expect(await recent()).toEqual(['Nieuws lokaal'])
+    expect(await searched()).toEqual(['Nieuws lokaal'])
     expect(await countArchiveItems(database.db, { until: now })).toBe(1)
   })
 
   it('takes the name, the link, the time and the paywall of the winner', async () => {
     const { landelijk, lokaal } = await addPapers()
 
-    await addItem(landelijk, 'Verslag landelijk', '2026-10-22T08:00:00Z', { paywalled: false })
-    await addItem(lokaal, 'Verslag lokaal', '2026-10-22T08:05:00Z', { paywalled: true })
+    await addItem(landelijk, 'Nieuws landelijk', '2026-10-22T08:00:00Z', { paywalled: false })
+    await addItem(lokaal, 'Nieuws lokaal', '2026-10-22T08:05:00Z', { paywalled: true })
 
     expect(await listArchivePage(database.db, { limit: 50, until: now })).toEqual([
       {
         paywalled: true,
         publishedAt: new Date('2026-10-22T08:05:00Z'),
         sourceName: 'lokaal',
-        title: 'Verslag lokaal',
-        url: 'https://proef.test/Verslag lokaal',
+        title: 'Nieuws lokaal',
+        url: 'https://proef.test/Nieuws lokaal',
       },
     ])
   })
@@ -1059,30 +1059,30 @@ describe('a story that two sources of one publisher have', () => {
 
     await follow(tweede, 'N.E.C.')
 
-    await addItem(lokaal, 'Verslag lokaal', '2026-10-22T08:05:00Z')
-    await addItem(tweede, 'Verslag tweede lokaal', '2026-10-22T08:01:00Z')
-    await addItem(landelijk, 'Verslag landelijk', '2026-10-22T08:00:00Z')
+    await addItem(lokaal, 'Nieuws lokaal', '2026-10-22T08:05:00Z')
+    await addItem(tweede, 'Nieuws tweede lokaal', '2026-10-22T08:01:00Z')
+    await addItem(landelijk, 'Nieuws landelijk', '2026-10-22T08:00:00Z')
 
-    expect(await archive()).toEqual(['Verslag tweede lokaal'])
+    expect(await archive()).toEqual(['Nieuws tweede lokaal'])
   })
 
   it('shows the item of the national source when the headline names a club the local source does not follow', async () => {
     const { landelijk, lokaal } = await addPapers()
 
-    await addItem(landelijk, 'Verslag landelijk', '2026-10-22T08:00:00Z', { clubs: ['sc Heerenveen'] })
-    await addItem(lokaal, 'Verslag lokaal', '2026-10-22T08:05:00Z', { clubs: ['sc Heerenveen'] })
+    await addItem(landelijk, 'Nieuws landelijk', '2026-10-22T08:00:00Z', { clubs: ['sc Heerenveen'] })
+    await addItem(lokaal, 'Nieuws lokaal', '2026-10-22T08:05:00Z', { clubs: ['sc Heerenveen'] })
 
-    expect(await archive()).toEqual(['Verslag landelijk'])
-    expect(await recent()).toEqual(['Verslag landelijk'])
-    expect(await searched()).toEqual(['Verslag landelijk'])
+    expect(await archive()).toEqual(['Nieuws landelijk'])
+    expect(await recent()).toEqual(['Nieuws landelijk'])
+    expect(await searched()).toEqual(['Nieuws landelijk'])
     expect(await countArchiveItems(database.db, { until: now })).toBe(1)
     expect(await listArchivePage(database.db, { limit: 50, until: now })).toEqual([
       {
         paywalled: false,
         publishedAt: new Date('2026-10-22T08:00:00Z'),
         sourceName: 'landelijk',
-        title: 'Verslag landelijk',
-        url: 'https://proef.test/Verslag landelijk',
+        title: 'Nieuws landelijk',
+        url: 'https://proef.test/Nieuws landelijk',
       },
     ])
   })
@@ -1090,29 +1090,29 @@ describe('a story that two sources of one publisher have', () => {
   it('shows the item of the national source when no headline names a club', async () => {
     const { landelijk, lokaal } = await addPapers()
 
-    await addItem(landelijk, 'Verslag landelijk', '2026-10-22T08:00:00Z', { clubs: [] })
-    await addItem(lokaal, 'Verslag lokaal', '2026-10-22T08:05:00Z', { clubs: [] })
+    await addItem(landelijk, 'Nieuws landelijk', '2026-10-22T08:00:00Z', { clubs: [] })
+    await addItem(lokaal, 'Nieuws lokaal', '2026-10-22T08:05:00Z', { clubs: [] })
 
-    expect(await archive()).toEqual(['Verslag landelijk'])
+    expect(await archive()).toEqual(['Nieuws landelijk'])
   })
 
   it('shows the item of the local source when the headline of the other source names its club', async () => {
     const { landelijk, lokaal } = await addPapers()
 
-    await addItem(landelijk, 'Verslag landelijk', '2026-10-22T08:00:00Z', { clubs: ['Vitesse', 'sc Heerenveen'] })
-    await addItem(lokaal, 'Verslag lokaal', '2026-10-22T08:05:00Z', { clubs: [] })
+    await addItem(landelijk, 'Nieuws landelijk', '2026-10-22T08:00:00Z', { clubs: ['Vitesse', 'sc Heerenveen'] })
+    await addItem(lokaal, 'Nieuws lokaal', '2026-10-22T08:05:00Z', { clubs: [] })
 
-    expect(await archive()).toEqual(['Verslag lokaal'])
+    expect(await archive()).toEqual(['Nieuws lokaal'])
   })
 
   it('shows the item of the other source for every story when the local source follows no club', async () => {
     const { landelijk } = await addPapers()
     const zonder = await addSource('zonder-lijst', { local: true })
 
-    await addItem(landelijk, 'Verslag landelijk', '2026-10-22T08:00:00Z')
-    await addItem(zonder, 'Verslag zonder lijst', '2026-10-22T07:00:00Z')
+    await addItem(landelijk, 'Nieuws landelijk', '2026-10-22T08:00:00Z')
+    await addItem(zonder, 'Nieuws zonder lijst', '2026-10-22T07:00:00Z')
 
-    expect(await archive()).toEqual(['Verslag landelijk'])
+    expect(await archive()).toEqual(['Nieuws landelijk'])
   })
 
   it('judges each local source by its own list, and keeps the old order when both or neither follow', async () => {
@@ -1122,69 +1122,69 @@ describe('a story that two sources of one publisher have', () => {
       await database.pool.query('DELETE FROM item_clubs')
       await database.pool.query('INSERT INTO item_clubs (item_id, club) SELECT id, ? FROM items WHERE title = ?', [
         clubs[0] ?? '',
-        'Verslag eerste',
+        'Nieuws eerste',
       ])
     }
 
     await follow(eerste, 'N.E.C.')
     await follow(tweede, 'Vitesse')
-    await addItem(eerste, 'Verslag eerste', '2026-10-22T08:00:00Z', { clubs: [] })
-    await addItem(tweede, 'Verslag tweede', '2026-10-22T08:05:00Z', { clubs: [] })
+    await addItem(eerste, 'Nieuws eerste', '2026-10-22T08:00:00Z', { clubs: [] })
+    await addItem(tweede, 'Nieuws tweede', '2026-10-22T08:05:00Z', { clubs: [] })
 
     // Only the second source follows Vitesse, so it wins although it was later.
     await namesClubs('Vitesse')
-    expect(await archive()).toEqual(['Verslag tweede'])
+    expect(await archive()).toEqual(['Nieuws tweede'])
 
     // Neither follows sc Heerenveen: the first published wins.
     await namesClubs('sc Heerenveen')
-    expect(await archive()).toEqual(['Verslag eerste'])
+    expect(await archive()).toEqual(['Nieuws eerste'])
 
     // Both follow the club: the first published wins.
     await follow(eerste, 'Vitesse')
     await namesClubs('Vitesse')
-    expect(await archive()).toEqual(['Verslag eerste'])
+    expect(await archive()).toEqual(['Nieuws eerste'])
   })
 
   it('shows the item of the other source about another club when the local winner is hidden', async () => {
     const { landelijk, lokaal } = await addPapers()
 
-    await addItem(landelijk, 'Verslag landelijk', '2026-10-22T08:00:00Z')
-    await addItem(lokaal, 'Verslag lokaal', '2026-10-22T08:05:00Z', { hiddenAt: new Date('2026-10-22T09:00:00Z') })
+    await addItem(landelijk, 'Nieuws landelijk', '2026-10-22T08:00:00Z')
+    await addItem(lokaal, 'Nieuws lokaal', '2026-10-22T08:05:00Z', { hiddenAt: new Date('2026-10-22T09:00:00Z') })
 
-    expect(await archive()).toEqual(['Verslag landelijk'])
+    expect(await archive()).toEqual(['Nieuws landelijk'])
   })
 
   it('shows the item of the lowest id when the time is the same too', async () => {
     const eerste = await addSource('eerste')
     const tweede = await addSource('tweede')
 
-    await addItem(tweede, 'Verslag tweede', '2026-10-22T08:00:00Z')
-    await addItem(eerste, 'Verslag eerste', '2026-10-22T08:00:00Z')
+    await addItem(tweede, 'Nieuws tweede', '2026-10-22T08:00:00Z')
+    await addItem(eerste, 'Nieuws eerste', '2026-10-22T08:00:00Z')
 
-    expect(await archive()).toEqual(['Verslag tweede'])
+    expect(await archive()).toEqual(['Nieuws tweede'])
   })
 
   it('shows the item of the other source when the winner is hidden or was never in its feed', async () => {
     const { landelijk, lokaal } = await addPapers()
 
-    await addItem(landelijk, 'Verslag landelijk', '2026-10-22T08:00:00Z')
-    await addItem(lokaal, 'Verslag lokaal', '2026-10-22T08:05:00Z', { hiddenAt: new Date('2026-10-22T09:00:00Z') })
+    await addItem(landelijk, 'Nieuws landelijk', '2026-10-22T08:00:00Z')
+    await addItem(lokaal, 'Nieuws lokaal', '2026-10-22T08:05:00Z', { hiddenAt: new Date('2026-10-22T09:00:00Z') })
 
-    expect(await archive()).toEqual(['Verslag landelijk'])
-    expect(await recent()).toEqual(['Verslag landelijk'])
+    expect(await archive()).toEqual(['Nieuws landelijk'])
+    expect(await recent()).toEqual(['Nieuws landelijk'])
     expect(await countArchiveItems(database.db, { until: now })).toBe(1)
 
-    await database.pool.query('DELETE FROM items WHERE title = ?', ['Verslag lokaal'])
+    await database.pool.query('DELETE FROM items WHERE title = ?', ['Nieuws lokaal'])
 
-    expect(await archive()).toEqual(['Verslag landelijk'])
+    expect(await archive()).toEqual(['Nieuws landelijk'])
   })
 
   it('shows nothing when every item of the story is hidden', async () => {
     const { landelijk, lokaal } = await addPapers()
     const hiddenAt = new Date('2026-10-22T09:00:00Z')
 
-    await addItem(landelijk, 'Verslag landelijk', '2026-10-22T08:00:00Z', { hiddenAt })
-    await addItem(lokaal, 'Verslag lokaal', '2026-10-22T08:05:00Z', { hiddenAt })
+    await addItem(landelijk, 'Nieuws landelijk', '2026-10-22T08:00:00Z', { hiddenAt })
+    await addItem(lokaal, 'Nieuws lokaal', '2026-10-22T08:05:00Z', { hiddenAt })
 
     expect(await archive()).toEqual([])
     expect(await searched()).toEqual([])
@@ -1193,19 +1193,19 @@ describe('a story that two sources of one publisher have', () => {
   it('shows the story when one of its items is relevant, with the headline of the winner', async () => {
     const { landelijk, lokaal } = await addPapers()
 
-    await addItem(landelijk, 'Verslag landelijk', '2026-10-22T08:00:00Z')
-    await addItem(lokaal, 'Verslag lokaal', '2026-10-22T08:05:00Z', { relevance: 'irrelevant' })
+    await addItem(landelijk, 'Nieuws landelijk', '2026-10-22T08:00:00Z')
+    await addItem(lokaal, 'Nieuws lokaal', '2026-10-22T08:05:00Z', { relevance: 'irrelevant' })
 
-    expect(await archive()).toEqual(['Verslag lokaal'])
+    expect(await archive()).toEqual(['Nieuws lokaal'])
     expect(await countArchiveItems(database.db, { until: now })).toBe(1)
-    expect(await searched()).toEqual(['Verslag lokaal'])
+    expect(await searched()).toEqual(['Nieuws lokaal'])
   })
 
   it('shows nothing when no item of the story is relevant', async () => {
     const { landelijk, lokaal } = await addPapers()
 
-    await addItem(landelijk, 'Verslag landelijk', '2026-10-22T08:00:00Z', { relevance: 'doubtful' })
-    await addItem(lokaal, 'Verslag lokaal', '2026-10-22T08:05:00Z', { relevance: 'irrelevant' })
+    await addItem(landelijk, 'Nieuws landelijk', '2026-10-22T08:00:00Z', { relevance: 'doubtful' })
+    await addItem(lokaal, 'Nieuws lokaal', '2026-10-22T08:05:00Z', { relevance: 'irrelevant' })
 
     expect(await archive()).toEqual([])
   })
@@ -1213,26 +1213,26 @@ describe('a story that two sources of one publisher have', () => {
   it('compares the newest version of each source', async () => {
     const { landelijk, lokaal } = await addPapers()
 
-    await addItem(landelijk, 'Verslag landelijk 1', '2026-10-22T07:00:00Z')
-    await addItem(landelijk, 'Verslag landelijk 2', '2026-10-22T09:00:00Z')
-    await addItem(lokaal, 'Verslag lokaal 1', '2026-10-22T08:00:00Z')
+    await addItem(landelijk, 'Nieuws landelijk 1', '2026-10-22T07:00:00Z')
+    await addItem(landelijk, 'Nieuws landelijk 2', '2026-10-22T09:00:00Z')
+    await addItem(lokaal, 'Nieuws lokaal 1', '2026-10-22T08:00:00Z')
 
-    expect(await archive()).toEqual(['Verslag lokaal 1'])
+    expect(await archive()).toEqual(['Nieuws lokaal 1'])
 
-    await addItem(lokaal, 'Verslag lokaal 2', '2026-10-22T09:30:00Z')
+    await addItem(lokaal, 'Nieuws lokaal 2', '2026-10-22T09:30:00Z')
 
-    expect(await archive()).toEqual(['Verslag lokaal 2'])
+    expect(await archive()).toEqual(['Nieuws lokaal 2'])
   })
 
   it('shows everything of a source when the visitor chooses it, with the same count', async () => {
     const { landelijk, lokaal } = await addPapers()
 
-    await addItem(landelijk, 'Verslag landelijk', '2026-10-22T08:00:00Z')
-    await addItem(lokaal, 'Verslag lokaal', '2026-10-22T08:05:00Z')
+    await addItem(landelijk, 'Nieuws landelijk', '2026-10-22T08:00:00Z')
+    await addItem(lokaal, 'Nieuws lokaal', '2026-10-22T08:05:00Z')
 
-    expect(await archive({ sources: ['landelijk'] })).toEqual(['Verslag landelijk'])
-    expect(await archive({ sources: ['lokaal'] })).toEqual(['Verslag lokaal'])
-    expect(await archive({ sources: ['landelijk', 'lokaal'] })).toEqual(['Verslag lokaal', 'Verslag landelijk'])
+    expect(await archive({ sources: ['landelijk'] })).toEqual(['Nieuws landelijk'])
+    expect(await archive({ sources: ['lokaal'] })).toEqual(['Nieuws lokaal'])
+    expect(await archive({ sources: ['landelijk', 'lokaal'] })).toEqual(['Nieuws lokaal', 'Nieuws landelijk'])
     expect(await countArchiveItems(database.db, { sources: ['landelijk'], until: now })).toBe(1)
     expect(await countArchiveItems(database.db, { sources: ['landelijk', 'lokaal'], until: now })).toBe(2)
     expect((await listArchiveSources(database.db, now)).map((source) => source.slug)).toEqual(['landelijk', 'lokaal'])
@@ -1252,24 +1252,24 @@ describe('a story that two sources of one publisher have', () => {
     it('shows its item, also when no headline names a club and it was published last', async () => {
       const { eerste, tweede, voorrang } = await addMediahuis()
 
-      await addItem(eerste, 'Verslag eerste', '2026-10-22T08:00:00Z', { clubs: [] })
-      await addItem(tweede, 'Verslag tweede', '2026-10-22T08:01:00Z')
-      await addItem(voorrang, 'Verslag voorrang', '2026-10-22T09:00:00Z', { clubs: [] })
+      await addItem(eerste, 'Nieuws eerste', '2026-10-22T08:00:00Z', { clubs: [] })
+      await addItem(tweede, 'Nieuws tweede', '2026-10-22T08:01:00Z')
+      await addItem(voorrang, 'Nieuws voorrang', '2026-10-22T09:00:00Z', { clubs: [] })
 
-      expect(await archive()).toEqual(['Verslag voorrang'])
-      expect(await recent()).toEqual(['Verslag voorrang'])
-      expect(await searched()).toEqual(['Verslag voorrang'])
+      expect(await archive()).toEqual(['Nieuws voorrang'])
+      expect(await recent()).toEqual(['Nieuws voorrang'])
+      expect(await searched()).toEqual(['Nieuws voorrang'])
       expect(await countArchiveItems(database.db, { until: now })).toBe(1)
     })
 
     it('shows the item published first, then the one stored first, without it or when it is hidden', async () => {
       const { eerste, tweede, voorrang } = await addMediahuis()
 
-      await addItem(tweede, 'Verslag tweede', '2026-10-22T08:00:00Z')
-      await addItem(eerste, 'Verslag eerste', '2026-10-22T08:00:00Z')
-      await addItem(voorrang, 'Verslag voorrang', '2026-10-22T07:00:00Z', { hiddenAt: now })
+      await addItem(tweede, 'Nieuws tweede', '2026-10-22T08:00:00Z')
+      await addItem(eerste, 'Nieuws eerste', '2026-10-22T08:00:00Z')
+      await addItem(voorrang, 'Nieuws voorrang', '2026-10-22T07:00:00Z', { hiddenAt: now })
 
-      expect(await archive()).toEqual(['Verslag tweede'])
+      expect(await archive()).toEqual(['Nieuws tweede'])
     })
   })
 
@@ -1278,55 +1278,55 @@ describe('a story that two sources of one publisher have', () => {
     const zonder = await addSource('zonder', { publisher: null })
     const ook = await addSource('ook-zonder', { publisher: null })
 
-    await addItem(landelijk, 'Verslag landelijk', '2026-10-22T08:00:00Z')
-    await addItem(andere, 'Verslag andere', '2026-10-22T08:01:00Z')
-    await addItem(zonder, 'Verslag zonder', '2026-10-22T08:02:00Z')
-    await addItem(ook, 'Verslag ook zonder', '2026-10-22T08:03:00Z')
+    await addItem(landelijk, 'Nieuws landelijk', '2026-10-22T08:00:00Z')
+    await addItem(andere, 'Nieuws andere', '2026-10-22T08:01:00Z')
+    await addItem(zonder, 'Nieuws zonder', '2026-10-22T08:02:00Z')
+    await addItem(ook, 'Nieuws ook zonder', '2026-10-22T08:03:00Z')
 
-    expect(await archive()).toEqual(['Verslag ook zonder', 'Verslag zonder', 'Verslag andere', 'Verslag landelijk'])
+    expect(await archive()).toEqual(['Nieuws ook zonder', 'Nieuws zonder', 'Nieuws andere', 'Nieuws landelijk'])
     expect(await countArchiveItems(database.db, { until: now })).toBe(4)
   })
 
   it('keeps two stories of the same publisher with different keys apart', async () => {
     const { landelijk, lokaal } = await addPapers()
 
-    await addItem(landelijk, 'Verslag landelijk', '2026-10-22T08:00:00Z')
-    await addItem(lokaal, 'Verslag lokaal', '2026-10-22T08:05:00Z', { threadKey: '~bbbb2222' })
+    await addItem(landelijk, 'Nieuws landelijk', '2026-10-22T08:00:00Z')
+    await addItem(lokaal, 'Nieuws lokaal', '2026-10-22T08:05:00Z', { threadKey: '~bbbb2222' })
 
-    expect(await archive()).toEqual(['Verslag lokaal', 'Verslag landelijk'])
+    expect(await archive()).toEqual(['Nieuws lokaal', 'Nieuws landelijk'])
   })
 
   it('leaves out a source that is switched off, and an item with no key', async () => {
     const { landelijk, lokaal } = await addPapers()
     const uit = await addSource('uit', { enabled: false, local: true })
 
-    await addItem(uit, 'Verslag uit', '2026-10-22T07:00:00Z')
-    await addItem(landelijk, 'Verslag landelijk', '2026-10-22T08:00:00Z')
+    await addItem(uit, 'Nieuws uit', '2026-10-22T07:00:00Z')
+    await addItem(landelijk, 'Nieuws landelijk', '2026-10-22T08:00:00Z')
     await addItem(lokaal, 'Los lokaal', '2026-10-22T08:05:00Z', { threadKey: null })
     await addItem(landelijk, 'Los landelijk', '2026-10-22T08:06:00Z', { threadKey: null })
 
-    expect(await archive()).toEqual(['Los landelijk', 'Los lokaal', 'Verslag landelijk'])
+    expect(await archive()).toEqual(['Los landelijk', 'Los lokaal', 'Nieuws landelijk'])
   })
 
   it('does not count a later item of the other source before it is published', async () => {
     const { landelijk, lokaal } = await addPapers()
 
-    await addItem(landelijk, 'Verslag landelijk', '2026-10-22T08:00:00Z')
-    await addItem(lokaal, 'Verslag lokaal', '2026-10-22T11:00:00Z')
+    await addItem(landelijk, 'Nieuws landelijk', '2026-10-22T08:00:00Z')
+    await addItem(lokaal, 'Nieuws lokaal', '2026-10-22T11:00:00Z')
 
-    expect(await archive()).toEqual(['Verslag landelijk'])
+    expect(await archive()).toEqual(['Nieuws landelijk'])
   })
 
   it('pages through the list the visitor sees', async () => {
     const { landelijk, lokaal } = await addPapers()
 
-    await addItem(landelijk, 'Verslag landelijk', '2026-10-22T08:00:00Z')
-    await addItem(lokaal, 'Verslag lokaal', '2026-10-22T08:05:00Z')
+    await addItem(landelijk, 'Nieuws landelijk', '2026-10-22T08:00:00Z')
+    await addItem(lokaal, 'Nieuws lokaal', '2026-10-22T08:05:00Z')
     await addItem(landelijk, 'Los een', '2026-10-22T07:00:00Z', { threadKey: null })
     await addItem(lokaal, 'Los twee', '2026-10-22T06:00:00Z', { threadKey: null })
 
     expect(await countArchiveItems(database.db, { until: now })).toBe(3)
-    expect(await archive({ limit: 2 })).toEqual(['Verslag lokaal', 'Los een'])
+    expect(await archive({ limit: 2 })).toEqual(['Nieuws lokaal', 'Los een'])
     expect(await archive({ limit: 2, offset: 2 })).toEqual(['Los twee'])
     expect(await archive({ limit: 2, offset: 4 })).toEqual([])
   })
@@ -2252,14 +2252,14 @@ describe('the matches and the table of a season', () => {
         { personId: personId, searchTerm: 'Oud Jan', season: '2011/12', sourceName: 'Jan Oud' },
         { personId: personId, searchTerm: 'Oud J', season: '2011/12', sourceName: 'J. Oud' },
         { personId: personId, searchTerm: 'Oud Jan', season: '2010/11', sourceName: 'Jan Oud' },
-        { personId: personId, searchTerm: 'Oud', season: '2010/11', source: 'verslag', sourceName: 'Oud' },
+        { personId: personId, searchTerm: 'Oud', season: '2010/11', source: 'wedstrijdgegevens', sourceName: 'Oud' },
         { searchTerm: 'Zonder', season: '2010/11', sourceName: 'Zonder Persoon' },
       ])
 
       // Two titles from one source are one row; a row from the records is its own (#1954).
       expect(await listPersonSeasons(database.db)).toEqual([
         { personId: personId, season: '2010/11', source: 'selectie' },
-        { personId: personId, season: '2010/11', source: 'verslag' },
+        { personId: personId, season: '2010/11', source: 'wedstrijdgegevens' },
         { personId: personId, season: '2011/12', source: 'selectie' },
       ])
       expect(await listSquadPeople(database.db)).toEqual([

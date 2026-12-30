@@ -2774,12 +2774,12 @@ export const playerNameMaxLength = 100
 /**
  * Where a row in `players` comes from, from the most complete source to the least: `selectie`
  * (a table with the whole squad), `statistieken` (a table of who played), `engels` (a squad or
- * transfers on the English Wikipedia), `transfers`, `doelpunten` and `wikidata`. `verslag` is a
- * player that the editors added in a match record because the squad of Wikipedia did not have
- * him yet (see `match_records`). `redactie` is a player the editors added to the squad of a
- * season in the admin (issue 1020); it is the last one, so a season is never called after it
- * while another source has players. It says how complete a season is, so a page can tell when
- * a list may be missing players.
+ * transfers on the English Wikipedia), `transfers`, `doelpunten` and `wikidata`.
+ * `wedstrijdgegevens` is a player that the editors added in a match record because the squad of
+ * Wikipedia did not have him yet (see `match_records`). `redactie` is a player the editors
+ * added to the squad of a season in the admin (issue 1020); it is the last one, so a season is
+ * never called after it while another source has players. It says how complete a season is, so
+ * a page can tell when a list may be missing players.
  */
 export const playerSources = [
   'selectie',
@@ -2788,7 +2788,7 @@ export const playerSources = [
   'transfers',
   'doelpunten',
   'wikidata',
-  'verslag',
+  'wedstrijdgegevens',
   'redactie',
 ] as const
 
@@ -2936,7 +2936,7 @@ export type NewPlayerSeasonStats = typeof playerSeasonStats.$inferInsert
 export type PlayerSeasonStats = typeof playerSeasonStats.$inferSelect
 
 /** What the goals of the squad table are compared with: the matches or the match records. */
-export const playerStatSources = ['matches', 'reports'] as const
+export const playerStatSources = ['matches', 'records'] as const
 
 export type PlayerStatSource = (typeof playerStatSources)[number]
 

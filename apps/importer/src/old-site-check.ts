@@ -51,7 +51,10 @@ export type OldSiteCheck = {
   notInDatabase: OldSiteCheckItem[]
   /** Matches in the database from the old fansite that the files don't have. */
   notInFile: OldSiteCheckItem[]
-  /** Players of the old matches (source `verslag`) that `personen` left without a person. */
+  /**
+   * Players of the old matches (source `wedstrijdgegevens`) that `personen` left without a
+   * person.
+   */
   personless: string[]
   /** Players whose name comes from their code. */
   players: OldSiteCheckPlayer[]
@@ -472,7 +475,7 @@ export async function buildOldSiteCheck(
   for (const row of await db
     .select({ name: players.sourceName, season: players.season })
     .from(players)
-    .where(and(eq(players.source, 'verslag'), isNull(players.personId)))) {
+    .where(and(eq(players.source, 'wedstrijdgegevens'), isNull(players.personId)))) {
     personless.set(row.name, (personless.get(row.name) ?? new Set()).add(row.season))
   }
 

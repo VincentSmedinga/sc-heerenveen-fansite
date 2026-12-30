@@ -682,7 +682,7 @@ describe('Match', () => {
 
     expect(container.querySelector('a')?.getAttribute('href')).toBe('/wedstrijden/1991-92/1992-03-08-willem-ii')
     expect(container.querySelector('a')?.textContent).toMatch(/, uitslag onbekend$/u)
-    expect(container.textContent).not.toContain('verslag')
+    expect(container.textContent).not.toMatch(/verslag/u)
   })
 
   it('names a cancelled match for a screen reader as the clubs, the round and "Geannuleerd"', () => {

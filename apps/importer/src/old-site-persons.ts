@@ -1,7 +1,7 @@
 // The step `personen` of `import:old-site` (#967): links the players of the old matches (source
-// `verslag`, no person yet) to a person, which is a title of the Dutch Wikipedia. It links only
-// when it is certain, and says why when it is not. It reuses `createPersonBook`, so the titles
-// and redirects are remembered in `person_pages` like everywhere else.
+// `wedstrijdgegevens`, no person yet) to a person, which is a title of the Dutch Wikipedia. It
+// links only when it is certain, and says why when it is not. It reuses `createPersonBook`, so
+// the titles and redirects are remembered in `person_pages` like everywhere else.
 import { readSpelledPersons } from '@fansite/db/person-spellings'
 import { createPersonBook } from '@fansite/db/persons'
 import { persons, players } from '@fansite/db/schema'
@@ -103,11 +103,11 @@ const reasons: Record<Exclude<TitleAnswer['kind'], 'footballer' | 'missing' | 'u
 }
 
 /**
- * Links every player with the source `verslag` and no person (see `linkPersonsByName`). Rows
- * with another source are never touched.
+ * Links every player with the source `wedstrijdgegevens` and no person (see
+ * `linkPersonsByName`). Rows with another source are never touched.
  */
 export async function importOldSitePersons(db: OldSiteDatabase, lookup: TitleLookup): Promise<OldSiteStepReport> {
-  return await linkPersonsByName(db, lookup, eq(players.source, 'verslag'))
+  return await linkPersonsByName(db, lookup, eq(players.source, 'wedstrijdgegevens'))
 }
 
 /**

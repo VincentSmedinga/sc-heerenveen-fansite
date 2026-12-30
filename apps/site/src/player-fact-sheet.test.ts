@@ -70,7 +70,7 @@ describe('factSheetOf', () => {
   ])('says what is complete: %s', (_name, matchCounts, records, scorers) => {
     const sheet = factSheetOf(page, { ...facts, matchCounts }, [])
 
-    expect([sheet.allReports, sheet.allScorers]).toEqual([records, scorers])
+    expect([sheet.allRecords, sheet.allScorers]).toEqual([records, scorers])
     for (const figures of [sheet.totals, sheet.seasons[0]!]) {
       expect(figures.goals).toBe(scorers ? 1 : undefined)
       for (const name of ['cleanSheets', 'conceded', 'matches', 'red', 'starts', 'yellow'] as const) {
@@ -96,9 +96,10 @@ describe('factSheetOf', () => {
     expect(sheet.seasons[1]).not.toHaveProperty('matches')
   })
 
-  // Taken from the code before the hints (#2507): the texts are kept with these fingerprints.
+  // The texts are kept with these fingerprints: a sheet without hints (#2507) hashes as the
+  // sheet alone. The value changed once, when two of its keys were renamed (#2940).
   it('keeps the fingerprint of a player without hints', () => {
-    const before = 'ed04020cc607c7bd1841767814e7d31a3cca620b86a4802c27c92a99a03794f2'
+    const before = 'ae2219a12641a5496b1397d3d4f808e656970462b602125b2269a8d748cefebe'
 
     expect(factsHashOf(factSheetOf(page, facts, []))).toBe(before)
     expect(factsHashOf(factSheetOf(page, facts, []), [])).toBe(before)
@@ -131,7 +132,7 @@ describe('factSheetOf', () => {
     expect(sheet.totals).toEqual({})
     expect(sheet.seasons[0]).toHaveProperty('matches', 1)
     expect(sheet.seasons[1]).toEqual({
-      missingReports: expect.any(Number) as number,
+      missingRecords: expect.any(Number) as number,
       season: '2021/22',
       shirtNumber: 10,
       source: expect.any(String) as string,
@@ -166,7 +167,7 @@ describe('factSheetOf', () => {
       },
     ])
     expect(sheet.totals).toEqual({ goals: 1, seasons: 1 })
-    expect(sheet.seasons[0]).toMatchObject({ missingReports: 2, season: '2020/21', shirtNumber: 9 })
+    expect(sheet.seasons[0]).toMatchObject({ missingRecords: 2, season: '2020/21', shirtNumber: 9 })
     expect(sheet.country).toBe('Nederland')
   })
 
