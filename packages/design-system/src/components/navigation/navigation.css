@@ -490,8 +490,9 @@
    * apart. Under the mouse (only where there is one, so nothing stays lit after a tap) it turns
    * white and gets an underline. Pressed and with the focus of the keyboard it gets a fill with
    * the corners of a card, and with the focus the ring inside its edge, in the colour of the
-   * header, so the ring touches neither the edges of the bar nor the next link. The browser's own flash on a tap is off. The change of colour takes the short motion
-   * duration, the fill the quick one.
+   * header, so the ring touches neither the edges of the bar nor the next link. The browser's
+   * own flash on a tap is off. The change of colour takes the short motion duration, the fill
+   * the quick one.
    */
   .hf-navigation-sublink {
     align-items: center;
