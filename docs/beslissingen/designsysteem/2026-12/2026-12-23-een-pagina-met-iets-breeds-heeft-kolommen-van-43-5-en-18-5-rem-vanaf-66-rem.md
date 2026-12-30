@@ -7,3 +7,4 @@
 - **Waarom:** het liggende veld heeft een kaart van 40 rem of meer nodig.
   Met de grens van 52 rem staat het naast een zijkolom rechtop en is het ongeveer 550 pixels breed.
 - **Alternatieven:** de bestaande `side` van 38 en 24 rem; eigen CSS in de site.
+- **Later:** zie _De wedstrijdpagina vult op een middelbreed scherm de hele breedte_ (30 december 2026): van 52 tot 66 rem vult de ene kolom op een scherm de hele breedte; de kolommen vanaf 66 rem blijven.

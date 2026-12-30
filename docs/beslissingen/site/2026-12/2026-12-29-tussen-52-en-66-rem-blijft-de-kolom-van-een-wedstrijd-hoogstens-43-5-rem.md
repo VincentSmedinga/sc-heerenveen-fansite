@@ -6,3 +6,4 @@
   Fan ’e tribune, "Wat fans ervan vonden" en het verslag staan over de hele breedte.
 - **Waarom:** zo ligt het veld en blijven de regels leesbaar.
 - **Alternatieven:** de volle breedte van het venster.
+- **Later:** zie _De wedstrijdpagina vult op een middelbreed scherm de hele breedte_ (30 december 2026): de grens van 43,5 rem geldt alleen nog op papier; de kaarten die naast elkaar staan, blijven zo.

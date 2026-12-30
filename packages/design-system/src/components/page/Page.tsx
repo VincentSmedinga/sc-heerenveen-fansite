@@ -79,7 +79,8 @@ export type PageMainProps = ComponentPropsWithoutRef<'main'> & {
   /**
    * How the width is divided from 52rem, with `areas`. Defaults to `side`. `wide-main` is for a
    * main with something wide in it, such as a pitch: its two columns start at 66rem, and from
-   * 52rem to there it is one column of 43.5rem.
+   * 52rem to there it is one column over the width of the page, with a paragraph in a card no
+   * longer than text is elsewhere.
    */
   columns?: PageColumns
 }
