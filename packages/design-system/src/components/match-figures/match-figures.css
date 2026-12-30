@@ -39,6 +39,11 @@
     text-align: end;
   }
 
+  /* A side in the middle stands between the two, not against the first. */
+  .hf-match-figures-club:nth-child(2):not(:last-child) {
+    margin-inline-start: auto;
+  }
+
   /* A small square in the colour of the club, level with the first line of the name. */
   .hf-match-figures-swatch {
     background-color: var(--hf-chart-colour);
