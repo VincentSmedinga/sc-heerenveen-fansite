@@ -593,7 +593,13 @@ describe('the line-ups of a season', () => {
     await playedMatch({ round: 'Speelronde 1', season: '2025/26' })
     await database.db
       .insert(matchRecords)
-      .values({ formationOurs: '4-3-3', matchId: late, opponentComplete: true, source: 'Verslag', status: 'klaar' })
+      .values({
+        formationOurs: '4-3-3',
+        matchId: late,
+        opponentComplete: true,
+        source: 'Wedstrijdboekje',
+        status: 'klaar',
+      })
 
     // The order is that of `place`, not of the ids (#1937).
     const forward = await appearance(late, { place: 2, playerId: oyen, shirtNumber: 9, sourceName: 'Luca Oyen' })
@@ -622,7 +628,7 @@ describe('the line-ups of a season', () => {
           { id: keeper, name: 'Kees Keeper', playerId: null },
           { id: forward, name: 'Luca Oyen', playerId: oyen },
         ],
-        source: 'Verslag',
+        source: 'Wedstrijdboekje',
       },
     ])
     expect(names.get(forward)).toMatchObject({ namesakes: [], searchTerm: 'Luca Oyen' })

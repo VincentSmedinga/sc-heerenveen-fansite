@@ -878,7 +878,7 @@ De tabel van de pagina Spelers in het beheer volgt dezelfde regel (#1070): de li
 Een speler met een land zonder tekening in het designsysteem toont de landcode in een kader van dezelfde breedte, een speler zonder land krijgt een lege plek, en een deel waarin niemand een land heeft, heeft geen plek voor een vlag.
 Onder de kop staat de zin over de volledigheid van de lijst, uit `squad_completeness` (`completenessSentence` in `src/season-squad.ts`); bij `onbekend` of zonder spelers staat er alleen de kop en die zin.
 Telt de markering van de redactie (`markedComplete` en het niveau `compleet`, #1675), dan zegt de zin "Volgens de redactie is de selectie compleet." en toont de kaart alle spelers, ook die uit de wedstrijdgegevens.
-Bij de beste bron `verslag` (een seizoen met alleen spelers uit onze wedstrijdgegevens) zegt de zin dat de lijst uit de wedstrijdgegevens komt, en staat er één lijst met alleen namen; spelers uit wedstrijdgegevens staan niet op de kaart als een betere bron het seizoen heeft (`cardPlayers`).
+Bij de beste bron `wedstrijdgegevens` (een seizoen met alleen spelers uit onze wedstrijdgegevens) zegt de zin dat de lijst uit de wedstrijdgegevens komt, en staat er één lijst met alleen namen; spelers uit wedstrijdgegevens staan niet op de kaart als een betere bron het seizoen heeft (`cardPlayers`).
 De spelers komen uit `listSeasonPlayers` in `@fansite/db/queries`, in de volgorde van het rugnummer en daarna de zoekterm en de naam.
 De werkbalk van `/spelers` heeft alleen de seizoenskiezer, zonder keuze van competitie, en `/spelers` leest `?competitie=` niet.
 Onder de selectie, in de hoofdkolom, staat de witte kaart "Mutaties" (`SquadChangesCard` in `src/SquadChangesCard.tsx`, de vergelijking uit `getSquadChanges` in `src/squad-changes.ts`, #788), met de delen "Plus x" en "Min y" en het aantal namen in elke kop.
@@ -1790,9 +1790,9 @@ De server stuurt op elke pagina de link Inloggen, voor iedereen gelijk.
 `SupporterButton` leest het teken met `useSyncExternalStore` en toont de initialen en de link naar Mijn account.
 Het teken geeft geen toegang, en `src/public-pages.test.ts` bewaakt dat geen publieke pagina de sessie of het cookie van een fan noemt.
 
-Het formulier van de wedstrijdgegevens bewaart zijn invoer ook in `localStorage`, onder de sleutel `fansite-verslag-<id van de wedstrijd>` (`src/beheer/record-draft.ts`), zodat een opslag die mislukt niets kost.
+Het formulier van de wedstrijdgegevens bewaart zijn invoer ook in `localStorage`, onder de sleutel `fansite-wedstrijdgegevens-<id van de wedstrijd>` (`src/beheer/record-draft.ts`), zodat een opslag die mislukt niets kost.
 Bij het verlaten van een veld staan de waarden van het formulier en het moment van bewaren erin, en niets meer.
-De sleutel gaat weg na een geslaagde opslag (`RecordDraftNotice`, op de pagina met `?gedaan=`, één keer per opslag dankzij `fansite-verslag-<id>-opgeslagen`), bij uitloggen (`AdminMarker` met `loggedOut`, op de inlogpagina na `?uitgelogd=1`) en na dertig dagen.
+De sleutel gaat weg na een geslaagde opslag (`RecordDraftNotice`, op de pagina met `?gedaan=`, één keer per opslag dankzij `fansite-wedstrijdgegevens-<id>-opgeslagen`), bij uitloggen (`AdminMarker` met `loggedOut`, op de inlogpagina na `?uitgelogd=1`) en na dertig dagen.
 Een sessie die verloopt haalt hem niet weg: daar is hij voor.
 
 - `requireRole` in `src/beheer/require-role.ts` is de ene controle van het beheer.

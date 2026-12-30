@@ -128,7 +128,7 @@ describe('getPublicRecord', () => {
 
     expect((await getPublicRecord('2026/27', '2026-10-24-testdorp-fc'))?.stored.record.status).toBe('bezig')
     expect(await getPublicRecord('2026/27', '2026-10-24-andere-club')).toBeDefined()
-    expect(await getPublicRecord('2026/27', '2026-10-24-zonder-verslag')).toBeUndefined()
+    expect(await getPublicRecord('2026/27', '2026-10-24-zonder-gegevens')).toBeUndefined()
   })
 
   it('lists no page of a record that is not complete in the sitemap, since search engines do not index it', async () => {

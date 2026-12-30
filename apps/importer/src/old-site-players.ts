@@ -209,13 +209,13 @@ export function deriveOldSitePlayers(
 
 /**
  * The step `spelers`: makes a row in `players` for every player of ours in the matches of the
- * files, for the season of the match, with the source `verslag` and without a shirt number, a
- * position, a Wikipedia page or a person. A row that exists for that season and name, from any
- * source, is used as it is and never changed. The step `personen` links them later (#967).
- * The one exception is a stale row of this step itself: see `mergeStaleOldSitePlayers`, and a
- * row whose old spelling the database calls the same name as the chosen one (`Radoslav
+ * files, for the season of the match, with the source `wedstrijdgegevens` and without a shirt
+ * number, a position, a Wikipedia page or a person. A row that exists for that season and name,
+ * from any source, is used as it is and never changed. The step `personen` links them later
+ * (#967). The one exception is a stale row of this step itself: see `mergeStaleOldSitePlayers`,
+ * and a row whose old spelling the database calls the same name as the chosen one (`Radoslav
  * Samardzic` and `Radoslav Samardžić`: the collation ignores accents), which gets the chosen
- * spelling. That row has the source `verslag`, no page and no person too.
+ * spelling. That row has the source `wedstrijdgegevens`, no page and no person too.
  */
 export async function importOldSitePlayers(
   db: OldSiteDatabase,
@@ -247,7 +247,7 @@ export async function importOldSitePlayers(
       if (
         row.sourceName !== player.name &&
         oldSiteNameCorrections.get(row.sourceName) === player.name &&
-        row.source === 'verslag' &&
+        row.source === 'wedstrijdgegevens' &&
         row.wikipediaPage === null &&
         row.personId === null
       ) {
@@ -265,7 +265,7 @@ export async function importOldSitePlayers(
     fresh.push({
       searchTerm: player.searchTerm,
       season: player.season,
-      source: 'verslag',
+      source: 'wedstrijdgegevens',
       sourceName: player.name,
     })
   }
@@ -367,8 +367,8 @@ export function resolveOldSiteCode(
  * `Ger Schaap` (before the owner chose a spelling), and the squad of Wikipedia has `Gerrie
  * Schaap`, so a season showed him twice; the same for a spelling that is another spelling of
  * the person of the other row (#1639). A row is stale when it is of the same season, has the
- * source `verslag` and no page, and its name is a spelling of exactly one other row of the
- * season (its name, or a name of its person). Whatever points to it (goals, appearances,
+ * source `wedstrijdgegevens` and no page, and its name is a spelling of exactly one other row
+ * of the season (its name, or a name of its person). Whatever points to it (goals, appearances,
  * numbers of the season) is pointed to the other row, and the stale row is removed
  * (`mergePlayerInto`). When it has a person the editors did not make and who has no article,
  * that person is merged into the person of the other row (`mergeEditorsPersonInto`). Other
@@ -388,7 +388,7 @@ async function mergeStaleOldSitePlayers(db: OldSiteDatabase, seasons: readonly s
   let merged = 0
 
   for (const stale of rows) {
-    if (stale.source !== 'verslag' || stale.wikipediaPage !== null) {
+    if (stale.source !== 'wedstrijdgegevens' || stale.wikipediaPage !== null) {
       continue
     }
 
@@ -399,7 +399,7 @@ async function mergeStaleOldSitePlayers(db: OldSiteDatabase, seasons: readonly s
       (row) =>
         row.season === stale.season &&
         row.id !== stale.id &&
-        (row.source !== 'verslag' || row.id < stale.id) &&
+        (row.source !== 'wedstrijdgegevens' || row.id < stale.id) &&
         [row.sourceName, ...(row.personId === null ? [] : [...(personNames.get(row.personId) ?? [])])].some((name) =>
           own.has(foldedName(name)),
         ),

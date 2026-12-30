@@ -19,3 +19,5 @@
   De stap maakt 427 rijen voor 17 seizoenen.
   - **Later:** de stap `personen` koppelt die rijen sinds 9 november 2026 aan een persoon, maar zonder geboortedatum uit de oude tabel; zie _De spelers van de oude fansite worden alleen bij zekerheid personen_ in `importer/`.
 - **Alternatieven:** alleen namen (niets over eigen spelers uit 1990 tot 2007 is dan per speler te tellen); `persons` met een verzonnen titel.
+- **Later:** de opgeslagen bron `verslag` heet sinds 30 december 2026 `wedstrijdgegevens` (#2940).
+  Zie _Ook opgeslagen waarden die niemand ziet, krijgen de nieuwe naam_.

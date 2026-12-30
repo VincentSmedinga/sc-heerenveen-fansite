@@ -1518,7 +1518,7 @@ describe('the numbers of the players', () => {
         .then((rows) => rows.filter((row) => row.playerId === (oyen?.id ?? 0)))
 
     expect(await kept()).toMatchObject([
-      { comparedWith: 'reports', firstSeenAt: later, otherGoals: 1, status: 'pending', tableGoals: 2 },
+      { comparedWith: 'records', firstSeenAt: later, otherGoals: 1, status: 'pending', tableGoals: 2 },
     ])
     // Nothing goes in the log of the admin until an editor decides.
     expect(await database.db.select().from(auditLog)).toEqual([])

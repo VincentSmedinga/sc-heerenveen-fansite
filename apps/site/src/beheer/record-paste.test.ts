@@ -82,10 +82,10 @@ describe('the headings', () => {
   })
 
   it('leaves a line above the first heading unread, with its number and why', () => {
-    const result = read('Verslag van de wedstrijd\nOpstelling\n4')
+    const result = read('Gegevens van de wedstrijd\nOpstelling\n4')
 
     expect(result.unread).toEqual([
-      { line: 1, reason: 'Deze regel staat niet onder een kopje.', text: 'Verslag van de wedstrijd' },
+      { line: 1, reason: 'Deze regel staat niet onder een kopje.', text: 'Gegevens van de wedstrijd' },
     ])
   })
 

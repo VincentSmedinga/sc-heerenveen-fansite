@@ -610,7 +610,8 @@ const positionNames: Readonly<Record<Position, PlayerPosition>> = {
 /**
  * Makes a row in `players` for each player of ours in the sheet that the squad of the season
  * does not have (#2338): the name and the position of the files, no shirt number, the source
- * `verslag`, and the person when exactly one has that name. Each one is a line for the log.
+ * `wedstrijdgegevens`, and the person when exactly one has that name. Each one is a line for
+ * the log.
  */
 async function createMissingPlayers(
   db: Transaction,
@@ -646,7 +647,7 @@ async function createMissingPlayers(
         position: position === undefined ? null : positionNames[position],
         searchTerm: playerName,
         season,
-        source: 'verslag',
+        source: 'wedstrijdgegevens',
         sourceName: playerName,
       })
       .$returningId()

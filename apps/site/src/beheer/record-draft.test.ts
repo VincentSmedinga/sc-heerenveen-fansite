@@ -63,9 +63,9 @@ describe('saveDraft', () => {
     saveDraft(7, typed, server, now, storage)
 
     expect(storage.length).toBe(1)
-    expect(draftKey(7)).toBe('fansite-verslag-7')
+    expect(draftKey(7)).toBe('fansite-wedstrijdgegevens-7')
 
-    const stored: unknown = JSON.parse(storage.getItem('fansite-verslag-7') ?? '')
+    const stored: unknown = JSON.parse(storage.getItem('fansite-wedstrijdgegevens-7') ?? '')
 
     expect(stored).toEqual({ savedAt: now, values: typed })
     expect(Object.keys(stored as object)).toEqual(['savedAt', 'values'])
@@ -77,11 +77,11 @@ describe('saveDraft', () => {
     saveDraft(7, typed, server, now, storage)
     saveDraft(7, typed, server, now + 60_000, storage)
 
-    expect(parseDraft(storage.getItem('fansite-verslag-7'))?.savedAt).toBe(now)
+    expect(parseDraft(storage.getItem('fansite-wedstrijdgegevens-7'))?.savedAt).toBe(now)
 
     saveDraft(7, { ...typed, bron: 'Uitzending' }, server, now + 120_000, storage)
 
-    expect(parseDraft(storage.getItem('fansite-verslag-7'))?.savedAt).toBe(now + 120_000)
+    expect(parseDraft(storage.getItem('fansite-wedstrijdgegevens-7'))?.savedAt).toBe(now + 120_000)
   })
 
   it('keeps no draft of values the server has, and takes an earlier one away', () => {
@@ -158,12 +158,14 @@ describe('readDraftText', () => {
   })
 
   it('takes a broken text away without a message', () => {
-    const storage = memoryStorage({ 'fansite-verslag-7': '{"savedAt": 1, "values": ' })
+    const storage = memoryStorage({ 'fansite-wedstrijdgegevens-7': '{"savedAt": 1, "values": ' })
 
     expect(readDraftText(7, now, storage)).toBeNull()
     expect(storage.length).toBe(0)
 
-    const wrongShape = memoryStorage({ 'fansite-verslag-7': JSON.stringify({ savedAt: now, values: { bron: 1 } }) })
+    const wrongShape = memoryStorage({
+      'fansite-wedstrijdgegevens-7': JSON.stringify({ savedAt: now, values: { bron: 1 } }),
+    })
 
     expect(readDraftText(7, now, wrongShape)).toBeNull()
   })
@@ -181,8 +183,8 @@ describe('clearDraft and clearAllDrafts', () => {
     saveDraft(8, typed, server, now, storage)
     clearDraft(7, storage)
 
-    expect(storage.getItem('fansite-verslag-7')).toBeNull()
-    expect(storage.getItem('fansite-verslag-8')).not.toBeNull()
+    expect(storage.getItem('fansite-wedstrijdgegevens-7')).toBeNull()
+    expect(storage.getItem('fansite-wedstrijdgegevens-8')).not.toBeNull()
   })
 
   it('takes every key with the prefix away at logging out, and leaves the rest', () => {
@@ -211,17 +213,17 @@ describe('clearDraftAfterSave', () => {
 
     clearDraftAfterSave(7, 1000, storage)
 
-    expect(storage.getItem('fansite-verslag-7')).toBeNull()
+    expect(storage.getItem('fansite-wedstrijdgegevens-7')).toBeNull()
     expect(draftDueAfterSave(7, 1000, storage)).toBe(false)
 
     saveDraft(7, typed, server, now + 1, storage)
     clearDraftAfterSave(7, 1000, storage)
 
-    expect(storage.getItem('fansite-verslag-7')).not.toBeNull()
+    expect(storage.getItem('fansite-wedstrijdgegevens-7')).not.toBeNull()
 
     clearDraftAfterSave(7, 2000, storage)
 
-    expect(storage.getItem('fansite-verslag-7')).toBeNull()
+    expect(storage.getItem('fansite-wedstrijdgegevens-7')).toBeNull()
   })
 
   it('goes away with every other key of the forms at logging out', () => {

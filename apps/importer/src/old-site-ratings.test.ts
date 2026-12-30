@@ -366,8 +366,8 @@ describe('the step seizoencijfers', () => {
 
   it('links the codes of Rafael Piresvieira and Radoslav Samarzic to the players of their seasons', async () => {
     await database.db.insert(players).values([
-      { searchTerm: 'Pires Vieira', season: '2000/01', source: 'verslag', sourceName: 'Rafael Pires Vieira' },
-      { searchTerm: 'Samardžić', season: '1998/99', source: 'verslag', sourceName: 'Radoslav Samardžić' },
+      { searchTerm: 'Pires Vieira', season: '2000/01', source: 'wedstrijdgegevens', sourceName: 'Rafael Pires Vieira' },
+      { searchTerm: 'Samardžić', season: '1998/99', source: 'wedstrijdgegevens', sourceName: 'Radoslav Samardžić' },
     ])
 
     const result = await importOldSiteSeasonRatings(

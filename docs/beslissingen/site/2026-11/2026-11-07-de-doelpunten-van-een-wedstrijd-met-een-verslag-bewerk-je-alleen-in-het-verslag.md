@@ -17,3 +17,4 @@
 - **Later:** zie _Een wedstrijd die nog wordt gespeeld heeft een pagina met "Live" en een knop voor het einde_ (8 november 2026): een wedstrijd met een verslag is gespeeld, of wordt nog gespeeld (`scheduled`) en blijft dat tot de knop "Wedstrijd afgelopen" of de import hem een uitslag geeft; andere statussen kan het formulier nog niet zetten zolang het verslag er is.
 - **Later:** zie _De doelpunten van een wedstrijd met een verslag zijn van het verslag_ in `importer/` (11 november 2026): Wikipedia neemt de doelpunten van een wedstrijd met een verslag nooit meer over, niet door een beheerder en niet na zeven dagen.
   De startpagina van het beheer telt de verslagen die niet meer kloppen.
+- **Later:** de vaste reden is "Wedstrijdgegevens", en sinds 30 december 2026 ook in oude regels (#2940).

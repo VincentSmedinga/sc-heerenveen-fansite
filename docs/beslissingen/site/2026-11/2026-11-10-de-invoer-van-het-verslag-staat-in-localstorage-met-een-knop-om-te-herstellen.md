@@ -28,3 +28,5 @@
   Het gaat om de eigen invoer van een beheerder, op zijn eigen apparaat, in het beheer, dus de belofte aan bezoekers verandert niet.
 - **Alternatieven:** automatisch herstellen (kan stil verbergen wat de server heeft); bewaren op de server (een nieuwe tabel en een verzoek bij elke wijziging, meer dan nodig); bewaren bij elke toets (meer schrijven, zonder winst); de invoer ook bij een verlopen sessie weghalen, zoals het teken van het menu (dan is hij juist weg in het geval waarvoor hij er is).
 - **Later:** zie _De vorige wedstrijd is de meest recente eerdere wedstrijd, over seizoenen heen, en de knop vult alleen een lege opstelling_ (10 november 2026): de browser vergelijkt met wat de pagina bij het openen van de server kreeg, en bewaart ook wat de server na een knop teruggeeft.
+- **Later:** de sleutel begint sinds 30 december 2026 met `fansite-wedstrijdgegevens-` (#2940).
+  Zie _Oude concepten van wedstrijdgegevens in de browser vervallen_.

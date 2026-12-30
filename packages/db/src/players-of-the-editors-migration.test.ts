@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import type { TestDatabase } from './test-database.ts'
 
+import { migrationsBeforeTheRename } from './before-the-rename.testing.ts'
 import { prepareDatabase } from './prepare.ts'
 import { auditActions, personNameSources, playerSources } from './schema.ts'
 import { createTestDatabase } from './test-database.ts'
@@ -60,7 +61,11 @@ describe(`the migration ${migration}`, () => {
     )
     await expect(database.pool.query('INSERT INTO persons (wikipedia_page) VALUES (NULL)')).rejects.toThrow()
 
-    await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
+    // Up to the rename of the tables (#2919): a later migration changes the source `verslag`.
+    const before = await migrationsBeforeTheRename()
+
+    await prepareDatabase({ migrationsFolder: before, seed: false, url: database.url })
+    await rm(before, { force: true, recursive: true })
 
     // The journal keeps the migration from running again, so run the statements themselves.
     const sql = await readFile(join(migrationsFolder, `${migration}.sql`), 'utf8')

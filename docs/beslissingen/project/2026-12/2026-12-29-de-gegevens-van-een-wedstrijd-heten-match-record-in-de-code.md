@@ -13,3 +13,5 @@
 - **Alternatieven:** "report" houden voor de gegevens en de geschreven tekst "recap" laten heten.
 - **Later:** de tabellen `match_reports`, `match_unreported_cards`, `match_reported_assists` en de optie `--match-reports` kregen met #2919 hun nieuwe naam.
   Zie _De tabellen van de wedstrijdgegevens krijgen in één keer hun nieuwe naam_.
+- **Later:** opgeslagen waarden krijgen sinds 30 december 2026 toch de nieuwe naam (#2940).
+  Zie _Ook opgeslagen waarden die niemand ziet, krijgen de nieuwe naam_.

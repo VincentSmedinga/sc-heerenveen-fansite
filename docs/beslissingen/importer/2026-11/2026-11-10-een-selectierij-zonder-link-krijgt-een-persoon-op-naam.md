@@ -17,3 +17,5 @@
   Elke speler in de kaart moet een persoon hebben, ook als hij geen artikel heeft, en niemand houdt een lijst bij.
   Een persoon op naam kan geen verkeerde link geven, een naamgenoot met een artikel wel: daarom koppelt de naam alleen een artikel van een voetballer en laat hij twijfel staan.
 - **Alternatieven:** alles in `personTitleAliases` zetten (handwerk voor elke nieuwe speler); de rij laten staan en door de redactie in Beheer laten oplossen; de naam ook koppelen bij een doorverwijspagina (een voetballer onder `Naam (voetballer)` zou dan een tweede persoon krijgen).
+- **Later:** de opgeslagen bron `verslag` heet sinds 30 december 2026 `wedstrijdgegevens` (#2940).
+  Zie _Ook opgeslagen waarden die niemand ziet, krijgen de nieuwe naam_.

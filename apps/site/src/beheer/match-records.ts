@@ -680,12 +680,12 @@ export async function removeRecord(
  * Saves a record that passed the checks (`checkRecordForm`): the record, its players, events
  * and goals in one transaction, the goals marked as the editors', and a line in the log. A
  * player of ours who is not in the squad of the season gets a row in `players` with the source
- * `verslag`, or the row with the same name that is there. A save that changes nothing stores
- * and logs nothing, unless the places of the stored record are still to be checked
+ * `wedstrijdgegevens`, or the row with the same name that is there. A save that changes nothing
+ * stores and logs nothing, unless the places of the stored record are still to be checked
  * (`recordPlacesUnknown`, `recordFormationDerived`): the save then confirms them (#2201). A
- * change of Wikipedia that waited for the goals is stale: the record replaces it. With
- * `basis`, the text of `recordBasis` of the record the form was opened on, a record that
- * changed since is not overwritten: the outcome is `stale`.
+ * change of Wikipedia that waited for the goals is stale: the record replaces it. With `basis`,
+ * the text of `recordBasis` of the record the form was opened on, a record that changed since
+ * is not overwritten: the outcome is `stale`.
  */
 export async function saveRecord(
   db: Database,
@@ -792,7 +792,7 @@ export async function saveRecord(
             searchTerm: searchTermOf(player.sourceName),
             season: match.season,
             shirtNumber: player.shirtNumber,
-            source: 'verslag',
+            source: 'wedstrijdgegevens',
             sourceName: player.sourceName,
           })
           .$returningId()
