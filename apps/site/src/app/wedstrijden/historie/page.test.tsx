@@ -215,9 +215,11 @@ describe('the page /wedstrijden/historie', () => {
       '/wedstrijden/zoeken?competitie=eerste-divisie',
       '/wedstrijden/zoeken?competitie=knvb-beker',
     ])
-    expect(all).toContain('<p class="hf-meta">Sinds 1991/92</p>')
+    expect(all).toContain('<p class="hf-meta hf-text-remark">Sinds 1991/92</p>')
     expect(rowLinksOf(cup)).toEqual(['/wedstrijden/zoeken?competitie=knvb-beker'])
-    expect(cup).toContain('<p class="hf-meta">Alleen de KNVB Beker en de Johan Cruijff Schaal, sinds 1991/92</p>')
+    expect(cup).toContain(
+      '<p class="hf-meta hf-text-remark">Alleen de KNVB Beker en de Johan Cruijff Schaal, sinds 1991/92</p>',
+    )
   })
 
   it('has the switch as its one choice, without a season picker', async () => {

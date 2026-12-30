@@ -23,7 +23,7 @@ const meta = preview.meta({
         component: [
           'Lopende tekst in de typestijlen van de site: Tekst voor een alinea, Inleiding voor de eerste alinea onder de paginatitel, en Meta voor het kleine werk eromheen, zoals een datum of een bronnaam. Meta is grijs en heeft gewicht 400: alleen een waarde binnen een metaregel, zoals een tag of de minuut van een doelpunt, heeft het gewicht van een naam.',
           'Een inleiding is alleen voor een `p`.',
-          'Is een alinea in een kaart een opmerking in hele zinnen, geef haar dan de klasse `hf-text-remark` naast de typestijl.',
+          'De klasse `hf-text-remark` naast de typestijl verdeelt de woorden van een opmerking in een kaart over de regels.',
           'Zegt een regel dat gegevens ontbreken of achterlopen, geef hem dan de klasse `hf-text-missing` naast de typestijl.',
         ].join('\n'),
       },
@@ -85,7 +85,7 @@ export const Remark = meta.story({
     docs: {
       description: {
         story:
-          'Een opmerking zegt in hele zinnen wat een kaart telt, hoe je de cijfers leest of wat we niet weten. De klasse `hf-text-remark` verdeelt haar woorden over de regels, zodat ze niet op een of twee woorden eindigt. Gebruik haar naast `appearance="meta"`, niet voor een legenda, datum of bron.',
+          'Een opmerking zegt in hele zinnen wat een kaart telt, hoe je de cijfers leest of wat we niet weten. De klasse `hf-text-remark` verdeelt haar woorden over de regels, zodat ze niet op een of twee woorden eindigt. De klasse hoort naast `appearance="meta"`, niet bij een legenda, datum of bron. In de site krijgen de regel over de gegevens onder een kaart en de opmerking in de loopbaan haar vanzelf.',
       },
     },
   },

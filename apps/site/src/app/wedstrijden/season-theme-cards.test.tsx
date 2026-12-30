@@ -1215,7 +1215,7 @@ describe('the cards of the theme pages of a season', () => {
       const card = section(await render(eredivisie), 'hoe-de-wedstrijden-verlopen')
 
       expect(card).toMatch(
-        /uitslag in de Eredivisie\.<\/p><p class="hf-meta">Van \d+ van de \d+ wedstrijden kennen we de minuten van de doelpunten niet\. Van 1 wedstrijd kennen we het eerste doelpunt niet\./,
+        /uitslag in de Eredivisie\. Van \d+ van de \d+ wedstrijden kennen we de minuten van de doelpunten niet\. Van 1 wedstrijd kennen we het eerste doelpunt niet\./,
       )
       expect(tableRows((await tables())[0] ?? '')).toEqual([
         ['Wij', '1', '1', '0', '0', '3'],
@@ -1380,7 +1380,7 @@ describe('the cards of the theme pages of a season', () => {
       const card = await extremes()
 
       expect(card).toContain(
-        '<p class="hf-meta">Van 1 van de 3 wedstrijden kennen we het vroegste en laatste doelpunt niet.</p>',
+        '<p class="hf-meta hf-text-remark">Van 1 van de 3 wedstrijden kennen we het vroegste en laatste doelpunt niet.</p>',
       )
     })
 
