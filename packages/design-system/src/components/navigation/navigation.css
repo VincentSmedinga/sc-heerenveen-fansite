@@ -154,6 +154,16 @@
       text-decoration-thickness: 3px;
       text-underline-offset: 0.35em;
     }
+
+    /*
+     * The focus ring is drawn inside the link, its outer edge on the edge of the link: minus
+     * the width of the ring (see base/focus.css). Outside the link it came against the bar with
+     * the sub-pages and over the line above the menu. So it is in the bars under the header
+     * too (see .hf-navigation-sublink and .hf-page-shortcuts-link), not in the footer.
+     */
+    &:focus-visible {
+      outline-offset: -0.1875rem;
+    }
   }
 
   /*
@@ -172,7 +182,7 @@
    * deze pagina" (see ShortcutsRow and shortcuts.css). The bar with the sub-pages comes after
    * the row, not in it. Where the links fit, they stand where they do without `scrolls`: the
    * list is at least as wide as the row. The room round the list (5px, and on the sides the
-   * 0.5rem a link is wider than its word as well) keeps the fill and the focus ring whole, and
+   * 0.5rem a link is wider than its word as well) keeps the fill whole, and
    * the margins of the row take it back. Below 66rem the row runs on to the edge of
    * the screen on the end side, apart from a notch, so the last link is cut off and the reader
    * sees there is more. At 20em and narrower the row and the list take no box of their own, so
@@ -218,7 +228,7 @@
       );
 
       flex: 0 0 calc(100% + var(--hf-navigation-row-start) + var(--hf-navigation-row-end));
-      /* stylelint-disable-next-line declaration-property-value-allowed-list -- The row takes back the room round the list for the focus ring, and runs on to the edge on the end side. */
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- The row takes back the room round the list, and runs on to the edge on the end side. */
       margin: -5px calc(-1 * var(--hf-navigation-row-end)) -5px calc(-1 * var(--hf-navigation-row-start));
 
       @media (width >= 66rem) {
@@ -227,8 +237,8 @@
 
       /*
        * A browser without scroll-driven animations has a fixed fade at the end, also when all
-       * links fit. Here it takes only the room behind the last link, less the room of its fill
-       * and focus ring, so it does not lie over the last link in a menu that fits, or in a row
+       * links fit. Here it takes only the room behind the last link, less the room of its fill,
+       * so it does not lie over the last link in a menu that fits, or in a row
        * scrolled to its end. From 66rem that leaves none.
        */
       @supports not (animation-timeline: scroll()) {
@@ -408,7 +418,7 @@
    *
    * The padding on the start side puts the text of the first link on the inset of the page, in
    * line with the logo and the menu, because the link has the padding of 0.5rem that
-   * the text sits inside. It is 46px high: the list has 5px of room all round for the ring (see
+   * the text sits inside. It is 46px high: the list has 5px of room all round (see
    * shortcuts.css) and a link is 2.25rem high. The row runs on to the edge of the screen on the
    * end side, apart from a notch, so the last link is cut off and the reader sees there is
    * more. Where the page is wider than its column (66rem, as in shortcuts.css) the row ends at
@@ -479,8 +489,8 @@
    * is in 500, and on a phone the two are nearly the same size, so the weight tells the levels
    * apart. Under the mouse (only where there is one, so nothing stays lit after a tap) it turns
    * white and gets an underline. Pressed and with the focus of the keyboard it gets a fill with
-   * the corners of a card, and with the focus the ring around it, in the colour of the header.
-   * The browser's own flash on a tap is off. The change of colour takes the short motion
+   * the corners of a card, and with the focus the ring inside its edge, in the colour of the
+   * header, so the ring touches neither the edges of the bar nor the next link. The browser's own flash on a tap is off. The change of colour takes the short motion
    * duration, the fill the quick one.
    */
   .hf-navigation-sublink {
@@ -512,6 +522,10 @@
 
     &:is(:active, :focus-visible) {
       background-color: var(--hf-colour-background-submenu-pressed);
+    }
+
+    &:focus-visible {
+      outline-offset: -0.1875rem;
     }
 
     &:active {

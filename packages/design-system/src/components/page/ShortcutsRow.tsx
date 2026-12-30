@@ -96,7 +96,7 @@ export const ShortcutsRow = ({
       return
     }
 
-    // The room the row keeps at both ends, for the fade and the focus ring (see shortcuts.css).
+    // The room the row keeps at both ends, for the fade and 5px more (see shortcuts.css).
     const room = parseFloat(getComputedStyle(row).scrollPaddingLeft) || 0
     const rowBox = row.getBoundingClientRect()
     const linkBox = link.getBoundingClientRect()
