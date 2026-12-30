@@ -7,3 +7,4 @@
   Is er niets meer te tonen, dan is er geen knop.
 - **Waarom:** de uitklap van de Útblinker begon de lijst opnieuw, en de knop bestaat al als `ShowAll`.
 - **Alternatieven:** de uitklappers houden.
+- **Later:** de knoppen heten anders, zie _De knoppen onder Útblinker en Foarsizzing zeggen kort wat erbij komt_ (30 december 2026).
