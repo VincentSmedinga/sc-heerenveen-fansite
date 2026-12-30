@@ -290,7 +290,7 @@ describe('the page of a season of the cup', () => {
     const html = await render('2025-26')
 
     expect(textOf(html)).toContain(
-      'Alleen de beker. Doelpunten en kaarten tellen ook de wedstrijden zonder opstelling. De andere cijfers komen uit 1 van de 2 wedstrijden, die met een opstelling.',
+      'Alleen de beker. Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart. Doelpunten en kaarten tellen ook de wedstrijden zonder opstelling. De andere cijfers komen uit 1 van de 2 wedstrijden, die met een opstelling.',
     )
     expect(textOf(html)).toContain('Jan Jansen')
     expect(textOf(html)).toContain('niet bekend')

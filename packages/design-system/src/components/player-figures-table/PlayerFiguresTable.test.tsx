@@ -127,9 +127,8 @@ describe('PlayerFiguresTable', () => {
       'geel',
       'rood',
     ])
-    expect(container.querySelector('.hf-bar-legend')?.textContent).toMatch(
-      /roodTwee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart\.$/u,
-    )
+    // How the cards count is the line of the card, not part of the legend (#2950).
+    expect(container.querySelector('.hf-bar-legend')?.textContent).not.toContain('Twee keer geel')
   })
 
   it('has no bars', () => {
@@ -174,7 +173,7 @@ describe('PlayerFiguresTable without line-ups (#2804)', () => {
     expect([...container.querySelectorAll('tbody td.hf-key')].map((cell) => cell.textContent)).toEqual(['3'])
     expect(legend(container)).not.toMatch(/minuten|basis|gewisseld|ingevallen|assists/u)
     expect(legend(container)).toContain('geel')
-    expect(legend(container)).toContain('Twee keer geel')
+    expect(legend(container)).toContain('rood')
   })
 
   it('keeps the goals and the cards on a narrow card: no column goes behind the button (#2812)', () => {

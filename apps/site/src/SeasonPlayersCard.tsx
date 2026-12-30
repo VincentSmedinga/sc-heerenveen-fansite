@@ -12,6 +12,7 @@ import {
   cardsPartly,
   figureRows,
   type RecordFigures,
+  twoYellowsSentence,
   unknownCardsNote,
 } from './record-figures'
 import { allPlayersAddress } from './season-page'
@@ -82,12 +83,16 @@ export function SeasonPlayersCard({
             <DataLine
               limits={[limit]}
               missing={[
+                twoYellowsSentence,
                 missingData(figures.known, figures.played, 'de spelers'),
                 cardsPartly(figures) && unknownCardsNote,
               ]}
             />
           ) : (
-            <DataLine limits={[limit]} missing={partlyLineUpSentences(figures, matches, competition)} />
+            <DataLine
+              limits={[limit]}
+              missing={[twoYellowsSentence, ...partlyLineUpSentences(figures, matches, competition)]}
+            />
           )}
           <CardLink href={`${allPlayersAddress(season, seasonOf(new Date()))}${competitionQuery(competition)}`}>
             Alle cijfers
@@ -107,6 +112,7 @@ export function SeasonPlayersCard({
           <DataLine
             limits={[limit]}
             missing={[
+              without.cards && twoYellowsSentence,
               noLineUps,
               missingData(coverage.known, coverage.played, 'de doelpuntenmakers'),
               without.cards && cardsPartly(figures) && unknownCardsNote,

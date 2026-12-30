@@ -5,7 +5,7 @@ import { classNames } from '../classNames'
 import { PlaceCell } from '../place-cell/PlaceCell'
 import { PlayerName } from '../player-name/PlayerName'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
-import { legendOf, tableColumns } from '../table-columns'
+import { tableColumns, tableLegend } from '../table-columns'
 import { TableScroll } from '../table-scroll/TableScroll'
 
 export type PlayerFiguresRow = {
@@ -116,15 +116,14 @@ const columnsThatFit = 4
  * which a screen reader reads as the whole word. The matches he
  * played are not a column: they are the line-ups and the times he came on together. The
  * minutes come first and are bold, because the page orders the list by them: they are the key
- * figure of the table. Under the table stand the icons with their words, and that two yellow
- * cards in one match count as one yellow and one red card.
+ * figure of the table. Under the table stand the icons with their words. How two yellow cards
+ * in one match count is for the line at the foot of the card (`Card.Note`, #2950).
  * Without line-ups (`lineUps={false}`) the table has only the goals, the key figure then, and
- * the cards; `cards={false}` leaves those out too, with the sentence about them.
+ * the cards; `cards={false}` leaves those out too.
  * The table has no bars: it is for looking a player up. Put it in `DataTable.More`: where it
  * has little room, the line-ups, the substitutions and the cards then wait behind the button.
  * A table with at most four columns of figures, as without line-ups, keeps them all and has no
  * button (#2812).
- * The sentence about the two yellow cards stands on a line of its own under the legend.
  * player-figures.css gives the look.
  */
 export const PlayerFiguresTable = ({
@@ -195,12 +194,7 @@ export const PlayerFiguresTable = ({
           </tbody>
         </table>
       </TableScroll>
-      <p className="hf-meta hf-bar-legend">
-        {legendOf(
-          shown.map(({ column }) => column),
-          [cards && 'Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart.'],
-        )}
-      </p>
+      <p className="hf-meta hf-bar-legend">{tableLegend(shown.map(({ column }) => column))}</p>
     </div>
   )
 }

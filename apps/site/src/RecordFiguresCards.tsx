@@ -35,6 +35,7 @@ import {
   type RankedFigure,
   rankedPlaces,
   substituteGoalsSentence,
+  twoYellowsSentence,
   unknownCardsNote,
   withPlayingTimeShares,
   withRowMatches,
@@ -299,10 +300,14 @@ export function AllPlayersCard({
       <PlayersWithoutMatches without={without} />
       {partlyLineUps === undefined ? (
         <DataLine
-          missing={[missingData(figures.known, figures.played, 'de spelers'), cardsPartly(figures) && unknownCardsNote]}
+          missing={[
+            players.length > 0 && twoYellowsSentence,
+            missingData(figures.known, figures.played, 'de spelers'),
+            cardsPartly(figures) && unknownCardsNote,
+          ]}
         />
       ) : (
-        <DataLine missing={partlyLineUps} />
+        <DataLine missing={[players.length > 0 && twoYellowsSentence, ...partlyLineUps]} />
       )}
       {players.length === 0 ? null : (
         <CardLink
