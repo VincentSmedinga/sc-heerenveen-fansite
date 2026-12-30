@@ -54,18 +54,47 @@ describe('the room between the columns of a table', () => {
   /** A step of the scale from `s` up, once or twice, or with more room behind it. */
   const wideEnough = /^(?:var\(--hf-space-(?:s|m|l|xl)\) ?){1,2}$|^calc\(var\(--hf-space-(?:s|m|l|xl)\) \+/u
 
+  /**
+   * Each declaration of a stylesheet with the rules it stands in. A walk over the braces, so
+   * the declarations of a rule with another rule inside it count too.
+   */
+  const declarationsOf = (css: string) => {
+    const rules: string[] = []
+    const declarations: { declaration: string; rules: string[] }[] = []
+    let text = ''
+
+    for (const character of css) {
+      if (character === '{') {
+        rules.push(text.trim().replaceAll(/\s+/gu, ' '))
+      } else if (character === ';' || character === '}') {
+        declarations.push({ declaration: text.trim().replaceAll(/\s+/gu, ' '), rules: [...rules] })
+      } else {
+        text += character
+        continue
+      }
+
+      if (character === '}') {
+        rules.pop()
+      }
+
+      text = ''
+    }
+
+    return declarations
+  }
+
   /** The declarations that give the sides of a cell, or of a part of a table, less room. */
   const tighter = files
     .filter((file) => file.endsWith('.css'))
     .flatMap((file) =>
-      [...read(file).matchAll(/([^{}]+)\{([^{}]*)\}/gu)]
-        .map(([, selector = '', body = '']) => ({ body, selector: selector.trim().replaceAll(/\s+/gu, ' ') }))
-        .filter(({ selector }) => tableFolders.has(dirname(file)) || /\b(?:th|td)\b|\.hf-numeric/u.test(selector))
-        .flatMap(({ body, selector }) =>
-          [...body.matchAll(/(?<![-\w])padding(?:-inline(?:-start|-end)?|-left|-right)?: ([^;]+);/gu)]
-            .filter(([, value = '']) => !wideEnough.test(value))
-            .map(([declaration]) => `${file.replace('components/', '')}: ${selector} { ${declaration} }`),
-        ),
+      declarationsOf(read(file)).flatMap(({ declaration, rules }) => {
+        const [, value] = /^padding(?:-inline(?:-start|-end)?|-left|-right)?: (.+)$/u.exec(declaration) ?? []
+        const inTable = tableFolders.has(dirname(file)) || /\b(?:th|td)\b|\.hf-numeric/u.test(rules.join(' '))
+
+        return value === undefined || wideEnough.test(value) || !inTable
+          ? []
+          : [`${file.replace('components/', '')}: ${rules.at(-1) ?? ''} { ${declaration}; }`]
+      }),
     )
 
   /**
@@ -73,6 +102,12 @@ describe('the room between the columns of a table', () => {
    * test: a table that does not fit changes its form (#2976), it does not get tighter.
    */
   const allowed = [
+    // A button or a list in or beside a table: no cell, and the cell around it keeps its room.
+    'data-table/data-table.css: .hf-top-scorers-table .hf-data-table-sort, .hf-data-table .hf-data-table-sort { padding: 0; }',
+    'data-table/data-table.css: .hf-data-table-stack-list { padding: 0; }',
+    'form-table/form-table.css: .hf-form-table-toggle-button { padding: 0; }',
+    'input-table/input-table.css: .hf-input-table-item { padding: 0; }',
+    'top-scorers-table/top-scorers-table.css: .hf-top-scorers-toggle-button { padding: 0; }',
     // The admin: a column of signs has no room at its sides, so eight fit a phone, and the sign
     // itself is no cell.
     'data-table/data-table.css: .hf-data-table-text .hf-data-table-mark-column { padding-inline: 0; }',
@@ -115,7 +150,7 @@ describe('the room between the columns of a table', () => {
   })
 
   it('is made smaller by no rule, but the listed ones', () => {
-    expect(tighter).toEqual(allowed)
+    expect(tighter.toSorted()).toEqual(allowed.toSorted())
   })
 })
 
