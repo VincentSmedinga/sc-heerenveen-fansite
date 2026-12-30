@@ -790,21 +790,26 @@ describe('the cards of the theme pages of a season', () => {
       expect(card).not.toContain(' kennen we ')
     })
 
-    it('says under the table that a match on neutral ground counts for neither, and only then (#1855)', () => {
-      const sentence = 'Een wedstrijd op neutraal terrein telt bij geen van beide.'
+    it('has bars with a part for neutral ground after a match there, and none without (#2966)', () => {
       const played = matchData.matches.filter((match) => match.status === 'played')
-      const final = { ...played[0]!, neutral: true }
-      const withFinal = section(
-        cardAlone(<HomeAwayCard competition="all" matches={[...played, final]} surface="default" />),
-        'thuis-en-uit',
-      )
-      const without = section(
-        cardAlone(<HomeAwayCard competition="all" matches={played} surface="default" />),
-        'thuis-en-uit',
-      )
+      const home = played.find((match) => match.home)!
+      const final = { ...home, neutral: true }
+      const card = (matches: typeof played) =>
+        section(cardAlone(<HomeAwayCard competition="all" matches={matches} surface="default" />), 'thuis-en-uit')
+      // One match at home, none away and one on neutral ground: bars, and no table.
+      const withFinal = card([home, final])
+      const headers = [...withFinal.matchAll(/<th scope="col">([^<]*)<\/th>/g)].map(([, name]) => name)
 
-      expect(withFinal).toContain(sentence)
-      expect(without).not.toContain(sentence)
+      expect(headers).toEqual(['Thuis', 'Neutraal', 'Uit'])
+      expect(withFinal).toContain('hf-match-figures')
+      expect(withFinal).toContain('hf-split-bar-tone-away')
+      expect(withFinal).toContain('thuis, op neutraal terrein en uit')
+      // The side without a match has a dash and the line that says why, never 0,00.
+      expect(withFinal).not.toContain('0,00')
+      expect(withFinal).toContain('Een streepje: daar hebben we')
+      expect(withFinal).not.toContain('telt bij geen van beide')
+      expect(card([home])).not.toContain('neutraal')
+      expect(card(played)).not.toContain('Neutraal')
     })
 
     it('says so in a sentence, with no table, when no match is played', () => {

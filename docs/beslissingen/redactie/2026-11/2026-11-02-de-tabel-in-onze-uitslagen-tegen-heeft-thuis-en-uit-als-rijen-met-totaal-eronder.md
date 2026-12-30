@@ -33,3 +33,4 @@
 - **Later:** zie _In een tabel is vet voor het kerngetal, niet voor onze club of een achternaam_.
   De punten en het totaal hebben het gewicht van het kerngetal; de rij met het totaal houdt zijn dikkere lijn.
 - **Later:** zie _Bij weinig wedstrijden toont de pagina van een tegenstander een zin in plaats van een vorm_ (25 december 2026) in `site/`: onder de vier wedstrijden heeft de kaart geen tabel maar een zin.
+- **Later:** zie _Neutraal is een eigen rij of een eigen deel van de balk, in plaats van een zin_ (30 december 2026) in `site/`: na een wedstrijd op neutraal terrein staat er een rij Neutraal onder Uit.

@@ -26,6 +26,7 @@ const meta = preview.meta({
           'Een balk in delen naast elkaar, elk zo lang als zijn aantal: de uitslagen van een speler of tegen een club, in de kleuren van winst, gelijk en verlies, of hoe een speler zijn wedstrijden speelde, in één blauw van de meeste naar de minste speeltijd en rood voor weggestuurd.',
           'Kies de balk met getallen als de lezer de aantallen in één blik moet zien; elk deel is dan minstens zo breed als zijn getal, dus de verhouding klopt niet altijd precies.',
           'Voor de twee clubs van een wedstrijd zijn er de tonen `ours` (sc Heerenveen, blauw) en `theirs` (de tegenstander, grijs), met `showEmpty` zodat een 0 zichtbaar blijft.',
+          'Onze wedstrijden thuis, op neutraal terrein en uit zijn `ours` (blauw), `neutral` (grijs) en `away` (zand).',
           'Zonder getallen is de balk een rustige versiering naast tekst die de aantallen al noemt.',
           'De balk en de legenda (`SplitBar.Legend`) zijn versiering en een kleur is nooit het enige teken: zet de aantallen ook in een zin bij de balk.',
         ].join('\n'),

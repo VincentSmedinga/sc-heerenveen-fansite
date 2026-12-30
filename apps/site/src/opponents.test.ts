@@ -247,7 +247,7 @@ describe('summaryOf and a match on neutral ground (#1855)', () => {
     expect(summary.total.played).toBe(3)
     expect(summary.home.played).toBe(1)
     expect(summary.away.played).toBe(1)
-    expect(summary.neutral).toBe(1)
+    expect(summary.neutral).toMatchObject({ goalsFor: 2, played: 1, won: 1 })
   })
 })
 

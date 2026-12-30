@@ -263,6 +263,10 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
       { name: '--hf-colour-outcome-draw', use: 'Uitslag van een gelijkspel, ook in de beker zonder strafschoppen' },
       { name: '--hf-colour-outcome-draw-fill', use: 'Staaf of deel van een balk van een gelijkspel' },
       {
+        name: '--hf-colour-venue-away',
+        use: 'Deel van een balk met onze uitwedstrijden, naast thuis en neutraal terrein',
+      },
+      {
         name: '--hf-colour-background-outcome-win',
         use: 'Blokje achter een gewonnen uitslag, met de kleur van de uitkomst als tekst erop',
       },
@@ -610,6 +614,7 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
       onPart('appearance-substituted', 'Gewisseld'),
       onPart('appearance-came-on', 'Ingevallen'),
       onPart('appearance-sent-off', 'Weggestuurd'),
+      onPart('venue-away', 'Uit'),
       pair('text-default', 'thumb', 'Gekozen keuze van de schakelaar, op de knop', 'AA'),
       pair('text-secondary', 'track', 'Andere keuzes van de schakelaar, op de baan op de pagina', 'AA', 'page'),
       pair('text-secondary', 'track', 'Andere keuzes van de schakelaar, op de baan op een vlak', 'AA', 'surface'),
@@ -804,6 +809,10 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
       pair('appearance-sent-off', 'surface-strong', 'Deel van een balk (Weggestuurd) op een sterk vlak', 'grafisch'),
       pair('appearance-sent-off', 'surface-soft', 'Deel van een balk (Weggestuurd) op een zacht vlak', 'grafisch'),
       pair('appearance-sent-off', 'surface-warm', 'Deel van een balk (Weggestuurd) op een warm vlak', 'grafisch'),
+      pair('venue-away', 'surface', 'Deel van een balk (Uit) op een vlak', 'grafisch'),
+      pair('venue-away', 'surface-strong', 'Deel van een balk (Uit) op een sterk vlak', 'grafisch'),
+      pair('venue-away', 'surface-soft', 'Deel van een balk (Uit) op een zacht vlak', 'grafisch'),
+      pair('venue-away', 'surface-warm', 'Deel van een balk (Uit) op een warm vlak', 'grafisch'),
       pair(
         'chart-unknown',
         'surface-soft',

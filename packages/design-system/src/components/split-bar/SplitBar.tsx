@@ -8,9 +8,9 @@ import { classNames } from '../classNames'
  * The tones a part of the bar can have: the tones of a chart (a win, a draw and a loss), and
  * the four parts of how a player played his matches, from the most playing time to the least:
  * the whole match, substituted, came on, and sent off in red. `ours` and
- * `theirs` are two sides: the two clubs of a match, sc Heerenveen always blue and the opponent
- * always grey, or our matches at home and away. The grey of `theirs` is also the part of a
- * player's matches on the bench.
+ * `theirs` are the two clubs of a match, sc Heerenveen always blue and the opponent always
+ * grey. The grey of `theirs` is also the part of a player's matches on the bench. Our matches
+ * at home, on neutral ground and away are `ours` in blue, `neutral` in grey and `away` in sand.
  */
 export const splitBarTones = [
   'positive',
@@ -22,6 +22,7 @@ export const splitBarTones = [
   'sent-off',
   'ours',
   'theirs',
+  'away',
 ] as const
 
 /** One part of the bar: how many it counts, and its colour. */

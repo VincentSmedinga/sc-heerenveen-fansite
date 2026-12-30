@@ -397,6 +397,13 @@
     --hf-colour-club-theirs: light-dark(var(--hf-colour-grey-550), var(--hf-colour-grey-300));
 
     /*
+     * Our matches away in the bars of home, neutral ground and away (SplitBar, the tone
+     * `away`): sand, beside the blue of home and the grey of neutral ground. It reaches 3:1 on
+     * every surface, and --hf-colour-text-on-part reaches 4.5:1 on it, in light and dark.
+     */
+    --hf-colour-venue-away: light-dark(var(--hf-colour-sand-700), var(--hf-colour-sand-400));
+
+    /*
      * The rows of small bars with a place per match (MatchBars). The baseline under a match
      * he didn't play is a quiet tint (blue-100 in light, blue-700 in dark): it is decoration,
      * like a grid line. The line and the question mark of a match without a line-up
@@ -772,6 +779,7 @@
       --hf-colour-text-on-part: var(--hf-colour-white);
       --hf-colour-club-ours: var(--hf-colour-blue-700);
       --hf-colour-club-theirs: var(--hf-colour-grey-550);
+      --hf-colour-venue-away: var(--hf-colour-sand-700);
       --hf-colour-chart-baseline: var(--hf-colour-blue-100);
       --hf-colour-chart-unknown: var(--hf-colour-grey-600);
       --hf-colour-icon-shirt: var(--hf-colour-blue-100);

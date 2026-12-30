@@ -22,3 +22,4 @@
   Wit haalt er 4,77:1 op, en het deel 3,9:1 of meer tegen elke kaart.
 - **Later:** zie _Thuis en uit toont per cijfer een balk_ (26 december 2026, #2690) in `redactie/`: `MatchFigures` toont ook onze cijfers thuis en uit.
   Het onderschrift is in te stellen (`caption`), en een getal kan een gemiddelde met twee decimalen zijn (`average`).
+- **Later:** zie _Uit is zand, en neutraal terrein is grijs en staat in het midden_ (30 december 2026): `MatchFigures` kan een derde kant in het midden tonen (`neutral`), en `SplitBar` heeft de toon `away`.

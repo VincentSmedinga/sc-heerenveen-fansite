@@ -57,8 +57,8 @@ export type ClubSummary = {
   biggestLoss: Meeting | undefined
   biggestWin: Meeting | undefined
   home: Tally
-  /** How many of the matches were played on neutral ground: in neither `home` nor `away`. */
-  neutral: number
+  /** The matches on neutral ground: in neither `home` nor `away`, and in `total`. */
+  neutral: Tally
   total: Tally
 }
 
@@ -511,8 +511,8 @@ export function earlierNames(own: readonly NamePeriodLine[], heading: string): s
 }
 
 /**
- * The record of the meetings, newest first: the total, at home and away (a match on neutral
- * ground is in neither, #1855), and the biggest win
+ * The record of the meetings, newest first: the total, at home, away and on neutral ground (a
+ * match there is in neither home nor away, #1855), and the biggest win
  * and the biggest loss, by the difference in goals and then the number of goals (see
  * `compareResults`). When two are equal, the later one wins, as on the card Uitschieters. A win
  * needs a difference in our favour and a loss one against us.
@@ -533,7 +533,7 @@ export function summaryOf(meetings: readonly Meeting[]): ClubSummary {
     biggestLoss: loss !== undefined && difference(loss) < 0 ? loss : undefined,
     biggestWin: win !== undefined && difference(win) > 0 ? win : undefined,
     home: tallyOf(meetings.filter(isAtHome)),
-    neutral: meetings.filter((meeting) => meeting.neutral).length,
+    neutral: tallyOf(meetings.filter((meeting) => meeting.neutral)),
     total: tallyOf(meetings),
   }
 }

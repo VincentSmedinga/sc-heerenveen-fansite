@@ -5,3 +5,4 @@
   De regels staan in `match-figures.css`, dus andere balken veranderen niet.
 - **Waarom:** hetzelfde als bij het veld van de opstelling, en zonder kleur zie je welk deel van welke club is.
 - **Alternatieven:** gevuld en open (in een balk met een getal kan een deel niet gevuld zijn).
+- **Later:** zie _In geforceerde kleuren heeft neutraal terrein een gestreepte rand_ (30 december 2026).
