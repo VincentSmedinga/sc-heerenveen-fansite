@@ -2815,7 +2815,7 @@ Safari op een iPhone of iPad gebruikt die niet voor zijn statusbalk.
 Daar krijgt de statusbalk de kleur van de strook `.hf-page-top-edge` bovenaan de pagina (zie `page.css` in het designsysteem).
 Die strook staat altijd op de pagina, ook als de kop is weggescrolt, zodat de statusbalk altijd het blauw van de modus heeft.
 De kleur verandert alleen als de modus wisselt: met de knop Licht of Donker of als het systeem van thema wisselt (`refreshTopEdge` in `src/theme.ts`, dat de strook twee beeldjes van de pagina haalt, omdat Safari de nieuwe kleur anders niet leest).
-Een vast element of een balk die vastplakt bovenaan mag niet over de strook liggen, want dan neemt Safari de kleur daarvan: de balk "Op deze pagina:" plakt onder de strook vast.
+Een vast element of een balk die vastplakt bovenaan mag niet over de strook liggen, want dan neemt Safari de kleur daarvan: de balk "Op deze pagina:" plakt daaronder vast, of onder de bovenste rij van de header waar die blijft staan.
 `e2e/safe-area.spec.ts` toetst de kleur van de strook in licht en donker, ook na het scrollen; de kleur van de statusbalk zelf is alleen op een telefoon of in de iOS-simulator te zien.
 
 ## De service worker

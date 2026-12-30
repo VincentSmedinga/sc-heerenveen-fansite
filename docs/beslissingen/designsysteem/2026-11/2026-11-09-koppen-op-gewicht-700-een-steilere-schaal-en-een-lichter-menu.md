@@ -13,3 +13,4 @@
   Op 700 zijn de hoofdletters 0,4 tot 0,5% breder dan op 800, en de terugvalletter staat toch al in Arial Bold.
 - **Alternatieven:** Atkinson Hyperlegible Next voor de koppen (vier versies, onder meer met kleine kapitalen voor tussenkoppen en met Truculenta alleen voor de paginatitel), Truculenta op 600, en Kop 1 in een nieuw, donkerder zand (de hiërarchie ging verloren).
   De projecteigenaar verwierp ze op 9 november 2026.
+- **Later:** zie _Het woordmerk staat overal op gewicht 800_ (30 december 2026).

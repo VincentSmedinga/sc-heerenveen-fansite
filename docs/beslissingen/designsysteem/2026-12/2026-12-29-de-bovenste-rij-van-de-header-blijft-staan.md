@@ -1,0 +1,9 @@
+# De bovenste rij van de header blijft staan
+
+- **Datum:** 29 december 2026
+- **Besluit:** de rij met het schild, het woordmerk en de knoppen voor je account en voor licht en donker blijft bij het scrollen bovenaan staan, op elke pagina met de header, ook in Beheer (#2936).
+  Het is een balk over de hele breedte, zonder streep eronder.
+  Het hoofdmenu en het submenu scrollen weg.
+  Dat geldt alleen in een venster van minstens 20 em breed en 32 rem hoog, en niet op papier.
+- **Waarom:** na het scrollen bleef er niets van de site in beeld.
+- **Alternatieven:** een zwevend schild (leidt af); samenvoegen met "Op deze pagina" (geen woordmerk op een telefoon); het hoofdmenu in de rij (een tweede menu); een rand van 32 pixels (leest niet als de club); een zandkleurige streep onder de rij (onrustig).
