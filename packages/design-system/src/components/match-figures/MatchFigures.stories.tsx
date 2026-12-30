@@ -13,9 +13,13 @@ const meta = preview.meta({
     },
     caption: { description: 'Het bijschrift van de tabel voor een schermlezer: welke cijfers erin staan.' },
     home: { description: 'De club die thuis speelt, links, op dezelfde manier.' },
+    neutral: {
+      description:
+        'Een kant in het midden, zoals onze wedstrijden op neutraal terrein. Elke balk heeft dan drie delen en elke rij een getal `neutral`.',
+    },
     rows: {
       description:
-        'De rijen in de volgorde waarin ze staan, elk met een label en het getal van de thuisclub en van de uitclub. `unit` zegt hoe de getallen staan: `count` (heel), `percent`, `decimal` (één decimaal) of `average` (twee decimalen).',
+        'De rijen in de volgorde waarin ze staan, elk met een label en het getal van elke kant; zonder getal staat er een streepje. `unit` zegt hoe de getallen staan: `count` (heel), `percent`, `decimal` (één decimaal) of `average` (twee decimalen).',
     },
   },
   component: MatchFigures,
@@ -23,7 +27,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'Cijfers van twee kanten naast elkaar, zoals de twee clubs van een wedstrijd of onze wedstrijden thuis en uit: boven de rijen de twee namen, elk met een vlak in zijn kleur, en per cijfer één balk in twee delen met het getal van elke kant erin. Bij een wedstrijd is sc Heerenveen altijd blauw en de tegenstander altijd grijs, ook uit; bij thuis en uit is thuis blauw en uit grijs.',
+          'Cijfers van twee kanten naast elkaar, zoals de twee clubs van een wedstrijd of onze wedstrijden thuis en uit: boven de rijen de twee namen, elk met een vlak in zijn kleur, en per cijfer één balk in delen met het getal van elke kant erin. Bij een wedstrijd is sc Heerenveen altijd blauw en de tegenstander altijd grijs, ook uit; bij thuis en uit is thuis blauw en uit zand, met neutraal terrein grijs ertussen.',
           'De getallen staan in hun deel, dus kleur is nooit het enige teken. Een deel van 0 blijft zichtbaar als lege balk met een rand. De balken zijn versiering: een schermlezer krijgt een tabel met de cijfers.',
           'Zet het in een `Card` onder een eigen kop.',
         ].join('\n'),
@@ -98,7 +102,7 @@ export const Away = meta.story({
 
 export const HomeAndAway = meta.story({
   args: {
-    away: { name: 'Uit', tone: 'theirs' },
+    away: { name: 'Uit', tone: 'away' },
     caption: 'De uitslagen thuis en uit van Testdorp FC',
     home: { name: 'Thuis', tone: 'ours' },
     rows: [
@@ -111,6 +115,23 @@ export const HomeAndAway = meta.story({
     ],
   },
   name: 'Thuis en uit',
+  render: Default.input.render,
+})
+
+export const NeutralGround = meta.story({
+  args: {
+    away: { name: 'Uit', tone: 'away' },
+    caption: 'De uitslagen thuis, op neutraal terrein en uit van Testdorp FC',
+    home: { name: 'Thuis', tone: 'ours' },
+    neutral: { name: 'Neutraal', tone: 'neutral' },
+    rows: [
+      { away: 342, home: 342, label: 'Gespeeld', neutral: 1 },
+      { away: 96, home: 188, label: 'Gewonnen', neutral: 0 },
+      { away: 1.11, home: 1.86, label: 'Puntengemiddelde', neutral: 0, unit: 'average' },
+      { away: undefined, home: 2.4, label: 'Doelpuntengemiddelde', neutral: 2, unit: 'average' },
+    ],
+  },
+  name: 'Thuis, neutraal en uit',
   render: Default.input.render,
 })
 

@@ -4,6 +4,7 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 
+import type { ClubSummary } from './opponents'
 import type { PlayerSeason } from './player-seasons'
 
 import { CoachResultsCard } from './CoachResultsCard'
@@ -24,6 +25,7 @@ import { recordPlayer } from './test-record-figures'
 afterEach(cleanup)
 
 const figures = { drawn: 1, lost: 1, played: 3, won: 1 }
+const noMeetings = { drawn: 0, goalsAgainst: 0, goalsFor: 0, lost: 0, played: 0, won: 0 }
 
 const goal = { minute: 12, ours: true, ownGoal: false, penalty: false, stoppageMinutes: null }
 
@@ -108,7 +110,7 @@ const cards = [
         biggestLoss: undefined,
         biggestWin: undefined,
         home: { ...figures, goalsAgainst: 1, goalsFor: 2 },
-        neutral: 0,
+        neutral: noMeetings,
         total: { drawn: 2, goalsAgainst: 2, goalsFor: 4, lost: 2, played: 6, won: 2 },
       }}
     />,
@@ -277,9 +279,8 @@ describe('the columns of the other tables that hide some (#1782)', () => {
   })
 })
 
-describe('the sentence under Onze uitslagen tegen … (#1855)', () => {
-  const sentence = 'Een wedstrijd op neutraal terrein telt bij geen van beide.'
-  const card = (neutral: number) => (
+describe('the row Neutraal of Onze uitslagen tegen … (#2966)', () => {
+  const card = (neutral: ClubSummary['neutral']) => (
     <ClubSummaryCard
       choice="all"
       competitions={['Eredivisie']}
@@ -295,15 +296,23 @@ describe('the sentence under Onze uitslagen tegen … (#1855)', () => {
       }}
     />
   )
+  const rows = (container: HTMLElement) =>
+    [...container.querySelectorAll('tbody th, tfoot th')].map((header) => header.textContent)
 
-  it('is there when the matches include one on neutral ground', () => {
-    expect(render(card(1)).container.textContent).toContain(sentence)
+  it('stands between Uit and Totaal, with a caption that says so, after a match there', () => {
+    const { container } = render(card({ ...noMeetings, lost: 1, played: 1 }))
+
+    expect(rows(container)).toEqual(['Thuis', 'Uit', 'Neutraal', 'Totaal'])
+    expect(container.querySelector('caption')?.textContent).toContain('thuis, uit, op neutraal terrein en in totaal')
+    expect(container.textContent).not.toContain('telt bij geen van beide')
   })
 
   it('is not there without one', () => {
     cleanup()
+    const { container } = render(card(noMeetings))
 
-    expect(render(card(0)).container.textContent).not.toContain(sentence)
+    expect(rows(container)).toEqual(['Thuis', 'Uit', 'Totaal'])
+    expect(container.querySelector('caption')?.textContent).not.toContain('neutraal')
   })
 })
 

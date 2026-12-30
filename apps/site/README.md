@@ -569,7 +569,9 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
 - **Resultaten** (`app/wedstrijden/resultaten`): vier kerngetallen (`resultsKeyFigures`), in de brede kolom Uitslagen geteld, Hoe de wedstrijden verlopen (`MatchFlowCard`, geteld door `matchFlowOf`) en Speelmoment (`WeekdaysCard`, met de tellingen `weekdaysOf` en `kickoffHoursOf`), en in de zijkolom Thuis en uit en de kaart "Tegen wie?".
   De punten per wedstrijd tellen elke wedstrijd van de keuze, met de punten voor winst van de pagina (zie _De punten voor winst_).
   Thuis en uit (`HomeAwayCard`) toont per cijfer een balk, thuis tegenover uit (`MatchFigures`), met de tabel voor een schermlezer.
-  Met minder dan 4 gespeelde wedstrijden thuis of uit staat er de tabel.
+  Thuis is blauw en uit zand.
+  Telt de kaart een wedstrijd op neutraal terrein, dan is het altijd een balk, met neutraal terrein in grijs als derde deel in het midden (#2966).
+  Zonder zo'n wedstrijd staat er bij minder dan 4 gespeelde wedstrijden thuis of uit de tabel.
   Hoe de wedstrijden verlopen telt de wedstrijden van de keuze en zegt dat onder de tabellen, of onder de zin als er geen tabellen zijn (zie hieronder).
   De punten staan er alleen als elke getelde wedstrijd een competitiewedstrijd is.
   Kennen we van minder dan de helft van de wedstrijden van de keuze de minuten van de doelpunten, dan toont de kaart alleen een zin en de regel over de competitie: "Van maar 1 van de 34 wedstrijden kennen we de minuten van de doelpunten."
@@ -1335,7 +1337,7 @@ De rij gebruikt dezelfde wedstrijden als de lijst, dus de keuze Eredivisie veran
 De zijkolom (een `Page.Section`, zo breed als de hoofdkolom) volgt op een telefoon op de hoofdkolom, behalve de samenvatting, die ervoor staat.
 Ze heeft acht delen:
 
-- De kaart "Onze uitslagen tegen …" op het zachte vlak met de samenvatting (een `RecordTable` met de rijen Thuis en Uit en eronder Totaal, met het gewicht van het kerngetal, en de kolommen gespeeld, winst, gelijk, verlies, punten (alleen bij de keuze Eredivisie) en doelsaldo, elk met zijn pictogram; winst, gelijk en verlies hebben de kleuren van de uitslag, en de woorden staan met de pictogrammen in de legenda onder de tabel), de grootste zege en de grootste nederlaag (die twee zijn een korte wedstrijdregel met de dag), de afbeeldingsknop en de zin "Alle 12 gespeelde wedstrijden sinds 2010/11".
+- De kaart "Onze uitslagen tegen …" op het zachte vlak met de samenvatting (een `RecordTable` met de rijen Thuis, Uit en, na een wedstrijd op neutraal terrein, Neutraal, en eronder Totaal, met het gewicht van het kerngetal, en de kolommen gespeeld, winst, gelijk, verlies, punten (alleen bij de keuze Eredivisie) en doelsaldo, elk met zijn pictogram; winst, gelijk en verlies hebben de kleuren van de uitslag, en de woorden staan met de pictogrammen in de legenda onder de tabel), de grootste zege en de grootste nederlaag (die twee zijn een korte wedstrijdregel met de dag), de afbeeldingsknop en de zin "Alle 12 gespeelde wedstrijden sinds 2010/11".
   Bij minder dan vier gespeelde wedstrijden in de gekozen competitie (`figuresMinimum` in `src/opponents.ts`) heeft de kaart in plaats daarvan één zin met de uitslagen en de doelpunten.
   Daaronder staat de regel waarop de kaart rust, en de kaart heeft geen afbeeldingsknop.
 - De kaart "Resultaten sinds 2010" op het witte vlak, direct onder de eerste (`ClubTimelineCard` in `src/OpponentViews.tsx`, met het onderdeel `FormTimeline`): hoe het ons verging tegen de club, seizoen na seizoen.

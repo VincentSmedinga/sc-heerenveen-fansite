@@ -57,6 +57,15 @@
     --hf-chart-colour: var(--hf-colour-club-theirs);
   }
 
+  /* Home, neutral ground and away: the grey of a draw and the sand of away (split-bar.css). */
+  .hf-match-figures-swatch-neutral {
+    --hf-chart-colour: var(--hf-colour-outcome-draw-fill);
+  }
+
+  .hf-match-figures-swatch-away {
+    --hf-chart-colour: var(--hf-colour-venue-away);
+  }
+
   /*
    * The columns are never wider than the card: a long label, such as Doelpuntengemiddelde in
    * large letters on a phone, breaks instead, also where the browser can't hyphenate it.
@@ -82,8 +91,9 @@
   /*
    * In forced colours the clubs are told apart as on the field of the line-up
    * (match-pitch.css): both open, sc Heerenveen with a heavy rim and the opponent with a thin
-   * one, on the swatches and on the parts of the bars, also a part of 0. Other bars keep the
-   * rim of split-bar.css.
+   * one, on the swatches and on the parts of the bars, also a part of 0. Away has the thin rim
+   * of an opponent and neutral ground a dashed one, so three sides stay apart too. Other bars
+   * keep the rim of split-bar.css.
    */
   @media (forced-colors: active) {
     .hf-match-figures-swatch {
@@ -100,8 +110,18 @@
       border-width: 3px;
     }
 
-    .hf-match-figures .hf-split-bar-part.hf-split-bar-tone-theirs {
+    .hf-match-figures .hf-split-bar-part.hf-split-bar-tone-theirs,
+    .hf-match-figures .hf-split-bar-part.hf-split-bar-tone-away {
       border-width: 1px;
+    }
+
+    .hf-match-figures-swatch-neutral {
+      border-style: dashed;
+      border-width: 2px;
+    }
+
+    .hf-match-figures .hf-split-bar-part.hf-chart-tone-neutral {
+      border-style: dashed;
     }
   }
 }

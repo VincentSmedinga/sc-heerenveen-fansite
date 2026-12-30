@@ -14,3 +14,5 @@
 - **Waarom:** de volgorde van de uitslag en de voorspellingen klopt al; alleen de telling van thuis en uit was fout.
   Een finale in De Kuip is niet thuis en niet uit, en een wedstrijd weglaten uit het totaal klopt niet met de uitslag.
 - **Alternatieven:** `home` op drie waarden zetten (verbreekt elke plek met een waar of onwaar); de wedstrijd alleen uit de cijfers weglaten (en dan ook uit Alles); bij thuis laten staan (de fout van nu); een derde kolom (meer plekken om te bouwen voor vier wedstrijden).
+- **Later:** zie _Neutraal is een eigen rij of een eigen deel van de balk, in plaats van een zin_ (30 december 2026): Thuis en uit en de uitslagen tegen een club tonen deze wedstrijden als Neutraal.
+  De telling bij Thuis en Uit blijft zoals ze was.

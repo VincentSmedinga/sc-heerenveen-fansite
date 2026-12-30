@@ -47,7 +47,8 @@
 
   /*
    * Two sides: sc Heerenveen in blue and the opponent in grey, the same in every match, whoever
-   * plays at home. For our matches at home and away, home is blue and away grey.
+   * plays at home. For our matches at home and away, home is blue and away sand; neutral ground
+   * between them has the grey of a draw (the tone `neutral` of chart.css).
    */
   .hf-split-bar-tone-ours {
     --hf-chart-colour: var(--hf-colour-club-ours);
@@ -55,6 +56,10 @@
 
   .hf-split-bar-tone-theirs {
     --hf-chart-colour: var(--hf-colour-club-theirs);
+  }
+
+  .hf-split-bar-tone-away {
+    --hf-chart-colour: var(--hf-colour-venue-away);
   }
 
   /*

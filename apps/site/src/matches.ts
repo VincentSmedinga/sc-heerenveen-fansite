@@ -933,10 +933,10 @@ export type HomeAway = {
    */
   leagueOnly: boolean
   /**
-   * How many of the counted matches were played on neutral ground (#1855). They are in neither
-   * `home` nor `away`, and in `total`, so the card says so under the table when there is one.
+   * The counted matches on neutral ground (#1855). They are in neither `home` nor `away`, and
+   * in `total`; a card shows them as a side of their own when there is one.
    */
-  neutral: number
+  neutral: HomeAwayTally
   /** All the played matches that are counted, neutral ground too: the card of the season. */
   total: HomeAwayTally
 }
@@ -1180,7 +1180,7 @@ export function announcementsAhead(
 
 /**
  * The played matches with a score, counted for home, away and both (a match on neutral ground
- * is in neither home nor away, and in both): those of the Eredivisie
+ * is in `neutral` and in `total`, not in home or away): those of the Eredivisie
  * for the choice `league` (the default here), and those of the cup as well for `all`. Every
  * number comes from the score, not from the goals per player, so each played match counts. A
  * match that isn't played and a match with no score count for nothing. A win counts
@@ -1218,7 +1218,7 @@ export function homeAwayOf(
     away: tally(played.filter(isAway)),
     home: tally(played.filter(isAtHome)),
     leagueOnly: played.every((match) => countsFor(match.competition, 'league')),
-    neutral: played.filter((match) => match.neutral).length,
+    neutral: tally(played.filter((match) => match.neutral)),
     total: tally(played),
   }
 }

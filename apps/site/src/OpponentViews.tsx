@@ -663,7 +663,8 @@ export function ClubScoreCountsCard({
 
 /**
  * The card of the page of a club with our record against it: a table in the form of the
- * standings, with a row for the matches at home and away and the total under them, and a column
+ * standings, with a row for the matches at home, away and, when we met there, on neutral ground
+ * and the total under them, and a column
  * for the matches played, won, drawn and lost, the points (with the choice Eredivisie only, the
  * cup gives none) and the goal difference. Under it stand the biggest win and the biggest loss
  * against this club. It has the button for an image, with the name of the club in the heading,
@@ -733,8 +734,12 @@ export function ClubSummaryCard({
       </Heading>
       <DataTable.More about={`kolommen van Onze uitslagen tegen ${name}`}>
         <RecordTable
-          caption={`De uitslagen van sc Heerenveen tegen ${name}${choice === 'all' ? '' : ` in ${competitionWords(choice, competitions)}`}, thuis, uit en in totaal`}
-          rows={[row('Thuis', summary.home), row('Uit', summary.away)]}
+          caption={`De uitslagen van sc Heerenveen tegen ${name}${choice === 'all' ? '' : ` in ${competitionWords(choice, competitions)}`}, thuis, uit${summary.neutral.played > 0 ? ', op neutraal terrein' : ''} en in totaal`}
+          rows={[
+            row('Thuis', summary.home),
+            row('Uit', summary.away),
+            ...(summary.neutral.played > 0 ? [row('Neutraal', summary.neutral)] : []),
+          ]}
           total={row('Totaal', summary.total)}
         />
       </DataTable.More>
@@ -753,7 +758,6 @@ export function ClubSummaryCard({
         choice={choice}
         competitions={competitions}
         points={choice === 'league' ? points : undefined}
-        sentence={summary.neutral > 0 ? 'Een wedstrijd op neutraal terrein telt bij geen van beide.' : undefined}
         since={since}
       />
     </Card>

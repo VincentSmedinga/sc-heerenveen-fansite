@@ -2293,12 +2293,13 @@ describe('a match on neutral ground (#1855)', () => {
 
     expect(home).toMatchObject({ played: 1, won: 1 })
     expect(away).toMatchObject({ played: 1, won: 1 })
-    expect(neutral).toBe(1)
+    expect(neutral).toMatchObject({ goalsFor: 1, played: 1, won: 1 })
+    expect(home.played + neutral.played + away.played).toBe(total.played)
     expect(total).toMatchObject({ goalsFor: 3, played: 3, won: 3 })
   })
 
   it('counts none on neutral ground when nothing carries the mark', () => {
-    expect(homeAwayOf([game({ home: false })]).neutral).toBe(0)
+    expect(homeAwayOf([game({ home: false })]).neutral.played).toBe(0)
   })
 
   it('is not a home match for the spectators: no bar, no home average, no most at home', () => {

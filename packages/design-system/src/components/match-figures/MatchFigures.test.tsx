@@ -95,9 +95,46 @@ describe('MatchFigures', () => {
   })
 })
 
+describe('MatchFigures with a side in the middle (#2966)', () => {
+  const sides = {
+    away: { name: 'Uit', tone: 'away' },
+    home: { name: 'Thuis', tone: 'ours' },
+    neutral: { name: 'Neutraal', tone: 'neutral' },
+  } as const
+  const rows = [{ away: undefined, home: 700, label: 'Doelpuntengemiddelde', neutral: 1 }]
+
+  it('has three parts and columns, home, neutral ground and away, and a dash without a number', () => {
+    const { container } = render(<MatchFigures {...sides} rows={rows} />)
+    const parts = [...container.querySelectorAll('.hf-split-bar-part')]
+
+    expect(parts.map((part) => part.textContent)).toEqual(['700', '1', '–'])
+    expect(parts.map((part) => part.className)).toEqual([
+      'hf-split-bar-part hf-split-bar-tone-ours',
+      'hf-split-bar-part hf-chart-tone-neutral',
+      'hf-split-bar-part hf-split-bar-tone-away hf-split-bar-part-empty',
+    ])
+    expect([...container.querySelectorAll('.hf-match-figures-club')].map((club) => club.textContent)).toEqual([
+      'Thuis',
+      'Neutraal',
+      'Uit',
+    ])
+    expect([...container.querySelectorAll('thead th')].map((header) => header.textContent)).toEqual([
+      'Thuis',
+      'Neutraal',
+      'Uit',
+    ])
+    expect([...container.querySelectorAll('tbody td')].map((cell) => cell.textContent)).toEqual(['700', '1', '–'])
+  })
+})
+
 describe('the colours of the clubs', () => {
   const surfaces = ['surface', 'surface-soft', 'surface-warm'] as const
-  const clubs = { ours: role('club-ours'), theirs: role('club-theirs') }
+  const clubs = {
+    away: role('venue-away'),
+    neutral: role('outcome-draw-fill'),
+    ours: role('club-ours'),
+    theirs: role('club-theirs'),
+  }
 
   it('reach 3:1 against every surface, in light and dark', () => {
     for (const [name, colour] of Object.entries(clubs)) {
@@ -178,7 +215,11 @@ describe('match-figures.css', () => {
     // Scoped to this component, so other bars keep the rim of split-bar.css. The selector also
     // takes a part of 0.
     expect(forced).toMatch(/\.hf-match-figures \.hf-split-bar-part\.hf-split-bar-tone-ours \{\s*border-width: 3px;/)
-    expect(forced).toMatch(/\.hf-match-figures \.hf-split-bar-part\.hf-split-bar-tone-theirs \{\s*border-width: 1px;/)
+    expect(forced).toMatch(
+      /\.hf-match-figures \.hf-split-bar-part\.hf-split-bar-tone-theirs,\s*\.hf-match-figures \.hf-split-bar-part\.hf-split-bar-tone-away \{\s*border-width: 1px;/,
+    )
+    expect(forced).toMatch(/\.hf-match-figures-swatch-neutral \{\s*border-style: dashed;/)
+    expect(forced).toMatch(/\.hf-match-figures \.hf-split-bar-part\.hf-chart-tone-neutral \{\s*border-style: dashed;/)
   })
 
   it('keeps a label with its bar on one page on paper', () => {
