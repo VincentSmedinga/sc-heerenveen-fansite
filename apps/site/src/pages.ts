@@ -14,7 +14,7 @@ export const pages = [
   },
   {
     description:
-      'Alle koppen over sc Heerenveen die we hebben, de nieuwste eerst, met een filter per bron, een artikel van de redactie en de nieuwste podcasts.',
+      'Alle koppen over sc Heerenveen die we hebben, de nieuwste eerst, met een filter per bron en een artikel van de redactie.',
     path: '/nieuws',
   },
   {
