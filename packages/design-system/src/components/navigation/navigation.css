@@ -285,9 +285,13 @@
    * menu is as wide as its page and not as wide as the window). It is measured with the eight
    * example items of the stories: they need about 41rem in one row at the largest text size, so
    * 44rem leaves room for names that are a little longer. A query can't use a custom property,
-   * so the numbers are here, in the three queries below, and nowhere else. With the names of
+   * so the numbers are here, in the four queries below, and nowhere else. With the names of
    * the site the first has to be measured again. The second, 20rem, is the width at which the
    * first item, a page behind the button, the button and the forum no longer fit in one row.
+   * The third, 14rem, is the width at which the first item, the button and the forum no longer
+   * do (a phone with text at about 160% and more): the grid can't wrap, and the button spans
+   * the column of the forum, so the two would lie over each other. The forum then has a row of
+   * its own, at the end, and the bar with the sub-pages comes under it.
    *
    * The items behind the button are in the HTML twice, as a link in the row
    * (hf-navigation-wide) and as a link in the list. Only one is shown: all in the row when
@@ -381,6 +385,17 @@
       text-decoration-skip-ink: none;
       text-decoration-thickness: 3px;
       text-underline-offset: 0.35em;
+    }
+  }
+
+  @container hf-navigation (width < 14rem) {
+    .hf-navigation-header .hf-navigation-list > li:last-child > .hf-navigation-link {
+      grid-area: 2 / 1 / auto / -1;
+      justify-self: end;
+    }
+
+    .hf-navigation-folded .hf-navigation-bar {
+      grid-area: 3 / 1 / auto / -1;
     }
   }
 
