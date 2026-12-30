@@ -189,6 +189,11 @@ describe('match-figures.css', () => {
   const rule = (selector: string) =>
     css.match(new RegExp(String.raw`\n +${selector.replaceAll('.', String.raw`\.`)} \{([^{}]*)\}`))?.[1] ?? ''
 
+  it('gives the squares of neutral ground and away their own colour', () => {
+    expect(rule('.hf-match-figures-swatch-neutral')).toContain('--hf-chart-colour: var(--hf-colour-outcome-draw-fill);')
+    expect(rule('.hf-match-figures-swatch-away')).toContain('--hf-chart-colour: var(--hf-colour-venue-away);')
+  })
+
   it('keeps the name of a club whole: each on its own line where both do not fit side by side', () => {
     const clubs = rule('.hf-match-figures-clubs')
 

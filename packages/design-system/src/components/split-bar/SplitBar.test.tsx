@@ -152,6 +152,12 @@ describe('split-bar.css', () => {
   })
 })
 
+describe('split-bar.css for home and away', () => {
+  it('takes the sand of our matches away from its role token', () => {
+    expect(rule('.hf-split-bar-tone-away')).toContain('--hf-chart-colour: var(--hf-colour-venue-away);')
+  })
+})
+
 describe('split-bar.css in forced colours', () => {
   const forced = css.slice(css.indexOf('@media (forced-colors: active)'))
 
