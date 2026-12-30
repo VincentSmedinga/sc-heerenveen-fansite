@@ -301,6 +301,10 @@ const sides = (home: boolean, ours: number, theirs: number, dash: string) => hom
  * lines, for the match that needs a word more, such as "Gestaakt in minuut 82. Het restant is
  * op 11 mei gespeeld in het Abe Lenstra Stadion."
  *
+ * With `club`, the match is told for that club instead of sc Heerenveen, as in a list of its
+ * own matches: the colour of the result and the heavier name are then that club's, and a screen
+ * reader hears "winst", "gelijk" or "verlies" after the result.
+ *
  * A match that is being played and has a record that is filled in as it goes (`live`, with
  * `recordHref`) has no result between the names: the stand changes, and the page of the match
  * has it. Its line is the link like any other, and the page says that it is live.
