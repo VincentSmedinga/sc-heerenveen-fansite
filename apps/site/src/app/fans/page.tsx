@@ -169,7 +169,7 @@ const readFansPage = cache(async (uitgelogd: SearchValue, welkom: SearchValue): 
           ) : null}
         </Page.Cell>
         {[...cells].map(([name, card]) => (
-          <Page.Cell area={name} key={name}>
+          <Page.Cell area={name} key={name} stretch>
             {card}
           </Page.Cell>
         ))}

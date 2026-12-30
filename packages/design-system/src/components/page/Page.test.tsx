@@ -178,6 +178,17 @@ describe('Page.Main', () => {
     ])
   })
 
+  it('marks a cell whose card takes the height of the row', () => {
+    const { container } = render(
+      <Page.Main>
+        <Page.Cell stretch>Een</Page.Cell>
+        <Page.Cell>Twee</Page.Cell>
+      </Page.Main>,
+    )
+
+    expect(container.querySelectorAll('.hf-page-cell-stretch')).toHaveLength(1)
+  })
+
   it('has no extra elements: the children are the direct children of the main', () => {
     render(
       <Page.Main>
