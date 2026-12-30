@@ -44,6 +44,9 @@ test.describe('the row of the header on a phone', () => {
           ),
         )
 
+      // The buttons are drawn by the script of the page: one that isn't there yet has no place.
+      await expect(page.locator('.hf-page-header button').first()).toBeVisible()
+
       const atTop = await places()
 
       for (const top of [1, 4, 12, 1000]) {
