@@ -9,5 +9,9 @@
   Binnen de link verandert er geen maat, en raakt de rand geen balk en geen woord ernaast.
 - **Hoe:** `outline-offset: -0.1875rem`, min de dikte van de rand, in `navigation.css` en `shortcuts.css`.
   De tests van die twee bestanden falen als de rand weer buiten de link staat.
-- **Nadeel:** op de huidige pagina zit in de lage balken ongeveer 1 pixel tussen de rode streep en de rand.
+  Bij 20em of minder loopt een lange link over meer regels.
+  Die krijgt daar `padding-block: 0.25rem`, zodat de rand de letters niet bedekt.
+  Een link op één regel blijft even hoog.
+- **Nadeel:** een link die over meer regels loopt, is 0,5 rem hoger.
+  Op de huidige pagina zit in de lage balken ongeveer 1 pixel tussen de rode streep en de rand.
 - **Alternatieven:** hogere balken (de header wordt 12 pixels hoger); kleinere links (36 naar 30 en 44 naar 36 pixels, onder de 44 pixels die we aanhouden); een streep onder het woord (in geforceerde kleuren hetzelfde als de huidige pagina); een rand zonder vulling (raakt de balk nog steeds); de rand over de volgende balk laten lopen (zoals eerst).

@@ -14,9 +14,10 @@
    * A target of at least 44 pixels high, more than the 24 that WCAG asks for.
    *
    * Pressed and with the focus of the keyboard, a link has a fill with the corners of a card
-   * (0.5rem), and only the focus has the ring around it. The link is 0.5rem wider than its
-   * word on each side, and takes that back with a negative margin, so the words stand where
-   * they would without it, and the fill and the ring run past them. The browser's own flash on
+   * (0.5rem), and only the focus has the ring around it (in the main menu inside its edge).
+   * The link is 0.5rem wider than its word on each side, and takes that back with a negative
+   * margin, so the words stand where they would without it, and the fill and the ring run past
+   * them. The browser's own flash on
    * a tap is off, so there is one fill and not two. The fill comes and goes in the quick motion
    * duration; the ring appears at once. The current page gets no fill, only the ring.
    */
@@ -626,6 +627,9 @@
       min-block-size: 2.25rem;
       overflow-wrap: anywhere;
       white-space: normal;
+
+      /* Over more lines the focus ring, inside the link, stays clear of the letters. */
+      padding-block: 0.25rem;
     }
   }
 }

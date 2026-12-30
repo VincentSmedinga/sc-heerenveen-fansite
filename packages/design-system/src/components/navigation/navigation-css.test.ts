@@ -218,6 +218,8 @@ describe('the bar on its own in navigation.css', () => {
     expect(link).toContain('overflow-wrap: anywhere;')
     expect(link).toContain('block-size: auto;')
     expect(link).toContain('min-block-size: 2.25rem;')
+    // Room for the focus ring, which is inside the link.
+    expect(link).toContain('padding-block: 0.25rem;')
   })
 
   it('puts the button at the end of the last line, and keeps it a pill', () => {

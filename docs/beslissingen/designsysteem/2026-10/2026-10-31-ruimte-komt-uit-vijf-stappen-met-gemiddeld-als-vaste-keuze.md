@@ -39,3 +39,5 @@
   De ruimte onder de menubalk van de navigatie, een eigen maat van 7 pixels, is nu ook `s` (1 pixel meer), en haar custom property heet nu `--hf-navigation-space-end`, zodat de test hem bewaakt.
 - **Later:** onder een kop en onder een grote bouwsteen staat sinds 31 oktober 2026 `--hf-space-l` en niet meer `s` of `m`; zie _Onder koppen en onder grote bouwstenen staat de grote ruimte_.
   De stappen en de keuze voor `m` blijven zoals ze zijn.
+- **Later:** de 5 pixels bij de snelkoppelingen zijn geen ruimte voor de focusrand meer, want die staat nu binnen de link; zie _De focusrand in een menubalk staat binnen de link_ (30 december 2026).
+  De ruimte zelf blijft.

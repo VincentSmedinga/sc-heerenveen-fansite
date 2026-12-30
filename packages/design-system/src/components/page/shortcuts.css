@@ -341,6 +341,9 @@
       line-height: var(--hf-label-line-height);
       min-block-size: 2.25rem;
 
+      /* Over more lines the focus ring, inside the link, stays clear of the letters. */
+      padding-block: 0.25rem;
+
       /* Anywhere: a link in the row must get narrower than its longest word (#1791). */
       overflow-wrap: anywhere;
       white-space: normal;
