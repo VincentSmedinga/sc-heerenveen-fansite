@@ -53,7 +53,7 @@ test.describe('the menu and the bar of Wedstrijden without JavaScript', () => {
 
     await expect(bar(page, 'Zoeken')).toHaveAttribute('aria-current', 'page')
     await expect(bar(page, 'Wedstrijden')).toHaveAttribute('aria-current', 'true')
-    await expect(menu(page).locator('[aria-current="page"]')).toHaveCount(1)
+    await expect(menu(page).locator('[aria-current="page"]:visible')).toHaveCount(1)
   })
 
   test('marks a theme page as the current sub-page, and keeps the choice and the season', async ({ page }) => {
@@ -67,7 +67,7 @@ test.describe('the menu and the bar of Wedstrijden without JavaScript', () => {
     await expect(bar(page, 'Doelpunten')).toHaveAttribute('aria-current', 'page')
     await expect(bar(page, 'Tegenstanders')).toHaveAttribute('href', '/tegenstanders?competitie=eredivisie')
     await expect(bar(page, 'Wedstrijden')).toHaveAttribute('aria-current', 'true')
-    await expect(menu(page).locator('[aria-current="page"]')).toHaveCount(1)
+    await expect(menu(page).locator('[aria-current="page"]:visible')).toHaveCount(1)
   })
 
   test('keeps the choice on Tegenstanders, where the switch is, and takes no season along', async ({ page }) => {

@@ -61,7 +61,9 @@ describe('the bar in the menu', () => {
     const { container } = render(<NavigationBar subitems={subitems} />)
 
     expect(screen.queryByRole('navigation')).toBeNull()
-    expect(container.innerHTML).toMatch(/^<div class="hf-navigation-bar"><div class="hf-page-shortcuts-row">/)
+    expect(container.innerHTML).toMatch(
+      /^<div class="hf-navigation-bar"><div class="hf-page-shortcuts-row" data-memory="hf-row:[^"]+">/,
+    )
   })
 })
 

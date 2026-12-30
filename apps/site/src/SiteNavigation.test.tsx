@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import type { ReactNode } from 'react'
 
 import { usePathname } from 'next/navigation'
@@ -51,10 +52,25 @@ const matchesBarLinks = [
   ['/wedstrijden/zoeken', 'Zoeken'],
 ]
 
+/**
+ * The HTML of the server as a visitor gets to see it: without what the stylesheet hides without
+ * `data-hf-reveal` (see `reveal` of Navigation), and without the script of the row.
+ */
+function asVisitorSeesIt(html: string) {
+  const container = document.createElement('div')
+
+  container.innerHTML = html
+  container
+    .querySelectorAll('.hf-navigation-restricted, .hf-page-shortcuts-row ~ *, script')
+    .forEach((element) => element.remove())
+
+  return container.innerHTML
+}
+
 function render(pathname: string, subnav?: ReactNode) {
   vi.mocked(usePathname).mockReturnValue(pathname)
 
-  return renderToStaticMarkup(<SiteNavigation subnav={subnav} />)
+  return asVisitorSeesIt(renderToStaticMarkup(<SiteNavigation subnav={subnav} />))
 }
 
 describe('SiteNavigation', () => {

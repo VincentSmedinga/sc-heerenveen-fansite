@@ -4,10 +4,12 @@ import { expect, test } from '@playwright/test'
 
 import { addAdminSession, adminCookie } from './admin'
 import { checkPage } from './check-page'
+import { holdScripts } from './held-scripts'
 
 // The item Beheer in the main menu is shown from a mark in localStorage, which the admin sets
 // for somebody with a valid session and takes away for somebody without one. The server sends
-// the same public page to everyone, so only a browser can show that the item comes and goes.
+// the same public page to everyone, with the item hidden, so only a browser can show that the
+// item is there from the first paint for an editor, and that it comes and goes.
 // The address of the public page doesn't matter, so the page without a database will do.
 const publicPage = '/over-ons'
 const key = 'fansite-beheer'
@@ -19,21 +21,51 @@ const mark = (page: Page) => page.evaluate((storageKey) => localStorage.getItem(
 const host = (baseURL: string | undefined) => new URL(baseURL ?? '').hostname
 
 test.describe('the item Beheer in the main menu', () => {
-  test('is not there for a visitor, and not in the HTML of the server for anyone', async ({ page, request }) => {
+  test('is not there for a visitor, and the HTML of the server is the same for an editor', async ({
+    page,
+    request,
+  }) => {
     await page.goto(publicPage)
 
     await expect(menu(page).getByRole('link', { name: 'Forum' })).toBeVisible()
     await expect(item(page)).toHaveCount(0)
     expect(await mark(page)).toBeNull()
 
-    const html = await (await request.get(publicPage)).text()
+    // Hidden is hidden for the keyboard too: Tab goes from Fans to Forum.
+    await menu(page).getByRole('link', { name: 'Fans' }).focus()
+    await page.keyboard.press('Tab')
+    await expect(menu(page).getByRole('link', { name: 'Forum' })).toBeFocused()
 
-    // The footer has a link to the admin for everybody (#938), but the main menu does not.
-    const mainMenu = html.match(/<nav aria-label="Hoofdmenu".*?<\/nav>/s)?.[0] ?? ''
+    const mainMenu = async (headers?: Record<string, string>) =>
+      (await (await request.get(publicPage, headers === undefined ? {} : { headers })).text()).match(
+        /<nav aria-label="Hoofdmenu".*?<\/nav>/s,
+      )?.[0] ?? ''
 
-    expect(mainMenu).toContain('Forum')
-    expect(mainMenu).not.toContain('/beheer')
-    expect(mainMenu).not.toContain('Beheer')
+    expect(await mainMenu({ cookie: 'fansite_admin=x' })).toBe(await mainMenu())
+  })
+
+  test('is in the menu of an editor before the scripts of the site have run, and nothing moves after', async ({
+    page,
+  }) => {
+    await page.addInitScript((storageKey) => localStorage.setItem(storageKey, '1'), key)
+    await page.setViewportSize({ height: 812, width: 390 })
+    const release = await holdScripts(page)
+
+    await page.goto(publicPage, { waitUntil: 'domcontentloaded' })
+    await expect(item(page)).toBeVisible()
+
+    const boxes = async () =>
+      Promise.all(
+        ['Nieuws', 'Wedstrijden', 'Spelers', 'Fans', 'Beheer', 'Forum'].map((name) =>
+          menu(page).getByRole('link', { name }).boundingBox(),
+        ),
+      )
+    const before = await boxes()
+
+    release()
+    await page.waitForLoadState('load')
+    await expect(page.locator('.hf-navigation-header script')).toHaveCount(0)
+    expect(await boxes()).toEqual(before)
   })
 
   test('comes before Forum once an editor has opened the admin, and leads back to it', async ({
