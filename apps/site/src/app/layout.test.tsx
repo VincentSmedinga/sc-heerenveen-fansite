@@ -50,7 +50,9 @@ describe('RootLayout', () => {
 
     expect(header).not.toContain('<nav')
     expect(header).toContain('class="hf-logo"')
-    expect(html).toMatch(/<\/header><nav aria-label="Hoofdmenu" class="hf-navigation hf-navigation-header">/)
+    expect(html).toMatch(
+      /<\/header><nav aria-label="Hoofdmenu" class="hf-navigation hf-navigation-header hf-navigation-reveals">/,
+    )
     expect(html.indexOf('</header>')).toBeLessThan(html.indexOf('aria-label="Hoofdmenu"'))
     expect(html.indexOf('aria-label="Hoofdmenu"')).toBeLessThan(html.indexOf('aria-label="Balk"'))
     expect(html.indexOf('aria-label="Balk"')).toBeLessThan(html.indexOf('hf-page-body'))

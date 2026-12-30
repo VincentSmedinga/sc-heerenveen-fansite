@@ -33,6 +33,10 @@ export type NavigationItem = {
   /** The text of the link. It says where the link goes. */
   label: string
   /**
+   * An item that only some visitors get (see `reveal` of `Navigation`).
+   */
+  restricted?: boolean
+  /**
    * The sub-pages of this item, in the order they are shown. They are shown in a bar under the
    * menu, only while the visitor is on this item or on one of them. Only the menu in the header
    * has them.
@@ -62,9 +66,21 @@ export type NavigationProps = Omit<ComponentPropsWithoutRef<'nav'>, 'aria-label'
    */
   moreLabel?: string
   /**
+   * For a main menu with items that only some visitors get (`restricted`), when the server
+   * sends the same page to everyone and only the browser knows who looks. `null` while that is
+   * not known, on the server and while hydrating: the HTML then has the restricted items and
+   * the bar with the sub-pages in both places, and the stylesheet shows the menu without them,
+   * or, with `data-hf-reveal` on the `html` element, with them. So a script in the head can set
+   * that attribute before the first paint. `true` shows the items and lets the menu scroll, as
+   * `scrolls` does; `false` leaves them out. It does nothing for a menu with the button of
+   * `moreLabel`.
+   */
+  reveal?: boolean | null
+  /**
    * The links of the main menu (`appearance="header"`) are a row that scrolls sideways when
-   * they don't fit, instead of going on to a second row. The row brings the current item into
-   * view. The bar with the sub-pages then comes after all the links, in the code too. At 20em
+   * they don't fit, instead of going on to a second row. The row keeps how far it is scrolled
+   * from page to page and brings the current item into view. The bar with the sub-pages then
+   * comes after all the links, in the code too. At 20em
    * and narrower the links wrap as without it. It does nothing for a menu with the button of
    * `moreLabel`.
    */
@@ -100,16 +116,26 @@ export type NavigationSubitem = {
 export const Navigation = ({
   appearance = 'default',
   className,
-  items,
+  items: allItems,
   label,
   moreLabel,
+  reveal,
   scrolls = false,
   ...props
 }: NavigationProps) => {
   const header = appearance === 'header'
+  const items = reveal === false ? allItems.filter((item) => !item.restricted) : allItems
   const folded = header && moreLabel !== undefined && items.length >= itemsFromMore
   const inner = folded ? items.slice(1, -1) : []
-  const scrolling = header && scrolls && !folded
+  // A menu that can reveal items has the row around its list from the start, so nothing is
+  // built anew when the browser knows who looks.
+  const revealable = header && reveal !== undefined && !folded
+  const scrolling = header && (scrolls || reveal === true) && !folded
+  const row = scrolling || revealable
+  // The bar of sub-pages is inside the item of its link without the row, and after the row
+  // with it. While it is not known which, it is in both, and the stylesheet shows one.
+  const barsInItems = !row || (revealable && reveal !== true)
+  const barsAfterRow = row && (!revealable || reveal !== false)
   // The page the visitor is on, to close the list under the button on a new page.
   const here = items.flatMap((item) => [item, ...(item.subitems ?? [])]).find((item) => item.current)
 
@@ -125,7 +151,13 @@ export const Navigation = ({
     const onSubitem = header && item.subitems?.some((subitem) => subitem.current)
 
     return (
-      <li className={itemClassName} key={item.href} role={header ? 'listitem' : undefined}>
+      <li
+        className={
+          classNames(itemClassName, reveal === null && item.restricted && 'hf-navigation-restricted') || undefined
+        }
+        key={item.href}
+        role={header ? 'listitem' : undefined}
+      >
         <Link
           aria-current={item.current ? 'page' : onSubitem ? 'true' : undefined}
           className="hf-navigation-link"
@@ -134,7 +166,7 @@ export const Navigation = ({
           {item.label}
           {item.external && <Icon name="external-link" />}
         </Link>
-        {!scrolling && barOf(item)}
+        {barsInItems && barOf(item)}
       </li>
     )
   }
@@ -183,6 +215,7 @@ export const Navigation = ({
         header && 'hf-navigation-header',
         folded && 'hf-navigation-folded',
         scrolling && 'hf-navigation-scrolls',
+        revealable && reveal !== true && 'hf-navigation-reveals',
         className,
       )}
     >
@@ -192,14 +225,12 @@ export const Navigation = ({
        * list from the accessibility tree for that gets the roles back. The list in the bar has
        * the roles too: Safari also drops a list without bullets.
        */}
-      {scrolling ? (
+      {row ? (
         <>
-          <ShortcutsRow current={items.find(isHere)?.href ?? null} follow={false}>
+          <ShortcutsRow current={items.find(isHere)?.href ?? null} follow={false} memory={label}>
             {list}
           </ShortcutsRow>
-          {items.map((item) => (
-            <Fragment key={item.href}>{barOf(item)}</Fragment>
-          ))}
+          {barsAfterRow && items.map((item) => <Fragment key={item.href}>{barOf(item)}</Fragment>)}
         </>
       ) : (
         list

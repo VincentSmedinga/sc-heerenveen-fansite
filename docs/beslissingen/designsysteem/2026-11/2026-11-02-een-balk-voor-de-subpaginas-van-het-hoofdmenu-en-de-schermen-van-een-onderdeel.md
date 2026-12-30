@@ -28,3 +28,4 @@
   De balk in het menu schuift zoals eerst.
 - **Later:** zie _De regels van het beheer en het hoofdmenu met Beheer schuiven opzij_ (23 december 2026, #2462): de balk op zichzelf schuift weer, in een `ShortcutsRow`.
 - **Later:** zie _Indrukken en focus delen één vorm in alle navigatie_ (27 december 2026): de links in de balk zijn geen pillen meer, maar hebben de hoeken van een kaart.
+- **Later:** zie _Een balk die opzij schuift, houdt zijn plek tussen pagina's_ (29 december 2026, #2933): beide balken houden hun plek en schuiven alleen om de gemarkeerde link te tonen.

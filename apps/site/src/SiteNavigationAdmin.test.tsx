@@ -23,16 +23,38 @@ describe('the item Beheer in the main menu', () => {
   afterEach(() => {
     // Vitest has no globals here, so Testing Library doesn't clean up by itself.
     cleanup()
+    document.documentElement.removeAttribute('data-hf-reveal')
+    sessionStorage.clear()
     vi.restoreAllMocks()
   })
 
-  it('is not in the HTML of the server, also when the browser has the mark', () => {
+  it('is hidden in the HTML of the server, which is the same with and without the mark', () => {
+    const without = renderToString(<SiteNavigation />)
     saveAdminMarker(true)
-
     const html = renderToString(<SiteNavigation />)
 
-    expect(html).not.toContain('Beheer')
-    expect(html).not.toContain('/beheer')
+    expect(html).toBe(without)
+    expect(html).toContain(
+      '<li class="hf-navigation-restricted" role="listitem"><a class="hf-navigation-link" href="/beheer">',
+    )
+    expect(html).toContain('hf-navigation-reveals')
+  })
+
+  it('tells the stylesheet on the html element to show it, and takes that back', () => {
+    render(<SiteNavigation />)
+    const revealed = () => document.documentElement.hasAttribute('data-hf-reveal')
+
+    expect(revealed()).toBe(false)
+
+    act(() => {
+      saveAdminMarker(true)
+    })
+    expect(revealed()).toBe(true)
+
+    act(() => {
+      saveAdminMarker(false)
+    })
+    expect(revealed()).toBe(false)
   })
 
   it('is not there without the mark', () => {

@@ -1048,8 +1048,13 @@ await withEmptyDatabase((database) =>
       const pageHtml = await (await fetch(origin + path)).text()
 
       checkIconTags(path, pageHtml)
+      // The main menu has Beheer for everyone, hidden until the browser of an editor shows it
+      // (see src/SiteNavigation.tsx); nothing else mentions the admin.
       assert.doesNotMatch(
-        pageHtml.replace(/<footer.*<\/footer>/s, '').replace(/<script.*?<\/script>/gs, ''),
+        pageHtml
+          .replace(/<footer.*<\/footer>/s, '')
+          .replace(/<script.*?<\/script>/gs, '')
+          .replace(/<li class="hf-navigation-restricted"[^>]*><a [^>]*href="\/beheer"[^>]*>Beheer<\/a><\/li>/, ''),
         /\/beheer|Beheer/,
         `${path} mentions the admin`,
       )
@@ -1127,7 +1132,10 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(matchesHtml, /hoofdtrainer/i)
     // The main menu is its own nav right after the header, and the bar with a link to each card
     // comes after it, outside the main; none on the home.
-    assert.match(matchesHtml, /<\/header><nav aria-label="Hoofdmenu" class="hf-navigation hf-navigation-header">/)
+    assert.match(
+      matchesHtml,
+      /<\/header><nav aria-label="Hoofdmenu" class="hf-navigation hf-navigation-header hf-navigation-reveals">/,
+    )
     assert.doesNotMatch(matchesHtml.slice(0, matchesHtml.indexOf('</header>')), /<nav/)
     assert.match(
       matchesHtml,
@@ -1299,10 +1307,14 @@ await withEmptyDatabase((database) =>
     // The menu has Wedstrijden as the item that holds the page, and the bar under it has the
     // ten links in their order, with Resultaten as the current sub-page (#1817).
     assert.match(resultsHtml, /<a aria-current="true" class="hf-navigation-link" href="\/wedstrijden">Wedstrijden<\/a>/)
+    // While the browser does not know who looks, the HTML has the bar twice: inside its item
+    // and after the row of the menu (see `reveal` of Navigation). A visitor sees the first.
     const barOf = (html) =>
-      [...html.matchAll(/<a (aria-current="page" )?class="hf-navigation-sublink" href="([^"]*)">([^<]*)<\/a>/g)].map(
-        ([, current, href, label]) => `${label} ${href}${current ? ' (current)' : ''}`,
-      )
+      [
+        ...html
+          .replace(/(<\/script><\/div>)<div class="hf-navigation-bar">.*?(<\/nav>)/s, '$1$2')
+          .matchAll(/<a (aria-current="page" )?class="hf-navigation-sublink" href="([^"]*)">([^<]*)<\/a>/g),
+      ].map(([, current, href, label]) => `${label} ${href}${current ? ' (current)' : ''}`)
     assert.deepEqual(barOf(resultsHtml), [
       'Verloop /wedstrijden/verloop',
       'Resultaten /wedstrijden/resultaten (current)',

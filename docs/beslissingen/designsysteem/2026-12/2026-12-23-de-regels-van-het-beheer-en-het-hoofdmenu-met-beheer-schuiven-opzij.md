@@ -16,3 +16,4 @@
   Een rij die schuift, kan de balk met subpagina's niet tussen haar links houden: die zou mee schuiven en mee vervagen.
 - **Alternatieven:** blijven doorlopen (de regels zijn hoger en "Forum" staat alleen op een tweede regel); ook het menu voor bezoekers laten schuiven (dat past nu en hoeft niet te veranderen); de balk in het onderdeel van zijn link laten en hem met absolute positie buiten de rij zetten (de vervaging raakt hem dan ook, en zijn hoogte moet vooraf bekend zijn).
 - **Later:** zie _Onder 30rem staan de links van een schuivend hoofdmenu minstens 1rem uit elkaar_ (23 december 2026, #2464).
+- **Later:** zie _Een balk die opzij schuift, houdt zijn plek tussen pagina's_ en _Beheer staat al bij de eerste weergave in het menu_ (29 december 2026, #2933): de balk met subpagina's werkt niet meer zoals eerst, en de site gebruikt `reveal` in plaats van `scrolls`.

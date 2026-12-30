@@ -38,6 +38,11 @@ const meta = preview.meta({
       description:
         'De tekst van de knop die op een smal scherm de middelste onderdelen van een lang hoofdmenu bevat, zoals "Meer".',
     },
+    reveal: {
+      control: false,
+      description:
+        'Alleen het hoofdmenu, met onderdelen die maar voor sommige bezoekers zijn (`restricted`). `null` zolang de browser niet weet wie kijkt: de HTML is dan voor iedereen gelijk, en `data-hf-reveal` op het element `html` toont de onderdelen al bij de eerste weergave. `true` toont ze in een menu dat schuift, `false` laat ze weg.',
+    },
     scrolls: {
       control: 'boolean',
       description:
@@ -51,7 +56,7 @@ const meta = preview.meta({
         component: [
           'Een navigatie: een `nav` met een lijst met links, om van de ene plek van de site naar de andere te gaan. De huidige pagina heeft `aria-current` en is ook zonder kleur te herkennen.',
           'Het hoofdmenu van de site is een `Navigation` met `appearance="header"`, direct na de `Page.Header`. Een onderdeel kan subpagina’s hebben die als balk onder het menu staan, en een lang menu zet op een smal scherm de middelste onderdelen achter een knop.',
-          'Een onderdeel van de site dat niet in het menu staat, zoals het beheer, tekent zijn eigen balk met `NavigationBar`. Die balk schuift opzij als hij niet past, en kan een tweede, lichtere regel onder zich hebben (`tone="light"`).',
+          'Een onderdeel van de site dat niet in het menu staat, zoals het beheer, tekent zijn eigen balk met `NavigationBar`. Die balk schuift opzij als hij niet past, houdt zijn plek van pagina tot pagina en schuift alleen om de huidige pagina te tonen. Hij kan een tweede, lichtere regel onder zich hebben (`tone="light"`).',
         ].join('\n'),
       },
       page: ControlsDocsPage,

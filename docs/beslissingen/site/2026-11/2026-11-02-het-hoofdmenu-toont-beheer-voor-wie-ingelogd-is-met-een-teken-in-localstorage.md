@@ -24,3 +24,4 @@
 - **Later:** zie _De invoer van het verslag staat in `localStorage`, met een knop om te herstellen_ (10 november 2026): `localStorage` bewaart in het beheer ook de invoer van het formulier van een verslag, en de inlogpagina haalt die weg als de redacteur uitlogt.
 - **Later:** zie _Loopt het menu door op een tweede rij, dan vult elke rij de breedte_ in `designsysteem/` (30 november 2026): onder 30rem staan de onderdelen verdeeld over de breedte, dus daar kunnen ze opschuiven als Beheer verschijnt.
   Vanaf 30rem blijft Forum waar het stond.
+- **Later:** zie _Beheer staat al bij de eerste weergave in het menu_ in `designsysteem/` (29 december 2026, #2933): het item verschijnt niet meer pas na het laden, en de HTML heeft het voor iedereen, verborgen.

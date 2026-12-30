@@ -506,10 +506,10 @@ describe('navigation.css on paper', () => {
 })
 
 describe('the main menu that scrolls in navigation.css', () => {
-  const block = css.slice(css.indexOf('@media (width > 20em) {\n    .hf-navigation-scrolls'))
+  const block = css.slice(css.indexOf('@media (width > 20em) {\n    :is(.hf-navigation-scrolls'))
 
   it('has 1rem between the links below 30rem too, where the row is spread', () => {
-    const row = block.slice(block.indexOf('.hf-navigation-header.hf-navigation-scrolls .hf-navigation-list'))
+    const row = block.slice(block.indexOf('.hf-navigation-header:is(.hf-navigation-scrolls'))
     const narrow = row.match(/@media \(width < 30rem\) \{([^{}]*\{[^{}]*\}|[^{}]*)*?\}/)?.[0] ?? ''
 
     expect(row).toContain('column-gap: var(--hf-space-m);')
@@ -538,8 +538,20 @@ describe('the main menu that scrolls in navigation.css', () => {
   })
 
   it('takes the box of the row away at 20em, so the links wrap as in any menu', () => {
+    expect(css).toMatch(/@media \(width <= 20em\) \{\s*:is\([^)]*\) > \.hf-page-shortcuts-row \{\s*display: contents;/)
+  })
+})
+
+describe('the main menu that can reveal items in navigation.css', () => {
+  it('shows a menu without the row, the restricted items and the bar after it, without data-hf-reveal', () => {
     expect(css).toMatch(
-      /@media \(width <= 20em\) \{\s*\.hf-navigation-scrolls > \.hf-page-shortcuts-row \{\s*display: contents;/,
+      /:root:not\(\[data-hf-reveal\]\) \.hf-navigation-reveals \{\s*> \.hf-page-shortcuts-row \{\s*display: contents;\s*\}\s*> \.hf-navigation-bar,\s*\.hf-navigation-list > li\.hf-navigation-restricted \{\s*display: none;/,
+    )
+  })
+
+  it('drops the bar inside the item with it, so there is one bar', () => {
+    expect(css).toMatch(
+      /:root\[data-hf-reveal\] \.hf-navigation-reveals \.hf-navigation-list > li > \.hf-navigation-bar \{\s*display: none;/,
     )
   })
 })

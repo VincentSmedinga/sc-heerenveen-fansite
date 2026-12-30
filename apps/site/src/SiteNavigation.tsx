@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 import { Navigation } from '@fansite/design-system'
 import { usePathname } from 'next/navigation'
-import { useSyncExternalStore } from 'react'
+import { useLayoutEffect, useSyncExternalStore } from 'react'
 
 import { readAdminMarker, subscribeToAdminMarker } from './admin-marker'
 import { fansGames, fansPath, isAccountPath } from './fans-paths'
@@ -113,6 +113,7 @@ type MenuItem = {
   external?: true
   href: string
   label: string
+  restricted?: true
   subitems?: { href: string; label: string }[]
 }
 
@@ -125,10 +126,9 @@ const items: MenuItem[] = [
   { external: true, href: 'https://forum.heerenveen.org', label: 'Forum' },
 ]
 
-// Before Forum, only in the browser of somebody who is logged in (see admin-marker.ts). From
-// 30rem the last item of the menu is drawn on the right edge, so Forum stays there and does
-// not move. Below 30rem the items are spread over the width, so they shift when it appears.
-const adminItem: MenuItem = { href: adminPath, label: 'Beheer' }
+// Before Forum, only shown in the browser of somebody who is logged in (see admin-marker.ts).
+// The HTML of the server has it for everyone, hidden (see `reveal` of Navigation).
+const adminItem: MenuItem = { href: adminPath, label: 'Beheer', restricted: true }
 
 const itemsWithAdmin = [...items.slice(0, -1), adminItem, ...items.slice(-1)]
 
@@ -242,9 +242,10 @@ export function seasonOfPath(pathname: string): string | undefined {
 /**
  * The main menu of the site, under the header: the news, the matches, the
  * players and the forum, and for somebody who is logged in to the admin Beheer before the
- * forum. The server never renders Beheer: the HTML is the same for every visitor, and the
- * browser adds the item after hydrating when it finds the mark of admin-marker.ts. With that
- * item the menu scrolls sideways instead of wrapping (`scrolls`), so Forum stays on the row.
+ * forum. The HTML is the same for every visitor: it has Beheer, hidden, and public/theme.js
+ * shows it before the first paint when it finds the mark of admin-marker.ts, so the menu does
+ * not move for an editor. With that item the menu scrolls sideways instead of wrapping (see
+ * `reveal` of Navigation), so Forum stays on the row.
  *
  * The news and the matches have a bar with their sub-pages under the menu. The menu marks
  * the item the visitor is on, and the bar the sub-page. A layout gets no path, so this is a
@@ -266,14 +267,21 @@ export function seasonOfPath(pathname: string): string | undefined {
 export function SiteNavigation({ subnav }: { subnav?: ReactNode }) {
   const pathname = usePathname()
   const here = currentOf(pathname)
-  // The server and the first render in the browser have no item: the HTML is the same for
+  // Not known on the server and in the first render in the browser: the HTML is the same for
   // everyone, and the mark is read right after hydrating.
-  const loggedIn = useSyncExternalStore(subscribeToAdminMarker, readAdminMarker, () => false)
+  const loggedIn = useSyncExternalStore<boolean | null>(subscribeToAdminMarker, readAdminMarker, () => null)
+
+  // public/theme.js set this for the first paint; this follows logging in and out after that.
+  useLayoutEffect(() => {
+    if (loggedIn !== null) {
+      document.documentElement.toggleAttribute('data-hf-reveal', loggedIn)
+    }
+  }, [loggedIn])
 
   return (
     <Navigation
       appearance="header"
-      items={withFans(loggedIn ? itemsWithAdmin : items, !isAccountPath(pathname)).map((item) => ({
+      items={withFans(itemsWithAdmin, !isAccountPath(pathname)).map((item) => ({
         ...item,
         href: hrefOf(item.href, pathname),
         ...((item.href === matchesPath || item.href === playersPath) && subnav !== undefined && { bar: subnav }),
@@ -285,7 +293,7 @@ export function SiteNavigation({ subnav }: { subnav?: ReactNode }) {
         }),
       }))}
       label="Hoofdmenu"
-      scrolls={loggedIn}
+      reveal={loggedIn}
     />
   )
 }
