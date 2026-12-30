@@ -1,4 +1,4 @@
-# Een rij van de header die meer dan een vijfde van het venster bedekt, blijft niet staan
+# Een te hoge rij van de header blijft niet staan
 
 - **Datum:** 30 december 2026
 - **Besluit:** is de rij die bij het scrollen zou blijven staan hoger dan een vijfde van de hoogte van het venster, dan scrolt ze weg met de rest van de header (#2957).
