@@ -136,7 +136,7 @@ export function BasedOnSince({
         `sinds ${since}`,
         condition,
       ]}
-      missing={[points && pointsSentence(points), sentence]}
+      missing={[sentence, points && pointsSentence(points)]}
     />
   )
 }

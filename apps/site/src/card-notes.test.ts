@@ -17,6 +17,26 @@ import { describe, expect, it } from 'vitest'
  */
 const exceptions: { file: string; reason: string; text: string }[] = [
   {
+    file: 'app/fans/fankwis/page.tsx',
+    reason: 'a line about one match or item (date, competition, round, count), not about the figures',
+    text: '{participantsText(participants)}.',
+  },
+  {
+    file: 'app/fans/fankwis/page.tsx',
+    reason: 'a line about one match or item (date, competition, round, count), not about the figures',
+    text: '{`Gemiddeld ${averageText(average)}',
+  },
+  {
+    file: 'app/fans/utblinker/SideCards.tsx',
+    reason: 'a line about one match or item (date, competition, round, count), not about the figures',
+    text: '{resultLine(winner)}',
+  },
+  {
+    file: 'app/fans/utblinker/RatingForm.tsx',
+    reason: 'help with a field of a form',
+    text: '{counterText(left, total)}',
+  },
+  {
     file: 'MetaLine.tsx',
     reason: 'a line about one match or item (date, competition, round, count), not about the figures',
     text: '<DotLine parts={parts} spoken="," />',
@@ -221,8 +241,28 @@ function imported(from: string, specifier: string): Source | undefined {
 
 const open = new Set<ts.Node>()
 
+/** What the component being read was given as its `children`, where its caller passed any. */
+let given: Orders = nothing
+
+/** The `children` a component is called with, such as in `recordsCard({ children })`. */
+function passed(call: ts.CallExpression, source: Source): Orders | undefined {
+  const [props] = call.arguments
+
+  if (!props || !ts.isObjectLiteralExpression(props)) {
+    return undefined
+  }
+
+  for (const property of props.properties) {
+    if (property.name?.getText(source.file) === 'children') {
+      return ts.isPropertyAssignment(property) ? walk(property.initializer, source) : given
+    }
+  }
+
+  return undefined
+}
+
 /** What a component can render: the orders of each of its return statements. */
-function rendered({ body, source }: Component): Orders {
+function rendered({ body, source }: Component, children: Orders = nothing): Orders {
   if (open.has(body)) {
     return nothing
   }
@@ -243,10 +283,25 @@ function rendered({ body, source }: Component): Orders {
     returned.push(body as ts.Expression)
   }
 
-  const orders = returned.length === 0 ? nothing : distinct(returned.flatMap((value) => walk(value, source)))
+  const orders =
+    returned.length === 0
+      ? nothing
+      : withChildren(children, () => distinct(returned.flatMap((value) => walk(value, source))))
   open.delete(body)
 
   return orders
+}
+
+/** Reads something with `children` as what the component it is in was given. */
+function withChildren<Result>(children: Orders, read: () => Result): Result {
+  const outer = given
+  given = children
+
+  try {
+    return read()
+  } finally {
+    given = outer
+  }
 }
 
 const attribute = (element: ts.JsxOpeningLikeElement, name: string) =>
@@ -260,19 +315,42 @@ const value = (element: ts.JsxOpeningLikeElement, name: string) => {
   return found && ts.isStringLiteral(found) ? found.text : undefined
 }
 
-/** The `<Card>` elements of a file, with the orders of what can stand in each. */
-function cards(source: Source): { line: number; orders: Orders }[] {
-  const found: { line: number; orders: Orders }[] = []
-  const visit = (node: ts.Node) => {
-    if (ts.isJsxElement(node) && node.openingElement.tagName.getText(source.file) === 'Card') {
-      const line = source.file.getLineAndCharacterOfPosition(node.getStart(source.file)).line + 1
-      const orders = node.children.reduce((all, child) => then(all, walk(child, source)), nothing)
-      found.push({ line, orders })
+/**
+ * The `<Card>` elements of a file, with the orders of what can stand in each. A card in a
+ * component that is given `children`, such as `ListPage`, is read once for each caller, with
+ * what that caller passes.
+ */
+function cards(source: Source): { orders: Orders; where: string }[] {
+  const found: { orders: Orders; where: string }[] = []
+  const seen = new Set<ts.Node>()
+  const visit = (node: ts.Node, at: Source) => {
+    if (ts.isJsxElement(node) && node.openingElement.tagName.getText(at.file) === 'Card') {
+      const line = at.file.getLineAndCharacterOfPosition(node.getStart(at.file)).line + 1
+      const orders = node.children.reduce((all, child) => then(all, walk(child, at)), nothing)
+      found.push({ orders, where: `${at.path.slice(sourceRoot.length)}:${line}` })
     }
 
-    ts.forEachChild(node, visit)
+    let own: Component | undefined
+    let children: Orders | undefined
+
+    if (ts.isJsxElement(node)) {
+      own = component(node.openingElement.tagName.getText(at.file), at)
+      children = own && node.children.reduce((all, child) => then(all, walk(child, at)), nothing)
+    } else if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
+      own = component(node.expression.text, at)
+      children = own && passed(node, at)
+    }
+
+    if (own && children && !seen.has(own.body)) {
+      const { body, source: home } = own
+      seen.add(body)
+      withChildren(children, () => visit(body, home))
+      seen.delete(body)
+    }
+
+    ts.forEachChild(node, (child) => visit(child, at))
   }
-  visit(source.file)
+  visit(source.file, source)
 
   return found
 }
@@ -316,10 +394,10 @@ function jsx(node: ts.JsxElement | ts.JsxSelfClosingElement, source: Source): Or
   const own = component(name, source)
 
   if (own) {
-    const orders = rendered(own)
+    const orders = rendered(own, inside())
 
-    // A component that shows its children, such as a fold of the site.
-    return children.length > 0 ? then(orders, inside()) : orders
+    // One that passes its props on as a whole doesn't name its children: they follow it.
+    return children.length > 0 && !/\bchildren\b/.test(own.body.parent.getText()) ? then(orders, inside()) : orders
   }
 
   // An element or a component of a package: what is in it stands where it stands.
@@ -360,15 +438,25 @@ function walk(node: ts.Node, source: Source): Orders {
     }
   }
 
-  // A list made with map: what one of its items shows.
   if (ts.isCallExpression(node)) {
+    const own = ts.isIdentifier(node.expression) ? component(node.expression.text, source) : undefined
+
+    if (own) {
+      return rendered(own, passed(node, source))
+    }
+
+    // A list made with map: what one of its items shows.
     const callback = node.arguments.find((argument) => ts.isArrowFunction(argument))
 
     return callback ? distinct([...nothing, ...rendered({ body: callback.body, source })]) : nothing
   }
 
-  // An element kept in a constant, such as `const missing = <Card.Note>…`.
   if (ts.isIdentifier(node)) {
+    if (node.text === 'children') {
+      return given
+    }
+
+    // An element kept in a constant, such as `const missing = <Card.Note>…`.
     let found: ts.Expression | undefined
     const search = (inner: ts.Node) => {
       if (ts.isVariableDeclaration(inner) && inner.name.getText(source.file) === node.text) {
@@ -392,9 +480,7 @@ export function footProblems(source: Source, allowed = exceptions, used = new Se
   const two: string[] = []
   const byHand: string[] = []
 
-  for (const { line, orders } of cards(source)) {
-    const where = `${source.path.slice(sourceRoot.length)}:${line}`
-
+  for (const { orders, where } of cards(source)) {
     if (orders.some((order) => order.filter((item) => item.kind === 'note').length > 1)) {
       two.push(where)
     }
@@ -426,7 +512,7 @@ export function footProblems(source: Source, allowed = exceptions, used = new Se
     }
   }
 
-  return { byHand: [...new Set(byHand)], two }
+  return { byHand: [...new Set(byHand)], two: [...new Set(two)] }
 }
 
 const sourceFiles = (directory: string): string[] =>
@@ -483,6 +569,17 @@ describe('the line at the foot of a card', () => {
       problems('function Foot() { return <DataLine /> }\nconst a = <Card><Foot />{open && <Foot />}</Card>').two,
     ).toHaveLength(1)
     expect(problems('const a = <Card>{open ? <DataLine /> : <Card.Note>x</Card.Note>}</Card>').two).toEqual([])
+  })
+
+  it('reads what a component puts in its card as what each caller gives it', () => {
+    const wrapper = 'function Box({ children }) { return <Card><Card.Note>x</Card.Note>{children}</Card> }\n'
+    const outer = `${wrapper}function Outer({ children }) { return <Box>{children}</Box> }\n`
+
+    expect(problems(`${wrapper}const a = <Box><DataLine /></Box>`).two).toHaveLength(1)
+    expect(problems(`${wrapper}const a = <Box><Text appearance="meta">y</Text></Box>`).byHand).toHaveLength(1)
+    expect(problems(`${wrapper}const a = Box({ children: <DataLine /> })`).two).toHaveLength(1)
+    expect(problems(`${outer}const a = <Outer><DataLine /></Outer>`).two).toHaveLength(1)
+    expect(problems(`${wrapper}const a = <Box><Text>y</Text></Box>`)).toEqual({ byHand: [], two: [] })
   })
 
   const used = new Set<object>()

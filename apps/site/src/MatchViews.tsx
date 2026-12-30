@@ -851,8 +851,8 @@ export function HomeAwayCard({
           {/* A match on neutral ground is in neither side (#1855): say so. */}
           <DataLine
             missing={[
-              leagueOnly && pointsSentence(points),
               neutral > 0 && 'Een wedstrijd op neutraal terrein telt bij geen van beide.',
+              leagueOnly && pointsSentence(points),
               ...gaps.sentences,
             ]}
           />
@@ -1026,8 +1026,8 @@ export function MatchFlowCard({
       )}
       <DataLine
         missing={[
-          !tooFew && leagueOnly && pointsSentence(points),
           `Telt de gespeelde wedstrijden met een uitslag in ${counts}.`,
+          !tooFew && leagueOnly && pointsSentence(points),
           !tooFew && missingData(known, played, 'de minuten van de doelpunten'),
           !tooFew &&
             unknownFirstGoal > 0 &&
