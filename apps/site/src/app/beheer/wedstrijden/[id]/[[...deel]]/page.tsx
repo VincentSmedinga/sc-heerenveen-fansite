@@ -5,7 +5,7 @@ import { describeContents, needsConfirmation } from '@fansite/db/match-contents'
 import { describeEntryGoals, describeEntryKickoff, markedParts } from '@fansite/db/match-edits'
 import { mayHaveRecord } from '@fansite/db/match-records'
 import { readOpponentNames } from '@fansite/db/opponent-names'
-import { programmeResultsSeasons } from '@fansite/db/schema'
+import { oldMatchSources, programmeResultsSeasons } from '@fansite/db/schema'
 import { Card, Filter, Heading, Link, List, Notice, Page, Strong, Tag, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
@@ -295,7 +295,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
         squad,
         stadiums,
         statuses: statusChoicesFor(match.status),
-        timeOptional: match.dataSource === 'oude-fansite',
+        timeOptional: oldMatchSources.includes(match.dataSource),
       }}
       initial={
         hasRecord

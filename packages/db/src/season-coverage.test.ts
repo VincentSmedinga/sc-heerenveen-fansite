@@ -1,11 +1,12 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import type { NewMatch } from './schema.ts'
+import type { SeasonCoverage } from './season-coverage.ts'
 import type { TestDatabase } from './test-database.ts'
 
 import { withClubs } from './clubs.ts'
 import { matches, matchGoals, matchRecords, players, squadCompleteness, standings } from './schema.ts'
-import { readSeasonCoverage, seasonsBetween } from './season-coverage.ts'
+import { readSeasonCoverage, seasonCoverageColumns, seasonsBetween } from './season-coverage.ts'
 import { createTestDatabase } from './test-database.ts'
 
 let database: TestDatabase
@@ -92,7 +93,7 @@ describe('the coverage per season', () => {
     expect(coverage[0]).toEqual({
       goalsWithoutPlayer: 1,
       hasStanding: true,
-      matchesBySource: { 'oude-fansite': 2, redactie: 0, wikipedia: 0 },
+      matchesBySource: { jubileumboek: 0, 'oude-fansite': 2, redactie: 0, wikipedia: 0 },
       matchesTotal: 2,
       played: 2,
       playedWithoutGoalList: 1,
@@ -108,7 +109,7 @@ describe('the coverage per season', () => {
     expect(coverage[1]).toEqual({
       goalsWithoutPlayer: 0,
       hasStanding: false,
-      matchesBySource: { 'oude-fansite': 0, redactie: 0, wikipedia: 0 },
+      matchesBySource: { jubileumboek: 0, 'oude-fansite': 0, redactie: 0, wikipedia: 0 },
       matchesTotal: 0,
       played: 0,
       playedWithoutGoalList: 0,
@@ -120,5 +121,14 @@ describe('the coverage per season', () => {
       withAttendance: 0,
       withReferee: 0,
     })
+  })
+})
+
+describe('the columns', () => {
+  it('counts the matches of the centenary book with those of the old fansite', () => {
+    const old = seasonCoverageColumns.find((column) => column.header === 'old')
+    const row = { matchesBySource: { jubileumboek: 3, 'oude-fansite': 2, redactie: 1, wikipedia: 4 } }
+
+    expect(old?.cell(row as unknown as SeasonCoverage)).toBe('5')
   })
 })

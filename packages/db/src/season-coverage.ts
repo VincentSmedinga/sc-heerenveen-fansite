@@ -203,7 +203,11 @@ const counted = (header: string, meaning: string, value: (row: SeasonCoverage) =
 export const seasonCoverageColumns: SeasonCoverageColumn[] = [
   { align: 'left', cell: (row) => row.season, header: 'season', meaning: 'the season' },
   counted('wiki', 'matches from Wikipedia', (row) => row.matchesBySource.wikipedia),
-  counted('old', 'matches from the old fansite', (row) => row.matchesBySource['oude-fansite']),
+  counted(
+    'old',
+    'matches from the old fansite or the centenary book',
+    (row) => row.matchesBySource['oude-fansite'] + row.matchesBySource.jubileumboek,
+  ),
   counted('edit', 'matches added by the editors', (row) => row.matchesBySource.redactie),
   counted('played', 'matches played', (row) => row.played),
   counted('nolist', 'matches played with goals, without a goal list', (row) => row.playedWithoutGoalList),

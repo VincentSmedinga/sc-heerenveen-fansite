@@ -2,7 +2,12 @@ import type { RecordedMatch } from '@fansite/db/match-records'
 import type { Metadata } from 'next'
 
 import { phaseOf } from '@fansite/db/match-records'
-import { oldSiteRecordSource, statsApiRecordSource, wikipediaRecordSource } from '@fansite/db/schema'
+import {
+  centenaryBookRecordSource,
+  oldSiteRecordSource,
+  statsApiRecordSource,
+  wikipediaRecordSource,
+} from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { Card, Contents, Link, MatchNeighbours, Page, RoundResults, Text } from '@fansite/design-system'
 import { homeFirst } from '@fansite/design-system/score'
@@ -434,8 +439,15 @@ function RecordCredit({
     source === wikipediaRecordSource && !data.pages.some((page) => page.title === seasonPage)
       ? [...data.pages, { kind: 'matches' as const, language: 'nl', readAt: seasonPageReadAt, title: seasonPage }]
       : data.pages
-  // The sources that the credit below already names.
-  const creditedBelow = [null, oldSiteRecordSource, statsApiRecordSource, wikipediaRecordSource]
+  // The sources that the credit below already names. That of the centenary book is a sentence
+  // of its own, not this line.
+  const creditedBelow = [
+    null,
+    centenaryBookRecordSource,
+    oldSiteRecordSource,
+    statsApiRecordSource,
+    wikipediaRecordSource,
+  ]
 
   const listed = listedCredit(recorded.match, recorded.stored.goals)
   const counted = headToHeadCredit(recorded.match, data.season, headToHead)

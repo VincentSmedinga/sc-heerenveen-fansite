@@ -7,6 +7,7 @@
 import type { ResultGoal, ScheduledMatch } from '@fansite/db/match-records'
 import type { Metadata } from 'next'
 
+import { oldMatchSources } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { Card, Link, MatchNeighbours, Page, RoundResults, Text } from '@fansite/design-system'
 import { homeFirst } from '@fansite/design-system/score'
@@ -251,7 +252,7 @@ function ResultCredit({
 
   const pages = [...data.pages, ...counted.pages]
 
-  if (pages.length === 0 && match.dataSource === 'oude-fansite') {
+  if (pages.length === 0 && oldMatchSources.includes(match.dataSource)) {
     return <Text appearance="meta">Bron: sc Heerenveen Fansite.</Text>
   }
 

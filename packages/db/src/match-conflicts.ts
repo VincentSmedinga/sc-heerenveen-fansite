@@ -135,6 +135,7 @@ export type SecondSource = keyof typeof sourceDifferenceReasons
 
 /** The sources of a match in the words of a sentence. */
 export const sourceLabels: Record<MatchDataSource, string> = {
+  jubileumboek: 'het jubileumboek',
   'oude-fansite': 'de sc Heerenveen Fansite',
   redactie: 'de redactie',
   wikipedia: 'Wikipedia',

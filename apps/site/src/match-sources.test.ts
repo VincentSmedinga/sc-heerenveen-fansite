@@ -15,6 +15,11 @@ describe('sourceOf', () => {
     expect(sourceOf([archive, archive])).toBe('archive')
   })
 
+  it('counts a match of the centenary book as one of the archive, until it has a credit of its own', () => {
+    expect(sourceOf([{ dataSource: 'jubileumboek' }])).toBe('archive')
+    expect(sourceOf([{ dataSource: 'jubileumboek' }, wikipedia])).toBe('both')
+  })
+
   it('is both when the matches come from both', () => {
     expect(sourceOf([archive, wikipedia])).toBe('both')
   })

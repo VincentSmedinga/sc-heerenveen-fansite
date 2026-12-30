@@ -1,10 +1,10 @@
 import type { LineUpMatch, RecordedPlayerName, SeasonLineUps } from '@fansite/db/match-records'
 import type { Competition } from '@fansite/db/schema'
 
-import { oldSiteRecordSource, wikipediaRecordSource } from '@fansite/db/schema'
+import { centenaryBookRecordSource, oldSiteRecordSource, wikipediaRecordSource } from '@fansite/db/schema'
 import { describe, expect, it } from 'vitest'
 
-import { centenaryBookRecordSource, placeLabels, seasonPitchFigures } from './season-pitch'
+import { placeLabels, seasonPitchFigures } from './season-pitch'
 
 // Made-up players: place 0 is the goalkeeper. A player is a number, his row in `players`.
 const eleven = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
