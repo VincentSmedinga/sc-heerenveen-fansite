@@ -378,7 +378,7 @@ describe('the main menu in navigation.css', () => {
   it('has a thin line above the links that stops at the inset, and that stays in forced colours', () => {
     expect(band).toMatch(/&::before \{[^}]*border-block-start: 1px solid var\(--hf-colour-border-on-header\);/)
     expect(band).toMatch(/&::before \{[^}]*flex: 0 0 100%;/)
-    expect(band).toMatch(/&::before \{[^}]*margin-block-end: var\(--hf-space-xs\);/)
+    expect(band).toMatch(/&::before \{[^}]*margin-block-end: calc\(var\(--hf-space-s\) - 1px\);/)
     expect(band).toMatch(/&::before \{[^}]*order: -1;/)
     expect(band).not.toMatch(/&::before \{[^}]*background/)
   })

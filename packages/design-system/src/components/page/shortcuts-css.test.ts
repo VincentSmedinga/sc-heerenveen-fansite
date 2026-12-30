@@ -55,7 +55,7 @@ describe('the bar in shortcuts.css', () => {
     expect(css).toMatch(
       /@media \(20em < width\) and \(\(width < 52rem\) or \(height < 32rem\)\) \{\s*html:has\(\.hf-page-shortcuts\) \{\s*scroll-padding-block-start: calc\(\s*var\(--hf-page-header-stuck, var\(--hf-top-edge, env\(safe-area-inset-top, 0px\)\)\) \+ var\(--hf-shortcuts-height\)\s*\);/,
     )
-    expect(css).toContain('--hf-shortcuts-height: calc(2.25rem + 11px);')
+    expect(css).toContain('--hf-shortcuts-height: calc(2.25rem + 12px);')
   })
 
   it('has no padding at the end, so the row runs to the edge, apart from the notch', () => {
@@ -125,8 +125,8 @@ describe('the row in shortcuts.css', () => {
     expect(css).not.toContain('mandatory')
   })
 
-  it('leaves 5px of room round the links, which the row takes back at the start', () => {
-    expect(rule('.hf-page-shortcuts-list')).toContain('padding: 5px;')
+  it('leaves room round the links, and takes back the 5px at the start', () => {
+    expect(rule('.hf-page-shortcuts-list')).toContain('padding: 6px 5px;')
     expect(row).toContain('margin-inline-start: -5px;')
   })
 })
