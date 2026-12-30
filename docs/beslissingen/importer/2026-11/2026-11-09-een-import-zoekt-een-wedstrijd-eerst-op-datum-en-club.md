@@ -24,3 +24,5 @@
 - **Later:** zie _Een wedstrijd waarvan de oude Fansite niets vastlegde, krijgt geen uitslag_ (24 november 2026): een wedstrijd van de oude fansite zonder iets vastgelegd, krijgt de status `result_unknown`, en een andere bron vult hem niet.
 - **Later:** zie _Wikipedia vult de uitslag van een wedstrijd zonder uitslag_ (24 november 2026): voor 1990/91 tot en met 2006/07 vult de import van Wikipedia wel de uitslag en de status van zo'n wedstrijd, maar alleen als hij er geen heeft.
 - **Later:** zie _De import van de oude fansite koppelt een wedstrijd op datum, en een datum die verandert staat in een lijst_ (24 november 2026): de stap `matches` van `import:old-site` zoekt zijn eigen rijen eerst op datum en club, en gebruikt de ronde alleen als terugval.
+- **Later:** zie _De stap `jubileumboek` koppelt in een competitie op club en thuis of uit, niet op de datum_ (3 december 2026).
+  Voor 1990/91 en 1991/92 gaat het jubileumboek voor, en de import van Wikipedia en de stappen van het archief laten een wedstrijd van het boek staan.
