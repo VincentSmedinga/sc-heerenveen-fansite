@@ -261,18 +261,18 @@ const Target = ({ children, href }: { children: ReactNode; href: string | undefi
 
 /**
  * A player on the pitch: a round disc with the shirt number, a ring round it that shows the
- * minutes he played (an arc that starts at the minute he came on, with a gap between disc and
- * ring), a mark for his goals (top right, with their number from two on; own goals have a red
- * ball and their own mark, and a player with both kinds has the two marks side by side above
- * the disc), the heaviest card
- * (top left), being substituted (bottom right) and the captain (an "A", bottom left), and his
- * surname in small letters under it (`PitchSurname`), with the mark of an Uitblinker after
- * it for the player with `uitblinker`. A long surname is never cut off, and a
- * word of it breaks only when it is wider than the pitch. It is a list item with one sentence
- * for a screen reader (`pitchPlayerSentence`); everything drawn is hidden from it. A player
- * whose `name` has an `href` is one link, named by that sentence, with only the name
- * underlined. The pitch (`MatchPitch`) puts it in place; on its own it is a column of disc and
- * name. pitch-player.css gives it its look.
+ * minutes he played (an arc that starts at `minutesFrom`, the minute his minutes count from,
+ * with a gap between disc and ring), a mark for his goals (top right, with their number from
+ * two on; own goals have a red ball and their own mark, and a player with both kinds has the
+ * two marks side by side above the disc), the heaviest card (top left), being substituted
+ * (bottom right) and the captain (an "A", bottom left), and his surname in small letters under
+ * it (`PitchSurname`), with the mark of an Uitblinker after it for the player with
+ * `uitblinker`. A long surname is never cut off, and a word of it breaks only when it is wider
+ * than the pitch. It is a list item with one sentence for a screen reader
+ * (`pitchPlayerSentence`); everything drawn is hidden from it. A player whose `name` has an
+ * `href` is one link, named by that sentence, with only the name underlined. The pitch
+ * (`MatchPitch`) puts it in place; on its own it is a column of disc and name. pitch-player.css
+ * gives it its look.
  */
 export const PitchPlayer = ({
   captain,

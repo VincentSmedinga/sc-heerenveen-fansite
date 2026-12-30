@@ -666,10 +666,12 @@ export function countedSubstitutionMinute(minute: null | number): null | number
 export function countedSubstitutionMinute(minute: null | number) {
   return minute === 46 || minute === 91 || minute === 106 ? minute - 1 : minute
 }
+
 /** The clock of a moment as a sentence part: `45+2` or `67`. */
 export function formatRecordTime(time: RecordTime) {
   return time.stoppageMinutes === null ? String(time.minute) : `${time.minute}+${time.stoppageMinutes}`
 }
+
 /**
  * The score at half-time of the regular playing time, worked out from the goals of a finished
  * record: the goals up to and including minute 45, with the added time of the first half
