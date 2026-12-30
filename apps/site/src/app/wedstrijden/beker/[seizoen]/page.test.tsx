@@ -276,12 +276,26 @@ describe('the page of a season of the cup', () => {
   })
 
   it('has the goals and the cards of a season without line-ups, without a link to all figures', async () => {
+    vi.mocked(getSeasonRecordFigures).mockResolvedValue(figures({ players: [{ ...player, yellowCards: 1 }] }))
+
     const html = await render('2025-26')
 
-    expect(textOf(html)).toContain('Alleen de beker. Van deze wedstrijden hebben we geen opstellingen.')
+    expect(textOf(html)).toContain('Alleen de beker. Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart.')
+    expect(textOf(html)).toContain('Van deze wedstrijden hebben we geen opstellingen.')
     expect(textOf(html)).toContain('Jan Jansen')
     expect(html).not.toContain('alle-spelers')
     expect(html).not.toContain('minuten')
+  })
+
+  it('says how two yellow cards count when every match has a line-up (#2950)', async () => {
+    vi.mocked(getSeasonRecordFigures).mockResolvedValue(
+      figures({ known: 1, played: 1, players: [player], seasonHasRecords: true }),
+    )
+
+    const html = await render('2025-26')
+
+    expect(textOf(html)).toContain('Alleen de beker. Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart.')
+    expect(textOf(html)).toContain('minuten')
   })
 
   it('counts every goal and gives a scorer without a line-up a row when only some matches have one (#2834)', async () => {

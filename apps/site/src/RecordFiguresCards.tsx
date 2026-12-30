@@ -148,7 +148,7 @@ const rankings = {
     line: (total: number) => (total === 1 ? '1 speler kreeg een kaart' : `${total} spelers kregen een kaart`),
     // The list is on the yellow and the red together, as the table of all the players counts
     // them: the sentence under it says how two yellow cards in one match count.
-    note: () => 'Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart.',
+    note: () => twoYellowsSentence,
     second: tableColumns.red,
     topLine: (total: number) => `De top ${topFivePlaces} van ${total} spelers die een kaart kregen`,
     unknown: 'de kaarten',
