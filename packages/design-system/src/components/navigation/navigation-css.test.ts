@@ -378,7 +378,7 @@ describe('the main menu in navigation.css', () => {
   it('has a thin line above the links that stops at the inset, and that stays in forced colours', () => {
     expect(band).toMatch(/&::before \{[^}]*border-block-start: 1px solid var\(--hf-colour-border-on-header\);/)
     expect(band).toMatch(/&::before \{[^}]*flex: 0 0 100%;/)
-    expect(band).toMatch(/&::before \{[^}]*margin-block-end: var\(--hf-space-xs\);/)
+    expect(band).toMatch(/&::before \{[^}]*margin-block-end: calc\(var\(--hf-space-s\) - 1px\);/)
     expect(band).toMatch(/&::before \{[^}]*order: -1;/)
     expect(band).not.toMatch(/&::before \{[^}]*background/)
   })
@@ -467,6 +467,17 @@ describe('the button Meer in navigation.css', () => {
 
     expect(narrow).toMatch(/\.hf-navigation-more \{[^}]*grid-area: 1 \/ 3 \/ auto \/ -1;/)
     expect(narrow).toMatch(/\.hf-navigation-folded \.hf-navigation-bar \{\s*grid-area: 2 \/ 1 \/ auto \/ -1;/)
+  })
+
+  it('gives the forum a row of its own under 14rem, so the button does not lie over it, with the bar under that', () => {
+    const tight = query('width < 14rem')
+
+    expect(tight).toMatch(
+      /li:last-child > \.hf-navigation-link \{\s*grid-area: 2 \/ 1 \/ auto \/ -1;\s*justify-self: end;/,
+    )
+    expect(tight).toMatch(/\.hf-navigation-folded \.hf-navigation-bar \{\s*grid-area: 3 \/ 1 \/ auto \/ -1;/)
+    // After the rules of the row, which it takes the place of.
+    expect(css.indexOf('(width < 14rem)')).toBeGreaterThan(css.indexOf('(width < 44rem)'))
   })
 
   it('shows only the copy of the current page behind the button that fits: in the row, or in the list', () => {

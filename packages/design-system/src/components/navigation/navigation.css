@@ -89,6 +89,8 @@
    * and of a screen reader: a link, then its sub-pages, then the next link. Only what is seen
    * is under the links. The bottom of the band is the space the Page.Header used to keep under
    * the menu. A bar is under that space, and comes to the bottom of the band.
+   * With one row of links the menu is 60px high at the usual text size: 8px above the links
+   * with the line in it, the links of 44px and 8px below them.
    */
   .hf-navigation-header {
     --hf-colour-focus: var(--hf-colour-focus-on-header);
@@ -122,7 +124,7 @@
       content: '';
       flex: 0 0 100%;
       /* stylelint-disable-next-line declaration-property-value-allowed-list -- The row of links under the line is a flex row; a gap would also open between every other row of links, and this space is only under the line. */
-      margin-block-end: var(--hf-space-xs);
+      margin-block-end: calc(var(--hf-space-s) - 1px);
       order: -1;
     }
   }
@@ -283,9 +285,13 @@
    * menu is as wide as its page and not as wide as the window). It is measured with the eight
    * example items of the stories: they need about 41rem in one row at the largest text size, so
    * 44rem leaves room for names that are a little longer. A query can't use a custom property,
-   * so the numbers are here, in the three queries below, and nowhere else. With the names of
+   * so the numbers are here, in the four queries below, and nowhere else. With the names of
    * the site the first has to be measured again. The second, 20rem, is the width at which the
    * first item, a page behind the button, the button and the forum no longer fit in one row.
+   * The third, 14rem, is the width at which the first item, the button and the forum no longer
+   * do (a phone with text at about 160% and more): the grid can't wrap, and the button spans
+   * the column of the forum, so the two would lie over each other. The forum then has a row of
+   * its own, at the end, and the bar with the sub-pages comes under it.
    *
    * The items behind the button are in the HTML twice, as a link in the row
    * (hf-navigation-wide) and as a link in the list. Only one is shown: all in the row when
@@ -382,6 +388,17 @@
     }
   }
 
+  @container hf-navigation (width < 14rem) {
+    .hf-navigation-header .hf-navigation-list > li:last-child > .hf-navigation-link {
+      grid-area: 2 / 1 / auto / -1;
+      justify-self: end;
+    }
+
+    .hf-navigation-folded .hf-navigation-bar {
+      grid-area: 3 / 1 / auto / -1;
+    }
+  }
+
   /*
    * The bar with the sub-pages of the item the visitor is on (NavigationBar), and the bar on
    * its own, with the screens of a part of the site such as the admin (NavigationBar with a
@@ -419,7 +436,7 @@
    *
    * The padding on the start side puts the text of the first link on the inset of the page, in
    * line with the logo and the menu, because the link has the padding of 0.5rem that
-   * the text sits inside. It is 46px high: the list has 5px of room all round (see
+   * the text sits inside. It is 48px high: the list has 6px of room above and below (see
    * shortcuts.css) and a link is 2.25rem high. The row runs on to the edge of the screen on the
    * end side, apart from a notch, so the last link is cut off and the reader sees there is
    * more. Where the page is wider than its column (66rem, as in shortcuts.css) the row ends at
@@ -560,7 +577,7 @@
   /*
    * The list of the bar on its own is at least as wide as the row, so the free room goes to
    * the start side of the button, which so comes to rest at the end of the bar. It has the
-   * 5px of room round its links of every scrolling row (see shortcuts.css). Where the row runs
+   * room round its links of every scrolling row (see shortcuts.css). Where the row runs
    * on to the edge, the list keeps the margin of the page after the button. A browser without
    * scroll-driven animations has a fixed fade there, so it keeps room for that.
    */

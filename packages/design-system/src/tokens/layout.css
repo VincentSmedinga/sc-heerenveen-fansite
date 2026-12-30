@@ -48,10 +48,11 @@
     /*
      * The logo: the gap between the shield and the wordmark, the size of the shield, and how far the shield hangs outside
      * the column when the text of the page lines up with the wordmark (see .hf-page-header in page.css). The shield is
-     * 1.55 times the font size of the wordmark.
+     * 14/9 times the font size of the wordmark: 56px from 52rem, where the wordmark is 36px,
+     * so the header there is 76px high (16px above the shield and 4px below it).
      */
     --hf-logo-gap: var(--hf-space-s);
-    --hf-logo-mark-size: calc(var(--hf-wordmark-font-size) * 1.55);
+    --hf-logo-mark-size: calc(var(--hf-wordmark-font-size) * 14 / 9);
     --hf-logo-hang: calc(var(--hf-logo-mark-size) + var(--hf-logo-gap));
   }
 }

@@ -41,3 +41,4 @@
   De stappen en de keuze voor `m` blijven zoals ze zijn.
 - **Later:** de 5 pixels bij de snelkoppelingen zijn geen ruimte voor de focusrand meer, want die staat nu binnen de link; zie _De focusrand in een menubalk staat binnen de link_ (30 december 2026).
   De ruimte zelf blijft.
+- **Later:** bij de balken boven aan de pagina staat er een maat tussen de stappen: 7 pixels onder de lijn van het hoofdmenu (`s` min de lijn) en 6 pixels boven en onder de links in de lage balken; zie _De balken boven aan een pagina zijn in stappen van 4 pixels hoog_ (30 december 2026).

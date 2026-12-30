@@ -55,3 +55,4 @@
   Een tweede getal voor het aantal onderdelen in de rij: het is er één, het eerste.
 - **Later:** zie _De site heeft vier onderdelen: Nieuws, Wedstrijden, Statistieken en Forum_ (31 oktober 2026): het hoofdmenu van de site blijft bij vier onderdelen, dus de knop blijft ongebruikt.
   Nieuwe pagina's komen als subpagina in de balk.
+- **Later:** in een smal menu, zoals op een telefoon met grote tekst, staat het forum op een eigen regel; zie _In een smal lang hoofdmenu gaat het forum naar een eigen regel_ (30 december 2026).

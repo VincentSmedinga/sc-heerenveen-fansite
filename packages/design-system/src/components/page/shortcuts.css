@@ -40,8 +40,11 @@
    * the bar at every width, with the class hf-page-shortcuts-every-width.
    */
   :root {
-    /* The bar that sticks: a link of 2.25rem, 5px above and below it, and the line under it. */
-    --hf-shortcuts-height: calc(2.25rem + 11px);
+    /*
+     * The bar that sticks: a link of 2.25rem, 6px above it, 5px below it and the line under it:
+     * 48px at the usual text size.
+     */
+    --hf-shortcuts-height: calc(2.25rem + 12px);
   }
 
   .hf-page-shortcuts {
@@ -129,9 +132,11 @@
 
   /*
    * The row scrolls sideways, with no scrollbar. Tab goes along the links and scrolls the one
-   * with the focus into view. The list has 5px of room all round; the row takes the 5px at the
-   * start back from the space between the label and the links. The focus ring is drawn inside
-   * its link (see .hf-page-shortcuts-link), so the scroll area does not cut it off.
+   * with the focus into view. The list has 6px of room above and below the links and 5px on the
+   * sides, so a bar is 48px high (in this bar 5px below, where its line takes the sixth); the
+   * row takes the 5px at the start back from the space between the label and the links. The
+   * focus ring is drawn inside its link (see .hf-page-shortcuts-link), so the scroll area does
+   * not cut it off.
    *
    * The row snaps: the start of a link comes to rest at the start of the row, after the fade
    * (the scroll padding: the width of the fade and the 5px of room), on both sides. A browser
@@ -213,7 +218,12 @@
     inline-size: max-content;
     list-style: none;
     margin: 0;
-    padding: 5px;
+    padding: 6px 5px;
+  }
+
+  /* The line under this bar counts in its height, so there is a pixel less room above it. */
+  .hf-page-shortcuts .hf-page-shortcuts-list {
+    padding-block-end: 5px;
   }
 
   .hf-page-shortcuts-list > li {

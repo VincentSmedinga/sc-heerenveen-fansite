@@ -188,7 +188,7 @@ ${coloursFor(colours, 'dark', '        ')}
       html {
         --inset: max(1rem, calc((100% - 64rem) / 2));
         --wordmark: clamp(1.125rem, 6.667vw - 0.375rem, 2.25rem);
-        --mark: calc(var(--wordmark) * 1.55);
+        --mark: calc(var(--wordmark) * 14 / 9);
 
         background-color: var(--page);
         color: var(--text);
