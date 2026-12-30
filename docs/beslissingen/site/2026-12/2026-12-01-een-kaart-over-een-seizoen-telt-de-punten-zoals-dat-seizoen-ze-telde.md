@@ -25,3 +25,5 @@
 - **Later:** zie _Een seizoen met 2 punten voor winst zegt onder het kerngetal wat het met 3 punten zou zijn_ (5 december 2026).
   Onder het kerngetal Punten van Seizoen staat niet meer "2 voor winst en 1 voor gelijk", maar het totaal met 3 punten voor winst.
   De rest blijft gelden: het kerngetal, de regels onder tabellen en Resultaten tellen zoals hier staat.
+- **Later:** zie _De regel onder aan een kaart is `Card.Note`_ (30 december 2026) in `designsysteem/`.
+  "Punten: …" staat niet meer in een eigen regel, maar in de regel onder aan de kaart.

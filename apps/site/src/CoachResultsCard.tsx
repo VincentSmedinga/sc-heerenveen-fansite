@@ -5,7 +5,6 @@ import { type CompetitionChoice, competitionWords } from './competition'
 import { coachResultsCard } from './matchShortcuts'
 import { BasedOnSince } from './OpponentViews'
 import { splitPersonName } from './player-name'
-import { PointsLine } from './PointsLine'
 import { figureCell } from './table-values'
 
 /** The columns of the figures, in order, with the points per match as the key figure. */
@@ -82,11 +81,13 @@ export function CoachResultsCard({
           }))}
         />
       </DataTable.More>
-      {/* Three points for a win in every season; the line says so when one gave two. */}
-      <PointsLine
+      <BasedOnSince
+        choice={choice}
+        competitions={competitions}
+        // Three points for a win in every season; the line says so when one gave two.
         points={{ includesTwoPointSeasons: results.some((result) => result.includesTwoPointSeasons), perWin: 3 }}
+        since={since}
       />
-      <BasedOnSince choice={choice} competitions={competitions} since={since} />
     </Card>
   )
 }

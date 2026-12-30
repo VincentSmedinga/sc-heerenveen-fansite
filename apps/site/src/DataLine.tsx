@@ -1,4 +1,4 @@
-import { Text } from '@fansite/design-system'
+import { Card } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
 /** A part of the line, or nothing when the card has no such limit. */
@@ -26,11 +26,7 @@ export function DataLine({ limits = [], missing = [] }: { limits?: readonly Part
     words === '' ? [] : [`${words.charAt(0).toUpperCase()}${words.slice(1)}${sentences.length > 0 ? '.' : ''}`]
   const line = [...first, ...sentences].join(' ')
 
-  return line === '' ? null : (
-    <Text appearance="meta" className="hf-text-remark">
-      {line}
-    </Text>
-  )
+  return line === '' ? null : <Card.Note>{line}</Card.Note>
 }
 
 /**

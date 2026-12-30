@@ -90,8 +90,7 @@ import {
   type Venue,
   venues,
 } from './opponents'
-import { countsTwoPointSeason, type PointsCount, stillThreePoints, threePoints } from './points'
-import { PointsLine } from './PointsLine'
+import { countsTwoPointSeason, type PointsCount, pointsSentence, stillThreePoints, threePoints } from './points'
 import { aroundPath, matchesPath } from './season-page'
 import { isEnglishPage, squadPageName } from './season-squad'
 import { placeCell } from './SeasonBySeasonCard'
@@ -111,6 +110,7 @@ export function BasedOnSince({
   clubs,
   competitions,
   condition,
+  points,
   sentence,
   since,
 }: {
@@ -121,6 +121,8 @@ export function BasedOnSince({
   competitions: readonly string[]
   /** What the matches have in common beyond the choice, such as "tegen clubs met …". */
   condition?: string
+  /** How the points of the card count, said where a visitor expects otherwise. */
+  points?: PointsCount | undefined
   /** A whole sentence that follows the line, after a full stop. */
   sentence?: string | undefined
   since: string
@@ -133,7 +135,7 @@ export function BasedOnSince({
         `sinds ${since}`,
         condition,
       ]}
-      missing={[sentence]}
+      missing={[sentence, points && pointsSentence(points)]}
     />
   )
 }
@@ -738,7 +740,6 @@ export function ClubSummaryCard({
           total={row('Totaal', summary.total)}
         />
       </DataTable.More>
-      {choice === 'league' && <PointsLine points={points} />}
       {lines.length > 0 && (
         <DescriptionList stacked>
           {lines.map(({ label, match }) => (
@@ -753,6 +754,7 @@ export function ClubSummaryCard({
       <BasedOnSince
         choice={choice}
         competitions={competitions}
+        points={choice === 'league' ? points : undefined}
         sentence={summary.neutral > 0 ? 'Een wedstrijd op neutraal terrein telt bij geen van beide.' : undefined}
         since={since}
       />
@@ -1267,11 +1269,11 @@ function RankingPanel({
         }))}
         sortable={false}
       />
-      <PointsLine points={{ includesTwoPointSeasons, perWin: 3 }} />
       <BasedOnSince
         choice={choice}
         competitions={competitions}
         condition={`tegen clubs met minstens ${topPointsMinimum[choice]} ${venueMatches[venue]}`}
+        points={{ includesTwoPointSeasons, perWin: 3 }}
         sentence={`Daaraan ${clubs === 1 ? 'voldoet' : 'voldoen'} ${formatNumber(clubs)} ${clubs === 1 ? 'tegenstander' : 'tegenstanders'}.`}
         since={since}
       />

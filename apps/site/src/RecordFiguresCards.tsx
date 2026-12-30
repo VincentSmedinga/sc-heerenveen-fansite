@@ -298,10 +298,9 @@ export function AllPlayersCard({
       )}
       <PlayersWithoutMatches without={without} />
       {partlyLineUps === undefined ? (
-        <>
-          <Footing figures={figures} what="de spelers" />
-          {cardsPartly(figures) ? <DataLine missing={[unknownCardsNote]} /> : null}
-        </>
+        <DataLine
+          missing={[missingData(figures.known, figures.played, 'de spelers'), cardsPartly(figures) && unknownCardsNote]}
+        />
       ) : (
         <DataLine missing={partlyLineUps} />
       )}

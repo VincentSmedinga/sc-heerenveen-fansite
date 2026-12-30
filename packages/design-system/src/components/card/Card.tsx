@@ -1,6 +1,7 @@
 import { Children, type ComponentPropsWithoutRef } from 'react'
 
 import { classNames } from '../classNames'
+import { CardNote } from './CardNote'
 import { CardRow } from './CardRow'
 import { CardShare, type CardShareProps } from './CardShare'
 import { CardStrip } from './CardStrip'
@@ -105,4 +106,4 @@ const CardRoot = ({
   )
 }
 
-export const Card = Object.assign(CardRoot, { Row: CardRow, Strip: CardStrip })
+export const Card = Object.assign(CardRoot, { Note: CardNote, Row: CardRow, Strip: CardStrip })

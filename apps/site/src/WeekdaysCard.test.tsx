@@ -95,6 +95,10 @@ describe('the card Speelmoment', () => {
         html(<WeekdaysCard competition="league" matches={early} points={pointsOfSeason('1993/94')} season="1993/94" />),
       ),
     ).toContain('Punten: 2 voor winst en 1 voor gelijk.')
+    // The sentence is part of the one line at the foot of the card, not a paragraph of its own.
+    expect(
+      html(<WeekdaysCard competition="league" matches={early} points={pointsOfSeason('1993/94')} season="1993/94" />),
+    ).toContain('in de Eredivisie. Punten: 2 voor winst en 1 voor gelijk.</p>')
     expect(
       plain(
         html(<WeekdaysCard competition="league" matches={early} points={pointsOverSeasons(early)} since="1993/94" />),
