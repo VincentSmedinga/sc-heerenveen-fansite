@@ -84,4 +84,12 @@ describe('tableLegend', () => {
     // A word longer than the line is hyphenated.
     expect(item.slice(0, item.indexOf('}'))).toContain('hyphens: auto;')
   })
+
+  it('has white space between the legend and the first line under it (#2950)', () => {
+    const css = readFileSync(join(import.meta.dirname, 'table-columns.css'), 'utf8')
+
+    expect(css).toMatch(
+      /\.hf-bar-legend :not\(\.hf-table-footnote\) \+ \.hf-table-footnote \{[^}]*margin-block-start: var\(--hf-space-s\);/u,
+    )
+  })
 })

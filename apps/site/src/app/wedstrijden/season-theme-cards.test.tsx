@@ -1490,7 +1490,7 @@ describe('the cards of the theme pages of a season', () => {
       )
       // No match of the test data is lost: an empty element stands in the place of Verlies.
       expect(html).toContain('<div></div></div>')
-      expect(html).toContain('>4 wedstrijden.</p>')
+      expect(html).toContain('>4 wedstrijden. Onze doelpunten eerst, de vaakste uitslag bovenaan.</p>')
     })
 
     it('puts the scores that happened most often on top, and the three tables in the order Winst, Gelijk, Verlies', async () => {

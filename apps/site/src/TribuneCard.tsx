@@ -19,9 +19,9 @@ export type TribunePlace = { player: string } | { season: string; slug: string }
 /** The way to have a story taken away: the contact form with that subject chosen. */
 export function RemoveStoryLine() {
   return (
-    <Text appearance="meta">
+    <Card.Note>
       Wil je een stukje laten weghalen? <Link href={removeQuoteHref}>Laat het ons weten</Link>.
-    </Text>
+    </Card.Note>
   )
 }
 
@@ -53,11 +53,9 @@ export function TribuneCard({ place, stories }: { place: TribunePlace; stories: 
               </List.Item>
             ))}
           </List>
+          <RemoveStoryLine />
           {stories.length > storiesOnCard ? <CardLink href={all}>{`Alle ${stories.length} stukjes`}</CardLink> : null}
-          <Card.Row>
-            <CardLink href={write}>Schrijf zelf een stukje</CardLink>
-            <RemoveStoryLine />
-          </Card.Row>
+          <CardLink href={write}>Schrijf zelf een stukje</CardLink>
         </>
       )}
     </Card>

@@ -445,6 +445,14 @@ describe('the page /spelers/speeltijd', () => {
     expect(html).toContain('href="https://nl.wikipedia.org/wiki/Sc_Heerenveen_in_het_seizoen_2026/27_(mannen)"')
   })
 
+  it('says under Speeltijd per speler how two yellow cards count (#2950)', async () => {
+    const html = await render()
+
+    expect(cardText(html, 'speeltijd-per-speler')).toContain(
+      'Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart.',
+    )
+  })
+
   it('says on the cards of a season with a part of the records that we may miss some (#2730)', async () => {
     vi.mocked(getSeasonRecordFigures).mockResolvedValue({
       ...figuresData,

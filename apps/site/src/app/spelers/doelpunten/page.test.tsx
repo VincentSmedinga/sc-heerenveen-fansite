@@ -267,8 +267,8 @@ describe('the page /spelers/doelpunten', () => {
 
     expect(figuresOf(all)[0]).toBe('3 doelpunten van spelers, in alle competities')
     expect(figuresOf(league)[0]).toBe('2 doelpunten van spelers, in de Eredivisie')
-    expect(league).toContain('<p>1 speler heeft gescoord</p>')
-    expect(all).toContain('<p>2 spelers hebben gescoord</p>')
+    expect(league).toContain('<p class="hf-meta">1 speler heeft gescoord</p>')
+    expect(all).toContain('<p class="hf-meta">2 spelers hebben gescoord</p>')
   })
 
   it('says from how many matches the numbers come when we know the scorers of some, and says nothing when we know them all', async () => {

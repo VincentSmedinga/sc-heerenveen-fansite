@@ -15,6 +15,7 @@ import {
   Disclosure,
   FormTimeline,
   Heading,
+  legendOf,
   List,
   MarkRow,
   NewsItem,
@@ -156,11 +157,9 @@ const clubFigures = [
  */
 export const clubColumns = [{ name: 'Club' }, ...clubFigures] as const
 
-/** The legend under the list: the columns of the table, with what the points are. */
-const clubLegend = tableLegend(
-  clubFigures.map((column) =>
-    column === tableColumns.points ? { ...column, note: '3 per winst, 1 per gelijkspel' } : column,
-  ),
+/** The items of the legend under the list: its columns, with what the points are. */
+const clubLegendItems = clubFigures.map((column) =>
+  column === tableColumns.points ? { ...column, note: '3 per winst, 1 per gelijkspel' } : column,
 )
 
 /**
@@ -323,7 +322,6 @@ export function ClubsCard({
       : unknown === 1
         ? 'Van 1 wedstrijd kennen we de uitslag niet. Die telt niet mee.'
         : `Van ${formatNumber(unknown)} wedstrijden kennen we de uitslag niet. Die tellen niet mee.`,
-    dashed ? 'Een streepje: dat cijfer kennen we niet.' : undefined,
   ].filter((sentence) => sentence !== undefined)
 
   return (
@@ -339,7 +337,7 @@ export function ClubsCard({
             <DataTable
               caption={`De tegenstanders van sc Heerenveen, van A tot Z, met onze uitslagen tegen elk${choice === 'all' ? '' : ` in ${competitionWords(choice, competitions)}`}`}
               columns={clubColumns}
-              legend={clubLegend}
+              legend={legendOf(clubLegendItems, [dashed && 'Een streepje: dat cijfer kennen we niet.'])}
               rows={rows.map(({ cells, record }) => ({
                 cells,
                 display: (
@@ -477,6 +475,7 @@ export function ClubAttendanceCard({
         'Aantal',
       ]}
       contextRowHeaders
+      legend={legendOf([], [slots.some((slot) => slot.attendance === null) && unknownCrowdDash])}
       rows={slots.map((slot) => ({
         cells: [...(choice === 'all' ? [slot.match.competition] : []), cell(slot.attendance)],
         header: formatTableDay(slot.match.matchDate),
@@ -515,7 +514,6 @@ export function ClubAttendanceCard({
         ) : (
           crowdTable
         )}
-        {slots.some((slot) => slot.attendance === null) && <Text appearance="meta">{unknownCrowdDash}</Text>}
       </Disclosure>
       {missing}
       {allCrowds}
@@ -1105,7 +1103,7 @@ export function RankingCard({
       <Heading id={id} level={2}>
         {name}
       </Heading>
-      <Text>{pointsIntro}</Text>
+      <Text appearance="meta">{pointsIntro}</Text>
       <VenueSwitch
         label={`${name}: waar we speelden`}
         panels={rankingPanels(low ? hardestOf : topPointsOf, records, {
@@ -1155,14 +1153,14 @@ export function StadiumsCard({ stadiums }: { stadiums: StadiumView[] }) {
 }
 
 /**
- * What the card Laatste zege shows for one choice of Alle, Thuis or Uit: the line that
- * says which matches count, and the table of the clubs of the Eredivisie, the one we have not
+ * What the card Laatste zege shows for one choice of Alle, Thuis or Uit: the table of the
+ * clubs of the Eredivisie, the one we have not
  * beaten for the longest time (in that choice) first (see `lastWinsOf`). The table has the club
  * as a link and the calendar days since our last win, aligned to the end, with a `Bar` after
  * the days, as long as the days are of the longest wait of this choice. The bar is decoration:
  * a screen reader reads the days. A club we never beat says so in place of the days, and has
- * no bar. The line and the caption name the choice, so a screen reader knows what the table
- * shows.
+ * no bar. Under the table a line says which matches count. The line and the caption name the
+ * choice, so a screen reader knows what the table shows.
  */
 function LastWinPanel({
   address,
@@ -1180,7 +1178,6 @@ function LastWinPanel({
 
   return (
     <>
-      <Text>{`Alleen wedstrijden in de Eredivisie tellen${only[venue]}.`}</Text>
       <BarPlace>
         <DataTable
           appearance="text"
@@ -1207,6 +1204,7 @@ function LastWinPanel({
           }))}
         />
       </BarPlace>
+      <DataLine missing={[`Alleen wedstrijden in de Eredivisie tellen${only[venue]}.`]} />
     </>
   )
 }

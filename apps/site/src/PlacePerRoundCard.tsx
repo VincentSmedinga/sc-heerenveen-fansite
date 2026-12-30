@@ -10,6 +10,7 @@ import {
   Heading,
   List,
   PlayerName,
+  SignLegend,
   Strong,
   tableColumns,
   Text,
@@ -102,7 +103,7 @@ export function PlacePerRoundCard({
   over?: boolean
   places: readonly (null | PlaceInRound)[]
 }) {
-  const missingId = useId()
+  const signsId = useId()
   const lines = placeLines(places)
 
   if (lines.length === 0) {
@@ -192,7 +193,7 @@ export function PlacePerRoundCard({
 
             return (
               <DataTable
-                aria-describedby={rows.some(({ place }) => isMissing(place)) ? missingId : undefined}
+                aria-describedby={rows.some(({ place }) => place === null || isMissing(place)) ? signsId : undefined}
                 caption={`Plek en punten van sc Heerenveen in de Eredivisie na ronde ${
                   from === to ? from : `${from} tot en met ${to}`
                 }`}
@@ -225,17 +226,20 @@ export function PlacePerRoundCard({
             )
           })}
         </DataTable.Group>
-        {shown.some(({ place }) => isMissing(place)) ? (
-          <Text appearance="meta" id={missingId}>
-            <Text aria-hidden="true" as="span">
-              *
-            </Text>{' '}
-            {missingText}
-          </Text>
-        ) : null}
-        {shown.some(({ place }) => place === null) && (
-          <Text appearance="meta">Een streepje: de plek na die ronde kennen we niet.</Text>
-        )}
+        <SignLegend
+          id={signsId}
+          notes={[
+            shown.some(({ place }) => isMissing(place)) && (
+              <>
+                <Text aria-hidden="true" as="span">
+                  *
+                </Text>{' '}
+                {missingText}
+              </>
+            ),
+            shown.some(({ place }) => place === null) && 'Een streepje: de plek na die ronde kennen we niet.',
+          ]}
+        />
       </Disclosure>
       <EredivisieOnly />
     </Card>

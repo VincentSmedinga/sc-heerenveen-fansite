@@ -61,7 +61,7 @@ describe('the page with every score against a club', () => {
     // The arrow of the link keeps its first word together in elements of its own.
     expect(html.replace(/<[^>]+>/g, '')).toContain('Terug naar sc Heerenveen tegen Testclub')
     expect(html.match(/<th scope="row">/g)).toHaveLength(13)
-    expect(html).toContain('>13 wedstrijden.</p>')
+    expect(html).toContain('>13 wedstrijden. Onze doelpunten eerst, de vaakste uitslag bovenaan.</p>')
     expect(html).not.toContain('data-hf-card-share')
   })
 
@@ -70,7 +70,7 @@ describe('the page with every score against a club', () => {
 
     const html = await render('eredivisie')
 
-    expect(html).toContain('>13 wedstrijden, in de Eredivisie.</p>')
+    expect(html).toContain('>13 wedstrijden, in de Eredivisie. Onze doelpunten eerst, de vaakste uitslag bovenaan.</p>')
     expect(html).toContain('href="/tegenstanders/testclub?competitie=eredivisie#uitslagen-geteld"')
   })
 

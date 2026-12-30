@@ -369,7 +369,7 @@ export const Footnotes = meta.story({
     docs: {
       description: {
         story:
-          'Een voetnoot staat direct onder de legenda, in dezelfde stijl. Dezelfde tekst bij meer rijen of cellen is één voetnoot, en een tweede tekst krijgt twee sterretjes. Zonder voetnoot in de rijen staat er niets.',
+          'Een voetnoot staat onder de legenda, met witruimte ertussen, in dezelfde stijl. Dezelfde tekst bij meer rijen of cellen is één voetnoot, en een tweede tekst krijgt twee sterretjes. Zonder voetnoot in de rijen staat er niets.',
       },
     },
   },

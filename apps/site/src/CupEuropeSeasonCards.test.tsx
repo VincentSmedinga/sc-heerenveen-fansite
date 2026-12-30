@@ -160,13 +160,15 @@ describe('the card Per seizoen on Beker', () => {
   })
 
   it('gives the full words of only the abbreviations in the table, in a line under it', () => {
-    expect(cupCard()).toContain('<p class="hf-meta">n.v. na verlenging, n.s. na strafschoppen</p>')
+    expect(cupCard()).toContain(
+      '>n.v. na verlenging</span><span class="hf-table-legend-item">n.s. na strafschoppen</span>',
+    )
 
     const shootOutOnly = renderToStaticMarkup(
       <CupBySeasonCard matchPages={matchPages} seasons={cupSeasons.slice(0, 2)} without={[]} />,
     )
 
-    expect(shootOutOnly).toContain('>n.s. na strafschoppen</p>')
+    expect(shootOutOnly).toContain('>n.s. na strafschoppen</span></span></p>')
     expect(shootOutOnly).not.toContain('n.v. na verlenging')
 
     const neither = renderToStaticMarkup(

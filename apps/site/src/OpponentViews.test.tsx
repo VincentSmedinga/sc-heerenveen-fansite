@@ -90,9 +90,9 @@ describe('ClubsCard with results we do not know', () => {
   it('says under the table how many results we do not know and what the dash means', () => {
     const { container } = render(card([unknownOnly, partly]))
 
-    expect(container.textContent).toContain(
-      'Van 3 wedstrijden kennen we de uitslag niet. Die tellen niet mee. Een streepje: dat cijfer kennen we niet.',
-    )
+    expect(container.textContent).toContain('Van 3 wedstrijden kennen we de uitslag niet. Die tellen niet mee.')
+    // What the dash means is under the legend of the table, not in the line at the foot.
+    expect(container.querySelector('.hf-bar-legend')?.textContent).toContain('Een streepje: dat cijfer kennen we niet.')
   })
 
   it('sorts a dash last whichever way the column goes', () => {

@@ -225,8 +225,8 @@ export function AttendanceRecordsCard({
 }
 
 /**
- * The average at home of each season, as a line with a gap for a season without a point, and
- * under it what it shows. Then come `children`, the sentence of the card, and the table with
+ * What the chart shows, then the average at home of each season, as a line with a gap for a
+ * season without a point. Then come `children`, the sentence of the card, and the table with
  * every season we played at home, the newest first (see `attendanceBySeasonOf`), each season a
  * link to its card Toeschouwers. The chart is hidden from a screen reader, which gets the
  * sentence and the table. Without a single point there is no chart, legend or table, so there
@@ -263,6 +263,7 @@ function CrowdBySeason({
 
   return (
     <>
+      <Text appearance="meta">{`Gemiddeld aantal toeschouwers per thuiswedstrijd, per seizoen${inCompetition}.`}</Text>
       <BarChart
         axis={{
           labels: rows.flatMap(({ season }, index) =>
@@ -287,7 +288,6 @@ function CrowdBySeason({
           values={rows.map(({ average }) => average ?? null)}
         />
       </BarChart>
-      <Text appearance="meta">{`Gemiddeld aantal toeschouwers per thuiswedstrijd, per seizoen${inCompetition}.`}</Text>
       {children}
       <Disclosure summary="Per seizoen">
         <DataTable

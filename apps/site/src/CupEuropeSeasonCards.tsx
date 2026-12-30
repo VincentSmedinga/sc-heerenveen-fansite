@@ -3,6 +3,7 @@ import {
   DataTable,
   type DataTableTextRow,
   Heading,
+  legendOf,
   Link,
   ShortMatch,
   shortMatchPlace,
@@ -19,6 +20,7 @@ import { listOf } from './match-search'
 import { bySeasonCard } from './matchShortcuts'
 import { competitionSeasonAddress, cupPath, europePath } from './season-page'
 import { shortMatchProps } from './short-match-props'
+import { signs } from './signs'
 
 type Cell = DataTableTextRow['cells'][number]
 
@@ -78,6 +80,10 @@ export function CupBySeasonCard({
           caption="De seizoenen van sc Heerenveen in de KNVB Beker, het nieuwste bovenaan: hoe ver we kwamen en onze laatste wedstrijd"
           columns={['Seizoen', 'Hoe ver', { more: true, name: 'Laatste wedstrijd' }]}
           contextRowHeaders
+          legend={legendOf(abbreviationsOf(seasons), [
+            seasons.some((season) => season.outIn === undefined && season.progress.kind === 'unknown') &&
+              unknownProgressDash,
+          ])}
           rows={seasons.map((season) => ({
             cells: [progressCell(stageProgressOf(season)), lastMatchCell(season, matchPages)],
             header: season.season,
@@ -88,10 +94,6 @@ export function CupBySeasonCard({
           sortable={false}
         />
       </DataTable.More>
-      <Legend seasons={seasons} />
-      {seasons.some((season) => season.outIn === undefined && season.progress.kind === 'unknown') && (
-        <Text appearance="meta">{unknownProgressDash}</Text>
-      )}
       <DataLine
         limits={['alleen de beker']}
         missing={[without.length > 0 && `Van ${listOf(without)} hebben we geen bekerwedstrijden.`]}
@@ -123,6 +125,7 @@ export function EuropeBySeasonCard({ seasons }: { seasons: readonly EuropeSeason
           caption="De Europese seizoenen van sc Heerenveen, het nieuwste bovenaan: het toernooi en hoe ver we kwamen"
           columns={['Seizoen', { more: 'narrowest', name: 'Toernooi' }, 'Hoe ver']}
           contextRowHeaders
+          legend={legendOf([], [seasons.some(({ progress }) => progress.kind === 'unknown') && unknownProgressDash])}
           rows={seasons.flatMap(({ progress, season, tournaments }, index): DataTableTextRow[] => {
             const row = {
               cells: [tournaments.join(', '), progressCell(progress)],
@@ -140,9 +143,6 @@ export function EuropeBySeasonCard({ seasons }: { seasons: readonly EuropeSeason
           sortable={false}
         />
       </DataTable.More>
-      {seasons.some(({ progress }) => progress.kind === 'unknown') && (
-        <Text appearance="meta">{unknownProgressDash}</Text>
-      )}
       <DataLine limits={['alleen Europa']} />
     </Card>
   )
@@ -218,18 +218,17 @@ const hasShootOut = ({ penaltiesAgainst, penaltiesFor }: ResultMatch) =>
   penaltiesFor !== null && penaltiesAgainst !== null
 
 /**
- * The full words of the abbreviations in the column Laatste wedstrijd, and nothing when there
- * are none: a title only shows under a mouse, so the words are text, as under the lines of
- * matches (see `MatchLegend`).
+ * The abbreviations in use in the column Laatste wedstrijd, for the legend of the table: a
+ * title only shows under a mouse, so the words are text, as under the lines of matches (see
+ * `MatchLegend`).
  */
-function Legend({ seasons }: { seasons: readonly CupSeason[] }) {
+function abbreviationsOf(seasons: readonly CupSeason[]) {
   const results = seasons.flatMap(({ last }) =>
     last === undefined || last.goalsFor === null || last.goalsAgainst === null ? [] : [last],
   )
-  const legend = [
-    results.some((match) => match.extraTime && !hasShootOut(match)) && 'n.v. na verlenging',
-    results.some(hasShootOut) && 'n.s. na strafschoppen',
-  ].filter((part) => part !== false)
 
-  return legend.length > 0 ? <Text appearance="meta">{legend.join(', ')}</Text> : null
+  return [
+    results.some((match) => match.extraTime && !hasShootOut(match)) && signs.extraTime,
+    results.some(hasShootOut) && signs.shootOut,
+  ].filter((item) => item !== false)
 }

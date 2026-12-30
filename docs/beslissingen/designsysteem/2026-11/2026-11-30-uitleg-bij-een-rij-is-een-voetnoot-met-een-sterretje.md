@@ -13,3 +13,4 @@
   - Staat de rij met een voetnoot achter de knop "Toon alle seizoenen", dan staat de voetnoot er al: de rij hoort bij de tabel.
 - **Later:** sinds 30 november 2026 heeft ook een cel van een tabel met tekst een `footnote`, voor Clubtopscorer per seizoen (#1800).
   Een rij van zo'n tabel heeft het niet, want geen pagina vraagt het.
+- **Later:** zie _De uitleg van tekens staat in één blok onder de gegevens_: tussen de legenda en de voetnoten staat nu witruimte.

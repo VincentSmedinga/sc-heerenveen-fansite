@@ -91,6 +91,9 @@ export type RecordFigures = {
   }
 }
 
+/** How two yellow cards in one match count, for the line at the foot of a card (#2950). */
+export const twoYellowsSentence = 'Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart.'
+
 /** The sentence of a figure of cards when we may miss some (#2526, #2730). */
 export const unknownCardsNote = 'Niet van elke wedstrijd van dit seizoen kennen we de kaarten.'
 

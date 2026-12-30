@@ -68,7 +68,7 @@ export function StadiumsCard({
       <Heading anchor id={stadiumsCard.id} level={2}>
         {stadiumsCard.name}
       </Heading>
-      <Text>In deze stadions speelden we de meeste wedstrijden die niet thuis waren.</Text>
+      <Text appearance="meta">In deze stadions speelden we de meeste wedstrijden die niet thuis waren.</Text>
       <DataTable.More about={`kolommen van ${stadiumsCard.name}`}>
         {/* The top of all seasons is a ranking, and sorting it on losses would not give the
             stadium with the most matches. */}

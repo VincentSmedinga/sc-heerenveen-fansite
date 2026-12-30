@@ -159,9 +159,12 @@ const counted =
   'Winst, gelijk, verlies en doelpunten zijn van alle competities. De plek is die in de competitie, ook bij een andere keuze.'
 /** What the table says of its dashes, with both kinds in it. */
 const dashes = 'Een streepje: dat cijfer kennen we niet, of we speelden dat seizoen niet in deze competitie.'
-/** What the chart says first under it. */
-const shown =
-  'De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">Seizoenen in cijfers<span class="hf-visually-hidden"> sinds 1990/91</span></a>.'
+/** The dashes as a line of their own under the legend of the table. */
+const dashLine = `<span class="hf-table-footnote">${dashes}</span></p>`
+/** What the line at the foot of the chart starts with. */
+const shown = 'Alleen de competitie, ook bij een andere keuze.'
+/** The link at the foot of the chart, to the table of all seasons. */
+const toSeasons = /<a [^>]*href="\/wedstrijden\/historie\/seizoenen"[^>]*>Naar Seizoenen in cijfers/
 
 describe('the cards of Historie with a season in the Eerste divisie', () => {
   const mixed: FinalPlace[] = [
@@ -178,8 +181,8 @@ describe('the cards of Historie with a season in the Eerste divisie', () => {
     expect(html).toContain(`<td class="hf-numeric">3${mark}`)
     expect(html).toContain(`<td class="hf-numeric">2${mark}`)
     expect(html.split(mark)).toHaveLength(3)
-    // One footnote under the legend, for both places.
-    expect(html.match(/class="hf-table-footnote"/g)).toHaveLength(1)
+    // One footnote under the legend, for both places, after what the dashes mean.
+    expect(html.match(/class="hf-table-footnote"><span aria-hidden="true">\*/g)).toHaveLength(1)
     expect(html).toContain(
       '<span class="hf-table-footnote"><span aria-hidden="true">*</span> Eerste divisie</span></p>',
     )
@@ -187,7 +190,7 @@ describe('the cards of Historie with a season in the Eerste divisie', () => {
   })
 
   it('has no footnote when every season was in the Eredivisie', () => {
-    expect(table()).not.toContain('hf-table-footnote')
+    expect(table()).not.toContain('<span aria-hidden="true">*</span>')
   })
 
   it('names those seasons under the chart and says what the dotted line is', () => {
@@ -203,11 +206,14 @@ describe('the cards of Historie with a season in the Eerste divisie', () => {
     })
 
     expect(cards.chart).toContain(
-      `<p class="hf-meta">${shown} 2023/24: 2 punten afgetrokken. In 2023/24 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>`,
+      `<p class="hf-meta hf-text-remark">${shown} 2023/24: 2 punten afgetrokken. In 2023/24 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>`,
     )
+    expect(cards.chart).toMatch(toSeasons)
     expect(cards.table).toContain(
-      `<p class="hf-meta hf-text-remark">${links} ${counted} Van 30 van de 34 competitiewedstrijden van 2023/24 kennen we de uitslag niet. ${dashes}</p>`,
+      `<p class="hf-meta hf-text-remark">${links} ${counted} Van 30 van de 34 competitiewedstrijden van 2023/24 kennen we de uitslag niet.</p>`,
     )
+    // The footnote of the league follows the line about the dashes.
+    expect(cards.table).toContain(`<span class="hf-table-footnote">${dashes}</span><span class="hf-table-footnote">`)
   })
 
   it('draws the chart at one height, with or without such a season, and puts no number under the dip', () => {
@@ -297,10 +303,10 @@ describe('the cards Onze plek per seizoen and Seizoenen in cijfers', () => {
   it('says with all competitions what the figures count and that the place is that in the league', () => {
     const cards = renderCards()
 
-    expect(cards.table).toContain(`<p class="hf-meta hf-text-remark">${links} ${counted} ${dashes}</p>`)
-    expect(cards.chart).toContain(
-      `<p class="hf-meta">${shown} 2025/26: 2 punten afgetrokken.</p><p class="hf-meta hf-text-remark">Alleen de competitie, ook bij een andere keuze</p></section>`,
-    )
+    expect(cards.table).toContain(`<p class="hf-meta hf-text-remark">${links} ${counted}</p>`)
+    expect(cards.table).toContain(dashLine)
+    expect(cards.chart).toContain(`<p class="hf-meta hf-text-remark">${shown} 2025/26: 2 punten afgetrokken.</p>`)
+    expect(cards.chart).toMatch(toSeasons)
   })
 
   it.each([
@@ -309,14 +315,16 @@ describe('the cards Onze plek per seizoen and Seizoenen in cijfers', () => {
     ['playoffs', 'de play-offs'],
   ] as const)('names the choice %s in the sentence about the figures', (choice, words) => {
     expect(table({ choice })).toContain(
-      `<p class="hf-meta hf-text-remark">${links} Winst, gelijk, verlies en doelpunten zijn van ${words}. De plek is die in de competitie, ook bij een andere keuze. ${dashes}</p>`,
+      `<p class="hf-meta hf-text-remark">${links} Winst, gelijk, verlies en doelpunten zijn van ${words}. De plek is die in de competitie, ook bij een andere keuze.</p>`,
     )
+    expect(table({ choice })).toContain(dashLine)
   })
 
   it('says nothing about the figures with the league, which counts what the place counts', () => {
     const html = table({ choice: 'league' })
 
-    expect(html).toContain(`<p class="hf-meta hf-text-remark">${links} ${dashes}</p>`)
+    expect(html).toContain(`<p class="hf-meta hf-text-remark">${links}</p>`)
+    expect(html).toContain(dashLine)
     expect(html).not.toContain('doelpunten zijn van')
     expect(html).not.toContain('De plek is die in de competitie')
   })
@@ -332,16 +340,18 @@ describe('the cards Onze plek per seizoen and Seizoenen in cijfers', () => {
     const cards = renderCards({ places: [] })
 
     expect(cards.chart).not.toContain('hf-bar-chart')
-    expect(cards.chart).toContain('<p class="hf-meta">De plek kennen we nog niet.</p>')
+    expect(cards.chart).toContain('<p>De plek kennen we nog niet.</p>')
     expect(cards.table).toContain(
-      `<p class="hf-meta hf-text-remark">${links} Winst, gelijk, verlies en doelpunten zijn van alle competities. ${dashes}</p>`,
+      `<p class="hf-meta hf-text-remark">${links} Winst, gelijk, verlies en doelpunten zijn van alle competities.</p>`,
     )
+    expect(cards.table).toContain(dashLine)
   })
 
   it('says nothing about the place when no season has our row', () => {
     const html = table({ places: places.map((place) => ({ ...place, row: undefined })) })
 
-    expect(html).toContain(`zijn van alle competities. ${dashes}</p>`)
+    expect(html).toContain('zijn van alle competities.</p>')
+    expect(html).toContain(dashLine)
     expect(html).not.toContain('De plek is die in de competitie')
   })
 
@@ -375,7 +385,8 @@ describe('the card Seizoenen in cijfers with league results we miss', () => {
   it.each(['all', 'league'] as const)('says per season that is over how many it misses, with %s', (choice) => {
     const html = table({ choice, leagueTallies: gaps })
 
-    expect(html).toContain(`${first} ${second} ${dashes}</p>`)
+    expect(html).toContain(`${first} ${second}</p>`)
+    expect(html).toContain(dashLine)
     expect(html.match(/kennen we de uitslag niet/g)).toHaveLength(2)
   })
 
@@ -453,7 +464,7 @@ describe('the chart of the card Onze plek per seizoen with the head coaches', ()
     expect(chart).toContain(sentence)
     expect(chart.indexOf(sentence)).toBeGreaterThan(chart.indexOf('hf-bar-chart-title'))
     expect(chart.indexOf(sentence)).toBeLessThan(fold)
-    expect(fold).toBeLessThan(chart.indexOf('De cijfers van alle seizoenen'))
+    expect(fold).toBeLessThan(chart.indexOf('Naar Seizoenen in cijfers'))
   })
 
   it('has the fold closed, with the number of head coaches from the data', () => {

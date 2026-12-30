@@ -120,7 +120,7 @@ export function RefereesCard({
       <Heading anchor id={refereesCard.id} level={2}>
         {refereesCard.name}
       </Heading>
-      <Text>Deze scheidsrechters floten ons het vaakst.</Text>
+      <Text appearance="meta">Deze scheidsrechters floten ons het vaakst.</Text>
       <DataTable.More about={`kolommen van ${refereesCard.name}`}>
         {/* The top of all seasons is a ranking, and sorting it on losses would not give the
             referee with the most. */}

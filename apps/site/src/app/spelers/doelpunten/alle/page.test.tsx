@@ -324,7 +324,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     const html = await render({ competitie: 'beker' })
 
     expect(keyFiguresOf(html)[0]).toBe('1 doelpunt van spelers, in de Beker sinds 1998/99')
-    expect(html).toContain('<p>1 speler heeft gescoord sinds 1998/99</p>')
+    expect(html).toContain('<p class="hf-meta">1 speler heeft gescoord sinds 1998/99</p>')
     expect(html).toContain('href="/spelers/doelpunten/alle?competitie=eredivisie"')
   })
 

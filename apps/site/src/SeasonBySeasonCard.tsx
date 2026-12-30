@@ -10,11 +10,10 @@ import {
   Disclosure,
   Emphasis,
   Heading,
-  Link,
+  legendOf,
   PlayerList,
   ShowAll,
   tableColumns,
-  tableLegend,
   Text,
 } from '@fansite/design-system'
 
@@ -23,7 +22,7 @@ import type { SeasonTally } from './seasonTally'
 
 import { periodLineOf, periodOf } from './coachResults'
 import { coachSlicesOf } from './coachSlices'
-import { type CompetitionChoice, competitionQuery, competitionWords } from './competition'
+import { type CompetitionChoice, competitionWords } from './competition'
 import { DataLine, whateverChosen } from './DataLine'
 import { missingResultsOf } from './league-gaps'
 import { ListLink } from './ListPage'
@@ -118,9 +117,9 @@ const listColumns = [
   tableColumns.goals,
 ] as const
 const goalsLegend = { ...tableColumns.goals, note: 'voor–tegen' }
-const legend = tableLegend([...figureColumns.slice(0, 3), goalsLegend])
-/** The same legend without columns behind a button. */
-const listLegend = tableLegend([tableColumns.won, tableColumns.drawn, tableColumns.lost, goalsLegend])
+const legendItems = [...figureColumns.slice(0, 3), goalsLegend]
+/** The same items without columns behind a button. */
+const listLegendItems = [tableColumns.won, tableColumns.drawn, tableColumns.lost, goalsLegend]
 
 /**
  * The text of the chart for a screen reader, which hides the chart: the head coaches with their
@@ -360,10 +359,10 @@ type SeasonsProps = {
  * The card "Onze plek per seizoen" of the theme page Historie: the chart of our place through
  * the years, across the page, with what it shows under it. It is hidden from a screen reader,
  * which has the figures of all seasons in the table of the list page Seizoenen in cijfers (see
- * SeasonsList): the paragraph links there, so the chart has a full text alternative (1.1.1).
- * The place is that of the league we played in, whatever the choice of competition; the link
- * keeps the choice. The paragraph says that, where the figures are, the points taken off, and
- * the seasons in the Eerste divisie with the dotted line. The periods of the head coaches slice
+ * SeasonsList): the card ends with a link there, so the chart has a full text alternative
+ * (1.1.1). The place is that of the league we played in, whatever the choice of competition;
+ * the link keeps the choice. The line at the foot says that, the points taken off, and the
+ * seasons in the Eerste divisie with the dotted line. The periods of the head coaches slice
  * the chart, with their names in it, and under the chart a sentence says what the slices are
  * and a closed fold (`CoachPeriods`) has every period in words. Without a coach with a period
  * the chart is the line alone and there is no fold. Without any table there is no chart, and
@@ -400,23 +399,16 @@ export function PlaceBySeasonCard({
         </>
       ) : null}
       {known ? (
-        // The text on either side of the link is one string each, so the server writes no
-        // comments between the sentences.
-        <Text appearance="meta">
-          {'De cijfers van alle seizoenen staan in '}
-          {/* Hidden words tell this link apart from the heading of the card it leads to. */}
-          <Link href={`${seasonListPath}${competitionQuery(choice)}`}>
-            {seasonsCard.name}
-            <Text as="span" className="hf-visually-hidden">
-              {' sinds 1990/91'}
-            </Text>
-          </Link>
-          {['.', ...deductionSentences(places), ...elsewhereSentences(places)].join(' ')}
-        </Text>
+        <>
+          <DataLine
+            limits={whateverChosen('alleen de competitie')}
+            missing={[...deductionSentences(places), ...elsewhereSentences(places)]}
+          />
+          <ListLink competition={choice} path={seasonListPath}>{`Naar ${seasonsCard.name}`}</ListLink>
+        </>
       ) : (
-        <Text appearance="meta">De plek kennen we nog niet.</Text>
+        <Text>De plek kennen we nog niet.</Text>
       )}
-      {known ? <DataLine limits={whateverChosen('alleen de competitie')} /> : null}
     </Card>
   )
 }
@@ -449,7 +441,7 @@ export function SeasonsCard(props: SeasonsProps) {
           caption={seasonsCaption(choice, competitions)}
           columns={columns}
           contextRowHeaders
-          legend={legend}
+          legend={legendOf(legendItems, dashSentences(rows))}
           rows={rows}
           // The latest five in their order: sorting them would say which is the best of five.
           sortable={false}
@@ -458,7 +450,7 @@ export function SeasonsCard(props: SeasonsProps) {
       <DataLine
         missing={[
           'Een seizoen linkt naar zijn pagina Verloop.',
-          ...tableSentences(choice, competitions, places, shown, leagueTallies, unknownResults, rows),
+          ...tableSentences(choice, competitions, places, shown, leagueTallies, unknownResults),
         ]}
       />
       {seasons.length > shownSeasons ? (
@@ -483,11 +475,11 @@ export function SeasonsList(props: SeasonsProps) {
         caption={seasonsCaption(choice, competitions)}
         columns={listColumns}
         contextRowHeaders
-        legend={listLegend}
+        legend={legendOf(listLegendItems, dashSentences(rows))}
         rows={rows}
         stickyColumns
       />
-      <DataLine missing={tableSentences(choice, competitions, places, seasons, leagueTallies, unknownResults, rows)} />
+      <DataLine missing={tableSentences(choice, competitions, places, seasons, leagueTallies, unknownResults)} />
     </>
   )
 }
@@ -511,7 +503,7 @@ function dashSentences(rows: ReturnType<typeof seasonRows>) {
 /**
  * What a table of seasons says under it: for every choice but the league what it counts, for
  * the choices all and league, the league results we miss of the seasons it shows, the other
- * results we don't know, and what its dashes mean.
+ * results we don't know. What its dashes mean stands in the legend (see `dashSentences`).
  */
 function tableSentences(
   choice: CompetitionChoice,
@@ -520,7 +512,6 @@ function tableSentences(
   seasons: readonly string[],
   leagueTallies: ReadonlyMap<string, SeasonTally>,
   unknownResults: ReadonlyMap<string, number>,
-  rows: ReturnType<typeof seasonRows>,
 ) {
   const league = choice === 'all' || choice === 'league' ? missingResultsOf(places, seasons, leagueTallies) : []
 
@@ -532,6 +523,5 @@ function tableSentences(
     ),
     ...league,
     ...unknownSentences(seasons, unknownResults, league),
-    ...dashSentences(rows),
   ]
 }

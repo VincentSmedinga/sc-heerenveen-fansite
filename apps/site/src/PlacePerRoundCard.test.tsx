@@ -230,7 +230,7 @@ describe('PlacePerRoundCard', () => {
   it('ties the line to each table with a round that misses a match, and to no other', () => {
     const places = [at(1, 4), { ...at(2, 5), missing: true as const }, at(3, 7)]
     const [first, second] = tablesOf(render(places))
-    const id = /<p class="hf-meta" id="([^"]+)">/.exec(render(places))?.[1]
+    const id = /<p class="hf-meta hf-bar-legend" id="([^"]+)">/.exec(render(places))?.[1]
 
     expect(id).toBeDefined()
     expect(first).toContain(`aria-describedby="${id}"`)

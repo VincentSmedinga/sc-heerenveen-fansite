@@ -88,7 +88,9 @@ describe('the page /spelers/doelpunten/landen', () => {
     expect(html).toContain('<h1 class="hf-heading-1">Doelpunten per land sinds 1990/91</h1>')
     expect(html).toContain('6 landen, de meeste doelpunten bovenaan.')
     expect(html.match(/hf-bar-list-row/g)).toHaveLength(6)
-    expect(html).toContain('Het land van de doelpuntenmaker. Eigen doelpunten tellen niet mee.')
+    // What the chart shows stands above it, what it leaves out under it (#2950).
+    expect(html.indexOf('Het land van de doelpuntenmaker.')).toBeLessThan(html.indexOf('hf-bar-list-row'))
+    expect(html.indexOf('Eigen doelpunten tellen niet mee.')).toBeGreaterThan(html.lastIndexOf('hf-bar-list-row'))
     expect(html).toContain('href="/spelers/doelpunten/alle#doelpunten-per-land"')
     expect(html).toContain('hf-page-toolbar')
   })
