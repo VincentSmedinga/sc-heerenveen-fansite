@@ -10,7 +10,7 @@
 - **Hoe:** `outline-offset: -0.1875rem`, min de dikte van de rand, in `navigation.css` en `shortcuts.css`.
   De tests van die twee bestanden falen als de rand weer buiten de link staat.
   Bij 20em of minder loopt een lange link over meer regels.
-  Die krijgt daar `padding-block: 0.25rem`, zodat de rand de letters niet bedekt.
+  Die krijgt daar `padding-block: var(--hf-space-xs)` (0,25 rem), zodat de rand de letters niet bedekt.
   Een link op één regel blijft even hoog.
 - **Nadeel:** een link die over meer regels loopt, is 0,5 rem hoger.
   Op de huidige pagina zit in de lage balken ongeveer 1 pixel tussen de rode streep en de rand.

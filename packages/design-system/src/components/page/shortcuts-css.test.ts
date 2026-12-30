@@ -217,7 +217,7 @@ describe('the wrapped bar in shortcuts.css', () => {
     expect(link).toContain('block-size: auto;')
     expect(link).toContain('min-block-size: 2.25rem;')
     // Room for the focus ring, which is inside the link.
-    expect(link).toContain('padding-block: 0.25rem;')
+    expect(link).toContain('padding-block: var(--hf-space-xs);')
   })
 })
 

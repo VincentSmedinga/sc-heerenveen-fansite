@@ -342,7 +342,7 @@
       min-block-size: 2.25rem;
 
       /* Over more lines the focus ring, inside the link, stays clear of the letters. */
-      padding-block: 0.25rem;
+      padding-block: var(--hf-space-xs);
 
       /* Anywhere: a link in the row must get narrower than its longest word (#1791). */
       overflow-wrap: anywhere;
