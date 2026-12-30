@@ -27,7 +27,7 @@ const meta = preview.meta({
           'De onderdelen zelf staan bij Componenten › Pagina en Componenten › Navigatie.',
           '',
           '- **Gewone pagina:** header, hoofdmenu, een hoofdkolom en de footer.',
-          '- **Met zijkolom:** een `Page.Main` met `areas`, en een `Page.Section` naast de hoofdinhoud.',
+          '- **Met zijkolom:** een `Page.Main` met `areas`, en een `Page.Section` naast de hoofdinhoud. Op een middelbreed scherm zijn de twee kolommen even breed.',
           '- **Met twee gelijke kolommen:** een `Page.Main` met `areas` en `columns="equal"`. Op een breed scherm staan de twee kolommen naast elkaar, even breed. Op een smal scherm staan alle kaarten onder elkaar, in de volgorde van de code.',
           '- **Met subpagina’s:** een onderdeel van het hoofdmenu met `subitems`. De balk met subpagina’s hoort bij het menu en staat in dezelfde `nav`.',
           '- **Met subpagina’s en ankers:** daaronder een `Page.Shortcuts` met links naar de kaarten van de pagina, voor een smal scherm. Die balk plakt onder de bovenste rij van de header waar die blijft staan, en anders bovenaan het venster.',

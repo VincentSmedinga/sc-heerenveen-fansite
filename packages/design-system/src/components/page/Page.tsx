@@ -55,7 +55,7 @@ export type PageColumnProps = ComponentPropsWithoutRef<'div'> & {
 }
 
 /** How the page divides its width from 52rem, a set of tokens in layout.css. */
-export type PageColumns = 'equal' | 'narrow-side' | 'side' | 'start-side' | 'wide-main'
+export type PageColumns = 'equal' | 'narrow-side' | 'side' | 'start-side' | 'wide-list' | 'wide-main'
 
 export type PageColumnsProps = ComponentPropsWithoutRef<'div'> & {
   /** The area of the grid of the Page.Main that the columns sit in. */
@@ -83,7 +83,10 @@ export type PageMainProps = ComponentPropsWithoutRef<'main'> & {
    */
   areas?: PageAreas
   /**
-   * How the width is divided from 52rem, with `areas`. Defaults to `side`. `wide-main` is for a
+   * How the width is divided from 52rem, with `areas`. Defaults to `side`. From 52rem to 66rem
+   * on a screen, `side` and `narrow-side` give two equal columns, like `equal`. `wide-list` is
+   * for a list with a table of many columns and nothing beside it: it is `narrow-side`, but in
+   * that range one column over the width of the page. `wide-main` is for a
    * main with something wide in it, such as a pitch: its two columns start at 66rem, and from
    * 52rem to there it is one column over the width of the page, with a paragraph in a card no
    * longer than text is elsewhere.
@@ -253,6 +256,7 @@ const Main = ({ areas, className, columns = 'side', style, ...props }: PageMainP
     className={classNames(
       'hf-page-main',
       areas !== undefined && 'hf-page-main-grid',
+      areas !== undefined && columns === 'wide-list' && 'hf-page-columns-wide-list',
       areas !== undefined && columns === 'wide-main' && 'hf-page-columns-wide-main',
       className,
     )}

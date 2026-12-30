@@ -41,10 +41,11 @@ export function ListLink({
  * the credit. The source order is the order on a phone, in one column, and the order of the
  * keyboard. On a wide screen the choice stands beside the heading, and the card is as wide as
  * the main column of a theme page (see `ThemePage`). With `wide`, for a table with more
- * columns, the card is in the wider main column (`narrow-side` of `Page.Main`), and the choice
- * stands under the line in that column, with nothing beside them. Without anything to choose
- * there is no switch. A list that has no choice of competition, such as the one of the club top
- * scorers, gives no `competition` and no `matches`: it counts every competition.
+ * columns, the card is in the wider main column (`wide-list` of `Page.Main`), and the choice
+ * stands under the line in that column, with nothing beside them. On a medium screen, where
+ * other pages have two equal halves, such a list takes the whole width. Without anything to
+ * choose there is no switch. A list that has no choice of competition, such as the one of the
+ * club top scorers, gives no `competition` and no `matches`: it counts every competition.
  */
 export function ListPage({
   address,
@@ -86,7 +87,7 @@ export function ListPage({
   }
 
   return (
-    <Page.Main areas={areas} columns={wide ? 'narrow-side' : 'side'}>
+    <Page.Main areas={areas} columns={wide ? 'wide-list' : 'side'}>
       <Page.Back>
         <Text>
           <Link href={`${back.path}${competitionQuery(competition)}#${back.anchor}`} icon="arrow-left">

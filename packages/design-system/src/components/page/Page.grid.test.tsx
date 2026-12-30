@@ -36,6 +36,20 @@ describe('Page.Main with areas', () => {
     expect(main.className).toContain('hf-page-main-grid')
   })
 
+  it('marks a wide list with a class of its own, and leaves the source in its order', () => {
+    render(
+      <Page.Main areas={areas} columns="wide-list">
+        <Page.Cell area="head">Lijst</Page.Cell>
+        <Page.Cell area="main">Rijen</Page.Cell>
+      </Page.Main>,
+    )
+    const main = screen.getByRole('main')
+
+    expect(main.className).toContain('hf-page-columns-wide-list')
+    expect(main.style.getPropertyValue('--hf-page-columns')).toBe('var(--hf-page-columns-wide-list)')
+    expect(Array.from(main.children).map((child) => child.textContent)).toEqual(['Lijst', 'Rijen'])
+  })
+
   it('gives the spare height to the row that `fill` names instead of the last', () => {
     render(
       <Page.Main areas={{ fill: 1, narrow: ['top', 'main', 'side'], wide: ['main top', 'main side', 'end end'] }}>

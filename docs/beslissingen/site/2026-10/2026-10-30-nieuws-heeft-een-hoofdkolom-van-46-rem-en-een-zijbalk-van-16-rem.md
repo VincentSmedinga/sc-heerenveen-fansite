@@ -17,3 +17,5 @@
 - **Alternatieven:** de verdeling aan `Page.Body` meegeven (kan niet: de layout van de site rendert hem voor alle pagina's).
   Een eigenschap `size` met namen als `wide` en `narrow` (voor twee waarden meer dan nodig).
   De breedte van 46 rem ook onder 52 rem gebruiken (op een tablet zou de pagina breder zijn dan alle andere pagina's).
+- **Later:** zie _Op een middelbreed scherm staan twee kolommen in gelijke helften_ (30 december 2026, #2937):
+  van 52 tot 66 rem zijn de twee kolommen even breed.

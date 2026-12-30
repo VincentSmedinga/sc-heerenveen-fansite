@@ -6,3 +6,5 @@
   In de leesvolgorde komt de zijbalk eerst, zoals op een telefoon.
 - **Waarom:** de kaarten staan dan bij elkaar en de lijsten beginnen bovenaan.
 - **Alternatieven:** de lijst over de volle breedte houden.
+- **Later:** zie _Op een middelbreed scherm staan twee kolommen in gelijke helften_ (30 december 2026, #2937):
+  van 52 tot 66 rem zijn de twee kolommen even breed.

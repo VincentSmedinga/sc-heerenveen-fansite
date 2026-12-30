@@ -18,3 +18,5 @@
 - **Alternatieven:** de kolom ook op de kaart; het jaar van de eerste en de laatste wedstrijd; op een telefoon een kolom waarop je kunt sorteren; de keuze rechts van de kop, waar ze in de smalle zijkolom onder elkaar komt.
 - **Later:** zie _Een lijstpagina heeft het adres van haar thema met één Nederlands woord, ook als ze alle seizoenen telt_ (13 december 2026, #2076): de pagina staat op `/wedstrijden/rondom/scheidsrechters`.
 - **Later:** zie _De scheidsrechters in Nederland staan op aantal wedstrijden, op een eigen kaart en pagina_ (20 december 2026, #2244): ook de kaart heeft de kolom Jaren, en op een telefoon staat die in een eigen kolom in plaats van onder de naam.
+- **Later:** zie _Op een middelbreed scherm staan twee kolommen in gelijke helften_ (30 december 2026, #2937):
+  een lijstpagina met `wide` heeft de verdeling `wide-list`, en neemt van 52 tot 66 rem de hele breedte.

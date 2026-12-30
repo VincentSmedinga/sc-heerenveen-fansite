@@ -273,6 +273,25 @@
     }
   }
 
+  /*
+   * A list with a table of many columns and nothing beside it (columns "wide-list"). From 52rem
+   * to 66rem half the width is too narrow for it, so on a screen the page is one column over
+   * the width between the margins, in the order of the source, as for "wide-main" above.
+   */
+  .hf-page-main-grid.hf-page-columns-wide-list {
+    @media screen and (width >= 52rem) and (width < 66rem) and (height >= 32rem) {
+      /* stylelint-disable declaration-block-no-redundant-longhand-properties -- As above. */
+      grid-template-areas: var(--hf-page-areas-narrow);
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      /* stylelint-enable declaration-block-no-redundant-longhand-properties */
+
+      .hf-card p {
+        max-inline-size: var(--hf-content-max-width);
+      }
+    }
+  }
+
   /* The main content stretches over the rows of the sidebar, and the cells beside it do not. */
   .hf-page-main-grid > .hf-page-cell {
     align-self: stretch;
