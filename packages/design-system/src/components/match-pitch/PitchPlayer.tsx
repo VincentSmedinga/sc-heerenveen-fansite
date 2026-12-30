@@ -34,7 +34,10 @@ export type PitchPlayerData = {
    * the shown name and the given name.
    */
   lead?: string | undefined
-  /** The minute he came on. A player of the line-up leaves it out (0). */
+  /**
+   * The minute his minutes count from: the one he came on in, or 45 after a substitution at
+   * half time. A player of the line-up leaves it out (0).
+   */
   minutesFrom?: number | undefined
   /** The minutes he played, also when he was sent off. The ring shows them. */
   minutesPlayed: number
@@ -217,8 +220,9 @@ export function pitchPlayerSentence(player: PitchPlayerData, shownName?: string 
 }
 
 /**
- * The arc of the ring in degrees: where it starts (the minute he came on) and how far it runs
- * (the minutes he played). A full match is 360 degrees, whether it lasted 90 or 120 minutes.
+ * The arc of the ring in degrees: where it starts (`minutesFrom`, the minute his minutes count
+ * from) and how far it runs (the minutes he played). A full match is 360 degrees, whether it
+ * lasted 90 or 120 minutes.
  */
 export function pitchRingArc(player: PitchPlayerData, extraTime: boolean) {
   const length = extraTime ? 120 : 90

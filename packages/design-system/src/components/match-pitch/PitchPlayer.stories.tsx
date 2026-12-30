@@ -13,7 +13,10 @@ const meta = preview.meta({
         'Zijn doelpunten. Vanaf twee staat het aantal bij de bal. Eigen doelpunten hebben een rode bal en een eigen merk.',
     },
     lead: { description: 'Wat vóór de naam onder het vlak staat bij een naamgenoot: een beginletter of de voornaam.' },
-    minutesFrom: { description: 'De minuut waarop hij inviel. Een basisspeler laat het weg.' },
+    minutesFrom: {
+      description:
+        'De minuut vanaf waar zijn minuten tellen; na een wissel in de rust is dat 45. Een basisspeler laat het weg.',
+    },
     minutesPlayed: { description: 'De minuten die hij speelde. De ring toont ze als een boog.' },
     name: { description: 'De naam. De achternaam staat onder de speler.' },
     ours: { description: 'Of hij voor sc Heerenveen speelt: het vlak is gevuld, bij de tegenstander open.' },
