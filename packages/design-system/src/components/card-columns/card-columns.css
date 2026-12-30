@@ -95,8 +95,9 @@
 
   /*
    * Row: every card in one row, each as wide as the others and as tall as the tallest, however
-   * many there are, from 40rem. A column of 43.5rem has room for three; the content column of a
-   * narrow screen (38rem) has not, and there they stand one under the other.
+   * many there are, from 40rem. The one column of a match page from 52rem (at least 43.5rem)
+   * has room for three; the content column of a narrow screen (38rem) has not, and there they
+   * stand one under the other.
    */
   .hf-card-columns-row > .hf-card-columns-grid {
     display: grid;
