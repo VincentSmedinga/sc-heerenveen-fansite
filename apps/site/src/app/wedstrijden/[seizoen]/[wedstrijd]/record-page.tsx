@@ -22,6 +22,7 @@ import { getMatchNeighbours } from '#src/match-neighbours'
 import { buildMatchPage } from '#src/match-page'
 import { readMatchQuotes } from '#src/match-quotes-read'
 import { readMatchReport } from '#src/match-report-read'
+import { matchShareImage } from '#src/match-share-image'
 import { getMatchData, type MatchData } from '#src/matches'
 import { MatchFiguresCard } from '#src/MatchFiguresCard'
 import { MatchCourseCards, MatchFactsCard, MatchLineupCard, MatchPageHeader } from '#src/MatchPageView'
@@ -94,45 +95,20 @@ const scoreOf = ({ match }: RecordedMatch) => homeFirst(match.home, match.goalsF
 const clubsOf = ({ match }: RecordedMatch) => homeFirst(match.home, ourClub, match.opponent)
 
 /**
- * The title, the description and the canonical address of the page of a match. The title and
- * the description name the clubs, the result and the day. A match without a page has none.
+ * The metadata of the page of a match, with the card of the match as the picture of a shared
+ * link (#2903). Without a card the page keeps the shield.
  */
 export async function recordMetadata(seizoen: string, wedstrijd: string): Promise<Metadata> {
-  const loaded = await loadRecord(seizoen, wedstrijd)
+  const metadata = await textMetadata(seizoen, wedstrijd)
 
-  // A page that failed answers 200, so noindex keeps search engines from keeping it.
-  if (loaded.kind === 'error') {
-    return { robots: { index: false }, title: withBranch(serverErrorTitle, reviewBranch()) }
+  // A page that failed, and an address without a page, have no Open Graph tags.
+  if (metadata.openGraph === undefined || metadata.openGraph === null) {
+    return metadata
   }
 
-  // A match without a record may have the page of its Voorbeschouwing.
-  if (loaded.kind === 'unknown') {
-    return (await unknownResultMetadata(seizoen, wedstrijd)) ?? previewMetadata(seizoen, wedstrijd)
-  }
+  const image = await matchShareImage(seizoen, wedstrijd)
 
-  const { recorded, season } = loaded
-  const [first, second] = clubsOf(recorded)
-  const { day, title } = titleOf(recorded)
-
-  const complete = isCompleteRecord(recorded)
-  // A match that is being played has no result and its stand changes, so neither the title nor
-  // the description names a stand (the page is not indexed either).
-  const phase = phaseOf(recorded.match, new Date())
-  const description =
-    phase === 'live'
-      ? `${first} – ${second} op ${day}, ${recorded.match.competition}, terwijl er wordt gespeeld: de opstelling en de gebeurtenissen tot nu toe. We vullen de gegevens nog in.`
-      : phase === 'upcoming'
-        ? `De opstelling van ${first} – ${second} op ${day}, ${recorded.match.competition}, voor de wedstrijd begint. We vullen de gegevens nog in.`
-        : complete
-          ? `${first} – ${second} op ${day}, ${recorded.match.competition}: de uitslag was ${scoreOf(recorded)}${contentsOf(recorded)}.`
-          : `Wat we tot nu toe weten van ${first} – ${second} op ${day}, ${recorded.match.competition}: de uitslag was ${scoreOf(recorded)}. We vullen de gegevens nog in.`
-  const metadata = seasonPageMetadata(matchesPath, recordAddress(season, recorded.match.matchDate, recorded.clubSlug), {
-    // A record that is not complete claims nothing about what is missing, and is not indexed.
-    description,
-    title,
-  })
-
-  return complete ? metadata : { ...metadata, robots: { index: false } }
+  return image === undefined ? metadata : { ...metadata, openGraph: { ...metadata.openGraph, images: [image] } }
 }
 
 /**
@@ -173,6 +149,48 @@ function contentsOf(recorded: RecordedMatch) {
   ]
 
   return `, met ${joinNames(parts)}`
+}
+
+/**
+ * The title, the description and the canonical address of the page of a match. The title and
+ * the description name the clubs, the result and the day. A match without a page has none.
+ */
+async function textMetadata(seizoen: string, wedstrijd: string): Promise<Metadata> {
+  const loaded = await loadRecord(seizoen, wedstrijd)
+
+  // A page that failed answers 200, so noindex keeps search engines from keeping it.
+  if (loaded.kind === 'error') {
+    return { robots: { index: false }, title: withBranch(serverErrorTitle, reviewBranch()) }
+  }
+
+  // A match without a record may have the page of its Voorbeschouwing.
+  if (loaded.kind === 'unknown') {
+    return (await unknownResultMetadata(seizoen, wedstrijd)) ?? previewMetadata(seizoen, wedstrijd)
+  }
+
+  const { recorded, season } = loaded
+  const [first, second] = clubsOf(recorded)
+  const { day, title } = titleOf(recorded)
+
+  const complete = isCompleteRecord(recorded)
+  // A match that is being played has no result and its stand changes, so neither the title nor
+  // the description names a stand (the page is not indexed either).
+  const phase = phaseOf(recorded.match, new Date())
+  const description =
+    phase === 'live'
+      ? `${first} – ${second} op ${day}, ${recorded.match.competition}, terwijl er wordt gespeeld: de opstelling en de gebeurtenissen tot nu toe. We vullen de gegevens nog in.`
+      : phase === 'upcoming'
+        ? `De opstelling van ${first} – ${second} op ${day}, ${recorded.match.competition}, voor de wedstrijd begint. We vullen de gegevens nog in.`
+        : complete
+          ? `${first} – ${second} op ${day}, ${recorded.match.competition}: de uitslag was ${scoreOf(recorded)}${contentsOf(recorded)}.`
+          : `Wat we tot nu toe weten van ${first} – ${second} op ${day}, ${recorded.match.competition}: de uitslag was ${scoreOf(recorded)}. We vullen de gegevens nog in.`
+  const metadata = seasonPageMetadata(matchesPath, recordAddress(season, recorded.match.matchDate, recorded.clubSlug), {
+    // A record that is not complete claims nothing about what is missing, and is not indexed.
+    description,
+    title,
+  })
+
+  return complete ? metadata : { ...metadata, robots: { index: false } }
 }
 
 /**

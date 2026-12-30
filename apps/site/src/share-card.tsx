@@ -24,11 +24,14 @@ export const shareCardTextWidth = 1200 - 2 * 40 - 2 * 1 - 2 * 52
  */
 export const shareColours = {
   'blue-900': '#04214e',
+  'green-700': '#106d33',
   'grey-50': '#faf8f4',
   'grey-200': '#e3dfd7',
+  'grey-550': '#77726a',
   'grey-600': '#635e54',
   'grey-700': '#4c473e',
   'grey-800': '#35312a',
+  'red-700': '#a91518',
   white: '#ffffff',
 } as const
 
