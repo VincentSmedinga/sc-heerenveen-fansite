@@ -27,7 +27,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'Cijfers van twee kanten naast elkaar, zoals de twee clubs van een wedstrijd of onze wedstrijden thuis en uit: boven de rijen de twee namen, elk met een vlak in zijn kleur, en per cijfer één balk in delen met het getal van elke kant erin. Bij een wedstrijd is sc Heerenveen altijd blauw en de tegenstander altijd grijs, ook uit; bij thuis en uit is thuis blauw en uit zand, met neutraal terrein grijs ertussen.',
+          'Cijfers van twee kanten naast elkaar, zoals de twee clubs van een wedstrijd of onze wedstrijden thuis en uit: boven de rijen de twee namen, elk met een vlak in zijn kleur, en per cijfer één balk in delen met het getal van elke kant erin. Bij een wedstrijd is sc Heerenveen altijd blauw en de tegenstander altijd grijs, ook uit; bij thuis en uit is thuis blauw en uit zand, met neutraal terrein grijs ertussen als derde kant met een eigen naam.',
           'De getallen staan in hun deel, dus kleur is nooit het enige teken. Een deel van 0 blijft zichtbaar als lege balk met een rand. De balken zijn versiering: een schermlezer krijgt een tabel met de cijfers.',
           'Zet het in een `Card` onder een eigen kop.',
         ].join('\n'),
