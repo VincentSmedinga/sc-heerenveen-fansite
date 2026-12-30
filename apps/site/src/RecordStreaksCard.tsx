@@ -19,6 +19,7 @@ import type { CompetitionChoice } from './competition'
 import type { MatchPage } from './match-pages'
 import type { AllMatch, RecordStreak, WinStreak } from './matches'
 
+import { DataLine } from './DataLine'
 import { formatStaffDate, matchMoment } from './match-format'
 import { matchPageKey } from './match-pages'
 import { extremesCard, recordStreaksCard } from './matchShortcuts'
@@ -143,11 +144,11 @@ export function RecordStreaksCard({
       </DescriptionList>
       {streaks.length === 0 ? null : (
         <>
-          <Text appearance="meta" className="hf-text-remark">
-            {choice === 'league' ? countWords[choice] : `${countWords[choice]} Een zege na strafschoppen telt mee.`}
-          </Text>
           {extraTime ? <Text appearance="meta">n.v. na verlenging</Text> : null}
           {shootOut ? <Text appearance="meta">n.s. na strafschoppen</Text> : null}
+          <DataLine
+            missing={[countWords[choice], choice === 'league' ? undefined : 'Een zege na strafschoppen telt mee.']}
+          />
         </>
       )}
     </Card>

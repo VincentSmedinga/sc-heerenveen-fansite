@@ -163,13 +163,11 @@ describe('the page /wedstrijden/verloop/2025-26', () => {
     const html = await render()
 
     for (const id of ['vorm', 'verloop-op-de-ranglijst']) {
-      expect(cardOf(html, id), id).toMatch(/<p class="hf-meta hf-text-remark">Alleen de Eredivisie<\/p>$/)
+      expect(cardOf(html, id), id).toMatch(/<p class="hf-meta">Alleen de Eredivisie<\/p>$/)
     }
 
     // The link to Records comes after what the card counts.
-    expect(cardOf(html, 'reeksen')).toMatch(
-      /<p class="hf-meta hf-text-remark">Alle wedstrijden van het seizoen<\/p><p><a /,
-    )
+    expect(cardOf(html, 'reeksen')).toMatch(/<p class="hf-meta">Alle wedstrijden van het seizoen<\/p><p><a /)
   })
 
   it('counts every match in Reeksen, also the one of the cup', async () => {

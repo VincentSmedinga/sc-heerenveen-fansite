@@ -50,7 +50,7 @@ describe('the cards of a season in the Eerste divisie', () => {
     const html = renderToStaticMarkup(<SeasonCard matches={season(2)} season="1992/93" surface="default" />)
 
     expect(html).not.toContain('>Eerste divisie</span>')
-    expect(html).toMatch(/<p class="hf-meta hf-text-remark">Alleen de Eerste divisie<\/p><\/section>$/)
+    expect(html).toMatch(/<p class="hf-meta">Alleen de Eerste divisie<\/p><\/section>$/)
     expect(html).not.toContain('Eredivisie')
   })
 

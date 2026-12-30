@@ -287,10 +287,7 @@ function CrowdBySeason({
           values={rows.map(({ average }) => average ?? null)}
         />
       </BarChart>
-      <Text
-        appearance="meta"
-        className="hf-text-remark"
-      >{`Gemiddeld aantal toeschouwers per thuiswedstrijd, per seizoen${inCompetition}.`}</Text>
+      <Text appearance="meta">{`Gemiddeld aantal toeschouwers per thuiswedstrijd, per seizoen${inCompetition}.`}</Text>
       {children}
       <Disclosure summary="Per seizoen">
         <DataTable

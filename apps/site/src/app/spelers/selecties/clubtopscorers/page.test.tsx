@@ -158,7 +158,7 @@ describe('the page /spelers/selecties/clubtopscorers', () => {
     expect(text(html)).toContain(
       '* Van een deel van de wedstrijden van dit seizoen kennen we de doelpuntenmakers niet.',
     )
-    expect(html).toContain('<p class="hf-meta hf-text-remark">In alle wedstrijden</p>')
+    expect(html).toContain('<p class="hf-meta">In alle wedstrijden</p>')
   })
 
   it('names nobody for a season of which we know too few scorers, and says so in a footnote (#2610)', async () => {

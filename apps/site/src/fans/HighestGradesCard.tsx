@@ -49,10 +49,7 @@ export function HighestGradesCard({
         // The rows stand in the order of the ranking.
         sortable={false}
       />
-      <Text
-        appearance="meta"
-        className="hf-text-remark"
-      >{`Iemand telt mee vanaf ${ratingMinimum} cijfers. ${yearWinnersSource}`}</Text>
+      <Text appearance="meta">{`Iemand telt mee vanaf ${ratingMinimum} cijfers. ${yearWinnersSource}`}</Text>
     </Card>
   )
 }

@@ -203,10 +203,10 @@ describe('the cards of Historie with a season in the Eerste divisie', () => {
     })
 
     expect(cards.chart).toContain(
-      `<p class="hf-meta hf-text-remark">${shown} 2023/24: 2 punten afgetrokken. In 2023/24 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>`,
+      `<p class="hf-meta">${shown} 2023/24: 2 punten afgetrokken. In 2023/24 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>`,
     )
     expect(cards.table).toContain(
-      `<p class="hf-meta hf-text-remark">${links} ${counted} Van 30 van de 34 competitiewedstrijden van 2023/24 kennen we de uitslag niet. ${dashes}</p>`,
+      `<p class="hf-meta">${links} ${counted} Van 30 van de 34 competitiewedstrijden van 2023/24 kennen we de uitslag niet. ${dashes}</p>`,
     )
   })
 
@@ -297,9 +297,9 @@ describe('the cards Onze plek per seizoen and Seizoenen in cijfers', () => {
   it('says with all competitions what the figures count and that the place is that in the league', () => {
     const cards = renderCards()
 
-    expect(cards.table).toContain(`<p class="hf-meta hf-text-remark">${links} ${counted} ${dashes}</p>`)
+    expect(cards.table).toContain(`<p class="hf-meta">${links} ${counted} ${dashes}</p>`)
     expect(cards.chart).toContain(
-      `<p class="hf-meta hf-text-remark">${shown} 2025/26: 2 punten afgetrokken.</p><p class="hf-meta hf-text-remark">Alleen de competitie, ook bij een andere keuze</p></section>`,
+      `<p class="hf-meta">${shown} 2025/26: 2 punten afgetrokken.</p><p class="hf-meta">Alleen de competitie, ook bij een andere keuze</p></section>`,
     )
   })
 
@@ -309,14 +309,14 @@ describe('the cards Onze plek per seizoen and Seizoenen in cijfers', () => {
     ['playoffs', 'de play-offs'],
   ] as const)('names the choice %s in the sentence about the figures', (choice, words) => {
     expect(table({ choice })).toContain(
-      `<p class="hf-meta hf-text-remark">${links} Winst, gelijk, verlies en doelpunten zijn van ${words}. De plek is die in de competitie, ook bij een andere keuze. ${dashes}</p>`,
+      `<p class="hf-meta">${links} Winst, gelijk, verlies en doelpunten zijn van ${words}. De plek is die in de competitie, ook bij een andere keuze. ${dashes}</p>`,
     )
   })
 
   it('says nothing about the figures with the league, which counts what the place counts', () => {
     const html = table({ choice: 'league' })
 
-    expect(html).toContain(`<p class="hf-meta hf-text-remark">${links} ${dashes}</p>`)
+    expect(html).toContain(`<p class="hf-meta">${links} ${dashes}</p>`)
     expect(html).not.toContain('doelpunten zijn van')
     expect(html).not.toContain('De plek is die in de competitie')
   })
@@ -332,9 +332,9 @@ describe('the cards Onze plek per seizoen and Seizoenen in cijfers', () => {
     const cards = renderCards({ places: [] })
 
     expect(cards.chart).not.toContain('hf-bar-chart')
-    expect(cards.chart).toContain('<p class="hf-meta hf-text-remark">De plek kennen we nog niet.</p>')
+    expect(cards.chart).toContain('<p class="hf-meta">De plek kennen we nog niet.</p>')
     expect(cards.table).toContain(
-      `<p class="hf-meta hf-text-remark">${links} Winst, gelijk, verlies en doelpunten zijn van alle competities. ${dashes}</p>`,
+      `<p class="hf-meta">${links} Winst, gelijk, verlies en doelpunten zijn van alle competities. ${dashes}</p>`,
     )
   })
 

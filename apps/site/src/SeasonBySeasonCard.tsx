@@ -328,14 +328,6 @@ function elsewhereSentences(places: readonly FinalPlace[]) {
       ]
 }
 
-/** The sentences at the end of a card, which stand in one paragraph. */
-const Closing = ({ sentences }: { sentences: readonly string[] }) =>
-  sentences.length === 0 ? null : (
-    <Text appearance="meta" className="hf-text-remark">
-      {sentences.join(' ')}
-    </Text>
-  )
-
 /** A sentence for each season with matches of which we don't know the result. */
 const unknownSentences = (
   seasons: readonly string[],
@@ -410,7 +402,7 @@ export function PlaceBySeasonCard({
       {known ? (
         // The text on either side of the link is one string each, so the server writes no
         // comments between the sentences.
-        <Text appearance="meta" className="hf-text-remark">
+        <Text appearance="meta">
           {'De cijfers van alle seizoenen staan in '}
           {/* Hidden words tell this link apart from the heading of the card it leads to. */}
           <Link href={`${seasonListPath}${competitionQuery(choice)}`}>
@@ -422,9 +414,7 @@ export function PlaceBySeasonCard({
           {['.', ...deductionSentences(places), ...elsewhereSentences(places)].join(' ')}
         </Text>
       ) : (
-        <Text appearance="meta" className="hf-text-remark">
-          De plek kennen we nog niet.
-        </Text>
+        <Text appearance="meta">De plek kennen we nog niet.</Text>
       )}
       {known ? <DataLine limits={whateverChosen('alleen de competitie')} /> : null}
     </Card>
@@ -465,8 +455,8 @@ export function SeasonsCard(props: SeasonsProps) {
           sortable={false}
         />
       </DataTable.More>
-      <Closing
-        sentences={[
+      <DataLine
+        missing={[
           'Een seizoen linkt naar zijn pagina Verloop.',
           ...tableSentences(choice, competitions, places, shown, leagueTallies, unknownResults, rows),
         ]}
@@ -497,7 +487,7 @@ export function SeasonsList(props: SeasonsProps) {
         rows={rows}
         stickyColumns
       />
-      <Closing sentences={tableSentences(choice, competitions, places, seasons, leagueTallies, unknownResults, rows)} />
+      <DataLine missing={tableSentences(choice, competitions, places, seasons, leagueTallies, unknownResults, rows)} />
     </>
   )
 }

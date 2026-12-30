@@ -12,5 +12,5 @@ import { type PointsCount, pointsNote } from './points'
 export function PointsLine({ points }: { points: PointsCount }) {
   const note = pointsNote(points)
 
-  return note === undefined ? null : <Text appearance="meta" className="hf-text-remark">{`Punten: ${note}.`}</Text>
+  return note === undefined ? null : <Text appearance="meta">{`Punten: ${note}.`}</Text>
 }

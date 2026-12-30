@@ -215,11 +215,9 @@ describe('the page /wedstrijden/historie', () => {
       '/wedstrijden/zoeken?competitie=eerste-divisie',
       '/wedstrijden/zoeken?competitie=knvb-beker',
     ])
-    expect(all).toContain('<p class="hf-meta hf-text-remark">Sinds 1991/92</p>')
+    expect(all).toContain('<p class="hf-meta">Sinds 1991/92</p>')
     expect(rowLinksOf(cup)).toEqual(['/wedstrijden/zoeken?competitie=knvb-beker'])
-    expect(cup).toContain(
-      '<p class="hf-meta hf-text-remark">Alleen de KNVB Beker en de Johan Cruijff Schaal, sinds 1991/92</p>',
-    )
+    expect(cup).toContain('<p class="hf-meta">Alleen de KNVB Beker en de Johan Cruijff Schaal, sinds 1991/92</p>')
   })
 
   it('has the switch as its one choice, without a season picker', async () => {
@@ -247,7 +245,7 @@ describe('the page /wedstrijden/historie', () => {
     expect(chart).toContain('hf-bar-chart')
     expect(chart).not.toContain('<table')
     expect(chart).toContain(
-      '<p class="hf-meta hf-text-remark">De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">Seizoenen in cijfers<span class="hf-visually-hidden"> sinds 1990/91</span></a>. In 1991/92 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>',
+      '<p class="hf-meta">De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">Seizoenen in cijfers<span class="hf-visually-hidden"> sinds 1990/91</span></a>. In 1991/92 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>',
     )
   })
 

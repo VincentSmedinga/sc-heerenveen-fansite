@@ -7,6 +7,7 @@ import type { PlayerListSeason } from './player-goal-list'
 import type { CareerMatch } from './player-seasons'
 import type { SubjectSeasonLink } from './season-subject'
 
+import { DataLine } from './DataLine'
 import { orderWords, seasonsInOrder } from './season-order'
 import { ShortMatchLines } from './ShortMatchLines'
 
@@ -68,9 +69,7 @@ export function PlayerMatchSeasons<Event>({
             seasonLink={seasonLink}
           />
           {season.matches.length === 0 ? (
-            <Text appearance="meta" className="hf-text-remark">
-              {nothing}
-            </Text>
+            <DataLine missing={[nothing]} />
           ) : (
             <>
               <List
@@ -86,11 +85,7 @@ export function PlayerMatchSeasons<Event>({
                   </List.Item>
                 ))}
               </List>
-              {season.incomplete ? (
-                <Text appearance="meta" className="hf-text-remark">
-                  {missing}
-                </Text>
-              ) : null}
+              {season.incomplete ? <DataLine missing={[missing]} /> : null}
             </>
           )}
         </Card>

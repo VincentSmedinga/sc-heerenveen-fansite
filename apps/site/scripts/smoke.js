@@ -2560,7 +2560,7 @@ await withEmptyDatabase((database) =>
       playerSquadsHtml,
       /style="grid-area:side" aria-label="De leeftijd van de selectie en de spelers met de meeste seizoenen"><section class="hf-card" aria-labelledby="leeftijd-van-de-selectie">.*?<\/h2>(?:<p>We kennen de geboortedatum van (?:de spelers van de selectie nog niet|te weinig spelers per selectie om een leeftijd te tonen)\.<\/p>|<p>De gemiddelde leeftijd op 1 september, per seizoen\. \d+,\d jaar in \d{4}\/\d{2}[,.].*?<div aria-hidden="true" class="hf-bar-chart".*?<summary>Per seizoen<\/summary>.*?)<\/section><section class="hf-card hf-card-soft" aria-labelledby="meeste-seizoenen-in-de-selectie">/s,
     )
-    assert.match(playerSquadsHtml, /<p class="hf-meta hf-text-remark">In alle wedstrijden<\/p>/)
+    assert.match(playerSquadsHtml, /<p class="hf-meta">In alle wedstrijden<\/p>/)
     assert.match(
       playerSquadsHtml,
       /<a href="\/spelers\/doelpunten(?:\/\d{4}-\d{2})?"><span class="hf-visually-hidden">Doelpunten van(?:<!-- -->)? <\/span><span class="hf-data-table-whole">\d{4}\/\d{2}</,

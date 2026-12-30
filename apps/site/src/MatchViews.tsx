@@ -849,13 +849,10 @@ export function HomeAwayCard({
             </Text>
           )}
           {/* A match on neutral ground is in neither side (#1855): say so. */}
-          {neutral > 0 && (
-            <Text appearance="meta" className="hf-text-remark">
-              Een wedstrijd op neutraal terrein telt bij geen van beide.
-            </Text>
-          )}
           {leagueOnly && <PointsLine points={points} />}
-          <DataLine missing={gaps.sentences} />
+          <DataLine
+            missing={[neutral > 0 && 'Een wedstrijd op neutraal terrein telt bij geen van beide.', ...gaps.sentences]}
+          />
           {/* Over all seasons the search behind these would find hundreds of matches. */}
           {since === undefined && (
             <>
@@ -1025,21 +1022,15 @@ export function MatchFlowCard({
           </Text>
         </>
       )}
-      <Text
-        appearance="meta"
-        className="hf-text-remark"
-      >{`Telt de gespeelde wedstrijden met een uitslag in ${counts}.`}</Text>
-      {!tooFew && (
-        <BasedOn
-          known={known}
-          missing={[
+      <DataLine
+        missing={[
+          `Telt de gespeelde wedstrijden met een uitslag in ${counts}.`,
+          !tooFew && missingData(known, played, 'de minuten van de doelpunten'),
+          !tooFew &&
             unknownFirstGoal > 0 &&
-              `Van ${unknownFirstGoal === 1 ? '1 wedstrijd' : `${formatNumber(unknownFirstGoal)} wedstrijden`} kennen we het eerste doelpunt niet.`,
-          ]}
-          played={played}
-          what="de minuten van de doelpunten"
-        />
-      )}
+            `Van ${unknownFirstGoal === 1 ? '1 wedstrijd' : `${formatNumber(unknownFirstGoal)} wedstrijden`} kennen we het eerste doelpunt niet.`,
+        ]}
+      />
     </Card>
   )
 }
@@ -1270,7 +1261,7 @@ export function SeasonCard({
                 }
               })}
             />
-            <Text appearance="meta" className="hf-text-remark">
+            <Text appearance="meta">
               Gem is het gemiddelde aantal punten per wedstrijd over de laatste 5 wedstrijden, zoals de lijn.
               {comparison !== undefined &&
                 ` ${comparison.previous.slice(2)} is hetzelfde gemiddelde in ${comparison.previous}, zoals de stippellijn.`}
@@ -1460,9 +1451,7 @@ export function ScoreCountsBody({
           />
         </>
       )}
-      <Text appearance="meta" className="hf-text-remark">
-        Onze doelpunten eerst, de vaakste uitslag bovenaan.
-      </Text>
+      <Text appearance="meta">Onze doelpunten eerst, de vaakste uitslag bovenaan.</Text>
       <DataTable.Group rowLength={scoreRowLength(counts)}>
         {byOutcome.map(({ heading, outcome, rows, total }) => {
           if (rows.length === 0) {
@@ -1512,9 +1501,7 @@ export function ScoreCountsBody({
         })}
       </DataTable.Group>
       {children}
-      <Text appearance="meta" className="hf-text-remark">
-        {words === undefined ? `${matchesLine}.` : `${matchesLine}, in ${words}.`}
-      </Text>
+      <Text appearance="meta">{words === undefined ? `${matchesLine}.` : `${matchesLine}, in ${words}.`}</Text>
     </>
   )
 }
@@ -1827,6 +1814,7 @@ export function TopScorers({
   empty = 'We hebben nog geen doelpuntenmakers van dit seizoen. Kijk straks nog eens.',
   matches,
   minutes,
+  note,
   partly,
   scope,
   scorerMatches,
@@ -1841,6 +1829,8 @@ export function TopScorers({
    * with that figure, which also makes the table sort. Without it the table has the goals only.
    */
   minutes?: ReadonlyMap<string, number> | undefined
+  /** What the card says about its figures, after what we don't know, in the line of data. */
+  note?: string | undefined
   /**
    * The sentence of a season whose scorers we know too few of (see `partlyKnownScorers`):
    * the table then has no places, and the sentence stands for the count and the line of data.
@@ -1898,7 +1888,7 @@ export function TopScorers({
         </>
       )}
       {rest === null ? null : <Text>{rest}</Text>}
-      {partly === undefined ? <DataLine missing={[missingData(known, played, 'de doelpuntenmakers')]} /> : null}
+      {partly === undefined ? <DataLine missing={[missingData(known, played, 'de doelpuntenmakers'), note]} /> : null}
     </>
   )
 }
@@ -2096,17 +2086,13 @@ export function TopScorersCard({
         {...(seasonOnImage === undefined ? {} : { empty: `Van ${seasonOnImage} kennen we geen doelpuntenmakers.` })}
         matches={matches}
         minutes={minutes}
+        note={minutes !== undefined && scorers.length > 0 ? sentence : undefined}
         partly={partly}
         scorerMatches={scorerMatches}
         season={season}
       />
       {minutes !== undefined && scorers.length > 0 && (
         <>
-          {sentence === undefined ? null : (
-            <Text appearance="meta" className="hf-text-remark">
-              {sentence}
-            </Text>
-          )}
           <AllPlayersLink competition={competition} figure="minutesPerGoal" season={season} />
         </>
       )}
