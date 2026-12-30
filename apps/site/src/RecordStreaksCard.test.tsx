@@ -175,7 +175,7 @@ describe('the card Reeksen', () => {
 
   it('says under the table which matches count, and that a shoot-out counts except in the league', () => {
     const line = (choice: Parameters<typeof RecordStreaksCard>[0]['choice']) =>
-      card({ choice }).match(/<p class="hf-meta">([^<]*)<\/p><\/section>/)?.[1]
+      card({ choice }).match(/<p class="hf-meta hf-text-remark">([^<]*)<\/p><\/section>/)?.[1]
 
     expect(line('all')).toBe('Alle wedstrijden tellen, ook de beker en Europa. Een zege na strafschoppen telt mee.')
     expect(line('league')).toBe('Alleen de competitie telt.')

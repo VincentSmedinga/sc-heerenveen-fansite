@@ -57,11 +57,11 @@ describe('CompetitionTallyCard', () => {
   })
 
   it('says under the table what it counts: the choice of the switch and since when', () => {
-    expect(render()).toMatch(/<\/div><p class="hf-meta">Sinds 1990\/91<\/p><\/section>$/)
+    expect(render()).toMatch(/<\/div><p class="hf-meta hf-text-remark">Sinds 1990\/91<\/p><\/section>$/)
     expect(render(tallies, 'cup')).toMatch(
-      /<p class="hf-meta">Alleen de KNVB Beker en de Johan Cruijff Schaal, sinds 1990\/91<\/p><\/section>$/,
+      /<p class="hf-meta hf-text-remark">Alleen de KNVB Beker en de Johan Cruijff Schaal, sinds 1990\/91<\/p><\/section>$/,
     )
-    expect(render(tallies, 'europe')).toContain('<p class="hf-meta">Alleen Europa, sinds 1990/91</p>')
+    expect(render(tallies, 'europe')).toContain('<p class="hf-meta hf-text-remark">Alleen Europa, sinds 1990/91</p>')
     expect(render()).not.toContain('Alle wedstrijden')
   })
 
