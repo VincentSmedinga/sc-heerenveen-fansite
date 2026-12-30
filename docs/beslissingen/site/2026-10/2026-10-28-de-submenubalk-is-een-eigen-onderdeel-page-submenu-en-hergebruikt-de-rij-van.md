@@ -24,3 +24,4 @@
   De balk staat niet meer in een eigen `nav` na de kop, maar in het `li` van zijn onderdeel.
 - **Later:** zie _Indrukken en focus delen één vorm in alle navigatie_ (27 december 2026): de links zijn geen pillen meer en de vulling bij indrukken, die ook bij de focus verschijnt, heeft een andere waarde.
   De huidige pagina blijft zonder vulling.
+- **Later:** de balk is 48 pixels hoog; zie _De balken boven aan een pagina zijn in stappen van 4 pixels hoog_ (30 december 2026).

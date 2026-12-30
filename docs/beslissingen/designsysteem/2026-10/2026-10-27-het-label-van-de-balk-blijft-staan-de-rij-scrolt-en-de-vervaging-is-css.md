@@ -30,3 +30,4 @@
 - **Later:** de balk plakt onder de bovenste rij van de header waar die blijft staan; zie _De bovenste rij van de header blijft staan_ (29 december 2026).
 - **Later:** de 5 pixels ruimte zijn niet meer nodig om de focusrand heel te houden; zie _De focusrand in een menubalk staat binnen de link_ (30 december 2026).
   De ruimte zelf blijft.
+- **Later:** boven en onder de links is de ruimte nu 6 pixels, in deze balk onder 5 met de lijn erbij, en aan de zijkanten 5; zie _De balken boven aan een pagina zijn in stappen van 4 pixels hoog_ (30 december 2026).
