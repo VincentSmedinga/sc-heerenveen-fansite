@@ -1,4 +1,14 @@
-import { BarChart, Card, DataTable, Disclosure, Heading, legendOf, Strong, Text } from '@fansite/design-system'
+import {
+  BarChart,
+  Card,
+  DataTable,
+  Disclosure,
+  Heading,
+  legendOf,
+  SignLegend,
+  Strong,
+  Text,
+} from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 import { type CSSProperties } from 'react'
 
@@ -98,11 +108,12 @@ export function SquadAgeCard({ age, seasonHref }: { age: SquadAge; seasonHref: S
           values={seasons.map(({ average, incomplete: dotted }) => (dotted ? null : (average ?? null)))}
         />
       </BarChart>
-      {incomplete > 0 && (
-        <Text appearance="meta">
-          {`Gestippeld: een seizoen waarvan de selectie waarschijnlijk niet compleet is. ${formatNumber(incomplete)} van de ${formatNumber(seasons.length)}.`}
-        </Text>
-      )}
+      <SignLegend
+        notes={[
+          incomplete > 0 &&
+            `Gestippeld: een seizoen waarvan de selectie waarschijnlijk niet compleet is. ${formatNumber(incomplete)} van de ${formatNumber(seasons.length)}.`,
+        ]}
+      />
       <Disclosure summary="Per seizoen">
         <DataTable.More about="kolommen van Leeftijd van de selectie">
           <DataTable
