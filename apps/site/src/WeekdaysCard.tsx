@@ -97,8 +97,8 @@ export function WeekdaysCard({
       />
       <DataLine
         missing={[
-          leagueOnly && pointsSentence(points),
           `Telt de gespeelde wedstrijden met een uitslag in ${counts}.`,
+          leagueOnly && pointsSentence(points),
           by === 'uur van de aftrap' && 'De aftrap is in Nederlandse tijd: 14:30 telt bij 14 uur.',
           ...sentences,
         ]}
