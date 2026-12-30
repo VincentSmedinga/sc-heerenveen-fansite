@@ -1,5 +1,19 @@
 /* The page and its three parts: header, body and footer. */
 
+/*
+ * The height of the window with the bars of the browser of a phone out (svh), in pixels, for
+ * the script of the header (followHeader.ts). Registered, so its computed value is a length
+ * in px and not the text `100svh`. A browser without @property gives the text, and the script
+ * then lets the row stay.
+ */
+/* stylelint-disable plugin/use-baseline -- without @property the row stays, as before */
+@property --hf-small-viewport-height {
+  inherits: false;
+  initial-value: 0;
+  syntax: '<length>';
+}
+/* stylelint-enable plugin/use-baseline */
+
 @layer hf.components {
   /*
    * As wide as the window, so the header and the footer can run from edge to edge. They pad their content into a centred
@@ -85,9 +99,11 @@
    * well, inside the window. The logo is the first thing in the header. The hang is for the
    * screen only: Safari chooses the rules for a width on paper by the window, not by the sheet,
    * and the shield would hang off the sheet.
-   * The row stays at the top of the window while the page scrolls (see below).
+   * The row stays at the top of the window while the page scrolls, unless it would cover too
+   * much of it (see below).
    */
   .hf-page-header {
+    --hf-small-viewport-height: 100svh;
     --hf-colour-focus: var(--hf-colour-focus-on-header);
     --hf-colour-text-default: var(--hf-colour-text-on-header);
     --hf-colour-text-heading: var(--hf-colour-text-on-header);
@@ -658,7 +674,12 @@
    * and under 52rem from the shield where that is higher; the script of the header sets it to
    * the measured height, for a row that the wordmark makes higher (see followHeader.ts). It
    * only has a value where the row stays: in a window at least 20em wide and 32rem high, so not
-   * on a phone on its side or with the page zoomed far, and not on paper.
+   * on a phone on its side or with the page zoomed far, and not on paper. Nor where the script
+   * lets the row go.
+   *
+   * A row that would cover more than a fifth of the height of the window doesn't stay, such
+   * as with text that is enlarged without the media queries knowing (see
+   * data-hf-row-released below). Without JavaScript it stays, whatever its height.
    */
   @media screen and (width >= 20em) and (height >= 32rem) {
     :root:has(.hf-page > .hf-page-header) {
@@ -764,6 +785,31 @@
         .hf-logo-wordmark {
           animation-name: hf-page-header-logo;
         }
+      }
+    }
+  }
+
+  /*
+   * The script of the header sets data-hf-row-released where the row that would stay is higher
+   * than a fifth of the window (see followHeader.ts). The header then scrolls away as it does
+   * in a low window: the shield and the wordmark keep their large size, and the bars and the
+   * scroll padding of the page get the top of the window, as --hf-page-header-stuck has no
+   * value. The header keeps its height, so nothing on the page moves.
+   */
+  @media screen {
+    :root:has(.hf-page > .hf-page-header[data-hf-row-released]) {
+      --hf-page-header-stuck: initial;
+    }
+
+    .hf-page-header[data-hf-row-released] {
+      position: static;
+
+      > *,
+      .hf-logo-mark,
+      .hf-logo-wordmark {
+        animation-name: none;
+        scale: none;
+        translate: none;
       }
     }
   }

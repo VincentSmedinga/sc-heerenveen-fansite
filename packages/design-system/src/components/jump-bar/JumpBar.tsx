@@ -26,7 +26,8 @@ export type JumpBarProps = Omit<ComponentPropsWithoutRef<'nav'>, 'aria-label' | 
 /**
  * A row of links to the parts of one long page, such as a form, in a `nav` with a name, with a
  * line above and under it. On a wide and high screen it sticks under the row of the header
- * that stays while the page scrolls, and what comes after it in the same container keeps
+ * that stays while the page scrolls, or at the top of the window where that row doesn't
+ * stay, and what comes after it in the same container keeps
  * clear of it when it gets the
  * focus or is the target of a link (`scroll-margin`). It sticks as far as the end of its
  * container, so put it in the container of the parts it links to. It works without

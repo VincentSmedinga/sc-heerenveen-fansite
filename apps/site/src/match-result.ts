@@ -15,6 +15,31 @@ export type Scored = {
 }
 
 /**
+ * The order of two results from the best for sc Heerenveen to the worst, for every place that
+ * ranks results: the biggest win and the biggest defeat, and the lists from good to bad. The
+ * goal difference decides first. With an equal difference the number of goals does: a win or a
+ * draw with more goals is the better one, and a defeat with more goals the worse one, so 8–3 is
+ * a bigger defeat than 5–0 (#2965). A level score that a shoot-out lost is a defeat, after the
+ * level scores that were not lost. It is zero for two equal results, so the caller decides
+ * what comes then, such as the date. A count of a score has no shoot-out, so it gives its
+ * `outcome`.
+ */
+export function compareResults(a: Scored & { outcome?: MatchResult }, b: Scored & { outcome?: MatchResult }): number {
+  const margin = a.goalsFor - a.goalsAgainst
+  const difference = b.goalsFor - b.goalsAgainst - margin
+
+  if (difference !== 0) {
+    return difference
+  }
+
+  const lost = (result: typeof a) => margin < 0 || (margin === 0 && (result.outcome ?? resultOf(result)) === 'loss')
+  const totalA = a.goalsFor + a.goalsAgainst
+  const totalB = b.goalsFor + b.goalsAgainst
+
+  return Number(lost(a)) - Number(lost(b)) || (lost(a) ? totalA - totalB : totalB - totalA)
+}
+
+/**
  * How a played match went for sc Heerenveen. It is the one rule for winning, drawing and
  * losing: every place that counts wins, draws and losses (the letters W, G and V, the streaks,
  * the records, the results per head coach) asks it, so they can't disagree. A shoot-out decides

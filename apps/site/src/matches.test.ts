@@ -1152,6 +1152,18 @@ describe('scoreCountsOf', () => {
     ])
   })
 
+  it('puts a defeat with more goals lower when the goal difference is the same', () => {
+    expect(
+      shown(
+        scores([
+          [3, 8],
+          [0, 5],
+          [1, 6],
+        ]),
+      ),
+    ).toEqual(['0-5 1x loss', '1-6 1x loss', '3-8 1x loss'])
+  })
+
   it('puts the score with the most goals first when the goal difference is the same', () => {
     expect(
       shown(
@@ -1164,7 +1176,7 @@ describe('scoreCountsOf', () => {
           [2, 5],
         ]),
       ),
-    ).toEqual(['5-2 1x win', '4-1 1x win', '3-0 1x win', '2-5 1x loss', '1-4 1x loss', '0-3 1x loss'])
+    ).toEqual(['5-2 1x win', '4-1 1x win', '3-0 1x win', '0-3 1x loss', '1-4 1x loss', '2-5 1x loss'])
   })
 
   it('puts a loss by one goal before a loss by three', () => {
@@ -1176,7 +1188,7 @@ describe('scoreCountsOf', () => {
           [2, 3],
         ]),
       ),
-    ).toEqual(['2-3 1x loss', '0-1 1x loss', '0-3 1x loss'])
+    ).toEqual(['0-1 1x loss', '2-3 1x loss', '0-3 1x loss'])
   })
 
   it('puts the draws with the most goals first', () => {
@@ -1941,8 +1953,8 @@ describe('extremesOf', () => {
     const matches = [
       scored('Speelronde 1', 3, 1),
       scored('Speelronde 2', 0, 2),
-      scored('Speelronde 3', 2, 0),
-      scored('Speelronde 4', 1, 3),
+      scored('Speelronde 3', 3, 1),
+      scored('Speelronde 4', 0, 2),
       scored('Speelronde 5', 1, 1),
     ]
     const extremes = extremesOf(matches)
@@ -1950,8 +1962,20 @@ describe('extremesOf', () => {
     expect(rounds(extremes.biggestWin, extremes.biggestLoss, extremes.mostGoals)).toEqual([
       'Speelronde 3',
       'Speelronde 4',
-      'Speelronde 4',
+      'Speelronde 3',
     ])
+  })
+
+  it('takes the win and the loss with the most goals when the goal difference is level', () => {
+    const extremes = extremesOf([
+      scored('Speelronde 1', 4, 1),
+      scored('Speelronde 2', 3, 8),
+      // Newer than the two above, so the date would pick these.
+      scored('Speelronde 3', 3, 0),
+      scored('Speelronde 4', 0, 5),
+    ])
+
+    expect(rounds(extremes.biggestWin, extremes.biggestLoss)).toEqual(['Speelronde 1', 'Speelronde 2'])
   })
 
   it('has no win without a win and no loss without a loss, and a draw is neither', () => {

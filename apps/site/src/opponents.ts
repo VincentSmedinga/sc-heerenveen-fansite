@@ -36,7 +36,7 @@ import {
 import { getDatabase } from './database'
 import { reasonOf } from './errors'
 import { ownListPeriods, stadiumPeriods } from './match-format'
-import { letterOf, resultOf, type Scored } from './match-result'
+import { compareResults, letterOf, resultOf, type Scored } from './match-result'
 import { type Attendance, attendanceOf, type FinalPlace, getFinalPlaces, programmeOf } from './matches'
 import { scoreCountsCard } from './matchShortcuts'
 
@@ -513,17 +513,20 @@ export function earlierNames(own: readonly NamePeriodLine[], heading: string): s
 /**
  * The record of the meetings, newest first: the total, at home and away (a match on neutral
  * ground is in neither, #1855), and the biggest win
- * and the biggest loss, by the difference in goals. When two are level, the later one wins, as
- * on the card Uitschieters. A win needs a difference in our favour and a loss one against us.
+ * and the biggest loss, by the difference in goals and then the number of goals (see
+ * `compareResults`). When two are equal, the later one wins, as on the card Uitschieters. A win
+ * needs a difference in our favour and a loss one against us.
  */
 export function summaryOf(meetings: readonly Meeting[]): ClubSummary {
-  const biggest = (score: (meeting: Meeting) => number) =>
-    meetings.reduce<Meeting | undefined>(
-      (top, meeting) => (top === undefined || score(meeting) > score(top) ? meeting : top),
-      undefined,
-    )
-  const win = biggest(difference)
-  const loss = biggest((meeting) => -difference(meeting))
+  // The meetings run from new to old, so of two equal results the newer one keeps its place.
+  const win = meetings.reduce<Meeting | undefined>(
+    (top, meeting) => (top === undefined || compareResults(meeting, top) < 0 ? meeting : top),
+    undefined,
+  )
+  const loss = meetings.reduce<Meeting | undefined>(
+    (top, meeting) => (top === undefined || compareResults(meeting, top) > 0 ? meeting : top),
+    undefined,
+  )
 
   return {
     away: tallyOf(meetings.filter(isAway)),
