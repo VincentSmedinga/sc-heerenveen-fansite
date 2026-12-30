@@ -44,6 +44,11 @@ describe('match-pitch.css', () => {
     expect(pitch).not.toMatch(/\.hf-match-pitch-team[^{]*\{[^}]*position: absolute/u)
   })
 
+  it('gives a team alone in a list two columns that both start with a line', () => {
+    expect(screen).toMatch(/&:has\(> :only-child\) \{[\s\S]*?columns: 2;/u)
+    expect(screen).toMatch(/> \.hf-match-pitch-roster-line[.\w-]*:first-child \{\s*border-block-start-width: 1px;/u)
+  })
+
   it('gives each player at least the room of his longest word, in a line that can run on', () => {
     const rule = screen.match(/\.hf-match-pitch-team > \.hf-pitch-player \{[^}]*\}/u)?.[0] ?? ''
 

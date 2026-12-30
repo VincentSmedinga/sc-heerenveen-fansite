@@ -584,6 +584,15 @@
           > li {
             break-inside: avoid;
           }
+
+          /*
+           * In two columns the first row keeps its line, so both columns start level. The
+           * classes weigh up to the rule of row-lines.css that takes it away.
+           */
+          > .hf-match-pitch-roster-line.hf-match-pitch-roster-line:first-child {
+            border-block-start-width: 1px;
+            padding-block-start: var(--hf-space-s);
+          }
         }
       }
     }
