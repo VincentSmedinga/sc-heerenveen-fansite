@@ -125,6 +125,8 @@ Faalt een pagina, dan noemt de log de pagina en het thema (in de naam van de tes
 
 `e2e/check-page.spec.ts` laat zien dat de controle een fout vangt: een link zonder naam, een tweede `h1`, een verkeerde `lang`, een pagina zonder titel, een verzoek naar een ander domein en een pagina die op 320 pixels opzij scrolt.
 De test serveert die pagina's zelf; ze staan niet op de site.
+`checkPage` draait de regel `target-size` van axe apart, bovenaan de pagina, met alle elementen.
+Onder een rij die blijft staan, zoals de bovenste rij van de header, telt axe een doel anders als te klein.
 Na een formulier dat doorstuurt komt de titel soms een paar milliseconden na de rest van de pagina.
 `checkPage` wacht daarom hoogstens twee seconden op een titel, en een pagina zonder titel faalt nog steeds.
 De stories in Storybook toetst axe niet in CI; dat doet het paneel Toegankelijkheid.
