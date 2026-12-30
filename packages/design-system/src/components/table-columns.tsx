@@ -175,6 +175,40 @@ export const tableLegend = (
   )
 }
 
+/*
+ * The explanations under a legend that have no icon or sign of their own, such as "Een
+ * streepje: …": each on a line of its own, with white space between the legend and the first
+ * (table-columns.css). Leave out what does not hold. Without one there is nothing, so a table
+ * without items and without explanations gets no legend: pass the result as its `legend`.
+ */
+const legendNotes = (notes: readonly (false | ReactNode)[]) => {
+  const present = notes.filter((note) => note !== false && note !== null && note !== undefined && note !== '')
+
+  return present.length === 0
+    ? undefined
+    : present.map((note, index) => (
+        // The notes of a legend keep their order, so their place names them.
+        <span className="hf-table-footnote" key={index}>
+          {note}
+        </span>
+      ))
+}
+
+/**
+ * A whole legend: the items (see `tableLegend`) and then the explanations without an item (see
+ * `legendNotes`), or nothing when there is neither.
+ */
+export const legendOf = (items: readonly (LegendSign | TableColumn)[], notes: readonly (false | ReactNode)[] = []) => {
+  const lines = legendNotes(notes)
+
+  return items.length === 0 && lines === undefined ? undefined : (
+    <>
+      {items.length > 0 ? tableLegend(items) : null}
+      {lines}
+    </>
+  )
+}
+
 /** A goal difference with its sign: `+6`, `−2` (a real minus sign) or `0`. */
 export const signedNumber = (value: number) =>
   value > 0 ? `+${formatNumber(value)}` : value < 0 ? `−${formatNumber(-value)}` : formatNumber(value)

@@ -61,4 +61,10 @@ describe('MatchQuotesCard', () => {
 
     expect(markup).toContain(`<a href="${removeQuoteHref}">het contactformulier</a>`)
   })
+
+  it('says it before the link to the thread, so nothing stands after a link (#2950)', () => {
+    const markup = html()
+
+    expect(markup.indexOf('het contactformulier')).toBeLessThan(markup.indexOf('Lees de hele draad'))
+  })
 })

@@ -5,7 +5,7 @@ import {
   ShortMatch,
   shortMatchPlace,
   type ShortMatchProps,
-  tableLegend,
+  SignLegend,
   Text,
   Winner,
 } from '@fansite/design-system'
@@ -134,16 +134,18 @@ export function PlayerRatingsCard({
           />
         </>
       )}
-      <Text appearance="meta">
-        {tableLegend([
+      <SignLegend
+        items={[
           { abbreviation: 'W:', name: `wedstrijden met ${minimumRatings} cijfers of meer` },
           { abbreviation: 'C:', name: 'aantal cijfers' },
           { abbreviation: 'Gem:', name: 'gemiddelde van alle cijfers' },
-        ])}
-        {`Een seizoen staat er vanaf ${minimumMatches} wedstrijden.`}
-        {ratings.seasonOnly ? ` Een streepje: van dat seizoen is alleen het seizoencijfer bekend.` : ''}
-      </Text>
-      <DataLine limits={hasChoice ? whateverChosen('alle competities') : []} />
+        ]}
+        notes={[ratings.seasonOnly && 'Een streepje: van dat seizoen is alleen het seizoencijfer bekend.']}
+      />
+      <DataLine
+        limits={hasChoice ? whateverChosen('alle competities') : []}
+        missing={[`Een seizoen staat er vanaf ${minimumMatches} wedstrijden.`]}
+      />
       {ratings.oldSource ? <Text appearance="meta">{oldSourceLine}</Text> : null}
       {hasRatingList(ratings) ? (
         <ListLink competition="all" path={allHref}>

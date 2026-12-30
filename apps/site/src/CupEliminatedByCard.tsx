@@ -43,7 +43,7 @@ export function CupEliminatedByCard({ clubs }: { clubs: readonly EliminatedBy[] 
         />
       )}
       {once.length === 0 ? null : (
-        <Text appearance="meta">
+        <Text>
           {'Eén keer: '}
           {once.map(({ name, slug }, index) => (
             <Fragment key={slug}>

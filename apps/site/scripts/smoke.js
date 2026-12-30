@@ -1717,10 +1717,7 @@ await withEmptyDatabase((database) =>
     assert.match(historyHtml, /<th scope="row"><a href="\/wedstrijden\/verloop\/\d{4}-\d{2}">/)
     assert.match(historyHtml, /Een seizoen linkt naar zijn pagina Verloop\./)
     assert.match(historyHtml, /Alleen de competitie, ook bij een andere keuze/)
-    assert.match(
-      historyHtml,
-      /De cijfers van alle seizoenen staan in <a href="\/wedstrijden\/historie\/seizoenen">Seizoenen in cijfers<span class="hf-visually-hidden"> sinds 1990\/91<\/span><\/a>\./,
-    )
+    assert.match(historyHtml, /href="\/wedstrijden\/historie\/seizoenen"[^>]*>Naar Seizoenen in cijfers/)
     assert.equal((await fetch(`${origin}/wedstrijden/historie?competitie=onzin`)).status, 404)
     // The theme page Records (#2702): the switch as its one choice, no key figures, the biggest
     // matches and the longest runs, the last as links to the Uitschieters of a season.

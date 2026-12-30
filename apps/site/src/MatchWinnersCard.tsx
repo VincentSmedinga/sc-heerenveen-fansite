@@ -93,7 +93,7 @@ export function MatchWinnersCard({
       <Heading anchor id="matchwinnaars" level={2}>
         Matchwinnaars
       </Heading>
-      <Text>{matchWinnerExplanation}</Text>
+      <Text appearance="meta">{matchWinnerExplanation}</Text>
       {!named ? (
         <Text>{noMatchWinnerSentence(winners, { allSeasons, seasonOnImage })}</Text>
       ) : allSeasons ? (

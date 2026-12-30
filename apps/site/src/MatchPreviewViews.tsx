@@ -78,14 +78,9 @@ export function PreviewAcquaintancesCard({
       <Heading id={acquaintancesId} level={2}>
         Oude bekenden
       </Heading>
-      <Text appearance="meta">{`Nu in de selectie van ${club}, eerder bij ons.`}</Text>
+      <Text appearance="meta">{`Nu in de selectie van ${club}. Ze zaten in onze eerste selectie of speelden voor ons.`}</Text>
       <PlayerList order="given-first" players={players} />
-      <DataLine
-        missing={[
-          'Wie in onze eerste selectie zat of voor ons speelde.',
-          'Doelpunten in alle competities, zonder eigen doelpunten.',
-        ]}
-      />
+      <DataLine missing={['Doelpunten in alle competities, zonder eigen doelpunten.']} />
     </Card>
   )
 }

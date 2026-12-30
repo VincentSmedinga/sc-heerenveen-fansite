@@ -55,8 +55,10 @@ describe('the page with every score of all seasons', () => {
     expect(all).toContain('Alle uitslagen sinds 1990/91</h1>')
     expect(all).toContain('href="/wedstrijden/resultaten/alle#uitslagen-geteld"')
     expect(all.match(/<th scope="row">/g)).toHaveLength(13)
-    expect(all).toContain('>14 wedstrijden.</p>')
-    expect(league).toContain('>13 wedstrijden, in de Eredivisie.</p>')
+    expect(all).toContain('>14 wedstrijden. Onze doelpunten eerst, de vaakste uitslag bovenaan.</p>')
+    expect(league).toContain(
+      '>13 wedstrijden, in de Eredivisie. Onze doelpunten eerst, de vaakste uitslag bovenaan.</p>',
+    )
     expect(league).toContain('href="/wedstrijden/resultaten/alle?competitie=eredivisie#uitslagen-geteld"')
   })
 

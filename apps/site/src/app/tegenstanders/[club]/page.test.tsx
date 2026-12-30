@@ -494,7 +494,7 @@ describe('the page of a club', () => {
           html.indexOf('</section>', html.indexOf('id="wedstrijden"')),
         ),
       ),
-    ).toBe('n.v. na verlenging, str. strafschop')
+    ).toBe('n.v. na verlenging str. strafschop')
   })
 
   it('keeps the list a list for a screen reader', async () => {
@@ -716,9 +716,9 @@ describe('the page of a club', () => {
       expect(card).not.toContain('sinds')
       expect(card).not.toContain('in de Eredivisie')
     }
-    // The line with the number of matches is the last of the card.
-    expect(plain(all)).toMatch(/5 wedstrijden\.\s*$/)
-    expect(plain(league)).toMatch(/4 wedstrijden\.\s*$/)
+    // The line with the number of matches is the introduction of the card.
+    expect(plain(all)).toContain('5 wedstrijden. Onze doelpunten eerst')
+    expect(plain(league)).toContain('4 wedstrijden. Onze doelpunten eerst')
   })
 
   it('heads each table with its outcome and keer, and names it with the count', async () => {

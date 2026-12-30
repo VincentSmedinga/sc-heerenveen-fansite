@@ -49,7 +49,8 @@ export function HighestGradesCard({
         // The rows stand in the order of the ranking.
         sortable={false}
       />
-      <Text appearance="meta">{`Iemand telt mee vanaf ${ratingMinimum} cijfers. ${yearWinnersSource}`}</Text>
+      <Card.Note>{`Iemand telt mee vanaf ${ratingMinimum} cijfers.`}</Card.Note>
+      <Text appearance="meta">{yearWinnersSource}</Text>
     </Card>
   )
 }

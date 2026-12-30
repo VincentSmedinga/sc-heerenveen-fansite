@@ -247,8 +247,10 @@ describe('the page /wedstrijden/historie', () => {
     expect(chart).toContain('hf-bar-chart')
     expect(chart).not.toContain('<table')
     expect(chart).toContain(
-      '<p class="hf-meta">De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">Seizoenen in cijfers<span class="hf-visually-hidden"> sinds 1990/91</span></a>. In 1991/92 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>',
+      '<p class="hf-meta hf-text-remark">Alleen de competitie, ook bij een andere keuze. In 1991/92 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>',
     )
+    // The link to the table of all seasons is the last thing in the card.
+    expect(chart).toMatch(/href="\/wedstrijden\/historie\/seizoenen"[^>]*>Naar Seizoenen in cijfers/)
   })
 
   it('slices the chart with the head coaches and has them in words under it, closed', async () => {

@@ -153,7 +153,7 @@ describe('the page /wedstrijden/beker', () => {
 
     expect(rounds).toEqual(['Tweede ronde', 'Gewonnen', 'Finale'])
     expect(card).not.toMatch(/Uitgeschakeld in de|Verloren in de/)
-    expect(card).toContain('n.s. na strafschoppen</p>')
+    expect(card).toContain('>n.s. na strafschoppen</span></span></p>')
   })
 
   it('counts how every cup match ended, a shoot-out won as a win, and keeps a row of 0', async () => {

@@ -17,26 +17,6 @@ import { describe, expect, it } from 'vitest'
  */
 const exceptions: { file: string; reason: string; text: string }[] = [
   {
-    file: 'MatchViews.tsx',
-    reason: 'how to read the table above it (#2950 puts it at the top)',
-    text: 'Onze doelpunten eerst, de vaakste uitslag bovenaan.',
-  },
-  {
-    file: 'CleanSheetList.tsx',
-    reason: 'the legend of signs under the data (#2950 gives it its own block)',
-    text: "{legend.join(', ')}",
-  },
-  {
-    file: 'MatchViews.tsx',
-    reason: 'the legend of signs under the data (#2950 gives it its own block)',
-    text: "{legend.join(', ')}",
-  },
-  {
-    file: 'CleanSheetList.tsx',
-    reason: 'a line about one match or item (date, competition, round, count), not about the figures',
-    text: '<DotLine parts={[sheet.competition, sheet.round]} />',
-  },
-  {
     file: 'MetaLine.tsx',
     reason: 'a line about one match or item (date, competition, round, count), not about the figures',
     text: '<DotLine parts={parts} spoken="," />',
@@ -57,26 +37,10 @@ const exceptions: { file: string; reason: string; text: string }[] = [
     text: "{dotted(\n`${form.points} ${form.points === 1 ? 'punt' : 'punten'} · doelpunten ${form.goalsFor}–${form.goalsAgainst}`,\n)}",
   },
   {
-    file: 'OpponentViews.tsx',
-    reason: 'a text whose place is for #2950',
-    text: "{venue === 'home' ? 'Alleen de thuiswedstrijden' : 'Alleen de uitwedstrijden'}",
-  },
-  {
-    file: 'MatchViews.tsx',
-    reason: 'a text whose place is for #2950',
-    text: '{words === undefined ? `${matchesLine}.` : `${matchesLine}, in ${words}.`}',
-  },
-  {
     file: 'MatchViews.tsx',
     reason: 'a notice that data are behind, in its own colour, not a line about figures',
     text: 'Gegevens nog niet bijgewerkt',
   },
-  {
-    file: 'SeasonBySeasonCard.tsx',
-    reason: 'a text whose place is for #2950',
-    text: "{'De cijfers van alle seizoenen staan in '}",
-  },
-  { file: 'SeasonBySeasonCard.tsx', reason: 'a text whose place is for #2950', text: 'De plek kennen we nog niet.' },
   {
     file: 'FjouwerCrowdCard.tsx',
     reason: 'a line about one match or item (date, competition, round, count), not about the figures',
@@ -118,6 +82,7 @@ const exceptions: { file: string; reason: string; text: string }[] = [
     text: '{`Uit het archief van de Fansite, seizoen ${season}.`}',
   },
   { file: 'SeasonUitblinkerCard.tsx', reason: 'a line that names the source', text: '{uitblinker.source}' },
+  { file: 'fans/HighestGradesCard.tsx', reason: 'a line that names the source', text: '{yearWinnersSource}' },
   { file: 'SupporterRatingsCards.tsx', reason: 'a line that names the source', text: '{oldSourceLine}' },
   { file: 'PlayerRatingsCard.tsx', reason: 'a line that names the source', text: '{oldSourceLine}' },
   {
@@ -129,16 +94,6 @@ const exceptions: { file: string; reason: string; text: string }[] = [
     file: 'app/fans/fjouwer/PointsCards.tsx',
     reason: 'a line that names the source',
     text: 'Uit de wedstrijdgegevens van de redactie. Een correctie daarin corrigeert je punten.',
-  },
-  {
-    file: 'fans/HighestGradesCard.tsx',
-    reason: 'a text whose place is for #2950',
-    text: '{`Iemand telt mee vanaf ${ratingMinimum} cijfers. ${yearWinnersSource}`}',
-  },
-  {
-    file: 'MatchQuotesCard.tsx',
-    reason: 'the way to have a text removed (#2950 puts it before the links)',
-    text: 'Staat jouw bericht hier en wil je dat het weg is?',
   },
   {
     file: 'SearchViews.tsx',

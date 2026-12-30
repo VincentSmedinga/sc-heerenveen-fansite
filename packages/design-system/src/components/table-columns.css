@@ -41,10 +41,17 @@
   }
 
   /*
-   * A footnote of a table, on a line of its own right under the legend. It breaks between its
-   * words like any sentence, so it never makes the page wider.
+   * A footnote of a table, or another explanation without an item of its own, on a line of its
+   * own under the legend. It breaks between its words like any sentence, so it never makes the
+   * page wider.
    */
   .hf-table-footnote {
     display: block;
+  }
+
+  /* White space between the legend and the first line under it (#2950). */
+  .hf-bar-legend :not(.hf-table-footnote) + .hf-table-footnote {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- lines in one <p> */
+    margin-block-start: var(--hf-space-s);
   }
 }

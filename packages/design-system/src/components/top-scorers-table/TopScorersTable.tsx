@@ -13,7 +13,7 @@ import { shownMinute, spokenMinute } from '../short-goal/minute'
 import { hasShortGoal, ShortGoal, type ShortGoalFacts } from '../short-goal/ShortGoal'
 import { ShortMatch, type ShortMatchShootOut } from '../short-match/ShortMatch'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
-import { type TableColumn, tableColumns, tableLegend } from '../table-columns'
+import { legendOf, type TableColumn, tableColumns } from '../table-columns'
 import { TableScroll } from '../table-scroll/TableScroll'
 import { Text } from '../text/Text'
 import { Time } from '../time/Time'
@@ -133,6 +133,11 @@ export type TopScorersTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'childr
    * row holds that figure. `showMinutesPerGoal` is only for the goals.
    */
   figure?: TableColumn
+  /**
+   * Explanations of signs in the table that have no column of their own, such as "Een
+   * streepje: …", each on a line under the legend.
+   */
+  notes?: readonly (false | ReactNode)[] | undefined
   /** The places, from the most goals down. */
   rows: TopScorersTableRow[]
   /**
@@ -439,6 +444,7 @@ export const TopScorersTable = ({
   caption,
   className,
   figure = tableColumns.goals,
+  notes,
   rows: placedRows,
   scaleTo,
   secondFigure,
@@ -629,7 +635,7 @@ export const TopScorersTable = ({
         )}
       </TableScroll>
       <p className="hf-meta hf-bar-legend">
-        {tableLegend(showMinutesPerGoal ? [...figures, tableColumns.minutesPerGoal] : figures)}
+        {legendOf(showMinutesPerGoal ? [...figures, tableColumns.minutesPerGoal] : figures, notes)}
       </p>
     </div>
   )

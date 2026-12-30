@@ -5,7 +5,7 @@ import { classNames } from '../classNames'
 import { PlaceCell } from '../place-cell/PlaceCell'
 import { PlayerName } from '../player-name/PlayerName'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
-import { tableColumns, tableLegend } from '../table-columns'
+import { legendOf, tableColumns } from '../table-columns'
 import { TableScroll } from '../table-scroll/TableScroll'
 
 export type PlayerFiguresRow = {
@@ -196,8 +196,10 @@ export const PlayerFiguresTable = ({
         </table>
       </TableScroll>
       <p className="hf-meta hf-bar-legend">
-        {tableLegend(shown.map(({ column }) => column))}
-        {cards ? 'Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart.' : null}
+        {legendOf(
+          shown.map(({ column }) => column),
+          [cards && 'Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart.'],
+        )}
       </p>
     </div>
   )

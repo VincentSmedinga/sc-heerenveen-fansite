@@ -192,10 +192,12 @@ describe('the short ranking on Spelers › Cijfers', () => {
     expect(html).not.toContain('<details')
   })
 
-  it('puts the button under the table and its legend', () => {
+  it('puts the button under the table and its legend, and the line that limits the list under it', () => {
     const html = withoutIcons(card({ rows: rows(7) }))
+    const button = html.indexOf('Toon alle 7 spelers')
 
-    expect(html.indexOf('Een speler staat er vanaf')).toBeLessThan(html.indexOf('Toon alle 7 spelers'))
+    expect(html.indexOf('gemiddelde van alle cijfers van het seizoen')).toBeLessThan(button)
+    expect(html.indexOf('Een speler staat er vanaf')).toBeGreaterThan(button)
   })
 
   it('has no button with five players or fewer', () => {

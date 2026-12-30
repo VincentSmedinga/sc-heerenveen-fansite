@@ -913,7 +913,7 @@ describe('the page /wedstrijden', () => {
 
       expect(results).toContain('<abbr title="Eigen doelpunt">e.d.</abbr>')
       expect(results).toContain('<abbr title="Strafschop">str.</abbr>')
-      expect(results).toContain('e.d. eigen doelpunt, str. strafschop')
+      expect(results).toContain('>e.d. eigen doelpunt</span><span class="hf-table-legend-item">str. strafschop</span>')
       expect(results).not.toMatch(/pen\.|penalty/i)
 
       vi.mocked(getMatchData).mockResolvedValue({

@@ -32,6 +32,7 @@ export function CountryGoals({
 
   return (
     <>
+      <Text appearance="meta">Het land van de doelpuntenmaker.</Text>
       <BarList
         rows={groups.groups
           .slice(0, shown)
@@ -39,11 +40,7 @@ export function CountryGoals({
         wide
       />
       <DataLine
-        missing={[
-          'Het land van de doelpuntenmaker. Eigen doelpunten tellen niet mee.',
-          scorersMissing(coverage),
-          traitMissing(groups, 'het land'),
-        ]}
+        missing={['Eigen doelpunten tellen niet mee.', scorersMissing(coverage), traitMissing(groups, 'het land')]}
       />
     </>
   )

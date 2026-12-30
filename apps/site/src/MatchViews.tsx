@@ -15,10 +15,12 @@ import {
   type GameLinkItem,
   GameLinks,
   Heading,
+  legendOf,
   List,
   Match,
   MatchFigures,
   pointsOf,
+  SignLegend,
   SourcesDisclosure,
   SplitBar,
   type SplitBarPart,
@@ -87,6 +89,7 @@ import { scorerMinutesOf } from './scorer-minutes'
 import { comparisonSentence, type SeasonComparison } from './season-comparison'
 import { recordsPath } from './season-page'
 import { isEnglishPage, squadPageName } from './season-squad'
+import { signs } from './signs'
 import { statsApiCreditProps } from './stats-api-credit'
 import { figureCell } from './table-values'
 import { amountOf, restSentence, topFivePlaces } from './top-places'
@@ -669,6 +672,7 @@ export function AttendanceCard({
         'Aantal',
       ]}
       contextRowHeaders
+      legend={legendOf([], [slots.some(unknownSlot) && unknownCrowdDash])}
       rows={slots.map((slot) => ({
         cells: [...(competition === 'all' ? [slot.match.competition] : []), cell(slot)],
         header: `${formatTableDay(slot.match.matchDate)}, ${slot.match.opponent}`,
@@ -706,7 +710,6 @@ export function AttendanceCard({
         ) : (
           crowdTable
         )}
-        {slots.some(unknownSlot) && <Text appearance="meta">{unknownCrowdDash}</Text>}
       </Disclosure>
       <BasedOn known={numbered} noun={counted.homeMatches} played={played} what="het aantal toeschouwers" />
     </>,
@@ -829,23 +832,21 @@ export function HomeAwayCard({
             <DataTable
               caption={caption}
               columns={['Onderdeel', ...venueColumns]}
-              legend={tableLegend(venueColumns)}
+              legend={legendOf(venueColumns, [
+                [home, away].some((side) => side.played === 0) &&
+                  emptySideDash(
+                    matches,
+                    competition,
+                    [home.played, away.played],
+                    season === undefined && since === undefined,
+                  ),
+              ])}
               rows={figures.map(({ label, unit, value }) => ({
                 cells: [home, away].map((side) => (unit === 'average' ? perMatch(value(side)) : (value(side) ?? 0))),
                 header: label,
               }))}
               sortable={false}
             />
-          )}
-          {[home, away].some((side) => side.played === 0) && (
-            <Text appearance="meta">
-              {emptySideDash(
-                matches,
-                competition,
-                [home.played, away.played],
-                season === undefined && since === undefined,
-              )}
-            </Text>
           )}
           {/* A match on neutral ground is in neither side (#1855): say so. */}
           <DataLine
@@ -1046,14 +1047,14 @@ export function MatchLegend({ matches }: { matches: readonly MatchLineMatch[] })
   // A shoot-out is written without "n.v.", unless the score after 90 minutes follows it.
   const extraTime = matches.some((match) => match.extraTime && (!hasShootOut(match) || hasAfterNinety(match)))
   const goals = matches.flatMap((match) => match.goals)
-  const legend = [
-    extraTime && 'n.v. na verlenging',
-    shootOut && 'n.s. na strafschoppen',
-    goals.some((goal) => goal.ownGoal) && 'e.d. eigen doelpunt',
-    goals.some((goal) => goal.penalty) && 'str. strafschop',
-  ].filter((part) => part !== false)
+  const items = [
+    extraTime && signs.extraTime,
+    shootOut && signs.shootOut,
+    goals.some((goal) => goal.ownGoal) && signs.ownGoal,
+    goals.some((goal) => goal.penalty) && signs.penalty,
+  ].filter((item) => item !== false)
 
-  return legend.length > 0 ? <Text appearance="meta">{legend.join(', ')}</Text> : null
+  return <SignLegend items={items} />
 }
 
 /**
@@ -1240,11 +1241,23 @@ export function SeasonCard({
               caption={`Uitslagen van sc Heerenveen ${whenOf(season)} per speelronde, met de punten en het gemiddelde aantal punten per wedstrijd over de laatste 5 wedstrijden${comparison === undefined ? '' : `, en dat gemiddelde in ${comparison.previous}`}`}
               columns={['Ronde', 'Uitslag', tableColumns.points, ...averageColumns]}
               contextRowHeaders
-              legend={tableLegend([
-                tableColumns.points,
-                // In small letters, as the words of every legend are.
-                ...averageColumns.map((column) => ({ ...column, name: column.name.toLowerCase() })),
-              ])}
+              legend={legendOf(
+                [
+                  tableColumns.points,
+                  // In small letters, as the words of every legend are.
+                  ...averageColumns.map((column) => ({ ...column, name: column.name.toLowerCase() })),
+                ],
+                [
+                  `Gem is het gemiddelde aantal punten per wedstrijd over de laatste 5 wedstrijden, zoals de lijn.${
+                    comparison === undefined
+                      ? ''
+                      : ` ${comparison.previous.slice(2)} is hetzelfde gemiddelde in ${comparison.previous}, zoals de stippellijn.`
+                  }`,
+                  comparison !== undefined &&
+                    rounds > Math.min(results.length, comparison.previousResults.length) &&
+                    'Een streepje betekent dat er in die ronde geen wedstrijd was.',
+                ],
+              )}
               rows={Array.from({ length: rounds }, (_, index) => {
                 const result = results[index]
                 const earlier = before[index]
@@ -1263,14 +1276,6 @@ export function SeasonCard({
                 }
               })}
             />
-            <Text appearance="meta">
-              Gem is het gemiddelde aantal punten per wedstrijd over de laatste 5 wedstrijden, zoals de lijn.
-              {comparison !== undefined &&
-                ` ${comparison.previous.slice(2)} is hetzelfde gemiddelde in ${comparison.previous}, zoals de stippellijn.`}
-              {comparison !== undefined &&
-                rounds > Math.min(results.length, comparison.previousResults.length) &&
-                ' Een streepje betekent dat er in die ronde geen wedstrijd was.'}
-            </Text>
           </Disclosure>
         </>
       )}
@@ -1395,13 +1400,14 @@ export const scoreRowLength = (counts: ScoreCount[]) =>
   Math.max(...counts.map(({ count }) => `${formatNumber(count)}×`.length))
 
 /**
- * What the card Uitslagen geteld and the page with all its scores show of the `counts`: a bar
- * with the matches won, drawn and lost (a sentence with fewer than `barMinimum`), then a table
- * for each of the three, side by side, the most frequent score first, and the line with the
- * number of matches. The place of an outcome without a score stays empty. With `cut` each
- * table shows its most frequent scores and says the rest in words (see `topWithTies`). The
- * page of a club gives the `goals` of the same matches, which get a second bar. `words` name
- * the competition in the line of the matches, and `children` stand above that line.
+ * What the card Uitslagen geteld and the page with all its scores show of the `counts`: a line
+ * with the number of matches and how to read the scores, then a bar with the matches won,
+ * drawn and lost (a sentence with fewer than `barMinimum`), and a table for each of the
+ * three, side by side, the most frequent score first. The place of an outcome without a
+ * score stays empty. With `cut` each table shows its most frequent scores and says the rest
+ * in words (see `topWithTies`). The page of a club gives the `goals` of the same matches, which
+ * get a second bar. `words` name the competition in the first line, and `children` stand under
+ * the tables.
  */
 export function ScoreCountsBody({
   children,
@@ -1431,6 +1437,9 @@ export function ScoreCountsBody({
 
   return (
     <>
+      <Text appearance="meta">
+        {`${matchesLine}${words === undefined ? '' : `, in ${words}`}. Onze doelpunten eerst, de vaakste uitslag bovenaan.`}
+      </Text>
       {played < barMinimum ? (
         <Text>{resultsSentence(won, drawn, lost)}</Text>
       ) : (
@@ -1455,7 +1464,6 @@ export function ScoreCountsBody({
           />
         </>
       )}
-      <Text appearance="meta">Onze doelpunten eerst, de vaakste uitslag bovenaan.</Text>
       <DataTable.Group rowLength={scoreRowLength(counts)}>
         {byOutcome.map(({ heading, outcome, rows, total }) => {
           if (rows.length === 0) {
@@ -1505,7 +1513,6 @@ export function ScoreCountsBody({
         })}
       </DataTable.Group>
       {children}
-      <Text appearance="meta">{words === undefined ? `${matchesLine}.` : `${matchesLine}, in ${words}.`}</Text>
     </>
   )
 }
@@ -1878,7 +1885,7 @@ export function TopScorers({
       {/* Without a name to show there is no list, so no line that introduces one. */}
       {shown.length === 0 ? null : (
         <>
-          <Text>{count}</Text>
+          <Text appearance="meta">{count}</Text>
           <TopScorersTable
             caption={`${cut ? `De top ${topFivePlaces} van de doelpuntenmakers` : 'Doelpuntenmakers'} ${scope ?? `van sc Heerenveen in het seizoen ${season}, in ${competitionNames(matches, competition)}`}`}
             rows={
