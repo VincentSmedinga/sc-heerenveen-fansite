@@ -516,7 +516,8 @@ describe('the row of the header that stays in page.css', () => {
   ])('keeps the wordmark in its place and the shield on its right side, in %s', (_, supports) => {
     const start = wide.indexOf(supports)
     const end = wide.indexOf('\n      }\n', start)
-    const block = wide.slice(start, end)
+    // A nested @media rule counts as part of the rule around it.
+    const block = wide.slice(start, end).replace(/@media[^{]*\{([^{}]*)\}/g, '$1')
     // The declarations of every rule in the block that names the part of the logo.
     const declarations = (part: string) =>
       [...block.matchAll(/([^{};]+)\{([^{}]*)\}/g)]
