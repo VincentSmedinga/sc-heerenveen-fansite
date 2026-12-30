@@ -36,7 +36,7 @@ const sourceLabels: Record<PlayerSource, string> = {
   selectie: 'Wikipedia: selectie',
   statistieken: 'Wikipedia: statistieken',
   transfers: 'Wikipedia: transfers',
-  verslag: 'Wedstrijdgegevens van de redactie',
+  wedstrijdgegevens: 'Wedstrijdgegevens van de redactie',
   wikidata: 'Wikidata',
 }
 

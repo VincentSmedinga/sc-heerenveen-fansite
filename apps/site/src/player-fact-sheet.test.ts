@@ -96,9 +96,10 @@ describe('factSheetOf', () => {
     expect(sheet.seasons[1]).not.toHaveProperty('matches')
   })
 
-  // Taken from the code before the hints (#2507): the texts are kept with these fingerprints.
+  // The texts are kept with these fingerprints: a sheet without hints (#2507) hashes as the
+  // sheet alone. The value changed once, when two of its keys were renamed (#2940).
   it('keeps the fingerprint of a player without hints', () => {
-    const before = 'ed04020cc607c7bd1841767814e7d31a3cca620b86a4802c27c92a99a03794f2'
+    const before = 'ae2219a12641a5496b1397d3d4f808e656970462b602125b2269a8d748cefebe'
 
     expect(factsHashOf(factSheetOf(page, facts, []))).toBe(before)
     expect(factsHashOf(factSheetOf(page, facts, []), [])).toBe(before)
