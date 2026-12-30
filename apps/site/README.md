@@ -2602,9 +2602,8 @@ De lay-out rekent per verzoek (`connection()`), dus geen pagina wordt tijdens de
 Het hoofdmenu (`src/SiteNavigation.tsx`) zet Fans tussen Spelers en Forum, met de spellen uit `src/fans-paths.ts` in de balk eronder.
 De pagina's van het account hebben die balk niet.
 
-`/fans`, de pagina's van Foarsizzing, Fjouwer en Útblinker en Mijn account met "Alles wat we van je bewaren" hebben vanaf vijf kaarten de balk "Op deze pagina:" (`app/@shortcuts/fans`, #2489).
-Elke pagina leest haar kaarten en haar balk in één keer, dus de balk doet dezelfde controle van de sessie als de pagina.
-De kaarten naast een spel staan voor de balk in `gameSideLinks` (`src/fans/GameLayout.tsx`).
+De pagina's onder `/fans` hebben geen balk "Op deze pagina:", ook niet vanaf vijf kaarten (#2972); `src/fans-without-shortcuts.test.ts` faalt als er een terugkomt.
+Naast een spel zet `GameSide` (`src/fans/GameLayout.tsx`) de kaarten in een vaste volgorde.
 Een kaart in `everyone` staat er met en zonder login, vóór "Spelregels": alleen de Útblinker heeft die.
 
 ### De herinnering voor de Foarsizzing

@@ -16,3 +16,5 @@
 - **Alternatieven:** "Wijzigen" als secundaire knop (een knop met een `href` mag niet, en een formulier om te navigeren is een omweg); de knoppenbalk buiten de kaart.
   De kaart over de hele breedte van de pagina (dan staat het veld op een bureaublad ver van de kop).
 - **Later:** sinds 21 december 2026 staan "Account opheffen" en "Toch maar niet" als links in een rode balk onderaan de kaart, en "Nee, terug" staat als link in een blauwe balk (#2315); zie _De andere knoppen in Fans die alleen naar een pagina gaan, zijn links in een balk of gewone links_.
+- **Later:** zie _Op Mijn account is de kaart "Account opheffen" wit_ (30 december 2026, #2972): "Account opheffen" is niet meer zacht.
+  "Uitloggen" blijft zacht.

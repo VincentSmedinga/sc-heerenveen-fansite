@@ -268,3 +268,14 @@ test('checks the pages of all the data and of closing with axe', async ({ page }
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
   expect(await checkPage(page)).toEqual([])
 })
+
+test('has no bar "Op deze pagina:" on Mijn account and all the data, on a phone', async ({ page }) => {
+  await page.setViewportSize({ height: 800, width: 390 })
+  await account(page)
+
+  for (const path of ['/fans/mijn-account', '/fans/mijn-account/gegevens']) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.locator('.hf-page-shortcuts')).toHaveCount(0)
+  }
+})

@@ -428,3 +428,39 @@ test.describe('the bar under the header of the page of a club', () => {
     await expect(page.getByRole('navigation', { name: 'Op deze pagina:' })).toHaveCount(0)
   })
 })
+
+// The pages of Fans are short, so they have no bar (#2972). The pages behind signing in are in
+// fans-my-account.spec.ts.
+test.describe('the pages of Fans', () => {
+  for (const width of [320, 390]) {
+    test(`have no bar "Op deze pagina:" at ${width} pixels, also after a click from a page with one`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ height: 800, width })
+
+      for (const path of ['/fans', '/fans/foarsizzing', '/fans/fjouwer', '/fans/utblinker']) {
+        await page.goto(path)
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        await expect(page.locator('.hf-page-shortcuts')).toHaveCount(0)
+      }
+
+      await page.goto('/wedstrijden')
+      await page.getByRole('navigation', { name: 'Hoofdmenu' }).getByRole('link', { name: 'Fans' }).click()
+      await expect(page).toHaveURL(/\/fans$/)
+      await expect(page.locator('.hf-page-shortcuts')).toHaveCount(0)
+    })
+  }
+
+  test('bring a heading in view right under the header when a link goes to it', async ({ page }) => {
+    // A low window, so the page has to scroll to the heading.
+    await page.setViewportSize({ height: 500, width: 390 })
+    await page.goto('/fans#spel-fjouwer')
+
+    const heading = page.locator('#spel-fjouwer')
+
+    await expect(heading).toBeInViewport({ ratio: 1 })
+    // The row of the header is 60 pixels on a phone. The bar that is gone was 39 more.
+    await expect.poll(async () => (await heading.boundingBox())?.y ?? 0).toBeGreaterThanOrEqual(60)
+    expect((await heading.boundingBox())?.y).toBeLessThan(99)
+  })
+})
