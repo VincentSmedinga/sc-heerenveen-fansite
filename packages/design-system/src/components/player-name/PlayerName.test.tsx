@@ -19,6 +19,13 @@ describe('PlayerName', () => {
     expect(container.querySelector('.hf-player-name-surname')?.textContent).toBe('van Aken')
   })
 
+  it('puts a suffix after the surname, one space apart and outside its weight', () => {
+    const { container } = render(<PlayerName givenName="Jakob" suffix="(trainer)" surname="Trenskow" />)
+
+    expect(container.textContent).toBe('Jakob Trenskow (trainer)')
+    expect(container.querySelector('.hf-player-name-surname')?.textContent).toBe('Trenskow')
+  })
+
   it('has no strong, b or text for a screen reader only, because the weight is for the eye', () => {
     const { container } = render(<PlayerName givenName="Jakob" surname="Trenskow" />)
 

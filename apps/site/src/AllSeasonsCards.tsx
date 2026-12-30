@@ -120,44 +120,13 @@ const RecordCrowd = ({ match }: { match: PublicMatch }) => (
 const crowdLabelEvery = 10
 
 /**
- * The seasons without a point as words, each stretch of seasons one after another as one: "van
- * 1990/91 tot en met 1992/93 en van 2007/08".
- */
-function stretchesOf(rows: readonly { season: string; tooFew: boolean }[]) {
-  const stretches: { from: string; to: string }[] = []
-
-  rows.forEach(({ season, tooFew }, index) => {
-    if (!tooFew) {
-      return
-    }
-
-    const last = stretches.at(-1)
-
-    if (last !== undefined && rows[index - 1]?.tooFew) {
-      last.to = season
-    } else {
-      stretches.push({ from: season, to: season })
-    }
-  })
-
-  const words = stretches.map(({ from, to }) => (from === to ? `van ${from}` : `van ${from} tot en met ${to}`))
-
-  return words.length < 2 ? (words[0] ?? '') : `${words.slice(0, -1).join(', ')} en ${words.at(-1)}`
-}
-
-const capitalised = (words: string) => `${words.charAt(0).toUpperCase()}${words.slice(1)}`
-
-/** The seasons in which the measures against the coronavirus kept the audience away. */
-const coronaSeasons = new Set(['2020/21', '2021/22'])
-
-/**
  * The card Toeschouwers of the page with all seasons, in the order of the card of a season:
  * the chart, here the average at home of each season (see `CrowdBySeason`), because a bar for
  * each of some seven hundred home matches says nothing; a sentence with the average at home
  * and the home match with the most visitors, and the match with the most ever when that was
  * away; the fold with every season; and the line with what we miss: of how many matches we
- * don't know the number, which seasons we know too few of and which had matches without an
- * audience.
+ * don't know the number, which seasons have no average for that and that matches without an
+ * audience don't count in it.
  */
 export function AttendanceRecordsCard({
   competition,
@@ -212,11 +181,12 @@ export function AttendanceRecordsCard({
           <BasedOn
             known={played - unknown}
             missing={[
-              stretches !== '' && `${capitalised(stretches)} kennen we te weinig toeschouwersaantallen.`,
-              crowdlessSentencesOf(rows),
+              stretches !== '' && `Daarom is er geen gemiddelde ${stretches}.`,
+              rows.some(({ crowdless }) => crowdless > 0) &&
+                'Wedstrijden zonder publiek tellen niet mee in het gemiddelde.',
             ]}
             played={played}
-            what="het aantal toeschouwers"
+            what="de toeschouwers"
           />
         </>
       )}
@@ -316,34 +286,27 @@ function CrowdBySeason({
 }
 
 /**
- * What the line leaves out: how many home matches of each season had no audience, and that the
- * average counts only the matches with one. The measures against the coronavirus are named as
- * the reason only when every season named is one of theirs. Without such a match it is empty.
+ * The seasons without a point as words, each stretch of seasons one after another as one: "van
+ * 1990/91 tot en met 1992/93 en van 2007/08".
  */
-function crowdlessSentencesOf(rows: readonly { crowdless: number; played: number; season: string }[]) {
-  const seasons = rows.filter(({ crowdless }) => crowdless > 0)
+function stretchesOf(rows: readonly { season: string; tooFew: boolean }[]) {
+  const stretches: { from: string; to: string }[] = []
 
-  if (seasons.length === 0) {
-    return ''
-  }
-
-  // A season with one home match names that match: "de enige wedstrijd in 2020/21". Of the
-  // other seasons only the first says what is counted: "17 van de 20 wedstrijden in 2020/21
-  // en 7 van de 20 in 2021/22".
-  const firstCounted = seasons.findIndex(({ played }) => played > 1)
-  const counts = seasons.map(({ crowdless, played, season }, index) => {
-    if (played === 1) {
-      return `de enige wedstrijd in ${season}`
+  rows.forEach(({ season, tooFew }, index) => {
+    if (!tooFew) {
+      return
     }
 
-    const noun = index === firstCounted ? ' wedstrijden' : ''
+    const last = stretches.at(-1)
 
-    return `${crowdless} van de ${played}${noun} in ${season}`
+    if (last !== undefined && rows[index - 1]?.tooFew) {
+      last.to = season
+    } else {
+      stretches.push({ from: season, to: season })
+    }
   })
-  const listed = counts.length < 2 ? counts[0] : `${counts.slice(0, -1).join(', ')} en ${counts.at(-1)}`
-  const opening = seasons.every(({ season }) => coronaSeasons.has(season))
-    ? 'Door de coronamaatregelen speelden we'
-    : 'We speelden'
 
-  return `${opening} thuis zonder publiek: ${listed}. In het gemiddelde tellen alleen de wedstrijden met publiek.`
+  const words = stretches.map(({ from, to }) => (from === to ? `van ${from}` : `van ${from} tot en met ${to}`))
+
+  return words.length < 2 ? (words[0] ?? '') : `${words.slice(0, -1).join(', ')} en ${words.at(-1)}`
 }

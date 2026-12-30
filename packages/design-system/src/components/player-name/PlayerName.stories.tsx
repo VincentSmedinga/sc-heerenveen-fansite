@@ -41,6 +41,10 @@ const meta = preview.meta({
       description:
         'Het rugnummer, in een kolom voor de naam. `null` is een speler zonder nummer in een lijst waar anderen er wel een hebben: de kolom blijft leeg. Laat hem weg in een lijst waar niemand een nummer heeft.',
     },
+    suffix: {
+      control: 'text',
+      description: 'Woorden na de naam die niet bij de achternaam horen, zoals "(trainer)", in het gewone gewicht.',
+    },
     surname: {
       control: 'text',
       description: 'De achternaam, in het zwaardere gewicht. Verplicht.',
@@ -90,6 +94,18 @@ export const SurnameOnly = meta.story({
       De tweede was van <PlayerName surname="Dinho" />.
     </Text>
   ),
+})
+
+export const WithSuffix = meta.story({
+  args: { givenName: 'Testtrainer', suffix: '(trainer)', surname: 'Voorbeeld' },
+  name: 'Met een toevoeging',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Een woord dat achter de naam hoort maar geen achternaam is, is niet vet.',
+      },
+    },
+  },
 })
 
 export const InLink = meta.story({

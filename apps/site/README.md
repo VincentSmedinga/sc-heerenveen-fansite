@@ -778,12 +778,11 @@ Toeschouwers (`AttendanceRecordsCard` in `src/AllSeasonsCards.tsx`) heeft in pla
 
 - Een seizoen heeft een punt als we het aantal van minstens 3 van de 4 gespeelde thuiswedstrijden van de keuze kennen.
   Een wedstrijd zonder publiek is bekend en telt niet in het gemiddelde.
-  Een zin onderaan de kaart zegt per seizoen hoeveel thuiswedstrijden zonder publiek waren, en dat het gemiddelde alleen de wedstrijden met publiek telt.
-  De coronamaatregelen noemt hij als reden alleen als elk genoemd seizoen 2020/21 of 2021/22 is (`coronaSeasons`).
+  Was er zo'n wedstrijd, dan zegt een zin onderaan de kaart dat die niet meetellen in het gemiddelde (#2958).
 - Een gat in de lijn is een seizoen met te weinig aantallen, zonder thuiswedstrijd van de keuze of met alleen wedstrijden zonder publiek.
 - De schaal is die van de grafiek van een seizoen.
   Onder de grafiek staat elk tiende seizoen, en minder als er geen ruimte is.
-- De kaart heeft de volgorde van die van een seizoen: onder de lijn een regel met wat ze toont, dan de zin met het gemiddelde en de drukste wedstrijden (`attendanceRecordsOf`, de aantallen vet), dan de tabel "Per seizoen", het nieuwste seizoen bovenaan, en onderaan wat er mist: de wedstrijden zonder aantal, de seizoenen met te weinig aantallen en die zonder publiek.
+- De kaart heeft de volgorde van die van een seizoen: onder de lijn een regel met wat ze toont, dan de zin met het gemiddelde en de drukste wedstrijden (`attendanceRecordsOf`, de aantallen vet), dan de tabel "Per seizoen", het nieuwste seizoen bovenaan, en onderaan wat er mist: de wedstrijden zonder aantal, de seizoenen die daardoor geen gemiddelde hebben en dat wedstrijden zonder publiek niet meetellen.
 - De zin noemt de drukste thuiswedstrijd, en "Het meest ooit" alleen als die uit of op neutraal terrein was.
 - Zonder één punt staan er geen grafiek, regel en tabel.
 

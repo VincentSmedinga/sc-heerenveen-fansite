@@ -43,6 +43,12 @@ export type PlayerNameProps = Omit<ComponentPropsWithoutRef<'span'>, 'children'>
    */
   shirtNumber?: null | number | undefined
   /**
+   * Words that follow the name and are not part of the surname, such as "(trainer)". They are
+   * in the normal weight, one space after the name, in the same text and with the colour and
+   * size of the name. Leave it out for a name alone.
+   */
+  suffix?: string | undefined
+  /**
    * The surname, in the stronger weight. An empty surname gives the whole name in `givenName`
    * in the normal weight, for a name that cannot be split.
    */
@@ -75,6 +81,7 @@ export const PlayerName = ({
   href,
   lineBehind = false,
   shirtNumber,
+  suffix,
   surname,
   ...props
 }: PlayerNameProps) => {
@@ -94,6 +101,7 @@ export const PlayerName = ({
         </>
       )}
       {surname === '' ? null : <span className="hf-player-name-surname">{surname}</span>}
+      {suffix === undefined || suffix === '' ? null : ` ${suffix}`}
       {lineBehind ? null : line}
     </>
   )

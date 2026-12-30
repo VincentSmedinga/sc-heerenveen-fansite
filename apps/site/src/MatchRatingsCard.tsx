@@ -147,13 +147,10 @@ export function RatingsTable({
 
 /**
  * The name of the head coach in the list, with the surname bold like that of a player, and
- * "(trainer)" behind it. We only have the name as text, so `splitPersonName` splits it.
+ * "(trainer)" behind it in the normal weight. We only have the name as text, so
+ * `splitPersonName` splits it.
  */
-function coachName(name: string) {
-  const { givenName, surname } = splitPersonName(name)
-
-  return { givenName, surname: coachRow(surname) }
-}
+const coachName = (name: string) => ({ ...splitPersonName(name), suffix: '(trainer)' })
 
 /**
  * The table of the players with their average and the number of ratings, in the order of
@@ -230,7 +227,7 @@ function ShortRatings({ names, ratings }: { names: ReadonlyMap<number, RecordedP
                 key={row.trainer ? 'trainer' : row.playerId}
                 term={
                   row.trainer ? (
-                    // "(trainer)" is part of the name, so it has the weight and colour of it.
+                    // "(trainer)" is part of the name, so it has the colour and size of it.
                     <PlayerName {...coachName(row.name)} />
                   ) : (
                     <PlayerName {...shownName(row, names)} />

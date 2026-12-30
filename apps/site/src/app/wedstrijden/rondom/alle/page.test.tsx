@@ -217,8 +217,8 @@ describe('the page /wedstrijden/rondom/alle', () => {
     const card = cardOf(await render(), 'toeschouwers')
 
     expect(card.indexOf('hf-bar-chart-trend')).toBeGreaterThan(-1)
-    const order = ['hf-bar-chart-trend', 'Gemiddeld <strong>', 'Per seizoen', 'kennen we te weinig'].map((part) =>
-      card.indexOf(part),
+    const order = ['hf-bar-chart-trend', 'Gemiddeld <strong>', 'Per seizoen', 'Daarom is er geen gemiddelde'].map(
+      (part) => card.indexOf(part),
     )
 
     expect(order.every((index) => index >= 0)).toBe(true)
@@ -244,7 +244,7 @@ describe('the page /wedstrijden/rondom/alle', () => {
     vi.mocked(getAllMatches).mockResolvedValue(crowdSeasons)
 
     expect(textOf(cardOf(await render(), 'toeschouwers'))).toContain(
-      'niet. Van 1990/91 tot en met 1992/93 en van 1994/95 kennen we te weinig toeschouwersaantallen.',
+      'kennen we de toeschouwers niet. Daarom is er geen gemiddelde van 1990/91 tot en met 1992/93 en van 1994/95.',
     )
   })
 
@@ -254,7 +254,7 @@ describe('the page /wedstrijden/rondom/alle', () => {
     const card = cardOf(await render(), 'toeschouwers')
 
     expect(card).toContain('hf-bar-chart-trend')
-    expect(card).not.toContain('te weinig')
+    expect(card).not.toContain('geen gemiddelde')
   })
 
   it('says of a season with only matches without an audience that there was none, and not that we know too few', async () => {
@@ -266,70 +266,19 @@ describe('the page /wedstrijden/rondom/alle', () => {
       ['1996/97', 'Zonder publiek'],
       ['1995/96', '20.000'],
     ])
-    expect(card).not.toContain('te weinig')
+    expect(card).not.toContain('geen gemiddelde')
   })
 
-  it('says at the end how many home matches had no audience, and what the average counts', async () => {
+  it('says at the end once that a match without an audience is not in the average', async () => {
     vi.mocked(getAllMatches).mockResolvedValue([
-      ...homeIn('2019/20', [20_000]),
+      ...homeIn('2019/20', [20_000, 0]),
       ...homeIn('2020/21', [0, 0, 0, 4000, 4500]),
     ])
 
-    expect(textOf(cardOf(await render(), 'toeschouwers'))).toContain(
-      'Door de coronamaatregelen speelden we thuis zonder publiek: 3 van de 5 wedstrijden in 2020/21. In het gemiddelde tellen alleen de wedstrijden met publiek.',
-    )
-  })
-
-  it('names every season with a match without an audience, also one without a point', async () => {
-    vi.mocked(getAllMatches).mockResolvedValue([
-      ...homeIn('2020/21', [0, 0, 4000]),
-      ...homeIn('2021/22', [0, 0]),
-      ...homeIn('2022/23', [20_000]),
-    ])
-
-    expect(textOf(cardOf(await render(), 'toeschouwers'))).toContain(
-      'Door de coronamaatregelen speelden we thuis zonder publiek: 2 van de 3 wedstrijden in 2020/21 en 2 van de 2 in 2021/22.',
-    )
-  })
-
-  it.each([
-    {
-      counts: 'de enige wedstrijd in 2020/21',
-      crowdless: [homeIn('2020/21', [0])],
-      place: 'the only one named',
-    },
-    {
-      counts: 'de enige wedstrijd in 2020/21 en 2 van de 3 wedstrijden in 2021/22',
-      crowdless: [homeIn('2020/21', [0]), homeIn('2021/22', [0, 0, 4000])],
-      place: 'the first',
-    },
-    {
-      counts: '2 van de 3 wedstrijden in 2019/20, de enige wedstrijd in 2020/21 en 2 van de 2 in 2021/22',
-      crowdless: [homeIn('2019/20', [0, 0, 4000]), homeIn('2020/21', [0]), homeIn('2021/22', [0, 0])],
-      place: 'a middle one',
-    },
-    {
-      counts: '2 van de 3 wedstrijden in 2020/21 en de enige wedstrijd in 2021/22',
-      crowdless: [homeIn('2020/21', [0, 0, 4000]), homeIn('2021/22', [0])],
-      place: 'the last',
-    },
-  ])('names the only home match of a season, when that season is $place', async ({ counts, crowdless }) => {
-    // A season with a number, or there is no chart and no sentence.
-    vi.mocked(getAllMatches).mockResolvedValue([...crowdless.flat(), ...homeIn('2022/23', [20_000])])
-
-    expect(textOf(cardOf(await render(), 'toeschouwers'))).toContain(
-      `thuis zonder publiek: ${counts}. In het gemiddelde`,
-    )
-  })
-
-  it('does not blame the coronavirus for a match without an audience in another season', async () => {
-    vi.mocked(getAllMatches).mockResolvedValue([...homeIn('1995/96', [20_000, 0]), ...homeIn('2020/21', [0, 4000])])
-
     const text = textOf(cardOf(await render(), 'toeschouwers'))
 
-    expect(text).toContain(
-      'We speelden thuis zonder publiek: 1 van de 2 wedstrijden in 1995/96 en 1 van de 2 in 2020/21.',
-    )
+    expect(text.split('Wedstrijden zonder publiek tellen niet mee in het gemiddelde.')).toHaveLength(2)
+    expect(text).not.toContain('speelden we thuis zonder publiek')
     expect(text).not.toContain('corona')
   })
 
@@ -412,7 +361,7 @@ describe('the page /wedstrijden/rondom/alle', () => {
     withCrowds([30_000, 0, null])
 
     expect(cardOf(await render(), 'toeschouwers')).toContain(
-      `Van 1 van de ${played.length} wedstrijden kennen we het aantal toeschouwers niet.`,
+      `Van 1 van de ${played.length} wedstrijden kennen we de toeschouwers niet.`,
     )
 
     withCrowds([30_000, 0])

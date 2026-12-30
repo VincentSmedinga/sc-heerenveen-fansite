@@ -7,3 +7,4 @@
   Staat de enige wedstrijd vooraan, dan is "wedstrijden" nog niet genoemd.
   Een "2 van de 3" daarna zegt dan niet goed wat het telt.
 - **Alternatieven:** "1 van de 1 wedstrijd" houden; "wedstrijden" alleen bij het eerste genoemde seizoen zetten (staat de enige wedstrijd vooraan, dan staat het woord bij geen enkel aantal).
+- **Later (30 december 2026):** die zin noemt geen seizoenen en aantallen meer; zie _De regel onder de kaart Toeschouwers bij alle seizoenen is drie korte zinnen_.
