@@ -600,6 +600,22 @@ describe('the page of a match', () => {
     expect(html).not.toContain('2031-01-01')
   })
 
+  it.each([
+    ['names', 'wikipedia' as const, true],
+    ['does not name', 'oude-fansite' as const, false],
+  ])('%s the page of the season for a match of the centenary book that came from %s', async (_, previous, named) => {
+    const recorded = recordedMatch()
+
+    recorded.match.dataSource = 'jubileumboek'
+    recorded.match.previousSources = [previous]
+    recorded.stored.record.source = centenaryBookRecordSource
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
+
+    const title = `Sc Heerenveen in het seizoen ${matchData.season} (mannen)`
+
+    expect(plain(await render()).includes(title)).toBe(named)
+  })
+
   it('names no source for the records when the record has none: they are ours', async () => {
     const recorded = recordedMatch()
 

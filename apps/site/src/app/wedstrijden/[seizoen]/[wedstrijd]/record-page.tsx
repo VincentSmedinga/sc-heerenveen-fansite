@@ -431,14 +431,21 @@ function RecordCredit({
   // The line-up of Wikipedia comes from the page of the season, which the credit names too
   // (#2203), also after the editors saved the record: it is still the text of that page.
   const seasonPage = `Sc Heerenveen in het seizoen ${data.season} (mannen)`
-  // `savedAt` is when the import read the page, until an editor saves the record: then it must
-  // not pass for a time of reading, and the page takes that of the other pages.
+  // The centenary book writes over a record and keeps what it doesn't have, such as the line-up
+  // of the opponent. `previousSources` doesn't say whether Wikipedia gave the record or only
+  // the match, so the page names the article in both cases: one too many, never one too few.
+  const fromSeasonPage =
+    source === wikipediaRecordSource ||
+    (recorded.match.dataSource === 'jubileumboek' && recorded.match.previousSources?.includes('wikipedia') === true)
+  // `savedAt` is when the import read the page, until an editor saves the record or the book
+  // writes over it: then it must not pass for a time of reading, and the page takes that of the
+  // other pages.
   const seasonPageReadAt =
-    savedBy === null || data.pages.length === 0
+    (savedBy === null && source === wikipediaRecordSource) || data.pages.length === 0
       ? savedAt
       : new Date(Math.max(...data.pages.map((page) => page.readAt.getTime())))
   const pages =
-    source === wikipediaRecordSource && !data.pages.some((page) => page.title === seasonPage)
+    fromSeasonPage && !data.pages.some((page) => page.title === seasonPage)
       ? [...data.pages, { kind: 'matches' as const, language: 'nl', readAt: seasonPageReadAt, title: seasonPage }]
       : data.pages
   // The sources that the credit below already names. That of the centenary book is a sentence

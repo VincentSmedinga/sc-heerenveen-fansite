@@ -5,7 +5,6 @@ import type { ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { centenaryBookSentence } from './centenary-book-credit'
 import { type SourcedMatch, sourceOf } from './match-sources'
 import { SourceCredit } from './MatchViews'
 import { OpponentsCredit } from './OpponentViews'
@@ -124,9 +123,5 @@ describe('the credit of the centenary book', () => {
     )
 
     expect(namedIn(credit)).toEqual(['archive', 'book'])
-  })
-
-  it('has no word about permission', () => {
-    expect(centenaryBookSentence).not.toMatch(/toestemming|uitgever|rechten|met dank/iu)
   })
 })

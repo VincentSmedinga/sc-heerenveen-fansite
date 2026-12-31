@@ -192,7 +192,7 @@ describe('the page Onze bronnen', () => {
       'De artikelen zijn geschreven door vrijwilligers, met hun namen in de geschiedenis. We lezen ze hoogstens één keer per uur.',
     )
     expect(card).toContain(
-      'met de opstellingen, wissels, kaarten en assists van wedstrijden van 1990 tot 2007, en met wat onze redactie zelf invulde of verbeterde. Voor een deel van de wedstrijden van 2020/21 tot en met 2025/26 komen die gegevens en de cijfers van de wedstrijd van TheStatsAPI. We tonen ze onder de voorwaarden van TheStatsAPI, en wie ze wil overnemen, heeft daar zelf een licentie voor nodig.',
+      'met de opstellingen, wissels, kaarten en assists van wedstrijden van 1990 tot 2007, en met wat onze redactie zelf invulde of verbeterde. Voor een deel van de wedstrijden van 2020/21 tot en met 2025/26 komen de opstellingen, wissels, kaarten en de cijfers van de wedstrijd van TheStatsAPI. We tonen ze onder de voorwaarden van TheStatsAPI, en wie ze wil overnemen, heeft daar zelf een licentie voor nodig.',
     )
     expect(card).toContain('De gegevens van TheStatsAPI vallen daar niet onder.')
     expect(card).toContain(
