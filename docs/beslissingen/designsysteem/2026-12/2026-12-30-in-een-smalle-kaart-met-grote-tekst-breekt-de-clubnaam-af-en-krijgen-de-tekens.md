@@ -3,7 +3,8 @@
 - **Datum:** 30 december 2026
 - **Besluit:** is de kaart Vorm smaller dan 12 em, dan mag de clubnaam afbreken en staan de vijf tekens op een eigen regel over de hele tabel (#2978).
   - De naam breekt met een streepje waar de browser dat kan, en anders op elke letter.
-  - De pijl staat bovenaan, naast de naam. De naam is minstens zo hoog als de pijl, zodat de tekens eronder komen.
+  - De pijl staat bovenaan, naast de naam.
+    De naam is minstens zo hoog als de pijl, zodat de tekens eronder komen.
   - De ruimte in de cellen en tussen de tekens en de grootte van de knop blijven zoals ze zijn.
   - De geopende wedstrijden maken de tabel nooit breder (`contain: inline-size`).
 - **Waarom:** er verdwijnt niets en er is niets om zijwaarts te schuiven.

@@ -287,9 +287,11 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     const text = plain(card)
 
     expect(text).toContain('De laatste vijf in de competitie, de oudste eerst')
-    expect(card).toContain('<th scope="row">sc Heerenveen')
-    expect(card).toContain('<th scope="row">Testdorp FC')
-    expect(card.indexOf('<th scope="row">sc Heerenveen')).toBeLessThan(card.indexOf('<th scope="row">Testdorp FC'))
+    expect(card).toContain('<th scope="row"><span class="hf-form-table-name">sc Heerenveen')
+    expect(card).toContain('<th scope="row"><span class="hf-form-table-name">Testdorp FC')
+    expect(card.indexOf('<th scope="row"><span class="hf-form-table-name">sc Heerenveen')).toBeLessThan(
+      card.indexOf('<th scope="row"><span class="hf-form-table-name">Testdorp FC'),
+    )
     // The marks in words, and no points or goals beside them.
     expect(text).toContain('winst, winst, gelijk')
     expect(text).toContain('verlies, gelijk, verlies')
@@ -322,7 +324,7 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     const html = await render()
     const card = html.slice(html.indexOf('id="vorm"'), html.indexOf('</section>', html.indexOf('id="vorm"')))
 
-    expect(card).toContain('<th scope="row">sc Heerenveen')
+    expect(card).toContain('<th scope="row"><span class="hf-form-table-name">sc Heerenveen')
     expect(card).not.toContain('<a ')
     expect(error).toHaveBeenCalledWith(expect.stringContaining('card Vorm: no database'))
     error.mockRestore()
