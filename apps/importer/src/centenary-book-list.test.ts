@@ -333,6 +333,49 @@ describe('the kept matches of the centenary book', () => {
     ])
   })
 
+  it('holds a card and a substitution without a minute, and gives them back', async () => {
+    const id = await storedMatch()
+
+    await database.db.insert(matchRecords).values({ matchId: id, source: oldSiteRecordSource, status: 'bezig' })
+
+    const add = async (sourceName: string, place: number, starter: boolean) => {
+      const [{ insertId }] = await database.db
+        .insert(matchAppearances)
+        .values({ matchId: id, ours: true, place, sourceName, starter })
+
+      return insertId
+    }
+    const off = await add('Vreemde Spits', 1, true)
+    const on = await add('Bank Zitter', 2, false)
+
+    await database.db
+      .insert(matchSubstitutions)
+      .values({ appearanceInId: on, appearanceOutId: off, matchId: id, minute: null, ours: true })
+    await database.db
+      .insert(matchCards)
+      .values({ appearanceId: off, kind: 'rood', matchId: id, minute: null, ours: true })
+
+    const before = await everythingOfMatches()
+
+    await importCentenaryBook(database.db, [season()])
+
+    const [kept] = await originals()
+    const state = decodeMatchState(kept!.original!)
+
+    expect(state.substitutions.map((one) => one.minute)).toEqual([null])
+    expect(state.cards.map((card) => card.minute)).toEqual([null])
+
+    await database.db.delete(matchGoals).where(eq(matchGoals.matchId, id))
+    await database.db.delete(matchRecords).where(eq(matchRecords.matchId, id))
+    await database.db.update(matches).set(state.match).where(eq(matches.id, id))
+    await database.db.insert(matchRecords).values(state.record!)
+    await database.db.insert(matchAppearances).values(state.appearances)
+    await database.db.insert(matchSubstitutions).values(state.substitutions)
+    await database.db.insert(matchCards).values(state.cards)
+
+    expect(await everythingOfMatches()).toEqual(before)
+  })
+
   it('notes that the book added a match, and goes with the match', async () => {
     await importCentenaryBook(database.db, [season()])
 
@@ -420,17 +463,19 @@ describe('the list of what the centenary book replaces', () => {
     expect(lines).toContain(line('aftraptijd', '14:30', notInTheBook))
     expect(lines).toContain(line('formatie', '4-3-3', '4-4-2'))
     expect(lines).toContain(line('speler', 'Vreemde Spits (basisspeler)', notInTheBook))
-    expect(lines).toContain(
-      line('speler', 'Ane Keeper (basisspeler, nummer 1, aanvoerder)', 'Ane Keeper (basisspeler)'),
-    )
-    expect(lines).toContain(line('speler tegenstander', 'Gast Keeper (basisspeler)', notInTheBook))
-    expect(lines).toContain(line('wissel', 'Gast Invaller voor Gast Keeper 70’ (tegenstander)', notInTheBook))
+    // The book gives no shirt number, no captain and no opponent, so those stay.
+    expect(lines.filter((one) => /Ane Keeper \(|tegenstander\)|;speler tegenstander;/u.test(one))).toEqual([])
     expect(lines).toContain(line('doelpunt', 'Vreemde Spits 12’ (assist Ane Keeper)', 'Klaas Punt 12’'))
     expect(lines).toContain(line('kaart', 'Vreemde Spits geel 30’', notInTheBook))
     expect(lines).toContain(line('gemiste strafschop', 'Vreemde Spits 50’', notInTheBook))
-    expect(lines).toContain(line('strafschoppenserie', 'ronde 1: Bank Zitter raak', notInTheBook))
-    // The editors hold the facts, so the spectators and the empty referee stay as they are.
-    expect(lines.filter((one) => /;(toeschouwers|scheidsrechter|uitslag);/u.test(one))).toEqual([])
+    // Bank Zitter is an unused substitute, so he stays. The book's match had no shoot-out, so
+    // his kick goes and is named.
+    expect(lines.filter((one) => one.includes('Bank Zitter'))).toEqual([
+      line('strafschoppenserie', 'ronde 1: Bank Zitter raak', notInTheBook),
+    ])
+    // The book decides over the editors too, and the line says that they entered the value.
+    expect(lines).toContain(line('toeschouwers', '999', '1234', 'ja'))
+    expect(lines.filter((one) => /;(scheidsrechter|uitslag);/u.test(one))).toEqual([])
   })
 
   it('has no line for an empty value that is filled, and counts it', async () => {

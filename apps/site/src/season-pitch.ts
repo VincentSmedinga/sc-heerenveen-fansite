@@ -3,7 +3,6 @@ import type { Competition } from '@fansite/db/schema'
 import type { PlaceContenders, SeasonPitchPlace, SeasonPitchStarter } from '@fansite/design-system'
 import type { ComponentProps } from 'react'
 
-import { centenaryBookRecordSource } from '@fansite/db/schema'
 import { parseFormation } from '@fansite/design-system'
 import { lineUpSize } from '@fansite/shared/match-record'
 
@@ -46,13 +45,8 @@ type CountedMatch = LineUpMatch & { formation: string }
 function counted(match: LineUpMatch): CountedMatch[] {
   const rows = parseFormation(match.formation)
 
-  // Eleven of ours in the line-up is the rule of `countsForPlayers`. A line-up of the
-  // centenary book doesn't count: when this card was made, nobody knew which way a line
-  // of the book runs.
-  return !match.placesUnknown &&
-    rows !== null &&
-    match.players.length === lineUpSize &&
-    match.source !== centenaryBookRecordSource
+  // Eleven of ours in the line-up is the rule of `countsForPlayers`.
+  return !match.placesUnknown && rows !== null && match.players.length === lineUpSize
     ? [{ ...match, formation: rows.join('-') }]
     : []
 }

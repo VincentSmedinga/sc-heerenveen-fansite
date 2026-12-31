@@ -123,7 +123,10 @@ export async function importSeasonCards(
   const unmatched: string[] = []
   let written = 0
 
-  const gone = stored.filter((row) => recorded.has(row.matchId))
+  // A match of the centenary book keeps what is beside it: the step reads the minutes from it,
+  // and taking the book out again needs it.
+  const ofTheBook = new Set(played.filter((match) => match.dataSource === 'jubileumboek').map((match) => match.id))
+  const gone = stored.filter((row) => recorded.has(row.matchId) && !ofTheBook.has(row.matchId))
 
   if (gone.length > 0) {
     await db.delete(matchUnrecordedCards).where(
@@ -152,7 +155,7 @@ export async function importSeasonCards(
       }
       continue
     }
-    if (recorded.has(match.id)) {
+    if (recorded.has(match.id) || ofTheBook.has(match.id)) {
       continue
     }
     if (row.problem !== null) {

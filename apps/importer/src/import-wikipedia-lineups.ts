@@ -114,6 +114,11 @@ export async function importWikipediaLineups(
         skip(row === undefined ? 'it is not in the database' : 'it is not one match that was played')
         continue
       }
+      // The centenary book decides such a match, also what is beside its record.
+      if (row.dataSource === 'jubileumboek') {
+        skip('it comes from the centenary book')
+        continue
+      }
 
       lines.push(...lineup.theirProblems.map((problem) => `${label}: of ${lineup.opponent}, ${problem}`))
 

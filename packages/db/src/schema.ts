@@ -962,8 +962,8 @@ export const competitions = [
  * `jubileumboek` is a match of the files of the centenary book, which a step of
  * `import:old-site` writes: the archive and Wikipedia leave it alone. Each import reads, writes
  * and removes only the matches of its own source, so no import touches a match of the editors.
- * The one exception is the step of the centenary book, which takes over matches of the archive
- * and of Wikipedia.
+ * The one exception is the step of the centenary book, which takes over matches of the archive,
+ * of Wikipedia and of the editors.
  */
 export const matchDataSources = ['wikipedia', 'oude-fansite', 'redactie', 'jubileumboek'] as const
 

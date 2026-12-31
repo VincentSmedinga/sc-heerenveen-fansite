@@ -34,3 +34,4 @@
 - **Nadeel:** de koppelingen en assists die de import al weghaalde, komen niet terug: ze staan nergens meer.
   De beheerder kiest de maker en de assist van die verslagen opnieuw.
   Een wijziging van een hele wedstrijd die al wachtte voordat het verslag er was (een rij zonder `part`), kan een beheerder nog overnemen, en die schrijft de doelpunten wel.
+- **Later:** zie _Het jubileumboek beslist wat het geeft, in elk seizoen, ook over de redactie_ (30 december 2026): die stap schrijft de doelpunten en het verslag van het boek, en houdt wat het boek niet geeft.

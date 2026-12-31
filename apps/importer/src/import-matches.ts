@@ -1542,6 +1542,8 @@ async function storeMatches(
   const handled = new Set<string>()
   const storedStates = (id: number) => (storedGoals.get(id) ?? []).map(goalStateOf)
 
+  const ofTheBook = seasonRows.filter((row) => row.dataSource === 'jubileumboek')
+
   for (const match of found) {
     const otherSource = otherSources.get(key(match))
 
@@ -1559,6 +1561,22 @@ async function storeMatches(
     const club = await book.resolve({ name: match.opponent, page: match.opponentPage, season })
 
     clubLines.push(...club.events)
+
+    // The book may have another day and round than the page. It has one match of a competition
+    // against a club on a side, so this is that match, and the page doesn't add it again.
+    const booked =
+      before === undefined &&
+      ofTheBook.find(
+        (row) => row.competition === match.competition && row.clubId === club.id && row.home === match.home,
+      )
+
+    if (booked) {
+      warnings.push(
+        `${match.competition} ${match.round} (${match.matchDate}) left out: this match comes from the centenary book (match ${booked.id}), and the import of Wikipedia leaves it as it is`,
+      )
+      counts.unchanged++
+      continue
+    }
 
     linkedGoals.push(...scorers.goals)
 

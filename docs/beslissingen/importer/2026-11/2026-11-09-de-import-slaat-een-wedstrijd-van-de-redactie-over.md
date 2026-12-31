@@ -5,3 +5,4 @@
   Hij vergelijkt de velden niet meer, dus er komen geen regels `match difference` voor zo'n wedstrijd.
 - **Waarom:** geen import wijzigt een rij van de redactie (#970).
 - **Alternatieven:** alleen de lege velden vullen, zoals #968 voor andere bronnen doet (past niet bij #970).
+- **Later:** zie _Het jubileumboek beslist wat het geeft, in elk seizoen, ook over de redactie_ (30 december 2026): de stap `jubileumboek` slaat haar niet over.

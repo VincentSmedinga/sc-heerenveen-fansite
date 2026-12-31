@@ -16,6 +16,7 @@ import {
   matchSubstitutions,
   matchUnrecordedCards,
   oldSiteRecordSource,
+  playerRatings,
   type PreviousMatchSource,
   previousMatchSources,
   statsApiRecordSource,
@@ -27,8 +28,8 @@ import type { OldSiteDatabase } from './old-site-step.ts'
 
 /**
  * One match with everything the book can write over, as the rows of the database. The fan
- * grades of a player (`player_ratings`) are not in it: they are of the fans, not of the match,
- * and no match of the book's seasons has them.
+ * grades of a player (`ratings`) are in it because they hang on a row of the record, so they
+ * would go with it.
  */
 export type MatchState = {
   appearances: (typeof matchAppearances.$inferSelect)[]
@@ -37,6 +38,7 @@ export type MatchState = {
   goals: (typeof matchGoals.$inferSelect)[]
   incidents: (typeof matchIncidents.$inferSelect)[]
   match: Match
+  ratings: (typeof playerRatings.$inferSelect)[]
   record: null | typeof matchRecords.$inferSelect
   shootoutKicks: (typeof matchShootoutKicks.$inferSelect)[]
   substitutions: (typeof matchSubstitutions.$inferSelect)[]
@@ -48,7 +50,14 @@ export type MatchState = {
 }
 
 /** The moments in a state, which JSON keeps as text. */
-const moments: ReadonlySet<string> = new Set(['createdAt', 'editedAt', 'kickoffAt', 'resultSetAt', 'savedAt'])
+const moments: ReadonlySet<string> = new Set([
+  'createdAt',
+  'editedAt',
+  'kickoffAt',
+  'resultSetAt',
+  'savedAt',
+  'updatedAt',
+])
 
 export const encodeMatchState = (state: MatchState): string => JSON.stringify(state)
 
@@ -153,6 +162,19 @@ export async function readMatchStates(
     .from(matchUnrecordedCards)
     .where(inArray(matchUnrecordedCards.matchId, ids))
     .orderBy(asc(matchUnrecordedCards.id))
+  const ratings =
+    appearances.length === 0
+      ? []
+      : await db
+          .select()
+          .from(playerRatings)
+          .where(
+            inArray(
+              playerRatings.appearanceId,
+              appearances.map((row) => row.id),
+            ),
+          )
+          .orderBy(asc(playerRatings.id))
   const of = <Row extends { matchId: number }>(all: readonly Row[], id: number) =>
     all.filter((row) => row.matchId === id)
 
@@ -166,6 +188,9 @@ export async function readMatchStates(
         goals: of(goals, match.id),
         incidents: of(incidents, match.id),
         match,
+        ratings: ratings.filter((rating) =>
+          appearances.some((row) => row.id === rating.appearanceId && row.matchId === match.id),
+        ),
         record: of(records, match.id)[0] ?? null,
         shootoutKicks: of(shootoutKicks, match.id),
         substitutions: of(substitutions, match.id),

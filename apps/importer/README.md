@@ -3381,7 +3381,7 @@ Op acceptatie start je de opdracht in GitHub met de workflow _Import old site_, 
 
 Voor de seizoenen van 1990/91 tot en met 2019/20 kunnen de wedstrijden uit het jubileumboek "100 jaar vv & sc Heerenveen" (2020) komen, in een bestand per seizoen.
 De projecteigenaar besloot het boek als bron te gebruiken.
-Het boek gaat voor het archief en Wikipedia, en de redactie gaat voor het boek.
+Het boek gaat voor het archief, Wikipedia en de redactie bij alles wat het geeft, en wat het niet geeft, blijft staan (zie _De stap jubileumboek_).
 
 #### Het bestand
 
@@ -3492,29 +3492,56 @@ Hieronder staat "een regel in het logboek" voor een aantal, en met `--book-detai
   In de Eredivisie en de Eerste divisie volgt de ronde van een wedstrijd van het archief de volgorde van de datums: `Speelronde 1` en verder als het seizoen 34 wedstrijden heeft, anders `Wedstrijd 1` en verder, zoals het archief.
   Buiten die twee competities houdt ook het archief zijn ronde.
   Een nieuwe wedstrijd krijgt het nummer van haar datum, of het laagste vrije, en buiten de twee competities de ronde uit het bestand.
-- **Wat het boek zet.**
-  De bron `jubileumboek`, de datum zonder tijd, de uitslag, de status `played`, de scheidsrechter en de toeschouwers.
-  Een ruststand van het archief gaat weg.
-  De wedstrijdgegevens vervangt de stap als geheel: de opstelling met de formatie (zoals 4-4-2), de wissels, de kaarten en de doelpunten, met de bron `100 jaar vv & sc Heerenveen (2020)`.
-  `opponent_complete` blijft onwaar.
-  De spelers krijgen in `place` de keeper, dan elke linie van links naar rechts, en dan de invallers.
+- **Wat het boek beslist.**
+  Voor elk seizoen met een bestand gaat het boek voor het archief, Wikipedia en de redactie, bij alles wat het geeft:
+  de datum, de uitslag, de scheidsrechter en de toeschouwers, onze opstelling met de formatie (zoals 4-4-2), onze wissels, onze kaarten en de doelpunten van beide ploegen.
+  De wedstrijd krijgt de bron `jubileumboek`, de status `played` en de wedstrijdgegevens de bron `100 jaar vv & sc Heerenveen (2020)`.
+  Een wedstrijd van de redactie krijgt die bron ook, en houdt haar `id`.
+- **Wat blijft** ([`src/centenary-book-merge.ts`](src/centenary-book-merge.ts)):
+  - een lege waarde in het boek wist die van ons nooit;
+  - de aftraptijd, zolang de datum gelijk blijft, en het stadion, de opmerking, neutraal terrein en de link naar het forum;
+  - de opstelling, de formatie, de wissels en de kaarten van de tegenstander;
+  - gemiste strafschoppen en strafschoppen uit de serie, zolang de speler in de wedstrijd staat;
+  - onze rugnummers, de aanvoerder en de wisselspelers die niet invielen;
+  - bij een doelpunt van dezelfde maker: de assist, "Geen assist", de persoon van de maker, en de blessuretijd bij dezelfde minuut (onze 90+4 blijft als het boek 90 zegt);
+  - de minuut van een doelpunt, wissel of kaart die het boek niet geeft;
+  - een naam die bij de onze past (`isSameName`), houdt onze schrijfwijze.
+  - een doelpunt van de tegenstander blijft bij hun speler als het boek hem anders noemt, mits de minuut en de achternaam gelijk zijn.
+    Het houdt dan de opgeslagen naam, en daarom staat het niet in de lijst.
+  - een doelpunt van de tegenstander dat het boek toevoegt, krijgt hun speler als precies één in de opgeslagen opstelling die naam heeft.
+- **Wat niet meer past, gaat weg** en staat in de lijst, zoals de assist van een speler die volgens het boek niet speelde.
+  Dat geldt ook voor een assist of gemiste strafschop van een speler die niet op het veld stond, en voor de schoten van een serie die de wedstrijd niet heeft.
+  Zet een verbeterd bestand die speler terug, dan komt de assist terug uit de bewaarde wedstrijd.
+  Wat de redactie na een import weghaalde terwijl het wel paste, blijft weg.
+- **Ruststand.**
+  Een opgeslagen ruststand blijft zolang hij klopt met de doelpunten, en gaat anders weg.
+- **Naast een wedstrijd zonder opstelling.**
+  De minuut van een kaart komt ook uit `match_unrecorded_cards`, en een gemiste strafschop van ons met een minuut uit `match_penalty_misses` komt in de wedstrijdgegevens.
+  De rijen zelf blijven staan.
+- **De redactie.**
+  De eerste keer gaan de markeringen in `match_edits` weg (de bewaarde wedstrijd heeft ze), en een voorstel dat in `match_changes` wacht, vervalt (`rejected`, `replaced`).
+  Een markering van daarna blijft zolang iets van wat de redactie in dat deel invulde blijft staan.
+  Een verslag dat de redactie daarna opslaat, houdt wie dat deed.
+- **De opstelling.**
+  De spelers krijgen in `place` de keeper, dan elke linie van links naar rechts, en dan de invallers en de wisselspelers die niet invielen.
   Het boek noemt een linie van rechts naar links, dus de stap draait haar om, met dezelfde functie als het archief (`turnLines` in [`src/old-site-record.ts`](src/old-site-record.ts)).
-  De invallers houden hun volgorde.
-  De scheidsrechter wordt gekoppeld aan zijn eigen gegeven (`linkMatchToReferee`), en een bekerfinale krijgt `neutral`.
+  De scheidsrechter wordt gekoppeld aan zijn eigen gegeven (`linkMatchToReferee`), en een nieuwe bekerfinale krijgt `neutral`.
 - **Zonder minuut.**
   Een wissel zonder minuut komt mee met zijn twee spelers, en een kaart heeft in het boek nooit een minuut.
-  Een geel-rode kaart zonder gele kaart krijgt er een vóór zich, zonder minuut, zoals bij de import van het archief.
+  Een geel-rode kaart zonder gele kaart krijgt er een vóór zich, zoals bij de import van het archief.
 - **Wat de stap weglaat.**
   Een kaart van een speler die niet speelde.
-  De gegevens blijven dan `bezig`, met een regel in het logboek.
-- **De redactie gaat voor.**
-  Een wedstrijd met de bron `redactie` slaat de stap over.
-  Een deel met een markering in `match_edits` en wedstrijdgegevens die de redactie opsloeg (`saved_by`), laat hij staan, met een regel in het logboek.
+  De gegevens blijven dan `bezig`, met een regel in het logboek, net als wanneer een regel voor wedstrijdgegevens niet klopt.
+- **Cijfers van fans** (`player_ratings`) gaan mee naar de nieuwe rij van hun speler.
+  Viel een speler weg door een fout in een bestand, dan komen ze na de verbetering uit de bewaarde wedstrijd terug.
 - **Het archief en Wikipedia laten de wedstrijd staan.**
   De stappen `matches`, `doelpunten`, `uitslagenlijst` en `opstellingen` laten een wedstrijd van het archief weg als het boek hem heeft, met één regel in het logboek.
   In een competitie die het boek heeft, telt ook een wedstrijd van de redactie als een wedstrijd van het boek.
   Heeft het boek maar een deel van een competitie in een seizoen, dan stoppen ze: het archief nummert de rondes door te tellen, en de rest zou andere rondes krijgen.
-  De import van Wikipedia slaat zo'n wedstrijd over, zoals een wedstrijd van de redactie.
+- **Latere imports laten de wedstrijd staan.**
+  De import van een seizoen, ook die van elk uur, voegt haar niet nog eens toe, ook niet als het boek een andere dag en ronde heeft dan de pagina.
+  De opstellingen en de kaarten van Wikipedia en het programma van het seizoen slaan haar over, en wat naast haar staat blijft.
+  De kruistabellen, gemiste strafschoppen en TheStatsAPI raken haar niet.
 - **Cijfers, voorspellingen en wedstrijdverslagen blijven.**
   De stappen `cijfers`, `trainercijfers`, `voorspellingen` en `reports` vinden een wedstrijd van het boek op dezelfde manier, ook met een andere datum of ronde (`oldSiteMatchIds` en `bookMatchIds`).
 - **De persoon van een tegenstander.**

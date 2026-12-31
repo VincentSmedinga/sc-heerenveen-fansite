@@ -71,6 +71,15 @@ describe('seasonPitchFigures', () => {
     expect(placeOf(matches, 0)).toEqual(['Speler1 100% 18', undefined])
   })
 
+  it('counts a line-up of the centenary book, the first of a line on the left', () => {
+    const figures = figuresOf(times(5, { formation: '4-3-3', source: centenaryBookRecordSource }))!
+
+    expect(figures.pitch!.matches).toBe(5)
+    // The record holds each line from left to right, so the first of the defence is left.
+    expect(placeLabels(figures.pitch!.formation)[1]).toBe('Linksback')
+    expect(figures.pitch!.places[1]!.first.name.surname).toBe('Speler2')
+  })
+
   it('shows a second name from 1 in 5 of the matches', () => {
     expect(placeOf([...times(8), ...times(2, { lineUp: with_(0, 12) })], 0)).toEqual([
       'Speler1 80% 8',
@@ -108,7 +117,6 @@ describe('seasonPitchFigures', () => {
   })
 
   it.each([
-    ['the centenary book', { source: centenaryBookRecordSource }],
     ['places that are not known, as of TheStatsAPI', { placesUnknown: true }],
     ['a formation the pitch can’t draw', { formation: '4-4' }],
     ['no formation', { formation: null }],
@@ -125,7 +133,7 @@ describe('seasonPitchFigures', () => {
   })
 
   it('has no card for a season with fewer than five counted matches', () => {
-    expect(figuresOf([...times(4), ...times(3, { source: centenaryBookRecordSource })])).toBeUndefined()
+    expect(figuresOf([...times(4), ...times(3, { placesUnknown: true })])).toBeUndefined()
     // Five in two formations are not five that count.
     expect(figuresOf([...times(4), ...times(4, { formation: '4-3-3' })])).toBeUndefined()
     expect(figuresOf(times(5))).toBeDefined()

@@ -2,13 +2,11 @@ import type { TestDatabase } from '@fansite/db/test-database'
 
 import { applyOpponentChoices, saveScorerChoice } from '@fansite/db/opponent-choices'
 import {
-  adminUsers,
   centenaryBookRecordSource,
   clubs,
   competitions,
   matchAppearances,
   matchCards,
-  matchEdits,
   matches,
   matchGoals,
   matchRecords,
@@ -28,7 +26,6 @@ import { deriveCentenaryBookRecord, importCentenaryBook } from './centenary-book
 import { madeUpMatch, madeUpPlayers, madeUpSeasons } from './test-centenary-book.ts'
 
 let database: TestDatabase
-let adminId = 0
 let hoofdstad = 0
 let havenstad = 0
 
@@ -45,8 +42,6 @@ beforeEach(async () => {
   for (const table of ['match_edits', 'matches', 'players', 'persons', 'clubs', 'referees', 'admin_users']) {
     await database.pool.query(`DELETE FROM ${table}`)
   }
-  await database.pool.query("INSERT INTO admin_users (email, role) VALUES ('redactie@example.org', 'editor')")
-  adminId = (await database.db.select().from(adminUsers))[0]?.id ?? 0
   await database.db.insert(clubs).values([
     { name: 'Hoofdstad FC', slug: 'hoofdstad-fc' },
     { name: 'Havenstad', slug: 'havenstad' },
@@ -281,7 +276,7 @@ describe('the step jubileumboek', () => {
     expect(lines).toEqual([
       '2 dates change',
       '1 new clubs for the centenary book',
-      '10 values are replaced and 45 empty ones are filled, compared with before the book',
+      '9 values are replaced and 45 empty ones are filled, compared with before the book',
     ])
   })
 
@@ -408,7 +403,7 @@ describe('the step jubileumboek', () => {
     ).toMatchObject({ place: 1, sourceName: 'Ane Keeper' })
   })
 
-  it('links the referee of a match to his own record, and takes away the one of the archive', async () => {
+  it('links the referee of a match to his own record, and keeps ours where the book has none', async () => {
     const { away, home } = await archive()
     const [{ insertId }] = await database.db.insert(referees).values({ familyName: 'Fluiter', givenName: 'Oude' })
 
@@ -421,8 +416,8 @@ describe('the step jubileumboek', () => {
     expect(linked).not.toBeNull()
     expect(linked).not.toBe(insertId)
     expect(created?.refereeId).toBe(linked)
-    // The book has no referee of the away match.
-    expect((await row(away))?.refereeId).toBeNull()
+    // The book has no referee of the away match, so ours stays, with its record.
+    expect(await row(away)).toMatchObject({ referee: 'Oude Fluiter', refereeId: expect.any(Number) })
   })
 
   it('marks a final of the cup as neutral ground', async () => {
@@ -456,65 +451,6 @@ describe('the step jubileumboek', () => {
     expect(before.goals.some((goal) => goal.personId === personId)).toBe(true)
     expect(await importCentenaryBook(database.db, madeUpSeasons())).toMatchObject({ changed: 0, unchanged: 4 })
     expect(await everything()).toEqual(before)
-  })
-
-  it('leaves the parts the editors marked, and a record they saved', async () => {
-    const { away, home } = await archive()
-
-    await database.db.insert(matchEdits).values({
-      beforeGoals: '[]',
-      beforeMatch: '{}',
-      editedAt: new Date('2026-12-01T10:00:00Z'),
-      editedBy: adminId,
-      kickoffEdited: true,
-      matchId: home,
-    })
-    await database.db
-      .insert(matchRecords)
-      .values({ matchId: away, savedBy: adminId, source: 'Wedstrijdblad', status: 'klaar' })
-
-    const report = await importCentenaryBook(database.db, madeUpSeasons(), { details: true })
-
-    expect(await row(home)).toMatchObject({
-      dataSource: 'jubileumboek',
-      goalsFor: 2,
-      kickoffAt: new Date('1990-09-04T12:30:00Z'),
-      matchDate: '1990-09-04',
-    })
-    expect((await database.db.select().from(matchRecords).where(eq(matchRecords.matchId, away)))[0]).toMatchObject({
-      savedBy: adminId,
-      source: 'Wedstrijdblad',
-    })
-    expect(report.lines).toContain(
-      '1990/91 1990-09-16 Eredivisie Hoofdstad FC: stays as the editors entered it: the kick-off',
-    )
-    expect(report.lines).toContain(
-      '1990/91 1990-09-09 Eredivisie Havenstad: the editors saved a record or filled in the goals, so they stay',
-    )
-  })
-
-  it('leaves a match the editors added as it is', async () => {
-    const [{ insertId }] = await database.db.insert(matches).values({
-      clubId: havenstad,
-      competition: 'KNVB Beker',
-      dataSource: 'redactie',
-      goalsAgainst: 0,
-      goalsFor: 3,
-      home: false,
-      matchDate: '1991-10-08',
-      opponent: 'Havenstad',
-      round: 'Vierde ronde',
-      season: '1991/92',
-      sourceLine: 'Verzonnen krant, 9 oktober 1991',
-      status: 'played',
-    })
-    const before = await row(insertId)
-    const report = await importCentenaryBook(database.db, madeUpSeasons(), { details: true })
-
-    expect(await row(insertId)).toEqual(before)
-    expect(report.lines).toContain(
-      `skipped 1991/92 1991-10-08 KNVB Beker Havenstad: the editors added this match (match ${insertId}), so it stays`,
-    )
   })
 
   it('refuses a file with two matches of one competition against one club on one side', async () => {

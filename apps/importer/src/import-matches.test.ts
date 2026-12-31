@@ -16,7 +16,9 @@ import {
   matches,
   matchGoals,
   matchImports,
+  matchPenaltyMisses,
   matchQuotes,
+  matchRecords,
   personPages,
   persons,
   personSpellings,
@@ -550,6 +552,38 @@ describe('a match of the centenary book', () => {
         expect.stringContaining('Speelronde 12 left out: the match is already there from the centenary book'),
       ]),
     })
+  })
+
+  it('is not added again when the book has another day and another round than the page', async () => {
+    const { server } = await serve()
+
+    await importAt(server, first)
+    await database.db
+      .update(matches)
+      .set({ dataSource: 'jubileumboek', kickoffAt: null, matchDate: '2009-01-01', round: 'Wedstrijd 11' })
+      .where(eq(matches.round, 'Speelronde 11'))
+
+    const everything = async () => [
+      await database.db.select().from(matches).orderBy(asc(matches.id)),
+      await database.db.select().from(matchGoals).orderBy(asc(matchGoals.id)),
+      await database.db.select().from(matchPenaltyMisses).orderBy(asc(matchPenaltyMisses.id)),
+      await database.db.select().from(matchRecords).orderBy(asc(matchRecords.matchId)),
+    ]
+    const [match] = await database.db.select().from(matches).where(eq(matches.round, 'Wedstrijd 11'))
+
+    // What the book gave this match beside its row.
+    await database.db.delete(matchGoals).where(eq(matchGoals.matchId, match!.id))
+    await database.db.insert(matchGoals).values({ matchId: match!.id, minute: 9, ours: true, sourceName: 'Boek' })
+    await database.db.insert(matchRecords).values({ matchId: match!.id, source: 'boek', status: 'bezig' })
+    await database.db
+      .insert(matchPenaltyMisses)
+      .values({ createdAt: first, matchId: match!.id, name: 'Boek', ours: true })
+
+    const before = await everything()
+
+    await importAt(server, new Date(first.getTime() + hours(1)))
+
+    expect(await everything()).toEqual(before)
   })
 })
 
