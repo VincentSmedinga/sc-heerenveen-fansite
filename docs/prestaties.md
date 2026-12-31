@@ -2,8 +2,9 @@
 
 Dit bestand legt de nulmeting van de snelheid van de site vast (#798).
 #799, #800, #802 en #803 vergelijken hun resultaat hiermee.
-De nulmeting is van vóór de lancering, op de acceptatieomgeving, <https://acc.sc.heerenveen.org>.
+De nulmeting is van de acceptatieomgeving, <https://acc.sc.heerenveen.org>, gedaan voordat de site openbaar werd.
 Sinds de lancering op 31 december 2026 meet de dagelijkse controle productie, <https://sc.heerenveen.org>.
+Er is nog geen meting van productie zoals de nulmeting.
 
 ## Kort
 

@@ -22,6 +22,7 @@ The pull request lists only what step 6 names.
 You only read both databases.
 
 - `fansite_acc`, the copy of acceptance.
+  Since the launch on 31 December 2026 it does not hold the current data: the editors work on production.
   Its age, in UTC:
 
   ```sh

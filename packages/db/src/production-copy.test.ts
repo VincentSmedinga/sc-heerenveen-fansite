@@ -1,6 +1,6 @@
-// Runs the block of SQL of docs/productie.md, which the owner pastes into phpMyAdmin after the
-// copy of the database of acceptance to production (#33). The block in that page is the one
-// this runs, so the two can't differ.
+// Runs the block of SQL of docs/productie-instellen.md, which the owner pasted into phpMyAdmin
+// after the copy of the database of acceptance to production (#33). The block in that page is
+// the one this runs, so the two can't differ. It is never run on production again.
 import type { RowDataPacket } from 'mysql2/promise'
 
 import { readFileSync } from 'node:fs'
@@ -39,7 +39,7 @@ const kept = {
   supporter_sessions: 'the login of a fan',
 }
 
-const page = readFileSync(new URL('../../../docs/productie.md', import.meta.url), 'utf8')
+const page = readFileSync(new URL('../../../docs/productie-instellen.md', import.meta.url), 'utf8')
 const blocks = [...page.matchAll(/^( *)```sql\n([\s\S]*?)^\1```$/gm)].map((match) => match[2]!)
 /** The statements of the block, without comments, one by one. */
 const statements = (blocks[0] ?? '')
@@ -71,7 +71,7 @@ async function runBlock() {
   }
 }
 
-describe('the SQL of docs/productie.md', () => {
+describe('the SQL of docs/productie-instellen.md', () => {
   it('is one block, in one transaction', () => {
     expect(blocks).toHaveLength(1)
     expect(statements[0]).toBe('START TRANSACTION')

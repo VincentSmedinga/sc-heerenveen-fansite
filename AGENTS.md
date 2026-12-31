@@ -390,6 +390,8 @@ The repository is public, so an agent doesn't put the text of a message or a not
 The owner's computer has a copy of the acceptance database in the local database `fansite_acc`, without personal data: the accounts have made-up addresses, and the tables with sessions, login links, login attempts and discussions are empty.
 `docs/back-ups.md` says what is in it, under _Een kopie van acceptatie op je eigen computer_.
 
+- Since the launch on 31 December 2026 the editors and the fans work on production, so the copy does not hold the current data.
+  Say so in an answer that comes from the copy.
 - Answer a question about the data of acceptance with a query on the copy, instead of reading pages: `docker compose exec -T mariadb mariadb fansite_acc -e '<query>'`.
 - Only read.
   Never change, empty or drop `fansite_acc`, and don't point a test, the seed or an import at it.

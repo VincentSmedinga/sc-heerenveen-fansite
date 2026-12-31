@@ -30,7 +30,7 @@ import {
 /**
  * One row in every table of the games of Fans, the rows of the old fansite next to them and the
  * accounts around them. The tests of the clearing of acceptance (clear-fans-input.test.ts) and
- * of the SQL of docs/productie.md (production-copy.test.ts) start from it.
+ * of the SQL of docs/productie-instellen.md (production-copy.test.ts) start from it.
  */
 export async function fillFansInput(db: Database) {
   const [fan] = await db
