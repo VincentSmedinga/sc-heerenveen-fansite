@@ -249,6 +249,39 @@ Niet gemeten:
 - afbeeldingen die op hetzelfde moment worden opgevraagd;
 - meerdere appprocessen tegelijk.
 
+## Een stilval lezen
+
+De app schrijft op wat langer dan 1 seconde duurde (#2986).
+De regels staan in `stderr.log` in de map van de app, ook op productie.
+Elke regel begint met de datum en tijd in UTC en het nummer van het proces:
+
+```text
+2027-01-01T12:00:00.000Z [pid 1234] slow: query 1250 ms, select items, sources
+```
+
+| Na `slow:`                                                         | Wat het betekent                                                                                                          |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `measuring is on, lines for what takes more than 1000 ms`          | De meting staat aan. Deze regel komt na elke start.                                                                       |
+| `first answered request 320 ms`                                    | De meting ziet verzoeken. Deze regel komt na elke start, hoe snel het verzoek ook was.                                    |
+| `connection 1500 ms, existing connection, 3 queries waiting`       | Een query wachtte op een vrije verbinding. Er wachtten er op dat moment hoogstens 3 tegelijk.                             |
+| `connection 3000 ms, new connection, 0 queries waiting, failed: …` | Een nieuwe verbinding met de database duurde lang of mislukte. Achter `failed:` staat de code van de fout.                |
+| `query 1250 ms, select items, sources`                             | De database deed lang over een query, met het soort opdracht en de tabellen. Wachten op een slot in de database telt mee. |
+| `delay 6200 ms, 40 ms processor time`                              | De app zelf liep achter. Bij weinig rekentijd kon het proces niet draaien; bij veel rekentijd was het aan het rekenen.    |
+| `request 2400 ms, /spelers, 12 requests at once`                   | Een verzoek in de app duurde lang, gemeten tot het antwoord weg was. Een trage bezoeker telt dus mee.                     |
+| `skipped 15 lines`                                                 | Een proces schrijft hoogstens 30 regels per minuut. Zoveel zijn er overgeslagen.                                          |
+
+Zo lees je een stilval:
+
+1. Zoek de regels rond het tijdstip, in UTC. In de winter loopt de Nederlandse tijd 1 uur voor, in de zomer 2 uur.
+2. Regels met `connection` of `query` wijzen naar de database of de verbindingen ermee.
+3. Een regel met `delay` wijst naar de app zelf of naar de machine waarop ze draait.
+4. Alleen regels met `request` betekenen dat de app lang deed over een verzoek zonder dat de database of een timer wachtte.
+5. Staat er niets, dan zat de vertraging vóór de app: bij de webserver, de host of het netwerk.
+   Zo kan het opzetten van de beveiligde verbinding (TLS) seconden duren zonder dat de app het verzoek al heeft.
+
+Een pad buiten de site staat als `other`, en het eerste deel van een pad is het enige wat er van een adres staat.
+De migraties bij het starten en de importer meet de app niet.
+
 ## Wat de host toestaat
 
 Dit zei mijn.host op 22 december 2026.

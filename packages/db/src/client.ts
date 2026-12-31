@@ -5,6 +5,7 @@ import { createPool, type Pool } from 'mysql2/promise'
 
 import type { PoolSettings } from './env.ts'
 
+import { measurePool } from './measure.ts'
 import * as schema from './schema.ts'
 
 export type Database = ReturnType<typeof connect>['db']
@@ -27,8 +28,10 @@ export type Database = ReturnType<typeof connect>['db']
  * - a new connection that takes longer than `connectTimeoutMs` fails;
  * - a free connection that does nothing for `idleTimeoutMs` is closed, so an app without work
  *   holds none; when every connection is free, one of them goes within a second.
+ *
+ * With `report` the pool says what was slow (see `measurePool`). Only the site passes it.
  */
-export function connect(url: string, settings?: PoolSettings) {
+export function connect(url: string, settings?: PoolSettings, report?: (message: string) => void) {
   const pool = createPool({
     ...poolOptions(settings),
     charset: 'UTF8MB4_UNICODE_CI',
@@ -39,11 +42,17 @@ export function connect(url: string, settings?: PoolSettings) {
     uri: url,
   })
 
-  pool.pool.on('connection', setSession)
-
   if (settings !== undefined && settings.acquireTimeoutMs > 0) {
     limitWaiting(pool, settings.acquireTimeoutMs)
   }
+
+  // After limitWaiting, so a wait that gave up is measured too; before setSession, so the
+  // connection is measured when its first query is sent.
+  if (report !== undefined) {
+    measurePool(pool, report)
+  }
+
+  pool.pool.on('connection', setSession)
 
   return { close: () => pool.end(), db: drizzle({ client: pool, mode: 'default', schema }), pool }
 }

@@ -24,6 +24,7 @@
     "./prediction-points": "./src/prediction-points.ts",
     "./quiz-score": "./src/quiz-score.ts",
     "./site-env": "./src/site-env.ts",
+    "./slow-log": "./src/slow-log.ts",
     "./time": "./src/time.ts",
     "./test-mail-server": "./src/test-mail-server.ts",
     "./youtube-env": "./src/youtube-env.ts"
