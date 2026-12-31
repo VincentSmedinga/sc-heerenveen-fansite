@@ -409,6 +409,10 @@ De opdrachten, de rechten, het optiebestand, de compressie en het opruimen zijn 
 Dat laat de eenmalige eerste dump met de hand zien (_Eenmalig instellen_, stap 3).
 De proef op de host is de kopie van acceptatie naar productie (#34, zie [`productie.md`](productie.md)).
 
+**31 december 2026, op de host, van acceptatie naar productie: gelukt.**
+De dump van acceptatie ging in de lege database van productie, met 99 tabellen.
+Het blok SQL liep zonder fouten en alle controles van de lancering slaagden.
+
 ## Als het niet werkt
 
 - `mysqldump is not installed here, or not on the path`: stap 1 van _Eenmalig instellen_.

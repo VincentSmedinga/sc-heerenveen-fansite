@@ -19,3 +19,4 @@
   de mail van het beheer van de database zetten (werkt niet als de database stuk is).
 - **Later:** de bewaking rekent met 3 GB geheugen, de grens die DirectAdmin toont.
   De rest van dit besluit blijft gelden.
+- **Later:** zie _Een test bewaakt de twee woorden waarop de controle van buitenaf zoekt_.

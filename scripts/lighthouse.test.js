@@ -390,7 +390,7 @@ test('the summary of the response time has the table, and says what went wrong w
 })
 
 test('the workflow measures nothing but our own address from the configuration', () => {
-  assert.doesNotMatch(workflow, /https?:\/\/(?!acc\.sc\.heerenveen\.org|github\.com)/)
+  assert.doesNotMatch(workflow, /https?:\/\/(?!sc\.heerenveen\.org|github\.com)/)
 })
 
 test('a measurement that fails once is tried again and passes, and the run says it retried', () => {

@@ -2,8 +2,8 @@
 
 Dit bestand legt de nulmeting van de snelheid van de site vast (#798).
 #799, #800, #802 en #803 vergelijken hun resultaat hiermee.
-De site is nog niet gelanceerd, dus de meting is van de acceptatieomgeving, <https://acc.sc.heerenveen.org>.
-Dezelfde meting op productie volgt zodra die er is.
+De nulmeting is van vóór de lancering, op de acceptatieomgeving, <https://acc.sc.heerenveen.org>.
+Sinds de lancering op 31 december 2026 meet de dagelijkse controle productie, <https://sc.heerenveen.org>.
 
 ## Kort
 
@@ -196,6 +196,7 @@ Op productie telt de SEO-score wel mee.
 ## De dagelijkse controle
 
 De workflow [`lighthouse.yml`](../.github/workflows/lighthouse.yml) herhaalt deze meting elke dag en op verzoek, met de pagina's, het adres en de budgetten uit [`.github/lighthouse.json`](../.github/lighthouse.json).
+Het adres is sinds de lancering op 31 december 2026 dat van productie; de basiswaarden komen nog van acceptatie.
 De samenvatting van elke run staat bij de run in GitHub, met de laatste zeven runs ernaast.
 De JSON-rapporten blijven 30 dagen als artifact, behalve na de wachtpagina van de host (zie hieronder).
 Vaste controles laten de run falen, en GitHub mailt de eigenaar: geen verzoek naar derden, toegankelijkheid en best practices 100, en gewicht, JavaScript en lettertypes niet meer dan de basiswaarden in het bestand plus 5% (zie _De basiswaarden_ hieronder).

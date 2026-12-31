@@ -1,6 +1,6 @@
 import type { PublicDiscussion, PublicEpisode, PublicItem, PublicMatch } from '@fansite/db/queries'
 
-import { renderToStaticMarkup } from 'react-dom/server'
+import { renderToStaticMarkup, renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import Shortcuts from '#src/app/@shortcuts/page'
@@ -17,6 +17,7 @@ import { MatchLines } from '../MatchViews'
 import { getLatestEpisodes } from '../podcasts'
 import { getLiveRecords, getPreviewAddresses, getRecordAddresses } from '../record-data'
 import { matchData } from '../test-matches'
+import { expectMonitorKeyword } from '../test-monitor-keyword'
 import { heard, seen, timesOf } from '../test-spoken'
 import { withoutIcons } from '../without-icons'
 import HomePage, { generateMetadata } from './page'
@@ -214,6 +215,12 @@ describe('the homepage', () => {
     expect(html).toContain('id="uitslag-en-programma"')
     expect(html).not.toContain('Excelsior')
     expect(html).not.toContain('Achtste finale')
+  })
+
+  it('has the keyword of the outside monitor in one piece', async () => {
+    vi.mocked(getHeadlines).mockResolvedValue(headlines)
+
+    expectMonitorKeyword(renderToString(await HomePage()), 'Laatste nieuws', '/')
   })
 
   it('has one h1, for screen readers only, and an h2 for the news, the discussions, the matches, the table and the podcasts, and no heading for a day', async () => {
