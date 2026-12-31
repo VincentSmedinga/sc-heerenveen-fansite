@@ -89,6 +89,12 @@ describe('the format of a file of the centenary book', () => {
     expect(parseCentenaryBookFile(JSON.stringify({ ...season, matches }), '1990-91.json').matches).toEqual(matches)
   })
 
+  it.each(['1989/90', '2020/21'])('refuses the season %s, which the book does not have', (season) => {
+    const file = JSON.stringify({ matches: [], season, version: 1 })
+
+    expect(() => parseCentenaryBookFile(file, 'season.json')).toThrow('1990/91 to 2019/20')
+  })
+
   it('gives the formation from the number of players in each line', () => {
     expect(formationOf(madeUpMatch())).toBe('4-4-2')
   })

@@ -143,7 +143,11 @@ export const centenaryBookMatchSchema = z
 
 export const centenaryBookFileSchema = z.strictObject({
   matches: z.array(centenaryBookMatchSchema),
-  season: z.string().regex(/^\d{4}\/\d{2}$/),
+  // The book has the seasons 1990/91 to 2019/20: a later one would write over newer sources.
+  season: z
+    .string()
+    .regex(/^\d{4}\/\d{2}$/)
+    .refine((season) => season >= '1990/91' && season < '2020/21', 'the book has the seasons 1990/91 to 2019/20'),
   version: z.literal(centenaryBookFileVersion),
 })
 

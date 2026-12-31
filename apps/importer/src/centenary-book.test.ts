@@ -628,4 +628,70 @@ describe('the step jubileumboek', () => {
     )
     expect(await everything()).toEqual(before)
   })
+
+  it.each([
+    ['with a minute for every goal', 30, 105, { afterNinetyAgainst: 0, afterNinetyFor: 1 }],
+    ['without a minute for a goal', null, 105, { afterNinetyAgainst: null, afterNinetyFor: null }],
+  ])('writes a match with extra time %s', async (_, first, second, afterNinety) => {
+    const [season] = madeUpSeasons()
+    const goal = (minute: null | number, player: string) => ({
+      minute,
+      ours: true,
+      ownGoal: false,
+      penalty: false,
+      player,
+    })
+
+    await importCentenaryBook(database.db, [
+      {
+        ...season!,
+        matches: [
+          madeUpMatch({
+            competition: 'KNVB Beker',
+            goals: [goal(first, 'Klaas Punt'), goal(second, 'Jan Spits')],
+            result: { against: 0, extraTime: true, for: 2, penalties: null },
+            round: 'Eerste ronde',
+          }),
+        ],
+      },
+    ])
+
+    expect(await database.db.select().from(matches)).toMatchObject([
+      { ...afterNinety, extraTime: true, goalsAgainst: 0, goalsFor: 2, penaltiesFor: null },
+    ])
+  })
+
+  it('writes the series of penalties of a match', async () => {
+    const [season] = madeUpSeasons()
+
+    await importCentenaryBook(database.db, [
+      {
+        ...season!,
+        matches: [
+          madeUpMatch({
+            competition: 'KNVB Beker',
+            result: { against: 0, extraTime: true, for: 0, penalties: { against: 3, for: 4 } },
+            round: 'Eerste ronde',
+          }),
+        ],
+      },
+    ])
+
+    expect(await database.db.select().from(matches)).toMatchObject([
+      { afterNinetyAgainst: 0, afterNinetyFor: 0, extraTime: true, penaltiesAgainst: 3, penaltiesFor: 4 },
+    ])
+  })
+
+  it('refuses a match that two rows of the database fit, and writes nothing', async () => {
+    const [season] = madeUpSeasons()
+
+    await archiveMatch({})
+    await archiveMatch({ matchDate: '1990-11-04', round: 'Wedstrijd 2' })
+    const before = await everything()
+
+    await expect(importCentenaryBook(database.db, [{ ...season!, matches: [madeUpMatch()] }])).rejects.toThrow(
+      '2 matches in the database fit one match of the centenary book',
+    )
+    expect(await everything()).toEqual(before)
+  })
 })
