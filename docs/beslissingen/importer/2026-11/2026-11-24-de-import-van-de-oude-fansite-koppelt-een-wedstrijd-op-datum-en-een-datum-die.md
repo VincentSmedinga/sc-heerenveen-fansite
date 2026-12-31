@@ -26,3 +26,4 @@
 - **Later:** de lijst heeft sinds 24 november 2026 een tweede regel: Heracles Almelo thuis in 2006/07, van 27 januari 2007 naar 26 januari 2007 (Nederlandse Wikipedia, #1637); het bestand `matches-0607.json` heeft de nieuwe datum.
 - **Later:** zie _De importer past een datum in dezelfde ronde aan, houdt één speler per persoon en laat gekoppelde doelpunten staan_ (24 november 2026): ook bij een wedstrijd met een bewaarde uitslag volgt de datum het bestand, binnen dezelfde ronde en daarbuiten.
 - **Later:** de lijst heeft sinds 2 december 2026 zeven regels voor bekerwedstrijden erbij; zie _De zeven datums van de bekerwedstrijden die van Wikipedia verschillen, staan in dezelfde lijst_ (#1866).
+- **Later:** zie _De export past de lijst met verbeterde datums toe_ (29 december 2026): een regel van de lijst kan niet meer weg na de run op productie. De rest blijft gelden.

@@ -9,3 +9,4 @@
 - **Nadeel:** wie zo vergroot, heeft het schild en de knoppen na het scrollen niet meer in beeld.
   Zonder JavaScript verandert er niets.
 - **Alternatieven:** een lagere rij met alleen het schild (een tweede vorm van de header, die op 320 pixels nog niet naast de knoppen past en toch dezelfde meting nodig heeft); alleen de balk "Op deze pagina" laten staan op elk scherm (dan is de rij ook weg waar ze niet in de weg zit); alleen een media query op de hoogte (die ziet dit vergroten niet).
+- **Later:** zie _Zonder JavaScript blijft de bovenste rij van de header niet staan_ (30 december 2026): zonder JavaScript scrolt de rij nu altijd weg.
