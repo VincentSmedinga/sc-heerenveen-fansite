@@ -34,6 +34,18 @@ describe('form-table.css', () => {
     expect(narrow).toMatch(/\.hf-form-table-beside \{\s*display: none/u)
   })
 
+  it('breaks the name and gives the marks the whole table where the card is narrow for its text (#2978)', () => {
+    const start = css.indexOf('@container hf-form-table (inline-size < 12em)')
+
+    expect(start).not.toBe(-1)
+
+    const narrow = css.slice(start)
+
+    expect(narrow).toMatch(/overflow-wrap: anywhere/u)
+    expect(narrow).toMatch(/\.hf-form-table-under \{\s*margin-inline-end: calc\(-1 \*/u)
+    expect(rule('.hf-form-table-matches')).toMatch(/contain: inline-size/u)
+  })
+
   it('hides the matches before React has run, only where script is on', () => {
     const scripted = css.slice(css.indexOf('@media (scripting: enabled)'))
 

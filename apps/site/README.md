@@ -418,6 +418,7 @@ De kaart Vorm (#2974) is een `FormTable`: een rij per club, sc Heerenveen eerst,
 Een pijl opent de wedstrijden van die club in een rij eronder, elk een `Match` voor die club: de dag, beide clubs en de uitslag in de kleur van haar resultaat.
 Alleen een wedstrijd van sc Heerenveen linkt naar haar pagina (`getRecordAddresses`).
 Zonder JavaScript is er geen pijl en staan de wedstrijden open.
+In een smalle kaart met grote tekst breekt de clubnaam af en staan de tekens onder de naam en de pijl, over de hele tabel (#2978).
 Op een telefoon staan de kaarten in de volgorde van de HTML (zie _De kaarten in de smalle kolom van een wedstrijdpagina staan in één sectie_ in `docs/beslissingen/site/`).
 De pagina heeft `noindex` en staat niet in de sitemap, en in Programma en in de kaart Wedstrijden op de homepage is de regel met de twee clubs de link ernaar (`getPreviewAddresses`).
 Een wedstrijd met gegevens toont altijd die gegevens, ook de geplande wedstrijd met gegevens.

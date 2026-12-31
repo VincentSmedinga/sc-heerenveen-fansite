@@ -1,3 +1,5 @@
+import { expect, userEvent, within } from 'storybook/test'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
@@ -83,6 +85,67 @@ export const Vorm = meta.story({
       </Heading>
       <Text appearance="meta">De laatste vijf in de competitie, de oudste eerst</Text>
       <FormTable {...args} />
+    </Card>
+  ),
+})
+
+export const GroteTekst = meta.story({
+  // A name of one short line, lower than the arrow, so the marks could run into it.
+  args: {
+    caption: 'De laatste vijf wedstrijden van sc Heerenveen, Excelsior Proefdorp en AZ',
+    clubs: [...clubs, { club: 'AZ', matches: clubs[1]!.matches }],
+  },
+  name: 'Met tekst op 200%',
+  play: async ({ canvasElement }) => {
+    const room = canvasElement.querySelector<HTMLElement>('[data-room]')!
+    const block = room.querySelector('.hf-table-scroll')!
+    const linesOfMarks = () =>
+      [...room.querySelectorAll('.hf-form-table-under')].map(
+        (marks) => new Set([...marks.children].map((mark) => mark.getBoundingClientRect().top)).size,
+      )
+    // How far the marks of each row start under the bottom of its arrow.
+    const underArrow = () =>
+      [...room.querySelectorAll('.hf-form-table-row')].map(
+        (row) =>
+          row.querySelector('.hf-form-table-under')!.getBoundingClientRect().top -
+          row.querySelector('button')!.getBoundingClientRect().bottom,
+      )
+    const button = within(room).getByRole('button', { name: 'Wedstrijden van sc Heerenveen' })
+
+    // Text that grows while the window stays as wide, so the browser does not break words.
+    document.documentElement.style.fontSize = '200%'
+
+    try {
+      await document.fonts.ready
+      await userEvent.click(button)
+
+      // The room in the card on a phone of 390, 360 and 320 pixels.
+      for (const width of [260, 230, 190]) {
+        room.style.inlineSize = `${String(width)}px`
+        await expect(block.scrollWidth).toBeLessThanOrEqual(block.clientWidth)
+
+        // Five marks don't fit on one line in the narrowest card.
+        if (width > 190) {
+          await expect(linesOfMarks()).toEqual([1, 1, 1])
+        }
+
+        for (const gap of underArrow()) {
+          await expect(gap).toBeGreaterThanOrEqual(0)
+        }
+      }
+    } finally {
+      document.documentElement.style.fontSize = ''
+      room.style.inlineSize = ''
+    }
+  },
+  render: (args) => (
+    <Card aria-labelledby="grote-tekst-kop">
+      <Heading id="grote-tekst-kop" level={2}>
+        Vorm
+      </Heading>
+      <div data-room>
+        <FormTable {...args} />
+      </div>
     </Card>
   ),
 })
