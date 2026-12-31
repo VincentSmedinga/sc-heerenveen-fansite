@@ -950,9 +950,12 @@ function planSeason(
 
   for (const one of book) {
     const clubId = clubIds.get(one.match.opponent)
-    const found = rows.filter(
+    const fitting = rows.filter(
       (row) => row.competition === one.match.competition && row.clubId === clubId && row.home === one.match.home,
     )
+    // A cancelled match counts only when no other fits.
+    const notCancelled = fitting.filter((row) => row.status !== 'cancelled')
+    const found = notCancelled.length > 0 ? notCancelled : fitting
 
     if (found.length > 1) {
       throw new CentenaryBookError(

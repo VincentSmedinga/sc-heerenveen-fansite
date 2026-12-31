@@ -3492,7 +3492,8 @@ Hieronder staat "een regel in het logboek" voor een aantal, en met `--book-detai
   - een wedstrijd past op twee rijen, of alleen op een rij aan de andere kant (thuis of uit);
   - we hebben een wedstrijd in een competitie van het bestand die het bestand niet heeft, behalve een afgelaste.
     Die is nooit gespeeld en blijft zoals ze is, met haar ronde, en ze telt ook niet bij de controle op thuis of uit.
-    Noemt het bestand haar wel, dan koppelt de stap haar als elke wedstrijd en wordt ze `played`;
+    Noemt het bestand haar wel, dan koppelt de stap haar als elke wedstrijd en wordt ze `played`.
+    Past er ook een wedstrijd die niet is afgelast, dan koppelt de stap die;
   - een nieuwe wedstrijd zou de ronde van een andere krijgen.
 - **Spelers die niet in de selectie staan** ([`src/centenary-book-players.ts`](src/centenary-book-players.ts)).
   Een naam die in `players` van het seizoen staat, is die speler.

@@ -563,6 +563,27 @@ describe('the step jubileumboek', () => {
     expect((await database.db.select().from(matches).where(eq(matches.status, 'played')))[0]?.round).toBe('Wedstrijd 2')
   })
 
+  it('pairs with the match that was played when a cancelled one fits too', async () => {
+    const [first] = madeUpSeasons()
+    const cancelled = await archiveMatch({
+      dataSource: 'wikipedia',
+      goalsAgainst: null,
+      goalsFor: null,
+      halfTimeAgainst: null,
+      halfTimeFor: null,
+      halfTimeSource: null,
+      round: 'Wedstrijd 2',
+      status: 'cancelled',
+    })
+    const played = await archiveMatch({ dataSource: 'wikipedia' })
+    const before = await row(cancelled)
+
+    await importCentenaryBook(database.db, [{ ...first!, matches: [madeUpMatch()] }])
+
+    expect(await row(cancelled)).toEqual(before)
+    expect(await row(played)).toMatchObject({ dataSource: 'jubileumboek' })
+  })
+
   it('refuses a match that is in the database only on the other side', async () => {
     const [first] = madeUpSeasons()
 
