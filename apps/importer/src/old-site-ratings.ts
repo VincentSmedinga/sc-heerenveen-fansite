@@ -1,11 +1,12 @@
-import { matchCoachRatings, matches, matchPlayerRatings, oldSeasonRatings, staff } from '@fansite/db/schema'
+import { matchCoachRatings, matchPlayerRatings, oldSeasonRatings, staff } from '@fansite/db/schema'
 import { staffOnDay } from '@fansite/db/staff'
 import { eq } from 'drizzle-orm'
 
 import type { OldSiteData } from './old-site-file.ts'
 import type { OldSiteDatabase, OldSiteStepReport } from './old-site-step.ts'
 
-import { deriveOldSiteMatches, matchKey, oldSiteSeason, oldSiteSource } from './old-site-matches.ts'
+import { oldSiteMatchIds } from './centenary-book.ts'
+import { deriveOldSiteMatches, matchKey, oldSiteSeason } from './old-site-matches.ts'
 import { oldSitePlayerIds, oldSitePlayerKey, oldSitePlayerRows, resolveOldSiteCode } from './old-site-players.ts'
 import { ratedCoaches } from './old-site-ratings-export.ts'
 import { nameKey } from './read-squad.ts'
@@ -31,11 +32,7 @@ export async function importOldSiteCoachRatings(db: OldSiteDatabase, data: OldSi
   const derived = new Map(
     deriveOldSiteMatches(data.matches).map((one) => [`${one.match.season}/${one.match.code}`, one]),
   )
-  const stored = new Map<string, number>()
-
-  for (const row of await db.select().from(matches).where(eq(matches.dataSource, oldSiteSource))) {
-    stored.set(matchKey(row), row.id)
-  }
+  const stored = await oldSiteMatchIds(db, data.matches, data.clubs)
 
   const coaches = (await db.select().from(staff)).filter((row) => row.role === 'coach')
   const wanted = new Map<string, { matchId: number; staffId: number; values: Values }>()
@@ -146,11 +143,7 @@ export async function importOldSiteRatings(db: OldSiteDatabase, data: OldSiteDat
   const derived = new Map(
     deriveOldSiteMatches(data.matches).map((one) => [`${one.match.season}/${one.match.code}`, one]),
   )
-  const stored = new Map<string, number>()
-
-  for (const row of await db.select().from(matches).where(eq(matches.dataSource, oldSiteSource))) {
-    stored.set(matchKey(row), row.id)
-  }
+  const stored = await oldSiteMatchIds(db, data.matches, data.clubs)
 
   const seasons = [...new Set(data.ratings.map((rating) => oldSiteSeason(rating.season)))]
   const playerRows = await oldSitePlayerRows(db, seasons)

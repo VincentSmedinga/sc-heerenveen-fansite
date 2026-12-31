@@ -943,11 +943,14 @@ export const competitions = [
 /**
  * Where a match comes from: `wikipedia` is the import of the Dutch Wikipedia, and
  * `oude-fansite` the import of the matches of the old fansite, 1990 to 2007, and `redactie` a
- * match the editors added themselves, with the source they took it from (`source_line`). Each
- * import reads, writes and removes only the matches of its own source, so no import touches a
- * match of the editors.
+ * match the editors added themselves, with the source they took it from (`source_line`).
+ * `jubileumboek` is a match of the files of the centenary book, which a step of
+ * `import:old-site` writes: the archive and Wikipedia leave it alone. Each import reads, writes
+ * and removes only the matches of its own source, so no import touches a match of the editors.
+ * The one exception is the step of the centenary book, which takes over matches of the archive
+ * and of Wikipedia.
  */
-export const matchDataSources = ['wikipedia', 'oude-fansite', 'redactie'] as const
+export const matchDataSources = ['wikipedia', 'oude-fansite', 'redactie', 'jubileumboek'] as const
 
 export type Competition = (typeof competitions)[number]
 
@@ -964,6 +967,14 @@ export const europeanCompetitions: readonly Competition[] = [
 ]
 
 export type MatchDataSource = (typeof matchDataSources)[number]
+
+/**
+ * The sources of the old matches, 1990 to 2020: the archive of the old fansite and the files of
+ * the centenary book. The site treats a match of either the same way: its time may be
+ * unknown, it has the counts and the ratings of the old fansite, and the credit names the
+ * archive.
+ */
+export const oldMatchSources: readonly MatchDataSource[] = ['oude-fansite', 'jubileumboek']
 
 /**
  * The competitions the squad table has numbers for. The play-offs are not in it, so they have
@@ -3091,6 +3102,14 @@ export function recordFormationDerived({
 export function recordPlacesUnknown({ savedBy, source }: { savedBy: null | number; source: null | string }) {
   return source === statsApiRecordSource && savedBy === null
 }
+
+/**
+ * The `source` of the record that the step `jubileumboek` of the import of the old fansite
+ * makes: the name of the centenary book. Its formation is the one of the book, from the number
+ * of players in each line. The page of a match shows no line "Bron: …" under it: the credit of
+ * the book is a sentence of its own.
+ */
+export const centenaryBookRecordSource = '100 jaar vv & sc Heerenveen (2020)'
 
 /**
  * The record of a played match: who played, who came on, the cards, the assists and the missed

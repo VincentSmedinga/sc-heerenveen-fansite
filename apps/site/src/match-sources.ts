@@ -1,8 +1,12 @@
 import type { PublicMatch } from '@fansite/db/queries'
 
+import { oldMatchSources } from '@fansite/db/schema'
+
 /**
  * Where the matches on a page or a card come from: Wikipedia, the archive of the old fansite
- * (1990 to 2007), or both. The credit names exactly these (principle 4 of the Redactie).
+ * (1990 to 2007), or both. The credit names exactly these (principle 4 of the Redactie). A
+ * match of the centenary book counts as one of the archive, until it gets a credit of its
+ * own.
  */
 export type MatchSource = 'archive' | 'both' | 'wikipedia'
 
@@ -11,7 +15,7 @@ export type MatchSource = 'archive' | 'both' | 'wikipedia'
  * shows before it has anything, and what the pages showed before there was an archive.
  */
 export function sourceOf(matches: readonly Pick<PublicMatch, 'dataSource'>[]): MatchSource {
-  const archive = matches.some((match) => match.dataSource === 'oude-fansite')
+  const archive = matches.some((match) => oldMatchSources.includes(match.dataSource))
   const wikipedia = matches.some((match) => match.dataSource === 'wikipedia')
 
   return archive ? (wikipedia ? 'both' : 'archive') : 'wikipedia'

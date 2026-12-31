@@ -521,6 +521,7 @@ Ook de pagina's over alle seizoenen, de zoekpagina's en de pagina's van Fans heb
 De pagina's met de spellen van Fans noemen alle seizoenen vanaf 2026/27, het eerste seizoen met spellen.
 Kan het lezen van de artikelen niet, dan staat de pagina er zonder uitklap en komt de fout in het log.
 Wedstrijden uit de gegevens van de sc Heerenveen Fansite zelf (1990 tot 2007, `data_source = 'oude-fansite'`) zijn onze eigen gegevens.
+Een wedstrijd uit het jubileumboek (`data_source = 'jubileumboek'`) telt voorlopig ook als een wedstrijd van het archief: het boek heeft nog geen eigen bronvermelding.
 `sourceOf` (`src/match-sources.ts`) leest de bron van de wedstrijden op de pagina of de kaart: Wikipedia, het archief of allebei.
 Het archief alleen geeft geen bronvermelding, ook niet in de afbeelding van een kaart.
 Allebei geeft `SourcesDisclosure` met `archive`, dat in de uitklap zegt dat oudere wedstrijden van de sc Heerenveen Fansite komen.

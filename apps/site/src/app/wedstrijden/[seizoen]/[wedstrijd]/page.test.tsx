@@ -1,4 +1,9 @@
-import { oldSiteRecordSource, statsApiRecordSource, wikipediaRecordSource } from '@fansite/db/schema'
+import {
+  centenaryBookRecordSource,
+  oldSiteRecordSource,
+  statsApiRecordSource,
+  wikipediaRecordSource,
+} from '@fansite/db/schema'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -614,6 +619,15 @@ describe('the page of a match', () => {
 
     expect(text).not.toContain('Bron: sc Heerenveen Fansite')
     expect(text).not.toContain('komen van de sc Heerenveen Fansite')
+  })
+
+  it('names no source line when the record comes from the centenary book: its credit is not built yet', async () => {
+    const recorded = recordedMatch()
+
+    recorded.stored.record.source = centenaryBookRecordSource
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
+
+    expect(plain(await render())).not.toContain('Bron: 100 jaar')
   })
 
   it('loads nothing from another domain', async () => {

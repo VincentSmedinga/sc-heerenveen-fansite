@@ -3,9 +3,10 @@
 // what Wikipedia still has to add. It reads the files and the database and writes nothing: the
 // functions take only `select`, so the type forbids a write. It does not work anything out
 // itself: it asks the steps, which hand over their notices as data (`deriveOldSiteMatches`,
-// `deriveOldSiteGoals`, `deriveOldSitePlayers`, `judgeStoredOldSiteMatch`, `findOldSiteClubs`),
-// so the report and the import can't disagree. The chapter about the cross tables of Wikipedia
-// (#976) is worked out in `old-site-cross-tables.ts` and only written here.
+// `deriveOldSiteGoals`, `deriveOldSitePlayers`, `judgeStoredOldSiteMatch`, `findOldSiteClubs`,
+// `withoutCentenaryBookMatches`), so the report and the import can't disagree. The chapter
+// about the cross tables of Wikipedia (#976) is worked out in `old-site-cross-tables.ts` and
+// only written here.
 import type { Match } from '@fansite/db/schema'
 
 import { normaliseClubName } from '@fansite/db/clubs'
@@ -19,6 +20,7 @@ import type { OldSiteReportAbout, OldSiteReportAnomalyCode, OldSiteReportNoteCod
 import type { OldSiteDatabase } from './old-site-step.ts'
 import type { OldSiteSubstitutionCorrection } from './old-site-substitution-corrections.ts'
 
+import { withoutCentenaryBookMatches } from './centenary-book.ts'
 import { findOldSiteClubs } from './old-site-clubs.ts'
 import { deriveOldSiteGoals } from './old-site-goals.ts'
 import { judgeStoredOldSiteMatch } from './old-site-lineups.ts'
@@ -34,6 +36,11 @@ export type OldSiteCheck = {
   assists: OldSiteCheckItem[]
   /** Cards and line-ups the import left out (no minute or place), and yellow cards it added. */
   cards: OldSiteCheckItem[]
+  /**
+   * The matches of the files that the centenary book has in the database, and their seasons:
+   * the report leaves them alone, as the steps of the archive do.
+   */
+  centenaryBook: { matches: number; seasons: string[] }
   /** Clubs the old fansite spells in another way than the club in the database. */
   clubsLinked: string[]
   /** Clubs of the old fansite that have no club in the database. */
@@ -235,8 +242,9 @@ const emptySeason = (season: string): OldSiteCheckSeason => ({
 /**
  * Works out the report from the files and the database. It reads and never writes. A match
  * that is not in the database as a match of the old fansite counts in the files and in the
- * list `notInDatabase`, and has no numbers of the database. `corrections` are the substitutions
- * the step `opstellingen` takes from its list (#1915).
+ * list `notInDatabase`, and has no numbers of the database. A match that the centenary book has
+ * in the database counts nowhere, as the steps of the archive leave it alone.
+ * `corrections` are the substitutions the step `opstellingen` takes from its list (#1915).
  */
 export async function buildOldSiteCheck(
   db: OldSiteCheckDatabase,
@@ -244,7 +252,8 @@ export async function buildOldSiteCheck(
   corrections: readonly OldSiteSubstitutionCorrection[] = oldSiteSubstitutionCorrections,
 ): Promise<OldSiteCheck> {
   const byCode = new Map(data.players.map((player) => [player.code, player]))
-  const derived = deriveOldSiteMatches(data.matches)
+  const book = await withoutCentenaryBookMatches(db, data.matches, data.clubs)
+  const derived = deriveOldSiteMatches(book.matches)
   const clubNames = new Map(data.clubs.map((club) => [club.code, club.name]))
   const seasons = [...new Set(derived.flatMap((one) => (one.values === null ? [] : [one.values.season])))]
   const playerIds = await oldSitePlayerIds(db, seasons)
@@ -270,6 +279,7 @@ export async function buildOldSiteCheck(
   const check: OldSiteCheck = {
     assists: [],
     cards: [],
+    centenaryBook: { matches: data.matches.length - book.matches.length, seasons: book.seasons },
     clubsLinked: [],
     clubsMissing: [],
     clubsNew: [],
@@ -536,17 +546,27 @@ const tableColumns: readonly [header: string, value: (season: OldSiteCheckSeason
   ['Alleen datum', (season) => season.dateOnly],
 ]
 
+/** The line about the matches of the centenary book that the report leaves alone. */
+function centenaryBookLine({ matches, seasons }: OldSiteCheck['centenaryBook']): string {
+  const named = seasons.length < 2 ? seasons.join('') : `${seasons.slice(0, -1).join(', ')} en ${seasons.at(-1)}`
+
+  return `${matches} ${matches === 1 ? 'wedstrijd' : 'wedstrijden'} van ${named} ${matches === 1 ? 'komt' : 'komen'} uit het jubileumboek: het verslag laat die met rust, net als de stappen van het archief, en telt die nergens mee.`
+}
+
 const itemText = ({ match, text }: OldSiteCheckItem) =>
   `${match.season}, ${match.competition}, ${dutchDate(match.date)}, ${match.opponent}: ${text}`
 
 /**
  * The report as Markdown: an introduction, a table per season and the lists. `crossTables` is
  * the comparison with the cross tables of Wikipedia, a part for each season that was asked for.
+ * A season with matches of the centenary book has only the number of differences, because the
+ * report on the host is public; `bookDetails` names them.
  */
 export function formatOldSiteCheck(
   check: OldSiteCheck,
   today: string,
   crossTables: readonly OldSiteCrossTable[] = [],
+  { bookDetails = false }: { bookDetails?: boolean } = {},
 ): string {
   const lines: string[] = []
   const section = (title: string, intro: string[], items: string[]) => {
@@ -587,6 +607,10 @@ export function formatOldSiteCheck(
     'Scheids, Publiek en Cijfers zijn de wedstrijden met een scheidsrechter, toeschouwers en statistieken in de database.',
     'Alleen datum zijn de wedstrijden met een dag en zonder aanvangstijd.',
   )
+
+  if (check.centenaryBook.matches > 0) {
+    lines.push(centenaryBookLine(check.centenaryBook))
+  }
 
   section(
     'Wedstrijden die niet in de database staan',
@@ -646,6 +670,14 @@ export function formatOldSiteCheck(
     )
     if (table.unreadable !== null) {
       lines.push(`De kruistabel is niet te lezen: ${table.unreadable}.`)
+    } else if (table.fromBook && !bookDetails) {
+      const count = table.lines.length + table.corrected.length
+
+      lines.push(
+        `${count === 0 ? 'Geen' : count} ${count === 1 ? 'verschil' : 'verschillen'} in de ${table.compared} uitslagen van de tabel.`,
+        'De wedstrijden van dit seizoen komen uit het jubileumboek, dus hier staat alleen het aantal.',
+      )
+      continue
     } else if (table.lines.length === 0) {
       lines.push(
         `Geen verschillen in de ${table.compared} uitslagen van de tabel${table.corrected.length === 0 ? '' : ', behalve de gecorrigeerde hieronder'}.`,

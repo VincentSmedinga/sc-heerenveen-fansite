@@ -513,6 +513,7 @@ Start hem na een wijziging in de lezers van de selectie, en eenmalig vanaf 1990/
 
 De workflow [`import-old-site.yml`](../.github/workflows/import-old-site.yml) leest de wedstrijdgegevens van de oude fansite (1990 tot en met 2007) in de database van acceptatie.
 Hij leest de bestanden die met de deploy op de host staan (`apps/importer/data/oude-fansite/`) en vraagt niemand iets.
+De stap `jubileumboek` leest de bestanden van het jubileumboek, als die er zijn (zie _De bestanden van het jubileumboek op de host_).
 Start hem na elke deploy die een stap aan de opdracht toevoegt of wijzigt:
 
 1. Open in GitHub _Actions → Import old site_ en kies _Run workflow_, met de branch `main`.
@@ -544,6 +545,38 @@ Start hem na elke deploy die een stap aan de opdracht toevoegt of wijzigt:
 - Ontbreekt een geheim, dan slaat de workflow de import over met een melding en blijft hij groen.
 - Net als _Import seasons_ houdt de run de `concurrency`-groep `acceptance` vast tot hij klaar is, en breekt de workflow na 30 minuten af.
   Nu duurt een run seconden.
+
+### De bestanden van het jubileumboek op de host
+
+De stap `jubileumboek` van _Import old site_ leest een bestand per seizoen met de wedstrijden uit het jubileumboek (zie _De wedstrijden uit het jubileumboek_ in de [README van de importer](../apps/importer/README.md)).
+Die bestanden staan niet in de repository, dus de deploy brengt ze niet mee.
+Zonder de map of zonder de variabele doet de stap niets.
+
+**Zet nog geen echte seizoenen op de host.**
+De import bewaart de oude waarden nog niet en een wedstrijd uit het boek heeft nog geen eigen bronvermelding.
+
+1. Kopieer de map met de bestanden van je computer naar je thuismap op de host, buiten `public_html` (poort 26, zoals bij de deploy):
+
+   ```sh
+   scp -P 26 -r <map op je computer> <gebruiker>@<server>:centenary-book
+   ```
+
+2. Zet de map in `~/fansite-acceptatie.env`, met een volledig pad:
+
+   ```sh
+   CENTENARY_BOOK_FOLDER=/home/<gebruiker>/centenary-book
+   ```
+
+3. Kijk eerst wat de opdracht zou doen, op één regel:
+
+   ```sh
+   /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-acceptatie.env $HOME/domains/acc.sc.heerenveen.org/app/apps/importer/import.mjs --old-site --dry-run --book-details
+   ```
+
+   `--book-details` noemt elke wedstrijd en speler.
+   Gebruik die optie alleen over SSH: het logboek van de workflow is openbaar en noemt daarom alleen aantallen.
+
+4. Klopt het, start dan de workflow _Import old site_ met de keuze `import`.
 
 ### Een mail als een import blijft falen
 

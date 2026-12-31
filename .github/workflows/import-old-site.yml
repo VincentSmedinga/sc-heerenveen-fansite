@@ -5,7 +5,9 @@
 # `--status`, which reads the health of the feeds and the counts of the persons and the formations, writes nothing
 # either, and shows the result in the summary too, so the owner can see what is on the host without access to it. The
 # command reads the files in the repository that were deployed with the app (apps/importer/data/oude-fansite) and runs
-# its steps in a fixed order. A second run changes nothing. Run it again after a step is added to the command, once the
+# its steps in a fixed order. Its step `jubileumboek` reads the files of the centenary book, if the host has them (see
+# CENTENARY_BOOK_FOLDER in .env.example). This log is public, so never pass `--book-details`: without it the command only
+# counts the matches and players of the book. A second run changes nothing. Run it again after a step is added to the command, once the
 # new version is deployed.
 # The steps are in .github/actions/import, after the check of
 # .github/workflows/import-guard.yml. docs/acceptatieomgeving.md says how to start it, and docs/productie.md what

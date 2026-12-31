@@ -39,7 +39,10 @@
 // With `--old-site` it reads the match data of the old fansite (1990 to 2007) from the files in
 // the repository, step by step (`pnpm run import:old-site`); `--dry-run` shows what it would do
 // and writes nothing, and `--report` writes the check report as Markdown, also without writing
-// anything to the database (`pnpm --silent run import:old-site --report`).
+// anything to the database (`pnpm --silent run import:old-site --report`). Its step
+// `jubileumboek` reads the files of the centenary book in the folder of
+// `CENTENARY_BOOK_FOLDER`; `--book-details` names the matches and players of the book in the
+// lines, which only count without it.
 //
 // Before any of them it checks that the database has every migration of this version (see
 // `checkMigrations`), and stops with exit code 1 and one line when it doesn't.
@@ -83,6 +86,7 @@ import { runItemClubsCommand } from './store-item-clubs.ts'
 const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: {
+    'book-details': { type: 'boolean' },
     changes: { type: 'boolean' },
     'check-mail': { type: 'boolean' },
     'club-numbers': { type: 'boolean' },
@@ -139,6 +143,7 @@ const wrongArguments =
     values['match-records'] !== true &&
     values['match-statistics'] !== true) ||
   (values.report === true && (values['old-site'] !== true || values['dry-run'] === true)) ||
+  (values['book-details'] === true && values['old-site'] !== true) ||
   (values.season === true ||
   fromSeason === true ||
   values.squad === true ||
@@ -149,7 +154,7 @@ const wrongArguments =
 
 if (wrongArguments) {
   console.error(
-    `Wrong arguments. ${seasonUsage}\n${fromSeasonUsage}\n${squadUsage}\n${fromSquadUsage}\n${tablesUsage}\n${oldSiteUsage}\n${matchAssistsUsage}\n${matchRecordsUsage}\n${matchStatisticsUsage}\nOr use --status alone, --old-site (alone, or with --dry-run or --report) alone, --completeness alone, --club-numbers alone, --fill-stadiums alone, --item-clubs alone, --check-mail alone, --test-mail alone, --changes, or no argument for the hourly import, which --no-wikipedia keeps off Wikipedia and Wikidata.`,
+    `Wrong arguments. ${seasonUsage}\n${fromSeasonUsage}\n${squadUsage}\n${fromSquadUsage}\n${tablesUsage}\n${oldSiteUsage}\n${matchAssistsUsage}\n${matchRecordsUsage}\n${matchStatisticsUsage}\nOr use --status alone, --old-site (alone, or with --dry-run or --report, and --book-details) alone, --completeness alone, --club-numbers alone, --fill-stadiums alone, --item-clubs alone, --check-mail alone, --test-mail alone, --changes, or no argument for the hourly import, which --no-wikipedia keeps off Wikipedia and Wikidata.`,
   )
   process.exit(2)
 }
@@ -214,8 +219,13 @@ process.exitCode = values.tables
                                 ? await runMatchStatisticsImport(DATABASE_URL, { dryRun: values['dry-run'] === true })
                                 : values['old-site']
                                   ? values.report
-                                    ? await runOldSiteReport(DATABASE_URL)
-                                    : await runOldSiteImport(DATABASE_URL, { dryRun: values['dry-run'] === true })
+                                    ? await runOldSiteReport(DATABASE_URL, {
+                                        bookDetails: values['book-details'] === true,
+                                      })
+                                    : await runOldSiteImport(DATABASE_URL, {
+                                        bookDetails: values['book-details'] === true,
+                                        dryRun: values['dry-run'] === true,
+                                      })
                                   : await runImport(
                                       DATABASE_URL,
                                       values['no-wikipedia'] ? { wikipediaOrigin: null } : {},

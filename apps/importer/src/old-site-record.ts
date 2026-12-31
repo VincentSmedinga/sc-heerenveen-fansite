@@ -321,6 +321,26 @@ export function judgeOldSiteRecord(
   return { check, status: check.errors.length === 0 && record.anomalies.length === 0 ? 'klaar' : 'bezig' }
 }
 
+/**
+ * Turns each line of our starters round: its players take each other's places the other way
+ * round. `starters` begin with the keeper, who stays where he is, and `sizes` are the numbers
+ * of players in the lines after him. The step of the centenary book uses it too.
+ */
+export function turnLines(starters: readonly { place: number }[], sizes: readonly number[]): void {
+  let from = 1
+
+  for (const size of sizes) {
+    const line = starters.slice(from, from + size)
+    const places = line.map((one) => one.place).toReversed()
+
+    for (const [index, one] of line.entries()) {
+      one.place = places[index]!
+    }
+
+    from += size
+  }
+}
+
 /** The cards of the match, each at a player in the line-up. */
 function deriveCards(
   match: OldSiteMatch,
@@ -641,17 +661,8 @@ function setPlaces(appearances: readonly DerivedOldSiteAppearance[], formationOu
     return
   }
 
-  const starters = appearances.filter((one) => one.ours && one.starter)
-  let from = 1
-
-  for (const size of formationOurs.split('-').map(Number)) {
-    const line = starters.slice(from, from + size)
-    const places = line.map((one) => one.place).toReversed()
-
-    for (const [index, one] of line.entries()) {
-      one.place = places[index]!
-    }
-
-    from += size
-  }
+  turnLines(
+    appearances.filter((one) => one.ours && one.starter),
+    formationOurs.split('-').map(Number),
+  )
 }

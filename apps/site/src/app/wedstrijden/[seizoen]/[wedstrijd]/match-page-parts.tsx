@@ -5,6 +5,7 @@ import type { RecordedPlayerName } from '@fansite/db/match-records'
 import type { Match } from '@fansite/db/schema'
 import type { ComponentProps, ReactNode } from 'react'
 
+import { oldMatchSources } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { CardColumns, HeadToHeadCard, type MatchHeaderFact, Page } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
@@ -197,7 +198,7 @@ export async function readFanCards(match: Match, names: ReadonlyMap<number, Reco
   // Foarsizzing is not there without figures, unless the form of the match is open (issue
   // 1906): then it invites to be the first. An old match has the counts of the old fansite
   // instead (see `OldPredictionCrowdCard`).
-  const oldMatch = match.dataSource === 'oude-fansite'
+  const oldMatch = oldMatchSources.includes(match.dataSource)
   const prediction = oldMatch ? undefined : await readPredictionCrowd(match)
   const fjouwer = oldMatch ? undefined : await readFjouwerCard(match)
   const oldPrediction = oldMatch ? await readOldPredictionCrowd(match) : undefined

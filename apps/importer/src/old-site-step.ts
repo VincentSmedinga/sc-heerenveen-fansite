@@ -1,11 +1,19 @@
 import type { Database } from '@fansite/db/client'
 
+import type { CentenaryBookSeason } from './centenary-book-file.ts'
 import type { CrossTableSeason, FetchedCrossTable } from './old-site-cross-tables.ts'
 import type { OldSiteData } from './old-site-file.ts'
 import type { TitleLookup } from './old-site-persons.ts'
 
 /** What a step may use besides the database and the files. */
 export type OldSiteContext = {
+  /**
+   * The seasons of the files of the centenary book, or nothing when
+   * `CENTENARY_BOOK_FOLDER` is not set. Only the step `jubileumboek` uses them.
+   */
+  book?: readonly CentenaryBookSeason[] | undefined
+  /** Whether that step names matches and players in its lines, or only counts them. */
+  bookDetails?: boolean
   /**
    * Gets the cross tables of Wikipedia of the seasons asked for (#1622). Only the step
    * `matches` uses it, and only when a match of a league has nothing recorded.
@@ -24,6 +32,8 @@ export type OldSiteDatabase = Pick<Database, 'delete' | 'insert' | 'select' | 't
  * second run changes nothing, and it never reads the old database: production can't reach it.
  */
 export type OldSiteStep = {
+  /** What the log says of a failure of the step, by default `describeError`. */
+  describeFailure?: (error: unknown, context: OldSiteContext) => string
   /** The name in the log, such as `clubs`, `spelers` or `selecties`. */
   name: string
   run: (db: OldSiteDatabase, data: OldSiteData, context: OldSiteContext) => Promise<OldSiteStepReport>

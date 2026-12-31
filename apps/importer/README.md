@@ -3099,7 +3099,8 @@ Beide weigeren een bestand met een ander versienummer, een veld dat niet in de v
 `pnpm import:old-site` (op de host `import.mjs --old-site`) leest de bestanden van hierboven en schrijft ze naar de database.
 Hij raakt de oude database nooit, want productie kan die niet bereiken.
 Hij draait de stappen één voor één, in een vaste volgorde, omdat een wedstrijd een club nodig heeft en een doelpunt een wedstrijd.
-Nu zijn er zestien stappen: `clubs`, `matches`, `spelers`, `doelpunten`, `uitslagenlijst`, `opstellingen`, `personen`, `doelpunten tegen ons`, `linie en land`, `cijfers`, `trainercijfers`, `voorspellingen`, `fantest`, `seizoencijfers`, `reports` en `selecties`.
+Nu zijn er zeventien stappen: `clubs`, `matches`, `spelers`, `doelpunten`, `uitslagenlijst`, `opstellingen`, `personen`, `doelpunten tegen ons`, `linie en land`, `cijfers`, `trainercijfers`, `voorspellingen`, `fantest`, `seizoencijfers`, `reports`, `jubileumboek` en `selecties`.
+De stap `jubileumboek` leest de bestanden van het jubileumboek, die buiten de repository staan (zie _De wedstrijden uit het jubileumboek_).
 
 ```sh
 pnpm import:old-site --dry-run
@@ -3358,13 +3359,130 @@ Voor de kruistabellen vraagt het de Nederlandse Wikipedia om één pagina per se
   Het vraagt het aan de stappen (`deriveOldSiteMatches`, `deriveOldSiteGoals`, `deriveOldSitePlayers`, `judgeStoredOldSiteMatch` en `findOldSiteClubs`), die hun meldingen als gegevens geven, en zet ze om in Nederlandse zinnen.
 - Het noemt namen zoals ze in de wedstrijd stonden, op de samengevoegde schrijfwijzen na (`oldSiteNameCorrections` in `src/old-site-names.ts`: de keuzes van de projecteigenaar en de schrijfwijze van Wikipedia).
   De lijst _Namen om te beslissen_ noemt de namen die op elkaar lijken en niet zijn samengevoegd.
+- Voor elk seizoen met een bestand van het jubileumboek legt het hoofdstuk _Het jubileumboek naast de tabel van Wikipedia_ de wedstrijden en de doelpunten per speler naast de tabel op de pagina van het seizoen (`Sc Heerenveen in het seizoen 1990/91`, [`src/centenary-book-check.ts`](src/centenary-book-check.ts)).
+  Het telt uit het bestand, dus ook wedstrijdgegevens die `bezig` blijven tellen mee.
+  Het noemt bij hoeveel spelers een van de twee getallen verschilt.
+  Met `--book-details` noemt het elke speler, met de getallen van beide kanten.
+- Een seizoen met wedstrijden uit het jubileumboek in de database heeft in het hoofdstuk over de kruistabellen alleen het aantal verschillen.
+  Ook daar noemt `--book-details` elk verschil.
+- Het verslag slaat een wedstrijd van het archief over die het boek in de database heeft, net als de stappen van het archief (`withoutCentenaryBookMatches` in [`src/centenary-book.ts`](src/centenary-book.ts)).
+  Ze telt niet mee in _Per seizoen_ en staat niet bij de wedstrijden die niet in de database staan.
+  Eén regel onder de tabel zegt hoeveel wedstrijden van welke seizoenen dat zijn.
 - Het controleverslag van een run staat in [`docs/oude-wedstrijden-hiaten.md`](../../docs/oude-wedstrijden-hiaten.md).
   Maak het opnieuw na de import met `pnpm --silent import:old-site --report > docs/oude-wedstrijden-hiaten.md`; `--silent` houdt de regels van pnpm uit het bestand.
 
 #### Op de host
 
 De bestanden zitten niet in `import.mjs`: `pnpm --filter site assemble` zet ze in `apps/importer/data/oude-fansite/` naast het bestand, en de deploy kopieert ze mee.
+De bestanden van het jubileumboek gaan niet mee met de deploy: die zet je zelf op de host (zie _De bestanden van het jubileumboek op de host_ in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md)).
 Op acceptatie start je de opdracht in GitHub met de workflow _Import old site_, zonder SSH, met de keuze `import`, `report` of `status` (zie _De wedstrijden van de oude fansite importeren_ in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md)).
+
+### De wedstrijden uit het jubileumboek
+
+Voor de seizoenen van 1990/91 tot en met 2019/20 kunnen de wedstrijden uit het jubileumboek "100 jaar vv & sc Heerenveen" (2020) komen, in een bestand per seizoen.
+De projecteigenaar besloot het boek als bron te gebruiken.
+Het boek gaat voor het archief en Wikipedia, en de redactie gaat voor het boek.
+
+#### Het bestand
+
+De variabele `CENTENARY_BOOK_FOLDER` noemt de map met de bestanden: een absoluut pad, buiten de repository en buiten `public_html`.
+De bestanden komen nooit in de repository, ook niet als voorbeeld in een test.
+Zonder de variabele, of zonder bestanden in de map, doet de stap niets en zegt hij dat in één regel.
+Er is een bestand per seizoen, zoals `1990-91.json` voor 1990/91.
+De vorm staat in [`src/centenary-book-file.ts`](src/centenary-book-file.ts), als strikt schema van zod met een versienummer (`version: 1`).
+Het bestand heeft alleen feiten, in een vorm van ons, en geen tekst uit het boek.
+
+```json
+{ "version": 1, "season": "1990/91", "matches": [] }
+```
+
+Per wedstrijd:
+
+- `competition`: een waarde uit `competitions` in [`packages/db/src/schema.ts`](../../packages/db/src/schema.ts), zoals `Eredivisie`, `KNVB Beker` of `UEFA Cup`;
+- `round`: de ronde, buiten de Eredivisie en de Eerste divisie verplicht en in die twee `null`;
+  Beide wedstrijden van een nieuw tweeluik hebben een eigen ronde nodig;
+- `opponent`, `home` en `date`, de datum zonder tijd;
+- `result`: `for` en `against`, onze doelpunten eerst, `extraTime` en `penalties`;
+  verlenging kan niet in de Eredivisie en de Eerste divisie, en strafschoppen komen alleen na verlenging bij een gelijke stand;
+  een serie na een tweeluik dat alleen over twee wedstrijden gelijk is, kan de database niet bewaren;
+- `referee` en `attendance`, die allebei `null` mogen zijn;
+- `lineup`: `goalkeeper`, `defenders`, `midfielders` en `forwards`, elke linie in de volgorde van het boek, dus van rechts naar links (de stap draait haar om);
+- `substitutions`: `minute` (mag `null`), `out` en `in`;
+- `cards`: `kind` (`geel`, `geel-rood` of `rood`) en `player`, zonder minuut;
+- `goals`: `minute` (mag `null`), `player`, `ours`, `penalty` en `ownGoal`; een eigen doelpunt met `ours: true` is er een van de tegenstander in ons voordeel.
+
+CI ziet de bestanden niet, dus de import controleert ze zelf, voordat hij iets schrijft (`readCentenaryBook`):
+
+- de naam van een bestand is die van zijn seizoen;
+- elf spelers in de basis, en geen speler twee keer;
+- linies die samen een formatie van tien veldspelers maken;
+- doelpunten die optellen tot de uitslag;
+- bij elke wissel gaat een speler eruit die dan op het veld staat, en komt er een in die nog niet speelde.
+
+Klopt een bestand niet, dan stopt de hele opdracht en schrijft ze niets.
+Het boek zelf heeft zulke gaten.
+Vul het seizoensbestand dan met de hand aan, uit onze eigen gegevens of na een blik in het boek: de import raadt nooit.
+
+#### Het logboek noemt alleen aantallen
+
+Het logboek van de workflow is openbaar.
+Daarom noemen de stap en het controleverslag alleen aantallen, ook in een foutmelding.
+Met `--book-details` achter de opdracht noemen ze elke wedstrijd en speler.
+Gebruik die optie alleen op je eigen computer of over SSH; de workflow geeft haar niet mee.
+
+```sh
+pnpm import:old-site --dry-run --book-details
+```
+
+#### De stap jubileumboek
+
+De stap `jubileumboek` ([`src/centenary-book.ts`](src/centenary-book.ts)) draait na de andere stappen van het archief, en voor `selecties`.
+Hieronder staat "een regel in het logboek" voor een aantal, en met `--book-details` voor een regel per wedstrijd of speler.
+
+- **Eerst controleren, dan schrijven.**
+  De stap schrijft niets, van geen enkel seizoen, als een van deze dingen speelt:
+  - een speler van ons staat niet in `players` van zijn seizoen, onder de schrijfwijze van Wikipedia; de melding telt ze allemaal, zodat je ze in één keer in Beheer toevoegt;
+  - het bestand heeft in een competitie twee wedstrijden tegen dezelfde club aan dezelfde kant (thuis of uit);
+  - een wedstrijd past op twee rijen, of alleen op een rij aan de andere kant (thuis of uit);
+  - we hebben een wedstrijd in een competitie van het bestand die het bestand niet heeft;
+  - een nieuwe wedstrijd zou de ronde van een andere krijgen.
+- **Clubs.**
+  De stap zoekt de tegenstander zoals de stap `clubs` dat doet.
+  Een club die er niet is, maakt hij aan met een naam en een adres en zonder Wikipedia-pagina, met een regel in het logboek.
+- **Koppelen.**
+  De stap koppelt een wedstrijd op seizoen, competitie, club en thuis of uit, ook in de beker en in Europa.
+  De datum en de ronde tellen daarbij niet.
+  Een gekoppelde rij houdt haar `id`, en zonder rij maakt hij een nieuwe wedstrijd.
+- **Rondes.**
+  Een wedstrijd van Wikipedia of van de redactie houdt haar ronde, en ook een wedstrijd die de stap eerder schreef.
+  In de Eredivisie en de Eerste divisie volgt de ronde van een wedstrijd van het archief de volgorde van de datums: `Speelronde 1` en verder als het seizoen 34 wedstrijden heeft, anders `Wedstrijd 1` en verder, zoals het archief.
+  Buiten die twee competities houdt ook het archief zijn ronde.
+  Een nieuwe wedstrijd krijgt het nummer van haar datum, of het laagste vrije, en buiten de twee competities de ronde uit het bestand.
+- **Wat het boek zet.**
+  De bron `jubileumboek`, de datum zonder tijd, de uitslag, de status `played`, de scheidsrechter en de toeschouwers.
+  Een ruststand van het archief gaat weg.
+  De wedstrijdgegevens vervangt de stap als geheel: de opstelling met de formatie (zoals 4-4-2), de wissels, de kaarten en de doelpunten, met de bron `100 jaar vv & sc Heerenveen (2020)`.
+  `opponent_complete` blijft onwaar.
+  De spelers krijgen in `place` de keeper, dan elke linie van links naar rechts, en dan de invallers.
+  Het boek noemt een linie van rechts naar links, dus de stap draait haar om, met dezelfde functie als het archief (`turnLines` in [`src/old-site-record.ts`](src/old-site-record.ts)).
+  De invallers houden hun volgorde.
+  De scheidsrechter wordt gekoppeld aan zijn eigen gegeven (`linkMatchToReferee`), en een bekerfinale krijgt `neutral`.
+- **Wat de stap weglaat.**
+  Een rode of geel-rode kaart zonder minuut, een wissel zonder minuut en een kaart van een speler die niet speelde.
+  De gegevens blijven dan `bezig`, met een regel in het logboek.
+- **De redactie gaat voor.**
+  Een wedstrijd met de bron `redactie` slaat de stap over.
+  Een deel met een markering in `match_edits` en wedstrijdgegevens die de redactie opsloeg (`saved_by`), laat hij staan, met een regel in het logboek.
+- **Het archief en Wikipedia laten de wedstrijd staan.**
+  De stappen `matches`, `doelpunten`, `uitslagenlijst` en `opstellingen` laten een wedstrijd van het archief weg als het boek hem heeft, met één regel in het logboek.
+  In een competitie die het boek heeft, telt ook een wedstrijd van de redactie als een wedstrijd van het boek.
+  Heeft het boek maar een deel van een competitie in een seizoen, dan stoppen ze: het archief nummert de rondes door te tellen, en de rest zou andere rondes krijgen.
+  De import van Wikipedia slaat zo'n wedstrijd over, zoals een wedstrijd van de redactie.
+- **Cijfers, voorspellingen en wedstrijdverslagen blijven.**
+  De stappen `cijfers`, `trainercijfers`, `voorspellingen` en `reports` vinden een wedstrijd van het boek op dezelfde manier, ook met een andere datum of ronde (`oldSiteMatchIds` en `bookMatchIds`).
+- **De persoon van een tegenstander.**
+  Koos de redactie wie een doelpunt tegen ons maakte (`opponent_scorer_choices`), dan houdt het doelpunt die persoon.
+- Een tweede run verandert niets.
 
 ## De wedstrijdgegevens van TheStatsAPI
 

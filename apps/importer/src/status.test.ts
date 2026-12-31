@@ -373,7 +373,7 @@ describe('the overview', () => {
     const season = (values: Partial<SeasonCoverage> & { season: string }): SeasonCoverage => ({
       goalsWithoutPlayer: 0,
       hasStanding: false,
-      matchesBySource: { 'oude-fansite': 0, redactie: 0, wikipedia: 0 },
+      matchesBySource: { jubileumboek: 0, 'oude-fansite': 0, redactie: 0, wikipedia: 0 },
       matchesTotal: 0,
       played: 0,
       playedWithoutGoalList: 0,
@@ -390,7 +390,7 @@ describe('the overview', () => {
       season({
         goalsWithoutPlayer: 120,
         hasStanding: true,
-        matchesBySource: { 'oude-fansite': 12345, redactie: 3, wikipedia: 38 },
+        matchesBySource: { jubileumboek: 0, 'oude-fansite': 12345, redactie: 3, wikipedia: 38 },
         played: 38,
         records: 38,
         recordsDone: 38,

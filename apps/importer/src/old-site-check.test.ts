@@ -1,7 +1,8 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { clubs } from '@fansite/db/schema'
+import { clubs, matches } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
+import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import type { OldSiteData, OldSiteEvent, OldSiteLineupEntry, OldSiteMatch } from './old-site-file.ts'
@@ -308,6 +309,45 @@ describe('the check report', () => {
     expect(fewer.notInFile[0]?.match).toMatchObject({ date: '2001-09-22', opponent: 'Ajax' })
   })
 
+  it('leaves the matches of the centenary book alone, and says so in one line', async () => {
+    const nextSeason = oldMatch({ dateTime: '2002-09-01 20:00:00', season: '0203' })
+    const data = dataOf([...matchesOfTheSeason, nextSeason])
+
+    await importAll(data)
+    // As if a file of the book had these matches; the real files have other seasons.
+    await database.db.update(matches).set({ dataSource: 'jubileumboek' }).where(eq(matches.season, '2001/02'))
+
+    const check = await buildOldSiteCheck(database.db, data)
+
+    expect(check.notInDatabase).toEqual([])
+    expect(check.notInFile).toEqual([])
+    expect(check.centenaryBook).toEqual({ matches: 4, seasons: ['2001/02'] })
+    expect(check.seasons).toMatchObject([{ inDatabase: 1, inFile: 1, season: '2002/03' }])
+    expect(formatOldSiteCheck(check, '2026-12-04')).toContain(
+      '4 wedstrijden van 2001/02 komen uit het jubileumboek: het verslag laat die met rust, net als de stappen van het archief, en telt die nergens mee.',
+    )
+  })
+
+  it('stops when the book has only part of a competition in a season, as the steps of the archive do', async () => {
+    await importAll(dataOf(matchesOfTheSeason))
+    await database.db.update(matches).set({ dataSource: 'jubileumboek' }).where(eq(matches.matchDate, '2001-09-15'))
+
+    await expect(buildOldSiteCheck(database.db, dataOf(matchesOfTheSeason))).rejects.toThrow(
+      'The centenary book has 1 of the 4 matches of the archive in 2001/02 Eredivisie',
+    )
+  })
+
+  it('counts a match the editors added as one of the book, in a competition the book has', async () => {
+    await importAll(dataOf(matchesOfTheSeason))
+    await database.db.update(matches).set({ dataSource: 'jubileumboek' })
+    await database.db
+      .update(matches)
+      .set({ dataSource: 'redactie', sourceLine: 'Verzonnen krant' })
+      .where(eq(matches.matchDate, '2001-09-15'))
+
+    await expect(buildOldSiteCheck(database.db, dataOf(matchesOfTheSeason))).resolves.toBeDefined()
+  })
+
   it('lists a round of a league that has another number than the old fansite gave it', async () => {
     const season = Array.from({ length: 34 }, (_, index) =>
       oldMatch({
@@ -403,6 +443,7 @@ describe('the text of the report', () => {
       compared: 34,
       competition: 'Eredivisie' as const,
       corrected: [] as string[],
+      fromBook: false,
       lines: [],
       season,
       title: `Eredivisie ${season}`,
@@ -446,6 +487,29 @@ describe('the text of the report', () => {
     expect(formatOldSiteCheck(check, '2026-11-10')).toMatch(
       /## Uitslagen naast de kruistabellen van Wikipedia\n[^#]*\nGeen: de bestanden hebben geen competitiewedstrijden/u,
     )
+  })
+
+  it('only counts the differences of a season with matches of the centenary book, unless asked for more', async () => {
+    const check = await buildOldSiteCheck(database.db, dataOf([]))
+    const line = 'Thuis tegen Testdorp FC, 1 september 1993: de database heeft 1-0, de kruistabel heeft 1-1'
+    const tables = [
+      {
+        compared: 34,
+        competition: 'Eredivisie' as const,
+        corrected: [],
+        fromBook: true,
+        lines: [line],
+        season: '1993/94',
+        title: 'Eredivisie 1993/94',
+        unreadable: null,
+        url: 'https://nl.wikipedia.org/wiki/Eredivisie_1993/94',
+      },
+    ]
+    const text = formatOldSiteCheck(check, '2026-12-26', tables)
+
+    expect(text).toContain('1 verschil in de 34 uitslagen van de tabel.')
+    expect(text).not.toContain('Testdorp FC')
+    expect(formatOldSiteCheck(check, '2026-12-26', tables, { bookDetails: true })).toContain(`- ${line}`)
   })
 
   it('keeps one sentence to a line, also when a rule says two', async () => {

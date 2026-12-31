@@ -1,10 +1,11 @@
-import { matches, matchPredictionCounts, type PredictionCountKind } from '@fansite/db/schema'
+import { matchPredictionCounts, type PredictionCountKind } from '@fansite/db/schema'
 import { eq } from 'drizzle-orm'
 
 import type { OldSiteData, OldSitePredictionScore } from './old-site-file.ts'
 import type { OldSiteDatabase, OldSiteStepReport } from './old-site-step.ts'
 
-import { deriveOldSiteMatches, matchKey, oldSiteSeason, oldSiteSource } from './old-site-matches.ts'
+import { oldSiteMatchIds } from './centenary-book.ts'
+import { deriveOldSiteMatches, matchKey, oldSiteSeason } from './old-site-matches.ts'
 
 /** The source of the counts this file writes, as `predictionCountSources` has it. */
 export const oldSitePredictionSource = 'oude-fansite'
@@ -27,11 +28,7 @@ export async function importOldSitePredictions(db: OldSiteDatabase, data: OldSit
   const derived = new Map(
     deriveOldSiteMatches(data.matches).map((one) => [`${one.match.season}/${one.match.code}`, one]),
   )
-  const stored = new Map<string, number>()
-
-  for (const row of await db.select().from(matches).where(eq(matches.dataSource, oldSiteSource))) {
-    stored.set(matchKey(row), row.id)
-  }
+  const stored = await oldSiteMatchIds(db, data.matches, data.clubs)
 
   const wanted = new Map<string, Wanted>()
 
