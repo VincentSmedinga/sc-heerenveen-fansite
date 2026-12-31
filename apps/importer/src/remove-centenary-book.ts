@@ -27,7 +27,10 @@ import {
 import { linkMatchToReferee } from '@fansite/db/referees'
 import {
   adminUsers,
+  clubHomeGrounds,
+  clubNamePeriods,
   clubs,
+  clubSquadPlayers,
   coachRatings,
   fantasyPicks,
   groupStandings,
@@ -279,13 +282,16 @@ export async function runRemoveCentenaryBook(
 
   try {
     const run = await withLock(pool, lockNameFor(databaseUrl, 'import'), 0, async () => {
+      // Outside the transaction: a plain read in it would fix what it sees before the matches
+      // are locked, so what an editor or a fan saved in between would be lost.
+      const stored = await db
+        .selectDistinct({ season: matches.season })
+        .from(matches)
+        .leftJoin(matchBookOriginals, eq(matchBookOriginals.matchId, matches.id))
+        .where(or(eq(matches.dataSource, centenaryBookSource), gte(matchBookOriginals.matchId, 0)))
+
       await db.transaction(async (transaction) => {
         const fileLines = await checkFiles(env, season, yes)
-        const stored = await transaction
-          .selectDistinct({ season: matches.season })
-          .from(matches)
-          .leftJoin(matchBookOriginals, eq(matchBookOriginals.matchId, matches.id))
-          .where(or(eq(matches.dataSource, centenaryBookSource), gte(matchBookOriginals.matchId, 0)))
         const seasons = season === undefined ? stored.map((row) => row.season).toSorted() : [season]
         const done = await removeCentenaryBook(transaction, seasons)
 
@@ -619,8 +625,15 @@ async function removeClubs(db: OldSiteDatabase, chosen: readonly Chosen[]): Prom
     .where(and(inArray(clubs.id, candidates), isNotNull(clubs.wikipediaPage)))
   const used = new Set<null | number>(withPage.map((row) => row.id))
 
-  // Its names, its grounds and its squad say something of the club alone, and go with it.
-  for (const table of [matches, groupStandings, opponentPersonChoices]) {
+  // The editors can have given a club names or grounds, so a club with one of these stays.
+  for (const table of [
+    matches,
+    groupStandings,
+    opponentPersonChoices,
+    clubHomeGrounds,
+    clubNamePeriods,
+    clubSquadPlayers,
+  ]) {
     for (const row of await db.select({ clubId: table.clubId }).from(table).where(inArray(table.clubId, candidates))) {
       used.add(row.clubId)
     }

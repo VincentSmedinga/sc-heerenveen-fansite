@@ -8,6 +8,7 @@ import { lockNameFor, withLock } from '@fansite/db/lock'
 import { encodeGoals, encodeMatch, removeEntry } from '@fansite/db/match-edits'
 import {
   adminUsers,
+  clubNamePeriods,
   clubs,
   matchAppearances,
   matchBookOriginals,
@@ -827,6 +828,54 @@ describe('the command that removes the centenary book', () => {
     expect(code, text).toBe(0)
     expect((await database.db.select().from(clubs)).map((row) => row.name)).toContain('VV Nieuwdorp')
     expect((await database.db.select().from(referees)).map((row) => row.id)).toContain(added.refereeId)
+  })
+
+  it('keeps a club that the editors gave an earlier name', async () => {
+    await setUp()
+    await importTheBook()
+
+    const added = await matchOf(database, 'VV Nieuwdorp', 'Intertoto Cup')
+
+    await database.db
+      .insert(clubNamePeriods)
+      .values({ clubId: added.clubId, name: 'VV Olddorp', position: 2, startDay: '2000-01-01' })
+
+    const { code, text } = await remove({ yes: true })
+
+    expect(code, text).toBe(0)
+    expect((await database.db.select().from(clubs)).map((row) => row.name)).toContain('VV Nieuwdorp')
+    expect(await database.db.select().from(clubNamePeriods)).toHaveLength(1)
+  })
+
+  it('names a story that a fan sends while it waits for the match', async () => {
+    await setUp()
+    await importTheBook()
+
+    const added = await matchOf(database, 'VV Nieuwdorp', 'Intertoto Cup')
+    const [supporter] = await database.db.select().from(supporters)
+    const fan = await database.pool.getConnection()
+
+    try {
+      // The fan holds the match while the command starts, and saves after it.
+      await fan.query('BEGIN')
+      await fan.query('SELECT id FROM matches WHERE id = ? FOR UPDATE', [added.id])
+
+      const removing = remove({ yes: true })
+
+      await new Promise((resolve) => setTimeout(resolve, 1000))
+      await fan.query(
+        'INSERT INTO supporter_stories (match_id, supporter_id, text, submitted_at) VALUES (?, ?, ?, ?)',
+        [added.id, supporter!.id, 'Ik stond achter het doel.', now],
+      )
+      await fan.query('COMMIT')
+
+      const { code, text } = await removing
+
+      expect(code, text).toBe(0)
+      expect(text).toContain('1 story of a fan')
+    } finally {
+      fan.release()
+    }
   })
 
   it('removes one season and leaves the other as it was', async () => {
