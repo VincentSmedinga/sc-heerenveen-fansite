@@ -36,5 +36,4 @@
 - **Later:** zie _Een wedstrijd houdt haar ronde, en een bestand dat een wedstrijd mist wordt geweigerd_ en _Het jubileumboek kan voor elke competitie een wedstrijd geven_ (30 december 2026).
   Verlenging en strafschoppen kunnen in elke competitie behalve de Eredivisie en de Eerste divisie.
   Een ronde die al bezet is, is geen reden meer om een competitie te weigeren: een bestaande wedstrijd houdt haar ronde.
-- **Later:** sinds 30 december 2026 draait de stap vóór `selecties`.
-  `cijfers`, `trainercijfers`, `voorspellingen` en `reports` vinden daarom ook de wedstrijden van het boek, en `uitslagenlijst` laat ze weg.
+- **Later:** sinds 30 december 2026 vinden `cijfers`, `trainercijfers`, `voorspellingen` en `reports` ook de wedstrijden van het boek, en `uitslagenlijst` laat ze weg.
