@@ -19,6 +19,7 @@ import {
   matchQuotes,
   matchRecords,
   matchSubstitutions,
+  matchUnrecordedCards,
   playerRatings,
   players,
   referees,
@@ -487,6 +488,25 @@ describe('the command that removes the centenary book', () => {
     expect(code, text).toBe(0)
     expect(text).toContain('1990/91: 3 matches go back to how they were, 1 matches go away')
     expect(text).toContain('1 clubs that nothing refers to any more go away: VV Nieuwdorp')
+    expect(await rowsOf(database)).toEqual(before)
+  })
+
+  it('brings back the cards of Wikipedia that a later import took away', async () => {
+    const { home } = await setUp()
+
+    await database.db
+      .insert(matchUnrecordedCards)
+      .values({ createdAt: now, kind: 'rood', matchId: home, name: 'Losse Kaart', ours: true })
+
+    const before = await rowsOf(database)
+
+    await importTheBook()
+    // As the import of a season does, once the record of the book counts.
+    await database.db.delete(matchUnrecordedCards)
+
+    const { code, text } = await remove({ yes: true })
+
+    expect(code, text).toBe(0)
     expect(await rowsOf(database)).toEqual(before)
   })
 

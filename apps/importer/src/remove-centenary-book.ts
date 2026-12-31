@@ -456,6 +456,31 @@ async function removeMatch(db: OldSiteDatabase, one: Chosen): Promise<string[]> 
 }
 
 /**
+ * Puts back the cards of Wikipedia that an import of the season took away once the record of
+ * the book counted. Cards that are there are of a later import, and stay.
+ */
+async function restoreUnrecordedCards(db: OldSiteDatabase, one: Chosen): Promise<void> {
+  // A match kept before the cards were has none in its row.
+  const cards = one.original!.unrecordedCards ?? []
+
+  if (cards.length === 0 || one.current.unrecordedCards.length > 0) {
+    return
+  }
+
+  const personIds = await existing(
+    db,
+    persons,
+    cards.map((card) => card.personId),
+  )
+
+  for (const card of cards.map(withoutId)) {
+    await db
+      .insert(matchUnrecordedCards)
+      .values({ ...card, personId: personIds.has(card.personId) ? card.personId : null })
+  }
+}
+
+/**
  * Puts a match back to how it was before the book. A part the editors hold now keeps its
  * values, and so does what was added elsewhere since.
  */
@@ -524,6 +549,7 @@ async function returnMatch(db: OldSiteDatabase, one: Chosen): Promise<string[]> 
   const goals = held.includes('goals') ? current.goals : original.goals
 
   lines.push(...(await restoreRecord(db, one, goals)))
+  await restoreUnrecordedCards(db, one)
   await restoreEntry(db, one, next, held)
 
   if (saved) {
