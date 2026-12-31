@@ -3438,6 +3438,8 @@ pnpm import:old-site --dry-run --book-details
 
 Vlak voordat de stap een wedstrijd voor het eerst wijzigt, bewaart hij haar in de tabel `match_book_originals` ([`src/centenary-book-originals.ts`](src/centenary-book-originals.ts)):
 de velden van de wedstrijd, de wedstrijdgegevens van beide ploegen, de doelpunten en de invoer van de redactie, als JSON.
+Daar horen ook de kaarten uit Wikipedia van een wedstrijd zonder opstelling bij (`match_unrecorded_cards`).
+Die verdwijnen bij de volgende _Import seasons_ als het boek elf basisspelers geeft, dus de lijst noemt ze bij de kaarten.
 Een latere import schrijft die rij niet over.
 Een wedstrijd die het boek toevoegt, krijgt een rij zonder inhoud.
 Een wedstrijd die de bron `jubileumboek` al heeft zonder zo'n rij, krijgt er geen: wat ze nu heeft, is niet wat er voor het boek stond.

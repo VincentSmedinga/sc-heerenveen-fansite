@@ -14,6 +14,7 @@ import {
   matchRecords,
   matchShootoutKicks,
   matchSubstitutions,
+  matchUnrecordedCards,
   oldSiteRecordSource,
   type PreviousMatchSource,
   previousMatchSources,
@@ -39,10 +40,15 @@ export type MatchState = {
   record: null | typeof matchRecords.$inferSelect
   shootoutKicks: (typeof matchShootoutKicks.$inferSelect)[]
   substitutions: (typeof matchSubstitutions.$inferSelect)[]
+  /**
+   * The cards of Wikipedia of a match without a counting record. The step leaves them, but the
+   * next import of the season takes them away once the record of the book counts.
+   */
+  unrecordedCards: (typeof matchUnrecordedCards.$inferSelect)[]
 }
 
 /** The moments in a state, which JSON keeps as text. */
-const moments: ReadonlySet<string> = new Set(['editedAt', 'kickoffAt', 'resultSetAt', 'savedAt'])
+const moments: ReadonlySet<string> = new Set(['createdAt', 'editedAt', 'kickoffAt', 'resultSetAt', 'savedAt'])
 
 export const encodeMatchState = (state: MatchState): string => JSON.stringify(state)
 
@@ -142,6 +148,11 @@ export async function readMatchStates(
     .where(inArray(matchShootoutKicks.matchId, ids))
     .orderBy(asc(matchShootoutKicks.id))
   const goals = await db.select().from(matchGoals).where(inArray(matchGoals.matchId, ids)).orderBy(asc(matchGoals.id))
+  const unrecordedCards = await db
+    .select()
+    .from(matchUnrecordedCards)
+    .where(inArray(matchUnrecordedCards.matchId, ids))
+    .orderBy(asc(matchUnrecordedCards.id))
   const of = <Row extends { matchId: number }>(all: readonly Row[], id: number) =>
     all.filter((row) => row.matchId === id)
 
@@ -158,6 +169,7 @@ export async function readMatchStates(
         record: of(records, match.id)[0] ?? null,
         shootoutKicks: of(shootoutKicks, match.id),
         substitutions: of(substitutions, match.id),
+        unrecordedCards: of(unrecordedCards, match.id),
       },
     ]),
   )

@@ -611,7 +611,7 @@ Negen CHECK-constraints houden de rijen heel:
 `goals_for` en `goals_against` blijven de stand zoals Wikipedia die geeft, zonder de strafschoppen.
 
 `match_book_originals` heeft per wedstrijd van het jubileumboek hoogstens één rij (`match_id` is de sleutel), en de rij verdwijnt met haar wedstrijd.
-`original` is de wedstrijd zoals ze was voordat de stap `jubileumboek` haar voor het eerst wijzigde, als JSON: de rij van `matches`, de wedstrijdgegevens met beide ploegen en al hun gebeurtenissen, de doelpunten en `match_edits`.
+`original` is de wedstrijd zoals ze was voordat de stap `jubileumboek` haar voor het eerst wijzigde, als JSON: de rij van `matches`, de wedstrijdgegevens met beide ploegen en al hun gebeurtenissen, de doelpunten, `match_edits` en de kaarten in `match_unrecorded_cards`.
 Het is leeg bij een wedstrijd die het boek toevoegde.
 `saved_at` is het moment, in UTC.
 De tabel is privé: geen pagina en geen openbaar logboek leest haar.

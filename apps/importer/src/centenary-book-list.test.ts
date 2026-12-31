@@ -14,6 +14,7 @@ import {
   matchRecords,
   matchShootoutKicks,
   matchSubstitutions,
+  matchUnrecordedCards,
   type NewMatch,
   oldSiteRecordSource,
   players,
@@ -132,6 +133,12 @@ async function storedRecord(matchId: number, source: null | string = oldSiteReco
     sourceName: 'Vreemde Spits',
   })
 }
+
+/** A card of Wikipedia of a match without a line-up. */
+const unrecordedCard = (matchId: number) =>
+  database.db
+    .insert(matchUnrecordedCards)
+    .values({ createdAt: new Date('2026-01-01T10:00:00Z'), kind: 'rood', matchId, name: 'Losse Kaart', ours: true })
 
 /** An entry of the editors for the facts of a match. */
 const factsEntry = (matchId: number) =>
@@ -257,6 +264,7 @@ describe('the kept matches of the centenary book', () => {
 
     await storedRecord(id)
     await factsEntry(id)
+    await unrecordedCard(id)
 
     const before = await everythingOfMatches()
 
@@ -269,6 +277,8 @@ describe('the kept matches of the centenary book', () => {
     await database.db.delete(matchGoals).where(eq(matchGoals.matchId, id))
     await database.db.delete(matchRecords).where(eq(matchRecords.matchId, id))
     await database.db.delete(matchEdits).where(eq(matchEdits.matchId, id))
+    // As the next import of the season does.
+    await database.db.delete(matchUnrecordedCards).where(eq(matchUnrecordedCards.matchId, id))
     await database.db.update(matches).set(state.match).where(eq(matches.id, id))
     await database.db.insert(matchRecords).values(state.record!)
     await database.db.insert(matchAppearances).values(state.appearances)
@@ -278,8 +288,17 @@ describe('the kept matches of the centenary book', () => {
     await database.db.insert(matchShootoutKicks).values(state.shootoutKicks)
     await database.db.insert(matchGoals).values(state.goals)
     await database.db.insert(matchEdits).values(state.edit!)
+    await database.db.insert(matchUnrecordedCards).values(state.unrecordedCards)
 
     expect(await everythingOfMatches()).toEqual(before)
+  })
+
+  it('lists a card of Wikipedia that a line-up of the book takes out of view', async () => {
+    await unrecordedCard(await storedMatch())
+
+    expect((await list()).filter((line) => line.includes(';kaart;'))).toEqual([
+      '1990/91;1990-09-04;Hoofdstad FC;thuis;kaart;Losse Kaart rood;staat niet in het boek;nee',
+    ])
   })
 
   it('notes that the book added a match, and goes with the match', async () => {

@@ -2,6 +2,7 @@
 // match that the step `jubileumboek` replaced or took away, as a CSV file for each season. It
 // compares the match as it was before the book (`match_book_originals`) with what the run
 // leaves, so it stays complete on a later run.
+import { lineUpSize } from '@fansite/shared/match-record'
 import { formatTime } from '@fansite/shared/time'
 
 import type { MatchState } from './centenary-book-originals.ts'
@@ -60,6 +61,16 @@ const minuteOf = (minute: null | number, stoppage: null | number) =>
   minute === null ? '' : `${minute}${stoppage === null ? '' : `+${stoppage}`}’`
 
 const join = (...parts: (false | string)[]) => parts.filter((part) => part !== false && part !== '').join(' ')
+
+/** Whether the record counts, so the cards of Wikipedia without a record are gone. */
+const counts = (state: MatchState) =>
+  state.match.status === 'played' && state.appearances.filter((one) => one.ours && one.starter).length === lineUpSize
+
+/** The cards a visitor sees: of a record that counts, or else those of Wikipedia, when any. */
+const cardsOf = (state: MatchState) =>
+  counts(state) || state.unrecordedCards.length === 0
+    ? state.cards.map((card) => ({ ...card, name: nameOf(state, card.appearanceId) }))
+    : state.unrecordedCards
 
 /**
  * The players of one side, paired by name: a player who moves between the line-up and the
@@ -184,14 +195,10 @@ const fields: readonly Field[] = [
     entered: savedRecord,
     name: 'kaart',
     values: (state) =>
-      state.cards.map((card) => {
-        const name = nameOf(state, card.appearanceId)
-
-        return {
-          keys: [`${card.ours}|${name}|${card.kind}`, `${card.ours}|${name}`],
-          text: join(name, card.kind, minuteOf(card.minute, card.stoppageMinutes), !card.ours && '(tegenstander)'),
-        }
-      }),
+      cardsOf(state).map((card) => ({
+        keys: [`${card.ours}|${card.name}|${card.kind}`, `${card.ours}|${card.name}`],
+        text: join(card.name, card.kind, minuteOf(card.minute, card.stoppageMinutes), !card.ours && '(tegenstander)'),
+      })),
   },
   {
     entered: savedRecord,
