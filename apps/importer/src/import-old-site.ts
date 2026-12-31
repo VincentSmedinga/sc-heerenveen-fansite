@@ -393,7 +393,7 @@ async function runSteps(
           // The message of the error holds the path of the folder, which stays out of the log.
           const stored = dryRun
             ? ''
-            : ' What the step did is stored. Run the command again for the list and the steps after it.'
+            : ' What the step did is stored. Run the command again for the list and the steps after it; a value of the editors that this run set back will not be in it.'
 
           write(
             `Old site, step ${step.name}: ${file.name} could not be written into the folder of the centenary book.${stored}`,

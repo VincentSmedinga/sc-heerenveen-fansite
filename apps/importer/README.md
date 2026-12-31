@@ -3463,6 +3463,8 @@ pnpm import:old-site --dry-run --book-list
 - De lijst noemt spelers en waarden, dus ze blijft bij de bestanden, buiten de repository.
 
 Het logboek zegt alleen hoeveel waarden vervangen en hoeveel lege waarden gevuld zijn.
+Kan de stap een lijst niet schrijven, dan is de import al opgeslagen.
+Een volgende run geeft de lijst, maar zonder de waarden van de redactie die de mislukte run terugzette.
 
 #### De stap jubileumboek
 

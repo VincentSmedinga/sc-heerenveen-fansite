@@ -439,6 +439,19 @@ describe('the list of what the centenary book replaces', () => {
     )
   })
 
+  it('has one line when both comparisons find the same change', async () => {
+    // The half-time of the editors fits the first file and no longer the corrected one, so it
+    // is gone compared with before the book and with what this run found.
+    await storedMatch({ halfTimeAgainst: 0, halfTimeFor: 1, halfTimeSource: 'redactie' })
+    await importCentenaryBook(database.db, [season()])
+
+    const lines = await list(season({ goals: [], result: noGoals }))
+
+    expect(lines.filter((one) => one.includes(';ruststand;'))).toEqual([
+      '1990/91;1990-09-04;Hoofdstad FC;thuis;ruststand;1–0;staat niet in het boek;ja',
+    ])
+  })
+
   it('has a line for a value an editor changed at a match the book added', async () => {
     await importCentenaryBook(database.db, [season()])
     await database.db.update(matches).set({ halfTimeAgainst: 0, halfTimeFor: 1, halfTimeSource: 'redactie' })
@@ -464,7 +477,10 @@ describe('the list of what the centenary book replaces', () => {
   })
 
   it.each([
-    [false, ' What the step did is stored. Run the command again for the list and the steps after it.'],
+    [
+      false,
+      ' What the step did is stored. Run the command again for the list and the steps after it; a value of the editors that this run set back will not be in it.',
+    ],
     [true, ''],
   ])('says so without the folder when the file cannot be written (dry run: %s)', async (dryRun, stored) => {
     const folder = bookFolder()
