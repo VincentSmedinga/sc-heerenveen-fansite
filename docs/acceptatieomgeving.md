@@ -576,7 +576,10 @@ De import bewaart de oude waarden nog niet en een wedstrijd uit het boek heeft n
    `--book-details` noemt elke wedstrijd en speler.
    Gebruik die optie alleen over SSH: het logboek van de workflow is openbaar en noemt daarom alleen aantallen.
 
-4. Klopt het, start dan de workflow _Import old site_ met de keuze `import`.
+4. Wil je zien wat het boek vervangt, zet dan `--book-list` achter dezelfde opdracht.
+   Ze schrijft dan per seizoen een lijst in de map met de bestanden (zie _Wat er was, en wat het boek vervangt_ in de [README van de importer](../apps/importer/README.md)).
+
+5. Klopt het, start dan de workflow _Import old site_ met de keuze `import`.
 
 ### Een mail als een import blijft falen
 
