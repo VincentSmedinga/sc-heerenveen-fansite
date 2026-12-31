@@ -306,7 +306,7 @@ describe('the players of ours in the matches', () => {
 
     expect(deriveOldSitePlayers([oldMatch({ lineup })], list)).toMatchObject([
       { code: 'ronnie.venema', name: 'Ronny Venema', nameFromCode: false, searchTerm: 'Venema' },
-      { code: 'ali.elkhattabi', name: 'Ali El Khattabi', nameFromCode: false, searchTerm: 'El Khattabi' },
+      { code: 'ali.elkhattabi', name: 'Ali Elkhattabi', nameFromCode: false, searchTerm: 'Elkhattabi' },
       { code: 'ivan.tzvekov', name: 'Ivan Tsvetkov', nameFromCode: true, searchTerm: 'Tsvetkov' },
       { code: 'igor.korneev', name: 'Igor Korneev', nameFromCode: true, searchTerm: 'Korneev' },
     ])

@@ -511,13 +511,17 @@ describe('the four spellings of 10 November 2026', () => {
     expect(chosenSpelling(one.chosen, null)).toEqual({ name: one.chosen, page: null })
   })
 
-  it('leaves a name the table shows in its own way, and Lee-Roy Echteld, as they are', () => {
+  it.each([
+    { chosen: 'Leeroy Echteld', title: 'Lee-Roy Echteld' },
+    { chosen: 'Ali Elkhattabi', title: 'Ali El Khattabi' },
+  ])('gives a table that writes $title the chosen name $chosen', ({ chosen, title }) => {
+    expect(chosenSpelling(title, null).name).toBe(chosen)
+    expect(chosenSpelling(title, title)).toEqual({ name: chosen, page: title })
+    expect(chosenSpelling(chosen, title)).toEqual({ name: chosen, page: title })
+  })
+
+  it('leaves a name the table shows in its own way as it is', () => {
     expect(chosenSpelling('Radomski', 'Arkadiusz Radomski')).toEqual({ name: 'Radomski', page: 'Arkadiusz Radomski' })
-    expect(chosenSpelling('Lee-Roy Echteld', null)).toEqual({ name: 'Lee-Roy Echteld', page: null })
-    expect(chosenSpelling('Lee-Roy Echteld', 'Lee-Roy Echteld')).toEqual({
-      name: 'Lee-Roy Echteld',
-      page: 'Lee-Roy Echteld',
-    })
   })
 
   it('renames the rows of a season that still have the name of the article, merges two rows of one season, and then says nothing', async () => {

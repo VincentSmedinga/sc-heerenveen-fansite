@@ -46,6 +46,13 @@ describe('buildOldSiteFantest', () => {
     expect(parseOldSiteFile(JSON.stringify({ months, version: 3 }))).toBeDefined()
   })
 
+  it('gives an answer that misspells a name the spelling the owner chose', () => {
+    const questions = tenQuestions((id) => (id === 1 ? { opties: 'Leroy Echteld---b---c---d' } : {}))
+    const { months } = buildOldSiteFantest([key('aaaaaaaaaa')], questions, [])
+
+    expect(months[0]?.questions[0]?.answers[0]).toBe('Leeroy Echteld')
+  })
+
   it('reads the right answer of each question from the key', () => {
     const { months } = buildOldSiteFantest([key('badbaabdab')], tenQuestions(), [])
 

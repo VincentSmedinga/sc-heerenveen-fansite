@@ -10,18 +10,42 @@
 // The owner decided four more on 10 November 2026 (issue 1027): Jan Harm Schippers, Radoslav
 // Samardžić, Robert van den Berg and Uğur Yıldırım. The same four are in `personTitleAliases`.
 // The same day (issue 1045) he chose Igor Korneev, Radu Gușatu, Arek Radomski and Hjalte Bo
-// Nørregaard, and Lee-Roy Echteld, the spelling of Wikipedia, instead of Leeroy.
+// Nørregaard. On 31 December 2026 (issue 3008) he chose Leeroy Echteld and Ali Elkhattabi:
+// those two are in `renamedPlayers`.
 // A name of a player of ours comes from the old table `speler` or from a code, and goes through
 // the same corrections (`resolveOldSiteCode`), so the step `spelers` finds a player who is in
 // `players` already from another source, such as the squad of Wikipedia, and adds no other.
 
+/**
+ * The players whose name the database had before the owner chose another spelling, with the
+ * title of their article, which stays. The importer turns the old spelling into the new one
+ * wherever it reads a name: in the files of the old fansite (`oldSiteNameCorrections`), in the
+ * files of the centenary book and in the matches the book keeps to put back. The step
+ * `schrijfwijzen` renames what the database has already (`renamed-players.ts`).
+ */
+export const renamedPlayers: readonly {
+  from: string
+  /** The old surname, when a goal that names only that must still find him. */
+  surname?: string
+  title: string
+  to: string
+}[] = [
+  { from: 'Ali El Khattabi', surname: 'El Khattabi', title: 'Ali El Khattabi', to: 'Ali Elkhattabi' },
+  { from: 'Lee-Roy Echteld', title: 'Lee-Roy Echteld', to: 'Leeroy Echteld' },
+]
+
+const newNames: ReadonlyMap<string, string> = new Map(renamedPlayers.map(({ from, to }) => [from, to]))
+
+/** The name of a renamed player in his new spelling, and any other name as it is. */
+export const chosenName = (name: string): string => newNames.get(name) ?? name
+
 /** The spelling the editors typed, and the one spelling it becomes. */
 export const oldSiteNameCorrections: ReadonlyMap<string, string> = new Map([
+  ...newNames,
   ['Abdelkrim el Hadrioui', 'Abdelkrim El Hadrioui'],
   ['Aleksandar Ilic', 'Aleksandar Ilić'],
   ['Aleksander Ilic', 'Aleksandar Ilić'],
   ['Ali Bouassaboun', 'Ali Boussaboun'],
-  ['Ali Elkhattabi', 'Ali El Khattabi'],
   ['Andre Bergdølmo', 'André Bergdølmo'],
   ['Andwelé Slory', 'Andwélé Slory'],
   ['Arkadiusz Radomski', 'Arek Radomski'],
@@ -99,7 +123,6 @@ export const oldSiteNameCorrections: ReadonlyMap<string, string> = new Map([
   ['Krzystof Bociek', 'Krzysztof Bociek'],
   ['Kurt van der Paar', 'Kurt van de Paar'],
   ['László Bodnar', 'László Bodnár'],
-  ['Leeroy Echteld', 'Lee-Roy Echteld'],
   ['Leonardo Dos Santos', 'Leonardo dos Santos Silva'],
   ['Leonardo dos Santos', 'Leonardo dos Santos Silva'],
   ['Leonhard van Utrecht', 'Leonard van Utrecht'],

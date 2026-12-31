@@ -27,6 +27,8 @@ import { asc, eq, inArray, like } from 'drizzle-orm'
 
 import type { OldSiteDatabase } from './old-site-step.ts'
 
+import { chosenName } from './old-site-names.ts'
+
 /**
  * One match with everything the book can write over, as the rows of the database. The fan
  * grades of a player (`ratings`) are in it because they hang on a row of the record, so they
@@ -93,7 +95,7 @@ export function decodeOriginal(json: null | string): { players: AddedPlayer[]; s
     moments.has(key) && typeof value === 'string' ? new Date(value) : value,
   ) as Partial<MatchState> & { bookPlayers?: AddedPlayer[] }
 
-  return { players: bookPlayers, state: 'match' in state ? (state as MatchState) : null }
+  return { players: bookPlayers, state: 'match' in state ? withChosenNames(state as MatchState) : null }
 }
 
 /** Notes that the book added this match, so there is nothing to put back. */
@@ -275,4 +277,12 @@ export async function readOriginals(
     .where(inArray(matchBookOriginals.matchId, [...matchIds]))
 
   return new Map(rows.map((row) => [row.matchId, decodeOriginal(row.original).state]))
+}
+
+/** A kept match with a renamed player's new spelling, so putting it back brings no old one. */
+function withChosenNames(state: MatchState): MatchState {
+  const renamed = <Row extends { sourceName: string }>(rows: Row[]) =>
+    rows.map((row) => ({ ...row, sourceName: chosenName(row.sourceName) }))
+
+  return { ...state, appearances: renamed(state.appearances), goals: renamed(state.goals) }
 }

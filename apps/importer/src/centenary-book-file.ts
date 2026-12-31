@@ -14,6 +14,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import * as z from 'zod'
 
+import { chosenName } from './old-site-names.ts'
 import { describeError } from './text.ts'
 
 /**
@@ -369,7 +370,7 @@ export async function readCentenaryBook(folder: string): Promise<CentenaryBookSe
   const seasons: CentenaryBookSeason[] = []
 
   for (const name of names) {
-    const season = parseCentenaryBookFile(await readFile(path.join(folder, name), 'utf8'), name)
+    const season = withRenamedPlayers(parseCentenaryBookFile(await readFile(path.join(folder, name), 'utf8'), name))
 
     if (centenaryBookFileName(season.season) !== name) {
       throw new CentenaryBookError(
@@ -401,4 +402,26 @@ export async function readCentenaryBookOf(
   const folder = centenaryBookFolderOf(env)
 
   return folder === undefined ? undefined : readCentenaryBook(folder)
+}
+
+/** A season with every renamed player in his new spelling (`renamedPlayers`). */
+function withRenamedPlayers(season: CentenaryBookSeason): CentenaryBookSeason {
+  return {
+    ...season,
+    matches: season.matches.map((match) => ({
+      ...match,
+      cards: match.cards.map((card) => ({ ...card, player: chosenName(card.player) })),
+      goals: match.goals.map((goal) => ({ ...goal, player: chosenName(goal.player) })),
+      lineup: {
+        defenders: match.lineup.defenders.map(chosenName),
+        forwards: match.lineup.forwards.map(chosenName),
+        goalkeeper: chosenName(match.lineup.goalkeeper),
+        midfielders: match.lineup.midfielders.map(chosenName),
+      },
+      substitutions: match.substitutions.map((one) => ({ ...one, in: chosenName(one.in), out: chosenName(one.out) })),
+    })),
+    ...(season.newPlayers === undefined
+      ? {}
+      : { newPlayers: season.newPlayers.map((one) => ({ ...one, name: chosenName(one.name) })) }),
+  }
 }

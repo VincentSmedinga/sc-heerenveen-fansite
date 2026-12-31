@@ -336,7 +336,7 @@ export function resolveOldSiteCode(
       code,
       name: chosen,
       nameFromCode: false,
-      // A name the owner corrected has the surname of the chosen spelling (`El Khattabi`). When
+      // A name the owner corrected has the surname of the chosen spelling (`Elkhattabi`). When
       // it still ends in the surname of the old table, accents aside, that part of it is the
       // surname (`Schippers` of `Jan Harm Schippers`, `Samardžić`), not all but the first word.
       searchTerm:
