@@ -10,6 +10,10 @@
     Een club blijft de huidige, en een speler of persoon die weg is, laat de naam zonder link.
   - **Een voorstel wordt alleen heropend** als de run van het boek het afsloot: binnen tien minuten na het bewaren, en niet op een moment van de redactie.
     Elk ander afgesloten voorstel blijft liggen, en de opdracht noemt het.
+  - **Een cijfer van voor het boek komt terug**, tenzij dezelfde fan nu een cijfer voor die speler heeft.
+    Is het account intussen gesloten, dan komt het geblokkeerd terug.
+  - **Een club met een artikel op Wikipedia blijft**, ook zonder wedstrijd, want het boek geeft een club geen artikel.
+    Aan een scheidsrechter is niet te zien of hij er al was.
   - **De score van de selectie telt de opdracht opnieuw**, want de import leidt haar af van de wedstrijden.
 - **Waarom:** zo is de database na het verwijderen weer zoals voor de import, zonder te raden wat iemand anders deed.
   Ook andere code sluit een voorstel af met dezelfde reden.

@@ -3598,6 +3598,8 @@ pnpm --filter @fansite/importer remove:centenary-book 1990/91 --yes
 - **Wat verder weggaat:**
   de bewaarde rijen, de zoekopdrachten naar tegenstanders sinds de import, en een club of scheidsrechter van deze wedstrijden waar niets meer naar verwijst.
   De score van de selectie telt ze opnieuw.
+- **Een club of scheidsrechter van voor het boek** zonder andere wedstrijd gaat ook weg.
+  Dat geldt niet voor een club met een artikel op Wikipedia.
 
 Daarna vult de gewone import de rest: eerst `import:old-site`, dan `import:season` voor elk seizoen dat je verwijderde.
 De tests vergelijken de hele database daarna met een database die het boek nooit had ([`src/test-database-rows.ts`](src/test-database-rows.ts)).

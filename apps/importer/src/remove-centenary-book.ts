@@ -67,7 +67,7 @@ import {
 } from '@fansite/db/schema'
 import { linkMatchToStadium } from '@fansite/db/stadiums'
 import { storeCompleteness } from '@fansite/db/store-completeness'
-import { and, asc, count, eq, gte, inArray, or } from 'drizzle-orm'
+import { and, asc, count, eq, gte, inArray, isNotNull, or } from 'drizzle-orm'
 
 import type { OldSiteDatabase } from './old-site-step.ts'
 
@@ -214,7 +214,7 @@ export async function removeCentenaryBook(db: OldSiteDatabase, seasons: readonly
   const back = chosen.filter((one) => one.original !== null)
   const gone = chosen.filter((one) => one.original === null)
 
-  checkRounds(rows, back)
+  checkRounds(rows, chosen)
 
   const lines: string[] = []
   const bookSeasons = [...new Set(found.map((row) => row.season))].toSorted()
@@ -357,11 +357,16 @@ async function checkFiles(
 }
 
 /** Stops when a match that stays holds the round a match goes back to. */
-function checkRounds(rows: readonly Match[], back: readonly Chosen[]): void {
-  const moving = new Set(back.map((one) => one.current.match.id))
+function checkRounds(rows: readonly Match[], chosen: readonly Chosen[]): void {
+  // A match of the book moves or goes, so it holds no round.
+  const moving = new Set(chosen.map((one) => one.current.match.id))
 
-  for (const { original } of back) {
-    const target = original!.match
+  for (const { original } of chosen) {
+    if (original === null) {
+      continue
+    }
+
+    const target = original.match
     const holder = rows.find(
       (row) =>
         !moving.has(row.id) &&
@@ -478,6 +483,11 @@ async function returnMatch(db: OldSiteDatabase, one: Chosen): Promise<string[]> 
     next.attendance = null
   }
   Object.assign(next, dropHalfTimeThatNoLongerFits(next, next))
+  // The editors may give a day without a time, which a match of Wikipedia can only have with
+  // the day as text (`matches_time_or_text`).
+  if (next.dataSource === 'wikipedia' && next.kickoffAt === null && next.dateText === null) {
+    next.dateText = describeEntryKickoff(next)
+  }
 
   const clubIds = await existing(db, clubs, [next.clubId])
 
@@ -576,7 +586,12 @@ async function recountSquads(db: OldSiteDatabase, seasons: readonly string[]): P
 /** Takes away the clubs of the matches of the book that nothing refers to any more. */
 async function removeClubs(db: OldSiteDatabase, chosen: readonly Chosen[]): Promise<string[]> {
   const candidates = [...new Set(chosen.map((one) => one.current.match.clubId))]
-  const used = new Set<null | number>()
+  // The book gives a club no article, so a club with one was there before it.
+  const withPage = await db
+    .select({ id: clubs.id })
+    .from(clubs)
+    .where(and(inArray(clubs.id, candidates), isNotNull(clubs.wikipediaPage)))
+  const used = new Set<null | number>(withPage.map((row) => row.id))
 
   // Its names, its grounds and its squad say something of the club alone, and go with it.
   for (const table of [matches, groupStandings, opponentPersonChoices]) {
@@ -877,14 +892,27 @@ async function restoreRecord(db: OldSiteDatabase, one: Chosen, goals: readonly M
     ...original.ratings.map((rating) => rating.supporterId),
     ...current.ratings.map((rating) => rating.supporterId),
   ])
+  // A grade of before the book comes back, unless the same fan has one for that player now.
+  // The grade of a closed account has lost its fan, so its moment and number stand for it.
+  const isThere = (rating: MatchState['ratings'][number]) => {
+    const before = original.appearances.find((row) => row.id === rating.appearanceId)!
+
+    return current.ratings.some((now) => {
+      const player = current.appearances.find((row) => row.id === now.appearanceId)!
+
+      return (
+        sameAppearance(player, before) &&
+        (now.supporterId === rating.supporterId ||
+          (now.supporterId === null &&
+            now.grade === rating.grade &&
+            now.createdAt.getTime() === rating.createdAt.getTime()))
+      )
+    })
+  }
   const ratings = [
     ...current.ratings.map((rating) => ({ appearanceId: mapped(rating.appearanceId), rating })),
     ...original.ratings
-      .filter((rating) => {
-        const before = original.appearances.find((row) => row.id === rating.appearanceId)!
-
-        return !current.appearances.some((row) => sameAppearance(row, before))
-      })
+      .filter((rating) => !isThere(rating))
       .map((rating) => ({ appearanceId: fromBefore(rating.appearanceId), rating })),
   ]
   let lost = 0
@@ -900,7 +928,8 @@ async function restoreRecord(db: OldSiteDatabase, one: Chosen, goals: readonly M
     await db.insert(playerRatings).values({
       ...values,
       appearanceId,
-      supporterId: supporterIds.has(values.supporterId) ? values.supporterId : null,
+      // Closing an account blocks its grades, also one that was only in the kept match.
+      ...(supporterIds.has(values.supporterId) ? {} : { blocked: true, supporterId: null }),
     })
   }
   if (lost > 0) {

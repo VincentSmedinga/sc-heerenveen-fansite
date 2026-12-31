@@ -25,7 +25,7 @@ import {
   supporterStories,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
-import { and, asc, eq } from 'drizzle-orm'
+import { and, asc, eq, inArray } from 'drizzle-orm'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -432,6 +432,19 @@ async function importTheBook() {
   expect((await database.db.select().from(matchBookOriginals)).length).toBeGreaterThan(3)
 }
 
+/** A grade of the fan for a player of ours of a match. */
+async function rate(matchId: number, name: string, grade: number) {
+  const [player] = await database.db
+    .select()
+    .from(matchAppearances)
+    .where(and(eq(matchAppearances.matchId, matchId), eq(matchAppearances.sourceName, name)))
+  const [supporter] = await database.db.select().from(supporters)
+
+  await database.db
+    .insert(playerRatings)
+    .values({ appearanceId: player!.id, createdAt: now, grade, supporterId: supporter!.id, updatedAt: now })
+}
+
 /** Both databases get the normal imports and the work of the editors; only one the book. */
 async function setUp() {
   for (const one of [database, never]) {
@@ -446,6 +459,14 @@ async function setUp() {
 
   return ids
 }
+
+const gradesOf = (matchId: number) =>
+  database.db
+    .select({ blocked: playerRatings.blocked, grade: playerRatings.grade, name: matchAppearances.sourceName })
+    .from(playerRatings)
+    .innerJoin(matchAppearances, eq(matchAppearances.id, playerRatings.appearanceId))
+    .where(eq(matchAppearances.matchId, matchId))
+    .orderBy(asc(matchAppearances.sourceName))
 
 describe('the command that removes the centenary book', () => {
   it('gives the database of before the import, right after it', async () => {
@@ -593,6 +614,90 @@ describe('the command that removes the centenary book', () => {
     expect((await database.db.select().from(referees)).map((row) => row.id)).toContain(match!.refereeId)
   })
 
+  it('takes out a league match the book added that now has the round of another', async () => {
+    await setUp()
+    writeFileSync(
+      path.join(bookFolders.both, '1990-91.json'),
+      JSON.stringify({
+        ...archiveBook,
+        matches: [...archiveBook.matches, madeUpMatch({ date: '1990-08-05', opponent: 'VV Nieuwdorp' })],
+      }),
+    )
+
+    const before = await rowsOf(database)
+
+    await importTheBook()
+    expect((await matchOf(database, 'VV Nieuwdorp')).round).toBe('Wedstrijd 1')
+
+    const { code, text } = await remove({ yes: true })
+
+    expect(code, text).toBe(0)
+    expect(await rowsOf(database)).toEqual(before)
+  })
+
+  it('keeps the grades of before the book when an editor saved the record again', async () => {
+    const { home } = await setUp()
+
+    await rate(home, 'Klaas Punt', 9)
+    await importTheBook()
+
+    // Saving in Beheer writes new rows for the players, and their grades go with the old ones.
+    const players = await database.db.select().from(matchAppearances).where(eq(matchAppearances.matchId, home))
+    const [admin] = await database.db.select().from(adminUsers)
+
+    await database.db.delete(matchAppearances).where(eq(matchAppearances.matchId, home))
+    await database.db.insert(matchAppearances).values(players.map((row) => ({ ...row, id: undefined })))
+    await database.db
+      .update(matchRecords)
+      .set({ savedAt: new Date(Date.now() + 60_000), savedBy: admin!.id })
+      .where(eq(matchRecords.matchId, home))
+
+    const { code, text } = await remove({ yes: true })
+
+    expect(code, text).toBe(0)
+    expect(await gradesOf(home)).toEqual([{ blocked: false, grade: 9, name: 'Klaas Punt' }])
+  })
+
+  it('keeps the grades of an account closed since blocked, also of a player the book left out', async () => {
+    const { cup } = await setUp()
+
+    await rate(cup, 'Nanne Reserve', 6)
+    await importTheBook()
+    await database.db.update(playerRatings).set({ blocked: true })
+    await database.db.delete(supporters)
+
+    const { code, text } = await remove({ yes: true })
+
+    expect(code, text).toBe(0)
+    expect(await gradesOf(cup)).toEqual([
+      { blocked: true, grade: 7, name: 'Lolke Vleugel' },
+      { blocked: true, grade: 6, name: 'Nanne Reserve' },
+    ])
+  })
+
+  it('gives a match of Wikipedia the day as text when the editors gave no time since', async () => {
+    await setUp()
+    await importTheBook()
+
+    const [match] = await database.db
+      .select()
+      .from(matches)
+      .where(and(eq(matches.season, wikipediaSeason), eq(matches.competition, 'Eredivisie')))
+      .orderBy(asc(matches.matchDate))
+      .limit(1)
+
+    await enter(database, match!.id, { kickoffEdited: true }, { kickoffAt: null }, new Date(Date.now() + 60_000))
+
+    const { code, text } = await remove({ yes: true })
+
+    expect(code, text).toBe(0)
+
+    const [restored] = await database.db.select().from(matches).where(eq(matches.id, match!.id))
+
+    expect(restored).toMatchObject({ dataSource: 'wikipedia', kickoffAt: null })
+    expect(restored!.dateText).toEqual(expect.any(String))
+  })
+
   it('keeps what fans added, and names what goes with a match the book added', async () => {
     const { home } = await setUp()
 
@@ -671,14 +776,45 @@ describe('the command that removes the centenary book', () => {
     await setUp()
     await importTheBook()
 
-    const seasonRows = async () =>
-      database.db.select().from(matches).where(eq(matches.season, wikipediaSeason)).orderBy(asc(matches.id))
+    const seasonRows = async () => {
+      const rows = await database.db
+        .select()
+        .from(matches)
+        .where(eq(matches.season, wikipediaSeason))
+        .orderBy(asc(matches.id))
+      const ids = rows.map((row) => row.id)
+
+      return {
+        goals: await database.db
+          .select()
+          .from(matchGoals)
+          .where(inArray(matchGoals.matchId, ids))
+          .orderBy(matchGoals.id),
+        kept: await database.db
+          .select()
+          .from(matchBookOriginals)
+          .where(inArray(matchBookOriginals.matchId, ids))
+          .orderBy(matchBookOriginals.matchId),
+        players: await database.db
+          .select()
+          .from(matchAppearances)
+          .where(inArray(matchAppearances.matchId, ids))
+          .orderBy(matchAppearances.id),
+        records: await database.db
+          .select()
+          .from(matchRecords)
+          .where(inArray(matchRecords.matchId, ids))
+          .orderBy(matchRecords.matchId),
+        rows,
+      }
+    }
     const before = await seasonRows()
+
+    expect(before.kept.length).toBeGreaterThan(0)
     const { code, text } = await remove({ season: archiveSeason, yes: true })
 
     expect(code, text).toBe(0)
     expect(await seasonRows()).toEqual(before)
-    expect((await database.db.select().from(matchBookOriginals)).length).toBeGreaterThan(0)
   })
 
   it('lets a proposal that the book put aside wait again', async () => {
