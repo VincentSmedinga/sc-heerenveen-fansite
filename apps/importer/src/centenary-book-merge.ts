@@ -181,6 +181,13 @@ function find(
   return tries.find((found) => found.length === 1)?.[0]?.index
 }
 
+/** The one player of the opponent with exactly this name, or nobody when there are more. */
+function onlyOpponent(record: BookRecord, name: string): null | number {
+  const found = record.appearances.flatMap((one, index) => (!one.ours && one.name === name ? [index] : []))
+
+  return found.length === 1 ? found[0]! : null
+}
+
 /** The player at this index of one record, looked up in another one. */
 function sameIn(
   record: BookRecord | undefined,
@@ -685,9 +692,10 @@ function mergeGoals(
 
     if (!scoredByUs) {
       // The scorer of the opponent is in their line-up, which the book doesn't have.
-      const source = stored ? now! : old!
-
-      appearance = sameIn(record, source, before?.appearance) ?? null
+      appearance = before
+        ? (sameIn(record, stored ? now! : old!, before.appearance) ?? null)
+        : // A goal the book adds gets the player of that line-up with exactly this name.
+          onlyOpponent(record, goal.player)
     }
 
     // The assist of the stored goal, or the kept one when it did not fit the stored match.

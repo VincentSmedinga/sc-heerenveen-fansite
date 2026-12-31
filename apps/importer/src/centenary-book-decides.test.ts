@@ -795,4 +795,32 @@ describe('what the centenary book decides', () => {
       expect(against.sourceName).toBe(scorer ?? name)
     },
   )
+
+  it.each([
+    ['their player with this name', 'Gast Veld', 'Gast Invaller', 'Gast Veld'],
+    ['nobody when no player has this name', 'Piet Veld', 'Gast Invaller', null],
+    ['nobody when two players share this name', 'Gast Veld', 'Gast Veld', null],
+  ])('links a goal against us that the book adds to %s', async (_, name, substitute, scorer) => {
+    const id = await storedMatch()
+
+    await database.db.delete(matchGoals).where(eq(matchGoals.ours, false))
+    await database.db
+      .update(matchAppearances)
+      .set({ sourceName: substitute })
+      .where(eq(matchAppearances.sourceName, 'Gast Invaller'))
+
+    await run(
+      bookMatch({ goals: [goal('Klaas Punt', 12), goal(name, 40, { ours: false }), goal('Meindert Wissel', 90)] }),
+    )
+
+    const found = await state(id)
+    const against = found.goals.find((one) => !one.ours)!
+
+    expect(found.appearances.find((one) => one.id === against.appearanceId)?.sourceName ?? null).toBe(scorer)
+    expect(
+      await run(
+        bookMatch({ goals: [goal('Klaas Punt', 12), goal(name, 40, { ours: false }), goal('Meindert Wissel', 90)] }),
+      ),
+    ).toMatchObject({ changed: 0 })
+  })
 })
