@@ -187,7 +187,7 @@ describe('the page /spelers/speeltijd', () => {
 
     const card = cardText(await render(), 'basisspelers-per-positie')
 
-    expect(card).toContain('Opstelling sc Heerenveen')
+    expect(card).toContain('Spits: Voor Speler11, 6 van 6 wedstrijden')
     expect(card).not.toContain('Concurrenten')
   })
 
