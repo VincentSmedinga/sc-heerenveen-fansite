@@ -104,7 +104,8 @@ Pagina's over alle seizoenen of over een club tonen de zin ook.
 Staat een wedstrijd in het jubileumboek, dan gaat het boek voor de redactie, ook bij een wedstrijd die je zelf toevoegde.
 Boven het formulier staat dan de melding "Uit het jubileumboek.", op de pagina van de wedstrijd, bij de wedstrijdgegevens en bij "Gegevens plakken".
 De volgende import van het boek zet de datum, de uitslag, de scheidsrechter, de toeschouwers, de doelpunten en onze opstelling, wissels en kaarten terug.
-Heeft het boek een van die waarden niet, dan blijft de onze staan.
+Is een waarde in het boek leeg, zoals de scheidsrechter, de toeschouwers of een minuut, dan blijft de onze staan.
+De doelpunten, de wissels en onze kaarten worden die van het boek: wat je daaraan toevoegde en het boek niet noemt, verdwijnt.
 Verbeter een fout uit het boek daarom in het bestand van het seizoen.
 Wat er verder blijft en wat niet, staat in de [README van de importer](../apps/importer/README.md) onder _De stap jubileumboek_.
 
