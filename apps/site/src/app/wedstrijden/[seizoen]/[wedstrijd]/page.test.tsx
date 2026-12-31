@@ -616,6 +616,24 @@ describe('the page of a match', () => {
     expect(plain(await render()).includes(title)).toBe(named)
   })
 
+  it('names every source a match of the centenary book kept something of', async () => {
+    const recorded = recordedMatch()
+
+    // Such as a line-up of the opponent from Wikipedia and an assist of the editors.
+    recorded.match.dataSource = 'jubileumboek'
+    recorded.match.previousSources = ['wikipedia', 'oude-fansite', 'redactie']
+    recorded.match.editorEntered = true
+    recorded.stored.record.source = centenaryBookRecordSource
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
+
+    const text = plain(await render())
+
+    expect(text).toContain(`Sc Heerenveen in het seizoen ${matchData.season} (mannen)`)
+    expect(text).toContain('komen van de sc Heerenveen Fansite')
+    expect(text).toContain('vanuit het jubileumboek')
+    expect(text).toContain('Enkele gegevens heeft onze redactie zelf ingevuld of aangepast.')
+  })
+
   it('names no source for the records when the record has none: they are ours', async () => {
     const recorded = recordedMatch()
 
