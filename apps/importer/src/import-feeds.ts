@@ -23,6 +23,7 @@ import { describeReminders, sendReminders } from '@fansite/db/send-reminders'
 import { readYoutubeEnv } from '@fansite/shared/youtube-env'
 import { and, asc, eq, gte, inArray, isNull, like, min, ne, notInArray, sql } from 'drizzle-orm'
 
+import type { DailyReportOptions } from './daily-report.ts'
 import type { Fetcher, RobotsStore } from './fetcher.ts'
 import type { HealthReport } from './import-matches.ts'
 import type { FeedItem, SkippedItem, ThreadRule } from './read-feed.ts'
@@ -32,6 +33,7 @@ import type { MatchDay } from './relevance.ts'
 import { alertRunOf, feedSubject, matchesSubject, squadSubject } from './alert-runs.ts'
 import { cleanUpItems, describeCleanUpItems } from './clean-up-items.ts'
 import { connect } from './connect.ts'
+import { sendDailyReport } from './daily-report.ts'
 import { fetchPlaylist } from './fetch-youtube.ts'
 import { createFetcher } from './fetcher.ts'
 import { fillStadiums } from './fill-stadiums.ts'
@@ -132,6 +134,8 @@ export type ImportOptions = {
   alerts?: Pick<AlertOptions, 'env' | 'send'>
   /** Gives the time. A test gives its own, to run the import at a moment it chooses. */
   clock?: () => Date
+  /** The environment, mailer and GoatCounter of the daily report (#3029). A test gives them. */
+  dailyReport?: DailyReportOptions
   /** The environment and mailer of the mail about doubtful items (#2091). A test gives both. */
   doubtfulMail?: DoubtfulMailOptions
   /**
@@ -395,6 +399,7 @@ export async function runImport(
   {
     alerts = {},
     clock = () => new Date(),
+    dailyReport = {},
     doubtfulMail = {},
     englishOrigin,
     makeFetcher = (robots) => createFetcher({ robots }),
@@ -571,6 +576,10 @@ export async function runImport(
         `Scores at half-time from the goals: warning, not updated: ${describeError(error)}`,
       ])
 
+      // At the end, so the run that sends it has done its work: the daily report to the owner,
+      // by the first run from 07:00 (#3029). It never fails the run; its line holds no data.
+      const reportLines = await sendDailyReport(db, clock(), dailyReport)
+
       await finishRun(db, runId, clock())
 
       return {
@@ -585,6 +594,7 @@ export async function runImport(
           ...addresses,
           ...stadiumLines,
           ...halfTimeLines,
+          ...reportLines,
         ],
         reports,
         wikipedia,

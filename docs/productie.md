@@ -186,6 +186,49 @@ Hun minuten zijn anders dan die van acceptatie (import op 7, 22, 37 en 52; back-
 
 `tail -n 20 ~/fansite-import-productie.log` toont de laatste runs van de import, met een regel per feed.
 
+## Het dagrapport
+
+Elke ochtend mailt de importer de projecteigenaar wat er de vorige dag gebeurde.
+De eerste run vanaf 07:00 Nederlandse tijd stuurt de mail, ook als er niets te melden is.
+Een mail die uitblijft, betekent dus dat er iets mis is.
+In de mail staan alleen aantallen en paden van openbare pagina's:
+
+- **Fans:** nieuwe accounts en het totaal, voorspellingen, Fjouwers, Fantests, cijfers in Uitblinker en stukjes van Fan ’e tribune;
+- **Berichten:** nieuwe berichten van Help mee en Contact, en wat nog niet is afgehandeld;
+- **Bezoek:** de bezoekers en de drie meest bekeken pagina's volgens GoatCounter.
+
+Wat iemand vóór het versturen weer weghaalde, telt niet mee.
+Lukt het versturen niet, dan probeert een latere run het die dag opnieuw.
+Een gemiste dag wordt niet ingehaald.
+
+**Instellen.**
+Zet deze drie regels in `~/fansite-productie.env`.
+De importer leest het bestand bij elke run, dus opnieuw starten hoeft niet.
+
+| Variabele                | Waarde                                                                     |
+| ------------------------ | -------------------------------------------------------------------------- |
+| `REPORT_MAIL_TO`         | Het adres dat het rapport krijgt; leeg of weg betekent: geen rapport       |
+| `GOATCOUNTER_URL`        | Het adres van de GoatCounter, `https://<code>.goatcounter.com`, zonder pad |
+| `GOATCOUNTER_READ_TOKEN` | Een nieuwe API-sleutel die alleen cijfers mag lezen                        |
+
+De leessleutel maak je in GoatCounter:
+
+1. Log in op `https://<code>.goatcounter.com`.
+2. Klik in het menu op je e-mailadres en kies het tabblad _API_.
+3. Maak een nieuwe sleutel en vink alleen _Read statistics_ aan.
+4. Kopieer de sleutel naar `GOATCOUNTER_READ_TOKEN`.
+
+Dit is niet de sleutel van de site (`GOATCOUNTER_TOKEN`), die alleen weergaven registreert.
+Ontbreken de twee instellingen van GoatCounter of antwoordt GoatCounter niet, dan gaat de mail toch weg.
+Onder _Bezoek_ staat dan dat de cijfers niet op te halen waren, en het logboek van de import noemt de reden.
+
+**Meteen versturen.**
+Deze opdracht stuurt het rapport van gisteren nu, ook als dat van vanochtend al weg is:
+
+```bash
+/opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-productie.env $HOME/domains/sc.heerenveen.org/app/apps/importer/import.mjs --daily-report
+```
+
 ## Back-ups en terugzetten
 
 De cronjob maakt elke nacht een dump van de database van productie in `~/fansite-back-ups-productie`, en bewaart hem 14 dagen (`BACKUP_KEEP_DAYS`).

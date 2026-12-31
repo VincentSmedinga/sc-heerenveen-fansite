@@ -179,6 +179,28 @@ De stap draait in elke run, na de feeds en onder dezelfde lock.
 
 De stap gebruikt dezelfde `SMTP_*`, `MAIL_FROM` en `SITE_ENV` als de alerts.
 
+### Het dagrapport
+
+Elke ochtend mailt de importer de projecteigenaar de aantallen van de vorige dag (#3029, [`src/daily-report.ts`](src/daily-report.ts)).
+De stap draait aan het eind van elke run, onder dezelfde lock.
+
+- **Wanneer:** de eerste run vanaf 07:00 Nederlandse tijd (`reportHour`).
+  De mail gaat over de vorige kalenderdag, van middernacht tot middernacht in Nederland, ook rond de wissel van zomer- en wintertijd.
+- **Eén keer per dag:** de tabel `daily_reports` houdt bij over welke dag een mail wegging.
+  Mislukt het versturen, dan probeert de volgende run het opnieuw.
+  Een gemiste dag wordt niet ingehaald.
+- **Wie:** het ene adres in `REPORT_MAIL_TO`.
+  Zonder die variabele gebeurt er niets.
+- **Wat erin staat:** de delen _Fans_, _Berichten_ en _Bezoek_, met alleen aantallen en paden van openbare pagina's ([`src/daily-report-figures.ts`](src/daily-report-figures.ts)).
+- **GoatCounter:** de importer vraagt de bezoekers op met `GOATCOUNTER_URL` en `GOATCOUNTER_READ_TOKEN` ([`src/goatcounter.ts`](src/goatcounter.ts)).
+  Lukt dat niet, dan gaat de mail toch weg.
+- **Als het misgaat:** een fout in de stap is een waarschuwing in het logboek; de import gaat door en de exitcode verandert niet.
+
+`pnpm run import:daily-report` stuurt het rapport van gisteren meteen, op de host `import.mjs --daily-report`.
+Dat telt niet als het rapport van de ochtend.
+Lokaal zonder brievenbus staat de mail in de uitvoer van de opdracht en gaat er niets weg.
+Hoe je het op productie instelt, staat in [`docs/productie.md`](../../docs/productie.md), onder _Het dagrapport_.
+
 ### Wachten
 
 De kolom `feeds.retry_at` zegt tot wanneer de import een feed overslaat.

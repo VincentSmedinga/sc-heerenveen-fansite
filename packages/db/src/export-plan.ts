@@ -101,6 +101,8 @@ export const exportPlan: Readonly<Record<string, ExportRule>> = {
       supporter_id: 'NULL',
     },
   },
+  // The days the owner got the daily report of (issue 3029): a date and a moment.
+  daily_reports: 'copy',
   discussions: 'structure',
   // Which items were in which mail about doubtful items (issue 2091): no account or address.
   doubtful_mail_items: 'copy',

@@ -79,6 +79,9 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
    SMTP_PASSWORD=
    MAIL_FROM=
    ALERT_MAIL_TO=
+   REPORT_MAIL_TO=
+   GOATCOUNTER_URL=
+   GOATCOUNTER_READ_TOKEN=
    FANS_REMINDER_SECRET=
    BACKUP_FOLDER=/home/<gebruiker>/fansite-back-ups-productie
    BACKUP_KEEP_DAYS=14
@@ -87,6 +90,7 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
    De vijf variabelen van de mail vul je zoals in stap 11 van _Eenmalig instellen_ in [`acceptatieomgeving.md`](acceptatieomgeving.md).
    `ALERT_MAIL_TO` is het adres waar de importer mailt als een import blijft falen, en de bewaking van de host als het account vol raakt: één adres, of een naam gevolgd door een adres in `< >`.
    Zonder dit adres is de deploy rood.
+   `REPORT_MAIL_TO`, `GOATCOUNTER_URL` en `GOATCOUNTER_READ_TOKEN` zijn voor het dagrapport (zie _Het dagrapport_ in [`productie.md`](productie.md)).
    `FANS_REMINDER_SECRET` is nieuw, minstens 32 willekeurige tekens, en niet dat van acceptatie.
    `YOUTUBE_API_KEY` neem je over uit `~/fansite-acceptatie.env` als de import de Sportcast moet lezen.
 

@@ -13,6 +13,7 @@ if (existsSync(envFile)) {
 // A test never mails the owner, whatever the .env of the developer says (see alerts.ts in the
 // database package): the tests that are about alerts give their own settings and a fake mailer.
 process.env['ALERT_MAIL_TO'] = ''
+process.env['REPORT_MAIL_TO'] = ''
 
 // Every run of the import cleans up the accounts of supporters, which needs the environment of
 // the site for the links in its mail. CI has no .env that names it.

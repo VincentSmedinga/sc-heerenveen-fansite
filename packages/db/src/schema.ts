@@ -275,6 +275,15 @@ export const items = mysqlTable(
 export type Item = typeof items.$inferSelect
 
 /**
+ * The daily reports to the owner that went out (#3029): one row for each day a mail was about,
+ * so a later run sends nothing for that day. `day` is the Dutch date; `sent_at` is in UTC.
+ */
+export const dailyReports = mysqlTable('daily_reports', {
+  day: date('day', { mode: 'string' }).primaryKey(),
+  sentAt: datetime('sent_at').notNull(),
+})
+
+/**
  * The mails about doubtful items (issue 2091), one row for each moment of 07:00, 15:00 and
  * 23:00 that a run of the import handled. The number is what the links in the mail hold. It
  * keeps no account and no address: every recipient gets the same lines.
