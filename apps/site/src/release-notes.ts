@@ -148,8 +148,8 @@ export const releaseNotes: ReleaseNotes = {
   '0.15.0': [
     'Bij veel oude wedstrijden: het verslag van toen, uit het archief van de Fansite.',
     'Bij een wedstrijd: onze eerdere duels met die club, onder Onderling.',
-    'Wedstrijd op komst? Bekijk bij Vorm de laatste vijf wedstrijden van beide clubs.',
-    'In de opstelling zie je wie de fans als Uitblinker kozen.',
+    'Wedstrijd op komst? Open bij Vorm de laatste vijf competitiewedstrijden van beide clubs.',
+    'In de opstelling zie je wie de fans als Uitblinker kozen. Vanaf januari 2027.',
     'Deel je een wedstrijd of speler? De link krijgt een eigen plaatje.',
     'Neutraal terrein telt nu apart, naast thuis en uit.',
   ],
