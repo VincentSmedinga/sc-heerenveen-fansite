@@ -150,14 +150,17 @@ function messagesSection({ messages }: ReportFigures): Section {
 
 /** `visits` is nothing when GoatCounter could not be read. */
 function visitsSection(visits: undefined | Visits): Section {
-  const pages = visits?.pages.map(({ count, path }) => `${path} (${number.format(count)})`) ?? []
+  const pages = visits?.pages.map(({ count, path }) => `• ${path} (${number.format(count)})`) ?? []
 
   return {
     heading: 'Bezoek',
     lines:
       visits === undefined
         ? ['De cijfers van GoatCounter waren niet op te halen.']
-        : [`Bezoekers: ${number.format(visits.visitors)}`, `Meest bekeken: ${pages.join(', ') || 'geen'}`],
+        : [
+            `Bezoekers: ${number.format(visits.visitors)}`,
+            ...(pages.length === 0 ? ['Meest bekeken: geen'] : ['Meest bekeken:', ...pages]),
+          ],
   }
 }
 

@@ -227,7 +227,7 @@ describe('the daily report', () => {
       'Nog niet afgehandeld: 2',
       'BEZOEK',
       'Bezoekers: 214',
-      'Meest bekeken: / (96), /wedstrijden (41), /spelers (18)',
+      'Meest bekeken:\n• / (96)\n• /wedstrijden (41)\n• /spelers (18)\n',
     ]) {
       expect(mails[0]?.text).toContain(line)
     }
