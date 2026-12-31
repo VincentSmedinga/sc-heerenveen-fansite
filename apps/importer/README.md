@@ -3504,7 +3504,10 @@ Hieronder staat "een regel in het logboek" voor een aantal, en met `--book-detai
   - een speler van ons is niet te vinden (zie _Spelers die niet in de selectie staan_); de melding telt ze allemaal, zodat je ze in één keer herstelt;
   - het bestand heeft in een competitie twee wedstrijden tegen dezelfde club aan dezelfde kant (thuis of uit);
   - een wedstrijd past op twee rijen, of alleen op een rij aan de andere kant (thuis of uit);
-  - we hebben een wedstrijd in een competitie van het bestand die het bestand niet heeft;
+  - we hebben een wedstrijd in een competitie van het bestand die het bestand niet heeft, behalve een afgelaste.
+    Die is nooit gespeeld en blijft zoals ze is, met haar ronde, en ze telt ook niet bij de controle op thuis of uit.
+    Noemt het bestand haar wel, dan koppelt de stap haar als elke wedstrijd en wordt ze `played`.
+    Past er ook een wedstrijd die niet is afgelast, dan koppelt de stap die;
   - een nieuwe wedstrijd zou de ronde van een andere krijgen.
 - **Spelers die niet in de selectie staan** ([`src/centenary-book-players.ts`](src/centenary-book-players.ts)).
   Een naam die in `players` van het seizoen staat, is die speler.
@@ -3540,6 +3543,7 @@ Hieronder staat "een regel in het logboek" voor een aantal, en met `--book-detai
   In de Eredivisie en de Eerste divisie volgt de ronde van een wedstrijd van het archief de volgorde van de datums: `Speelronde 1` en verder als het seizoen 34 wedstrijden heeft, anders `Wedstrijd 1` en verder, zoals het archief.
   Buiten die twee competities houdt ook het archief zijn ronde.
   Een nieuwe wedstrijd krijgt het nummer van haar datum, of het laagste vrije, en buiten de twee competities de ronde uit het bestand.
+  De ronde van een afgelaste wedstrijd die niet in het bestand staat, is bezet.
 - **Wat het boek beslist.**
   Voor elk seizoen met een bestand gaat het boek voor het archief, Wikipedia en de redactie, bij alles wat het geeft:
   de datum, de uitslag, de scheidsrechter en de toeschouwers, onze opstelling met de formatie (zoals 4-4-2), onze wissels, onze kaarten en de doelpunten van beide ploegen.

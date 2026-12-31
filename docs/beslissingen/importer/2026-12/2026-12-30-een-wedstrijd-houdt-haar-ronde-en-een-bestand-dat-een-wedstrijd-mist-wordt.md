@@ -9,3 +9,4 @@
   Met een half seizoen zou de volgende run van het archief stoppen.
 - **Alternatieven:** alle rondes op datum nummeren (verandert de rondes van Wikipedia).
   De ontbrekende wedstrijden laten staan (de stappen van het archief stoppen dan bij de volgende run).
+- **Later:** zie _Een afgelaste wedstrijd hoeft niet in het bestand van het jubileumboek_ (31 december 2026).
