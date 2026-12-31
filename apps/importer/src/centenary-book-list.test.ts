@@ -17,6 +17,7 @@ import {
   matchUnrecordedCards,
   type NewMatch,
   oldSiteRecordSource,
+  persons,
   players,
   wikipediaRecordSource,
 } from '@fansite/db/schema'
@@ -135,7 +136,7 @@ async function storedRecord(matchId: number, source: null | string = oldSiteReco
 }
 
 /** A card of Wikipedia of a match without a line-up. */
-const unrecordedCard = (matchId: number, more: { kind?: 'geel' | 'rood'; name?: string } = {}) =>
+const unrecordedCard = (matchId: number, more: { kind?: 'geel' | 'rood'; name?: string; personId?: number } = {}) =>
   database.db.insert(matchUnrecordedCards).values({
     createdAt: new Date('2026-01-01T10:00:00Z'),
     kind: 'rood',
@@ -315,6 +316,19 @@ describe('the kept matches of the centenary book', () => {
 
     expect((await list()).filter((line) => line.includes(';kaart;'))).toEqual([
       '1990/91;1990-09-04;Hoofdstad FC;thuis;kaart;Losse Kaart rood;staat niet in het boek;nee',
+      '1990/91;1990-09-04;Hoofdstad FC;thuis;kaart;Vreemde Spits geel 30’;staat niet in het boek;nee',
+    ])
+  })
+
+  it('lists a card of one person once, when the sources spell the name differently', async () => {
+    const id = await storedMatch()
+    const [{ insertId: personId }] = await database.db.insert(persons).values({})
+
+    await storedRecord(id)
+    await database.db.update(matchAppearances).set({ personId }).where(eq(matchAppearances.sourceName, 'Vreemde Spits'))
+    await unrecordedCard(id, { kind: 'geel', name: 'V. Spits', personId })
+
+    expect((await list()).filter((line) => line.includes(';kaart;'))).toEqual([
       '1990/91;1990-09-04;Hoofdstad FC;thuis;kaart;Vreemde Spits geel 30’;staat niet in het boek;nee',
     ])
   })

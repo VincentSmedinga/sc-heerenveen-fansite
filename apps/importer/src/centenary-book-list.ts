@@ -71,7 +71,11 @@ const counts = (state: MatchState) =>
  * Wikipedia, since the site shows both kinds of figures. A card that is in both is one.
  */
 const cardsOf = (state: MatchState) => {
-  const recorded = state.cards.map((card) => ({ ...card, name: nameOf(state, card.appearanceId) }))
+  const recorded = state.cards.map((card) => ({
+    ...card,
+    name: nameOf(state, card.appearanceId),
+    personId: state.appearances.find((one) => one.id === card.appearanceId)?.personId ?? null,
+  }))
 
   if (counts(state)) {
     return recorded
@@ -80,7 +84,11 @@ const cardsOf = (state: MatchState) => {
   const unmatched = [...recorded]
   const others = state.unrecordedCards.filter((card) => {
     const same = unmatched.findIndex(
-      (one) => one.ours === card.ours && one.kind === card.kind && one.name === card.name,
+      (one) =>
+        one.ours === card.ours &&
+        one.kind === card.kind &&
+        // The sources may spell a name differently, so the person decides where both know it.
+        (one.name === card.name || (card.personId !== null && one.personId === card.personId)),
     )
 
     if (same !== -1) {
