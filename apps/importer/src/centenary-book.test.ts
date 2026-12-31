@@ -282,6 +282,7 @@ describe('the step jubileumboek', () => {
       '1 records are bezig: a card or a substitution is left out, or a rule does not hold',
       '2 dates change',
       '1 new clubs for the centenary book',
+      '10 values are replaced and 44 empty ones are filled, compared with before the book',
     ])
   })
 

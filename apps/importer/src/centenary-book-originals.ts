@@ -1,0 +1,180 @@
+// A match as it was before the centenary book, in `match_book_originals`: everything of it that
+// the step `jubileumboek` (`centenary-book.ts`) writes over. The list of what the book
+// replaces (`centenary-book-list.ts`) compares with it, and taking the book out again needs
+// every part of it.
+import {
+  type Match,
+  matchAppearances,
+  matchBookOriginals,
+  matchCards,
+  matchEdits,
+  matches,
+  matchGoals,
+  matchIncidents,
+  matchRecords,
+  matchShootoutKicks,
+  matchSubstitutions,
+  oldSiteRecordSource,
+  type PreviousMatchSource,
+  previousMatchSources,
+  wikipediaRecordSource,
+} from '@fansite/db/schema'
+import { asc, eq, inArray } from 'drizzle-orm'
+
+import type { OldSiteDatabase } from './old-site-step.ts'
+
+/**
+ * One match with everything the book can write over, as the rows of the database. The fan
+ * grades of a player (`player_ratings`) are not in it: they are of the fans, not of the match,
+ * and no match of the book's seasons has them.
+ */
+export type MatchState = {
+  appearances: (typeof matchAppearances.$inferSelect)[]
+  cards: (typeof matchCards.$inferSelect)[]
+  edit: null | typeof matchEdits.$inferSelect
+  goals: (typeof matchGoals.$inferSelect)[]
+  incidents: (typeof matchIncidents.$inferSelect)[]
+  match: Match
+  record: null | typeof matchRecords.$inferSelect
+  shootoutKicks: (typeof matchShootoutKicks.$inferSelect)[]
+  substitutions: (typeof matchSubstitutions.$inferSelect)[]
+}
+
+/** The moments in a state, which JSON keeps as text. */
+const moments: ReadonlySet<string> = new Set(['editedAt', 'kickoffAt', 'resultSetAt', 'savedAt'])
+
+export const encodeMatchState = (state: MatchState): string => JSON.stringify(state)
+
+export const decodeMatchState = (json: string): MatchState =>
+  JSON.parse(json, (key, value: unknown) =>
+    moments.has(key) && typeof value === 'string' ? new Date(value) : value,
+  ) as MatchState
+
+/** Notes that the book added this match, so there is nothing to put back. */
+export async function keepAddedMatch(db: Pick<OldSiteDatabase, 'insert'>, matchId: number): Promise<void> {
+  await db.insert(matchBookOriginals).values({ matchId, original: null })
+}
+
+/**
+ * Keeps each of these matches that the book changes for the first time, before it does: the
+ * state in `match_book_originals` and where the match came from in `previous_sources`. A match
+ * that has a row keeps it, and a match that is the book's already without one is left alone:
+ * what it holds now is not what it was before the book.
+ */
+export async function keepOriginals(
+  db: Pick<OldSiteDatabase, 'insert' | 'select' | 'update'>,
+  states: ReadonlyMap<number, MatchState>,
+  bookSource: Match['dataSource'],
+): Promise<void> {
+  const kept = await readOriginals(db, [...states.keys()])
+
+  for (const [matchId, state] of states) {
+    if (state.match.dataSource === bookSource || kept.has(matchId)) {
+      continue
+    }
+
+    await db.insert(matchBookOriginals).values({ matchId, original: encodeMatchState(state) })
+    await db
+      .update(matches)
+      .set({ previousSources: previousSourcesOf(state) })
+      .where(eq(matches.id, matchId))
+  }
+}
+
+/**
+ * Where a match came from: the source of the match, of its record and of its half-time score,
+ * and the editors when they entered something.
+ */
+export function previousSourcesOf({ edit, match, record }: MatchState): PreviousMatchSource[] {
+  const found = new Set<string>([match.dataSource])
+
+  if (record?.source === wikipediaRecordSource) {
+    found.add('wikipedia')
+  } else if (record?.source === oldSiteRecordSource) {
+    found.add('oude-fansite')
+  } else if (record !== null && record.source !== null) {
+    // Only the editors write another source.
+    found.add('redactie')
+  }
+  if (match.halfTimeSource === 'oude-fansite') {
+    found.add('oude-fansite')
+  }
+  if (edit !== null || match.halfTimeSource === 'redactie' || (record !== null && record.savedBy !== null)) {
+    found.add('redactie')
+  }
+
+  return previousMatchSources.filter((source) => found.has(source))
+}
+
+/** The state of each of these matches as the database has it now, by the id of the match. */
+export async function readMatchStates(
+  db: Pick<OldSiteDatabase, 'select'>,
+  matchIds: readonly number[],
+): Promise<Map<number, MatchState>> {
+  if (matchIds.length === 0) {
+    return new Map()
+  }
+
+  const ids = [...matchIds]
+  const rows = await db.select().from(matches).where(inArray(matches.id, ids))
+  const records = await db.select().from(matchRecords).where(inArray(matchRecords.matchId, ids))
+  const edits = await db.select().from(matchEdits).where(inArray(matchEdits.matchId, ids))
+  const appearances = await db
+    .select()
+    .from(matchAppearances)
+    .where(inArray(matchAppearances.matchId, ids))
+    .orderBy(asc(matchAppearances.id))
+  const substitutions = await db
+    .select()
+    .from(matchSubstitutions)
+    .where(inArray(matchSubstitutions.matchId, ids))
+    .orderBy(asc(matchSubstitutions.id))
+  const cards = await db.select().from(matchCards).where(inArray(matchCards.matchId, ids)).orderBy(asc(matchCards.id))
+  const incidents = await db
+    .select()
+    .from(matchIncidents)
+    .where(inArray(matchIncidents.matchId, ids))
+    .orderBy(asc(matchIncidents.id))
+  const shootoutKicks = await db
+    .select()
+    .from(matchShootoutKicks)
+    .where(inArray(matchShootoutKicks.matchId, ids))
+    .orderBy(asc(matchShootoutKicks.id))
+  const goals = await db.select().from(matchGoals).where(inArray(matchGoals.matchId, ids)).orderBy(asc(matchGoals.id))
+  const of = <Row extends { matchId: number }>(all: readonly Row[], id: number) =>
+    all.filter((row) => row.matchId === id)
+
+  return new Map(
+    rows.map((match) => [
+      match.id,
+      {
+        appearances: of(appearances, match.id),
+        cards: of(cards, match.id),
+        edit: of(edits, match.id)[0] ?? null,
+        goals: of(goals, match.id),
+        incidents: of(incidents, match.id),
+        match,
+        record: of(records, match.id)[0] ?? null,
+        shootoutKicks: of(shootoutKicks, match.id),
+        substitutions: of(substitutions, match.id),
+      },
+    ]),
+  )
+}
+
+/** The kept matches among these, by the id of the match: null for one the book added. */
+export async function readOriginals(
+  db: Pick<OldSiteDatabase, 'select'>,
+  matchIds: readonly number[],
+): Promise<Map<number, MatchState | null>> {
+  if (matchIds.length === 0) {
+    return new Map()
+  }
+
+  const rows = await db
+    .select()
+    .from(matchBookOriginals)
+    .where(inArray(matchBookOriginals.matchId, [...matchIds]))
+
+  return new Map(rows.map((row) => [row.matchId, row.original === null ? null : decodeMatchState(row.original)]))
+}

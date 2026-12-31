@@ -14,6 +14,8 @@ export type OldSiteContext = {
   book?: readonly CentenaryBookSeason[] | undefined
   /** Whether that step names matches and players in its lines, or only counts them. */
   bookDetails?: boolean
+  /** Whether that step also lists what the book replaces, in a file for each season. */
+  bookList?: boolean
   /**
    * Gets the cross tables of Wikipedia of the seasons asked for (#1622). Only the step
    * `matches` uses it, and only when a match of a league has nothing recorded.
@@ -45,6 +47,11 @@ export type OldSiteStepReport = {
   changed: number
   /** Rows that were made. */
   created: number
+  /**
+   * Files the step asks to be written into the folder of the centenary book, once what it did
+   * is stored.
+   */
+  files?: { content: string; name: string }[]
   /** A line for each thing worth reading: a new club, a linked club, a skipped row. */
   lines: string[]
   /** Rows the step could not use, each with a line that says why. */
