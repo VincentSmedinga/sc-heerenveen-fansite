@@ -479,6 +479,20 @@ describe('the command that removes the centenary book', () => {
   it('gives the database of before the import, right after it', async () => {
     await setUp()
 
+    // A cancelled match of a season of the book, which its file lacks: it stays as it is.
+    const [club] = await database.db.select().from(clubs).where(eq(clubs.name, 'Havenstad'))
+    await database.db.insert(matches).values({
+      clubId: club!.id,
+      competition: 'Eredivisie',
+      dataSource: 'wikipedia',
+      dateText: '4 april 1991',
+      home: true,
+      matchDate: '1991-04-04',
+      opponent: 'Havenstad',
+      round: 'Wedstrijd 99',
+      season: archiveSeason,
+      status: 'cancelled',
+    })
     const before = await rowsOf(database)
 
     await importTheBook()
