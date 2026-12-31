@@ -4,8 +4,9 @@ import type { MarkRowMark } from '../mark-row/MarkRow'
 
 import { classNames } from '../classNames'
 import { List } from '../list/List'
-import { Match } from '../match/Match'
+import { ShortMatch } from '../short-match/ShortMatch'
 import { TableScroll } from '../table-scroll/TableScroll'
+import { Time } from '../time/Time'
 import { FormTableRow } from './FormTableRow'
 
 export type FormTableClub = {
@@ -15,7 +16,7 @@ export type FormTableClub = {
   matches: FormTableMatch[]
 }
 
-/** A league match of a club, as a `Match` in the list that opens under its row. */
+/** A league match of a club, as a `ShortMatch` in the list that opens under its row. */
 export type FormTableMatch = {
   /** The day in a form a machine reads, such as `2026-10-24`. */
   date: string
@@ -27,7 +28,7 @@ export type FormTableMatch = {
   goalsFor: number
   /** Whether the club of the row played at home. */
   home: boolean
-  /** The address of the page of the match, when it has one: the clubs are then a link. */
+  /** The address of the page of the match, when it has one: the line is then a link. */
   href?: string | undefined
   /** What tells the match from the others: the key of the line. */
   id: number | string
@@ -60,23 +61,32 @@ const Marks = ({ className, matches }: { className: string; matches: FormTableMa
   </span>
 )
 
-/** The matches of a club, under its row, each a `Match` told for that club. */
-const FormMatches = ({ club, label, matches }: { club: string; label: string; matches: FormTableMatch[] }) => (
+/**
+ * The matches of a club, under its row: a short line each, told for that club, with the day
+ * after it. The day is outside the link and goes to the next line where it does not fit. The
+ * name of a link ends on the day, so two like results are not called the same; a screen reader
+ * then does not hear the day a second time.
+ */
+const FormMatches = ({ label, matches }: { label: string; matches: FormTableMatch[] }) => (
   <div className="hf-form-table-matches">
-    <List aria-label={label} role="list">
+    <List aria-label={label} lines role="list">
       {matches.map(({ date, dateText, goalsAgainst, goalsFor, home, href, id, opponent }) => (
         <List.Item key={id}>
-          <Match
-            club={club}
-            dateTime={date}
+          <ShortMatch
             goalsAgainst={goalsAgainst}
             goalsFor={goalsFor}
             home={home}
+            href={href}
+            linkContext={href === undefined ? undefined : dateText}
             opponent={opponent}
-            recordHref={href}
-            status="played"
-            time={dateText}
-          />
+          />{' '}
+          <Time
+            aria-hidden={href === undefined ? undefined : true}
+            className="hf-meta hf-form-table-day"
+            dateTime={date}
+          >
+            {dateText}
+          </Time>
         </List.Item>
       ))}
     </List>
@@ -124,7 +134,7 @@ export const FormTable = ({ caption, className, clubs, ...props }: FormTableProp
               }
               key={club}
               label={`Wedstrijden van ${club}`}
-              panel={<FormMatches club={club} label={`Wedstrijden van ${club}`} matches={matches} />}
+              panel={<FormMatches label={`Wedstrijden van ${club}`} matches={matches} />}
             />
           ))}
         </tbody>

@@ -296,8 +296,8 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(text).toContain('winst, winst, gelijk')
     expect(text).toContain('verlies, gelijk, verlies')
     expect(card.slice(0, card.indexOf('</section>'))).not.toMatch(/hf-numeric|punten|doelpunt/u)
-    // Without JavaScript the matches are there, with both clubs and the result.
-    expect(text).toMatch(/Voorbeeld United 2–0 ?2 tegen 0, (winst|verlies) Testdorp FC/u)
+    // Without JavaScript the matches are there, with the opponent and the result.
+    expect(text).toMatch(/Voorbeeld United (thuis|uit) \d–\d, \d tegen \d, (gewonnen|verloren|gelijkgespeeld)/u)
     // Only our own matches have a page, and the server sends no arrow.
     expect(card).not.toContain('<button')
   })

@@ -67,7 +67,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'De vorm van een paar clubs: per club de laatste wedstrijden als tekens, en een pijl die de wedstrijden zelf opent. Kies deze tabel als de lezer wil zien welke wedstrijden achter de tekens zitten; voor alleen de tekens is er `MarkRow`. Zonder JavaScript staan de wedstrijden open.',
+          'De vorm van een paar clubs: per club de laatste wedstrijden als tekens, en een pijl die de wedstrijden zelf opent, elk als korte regel over de club van de rij met de dag erachter. Kies deze tabel als de lezer wil zien welke wedstrijden achter de tekens zitten; voor alleen de tekens is er `MarkRow`. Zonder JavaScript staan de wedstrijden open.',
       },
       page: ControlsDocsPage,
     },
@@ -93,7 +93,8 @@ export const GroteTekst = meta.story({
   // A name of one short line, lower than the arrow, so the marks could run into it.
   args: {
     caption: 'De laatste vijf wedstrijden van sc Heerenveen, Excelsior Proefdorp en AZ',
-    clubs: [...clubs, { club: 'AZ', matches: clubs[1]!.matches }],
+    // An opponent with a word that is wider than the block of the matches at 190 pixels.
+    clubs: [...clubs, { club: 'AZ', matches: [match(1, 'SV Voorbeeldingahuizen', true, 1, 1)] }],
   },
   name: 'Met tekst op 200%',
   play: async ({ canvasElement }) => {
@@ -110,19 +111,27 @@ export const GroteTekst = meta.story({
           row.querySelector('.hf-form-table-under')!.getBoundingClientRect().top -
           row.querySelector('button')!.getBoundingClientRect().bottom,
       )
-    const button = within(room).getByRole('button', { name: 'Wedstrijden van sc Heerenveen' })
+    // Every row: one of them has "sc Heerenveen" as an opponent, the longest word.
+    const buttons = within(room).getAllByRole('button')
 
     // Text that grows while the window stays as wide, so the browser does not break words.
     document.documentElement.style.fontSize = '200%'
 
     try {
       await document.fonts.ready
-      await userEvent.click(button)
+      for (const button of buttons) {
+        await userEvent.click(button)
+      }
 
       // The room in the card on a phone of 390, 360 and 320 pixels.
       for (const width of [260, 230, 190]) {
         room.style.inlineSize = `${String(width)}px`
         await expect(block.scrollWidth).toBeLessThanOrEqual(block.clientWidth)
+
+        // Nothing of a short line sticks out of the block of its matches.
+        for (const matches of room.querySelectorAll('.hf-form-table-matches')) {
+          await expect(matches.scrollWidth).toBeLessThanOrEqual(matches.clientWidth)
+        }
 
         // Five marks don't fit on one line in the narrowest card.
         if (width > 190) {

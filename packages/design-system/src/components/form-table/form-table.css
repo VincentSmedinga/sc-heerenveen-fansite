@@ -100,6 +100,11 @@
     contain: inline-size;
   }
 
+  /* The day after a match stays in one piece: it goes to the next line as a whole. */
+  .hf-form-table-day {
+    white-space: nowrap;
+  }
+
   /* In a soft card the tint is the card itself, so the block has the colour of a white card. */
   .hf-card-soft .hf-form-table-matches {
     background-color: var(--hf-colour-background-surface);

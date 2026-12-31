@@ -21,7 +21,7 @@ const meta = preview.meta({
           'Een wedstrijd van sc Heerenveen 1, als regel in een lijst: bovenaan de competitie en de ronde, dan de twee clubs met de uitslag ertussen, eventueel de doelpuntenmakers, en onderaan het stadion en de scheidsrechter. De dag staat bij een gespeelde wedstrijd achter de ronde, en bij een wedstrijd zonder uitslag vooraan in de regel onder de clubs.',
           'De twee metaregels hebben elk een vaste volgorde: competitie, ronde, dag bij een uitslag; dag, stadion, toeschouwers (alleen bij een uitslag), scheidsrechter bij een wedstrijd zonder uitslag. De onderste regel is er dan altijd, ook voor "Uitgesteld" en "Geannuleerd". Een onderdeel breekt niet in tweeën, dus een regel die te lang is, breekt tussen twee onderdelen. De pagina bepaalt wat er staat door iets door te geven of weg te laten: laat `competition` weg onder een kop die de competitie al noemt, en geef `stadium` en `referee` alleen mee waar de lijst die details wil.',
           'Kies hem waar de kop over wedstrijden gaat. Dat is een lijst om door te bladeren, zoals een seizoen of alle wedstrijden tegen één club. Het is ook één wedstrijd waarvoor je kiest, voorspelt of cijfers geeft, of waarvan je de uitslag ziet. Gaat de kop over iets anders, zoals een speler of je punten, en zegt de wedstrijd alleen waar dat vandaan komt, kies dan `ShortMatch`.',
-          'De thuisclub staat eerst en de uitslag heeft de kleur van de uitkomst voor sc Heerenveen, nooit als enig teken. Voor een lijst met de wedstrijden van een andere club geef je `club` mee: de kleur en de zwaardere naam zijn dan van die club, en een schermlezer hoort ook winst, gelijk of verlies. Een wedstrijd kan nog moeten komen, uitgesteld of geannuleerd zijn, live gaan, na verlenging of strafschoppen eindigen, of nog geen uitslag hebben.',
+          'De thuisclub staat eerst en de uitslag heeft de kleur van de uitkomst voor sc Heerenveen, nooit als enig teken. Een wedstrijd kan nog moeten komen, uitgesteld of geannuleerd zijn, live gaan, na verlenging of strafschoppen eindigen, of nog geen uitslag hebben.',
           'Een wedstrijd met een eigen pagina (`recordHref`) heeft de regel met de twee clubs en de uitslag als link. De namen en het streepje hebben de kleur van een link, de uitslag houdt de kleur van de uitkomst, en de regel is onderstreept als een gewone link, en dikker onder de muis en bij focus van het toetsenbord. Een schermlezer hoort wat er staat en dan waar de link heen gaat, en bij een gespeelde wedstrijd de dag, zoals "sc Heerenveen 2 tegen 0 Ajax, wedstrijd, 24 okt 2015". Zo heten twee wedstrijden met dezelfde uitslag niet hetzelfde. Een wedstrijd zonder pagina is gewone tekst. De andere regels staan buiten de link.',
           'Zet hem in een `List.Item` met `role="list"` op de `List`, in een `Card` onder een kop van niveau 2. Hij is gebouwd uit `Time` en `Text`, met de uitkomst die ook de andere onderdelen met een uitslag gebruiken.',
           'In een `List` staat boven elke wedstrijd een dunne lijn, met de ruime maat die wedstrijden, nieuws en discussies delen. De eerste heeft er geen als de lijst direct onder haar kop of term staat, of bovenaan haar kaart. Een wedstrijd buiten een lijst, of als omschrijving in een `DescriptionList`, heeft geen lijn.',
@@ -538,46 +538,6 @@ export const States = meta.story({
 export const Results = meta.story({
   name: 'Uitslagen: winst, verlies en gelijkspel, thuis en uit',
   render: renderResults,
-})
-
-// A list of the matches of one other club, as under a row of the table of form.
-const renderOtherClub = () => (
-  <Card aria-labelledby="andere-club-kop">
-    <Heading id="andere-club-kop" level={2}>
-      Voorbeeld United
-    </Heading>
-    <List role="list">
-      <List.Item>
-        <Match
-          club="Voorbeeld United"
-          dateTime="2026-10-03"
-          goalsAgainst={1}
-          goalsFor={3}
-          home
-          opponent="Proefstad SV"
-          status="played"
-          time="3 okt 2026"
-        />
-      </List.Item>
-      <List.Item>
-        <Match
-          club="Voorbeeld United"
-          dateTime="2026-10-10"
-          goalsAgainst={2}
-          goalsFor={0}
-          home={false}
-          opponent="Testdorp FC"
-          status="played"
-          time="10 okt 2026"
-        />
-      </List.Item>
-    </List>
-  </Card>
-)
-
-export const OtherClub = meta.story({
-  name: 'De wedstrijden van een andere club',
-  render: renderOtherClub,
 })
 
 export const Cup = meta.story({
