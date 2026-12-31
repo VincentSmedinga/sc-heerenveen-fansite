@@ -7,3 +7,4 @@
   Clubs krijgt de clubs zonder land, en Stadions krijgt een eigen lijst zodra de stadions-reeks klaar is.
 - **Waarom:** de redactie zoekt een gat bij het onderwerp, niet in een apart onderdeel, en elk nieuw onderwerp (stadions, het land van een speler) krijgt zo een plaats zonder dat Kwaliteit groeit.
 - **Alternatieven:** Kwaliteit houden als overzicht dat alleen telt en doorverwijst, wat een plek meer is om bij te houden.
+- **Later:** zie _De kant van een speler verdwijnt uit de database en het beheer_ in `hosting-en-data/` (30 december 2026): de quiz bij de vaste plaatsen bestaat niet meer.

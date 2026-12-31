@@ -111,7 +111,7 @@ describe('the page of a person', () => {
       '2 Naam',
       '2 Leven',
       '2 Land',
-      '2 Linie en kant',
+      '2 Linie',
       '2 Rugnummers',
       '2 Opslaan',
       '2 Steekwoorden biografie',
@@ -122,6 +122,9 @@ describe('the page of a person', () => {
     expect(html).toMatch(/<nav[^>]*aria-label="Delen van de persoon"/u)
     expect(html).toMatch(new RegExp(`<a[^>]*aria-current="page"[^>]*href="/beheer/personen/${personId}"`, 'u'))
     expect(html).not.toContain('Hele persoon bewerken')
+    // A person has a line and no side.
+    expect(html).toContain('id="linie"')
+    expect(html).not.toContain('id="kant"')
   })
 
   it('shows one part with the card Opslaan and the way to the whole person', async () => {

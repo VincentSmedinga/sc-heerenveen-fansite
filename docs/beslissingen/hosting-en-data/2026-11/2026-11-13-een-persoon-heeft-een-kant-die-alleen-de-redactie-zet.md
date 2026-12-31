@@ -11,3 +11,4 @@
 - **Waarom:** met een kant per persoon kunnen we later de opstellingen van de oude fansite verbeteren, waar links en rechts niet te vertrouwen zijn.
   Een bron is niet nodig, want de importer schrijft de kolom nooit.
 - **Alternatieven:** de kolom bij `players` (zoals het issue zei: een kant per seizoen die niemand nodig heeft, en een quiz die elke speler per seizoen vraagt); een kant per linie (een persoon met twee kanten komt zelden voor); een positie in tekst zoals "linksback" (dubbelt de linie).
+- **Later:** zie _De kant van een speler verdwijnt uit de database en het beheer_ (30 december 2026): de kolom `persons.side`, het veld en de quiz zijn weg.

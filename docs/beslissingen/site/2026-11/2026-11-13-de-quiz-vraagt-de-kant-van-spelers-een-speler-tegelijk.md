@@ -14,3 +14,4 @@
   Het formulier van een persoon vraagt dezelfde kant, maar per persoon een pagina.
 - **Alternatieven:** de kant bij elk formulier invullen (veel klikken); de overgeslagen spelers in de database bewaren (een tabel of kolom voor iets dat een sessie duurt).
 - **Later:** de quiz staat sinds 16 november 2026 op `/beheer/spelers/kwaliteit/plaatsen/vragen` (#1305, zie _De kwaliteit van spelers en personen staat onder Spelers_).
+- **Later:** zie _De kant van een speler verdwijnt uit de database en het beheer_ in `hosting-en-data/` (30 december 2026): de quiz bestaat niet meer.

@@ -487,14 +487,9 @@ function enteredAbout(person: Person): string[] {
     person.nameSource === 'redactie' ||
     person.lineSource === 'manual' ||
     person.countrySource === 'manual' ||
-    [
-      person.wikipediaPage,
-      person.wikidataId,
-      person.birthDate,
-      person.deathDate,
-      person.side,
-      person.biographyHints,
-    ].some((value) => value !== null)
+    [person.wikipediaPage, person.wikidataId, person.birthDate, person.deathDate, person.biographyHints].some(
+      (value) => value !== null,
+    )
 
   return entered ? ['more is known about him now'] : []
 }

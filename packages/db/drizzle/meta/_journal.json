@@ -1107,6 +1107,13 @@
       "when": 1798682241865,
       "tag": "0157_allow_unknown_event_minutes",
       "breakpoints": true
+    },
+    {
+      "idx": 158,
+      "version": "5",
+      "when": 1798737274571,
+      "tag": "0158_drop_person_side",
+      "breakpoints": true
     }
   ]
 }

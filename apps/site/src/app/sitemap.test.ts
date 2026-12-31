@@ -133,7 +133,6 @@ const notInSitemap: string[] = [
   '/beheer/spelers/kwaliteit/rugnummers',
   '/beheer/spelers/kwaliteit/schrijfwijzen',
   '/beheer/spelers/kwaliteit/plaatsen',
-  '/beheer/spelers/kwaliteit/plaatsen/vragen',
   '/beheer/berichten',
   '/beheer/berichten/mail/[nummer]',
   '/beheer/inloggen',
