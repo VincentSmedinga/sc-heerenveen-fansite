@@ -318,6 +318,67 @@
       "part": "firstHalf",
       "from": "dichtbij een doelpunt",
       "to": "dicht bij een doelpunt"
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "firstHalf",
+      "from": "bij Kone.",
+      "to": "bij Koné."
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "firstHalf",
+      "from": "ging Kone voor",
+      "to": "ging Koné voor"
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "firstHalf",
+      "from": "Kujovic",
+      "to": "Kujović",
+      "count": 2
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "firstHalf",
+      "from": "maar het slecht weer",
+      "to": "maar het slechte weer"
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "firstHalf",
+      "from": "enigzins",
+      "to": "enigszins"
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "firstHalf",
+      "from": "genoteerd werden",
+      "to": "genoteerd worden"
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "summary",
+      "from": "Abe Lenstra stadion",
+      "to": "Abe Lenstra Stadion"
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "summary",
+      "from": "Heerenveen met een uitstekend middenveldtrio",
+      "to": "Heerenveen, met een uitstekend middenveldtrio"
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "summary",
+      "from": "terug kwam",
+      "to": "terugkwam"
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "summary",
+      "from": "Limburgers zege klimt",
+      "to": "Limburgers klimt"
     }
   ]
 }

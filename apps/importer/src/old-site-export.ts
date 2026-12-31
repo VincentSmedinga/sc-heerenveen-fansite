@@ -8,6 +8,7 @@ import type {
   OldSitePlayer,
 } from './old-site-file.ts'
 
+import { oldSiteDateCorrections } from './old-site-date-corrections.ts'
 import {
   buildOldSiteFantest,
   type FantestAnswerRow,
@@ -15,6 +16,7 @@ import {
   type FantestQuestionRow,
 } from './old-site-fantest-export.ts'
 import { oldSiteFileVersion, parseOldSiteFile } from './old-site-file.ts'
+import { oldSiteCompetitions, oldSiteSeason } from './old-site-matches.ts'
 import { buildOldSitePredictions, type EarlyPredictionRow, type PredictionRow } from './old-site-predictions-export.ts'
 import {
   buildOldSiteRatings,
@@ -99,8 +101,8 @@ export type PlayerRow = {
 }
 
 /**
- * The columns of a report that the export may read: the referee, the attendance and the five
- * texts of the written report. The writer is not one of them.
+ * The columns of a report that the export may read: the referee, the attendance, the five
+ * texts of the written report and the line-up talk. The writer is not one of them.
  */
 export type RecordRow = ReportRow & {
   scheidsrechter: null | string
@@ -280,6 +282,20 @@ function text(value: null | string | undefined): null | string {
   return trimmed === '' ? null : trimmed
 }
 
+/** The match with the date of `oldSiteDateCorrections`, at the time the old database has. */
+function withRightDate(match: MatchRow): MatchRow {
+  const correction = oldSiteDateCorrections.find(
+    (one) =>
+      one.season === oldSiteSeason(match.seizoen) &&
+      one.clubCode === opponentCode(match.code) &&
+      one.home === match.code.endsWith('thuis') &&
+      one.competition === oldSiteCompetitions[match.competitie] &&
+      match.dt.startsWith(one.from),
+  )
+
+  return correction ? { ...match, dt: `${correction.to}${match.dt.slice(10)}` } : match
+}
+
 const months = [
   'januari',
   'februari',
@@ -304,6 +320,8 @@ export function buildOldSiteExport(rows: OldSiteRows, corrections: ReportCorrect
     .filter((match) => match.competitie !== friendlyCompetition)
     .filter((match) => match.dt.slice(0, 10) >= firstDay && match.dt.slice(0, 10) <= lastDay)
     .sort((a, b) => a.dt.localeCompare(b.dt) || a.code.localeCompare(b.code))
+    // After the sort: the files keep a match in the place of its old date.
+    .map(withRightDate)
   const results = groupBy(rows.results, (row) => keyOf(row.wsd_code, row.wsd_seizoen))
   const reports = groupBy(rows.reports, (row) => keyOf(row.wsd_code, row.wsd_seizoen))
   const events = groupBy(rows.events, (row) => keyOf(row.wsd_code, row.wsd_seizoen))

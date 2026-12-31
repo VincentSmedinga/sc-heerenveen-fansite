@@ -59,6 +59,65 @@ describe('reportOfRow', () => {
     expect(reportOfRow({ kort: '', wsd_code: 'psv.thuis', wsd_seizoen: '0102' })).toBeNull()
   })
 
+  it('takes the first half of FC Utrecht away from the line-up column', () => {
+    const utrecht = { opstellingen: 'Voor rust.', tweedehelft: 'Na rust.', wsd_code: 'fcutrecht.uit' }
+
+    expect(reportOfRow({ ...utrecht, wsd_seizoen: '9899' })).toEqual({
+      firstHalf: 'Voor rust.',
+      matchCode: 'fcutrecht.uit',
+      secondHalf: 'Na rust.',
+    })
+  })
+
+  it('divides the line-up column of Roda JC at home over the summary and the halves', () => {
+    const report = reportOfRow({
+      kort: 'Kort.',
+      opstellingen:
+        'Opening.\r\n\r\nEerste.\r\n \r\nNog eerste.\r\n\r\nDe tweede helft kon lange tijd niet boeien.\r\n\r\nSlot.',
+      wsd_code: 'rodajc.thuis',
+      wsd_seizoen: '0304',
+    })
+
+    expect(report).toEqual({
+      firstHalf: 'Eerste.\n\nNog eerste.',
+      matchCode: 'rodajc.thuis',
+      secondHalf: 'De tweede helft kon lange tijd niet boeien.\n\nSlot.',
+      summary: 'Kort.\n\nOpening.',
+    })
+    // In the order of the file, a part that is added included.
+    expect(Object.keys(report ?? {})).toEqual(['firstHalf', 'secondHalf', 'summary', 'matchCode'])
+  })
+
+  it('takes nothing from the line-up column of another match', () => {
+    for (const other of [
+      { wsd_code: 'fcutrecht.uit', wsd_seizoen: '9900' },
+      { wsd_code: 'rodajc.thuis', wsd_seizoen: '9899' },
+      { wsd_code: 'psv.thuis', wsd_seizoen: '0102' },
+    ]) {
+      expect(reportOfRow({ ...other, opstellingen: 'Nieuws over de opstelling.' })).toBeNull()
+      expect(reportOfRow({ ...other, kort: 'Kort.', opstellingen: 'Nieuws.' })).toEqual({
+        matchCode: other.wsd_code,
+        summary: 'Kort.',
+      })
+    }
+  })
+
+  it('puts the second half of NAC away under its own part', () => {
+    const nac = {
+      conclusies: 'Slot.',
+      eerstehelft: 'Voor rust.\n\nNAC maakte in de 92ste minuut nog een doelpunt.',
+      wsd_code: 'nac.uit',
+      wsd_seizoen: '0304',
+    }
+
+    expect(reportOfRow(nac)).toEqual({
+      conclusion: 'Slot.',
+      firstHalf: 'Voor rust.',
+      matchCode: 'nac.uit',
+      secondHalf: 'NAC maakte in de 92ste minuut nog een doelpunt.',
+    })
+  })
+
   it('takes over no part of the matches that name a source outside the Fansite', () => {
     expect([...excludedReports].sort()).toEqual([
       '0001/rkcwaalwijk.thuis',
