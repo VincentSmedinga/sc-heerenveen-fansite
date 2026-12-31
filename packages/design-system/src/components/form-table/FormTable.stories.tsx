@@ -91,7 +91,10 @@ export const Vorm = meta.story({
 
 export const GroteTekst = meta.story({
   // A name of one short line, lower than the arrow, so the marks could run into it.
-  args: { clubs: [...clubs, { club: 'AZ', matches: clubs[1]!.matches }] },
+  args: {
+    caption: 'De laatste vijf wedstrijden van sc Heerenveen, Excelsior Proefdorp en AZ',
+    clubs: [...clubs, { club: 'AZ', matches: clubs[1]!.matches }],
+  },
   name: 'Met tekst op 200%',
   play: async ({ canvasElement }) => {
     const room = canvasElement.querySelector<HTMLElement>('[data-room]')!
