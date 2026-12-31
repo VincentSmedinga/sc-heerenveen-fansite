@@ -81,7 +81,7 @@ Dan voeg je hem zelf toe.
    Staat dezelfde wedstrijd er al, ook uit een andere bron, dan weigert het formulier hem en zegt het welke.
 
 De wedstrijd staat daarna op de pagina van de wedstrijd, en je vult er de doelpunten, de details en de wedstrijdgegevens in zoals bij elke andere wedstrijd.
-Geen import wijzigt of verwijdert hem.
+Geen import wijzigt of verwijdert hem, behalve die van het jubileumboek (zie _Een wedstrijd uit het jubileumboek_).
 De bron staat in het beheer, op de pagina van de wedstrijd.
 De site noemt hem niet (#2566).
 Het logboek heeft een regel `match.add` met de bron als reden.
@@ -98,6 +98,15 @@ De waarden die je invult, op de plekken waar de waarden van Wikipedia staan.
 "Gegevens nog niet beschikbaar" verdwijnt bij een wedstrijd met uitslag.
 Op de pagina van een wedstrijd of een seizoen waar de redactie iets invulde, of zelf een wedstrijd toevoegde, staat in de uitklap Bronnen: "Enkele gegevens heeft onze redactie zelf ingevuld of aangepast."
 Pagina's over alle seizoenen of over een club tonen de zin ook.
+
+## Een wedstrijd uit het jubileumboek
+
+Staat een wedstrijd in het jubileumboek, dan gaat het boek voor de redactie, ook bij een wedstrijd die je zelf toevoegde.
+Boven het formulier staat dan de melding "Uit het jubileumboek.", op de pagina van de wedstrijd, bij de wedstrijdgegevens en bij "Gegevens plakken".
+De volgende import van het boek zet de datum, de uitslag, de scheidsrechter, de toeschouwers, de doelpunten en onze opstelling, wissels en kaarten terug.
+Heeft het boek een van die waarden niet, dan blijft de onze staan.
+Verbeter een fout uit het boek daarom in het bestand van het seizoen.
+Wat er verder blijft en wat niet, staat in de [README van de importer](../apps/importer/README.md) onder _De stap jubileumboek_.
 
 ## Wat de import doet
 
