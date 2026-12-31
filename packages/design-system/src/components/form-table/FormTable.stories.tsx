@@ -111,7 +111,7 @@ export const GroteTekst = meta.story({
           row.querySelector('.hf-form-table-under')!.getBoundingClientRect().top -
           row.querySelector('button')!.getBoundingClientRect().bottom,
       )
-    // Every row: one of them has "sc Heerenveen" as an opponent, the longest word.
+    // Every row is opened, so the matches of each club are measured.
     const buttons = within(room).getAllByRole('button')
 
     // Text that grows while the window stays as wide, so the browser does not break words.
