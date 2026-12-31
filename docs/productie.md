@@ -239,6 +239,12 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
      De host stopt de app na 300 seconden zonder verzoek.
      Dit adres leest alleen `SITE_ENV` en `NOINDEX` en vraagt niets aan de database.
 
+   - De bewaking van de host, minuut `*/10` (zie _De bewaking_):
+
+     ```sh
+     (date; /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=/home/<gebruiker>/fansite-productie.env /home/<gebruiker>/domains/sc.heerenveen.org/app/apps/site/watch-host.mjs) >> /home/<gebruiker>/fansite-bewaking.log 2>&1
+     ```
+
 10. **De storingspagina en de proefmail** (SSH).
     Zet in de `.htaccess` van `public_html` van `sc.heerenveen.org`, onder het blok van CloudLinux:
 
@@ -356,6 +362,88 @@ Vanaf een ander adres kom je op het forum (zie stap 6).
 - `tail -n 4 ~/fansite-back-up-productie.log` toont na de eerste nacht een regel `Dumped …`.
 - Je logt op `/beheer` in met je eigen account.
 
+## De bewaking
+
+Twee controles melden per mail aan de redactie dat er iets mis is, vóór een bezoeker dat doet.
+
+- **Van buitenaf:** een gratis dienst voor beschikbaarheid, UptimeRobot, vraagt elke vijf minuten twee pagina's op.
+- **Op de host:** een cronjob meldt dat het geheugen of de opslag van het account boven 80% komt.
+
+De meldingen gaan naar het adres van de redactie: in UptimeRobot het adres dat je daar opgeeft, op de host `ALERT_MAIL_TO` in `~/fansite-productie.env`.
+In een melding staan geen persoonsgegevens en geen geheimen.
+
+### De controle van buitenaf instellen
+
+Dit doe je zelf, want alleen de eigenaar maakt een account en accepteert de voorwaarden.
+Het gratis abonnement is genoeg: het heeft controles op een woord, elke vijf minuten.
+
+1. Maak een account op <https://uptimerobot.com> met het adres van de redactie.
+   Lees de voorwaarden voordat je ze accepteert, en bewaar het wachtwoord in je wachtwoordmanager.
+2. Maak een controle van het type _Keyword_ voor `https://sc.heerenveen.org/`.
+   Vul als woord `Laatste nieuws` in, en laat melden als het woord ontbreekt (_not exists_).
+   Kies een interval van vijf minuten en een melding per mail.
+3. Maak op dezelfde manier een controle voor `https://sc.heerenveen.org/bronnen`, met het woord `Wedstrijden, standen en spelers`.
+4. **De proef:** zolang de site naar het forum doorverwijst, ontbreken beide woorden.
+   Binnen ongeveer tien minuten komt er van beide controles een melding.
+   Komt er geen, kijk dan in UptimeRobot wat de controle zag.
+5. Zet daarna beide controles op pauze (_Pause_), tot de lancering.
+
+Een controle op alleen de statuscode is niet genoeg.
+Onze foutpagina "Er ging iets mis" antwoordt met 200, en het woord ontbreekt dan wel.
+
+`/` ziet een kapotte database na ongeveer tien minuten.
+`/bronnen` bewaart de lijst met bronnen een uur, en kan dus tot een uur later melden.
+
+De dienst haalt de twee openbare pagina's op, zoals een bezoeker zonder script.
+Er komt niets van de dienst op de site, en GoatCounter telt deze verzoeken niet.
+
+Elk verzoek van de dienst houdt de app ook wakker.
+De cronjob van stap 9 blijft staan: vijf minuten is precies de tijd waarna de host de app stopt.
+
+### De controle op de host
+
+De cronjob van stap 9 draait `apps/site/watch-host.mjs`, om de tien minuten.
+Elke run schrijft twee regels met het gebruik in `~/fansite-bewaking.log`.
+
+- **Geheugen:** de som van wat de processen van het account gebruiken, tegen 4 GB.
+  Gedeeld geheugen telt één keer mee.
+- **Opslag:** de quota van de host, als die er een opgeeft.
+  Anders de grootte van je thuismap tegen 10 GB, zonder de databases.
+  De regel in het log zegt welke van de twee het is (`quota` of `du`).
+
+Boven 80% komt er een mail, hoogstens één per dag voor het geheugen en één voor de opslag.
+Lukt het meten niet, dan komt daar ook een mail over, hoogstens één per dag.
+Wanneer de laatste mail ging, staat in `~/fansite-host-watch.json`.
+Een korte piek tussen twee runs ziet de controle niet.
+
+**De proef:** de deploy van acceptatie zet hetzelfde script op de host, in hetzelfde account.
+Na het samenvoegen kun je dus al proberen of de melding aankomt, zonder release:
+
+```sh
+/opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-acceptatie.env $HOME/domains/acc.sc.heerenveen.org/app/apps/site/watch-host.mjs --test-mail
+```
+
+De mail noemt acceptatie en de cijfers van het hele account.
+Vergelijk de cijfers met DirectAdmin, onder _Extra Features_, _Resource Usage_, en bij de opslag van het account.
+Kloppen ze niet, meld dat dan in een issue.
+
+### Wat je doet bij een melding
+
+| Melding                                                | Wat je doet                                                                                                                                                                                                |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/` en `/bronnen` falen allebei                        | Open de site. Werkt hij niet, herstart dan de app in DirectAdmin en kijk in `stderr.log` in de map van de app. Kwam het na een release, zie _Teruggaan_. Is ook het forum weg, meld het dan bij mijn.host. |
+| Alleen `/bronnen`, of de site toont "Er ging iets mis" | De app draait, maar leest de database niet. Kijk in `stderr.log`, en of de database in DirectAdmin en phpMyAdmin werkt.                                                                                    |
+| De dienst meldt een fout, de site werkt                | De dienst kreeg misschien de wachtpagina van de host tegen bots. Gebeurt dat vaker, vraag mijn.host dan de adressen van de dienst toe te laten.                                                            |
+| Geheugen boven 80%                                     | Kijk in DirectAdmin, onder _Resource Usage_, hoe hoog het is en of de grens is geraakt. Herstart de app. Blijft het hoog, kijk dan of het forum of een import het geheugen gebruikt.                       |
+| Opslag boven 80%                                       | Kijk wat groot is met `du -sh ~/* ~/domains/*`. Ruim oude back-ups en logbestanden op, of zet `BACKUP_KEEP_DAYS` lager (zie [`back-ups.md`](back-ups.md)).                                                 |
+| Niet te meten                                          | Draai het script met de hand, zoals bij de proef, en maak een issue met de regels uit de uitvoer.                                                                                                          |
+
+### Pauzeren tijdens onderhoud
+
+Zet vóór gepland onderhoud beide controles in UptimeRobot op pauze (_Pause_), en daarna weer aan.
+De controle op de host hoeft niet uit: zij merkt alleen hoe vol het account is.
+Ook een deploy kan heel even een melding geven, als de dienst net dan vraagt.
+
 ## Een import op productie
 
 Na de kopie staan de gegevens van productie los van die van acceptatie.
@@ -442,7 +530,7 @@ Zet eerst een release met alles van `main` op productie, en voeg tot stap 2 niet
 2. Kopieer opnieuw en draai het blok SQL, zoals in _De kopie van acceptatie_.
    Start daarna de app.
 3. Haal de regel van stap 6 uit de `.htaccess`, en kijk in DirectAdmin of er geen doorverwijzing meer staat.
-4. Zet de cronjobs van de import en van het wakker houden aan (stap 9).
+4. Zet de cronjobs van de import, van het wakker houden en van de bewaking aan (stap 9).
 5. Ruim acceptatie op (stap 11).
 6. Haal in DirectAdmin `NOINDEX` weg.
 7. Maak in GoatCounter een nieuwe API-sleutel die alleen weergaven mag registreren.
@@ -450,3 +538,4 @@ Zet eerst een release met alles van `main` op productie, en voeg tot stap 2 niet
    Doe eerst stap 12 van _Wat de eigenaar eenmalig instelt_: anders telt acceptatie mee.
 8. Zet in GitHub, in de omgeving `productie`, de variabele `LANCERING` op `true`.
 9. Start _Production_ opnieuw, op de tag die live staat.
+10. Zet de twee controles van buitenaf weer aan (zie _De bewaking_), en kijk of ze na vijf minuten goed staan.
