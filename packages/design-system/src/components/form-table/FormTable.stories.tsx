@@ -90,6 +90,8 @@ export const Vorm = meta.story({
 })
 
 export const GroteTekst = meta.story({
+  // A name of one short line, lower than the arrow, so the marks could run into it.
+  args: { clubs: [...clubs, { club: 'AZ', matches: clubs[1]!.matches }] },
   name: 'Met tekst op 200%',
   play: async ({ canvasElement }) => {
     const room = canvasElement.querySelector<HTMLElement>('[data-room]')!
@@ -97,6 +99,13 @@ export const GroteTekst = meta.story({
     const linesOfMarks = () =>
       [...room.querySelectorAll('.hf-form-table-under')].map(
         (marks) => new Set([...marks.children].map((mark) => mark.getBoundingClientRect().top)).size,
+      )
+    // How far the marks of each row start under the bottom of its arrow.
+    const underArrow = () =>
+      [...room.querySelectorAll('.hf-form-table-row')].map(
+        (row) =>
+          row.querySelector('.hf-form-table-under')!.getBoundingClientRect().top -
+          row.querySelector('button')!.getBoundingClientRect().bottom,
       )
     const button = within(room).getByRole('button', { name: 'Wedstrijden van sc Heerenveen' })
 
@@ -114,7 +123,11 @@ export const GroteTekst = meta.story({
 
         // Five marks don't fit on one line in the narrowest card.
         if (width > 190) {
-          await expect(linesOfMarks()).toEqual([1, 1])
+          await expect(linesOfMarks()).toEqual([1, 1, 1])
+        }
+
+        for (const gap of underArrow()) {
+          await expect(gap).toBeGreaterThanOrEqual(0)
         }
       }
     } finally {
