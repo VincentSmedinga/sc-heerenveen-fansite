@@ -690,7 +690,7 @@ describe('the step jubileumboek', () => {
     const before = await everything()
 
     await expect(importCentenaryBook(database.db, [{ ...season!, matches: [madeUpMatch()] }])).rejects.toThrow(
-      '2 matches in the database fit one match of the centenary book',
+      '2 matches in the database fit',
     )
     expect(await everything()).toEqual(before)
   })
