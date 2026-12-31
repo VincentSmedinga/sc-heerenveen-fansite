@@ -2,6 +2,7 @@
 
 Productie staat op <https://sc.heerenveen.org>, op dezelfde gedeelde hosting van mijn.host als [acceptatie](acceptatieomgeving.md) en het forum.
 Ze draait al vóór de lancering, verborgen voor zoekmachines.
+Tot de lancering blijft het adres doorverwijzen naar het forum, en komt alleen de projecteigenaar erlangs (zie stap 6).
 Een nieuwe versie komt er alleen met een release-tag `vX.Y.Z`.
 
 Dit bestand zegt hoe dat werkt, wat de eigenaar eenmalig zelf instelt, hoe je controleert dat het werkt en hoe je teruggaat.
@@ -74,7 +75,8 @@ Met een andere waarde start de site niet.
 ## Wat de eigenaar eenmalig instelt
 
 Doe de stappen in deze volgorde.
-Stap 1 tot en met 4 kunnen al vóór het samenvoegen van de release-pull request.
+Stap 1 tot en met 6 kunnen ruim vóór het samenvoegen van de release-pull request van de eerste deploy.
+Stap 7 doe je vlak daarvoor, en stap 8 is dat samenvoegen.
 Vervang `<gebruiker>` door je gebruikersnaam op de host.
 
 1. **Database** (DirectAdmin, _MySQL Management_).
@@ -93,7 +95,8 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
 
 3. **GitHub** (_Settings → Environments_).
    Maak de omgeving `productie` en beperk _Deployment branches and tags_ tot de tags `v*`.
-   Doe dit vóór de eerste release: anders maakt de eerste run de omgeving zelf, zonder die beperking.
+   Ze moet met die beperking bestaan vóór de eerste run van _Production_ die iets kopieert.
+   Maakte een eerdere run de omgeving al, controleer dan of de beperking erop staat.
    Zet ook _Required reviewers_ aan, met de projecteigenaar als reviewer, en laat _Prevent self-review_ uit.
    Zo kun je een release maken zonder dat productie volgt, en een run die je zelf startte ook zelf goedkeuren.
    Voeg deze geheimen toe aan de omgeving, en laat de variabele `LANCERING` weg:
@@ -137,7 +140,7 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
    `FANS_REMINDER_SECRET` is nieuw, minstens 32 willekeurige tekens, en niet dat van acceptatie.
    `YOUTUBE_API_KEY` neem je over uit `~/fansite-acceptatie.env` als de import de Sportcast moet lezen.
 
-5. **Node.js-app** (DirectAdmin, _Setup Node.js App_), na het samenvoegen van #33.
+5. **Node.js-app** (DirectAdmin, _Setup Node.js App_).
    - Node.js-versie 24, modus Production, adres `sc.heerenveen.org`.
    - Map van de app: `domains/sc.heerenveen.org/app`, het pad van `DEPLOY_PATH`.
    - Startbestand: `apps/site/server.js`.
@@ -147,26 +150,73 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
    - Laat de `DATABASE_`-variabelen voor het aantal verbindingen en de wachttijden weg: dan gelden de standaardwaarden.
    - `GOATCOUNTER_URL` en `GOATCOUNTER_TOKEN` komen pas bij de lancering (zie stap 12).
 
-6. **Adres en certificaat** (DirectAdmin).
-   Haal de doorverwijzing van `sc.heerenveen.org` naar het forum weg.
+6. **Adres en certificaat** (DirectAdmin en SSH).
+   De doorverwijzing van `sc.heerenveen.org` naar het forum blijft tot de lancering.
+   Alleen jouw eigen adres komt erlangs.
+   Zet daarvoor bovenaan in de `.htaccess` van `public_html` van `sc.heerenveen.org`, boven het blok van CloudLinux:
+
+   ```apache
+   RewriteEngine On
+   RewriteCond %{REQUEST_URI} !^/\.well-known/
+   RewriteCond %{REMOTE_ADDR} !^203\.0\.113\.7$
+   RewriteCond %{REMOTE_ADDR} !^2001:db8:1234:5678: [NC]
+   RewriteRule ^ https://forum.heerenveen.org/ [R=302,L]
+   ```
+
+   De twee adressen zijn voorbeelden: vul je eigen adressen in.
+   - Van een IPv4-adres neem je het hele adres, met `\.` voor elke punt.
+   - Van een IPv6-adres neem je het vaste eerste deel: de eerste vier groepen, zonder voorloopnullen.
+     Staat er `::` in die vier groepen, stop dan na de `::`.
+     De rest van het adres verandert vaak.
+   - Heb je maar een van de twee, laat de regel van de andere dan weg.
+
+   De 302 is tijdelijk, zodat geen browser de doorverwijzing onthoudt.
+   `/.well-known/` blijft bereikbaar, voor het certificaat.
+   Is de doorverwijzing een instelling in DirectAdmin, zet dan eerst deze regel neer en haal daarna die instelling weg.
+   Staat ze al als regel in de `.htaccess`, vervang die dan door deze.
+
+   Controleer de regel zo:
+   - `curl -sI https://sc.heerenveen.org` toont thuis geen 302 naar het forum.
+     Na stap 8 zie je daar de site.
+   - Op mobiel internet, met wifi uit, kom je op het forum.
+
+   Verandert je adres thuis, dan kom je zelf ook op het forum.
+   Zet dan met SSH het nieuwe adres in de regel.
+   Wijzig je de app in DirectAdmin, kijk dan of de regel er nog staat: DirectAdmin schrijft dan in dit bestand.
+
    Kijk of er een certificaat van Let's Encrypt is, zonder wildcard.
    Verwijder de plaatsvervangende pagina `index.html` in `public_html` van `sc.heerenveen.org`, als die er staat.
    Blijft de proef zonder HTTP/3 op acceptatie goed gaan, vraag de host dan om HTTP/3 ook voor `sc.heerenveen.org` uit te zetten: alleen de host kan dat, per domein.
    Het staat uit als de header `alt-svc` ontbreekt in de uitvoer van `curl -sI https://sc.heerenveen.org`.
 
 7. **De gegevens** (SSH en phpMyAdmin), zie _De kopie van acceptatie_ hieronder.
+   Zet op de kopie geen eerdere release: die kent niet elke migratie uit de kopie.
+   Keur dus geen wachtende of oude run van _Production_ goed, en start er geen met _Run workflow_.
+   Wijs een wachtende run af.
 
 8. **De eerste deploy** (GitHub).
-   Voeg de release-pull request samen die de wijziging van Fans (#2149) en #33 bevat.
+   Voeg de open release-pull request van release-please samen.
+   Ze is gemaakt van `main`, met daarin alles wat acceptatie bij de kopie had.
    `release.yml` maakt de release en start `production.yml`.
-   Keur de run goed (zie _Zo werkt het_).
-   Kijk in _Actions → Production_ of de run groen is.
+   Keur alleen die run goed (zie _Zo werkt het_), en geen eerdere run.
+   Kijk in _Actions → Production_ hoe de run verloopt.
+   Tot de lancering is hij rood bij _Check the site on production_: de runner komt op het forum.
+   Alle stappen daarvoor moeten groen zijn.
+   De stap _Check that the importer can mail_ slaat hij dan over, dus draai die controle met de hand, met SSH:
+
+   ```sh
+   /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-productie.env $HOME/domains/sc.heerenveen.org/app/apps/importer/import.mjs --check-mail
+   ```
+
    Start de app niet, dan staat de reden in `stderr.log` in de map van de app.
    Deze eerste run maakt geen dump: er staat nog geen versie op de host, en de samenvatting zegt dat.
    Elke deploy daarna maakt vlak voor het kopiëren een dump van de database van productie (zie [`back-ups.md`](back-ups.md)).
    Mislukt die, dan kopieert hij niets en is de run rood.
 
 9. **Cronjobs** (DirectAdmin, _Advanced Features → Cron Jobs_).
+   De cronjobs van de import en van het wakker houden gaan pas bij de lancering aan (zie _De lancering_).
+   Tot dan start je ook geen import met de hand of met een workflow.
+   De cronjob van de back-up mag eerder.
    Gebruik andere minuten dan die van acceptatie (import op 7, 22, 37 en 52; back-up om 03:17).
    - De import, minuut `12,27,42,57`:
 
@@ -213,12 +263,13 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
 
     Doe dat na elke wijziging van `~/fansite-productie.env` opnieuw: de deploy ziet die pas bij de volgende release.
 
-11. **Acceptatie opruimen** (het beheer en SSH).
+11. **Acceptatie opruimen** (het beheer en SSH), pas bij de lancering.
+    Tot dan werkt de redactie op acceptatie.
     Zet in het beheer van acceptatie, onder _Mijn account_, "Mail over afwijkingen van Wikipedia" en "Mail over twijfelgevallen" uit, anders komen ze dubbel.
     Haal de regel `FANS_REMINDER_SECRET` uit `~/fansite-acceptatie.env`, zodat een fan geen twee herinneringen krijgt.
     De redactie werkt vanaf nu op productie.
 
-12. **Acceptatie stopt met tellen** (DirectAdmin en GoatCounter), na de telling van 26 december en de belastingtest, en vóór de lancering.
+12. **Acceptatie stopt met tellen** (DirectAdmin en GoatCounter), vóór de lancering, nadat je de telling voor #2371 hebt nagekeken.
     GoatCounter telt vanaf de lancering alleen productie, op het adres dat acceptatie tot dan gebruikt.
     1. Schrijf het adres op dat bij de app van acceptatie in `GOATCOUNTER_URL` staat.
     2. Haal in DirectAdmin `GOATCOUNTER_URL` en `GOATCOUNTER_TOKEN` weg bij de app van acceptatie, en herstart die app.
@@ -229,13 +280,21 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
 
 ## De kopie van acceptatie
 
-Productie begint met een eenmalige kopie van de database van acceptatie.
-Daarin staan de wijzigingen van de redactie, de verborgen berichten, de artikelen, de accounts en de oudere koppen.
+Productie begint met een kopie van de database van acceptatie.
+Je maakt die twee keer:
+
+- vóór de eerste deploy, als proef;
+- bij de lancering, nadat je de database van productie hebt geleegd.
+
+Wat er tussen die twee op productie gebeurt, gaat verloren.
+De redactie werkt tot de lancering op acceptatie.
+In de kopie staan de wijzigingen van de redactie, de verborgen berichten, de artikelen, de accounts en de oudere koppen.
 De accounts van fans gaan mee, wat in de spellen is ingevuld en de stukjes van Fan 'e tribune niet: Fans begint op productie leeg, en alle spellen beginnen in 2027.
 
-**Wanneer:** vlak vóór het samenvoegen van de release-pull request, en zonder andere samenvoegingen ertussen.
-Zo kent de code van productie elke migratie uit de kopie.
-De kopie komt vóór de eerste deploy, in de lege database van stap 1.
+**Wanneer:** de proef maak je vlak vóór het samenvoegen van de release-pull request van de eerste deploy, en zonder andere samenvoegingen ertussen.
+Ze komt in de lege database van stap 1.
+Bij de lancering zet je eerst een release met alles van `main` op productie, en voeg je tot de kopie niets samen.
+Zo kent de code van productie beide keren elke migratie uit de kopie.
 
 1. Maak een dump met het bestand van acceptatie, met `backup.mjs` uit de map van de app van acceptatie:
 
@@ -279,29 +338,35 @@ De kopie komt vóór de eerste deploy, in de lege database van stap 1.
    De berichten die de redactie verborg, blijven verborgen.
    De laatste regel voor `COMMIT` zet bij de quizzen van de redactie de teller van deelnemers terug: die komt uit de inzendingen.
 
-Draai het blok **op de dag van de lancering nog een keer**, en **daarna nooit meer**.
-Productie is vóór de lancering te bereiken, en wat daar dan is ingevuld, telt niet mee.
-Na de lancering zijn dit de echte inzendingen en stukjes van fans.
+Draai het blok na beide kopieën: bij de proef, en **op de dag van de lancering nog een keer**.
+**Daarna nooit meer**: na de lancering zijn dit de echte inzendingen en stukjes van fans.
 
 ## Controleren
 
-- De run van _Production_ is groen, ook de stap _Check that the importer can mail_.
+Tot de lancering is de run van _Production_ rood bij _Check the site on production_.
+Hij slaat de controle van de mail dan over: draai die met de hand (zie stap 8).
+De controles hieronder van `sc.heerenveen.org` kunnen tot de lancering alleen vanaf je eigen adres.
+Vanaf een ander adres kom je op het forum (zie stap 6).
+
+- Na de lancering is de run van _Production_ groen, ook de stap _Check that the importer can mail_.
 - `curl -sI https://sc.heerenveen.org` toont vóór de lancering `x-robots-tag: noindex, nofollow`.
 - <https://sc.heerenveen.org/robots.txt> toont vóór de lancering `Disallow: /`, zonder sitemap.
 - <https://sc.heerenveen.org/bronnen> toont de echte bronnen en geen Testkrant.
-- `tail -n 20 ~/fansite-import-productie.log` toont na een kwartier een run met een regel per feed.
+- Na de lancering toont `tail -n 20 ~/fansite-import-productie.log` na een kwartier een run met een regel per feed.
 - `tail -n 4 ~/fansite-back-up-productie.log` toont na de eerste nacht een regel `Dumped …`.
 - Je logt op `/beheer` in met je eigen account.
 
 ## Een import op productie
 
 Na de kopie staan de gegevens van productie los van die van acceptatie.
+Tot de lancering start je geen import.
 Verandert de importer of de wedstrijdgegevens, dan lees je ze op productie opnieuw, na de release met die wijziging.
 Dat doe je met dezelfde vijf workflows als op acceptatie: _Import season_, _Import seasons_, _Import squads_, _Import tables_ en _Import old site_.
 Welke je na welke wijziging start, staat in [`acceptatieomgeving.md`](acceptatieomgeving.md), vanaf _Een afgelopen seizoen importeren_.
 Een agent vraagt eerst.
 
 1. Kijk welke release op productie staat: de tag van de laatste groene run in _Actions → Production_.
+   Bij de lancering kan die run nog rood zijn: neem dan de tag van de laatste run die de mappen omwisselde.
 2. Open in GitHub _Actions_, kies de workflow en dan _Run workflow_.
 3. Kies bij _Use workflow from_ die tag, onder _Tags_, en niet de branch `main`.
    Vul bij `environment` `productie` in en vul de rest in zoals op acceptatie.
@@ -319,7 +384,7 @@ Dan kijkt niemand of er een deploy wacht.
   een branch, een tag die niet op `main` staat of een andere versie heeft dan `package.json`, en elke tag zolang een deploy van productie draait of wacht.
   Kies bij een branch de tag, en start de import na een deploy opnieuw.
   Een deploy die op goedkeuring wacht, telt ook mee: keur die eerst goed of wijs hem af.
-- Een tag van vóór #2146 kent de keuze `environment` niet: een import op productie kan vanaf de eerste release erna.
+- Een tag van vóór `v0.13.0` kent de keuze `environment` niet: een import op productie kan vanaf die versie.
 - De import draait op de host met de versie die daar staat, met `~/fansite-productie.env` en de geheimen van de omgeving `productie`.
   De tag kiest alleen welke versie van de workflow draait.
 - Hij maakt eerst een dump van de database van productie, en importeert niets als die mislukt.
@@ -349,7 +414,7 @@ Is een nieuwe versie stuk, dan zijn er drie wegen.
   Dit kan alleen als er sinds die tag geen migratie is bijgekomen.
   Kijk dat na met `git diff --name-only v<oud> v<nieuw> -- packages/db/drizzle`: is de uitvoer leeg, dan mag het.
   Start daarna _Actions → Production → Run workflow_ en kies bij _Use workflow from_ de oudere tag.
-  Een tag van vóór #33 heeft deze workflow niet.
+  Een tag van vóór `v0.13.0` heeft deze workflow niet.
 - **Een dump terugzetten.**
   Is er wel een migratie bijgekomen, dan kent de oude code de database niet.
   Zet dan een dump van vóór de nieuwe versie terug, zoals _Terugzetten_ in [`back-ups.md`](back-ups.md) zegt, met `~/fansite-productie.env` en de map van de app van productie, en zet daarna de oudere versie neer.
@@ -362,11 +427,19 @@ Is een nieuwe versie stuk, dan zijn er drie wegen.
 ## De lancering
 
 De lancering is #34.
+Zet eerst een release met alles van `main` op productie, en voeg tot stap 2 niets samen.
 
-1. Draai het blok SQL van _De kopie van acceptatie_ nog een keer.
-2. Haal in DirectAdmin `NOINDEX` weg.
-3. Maak in GoatCounter een nieuwe API-sleutel die alleen weergaven mag registreren.
+1. Leeg de database van productie.
+   Stop eerst in DirectAdmin de app van productie, zodat hij de lege database niet zelf vult.
+   Verwijder dan in phpMyAdmin alle tabellen van de database van **productie**, niet die van acceptatie.
+2. Kopieer opnieuw en draai het blok SQL, zoals in _De kopie van acceptatie_.
+   Start daarna de app.
+3. Haal de regel van stap 6 uit de `.htaccess`, en kijk in DirectAdmin of er geen doorverwijzing meer staat.
+4. Zet de cronjobs van de import en van het wakker houden aan (stap 9).
+5. Ruim acceptatie op (stap 11).
+6. Haal in DirectAdmin `NOINDEX` weg.
+7. Maak in GoatCounter een nieuwe API-sleutel die alleen weergaven mag registreren.
    Zet in DirectAdmin bij de app van productie `GOATCOUNTER_URL` met het adres uit stap 12 en `GOATCOUNTER_TOKEN` met die sleutel, en herstart de app.
    Doe eerst stap 12 van _Wat de eigenaar eenmalig instelt_: anders telt acceptatie mee.
-4. Zet in GitHub, in de omgeving `productie`, de variabele `LANCERING` op `true`.
-5. Start _Production_ opnieuw, op de tag die live staat.
+8. Zet in GitHub, in de omgeving `productie`, de variabele `LANCERING` op `true`.
+9. Start _Production_ opnieuw, op de tag die live staat.
