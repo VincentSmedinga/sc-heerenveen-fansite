@@ -2,11 +2,19 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { type CreditSeasons, seasonsCredit } from './all-seasons-credit'
+import { getMatchSources } from './matches'
 import { getSourcePages } from './opponents'
 
 vi.mock('./matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  getEditedMatches: vi.fn(async () => false),
+  // No year decides the Fansite: 2005/06 has a match of the archive, and the others have not.
+  getMatchSources: vi.fn(async () =>
+    [
+      { dataSource: 'oude-fansite', season: '2005/06' },
+      { dataSource: 'wikipedia', season: '2012/13' },
+      { dataSource: 'wikipedia', season: '2026/27' },
+    ].map((match) => ({ editorEntered: false, previousSources: null, ...match })),
+  ),
 }))
 
 vi.mock('./opponents', async (importOriginal) => {
@@ -64,6 +72,28 @@ describe('seasonsCredit', () => {
 
     expect(pagesOf(html)).toEqual(['Eredivisie 2005/06', 'Eredivisie 2012/13', 'Selectie 2005/06'])
     expect(html).toContain(archive)
+  })
+
+  it('names the book, what it came from and the editors for the seasons it shows alone', async () => {
+    const rows = [
+      {
+        dataSource: 'jubileumboek' as const,
+        editorEntered: true,
+        previousSources: ['redactie' as const],
+        season: '2012/13',
+      },
+      { dataSource: 'wikipedia' as const, editorEntered: false, previousSources: null, season: '2026/27' },
+    ]
+    vi.mocked(getMatchSources).mockResolvedValueOnce(rows).mockResolvedValueOnce(rows)
+
+    const own = await render({ seasons: ['2012/13'] })
+    const other = await render({ seasons: ['2026/27'] })
+
+    expect(own).toContain('jubileumboek')
+    expect(own).toContain('onze redactie')
+    expect(own).not.toContain(archive)
+    expect(other).not.toContain('jubileumboek')
+    expect(other).not.toContain('onze redactie')
   })
 
   it('is nothing when the pages can not be read, and says so in the log', async () => {

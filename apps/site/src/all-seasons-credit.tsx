@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 
 import { reasonOf } from './errors'
-import { getEditedMatches } from './matches'
+import { sourceOf } from './match-sources'
+import { getMatchSources } from './matches'
 import { getSourcePages, getSquadSourcePages } from './opponents'
 import { OpponentsCredit } from './OpponentViews'
-import { lastArchiveSeason } from './player-page'
 
 // The credit of a page that shows data of several seasons and has no readings of its own for
 // it:
@@ -49,19 +49,19 @@ export async function seasonsCredit({
   wikidata = false,
 }: SeasonsCreditOptions = {}): Promise<ReactNode> {
   try {
-    const [pages, squadPages, edited] = await Promise.all([getSourcePages(), getSquadSourcePages(), getEditedMatches()])
+    const [pages, squadPages, sources] = await Promise.all([getSourcePages(), getSquadSourcePages(), getMatchSources()])
     const pageSeasons = pages.map(({ season }) => season).filter((season) => includes(seasons, also, season))
     const squadSeasons = squadPages.map(({ season }) => season).filter((season) => includes(squads, also, season))
-    const archive = [...pageSeasons, ...squadSeasons].some((season) => season <= lastArchiveSeason)
+    const shown = sources.filter(({ season }) => includes(seasons, also, season) || squadSeasons.includes(season))
 
     return (
       <OpponentsCredit
         articles={articles}
-        edited={edited}
+        edited={shown.some((match) => match.editorEntered)}
         fromStatsApi={fromStatsApi}
         pages={pages}
         seasons={pageSeasons}
-        source={archive ? 'both' : 'wikipedia'}
+        source={sourceOf(shown)}
         squad={{ pages: squadPages, seasons: squadSeasons }}
         wikidata={wikidata}
       />

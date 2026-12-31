@@ -207,6 +207,19 @@ describe('getMatchData', () => {
     expect(data.pages.map((page) => page.title).toSorted()).toEqual(['Eredivisie 2025/26', 'KNVB Beker 2025/26'])
   })
 
+  it('says the editors entered something only for the season of the match they entered', async () => {
+    // As after an import of the centenary book, which writes over the entry itself.
+    await database.pool.query(
+      "UPDATE matches SET previous_sources = 'redactie', data_source = 'jubileumboek' WHERE season = '2025/26' LIMIT 1",
+    )
+
+    const { getMatchData, getMatchSource } = await import('./matches')
+
+    expect((await getMatchData('2025/26')).edited).toBe(true)
+    expect((await getMatchData('2026/27')).edited).toBe(false)
+    expect((await getMatchSource()).book).toBe(true)
+  })
+
   it('gives nothing for a season without data, and does not take the current season for it', async () => {
     const { getMatchData } = await import('./matches')
     const data = await getMatchData('2010/11')

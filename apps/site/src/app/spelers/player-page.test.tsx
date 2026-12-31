@@ -3,6 +3,7 @@ import type { Person } from '@fansite/db/schema'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { getMatchSources } from '#src/matches'
 import { type AgainstMatch, loadAgainstMatches } from '#src/player-against'
 import { loadPlayerPage, periodsOf, type PlayerPage, playerPageOf } from '#src/player-page'
 import { loadPlayerRatings, type PlayerRatings } from '#src/player-ratings'
@@ -23,6 +24,11 @@ vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getEditedMatches: vi.fn(async () => false),
   getMatchSeasons: vi.fn(async () => ['2003/04']),
+  // The season of 2003/04 has a match of the archive, which the credit then names.
+  getMatchSources: vi.fn(async () => [
+    { dataSource: 'oude-fansite', editorEntered: false, previousSources: null, season: '2003/04' },
+    { dataSource: 'wikipedia', editorEntered: false, previousSources: null, season: '2007/08' },
+  ]),
 }))
 
 // The pages of Wikipedia of two seasons of the player, and of one he has no part in.
@@ -700,6 +706,17 @@ describe('the page of a player', () => {
     expect(html).toContain('href="https://nl.wikipedia.org/wiki/Jan_de_Vries_(voetballer)"')
     expect(html).toContain('Onze spelersgegevens zijn ook CC BY-SA 4.0.')
     expect(await render({ seasons: ['2007/08'] })).not.toContain('archief')
+  })
+
+  it('names the centenary book for a player of a season with a match of it, and no other source of it', async () => {
+    vi.mocked(getMatchSources).mockResolvedValueOnce([
+      { dataSource: 'jubileumboek', editorEntered: false, previousSources: null, season: '2003/04' },
+    ])
+
+    const html = await render()
+
+    expect(html).toContain('vanuit het jubileumboek 100 jaar vv &amp; sc Heerenveen (2020).')
+    expect(html).not.toContain('Oudere wedstrijden komen van')
   })
 
   it('names the pages of the matches and of the squads of the seasons on the page', async () => {

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AllTimeMatch } from '#src/all-time-players'
 
+import { wikipediaSource } from '#src/match-sources'
 import {
   getAllTimeMatches,
   getEditedMatches,
@@ -131,7 +132,7 @@ beforeEach(() => {
   vi.mocked(getAllTimeMatches).mockResolvedValue(matches)
   vi.mocked(getEditedMatches).mockResolvedValue(false)
   vi.mocked(getMatchSeasons).mockResolvedValue(matchSeasons)
-  vi.mocked(getMatchSource).mockResolvedValue('wikipedia')
+  vi.mocked(getMatchSource).mockResolvedValue(wikipediaSource)
   vi.mocked(getPersonBirthDates).mockResolvedValue(new Map())
   vi.mocked(getPersonSeasons).mockResolvedValue(new Map())
   vi.mocked(getRecordSeasons).mockResolvedValue([])

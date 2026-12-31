@@ -3,7 +3,9 @@ import type { Metadata } from 'next'
 import { Card, Heading, Link, List, Page, Text } from '@fansite/design-system'
 import { cache } from 'react'
 
+import { notUnderLicence } from '#src/centenary-book-credit'
 import { reasonOf } from '#src/errors'
+import { getMatchSource } from '#src/matches'
 import { pageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
 import { groupByKind, isYoutubeSource, kindAnchors, websiteOf, youtubeTermsHref } from '#src/register'
@@ -44,6 +46,7 @@ export default async function SourcesPage() {
     return <ServerError retryHref="/bronnen" />
   }
 
+  const book = await hasCentenaryBook()
   const groups = groupByKind(sources)
   const areas = pageAreas({ after: ['side'], main: [...groups.map(({ kind }) => kind), 'data'] })
 
@@ -92,21 +95,14 @@ export default async function SourcesPage() {
             </Heading>
             <Text>
               Uitslagen, doelpunten, standen en gegevens van spelers komen van Wikipedia, vooral de Nederlandse en soms
-              de Engelse. Enkele gegevens van spelers komen van Wikidata (CC0).
-            </Text>
-            <Text>
-              Wikipedia is geschreven door vrijwilligers. Hun namen staan in de geschiedenis van elk artikel. We lezen
-              de artikelen hoogstens één keer per uur.
+              de Engelse. Enkele gegevens van spelers komen van Wikidata (CC0). De artikelen zijn geschreven door
+              vrijwilligers, met hun namen in de geschiedenis. We lezen ze hoogstens één keer per uur.
             </Text>
             <Text>
               We namen de gegevens over, ordenden ze en vulden ze aan: met de opstellingen, wissels, kaarten en assists
-              van wedstrijden van 1990 tot 2007, en met wat onze redactie zelf invulde of verbeterde.
-            </Text>
-            <Text>
-              Voor een deel van de wedstrijden van 2020/21 tot en met 2025/26 komen de opstellingen, wissels, kaarten en
-              de cijfers van de wedstrijd van TheStatsAPI. Die gegevens vallen niet onder CC BY-SA 4.0. We tonen ze
-              onder de voorwaarden van TheStatsAPI, en wie ze wil overnemen, heeft daar zelf een licentie van
-              TheStatsAPI voor nodig.
+              van wedstrijden van 1990 tot 2007, en met wat onze redactie zelf invulde of verbeterde. Voor een deel van
+              de wedstrijden van 2020/21 tot en met 2025/26 komen die gegevens van TheStatsAPI. We tonen ze onder de
+              voorwaarden van TheStatsAPI, en wie ze wil overnemen, heeft daar zelf een licentie voor nodig.
             </Text>
             <Text>
               Onze uitslagen, doelpunten en overige gegevens hebben dezelfde licentie als die van Wikipedia:{' '}
@@ -114,7 +110,7 @@ export default async function SourcesPage() {
                 CC BY-SA 4.0
               </Link>
               . Je mag ze delen en bewerken als je Wikipedia en ons noemt, zegt dat je ze bewerkte en dezelfde licentie
-              houdt. De gegevens van TheStatsAPI vallen daar niet onder.
+              houdt. {notUnderLicence(book)}
             </Text>
           </Card>
         </Page.Cell>
@@ -154,4 +150,15 @@ export default async function SourcesPage() {
       </Page.Main>
     </>
   )
+}
+
+/** Whether a match comes from the centenary book; a failed read says no, and is logged. */
+async function hasCentenaryBook() {
+  try {
+    return (await getMatchSource()).book
+  } catch (error) {
+    console.error(`Could not read the sources of the matches for /bronnen: ${reasonOf(error)}`)
+
+    return false
+  }
 }

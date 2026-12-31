@@ -190,6 +190,16 @@ describe('SourcesDisclosure', () => {
     expect(container.querySelector('summary')?.textContent).toBe('Bronnen')
   })
 
+  it('puts the archive before the second source, and the editors after it', () => {
+    const { container } = render(
+      <SourcesDisclosure {...props} archive edited otherSource="Tweede bron." pages={[standings]} />,
+    )
+
+    expect(container.querySelector('details p')?.textContent).toMatch(
+      /Oudere wedstrijden komen van de sc Heerenveen Fansite\. Tweede bron\. Enkele gegevens heeft onze redactie zelf ingevuld of aangepast\.$/u,
+    )
+  })
+
   it('says in the fold that some players come from Wikidata, with the licence, and only then', () => {
     const { container, rerender } = render(<SourcesDisclosure {...props} pages={[standings]} />)
 

@@ -66,8 +66,9 @@ export type SourcesDisclosureProps =
         lead?: never
         /**
          * A sentence about a second source of the data, for the fold: it comes after the
-         * sentence about the licence and ends with its own full stop. It may hold a link to
-         * that source. The page writes it, so the component names no source.
+         * sentences about the licence and about the Fansite, and ends with its own full stop.
+         * It may hold a link to that source. The page writes it, so the component names no
+         * source.
          */
         otherSource?: ReactNode
         /** The Wikipedia pages the data comes from, at least one. */
@@ -213,8 +214,8 @@ export const SourcesDisclosure = ({
           </>
         )}{' '}
         Onze {data} zijn ook CC BY-SA 4.0.
-        {otherSource === undefined ? null : <> {otherSource}</>}
         {archive ? ` Oudere wedstrijden komen van de ${archiveName}.` : ''}
+        {otherSource === undefined ? null : <> {otherSource}</>}
         {edited ? ` ${editedSentence}` : ''}
         {wikidata ? (
           <>

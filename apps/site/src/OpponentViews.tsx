@@ -35,12 +35,13 @@ import { formatNumber } from '@fansite/design-system/number'
 
 import type { MatchLinks } from './match-links'
 
+import { creditSourceProps } from './centenary-book-credit'
 import { type CompetitionChoice, competitionQuery, competitionWords } from './competition'
 import { counted, DataLine, missingData, unknownCrowdDash, whateverChosen } from './DataLine'
 import { ListLink } from './ListPage'
 import { creditName, formatReadAt, formatTableDay, wikipediaUrl } from './match-format'
 import { type MatchPage, matchPageKey, pageProps } from './match-pages'
-import { type MatchSource, sourceOf } from './match-sources'
+import { type MatchSource, sourceOf, wikipediaSource } from './match-sources'
 import { competitionNames, countScores, topFiveOf, topScorersOf } from './matches'
 import { standingsCardOf } from './matchShortcuts'
 import {
@@ -901,7 +902,7 @@ export function OpponentsCredit({
   fromStatsApi = false,
   pages,
   seasons,
-  source = 'wikipedia',
+  source = wikipediaSource,
   squad,
   wikidata = false,
 }: {
@@ -952,14 +953,18 @@ export function OpponentsCredit({
   const read = credited.flatMap(({ readAt }) => (readAt === undefined ? [] : [readAt.getTime()]))
   const readAt = read.length === 0 ? undefined : new Date(Math.max(...read))
   const squadData = squadPages.length > 0 ? 'gegevens' : undefined
+  const secondSources = creditSourceProps(
+    source.book,
+    statsApiCreditProps(fromStatsApi, squadPages.length > 0 ? 'selectiegegevens' : undefined),
+  )
 
   return (
     <Card as="div" surface="transparent">
       <SourcesDisclosure
         {...(squadData === undefined ? {} : { data: squadData })}
         {...(data === undefined ? {} : { data })}
-        {...statsApiCreditProps(fromStatsApi, squadPages.length > 0 ? 'selectiegegevens' : undefined)}
-        archive={source !== 'wikipedia'}
+        {...secondSources}
+        archive={source.archive}
         edited={edited}
         pages={[first, ...rest]}
         {...(readAt === undefined ? {} : { readAt: formatReadAt(readAt), readAtDateTime: readAt.toISOString() })}

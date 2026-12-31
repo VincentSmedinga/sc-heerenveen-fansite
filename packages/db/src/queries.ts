@@ -9,6 +9,9 @@ import type { Competition, MatchPageKind, PlayerPosition, StaffRole } from './sc
 
 import { listClubNamePeriods, nameOnDay, withSeasonNames } from './club-name-periods.ts'
 import { countsForPlayers } from './counted-records.ts'
+import { editorEntered, type WithCreditFields, withCreditFields } from './editor-entered.ts'
+
+export type { WithCreditFields }
 import { refereeNameColumns, withRefereeName } from './referees.ts'
 import {
   articles,
@@ -22,7 +25,6 @@ import {
   leagueResults,
   matchAnnouncements,
   matchAppearances,
-  matchEdits,
   matches,
   matchGoals,
   matchIncidents,
@@ -333,11 +335,15 @@ export async function listAllMatchDays(db: Database) {
  * (#1944).
  */
 export async function listAllMatches(db: Database) {
-  return (await matchesWithClub(db, undefined)).map(({ clubId, ...match }) => {
-    void clubId
+  const rows = await matchesWithClub(db, undefined)
 
-    return omitId(match)
-  })
+  return withCreditFields(
+    rows.map(({ clubId, ...match }) => {
+      void clubId
+
+      return omitId(match)
+    }),
+  )
 }
 
 /**
@@ -362,6 +368,7 @@ export async function listAllMatchGoals(db: Database) {
       opponent: matches.opponent,
       penaltiesAgainst: matches.penaltiesAgainst,
       penaltiesFor: matches.penaltiesFor,
+      previousSources: matches.previousSources,
       round: matches.round,
       season: matches.season,
       stadium: stadiumOnTheDay,
@@ -371,11 +378,15 @@ export async function listAllMatchGoals(db: Database) {
     .orderBy(asc(matches.season), asc(matches.matchDate), asc(matches.id))
   const named = await withSeasonNames(db, rows)
 
-  return (await withGoals(db, named, undefined)).map(({ clubId, ...match }) => {
-    void clubId
+  const credited = await withGoals(db, named, undefined)
 
-    return omitId(match)
-  })
+  return withCreditFields(
+    credited.map(({ clubId, ...match }) => {
+      void clubId
+
+      return omitId(match)
+    }),
+  )
 }
 
 /**
@@ -562,6 +573,7 @@ export async function listClubMatches(db: Database, club: number, { competition 
       competition: matches.competition,
       dataSource: matches.dataSource,
       dateText: matches.dateText,
+      editorEntered,
       extraTime: matches.extraTime,
       goalsAgainst: matches.goalsAgainst,
       goalsFor: matches.goalsFor,
@@ -574,6 +586,7 @@ export async function listClubMatches(db: Database, club: number, { competition 
       opponent: matches.opponent,
       penaltiesAgainst: matches.penaltiesAgainst,
       penaltiesFor: matches.penaltiesFor,
+      previousSources: matches.previousSources,
       round: matches.round,
       season: matches.season,
       stadium: stadiumOnTheDay,
@@ -585,7 +598,7 @@ export async function listClubMatches(db: Database, club: number, { competition 
   const lines = await listClubNamePeriods(db, club)
   const named = rows.map((row) => ({ ...row, opponent: nameOnDay(lines, row.matchDate) ?? row.opponent }))
 
-  return withGoals(db, named, where)
+  return withCreditFields(await withGoals(db, named, where))
 }
 
 /**
@@ -801,16 +814,6 @@ export function listLeagueResults(db: Database, season: string) {
 }
 
 /**
- * The sources the matches in the database come from (`wikipedia`, `oude-fansite`), each once.
- * A page that counts across all seasons, such as the list of the opponents, credits these.
- */
-export async function listMatchDataSources(db: Database) {
-  const rows = await db.selectDistinct({ dataSource: matches.dataSource }).from(matches)
-
-  return rows.map((row) => row.dataSource)
-}
-
-/**
  * The seasons that have matches, such as `2026/27`, the newest first. A season without a match,
  * even one with a table or a squad, is not in it: the season picker lists what the matches page
  * can show.
@@ -859,6 +862,23 @@ export async function listMatchSequence(db: Database) {
 
     return match
   })
+}
+
+/**
+ * Where the matches of every season come from, each combination once: the season, the source of
+ * the match, what it came from before the centenary book and whether the editors entered
+ * something of it (`editorEntered`). A page that counts across seasons credits these.
+ */
+export function listMatchSources(db: Database) {
+  return db
+    .selectDistinct({
+      dataSource: matches.dataSource,
+      editorEntered,
+      previousSources: matches.previousSources,
+      season: matches.season,
+    })
+    .from(matches)
+    .orderBy(asc(matches.season))
 }
 
 /**
@@ -1135,11 +1155,15 @@ export function listSeasonFormations(db: Database, season: string) {
  * of names of its own (`club_name_periods`), and otherwise the spelling of Wikipedia.
  */
 export async function listSeasonMatches(db: Database, season: string) {
-  return (await matchesWithGoals(db, eq(matches.season, season))).map(({ season: matchSeason, ...match }) => {
-    void matchSeason
+  const rows = await matchesWithGoals(db, eq(matches.season, season))
 
-    return match
-  })
+  return withCreditFields(
+    rows.map(({ season: matchSeason, ...match }) => {
+      void matchSeason
+
+      return match
+    }),
+  )
 }
 
 /**
@@ -1619,6 +1643,7 @@ async function matchesWithClub(db: Database, where: SQL | undefined) {
       competition: matches.competition,
       dataSource: matches.dataSource,
       dateText: matches.dateText,
+      editorEntered,
       extraTime: matches.extraTime,
       goalsAgainst: matches.goalsAgainst,
       goalsFor: matches.goalsFor,
@@ -1632,6 +1657,7 @@ async function matchesWithClub(db: Database, where: SQL | undefined) {
       opponentCountry: clubs.country,
       penaltiesAgainst: matches.penaltiesAgainst,
       penaltiesFor: matches.penaltiesFor,
+      previousSources: matches.previousSources,
       ...refereeNameColumns,
       round: matches.round,
       season: matches.season,
@@ -1804,20 +1830,13 @@ const newsColumns = {
 }
 
 /**
- * Whether the editors filled in or corrected a match that Wikipedia has not taken over yet
- * (a row in `match_edits`), or added a match themselves (`data_source` is `redactie`). The
- * pages that show match data say so in the credit of Wikipedia for as long as it is true.
+ * Whether the editors entered something of any match (see `editorEntered`). The pages that
+ * count across matches say so in the credit for as long as it is true.
  */
 export async function hasEditedMatches(db: Database): Promise<boolean> {
-  const [edit] = await db.select({ matchId: matchEdits.matchId }).from(matchEdits).limit(1)
+  const [entered] = await db.select({ id: matches.id }).from(matches).where(editorEntered).limit(1)
 
-  if (edit !== undefined) {
-    return true
-  }
-
-  const [added] = await db.select({ id: matches.id }).from(matches).where(eq(matches.dataSource, 'redactie')).limit(1)
-
-  return added !== undefined
+  return entered !== undefined
 }
 
 /**

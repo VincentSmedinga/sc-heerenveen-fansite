@@ -23,6 +23,7 @@ import type {
 import { clubColourOf } from './club-colours.ts'
 import { withSeasonNames } from './club-name-periods.ts'
 import { countsForPlayers } from './counted-records.ts'
+import { editorEntered } from './editor-entered.ts'
 import { hasPlayer } from './person-slugs.ts'
 import { refereeNameColumns, withRefereeName } from './referees.ts'
 import {
@@ -159,7 +160,7 @@ export type RecordAppearance = MatchAppearance & { name: string }
  */
 export type RecordedMatch = {
   clubSlug: string
-  match: Match
+  match: CreditedMatch
   names: Map<number, RecordedPlayerName>
   /** The colour of the opponent as `#rrggbb` (`clubColourOf`), or null for none. */
   opponentColour: null | string
@@ -232,7 +233,7 @@ export type RecordGoalDifference = {
 export type RecordPhase = 'live' | 'upcoming'
 
 /** A match that is still `scheduled` and has no record: the page of its Voorbeschouwing. */
-export type ScheduledMatch = { clubSlug: string; match: Match }
+export type ScheduledMatch = { clubSlug: string; match: CreditedMatch }
 
 /** The played matches of a season with our line-ups, and the names of the players in them. */
 export type SeasonLineUps = {
@@ -313,6 +314,9 @@ export const selectRecordAppearances = (db: RecordDatabase) =>
 /** The goals, each with the name we show. */
 export const selectRecordGoals = (db: RecordDatabase) =>
   db.select({ ...getTableColumns(matchGoals), name: shownGoalName() }).from(matchGoals)
+
+/** A match as `matches` has it, with whether our editors entered something of it. */
+export type CreditedMatch = Match & { editorEntered?: boolean }
 
 /** A goal of a match without a record, with the person of its scorer when we know him. */
 export type ResultGoal = {
@@ -456,7 +460,7 @@ export function listResultGoals(db: RecordDatabase, matchId: number): Promise<Re
  */
 export async function listScheduledMatches(db: RecordDatabase, season: string): Promise<ScheduledMatch[]> {
   const rows = await db
-    .select({ clubSlug: clubs.slug, match: matches, ...refereeNameColumns })
+    .select({ clubSlug: clubs.slug, match: creditedMatchColumns, ...refereeNameColumns })
     .from(matches)
     .innerJoin(clubs, eq(clubs.id, matches.clubId))
     .leftJoin(referees, eq(referees.id, matches.refereeId))
@@ -507,7 +511,7 @@ export async function listSeasonRecords(db: RecordDatabase, season: string): Pro
  */
 export async function listUnrecordedMatches(db: RecordDatabase, season: string): Promise<ScheduledMatch[]> {
   const rows = await db
-    .select({ clubSlug: clubs.slug, match: matches, ...refereeNameColumns })
+    .select({ clubSlug: clubs.slug, match: creditedMatchColumns, ...refereeNameColumns })
     .from(matches)
     .innerJoin(clubs, eq(clubs.id, matches.clubId))
     .leftJoin(referees, eq(referees.id, matches.refereeId))
@@ -1203,9 +1207,14 @@ function recordedNameOf(
 }
 
 /** The match of a public page, with the name of its referee from `referees` (#2241). */
-function withShownReferee({ match, ...parts }: Parameters<typeof withRefereeName>[0] & { match: Match }): Match {
+function withShownReferee<M extends Match>({
+  match,
+  ...parts
+}: Parameters<typeof withRefereeName>[0] & { match: M }): M {
   return { ...match, referee: withRefereeName(parts).referee }
 }
+
+const creditedMatchColumns = { ...getTableColumns(matches), editorEntered }
 
 const surnameKey = (prefix: null | string, familyName: string) => `${prefix ?? ''} ${familyName}`.trim().toLowerCase()
 
@@ -1330,7 +1339,12 @@ async function recordedMatchesOf(db: RecordDatabase, where: ReturnType<typeof an
 /** The matches that have a record, whichever its status, with the opponent's name and slug. */
 async function recordedMatchRows(db: RecordDatabase, where: ReturnType<typeof and>) {
   const rows = await db
-    .select({ clubSlug: clubs.slug, colourChoice: clubs.colourChoice, match: matches, ...refereeNameColumns })
+    .select({
+      clubSlug: clubs.slug,
+      colourChoice: clubs.colourChoice,
+      match: creditedMatchColumns,
+      ...refereeNameColumns,
+    })
     .from(matches)
     .innerJoin(matchRecords, eq(matchRecords.matchId, matches.id))
     .innerJoin(clubs, eq(clubs.id, matches.clubId))

@@ -86,9 +86,6 @@ export type PlayerPageLoad =
   | { kind: 'moved'; slug: string }
   | { kind: 'unknown' }
 
-/** The last season of the archive of the old fansite: older data comes from there. */
-export const lastArchiveSeason = '2006/07'
-
 /**
  * Reads the page of a player at the slug of an address: `moved` for an old slug, which leads to
  * the slug of now, and `unknown` for a slug of no person with a row in `players`. It throws

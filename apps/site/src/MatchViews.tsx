@@ -38,13 +38,14 @@ import type { MatchLinks } from './match-links'
 import type { FlowRow, HomeAwayTally, MatchData } from './matches'
 import type { RecordAddresses } from './record-data'
 
+import { creditSourceProps, type OtherSource } from './centenary-book-credit'
 import { CleanSheetList } from './CleanSheetList'
 import { type CompetitionChoice, competitionWords, countsFor } from './competition'
 import { type Counted, counted, DataLine, missingData, unknownCrowdDash } from './DataLine'
 import { type LeagueGaps, noLeagueGaps } from './league-gaps'
 import { ListLink } from './ListPage'
 import { creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
-import { type MatchSource, sourceOf } from './match-sources'
+import { type MatchSource, type SourcedMatch, sourceOf, wikipediaSource } from './match-sources'
 import {
   attendanceOf,
   cleanSheetsOf,
@@ -134,7 +135,7 @@ const noTimedGoals = ({
 export function CompactCredit({ lead, source }: { lead?: string; source: MatchSource }) {
   const leadProps = lead === undefined ? {} : { lead }
 
-  return source === 'archive' ? null : <SourcesDisclosure archive={source === 'both'} compact {...leadProps} />
+  return source.wikipedia ? <SourcesDisclosure archive={source.archive} compact {...leadProps} /> : null
 }
 
 /**
@@ -150,10 +151,10 @@ export function CompactCredit({ lead, source }: { lead?: string; source: MatchSo
 export const imageCredit = (
   hasFacts: boolean,
   scope?: string | { since: string },
-  matches: MatchSource | readonly Pick<PublicMatch, 'dataSource'>[] = 'wikipedia',
+  matches: MatchSource | readonly SourcedMatch[] = wikipediaSource,
 ) => {
-  const source = typeof matches === 'string' ? matches : sourceOf(matches)
-  const credit = source === 'archive' ? undefined : <CompactCredit lead="Gegevens van" source={source} />
+  const source = 'wikipedia' in matches ? matches : sourceOf(matches)
+  const credit = source.wikipedia ? <CompactCredit lead="Gegevens van" source={source} /> : undefined
 
   return hasFacts
     ? typeof scope === 'object'
@@ -1622,7 +1623,7 @@ export function SourceCredit({
   otherSource,
   pages,
   season,
-  source = 'wikipedia',
+  source = wikipediaSource,
   squad,
 }: {
   /** What of the page is under the licence, when it is not all of the match data. */
@@ -1639,7 +1640,7 @@ export function SourceCredit({
    */
   fromStatsApi?: boolean
   /** A sentence about a second source for the fold, such as the one of a single match. */
-  otherSource?: ReactNode
+  otherSource?: OtherSource
   pages: PublicWikipediaPage[]
   season: string
   /**
@@ -1686,14 +1687,19 @@ export function SourceCredit({
   const reading: { readAt: string; readAtDateTime: string } | { readAt?: never; readAtDateTime?: never } =
     lastRead === undefined ? {} : { readAt: formatReadAt(lastRead), readAtDateTime: lastRead.toISOString() }
 
+  const secondSources = creditSourceProps(
+    source.book,
+    statsApiCreditProps(fromStatsApi, squadPages.length > 0 ? 'selectiegegevens' : undefined),
+    otherSource,
+  )
+
   return (
     <Card as="div" surface="transparent">
       <SourcesDisclosure
         {...(squadPages.length > 0 ? { data: 'gegevens' } : {})}
         {...(data === undefined ? {} : { data })}
-        {...(otherSource === undefined ? {} : { otherSource })}
-        {...statsApiCreditProps(fromStatsApi, squadPages.length > 0 ? 'selectiegegevens' : undefined)}
-        archive={source !== 'wikipedia'}
+        {...secondSources}
+        archive={source.archive}
         edited={edited}
         pages={[first, ...rest]}
         {...reading}

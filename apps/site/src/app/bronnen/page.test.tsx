@@ -4,11 +4,13 @@ import { realSources } from '@fansite/db/seed'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { getMatchSource } from '#src/matches'
 import { getSources } from '#src/sources'
 import { headingAnchors, withoutHeadingLinks, withoutIcons } from '#src/without-icons'
 
 import SourcesPage, { generateMetadata } from './page'
 
+vi.mock('#src/matches', () => ({ getMatchSource: vi.fn() }))
 vi.mock('#src/sources', () => ({ getSources: vi.fn() }))
 
 const sources: PublicSource[] = [
@@ -33,6 +35,8 @@ async function renderRaw() {
 
 beforeEach(() => {
   vi.mocked(getSources).mockReset()
+  vi.mocked(getMatchSource).mockReset()
+  vi.mocked(getMatchSource).mockResolvedValue({ archive: false, book: false, wikipedia: true })
 })
 
 afterEach(() => {
@@ -185,18 +189,38 @@ describe('the page Onze bronnen', () => {
       'Uitslagen, doelpunten, standen en gegevens van spelers komen van Wikipedia, vooral de Nederlandse en soms de Engelse. Enkele gegevens van spelers komen van Wikidata (CC0).',
     )
     expect(card).toContain(
-      'Wikipedia is geschreven door vrijwilligers. Hun namen staan in de geschiedenis van elk artikel. We lezen de artikelen hoogstens één keer per uur.',
+      'De artikelen zijn geschreven door vrijwilligers, met hun namen in de geschiedenis. We lezen ze hoogstens één keer per uur.',
     )
     expect(card).toContain(
-      'met de opstellingen, wissels, kaarten en assists van wedstrijden van 1990 tot 2007, en met wat onze redactie zelf invulde of verbeterde.',
+      'met de opstellingen, wissels, kaarten en assists van wedstrijden van 1990 tot 2007, en met wat onze redactie zelf invulde of verbeterde. Voor een deel van de wedstrijden van 2020/21 tot en met 2025/26 komen die gegevens van TheStatsAPI. We tonen ze onder de voorwaarden van TheStatsAPI, en wie ze wil overnemen, heeft daar zelf een licentie voor nodig.',
     )
-    expect(card).toContain('komen de opstellingen, wissels, kaarten en de cijfers van de wedstrijd van TheStatsAPI.')
-    expect(card).toContain(
-      'Die gegevens vallen niet onder CC BY-SA 4.0. We tonen ze onder de voorwaarden van TheStatsAPI, en wie ze wil overnemen, heeft daar zelf een licentie van TheStatsAPI voor nodig.',
-    )
+    expect(card).toContain('De gegevens van TheStatsAPI vallen daar niet onder.')
     expect(card).toContain(
       '<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.nl">CC BY-SA 4.0</a>. Je mag ze delen en bewerken als je Wikipedia en ons noemt, zegt dat je ze bewerkte en dezelfde licentie houdt.',
     )
+  })
+
+  it('names the centenary book among the data outside CC BY-SA 4.0, only while the database has a match of it', async () => {
+    vi.mocked(getSources).mockResolvedValue(sources)
+
+    expect(await render()).not.toContain('jubileumboek')
+
+    vi.mocked(getMatchSource).mockResolvedValue({ archive: true, book: true, wikipedia: true })
+
+    const html = await render()
+
+    expect(html).toContain('De gegevens uit het jubileumboek en van TheStatsAPI vallen daar niet onder.')
+    expect(html).not.toContain('De gegevens van TheStatsAPI vallen daar niet onder.')
+    expect(html.match(/jubileumboek/g)).toHaveLength(1)
+  })
+
+  it('leaves the book out and says so in the log when the matches can not be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(getSources).mockResolvedValue(sources)
+    vi.mocked(getMatchSource).mockRejectedValue(new Error('verzonnen storing'))
+
+    expect(await render()).toContain('De gegevens van TheStatsAPI vallen daar niet onder.')
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('verzonnen storing'))
   })
 
   it('shows a source without a description like the others', async () => {

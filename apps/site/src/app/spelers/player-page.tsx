@@ -24,7 +24,8 @@ import { CompetitionLinks } from '#src/CompetitionSwitch'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { creditName, wikipediaUrl } from '#src/match-format'
-import { getMatchSeasons } from '#src/matches'
+import { sourceOf } from '#src/match-sources'
+import { getMatchSeasons, getMatchSources } from '#src/matches'
 import { seasonPageMetadata } from '#src/metadata'
 import { getSourcePages, getSquadSourcePages, type SquadSourcePage } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
@@ -39,7 +40,7 @@ import { hasWikipediaFact } from '#src/player-fixed-facts'
 import { playerKeyFigures } from '#src/player-key-figures'
 import { playerListLinks } from '#src/player-lists'
 import { type PlayerMilestones, playerMilestonesOf } from '#src/player-milestones'
-import { lastArchiveSeason, loadPlayerPage, playerAddress, type PlayerPage } from '#src/player-page'
+import { loadPlayerPage, playerAddress, type PlayerPage } from '#src/player-page'
 import { loadPlayerRatings, type PlayerRatings, shownMatches } from '#src/player-ratings'
 import {
   completeGoalsOf,
@@ -409,7 +410,7 @@ export async function readMatchAddresses(seasons: Iterable<string>) {
 /**
  * The credit: Wikipedia with his article and the pages of the matches and the squads of his
  * seasons, and of the seasons he played against us (#2168), with the licence of our data and
- * the sc Heerenveen Fansite when one of them is up to 2006/07. For a player whose article was
+ * the sources of the matches of those seasons (`sourceOf`). For a player whose article was
  * not read yet the time of reading is that of the other pages. When he stood in a record of
  * TheStatsAPI the credit names it, and the licence is only for the results and goals (#2177).
  * Without an article the seasons alone are credited, and without any page there is no credit.
@@ -429,9 +430,10 @@ export async function readPlayerCredit(
   const { readAt, wikipedia } = page
   let pages: PublicSeasonWikipediaPage[] = []
   let squadPages: SquadSourcePage[] = []
+  let sources: Awaited<ReturnType<typeof getMatchSources>> = []
 
   try {
-    ;[pages, squadPages] = await Promise.all([getSourcePages(), getSquadSourcePages()])
+    ;[pages, squadPages, sources] = await Promise.all([getSourcePages(), getSquadSourcePages(), getMatchSources()])
   } catch (error) {
     console.error(`Could not read the pages of the seasons for ${playerAddress(page.slug)}: ${reasonOf(error)}`)
   }
@@ -473,7 +475,7 @@ export async function readPlayerCredit(
       fromStatsApi={fromStatsApi}
       pages={pages}
       seasons={seasons}
-      source={seasons.some((season) => season <= lastArchiveSeason) ? 'both' : 'wikipedia'}
+      source={sourceOf(sources.filter((match) => seasons.includes(match.season)))}
       squad={{ pages: squadPages, seasons: page.seasons }}
     />
   )

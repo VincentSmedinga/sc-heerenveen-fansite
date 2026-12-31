@@ -463,7 +463,7 @@ function RecordCredit({
         // The line-ups and the figures of TheStatsAPI are not under the licence of Wikipedia
         // (#2174, #2345), and the fold names it as the credit of the other pages do (#2177).
         {...statsApiMatchCreditProps({ figures: figuresFromStatsApi, record: source === statsApiRecordSource })}
-        edited={data.edited || counted.edited}
+        edited={recorded.match.editorEntered || counted.edited}
         {...listed}
         pages={[...pages, ...counted.pages]}
         season={data.season}

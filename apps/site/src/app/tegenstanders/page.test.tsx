@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { wikipediaSource } from '#src/match-sources'
 import { getEditedMatches, getMatchSeasons, getMatchSource, getPlayedCompetitions } from '#src/matches'
 import { getClubRecords, getLastWinPlaces, getSourcePages } from '#src/opponents'
 import { legendsOf } from '#src/test-legend'
@@ -57,7 +58,7 @@ beforeEach(() => {
   vi.mocked(getMatchSeasons).mockReset()
   vi.mocked(getEditedMatches).mockResolvedValue(false)
   vi.mocked(getMatchSeasons).mockResolvedValue(matchSeasons)
-  vi.mocked(getMatchSource).mockResolvedValue('wikipedia')
+  vi.mocked(getMatchSource).mockResolvedValue(wikipediaSource)
   vi.mocked(getPlayedCompetitions).mockResolvedValue(['Eredivisie', 'KNVB Beker'])
   vi.mocked(getSourcePages).mockReset()
   vi.mocked(getSourcePages).mockResolvedValue(sourcePages)
@@ -264,7 +265,7 @@ describe('the page /tegenstanders', () => {
   })
 
   it('credits the archive of the old fansite next to Wikipedia when the database has matches from both', async () => {
-    vi.mocked(getMatchSource).mockResolvedValue('both')
+    vi.mocked(getMatchSource).mockResolvedValue({ ...wikipediaSource, archive: true })
 
     const html = await render()
 
@@ -272,7 +273,7 @@ describe('the page /tegenstanders', () => {
   })
 
   it('has no credit when the matches are all ours and no season has a page of Wikipedia', async () => {
-    vi.mocked(getMatchSource).mockResolvedValue('archive')
+    vi.mocked(getMatchSource).mockResolvedValue({ ...wikipediaSource, archive: true, wikipedia: false })
     vi.mocked(getSourcePages).mockResolvedValue([])
 
     const html = await render()

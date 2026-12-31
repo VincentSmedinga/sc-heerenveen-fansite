@@ -1,6 +1,6 @@
 import type { PublicLeagueResult, PublicMatch } from '@fansite/db/queries'
 
-import type { getAllMatches, getCoachResultData, MatchData } from './matches'
+import type { AllMatch, getCoachResultData, MatchData } from './matches'
 
 /*
  * Made-up matches, a table and the pages they credit, for the tests of the pages that show
@@ -364,14 +364,14 @@ export const coachResultData: Awaited<ReturnType<typeof getCoachResultData>> = {
 }
 
 /**
- * Our league matches of a season in the form of `getAllMatches`, for the card Opvallende
+ * Our league matches of a season in the form of `AllMatch`, for the card Opvallende
  * uitslagen: for each the club, home or away, and our goals first, or null for a match still to
  * play. The club has a slug made from its name.
  */
 export const allMatchesOf = (
   season: string,
   matches: readonly (readonly [club: string, home: boolean, score: null | readonly [number, number]])[],
-): Awaited<ReturnType<typeof getAllMatches>> =>
+): AllMatch[] =>
   matches.map(([club, home, score], index) => ({
     ...base,
     clubName: club,
