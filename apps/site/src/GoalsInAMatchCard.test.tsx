@@ -79,7 +79,7 @@ describe('the card Doelpunten in een wedstrijd', () => {
     )
     expect(
       [...table.matchAll(/<th[^>]*scope="col"[^>]*>(.*?)<\/th>/g)].map(([, header]) => plain(header ?? '').trim()),
-    ).toEqual(['Doelpunten', 'Voor', 'Tegen'])
+    ).toEqual(['Doel\u00adpunten', 'Voor', 'Tegen'])
     expect([...table.matchAll(/<th scope="row">([^<]+)<\/th>/g)].map(([, header]) => header)).toEqual([
       '0',
       '1',

@@ -454,6 +454,20 @@
 
 @layer hf.components {
   /*
+   * A block with `bleed` in a fold reaches one step `s` further on each side, so a table
+   * that is just too wide for the fold fits it. The first and last column then stand under the text of
+   * the summary, and the button and the legend keep their place. Not in a plain fold, which has
+   * no room at its sides.
+   */
+  .hf-disclosure:not(.hf-disclosure-plain) > .hf-disclosure-content > .hf-data-table-bleed {
+    margin-inline: calc(-1 * var(--hf-space-s));
+
+    > :is(.hf-data-table-more-button, .hf-bar-legend) {
+      margin-inline: var(--hf-space-s);
+    }
+  }
+
+  /*
    * Small tables side by side while each has 7.75rem, by the width of their place and not the
    * screen, and under each other when they have not: a table of three short columns, such as
    * the round, the place and the points, then never sticks out. The cells have the space of
@@ -479,6 +493,11 @@
       display: block;
       margin-inline-end: calc(-3 * var(--hf-space-m));
     }
+  }
+
+  /* Tables of which each needs more than 7.75rem (`roomy`), such as with a sign in a header. */
+  .hf-data-table-group-roomy {
+    grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr));
   }
 
   /*
@@ -759,7 +778,7 @@
        */
       @container hf-table (inline-size >= 14em) {
         .hf-data-table-more[data-ready]:not([data-open], .hf-card-share-copy *):has(
-            th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest)
+            th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest, .hf-more-tiny)
           )
           .hf-data-table
           :is(tbody th, thead th:first-child) {
@@ -769,7 +788,7 @@
         }
 
         .hf-data-table-more[data-ready]:not([data-open], .hf-card-share-copy *):has(
-            th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest)
+            th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest, .hf-more-tiny)
           )
           .hf-bar-table:not(.hf-player-figures *, .hf-top-scorers *)
           :is(tbody th, thead th:first-child) {
@@ -781,7 +800,8 @@
 
     /*
      * Columns that go behind the button only where the block is narrower still (`more:
-     * 'narrow'`, `'narrower'` and `'narrowest'`): a table that is too wide for a phone then
+     * 'narrow'`, `'narrower'`, `'narrowest'` and `'tiny'`): a table that is too wide for a
+     * phone then
      * loses a column at a time and no more than it must, as the card Per seizoen of a player
      * needs, and a table that fits a phone keeps all its columns there (#2721).
      *
@@ -816,6 +836,16 @@
       }
 
       .hf-data-table-more[data-ready]:not([data-open]) .hf-more-narrowest {
+        display: none;
+      }
+    }
+
+    @container hf-data-table-more (inline-size < 16rem) {
+      .hf-data-table-more[data-ready]:has(th.hf-more-tiny) .hf-data-table-more-button {
+        display: inline-block;
+      }
+
+      .hf-data-table-more[data-ready]:not([data-open]) .hf-more-tiny {
         display: none;
       }
     }
@@ -915,7 +945,7 @@
 
       @container hf-table (inline-size >= 14em) {
         .hf-data-table-more:not([data-ready]):has(
-            th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest)
+            th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest, .hf-more-tiny)
           )
           .hf-data-table
           :is(tbody th, thead th:first-child) {
@@ -925,7 +955,7 @@
         }
 
         .hf-data-table-more:not([data-ready]):has(
-            th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest)
+            th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest, .hf-more-tiny)
           )
           .hf-bar-table:not(.hf-player-figures *, .hf-top-scorers *)
           :is(tbody th, thead th:first-child) {
@@ -964,6 +994,17 @@
       }
 
       .hf-data-table-more:not([data-ready]) .hf-more-narrowest {
+        display: none;
+      }
+    }
+
+    @container hf-data-table-more (inline-size < 16rem) {
+      .hf-data-table-more:not([data-ready]):has(th.hf-more-tiny) .hf-data-table-more-button {
+        display: inline-block;
+        visibility: hidden;
+      }
+
+      .hf-data-table-more:not([data-ready]) .hf-more-tiny {
         display: none;
       }
     }
@@ -1427,5 +1468,15 @@
     .hf-data-table-stack-24 > .hf-data-table-stack-list {
       display: none;
     }
+  }
+}
+
+@layer hf.components {
+  /*
+   * A cell with `wraps`, such as `Nog niet gespeeld` among the crowds, breaks between its words
+   * where the table has no room for it on one line, though it stands in a column of figures.
+   */
+  .hf-data-table td.hf-numeric.hf-cell-wraps {
+    white-space: normal;
   }
 }

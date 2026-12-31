@@ -44,7 +44,7 @@ describe.each([
   it('sorts the column Wedstrijd on the day, and says from old to new', () => {
     render(card())
 
-    const button = () => screen.getByRole('button', { hidden: true, name: 'Wedstrijd' })
+    const button = () => screen.getByRole('button', { hidden: true, name: /^Wed\u00ad?strijd$/ })
     const days = () => screen.getAllByRole('rowheader', { hidden: true }).map((header) => header.textContent)
     // The line that says what happened is beside the table, in its block.
     const said = () => button().closest('table')?.parentElement?.querySelector('[role="status"]')?.textContent
@@ -52,11 +52,11 @@ describe.each([
     fireEvent.click(button())
 
     expect(days()[0]).toContain('10 augustus')
-    expect(said()).toBe('Gesorteerd op Wedstrijd, van oud naar nieuw')
+    expect(said()?.replace('\u00ad', '')).toBe('Gesorteerd op Wedstrijd, van oud naar nieuw')
 
     fireEvent.click(button())
 
     expect(days()[0]).toContain('14 september')
-    expect(said()).toBe('Gesorteerd op Wedstrijd, van nieuw naar oud')
+    expect(said()?.replace('\u00ad', '')).toBe('Gesorteerd op Wedstrijd, van nieuw naar oud')
   })
 })

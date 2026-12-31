@@ -20,7 +20,7 @@ const flat = css.replaceAll(/\s+/gu, ' ').replaceAll(':has( ', ':has(').replaceA
 
 /** The block of columns behind the button while it is closed, outside the image of a card. */
 const closedMore =
-  '.hf-data-table-more[data-ready]:not([data-open], .hf-card-share-copy *):has(th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest))'
+  '.hf-data-table-more[data-ready]:not([data-open], .hf-card-share-copy *):has(th:is(.hf-more-column, .hf-more-narrow, .hf-more-narrower, .hf-more-narrowest, .hf-more-tiny))'
 
 /** The CSS without what stands in the `@media screen` blocks, so without what paper skips. */
 const forPaper = () => {
@@ -258,6 +258,7 @@ describe('data-table.css', () => {
       ['21rem', 'hf-more-narrow'],
       ['19.25rem', 'hf-more-narrower'],
       ['18rem', 'hf-more-narrowest'],
+      ['16rem', 'hf-more-tiny'],
     ]) {
       expect(early).toMatch(
         new RegExp(
@@ -335,10 +336,11 @@ describe('data-table.css', () => {
       ['21rem', 'hf-more-narrow'],
       ['19.25rem', 'hf-more-narrower'],
       ['18rem', 'hf-more-narrowest'],
+      ['16rem', 'hf-more-tiny'],
     ])
-    // No other rule shows it: four of these, and four that keep its place before the script
+    // No other rule shows it: five of these, and five that keep its place before the script
     // has run (the test above).
-    expect(css.match(/\.hf-data-table-more-button \{\s*display: inline-block;/gu)).toHaveLength(8)
+    expect(css.match(/\.hf-data-table-more-button \{\s*display: inline-block;/gu)).toHaveLength(10)
   })
 
   it('puts small tables side by side only as far as they fit, by the width of their place and not the screen', () => {
@@ -530,5 +532,27 @@ describe('a club name in the standings', () => {
     expect(flat).toContain(
       "@container hf-table (inline-size < 14em) { .hf-standings-table.hf-bar-table tbody th[scope='row'] { max-inline-size: none; overflow-wrap: normal; } }",
     )
+  })
+
+  it('lets a block with bleed in a fold reach a step further on each side (#2981)', () => {
+    expect(flat).toMatch(
+      /\.hf-disclosure:not\(\.hf-disclosure-plain\) > \.hf-disclosure-content > \.hf-data-table-bleed \{ margin-inline: calc\(-1 \* var\(--hf-space-s\)\);/u,
+    )
+  })
+
+  it('hides a tiny column only in the narrowest block, before and after the script (#2981)', () => {
+    const blocks = [...flat.matchAll(/@container hf-data-table-more \(inline-size < 16rem\)/gu)]
+
+    expect(blocks).toHaveLength(2)
+    expect(flat).toContain('.hf-data-table-more[data-ready]:not([data-open]) .hf-more-tiny { display: none; }')
+    expect(flat).toContain('.hf-data-table-more:not([data-ready]) .hf-more-tiny { display: none; }')
+  })
+
+  it('gives each table of a roomy group 8.5rem before two stand side by side (#2981)', () => {
+    expect(ruleOf('.hf-data-table-group-roomy {')).toContain('minmax(min(8.5rem, 100%), 1fr)')
+  })
+
+  it('lets the words of a cell with wraps break in a column of figures (#2981)', () => {
+    expect(ruleOf('.hf-data-table td.hf-numeric.hf-cell-wraps {')).toContain('white-space: normal')
   })
 })

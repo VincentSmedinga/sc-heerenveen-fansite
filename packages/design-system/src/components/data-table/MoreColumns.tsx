@@ -26,7 +26,8 @@ import { classNames } from '../classNames'
  * breaks only between words or at a hyphen, unless a word is wider than the block of the table.
  * A table that does not fit then scrolls in that block. The image of a card can't scroll, so
  * with an opened table it gets wider (see openTables.ts). Not with columns behind the button.
- * A column with `more: 'narrow'`, `'narrower'` or `'narrowest'` goes behind the button only
+ * A column with `more: 'narrow'`, `'narrower'`, `'narrowest'` or `'tiny'` goes behind the
+ * button only
  * where the block is narrower still (see data-table.css), so a table that is too wide for a
  * phone loses one column at a time and no more than it must; the legend follows.
  * The button is there only where a column is hidden (see data-table.css), so a table whose only
@@ -43,6 +44,7 @@ import { classNames } from '../classNames'
 export const MoreColumns = ({
   about,
   beside = false,
+  bleed = false,
   button = true,
   children,
   className,
@@ -58,6 +60,11 @@ export const MoreColumns = ({
   about?: string
   /** Puts two tables side by side where there is room, with their legend under both. */
   beside?: boolean
+  /**
+   * In a fold (`Disclosure`), the block reaches 0.5rem further on each side, for a table
+   * that is just too wide for the fold.
+   */
+  bleed?: boolean
   /**
    * Without it there is no button, and the `more` columns are just gone where the block is
    * narrow, also without JavaScript: for a card whose full table is on a page of its own.
@@ -82,7 +89,7 @@ export const MoreColumns = ({
   return (
     <div
       {...props}
-      className={classNames('hf-data-table-more', 'hf-flow', className)}
+      className={classNames('hf-data-table-more', bleed && 'hf-data-table-bleed', 'hf-flow', className)}
       data-open={open ? '' : undefined}
       data-ready={ready || !button ? '' : undefined}
     >

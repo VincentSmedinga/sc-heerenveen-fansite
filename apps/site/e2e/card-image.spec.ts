@@ -220,7 +220,7 @@ test.describe('the image of a card with a table in an uitklapper', () => {
 
       expect(stage.broken).toEqual([])
       expect(stage.cut).toBe(0)
-      expect(stage.headers).toEqual(['Wedstrijd', 'Competitie', 'Aantal'])
+      expect(stage.headers).toEqual(['Wed\u00adstrijd', 'Competitie', 'Aantal'])
       expect(stage.right).toBeLessThanOrEqual(0)
 
       const bytes = await page.evaluate(() => (window as unknown as { shared: number[] }).shared)

@@ -226,6 +226,15 @@ describe('the card with a season before', () => {
     expect(plain(table)).toContain('Een streepje betekent dat er in die ronde geen wedstrijd was.')
   })
 
+  it('lets the points and then the season before wait behind "Toon meer" on a phone (#2981)', () => {
+    const markup = card({ comparison: comparison() })
+    const table = markup.slice(markup.indexOf('Per speelronde'))
+
+    expect(table).toContain('hf-data-table-bleed')
+    expect(table).toMatch(/<th class="hf-numeric hf-more-narrowest"[^>]*>(?:(?!<\/th>).)*punten/)
+    expect(table).toMatch(/<th class="hf-numeric hf-more-tiny"[^>]*>(?:(?!<\/th>).)*25\/26/)
+  })
+
   it('fills the rounds of a longer season, and puts a dash where the season before has ended', () => {
     const markup = card({ comparison: comparison('2019/20', undefined, 'WWG'), matches: leagueOf('WGVWWGVWG') })
     const table = markup.slice(markup.indexOf('Per speelronde'))

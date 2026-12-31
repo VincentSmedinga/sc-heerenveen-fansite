@@ -223,4 +223,31 @@
       padding-block: 0;
     }
   }
+
+  /*
+   * Narrower than 13em inside, as with large text on a phone, a club name doesn't fit
+   * beside the place (#2981). The place then stands above the name, and the name has the whole width. A
+   * word of a name never breaks, without a hyphen or with one: a row that doesn't fit makes the
+   * table scroll in its own block.
+   */
+  @container hf-standout-results (inline-size < 13em) {
+    .hf-standout-results-table tr {
+      grid-template-areas:
+        'place place'
+        'club club'
+        'home away';
+      grid-template-columns: auto auto;
+      justify-content: start;
+    }
+
+    /* At the start of its own line, above the name and not out of view at the end. */
+    .hf-standout-results-table .hf-standout-results-place {
+      padding-block-end: 0;
+      text-align: start;
+    }
+
+    .hf-standout-results-table th.hf-standout-results-club {
+      overflow-wrap: normal;
+    }
+  }
 }
