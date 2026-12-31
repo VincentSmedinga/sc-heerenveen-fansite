@@ -267,24 +267,28 @@ test.describe('the row of the header with text at 200%', () => {
 test.describe('the row of the header without JavaScript', () => {
   test.use({ javaScriptEnabled: false, viewport: phone })
 
-  test('stays, with the bar with links right under it', async ({ page }) => {
+  // Without the script the row can't be measured, so it doesn't stay (issue 2893): also not
+  // in a wider window under 52rem, where the shield makes the row higher.
+  for (const size of [phone, { height: 700, width: 700 }, wide]) {
+    test(`scrolls away, with the bar with links at the top of a window of ${size.width}px`, async ({ page }) => {
+      await page.setViewportSize(size)
+      await page.goto('/wedstrijden')
+      await page.mouse.wheel(0, 1000)
+
+      await expect.poll(async () => (await box(page, '.hf-page-header')).bottom).toBeLessThanOrEqual(0)
+      await expect.poll(async () => (await box(page, '.hf-page-shortcuts')).top).toBe(0)
+    })
+  }
+
+  test('has a link of the bar put the heading under the bar', async ({ page }) => {
     await page.goto('/wedstrijden')
-    await page.mouse.wheel(0, 1000)
+    const link = page.locator('.hf-page-shortcuts a').nth(1)
+    const target = await link.getAttribute('href')
+    await link.click()
 
-    await expect.poll(async () => (await box(page, '.hf-page-header')).bottom).toBe(60)
-    await expect.poll(async () => (await box(page, '.hf-page-shortcuts')).top).toBe(60)
-  })
-
-  // In a wider window under 52rem the shield is higher than the buttons, so the row is too.
-  test('has the bar right under a row that the shield makes higher', async ({ page }) => {
-    await page.setViewportSize({ height: 700, width: 700 })
-    await page.goto('/wedstrijden')
-    await page.mouse.wheel(0, 1000)
-
-    await expect.poll(async () => (await box(page, '.hf-page-shortcuts')).top).toBeLessThan(100)
-    await expect
-      .poll(async () => (await box(page, '.hf-page-shortcuts')).top - (await box(page, '.hf-page-header')).bottom)
-      .toBeCloseTo(0, 0)
+    await expect.poll(async () => (await box(page, '.hf-page-header')).bottom).toBeLessThanOrEqual(0)
+    const bottom = (await box(page, '.hf-page-shortcuts')).bottom
+    expect((await box(page, `${target}`)).top).toBeGreaterThanOrEqual(bottom)
   })
 })
 

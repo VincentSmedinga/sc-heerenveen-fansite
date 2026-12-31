@@ -154,11 +154,11 @@ describe('the files of the old fansite in the repository', () => {
 })
 
 describe('the written reports in the repository (issue 2871)', () => {
-  it('are 329 reports: 168 with the text of a half and 161 without', async () => {
+  it('are 329 reports: 169 with the text of a half and 160 without', async () => {
     const { reports } = await readOldSiteData()
 
     expect(reports).toHaveLength(329)
-    expect(reports.filter((one) => one.firstHalf !== undefined || one.secondHalf !== undefined)).toHaveLength(168)
+    expect(reports.filter((one) => one.firstHalf !== undefined || one.secondHalf !== undefined)).toHaveLength(169)
   })
 
   it('have no part of the nine matches whose report names a source outside the Fansite', async () => {
