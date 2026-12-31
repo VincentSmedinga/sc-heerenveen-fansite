@@ -704,6 +704,18 @@ describe('the card Aan de beurt', () => {
 })
 
 describe('the match', () => {
+  it.each([
+    ['says', 'the archive of the Fansite', ['oude-fansite' as const], true],
+    ['does not say', 'Wikipedia', ['wikipedia' as const], false],
+  ])(
+    '%s that the time may stay empty for a match of the centenary book that came from %s',
+    async (_, __, previousSources, said) => {
+      const id = await addMatch({ dataSource: 'jubileumboek', previousSources })
+
+      expect((await form(id)).includes('Laat hem dan leeg.')).toBe(said)
+    },
+  )
+
   it('shows the form with the values of the match, a label for every field and one button per goal that names it', async () => {
     const id = await addMatch({ competition: 'KNVB Beker', round: 'Tweede ronde' })
 
