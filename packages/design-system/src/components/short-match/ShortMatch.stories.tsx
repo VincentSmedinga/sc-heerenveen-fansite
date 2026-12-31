@@ -14,8 +14,8 @@ const meta = preview.meta({
         'Of de wedstrijd verlengd is. Er staat dan "n.v." achter de uitslag, en een schermlezer hoort "na verlenging".',
     },
     goalsAgainst: { description: 'De doelpunten van de tegenstander.' },
-    goalsFor: { description: 'De doelpunten van sc Heerenveen.' },
-    home: { description: 'Of sc Heerenveen thuis speelde. Er staat dan "thuis", anders "uit".' },
+    goalsFor: { description: 'De doelpunten van de club van de regel: sc Heerenveen, of een andere club.' },
+    home: { description: 'Of de club van de regel thuis speelde. Er staat dan "thuis", anders "uit".' },
     href: { description: 'Het adres van de pagina van de wedstrijd. Zonder adres is de regel gewone tekst.' },
     linkContext: {
       description:
@@ -25,7 +25,7 @@ const meta = preview.meta({
       description:
         'Of de wedstrijd op neutraal terrein was, zoals een finale. Er staat dan het stadion (`stadium`) tussen haakjes in plaats van "thuis" of "uit", of alleen de club als we het stadion niet kennen. De volgorde van de uitslag blijft die van `home`.',
     },
-    opponent: { description: 'De club waartegen sc Heerenveen speelde, als gewone tekst.' },
+    opponent: { description: 'De tegenstander van de club van de regel, als gewone tekst.' },
     stadium: { description: 'Het stadion, met de naam van die dag. Het staat er alleen bij een neutraal terrein.' },
   },
   component: ShortMatch,
@@ -35,7 +35,8 @@ const meta = preview.meta({
         component: [
           'Een gespeelde wedstrijd in één korte regel, zoals "Testclub thuis 2–0". Bij een wedstrijd op neutraal terrein, zoals een finale, staat het stadion tussen haakjes: "Testclub (Teststadion) 1–0".',
           'Kies hem waar de kop over iets anders gaat dan wedstrijden, zoals een speler, een record, een cijfer of je punten, en de wedstrijd alleen zegt waar dat vandaan komt. Kies hem ook waar geen ruimte is voor de hele regel, zoals in een cel van een tabel. Gaat de kop over wedstrijden, of heeft de wedstrijd nog geen uitslag, kies dan `Match`.',
-          'De uitslag staat in de volgorde van de clubs, de thuisclub eerst, en heeft de kleur van de uitkomst voor sc Heerenveen. Een schermlezer hoort de uitkomst ook in woorden.',
+          'De uitslag staat in de volgorde van de clubs, de thuisclub eerst, en heeft de kleur van de uitkomst voor de club van de regel. Een schermlezer hoort de uitkomst ook in woorden.',
+          'De regel kan ook over een andere club gaan, zoals onder een rij van `FormTable`. De doelpunten voor, `home`, de kleur en de woorden gelden dan voor die club.',
         ].join('\n'),
       },
       page: ControlsDocsPage,

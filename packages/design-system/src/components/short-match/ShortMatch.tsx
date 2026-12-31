@@ -16,11 +16,12 @@ export type ShortMatchProps = Omit<ComponentPropsWithoutRef<'span'>, 'children'>
     extraTime?: boolean | undefined
     /** The goals of the opponent. */
     goalsAgainst: number
-    /** The goals of sc Heerenveen. */
+    /** The goals of the club the line is about: sc Heerenveen, or another one. */
     goalsFor: number
     /**
-     * Whether sc Heerenveen played at home, which is the order of the clubs: it says `thuis` or
-     * `uit` after the opponent and decides whose goals come first. `neutral` says the stadium.
+     * Whether the club the line is about played at home, which is the order of the clubs: it
+     * says `thuis` or `uit` after the opponent and decides whose goals come first. `neutral`
+     * says the stadium.
      */
     home: boolean
     /**
@@ -40,7 +41,7 @@ export type ShortMatchProps = Omit<ComponentPropsWithoutRef<'span'>, 'children'>
      * clubs in the source.
      */
     neutral?: boolean | undefined
-    /** The club sc Heerenveen played, as plain text, such as `Ajax`. */
+    /** The club it played, as plain text, such as `Ajax`. */
     opponent: string
     /**
      * The stadium of the match, by its name on the day, such as `De Kuip`. It is only said
@@ -54,7 +55,7 @@ export type ShortMatchShootOut =
   | {
       /** The penalties scored by the opponent. */
       penaltiesAgainst: number
-      /** The penalties scored by sc Heerenveen. */
+      /** The penalties scored by the club of the line. */
       penaltiesFor: number
     }
   | { penaltiesAgainst?: never; penaltiesFor?: never }
@@ -91,10 +92,14 @@ const outcomeWords: Record<Outcome, string> = { draw: 'gelijkgespeeld', loss: 'v
  * ground the stadium), and the result. short-match.css gives it its look.
  *
  * The result is in the order of the clubs, the home club first, as in `Match`: for a match away
- * the goals of the opponent come first. It has the colour of the outcome for sc Heerenveen,
- * green for a win, red for a loss and neutral for a draw, and is bold. A screen reader hears
- * the opponent and `thuis`, `uit` or the stadium, then the result as "2 tegen 0", and then the
- * outcome in words, so the colour is never the only sign.
+ * the goals of the opponent come first. It has the colour of the outcome for the club of the
+ * line, green for a win, red for a loss and neutral for a draw, and is bold. A screen reader
+ * hears the opponent and `thuis`, `uit` or the stadium, then the result as "2 tegen 0", and
+ * then the outcome in words, so the colour is never the only sign.
+ *
+ * Where the page is about another club, as under a row of `FormTable`, the line is told for
+ * that club: `goalsFor`, `home`, the colour and the words of the outcome are then its, and
+ * `opponent` is the club it played.
  *
  * After a shoot-out (`penaltiesFor` and `penaltiesAgainst`) the outcome and the colour follow
  * the penalties, as in `Match`: the line shows the score after extra time and then the

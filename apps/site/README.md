@@ -415,7 +415,7 @@ Is van een eerder duel de uitslag onbekend, dan staan er alleen de balk, de aant
 Kunnen de club of de eindstanden niet gelezen worden, dan is er geen kaart.
 De kaarten van de smalle kolom staan samen in één `Page.Section`.
 De kaart Vorm (#2974) is een `FormTable`: een rij per club, sc Heerenveen eerst, met de tekens van de laatste vijf competitiewedstrijden.
-Een pijl opent de wedstrijden van die club in een rij eronder, elk een `Match` voor die club: de dag, beide clubs en de uitslag in de kleur van haar resultaat.
+Een pijl opent de wedstrijden van die club in een rij eronder, elk een korte regel (`ShortMatch`) voor die club (#2979): de tegenstander, "thuis" of "uit", de uitslag in de kleur van haar resultaat en de dag erachter.
 Alleen een wedstrijd van sc Heerenveen linkt naar haar pagina (`getRecordAddresses`).
 Zonder JavaScript is er geen pijl en staan de wedstrijden open.
 In een smalle kaart met grote tekst breekt de clubnaam af en staan de tekens onder de naam en de pijl, over de hele tabel (#2978).

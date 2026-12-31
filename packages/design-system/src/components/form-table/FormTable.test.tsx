@@ -70,22 +70,34 @@ describe('FormTable', () => {
     expect(panel(ours).hidden).toBe(true)
   })
 
-  it('shows each match as a Match told for the club of the row, and links only with a page', () => {
+  it('shows each match as a short line told for the club of the row, with its day', () => {
+    render(table())
+    fireEvent.click(button('Voorbeeld United'))
+    const list = screen.getByRole('list', { name: 'Wedstrijden van Voorbeeld United' })
+    const [first, second] = within(list).getAllByRole('listitem')
+
+    expect(list.classList).toContain('hf-list-lines')
+    expect(first?.textContent).toBe('Testclub thuis 2–1, 2 tegen 1, gewonnen, 24 okt 2026 24 okt 2026')
+    expect(second?.textContent).toBe('Testclub uit 3–0, 3 tegen 0, verloren 24 okt 2026')
+    // The colour of the result is that of the club of the row, and no mark stands beside it.
+    expect(first?.querySelector('.hf-short-match-result')?.classList).toContain('hf-short-match-win')
+    expect(second?.querySelector('.hf-short-match-result')?.classList).toContain('hf-short-match-loss')
+    expect(second?.querySelector('.hf-mark-row-mark')).toBeNull()
+  })
+
+  it('links a match with a page, and a screen reader hears its day once', () => {
     render(table())
     fireEvent.click(button('Voorbeeld United'))
     const [first, second] = within(screen.getByRole('list', { name: 'Wedstrijden van Voorbeeld United' })).getAllByRole(
       'listitem',
     )
+    const link = within(first!).getByRole('link', { name: /gewonnen, 24 okt 2026$/u })
 
-    expect(first?.textContent).toContain('24 okt 2026')
-    expect(first?.textContent).toContain('Voorbeeld United 2–12 tegen 1, winst Testclub')
-    expect(second?.textContent).toContain('Testclub 3–03 tegen 0, verlies Voorbeeld United')
-    // The colour of the result is that of the club of the row, and no mark stands beside it.
-    expect(first?.querySelector('.hf-match-score')?.classList).toContain('hf-match-win')
-    expect(second?.querySelector('.hf-match-score')?.classList).toContain('hf-match-loss')
-    expect(second?.querySelector('.hf-mark-row-mark')).toBeNull()
-    expect(within(first!).getByRole('link').getAttribute('href')).toBe('/wedstrijden/een')
+    expect(link.getAttribute('href')).toBe('/wedstrijden/een')
+    expect(first?.querySelector('time')?.getAttribute('aria-hidden')).toBe('true')
+    // Without a page the day is heard from the line itself.
     expect(within(second!).queryByRole('link')).toBeNull()
+    expect(second?.querySelector('time')?.getAttribute('aria-hidden')).toBeNull()
   })
 
   it('has no arrow and shows the matches as the server sends it, without JavaScript', () => {

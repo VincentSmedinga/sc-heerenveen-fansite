@@ -772,14 +772,6 @@ describe('Match', () => {
     expect(container.querySelector('.hf-match-own')?.textContent).toBe('sc Heerenveen')
   })
 
-  it('tells the match for another club, with its name the heavier one and the outcome in words', () => {
-    const { container } = render(<Match {...played} club="Voorbeeld United" goalsAgainst={1} goalsFor={1} />)
-
-    expect(container.querySelectorAll('.hf-match-own')).toHaveLength(1)
-    expect(container.querySelector('.hf-match-own')?.textContent).toBe('Voorbeeld United')
-    expect(container.querySelector('.hf-match-clubs')?.textContent).toContain('1 tegen 1, gelijk')
-  })
-
   it('has no link and no image: a match has no page of its own and no club badge', () => {
     const { container } = render(<Match {...played} />)
 

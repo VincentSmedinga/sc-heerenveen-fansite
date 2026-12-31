@@ -23,3 +23,4 @@
   Ook de punten en de doelpunten in de tabel; de kaart gaat over de vorm, en met die kolommen past een club op een telefoon niet op één regel.
   `TopScorersTable` of `DataTable` uitbreiden; die zijn voor spelers en voor sorteren, en hun rijen zien er anders uit.
 - **Later:** zie _In een smalle kaart met grote tekst breekt de clubnaam af en krijgen de tekens de hele tabel_: in een kaart die smal is voor haar tekst, breekt de clubnaam af en staan de tekens over de hele tabel.
+- **Later:** zie _De geopende wedstrijden in de kaart Vorm zijn korte regels met de dag erachter_ (30 december 2026): elke geopende wedstrijd is een `ShortMatch`, en de eigenschap `club` van `Match` is weg.
