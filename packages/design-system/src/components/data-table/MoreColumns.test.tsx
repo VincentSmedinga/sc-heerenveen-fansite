@@ -207,4 +207,20 @@ describe('DataTable.More', () => {
     expect(container.querySelectorAll('th.hf-more-column')).toHaveLength(1)
     expect(container.querySelectorAll('td.hf-more-column')).toHaveLength(2)
   })
+
+  it('marks a tiny column, and a block that may reach further in a fold (#2981)', () => {
+    const { container } = render(
+      <DataTable.More bleed>
+        <DataTable
+          caption="De seizoenen"
+          columns={['Seizoen', { ...tableColumns.won, more: 'tiny' as const }, tableColumns.points]}
+          rows={[{ cells: [2, 6], header: '2004/05' }]}
+          sortable={false}
+        />
+      </DataTable.More>,
+    )
+
+    expect(container.querySelector('.hf-data-table-more')?.className).toContain('hf-data-table-bleed')
+    expect(container.querySelectorAll('.hf-more-tiny')).toHaveLength(2)
+  })
 })

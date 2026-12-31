@@ -187,6 +187,12 @@ describe('the table of Toeschouwers for a match that was never played', () => {
   const scheduled = match(2, { goalsAgainst: null, goalsFor: null, status: 'scheduled' })
   const matches = [match(1, { attendance: 5000 }), scheduled]
 
+  it('lets the words among the numbers break between the words on a narrow card (#2981)', () => {
+    const markup = html(<AttendanceCard competition="all" matches={matches} />)
+
+    expect(markup).toContain('<td class="hf-numeric hf-cell-wraps">Nog niet gespeeld</td>')
+  })
+
   it('says "Niet gespeeld" in a season that is over and "Nog niet gespeeld" in the current one', () => {
     expect(plain(html(<AttendanceCard competition="all" matches={matches} season={over} />))).toContain('Niet gespeeld')
     expect(plain(html(<AttendanceCard competition="all" matches={matches} season={over} />))).not.toContain(

@@ -358,6 +358,7 @@ export const TableRows = ({
                   index + 1 === keyColumn && 'hf-key',
                   isMissing(cell) && 'hf-data-table-missing',
                   typeof cell === 'object' && cell.breaks === true && 'hf-cell-breaks',
+                  typeof cell === 'object' && cell.wraps === true && 'hf-cell-wraps',
                 )}
                 key={columns[index + 1]?.name ?? index}
               >

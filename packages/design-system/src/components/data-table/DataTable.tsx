@@ -554,6 +554,7 @@ const Group = ({
   children,
   className,
   pair = false,
+  roomy = false,
   rowLength,
   style,
   ...props
@@ -565,6 +566,11 @@ const Group = ({
    * a block of its own. Not with `rowLength`.
    */
   pair?: boolean
+  /**
+   * Each table needs 8.5rem and not 7.75rem to stand beside another, such as two halves of a
+   * season with the sign `#` and points. Not with `pair` or `rowLength`.
+   */
+  roomy?: boolean
   /**
    * For tables of a label and a count, such as the scores: the characters of the longest label
    * and of the longest count together. At most three tables then stand next to each other,
@@ -590,6 +596,7 @@ const Group = ({
         'hf-data-table-group',
         rowLength !== undefined && 'hf-data-table-group-fit',
         pair && 'hf-data-table-group-pair',
+        roomy && 'hf-data-table-group-roomy',
         className,
       )}
       style={rowLength === undefined ? style : ({ '--hf-data-table-group-row': rowLength, ...style } as CSSProperties)}

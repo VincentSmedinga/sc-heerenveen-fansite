@@ -84,7 +84,8 @@ export function GoalsInAMatchCard({
         <DataTable
           caption="Aantal wedstrijden met 0, 1, 2, 3 of 4 en meer doelpunten voor en tegen"
           columns={[
-            'Doelpunten',
+            // A soft hyphen: with large text the header breaks as "Doel-punten" (#2981).
+            'Doel\u00adpunten',
             { marker: <BarChart.Swatch tone="plain" />, name: 'Voor' },
             { marker: <BarChart.Swatch tone="negative" />, name: 'Tegen' },
           ]}

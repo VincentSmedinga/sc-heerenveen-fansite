@@ -1108,7 +1108,7 @@ describe('the cards of the theme pages of a season', () => {
 
       expect(first).toContain('<caption class="hf-visually-hidden">Wat er gebeurt na het eerste doelpunt</caption>')
       expect([...(first ?? '').matchAll(/<th[^>]*scope="col">(.*?)<\/th>/g)].map(([, name]) => name)).toEqual([
-        'Eerste doelpunt',
+        'Eerste doel\u00adpunt',
         '<span title="Gespeeld"><span class="hf-visually-hidden">gespeeld</span></span>',
         '<span title="Winst"><span class="hf-visually-hidden">winst</span></span>',
         '<span title="Gelijk"><span class="hf-visually-hidden">gelijk</span></span>',

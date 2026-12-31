@@ -2844,6 +2844,162 @@ export const Halves = meta.story({
   ),
 })
 
+const roomyHalves = (id: string, title: string, inlineSize: string) => (
+  <div style={{ inlineSize }}>
+    <Card aria-labelledby={id} surface="strong">
+      <Heading id={id} level={2}>
+        {title}
+      </Heading>
+      <DataTable.Group roomy>
+        {[1, 18].map((first) => (
+          <DataTable
+            caption={`${title}: onze plek vanaf ronde ${first}`}
+            columns={['Ronde', { abbreviation: '#', key: true, name: 'plek' }, tableColumns.points]}
+            contextRowHeaders
+            key={first}
+            rows={[0, 1, 2].map((index) => ({ cells: [9 - index, first + index * 3], header: String(first + index) }))}
+            sortable={false}
+          />
+        ))}
+      </DataTable.Group>
+    </Card>
+  </div>
+)
+
+export const RoomyHalves = meta.story({
+  name: 'Twee helften die elk wat meer ruimte vragen',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Met `roomy` op `DataTable.Group` staan twee tabellen pas naast elkaar als elk ruim genoeg is, zoals de twee helften van een seizoen met een rang en punten. Anders staan ze onder elkaar.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+
+    const tops = (id: string) =>
+      [...canvasElement.querySelectorAll(`[aria-labelledby="${id}"] table`)].map((table) =>
+        Math.round(table.getBoundingClientRect().top),
+      )
+
+    const [first, second] = tops('helften-smal')
+    await expect(second).toBeGreaterThan(first!)
+
+    const [left, right] = tops('helften-breed')
+    await expect(right).toBe(left)
+  },
+  render: () => (
+    <>
+      {roomyHalves('helften-smal', 'Plek per speelronde, smal', '20rem')}
+      {roomyHalves('helften-breed', 'Plek per speelronde, breed', '23rem')}
+    </>
+  ),
+})
+
+const vormColumns = [
+  'Ronde',
+  'Uitslag',
+  { ...tableColumns.points, more: 'narrowest' as const },
+  { abbreviation: 'Gem', name: 'Gemiddelde' },
+  { abbreviation: '25/26', more: 'tiny' as const, name: 'Gemiddelde in 2025/26' },
+]
+
+const vormTable = (id: string, title: string, inlineSize: string) => (
+  <div style={{ inlineSize }}>
+    <Card aria-labelledby={id}>
+      <Heading id={id} level={2}>
+        {title}
+      </Heading>
+      <Disclosure open summary="Per speelronde">
+        <DataTable.More about={`kolommen van ${title}`} bleed>
+          <DataTable
+            caption={`${title}: uitslagen per speelronde`}
+            columns={vormColumns}
+            contextRowHeaders
+            rows={[
+              { cells: ['Winst', 3, '2,2', '1,4'], header: '1' },
+              { cells: ['Verlies', 0, '1,8', '1,6'], header: '2' },
+            ]}
+          />
+        </DataTable.More>
+      </Disclosure>
+    </Card>
+  </div>
+)
+
+export const MoreColumnsInFold = meta.story({
+  name: 'Kolommen achter de knop in een uitklapper',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Met `bleed` op `DataTable.More` reikt een tabel in een uitklapper aan elke kant een stapje verder, voor een tabel die er net niet in past. Een kolom met `more: "tiny"` gaat als laatste van allemaal achter de knop, alleen waar het blok heel smal is.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+
+    const headers = (id: string) =>
+      [...canvasElement.querySelectorAll(`[aria-labelledby="${id}"] thead th`)].filter(
+        (cell) => cell.getClientRects().length > 0,
+      ).length
+
+    await expect(headers('vorm-smalst')).toBe(3)
+    await expect(headers('vorm-smal')).toBe(4)
+    await expect(headers('vorm-telefoon')).toBe(5)
+
+    for (const scroll of canvasElement.querySelectorAll('.hf-table-scroll')) {
+      await expect(scroll.scrollWidth).toBeLessThanOrEqual(scroll.clientWidth)
+    }
+  },
+  render: () => (
+    <>
+      {vormTable('vorm-smalst', 'Vorm, heel smal', '18rem')}
+      {vormTable('vorm-smal', 'Vorm, smal', '20.5rem')}
+      {vormTable('vorm-telefoon', 'Vorm, ruim', '24rem')}
+    </>
+  ),
+})
+
+export const WordsAmongNumbers = meta.story({
+  name: 'Woorden in een kolom met cijfers',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Een cel met `wraps`, zoals `Nog niet gespeeld` tussen de aantallen, breekt tussen de woorden als er geen ruimte is voor één regel.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+
+    const scroll = canvasElement.querySelector('.hf-table-scroll')!
+
+    await expect(scroll.scrollWidth).toBeLessThanOrEqual(scroll.clientWidth)
+  },
+  render: () => (
+    <div style={{ inlineSize: '14rem' }}>
+      <DataTable
+        caption="Toeschouwers bij onze thuiswedstrijden"
+        columns={[{ date: true, name: 'Wedstrijd' }, 'Aantal']}
+        contextRowHeaders
+        rows={[
+          { cells: [25100], header: '13 aug, Proef Boys', sortHeader: '2026-08-13' },
+          {
+            cells: [{ sortValue: null, text: 'Nog niet gespeeld', wraps: true }],
+            header: '27 aug, Testdorp FC',
+            sortHeader: '2026-08-27',
+          },
+        ]}
+      />
+    </div>
+  ),
+})
+
 // Made-up players, one with a long name and one with too few ratings for an average.
 const rated = (
   [givenName, surname]: [string, string],

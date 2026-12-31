@@ -21,3 +21,4 @@
 - **Later:** sinds 25 december 2026 geldt het genoemde nadeel niet meer: de knop staat er alleen waar een kolom verborgen is; zie _De knop "Toon meer" staat er alleen waar een kolom verborgen is_.
 - **Later:** sinds 27 december 2026 is er ook `'narrower'`, onder 19,25rem; zie _Een tabel verbergt alleen kolommen waar ze niet passen_.
 - **Later:** zie _Elke tabel op de publieke site heeft dezelfde ruimte opzij_ (30 december 2026): ook `PlayerFiguresTable` en `TopScorersTable` gebruiken de stappen.
+- **Later:** zie _Past een tabel niet of breekt een woord verkeerd, dan verandert de opzet en niet de ruimte_ (30 december 2026): er is een stap bij, `'tiny'`, onder 16rem.

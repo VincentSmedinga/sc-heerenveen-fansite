@@ -6,10 +6,11 @@ import { MatchIcon, type MatchIconName } from './match-icon/MatchIcon'
 
 /**
  * Where a column goes behind the button of `MoreColumns`: `true` where the block is narrow, and
- * `'narrow'` or `'narrowest'` only where it is narrower still, such as on a phone. A table that
- * is too wide for its card then loses a column at a time and no more than it must.
+ * `'narrow'`, `'narrower'`, `'narrowest'` or `'tiny'` only where it is narrower still,
+ * such as on a phone. A table that is too wide for its card then loses a column at a time
+ * and no more than it must.
  */
-export type MoreColumn = 'narrow' | 'narrower' | 'narrowest' | boolean
+export type MoreColumn = 'narrow' | 'narrower' | 'narrowest' | 'tiny' | boolean
 
 /** The class that hides a column behind the button where it is meant to go (data-table.css). */
 export const moreColumnClass = (more: MoreColumn | undefined) =>
@@ -21,7 +22,9 @@ export const moreColumnClass = (more: MoreColumn | undefined) =>
         ? 'hf-more-narrower'
         : more === 'narrowest'
           ? 'hf-more-narrowest'
-          : undefined
+          : more === 'tiny'
+            ? 'hf-more-tiny'
+            : undefined
 
 /** A column of a table: its icon and the whole word that a screen reader says. */
 export type TableColumn = {

@@ -194,7 +194,7 @@ describe('StandoutResultsTable', () => {
 
   it('never gives a club name a hyphen, and breaks it only as the last way out, as body.css does', () => {
     expect(css).toMatch(/th\.hf-standout-results-club \{[^}]*hyphens: manual;/u)
-    expect(css).not.toMatch(/hyphens: auto|overflow-wrap/u)
+    expect(css).not.toMatch(/hyphens: auto|overflow-wrap: (anywhere|break-word)/u)
   })
 
   it('takes the block from the outcome tokens, with a ring and a mark in the colour of the outcome', () => {
@@ -237,5 +237,13 @@ describe('StandoutResultsTable', () => {
     for (const outcome of ['win', 'draw', 'loss']) {
       expect(contrast(role(`outcome-${outcome}`)[theme], role('background-surface')[theme])).toBeGreaterThanOrEqual(3)
     }
+  })
+
+  it('puts the place above the club, which never breaks a word, in a very narrow block (#2981)', () => {
+    const narrow = css.slice(css.indexOf('@container hf-standout-results (inline-size < 13em)'))
+
+    expect(narrow).toMatch(/grid-template-areas:\s*'place place place'\s*'club club club'\s*'home away \.';/u)
+    expect(narrow).toMatch(/th\.hf-standout-results-club \{\s*overflow-wrap: normal;/u)
+    expect(narrow).toMatch(/\.hf-standout-results-place \{[^}]*text-align: start;/u)
   })
 })

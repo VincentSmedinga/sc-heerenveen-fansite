@@ -130,7 +130,7 @@ export const Narrow = meta.story({
     docs: {
       description: {
         story:
-          'Zoals bij grote letters op een telefoon: elke rij loopt over twee regels, met de plek en de club boven en de uitslagen eronder.',
+          'Zoals op een telefoon van 320 pixels: elke rij loopt over twee regels, met de plek en de club boven en de uitslagen eronder.',
       },
     },
   },
@@ -151,11 +151,62 @@ export const Narrow = meta.story({
     // Nothing runs out of the card.
     await expect(block.scrollWidth).toBeLessThanOrEqual(Math.ceil(block.getBoundingClientRect().width))
   },
+  // About as wide as a card on a phone of 320px.
+  render: (args) => (
+    <div style={{ inlineSize: '18rem' }}>
+      <Card aria-labelledby="opvallend-smal-kop">
+        <Heading id="opvallend-smal-kop" level={2}>
+          Opvallende uitslagen
+        </Heading>
+        <StandoutResultsTable {...args} />
+      </Card>
+    </div>
+  ),
+})
+
+export const LargeText = meta.story({
+  name: 'Met grote letters op een telefoon',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'In een blok dat heel smal is voor zijn letters staat de plek boven de clubnaam, en heeft de naam de hele breedte. Een woord van een clubnaam breekt nooit: past een rij dan niet, dan schuift de tabel in haar eigen vlak.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+
+    const block = canvasElement.querySelector<HTMLElement>('.hf-standout-results')!
+
+    // Where the two results start, in each row that has them: the place under the icon says
+    // whether a match was at home or away, so they are the same in every row.
+    for (const column of ['home', 'away']) {
+      const starts = [
+        ...canvasElement.querySelectorAll(`tr:not(.hf-standout-results-own) .hf-standout-results-${column}`),
+      ]
+      const lefts = new Set(starts.map((cell) => Math.round(cell.getBoundingClientRect().left)))
+
+      await expect(lefts.size).toBe(1)
+    }
+
+    for (const row of canvasElement.querySelectorAll('tbody tr')) {
+      const place = row.querySelector('.hf-standout-results-place')!
+      const club = row.querySelector<HTMLElement>('.hf-standout-results-club')!
+
+      await expect(place.getBoundingClientRect().bottom).toBeLessThanOrEqual(club.getBoundingClientRect().top + 1)
+      // No word is wider than the cell, so none breaks in the middle.
+      await expect(club.scrollWidth).toBeLessThanOrEqual(club.clientWidth)
+      await expect(getComputedStyle(club).overflowWrap).toBe('normal')
+      // Nothing falls off at the start, where no scrolling reaches it.
+      await expect(place.getBoundingClientRect().left).toBeGreaterThanOrEqual(block.getBoundingClientRect().left - 1)
+    }
+  },
   // As wide as a card on a phone of 320px leaves it with letters of twice the size.
   render: (args) => (
     <div style={{ inlineSize: '12rem' }}>
-      <Card aria-labelledby="opvallend-smal-kop">
-        <Heading id="opvallend-smal-kop" level={2}>
+      <Card aria-labelledby="opvallend-groot-kop">
+        <Heading id="opvallend-groot-kop" level={2}>
           Opvallende uitslagen
         </Heading>
         <StandoutResultsTable {...args} />

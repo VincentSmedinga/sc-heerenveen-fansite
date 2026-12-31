@@ -106,8 +106,9 @@ const Result = ({ cell, side }: { cell: StandoutResultsCell; side: 'away' | 'hom
  * and looks like our row in `StandingsTable`, with its result cells empty. The table has no
  * sorting buttons: it is a ranking.
  *
- * The block of the table is the container of its own width. Narrower than 15em inside, a row
- * runs over two lines: the place and the club, and under them the two results at the end. The
+ * The block of the table is the container of its own width. In a narrow block a row runs
+ * over two lines: the place and the club, and under them the two results. In one that is very
+ * narrow for its text, the place stands above the name, and no word of a name breaks. The
  * table elements then get another `display`, so the table and its parts carry their roles
  * explicitly: a screen reader keeps hearing a table with the same cells. A table that is still
  * wider than its room, with a word of a club longer than the line, scrolls in its own block.

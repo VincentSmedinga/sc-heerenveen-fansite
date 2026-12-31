@@ -12,6 +12,9 @@ import type { MoreColumn } from '../table-columns'
  * `DataTableRow.footnote`). `spoken` is what a screen reader says in place of the text, for a
  * dash that stands for no value, such as `geen wedstrijd`.
  *
+ * With `wraps`, words in a column of figures, such as `Nog niet gespeeld`, break between the
+ * words where there is no room for them on one line.
+ *
  * A cell that says `missing` is a datum that is not known or does not apply: it shows a quiet
  * dash (`–`), and a screen reader hears the word instead, such as `niet bekend` or `geen
  * keeper`. It sorts as an empty cell, so it stands last whichever way the column is sorted.
@@ -27,8 +30,9 @@ export type DataTableCell =
       sortValue: DataTableSortValue
       spoken?: string
       text: string
+      wraps?: boolean
     }
-  | { breaks?: never; footnote?: never; missing: string; spoken?: never; text?: never }
+  | { breaks?: never; footnote?: never; missing: string; spoken?: never; text?: never; wraps?: never }
 
 export type DataTableColumn = {
   /**
@@ -86,7 +90,8 @@ export type DataTableColumn = {
    * button. A column of a table with text has it too (`DataTableTextColumn.more`).
    *
    * With `'narrow'` the column goes behind the button only where the block is narrower than a
-   * phone with a wide margin, and with `'narrowest'` only where it is narrower still: a table
+   * phone with a wide margin, and with `'narrowest'` or `'tiny'` only where it is narrower
+   * still: a table
    * that is too wide for a phone then loses a column at a time, and no more than it must (see
    * data-table.css for the widths).
    */

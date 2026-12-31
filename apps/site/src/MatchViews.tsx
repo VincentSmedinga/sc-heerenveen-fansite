@@ -656,9 +656,9 @@ export function AttendanceCard({
     return unknownSlot(slot)
       ? { missing: 'niet bekend' }
       : match.status !== 'played' || attendance === null
-        ? { sortValue: null, text: notPlayed }
+        ? { sortValue: null, text: notPlayed, wraps: true }
         : attendance === 0
-          ? { sortValue: 0, text: 'Zonder publiek' }
+          ? { sortValue: 0, text: 'Zonder publiek', wraps: true }
           : { sortValue: attendance, text: formatNumber(attendance) }
   }
 
@@ -667,7 +667,8 @@ export function AttendanceCard({
       caption={`Het aantal toeschouwers bij elke thuiswedstrijd van sc Heerenveen ${whenOf(season)}`}
       // The matches sort on their day, not on the words of the row.
       columns={[
-        { date: true, name: 'Wedstrijd' },
+        // A soft hyphen: with large text on a phone the header breaks as "Wed-strijd" (#2981).
+        { date: true, name: 'Wed\u00adstrijd' },
         ...(competition === 'all' ? [{ more: true, name: 'Competitie' }] : []),
         'Aantal',
       ]}
@@ -989,7 +990,8 @@ export function MatchFlowCard({
           <DataTable.More beside button={false}>
             <DataTable
               caption="Wat er gebeurt na het eerste doelpunt"
-              columns={['Eerste doelpunt', ...columns]}
+              // A soft hyphen: the header may break as "doel-punt", only to fit (#2981).
+              columns={['Eerste doel\u00adpunt', ...columns]}
               rows={[
                 { cells: flowCells(firstGoal.ours, leagueOnly), header: 'Wij' },
                 { cells: flowCells(firstGoal.opponent, leagueOnly), header: 'Zij' },
@@ -1206,8 +1208,17 @@ export function SeasonCard({
     { abbreviation: 'Gem', name: 'Gemiddelde' },
     ...(comparison === undefined
       ? []
-      : [{ abbreviation: comparison.previous.slice(2), name: `Gemiddelde in ${comparison.previous}` }]),
+      : [
+          // On a phone of 320 pixels the season before waits behind "Toon meer" (#2981).
+          {
+            abbreviation: comparison.previous.slice(2),
+            more: 'tiny' as const,
+            name: `Gemiddelde in ${comparison.previous}`,
+          },
+        ]),
   ]
+  // The points follow from the result, so on a phone they are the first to wait (#2981).
+  const pointsColumn = { ...tableColumns.points, more: 'narrowest' as const }
   // A round that one of the two seasons has no match for.
   const none = noMatch('geen wedstrijd')
 
@@ -1233,45 +1244,47 @@ export function SeasonCard({
           />
           {comparison !== undefined && <Text>{comparisonSentence(results, comparison, perWin)}</Text>}
           <Disclosure summary="Per speelronde">
-            <DataTable
-              caption={`Uitslagen van sc Heerenveen ${whenOf(season)} per speelronde, met de punten en het gemiddelde aantal punten per wedstrijd over de laatste 5 wedstrijden${comparison === undefined ? '' : `, en dat gemiddelde in ${comparison.previous}`}`}
-              columns={['Ronde', 'Uitslag', tableColumns.points, ...averageColumns]}
-              contextRowHeaders
-              legend={legendOf(
-                [
-                  tableColumns.points,
-                  // In small letters, as the words of every legend are.
-                  ...averageColumns.map((column) => ({ ...column, name: column.name.toLowerCase() })),
-                ],
-                [
-                  `Gem is het gemiddelde aantal punten per wedstrijd over de laatste 5 wedstrijden, zoals de lijn.${
-                    comparison === undefined
-                      ? ''
-                      : ` ${comparison.previous.slice(2)} is hetzelfde gemiddelde in ${comparison.previous}, zoals de stippellijn.`
-                  }`,
-                  comparison !== undefined &&
-                    rounds > Math.min(results.length, comparison.previousResults.length) &&
-                    'Een streepje betekent dat er in die ronde geen wedstrijd was.',
-                ],
-              )}
-              rows={Array.from({ length: rounds }, (_, index) => {
-                const result = results[index]
-                const earlier = before[index]
-                const average = averages[index]
-
-                return {
-                  cells: [
-                    result === undefined ? none : outcomeWord[result],
-                    result === undefined ? none : pointsOf(result, perWin),
-                    average === undefined ? none : figureCell(average, formatAverage(average)),
-                    ...(comparison === undefined
-                      ? []
-                      : [earlier === undefined ? none : figureCell(earlier, formatAverage(earlier))]),
+            <DataTable.More about="kolommen van Per speelronde" bleed>
+              <DataTable
+                caption={`Uitslagen van sc Heerenveen ${whenOf(season)} per speelronde, met de punten en het gemiddelde aantal punten per wedstrijd over de laatste 5 wedstrijden${comparison === undefined ? '' : `, en dat gemiddelde in ${comparison.previous}`}`}
+                columns={['Ronde', 'Uitslag', pointsColumn, ...averageColumns]}
+                contextRowHeaders
+                legend={legendOf(
+                  [
+                    pointsColumn,
+                    // In small letters, as the words of every legend are.
+                    ...averageColumns.map((column) => ({ ...column, name: column.name.toLowerCase() })),
                   ],
-                  header: String(index + 1),
-                }
-              })}
-            />
+                  [
+                    `Gem is het gemiddelde aantal punten per wedstrijd over de laatste 5 wedstrijden, zoals de lijn.${
+                      comparison === undefined
+                        ? ''
+                        : ` ${comparison.previous.slice(2)} is hetzelfde gemiddelde in ${comparison.previous}, zoals de stippellijn.`
+                    }`,
+                    comparison !== undefined &&
+                      rounds > Math.min(results.length, comparison.previousResults.length) &&
+                      'Een streepje betekent dat er in die ronde geen wedstrijd was.',
+                  ],
+                )}
+                rows={Array.from({ length: rounds }, (_, index) => {
+                  const result = results[index]
+                  const earlier = before[index]
+                  const average = averages[index]
+
+                  return {
+                    cells: [
+                      result === undefined ? none : outcomeWord[result],
+                      result === undefined ? none : pointsOf(result, perWin),
+                      average === undefined ? none : figureCell(average, formatAverage(average)),
+                      ...(comparison === undefined
+                        ? []
+                        : [earlier === undefined ? none : figureCell(earlier, formatAverage(earlier))]),
+                    ],
+                    header: String(index + 1),
+                  }
+                })}
+              />
+            </DataTable.More>
           </Disclosure>
         </>
       )}

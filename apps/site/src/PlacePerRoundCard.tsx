@@ -186,7 +186,7 @@ export function PlacePerRoundCard({
         </>
       ) : null}
       <Disclosure summary="Per speelronde">
-        <DataTable.Group>
+        <DataTable.Group roomy>
           {tables.map((rows) => {
             const from = rows[0]?.round ?? 1
             const to = rows.at(-1)?.round ?? from
