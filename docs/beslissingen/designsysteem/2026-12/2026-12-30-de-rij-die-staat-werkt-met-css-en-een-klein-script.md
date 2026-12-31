@@ -10,3 +10,4 @@
 - **Niet gedaan:** een link in de balk "Op deze pagina" die de focus krijgt, kan de pagina verschuiven.
   Dat doet Chrome ook zonder de rij, dus het is niet aangepast.
 - **Alternatieven:** alleen CSS met een vaste hoogte (de balk overlapt dan bij een woordmerk op twee regels); alleen een script (dan staat er zonder JavaScript niets vast).
+- **Later:** zonder JavaScript blijft de rij niet meer staan, zie _Zonder JavaScript blijft de bovenste rij van de header niet staan_ (30 december 2026).

@@ -379,6 +379,12 @@
       "part": "summary",
       "from": "Limburgers zege klimt",
       "to": "Limburgers klimt"
+    },
+    {
+      "matchCode": "rodajc.thuis",
+      "part": "secondHalf",
+      "from": "dichtbij een treffer",
+      "to": "dicht bij een treffer"
     }
   ]
 }
