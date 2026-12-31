@@ -3411,13 +3411,22 @@ Per wedstrijd:
 - `cards`: `kind` (`geel`, `geel-rood` of `rood`) en `player`, zonder minuut;
 - `goals`: `minute` (mag `null`), `player`, `ours`, `penalty` en `ownGoal`; een eigen doelpunt met `ours: true` is er een van de tegenstander in ons voordeel.
 
+Naast de wedstrijden kan het bestand `newPlayers` hebben: een lijst van spelers van ons die we nog niet kennen.
+Elke speler heeft een `name`, en mag een `position` (een waarde uit `playerPositions`) en een `country` (een landcode, zoals `NL`) hebben.
+Zonder de lijst blijft een bestand geldig.
+
+```json
+{ "version": 1, "season": "1990/91", "matches": [], "newPlayers": [{ "name": "Sietse Sprinter", "country": "NL" }] }
+```
+
 CI ziet de bestanden niet, dus de import controleert ze zelf, voordat hij iets schrijft (`readCentenaryBook`):
 
 - de naam van een bestand is die van zijn seizoen;
 - elf spelers in de basis, en geen speler twee keer;
 - linies die samen een formatie van tien veldspelers maken;
 - doelpunten die optellen tot de uitslag;
-- bij elke wissel gaat een speler eruit die dan op het veld staat, en komt er een in die nog niet speelde.
+- bij elke wissel gaat een speler eruit die dan op het veld staat, en komt er een in die nog niet speelde;
+- elke naam in `newPlayers` staat er één keer in, en speelt in een wedstrijd van het bestand.
 
 Klopt een bestand niet, dan stopt de hele opdracht en schrijft ze niets.
 Het boek zelf heeft zulke gaten.
@@ -3441,8 +3450,11 @@ de velden van de wedstrijd, de wedstrijdgegevens van beide ploegen, de doelpunte
 Daar horen ook de kaarten uit Wikipedia van een wedstrijd zonder opstelling bij (`match_unrecorded_cards`).
 Die verdwijnen bij de volgende _Import seasons_ als het boek elf basisspelers geeft, dus de lijst noemt ze bij de kaarten.
 Een latere import schrijft die rij niet over.
-Een wedstrijd die het boek toevoegt, krijgt een rij zonder inhoud.
+Een wedstrijd die het boek toevoegt, krijgt een rij zonder wedstrijd.
+In `bookPlayers` staan bij een rij de spelers en personen die de stap toevoegde, zodat de opdracht die het boek verwijdert ze terugvindt.
 Een wedstrijd die de bron `jubileumboek` al heeft zonder zo'n rij, krijgt er geen: wat ze nu heeft, is niet wat er voor het boek stond.
+Een toegevoegde speler staat bij de eerste wedstrijd met een rij die hem noemt, en anders bij een andere van het seizoen.
+Heeft geen wedstrijd van het seizoen een rij, dan stopt de stap: zet de speler eerst in de selectie.
 Op hetzelfde moment krijgt de wedstrijd in `previous_sources` waar ze vandaan kwam (zie de [README van `@fansite/db`](../../packages/db/README.md)).
 
 Met `--book-list` schrijft de stap in de map van `CENTENARY_BOOK_FOLDER` voor elk seizoen met een bestand een lijst, zoals `wijzigingen-1993-94.csv`, ook bij `--dry-run`:
@@ -3475,11 +3487,33 @@ Hieronder staat "een regel in het logboek" voor een aantal, en met `--book-detai
 
 - **Eerst controleren, dan schrijven.**
   De stap schrijft niets, van geen enkel seizoen, als een van deze dingen speelt:
-  - een speler van ons staat niet in `players` van zijn seizoen, onder de schrijfwijze van Wikipedia; de melding telt ze allemaal, zodat je ze in één keer in Beheer toevoegt;
+  - een speler van ons is niet te vinden (zie _Spelers die niet in de selectie staan_); de melding telt ze allemaal, zodat je ze in één keer herstelt;
   - het bestand heeft in een competitie twee wedstrijden tegen dezelfde club aan dezelfde kant (thuis of uit);
   - een wedstrijd past op twee rijen, of alleen op een rij aan de andere kant (thuis of uit);
   - we hebben een wedstrijd in een competitie van het bestand die het bestand niet heeft;
   - een nieuwe wedstrijd zou de ronde van een andere krijgen.
+- **Spelers die niet in de selectie staan** ([`src/centenary-book-players.ts`](src/centenary-book-players.ts)).
+  Een naam die in `players` van het seizoen staat, is die speler.
+  Voor een andere naam geldt:
+  - Kennen we precies één persoon met precies die naam, dan krijgt die een rij in `players` van het seizoen.
+    Staat die persoon onder een andere naam in de selectie, dan gebruikt de stap die rij.
+    Kennen we meer personen met die naam, dan stopt de stap.
+  - Staat de naam in `newPlayers` van het bestand, dan maakt de stap een persoon en een rij.
+    Alleen die lijst maakt een persoon, zodat een verkeerd gelezen letter nooit een tweede speler met een eigen pagina wordt.
+    Staat een naam uit de lijst al bij ons, als persoon of in de selectie, dan stopt de stap.
+    Dat geldt niet voor wat het boek zelf eerder toevoegde.
+  - Een andere schrijfwijze van een persoon (`person_spellings`) telt ook als een naam die we kennen.
+    De stap koppelt er niet op: hij stopt en stelt die persoon voor.
+    Is de naam de schrijfwijze van de een en de naam van een ander, dan passen er meer personen.
+  - Elke andere naam stopt de stap.
+    Met `--book-details` noemt de melding erbij welke naam die we kennen het dichtst bij komt: dezelfde letters zonder accenten, een korte voornaam met dezelfde achternaam, of hoogstens twee letters verschil.
+    Het blijft een voorstel: verbeter de naam in het bestand.
+
+  Een rij die de stap toevoegt, krijgt de bron `wedstrijdgegevens`.
+  Een latere import van de selectie kan haar aanvullen, en maakt geen tweede.
+  Het adres van de pagina van een nieuwe speler komt zoals bij elke speler.
+  Het logboek zegt hoeveel spelers erbij komen, en noemt ze met `--book-details`.
+
 - **Clubs.**
   De stap zoekt de tegenstander zoals de stap `clubs` dat doet.
   Een club die er niet is, maakt hij aan met een naam en een adres en zonder Wikipedia-pagina, met een regel in het logboek.
@@ -3584,6 +3618,11 @@ pnpm --filter @fansite/importer remove:centenary-book 1990/91 --yes
   Ze houdt haar `id`, en krijgt haar velden, bron, ronde, wedstrijdgegevens, doelpunten en invoer van de redactie terug.
 - **Een wedstrijd die het boek toevoegde**, verdwijnt met alles wat eraan hangt.
   De opdracht noemt per wedstrijd wat er meegaat, ook verhalen en citaten.
+- **De spelers en personen die het boek toevoegde**, verdwijnen, per seizoen of allemaal.
+  Een rij of persoon die iets anders gebruikt, blijft, en de opdracht zegt waarom.
+  Dat is bijvoorbeeld een rij die een andere import of de redactie aanvulde, of een speler met een doelpunt buiten het boek.
+  Een persoon van twee seizoenen blijft zolang een van die seizoenen hem heeft.
+  Blijft een nieuwe speler staan, haal hem dan uit `newPlayers` voordat je het seizoen opnieuw importeert.
 - **Wat sinds de import elders is toegevoegd**, blijft: verhalen, citaten, de link naar het forum, geschreven verslagen, cijfers van fans en statistieken.
   Een cijfer bij een speler verhuist mee naar dezelfde speler.
   Stond die niet in de wedstrijd van voor het boek, dan gaat het cijfer weg, en de opdracht noemt het aantal.

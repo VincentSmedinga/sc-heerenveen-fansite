@@ -570,7 +570,8 @@ Zonder de map of zonder de variabele doet de stap niets.
    /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-acceptatie.env $HOME/domains/acc.sc.heerenveen.org/app/apps/importer/import.mjs --old-site --dry-run --book-details
    ```
 
-   `--book-details` noemt elke wedstrijd en speler.
+   `--book-details` noemt elke wedstrijd en speler, ook de spelers die de stap aan een selectie toevoegt.
+   Stopt de stap op een naam, verbeter die dan in het bestand, of zet een echt nieuwe speler in `newPlayers` (zie _Spelers die niet in de selectie staan_ in de [README van de importer](../apps/importer/README.md)).
    Gebruik die optie alleen over SSH: het logboek van de workflow is openbaar en noemt daarom alleen aantallen.
 
 4. Wil je zien wat het boek vervangt, zet dan `--book-list` achter dezelfde opdracht.
@@ -624,6 +625,7 @@ Dit doet de opdracht niet.
 Kijk het met de hand na:
 
 - **Een speler die je in Beheer toevoegde voor het boek**, blijft staan.
+  De spelers die het boek zelf toevoegde, haalt de opdracht wel weg, tenzij iets anders ze gebruikt.
 - **Een seizoen dat als compleet is gemarkeerd**, blijft gemarkeerd.
 - **De linies van vijf spelers** in `personLines` blijven.
 - **De inleidingen van spelers** verandert de opdracht niet.

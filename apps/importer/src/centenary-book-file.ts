@@ -4,7 +4,9 @@ import {
   matchGoalPlayerMaxLength,
   matchLimits,
   playerNameMaxLength,
+  playerPositions,
 } from '@fansite/db/schema'
+import { isCountryCode } from '@fansite/shared/countries'
 import { parseEnv } from '@fansite/shared/env'
 import { formationProblem } from '@fansite/shared/match-record'
 import { existsSync } from 'node:fs'
@@ -26,8 +28,10 @@ import { describeError } from './text.ts'
  * competition, the round outside the two leagues, the opponent, home or away, the day, the
  * result, the referee and the spectators, our line-up by line in the order of the book (from
  * right to left), the substitutions, the cards and the goals of both teams. A player of ours
- * has the name he has in `players` of that season, which is the spelling of Wikipedia. Every
- * schema is strict, so a field that isn't listed here makes a file unreadable.
+ * has the name he has in `players` of that season, which is the spelling of Wikipedia, or the
+ * name of one person we know (`centenary-book-players.ts`). A player we don't know at all is in
+ * `newPlayers`. Every schema is strict, so a field that isn't listed here makes a file
+ * unreadable.
  */
 
 /** The version of the file format. A change to the shape of a file raises it. */
@@ -64,10 +68,17 @@ const text = (max: number) =>
     .max(max)
     .refine((value) => value.trim() === value, 'has spaces at the start or the end')
 
-/** A player of ours, as he is called in `players` of the season. */
+/** A player of ours, as he is called in `players` of the season or, when not there, by us. */
 const ourPlayer = text(playerNameMaxLength)
 
 const score = z.strictObject({ against: count, for: count })
+
+/** A player of ours we don't know yet. Only a name in this list makes a new person. */
+const newPlayer = z.strictObject({
+  country: z.string().refine(isCountryCode, 'is no country code').optional(),
+  name: ourPlayer,
+  position: z.enum(playerPositions).optional(),
+})
 
 export const centenaryBookMatchSchema = z
   .strictObject({
@@ -143,6 +154,7 @@ export const centenaryBookMatchSchema = z
 
 export const centenaryBookFileSchema = z.strictObject({
   matches: z.array(centenaryBookMatchSchema),
+  newPlayers: z.array(newPlayer).optional(),
   // The book has the seasons 1990/91 to 2019/20: a later one would write over newer sources.
   season: z
     .string()
@@ -211,10 +223,22 @@ export function centenaryBookFolderOf(env: Record<string, string | undefined>): 
  * eleven starters, whose lines make a formation of ten field players; no player is twice in a
  * line-up; the goals add up to the result; and a substitution takes off a player who is on the
  * pitch at that moment and brings on one who hasn't played yet. The substitutions count in the
- * order of the file. An empty list means the season is fine.
+ * order of the file. A name of `newPlayers` is there once and is in a match of the file. An
+ * empty list means the season is fine.
  */
 export function centenaryBookProblems(season: CentenaryBookSeason): string[] {
   const problems: string[] = []
+  const used = new Set(season.matches.flatMap(ourNamesOf))
+  const listed = new Set<string>()
+
+  for (const { name } of season.newPlayers ?? []) {
+    if (listed.has(name)) {
+      problems.push(`${season.season}: ${name} is twice in newPlayers`)
+    } else if (!used.has(name)) {
+      problems.push(`${season.season}: ${name} is in newPlayers, but in no match of the file`)
+    }
+    listed.add(name)
+  }
 
   for (const match of season.matches) {
     const label = `${season.season} ${match.date} ${match.competition} ${match.opponent}`
@@ -287,6 +311,19 @@ export function describeCentenaryBookError(error: unknown, details: boolean): st
   }
 
   return text.startsWith('database error ') ? text : `An unexpected error. ${detailsHint}`
+}
+
+/**
+ * The names of our players a match uses: the line-up, the substitutions, the cards and our
+ * scorers.
+ */
+export function ourNamesOf(match: CentenaryBookMatch): string[] {
+  return [
+    ...startersOf(match),
+    ...match.substitutions.flatMap((one) => [one.in, one.out]),
+    ...match.cards.map((card) => card.player),
+    ...match.goals.filter((goal) => scoredByUs(goal)).map((goal) => goal.player),
+  ]
 }
 
 /**

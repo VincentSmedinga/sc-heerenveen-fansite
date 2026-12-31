@@ -30,7 +30,6 @@ import {
   matchSubstitutions,
   matchUnrecordedCards,
   playerRatings,
-  players,
 } from '@fansite/db/schema'
 import { isNeutralMatch } from '@fansite/db/stadiums'
 import { checkMatchRecord, formationProblem } from '@fansite/shared/match-record'
@@ -55,6 +54,7 @@ import {
   storedRecord,
 } from './centenary-book-merge.ts'
 import { keepAddedMatch, keepOriginals, readMatchStates, readOriginals } from './centenary-book-originals.ts'
+import { addBookPlayers, planBookPlayers, type PlayerRow, recordAddedPlayers } from './centenary-book-players.ts'
 import { clubFullNames } from './club-names.ts'
 import { clubFinder, oldSiteClubIds } from './old-site-clubs.ts'
 import { deriveOldSiteMatches, matchKey, oldSiteSource } from './old-site-matches.ts'
@@ -111,17 +111,17 @@ type PlannedMatch = BookMatch & { round: string; row: Match | undefined }
 
 /** What a line for the log is about, with the line that only counts them. */
 const noteSummaries = {
+  addedPlayer: (count: number) => `${count} players we know are added to their season`,
   bezig: (count: number) => `${count} records are bezig: a card is left out, or a rule does not hold`,
   dateChanged: (count: number) => `${count} dates change`,
   newClub: (count: number) => `${count} new clubs for the centenary book`,
+  newPlayer: (count: number) => `${count} new players are added`,
+  otherName: (count: number) => `${count} names are a player of the squad under another name`,
   roundKept: (count: number) => `${count} matches keep their round, the file writes it differently`,
 } as const
 
 /** A line for the log that names a match, a club or a player, with what it is about. */
 type Note = { kind: keyof typeof noteSummaries; text: string }
-
-/** A player of ours as `players` has him in the season. */
-type PlayerRow = { id: number; personId: null | number }
 
 /** The fields of a match that the step writes, apart from the season and the half-time. */
 const bookFields = [
@@ -326,8 +326,11 @@ export function deriveCentenaryBookRecord(
  * too, never on the date or the round: those are what a source may write differently. The row
  * keeps its id; a match without a row becomes a new one.
  *
- * Before it writes anything it refuses the files when a player of ours is not in `players` of
- * his season, when a match fits two rows or only a row on the other side (home or away), when
+ * A player of ours who is not in `players` of his season gets a row there when we know one
+ * person of that name, or when `newPlayers` of the file has him (`centenary-book-players.ts`).
+ *
+ * Before it writes anything it refuses the files when a player of ours is none of these, when a
+ * match fits two rows or only a row on the other side (home or away), when
  * we have a match in a competition of a file that the file lacks, or when a new match would
  * take a round that another match keeps.
  *
@@ -361,7 +364,7 @@ export async function importCentenaryBook(
   }
 
   const notes: Note[] = []
-  const playersOf = await bookPlayers(db, seasons)
+  const bookPlayers = await planBookPlayers(db, seasons)
   const find = await clubFinder(db)
   const known = new Map<string, number>()
 
@@ -383,13 +386,18 @@ export async function importCentenaryBook(
   }
 
   const clubIds = await bookClubIds(db, seasons, known, notes)
+  const added = await addBookPlayers(db, bookPlayers)
+
+  notes.push(...bookPlayers.notes)
   const values = { filled: 0, replaced: 0 }
   const files: { content: string; name: string }[] = []
 
   for (const [index, season] of seasons.entries()) {
-    const bookPlayersOfSeason = playersOf.get(season.season) ?? new Map<string, PlayerRow>()
-    const playerOf = (name: string) => bookPlayersOfSeason.get(name) ?? { id: 0, personId: null }
+    const squad = bookPlayers.playersOf.get(season.season) ?? new Map<string, PlayerRow>()
+    const playerOf = (name: string) => squad.get(name) ?? { id: 0, personId: null }
     const found = await importSeason(db, plans[index] ?? [], clubIds, playerOf, report, notes)
+
+    await recordAddedPlayers(db, season.matches, found.matchIds, added.get(season.season) ?? [])
 
     values.filled += found.filled
     values.replaced += found.replaced
@@ -503,47 +511,6 @@ export async function withoutCentenaryBookMatches(
     matches: left,
     seasons: sorted,
   }
-}
-
-/**
- * The players of each season of the files by name. Throws when a player of ours is not in
- * `players` of his season, with all of them at once, so they can be added in Beheer in one go.
- */
-async function bookPlayers(
-  db: Pick<OldSiteDatabase, 'select'>,
-  seasons: readonly CentenaryBookSeason[],
-): Promise<Map<string, Map<string, PlayerRow>>> {
-  const playersOf = new Map<string, Map<string, PlayerRow>>()
-  // By season and name, so a player is counted once for each season he lacks.
-  const unknown = new Map<string, string>()
-
-  for (const { matches: bookMatches, season } of seasons) {
-    const rows = await db
-      .select({ id: players.id, name: players.sourceName, personId: players.personId })
-      .from(players)
-      .where(eq(players.season, season))
-    const known = new Map(rows.map((row) => [row.name, { id: row.id, personId: row.personId }]))
-
-    playersOf.set(season, known)
-
-    for (const match of bookMatches) {
-      for (const name of ourNamesOf(match)) {
-        if (!known.has(name) && !unknown.has(`${season}|${name}`)) {
-          unknown.set(
-            `${season}|${name}`,
-            `${name} (${season}, first ${match.date} ${match.competition} ${match.opponent})`,
-          )
-        }
-      }
-    }
-  }
-  if (unknown.size > 0) {
-    const what = `${unknown.size} players of the centenary book are not in players of their season, so nothing was written`
-
-    throw new CentenaryBookError(`${what}.`, `${what}: ${[...unknown.values()].join(', ')}`)
-  }
-
-  return playersOf
 }
 
 const opponentsOf = (seasons: readonly CentenaryBookSeason[]) =>
@@ -669,13 +636,14 @@ async function importSeason(
   playerOf: (name: string) => PlayerRow,
   report: OldSiteStepReport,
   notes: Note[],
-): Promise<{ filled: number; lines: BookListLine[]; replaced: number }> {
+): Promise<{ filled: number; lines: BookListLine[]; matchIds: Map<CentenaryBookMatch, number>; replaced: number }> {
   const mine = plan.filter((one) => one.row !== undefined)
   const ids = mine.map((one) => one.row!.id)
   // Read before the first write, also before the rounds move.
   const before = await readMatchStates(db, ids)
   // The matches of this season that the book holds, for the list.
   const held = [...ids]
+  const matchIds = new Map<CentenaryBookMatch, number>()
 
   await keepOriginals(db, before, centenaryBookSource)
 
@@ -755,6 +723,7 @@ async function importSeason(
       }
       matchId = row.id
     }
+    matchIds.set(one.match, matchId)
 
     const rules = {
       extraTime: merged.extraTime,
@@ -788,7 +757,7 @@ async function importSeason(
   const after = await readMatchStates(db, held)
   const kept = await readOriginals(db, held)
 
-  return compareWithOriginals(
+  const compared = compareWithOriginals(
     held.flatMap((id) => {
       // Null for a match the book added: it has no value from before the book.
       const original = kept.get(id) ?? null
@@ -801,6 +770,8 @@ async function importSeason(
         : []
     }),
   )
+
+  return { ...compared, matchIds }
 }
 
 /** A goal as one text, to see whether a goal of a snapshot or of the book is the same one. */
@@ -854,19 +825,6 @@ function ninetyMinutes(match: CentenaryBookMatch): null | { against: number; for
   const regular = match.goals.filter((goal) => (goal.minute ?? 0) <= 90)
 
   return { against: regular.filter((goal) => !goal.ours).length, for: regular.filter((goal) => goal.ours).length }
-}
-
-/**
- * The names of our players a match uses: the line-up, the substitutions, the cards and our
- * scorers.
- */
-function ourNamesOf(match: CentenaryBookMatch): string[] {
-  return [
-    ...startersOf(match),
-    ...match.substitutions.flatMap((one) => [one.in, one.out]),
-    ...match.cards.map((card) => card.player),
-    ...match.goals.filter((goal) => scoredByUs(goal)).map((goal) => goal.player),
-  ]
 }
 
 /**

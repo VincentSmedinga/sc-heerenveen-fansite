@@ -2478,10 +2478,11 @@ export type NewMatchEdit = typeof matchEdits.$inferInsert
  * Each match of the centenary book as it was before the book, one row per match, so that the
  * book can be taken out again and the list of what it replaced can be made. `original` is the
  * match, its record with both teams and every event, its goals and the entry of the editors,
- * as JSON (see the importer's `centenary-book-originals.ts`); it is empty for a match the book
- * added. The step `jubileumboek` writes a row just before it changes a match for the first
- * time, and never writes over it. The table is private: no page and no public log reads it.
- * A row goes with its match.
+ * as JSON (see the importer's `centenary-book-originals.ts`); a match the book added has none.
+ * The step `jubileumboek` writes a row just before it changes a match for the first time, and
+ * never writes over that match. In `bookPlayers` the JSON also has the rows of `players` and
+ * the persons the step added with this match; without any, `original` is empty for an added
+ * match. The table is private: no page and no public log reads it. A row goes with its match.
  */
 export const matchBookOriginals = mysqlTable('match_book_originals', {
   matchId: int('match_id', { unsigned: true })

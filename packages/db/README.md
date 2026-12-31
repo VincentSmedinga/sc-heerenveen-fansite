@@ -614,7 +614,8 @@ Negen CHECK-constraints houden de rijen heel:
 
 `match_book_originals` heeft per wedstrijd van het jubileumboek hoogstens één rij (`match_id` is de sleutel), en de rij verdwijnt met haar wedstrijd.
 `original` is de wedstrijd zoals ze was voordat de stap `jubileumboek` haar voor het eerst wijzigde, als JSON: de rij van `matches`, de wedstrijdgegevens met beide ploegen en al hun gebeurtenissen, de doelpunten, `match_edits`, de kaarten in `match_unrecorded_cards` en de cijfers van fans.
-Het is leeg bij een wedstrijd die het boek toevoegde.
+Bij een wedstrijd die het boek toevoegde, staat er geen wedstrijd in.
+In `bookPlayers` staan de rijen van `players` en de personen die de stap bij deze wedstrijd toevoegde; zonder die spelers is `original` bij een toegevoegde wedstrijd leeg.
 `saved_at` is het moment, in UTC.
 De tabel is privé: geen pagina en geen openbaar logboek leest haar.
 `previous_sources` op `matches` volgt uit die eerdere toestand: de bron van de wedstrijd, die van haar wedstrijdgegevens en van de ruststand, en `redactie` als de redactie iets had ingevuld.

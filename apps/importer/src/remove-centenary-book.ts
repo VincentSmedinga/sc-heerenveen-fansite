@@ -3,8 +3,10 @@
 // `import.mjs --remove-centenary-book [season]`. The step `jubileumboek` (`centenary-book.ts`)
 // keeps each match as it was before the book (`match_book_originals`), and this command puts
 // that back: the match keeps its id and gets its fields, record, goals and entry of the editors
-// again. A match the book added goes, with everything that hangs on it. What was added since,
-// such as a story or a grade of a fan, stays. The normal imports fill in the rest afterwards.
+// again. A match the book added goes, with everything that hangs on it. So do the players and
+// persons the book added (`centenary-book-players.ts`), unless something else uses them by
+// then. What was added since, such as a story or a grade of a fan, stays. The normal imports
+// fill in the rest afterwards.
 //
 // Without `--yes` it does the same inside a transaction that it rolls back, so the lines say
 // what a real run would do, and nothing is written. The lines name matches, players and values:
@@ -75,7 +77,8 @@ import { and, asc, count, eq, gte, inArray, isNotNull, or } from 'drizzle-orm'
 import type { OldSiteDatabase } from './old-site-step.ts'
 
 import { centenaryBookFileName, centenaryBookFolderOf, centenaryBookSeasonsIn } from './centenary-book-file.ts'
-import { decodeMatchState, type MatchState, readMatchStates } from './centenary-book-originals.ts'
+import { decodeOriginal, type MatchState, readMatchStates } from './centenary-book-originals.ts'
+import { removeAddedPlayers } from './centenary-book-players.ts'
 import { centenaryBookSource, parkedRound } from './centenary-book.ts'
 import { connect } from './connect.ts'
 import { describeError } from './text.ts'
@@ -211,7 +214,7 @@ export async function removeCentenaryBook(db: OldSiteDatabase, seasons: readonly
     return {
       current: states.get(row.id)!,
       keptAt: savedAt,
-      original: original === null ? null : decodeMatchState(original),
+      original: decodeOriginal(original).state,
     }
   })
   const back = chosen.filter((one) => one.original !== null)
@@ -252,7 +255,12 @@ export async function removeCentenaryBook(db: OldSiteDatabase, seasons: readonly
       found.map((row) => row.id),
     ),
   )
+  const addedPlayers = found.flatMap((row) =>
+    decodeOriginal(kept.get(row.id)!.original).players.map((player) => ({ ...player, season: row.season })),
+  )
+
   lines.push(
+    ...(await removeAddedPlayers(db, addedPlayers)),
     ...(await removeSearches(db, chosen)),
     ...(await removeReferees(db, chosen)),
     ...(await removeClubs(db, chosen)),
