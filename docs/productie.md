@@ -214,7 +214,7 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
    Mislukt die, dan kopieert hij niets en is de run rood.
 
 9. **Cronjobs** (DirectAdmin, _Advanced Features → Cron Jobs_).
-   De cronjobs van de import en van het wakker houden gaan pas bij de lancering aan (zie _De lancering_).
+   De cronjobs van de import, van het wakker houden en van de bewaking gaan pas bij de lancering aan (zie _De lancering_).
    Tot dan start je ook geen import met de hand of met een workflow.
    De cronjob van de back-up mag eerder.
    Gebruik andere minuten dan die van acceptatie (import op 7, 22, 37 en 52; back-up om 03:17).
