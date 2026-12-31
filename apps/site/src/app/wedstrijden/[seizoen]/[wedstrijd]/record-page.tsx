@@ -466,7 +466,7 @@ function RecordCredit({
       )}
       {bookLine ? (
         <Card as="div" surface="transparent">
-          <Text appearance="meta">{centenaryBookSentence}</Text>
+          <Card.Note>{centenaryBookSentence}</Card.Note>
         </Card>
       ) : null}
       <SourceCredit
