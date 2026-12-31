@@ -34,6 +34,7 @@ const match: Match = {
   opponent: 'Testdorp FC',
   penaltiesAgainst: null,
   penaltiesFor: null,
+  previousSources: null,
   referee: 'Pieter Maquette',
   refereeId: null,
   resultSetAt: null,

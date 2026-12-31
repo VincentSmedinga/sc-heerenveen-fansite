@@ -87,9 +87,13 @@ const withoutUnknownInitial = (name: string) => name.trim().replace(/^X\.(\s+|$)
 
 /**
  * The fields of a match that this step writes, apart from the club and its name. The link to
- * the thread of the forum is the editors' alone (#2187). The linking sets the referee (#2240).
+ * the thread of the forum is the editors' alone (#2187). The linking sets the referee (#2240),
+ * and the step `jubileumboek` the sources from before the book.
  */
-export type OldSiteMatchValues = Omit<Match, 'clubId' | 'forumThread' | 'id' | 'opponent' | 'refereeId'>
+export type OldSiteMatchValues = Omit<
+  Match,
+  'clubId' | 'forumThread' | 'id' | 'opponent' | 'previousSources' | 'refereeId'
+>
 
 /** What the old database said about the way a match ended, in `wedstrijd_res.opmerking`. */
 type ResultNote =
