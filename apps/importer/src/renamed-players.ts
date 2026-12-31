@@ -18,16 +18,17 @@ import { personNames } from './person-names.ts'
 import { renamedSearchTerm } from './person-pages.ts'
 
 /**
- * The step `schrijfwijzen` of `import:old-site`: gives each renamed player the new name on his
- * person, keeps the old one as a spelling of his (so a goal or a row that still has it finds
- * him), renames the copies in `players`, the line-ups and the goals, and gives him the address
- * of the new name. The old address keeps working. A second run changes nothing.
+ * The step `schrijfwijzen` of `import:old-site`: gives each renamed player the new name on
+ * his person, keeps the old name and surname as spellings of his (so a goal or a row that
+ * still has one finds him), renames the copies in `players`, the line-ups and the goals, and
+ * gives him the address of the new name. The old address keeps working. A second run changes
+ * nothing.
  */
 export async function importRenamedPlayers(db: OldSiteDatabase): Promise<OldSiteStepReport> {
   const report: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
   const manual: ReadonlyMap<string, PersonName> = manualNames(personNames)
 
-  for (const { from, title, to } of renamedPlayers) {
+  for (const { from, surname, title, to } of renamedPlayers) {
     const before = await db.select().from(persons).where(eq(persons.wikipediaPage, title))
 
     if (before.length === 0) {
@@ -39,8 +40,10 @@ export async function importRenamedPlayers(db: OldSiteDatabase): Promise<OldSite
     const [person] = await db.select().from(persons).where(eq(persons.wikipediaPage, title))
     let changed = named.counts.manual
 
-    if ((await addPersonSpelling(db, person!, from)) === 'done') {
-      changed += 1
+    for (const spelling of surname === undefined ? [from] : [from, surname]) {
+      if ((await addPersonSpelling(db, person!, spelling)) === 'done') {
+        changed += 1
+      }
     }
 
     const rows = await db.select().from(players).where(eq(players.sourceName, from))

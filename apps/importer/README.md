@@ -3126,6 +3126,7 @@ Ze staan in `renamedPlayers` in [`src/old-site-names.ts`](src/old-site-names.ts)
 De stap ([`src/renamed-players.ts`](src/renamed-players.ts)) komt vóór de stappen die op een naam koppelen.
 
 - De persoon krijgt de naam uit `personNames`, en de oude naam als schrijfwijze van zijn profiel (`person_spellings`).
+  Bij Ali Elkhattabi ook de oude achternaam, zodat een doelpunt van "El Khattabi" hem nog vindt.
 - De naam op de regels van `players`, van de opstellingen en van de doelpunten verandert mee.
 - Hij krijgt het adres van de nieuwe naam, en het oude adres leidt daarheen.
 - Een naam die de redactie zette, blijft staan.

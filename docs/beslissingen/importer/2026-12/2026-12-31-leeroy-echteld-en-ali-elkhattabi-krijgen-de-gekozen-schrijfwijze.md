@@ -6,6 +6,7 @@
   De oude naam staat in `renamedPlayers` in `apps/importer/src/old-site-names.ts`, en de stap `schrijfwijzen` van `import:old-site` werkt de database bij.
   - **De opgeslagen kopieën** (`players.sourceName`, `match_appearances.name` en `match_goals.player`) veranderen alle drie mee.
   - **De oude naam** blijft een schrijfwijze van het profiel (`person_spellings`), zodat een regel met die naam hem nog vindt.
+    Bij Ali Elkhattabi geldt dat ook voor de achternaam "El Khattabi", want een doelpunt noemt vaak alleen die.
   - **Het jubileumboek:** de importer leest de bestanden en de bewaarde wedstrijden in de nieuwe schrijfwijze.
 - **Waarom:** de projecteigenaar koos deze schrijfwijzen bij het nalopen van oude seizoenen.
   Een kopie met de oude naam zou bij een wedstrijd terugkomen als de regel zijn persoon verliest, en het boek zou hem niet meer herkennen.

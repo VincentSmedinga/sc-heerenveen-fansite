@@ -23,8 +23,14 @@
  * files of the centenary book and in the matches the book keeps to put back. The step
  * `schrijfwijzen` renames what the database has already (`renamed-players.ts`).
  */
-export const renamedPlayers: readonly { from: string; title: string; to: string }[] = [
-  { from: 'Ali El Khattabi', title: 'Ali El Khattabi', to: 'Ali Elkhattabi' },
+export const renamedPlayers: readonly {
+  from: string
+  /** The old surname, when a goal that names only that must still find him. */
+  surname?: string
+  title: string
+  to: string
+}[] = [
+  { from: 'Ali El Khattabi', surname: 'El Khattabi', title: 'Ali El Khattabi', to: 'Ali Elkhattabi' },
   { from: 'Lee-Roy Echteld', title: 'Lee-Roy Echteld', to: 'Leeroy Echteld' },
 ]
 

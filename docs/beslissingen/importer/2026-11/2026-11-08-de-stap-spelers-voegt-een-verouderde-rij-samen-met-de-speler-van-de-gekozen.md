@@ -20,3 +20,4 @@
 - **Later:** zie _De importer past een datum in dezelfde ronde aan, houdt één speler per persoon en laat gekoppelde doelpunten staan_ (24 november 2026): een rij met een persoon zonder artikel en niet van de redactie wordt ook samengevoegd, en een rij met bron `verslag` waarvan de oude naam een omzetting uit de lijst is, wordt hernoemd in plaats van samengevoegd.
 - **Later:** de opgeslagen bron `verslag` heet sinds 30 december 2026 `wedstrijdgegevens` (#2940).
   Zie _Ook opgeslagen waarden die niemand ziet, krijgen de nieuwe naam_.
+- **Later:** sinds 31 december 2026 hernoemt de stap `schrijfwijzen` de rijen van Lee-Roy Echteld zelf naar Leeroy Echteld, dus met de hand hoeft dat niet; zie _Leeroy Echteld en Ali Elkhattabi krijgen de gekozen schrijfwijze, ook in de opgeslagen kopieën_.
