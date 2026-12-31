@@ -746,4 +746,24 @@ describe('what the centenary book decides', () => {
     expect(await run(bookMatch())).toMatchObject({ changed: 0 })
     expect((await state(id)).incidents).toEqual([])
   })
+
+  it('gives a stored shirt number to one player only, when a second name fits it too', async () => {
+    const id = await storedMatch()
+
+    await database.db
+      .insert(players)
+      .values({ searchTerm: 'K. Punt', season: '1990/91', source: 'statistieken', sourceName: 'K. Punt' })
+    await run(
+      bookMatch({
+        lineup: { ...madeUpMatch().lineup, forwards: ['Klaas Punt', 'K. Punt'] },
+        substitutions: [],
+      }),
+    )
+
+    const numbers = (await recordOf(id)).appearances
+      .filter(([name]) => name === 'Klaas Punt' || name === 'K. Punt')
+      .map(([, shirtNumber]) => shirtNumber)
+
+    expect(numbers).toEqual([10, null])
+  })
 })
