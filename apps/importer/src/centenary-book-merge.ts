@@ -335,12 +335,20 @@ export function mergeBookRecord(
   // Our players of the book, with our spelling, numbers and captain. First everyone gets what
   // the stored match has of them; only then does the kept one give what is still free.
   const ours: { kept: Appearance | undefined; one: Appearance; stored: Appearance | undefined }[] = []
+  // A stored row gives its number and band to one player only, also when a new name of the
+  // book fits it too.
+  const claimed = new Set<number>()
   const addOurs = (
     one: Pick<Appearance, 'name' | 'personId' | 'place' | 'playerId' | 'starter'>,
     inNow: number | undefined,
     inOld: number | undefined,
   ) => {
-    const stored = inNow === undefined ? undefined : now!.appearances[inNow]
+    const stored = inNow === undefined || claimed.has(inNow) ? undefined : now!.appearances[inNow]
+
+    if (inNow !== undefined) {
+      claimed.add(inNow)
+    }
+
     const kept = inOld === undefined ? undefined : old!.appearances[inOld]
     const player: Appearance = {
       ...one,

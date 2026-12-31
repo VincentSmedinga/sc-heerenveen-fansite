@@ -24,6 +24,8 @@ import {
   persons,
   playerRatings,
   players,
+  supporters,
+  supporterStories,
   wikipediaRecordSource,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
@@ -55,6 +57,7 @@ beforeEach(async () => {
     await database.pool.query(`DELETE FROM ${table}`)
   }
   await database.pool.query('DELETE FROM admin_users')
+  await database.pool.query('DELETE FROM supporters')
   await database.pool.query("INSERT INTO admin_users (email, role) VALUES ('redactie@example.org', 'editor')")
   adminId = (await database.db.select().from(adminUsers))[0]!.id
   await database.db.insert(clubs).values({ name: 'Hoofdstad FC', slug: 'hoofdstad-fc' })
@@ -579,9 +582,18 @@ describe('what the centenary book decides', () => {
       .values({ addedAt: now, matchId: id, screenName: 'Verzonnen', text: 'Mooi', url: 'https://forum.example.org/2' })
     await database.db.insert(matchReports).values({ matchId: id, summary: 'Een verzonnen verslag' })
 
+    const [{ insertId: supporterId }] = await database.db
+      .insert(supporters)
+      .values({ email: 'fan@example.org', screenName: 'Verzonnen', screenNameKey: 'verzonnen' })
+
+    await database.db
+      .insert(supporterStories)
+      .values({ matchId: id, submittedAt: now, supporterId, text: 'Een verzonnen verhaal' })
+
     const beside = async () => [
       await database.db.select().from(matchQuotes),
       await database.db.select().from(matchReports),
+      await database.db.select().from(supporterStories),
     ]
     const before = await beside()
 
@@ -704,5 +716,34 @@ describe('what the centenary book decides', () => {
     await run(bookMatch())
 
     expect((await state(id)).ratings).toMatchObject([{ grade: 6 }])
+  })
+
+  it('keeps the assist of a goal whose scorer we spell another way', async () => {
+    const id = await storedMatch()
+    const scorer = (await database.db.select().from(players)).find((row) => row.sourceName === 'Klaas Punt')!
+
+    await database.db
+      .update(matchGoals)
+      .set({ playerId: scorer.id, sourceName: 'Klaasje P.' })
+      .where(eq(matchGoals.sourceName, 'Klaas Punt'))
+    await run(bookMatch())
+
+    expect((await recordOf(id)).goals[0]).toEqual(['Klaasje P.', 12, null, 'Jan Spits', false])
+  })
+
+  it('leaves out a missed penalty from beside the match that an editor took out', async () => {
+    const id = await storedMatch()
+
+    await database.db.delete(matchRecords)
+    await database.db
+      .insert(matchPenaltyMisses)
+      .values({ createdAt: new Date(), matchId: id, minute: 33, name: 'Spits', ours: true, reason: 'gepakt' })
+    await run(bookMatch())
+    expect((await state(id)).incidents).toHaveLength(1)
+
+    await database.db.delete(matchIncidents).where(eq(matchIncidents.matchId, id))
+
+    expect(await run(bookMatch())).toMatchObject({ changed: 0 })
+    expect((await state(id)).incidents).toEqual([])
   })
 })
