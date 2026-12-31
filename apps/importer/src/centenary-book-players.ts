@@ -71,6 +71,11 @@ type Addition = {
   wikipediaPage: null | string
 }
 
+/**
+ * A row that is planned: the next match of the season finds the name, and gets the row later.
+ */
+const planned: PlayerRow = { id: 0, personId: null }
+
 /** A person the files make: one for a name, also when two seasons have him. */
 type NewPerson = { id: null | number; name: string }
 
@@ -204,9 +209,11 @@ export async function planBookPlayers(
             wikipediaPage: pages.has(person.wikipediaPage) ? null : person.wikipediaPage,
           })
           plan.notes.push({ kind: 'addedPlayer', text: `${name} (${season}) is added to the squad: we know him` })
+          squad.set(name, planned)
         } else if (!spelled && pending !== undefined) {
           plan.additions.push({ ...addition, person: pending })
           plan.notes.push({ kind: 'addedPlayer', text: `${name} (${season}) is added to the squad: we know him` })
+          squad.set(name, planned)
         } else if (!spelled && entry !== undefined) {
           if (!fitsColumns(personNameOf(name, null, manualNames(personNames)))) {
             fault('long', name, `${where}: the name does not fit the columns of a person`)
@@ -218,6 +225,7 @@ export async function planBookPlayers(
           created.set(name, made)
           plan.additions.push({ ...addition, person: made })
           plan.notes.push({ kind: 'newPlayer', text: `${name} (${season}) is a new player` })
+          squad.set(name, planned)
         } else {
           const close = suggestions(
             name,

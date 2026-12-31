@@ -92,7 +92,11 @@ function bookSeason(
   newPlayers: CentenaryBookSeason['newPlayers'] = [{ country: 'NL', name: fresh, position: 'aanvaller' }],
 ): CentenaryBookSeason {
   return {
-    matches: [matchWith(season, forwards)],
+    // Two matches, so a name is in the season more than once.
+    matches: [
+      matchWith(season, forwards),
+      matchWith(season, forwards, { date: `${season.slice(0, 4)}-09-11`, opponent: 'Havenstad' }),
+    ],
     ...(newPlayers === undefined ? {} : { newPlayers }),
     season,
     version: 1,
