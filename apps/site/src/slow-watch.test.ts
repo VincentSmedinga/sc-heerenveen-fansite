@@ -111,7 +111,7 @@ describe('firstPartOf', () => {
       .filter((entry) => entry.isDirectory() && !/^[@([_]/.test(entry.name))
       .map((entry) => entry.name)
 
-    const files = readdirSync(path.join(import.meta.dirname, '../public'))
+    const files = readdirSync(path.join(import.meta.dirname, '../public')).filter((name) => !name.startsWith('.'))
 
     expect(existsSync(path.join(app, 'spelers'))).toBe(true)
     expect(files).toContain('sw.js')
