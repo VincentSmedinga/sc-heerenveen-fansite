@@ -34,6 +34,7 @@ export function scorerMinutesOf(
     const own = players.filter((one) => ids.has(one.playerId) || (one.personSlug !== null && slugs.has(one.personSlug)))
     const figure = wholeMinutesPerGoal({
       goals: own.reduce((total, one) => total + one.goals, 0),
+      goalsInUnknownMinutes: own.reduce((total, one) => total + one.goalsInUnknownMinutes, 0),
       minutes: own.reduce((total, one) => total + one.minutes, 0),
     })
 

@@ -313,6 +313,18 @@ describe('the minutes of a season', () => {
     expect(missing?.minutes).toBeUndefined()
   })
 
+  it('adds up the matches it knows and counts the matches whose minutes nobody knows', () => {
+    const [, complete] = playerSeasonsOf({
+      ...facts,
+      minutes: [
+        minutes('2003/04', 90),
+        { competition: 'Eredivisie', matchId: 7, minutes: undefined, season: '2003/04' },
+      ],
+    })
+
+    expect(complete).toMatchObject({ minutes: 90, unknownMinutes: 1 })
+  })
+
   it('has none for a season without a played match', () => {
     const [season] = playerSeasonsOf({ ...none, players: [{ season: '2026/27', shirtNumber: 1 }] })
 

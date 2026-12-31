@@ -255,12 +255,21 @@ export const WithoutMinute = meta.story({
       ...regularTime.slice(0, 2),
       { kind: 'goal', minute: null, ours: true, player: name('Demo', 'Rick'), team: ours },
       { kind: 'yellow-card', minute: null, ours: false, player: name('Proefveld', 'Ronald'), team: theirs },
+      { kind: 'red-card', minute: null, ours: false, player: name('Dummydijk', 'Frank'), team: theirs },
+      {
+        kind: 'substitution',
+        minute: null,
+        ours: true,
+        playerIn: name('Nepper', 'Gerrit'),
+        playerOut: name('Voorbeeld', 'Jelle'),
+        team: ours,
+      },
       ...regularTime.slice(2, 4),
     ],
     extraTime: false,
     headingLevel: 3,
   },
-  name: 'Een doelpunt en een gele kaart zonder minuut: in een blok onderaan',
+  name: 'Gebeurtenissen zonder minuut: in een blok onderaan',
   parameters: {
     docs: {
       description: {

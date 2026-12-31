@@ -428,7 +428,7 @@ Wat de database afdwingt:
 - een rugnummer (1 tot en met 99) staat één keer in een team van een wedstrijd, maar een speler mag er geen hebben, en dan mogen meer spelers in een team zonder zijn;
 - een speler van ons staat één keer in de wedstrijdgegevens, en een speler gaat één keer eruit en komt één keer binnen, niet voor zichzelf;
 - een speler heeft elke soort kaart één keer;
-- een minuut ligt tussen 1 en 120, en blessuretijd (1 tot en met 15) hoort bij minuut 45, 90, 105 of 120 en bij een minuut; de minuut van een doelpunt en van een gele kaart mag leeg zijn, die van een rode of geel-rode kaart, een wissel en een strafschop niet;
+- een minuut ligt tussen 1 en 120, en blessuretijd (1 tot en met 15) hoort bij minuut 45, 90, 105 of 120 en bij een minuut; de minuut van een doelpunt, een kaart en een wissel mag leeg zijn, die van een gemiste strafschop niet;
 - een naam en een `source` zijn nooit leeg.
 
 `player_id` verwijst naar `players` met `ON DELETE SET NULL`: een verwijderde speler blijft met zijn naam in de wedstrijdgegevens staan.
@@ -442,6 +442,8 @@ MariaDB laat geen check toe op een kolom die zo op leeg gaat, dus dat een speler
 - `listScheduledMatches(db, seizoen)` geeft de wedstrijden van een seizoen die nog `scheduled` zijn, een club hebben en geen wedstrijdgegevens: de wedstrijden met een Voorbeschouwing tot de aftrap;
 - `mayHaveRecord(match, now)` zegt of een wedstrijd wedstrijdgegevens kan hebben: hij is gespeeld, of hij is nog `scheduled` en zijn dag (Nederlandse tijd) is gekomen, en `phaseOf(match, now)` zegt of zo'n wedstrijd `live` is (vanaf de aftrap, zonder aftrap vanaf de dag) of `upcoming`;
 - `readPlayerRecordStats(db, season, competition?)` geeft per speler de optredens, basisplaatsen, invalbeurten, de keren dat hij werd gewisseld (`substitutedOff`), minuten, doelpunten, assists en kaarten uit de wedstrijdgegevens die tellen.
+  Van een speler in een wissel zonder minuut, of met een rode kaart zonder minuut, kennen we de minuten van die wedstrijd niet.
+  Die wedstrijd telt dan niet in `minutes` en `wholeMatches`, staat in `unknownMinutes`, en de doelpunten erin staan ook in `goalsInUnknownMinutes`.
   Wedstrijdgegevens tellen als de wedstrijd is gespeeld en ze precies elf basisspelers van ons hebben, `klaar` of `bezig` (`countsForPlayers` uit `@fansite/db/counted-records`, #2574).
   Een speler van de bank die niet inviel, heeft een rij met nullen, en een speler met een persoon heeft de delen van zijn naam (`personGivenName` en de twee andere).
 - `findRecordGoalDifferences(db, season)` vergelijkt de doelpunten per speler uit de wedstrijdgegevens met die van `player_season_stats`, alleen voor een competitie waarvan elke gespeelde wedstrijd gegevens heeft die `klaar` zijn (#832).

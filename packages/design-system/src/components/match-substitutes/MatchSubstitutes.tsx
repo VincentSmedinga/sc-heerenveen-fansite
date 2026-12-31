@@ -24,15 +24,15 @@ export type MatchSubstitute = {
   cards?: readonly PitchPlayerCard[] | undefined
   /** His goals after he came on, in the order of the clock. Leave it out for none. */
   goals?: readonly PitchPlayerGoal[] | undefined
-  /** The minute he came on. */
-  minute: number
+  /** The minute he came on, or `null` when nobody knows it. */
+  minute: null | number
   /**
    * The minute the ring starts at, when that is not `minute`: a substitute who came on in
    * minute 46 counts from half time, so from 45.
    */
   minutesFrom?: number | undefined
-  /** The minutes he played. The ring shows them. */
-  minutesPlayed: number
+  /** The minutes he played. The ring shows them; `null` when nobody knows them. */
+  minutesPlayed: null | number
   name: MatchPlayerName
   /** The player he replaced. */
   playerOut: MatchPlayerName
@@ -87,8 +87,12 @@ const fullName = (name: MatchPlayerName) =>
 const minuteWords = (minute: number, stoppageMinutes?: number | undefined) =>
   stoppageMinutes === undefined || stoppageMinutes === 0 ? `${minute}` : `${minute}+${stoppageMinutes}`
 
-/** A moment as a number to sort on: 45+2 comes after 45 and before 46. */
-const clock = (minute: number, stoppageMinutes?: number | undefined) => minute + (stoppageMinutes ?? 0) / 100
+/**
+ * A moment as a number to sort on: 45+2 comes after 45 and before 46. A moment without a
+ * minute comes last.
+ */
+const clock = (minute: null | number, stoppageMinutes?: number | undefined) =>
+  minute === null ? Number.MAX_VALUE : minute + (stoppageMinutes ?? 0) / 100
 
 /**
  * The sentence a screen reader hears for a player on the bench who did not come on, such as
@@ -121,9 +125,10 @@ export function substituteSentence(substitute: MatchSubstitute): string {
 
   parts.push(...markWords({ cards: substitute.cards ?? [], goals: substitute.goals ?? [] }))
 
-  parts.push(
-    `erin in minuut ${minuteWords(substitute.minute, substitute.stoppageMinutes)} voor ${fullName(substitute.playerOut)}`,
-  )
+  const when =
+    substitute.minute === null ? '' : ` in minuut ${minuteWords(substitute.minute, substitute.stoppageMinutes)}`
+
+  parts.push(`erin${when} voor ${fullName(substitute.playerOut)}`)
 
   return parts.join(', ')
 }
@@ -190,8 +195,9 @@ export const MatchSubstitutes = ({
                   <PlayerDisc
                     arc={pitchRingArc(
                       {
-                        minutesFrom: substitute.minutesFrom ?? substitute.minute,
-                        minutesPlayed: substitute.minutesPlayed,
+                        // Without a minute the ring has no start, so it has no arc.
+                        minutesFrom: substitute.minutesFrom ?? substitute.minute ?? 0,
+                        minutesPlayed: substitute.minute === null ? null : substitute.minutesPlayed,
                         name: substitute.name,
                         shirtNumber: substitute.shirtNumber,
                       },
@@ -213,8 +219,11 @@ export const MatchSubstitutes = ({
                       <PlayerMarks cards={substitute.cards ?? []} goals={substitute.goals ?? []} />
                     </span>
                     <span className="hf-meta hf-match-substitutes-detail">
-                      <MatchIcon name="in" /> {pitchMinute(substitute.minute, substitute.stoppageMinutes)} voor{' '}
-                      {fullName(substitute.playerOut)}
+                      <MatchIcon name="in" />
+                      {substitute.minute === null
+                        ? ''
+                        : ` ${pitchMinute(substitute.minute, substitute.stoppageMinutes)}`}{' '}
+                      voor {fullName(substitute.playerOut)}
                     </span>
                   </span>
                 </span>

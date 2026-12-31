@@ -80,7 +80,7 @@ export type CentenaryBookRecord = {
   /** What was left out, each as a line for the log; the record is then `bezig`. */
   leftOut: string[]
   status: 'bezig' | 'klaar'
-  substitutions: { in: string; minute: number; out: string }[]
+  substitutions: { in: string; minute: null | number; out: string }[]
 }
 
 /** A match of the book with its label for the log. */
@@ -91,7 +91,7 @@ type PlannedMatch = BookMatch & { round: string; row: Match | undefined }
 
 /** What a line for the log is about, with the line that only counts them. */
 const noteSummaries = {
-  bezig: (count: number) => `${count} records are bezig: a card or a substitution is left out, or a rule does not hold`,
+  bezig: (count: number) => `${count} records are bezig: a card is left out, or a rule does not hold`,
   dateChanged: (count: number) => `${count} dates change`,
   editorsMatch: (count: number) => `${count} matches the editors added stay as they are`,
   editorsPart: (count: number) => `${count} matches keep a part the editors entered`,
@@ -163,10 +163,10 @@ export async function bookMatchIds(
  * The record of a match of the book: our players (the starters, then the substitutes), the
  * substitutions, the cards and the goals, and what the rules of a record make of it. The book
  * lists each line from right to left and the site reads it from left to right, so each line is
- * turned round (`place`), as that of the archive is. A substitution without a minute
- * and a red or yellow-red card are left out, since the database needs their minute, and so is a
- * card of a player who didn't play; the record is then `bezig`. The side of the opponent is not
- * in it: the book doesn't have it.
+ * turned round (`place`), as that of the archive is. A substitution without a minute is kept,
+ * and so is every card, which has none. A yellow-red card without a yellow card gets one before
+ * it, as in the import of the archive. A card of a player who didn't play is left out, and the
+ * record is then `bezig`. The side of the opponent is not in it: the book doesn't have it.
  */
 export function deriveCentenaryBookRecord(
   match: CentenaryBookMatch,
@@ -187,28 +187,19 @@ export function deriveCentenaryBookRecord(
   )
 
   const played = new Set(names)
-  const substitutions = match.substitutions.flatMap((one) => {
-    if (one.minute === null) {
-      leftOut.push(`the substitution of ${one.in} for ${one.out} has no minute, so it is left out`)
-
-      return []
-    }
-
-    return [{ in: one.in, minute: one.minute, out: one.out }]
-  })
+  const substitutions = match.substitutions.map((one) => ({ in: one.in, minute: one.minute, out: one.out }))
   const cards = match.cards.flatMap((card) => {
-    if (card.kind !== 'geel') {
-      leftOut.push(`the ${card.kind} card for ${card.player} has no minute, so it is left out`)
-
-      return []
-    }
     if (!played.has(card.player)) {
       leftOut.push(`the ${card.kind} card for ${card.player} is left out: he did not play`)
 
       return []
     }
 
-    return [{ kind: card.kind, player: card.player }]
+    const kept = { kind: card.kind, player: card.player }
+    const lacksYellow =
+      card.kind === 'geel-rood' && !match.cards.some((other) => other.player === card.player && other.kind === 'geel')
+
+    return lacksYellow ? [{ kind: 'geel' as const, player: card.player }, kept] : [kept]
   })
   const goals = match.goals.map((goal) => {
     const ours = scoredByUs(goal)

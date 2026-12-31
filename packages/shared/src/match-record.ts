@@ -102,9 +102,10 @@ export type RecordMatch = {
 }
 
 /**
- * A moment that may be unknown: the minute of a goal or a yellow card can be empty, such as in
- * the old fansite. The added time is empty then too. A red card or a yellow-red card needs its
- * minute, since it decides how long the player played.
+ * A moment that may be unknown: the minute of a goal, a card or a substitution can be empty,
+ * such as in the old fansite. The added time is empty then too. Without the minute of a red or
+ * yellow-red card or of a substitution, the minutes of the players in it are unknown
+ * (`minutesPlayed`).
  */
 export type RecordOptionalTime = {
   minute: null | number
@@ -128,7 +129,7 @@ export type RecordStatus = 'bezig' | 'klaar'
 /** The players of a line-up. */
 export const lineUpSize = 11
 
-export type RecordSubstitution = RecordTime & {
+export type RecordSubstitution = RecordOptionalTime & {
   /** The player who comes on. */
   inId: number
   /** The player who goes off. */
@@ -250,14 +251,15 @@ export type Squad<Id> = {
  * `undefined` when he never does) and `off` the moment he goes off or is sent off (`undefined`
  * when he does not). `onMinute` and `offMinute` are the same moments as a minute on the clock,
  * without the added time and with a substitution just after a break counted at the break
- * (`countedSubstitutionMinute`), which is what `minutesPlayed` counts. The rules and
- * `minutesPlayed` both read it.
+ * (`countedSubstitutionMinute`), which is what `minutesPlayed` counts. A moment whose minute we
+ * don't know is `Infinity` on the clock and `null` as a minute. The rules and `minutesPlayed`
+ * both read it.
  */
 type Presence = {
   off: number | undefined
-  offMinute: number | undefined
+  offMinute: null | number | undefined
   on: number | undefined
-  onMinute: number | undefined
+  onMinute: null | number | undefined
 }
 
 /**
@@ -449,8 +451,12 @@ export function checkMatchRecord(record: MatchRecord, match: RecordMatch): Recor
       }
     }
 
+    // A substitution without a minute could be one of extra time, so it isn't counted.
     const regular = record.substitutions.filter(
-      (substitution) => byId.get(substitution.outId)?.ours === ours && substitution.minute <= recordLimits.lastMinute,
+      (substitution) =>
+        byId.get(substitution.outId)?.ours === ours &&
+        hasMinute(substitution) &&
+        substitution.minute <= recordLimits.lastMinute,
     ).length
 
     if (regular > 5) {
@@ -490,17 +496,6 @@ export function checkMatchRecord(record: MatchRecord, match: RecordMatch): Recor
     const player = point(card.appearanceId, place, 'De kaart')
 
     checkTime(card, match.extraTime, place, issues)
-
-    // A red card sends a player off and so decides his minutes: it needs its minute. A yellow
-    // card may be without, and then no rule that needs the clock can judge it.
-    if (card.minute === null && card.kind !== 'geel') {
-      issues.push({
-        code: 'red-card-without-minute',
-        message: `Een ${card.kind === 'rood' ? 'rode' : 'geel-rode'} kaart heeft een minuut nodig, want daaruit volgt hoe lang de speler speelde.`,
-        place,
-        structural: false,
-      })
-    }
 
     if (player === undefined) {
       return
@@ -709,13 +704,25 @@ export function halfTimeScore(record: Pick<MatchRecord, 'goals' | 'status'>): Ha
  *
  * The minutes follow from the substitutions and the red and yellow-red cards, so they never
  * differ from what happened. A player who is not in the record has none.
+ *
+ * It is `undefined` when we don't know them: the player came on, went off or was sent off at a
+ * minute we don't know. Nothing is made up then, so a total leaves the match out. The other
+ * players keep their minutes.
  */
-export function minutesPlayed(record: MatchRecord, match: Pick<RecordMatch, 'extraTime'>, appearanceId: number) {
+export function minutesPlayed(
+  record: MatchRecord,
+  match: Pick<RecordMatch, 'extraTime'>,
+  appearanceId: number,
+): number | undefined {
   const presence = play(record, [])
   const found = presence.get(appearanceId)
 
   if (found === undefined || found.onMinute === undefined) {
     return 0
+  }
+
+  if (found.onMinute === null || found.offMinute === null) {
+    return undefined
   }
 
   const minutes = (found.offMinute ?? lastMinuteOf(match)) - found.onMinute
@@ -733,22 +740,26 @@ export function playedMatch(record: MatchRecord, appearanceId: number) {
 }
 
 /**
- * The minutes a player played, or `undefined` while the record is not finished: a form that
- * asks for a rating waits for the record then. The minutes are those of `minutesPlayed`, with
- * its rule for a substitution just after a break.
+ * The minutes a player played, or `undefined` while the record is not `klaar` and for a player
+ * whose minutes we don't know. The minutes are those of `minutesPlayed`, with its rule for a
+ * substitution just after a break. A game or a rating asks `recordFinished` first.
  */
 export function playerMinutes(record: MatchRecord, match: Pick<RecordMatch, 'extraTime'>, appearanceId: number) {
-  return recordFinished(record) ? minutesPlayed(record, match, appearanceId) : undefined
+  return record.status === 'klaar' ? minutesPlayed(record, match, appearanceId) : undefined
 }
 
 /**
- * Whether the record is finished, so the minutes of its players can be trusted: its status is
- * `klaar` (the admin only keeps that status for a record without an error of the rules), and
- * every red or yellow-red card has the minute it needs. A record that is not finished has no
- * minutes (`playerMinutes`).
+ * Whether the record is finished for what needs the minutes of its players, such as a game or a
+ * rating: its status is `klaar` (the admin only keeps that status for a record without an error
+ * of the rules), and every substitution and every red or yellow-red card has its minute. A
+ * game or a rating waits for such a record.
  */
-export function recordFinished(record: Pick<MatchRecord, 'cards' | 'status'>) {
-  return record.status === 'klaar' && record.cards.every((card) => card.kind === 'geel' || card.minute !== null)
+export function recordFinished(record: Pick<MatchRecord, 'cards' | 'status' | 'substitutions'>) {
+  return (
+    record.status === 'klaar' &&
+    record.cards.every((card) => card.kind === 'geel' || card.minute !== null) &&
+    record.substitutions.every((substitution) => substitution.minute !== null)
+  )
 }
 
 /**
@@ -776,16 +787,26 @@ export function squadAt<Id>(squad: Squad<Id>, moment: { at: number; index?: numb
     .toSorted((a, b) => a.at - b.at || Number(a.card) - Number(b.card) || a.order - b.order)
   const onPitch = new Set(squad.starters)
   const sentOff = new Set<Id>()
+  const gone = new Set<Id>()
 
   for (const step of steps) {
     if (step.player !== undefined) {
       onPitch.delete(step.player)
+      gone.add(step.player)
     }
     if (step.card && step.player !== undefined) {
       sentOff.add(step.player)
     }
     if (step.in !== undefined) {
       onPitch.add(step.in)
+    }
+  }
+
+  // A substitution without a minute can be before this moment, so who came on in it may be on
+  // the pitch, and who went off in it may still be.
+  for (const [order, other] of squad.substitutions.entries()) {
+    if (order !== index && other.at === Infinity && other.in !== undefined && !gone.has(other.in)) {
+      onPitch.add(other.in)
     }
   }
 
@@ -1011,6 +1032,11 @@ function clock(time: RecordTime) {
   return time.minute + (time.stoppageMinutes ?? 0) / 100
 }
 
+/** The clock of a moment that may be unknown: that comes after every known one. */
+function clockOf(time: RecordOptionalTime) {
+  return hasMinute(time) ? clock(time) : Infinity
+}
+
 /** Whether the minute of an event is known, so the rules that need the clock can read it. */
 function hasMinute<T extends RecordOptionalTime>(time: T): time is RecordTime & T {
   return time.minute !== null
@@ -1033,7 +1059,8 @@ function onPitchAt(presence: Presence | undefined, time: RecordTime) {
 
   const at = clock(time)
 
-  return presence.on <= at && (presence.off === undefined || at <= presence.off)
+  // A moment we don't know keeps nobody off the pitch.
+  return (presence.onMinute === null || presence.on <= at) && (presence.off === undefined || at <= presence.off)
 }
 
 /**
@@ -1062,7 +1089,7 @@ function play(record: MatchRecord, issues: RecordIssue[]) {
     ),
     starters: record.appearances.filter((player) => player.starter).map((player) => player.id),
     substitutions: record.substitutions.map((substitution) => ({
-      at: clock(substitution),
+      at: clockOf(substitution),
       in: substitution.inId,
       out: substitution.outId,
     })),
@@ -1074,12 +1101,13 @@ function play(record: MatchRecord, issues: RecordIssue[]) {
     ...record.substitutions.map((substitution, index) => ({ index, substitution, time: substitution })),
     ...record.cards
       .filter((card) => card.kind !== 'geel')
-      .flatMap((card) => (hasMinute(card) ? [{ card, index: record.cards.indexOf(card), time: card }] : [])),
+      .map((card) => ({ card, index: record.cards.indexOf(card), time: card })),
   ].toSorted((a, b) => {
-    // A tie in the clock: the substitutions first.
+    // A tie in the clock: the substitutions first. The moments without a minute come last, in
+    // the order of the lists: `Infinity - Infinity` is `NaN`, which counts as a tie.
     const kind = (step: object) => ('substitution' in step ? 0 : 1)
 
-    return clock(a.time) - clock(b.time) || kind(a) - kind(b)
+    return clockOf(a.time) - clockOf(b.time) || kind(a) - kind(b)
   })
 
   for (const step of steps) {
@@ -1087,7 +1115,7 @@ function play(record: MatchRecord, issues: RecordIssue[]) {
       const found = presence.get(step.card.appearanceId)
 
       if (found !== undefined && found.off === undefined) {
-        found.off = clock(step.time)
+        found.off = clockOf(step.time)
         found.offMinute = step.time.minute
       }
 
@@ -1095,8 +1123,14 @@ function play(record: MatchRecord, issues: RecordIssue[]) {
     }
 
     const { inId, outId } = step.substitution
-    // The same rule the lists of the forms use: who is on the pitch at this minute.
-    const { onPitch, sentOff } = squadAt(squad, { at: clock(step.time), index: step.index })
+    // The same rule the lists of the forms use: who is on the pitch at this minute. Without a
+    // minute we can't tell whether a card came before, so no card counts.
+    const known = hasMinute(step.time)
+    const { onPitch, sentOff } = squadAt(known ? squad : { ...squad, cards: [] }, {
+      at: clockOf(step.time),
+      index: step.index,
+    })
+    const when = hasMinute(step.time) ? ` in minuut ${formatRecordTime(step.time)}` : ''
     const place = { index: step.index, part: 'substitutions' } as const
     const outPlayer = byId.get(outId)
     const inPlayer = byId.get(inId)
@@ -1115,7 +1149,7 @@ function play(record: MatchRecord, issues: RecordIssue[]) {
     } else if (!onPitch.has(outId)) {
       issues.push({
         code: 'substitution-out-not-on-pitch',
-        message: `${outPlayer.name} gaat eruit in minuut ${formatRecordTime(step.time)}, maar staat dan niet op het veld.`,
+        message: `${outPlayer.name} gaat eruit${when}, maar staat dan niet op het veld.`,
         place,
         structural: false,
       })
@@ -1131,7 +1165,7 @@ function play(record: MatchRecord, issues: RecordIssue[]) {
     } else if (inPlayer.starter || sentOff.has(inId)) {
       issues.push({
         code: 'substitution-in-not-on-bench',
-        message: `${inPlayer.name} komt binnen in minuut ${formatRecordTime(step.time)}, maar zat niet op de bank.`,
+        message: `${inPlayer.name} komt binnen${when}, maar zat niet op de bank.`,
         place,
         structural: false,
       })
@@ -1150,13 +1184,15 @@ function play(record: MatchRecord, issues: RecordIssue[]) {
     const out = presence.get(outId)
     const entering = presence.get(inId)
 
-    if (out !== undefined && out.off === undefined) {
-      out.off = clock(step.time)
+    // A substitution without a minute also counts after a card: the card can be one he got on
+    // the bench, so its minute says nothing about how long he played.
+    if (out !== undefined && (out.off === undefined || !known)) {
+      out.off = clockOf(step.time)
       out.offMinute = countedSubstitutionMinute(step.time.minute)
     }
 
     if (entering !== undefined && entering.on === undefined) {
-      entering.on = clock(step.time)
+      entering.on = clockOf(step.time)
       entering.onMinute = countedSubstitutionMinute(step.time.minute)
     }
   }

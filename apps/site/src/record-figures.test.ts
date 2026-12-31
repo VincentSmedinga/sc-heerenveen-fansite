@@ -6,12 +6,14 @@ import {
   goalkeeperRows,
   hasGoalInvolvement,
   involvementMinGoals,
+  knownMinutesOf,
   minutesPerGoalOf,
   minutesPerGoalSentence,
   partlyKnownAssists,
   playingTimeShare,
   rankedPlaces,
   substituteGoalsSentence,
+  unknownMinutesNote,
   wholeMinutesPerGoal,
   withRowMatches,
 } from './record-figures'
@@ -23,11 +25,17 @@ describe('the minutes per goal', () => {
     expect(wholeMinutesPerGoal({ goals: 1, minutes: 90 })).toBe(90)
     expect(wholeMinutesPerGoal({ goals: 0, minutes: 900 })).toBeUndefined()
     expect(wholeMinutesPerGoal({ goals: 2, minutes: 0 })).toBeUndefined()
+    // A goal of a match whose minutes nobody knows doesn't count against the other minutes.
+    expect(wholeMinutesPerGoal({ goals: 3, goalsInUnknownMinutes: 1, minutes: 180 })).toBe(90)
   })
 
   it('starts at 3 goals for the table of all the players', () => {
     expect(minutesPerGoalOf({ goals: 2, minutes: 100 })).toBeUndefined()
     expect(minutesPerGoalOf({ goals: 3, minutes: 100 })).toBe(33)
+  })
+
+  it('wants the 3 goals in the matches whose minutes we know', () => {
+    expect(minutesPerGoalOf({ goals: 3, goalsInUnknownMinutes: 2, minutes: 90 })).toBeUndefined()
   })
 
   describe('minutesPerGoalSentence', () => {
@@ -43,6 +51,22 @@ describe('the minutes per goal', () => {
 
     it('says nothing when every match has a record and no goal is missing', () => {
       expect(minutesPerGoalSentence({ known: 31, played: 31, players }, 55)).toBeUndefined()
+    })
+
+    it('says that a match is missing from the minutes', () => {
+      const unknown = players.map((one) => ({ ...one, unknownMinutes: [7] }))
+
+      expect(minutesPerGoalSentence({ known: 31, played: 31, players: unknown }, 55)).toBe(
+        'Van 1 wedstrijd kennen we niet alle minuten. Die tellen niet mee.',
+      )
+    })
+
+    it('leaves a goal of a match whose minutes we do not know out of the goals it counts', () => {
+      const one = { ...players[0]!, goalsInUnknownMinutes: 1, unknownMinutes: [7] }
+
+      expect(minutesPerGoalSentence({ known: 31, played: 31, players: [one, players[1]!] }, 55)).toBe(
+        'Minuten per doelpunt telt 54 van de 55 doelpunten, uit 31 van de 31 wedstrijden. Van 1 wedstrijd kennen we niet alle minuten. Die tellen niet mee.',
+      )
     })
 
     it('says it when every match has a record but a goal is still missing', () => {
@@ -515,5 +539,34 @@ describe('figureRows with the goals of every match (#2834)', () => {
         Array(5).fill(undefined),
       )
     }
+  })
+})
+
+describe('unknownMinutesNote', () => {
+  it('says how many matches are missing, each match once', () => {
+    expect(unknownMinutesNote([{ unknownMinutes: [] }])).toBeUndefined()
+    expect(unknownMinutesNote([{ unknownMinutes: [1] }, { unknownMinutes: [1] }])).toBe(
+      'Van 1 wedstrijd kennen we niet alle minuten. Die tellen niet mee.',
+    )
+    expect(unknownMinutesNote([{ unknownMinutes: [1] }, { unknownMinutes: [2] }])).toContain('Van 2 wedstrijden')
+  })
+})
+
+describe('a player whose minutes we know of no match', () => {
+  const unknown = recordPlayer(1, 'Jan Aal', {
+    matches: 2,
+    minutes: 0,
+    personLine: 'doelman',
+    unknownMinutes: [3, 4],
+  })
+
+  it('has no minutes, not nought', () => {
+    expect(knownMinutesOf(unknown)).toBeUndefined()
+    expect(goalkeeperRows([unknown])[0]?.minutes).toBeUndefined()
+    expect(figureRows([unknown], true)[0]?.minutes).toBeUndefined()
+  })
+
+  it('keeps the minutes of the other matches', () => {
+    expect(knownMinutesOf({ matches: 3, minutes: 90, unknownMinutes: [3, 4] })).toBe(90)
   })
 })

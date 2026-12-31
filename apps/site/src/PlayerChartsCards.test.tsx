@@ -460,3 +460,18 @@ describe('the rows per match of the card Basis of bank', () => {
     ])
   })
 })
+
+describe('Basis of bank with minutes nobody knows', () => {
+  const perMatch: HowPerMatch = {
+    places: 1,
+    rows: [{ label: '2003/04', places: [{ height: null, tone: 'came-on' }] }],
+    unknownMinutes: 1,
+  }
+
+  it('says how many matches, and keys the question mark', () => {
+    const html = renderToStaticMarkup(<PlayerHowCard how={how({ cameOn: 1 })} perMatch={perMatch} />)
+
+    expect(html).toContain('Van 1 wedstrijd kennen we de minuten niet.')
+    expect(legendOf(html)).toContain('Minuten onbekend')
+  })
+})

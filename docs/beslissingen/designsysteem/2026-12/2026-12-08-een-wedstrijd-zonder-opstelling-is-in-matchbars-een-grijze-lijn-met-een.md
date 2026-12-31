@@ -19,3 +19,4 @@
   Een vraagteken in de tekst van de pagina zou zoeken op de pagina in de war brengen.
   Een maat in em zou met de tekst meegroeien, en de test van de dichtheid staat geen maat in pixels in een onderdeel toe; daarom een token in `typography.css`.
 - **Alternatieven:** alleen de grijze lijn, zonder vraagteken (het rustigst, maar je hebt de legenda nodig); de arcering houden, maar 8 pixels hoog (bekend, maar op balkjes van 2 pixels nog steeds een grijze vlek); de arcering over de volle hoogte zoals eerst; de reeksen samenvoegen in `apps/site`; de token alleen een andere beschrijving geven; het vraagteken in em, zodat het met de tekst meegroeit.
+- **Later:** zie _Een wedstrijd met onbekende minuten is in `MatchBars` een streepje met een vraagteken_ (30 december 2026): een vraagteken staat nu ook boven zo'n wedstrijd.

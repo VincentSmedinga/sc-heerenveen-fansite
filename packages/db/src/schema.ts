@@ -3366,8 +3366,10 @@ function minuteChecks(table: string, minute: AnyMySqlColumn, stoppage: AnyMySqlC
  * A substitution in a match record: the player who goes off (`appearance_out_id`), the player
  * who
  * comes on (`appearance_in_id`), the minute on the clock and the minutes of added time after it
- * (`45` and `2` for "45+2"). `ours` is the team of both. A player goes off once and comes on
- * once, and both rows belong to the same match and the same team.
+ * (`45` and `2` for "45+2"). The minute may be unknown; then there is no added time either, and
+ * the minutes of both players are unknown (`minutesPlayed`). `ours` is the team of both. A
+ * player goes off once and comes on once, and both rows belong to the same match and the same
+ * team.
  */
 export const matchSubstitutions = mysqlTable(
   'match_substitutions',
@@ -3377,7 +3379,7 @@ export const matchSubstitutions = mysqlTable(
     ours: boolean('ours').notNull(),
     appearanceOutId: int('appearance_out_id', { unsigned: true }).notNull(),
     appearanceInId: int('appearance_in_id', { unsigned: true }).notNull(),
-    minute: int('minute', { unsigned: true }).notNull(),
+    minute: int('minute', { unsigned: true }),
     stoppageMinutes: int('stoppage_minutes', { unsigned: true }),
   },
   (table) => [
@@ -3395,7 +3397,7 @@ export const matchSubstitutions = mysqlTable(
     unique('match_substitutions_in_unique').on(table.appearanceInId),
     index('match_substitutions_match_id_idx').on(table.matchId),
     check('match_substitutions_two_players', sql`${table.appearanceOutId} <> ${table.appearanceInId}`),
-    ...minuteChecks('match_substitutions', table.minute, table.stoppageMinutes),
+    ...minuteChecks('match_substitutions', table.minute, table.stoppageMinutes, true),
   ],
 )
 
@@ -3411,9 +3413,9 @@ export type MatchCardKind = (typeof matchCardKinds)[number]
 /**
  * A card for a player in a match record, with the minute on the clock and the minutes of added
  * time after it. `geel-rood` is the second yellow card of the player, which sends him off, and
- * is a card of its own next to his `geel`. A player has each kind once. The minute of a yellow
- * card may be empty (the old fansite did not know it for most), but a red or yellow-red card
- * keeps its minute, since it decides how long the player played.
+ * is a card of its own next to his `geel`. A player has each kind once. The minute may be empty
+ * (the old fansite did not know it for most yellow cards). Without the minute of a red or
+ * yellow-red card, the minutes of the player sent off are unknown (`minutesPlayed`).
  */
 export const matchCards = mysqlTable(
   'match_cards',
@@ -3432,7 +3434,6 @@ export const matchCards = mysqlTable(
       foreignColumns: [matchAppearances.id, matchAppearances.matchId, matchAppearances.ours],
       name: 'match_cards_appearance_fk',
     }).onDelete('cascade'),
-    check('match_cards_red_needs_minute', sql`${table.kind} = 'geel' or ${table.minute} is not null`),
     unique('match_cards_appearance_kind_unique').on(table.appearanceId, table.kind),
     index('match_cards_match_id_idx').on(table.matchId),
     ...minuteChecks('match_cards', table.minute, table.stoppageMinutes, true),

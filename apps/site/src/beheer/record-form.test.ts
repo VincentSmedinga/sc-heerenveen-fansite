@@ -295,32 +295,26 @@ describe('checkRecordForm', () => {
       ])
     })
 
-    it('wants a minute for a red card and a yellow-red card, and says so at the minute', () => {
-      const red = record({ wij: { kaart: [{ ...emptyRow('kaart'), minuut: '', soort: 'rood', speler: '3' }] } })
-      const yellowRed = record({
-        wij: {
-          kaart: [
-            { ...emptyRow('kaart'), minuut: '', soort: 'geel', speler: '3' },
-            { ...emptyRow('kaart'), minuut: '', soort: 'geel-rood', speler: '3' },
-          ],
-        },
-      })
-
-      fails(red, 'kaart-wij-1-minuut', /rode kaart heeft een minuut nodig/u)
-      fails(yellowRed, 'kaart-wij-2-minuut', /geel-rode kaart heeft een minuut nodig/u)
-    })
-
-    it('wants a minute for a substitution and a missed penalty', () => {
-      fails(
-        record({ wij: { wissel: [sub({ erin: '12', eruit: '11', minuut: '' })] } }),
-        'wissel-wij-1-minuut',
-        /minuut in, van 1 tot 120/u,
-      )
+    it('wants a minute for a missed penalty', () => {
       fails(
         record({ wij: { strafschop: [{ ...emptyRow('strafschop'), minuut: '', speler: '9' }] } }),
         'strafschop-wij-1-minuut',
         /minuut in, van 1 tot 120/u,
       )
+    })
+
+    it('lets the minute of a red card and of a substitution stay empty', () => {
+      const values = record({
+        wij: {
+          kaart: [{ ...emptyRow('kaart'), minuut: '', soort: 'rood', speler: '3' }],
+          wissel: [sub({ erin: '12', eruit: '11', minuut: '' })],
+        },
+      })
+      const { errors, plan } = checkRecordForm(values, context)
+
+      expect(errors).toEqual({})
+      expect(plan?.cards).toMatchObject([{ kind: 'rood', minute: null }])
+      expect(plan?.substitutions).toMatchObject([{ minute: null }])
     })
 
     it('wants a minute for added time of a goal', () => {
@@ -1098,5 +1092,18 @@ describe('checkRecordForm for the shoot-out', () => {
     expect(order.indexOf('serie-wij')).toBeGreaterThan(order.indexOf('strafschop-wij'))
     expect(order.indexOf('serie-wij-1-uitkomst')).toBeGreaterThan(order.indexOf('serie-wij-1-speler'))
     expect(order.indexOf('serie-wij')).toBeGreaterThan(order.indexOf('strafschop-zij'))
+  })
+})
+
+describe('the lists of a substitution without a minute', () => {
+  it('leave the cards out, so a substitute who was sent off later is still on the bench', () => {
+    const values = record({
+      wij: {
+        kaart: [{ ...emptyRow('kaart'), minuut: '80', soort: 'rood', speler: '12' }],
+        wissel: [sub({ erin: '12', eruit: '11', minuut: '' })],
+      },
+    })
+
+    expect(squadOnRows(values, 'wij', 0).bench.has('12')).toBe(true)
   })
 })

@@ -11,11 +11,13 @@ export const matchBarsTones = ['whole', 'substituted', 'came-on', 'sent-off'] as
 
 /**
  * One place of a row, for one match. A match he played is a bar standing on the ground, as
- * high as its share of a full bar (from 0 to 1), in a tone. `not-played` is only the baseline.
+ * high as its share of a full bar (from 0 to 1), in a tone; with a height of `null` nobody
+ * knows his minutes, and it is a sliver in its tone with a question mark above it.
+ * `not-played` is only the baseline.
  * `no-line-up` is a match without a line-up: places of that kind that follow each other are
  * drawn as one run, a grey line on the ground with a small question mark above it.
  */
-export type MatchBarsPlace = 'no-line-up' | 'not-played' | { height: number; tone: MatchBarsTone }
+export type MatchBarsPlace = 'no-line-up' | 'not-played' | { height: null | number; tone: MatchBarsTone }
 
 export type MatchBarsProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /**
@@ -74,8 +76,13 @@ const Place = ({ place }: { place: Drawn }) => {
 
   return (
     <span
-      className={classNames('hf-match-bars-place', 'hf-match-bars-bar', toneClass(place.tone))}
-      style={{ '--hf-match-bars-share': share(place.height) } as CSSProperties}
+      className={classNames(
+        'hf-match-bars-place',
+        'hf-match-bars-bar',
+        place.height === null && 'hf-match-bars-unknown',
+        toneClass(place.tone),
+      )}
+      style={{ '--hf-match-bars-share': share(place.height ?? 0) } as CSSProperties}
     />
   )
 }
@@ -148,7 +155,10 @@ export const MatchBars = ({ className, places, rows, style, ...props }: MatchBar
  * is no kind of place of a row: it keys the grey part of a `SplitBar` above the rows, the
  * matches on the bench.
  */
-export type MatchBarsLegendPart = { label: string; place: 'bench' | 'no-line-up' | 'not-played' | MatchBarsTone }
+export type MatchBarsLegendPart = {
+  label: string
+  place: 'bench' | 'no-line-up' | 'not-played' | 'unknown' | MatchBarsTone
+}
 
 export type MatchBarsLegendProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /** The parts, in the order of the legend. Give only the parts the rows have. */
@@ -160,6 +170,7 @@ const swatchClass = (place: MatchBarsLegendPart['place']) => {
   if (place === 'bench') return classNames('hf-match-bars-swatch-bar', 'hf-split-bar-tone-theirs')
   if (place === 'not-played') return 'hf-match-bars-swatch-not-played'
   if (place === 'no-line-up') return 'hf-match-bars-swatch-no-line-up'
+  if (place === 'unknown') return 'hf-match-bars-swatch-unknown'
 
   return classNames('hf-match-bars-swatch-bar', toneClass(place))
 }

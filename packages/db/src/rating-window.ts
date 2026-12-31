@@ -339,7 +339,8 @@ export async function ratingWindowOf(db: Database, match: RatingMatch, now = new
 
       const minutes = minutesPlayed(record, { extraTime: match.extraTime }, appearance.id)
 
-      return minutes < ratingMinimumMinutes
+      // A finished record has the minutes of every player (`recordFinished`).
+      return minutes === undefined || minutes < ratingMinimumMinutes
         ? []
         : [
             {

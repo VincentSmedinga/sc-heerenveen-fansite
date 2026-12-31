@@ -159,3 +159,20 @@ describe('the bars of the minutes on the card of Speeltijd (#2784)', () => {
     expect([...html.matchAll(/--hf-bar-share:([\d.]+)/g)].map(([, share]) => share)).toEqual(['87.5', '25'])
   })
 })
+
+describe('the cards with minutes when a match is missing', () => {
+  const figures = {
+    ...figuresData,
+    players: [recordPlayer(1, 'Jan Aal', { matches: 2, minutes: 90, personLine: 'doelman', unknownMinutes: [7] })],
+  }
+  const note = 'Van 1 wedstrijd kennen we niet alle minuten.'
+  const props = { ...common, competition: 'all' as const, figures }
+
+  it.each([
+    ['Minuten', <RankingCard {...props} figure="minutes" key="minutes" />],
+    ['Doelmannen', <GoalkeepersCard {...props} key="keepers" />],
+    ['Alle spelers', <AllPlayersCard {...props} key="all" />],
+  ])('says so under %s', (_, card) => {
+    expect(renderToStaticMarkup(card)).toContain(note)
+  })
+})

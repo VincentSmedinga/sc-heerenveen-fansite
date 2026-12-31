@@ -75,6 +75,47 @@
     border-start-start-radius: 1px;
   }
 
+  /*
+   * Minutes nobody knows: only a sliver in the colour of its tone, with a bold question mark
+   * above it, so it never reads as a few minutes. The swatch of the legend is the same, in the
+   * colour of the text.
+   */
+  .hf-match-bars-unknown,
+  .hf-match-bars-swatch-unknown {
+    position: relative;
+  }
+
+  .hf-match-bars-swatch-unknown {
+    --hf-chart-colour: var(--hf-colour-text-default);
+  }
+
+  .hf-match-bars-swatch-unknown::before {
+    background-color: var(--hf-chart-colour);
+    block-size: 0.125rem;
+    content: '';
+    inset-block-end: 0;
+    inset-inline: 0;
+    position: absolute;
+  }
+
+  .hf-match-bars-unknown::after,
+  .hf-match-bars-swatch-unknown::after {
+    color: var(--hf-chart-colour);
+    content: '?';
+    font-size: var(--hf-match-bars-unknown-font-size);
+    font-weight: var(--hf-strong-font-weight);
+    inset-block-end: 4px;
+    inset-inline: -4px;
+    line-height: 1;
+    position: absolute;
+    text-align: center;
+  }
+
+  .hf-match-bars-swatch-unknown::after {
+    font-size: 0.7143em;
+    inset-block-end: 0.1875rem;
+  }
+
   /* A match he didn't play: only the baseline, in a quiet tint. It is decoration. */
   .hf-match-bars-not-played {
     background-color: var(--hf-colour-chart-baseline);
@@ -220,6 +261,15 @@
     .hf-match-bars-bar,
     .hf-match-bars-swatch-bar {
       background-color: CanvasText;
+    }
+
+    .hf-match-bars-swatch-unknown::before {
+      background-color: CanvasText;
+    }
+
+    .hf-match-bars-unknown::after,
+    .hf-match-bars-swatch-unknown::after {
+      color: CanvasText;
     }
 
     .hf-match-bars-not-played,

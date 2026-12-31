@@ -53,6 +53,8 @@ export type HowPerMatch = {
   /** How many places every row has: his longest season, and at least `fewestPlaces`. */
   places: number
   rows: MatchBarsRow[]
+  /** The matches drawn without a height since we don't know his minutes; left out when none. */
+  unknownMinutes?: number
 }
 
 /** The card Uitslagen: the matches he was in, won, drawn and lost. */
@@ -313,7 +315,11 @@ export function howPerMatchOf(facts: PlayerSeasonFacts, choice: CompetitionChoic
       const part = playedPartOf(appearance)
       const length = match.extraTime ? 120 : 90
 
-      return { height: part === 'whole' ? 1 : (minutes.get(match.id) ?? 0) / length, tone: playedTones[part] }
+      // A row without minutes is a match whose minutes we don't know: never a bar of nought.
+      const played = minutes.has(match.id) ? minutes.get(match.id) : 0
+      const height = part === 'whole' ? 1 : played === undefined ? null : played / length
+
+      return { height, tone: playedTones[part] }
     })
 
     rows.push({ label: season.season, places })
@@ -323,8 +329,14 @@ export function howPerMatchOf(facts: PlayerSeasonFacts, choice: CompetitionChoic
     return undefined
   }
 
+  const drawn = new Set(seasons.filter((season) => season.playedHow !== undefined).map((season) => season.season))
+  const unknownMinutes = facts.minutes.filter(
+    (row) => row.minutes === undefined && drawn.has(row.season) && countsFor(row.competition, choice),
+  ).length
+
   return {
     places: Math.max(fewestPlaces(choice), ...rows.map((row) => ('places' in row ? row.places.length : 0))),
     rows,
+    ...(unknownMinutes === 0 ? {} : { unknownMinutes }),
   }
 }

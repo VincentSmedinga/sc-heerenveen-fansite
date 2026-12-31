@@ -188,6 +188,23 @@ describe('MatchBars', () => {
   })
 })
 
+describe('a match whose minutes nobody knows', () => {
+  it('is a sliver in its tone with a question mark, with a swatch of its own', () => {
+    const { container } = render(
+      <>
+        <MatchBars places={1} rows={[{ label: '2005/06', places: [{ height: null, tone: 'came-on' }] }]} />
+        <MatchBars.Legend parts={[{ label: 'Minuten onbekend', place: 'unknown' }]} />
+      </>,
+    )
+    const bar = container.querySelector<HTMLElement>('.hf-match-bars-bar')!
+
+    expect(bar.classList).toContain('hf-match-bars-unknown')
+    expect(bar.classList).toContain('hf-split-bar-tone-came-on')
+    expect(bar.style.getPropertyValue('--hf-match-bars-share')).toBe('0')
+    expect(container.querySelector('.hf-match-bars-swatch.hf-match-bars-swatch-unknown')).not.toBeNull()
+  })
+})
+
 describe('MatchBars.Legend', () => {
   const tones = [
     { label: 'De hele wedstrijd', place: 'whole' },
@@ -291,6 +308,13 @@ describe('match-bars.css', () => {
     expect(css).toMatch(
       /@container hf-match-bars-run \(inline-size < 8px\) \{\s*\.hf-match-bars-no-line-up::after \{\s*display: none;/u,
     )
+  })
+
+  it('draws the swatch of minutes nobody knows as a line and a question mark, not a square', () => {
+    expect(rule('.hf-match-bars-swatch-unknown::before')).toContain('block-size: 0.125rem')
+    // A token that does not exist leaves the line transparent.
+    expect(css).toContain('--hf-chart-colour: var(--hf-colour-text-default);')
+    expect(css).not.toMatch(/\.hf-match-bars-swatch-unknown \{[^}]*background-color/u)
   })
 
   it('has no hatching left', () => {

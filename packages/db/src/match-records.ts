@@ -97,7 +97,8 @@ export type LineUpPlayer = {
  * `substitutions` the times he came on, `substitutedOff` the times he went off for another
  * player (not a red card), `wholeMatches` the line-ups in which he was not taken off and not
  * sent off (a red or yellow-red card), as in `wholeMatches` of `playerSeasonsOf` and with extra
- * time counting as part of the match, `minutes` the minutes from `minutesPlayed`, and `goals`
+ * time counting as part of the match, `minutes` the minutes from `minutesPlayed` of the matches
+ * in which we know them, and `goals`
  * the goals he scored without own goals, `penalties` those of them that were penalties (#2299),
  * `goalsWithoutAssist` those of the others at which the editors chose "Geen assist" (#2300),
  * and `assists` are the goals he gave. `cleanSheets` are the line-ups in which he was not taken
@@ -109,12 +110,16 @@ export type LineUpPlayer = {
  * of the `substituteGoals` (#2098), in no particular order: their goals by the player add up to
  * that number. `assistMatches` are those of the `assists` (#2722), in the same way. The
  * `assists` also have those of which we don't know the goal (`readExtraAssists`, #2840).
+ * `unknownMinutes` are the matches that add nothing to `minutes`, since a substitution or a
+ * red card of the player has no minute, and `goalsInUnknownMinutes` the goals the player scored
+ * in them, which minutes per goal leaves out.
  */
 export type PlayerRecordStats = {
   assistMatches: AssistMatch[]
   assists: number
   cleanSheets: number
   goals: number
+  goalsInUnknownMinutes: number
   goalsWithoutAssist: number
   matches: number
   minutes: number
@@ -136,6 +141,7 @@ export type PlayerRecordStats = {
   substituteGoals: number
   substituteMatches: SubstituteMatch[]
   substitutions: number
+  unknownMinutes: number[]
   wholeMatches: number
   yellowCards: number
 }
@@ -278,7 +284,7 @@ export type StoredMatchRecord = {
 /** A match in which a player of ours scored after coming on from the bench. */
 export type SubstituteMatch = {
   /** When he came on, or null when the record has no substitution for him. */
-  cameOn: null | { minute: number; stoppageMinutes: null | number }
+  cameOn: null | { minute: null | number; stoppageMinutes: null | number }
   competition: Competition
   /**
    * Every goal of the match, of both clubs, in the order of the clock, with the goals without
@@ -689,6 +695,7 @@ export async function readPlayerRecordStats(
           assists: 0,
           cleanSheets: 0,
           goals: 0,
+          goalsInUnknownMinutes: 0,
           goalsWithoutAssist: 0,
           matches: 0,
           minutes: 0,
@@ -706,6 +713,7 @@ export async function readPlayerRecordStats(
           substituteGoals: 0,
           substituteMatches: [],
           substitutions: 0,
+          unknownMinutes: [],
           wholeMatches: 0,
           yellowCards: 0,
         }
@@ -725,7 +733,14 @@ export async function readPlayerRecordStats(
       }
 
       found.matches++
-      found.minutes += minutesPlayed(record, match, player.id)
+
+      const minutes = minutesPlayed(record, match, player.id)
+
+      if (minutes === undefined) {
+        found.unknownMinutes.push(match.id)
+      } else {
+        found.minutes += minutes
+      }
 
       const wentOff = record.substitutions.some((substitution) => substitution.outId === player.id)
       const sentOff = record.cards.some(
@@ -780,6 +795,10 @@ export async function readPlayerRecordStats(
 
       if (scoring !== undefined) {
         scoring.goals++
+
+        if (scoring.unknownMinutes.includes(match.id)) {
+          scoring.goalsInUnknownMinutes++
+        }
 
         if (goal.penalty) {
           scoring.penalties++

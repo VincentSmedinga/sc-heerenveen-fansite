@@ -484,3 +484,52 @@ describe('howPerMatchOf', () => {
     ])
   })
 })
+
+describe('a match of howPerMatchOf whose minutes we do not know', () => {
+  it('has a bar without a height, and is counted', () => {
+    const facts: PlayerSeasonFacts = {
+      appearances: [
+        {
+          cameOn: true,
+          goalsAgainst: 0,
+          match: {
+            competition: 'Eredivisie',
+            id: 1,
+            matchDate: '2003-09-01',
+            neutral: false,
+            opponent: 'Testclub',
+            round: '1',
+            season: '2003/04',
+          },
+          red: false,
+          season: '2003/04',
+          starter: false,
+          substituted: false,
+          yellow: false,
+        } as unknown as SeasonAppearance,
+      ],
+      assists: [],
+      clubMatches: [
+        {
+          competition: 'Eredivisie',
+          counted: true,
+          extraTime: false,
+          id: 1,
+          matchDate: '2003-09-01',
+          season: '2003/04',
+        },
+      ],
+      goals: [],
+      matchCounts: [{ played: 1, recorded: 1, season: '2003/04' }],
+      minutes: [{ competition: 'Eredivisie', matchId: 1, minutes: undefined, season: '2003/04' }],
+      players: [{ season: '2003/04', shirtNumber: null }],
+      tables: [],
+    }
+    const found = howPerMatchOf(facts, 'all')
+
+    expect(found?.rows.flatMap((row) => ('places' in row ? row.places : []))).toEqual([
+      { height: null, tone: 'came-on' },
+    ])
+    expect(found?.unknownMinutes).toBe(1)
+  })
+})

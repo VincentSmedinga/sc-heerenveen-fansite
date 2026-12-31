@@ -1,7 +1,7 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
-import { matchAppearances, matches, matchGoals, matchRecords, persons } from '@fansite/db/schema'
+import { matchAppearances, matchCards, matches, matchGoals, matchRecords, persons } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -159,6 +159,17 @@ describe('readAgainstMatches (#1545)', () => {
       { minute: 59, penalty: false, score: { away: 0, home: 2 } },
     ])
     expect(found[1]?.goals).toHaveLength(1)
+  })
+
+  it('has a match with a red card of his without a minute, without minutes', async () => {
+    const id = await match(1)
+    const row = await appearance(id)
+
+    await database.db
+      .insert(matchCards)
+      .values({ appearanceId: row, kind: 'rood', matchId: id, minute: null, ours: false })
+
+    expect((await readAgainstMatches(personId)).map((one) => [one.id, one.minutes])).toEqual([[id, undefined]])
   })
 
   it('has the shoot-out of a match that had one, won or lost', async () => {

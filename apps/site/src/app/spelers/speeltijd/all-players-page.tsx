@@ -51,7 +51,7 @@ import { seasonFigureTable } from '#src/player-season-figures'
 import { playersWithoutMatches } from '#src/players-without-matches'
 import { loadSeasonRoster } from '#src/players-without-matches-data'
 import { PlayersWithoutMatches } from '#src/PlayersWithoutMatches'
-import { cardsPartly, listedPlayers, unknownCardsNote } from '#src/record-figures'
+import { cardsPartly, listedPlayers, unknownCardsNote, unknownMinutesNote } from '#src/record-figures'
 import { noAssistListSentence } from '#src/RecordFiguresCards'
 import {
   allPlayersAddress,
@@ -270,8 +270,10 @@ export async function AllPlayersPage({
           figures.known === 0 && partly ? undefined : basedOnSentence(figures),
           ...missingSentences(table.columns),
           partly ? unknownCardsNote : undefined,
+          unknownMinutesNote(figures.players),
         ]
       : [
+          unknownMinutesNote(figures.players),
           ...partlyLineUpSentences(figures, data.matches, competition),
           table.columns.minutesPerGoal.available
             ? 'Minuten per doelpunt telt alleen de wedstrijden met een opstelling.'

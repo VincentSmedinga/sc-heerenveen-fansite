@@ -9,6 +9,7 @@ const none = {
   assists: 0,
   cleanSheets: 0,
   goals: 0,
+  goalsInUnknownMinutes: 0,
   goalsWithoutAssist: 0,
   matches: 0,
   minutes: 0,
@@ -24,6 +25,7 @@ const none = {
   substituteGoals: 0,
   substituteMatches: [],
   substitutions: 0,
+  unknownMinutes: [],
   wholeMatches: 0,
   yellowCards: 0,
 }

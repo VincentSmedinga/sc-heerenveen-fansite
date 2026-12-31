@@ -124,6 +124,17 @@ export const SentOff = meta.story({
   name: 'Rode kaart: de ring stopt',
 })
 
+export const MinutesUnknown = meta.story({
+  args: {
+    card: { kind: 'red-card', minute: null },
+    minutesPlayed: null,
+    name: { givenName: 'Wim', surname: 'Dummy' },
+    ours: true,
+    shirtNumber: 4,
+  },
+  name: 'Minuten onbekend: geen ring',
+})
+
 export const OwnGoal = meta.story({
   args: {
     goals: [{ minute: 77, ownGoal: true }],

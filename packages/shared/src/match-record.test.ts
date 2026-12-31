@@ -1203,35 +1203,127 @@ describe('a goal or a yellow card without a minute', () => {
 })
 
 describe('a red card or a yellow-red card without a minute', () => {
-  it('is an error with a code, a place and a Dutch sentence', () => {
-    const red = changed((r) => {
-      r.cards[2] = { ...r.cards[2]!, minute: null }
-    })
-    const yellowRed = changed((r) => {
-      r.cards[1] = { ...r.cards[1]!, minute: null }
+  const noMinute = { minute: null, stoppageMinutes: null } as const
+
+  it('is no error, so the record can be finished', () => {
+    const record = changed((r) => {
+      r.cards[1] = { ...r.cards[1]!, ...noMinute }
+      r.cards[2] = { ...r.cards[2]!, ...noMinute }
     })
 
-    expect(checkMatchRecord(red, match).errors).toEqual([
-      {
-        code: 'red-card-without-minute',
-        message: 'Een rode kaart heeft een minuut nodig, want daaruit volgt hoe lang de speler speelde.',
-        place: { index: 2, part: 'cards' },
-        structural: false,
-      },
-    ])
-    expect(checkMatchRecord(yellowRed, match).errors[0]).toMatchObject({
-      code: 'red-card-without-minute',
-      message: 'Een geel-rode kaart heeft een minuut nodig, want daaruit volgt hoe lang de speler speelde.',
-      place: { index: 1, part: 'cards' },
-    })
+    expect(checkMatchRecord(record, match).errors).toEqual([])
+    expect(blockingIssues(record, match)).toEqual([])
   })
 
-  it('does not decide the minutes of the player: he is not sent off at an unknown moment', () => {
+  it('leaves only the minutes of the player sent off unknown', () => {
     const record = changed((r) => {
-      r.cards[2] = { ...r.cards[2]!, minute: null }
+      r.cards[2] = { ...r.cards[2]!, ...noMinute }
     })
 
-    expect(minutesPlayed(record, match, 105)).toBe(90)
+    expect(minutesPlayed(record, match, 105)).toBeUndefined()
+    expect(playedMatch(record, 105)).toBe(true)
+    expect(minutesPlayed(record, match, 106)).toBe(90)
+  })
+
+  it('leaves the minutes of a substitute that he replaced as they are', () => {
+    const record = changed((r) => {
+      r.cards.push({ appearanceId: 11, kind: 'rood', ...noMinute })
+    })
+
+    // Sent off from the bench after he went off at 60.
+    expect(minutesPlayed(record, match, 11)).toBe(60)
+    expect(codes(record)).toEqual([])
+  })
+
+  it('gives a player who did not come on 0 minutes', () => {
+    const record = changed((r) => {
+      r.cards.push({ appearanceId: 16, kind: 'rood', ...noMinute })
+    })
+
+    expect(minutesPlayed(record, match, 16)).toBe(0)
+    expect(playedMatch(record, 16)).toBe(false)
+  })
+})
+
+describe('a substitution without a minute', () => {
+  const noMinute = { minute: null, stoppageMinutes: null } as const
+
+  /** The substitution of 15 for 11 loses its minute; 15 keeps his goal and his assist. */
+  const unknown = () =>
+    changed((r) => {
+      r.substitutions[0] = { ...r.substitutions[0]!, ...noMinute }
+    })
+
+  it('passes the rules, also with a goal of the substitute', () => {
+    expect(checkMatchRecord(unknown(), match).errors).toEqual([])
+  })
+
+  it('leaves the minutes of both players unknown and nobody else\u2019s', () => {
+    const record = unknown()
+
+    expect(playedMatch(record, 15)).toBe(true)
+    expect(minutesPlayed(record, match, 15)).toBeUndefined()
+    expect(minutesPlayed(record, match, 11)).toBeUndefined()
+    expect(minutesPlayed(record, match, 1)).toBe(90)
+  })
+
+  it('keeps the minutes unknown when the substitute is later taken off at a known minute', () => {
+    const record = unknown()
+
+    record.substitutions.push({ inId: 16, minute: 80, outId: 15, stoppageMinutes: null })
+
+    expect(codes(record).filter((code) => code.startsWith('substitution-'))).toEqual([])
+    expect(minutesPlayed(record, match, 15)).toBeUndefined()
+    expect(minutesPlayed(record, match, 16)).toBe(10)
+  })
+
+  it('keeps the minutes of a player unknown after a card with a minute', () => {
+    const record = unknown()
+
+    record.cards.push({ appearanceId: 11, kind: 'rood', minute: 85, stoppageMinutes: null })
+
+    expect(minutesPlayed(record, match, 11)).toBeUndefined()
+    expect(codes(record)).toEqual([])
+  })
+
+  it('still wants each player to come on once and go off once', () => {
+    const record = unknown()
+
+    record.substitutions.push({ inId: 15, outId: 11, ...noMinute })
+
+    expect(codes(record)).toContain('substitution-in-twice')
+    expect(codes(record)).toContain('substitution-out-twice')
+  })
+
+  it('needs a minute for the added time', () => {
+    const record = unknown()
+
+    record.substitutions[0] = { ...record.substitutions[0]!, stoppageMinutes: 2 }
+
+    expect(codes(record)).toContain('stoppage-without-minute')
+  })
+
+  it('makes the record not finished for a game', () => {
+    const record = unknown()
+
+    expect(recordFinished(record)).toBe(false)
+    expect(playerMinutes(record, match, 1)).toBe(90)
+    expect(playerMinutes(record, match, 15)).toBeUndefined()
+  })
+
+  it('offers who came on to a substitution with a minute', () => {
+    const lists = squadAt(
+      {
+        bench: [12, 13],
+        cards: [],
+        starters: [1, 2],
+        substitutions: [{ at: Infinity, in: 12, out: 1 }],
+      },
+      { at: 70, index: 1 },
+    )
+
+    expect([...lists.onPitch].sort()).toEqual([1, 12, 2])
+    expect([...lists.bench]).toEqual([13])
   })
 })
 
@@ -1366,7 +1458,7 @@ describe('squadAt', () => {
         bench: [12, 13, 14, 15, 16],
         cards: found.cards.map((card) => ({ at: card.minute, player: card.appearanceId })),
         starters: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-        substitutions: record.substitutions.map((s) => ({ at: s.minute, in: s.inId, out: s.outId })),
+        substitutions: record.substitutions.map((s) => ({ at: s.minute ?? Infinity, in: s.inId, out: s.outId })),
       }
       const lists = squadAt(squadOfRecord, { at: found.minute, index: 1 })
       const outOk = lists.onPitch.has(found.out)
@@ -1428,14 +1520,15 @@ describe('playerMinutes', () => {
     expect(playerMinutes(record, match, 1)).toBeUndefined()
   })
 
-  it('gives no minutes when a red card has no minute', () => {
+  it('gives only the player sent off no minutes when a red card has no minute', () => {
     const record = finished()
 
     record.cards.push({ appearanceId: 2, kind: 'rood', minute: null, stoppageMinutes: null })
     record.cards.push({ appearanceId: 3, kind: 'geel', minute: null, stoppageMinutes: null })
 
     expect(recordFinished(record)).toBe(false)
-    expect(playerMinutes(record, match, 1)).toBeUndefined()
+    expect(playerMinutes(record, match, 1)).toBe(90)
+    expect(playerMinutes(record, match, 2)).toBeUndefined()
   })
 
   it('does not mind a yellow card without a minute', () => {

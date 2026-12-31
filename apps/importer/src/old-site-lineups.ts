@@ -414,8 +414,8 @@ async function storeRecord(
       ? []
       : [{ appearanceId, kind: card.kind, matchId, minute: card.minute, ours: one.ours, stoppageMinutes: null }]
   })
-  const subSignature = (row: { appearanceInId: number; appearanceOutId: number; minute: number }) =>
-    `${row.appearanceOutId}>${row.appearanceInId}@${row.minute}`
+  const subSignature = (row: { appearanceInId: number; appearanceOutId: number; minute: null | number }) =>
+    `${row.appearanceOutId}>${row.appearanceInId}@${row.minute ?? ''}`
   const cardSignature = (row: { appearanceId: number; kind: string; minute: null | number }) =>
     `${row.appearanceId}:${row.kind}@${row.minute ?? ''}`
 

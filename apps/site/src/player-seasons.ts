@@ -198,6 +198,11 @@ export type PlayerSeason = {
   source: SeasonSource
   /** The matches in which he was in the line-up. */
   started: number | undefined
+  /**
+   * How many of his matches add nothing to `minutes`, since a substitution or a red card of
+   * his has no minute. Left out when there are none.
+   */
+  unknownMinutes?: number
   /** The matches in which he got a yellow card, also one that turned red later. */
   yellow: number | undefined
 }
@@ -259,8 +264,11 @@ export type PlayerSeasonFacts = {
     unknownResults?: number
     unknownScorers?: number
   }[]
-  /** His minutes in each appearance in a record that counts (see `minutesPlayed`). */
-  minutes: readonly { competition: Competition; matchId: number; minutes: number; season: string }[]
+  /**
+   * His minutes in each appearance in a record that counts (see `minutesPlayed`), `undefined`
+   * for a match in which we don't know them.
+   */
+  minutes: readonly { competition: Competition; matchId: number; minutes: number | undefined; season: string }[]
   /** His rows in `players`: the season, the shirt number and the one before it that season. */
   players: readonly { previousShirtNumber?: null | number; season: string; shirtNumber: null | number }[]
   /** The table of the Dutch Wikipedia: the matches and assists, over its competitions. */
@@ -541,10 +549,11 @@ export function playerSeasonsOf(allFacts: PlayerSeasonFacts, only?: readonly Com
       matchesInSeason,
       minutes:
         matchesInSeason > 0 && recordedMatches >= matchesInSeason
-          ? facts.minutes
-              .filter((appearance) => appearance.season === season)
-              .reduce((total, appearance) => total + appearance.minutes, 0)
+          ? knownMinutes(facts.minutes.filter((appearance) => appearance.season === season))
           : undefined,
+      ...(matchesInSeason > 0 && recordedMatches >= matchesInSeason
+        ? unknownMinutesOf(facts.minutes.filter((appearance) => appearance.season === season))
+        : {}),
       played: fromLineups ? onPitch.length : only === undefined ? table?.appearances : undefined,
       playedHow: fromLineups ? playedHowOf(onPitch) : undefined,
       previousShirtNumber: previous === shirtNumber ? undefined : (previous ?? undefined),
@@ -1191,6 +1200,16 @@ function inCompetition(facts: PlayerSeasonFacts, only: readonly Competition[]): 
 }
 
 /**
+ * The minutes of a season, of the matches in which we know them; `undefined` when there are
+ * matches and we know them in none.
+ */
+function knownMinutes(rows: PlayerSeasonFacts['minutes']) {
+  return rows.length > 0 && rows.every((row) => row.minutes === undefined)
+    ? undefined
+    : rows.reduce((total, row) => total + (row.minutes ?? 0), 0)
+}
+
+/**
  * The minutes of one appearance, by `minutesPlayed`, the calculation of Spelers › Cijfers. The
  * rules of a record need only his own part of it: his place in the line-up, the substitutions
  * that take him off or bring him on, with the other player of each, and his cards.
@@ -1276,6 +1295,13 @@ function teamAssistsOf(
   }
 
   return [...found.values()]
+}
+
+/** How many matches add nothing to the minutes of the season, left out when none. */
+function unknownMinutesOf(rows: PlayerSeasonFacts['minutes']) {
+  const unknownMinutes = rows.filter((row) => row.minutes === undefined).length
+
+  return unknownMinutes === 0 ? {} : { unknownMinutes }
 }
 
 /**

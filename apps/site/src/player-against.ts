@@ -4,7 +4,7 @@ import type { ShortGoalFacts } from '@fansite/design-system'
 import { readMatchRecord, recordForRules } from '@fansite/db/match-records'
 import { matchAppearances, matches, matchGoals } from '@fansite/db/schema'
 import { stadiumOnTheDay } from '@fansite/db/stadiums'
-import { playedMatch, playerMinutes, recordFinished } from '@fansite/shared/match-record'
+import { playedMatch, playerMinutes } from '@fansite/shared/match-record'
 import { and, asc, eq, inArray, or, sql } from 'drizzle-orm'
 import { cache } from 'react'
 
@@ -77,9 +77,9 @@ const matchColumns = {
 
 /**
  * The matches of a person against us, each once: the played matches in which a row of the
- * opponent has his person, the record is finished (`recordFinished`) and he played
+ * opponent has his person, the record is `klaar` and he played
  * (`playedMatch`: a substitute who stayed on the bench does not count), and the played matches
- * in which he scored against us, whether or not we know the line-up or the record is finished.
+ * in which he scored against us, whether or not we know the line-up or the record is `klaar`.
  * A goal is his by its `person_id` or by the row of the opponent that has his person; an own
  * goal is not. The score after a goal follows the rule under a top scorer (`toldGoals`). It
  * throws when the database fails, and the block that asks logs it and leaves the card out.
@@ -118,17 +118,15 @@ export async function readAgainstMatches(personId: number, db: Database = getDat
 
     const record = recordForRules(stored)
 
-    if (!recordFinished(record) || !playedMatch(record, row.appearanceId)) {
+    if (record.status !== 'klaar' || !playedMatch(record, row.appearanceId)) {
       continue
     }
 
     const minutes = playerMinutes(record, row, row.appearanceId)
 
-    if (minutes === undefined) {
-      continue
+    if (minutes !== undefined) {
+      minutesPerMatch.set(row.id, minutes)
     }
-
-    minutesPerMatch.set(row.id, minutes)
     found.set(row.id, row)
   }
 
