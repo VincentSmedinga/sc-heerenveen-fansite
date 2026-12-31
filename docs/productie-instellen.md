@@ -250,7 +250,8 @@ Het gratis abonnement is genoeg: het heeft controles op een woord, elke vijf min
 
 1. Maak een account op <https://uptimerobot.com> met het adres van de redactie.
    Lees de voorwaarden voordat je ze accepteert, en bewaar het wachtwoord in je wachtwoordmanager.
-2. Maak de twee controles uit _De controle van buitenaf instellen_ in [`productie.md`](productie.md).
+2. Maak de twee controles op een woord uit _De controle van buitenaf instellen_ in [`productie.md`](productie.md).
+   Daar staat ook de derde controle, van het type _HTTP_.
 3. Probeer de melding, door een controle even op een woord te zetten dat niet op de pagina staat.
    Binnen ongeveer tien minuten komt er een mail.
    Zet daarna het juiste woord terug.

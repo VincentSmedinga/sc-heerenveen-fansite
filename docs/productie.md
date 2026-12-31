@@ -214,6 +214,7 @@ UptimeRobot heeft twee controles van het type _Keyword_, elk met een interval va
 | `https://sc.heerenveen.org/bronnen` | `Enkele gegevens van spelers` |
 
 Daarnaast is er een derde controle, van het type _HTTP_, op de voorpagina.
+Haar interval en melding staan alleen in UptimeRobot.
 
 Hoe het account is gemaakt en geprobeerd, staat in [`productie-instellen.md`](productie-instellen.md).
 
