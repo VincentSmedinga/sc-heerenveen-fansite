@@ -1,11 +1,12 @@
 import type { PublicSource } from '@fansite/db/queries'
 
 import { realSources } from '@fansite/db/seed'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { renderToStaticMarkup, renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getMatchSource } from '#src/matches'
 import { getSources } from '#src/sources'
+import { expectMonitorKeyword } from '#src/test-monitor-keyword'
 import { headingAnchors, withoutHeadingLinks, withoutIcons } from '#src/without-icons'
 
 import SourcesPage, { generateMetadata } from './page'
@@ -45,6 +46,12 @@ afterEach(() => {
 })
 
 describe('the page Onze bronnen', () => {
+  it('has the keyword of the outside monitor in one piece', async () => {
+    vi.mocked(getSources).mockResolvedValue(sources)
+
+    expectMonitorKeyword(renderToString(await SourcesPage()), 'Enkele gegevens van spelers', '/bronnen')
+  })
+
   it('lists the sources under a heading per kind, each only as a name with a link to its website', async () => {
     vi.mocked(getSources).mockResolvedValue(sources)
 

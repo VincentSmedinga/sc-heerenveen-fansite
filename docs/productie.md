@@ -147,6 +147,14 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
    - Variabelen: `SITE_ENV` met `production`, `NOINDEX` met `on`, `DATABASE_URL`, de vijf van de mail en hetzelfde `FANS_REMINDER_SECRET` als in stap 4.
    - Kies **niet** _Run NPM Install_.
      Staat er in de map van de app al een `node_modules` die een symbolische link is, verwijder die link dan.
+   - Typ een waarde zonder aanhalingstekens.
+     DirectAdmin neemt ze letterlijk over, en met een wachtwoord tussen aanhalingstekens verstuurt de app geen mail.
+     (In `~/fansite-productie.env` gaf dit geen probleem.)
+   - Van een afzender als `naam <adres>` toont DirectAdmin het deel tussen de punthaken niet.
+     Typ bij een wijziging de hele waarde opnieuw: ontbreekt het adres, dan start de app niet en antwoordt ze met 503.
+     Een los adres, zonder naam, mag ook.
+   - Kies na een wijziging eerst _Save_ en dan _Restart_.
+     Zonder _Save_ verandert er niets.
    - Laat de `DATABASE_`-variabelen voor het aantal verbindingen en de wachttijden weg: dan gelden de standaardwaarden.
    - `GOATCOUNTER_URL` en `GOATCOUNTER_TOKEN` komen pas bij de lancering (zie stap 12).
 
@@ -269,6 +277,9 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
 
     Doe dat na elke wijziging van `~/fansite-productie.env` opnieuw: de deploy ziet die pas bij de volgende release.
 
+    Controleer ook de mail van de app zelf: vraag op `/beheer` een inloglink aan en kijk of die aankomt.
+    De twee proefmails lezen `~/fansite-productie.env` en slagen dus ook als de variabelen in DirectAdmin fout zijn.
+
 11. **Acceptatie opruimen** (het beheer en SSH), pas bij de lancering.
     Tot dan werkt de redactie op acceptatie.
     Zet in het beheer van acceptatie, onder _Mijn account_, "Mail over afwijkingen van Wikipedia" en "Mail over twijfelgevallen" uit, anders komen ze dubbel.
@@ -382,11 +393,22 @@ Het gratis abonnement is genoeg: het heeft controles op een woord, elke vijf min
 2. Maak een controle van het type _Keyword_ voor `https://sc.heerenveen.org/`.
    Vul als woord `Laatste nieuws` in, en laat melden als het woord ontbreekt (_not exists_).
    Kies een interval van vijf minuten en een melding per mail.
-3. Maak op dezelfde manier een controle voor `https://sc.heerenveen.org/bronnen`, met het woord `Wedstrijden, standen en spelers`.
+3. Maak op dezelfde manier een controle voor `https://sc.heerenveen.org/bronnen`, met het woord `Enkele gegevens van spelers`.
 4. **De proef:** zolang de site naar het forum doorverwijst, ontbreken beide woorden.
    Binnen ongeveer tien minuten komt er van beide controles een melding.
    Komt er geen, kijk dan in UptimeRobot wat de controle zag.
 5. Zet daarna beide controles op pauze (_Pause_), tot de lancering.
+
+Kies of wijzig je een woord, zoek het dan in de HTML van de live site, niet in de broncode:
+
+```sh
+curl -s https://sc.heerenveen.org/bronnen | grep -F 'Enkele gegevens van spelers'
+```
+
+Het woord moet daar in één stuk staan.
+Een kop met een anker splitst bijvoorbeeld zijn laatste woord over twee elementen.
+Een test in `apps/site` faalt als een van de twee woorden niet meer in één stuk in de pagina staat.
+Pas dan de test, de controle in UptimeRobot en dit bestand aan.
 
 Een controle op alleen de statuscode is niet genoeg.
 Onze foutpagina "Er ging iets mis" antwoordt met 200, en het woord ontbreekt dan wel.
@@ -523,20 +545,24 @@ Is een nieuwe versie stuk, dan zijn er drie wegen.
 ## De lancering
 
 De lancering is #34.
-Zet eerst een release met alles van `main` op productie, en voeg tot stap 2 niets samen.
+Zet eerst een release met alles van `main` op productie, en voeg tot stap 3 niets samen.
 
-1. Leeg de database van productie.
+1. Controleer Fans op productie, vóór de database leeg gaat: inloggen met een link uit de mail lukt en `/fans` toont de vier spellen.
+   De kopie van stap 3 wist daarna wat die controle achterliet.
+2. Leeg de database van productie.
    Stop eerst in DirectAdmin de app van productie, zodat hij de lege database niet zelf vult.
    Verwijder dan in phpMyAdmin alle tabellen van de database van **productie**, niet die van acceptatie.
-2. Kopieer opnieuw en draai het blok SQL, zoals in _De kopie van acceptatie_.
+3. Kopieer opnieuw en draai het blok SQL, zoals in _De kopie van acceptatie_.
    Start daarna de app.
-3. Haal de regel van stap 6 uit de `.htaccess`, en kijk in DirectAdmin of er geen doorverwijzing meer staat.
-4. Zet de cronjobs van de import, van het wakker houden en van de bewaking aan (stap 9).
-5. Ruim acceptatie op (stap 11).
-6. Haal in DirectAdmin `NOINDEX` weg.
-7. Maak in GoatCounter een nieuwe API-sleutel die alleen weergaven mag registreren.
+4. Maak GoatCounter leeg en laat acceptatie stoppen met tellen (stap 12 van _Wat de eigenaar eenmalig instelt_).
+   Doe dat vóór je de doorverwijzing weghaalt: anders telt wat bezoekers daarna doen samen met acceptatie, en wis je het mee.
+5. Haal de regel van stap 6 uit de `.htaccess`, en kijk in DirectAdmin of er geen doorverwijzing meer staat.
+   Een regel voor alleen het pad `/forum` in `.htaccess` mag blijven staan.
+6. Zet de cronjobs van de import, van het wakker houden en van de bewaking aan (stap 9).
+7. Ruim acceptatie op (stap 11).
+8. Haal in DirectAdmin `NOINDEX` weg.
+9. Maak in GoatCounter een nieuwe API-sleutel die alleen weergaven mag registreren.
    Zet in DirectAdmin bij de app van productie `GOATCOUNTER_URL` met het adres uit stap 12 en `GOATCOUNTER_TOKEN` met die sleutel, en herstart de app.
-   Doe eerst stap 12 van _Wat de eigenaar eenmalig instelt_: anders telt acceptatie mee.
-8. Zet in GitHub, in de omgeving `productie`, de variabele `LANCERING` op `true`.
-9. Start _Production_ opnieuw, op de tag die live staat.
-10. Zet de twee controles van buitenaf weer aan (zie _De bewaking_), en kijk of ze na vijf minuten goed staan.
+10. Zet in GitHub, in de omgeving `productie`, de variabele `LANCERING` op `true`.
+11. Start _Production_ opnieuw, op de tag die live staat.
+12. Zet de twee controles van buitenaf weer aan (zie _De bewaking_), en kijk of ze na vijf minuten goed staan.
