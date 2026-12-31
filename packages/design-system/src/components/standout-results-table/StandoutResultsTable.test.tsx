@@ -242,7 +242,7 @@ describe('StandoutResultsTable', () => {
   it('puts the place above the club, which never breaks a word, in a very narrow block (#2981)', () => {
     const narrow = css.slice(css.indexOf('@container hf-standout-results (inline-size < 13em)'))
 
-    expect(narrow).toMatch(/grid-template-areas:\s*'place place'\s*'club club'\s*'home away';/u)
+    expect(narrow).toMatch(/grid-template-areas:\s*'place place place'\s*'club club club'\s*'home away \.';/u)
     expect(narrow).toMatch(/th\.hf-standout-results-club \{\s*overflow-wrap: normal;/u)
     expect(narrow).toMatch(/\.hf-standout-results-place \{[^}]*text-align: start;/u)
   })

@@ -179,6 +179,17 @@ export const LargeText = meta.story({
 
     const block = canvasElement.querySelector<HTMLElement>('.hf-standout-results')!
 
+    // Where the two results start, in each row that has them: the place under the icon says
+    // whether a match was at home or away, so they are the same in every row.
+    for (const column of ['home', 'away']) {
+      const starts = [
+        ...canvasElement.querySelectorAll(`tr:not(.hf-standout-results-own) .hf-standout-results-${column}`),
+      ]
+      const lefts = new Set(starts.map((cell) => Math.round(cell.getBoundingClientRect().left)))
+
+      await expect(lefts.size).toBe(1)
+    }
+
     for (const row of canvasElement.querySelectorAll('tbody tr')) {
       const place = row.querySelector('.hf-standout-results-place')!
       const club = row.querySelector<HTMLElement>('.hf-standout-results-club')!

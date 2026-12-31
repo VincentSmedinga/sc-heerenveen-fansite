@@ -233,11 +233,12 @@
   @container hf-standout-results (inline-size < 13em) {
     .hf-standout-results-table tr {
       grid-template-areas:
-        'place place'
-        'club club'
-        'home away';
-      grid-template-columns: auto auto;
-      justify-content: start;
+        'place place place'
+        'club club club'
+        'home away .';
+
+      /* The third column takes what a long name needs, so the results line up in every row. */
+      grid-template-columns: auto auto 1fr;
     }
 
     /* At the start of its own line, above the name and not out of view at the end. */
