@@ -1048,6 +1048,27 @@ describe('the assist of a goal in the record (#2300)', () => {
   })
 })
 
+describe('a red card and a substitution without a minute', () => {
+  it('saves them in a record that is klaar, and opens them again without a minute', async () => {
+    const values = record({
+      wij: {
+        kaart: [card({ minuut: '', soort: 'rood', speler: '3' })],
+        wissel: [substitution({ erin: '12', eruit: '11', minuut: '' })],
+      },
+    })
+
+    expect(await save({ ...values, status: 'klaar' })).toEqual({ status: 'saved' })
+
+    const screen = (await findRecordScreen(database.db, matchId))!
+    const again = valuesOfRecord(screen.record, screen.goals, screen.squad, screen.match)
+
+    expect((await readMatchRecord(database.db, matchId))?.record.status).toBe('klaar')
+    expect(again.wij.kaart).toMatchObject([{ minuut: '', soort: 'rood' }])
+    expect(again.wij.wissel).toEqual([{ erin: '12', eruit: '11', extra: '', minuut: '' }])
+    expect(checkRecordForm(again, contextOf(screen)).errors).toEqual({})
+  })
+})
+
 describe('the record as the form reads it', () => {
   it('gives the stored record back as the form it was saved from, so saving it again changes nothing', async () => {
     await wikipediaGoals()

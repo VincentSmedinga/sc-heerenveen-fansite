@@ -128,13 +128,13 @@ export type RecordPlan = {
   source: null | string
   /** What the editor asked for. The record is stored `bezig` when it can not be `klaar` yet. */
   status: 'bezig' | 'klaar'
-  substitutions: (Moment & { in: number; ours: boolean; out: number })[]
+  substitutions: (OptionalMoment & { in: number; ours: boolean; out: number })[]
 }
 
 /** A moment in the match. */
 type Moment = { minute: number; stoppageMinutes: null | number }
 
-/** A moment that may be unknown: the minute of a goal or a yellow card may be empty. */
+/** A moment that may be unknown: the minute of a goal, card or substitution may be empty. */
 type OptionalMoment = { minute: null | number; stoppageMinutes: null | number }
 
 /**
@@ -143,7 +143,6 @@ type OptionalMoment = { minute: null | number; stoppageMinutes: null | number }
  * since an event that points to nobody can not be read back.
  */
 const unstorable = new Set([
-  'red-card-without-minute',
   'second-yellow-is-yellow-red',
   'shirt-number-twice',
   'stoppage-without-minute',
@@ -164,7 +163,6 @@ const fieldOfCode: Record<string, FieldName> = {
   'incident-not-on-pitch': 'speler',
   'minute-out-of-range': 'minuut',
   'own-goal-by-own-team': 'speler',
-  'red-card-without-minute': 'minuut',
   'scorer-not-on-pitch': 'speler',
   'second-yellow-is-yellow-red': 'soort',
   'shirt-number-out-of-range': 'rugnummer',
@@ -482,8 +480,7 @@ export function checkRecordForm(values: RecordValues, context: RecordContext): C
 
   /**
    * The minute and the added time of an event, as the database allows them. A minute may be
-   * left empty when `optional` says so, and is then `null`: the rules judge a card that needs
-   * it.
+   * left empty when `optional` says so, and is then `null`.
    */
   function moment(kind: RowKind, side: Side, number: number, row: Row, optional: true): OptionalMoment | undefined
   function moment(kind: RowKind, side: Side, number: number, row: Row, optional?: false): Moment | undefined
@@ -536,7 +533,7 @@ export function checkRecordForm(values: RecordValues, context: RecordContext): C
 
       const into = point('wissel', side, number, 'erin', row.erin ?? '', side, true)
       const out = point('wissel', side, number, 'eruit', row.eruit ?? '', side, true)
-      const time = moment('wissel', side, number, row)
+      const time = moment('wissel', side, number, row, true)
 
       if (out !== undefined && into !== undefined && time !== undefined) {
         origin.substitutions.push([side, number])

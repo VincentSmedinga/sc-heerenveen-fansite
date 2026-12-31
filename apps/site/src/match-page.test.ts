@@ -599,6 +599,40 @@ describe('a goal and a yellow card without a minute', () => {
   })
 })
 
+describe('a red card and a substitution without a minute', () => {
+  const unknown = () => {
+    const changed = data()
+
+    changed.cards = changed.cards.map((card) =>
+      card.kind === 'rood' ? { ...card, minute: null, stoppageMinutes: null } : card,
+    )
+    changed.substitutions = changed.substitutions.map((substitution, index) =>
+      index === 0 ? { ...substitution, minute: null, stoppageMinutes: null } : substitution,
+    )
+
+    return buildMatchPage(changed)
+  }
+
+  it('stand in the course of the match without a minute', () => {
+    const untimed = unknown().events.filter((event) => event.minute === null)
+
+    expect(untimed.map((event) => event.kind).toSorted()).toEqual(['red-card', 'substitution'])
+  })
+
+  it('give the substitute and the player sent off no minutes, and no minute to show', () => {
+    const page = unknown()
+    const substitutes = [...page.substitutes.ours, ...(page.substitutes.opponent ?? [])]
+    const players = [...page.pitch.ours.players, ...(page.pitch.opponent?.players ?? [])]
+    const entered = substitutes.find((one) => one.minute === null)
+
+    expect(entered).toMatchObject({ minute: null, minutesPlayed: null })
+    expect(players.find((one) => one.card?.kind === 'red-card')).toMatchObject({
+      card: { minute: null },
+      minutesPlayed: null,
+    })
+  })
+})
+
 describe('the minutes of a player', () => {
   // The way the page worked out the minutes before it used the rules of the record form.
   const oldMinutes = (page: MatchPageData, id: number) => {

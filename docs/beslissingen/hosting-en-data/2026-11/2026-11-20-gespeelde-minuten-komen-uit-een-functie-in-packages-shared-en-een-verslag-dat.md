@@ -13,3 +13,4 @@
 - **Alternatieven:** de minuten opslaan (raakt achterop bij een gecorrigeerd verslag); de berekening per onderdeel herhalen.
 - **Later:** zie _Per seizoen toont de minuten van een speler, als elke wedstrijd een opstelling heeft_ in `site/` (26 november 2026): de kaart Per seizoen rekent met `minutesPlayed` ook over een verslag dat niet af is.
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** zie _De minuut van een rode kaart en van een wissel mag onbekend zijn_ (30 december 2026): `recordFinished` vraagt ook de minuut van elke wissel, en `minutesPlayed` geeft `undefined` voor een speler van wie we de minuten niet kennen.

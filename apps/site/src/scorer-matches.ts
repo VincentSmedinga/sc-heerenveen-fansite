@@ -155,7 +155,8 @@ export function substituteMatchesOf(
     const { cameOn } = record
 
     return {
-      ...(cameOn === null
+      // Without a minute there is nothing to say about when he came on.
+      ...(cameOn === null || cameOn.minute === null
         ? {}
         : {
             cameOn: {

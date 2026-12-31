@@ -265,6 +265,32 @@ describe('MatchTimeline', () => {
     })
   })
 
+  it('names both players of a substitution and the player of a red card without a minute', () => {
+    const { container } = render(
+      <MatchTimeline
+        events={[
+          { kind: 'red-card', minute: null, ours: true, player: name('Demo', 'Rick'), team: 'sc Heerenveen' },
+          {
+            kind: 'substitution',
+            minute: null,
+            ours: false,
+            playerIn: name('Nepper', 'Gerrit'),
+            playerOut: name('Voorbeeld', 'Jelle'),
+            team: 'Testdorp FC',
+          },
+        ]}
+      />,
+    )
+    const [red, substitution] = items(blocks(container)[2]!)
+
+    expect(spoken(red!)).toBe('sc Heerenveen: Rode kaart: ')
+    expect(red!.textContent).toContain('Demo')
+    expect(substitution!.textContent).toContain('Testdorp FC: ')
+    expect(substitution!.textContent).toContain('Nepper')
+    expect(substitution!.textContent).toContain('Voorbeeld')
+    expect(container.textContent).not.toMatch(/minuut \d|null/u)
+  })
+
   it('makes a name with a page a link, in the goal, the assist and the substitution, and no other', () => {
     const { container } = render(
       <MatchTimeline

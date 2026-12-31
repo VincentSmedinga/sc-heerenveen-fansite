@@ -12,6 +12,7 @@ import {
   playingTimeShare,
   rankedPlaces,
   substituteGoalsSentence,
+  unknownMinutesNote,
   wholeMinutesPerGoal,
   withRowMatches,
 } from './record-figures'
@@ -23,6 +24,8 @@ describe('the minutes per goal', () => {
     expect(wholeMinutesPerGoal({ goals: 1, minutes: 90 })).toBe(90)
     expect(wholeMinutesPerGoal({ goals: 0, minutes: 900 })).toBeUndefined()
     expect(wholeMinutesPerGoal({ goals: 2, minutes: 0 })).toBeUndefined()
+    // A goal of a match whose minutes nobody knows doesn't count against the other minutes.
+    expect(wholeMinutesPerGoal({ goals: 3, goalsInUnknownMinutes: 1, minutes: 180 })).toBe(90)
   })
 
   it('starts at 3 goals for the table of all the players', () => {
@@ -515,5 +518,15 @@ describe('figureRows with the goals of every match (#2834)', () => {
         Array(5).fill(undefined),
       )
     }
+  })
+})
+
+describe('unknownMinutesNote', () => {
+  it('says how many matches are missing, each match once', () => {
+    expect(unknownMinutesNote([{ unknownMinutes: [] }])).toBeUndefined()
+    expect(unknownMinutesNote([{ unknownMinutes: [1] }, { unknownMinutes: [1] }])).toBe(
+      'Van 1 wedstrijd kennen we niet alle minuten. Die tellen niet mee.',
+    )
+    expect(unknownMinutesNote([{ unknownMinutes: [1] }, { unknownMinutes: [2] }])).toContain('Van 2 wedstrijden')
   })
 })

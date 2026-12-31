@@ -14,6 +14,7 @@ import {
   type RecordFigures,
   twoYellowsSentence,
   unknownCardsNote,
+  unknownMinutesNote,
 } from './record-figures'
 import { allPlayersAddress } from './season-page'
 import { partlyLineUpSentences, playersWithoutLineUps, withEveryGoal } from './season-players'
@@ -84,6 +85,7 @@ export function SeasonPlayersCard({
               limits={[limit]}
               missing={[
                 twoYellowsSentence,
+                unknownMinutesNote(figures.players),
                 missingData(figures.known, figures.played, 'de spelers'),
                 cardsPartly(figures) && unknownCardsNote,
               ]}
@@ -91,7 +93,11 @@ export function SeasonPlayersCard({
           ) : (
             <DataLine
               limits={[limit]}
-              missing={[twoYellowsSentence, ...partlyLineUpSentences(figures, matches, competition)]}
+              missing={[
+                twoYellowsSentence,
+                unknownMinutesNote(figures.players),
+                ...partlyLineUpSentences(figures, matches, competition),
+              ]}
             />
           )}
           <CardLink href={`${allPlayersAddress(season, seasonOf(new Date()))}${competitionQuery(competition)}`}>

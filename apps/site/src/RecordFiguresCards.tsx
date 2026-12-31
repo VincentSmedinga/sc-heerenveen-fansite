@@ -37,6 +37,7 @@ import {
   substituteGoalsSentence,
   twoYellowsSentence,
   unknownCardsNote,
+  unknownMinutesNote,
   withPlayingTimeShares,
   withRowMatches,
 } from './record-figures'
@@ -302,12 +303,15 @@ export function AllPlayersCard({
         <DataLine
           missing={[
             players.length > 0 && twoYellowsSentence,
+            unknownMinutesNote(figures.players),
             missingData(figures.known, figures.played, 'de spelers'),
             cardsPartly(figures) && unknownCardsNote,
           ]}
         />
       ) : (
-        <DataLine missing={[players.length > 0 && twoYellowsSentence, ...partlyLineUps]} />
+        <DataLine
+          missing={[players.length > 0 && twoYellowsSentence, unknownMinutesNote(figures.players), ...partlyLineUps]}
+        />
       )}
       {players.length === 0 ? null : (
         <CardLink
@@ -417,6 +421,7 @@ export function RankingCard({
           count: ranked.left.reduce((sum, row) => sum + row.players.length, 0),
         })
   const note = total === 0 ? undefined : words.note?.(figures)
+  const unknownMinutes = figure === 'minutes' ? unknownMinutesNote(figures.players) : undefined
 
   return (
     <Card
@@ -462,7 +467,7 @@ export function RankingCard({
       ) : (
         <Footing
           figures={figures}
-          note={note}
+          note={[note, unknownMinutes].filter(Boolean).join(' ') || undefined}
           // The goals of every match count then, so only the assists are missing (#2834).
           what={figure === 'goalInvolvement' && figures.everyGoal !== undefined ? 'de assists' : words.unknown}
         />
@@ -566,7 +571,11 @@ export function GoalkeepersCard({
         </>
       )}
       <PlayersWithoutMatches without={without} />
-      <Footing figures={figures} what="de doelmannen" />
+      <Footing
+        figures={figures}
+        note={unknownMinutesNote(figures.players.filter((player) => player.personLine === 'doelman'))}
+        what="de doelmannen"
+      />
       {rows.length === 0 ? null : <AllPlayersLink competition={competition} figure="cleanSheets" season={season} />}
     </Card>
   )

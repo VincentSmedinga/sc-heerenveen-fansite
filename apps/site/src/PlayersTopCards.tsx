@@ -22,6 +22,7 @@ import {
   partlyKnownAssists,
   rankedPlaces,
   type RecordFigures,
+  unknownMinutesNote,
   withPlayingTimeShares,
 } from './record-figures'
 
@@ -147,7 +148,7 @@ export function RecordShortCard({
       href={href}
       id="kort-minuten"
       linkText={allPlayersCardLinks.minutes.text}
-      note={maxMinutesSentence(figures)}
+      note={[maxMinutesSentence(figures), unknownMinutesNote(figures.players)].filter(Boolean).join(' ')}
       places={withPlayingTimeShares(rows, figures.maxMinutes)}
       whole={figures.maxMinutes}
     />

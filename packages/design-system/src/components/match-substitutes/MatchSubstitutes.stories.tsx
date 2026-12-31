@@ -132,6 +132,24 @@ export const WithGoal = meta.story({
   name: 'Een wissel met een doelpunt',
 })
 
+export const WithoutMinute = meta.story({
+  args: {
+    headingLevel: 3,
+    ours: true,
+    substitutes: [
+      {
+        minute: null,
+        minutesPlayed: null,
+        name: name('Maquette', 'Wim'),
+        playerOut: name('Voorbeeld', 'Jelle'),
+        shirtNumber: 15,
+      },
+    ],
+    team: 'sc Heerenveen',
+  },
+  name: 'Een wissel zonder minuut: geen minuut en geen ring',
+})
+
 export const WithoutShirtNumber = meta.story({
   args: {
     headingLevel: 3,

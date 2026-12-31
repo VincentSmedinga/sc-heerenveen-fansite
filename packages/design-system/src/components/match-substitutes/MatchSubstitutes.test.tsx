@@ -55,6 +55,29 @@ describe('substituteSentence', () => {
     )
   })
 
+  it('says for whom he came on when nobody knows the minute', () => {
+    expect(substituteSentence({ ...kuipers, goals: undefined, minute: null, minutesPlayed: null })).toBe(
+      'Sven Kuipers, rugnummer 2, erin voor Lars Dijkstra',
+    )
+  })
+
+  it('draws the row of a substitute without a minute without a minute or an arc', () => {
+    const { container } = render(
+      <MatchSubstitutes
+        headingLevel={3}
+        ours
+        substitutes={[{ ...kuipers, goals: undefined, minute: null, minutesPlayed: null }, kuipers]}
+        team="sc Heerenveen"
+      />,
+    )
+    const rows = container.querySelectorAll('li')
+    const untimed = rows[1]!
+
+    expect(untimed.textContent).toContain('erin voor Lars Dijkstra')
+    expect(untimed.textContent).not.toMatch(/null|0’|in minuut/u)
+    expect(arcOf(untimed)).not.toEqual(arcOf(rows[0]!))
+  })
+
   it('has no goal part for a player who did not score', () => {
     expect(substituteSentence({ ...kuipers, goals: undefined })).toBe(
       'Sven Kuipers, rugnummer 2, erin in minuut 62 voor Lars Dijkstra',

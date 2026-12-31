@@ -207,7 +207,7 @@ export type MatchPageSubstitution = {
   highlighted?: boolean
   /** The player who comes on. */
   inId: number
-  minute: number
+  minute: null | number
   /** The player who goes off. */
   outId: number
   stoppageMinutes: null | number
@@ -454,8 +454,10 @@ function teamOf(data: MatchPageData, byId: ReadonlyMap<number, ShownPlayer>, our
   }
   const minutesOf = (player: MatchPagePlayer) => ({
     off: data.substitutions.find((substitution) => substitution.outId === player.id)?.minute,
-    played: Math.max(1, minutesPlayed(record, data, player.id)),
+    played: playedOf(minutesPlayed(record, data, player.id)),
   })
+  // Somebody who played has at least a minute; `null` when we don't know his minutes.
+  const playedOf = (minutes: number | undefined) => (minutes === undefined ? null : Math.max(1, minutes))
   // Only ours have the mark: the supporters grade our players.
   const uitblinkerOf = (player: MatchPagePlayer) =>
     ours && player.id === data.uitblinkerId ? { uitblinker: true } : {}
@@ -530,9 +532,11 @@ function teamOf(data: MatchPageData, byId: ReadonlyMap<number, ShownPlayer>, our
     return [
       {
         cards: cardsOf(player),
-        goals: goalsOf(player).filter((goal) => goal.minute === null || goal.minute >= substitution.minute),
+        goals: goalsOf(player).filter(
+          (goal) => goal.minute === null || substitution.minute === null || goal.minute >= substitution.minute,
+        ),
         minute: substitution.minute,
-        minutesFrom: countedSubstitutionMinute(substitution.minute),
+        minutesFrom: countedSubstitutionMinute(substitution.minute) ?? undefined,
         minutesPlayed: minutesOf(player).played,
         name: player.name,
         playerOut: byId.get(substitution.outId)?.name ?? { surname: '' },

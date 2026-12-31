@@ -39,8 +39,12 @@ export type PitchPlayerData = {
    * half time. A player of the line-up leaves it out (0).
    */
   minutesFrom?: number | undefined
-  /** The minutes he played, also when he was sent off. The ring shows them. */
-  minutesPlayed: number
+  /**
+   * The minutes he played, also when he was sent off. The ring shows them. `null` when nobody
+   * knows them, such as after a substitution without a minute: the ring then has no arc and the
+   * sentence says so.
+   */
+  minutesPlayed: null | number
   name: MatchPlayerName
   /** His shirt number, or empty for a player without one (the old line-ups have none). */
   shirtNumber: null | number
@@ -214,7 +218,11 @@ export function pitchPlayerSentence(player: PitchPlayerData, shownName?: string 
     parts.push(withMinute('eruit', player.substitutedOffAt))
   }
 
-  parts.push(`${player.minutesPlayed} ${player.minutesPlayed === 1 ? 'minuut' : 'minuten'}`)
+  parts.push(
+    player.minutesPlayed === null
+      ? 'minuten onbekend'
+      : `${player.minutesPlayed} ${player.minutesPlayed === 1 ? 'minuut' : 'minuten'}`,
+  )
 
   return parts.join(', ')
 }
@@ -227,7 +235,7 @@ export function pitchPlayerSentence(player: PitchPlayerData, shownName?: string 
 export function pitchRingArc(player: PitchPlayerData, extraTime: boolean) {
   const length = extraTime ? 120 : 90
   const from = Math.min(Math.max(player.minutesFrom ?? 0, 0), length)
-  const played = Math.min(Math.max(player.minutesPlayed, 0), length - from)
+  const played = Math.min(Math.max(player.minutesPlayed ?? 0, 0), length - from)
 
   return { length: (played / length) * 360, start: (from / length) * 360 }
 }
@@ -262,13 +270,13 @@ const Target = ({ children, href }: { children: ReactNode; href: string | undefi
 /**
  * A player on the pitch: a round disc with the shirt number, a ring round it that shows the
  * minutes he played (an arc that starts at `minutesFrom`, the minute his minutes count from,
- * with a gap between disc and ring), a mark for his goals (top right, with their number from
- * two on; own goals have a red ball and their own mark, and a player with both kinds has the
- * two marks side by side above the disc), the heaviest card (top left), being substituted
- * (bottom right) and the captain (an "A", bottom left), and his surname in small letters under
- * it (`PitchSurname`), with the mark of an Uitblinker after it for the player with
- * `uitblinker`. A long surname is never cut off, and a word of it breaks only when it is wider
- * than the pitch. It is a list item with one sentence for a screen reader
+ * with a gap between disc and ring; no arc when nobody knows them), a mark for his goals (top
+ * right, with their number from two on; own goals have a red ball and their own mark, and a
+ * player with both kinds has the two marks side by side above the disc), the heaviest card (top
+ * left), being substituted (bottom right) and the captain (an "A", bottom left), and his
+ * surname in small letters under it (`PitchSurname`), with the mark of an Uitblinker after it
+ * for the player with `uitblinker`. A long surname is never cut off, and a word of it breaks
+ * only when it is wider than the pitch. It is a list item with one sentence for a screen reader
  * (`pitchPlayerSentence`); everything drawn is hidden from it. A player whose `name` has an
  * `href` is one link, named by that sentence, with only the name underlined. The pitch
  * (`MatchPitch`) puts it in place; on its own it is a column of disc and name. pitch-player.css

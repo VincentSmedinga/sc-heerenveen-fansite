@@ -233,6 +233,13 @@ export function playerSeasonsNotes(
   if (shown.includes('minutes') && seasons.some((season) => season.minutes === undefined)) {
     notes.push(minutesNote)
   }
+  const unknownMinutes = seasons.reduce((total, season) => total + (season.unknownMinutes ?? 0), 0)
+
+  if (shown.includes('minutes') && unknownMinutes > 0) {
+    const matches = unknownMinutes === 1 ? '1 wedstrijd' : `${unknownMinutes} wedstrijden`
+
+    notes.push(`Van ${matches} kennen we de minuten niet. Die tellen niet mee.`)
+  }
   // One short line for each kind of gap, with the seasons as ranges.
   const some = seasons.filter((season) => season.source === 'some-lineups')
 

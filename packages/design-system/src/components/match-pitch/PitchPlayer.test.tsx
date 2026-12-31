@@ -245,6 +245,20 @@ describe('PitchPlayer', () => {
     expect(container.querySelector('.hf-pitch-player-mark-captain')?.textContent).toBe('A')
   })
 
+  it('says that nobody knows the minutes, and draws no arc', () => {
+    const { container } = render(
+      <ol>
+        <PitchPlayer {...visser} minutesPlayed={null} ours />
+      </ol>,
+    )
+
+    expect(container.textContent).toContain('minuten onbekend')
+    expect(container.textContent).not.toContain('null')
+    expect(
+      container.querySelector<HTMLElement>('.hf-pitch-player-ring')?.style.getPropertyValue('--hf-ring-length'),
+    ).toBe('0deg')
+  })
+
   it('draws the same disc without a figure for a player without a shirt number', () => {
     const { container } = render(
       <ol>

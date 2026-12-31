@@ -131,6 +131,7 @@ export function withUnrecordedCards(
       assists: 0,
       cleanSheets: 0,
       goals: 0,
+      goalsInUnknownMinutes: 0,
       goalsWithoutAssist: 0,
       matches: 0,
       minutes: 0,
@@ -141,6 +142,7 @@ export function withUnrecordedCards(
       substituteGoals: 0,
       substituteMatches: [],
       substitutions: 0,
+      unknownMinutes: [],
       wholeMatches: 0,
       yellowCards: yellow,
     })),
@@ -263,15 +265,22 @@ export function partlyKnownAssists(
  */
 export const minutesPerGoalMinGoals = 3
 
+type GoalsAndMinutes = Partial<Pick<PlayerRecordStats, 'goalsInUnknownMinutes'>> &
+  Pick<PlayerRecordStats, 'goals' | 'minutes'>
+
 /**
  * The minutes per goal of a player, in whole minutes, or undefined without a goal or minutes:
- * the one place this figure is worked out.
+ * the one place this figure is worked out. A goal of a match whose minutes we don't know is
+ * left out, as that match adds nothing to the minutes either.
  */
-export const wholeMinutesPerGoal = (stats: Pick<PlayerRecordStats, 'goals' | 'minutes'>) =>
-  stats.goals > 0 && stats.minutes > 0 ? Math.round(stats.minutes / stats.goals) : undefined
+export function wholeMinutesPerGoal(stats: GoalsAndMinutes) {
+  const goals = stats.goals - (stats.goalsInUnknownMinutes ?? 0)
+
+  return goals > 0 && stats.minutes > 0 ? Math.round(stats.minutes / goals) : undefined
+}
 
 /** `wholeMinutesPerGoal` for a list that starts at `minutesPerGoalMinGoals` goals (#2308). */
-export const minutesPerGoalOf = (stats: Pick<PlayerRecordStats, 'goals' | 'minutes'>) =>
+export const minutesPerGoalOf = (stats: GoalsAndMinutes) =>
   stats.goals >= minutesPerGoalMinGoals ? wholeMinutesPerGoal(stats) : undefined
 
 /**
@@ -306,6 +315,18 @@ export function playingTimeShare(minutes: number, maxMinutes: number): string {
   }
 
   return `${formatNumber(Math.min(99.9, Math.round((minutes / maxMinutes) * 1000) / 10), 1)}%`
+}
+
+/**
+ * The sentence under a figure of minutes when a match of one of these players adds nothing to
+ * it, since a substitution or a red card has no minute. Undefined when we know them all.
+ */
+export function unknownMinutesNote(players: readonly Pick<PlayerRecordStats, 'unknownMinutes'>[]) {
+  const matches = new Set(players.flatMap((player) => player.unknownMinutes)).size
+
+  return matches === 0
+    ? undefined
+    : `Van ${matches === 1 ? '1 wedstrijd' : `${formatNumber(matches)} wedstrijden`} kennen we niet alle minuten. Die tellen niet mee.`
 }
 
 /** The line under a card Minuten: what its shares are of. */

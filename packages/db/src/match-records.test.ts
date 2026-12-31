@@ -755,6 +755,7 @@ describe('the numbers of the players from the records', () => {
     assists: 0,
     cleanSheets: 0,
     goals: 0,
+    goalsInUnknownMinutes: 0,
     goalsWithoutAssist: 0,
     matches: 0,
     minutes: 0,
@@ -770,6 +771,7 @@ describe('the numbers of the players from the records', () => {
     substituteGoals: 0,
     substituteMatches: [],
     substitutions: 0,
+    unknownMinutes: [],
     wholeMatches: 0,
     yellowCards: 0,
   }
@@ -973,6 +975,41 @@ describe('the numbers of the players from the records', () => {
     expect(of(rood)).toMatchObject({ cleanSheets: 0, matches: 1 })
     expect(of(erin)).toMatchObject({ cleanSheets: 0, matches: 1, substitutions: 1 })
     expect(of(bank)).toMatchObject({ cleanSheets: 0, matches: 0, minutes: 0 })
+  })
+
+  it('counts a substitute and a player sent off without a minute, without minutes for them alone', async () => {
+    const stays = await player('Piet Heel', 1)
+    const off = await player('Sander Eruit', 2)
+    const on = await player('Jan Erin', 4)
+    const sentOff = await player('Rik Rood', 3)
+    const match = await playedMatch({ goalsAgainst: 0, goalsFor: 2 })
+
+    await record(match)
+    await appearance(match, { playerId: stays, shirtNumber: 1, sourceName: 'Piet Heel' })
+
+    const o = await appearance(match, { playerId: off, shirtNumber: 2, sourceName: 'Sander Eruit' })
+    const r = await appearance(match, { playerId: sentOff, shirtNumber: 3, sourceName: 'Rik Rood' })
+    const i = await appearance(match, { playerId: on, shirtNumber: 4, sourceName: 'Jan Erin', starter: false })
+
+    await database.db
+      .insert(matchSubstitutions)
+      .values({ appearanceInId: i, appearanceOutId: o, matchId: match, minute: null, ours: true })
+    await database.db
+      .insert(matchCards)
+      .values({ appearanceId: r, kind: 'rood', matchId: match, minute: null, ours: true })
+    await database.db
+      .insert(matchGoals)
+      .values({ appearanceId: i, matchId: match, minute: 80, ours: true, sourceName: 'Erin' })
+
+    const found = await statsOf(season)
+    const of = (id: number) => found.find((row) => row.playerId === id)
+    const unknown = { cleanSheets: 0, matches: 1, minutes: 0, unknownMinutes: [match], wholeMatches: 0 }
+
+    expect(of(stays)).toMatchObject({ cleanSheets: 1, minutes: 90, unknownMinutes: [], wholeMatches: 1 })
+    expect(of(off)).toMatchObject({ ...unknown, substitutedOff: 1 })
+    expect(of(on)).toMatchObject({ ...unknown, goalsInUnknownMinutes: 1, substituteGoals: 1, substitutions: 1 })
+    expect(of(sentOff)).toMatchObject({ ...unknown, redCards: 1 })
+    expect(of(on)!.substituteMatches[0]!.cameOn).toMatchObject({ minute: null })
   })
 
   it('keeps the rule of the clean sheet in one place', () => {
@@ -1282,7 +1319,7 @@ describe('the made-up record of the seed', () => {
     expect(stored.record).toMatchObject({ opponentComplete: true, status: 'klaar' })
     expect(checkMatchRecord(recordForRules(stored), matchForRules(match!))).toEqual({ errors: [], warnings: [] })
     expect(
-      Math.max(...stored.cards.map((card) => card.minute ?? 0), ...stored.substitutions.map((sub) => sub.minute)),
+      Math.max(...stored.cards.map((card) => card.minute ?? 0), ...stored.substitutions.map((sub) => sub.minute ?? 0)),
     ).toBe(120)
     expect([hits(true), hits(false)]).toEqual([4, 3])
     expect(stored.shootout.map((kick) => [kick.round, kick.ours, kick.outcome])).toEqual([

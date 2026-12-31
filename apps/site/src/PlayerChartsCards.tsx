@@ -142,6 +142,8 @@ export function PlayerHowCard({
         missing={[
           how.benched > 0 && how.playedBeforeBench && `Wie op de bank zat, weten we sinds ${benchKnownFrom}.`,
           missingData(how.counted, how.played, 'de opstelling'),
+          perMatch?.unknownMinutes !== undefined &&
+            `Van ${perMatch.unknownMinutes === 1 ? '1 wedstrijd' : `${perMatch.unknownMinutes} wedstrijden`} kennen we de minuten niet. Die staan er als een streepje.`,
         ]}
       />
     </Card>

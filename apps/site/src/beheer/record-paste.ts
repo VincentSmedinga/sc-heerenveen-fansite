@@ -106,7 +106,7 @@ function termOf(name: string) {
 
 /**
  * The minute and the added time at the start of an event line, and what follows. A question
- * mark stands for a minute nobody knows, which a goal and a yellow card may have.
+ * mark stands for a minute nobody knows, which a goal, a card and a substitution may have.
  */
 const eventLine = /^(?:(\d{1,3})(?:\+(\d{1,2}))?|\?)\s+(.+)$/u
 
@@ -468,12 +468,6 @@ export function readPastedRecord(
 
     if (entry.section === 'wissels') {
       const parts = /^(.+?)\s+voor\s+(.+)$/iu.exec(rest)
-
-      if (minuut === '') {
-        miss(entry, 'Een wissel heeft een minuut nodig.')
-
-        continue
-      }
 
       if (parts === null) {
         miss(entry, 'Schrijf een wissel als "61 12 voor 8": wie erin komt, en voor wie.')

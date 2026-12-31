@@ -669,7 +669,8 @@ export function RecordFields() {
         'kaart',
         side,
         <Text appearance="meta">
-          Een tweede gele kaart is een geel-rode kaart. Die komt na precies één gele kaart van dezelfde speler.
+          Een tweede gele kaart is een geel-rode kaart. Die komt na precies één gele kaart van dezelfde speler. Weet je
+          de minuut niet, laat haar dan leeg.
         </Text>,
         table(
           'kaart',
@@ -873,7 +874,8 @@ export function RecordFields() {
         <>
           <Text appearance="meta">
             Bij 45+1 vul je 45 in als minuut en 1 bij Extra (blessuretijd). Wie erin komt, zit op de bank: zet hem eerst
-            bij Opstelling en bank met de rol Bank. Wie eruit gaat, staat op het veld.
+            bij Opstelling en bank met de rol Bank. Wie eruit gaat, staat op het veld. Weet je de minuut niet, laat haar
+            dan leeg.
           </Text>
           <Text appearance="meta" id={outHintId(side)}>
             {live

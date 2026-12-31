@@ -450,21 +450,20 @@ describe('a minute that nobody knows, written as a question mark', () => {
     expect(card.unread).toEqual([])
   })
 
-  it('is left to the rules for a red card, which the form then refuses at its minute', () => {
-    const result = read(`${base}Kaarten\n? rood Oyen`)
+  it('is read for a red card and a substitution as an empty minute', () => {
+    const red = read(`${base}Kaarten\n? rood Oyen`)
+    const substitution = read(`${base}Wissels\n? 9 voor 4`)
 
-    expect(result.values.wij.kaart).toMatchObject([{ minuut: '', soort: 'rood' }])
+    expect(red.values.wij.kaart).toMatchObject([{ minuut: '', soort: 'rood' }])
+    expect(substitution.values.wij.wissel).toMatchObject([{ extra: '', minuut: '' }])
+    expect(substitution.unread).toEqual([])
   })
 
-  it('is not read for a substitution or a penalty, which need a minute', () => {
-    const result = read(`${base}Wissels\n? 9 voor 4\nStrafschoppen\n? gemist Oyen`)
+  it('is not read for a penalty, which needs a minute', () => {
+    const result = read(`${base}Strafschoppen\n? gemist Oyen`)
 
-    expect(result.values.wij.wissel).toEqual([])
     expect(result.values.wij.strafschop).toEqual([])
-    expect(result.unread.map((line) => line.reason)).toEqual([
-      'Een wissel heeft een minuut nodig.',
-      'Een strafschop heeft een minuut nodig.',
-    ])
+    expect(result.unread.map((line) => line.reason)).toEqual(['Een strafschop heeft een minuut nodig.'])
   })
 
   it('says in the hint that a question mark is for an unknown minute', () => {
