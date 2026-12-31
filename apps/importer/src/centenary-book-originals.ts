@@ -16,13 +16,14 @@ import {
   matchSubstitutions,
   matchUnrecordedCards,
   oldSiteRecordSource,
+  type PlayerPosition,
   playerRatings,
   type PreviousMatchSource,
   previousMatchSources,
   statsApiRecordSource,
   wikipediaRecordSource,
 } from '@fansite/db/schema'
-import { asc, eq, inArray } from 'drizzle-orm'
+import { asc, eq, inArray, like } from 'drizzle-orm'
 
 import type { OldSiteDatabase } from './old-site-step.ts'
 
@@ -59,16 +60,65 @@ const moments: ReadonlySet<string> = new Set([
   'updatedAt',
 ])
 
+/**
+ * A row the book added to `players`, as it wrote it, so that taking the book out again knows
+ * which rows and persons are its own. `madePerson` says the book made the person too, in this
+ * run or in an earlier one.
+ */
+export type AddedPlayer = {
+  country: null | string
+  madePerson: boolean
+  name: string
+  personId: number
+  playerId: number
+  position: null | PlayerPosition
+  wikipediaPage: null | string
+}
+
 export const encodeMatchState = (state: MatchState): string => JSON.stringify(state)
 
-export const decodeMatchState = (json: string): MatchState =>
-  JSON.parse(json, (key, value: unknown) =>
+/** The match of a kept row, of a match the book changed. */
+export const decodeMatchState = (json: string): MatchState => decodeOriginal(json).state!
+
+/**
+ * What `match_book_originals.original` holds: the match as it was before the book (null for one
+ * the book added) and the players the book added for this match, in `bookPlayers`.
+ */
+export function decodeOriginal(json: null | string): { players: AddedPlayer[]; state: MatchState | null } {
+  if (json === null) {
+    return { players: [], state: null }
+  }
+
+  const { bookPlayers = [], ...state } = JSON.parse(json, (key, value: unknown) =>
     moments.has(key) && typeof value === 'string' ? new Date(value) : value,
-  ) as MatchState
+  ) as Partial<MatchState> & { bookPlayers?: AddedPlayer[] }
+
+  return { players: bookPlayers, state: 'match' in state ? (state as MatchState) : null }
+}
 
 /** Notes that the book added this match, so there is nothing to put back. */
 export async function keepAddedMatch(db: Pick<OldSiteDatabase, 'insert'>, matchId: number): Promise<void> {
   await db.insert(matchBookOriginals).values({ matchId, original: null })
+}
+
+/** Keeps these added players with the kept row of a match of the book. */
+export async function keepAddedPlayers(
+  db: Pick<OldSiteDatabase, 'select' | 'update'>,
+  matchId: number,
+  added: readonly AddedPlayer[],
+): Promise<void> {
+  const [row] = await db.select().from(matchBookOriginals).where(eq(matchBookOriginals.matchId, matchId))
+
+  if (row === undefined) {
+    throw new Error(`Match ${matchId} of the centenary book has no kept row for the players it added`)
+  }
+
+  const before = decodeOriginal(row.original)
+
+  await db
+    .update(matchBookOriginals)
+    .set({ original: JSON.stringify({ ...before.state, bookPlayers: [...before.players, ...added] }) })
+    .where(eq(matchBookOriginals.matchId, matchId))
 }
 
 /**
@@ -120,6 +170,16 @@ export function previousSourcesOf({ edit, match, record }: MatchState): Previous
   }
 
   return previousMatchSources.filter((source) => found.has(source))
+}
+
+/** Every player the book added, from all the kept matches. */
+export async function readAddedPlayers(db: Pick<OldSiteDatabase, 'select'>): Promise<AddedPlayer[]> {
+  const rows = await db
+    .select({ original: matchBookOriginals.original })
+    .from(matchBookOriginals)
+    .where(like(matchBookOriginals.original, '%"bookPlayers":%'))
+
+  return rows.flatMap((row) => decodeOriginal(row.original).players)
 }
 
 /** The state of each of these matches as the database has it now, by the id of the match. */
@@ -214,5 +274,5 @@ export async function readOriginals(
     .from(matchBookOriginals)
     .where(inArray(matchBookOriginals.matchId, [...matchIds]))
 
-  return new Map(rows.map((row) => [row.matchId, row.original === null ? null : decodeMatchState(row.original)]))
+  return new Map(rows.map((row) => [row.matchId, decodeOriginal(row.original).state]))
 }
