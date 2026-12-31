@@ -234,7 +234,7 @@ describe('the daily report', () => {
 
     for (const personal of [/tjalle/iu, /sytske/iu, /bauke/iu, /geheim/iu, /stukje\b/u, /@|%40/u]) {
       expect(mails[0]?.text).not.toMatch(personal)
-      expect(mails[0]?.html.replaceAll(/@media|cid:schild@fansite/gu, '')).not.toMatch(personal)
+      expect(mails[0]?.html?.replaceAll(/@media|cid:schild@fansite/gu, '')).not.toMatch(personal)
     }
   })
 
