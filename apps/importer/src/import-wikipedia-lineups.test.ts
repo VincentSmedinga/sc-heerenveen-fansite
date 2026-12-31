@@ -391,6 +391,23 @@ describe('the line-ups of Wikipedia (#2203)', () => {
     expect(await missRows()).toEqual(rows)
   })
 
+  it('leaves a match of the centenary book, and what is beside it, as it is', async () => {
+    await addSquad('2014/15', squad1415)
+    const matchId = await dordrecht()
+
+    await run('2014/15', theirMiss())
+    await database.db.insert(matchPenaltyMisses).values({ createdAt: new Date(), matchId, name: 'Uth', ours: true })
+    await database.db.update(matches).set({ dataSource: 'jubileumboek' }).where(eq(matches.id, matchId))
+    await database.db.update(matchAppearances).set({ place: 99 }).where(eq(matchAppearances.matchId, matchId))
+
+    const before = [await appearancesOf(matchId), await missRows()]
+
+    expect(await run('2014/15', theirMiss())).toContain(
+      'Line-ups 2014/15: 2014-08-09 against FC Dordrecht: skipped, it comes from the centenary book',
+    )
+    expect([await appearancesOf(matchId), await missRows()]).toEqual(before)
+  })
+
   it('stores them beside a record of the editors too, and not beside one with players of the opponent', async () => {
     await addSquad('2014/15', squad1415)
     const matchId = await dordrecht()

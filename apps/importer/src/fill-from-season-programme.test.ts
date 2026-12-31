@@ -131,6 +131,24 @@ describe('fillFromSeasonProgramme', () => {
     expect(report.lines.join('\n')).toContain("1 goal of ours without a player: Onbekend '90")
   })
 
+  it('leaves a match of the centenary book, also under another round, and makes no second one', async () => {
+    await insert({
+      clubId: ajax,
+      dataSource: 'jubileumboek',
+      home: false,
+      matchDate: '2006-08-01',
+      opponent: 'Ajax',
+      round: 'Wedstrijd 40',
+    })
+
+    const before = await rows()
+    const report = await fill()
+
+    expect((await rows()).filter((row) => row.clubId === ajax && !row.home)).toEqual(before)
+    expect(report.lines.join('\n')).toContain('left as it is, the match comes from the centenary book')
+    expect(await goalsOf(before[0]!.id)).toEqual([])
+  })
+
   it('stores the result of a list that does not add up, and no goals, with a line', async () => {
     await insert({ clubId: feyenoord, matchDate: '2006-08-26', opponent: 'Feyenoord', round: 'Speelronde 2' })
 

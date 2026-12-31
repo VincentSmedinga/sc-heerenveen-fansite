@@ -551,6 +551,22 @@ describe('a match of the centenary book', () => {
       ]),
     })
   })
+
+  it('is not added again when the book has another day and another round than the page', async () => {
+    const { server } = await serve()
+
+    await importAt(server, first)
+    await database.db
+      .update(matches)
+      .set({ dataSource: 'jubileumboek', kickoffAt: null, matchDate: '2009-01-01', round: 'Wedstrijd 11' })
+      .where(eq(matches.round, 'Speelronde 11'))
+
+    const before = await database.db.select().from(matches).orderBy(asc(matches.id))
+
+    await importAt(server, new Date(first.getTime() + hours(1)))
+
+    expect(await database.db.select().from(matches).orderBy(asc(matches.id))).toEqual(before)
+  })
 })
 
 describe('the same match from another source under another round', () => {

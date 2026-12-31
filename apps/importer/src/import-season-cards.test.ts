@@ -206,6 +206,30 @@ describe('the cards of a season page', () => {
     expect(await database.db.select().from(matches).where(eq(matches.id, matchId))).toHaveLength(1)
   })
 
+  it('leaves the cards beside a match of the centenary book, with our line-up or without', async () => {
+    const matchId = await addMatch('2010-10-27', 'Ajax', false)
+
+    await run()
+
+    const before = await cards()
+
+    expect(before.length).toBeGreaterThan(0)
+    await database.db.update(matches).set({ dataSource: 'jubileumboek' }).where(eq(matches.id, matchId))
+    await database.db.insert(matchRecords).values({ matchId, source: 'redactie', status: 'klaar' })
+    await database.db.insert(matchAppearances).values(
+      Array.from({ length: 11 }, (_, index) => ({
+        matchId,
+        ours: true,
+        place: index,
+        sourceName: `Speler ${index}`,
+        starter: true,
+      })),
+    )
+    await run()
+
+    expect(await cards()).toEqual(before)
+  })
+
   it('does nothing for a season without cards on its page', async () => {
     const server = await serve(page)
 
