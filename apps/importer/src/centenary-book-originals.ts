@@ -17,6 +17,7 @@ import {
   oldSiteRecordSource,
   type PreviousMatchSource,
   previousMatchSources,
+  statsApiRecordSource,
   wikipediaRecordSource,
 } from '@fansite/db/schema'
 import { asc, eq, inArray } from 'drizzle-orm'
@@ -92,8 +93,8 @@ export function previousSourcesOf({ edit, match, record }: MatchState): Previous
     found.add('wikipedia')
   } else if (record?.source === oldSiteRecordSource) {
     found.add('oude-fansite')
-  } else if (record !== null && record.source !== null) {
-    // Only the editors write another source.
+  } else if (record !== null && record.source !== null && record.source !== statsApiRecordSource) {
+    // Any other source is one the editors typed. TheStatsAPI is none of the three.
     found.add('redactie')
   }
   if (match.halfTimeSource === 'oude-fansite') {
