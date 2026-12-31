@@ -99,6 +99,7 @@ const player = {
   assists: 0,
   cleanSheets: 0,
   goals: 1,
+  goalsInUnknownMinutes: 0,
   goalsWithoutAssist: 0,
   matches: 1,
   minutes: 90,
@@ -115,6 +116,7 @@ const player = {
   substitutedOff: 0,
   substituteGoals: 0,
   substitutions: 0,
+  unknownMinutes: [],
   wholeMatches: 1,
   yellowCards: 0,
 } as unknown as RecordFigures['players'][number]
