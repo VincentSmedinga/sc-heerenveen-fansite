@@ -43,6 +43,7 @@ export const rulesTests = [
   'src/share-card-draw.test.ts',
   'src/share-card-queue.test.ts',
   'src/share-card.test.ts',
+  'src/slow-watch.test.ts',
   'src/stats-script.test.ts',
   'src/sw.test.ts',
   'src/table-column-order.test.ts',

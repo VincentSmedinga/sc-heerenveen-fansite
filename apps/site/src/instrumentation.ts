@@ -3,6 +3,10 @@
 export async function register() {
   if (process.env['NEXT_RUNTIME'] === 'nodejs') {
     const { checkEnv, prepareDatabaseOnStart } = await import('./instrumentation-node')
+    const { startSlowWatch } = await import('./slow-watch')
+
+    // Before the migrations: a request that waits for them is measured too.
+    startSlowWatch()
 
     await prepareDatabaseOnStart(checkEnv())
   }
