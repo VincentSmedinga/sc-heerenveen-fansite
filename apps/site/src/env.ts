@@ -1,7 +1,7 @@
 import { databaseEnvSchema, poolEnvSchema } from '@fansite/db/env'
 import { parseEnv } from '@fansite/shared/env'
 import { mailEnvSchema, requireSmtpOutsideLocal } from '@fansite/shared/mail-env'
-import { siteEnvSchema, siteOrigins } from '@fansite/shared/site-env'
+import { isServiceAddress, siteEnvSchema, siteOrigins } from '@fansite/shared/site-env'
 import * as z from 'zod'
 
 // The mail code is shared with the importer. The site reads the settings through here still.
@@ -42,10 +42,7 @@ function checkStats(
     return
   }
 
-  const url = URL.canParse(address) ? new URL(address) : undefined
-  const protocols = SITE_ENV === 'local' ? ['https:', 'http:'] : ['https:']
-
-  if (url === undefined || !protocols.includes(url.protocol) || url.href !== `${url.origin}/`) {
+  if (!isServiceAddress(address, SITE_ENV)) {
     context.addIssue({
       code: 'custom',
       message: 'must be an https address without a path, such as https://code.goatcounter.com',

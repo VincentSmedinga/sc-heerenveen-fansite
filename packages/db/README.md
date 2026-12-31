@@ -373,6 +373,15 @@ Ze bewaren niet wie de mail kreeg.
 
 De keuze om de mail te krijgen staat in `admin_users.doubtful_mail`, en staat standaard uit.
 
+## De tabel `daily_reports`
+
+De importer bewaart hier over welke dagen de projecteigenaar het dagrapport kreeg (#3029).
+
+| Kolom     | Wat erin staat                                     |
+| --------- | -------------------------------------------------- |
+| `day`     | De dag waar de mail over ging, in Nederlandse tijd |
+| `sent_at` | Wanneer de mailserver de mail aannam (UTC)         |
+
 ## De tabel `match_edits`
 
 Wat de redactie van een wedstrijd invulde of verbeterde (zie [`docs/wedstrijden-invullen.md`](../../docs/wedstrijden-invullen.md)).

@@ -13,5 +13,16 @@ export const siteOrigins = {
   production: 'https://sc.heerenveen.org',
 } as const
 
+/**
+ * Whether a value is the address of a service without a path, query or login: `https`, and
+ * `http` only on your own computer, for the tests.
+ */
+export function isServiceAddress(value: string, siteEnv: string) {
+  const url = URL.canParse(value) ? new URL(value) : undefined
+  const protocols = siteEnv === 'local' ? ['https:', 'http:'] : ['https:']
+
+  return url !== undefined && protocols.includes(url.protocol) && url.href === `${url.origin}/`
+}
+
 /** The environment in the words of a mail. */
 export const environmentNames = { acceptance: 'acceptatie', local: 'lokaal', production: 'productie' } as const

@@ -239,6 +239,17 @@ describe('the parts of a mail that asks or passes something on', () => {
     expect(html).toContain('Bron &#38; zoon')
   })
 
+  it('puts the bullets of a paragraph in a list under it, and on lines of their own in text', () => {
+    const { html, text } = frameMail({
+      blocks: [{ bullets: ['/ (96)', '<b>'], text: 'Meest bekeken:', type: 'paragraph' }],
+      environment: 'production',
+      subject: 'Kop',
+    })
+
+    expect(html).toContain('<li>/ (96)</li><li>&#60;b&#62;</li></ul>')
+    expect(text).toContain('Meest bekeken:\n• / (96)\n• <b>\n')
+  })
+
   it('gives the text of the button 4.5:1 on it, and has its dark colours only with a button', () => {
     const { button, buttonText } = mailColours
 
