@@ -152,5 +152,6 @@ export const releaseNotes: ReleaseNotes = {
     'In de opstelling zie je wie de fans als Uitblinker kozen. Vanaf januari 2027.',
     'Deel je een wedstrijd of speler? De link krijgt een eigen plaatje.',
     'Neutraal terrein telt nu apart, naast thuis en uit.',
+    'Op Speeltijd van Spelers zie je wie om dezelfde basisplaats streden.',
   ],
 }
