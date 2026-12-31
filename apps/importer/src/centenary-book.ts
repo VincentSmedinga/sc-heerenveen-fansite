@@ -1,8 +1,9 @@
 // The step `jubileumboek` of `import:old-site`: writes the matches of the files of the
 // centenary book (`centenary-book-file.ts`) into the database, after the steps of the archive.
-// For the seasons it has a file of, the book wins over the archive and Wikipedia, and the
-// editors win over the book. A match of the book gets the source `jubileumboek`. The steps of
-// the archive and the import of Wikipedia leave its facts, its record and its goals alone;
+// For the seasons it has a file of, the book wins over the archive, Wikipedia and the editors
+// for what it gives, and what it doesn't give stays (`centenary-book-merge.ts`). A match of
+// the book gets the source `jubileumboek`. The steps of the archive and the later imports of
+// Wikipedia leave its facts, its record and its goals alone;
 // what the archive has beside them, such as ratings and written reports, stays with it
 // (`oldSiteMatchIds`). Like every step it writes only what differs, so a second run changes
 // nothing. The log of the import on the host is public, so a line gives counts, and names a
@@ -10,32 +11,47 @@
 import type { CardKind, MatchRecord as RecordToCheck } from '@fansite/shared/match-record'
 
 import { createClubBook } from '@fansite/db/clubs'
-import { dropHalfTimeThatNoLongerFits } from '@fansite/db/match-edits'
+import { clearParts } from '@fansite/db/match-edits'
 import { linkMatchToReferee } from '@fansite/db/referees'
 import {
-  centenaryBookRecordSource,
   type Competition,
   type Match,
   matchAppearances,
   matchCards,
-  matchEdits,
+  matchChanges,
+  type MatchEdit,
   matches,
   matchGoals,
+  matchIncidents,
+  type MatchPart,
+  matchPenaltyMisses,
   matchRecords,
+  matchShootoutKicks,
   matchSubstitutions,
+  matchUnrecordedCards,
+  playerRatings,
   players,
 } from '@fansite/db/schema'
-import { readTakenOverParts } from '@fansite/db/source-differences'
 import { isNeutralMatch } from '@fansite/db/stadiums'
 import { checkMatchRecord, formationProblem } from '@fansite/shared/match-record'
-import { asc, eq, inArray } from 'drizzle-orm'
+import { and, asc, eq, inArray } from 'drizzle-orm'
 
 import type { CentenaryBookMatch, CentenaryBookSeason } from './centenary-book-file.ts'
+import type { MatchState } from './centenary-book-originals.ts'
 import type { OldSiteClub, OldSiteMatch } from './old-site-file.ts'
 import type { OldSiteDatabase, OldSiteStepReport } from './old-site-step.ts'
 
 import { CentenaryBookError, formationOf, scoredByUs, startersOf } from './centenary-book-file.ts'
 import { bookListFileName, type BookListLine, compareWithOriginals, formatBookList } from './centenary-book-list.ts'
+import {
+  type BookRecord,
+  isSameRecord,
+  mergeBookFields,
+  mergeBookRecord,
+  mergeHalfTime,
+  recordProblems,
+  storedRecord,
+} from './centenary-book-merge.ts'
 import { keepAddedMatch, keepOriginals, readMatchStates, readOriginals } from './centenary-book-originals.ts'
 import { clubFullNames } from './club-names.ts'
 import { clubFinder, oldSiteClubIds } from './old-site-clubs.ts'
@@ -79,6 +95,8 @@ export type CentenaryBookRecord = {
   }[]
   /** What was left out, each as a line for the log; the record is then `bezig`. */
   leftOut: string[]
+  /** The cards among `leftOut`, without what the rules find. */
+  omitted: string[]
   status: 'bezig' | 'klaar'
   substitutions: { in: string; minute: null | number; out: string }[]
 }
@@ -93,11 +111,7 @@ type PlannedMatch = BookMatch & { round: string; row: Match | undefined }
 const noteSummaries = {
   bezig: (count: number) => `${count} records are bezig: a card is left out, or a rule does not hold`,
   dateChanged: (count: number) => `${count} dates change`,
-  editorsMatch: (count: number) => `${count} matches the editors added stay as they are`,
-  editorsPart: (count: number) => `${count} matches keep a part the editors entered`,
-  editorsRecord: (count: number) => `${count} matches keep the record or the goals of the editors`,
   newClub: (count: number) => `${count} new clubs for the centenary book`,
-  resultDiffers: (count: number) => `${count} results of the editors differ from the book, their goals may not add up`,
   roundKept: (count: number) => `${count} matches keep their round, the file writes it differently`,
 } as const
 
@@ -107,20 +121,45 @@ type Note = { kind: keyof typeof noteSummaries; text: string }
 /** A player of ours as `players` has him in the season. */
 type PlayerRow = { id: number; personId: null | number }
 
-/** The fields of a match that the book sets, by the part of `match_edits` they belong to. */
-const kickoffFields = ['dateText', 'kickoffAt', 'matchDate'] as const
-const resultFields = [
+/** The fields of a match that the step writes, apart from the season and the half-time. */
+const bookFields = [
   'afterNinetyAgainst',
   'afterNinetyFor',
+  'attendance',
+  'clubId',
+  'competition',
+  'dataSource',
+  'dateText',
   'extraTime',
   'goalsAgainst',
   'goalsFor',
+  'home',
+  'kickoffAt',
+  'matchDate',
+  'neutral',
+  'opponent',
   'penaltiesAgainst',
   'penaltiesFor',
+  'referee',
+  'round',
   'status',
 ] as const
-const factFields = ['attendance', 'neutral', 'referee'] as const
-const otherFields = ['clubId', 'competition', 'dataSource', 'home', 'opponent', 'round'] as const
+
+/** The fields of each part of a match that the editors can mark (`match_edits`). */
+const partFields: Record<Exclude<MatchPart, 'goals'>, readonly (keyof Match)[]> = {
+  facts: ['attendance', 'neutral', 'note', 'referee', 'stadium', 'stadiumId'],
+  kickoff: ['dateText', 'kickoffAt', 'matchDate'],
+  result: [
+    'afterNinetyAgainst',
+    'afterNinetyFor',
+    'extraTime',
+    'goalsAgainst',
+    'goalsFor',
+    'penaltiesAgainst',
+    'penaltiesFor',
+    'status',
+  ],
+}
 
 /**
  * The rows the centenary book took over, by the key of the match in the files of the archive
@@ -263,6 +302,8 @@ export function deriveCentenaryBookRecord(
     status: 'played',
   })
 
+  const omitted = [...leftOut]
+
   leftOut.push(...errors.map((issue) => `rule ${issue.code}: ${issue.message}`))
 
   return {
@@ -271,6 +312,7 @@ export function deriveCentenaryBookRecord(
     formation: formation === '' || formationProblem(formation) !== undefined ? null : formation,
     goals,
     leftOut,
+    omitted,
     status: leftOut.length === 0 ? 'klaar' : 'bezig',
     substitutions,
   }
@@ -287,9 +329,10 @@ export function deriveCentenaryBookRecord(
  * we have a match in a competition of a file that the file lacks, or when a new match would
  * take a round that another match keeps.
  *
- * A row of the editors (`redactie`) stays as it is, and so does a part of a match with a mark
- * in `match_edits` or one they took over from another source, and a record they saved
- * (`match_records.saved_by`). A club that is not in the database is made. `seasons` is
+ * The book decides what it gives, over the editors too, and what it doesn't give stays
+ * (`centenary-book-merge.ts`). The first time, a match the editors added gets the source of the
+ * book, the marks of the editors (`match_edits`) go, and a proposal that waits
+ * (`match_changes`) lapses. A club that is not in the database is made. `seasons` is
  * undefined when `CENTENARY_BOOK_FOLDER` is not set. The lines of the report count, and name
  * each match with `details`.
  *
@@ -537,18 +580,8 @@ async function bookClubIds(
   return ids
 }
 
-/** The values the book gives a match, apart from what the editors keep. */
-function bookValues(
-  one: PlannedMatch,
-  clubId: number,
-): Pick<
-  Match,
-  | 'season'
-  | (typeof factFields)[number]
-  | (typeof kickoffFields)[number]
-  | (typeof otherFields)[number]
-  | (typeof resultFields)[number]
-> {
+/** The values the book gives a match. */
+function bookValues(one: PlannedMatch, clubId: number): Pick<Match, 'season' | (typeof bookFields)[number]> {
   const { match } = one
   const { result } = match
   const afterNinety = result.extraTime ? ninetyMinutes(match) : null
@@ -578,6 +611,54 @@ function bookValues(
   }
 }
 
+/**
+ * Removes the marks of the editors that no longer mean anything. The first time the book has a
+ * match, every mark goes: the kept row has them. Later a mark that was made since goes only
+ * when the book replaced everything the editors entered in that part.
+ */
+async function clearMarks(
+  db: Pick<OldSiteDatabase, 'delete' | 'update'>,
+  edit: MatchEdit,
+  current: MatchState,
+  merged: Partial<Match>,
+  record: BookRecord,
+  first: boolean,
+): Promise<void> {
+  const marked: MatchPart[] = [
+    ...(edit.factsEdited ? (['facts'] as const) : []),
+    ...(edit.goalsEdited ? (['goals'] as const) : []),
+    ...(edit.kickoffEdited ? (['kickoff'] as const) : []),
+    ...(edit.resultEdited ? (['result'] as const) : []),
+  ]
+  const earlier = JSON.parse(edit.beforeMatch) as Record<string, unknown>
+  const earlierGoals = new Set((JSON.parse(edit.beforeGoals) as Parameters<typeof goalText>[0][]).map(goalText))
+  const text = (value: unknown) => JSON.stringify(value ?? null)
+  const replaced = (part: MatchPart) => {
+    if (part === 'goals') {
+      const wanted = new Set(record.goals.map(goalText))
+      const entered = storedRecord(current)
+        .goals.map(goalText)
+        .filter((goal) => !earlierGoals.has(goal))
+
+      return entered.length > 0 && entered.every((goal) => !wanted.has(goal))
+    }
+
+    const entered = partFields[part].filter(
+      (field) => field in earlier && text(current.match[field]) !== text(earlier[field]),
+    )
+
+    return (
+      entered.length > 0 &&
+      entered.every((field) => field in merged && text(merged[field]) !== text(current.match[field]))
+    )
+  }
+  const gone = first ? marked : marked.filter(replaced)
+
+  if (gone.length > 0) {
+    await clearParts(db, edit, gone)
+  }
+}
+
 /** Writes the matches of one season of the book, as `planSeason` planned them. */
 async function importSeason(
   db: Pick<OldSiteDatabase, 'delete' | 'insert' | 'select' | 'update'>,
@@ -587,8 +668,7 @@ async function importSeason(
   report: OldSiteStepReport,
   notes: Note[],
 ): Promise<{ filled: number; lines: BookListLine[]; replaced: number }> {
-  // A match of the editors stays as it is, its round too.
-  const mine = plan.filter((one) => one.row !== undefined && one.row.dataSource !== 'redactie')
+  const mine = plan.filter((one) => one.row !== undefined)
   const ids = mine.map((one) => one.row!.id)
   // Read before the first write, also before the rounds move.
   const before = await readMatchStates(db, ids)
@@ -596,6 +676,25 @@ async function importSeason(
   const held = [...ids]
 
   await keepOriginals(db, before, centenaryBookSource)
+
+  const originals = await readOriginals(db, ids)
+  // What is beside a match without a line-up: the step reads it and leaves it where it is.
+  const misses =
+    ids.length === 0
+      ? []
+      : await db
+          .select()
+          .from(matchPenaltyMisses)
+          .where(inArray(matchPenaltyMisses.matchId, ids))
+          .orderBy(asc(matchPenaltyMisses.id))
+  const unrecorded =
+    ids.length === 0
+      ? []
+      : await db
+          .select()
+          .from(matchUnrecordedCards)
+          .where(inArray(matchUnrecordedCards.matchId, ids))
+          .orderBy(asc(matchUnrecordedCards.id))
 
   // The rounds of the rows that move are taken away first, so that no row has to wait for the
   // round of another (`matches_season_competition_round_unique`).
@@ -609,87 +708,37 @@ async function importSeason(
     }
   }
 
-  const takenOver = await readTakenOverParts(db, ids)
-  const edits = new Map(
-    ids.length === 0
-      ? []
-      : (await db.select().from(matchEdits).where(inArray(matchEdits.matchId, ids))).map((row) => [row.matchId, row]),
-  )
-  const savedRecords = new Set(
-    ids.length === 0
-      ? []
-      : (await db.select().from(matchRecords).where(inArray(matchRecords.matchId, ids)))
-          .filter((row) => row.savedBy !== null)
-          .map((row) => row.matchId),
-  )
-
   for (const one of plan) {
     const { row } = one
-    const clubId = clubIds.get(one.match.opponent) ?? 0
-    const values = bookValues(one, clubId)
-
-    if (row?.dataSource === 'redactie') {
-      report.skipped += 1
-      notes.push({
-        kind: 'editorsMatch',
-        text: `skipped ${one.label}: the editors added this match (match ${row.id}), so it stays`,
-      })
-      continue
-    }
-
+    const values = bookValues(one, clubIds.get(one.match.opponent) ?? 0)
+    const book = deriveCentenaryBookRecord(one.match, playerOf)
+    const current = row && before.get(row.id)
+    const sources = { current, original: (row && originals.get(row.id)) ?? null }
+    const first = current?.match.dataSource !== centenaryBookSource
+    const record = mergeBookRecord(book, sources, {
+      first,
+      misses: misses.filter((miss) => miss.matchId === row?.id),
+      unrecorded: unrecorded.filter((card) => card.matchId === row?.id),
+    })
+    const merged = mergeBookFields(values, record.goals, sources)
+    const next = { ...merged, ...mergeHalfTime(record.goals, sources) }
     let matchId: number
-    let stored: Pick<Match, 'extraTime' | 'goalsAgainst' | 'goalsFor' | 'penaltiesAgainst' | 'penaltiesFor' | 'status'>
-    let created = false
     let touched = false
 
     if (row === undefined) {
-      const [{ insertId }] = await db.insert(matches).values({ ...values, resultSetAt: null })
+      const [{ insertId }] = await db.insert(matches).values({ ...next, resultSetAt: null })
 
       await linkMatchToReferee(db, insertId)
       await keepAddedMatch(db, insertId)
       held.push(insertId)
       matchId = insertId
-      stored = values
-      created = true
     } else {
-      const edit = edits.get(row.id)
-      const held = takenOver.get(row.id)
-      const fields = [
-        ...otherFields,
-        ...(edit?.kickoffEdited === true || held?.has('kickoff') === true ? [] : kickoffFields),
-        ...(edit?.resultEdited === true || held?.has('result') === true ? [] : resultFields),
-        ...(edit?.factsEdited === true || held?.has('facts') === true ? [] : factFields),
-      ] as const
       const change: Partial<Match> = {}
 
-      for (const field of fields) {
-        if (!sameValue(row[field], values[field])) {
-          Object.assign(change, { [field]: values[field] })
+      for (const field of [...bookFields, 'halfTimeAgainst', 'halfTimeFor', 'halfTimeSource'] as const) {
+        if (!sameValue(row[field], next[field])) {
+          Object.assign(change, { [field]: next[field] })
         }
-      }
-
-      const next = { ...row, ...change }
-
-      // The score at half-time follows from the minutes of the goals: one of the archive goes,
-      // and one of the editors stays while it fits the result.
-      if (row.halfTimeFor !== null && row.halfTimeSource === 'oude-fansite') {
-        Object.assign(change, { halfTimeAgainst: null, halfTimeFor: null, halfTimeSource: null })
-      } else {
-        Object.assign(change, dropHalfTimeThatNoLongerFits(row, next))
-      }
-
-      const set = new Set<string>(fields)
-      const kept = [
-        ...(set.has('matchDate') ? [] : ['the kick-off']),
-        ...(set.has('goalsFor') ? [] : ['the result']),
-        ...(set.has('referee') ? [] : ['the referee and the spectators']),
-      ]
-
-      if (kept.length > 0) {
-        notes.push({
-          kind: 'editorsPart',
-          text: `${one.label}: stays as the editors entered it: ${kept.join(', ')}`,
-        })
       }
       if (change.matchDate !== undefined) {
         notes.push({
@@ -702,41 +751,44 @@ async function importSeason(
         await linkMatchToReferee(db, row.id, row)
         touched = true
       }
-
       matchId = row.id
-      stored = next
     }
 
-    if (savedRecords.has(matchId) || edits.get(matchId)?.goalsEdited === true) {
-      notes.push({
-        kind: 'editorsRecord',
-        text: `${one.label}: the editors saved a record or filled in the goals, so they stay`,
-      })
-    } else {
-      const wanted = deriveCentenaryBookRecord(one.match, playerOf)
+    const problems = [
+      ...book.omitted,
+      ...recordProblems(record, {
+        extraTime: merged.extraTime,
+        goalsAgainst: merged.goalsAgainst,
+        goalsFor: merged.goalsFor,
+        home: merged.home,
+        penaltiesAgainst: merged.penaltiesAgainst,
+        penaltiesFor: merged.penaltiesFor,
+        status: merged.status,
+      }),
+    ]
 
-      if (wanted.status === 'bezig') {
-        notes.push({ kind: 'bezig', text: `${one.label}: the record is bezig: ${wanted.leftOut.join('; ')}` })
-      }
-      if (stored.goalsFor !== values.goalsFor || stored.goalsAgainst !== values.goalsAgainst) {
-        notes.push({
-          kind: 'resultDiffers',
-          text: `${one.label}: the result of the editors differs from the book, the goals may not add up`,
-        })
-      }
-      touched = (await storeRecord(db, matchId, wanted)) || touched
+    if (problems.length > 0) {
+      record.record!.status = 'bezig'
+      notes.push({ kind: 'bezig', text: `${one.label}: the record is bezig: ${problems.join('; ')}` })
+    }
+    touched = (await storeRecord(db, matchId, current, record)) || touched
+
+    if (current?.edit) {
+      await clearMarks(db, current.edit, current, merged, record, first)
     }
 
-    report[created ? 'created' : touched ? 'changed' : 'unchanged'] += 1
+    report[row === undefined ? 'created' : touched ? 'changed' : 'unchanged'] += 1
   }
 
-  const originals = await readOriginals(db, held)
+  await lapseProposals(db, held)
+
   const after = await readMatchStates(db, held)
+  const kept = await readOriginals(db, held)
 
   return compareWithOriginals(
     held.flatMap((id) => {
       // Null for a match the book added: it has no value from before the book.
-      const original = originals.get(id) ?? null
+      const original = kept.get(id) ?? null
       const state = after.get(id)
       // A match that was the book's before this run: an editor may have changed it since.
       const found = before.get(id)
@@ -746,6 +798,35 @@ async function importSeason(
         : []
     }),
   )
+}
+
+/** A goal as one text, to see whether a goal of a snapshot or of the book is the same one. */
+const goalText = (goal: {
+  minute?: null | number
+  ours?: boolean
+  ownGoal?: boolean
+  penalty?: boolean
+  player: string
+  stoppage?: null | number
+  stoppageMinutes?: null | number
+}) =>
+  JSON.stringify([
+    goal.ours,
+    goal.player,
+    goal.minute ?? null,
+    goal.stoppageMinutes ?? goal.stoppage ?? null,
+    goal.ownGoal ?? false,
+    goal.penalty ?? false,
+  ])
+
+/** A proposal that waits for the editors lapses: the book decides the match. */
+async function lapseProposals(db: Pick<OldSiteDatabase, 'update'>, matchIds: readonly number[]): Promise<void> {
+  if (matchIds.length > 0) {
+    await db
+      .update(matchChanges)
+      .set({ decidedAt: new Date(), resolution: 'replaced', status: 'rejected' })
+      .where(and(inArray(matchChanges.matchId, [...matchIds]), eq(matchChanges.status, 'pending')))
+  }
 }
 
 /** The lines for the log: each note with `details`, and else the count of each kind. */
@@ -967,98 +1048,20 @@ function rowKey(row: Pick<Match, 'clubId' | 'competition' | 'home' | 'season'>):
 const sameValue = (a: unknown, b: unknown) =>
   a instanceof Date && b instanceof Date ? a.getTime() === b.getTime() : a === b
 
-/** The record and goals of a match as `signatureOf` writes them, to compare. */
-async function readRecord(db: Pick<OldSiteDatabase, 'select'>, matchId: number): Promise<unknown> {
-  const [row] = await db.select().from(matchRecords).where(eq(matchRecords.matchId, matchId))
-  const appearances = await db
-    .select()
-    .from(matchAppearances)
-    .where(eq(matchAppearances.matchId, matchId))
-    .orderBy(asc(matchAppearances.place), asc(matchAppearances.id))
-  const nameOf = new Map(appearances.map((one) => [one.id, one.sourceName]))
-  const substitutions = await db
-    .select()
-    .from(matchSubstitutions)
-    .where(eq(matchSubstitutions.matchId, matchId))
-    .orderBy(asc(matchSubstitutions.id))
-  const cards = await db.select().from(matchCards).where(eq(matchCards.matchId, matchId)).orderBy(asc(matchCards.id))
-  const goals = await db.select().from(matchGoals).where(eq(matchGoals.matchId, matchId)).orderBy(asc(matchGoals.id))
-
-  return {
-    appearances: appearances.map((one) =>
-      one.ours && one.shirtNumber === null && !one.captain
-        ? { name: one.sourceName, place: one.place, playerId: one.playerId, starter: one.starter }
-        : { other: one.id },
-    ),
-    cards: cards.map((card) =>
-      card.minute === null && card.stoppageMinutes === null
-        ? { kind: card.kind, player: nameOf.get(card.appearanceId) }
-        : { other: card.id },
-    ),
-    goals: goals.map((goal) =>
-      goal.stoppageMinutes === null && goal.assistAppearanceId === null && !goal.noAssist
-        ? {
-            minute: goal.minute,
-            ours: goal.ours,
-            ownGoal: goal.ownGoal,
-            penalty: goal.penalty,
-            // The person of an opponent is not the book's: an editor can choose him.
-            personId: scoredByUs(goal) ? goal.personId : null,
-            player: goal.sourceName,
-            playerId: goal.playerId,
-            scorer: goal.appearanceId === null ? null : (nameOf.get(goal.appearanceId) ?? 'unknown'),
-          }
-        : { other: goal.id },
-    ),
-    record:
-      row === undefined
-        ? null
-        : {
-            formation: row.formationOurs,
-            other: row.formationOpponent !== null || row.opponentComplete || row.savedBy !== null,
-            source: row.source,
-            status: row.status,
-          },
-    substitutions: substitutions.map((one) =>
-      one.stoppageMinutes === null
-        ? { in: nameOf.get(one.appearanceInId), minute: one.minute, out: nameOf.get(one.appearanceOutId) }
-        : { other: one.id },
-    ),
-  }
-}
-
-/** The record of the book in the shape `readRecord` gives: the players by their place. */
-function signatureOf(wanted: CentenaryBookRecord): unknown {
-  return {
-    appearances: wanted.appearances
-      .toSorted((a, b) => a.place - b.place)
-      .map((one) => ({ name: one.name, place: one.place, playerId: one.playerId, starter: one.starter })),
-    cards: wanted.cards.map((card) => ({ kind: card.kind, player: card.player })),
-    goals: wanted.goals.map((goal) => ({
-      minute: goal.minute,
-      ours: goal.ours,
-      ownGoal: goal.ownGoal,
-      penalty: goal.penalty,
-      personId: goal.personId,
-      player: goal.player,
-      playerId: goal.playerId,
-      scorer: goal.scorer,
-    })),
-    record: { formation: wanted.formation, other: false, source: centenaryBookRecordSource, status: wanted.status },
-    substitutions: wanted.substitutions.map((one) => ({ in: one.in, minute: one.minute, out: one.out })),
-  }
-}
-
 /**
- * Makes the stored record and goals of a match those of the book. When anything differs, the
- * record and the goals are replaced as a whole. Returns whether it wrote.
+ * Makes the stored record and goals of a match the wanted ones. When anything differs, the
+ * record and the goals are replaced as a whole, and the fan grades move to the new row of
+ * their player. Returns whether it wrote. `current` is the match as the run found it.
  */
 async function storeRecord(
-  db: Pick<OldSiteDatabase, 'delete' | 'insert' | 'select' | 'update'>,
+  db: Pick<OldSiteDatabase, 'delete' | 'insert' | 'select'>,
   matchId: number,
-  wanted: CentenaryBookRecord,
+  current: MatchState | undefined,
+  wanted: BookRecord,
 ): Promise<boolean> {
-  if (JSON.stringify(await readRecord(db, matchId)) === JSON.stringify(signatureOf(wanted))) {
+  const stored = current && storedRecord(current)
+
+  if (stored && isSameRecord(stored, wanted)) {
     return false
   }
 
@@ -1066,32 +1069,28 @@ async function storeRecord(
   await db.delete(matchRecords).where(eq(matchRecords.matchId, matchId))
   await db.delete(matchGoals).where(eq(matchGoals.matchId, matchId))
   await db.insert(matchRecords).values({
-    formationOurs: wanted.formation,
+    formationOpponent: wanted.formationOpponent,
+    formationOurs: wanted.formationOurs,
     matchId,
-    opponentComplete: false,
-    source: centenaryBookRecordSource,
-    status: wanted.status,
+    opponentComplete: wanted.opponentComplete,
+    savedBy: wanted.record!.savedBy,
+    // An editor saved it then, not the step now.
+    ...(wanted.record!.savedBy === null ? {} : { savedAt: current?.record?.savedAt }),
+    source: wanted.record!.source,
+    status: wanted.record!.status,
   })
-  await db.insert(matchAppearances).values(
-    wanted.appearances.map((one) => ({
-      captain: false,
-      matchId,
-      ours: true,
-      place: one.place,
-      playerId: one.playerId,
-      shirtNumber: null,
-      sourceName: one.name,
-      starter: one.starter,
-    })),
-  )
 
-  const idOf = new Map(
-    (await db.select().from(matchAppearances).where(eq(matchAppearances.matchId, matchId))).map((row) => [
-      row.sourceName,
-      row.id,
-    ]),
-  )
-  const id = (name: string) => idOf.get(name) ?? 0
+  const ids: number[] = []
+
+  for (const one of wanted.appearances) {
+    const { name, ...values } = one
+    const [{ insertId }] = await db.insert(matchAppearances).values({ ...values, matchId, sourceName: name })
+
+    ids.push(insertId)
+  }
+
+  const id = (index: number) => ids[index]!
+  const idOrNull = (index: null | number) => (index === null ? null : id(index))
 
   if (wanted.substitutions.length > 0) {
     await db.insert(matchSubstitutions).values(
@@ -1100,36 +1099,72 @@ async function storeRecord(
         appearanceOutId: id(one.out),
         matchId,
         minute: one.minute,
-        ours: true,
-        stoppageMinutes: null,
+        ours: one.ours,
+        stoppageMinutes: one.stoppage,
       })),
     )
   }
   if (wanted.cards.length > 0) {
     await db.insert(matchCards).values(
       wanted.cards.map((card) => ({
-        appearanceId: id(card.player),
+        appearanceId: id(card.appearance),
         kind: card.kind,
         matchId,
-        minute: null,
-        ours: true,
-        stoppageMinutes: null,
+        minute: card.minute,
+        ours: card.ours,
+        stoppageMinutes: card.stoppage,
+      })),
+    )
+  }
+  if (wanted.incidents.length > 0) {
+    await db.insert(matchIncidents).values(
+      wanted.incidents.map((one) => ({
+        appearanceId: id(one.appearance),
+        kind: one.kind,
+        matchId,
+        minute: one.minute,
+        ours: one.ours,
+        stoppageMinutes: one.stoppage,
+      })),
+    )
+  }
+  if (wanted.shootout.length > 0) {
+    await db.insert(matchShootoutKicks).values(
+      wanted.shootout.map((kick) => ({
+        appearanceId: idOrNull(kick.appearance),
+        matchId,
+        ours: kick.ours,
+        outcome: kick.outcome,
+        round: kick.round,
       })),
     )
   }
   for (const goal of wanted.goals) {
     await db.insert(matchGoals).values({
-      appearanceId: goal.scorer === null ? null : id(goal.scorer),
+      appearanceId: idOrNull(goal.appearance),
+      assistAppearanceId: idOrNull(goal.assist),
       matchId,
       minute: goal.minute,
+      noAssist: goal.noAssist,
       ours: goal.ours,
       ownGoal: goal.ownGoal,
       penalty: goal.penalty,
       personId: goal.personId,
       playerId: goal.playerId,
       sourceName: goal.player,
-      stoppageMinutes: null,
+      stoppageMinutes: goal.stoppage,
+      wikipediaPage: goal.wikipediaPage,
     })
+  }
+
+  for (const rating of current?.ratings ?? []) {
+    const old = current!.appearances.find((row) => row.id === rating.appearanceId)
+    const at = wanted.appearances.findIndex((one) => one.ours === old?.ours && one.name === old.sourceName)
+
+    // A player who is no longer in the match has his grades in the kept row only.
+    if (at !== -1) {
+      await db.insert(playerRatings).values({ ...rating, appearanceId: id(at) })
+    }
   }
 
   return true
