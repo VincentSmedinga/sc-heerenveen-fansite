@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.0.0](https://github.com/VincentSmedinga/sc-heerenveen-fansite/compare/v0.15.0...v1.0.0) (2026-12-31)
+
+
+### Features
+
+* **importer:** add players the centenary book names who are not in the squad ([#3009](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/3009)) ([fe1430d](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/fe1430d363bc9e5b5e90405361eaf7060e82d4fd))
+* show Leeroy Echteld and Ali Elkhattabi under the chosen spelling ([#3023](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/3023)) ([6f834e5](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/6f834e5ef406d3951108830b401caf342f4f4086))
+* **site:** watch the memory and storage of the production host ([#3010](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/3010)) ([005d1d6](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/005d1d6c84ab44659f0a8dd28561e6f9f63d15bf))
+
+
+### Bug Fixes
+
+* **importer:** accept a season of the centenary book with cancelled matches ([#3021](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/3021)) ([17c5068](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/17c5068d0c7733af7d96dc2f17c583a3e55150a0))
+* **site:** warn at 80% of the 3 GB memory limit of the host ([#3011](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/3011)) ([5718632](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/57186323e2ad6639cb373cc0a8f66e1384543b59))
+
+
+### Miscellaneous Chores
+
+* write the release notes for 1.0.0 ([#3024](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/3024)) ([6e09a83](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/6e09a835ede0bc21097d9b1a72359a584b56af1b))
+
 ## [0.15.0](https://github.com/VincentSmedinga/sc-heerenveen-fansite/compare/v0.14.0...v0.15.0) (2026-12-31)
 
 
