@@ -592,6 +592,7 @@ Een rij van een eerder seizoen verandert of verdwijnt nooit.
 | `kickoff_at`                               | De aftrap in UTC; leeg zolang de tijd niet bekend is                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `date_text`                                | De datum zoals Wikipedia die geeft, zoals `12-14 februari 2027`; gevuld als er geen aftrap is                                                                                                                                                                                                                                                                                                                                                                                    |
 | `data_source`                              | De bron van de wedstrijd: `wikipedia` (standaard), `oude-fansite`, `redactie` (de redactie voegde hem toe) of `jubileumboek` (1990/91 tot en met 2019/20, uit het boek over 100 jaar sc Heerenveen); elke import leest, schrijft en haalt alleen weg waar de bron de zijne is, en geen import raakt een wedstrijd van de redactie, en alleen de stap `jubileumboek` raakt een wedstrijd van het boek; die stap neemt als enige ook wedstrijden van het archief en Wikipedia over |
+| `previous_sources`                         | Waar een wedstrijd die het jubileumboek overnam eerder vandaan kwam: een of meer van `wikipedia`, `oude-fansite` en `redactie` (een `set`); leeg bij een wedstrijd die het boek toevoegde en bij elke andere (zie hieronder)                                                                                                                                                                                                                                                     |
 | `source_line`                              | Waar de redactie een wedstrijd van haalde, zoals `Leeuwarder Courant, 12 mei 2009`; verplicht bij de bron `redactie` (een check), anders leeg                                                                                                                                                                                                                                                                                                                                    |
 | `result_set_at`                            | Sinds wanneer de uitslag zo staat, in UTC; de import vergelijkt dat met 24 uur                                                                                                                                                                                                                                                                                                                                                                                                   |
 
@@ -608,6 +609,13 @@ Negen CHECK-constraints houden de rijen heel:
 - de scheidsrechter is nooit een lege tekst (`matches_referee_not_empty`).
 
 `goals_for` en `goals_against` blijven de stand zoals Wikipedia die geeft, zonder de strafschoppen.
+
+`match_book_originals` heeft per wedstrijd van het jubileumboek hoogstens één rij (`match_id` is de sleutel), en de rij verdwijnt met haar wedstrijd.
+`original` is de wedstrijd zoals ze was voordat de stap `jubileumboek` haar voor het eerst wijzigde, als JSON: de rij van `matches`, de wedstrijdgegevens met beide ploegen en al hun gebeurtenissen, de doelpunten, `match_edits` en de kaarten in `match_unrecorded_cards`.
+Het is leeg bij een wedstrijd die het boek toevoegde.
+`saved_at` is het moment, in UTC.
+De tabel is privé: geen pagina en geen openbaar logboek leest haar.
+`previous_sources` op `matches` volgt uit die eerdere toestand: de bron van de wedstrijd, die van haar wedstrijdgegevens en van de ruststand, en `redactie` als de redactie iets had ingevuld.
 
 De wedstrijden van 1990 tot 2007 komen uit de database van de oude fansite (E7, #873).
 Ze hebben `data_source = 'oude-fansite'`, de zes nieuwe competities en soms een dag zonder tijd.

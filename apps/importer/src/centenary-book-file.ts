@@ -196,6 +196,16 @@ export const formationOf = (match: Pick<CentenaryBookMatch, 'lineup'>) =>
 export const scoredByUs = (goal: Pick<CentenaryBookMatch['goals'][number], 'ours' | 'ownGoal'>) =>
   goal.ours !== goal.ownGoal
 
+/** The folder of `CENTENARY_BOOK_FOLDER`, or undefined when the variable is not set. */
+export function centenaryBookFolderOf(env: Record<string, string | undefined>): string | undefined {
+  try {
+    return parseEnv(envSchema, env).CENTENARY_BOOK_FOLDER
+  } catch (error) {
+    // The message names the variable and never its value.
+    throw new CentenaryBookError(describeError(error))
+  }
+}
+
 /**
  * What doesn't add up in a season of the book, as lines that name the match: each match has
  * eleven starters, whose lines make a formation of ten field players; no player is twice in a
@@ -336,14 +346,7 @@ export async function readCentenaryBook(folder: string): Promise<CentenaryBookSe
 export async function readCentenaryBookOf(
   env: Record<string, string | undefined>,
 ): Promise<CentenaryBookSeason[] | undefined> {
-  let folder: string | undefined
-
-  try {
-    folder = parseEnv(envSchema, env).CENTENARY_BOOK_FOLDER
-  } catch (error) {
-    // The message names the variable and never its value.
-    throw new CentenaryBookError(describeError(error))
-  }
+  const folder = centenaryBookFolderOf(env)
 
   return folder === undefined ? undefined : readCentenaryBook(folder)
 }

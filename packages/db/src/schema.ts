@@ -151,6 +151,21 @@ const opponentNameKey = customType<{ data: string }>({
 })
 
 /**
+ * The sources a match of the centenary book had before the book, in the order the `set` of
+ * `matches.previous_sources` lists them.
+ */
+export const previousMatchSources = ['wikipedia', 'oude-fansite', 'redactie'] as const
+
+export type PreviousMatchSource = (typeof previousMatchSources)[number]
+
+// A `set`, which drizzle has no column type for: the database accepts no other value.
+const previousSourceSet = customType<{ data: PreviousMatchSource[]; driverData: string }>({
+  dataType: () => `set(${previousMatchSources.map((source) => `'${source}'`).join(',')})`,
+  fromDriver: (value) => previousMatchSources.filter((source) => value.split(',').includes(source)),
+  toDriver: (value) => value.join(','),
+})
+
+/**
  * The most characters of the reason a feed failed or waits, in `feeds` and `import_results`.
  */
 export const reasonMaxLength = 300
@@ -1822,6 +1837,10 @@ export const matches = mysqlTable(
     resultSetAt: datetime('result_set_at'),
     dataSource: mysqlEnum('data_source', matchDataSources).notNull().default('wikipedia'),
     sourceLine: varchar('source_line', { length: matchLimits.sourceLine }),
+    // Where a match that the centenary book took over came from before: Wikipedia, the
+    // archive, the editors, or more than one (see `matchBookOriginals`). Empty for a match the
+    // book added and for every match the book did not touch.
+    previousSources: previousSourceSet('previous_sources'),
     // The link to the thread of the match on the forum (#2187), empty while an editor has not
     // set one. Only an editor sets it: the import never touches it.
     forumThread: varchar('forum_thread', { length: matchLimits.forumThread }),
@@ -2439,6 +2458,27 @@ export const matchEdits = mysqlTable(
 export type MatchEdit = typeof matchEdits.$inferSelect
 
 export type NewMatchEdit = typeof matchEdits.$inferInsert
+
+/**
+ * Each match of the centenary book as it was before the book, one row per match, so that the
+ * book can be taken out again and the list of what it replaced can be made. `original` is the
+ * match, its record with both teams and every event, its goals and the entry of the editors,
+ * as JSON (see the importer's `centenary-book-originals.ts`); it is empty for a match the book
+ * added. The step `jubileumboek` writes a row just before it changes a match for the first
+ * time, and never writes over it. The table is private: no page and no public log reads it.
+ * A row goes with its match.
+ */
+export const matchBookOriginals = mysqlTable('match_book_originals', {
+  matchId: int('match_id', { unsigned: true })
+    .primaryKey()
+    .references(() => matches.id, { onDelete: 'cascade' }),
+  original: mediumtext('original'),
+  savedAt: datetime('saved_at')
+    .notNull()
+    .default(sql`(UTC_TIMESTAMP())`),
+})
+
+export type MatchBookOriginal = typeof matchBookOriginals.$inferSelect
 
 /** The most characters the club column of `standings` holds. */
 export const standingsClubMaxLength = 100

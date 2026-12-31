@@ -35,6 +35,8 @@ import type { OldSiteClub, OldSiteMatch } from './old-site-file.ts'
 import type { OldSiteDatabase, OldSiteStepReport } from './old-site-step.ts'
 
 import { CentenaryBookError, formationOf, scoredByUs, startersOf } from './centenary-book-file.ts'
+import { bookListFileName, type BookListLine, compareWithOriginals, formatBookList } from './centenary-book-list.ts'
+import { keepAddedMatch, keepOriginals, readMatchStates, readOriginals } from './centenary-book-originals.ts'
 import { clubFullNames } from './club-names.ts'
 import { clubFinder, oldSiteClubIds } from './old-site-clubs.ts'
 import { deriveOldSiteMatches, matchKey, oldSiteSource } from './old-site-matches.ts'
@@ -299,11 +301,16 @@ export function deriveCentenaryBookRecord(
  * (`match_records.saved_by`). A club that is not in the database is made. `seasons` is
  * undefined when `CENTENARY_BOOK_FOLDER` is not set. The lines of the report count, and name
  * each match with `details`.
+ *
+ * Before it changes a match for the first time it keeps the match as it was
+ * (`centenary-book-originals.ts`), and the report says how many values the book replaces and
+ * how many empty ones it fills. With `list` the report also has a file for each season with a
+ * line for each replaced value (`centenary-book-list.ts`), for the caller to write.
  */
 export async function importCentenaryBook(
   db: Pick<OldSiteDatabase, 'delete' | 'insert' | 'select' | 'update'>,
   seasons: readonly CentenaryBookSeason[] | undefined,
-  { details = false }: { details?: boolean } = {},
+  { details = false, list = false }: { details?: boolean; list?: boolean } = {},
 ): Promise<OldSiteStepReport> {
   const report: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
 
@@ -340,15 +347,28 @@ export async function importCentenaryBook(
   }
 
   const clubIds = await bookClubIds(db, seasons, known, notes)
+  const values = { filled: 0, replaced: 0 }
+  const files: { content: string; name: string }[] = []
 
   for (const [index, season] of seasons.entries()) {
     const bookPlayersOfSeason = playersOf.get(season.season) ?? new Map<string, PlayerRow>()
     const playerOf = (name: string) => bookPlayersOfSeason.get(name) ?? { id: 0, personId: null }
+    const found = await importSeason(db, plans[index] ?? [], clubIds, playerOf, report, notes)
 
-    await importSeason(db, plans[index] ?? [], clubIds, playerOf, report, notes)
+    values.filled += found.filled
+    values.replaced += found.replaced
+    if (list) {
+      files.push({ content: formatBookList(season.season, found.lines), name: bookListFileName(season.season) })
+    }
   }
 
-  report.lines.push(...linesOf(notes, details))
+  report.lines.push(
+    ...linesOf(notes, details),
+    `${values.replaced} values are replaced and ${values.filled} empty ones are filled, compared with before the book`,
+  )
+  if (list) {
+    report.files = files
+  }
 
   return report
 }
@@ -575,9 +595,16 @@ async function importSeason(
   playerOf: (name: string) => PlayerRow,
   report: OldSiteStepReport,
   notes: Note[],
-): Promise<void> {
+): Promise<{ filled: number; lines: BookListLine[]; replaced: number }> {
   // A match of the editors stays as it is, its round too.
   const mine = plan.filter((one) => one.row !== undefined && one.row.dataSource !== 'redactie')
+  const ids = mine.map((one) => one.row!.id)
+  // Read before the first write, also before the rounds move.
+  const before = await readMatchStates(db, ids)
+  // The matches of this season that the book holds, for the list.
+  const held = [...ids]
+
+  await keepOriginals(db, before, centenaryBookSource)
 
   // The rounds of the rows that move are taken away first, so that no row has to wait for the
   // round of another (`matches_season_competition_round_unique`).
@@ -591,7 +618,6 @@ async function importSeason(
     }
   }
 
-  const ids = mine.map((one) => one.row!.id)
   const takenOver = await readTakenOverParts(db, ids)
   const edits = new Map(
     ids.length === 0
@@ -629,6 +655,8 @@ async function importSeason(
       const [{ insertId }] = await db.insert(matches).values({ ...values, resultSetAt: null })
 
       await linkMatchToReferee(db, insertId)
+      await keepAddedMatch(db, insertId)
+      held.push(insertId)
       matchId = insertId
       stored = values
       created = true
@@ -710,6 +738,23 @@ async function importSeason(
 
     report[created ? 'created' : touched ? 'changed' : 'unchanged'] += 1
   }
+
+  const originals = await readOriginals(db, held)
+  const after = await readMatchStates(db, held)
+
+  return compareWithOriginals(
+    held.flatMap((id) => {
+      // Null for a match the book added: it has no value from before the book.
+      const original = originals.get(id) ?? null
+      const state = after.get(id)
+      // A match that was the book's before this run: an editor may have changed it since.
+      const found = before.get(id)
+
+      return state
+        ? [{ after: state, before: found?.match.dataSource === centenaryBookSource ? found : undefined, original }]
+        : []
+    }),
+  )
 }
 
 /** The lines for the log: each note with `details`, and else the count of each kind. */

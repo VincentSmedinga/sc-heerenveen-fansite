@@ -3434,6 +3434,40 @@ Gebruik die optie alleen op je eigen computer of over SSH; de workflow geeft haa
 pnpm import:old-site --dry-run --book-details
 ```
 
+#### Wat er was, en wat het boek vervangt
+
+Vlak voordat de stap een wedstrijd voor het eerst wijzigt, bewaart hij haar in de tabel `match_book_originals` ([`src/centenary-book-originals.ts`](src/centenary-book-originals.ts)):
+de velden van de wedstrijd, de wedstrijdgegevens van beide ploegen, de doelpunten en de invoer van de redactie, als JSON.
+Daar horen ook de kaarten uit Wikipedia van een wedstrijd zonder opstelling bij (`match_unrecorded_cards`).
+Die verdwijnen bij de volgende _Import seasons_ als het boek elf basisspelers geeft, dus de lijst noemt ze bij de kaarten.
+Een latere import schrijft die rij niet over.
+Een wedstrijd die het boek toevoegt, krijgt een rij zonder inhoud.
+Een wedstrijd die de bron `jubileumboek` al heeft zonder zo'n rij, krijgt er geen: wat ze nu heeft, is niet wat er voor het boek stond.
+Op hetzelfde moment krijgt de wedstrijd in `previous_sources` waar ze vandaan kwam (zie de [README van `@fansite/db`](../../packages/db/README.md)).
+
+Met `--book-list` schrijft de stap in de map van `CENTENARY_BOOK_FOLDER` voor elk seizoen met een bestand een lijst, zoals `wijzigingen-1993-94.csv`, ook bij `--dry-run`:
+
+```sh
+pnpm import:old-site --dry-run --book-list
+```
+
+- Het bestand is UTF-8 met puntkomma's en een Nederlandse kop, en opent in Numbers.
+- Elke regel is een waarde die het boek vervangt of weghaalt: seizoen, datum, tegenstander, thuis of uit, veld, oude waarde, nieuwe waarde en of de redactie de oude waarde had ingevuld.
+- De velden zijn datum, aftraptijd, uitslag, verlenging, strafschoppen, ruststand, scheidsrechter, toeschouwers, formatie, speler, wissel, doelpunt, kaart, gemiste strafschop en strafschoppenserie, bij de opstellingen ook van de tegenstander.
+- Een uitslag noemt de thuisclub eerst, zoals overal.
+- Wat wij hadden en het boek niet heeft, staat er met `staat niet in het boek`.
+- Een leeg veld dat de stap vult, staat er niet in.
+- De lijst vergelijkt de bewaarde wedstrijd met wat de run achterlaat, dus ook na een tweede run is ze volledig.
+  Een waarde die de redactie na een import wijzigde en die de run terugzet, staat er ook in.
+- "Ingevuld door de redactie" kijkt per onderdeel van `match_edits` en naar opgeslagen wedstrijdgegevens, niet per veld.
+- Een waarde die een spreadsheet als formule zou lezen, staat er als tekst, met een `'` ervoor.
+- Zonder `--book-list` schrijft de stap geen bestand, en de workflow geeft de optie niet mee.
+- De lijst noemt spelers en waarden, dus ze blijft bij de bestanden, buiten de repository.
+
+Het logboek zegt alleen hoeveel waarden vervangen en hoeveel lege waarden gevuld zijn.
+Kan de stap een lijst niet schrijven, dan is de import al opgeslagen.
+Een volgende run geeft de lijst, maar zonder de waarden van de redactie die de mislukte run terugzette.
+
 #### De stap jubileumboek
 
 De stap `jubileumboek` ([`src/centenary-book.ts`](src/centenary-book.ts)) draait na de andere stappen van het archief, en voor `selecties`.

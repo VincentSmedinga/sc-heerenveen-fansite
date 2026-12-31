@@ -343,3 +343,15 @@ describe('the option --no-wikipedia', () => {
     expect(stderr).toContain('Wrong arguments')
   })
 })
+
+describe('the option --book-list', () => {
+  it.each([[['--book-list']], [['--old-site', '--report', '--book-list']]])(
+    'is refused without the import of the old site, and with its report: %j',
+    async (args) => {
+      const { code, stderr } = await runCommand({ DATABASE_URL: database.url }, args)
+
+      expect(code).toBe(2)
+      expect(stderr).toContain('Wrong arguments')
+    },
+  )
+})

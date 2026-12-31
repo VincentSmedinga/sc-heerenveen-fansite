@@ -12,19 +12,23 @@
 //
 // The step `jubileumboek` reads the files of the centenary book from the folder of
 // `CENTENARY_BOOK_FOLDER`, outside the repository. The log on the host is public, so the lines
-// about the book only count; `--book-details` names the matches and the players.
+// about the book only count; `--book-details` names the matches and the players. With
+// `--book-list` that step also writes a list of what the book replaces into the same folder,
+// a file for each season, on a dry run too.
 import type { Database } from '@fansite/db/client'
 
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import { applyOpponentChoices } from '@fansite/db/opponent-choices'
 import { existsSync } from 'node:fs'
+import { writeFile } from 'node:fs/promises'
+import path from 'node:path'
 
 import type { CentenaryBookSeason } from './centenary-book-file.ts'
 import type { OldSiteData } from './old-site-file.ts'
 import type { OldSiteContext, OldSiteDatabase, OldSiteStep, OldSiteStepReport } from './old-site-step.ts'
 
 import { compareCentenaryBook, formatCentenaryBookCheck, statisticsSeasonsOf } from './centenary-book-check.ts'
-import { describeCentenaryBookError, readCentenaryBookOf } from './centenary-book-file.ts'
+import { centenaryBookFolderOf, describeCentenaryBookError, readCentenaryBookOf } from './centenary-book-file.ts'
 import { importCentenaryBook, withoutCentenaryBookMatches } from './centenary-book.ts'
 import { connect } from './connect.ts'
 import { createFetcher, type Fetcher } from './fetcher.ts'
@@ -54,7 +58,8 @@ const lockBusy =
   'An import is still running on this database, so this command does nothing. Try again in a few minutes.'
 
 /** What the command says when it gets a wrong argument. */
-export const oldSiteUsage = 'Usage: pnpm run import:old-site [--dry-run | --report] [--book-details]'
+export const oldSiteUsage =
+  'Usage: pnpm run import:old-site [--dry-run | --report] [--book-details] [--book-list, not with --report]'
 
 /** Thrown to roll back the transaction of a dry run; it is no fault. */
 class DryRunDone extends Error {}
@@ -109,7 +114,8 @@ export const oldSiteSteps: readonly OldSiteStep[] = [
     // Its own words for a failure: those of the error name matches and players.
     describeFailure: (error, { bookDetails = false }) => describeCentenaryBookError(error, bookDetails),
     name: 'jubileumboek',
-    run: (db, _data, { book, bookDetails = false }) => importCentenaryBook(db, book, { details: bookDetails }),
+    run: (db, _data, { book, bookDetails = false, bookList = false }) =>
+      importCentenaryBook(db, book, { details: bookDetails, list: bookList }),
   },
   // After the book, so the score of a squad is counted from the matches as the run leaves them.
   { name: 'selecties', run: (db) => importOldSiteCompleteness(db, new Date()) },
@@ -118,6 +124,8 @@ export const oldSiteSteps: readonly OldSiteStep[] = [
 export type OldSiteImportOptions = {
   /** Names the matches and players of the centenary book in the lines (`--book-details`). */
   bookDetails?: boolean
+  /** Writes the list of what the centenary book replaces (`--book-list`). */
+  bookList?: boolean
   /** Gets the cross tables of Wikipedia (#1622). By default the real ones. */
   crossTables?: OldSiteContext['crossTables']
   /** Shows what the run would do, and writes nothing. */
@@ -185,6 +193,7 @@ export async function runOldSiteImport(
   databaseUrl: string,
   {
     bookDetails = false,
+    bookList = false,
     crossTables,
     dryRun = false,
     env = process.env,
@@ -196,6 +205,7 @@ export async function runOldSiteImport(
 ): Promise<number> {
   let data: OldSiteData
   let book: CentenaryBookSeason[] | undefined
+  let bookFolder: string | undefined
 
   try {
     data = await readOldSiteData(folder)
@@ -207,6 +217,7 @@ export async function runOldSiteImport(
 
   try {
     book = await readCentenaryBookOf(env)
+    bookFolder = centenaryBookFolderOf(env)
   } catch (error) {
     write(
       `The files of the centenary book can't be used, so nothing was written. ${describeCentenaryBookError(error, bookDetails)}`,
@@ -216,9 +227,13 @@ export async function runOldSiteImport(
   }
 
   const { close, db, pool } = connect(databaseUrl)
+  const writeBookFile = (name: string, content: string) =>
+    // A step only asks for a file when it read the folder.
+    writeFile(path.join(bookFolder!, name), content, 'utf8')
   const context: OldSiteContext = {
     book,
     bookDetails,
+    bookList,
     crossTables: crossTables ?? realCrossTables(db),
     titles: titles ?? realTitles(db),
   }
@@ -227,14 +242,14 @@ export async function runOldSiteImport(
   try {
     const run = await withLock(pool, lockNameFor(databaseUrl, 'import'), 0, async () => {
       if (!dryRun) {
-        return runSteps(db, data, steps, write, context)
+        return runSteps(db, data, steps, write, context, writeBookFile, dryRun)
       }
 
       let code = 0
 
       try {
         await db.transaction(async (transaction) => {
-          code = await runSteps(transaction, data, steps, write, context)
+          code = await runSteps(transaction, data, steps, write, context, writeBookFile, dryRun)
           throw new DryRunDone()
         })
       } catch (error) {
@@ -354,6 +369,8 @@ async function runSteps(
   steps: readonly OldSiteStep[],
   write: (line: string) => void,
   context: OldSiteContext,
+  writeBookFile: (name: string, content: string) => Promise<void>,
+  dryRun: boolean,
 ): Promise<number> {
   for (const step of steps) {
     try {
@@ -368,6 +385,23 @@ async function runSteps(
       })
 
       write(formatStepReport(step.name, report))
+
+      for (const file of report.files ?? []) {
+        try {
+          await writeBookFile(file.name, file.content)
+        } catch {
+          // The message of the error holds the path of the folder, which stays out of the log.
+          const stored = dryRun
+            ? ''
+            : ' What the step did is stored. Run the command again for the list and the steps after it; a value of the editors that this run set back will not be in it.'
+
+          write(
+            `Old site, step ${step.name}: ${file.name} could not be written into the folder of the centenary book.${stored}`,
+          )
+
+          return 1
+        }
+      }
     } catch (error) {
       const failure = step.describeFailure?.(error, context) ?? describeError(error)
 

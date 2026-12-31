@@ -122,6 +122,7 @@ export const exportPlan: Readonly<Record<string, ExportRule>> = {
   league_results: 'copy',
   match_announcements: 'copy',
   match_appearances: 'copy',
+  match_book_originals: 'copy',
   match_cards: 'copy',
   match_changes: 'copy',
   match_coach_ratings: 'copy',

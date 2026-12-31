@@ -87,6 +87,7 @@ const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: {
     'book-details': { type: 'boolean' },
+    'book-list': { type: 'boolean' },
     changes: { type: 'boolean' },
     'check-mail': { type: 'boolean' },
     'club-numbers': { type: 'boolean' },
@@ -144,6 +145,7 @@ const wrongArguments =
     values['match-statistics'] !== true) ||
   (values.report === true && (values['old-site'] !== true || values['dry-run'] === true)) ||
   (values['book-details'] === true && values['old-site'] !== true) ||
+  (values['book-list'] === true && (values['old-site'] !== true || values.report === true)) ||
   (values.season === true ||
   fromSeason === true ||
   values.squad === true ||
@@ -154,7 +156,7 @@ const wrongArguments =
 
 if (wrongArguments) {
   console.error(
-    `Wrong arguments. ${seasonUsage}\n${fromSeasonUsage}\n${squadUsage}\n${fromSquadUsage}\n${tablesUsage}\n${oldSiteUsage}\n${matchAssistsUsage}\n${matchRecordsUsage}\n${matchStatisticsUsage}\nOr use --status alone, --old-site (alone, or with --dry-run or --report, and --book-details) alone, --completeness alone, --club-numbers alone, --fill-stadiums alone, --item-clubs alone, --check-mail alone, --test-mail alone, --changes, or no argument for the hourly import, which --no-wikipedia keeps off Wikipedia and Wikidata.`,
+    `Wrong arguments. ${seasonUsage}\n${fromSeasonUsage}\n${squadUsage}\n${fromSquadUsage}\n${tablesUsage}\n${oldSiteUsage}\n${matchAssistsUsage}\n${matchRecordsUsage}\n${matchStatisticsUsage}\nOr use --status alone, --old-site (alone, or with --dry-run or --report, and --book-details or --book-list) alone, --completeness alone, --club-numbers alone, --fill-stadiums alone, --item-clubs alone, --check-mail alone, --test-mail alone, --changes, or no argument for the hourly import, which --no-wikipedia keeps off Wikipedia and Wikidata.`,
   )
   process.exit(2)
 }
@@ -224,6 +226,7 @@ process.exitCode = values.tables
                                       })
                                     : await runOldSiteImport(DATABASE_URL, {
                                         bookDetails: values['book-details'] === true,
+                                        bookList: values['book-list'] === true,
                                         dryRun: values['dry-run'] === true,
                                       })
                                   : await runImport(
