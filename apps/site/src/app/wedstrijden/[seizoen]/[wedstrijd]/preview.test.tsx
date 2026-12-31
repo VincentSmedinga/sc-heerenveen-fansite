@@ -297,7 +297,7 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(text).toContain('verlies, gelijk, verlies')
     expect(card.slice(0, card.indexOf('</section>'))).not.toMatch(/hf-numeric|punten|doelpunt/u)
     // Without JavaScript the matches are there, with the opponent and the result.
-    expect(text).toMatch(/Voorbeeld United (thuis|uit) \d–\d, \d tegen \d, (gewonnen|verloren|gelijkgespeeld)/u)
+    expect(text).toMatch(/Voorbeeld United uit 2–2 , 2 tegen 2, gelijkgespeeld 11 okt 2026/u)
     // Only our own matches have a page, and the server sends no arrow.
     expect(card).not.toContain('<button')
   })
