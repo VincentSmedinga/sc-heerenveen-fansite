@@ -248,3 +248,17 @@ describe('what the reading says', () => {
     expect(outcome([{ ...choice, names }])).not.toContain('Andere speler')
   })
 })
+
+describe('pasting the record of a match of the centenary book', () => {
+  const notice = 'Uit het jubileumboek.'
+
+  it('has the notice before the form, and another match has none', async () => {
+    expect(await page(matchId)).not.toContain(notice)
+
+    await database.db.update(matches).set({ dataSource: 'jubileumboek' }).where(eq(matches.id, matchId))
+    const html = await page(matchId)
+
+    expect(html).toContain(notice)
+    expect(html.indexOf(notice)).toBeLessThan(html.search(/<(input|select|textarea)[\s>]/))
+  })
+})

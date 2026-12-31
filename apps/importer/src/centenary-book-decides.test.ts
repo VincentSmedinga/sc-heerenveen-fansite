@@ -490,6 +490,30 @@ describe('what the centenary book decides', () => {
     expect((await state(id)).edit).toBeNull()
   })
 
+  it('sets back what an editor changed of the book, and keeps the assist they added', async () => {
+    const id = await storedMatch()
+
+    await run(bookMatch())
+    // What a save in Beheer writes: another referee and minute, and an assist on a goal that
+    // had none.
+    const [assistant] = await database.db
+      .select()
+      .from(matchAppearances)
+      .where(eq(matchAppearances.sourceName, 'Bauke Back'))
+
+    await database.db.update(matches).set({ referee: 'Eigen Invoer' }).where(eq(matches.id, id))
+    await database.db
+      .update(matchGoals)
+      .set({ assistAppearanceId: assistant!.id, minute: 89, noAssist: false })
+      .where(eq(matchGoals.sourceName, 'Meindert Wissel'))
+    await database.db.update(matchRecords).set({ savedBy: adminId }).where(eq(matchRecords.matchId, id))
+
+    await run(bookMatch({ referee: 'J. de Fluiter' }))
+
+    expect((await state(id)).match.referee).toBe('J. de Fluiter')
+    expect((await recordOf(id)).goals).toContainEqual(['Meindert Wissel', 90, 4, 'Bauke Back', false])
+  })
+
   it('keeps who saved a record since the first import', async () => {
     const id = await storedMatch()
 
