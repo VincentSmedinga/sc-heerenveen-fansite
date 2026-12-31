@@ -258,6 +258,21 @@ export function centenaryBookProblems(season: CentenaryBookSeason): string[] {
 }
 
 /**
+ * The seasons that have a file in the folder, by the name of the file only (`1990/91` for
+ * `1990-91.json`), so also when the file can't be used. A folder that isn't there has none.
+ */
+export async function centenaryBookSeasonsIn(folder: string): Promise<string[]> {
+  if (!existsSync(folder)) {
+    return []
+  }
+
+  return (await readdir(folder))
+    .filter((name) => /^\d{4}-\d{2}\.json$/u.test(name))
+    .map((name) => name.slice(0, 7).replace('-', '/'))
+    .toSorted()
+}
+
+/**
  * A failure as the log may say it: in full with `details`, and else with counts only. A fault
  * nobody foresaw could name a match, so without `details` its text stays out of the log.
  */

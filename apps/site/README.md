@@ -1212,7 +1212,8 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Het uitklapblok "Concurrenten" eronder laat met `PlaceContenders` zien om welke plekken concurrentie was en wie vast op zijn plek speelde (#2977).
   Een plek heeft concurrentie als niemand er in 75% of meer van de getelde wedstrijden begon; zonder zo'n plek is er geen uitklapblok.
   `getSeasonLineUps` (`src/season-pitch-data.ts`) leest de opstellingen van het seizoen met `readSeasonLineUps` en bewaart ze vijf minuten, en `seasonPitchFigures` (`src/season-pitch.ts`) telt ze.
-  Een opstelling telt met wedstrijdgegevens met onze elf basisspelers en een formatie die het veld kan tekenen, niet uit niet opgeslagen gegevens van TheStatsAPI, en alleen in de meest gespeelde formatie.
+  Een opstelling telt met wedstrijdgegevens met onze elf basisspelers en een formatie die het veld kan tekenen, en alleen in de meest gespeelde formatie.
+  Gegevens van TheStatsAPI tellen pas als de redactie ze heeft opgeslagen.
   Met minder dan 5 zulke wedstrijden in het seizoen is er geen kaart, en met minder dan 5 in de gekozen competitie alleen de reden.
   De afbeelding van de kaart heeft het veld en de legenda, niet het uitklapblok.
   Kunnen de opstellingen niet gelezen worden, dan staat de pagina er zonder de kaart en zegt het log waarom.
