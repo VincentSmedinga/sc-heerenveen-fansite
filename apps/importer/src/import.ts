@@ -44,6 +44,11 @@
 // `CENTENARY_BOOK_FOLDER`; `--book-details` names the matches and players of the book in the
 // lines, which only count without it.
 //
+// With `--remove-centenary-book [season]` it takes the data of the centenary book out of the
+// database again, of one season or of every season
+// (`pnpm --filter @fansite/importer remove:centenary-book`). It shows what it would do, and
+// does it only with `--yes`.
+//
 // Before any of them it checks that the database has every migration of this version (see
 // `checkMigrations`), and stops with exit code 1 and one line when it doesn't.
 //
@@ -79,6 +84,7 @@ import { fromSeasonUsage, runSeasonImport, runSeasonsImport, seasonUsage } from 
 import { fromSquadUsage, runSquadImport, runSquadsImport, squadUsage } from './import-squads.ts'
 import { runTablesImport, tablesUsage } from './import-tables.ts'
 import { runCheckMail, runTestMail } from './mail-check.ts'
+import { removeCentenaryBookUsage, runRemoveCentenaryBook } from './remove-centenary-book.ts'
 import { showStatus } from './status.ts'
 import { runCompletenessCommand } from './store-completeness.ts'
 import { runItemClubsCommand } from './store-item-clubs.ts'
@@ -103,6 +109,7 @@ const { positionals, values } = parseArgs({
     'match-statistics': { type: 'boolean' },
     'no-wikipedia': { type: 'boolean' },
     'old-site': { type: 'boolean' },
+    'remove-centenary-book': { type: 'boolean' },
     report: { type: 'boolean' },
     season: { type: 'boolean' },
     squad: { type: 'boolean' },
@@ -110,6 +117,7 @@ const { positionals, values } = parseArgs({
     status: { type: 'boolean' },
     tables: { type: 'boolean' },
     'test-mail': { type: 'boolean' },
+    yes: { type: 'boolean' },
   },
 })
 const fromSeason = values['from-season']
@@ -128,6 +136,7 @@ const modes = [
   values['match-records'],
   values['match-statistics'],
   values['old-site'],
+  values['remove-centenary-book'],
   values.season,
   values.squad,
   values.stadiums,
@@ -145,18 +154,20 @@ const wrongArguments =
     values['match-statistics'] !== true) ||
   (values.report === true && (values['old-site'] !== true || values['dry-run'] === true)) ||
   (values['book-details'] === true && values['old-site'] !== true) ||
+  (values.yes === true && values['remove-centenary-book'] !== true) ||
   (values['book-list'] === true && (values['old-site'] !== true || values.report === true)) ||
   (values.season === true ||
   fromSeason === true ||
   values.squad === true ||
   fromSquad === true ||
+  values['remove-centenary-book'] === true ||
   values.tables === true
     ? positionals.length > 1
     : values.changes !== true && positionals.length > 0)
 
 if (wrongArguments) {
   console.error(
-    `Wrong arguments. ${seasonUsage}\n${fromSeasonUsage}\n${squadUsage}\n${fromSquadUsage}\n${tablesUsage}\n${oldSiteUsage}\n${matchAssistsUsage}\n${matchRecordsUsage}\n${matchStatisticsUsage}\nOr use --status alone, --old-site (alone, or with --dry-run or --report, and --book-details or --book-list) alone, --completeness alone, --club-numbers alone, --fill-stadiums alone, --item-clubs alone, --check-mail alone, --test-mail alone, --changes, or no argument for the hourly import, which --no-wikipedia keeps off Wikipedia and Wikidata.`,
+    `Wrong arguments. ${seasonUsage}\n${fromSeasonUsage}\n${squadUsage}\n${fromSquadUsage}\n${tablesUsage}\n${oldSiteUsage}\n${removeCentenaryBookUsage}\n${matchAssistsUsage}\n${matchRecordsUsage}\n${matchStatisticsUsage}\nOr use --status alone, --old-site (alone, or with --dry-run or --report, and --book-details or --book-list) alone, --completeness alone, --club-numbers alone, --fill-stadiums alone, --item-clubs alone, --check-mail alone, --test-mail alone, --changes, or no argument for the hourly import, which --no-wikipedia keeps off Wikipedia and Wikidata.`,
   )
   process.exit(2)
 }
@@ -229,7 +240,12 @@ process.exitCode = values.tables
                                         bookList: values['book-list'] === true,
                                         dryRun: values['dry-run'] === true,
                                       })
-                                  : await runImport(
-                                      DATABASE_URL,
-                                      values['no-wikipedia'] ? { wikipediaOrigin: null } : {},
-                                    )
+                                  : values['remove-centenary-book']
+                                    ? await runRemoveCentenaryBook(DATABASE_URL, {
+                                        season: positionals[0],
+                                        yes: values.yes === true,
+                                      })
+                                    : await runImport(
+                                        DATABASE_URL,
+                                        values['no-wikipedia'] ? { wikipediaOrigin: null } : {},
+                                      )

@@ -73,7 +73,7 @@ const leagues: ReadonlySet<string> = new Set<Competition>(['Eerste divisie', 'Er
 const leagueSeasonLength = 34
 
 /** The text of a stored round that has moved out of the way while the others take its place. */
-const parkedRound = (id: number) => `Verplaatst ${id}`
+export const parkedRound = (id: number) => `Verplaatst ${id}`
 
 /** The record of a match of the book as it is stored, without ids. */
 export type CentenaryBookRecord = {
