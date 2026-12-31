@@ -101,8 +101,9 @@ export default async function SourcesPage() {
             <Text>
               We namen de gegevens over, ordenden ze en vulden ze aan: met de opstellingen, wissels, kaarten en assists
               van wedstrijden van 1990 tot 2007, en met wat onze redactie zelf invulde of verbeterde. Voor een deel van
-              de wedstrijden van 2020/21 tot en met 2025/26 komen die gegevens van TheStatsAPI. We tonen ze onder de
-              voorwaarden van TheStatsAPI, en wie ze wil overnemen, heeft daar zelf een licentie voor nodig.
+              de wedstrijden van 2020/21 tot en met 2025/26 komen die gegevens en de cijfers van de wedstrijd van
+              TheStatsAPI. We tonen ze onder de voorwaarden van TheStatsAPI, en wie ze wil overnemen, heeft daar zelf
+              een licentie voor nodig.
             </Text>
             <Text>
               Onze uitslagen, doelpunten en overige gegevens hebben dezelfde licentie als die van Wikipedia:{' '}
