@@ -3,7 +3,7 @@
 - **Datum:** 31 december 2026
 - **Besluit:** UptimeRobot controleert op `/` en `/bronnen` of een woord uit de inhoud er staat, en niet alleen de statuscode.
   Een cronjob draait om de tien minuten `watch-host.mjs`.
-  - Het geheugen is de som van de `Pss` van de processen van het account, tegen 4 GB.
+  - Het geheugen is de som van de `Pss` van de processen van het account, tegen 3 GB, de grens die DirectAdmin toont.
   - De opslag komt uit `quota`, en anders uit `du` van de thuismap tegen 10 GB.
   - Boven 80% mailt hij `ALERT_MAIL_TO`, hoogstens één keer per dag per onderwerp.
   - Lukt het meten niet, dan mailt hij dat ook.
