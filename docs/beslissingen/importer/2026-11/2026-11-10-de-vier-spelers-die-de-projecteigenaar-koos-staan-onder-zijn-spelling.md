@@ -14,3 +14,4 @@
 - **Alternatieven:** de spelling van de selectie van Wikipedia laten staan; de gekozen spelling als titel in `personTitleAliases` zetten (de titel is dan een doorverwijzing of bestaat niet, en elke import vraagt Wikipedia naar een titel waar de persoon niet onder staat); Leeroy Echteld; Mugur Radu als voornamen; Bo bij de achternaam.
 - **Later:** zie _De import houdt de naam van de bron bij en koppelt ook op de naam van de persoon_ (26 november 2026): de naam op de rij is die van de bron, en ook een rij die de redactie eerder hernoemde krijgt de gekozen spelling.
   Het beheer en de site tonen de naam van de persoon.
+- **Later:** sinds 31 december 2026 schrijft de site Leeroy Echteld en Ali Elkhattabi, en zet de importer `Lee-Roy Echteld` en `Ali El Khattabi` om in die namen; zie _Leeroy Echteld en Ali Elkhattabi krijgen de gekozen schrijfwijze, ook in de opgeslagen kopieën_.

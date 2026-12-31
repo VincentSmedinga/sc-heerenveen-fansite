@@ -183,12 +183,6 @@
     },
     {
       "matchCode": "mvv.uit",
-      "part": "conclusion",
-      "from": "Ali Elkhattabi",
-      "to": "Ali El Khattabi"
-    },
-    {
-      "matchCode": "mvv.uit",
       "part": "secondHalf",
       "from": "Kenneth Perez",
       "to": "Kenneth Pérez"
@@ -252,12 +246,6 @@
       "part": "secondHalf",
       "from": "voormallig",
       "to": "voormalig"
-    },
-    {
-      "matchCode": "rkcwaalwijk.thuis",
-      "part": "secondHalf",
-      "from": "Leeroy Echteld",
-      "to": "Lee-Roy Echteld"
     },
     {
       "matchCode": "rkcwaalwijk.thuis",
@@ -901,6 +889,12 @@
       "part": "secondHalf",
       "from": "Abe Lenstrastadion",
       "to": "Abe Lenstra Stadion"
+    },
+    {
+      "matchCode": "sparta.thuis",
+      "part": "firstHalf",
+      "from": "El Khattabi",
+      "to": "Elkhattabi"
     }
   ]
 }

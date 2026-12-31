@@ -3099,7 +3099,7 @@ Beide weigeren een bestand met een ander versienummer, een veld dat niet in de v
 `pnpm import:old-site` (op de host `import.mjs --old-site`) leest de bestanden van hierboven en schrijft ze naar de database.
 Hij raakt de oude database nooit, want productie kan die niet bereiken.
 Hij draait de stappen één voor één, in een vaste volgorde, omdat een wedstrijd een club nodig heeft en een doelpunt een wedstrijd.
-Nu zijn er zeventien stappen: `clubs`, `matches`, `spelers`, `doelpunten`, `uitslagenlijst`, `opstellingen`, `personen`, `doelpunten tegen ons`, `linie en land`, `cijfers`, `trainercijfers`, `voorspellingen`, `fantest`, `seizoencijfers`, `reports`, `jubileumboek` en `selecties`.
+Nu zijn er achttien stappen: `clubs`, `schrijfwijzen`, `matches`, `spelers`, `doelpunten`, `uitslagenlijst`, `opstellingen`, `personen`, `doelpunten tegen ons`, `linie en land`, `cijfers`, `trainercijfers`, `voorspellingen`, `fantest`, `seizoencijfers`, `reports`, `jubileumboek` en `selecties`.
 De stap `jubileumboek` leest de bestanden van het jubileumboek, die buiten de repository staan (zie _De wedstrijden uit het jubileumboek_).
 
 ```sh
@@ -3118,6 +3118,20 @@ pnpm import:old-site
 - Met `--dry-run` doen alle stappen hun werk in één transactie die aan het eind wordt teruggedraaid: dezelfde getallen en regels, en niets is geschreven.
 - De stappen staan in `oldSiteSteps` in [`src/import-old-site.ts`](src/import-old-site.ts).
   Een nieuwe stap is een bestand met een functie en een regel in die lijst; de opdracht blijft zoals hij is.
+
+#### De stap schrijfwijzen
+
+De projecteigenaar koos voor twee spelers een andere schrijfwijze dan de database had (#3008): `Leeroy Echteld` en `Ali Elkhattabi`.
+Ze staan in `renamedPlayers` in [`src/old-site-names.ts`](src/old-site-names.ts).
+De stap ([`src/renamed-players.ts`](src/renamed-players.ts)) komt vóór de stappen die op een naam koppelen.
+
+- De persoon krijgt de naam uit `personNames`, en de oude naam als schrijfwijze van zijn profiel (`person_spellings`).
+- De naam op de regels van `players`, van de opstellingen en van de doelpunten verandert mee.
+- Hij krijgt het adres van de nieuwe naam, en het oude adres leidt daarheen.
+- Een naam die de redactie zette, blijft staan.
+  Een tweede run verandert niets.
+
+De bestanden van het jubileumboek en de wedstrijden die het boek bewaart om terug te zetten, leest de importer meteen in de nieuwe schrijfwijze.
 
 #### De stap uitslagenlijst
 

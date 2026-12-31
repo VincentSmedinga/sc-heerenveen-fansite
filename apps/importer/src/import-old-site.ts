@@ -50,6 +50,7 @@ import { importOldSitePlayers } from './old-site-players.ts'
 import { importOldSitePredictions } from './old-site-predictions.ts'
 import { importOldSiteCoachRatings, importOldSiteRatings, importOldSiteSeasonRatings } from './old-site-ratings.ts'
 import { importOldSiteMatchReports } from './old-site-reports.ts'
+import { importRenamedPlayers } from './renamed-players.ts'
 import { robotsStoreFor } from './robots-store.ts'
 import { describeError } from './text.ts'
 
@@ -84,6 +85,8 @@ const withoutTheBook =
 /** The steps, in the order they run. A step may use what the steps before it wrote. */
 export const oldSiteSteps: readonly OldSiteStep[] = [
   { name: 'clubs', run: (db, data) => importOldSiteClubs(db, data.clubs) },
+  // Before the steps that match a name, so that they see the names of now.
+  { name: 'schrijfwijzen', run: (db) => importRenamedPlayers(db) },
   {
     name: 'matches',
     run: withoutTheBook(async (db, data, context) =>

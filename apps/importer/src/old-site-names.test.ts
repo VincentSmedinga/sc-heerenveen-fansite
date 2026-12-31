@@ -45,11 +45,13 @@ describe('the spellings of Wikipedia', () => {
 
   it('has the persons the owner decided as titles that are one person too', () => {
     expect(personTitleAliases).toEqual([
+      { aliases: ['Ali Elkhattabi'], title: 'Ali El Khattabi' },
       { aliases: ['Arek Radomski'], title: 'Arkadiusz Radomski' },
       { aliases: ['Filip Djuričić'], title: 'Filip Đuričić' },
       { aliases: ['Hjalte Norregaard'], title: 'Hjalte Bo Nørregaard' },
       { aliases: ['Igor Korneev'], title: 'Igor Kornejev' },
       { aliases: ['Jan-Harm Schippers'], title: 'Jan Harm Schippers' },
+      { aliases: ['Leeroy Echteld'], title: 'Lee-Roy Echteld' },
       { aliases: ['Radoslav Samardzic'], title: 'Radoslav Samardžić' },
       { aliases: ['Radu Gusatu'], title: 'Mugur Radu Gușatu' },
       { aliases: ['Robert van der Berg'], title: 'Robert van den Berg' },
@@ -116,14 +118,14 @@ describe('the spellings of Wikipedia', () => {
 
 describe('the corrections of the names', () => {
   it.each([
-    ['Ali Elkhattabi', 'Ali El Khattabi'],
+    ['Ali El Khattabi', 'Ali Elkhattabi'],
     ['Dirk Kuyt', 'Dirk Kuijt'],
     ['Ger Schaap', 'Gerrie Schaap'],
     ['Hennie Meijer', 'Henny Meijer'],
     ['Igor Kornejev', 'Igor Korneev'],
     ['Ivan Tzvekov', 'Ivan Tsvetkov'],
     ['Ivan Tzvetkov', 'Ivan Tsvetkov'],
-    ['Leeroy Echteld', 'Lee-Roy Echteld'],
+    ['Lee-Roy Echteld', 'Leeroy Echteld'],
     ['Arkadiusz Radomski', 'Arek Radomski'],
     ['Hjalte Bonorregaard', 'Hjalte Bo Nørregaard'],
     ['Hjalte Norregaard', 'Hjalte Bo Nørregaard'],

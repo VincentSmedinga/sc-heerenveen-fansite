@@ -174,11 +174,13 @@ export const opponentPersonExceptions: readonly { club: string; name: string }[]
  * Example: `{ aliases: ['Jan Jansen (voetballer)'], title: 'Jan Jansen (voetballer, 1990)' }`.
  */
 export const personTitleAliases: readonly PersonTitleAlias[] = [
+  { aliases: ['Ali Elkhattabi'], title: 'Ali El Khattabi' },
   { aliases: ['Arek Radomski'], title: 'Arkadiusz Radomski' },
   { aliases: ['Filip Djuričić'], title: 'Filip Đuričić' },
   { aliases: ['Hjalte Norregaard'], title: 'Hjalte Bo Nørregaard' },
   { aliases: ['Igor Korneev'], title: 'Igor Kornejev' },
   { aliases: ['Jan-Harm Schippers'], title: 'Jan Harm Schippers' },
+  { aliases: ['Leeroy Echteld'], title: 'Lee-Roy Echteld' },
   { aliases: ['Radoslav Samardzic'], title: 'Radoslav Samardžić' },
   { aliases: ['Radu Gusatu'], title: 'Mugur Radu Gușatu' },
   { aliases: ['Robert van der Berg'], title: 'Robert van den Berg' },

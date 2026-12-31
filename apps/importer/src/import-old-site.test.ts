@@ -134,6 +134,7 @@ describe('the command', () => {
       'Old site, step clubs: 1 new, 1 updated, 1 unchanged, 0 skipped',
       "  club 'SC Cambuur' is old fansite club 'Cambuur Lwd.' (cambuurleeuwarden), name added",
       "  new club 'FC Basel' for old fansite club 'FC Basel' (fcbasel)",
+      'Old site, step schrijfwijzen: 0 new, 0 updated, 0 unchanged, 0 skipped',
       'Old site, step matches: 0 new, 0 updated, 0 unchanged, 0 skipped',
       'Old site, step spelers: 0 new, 0 updated, 0 unchanged, 0 skipped',
       'Old site, step doelpunten: 0 new, 0 updated, 0 unchanged, 0 skipped',
@@ -158,7 +159,7 @@ describe('the command', () => {
       'Old site, step jubileumboek: 0 new, 0 updated, 0 unchanged, 0 skipped',
       '  CENTENARY_BOOK_FOLDER is not set, so nothing to do',
       'Old site, step selecties: 0 new, 0 updated, 0 unchanged, 0 skipped',
-      'Old site: 17 of 17 steps done.',
+      'Old site: 18 of 18 steps done.',
     ])
   })
 
@@ -172,6 +173,7 @@ describe('the command', () => {
     expect(text).toBe(
       [
         'Old site, step clubs: 0 new, 0 updated, 3 unchanged, 0 skipped',
+        'Old site, step schrijfwijzen: 0 new, 0 updated, 0 unchanged, 0 skipped',
         'Old site, step matches: 0 new, 0 updated, 0 unchanged, 0 skipped',
         'Old site, step spelers: 0 new, 0 updated, 0 unchanged, 0 skipped',
         'Old site, step doelpunten: 0 new, 0 updated, 0 unchanged, 0 skipped',
@@ -196,7 +198,7 @@ describe('the command', () => {
         'Old site, step jubileumboek: 0 new, 0 updated, 0 unchanged, 0 skipped',
         '  CENTENARY_BOOK_FOLDER is not set, so nothing to do',
         'Old site, step selecties: 0 new, 0 updated, 0 unchanged, 0 skipped',
-        'Old site: 17 of 17 steps done.',
+        'Old site: 18 of 18 steps done.',
       ].join('\n'),
     )
     expect({
@@ -254,9 +256,10 @@ describe('the command', () => {
     expect((await database.db.select().from(matchGoals))[0]?.personId).toBe(person!.id)
   })
 
-  it('has the steps clubs, matches, spelers, doelpunten, uitslagenlijst, opstellingen, personen, doelpunten tegen ons, linie en land, cijfers, trainercijfers, voorspellingen, fantest, seizoencijfers, reports, jubileumboek and selecties, in that order', () => {
+  it('has the steps clubs, schrijfwijzen, matches, spelers, doelpunten, uitslagenlijst, opstellingen, personen, doelpunten tegen ons, linie en land, cijfers, trainercijfers, voorspellingen, fantest, seizoencijfers, reports, jubileumboek and selecties, in that order', () => {
     expect(oldSiteSteps.map((step) => step.name)).toEqual([
       'clubs',
+      'schrijfwijzen',
       'matches',
       'spelers',
       'doelpunten',
@@ -282,7 +285,7 @@ describe('the command', () => {
 
     expect(code).toBe(0)
     expect(text).toContain('Old site, step clubs: 1 new, 1 updated, 1 unchanged, 0 skipped')
-    expect(text).toContain('Dry run, nothing is written. Old site: 17 of 17 steps done.')
+    expect(text).toContain('Dry run, nothing is written. Old site: 18 of 18 steps done.')
     expect(await clubCount()).toBe(before)
     expect(await database.db.select().from(clubNames)).toEqual([])
   })
@@ -739,7 +742,7 @@ describe('the files in the repository', () => {
       expect(second.text).toContain('Old site, step uitslagenlijst: 0 new, 0 updated, 6 unchanged, 0 skipped')
       expect(first.text).toContain('Old site, step opstellingen: 566 new, 0 updated, 0 unchanged, 0 skipped')
       expect(second.text).toContain('Old site, step opstellingen: 0 new, 0 updated, 566 unchanged, 0 skipped')
-      expect(second.text).toContain('Old site: 17 of 17 steps done.')
+      expect(second.text).toContain('Old site: 18 of 18 steps done.')
       expect(ids.size).toBe(oldClubs.length)
       // The two clubs the test started with are among them, so a club is one row, not two.
       expect((await database.db.select().from(clubs)).length).toBeLessThan(oldClubs.length + 2)
@@ -923,7 +926,7 @@ describe('the bundle', () => {
 
       expect(dry.stdout).toContain('Old site, step clubs:')
       expect(dry.stdout).toContain('Old site, step personen: 0 new')
-      expect(dry.stdout).toContain('Dry run, nothing is written. Old site: 17 of 17 steps done.')
+      expect(dry.stdout).toContain('Dry run, nothing is written. Old site: 18 of 18 steps done.')
       const report = await node('--old-site', '--report')
 
       expect(report.stdout).toContain('# Oude wedstrijden: wat ontbreekt of niet klopt')
@@ -934,7 +937,7 @@ describe('the bundle', () => {
       await expect(node('--dry-run')).rejects.toMatchObject({ code: 2 })
       // So does --book-details, which goes with each of the others.
       await expect(node('--book-details')).rejects.toMatchObject({ code: 2 })
-      expect((await node('--old-site', '--dry-run', '--book-details')).stdout).toContain('17 of 17 steps done.')
+      expect((await node('--old-site', '--dry-run', '--book-details')).stdout).toContain('18 of 18 steps done.')
       await expect(node('--old-site', '--status')).rejects.toMatchObject({ code: 2 })
     } finally {
       rmSync(host, { force: true, recursive: true })

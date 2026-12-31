@@ -14,6 +14,9 @@ import type { OldSiteFantestMonth, OldSiteFantestQuestion } from './old-site-fil
  * on the site: it is the one that has a file in `qst_img` or an `[image` in its text.
  */
 
+/** A name an answer misspells, and the spelling the owner chose (issue 3008). */
+const answerSpellings: ReadonlyMap<string, string> = new Map([['Leroy Echteld', 'Leeroy Echteld']])
+
 /** The answers of one visitor, as a string of ten letters. No name, no time, no score. */
 export type FantestAnswerRow = { antwoorden: string; dt_m: string; dt_y: string }
 
@@ -113,7 +116,7 @@ export function buildOldSiteFantest(
 
       rightTotal += chosen[correct] ?? 0
       built.push({
-        answers: options as OldSiteFantestQuestion['answers'],
+        answers: options.map((option) => answerSpellings.get(option) ?? option) as OldSiteFantestQuestion['answers'],
         correct,
         order: row.qst_id,
         percentages:

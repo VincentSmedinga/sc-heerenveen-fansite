@@ -82,4 +82,6 @@ export const personNames: readonly PersonNameEntry[] = [
   { familyName: 'Nørregaard', givenName: 'Hjalte Bo', title: 'Hjalte Bo Nørregaard' },
   { familyName: 'Korneev', givenName: 'Igor', title: 'Igor Kornejev' },
   { familyName: 'Gușatu', givenName: 'Radu', title: 'Mugur Radu Gușatu' },
+  { familyName: 'Echteld', givenName: 'Leeroy', title: 'Lee-Roy Echteld' },
+  { familyName: 'Elkhattabi', givenName: 'Ali', title: 'Ali El Khattabi' },
 ]
