@@ -66,11 +66,32 @@ const join = (...parts: (false | string)[]) => parts.filter((part) => part !== f
 const counts = (state: MatchState) =>
   state.match.status === 'played' && state.appearances.filter((one) => one.ours && one.starter).length === lineUpSize
 
-/** The cards a visitor sees: of a record that counts, or else those of Wikipedia, when any. */
-const cardsOf = (state: MatchState) =>
-  counts(state) || state.unrecordedCards.length === 0
-    ? state.cards.map((card) => ({ ...card, name: nameOf(state, card.appearanceId) }))
-    : state.unrecordedCards
+/**
+ * The cards of a match: those of its record, and when that doesn't count also those of
+ * Wikipedia, since the site shows both kinds of figures. A card that is in both is one.
+ */
+const cardsOf = (state: MatchState) => {
+  const recorded = state.cards.map((card) => ({ ...card, name: nameOf(state, card.appearanceId) }))
+
+  if (counts(state)) {
+    return recorded
+  }
+
+  const unmatched = [...recorded]
+  const others = state.unrecordedCards.filter((card) => {
+    const same = unmatched.findIndex(
+      (one) => one.ours === card.ours && one.kind === card.kind && one.name === card.name,
+    )
+
+    if (same !== -1) {
+      unmatched.splice(same, 1)
+    }
+
+    return same === -1
+  })
+
+  return [...recorded, ...others]
+}
 
 /**
  * The players of one side, paired by name: a player who moves between the line-up and the

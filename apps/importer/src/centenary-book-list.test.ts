@@ -135,10 +135,15 @@ async function storedRecord(matchId: number, source: null | string = oldSiteReco
 }
 
 /** A card of Wikipedia of a match without a line-up. */
-const unrecordedCard = (matchId: number) =>
-  database.db
-    .insert(matchUnrecordedCards)
-    .values({ createdAt: new Date('2026-01-01T10:00:00Z'), kind: 'rood', matchId, name: 'Losse Kaart', ours: true })
+const unrecordedCard = (matchId: number, more: { kind?: 'geel' | 'rood'; name?: string } = {}) =>
+  database.db.insert(matchUnrecordedCards).values({
+    createdAt: new Date('2026-01-01T10:00:00Z'),
+    kind: 'rood',
+    matchId,
+    name: 'Losse Kaart',
+    ours: true,
+    ...more,
+  })
 
 /** An entry of the editors for the facts of a match. */
 const factsEntry = (matchId: number) =>
@@ -298,6 +303,19 @@ describe('the kept matches of the centenary book', () => {
 
     expect((await list()).filter((line) => line.includes(';kaart;'))).toEqual([
       '1990/91;1990-09-04;Hoofdstad FC;thuis;kaart;Losse Kaart rood;staat niet in het boek;nee',
+    ])
+  })
+
+  it('lists the cards of a record that does not count and those of Wikipedia, each once', async () => {
+    const id = await storedMatch()
+
+    await storedRecord(id)
+    await unrecordedCard(id)
+    await unrecordedCard(id, { kind: 'geel', name: 'Vreemde Spits' })
+
+    expect((await list()).filter((line) => line.includes(';kaart;'))).toEqual([
+      '1990/91;1990-09-04;Hoofdstad FC;thuis;kaart;Losse Kaart rood;staat niet in het boek;nee',
+      '1990/91;1990-09-04;Hoofdstad FC;thuis;kaart;Vreemde Spits geel 30’;staat niet in het boek;nee',
     ])
   })
 
