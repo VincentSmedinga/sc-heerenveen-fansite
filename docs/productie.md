@@ -405,7 +405,8 @@ De cronjob van stap 9 blijft staan: vijf minuten is precies de tijd waarna de ho
 De cronjob van stap 9 draait `apps/site/watch-host.mjs`, om de tien minuten.
 Elke run schrijft twee regels met het gebruik in `~/fansite-bewaking.log`.
 
-- **Geheugen:** de som van wat de processen van het account gebruiken, tegen 4 GB.
+- **Geheugen:** de som van wat de processen van het account gebruiken, tegen 3 GB.
+  Dat is de grens die DirectAdmin toont onder _Resource Usage_.
   Gedeeld geheugen telt één keer mee.
 - **Opslag:** de quota van de host, als die er een opgeeft.
   Anders de grootte van je thuismap tegen 10 GB, zonder de databases.

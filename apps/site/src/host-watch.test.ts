@@ -123,25 +123,25 @@ describe('the storage of the account', () => {
 
 describe('the watch', () => {
   it('sends nothing at 80% and below', async () => {
-    await expect(watch({ memory: 3.2, storage: 8 })).resolves.toBe(0)
+    await expect(watch({ memory: 2.4, storage: 8 })).resolves.toBe(0)
     expect(mails).toEqual([])
     expect(lines).toEqual([
-      'Host watch: memory 3,2 GB van 4 GB (80%), from 1 processes.',
+      'Host watch: memory 2,4 GB van 3 GB (80%), from 1 processes.',
       'Host watch: storage 8 GB van 10 GB (80%), from quota.',
     ])
   })
 
   it('mails the editors about each that is above 80%', async () => {
-    await expect(watch({ memory: 3.5, storage: 9 })).resolves.toBe(0)
+    await expect(watch({ memory: 2.7, storage: 9 })).resolves.toBe(0)
     expect(mails.map(({ subject, to }) => ({ subject, to }))).toEqual([
       { subject: '[productie] Geheugen van de host boven 80%', to: env.ALERT_MAIL_TO },
       { subject: '[productie] Opslag van de host boven 80%', to: env.ALERT_MAIL_TO },
     ])
-    expect(mails[0]?.text).toContain('3,5 GB van 4 GB (88%)')
+    expect(mails[0]?.text).toContain('2,7 GB van 3 GB (90%)')
   })
 
   it('puts no address, password, path or host in a mail or the log', async () => {
-    await watch({ memory: 3.5 })
+    await watch({ memory: 2.7 })
 
     const shown = [mails[0]?.subject, mails[0]?.text, mails[0]?.html, ...lines].join('\n')
 
@@ -184,7 +184,7 @@ describe('the watch', () => {
   it('sends the figures as a test mail, and keeps the alerts free to come', async () => {
     await expect(watch({ memory: 1 }, { testMail: true })).resolves.toBe(0)
     expect(mails[0]?.subject).toBe('[productie] Proefmelding van de bewaking van de host')
-    expect(mails[0]?.text).toContain('Geheugen: 1 GB van 4 GB (25%)')
+    expect(mails[0]?.text).toContain('Geheugen: 1 GB van 3 GB (33%)')
 
     await watch({ storage: 9 })
     expect(mails).toHaveLength(2)

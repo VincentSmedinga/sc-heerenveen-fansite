@@ -17,3 +17,5 @@
   een eigen adres dat de database toetst (meer code en een adres erbij);
   de API van DirectAdmin (vraagt een sleutel op de host);
   de mail van het beheer van de database zetten (werkt niet als de database stuk is).
+- **Later:** de bewaking rekent met 3 GB geheugen, de grens die DirectAdmin toont.
+  De rest van dit besluit blijft gelden.

@@ -292,6 +292,8 @@ Dit zei mijn.host op 22 december 2026.
 
 - **Rekenkracht en geheugen.**
   Het account heeft 4 cores en 4 GB geheugen voor alles wat erop staat.
+  DirectAdmin toonde op 31 december 2026 een lagere grens voor het geheugen: 3 GB.
+  Daar rekent de bewaking van de host mee (zie _De bewaking_ in [`productie.md`](productie.md)).
   Er is geen aparte grens per app.
   DirectAdmin toont het gebruik onder _Extra Features_, _Resource Usage_, en ook wanneer een grens is geraakt.
 - **Stoppen.**

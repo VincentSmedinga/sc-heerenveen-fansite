@@ -18,8 +18,11 @@ export const remindAfterMs = 24 * 60 * 60 * 1000
 
 const gigabyte = 1024 ** 3
 
-/** What the package of the hosting gives the account, shared with the forum. */
-export const memoryLimit = 4 * gigabyte
+/**
+ * What the account can use, shared with the forum. The memory is the limit that DirectAdmin
+ * shows under Resource Usage, and that the host enforces.
+ */
+export const memoryLimit = 3 * gigabyte
 export const storageLimit = 10 * gigabyte
 
 /** Runs a program and gives what it printed, also when it ends with an error. */
@@ -58,7 +61,7 @@ const runProgram: Run = (command, args) =>
     execFile(command, args, { maxBuffer: 1024 * 1024, timeout: 5 * 60 * 1000 }, (_error, stdout) => resolve(stdout))
   })
 
-/** "3,3 GB van 4 GB (82%)", as the editors read it. */
+/** "2,5 GB van 3 GB (83%)", as the editors read it. */
 export function describeUsage({ limit, used }: Usage) {
   const gigabytes = (bytes: number) =>
     new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 }).format(bytes / gigabyte)
