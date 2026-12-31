@@ -14,6 +14,7 @@
     Is het account intussen gesloten, dan komt het terug zonder fan, en telt het mee zoals het bewaard was.
     Was dat account eerst geblokkeerd en daarna gesloten, dan telt een cijfer uit de bewaarde rij dus weer mee.
   - **Een club met een artikel op Wikipedia blijft**, ook zonder wedstrijd, want het boek geeft een club geen artikel.
+    Ook een club met een naamperiode, een thuisstadion of een selectie blijft, want die kan de redactie zelf hebben ingevuld.
     Aan een scheidsrechter is niet te zien of hij er al was.
   - **De score van de selectie telt de opdracht opnieuw**, want de import leidt haar af van de wedstrijden.
 - **Waarom:** zo is de database na het verwijderen weer zoals voor de import, zonder te raden wat iemand anders deed.
