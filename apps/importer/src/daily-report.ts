@@ -67,7 +67,7 @@ const number = new Intl.NumberFormat('nl-NL')
 const dayName = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', timeZone: 'UTC', weekday: 'long' })
 
 /** A part of the mail: a heading and its lines. */
-type Section = { heading: string; lines: string[] }
+type Section = { bullets?: string[]; heading: string; lines: string[] }
 
 /** The mail about one day, without the recipient. */
 export function composeReport(
@@ -80,9 +80,9 @@ export function composeReport(
   const environment = environmentNames[siteEnv]
 
   return frameMail({
-    blocks: sections.flatMap(({ heading, lines }): MailBlock[] => [
+    blocks: sections.flatMap(({ bullets, heading, lines }): MailBlock[] => [
       { text: heading, type: 'heading' },
-      { text: lines.join('\n'), type: 'paragraph' },
+      { ...(bullets === undefined ? {} : { bullets }), text: lines.join('\n'), type: 'paragraph' },
     ]),
     environment: siteEnv,
     environmentLine: false,
@@ -150,18 +150,16 @@ function messagesSection({ messages }: ReportFigures): Section {
 
 /** `visits` is nothing when GoatCounter could not be read. */
 function visitsSection(visits: undefined | Visits): Section {
-  const pages = visits?.pages.map(({ count, path }) => `• ${path} (${number.format(count)})`) ?? []
-
-  return {
-    heading: 'Bezoek',
-    lines:
-      visits === undefined
-        ? ['De cijfers van GoatCounter waren niet op te halen.']
-        : [
-            `Bezoekers: ${number.format(visits.visitors)}`,
-            ...(pages.length === 0 ? ['Meest bekeken: geen'] : ['Meest bekeken:', ...pages]),
-          ],
+  if (visits === undefined) {
+    return { heading: 'Bezoek', lines: ['De cijfers van GoatCounter waren niet op te halen.'] }
   }
+
+  const pages = visits.pages.map(({ count, path }) => `${path} (${number.format(count)})`)
+  const visitors = `Bezoekers: ${number.format(visits.visitors)}`
+
+  return pages.length === 0
+    ? { heading: 'Bezoek', lines: [visitors, 'Meest bekeken: geen'] }
+    : { bullets: pages, heading: 'Bezoek', lines: [visitors, 'Meest bekeken:'] }
 }
 
 const sentLine = ({ date, without }: { date: string; without: string | undefined }) =>
@@ -182,7 +180,17 @@ export async function runDailyReportCommand(
   const { close, db } = connect(databaseUrl)
 
   try {
-    const to = readReportRecipient(options.env)
+    let to: string | undefined
+
+    try {
+      to = readReportRecipient(options.env)
+      readMailEnv(options.env)
+    } catch (error) {
+      // The errors of the settings name the variables and hold no value (see `parseEnv`).
+      write(`Daily report: not sent: ${(error as Error).message}`)
+
+      return 1
+    }
 
     if (to === undefined) {
       write('Daily report: not sent, REPORT_MAIL_TO is not set.')

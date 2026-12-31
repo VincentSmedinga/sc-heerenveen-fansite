@@ -379,6 +379,13 @@ describe('the step in the import and the command', () => {
     expect(mails).toHaveLength(2)
     expect(await database.db.select().from(dailyReports)).toHaveLength(1)
 
+    expect(await command({ ...env, REPORT_MAIL_TO: 'geen-adres' })).toBe(1)
+    expect(lines.at(-1)).toContain('REPORT_MAIL_TO')
+    expect(await command({ ...env, SITE_ENV: 'production' })).toBe(1)
+    expect(lines.at(-1)).toContain('SMTP_HOST')
+    expect(lines.join('\n')).not.toContain('geen-adres')
+    expect(mails).toHaveLength(2)
+
     expect(await command({ SITE_ENV: 'local' })).toBe(1)
     expect(lines.at(-1)).toBe('Daily report: not sent, REPORT_MAIL_TO is not set.')
   })

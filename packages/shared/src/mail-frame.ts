@@ -13,7 +13,7 @@ import { environmentNames, siteOrigins } from './site-env.ts'
  * mail without a button says where to find the link.
  *
  * - `paragraph` keeps its line breaks. `quiet` makes it lighter, `lead` is a bold first
- *   sentence and `link` follows the text.
+ *   sentence and `link` follows the text. `bullets` is a list right under it.
  * - `link` shows its text in HTML; in plain text the address follows on a line of its own.
  * - `button` is such a link as a button, for the one thing we ask of a visitor. Put an
  *   `address` block after it: the full address as text, for when the button doesn't work.
@@ -24,13 +24,21 @@ import { environmentNames, siteOrigins } from './site-env.ts'
  *   is a short block under `name`, which HTML only gives to a screen reader.
  */
 export type MailBlock =
+  | {
+      bullets?: string[]
+      lead?: string
+      link?: MailLink
+      plain?: string
+      quiet?: boolean
+      text: string
+      type: 'paragraph'
+    }
   | { code: string; type: 'code' }
   | { columns: string[]; name: string; rows: string[][]; type: 'table' }
   | { href: string; plain?: string; text: string; type: 'button' }
   | { href: string; text: string; type: 'link' }
   | { href: string; type: 'address' }
   | { items: { links: MailLink[]; meta: string; title: string }[]; type: 'list' }
-  | { lead?: string; link?: MailLink; plain?: string; quiet?: boolean; text: string; type: 'paragraph' }
   | { rows: { href?: string | undefined; label: string; value: string }[]; type: 'fields' }
   | { text: string; type: 'heading' }
 
@@ -97,8 +105,8 @@ function anchor(href: string, text: string, style = '') {
   return `<a class="m-link" href="${escape(href)}" style="color:${light('link')};${style}">${escape(text)}</a>`
 }
 
-const paragraph = (content: string, quiet = false) =>
-  `<p class="${quiet ? 'm-quiet' : 'm-text'}" style="margin:0 0 ${m}px;${
+const paragraph = (content: string, quiet = false, below: number = m) =>
+  `<p class="${quiet ? 'm-quiet' : 'm-text'}" style="margin:0 0 ${below}px;${
     quiet ? `font-size:${mailSizes.small}px;color:${light('secondary')}` : `color:${light('text')}`
   }">${content}</p>`
 
@@ -219,6 +227,11 @@ function fields({ rows }: Extract<MailBlock, { type: 'fields' }>) {
   return `<table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:0 0 ${m}px">${body}</table>`
 }
 
+const bullets = (items: string[]) =>
+  `<ul class="m-text" style="margin:0 0 ${m}px;padding-left:${l}px;color:${light('text')}">${items
+    .map((item) => `<li>${escape(item)}</li>`)
+    .join('')}</ul>`
+
 function htmlOf(block: MailBlock): string {
   switch (block.type) {
     case 'address':
@@ -244,7 +257,11 @@ function htmlOf(block: MailBlock): string {
       const lead = block.lead === undefined ? '' : `<strong>${escape(block.lead)}</strong> `
       const after = block.link === undefined ? '' : ` ${anchor(block.link.href, block.link.text)}`
 
-      return paragraph(`${lead}${lines(block.text)}${after}`, block.quiet)
+      const content = `${lead}${lines(block.text)}${after}`
+
+      return block.bullets === undefined
+        ? paragraph(content, block.quiet)
+        : `${paragraph(content, block.quiet, 0)}${bullets(block.bullets)}`
     }
     case 'table':
       return table(block)
@@ -316,7 +333,9 @@ function textOf(blocks: MailBlock[]): string {
           const sentences = block.plain ?? [block.lead, block.text].filter((part) => part !== undefined).join(' ')
           const after = block.link === undefined ? '' : ` ${block.link.text}: ${block.link.href}`
 
-          return sentences + after + gap
+          const items = (block.bullets ?? []).map((item) => `\n• ${item}`).join('')
+
+          return sentences + after + items + gap
         }
         case 'table': {
           const rows = block.rows.map(([first = '', ...rest]) =>
