@@ -407,7 +407,7 @@ De opdrachten, de rechten, het optiebestand, de compressie en het opruimen zijn 
 
 **Wat de proef niet bewijst:** dat `mysqldump` en `mysql` op de host staan en met onze instellingen werken, en dat de gebruiker van de database er mag dumpen (`SELECT`, en `LOCK TABLES` is niet nodig).
 Dat laat de eenmalige eerste dump met de hand zien (_Eenmalig instellen_, stap 3).
-De proef op de host is de eenmalige kopie van acceptatie naar productie (#34, zie [`productie.md`](productie.md)).
+De proef op de host is de kopie van acceptatie naar productie (#34, zie [`productie.md`](productie.md)).
 
 ## Als het niet werkt
 
