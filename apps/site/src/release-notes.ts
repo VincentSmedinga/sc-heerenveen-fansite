@@ -154,4 +154,12 @@ export const releaseNotes: ReleaseNotes = {
     'Neutraal terrein telt nu apart, naast thuis en uit.',
     'Op Speeltijd van Spelers zie je wie om dezelfde basisplaats streden.',
   ],
+  '1.0.0': [
+    'We zijn live: de sc Heerenveen Fansite is terug van heel lang weggeweest.',
+    'Nieuws van overal, als link: geen knip- en plakwerk, geen advertenties.',
+    'Wedstrijden en spelers: bijna compleet sinds ons Eredivisiedebuut.',
+    'De spelletjes van toen zijn er ook weer: voorspel de uitslag, geef rapportcijfers en test je kennis.',
+    'Nieuw onder Fans: laat vier spelers punten voor je scoren en deel je verhalen.',
+    'Klopt er iets niet of wil je helpen? Tip ons via Contact, onderaan elke pagina.',
+  ],
 }
