@@ -2,7 +2,7 @@
 
 - **Datum:** 13 december 2026
 - **Besluit:** een wedstrijd telt als ze gespeeld is, een verslag heeft dat klaar is, een formatie heeft die het veld kan tekenen en 11 spelers van ons in de basis.
-  Opstellingen met de bron `Oude fansite` of het jubileumboek (#1919) tellen niet.
+  Opstellingen met de bron `Oude fansite` of het jubileumboek tellen niet.
   Van die wedstrijden tellen alleen die in de meest gespeelde formatie van de gekozen competities.
   Zijn er van twee formaties evenveel, dan geldt de formatie van de laatste wedstrijd.
   Een plek is de plek in de volgorde van het verslag, zoals op de pagina van de wedstrijd.

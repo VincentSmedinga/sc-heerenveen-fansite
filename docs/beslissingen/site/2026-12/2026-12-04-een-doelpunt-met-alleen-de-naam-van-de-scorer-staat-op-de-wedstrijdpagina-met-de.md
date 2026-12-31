@@ -8,7 +8,7 @@
   De scorer komt niet op het veld of op de bank: die van de tegenstander blijven verborgen zolang zijn opstelling niet af is.
   Een doelpunt zonder speler en zonder naam blijft weg.
 - **Waarom:** de regels van een verslag en het formulier van de redactie staan zo'n doelpunt toe, en zonder dat doelpunt eindigt de stand per moment niet bij de uitslag.
-  Met de seizoenen uit het jubileumboek (#1918) gaat het om 117 doelpunten in 59 verslagen.
+  Met de seizoenen uit het jubileumboek gaat het om 117 doelpunten in 59 verslagen.
 - **Alternatieven:** de import van het boek een speler van de tegenstander laten maken voor elke scorer (verzint dat hij in de basis stond, en wijkt af van wat de redactie opslaat).
   De stand per moment verbergen als er zo'n doelpunt is (de bezoeker ziet dan minder, terwijl de gegevens er zijn).
   Voor de scorer een speler zonder opstelling toevoegen, zoals het voorbeeld in het beheer doet (zo'n speler kan op de bank of het veld terechtkomen).

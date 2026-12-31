@@ -352,7 +352,7 @@ export function tallyOf(meetings: readonly Scored[]): Tally {
   return tally
 }
 
-/** The season of which we have only a few of the league matches (issue 1921). */
+/** The season of which we have only a few of the league matches. */
 export const incompleteSeason = '1991/92'
 
 /**
