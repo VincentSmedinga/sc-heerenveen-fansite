@@ -158,6 +158,9 @@ await bundleCommand(
   path.resolve(import.meta.dirname, '../src/send-test-mail.ts'),
   path.join(siteFolder, 'send-test-mail.mjs'),
 )
+// Cron runs this on the host to watch the memory and the storage of the account (see
+// docs/productie.md).
+await bundleCommand(path.resolve(import.meta.dirname, '../src/watch-host.ts'), path.join(siteFolder, 'watch-host.mjs'))
 // The commands that make and turn off the accounts of the admin (`pnpm admin:create` and `pnpm
 // admin:revoke` on a computer with pnpm). The host has no pnpm, so the owner runs this file
 // with Node over SSH (see docs/acceptatieomgeving.md). It needs only DATABASE_URL, which an SSH
