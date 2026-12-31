@@ -454,10 +454,10 @@
 
 @layer hf.components {
   /*
-   * A block with `bleed` in a fold reaches one step `s` further on each side, so a table
-   * that is just too wide for the fold fits it. The first and last column then stand under the text of
-   * the summary, and the button and the legend keep their place. Not in a plain fold, which has
-   * no room at its sides.
+   * A block with `bleed` in a fold reaches one step `s` further on each side, so a table that
+   * is just too wide for the fold fits it. The first and last column then stand under the text
+   * of the summary, and the button and the legend keep their place. Not in a plain fold, which
+   * has no room at its sides.
    */
   .hf-disclosure:not(.hf-disclosure-plain) > .hf-disclosure-content > .hf-data-table-bleed {
     margin-inline: calc(-1 * var(--hf-space-s));
