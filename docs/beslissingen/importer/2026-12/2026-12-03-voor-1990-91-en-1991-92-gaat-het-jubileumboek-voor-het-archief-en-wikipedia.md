@@ -7,3 +7,5 @@
 - **Waarom:** het archief van deze seizoenen is jaren later ingevuld, met vaste datums en bijna zonder opstellingen.
 - **Alternatieven:** het boek vult alleen lege velden (foute datums en aantallen blijven dan staan).
   Per veld kiezen (te veel regels voor twee seizoenen).
+- **Later:** zie _Het jubileumboek beslist wat het geeft, in elk seizoen, ook over de redactie_ (30 december 2026).
+  Het boek gaat nu in elk seizoen met een bestand ook voor de redactie, en _Wat het jubileumboek niet geeft, blijft staan_ (30 december 2026) zegt wat er blijft.

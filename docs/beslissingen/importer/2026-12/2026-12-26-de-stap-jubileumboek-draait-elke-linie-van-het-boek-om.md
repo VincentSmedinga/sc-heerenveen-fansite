@@ -10,3 +10,4 @@
   Ze sloeg die over omdat links en rechts onbekend waren.
 - **Alternatieven:** de volgorde van het boek houden (dan staat elke linie gespiegeld op het veld).
   De bestanden omdraaien (dan zijn ze lastiger naast het boek te leggen).
+- **Later:** sinds 30 december 2026 telt de kaart een opstelling uit het boek mee (zie de regel **Later:** bij _Wie stond waar? telt alleen de meest gespeelde formatie_ in `site/`).

@@ -8,3 +8,5 @@
 - **Alternatieven:** de bron `oude-fansite` houden en per veld bijhouden waar het vandaan komt (een nieuw veld per gegeven).
   De wedstrijd als `redactie` opslaan (niet waar, en de import zou haar ook niet meer mogen bijwerken).
 - **Later:** zie _Cijfers, voorspellingen en wedstrijdverslagen van het archief blijven bij een wedstrijd van het boek_ (30 december 2026).
+- **Later:** zie _Het jubileumboek beslist wat het geeft, in elk seizoen, ook over de redactie_ (30 december 2026).
+  Een wedstrijd van de redactie krijgt die bron nu ook.
