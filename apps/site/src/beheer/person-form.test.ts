@@ -256,6 +256,17 @@ describe('the form of a person', () => {
     })
   })
 
+  it('saves the line with the part Linie, and writes it in the log', async () => {
+    const entry = await entryOf({ linie: 'doelman' }, 'linie')
+
+    expect(entry).toEqual({ line: 'doelman', reason: 'Uit het clubblad' })
+    expect(await editPerson(database.db, userId, personId, entry, now)).toEqual({ status: 'changed' })
+    expect(await person()).toMatchObject({ line: 'doelman', lineSource: 'manual' })
+    expect((await log()).at(-1)?.detail).toBe(
+      'Aangepast: Jan Verzonnen. linie: aanvaller → doelman. Reden: Uit het clubblad',
+    )
+  })
+
   it('writes nothing for a save that changes nothing', async () => {
     expect(await editPerson(database.db, userId, personId, await entryOf({}), now)).toEqual({ status: 'unchanged' })
     expect(await log()).toEqual([])
