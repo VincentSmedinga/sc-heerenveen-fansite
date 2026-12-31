@@ -242,14 +242,14 @@ export async function runOldSiteImport(
   try {
     const run = await withLock(pool, lockNameFor(databaseUrl, 'import'), 0, async () => {
       if (!dryRun) {
-        return runSteps(db, data, steps, write, context, writeBookFile)
+        return runSteps(db, data, steps, write, context, writeBookFile, dryRun)
       }
 
       let code = 0
 
       try {
         await db.transaction(async (transaction) => {
-          code = await runSteps(transaction, data, steps, write, context, writeBookFile)
+          code = await runSteps(transaction, data, steps, write, context, writeBookFile, dryRun)
           throw new DryRunDone()
         })
       } catch (error) {
@@ -370,6 +370,7 @@ async function runSteps(
   write: (line: string) => void,
   context: OldSiteContext,
   writeBookFile: (name: string, content: string) => Promise<void>,
+  dryRun: boolean,
 ): Promise<number> {
   for (const step of steps) {
     try {
@@ -390,7 +391,13 @@ async function runSteps(
           await writeBookFile(file.name, file.content)
         } catch {
           // The message of the error holds the path of the folder, which stays out of the log.
-          write(`Old site, step ${step.name}: ${file.name} could not be written into the folder of the centenary book.`)
+          const stored = dryRun
+            ? ''
+            : ' What the step did is stored. Run the command again for the list and the steps after it.'
+
+          write(
+            `Old site, step ${step.name}: ${file.name} could not be written into the folder of the centenary book.${stored}`,
+          )
 
           return 1
         }

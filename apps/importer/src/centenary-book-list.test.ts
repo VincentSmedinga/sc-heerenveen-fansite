@@ -21,7 +21,7 @@ import {
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -207,6 +207,9 @@ async function run(folder: string, options: Parameters<typeof runOldSiteImport>[
 
   return { code, text: lines.join('\n') }
 }
+
+/** The result of a match without goals. */
+const noGoals = { against: 0, extraTime: false, for: 0, penalties: null }
 
 /** The file of 1990/91 with the one home match, a 1-0 with another scorer. */
 function season(more: Partial<CentenaryBookSeason['matches'][number]> = {}): CentenaryBookSeason {
@@ -419,6 +422,64 @@ describe('the list of what the centenary book replaces', () => {
     const lines = await list(season({ goals: [], result: { against: 0, extraTime: false, for: 0, penalties: null } }))
 
     expect(lines).toContain('1990/91;1990-09-04;Hoofdstad FC;thuis;ruststand;1–0;staat niet in het boek;ja')
+  })
+
+  it('has a line for each of two equal values that go away', async () => {
+    const id = await storedMatch()
+
+    await database.db
+      .insert(matchGoals)
+      .values([1, 2].map(() => ({ matchId: id, minute: null, ours: true, sourceName: 'Vreemde Spits' })))
+
+    const report = await importCentenaryBook(database.db, [season({ goals: [], result: noGoals })], { list: true })
+    const goals = report.files![0]!.content.split('\n').filter((one) => one.includes(';doelpunt;'))
+
+    expect(goals).toEqual(
+      [1, 2].map(() => `1990/91;1990-09-04;Hoofdstad FC;thuis;doelpunt;Vreemde Spits;${notInTheBook};nee`),
+    )
+  })
+
+  it('has a line for a value an editor changed at a match the book added', async () => {
+    await importCentenaryBook(database.db, [season()])
+    await database.db.update(matches).set({ halfTimeAgainst: 0, halfTimeFor: 1, halfTimeSource: 'redactie' })
+
+    expect(await list(season({ goals: [], result: noGoals }))).toEqual([
+      '1990/91;1990-09-04;Hoofdstad FC;thuis;ruststand;1–0;staat niet in het boek;ja',
+    ])
+  })
+
+  it('gives the scores of an away match with the home club first', async () => {
+    await storedMatch({ halfTimeAgainst: 0, halfTimeFor: 1, halfTimeSource: 'oude-fansite', home: false })
+
+    const lines = await list(
+      season({
+        goals: [1, 2].map((minute) => ({ minute, ours: false, ownGoal: false, penalty: false, player: 'Gast' })),
+        home: false,
+        result: { against: 2, extraTime: false, for: 0, penalties: null },
+      }),
+    )
+
+    expect(lines).toContain('1990/91;1990-09-04;Hoofdstad FC;uit;uitslag;0–1;2–0;nee')
+    expect(lines).toContain('1990/91;1990-09-04;Hoofdstad FC;uit;ruststand;0–1;staat niet in het boek;nee')
+  })
+
+  it.each([
+    [false, ' What the step did is stored. Run the command again for the list and the steps after it.'],
+    [true, ''],
+  ])('says so without the folder when the file cannot be written (dry run: %s)', async (dryRun, stored) => {
+    const folder = bookFolder()
+
+    // A folder where the file should come.
+    mkdirSync(path.join(folder, bookListFileName('1990/91')))
+
+    const { code, text } = await run(folder, { bookList: true, dryRun })
+
+    expect(code).toBe(1)
+    expect(text).toContain(
+      `wijzigingen-1990-91.csv could not be written into the folder of the centenary book.${stored}\n`,
+    )
+    expect(text).not.toContain(folder)
+    expect(await database.db.select().from(matches)).toHaveLength(dryRun ? 0 : 1)
   })
 
   it('stays the same on a second run', async () => {

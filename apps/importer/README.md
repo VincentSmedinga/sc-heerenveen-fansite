@@ -3452,6 +3452,7 @@ pnpm import:old-site --dry-run --book-list
 - Het bestand is UTF-8 met puntkomma's en een Nederlandse kop, en opent in Numbers.
 - Elke regel is een waarde die het boek vervangt of weghaalt: seizoen, datum, tegenstander, thuis of uit, veld, oude waarde, nieuwe waarde en of de redactie de oude waarde had ingevuld.
 - De velden zijn datum, aftraptijd, uitslag, verlenging, strafschoppen, ruststand, scheidsrechter, toeschouwers, formatie, speler, wissel, doelpunt, kaart, gemiste strafschop en strafschoppenserie, bij de opstellingen ook van de tegenstander.
+- Een uitslag noemt de thuisclub eerst, zoals overal.
 - Wat wij hadden en het boek niet heeft, staat er met `staat niet in het boek`.
 - Een leeg veld dat de stap vult, staat er niet in.
 - De lijst vergelijkt de bewaarde wedstrijd met wat de run achterlaat, dus ook na een tweede run is ze volledig.

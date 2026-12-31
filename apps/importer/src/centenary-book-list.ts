@@ -33,9 +33,17 @@ type Item = { keys: string[]; text: string }
 
 const single = (text: null | string): Item[] => (text === null || text === '' ? [] : [{ keys: [''], text }])
 
-/** A score with a dash that no spreadsheet reads as a date. */
-const score = (ours: null | number, theirs: null | number) =>
-  ours === null || theirs === null ? null : `${ours}–${theirs}`
+/**
+ * A score with the home club first, as everywhere, with a dash that no spreadsheet reads as a
+ * date.
+ */
+const score = (home: boolean, ours: null | number, theirs: null | number) => {
+  if (ours === null || theirs === null) {
+    return null
+  }
+
+  return home ? `${ours}–${theirs}` : `${theirs}–${ours}`
+}
 
 const editorsMatch = (state: MatchState) => state.match.dataSource === 'redactie'
 const marked = (part: 'factsEdited' | 'goalsEdited' | 'kickoffEdited' | 'resultEdited') => (state: MatchState) =>
@@ -84,13 +92,13 @@ const fields: readonly Field[] = [
   {
     entered: marked('resultEdited'),
     name: 'uitslag',
-    values: ({ match }) => single(score(match.goalsFor, match.goalsAgainst)),
+    values: ({ match }) => single(score(match.home, match.goalsFor, match.goalsAgainst)),
   },
   {
     entered: marked('resultEdited'),
     name: 'verlenging',
     values: ({ match }) => {
-      const afterNinety = score(match.afterNinetyFor, match.afterNinetyAgainst)
+      const afterNinety = score(match.home, match.afterNinetyFor, match.afterNinetyAgainst)
 
       if (match.status !== 'played') {
         return []
@@ -102,12 +110,12 @@ const fields: readonly Field[] = [
   {
     entered: marked('resultEdited'),
     name: 'strafschoppen',
-    values: ({ match }) => single(score(match.penaltiesFor, match.penaltiesAgainst)),
+    values: ({ match }) => single(score(match.home, match.penaltiesFor, match.penaltiesAgainst)),
   },
   {
     entered: (state) => editorsMatch(state) || state.match.halfTimeSource === 'redactie',
     name: 'ruststand',
-    values: ({ match }) => single(score(match.halfTimeFor, match.halfTimeAgainst)),
+    values: ({ match }) => single(score(match.home, match.halfTimeFor, match.halfTimeAgainst)),
   },
   { entered: marked('factsEdited'), name: 'scheidsrechter', values: ({ match }) => single(match.referee) },
   {
@@ -225,8 +233,8 @@ export type ListedMatch = {
   after: MatchState
   /** The match as this run found it, when the book had it already. */
   before: MatchState | undefined
-  /** The match as it was before the book. */
-  original: MatchState
+  /** The match as it was before the book, or null for one the book added. */
+  original: MatchState | null
 }
 
 /**
@@ -244,42 +252,45 @@ export function compareWithOriginals(listed: readonly ListedMatch[]): {
 
   for (const { after, before, original } of listed) {
     const { match } = after
-    const found = new Set<string>()
-    const add = (field: Field, oldValue: string, newValue: string, editors: boolean) => {
-      const key = `${field.name}|${oldValue}|${newValue}`
-
-      if (!found.has(key)) {
-        found.add(key)
-        lines.push({
-          date: match.matchDate,
-          editors,
-          field: field.name,
-          home: match.home,
-          newValue,
-          oldValue,
-          opponent: match.opponent,
-        })
-      }
-    }
 
     for (const field of fields) {
-      const compare = (old: MatchState, onlyEditors: boolean) => {
+      const compare = (old: MatchState) => {
         const editors = field.entered(old)
         const result = pair(field.values(old), field.values(after))
+        const changes = result.pairs
+          .filter(([oldValue, newValue]) => oldValue !== newValue)
+          .map(([oldValue, newValue = notInTheBook]) => ({ editors, newValue, oldValue }))
 
-        for (const [oldValue, newValue] of result.pairs) {
-          if (oldValue !== newValue && (!onlyEditors || editors)) {
-            add(field, oldValue, newValue ?? notInTheBook, editors)
-          }
+        return { changes, filled: result.filled }
+      }
+      const fromOriginal = original === null ? { changes: [], filled: 0 } : compare(original)
+      // What the run found counts only where an editor entered it.
+      const fromBefore = before === undefined ? [] : compare(before).changes.filter((change) => change.editors)
+      // A change that both comparisons find is one line. Two equal values of one comparison,
+      // such as two goals of one player without a minute, are two.
+      const unmatched = [...fromOriginal.changes]
+      const setBack = fromBefore.filter((change) => {
+        const found = unmatched.findIndex(
+          (other) => other.oldValue === change.oldValue && other.newValue === change.newValue,
+        )
+
+        if (found !== -1) {
+          unmatched.splice(found, 1)
         }
 
-        return result.filled
-      }
+        return found === -1
+      })
 
-      filled += compare(original, false)
-      if (before !== undefined) {
-        compare(before, true)
-      }
+      filled += fromOriginal.filled
+      lines.push(
+        ...[...fromOriginal.changes, ...setBack].map((change) => ({
+          ...change,
+          date: match.matchDate,
+          field: field.name,
+          home: match.home,
+          opponent: match.opponent,
+        })),
+      )
     }
   }
 

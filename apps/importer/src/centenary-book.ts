@@ -744,12 +744,13 @@ async function importSeason(
 
   return compareWithOriginals(
     held.flatMap((id) => {
-      const original = originals.get(id)
+      // Null for a match the book added: it has no value from before the book.
+      const original = originals.get(id) ?? null
       const state = after.get(id)
       // A match that was the book's before this run: an editor may have changed it since.
       const found = before.get(id)
 
-      return original && state
+      return state
         ? [{ after: state, before: found?.match.dataSource === centenaryBookSource ? found : undefined, original }]
         : []
     }),
