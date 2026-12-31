@@ -145,4 +145,12 @@ export const releaseNotes: ReleaseNotes = {
     'Op Doelpunten van Spelers: open bij assists of strafschoppen een naam en zie de wedstrijden.',
     'Útblinker: de vijf hoogste cijfers ooit voor één wedstrijd zie je zonder in te loggen. Ook de trainer kan Uitblinker worden.',
   ],
+  '0.15.0': [
+    'Bij veel oude wedstrijden: het verslag van toen, uit het archief van de Fansite.',
+    'Bij een wedstrijd: onze eerdere duels met die club, onder Onderling.',
+    'Wedstrijd op komst? Open bij Vorm de laatste vijf competitiewedstrijden van beide clubs.',
+    'In de opstelling zie je wie de fans als Uitblinker kozen. Vanaf januari 2027.',
+    'Deel je een wedstrijd of speler? De link krijgt een eigen plaatje.',
+    'Neutraal terrein telt nu apart, naast thuis en uit.',
+  ],
 }
