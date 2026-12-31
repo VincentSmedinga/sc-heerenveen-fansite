@@ -86,7 +86,8 @@ Dat geldt ook voor de titel van een pull request, want die wordt bij het samenvo
 - [`docs/beslissingen/`](docs/beslissingen/): welke keuzes we hebben gemaakt, en waarom
 - [`docs/designsysteem-publiceren.md`](docs/designsysteem-publiceren.md): hoe Storybook op ds.heerenveen.org staat, en wat de eigenaar daarvoor instelt
 - [`docs/acceptatieomgeving.md`](docs/acceptatieomgeving.md): hoe de acceptatieomgeving op de hosting staat, en wat de eigenaar daarvoor instelt
-- [`docs/productie.md`](docs/productie.md): hoe productie op de hosting staat, wat de eigenaar daarvoor instelt en hoe je teruggaat
+- [`docs/productie.md`](docs/productie.md): hoe productie draait en hoe je haar bedient
+- [`docs/productie-instellen.md`](docs/productie-instellen.md): wat de eigenaar eenmalig instelde en wat er bij de lancering is gedaan, voor als de host opnieuw moet worden opgebouwd
 - [`docs/bronnen.md`](docs/bronnen.md): welke bronnen we hebben beoordeeld, en wat we over elke bron besloten
 - [`docs/artikelen.md`](docs/artikelen.md): hoe je een artikel van de redactie schrijft, welke opmaak het kent, en hoe de eigenaar het met SQL publiceert
 - [`docs/toegankelijkheid.md`](docs/toegankelijkheid.md): wat een mens of de reviewer nakijkt op toegankelijkheid, naast de automatische controles

@@ -192,7 +192,7 @@ Met meer processen past het niet meer, en dan moet de pool van de site kleiner (
 Tel dus eerst hoeveel processen er zijn (zie _Meten op de host_).
 
 **Productie en een VPS.**
-Productie heeft een eigen databasegebruiker, en daarmee haar eigen 20 (zie [`productie.md`](productie.md)).
+Productie heeft een eigen databasegebruiker, en daarmee haar eigen 20 (zie [`productie-instellen.md`](productie-instellen.md)).
 De som is daar dezelfde.
 Op een VPS kan de limiet hoger zijn, en dan reken je opnieuw.
 Bij 40 kun je met 6 processen `DATABASE_POOL_SIZE` op 4 zetten: 24 + 3 + 3 + 2 = 32.
@@ -749,7 +749,7 @@ Een mail die aankomt, controleer je zo: open de link naar alle regels, log in en
 ## De invoer van Fans verwijderen
 
 Op acceptatie vullen testaccounts voorspellingen, cijfers, teams, antwoorden en stukjes in.
-Voordat Fans openbaar wordt genoemd, moet die invoer weg.
+Die invoer is niet echt, en je kunt hem weghalen.
 De workflow [`clear-fans.yml`](../.github/workflows/clear-fans.yml) doet dat, met de opdracht `packages/db/clear-fans.mjs` op de host (#2349).
 Gebruik hem alleen op acceptatie, en alleen als er echt testinvoer weg moet.
 
@@ -1174,7 +1174,7 @@ Kijk daarom na zo'n wijziging of de drie regels er nog staan, en zet ze terug al
 - `curl -I https://acc.sc.heerenveen.org` toont `x-robots-tag: noindex, nofollow`.
   Die header staat ook bij `/robots.txt` en bij een pagina die niet bestaat.
 - <https://acc.sc.heerenveen.org/robots.txt> toont `Disallow: /` en `Disallow: /beheer`.
-  Productie doet hetzelfde tot de lancering, en toont daarna `Disallow: /beheer` en `Disallow: /fans/`, met de sitemap.
+  Productie doet dat niet: zij toont `Disallow: /beheer` en `Disallow: /fans/`, met de sitemap.
 - <https://acc.sc.heerenveen.org/bestaat-niet> toont de Nederlandse 404-pagina "Pagina niet gevonden".
 - <https://acc.sc.heerenveen.org/bronnen> toont "Onze bronnen" met de echte bronnen uit de seed, zoals de Leeuwarder Courant, en onder Forum sc Heerenveen Forum.
   Er staan geen testbronnen, zoals Testkrant.
@@ -1398,9 +1398,9 @@ De site telt met GoatCounter, via een eigen baken (zie _De site telt met GoatCou
 De browser stuurt per pagina één bericht naar `/stats`, en onze server geeft het door.
 Wij bewaren niets: er is geen tabel en geen pagina in het beheer.
 
-Vanaf de lancering telt alleen productie, op het adres dat acceptatie tot dan gebruikt.
-Vóór de lancering haalt de eigenaar de instellingen van acceptatie weg en wist de cijfers (zie stap 12 in [`productie.md`](productie.md)).
-Daarna telt acceptatie niet meer.
+Sinds de lancering op 31 december 2026 telt alleen productie, op het adres dat acceptatie tot dan gebruikte.
+De instellingen van acceptatie zijn weggehaald en de cijfers zijn gewist (zie stap 12 in [`productie-instellen.md`](productie-instellen.md)).
+Acceptatie telt dus niet meer.
 Wil je het tellen op acceptatie toch proberen, gebruik dan het adres van een aparte GoatCounter voor tests, met een eigen sleutel.
 Haal beide na de test weer weg.
 Zo komen proeven niet in de cijfers van de bezoekers.
@@ -1459,4 +1459,4 @@ De eerste deploy, op 21 oktober 2026, en de eerste run van de importer, op 23 ok
 
 Productie heeft een eigen omgeving in GitHub en een eigen app op de hosting.
 Een nieuwe versie komt er alleen met een release-tag.
-Hoe dat werkt en wat de eigenaar daarvoor instelt, staat in [`productie.md`](productie.md).
+Hoe dat werkt, staat in [`productie.md`](productie.md), en wat de eigenaar daarvoor instelde in [`productie-instellen.md`](productie-instellen.md).

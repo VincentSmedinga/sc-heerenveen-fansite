@@ -201,8 +201,9 @@ Het artikel heeft dan geen versie tot de eerste wijziging in het beheer.
 ### 3. Kijk het na en publiceer
 
 Een concept staat niet op de site, maar je bekijkt het in het beheer: het staat in de lijst op `/beheer/artikelen` en heeft een voorbeeld.
-Zet het artikel eerst op acceptatie, publiceer het daar en lees het na.
+Probeer de SQL eerst op acceptatie: zet het artikel daar neer, publiceer het en lees het na.
 Acceptatie heeft een eigen database en staat niet in de zoekmachines.
+De gegevens van acceptatie zijn niet actueel, dus het artikel zelf komt op productie.
 Zet het artikel daarna met dezelfde opdrachten in de database van productie.
 
 Publiceer met de tijd van nu:

@@ -70,7 +70,7 @@ Zo kan geen ander account op de host het wachtwoord zien met `ps`.
 De eigenaar doet dit zelf, met SSH en in DirectAdmin.
 Een agent heeft daar geen toegang.
 De stappen gaan uit van acceptatie, met de paden uit [`acceptatieomgeving.md`](acceptatieomgeving.md).
-Productie heeft haar eigen bestand met instellingen en haar eigen map (zie [`productie.md`](productie.md)).
+Productie heeft haar eigen bestand met instellingen en haar eigen map (zie stap 4 in [`productie-instellen.md`](productie-instellen.md)).
 
 1. **De programma's.**
    De opdracht heeft `mysqldump` nodig, en `mysql` voor het terugzetten.
@@ -232,6 +232,7 @@ Op je eigen computer zet je een dump terug met `pnpm db:restore <bestand>`, in e
 Met één opdracht zet de projecteigenaar een kopie van de database van acceptatie in de lokale database `fansite_acc`.
 Een query op die kopie beantwoordt dan een vraag over de gegevens, zonder dat iemand pagina's leest.
 De kopie heeft geen persoonsgegevens en zegt zelf hoe oud ze is.
+Sinds de lancering op 31 december 2026 heeft ze niet de gegevens van nu: de redactie en de fans werken op productie, en daarvan komt niets op acceptatie.
 
 ```sh
 pnpm db:pull-acceptance
@@ -407,7 +408,7 @@ De opdrachten, de rechten, het optiebestand, de compressie en het opruimen zijn 
 
 **Wat de proef niet bewijst:** dat `mysqldump` en `mysql` op de host staan en met onze instellingen werken, en dat de gebruiker van de database er mag dumpen (`SELECT`, en `LOCK TABLES` is niet nodig).
 Dat laat de eenmalige eerste dump met de hand zien (_Eenmalig instellen_, stap 3).
-De proef op de host is de kopie van acceptatie naar productie (#34, zie [`productie.md`](productie.md)).
+De proef op de host is de kopie van acceptatie naar productie (#34, zie [`productie-instellen.md`](productie-instellen.md)).
 
 **31 december 2026, op de host, van acceptatie naar productie: gelukt.**
 De dump van acceptatie ging in de lege database van productie, met 99 tabellen.

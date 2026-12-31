@@ -553,7 +553,7 @@ De andere clubs hebben er minder en hebben geen rij.
 
 Wedstrijden is wat je opzoekt, een lijst van wedstrijden en de stand.
 Wat uit veel wedstrijden volgt, een telling, een rangorde of een verloop, staat op acht themapagina's: Verloop, Resultaten, Doelpunten, Records, Historie, Beker, Europa en Rondom (#1812, #1938, #2702).
-Samen vervangen ze de pagina Cijfers: alles onder haar adres is "niet gevonden", zonder omleiding, omdat de site nog niet openbaar is (#1817).
+Samen vervangen ze de pagina Cijfers: alles onder haar adres is "niet gevonden", zonder omleiding, omdat de site toen nog niet openbaar was (#1817).
 Resultaten, Doelpunten en Rondom staan op `/wedstrijden/<thema>` (het lopende seizoen), `/wedstrijden/<thema>/<seizoen>` en `/wedstrijden/<thema>/alle`, met `<thema>` `resultaten`, `doelpunten` of `rondom`.
 Verloop staat op `/wedstrijden/verloop` en `/wedstrijden/verloop/<seizoen>`, zonder `/alle`.
 Records en Historie tellen alle seizoenen en staan alleen op `/wedstrijden/records` en `/wedstrijden/historie`.
@@ -2602,7 +2602,7 @@ Zonder de twee instellingen staat het script niet in de pagina en doet de route 
 De omgevingsvariabele `SITE_ENV` bepaalt of zoekmachines de site mogen indexeren.
 Alleen `production` mag.
 Bij `local` en `acceptance` krijgt elk antwoord de header `X-Robots-Tag: noindex, nofollow`, en `/robots.txt` weigert alles.
-Op `production` doet `NOINDEX=on` hetzelfde, tot de lancering (zie [`docs/productie.md`](../../docs/productie.md)).
+Op `production` doet `NOINDEX=on` hetzelfde; dat is niet gezet, dus zoekmachines vinden de site (zie [`docs/productie.md`](../../docs/productie.md)).
 Het beheer (`/beheer`) krijgt die header op elke omgeving, ook op `production`, en `/robots.txt` weigert `/beheer` overal.
 De site leest `SITE_ENV` als de server draait, dus dezelfde build kan naar elke omgeving.
 Zonder geldige `SITE_ENV` start de server niet.

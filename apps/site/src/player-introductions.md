@@ -40,7 +40,8 @@ De beschrijving voor zoekmachines schrijf je niet: code maakt die voor elke spel
 ## De opdrachten
 
 Ze lezen de database alleen.
-Zet `DATABASE_URL` op de kopie van acceptatie, `fansite_acc`:
+Zet `DATABASE_URL` op de kopie van acceptatie, `fansite_acc`.
+Sinds de lancering op 31 december 2026 heeft die niet de gegevens van nu: de redactie werkt op productie.
 
 ```sh
 DATABASE_URL=mysql://root@127.0.0.1:3306/fansite_acc pnpm --silent --filter site introductions facts <slug>
