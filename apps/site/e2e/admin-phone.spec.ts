@@ -65,7 +65,6 @@ const screens = [
   '/beheer/spelers/kwaliteit/niet-beschikbaar',
   '/beheer/spelers/kwaliteit/namen',
   '/beheer/spelers/kwaliteit/plaatsen',
-  '/beheer/spelers/kwaliteit/plaatsen/vragen',
   '/beheer/supporters',
   '/beheer/supporters/{supporter}',
   '/beheer/supporters/adressen',

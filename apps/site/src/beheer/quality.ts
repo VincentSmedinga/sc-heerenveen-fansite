@@ -17,7 +17,7 @@ export const matchQualityPath = '/beheer/wedstrijden/kwaliteit'
 
 /**
  * The start of the quality of the players and persons (#1305): the table of the persons with
- * its letters and the quick list, the names, the usual places with the quiz, and the
+ * its letters and the quick list, the names, the usual places, and the
  * differences in the numbers and data of a season. It is under Spelers, so the bar marks that
  * screen. The season comes after the name of the list, so a season never meets a fixed name
  * on one level, as a letter of a person and `snel` do.

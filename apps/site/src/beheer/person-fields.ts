@@ -13,7 +13,6 @@ export const personFieldNames = [
   'overleden',
   'land',
   'linie',
-  'kant',
   'reden',
 ] as const
 
@@ -28,7 +27,7 @@ export type PersonPart = (typeof personParts)[number]
 export const personPartLabels: Record<PersonPart, string> = {
   land: 'Land',
   leven: 'Leven',
-  linie: 'Linie en kant',
+  linie: 'Linie',
   naam: 'Naam',
   rugnummers: 'Rugnummers',
 }
@@ -40,7 +39,7 @@ export const personPartLabels: Record<PersonPart, string> = {
 export const personPartFields: Record<PersonPart, readonly PersonFieldName[]> = {
   land: ['land'],
   leven: ['geboren', 'geboren-niet-beschikbaar', 'overleden'],
-  linie: ['linie', 'kant'],
+  linie: ['linie'],
   naam: ['voornaam', 'tussenvoegsel', 'achternaam', 'wikipedia', 'wikipedia-niet-beschikbaar'],
   rugnummers: [],
 }

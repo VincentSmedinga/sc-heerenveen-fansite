@@ -453,7 +453,6 @@ async function checkAdmin() {
     '/beheer/spelers/kwaliteit/niet-beschikbaar',
     '/beheer/wedstrijden/kwaliteit/formaties',
     '/beheer/spelers/kwaliteit/plaatsen',
-    '/beheer/spelers/kwaliteit/plaatsen/vragen',
     '/beheer/spelers',
     '/beheer/spelers/nieuw?seizoen=2025-26&q=jansen',
     '/beheer/spelers/1',

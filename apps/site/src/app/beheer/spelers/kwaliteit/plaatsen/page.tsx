@@ -6,7 +6,6 @@ import { playerPath, playersPath } from '#src/app/beheer/spelers/paths'
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { requireRole } from '#src/beheer/require-role'
-import { sideQuizPath } from '#src/beheer/side-quiz'
 import {
   countedFormation,
   fewestMatches,
@@ -47,9 +46,6 @@ export default async function UsualSlotsPage() {
         <Text appearance="intro">
           In een {countedFormation}, voor spelers met minstens {fewestMatches} wedstrijden. De plaats in de rij komt uit
           de volgorde van de opstelling.
-        </Text>
-        <Text>
-          <Link href={sideQuizPath}>Leg de kant van spelers vast</Link>, met een quiz.
         </Text>
       </Page.Cell>
       <Page.Cell area="main">

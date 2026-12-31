@@ -27,7 +27,7 @@ import {
   type ShirtSeason,
 } from '#src/beheer/person-fields'
 
-import { CountryField, DeathYearField, keyed, LineField, NameFields, SideField } from '../spelers/PersonFields'
+import { CountryField, DeathYearField, keyed, LineField, NameFields } from '../spelers/PersonFields'
 import { ShirtNumbersCard } from './ShirtNumbersCard'
 
 const summaryId = 'fouten'
@@ -167,17 +167,12 @@ export function PersonForm({
       {shows('linie') ? (
         <Card aria-labelledby="linie-kop">
           <Heading id="linie-kop" level={2}>
-            Linie en kant
+            Linie
           </Heading>
           <LineField
             error={errors.linie}
             hint="De linie van deze persoon, in elk seizoen."
             input={personInput('linie')}
-          />
-          <SideField
-            error={errors.kant}
-            hint="De kant waar deze persoon meestal speelde, gezien in de richting van de aanval. Een middenvelder in het midden kiest Midden."
-            input={personInput('kant')}
           />
         </Card>
       ) : null}

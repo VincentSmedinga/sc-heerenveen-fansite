@@ -814,7 +814,6 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { admin: 'editor', path: '/beheer/spelers/kwaliteit/leeftijd', status: 200 },
   { admin: 'editor', path: '/beheer/spelers/kwaliteit/rugnummers', status: 200 },
   { admin: 'editor', path: '/beheer/spelers/kwaliteit/plaatsen', status: 200 },
-  { admin: 'editor', path: '/beheer/spelers/kwaliteit/plaatsen/vragen', status: 200 },
   { admin: 'editor', path: '/beheer/spelers/kwaliteit/niet-beschikbaar', status: 200 },
   { admin: 'author', path: '/beheer/spelers/kwaliteit/personen', status: 404 },
   { admin: 'author', path: '/beheer/spelers/kwaliteit/personen/b', status: 404 },
@@ -823,7 +822,6 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { admin: 'author', path: '/beheer/spelers/kwaliteit/leeftijd', status: 404 },
   { admin: 'author', path: '/beheer/spelers/kwaliteit/rugnummers', status: 404 },
   { admin: 'author', path: '/beheer/spelers/kwaliteit/plaatsen', status: 404 },
-  { admin: 'author', path: '/beheer/spelers/kwaliteit/plaatsen/vragen', status: 404 },
   // The players whose numbers differ: a season with the made-up difference, and an empty one.
   { admin: 'editor', path: `/beheer/spelers/kwaliteit/spelerscijfers/${statSeasonSlug()}`, status: 200 },
   { admin: 'editor', path: '/beheer/spelers/kwaliteit/spelerscijfers/1990-91', status: 200 },

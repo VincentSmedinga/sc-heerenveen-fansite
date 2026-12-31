@@ -116,6 +116,7 @@ describe('the page Vaste plaatsen', () => {
     expect(html).toContain('aanvaller, 3 van 3')
     expect(html).toContain('10 wedstrijden, elke keer')
     expect(html).toContain('href="/beheer/spelers"')
+    expect(html).not.toContain('quiz')
   })
 
   it('counts only a 4-3-3 and players with ten matches, shows a share under 100, and links a known player', async () => {

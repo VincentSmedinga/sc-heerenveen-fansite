@@ -13,7 +13,7 @@ import { createTestDatabase } from './test-database.ts'
 
 const migrationsFolder = fileURLToPath(new URL('../drizzle', import.meta.url))
 
-const migration = '0075_add_person_side'
+const migration = '0158_drop_person_side'
 
 let database: TestDatabase
 let oldFolder: string
@@ -49,26 +49,24 @@ async function rows(sql: string) {
 }
 
 describe(`the migration ${migration}`, () => {
-  it('gives a person that was there no side, and accepts the three sides and nothing else', async () => {
+  it('takes the column away and keeps the persons, with and without a side', async () => {
     await prepareDatabase({ migrationsFolder: oldFolder, seed: false, url: database.url })
-    await database.pool.query("INSERT INTO persons (wikipedia_page, name) VALUES ('Testspeler Een', 'Testspeler Een')")
+    await database.pool.query(
+      "INSERT INTO persons (wikipedia_page, name, side) VALUES ('Testspeler Een', 'Testspeler Een', 'links'), ('Testspeler Twee', 'Testspeler Twee', NULL)",
+    )
 
     await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
 
-    expect(await rows('SELECT side FROM persons')).toEqual([{ side: null }])
-
-    for (const side of ['links', 'midden', 'rechts']) {
-      await database.pool.query('UPDATE persons SET side = ?', [side])
-    }
-
-    await expect(database.pool.query("UPDATE persons SET side = 'boven'")).rejects.toThrow()
+    expect(await rows("SHOW COLUMNS FROM persons LIKE 'side'")).toEqual([])
+    expect(await rows('SELECT name FROM persons ORDER BY id')).toEqual([
+      { name: 'Testspeler Een' },
+      { name: 'Testspeler Twee' },
+    ])
   })
 
-  it('can run again after it stopped halfway, and leaves a side that was set alone', async () => {
+  it('can run again after it stopped halfway', async () => {
+    // The database is empty before this, so this is also the run on an empty database.
     await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
-    await database.pool.query(
-      "INSERT INTO persons (wikipedia_page, name, side) VALUES ('Testspeler Een', 'Testspeler Een', 'links')",
-    )
 
     const file = await readFile(join(migrationsFolder, `${migration}.sql`), 'utf8')
 
@@ -76,6 +74,6 @@ describe(`the migration ${migration}`, () => {
       await database.pool.query(statement)
     }
 
-    expect(await rows('SELECT side FROM persons')).toEqual([{ side: 'links' }])
+    expect(await rows("SHOW COLUMNS FROM persons LIKE 'side'")).toEqual([])
   })
 })

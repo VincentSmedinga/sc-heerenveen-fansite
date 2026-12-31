@@ -14,7 +14,6 @@ import {
   persons,
   type PlayerPosition,
   players,
-  type PlayerSide,
   type UnavailableField,
 } from '@fansite/db/schema'
 import { shownPlayerName } from '@fansite/db/shown-name'
@@ -30,7 +29,6 @@ import {
   checkLine,
   checkName,
   checkPage,
-  checkSide,
   type EditorsBirthDate,
 } from './person-checks'
 import {
@@ -80,7 +78,6 @@ export type PersonEntry = {
   numbers?: ShirtNumberEntry[]
   page?: null | string
   reason: string | undefined
-  side?: null | PlayerSide
   /** Whether the box Niet beschikbaar of the page is checked; none when not on the page. */
   wikipediaUnavailable?: boolean
 }
@@ -162,7 +159,6 @@ export function personValuesOf({
     ...nameValuesOf({ name: personNameOf(person).replace(/\s*\([^)]*\)$/u, '') }, person),
     geboren: birthDateText(person.birthDate, person.birthDatePrecision),
     'geboren-niet-beschikbaar': marks.geboren === undefined ? '' : '1',
-    kant: person.side ?? '',
     land: person.country ?? '',
     linie: person.line ?? '',
     overleden: person.deathDate === null ? '' : person.deathDate.slice(0, 4),
@@ -243,7 +239,6 @@ export function validatePerson(
   }
   if (shows('linie')) {
     entry.line = checkLine(values.linie, errors)
-    entry.side = checkSide(values.kant, errors)
   }
   if (shows('rugnummers')) {
     // Only a field the editor changed counts, so what was not touched stays as it is.
@@ -438,7 +433,6 @@ async function storePersonEdit(
         ...(entry.deathYear === undefined || entry.deathYear === yearOfDeath ? {} : { deathYear: entry.deathYear }),
         ...(entry.country === undefined || entry.country === person.country ? {} : { country: entry.country }),
         ...(entry.line === undefined || entry.line === person.line ? {} : { line: entry.line }),
-        ...(entry.side === undefined || entry.side === person.side ? {} : { side: entry.side }),
       }
 
       // A birth date is a personal datum, so the log says what happened and not the dates.
@@ -459,9 +453,6 @@ async function storePersonEdit(
       }
       if (facts.line !== undefined) {
         changes.push(`linie: ${person.line ?? 'geen'} → ${facts.line ?? 'geen'}`)
-      }
-      if (facts.side !== undefined) {
-        changes.push(`kant: ${person.side ?? 'geen'} → ${facts.side ?? 'geen'}`)
       }
 
       if (changes.length > 0) {
