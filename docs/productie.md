@@ -555,7 +555,7 @@ Zet eerst een release met alles van `main` op productie, en voeg tot stap 3 niet
 3. Kopieer opnieuw en draai het blok SQL, zoals in _De kopie van acceptatie_.
    Start daarna de app.
 4. Maak GoatCounter leeg en laat acceptatie stoppen met tellen (stap 12 van _Wat de eigenaar eenmalig instelt_).
-   Doe dat vóór je de doorverwijzing weghaalt, en niet pas als je in stap 9 de sleutel instelt.
+   Doe dat vóór je de doorverwijzing weghaalt, en niet pas als je hieronder de sleutel instelt.
 5. Haal de regel van stap 6 uit de `.htaccess`, en kijk in DirectAdmin of er geen doorverwijzing meer staat.
    Een regel voor alleen het pad `/forum` in `.htaccess` mag blijven staan.
 6. Zet de cronjobs van de import, van het wakker houden en van de bewaking aan (stap 9).
