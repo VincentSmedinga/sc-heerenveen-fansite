@@ -55,7 +55,8 @@ type Parts = Partial<Record<keyof typeof reportColumns, string>>
 
 /**
  * The two matches whose missing report is in the column `opstellingen` (issue 2893), as
- * `season/code`. For every other match that column is line-up talk, partly from newspapers.
+ * `season/code`. For every other match that column is mostly line-up talk, some of it from
+ * newspapers.
  */
 const inLineupText: Readonly<Record<string, (parts: Parts, text: string) => Parts>> = {
   // Roda JC at home: the column is the whole match, with its opening for the summary.
