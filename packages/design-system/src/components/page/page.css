@@ -142,6 +142,23 @@
       }
     }
 
+    /*
+     * With two buttons, such as the account and the theme, the two stay together: where they
+     * don't fit beside the logo, the logo takes the whole row and both go on to the next one.
+     * Without this one of them would drop under the other (#2893). The difference between what
+     * the three need and the width of the header is made large, so it is either nothing or the
+     * whole row. 5.5rem is two round buttons of 2.75rem.
+     */
+    &:has(> .hf-round-button ~ .hf-round-button) > :is(.hf-logo, :has(> .hf-logo)):first-child {
+      min-inline-size: min(
+        100%,
+        max(
+          var(--hf-wordmark-font-size) * 8,
+          (var(--hf-wordmark-font-size) * 8 + var(--hf-space-s) + 5.5rem - 100%) * 999
+        )
+      );
+    }
+
     /* The room is before the first button only, not between the buttons. */
     > :where(:first-child + *) {
       margin-inline-start: var(--hf-space-s);

@@ -15,10 +15,10 @@
    *
    * Pressed and with the focus of the keyboard, a link has a fill with the corners of a card
    * (0.5rem), and only the focus has the ring around it (in the main menu inside its edge).
-   * The link is 0.5rem wider than its word on each side, and takes that back with a negative
-   * margin, so the words stand where they would without it, and the fill and the ring run past
-   * them. The browser's own flash on
-   * a tap is off, so there is one fill and not two. The fill comes and goes in the quick motion
+   * The link is 0.5rem wider than its word on each side (in the main menu below 30rem 0.25rem,
+   * see there), and takes that back with a negative margin, so the words stand where they would
+   * without it, and the fill and the ring run past them. The browser's own flash on a tap is
+   * off, so there is one fill and not two. The fill comes and goes in the quick motion
    * duration; the ring appears at once. The current page gets no fill, only the ring.
    */
   .hf-navigation-link {
@@ -28,9 +28,9 @@
     border-radius: 0.5rem;
     box-sizing: border-box;
     display: inline-flex;
-    margin-inline: calc(-1 * var(--hf-space-s));
+    margin-inline: calc(-1 * var(--hf-navigation-link-inset, var(--hf-space-s)));
     min-block-size: 2.75rem;
-    padding-inline: var(--hf-space-s);
+    padding-inline: var(--hf-navigation-link-inset, var(--hf-space-s));
     transition: background-color var(--hf-motion-duration-quick) var(--hf-motion-ease-change);
     -webkit-tap-highlight-color: transparent;
 
@@ -110,9 +110,13 @@
 
     /*
      * On a phone the links are spread over the width. The gap is the least room between them,
-     * 0.5rem, so five of them fit in one row at 360px.
+     * 0.5rem, so five of them fit in one row at 360px. A link is then 0.25rem wider than its
+     * word on each side, and not 0.5rem, so the fills of two links never lie over each other,
+     * also where large text leaves no more than the gap (#2893).
      */
     @media (width < 30rem) {
+      --hf-navigation-link-inset: var(--hf-space-xs);
+
       column-gap: var(--hf-space-s);
       justify-content: space-between;
     }
@@ -343,12 +347,12 @@
 
     .hf-navigation-header .hf-navigation-list > .hf-navigation-wide-here > .hf-navigation-link {
       grid-area: 1 / 2;
-      margin-inline-end: calc(var(--hf-space-m) - var(--hf-space-s));
+      margin-inline-end: calc(var(--hf-space-m) - var(--hf-navigation-link-inset, var(--hf-space-s)));
     }
 
     .hf-navigation-header .hf-navigation-list > li:first-child > .hf-navigation-link {
       grid-area: 1 / 1;
-      margin-inline-end: calc(var(--hf-space-m) - var(--hf-space-s));
+      margin-inline-end: calc(var(--hf-space-m) - var(--hf-navigation-link-inset, var(--hf-space-s)));
     }
 
     .hf-navigation-header .hf-navigation-list > .hf-navigation-more {
