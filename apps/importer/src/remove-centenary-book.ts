@@ -902,7 +902,7 @@ async function restoreRecord(db: OldSiteDatabase, one: Chosen, goals: readonly M
 
       return (
         sameAppearance(player, before) &&
-        (now.supporterId === rating.supporterId ||
+        ((rating.supporterId !== null && now.supporterId === rating.supporterId) ||
           (now.supporterId === null &&
             now.grade === rating.grade &&
             now.createdAt.getTime() === rating.createdAt.getTime()))
@@ -928,8 +928,8 @@ async function restoreRecord(db: OldSiteDatabase, one: Chosen, goals: readonly M
     await db.insert(playerRatings).values({
       ...values,
       appearanceId,
-      // Closing an account blocks its grades, also one that was only in the kept match.
-      ...(supporterIds.has(values.supporterId) ? {} : { blocked: true, supporterId: null }),
+      // A closed account: its grade stays without a fan, as `closeAccount` leaves it.
+      supporterId: supporterIds.has(values.supporterId) ? values.supporterId : null,
     })
   }
   if (lost > 0) {

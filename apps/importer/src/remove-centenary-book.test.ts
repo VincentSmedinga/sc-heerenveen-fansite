@@ -3,6 +3,7 @@
 // database after it must say the same as one that never had the book.
 import type { TestDatabase } from '@fansite/db/test-database'
 
+import { closeAccount } from '@fansite/db/close-account'
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import { encodeGoals, encodeMatch, removeEntry } from '@fansite/db/match-edits'
 import {
@@ -658,21 +659,53 @@ describe('the command that removes the centenary book', () => {
     expect(await gradesOf(home)).toEqual([{ blocked: false, grade: 9, name: 'Klaas Punt' }])
   })
 
-  it('keeps the grades of an account closed since blocked, also of a player the book left out', async () => {
+  it('keeps the grades of an account closed since counting, also of a player the book left out', async () => {
     const { cup } = await setUp()
 
     await rate(cup, 'Nanne Reserve', 6)
     await importTheBook()
-    await database.db.update(playerRatings).set({ blocked: true })
-    await database.db.delete(supporters)
+
+    const [supporter] = await database.db.select().from(supporters)
+
+    await closeAccount(database.db, supporter!.id)
 
     const { code, text } = await remove({ yes: true })
 
     expect(code, text).toBe(0)
     expect(await gradesOf(cup)).toEqual([
-      { blocked: true, grade: 7, name: 'Lolke Vleugel' },
-      { blocked: true, grade: 6, name: 'Nanne Reserve' },
+      { blocked: false, grade: 7, name: 'Lolke Vleugel' },
+      { blocked: false, grade: 6, name: 'Nanne Reserve' },
     ])
+  })
+
+  it('keeps a grade of one closed account next to the grade of another', async () => {
+    const { home } = await setUp()
+
+    await database.db
+      .insert(supporters)
+      .values({ email: 'ander@example.org', screenName: 'Ander', screenNameKey: 'ander' })
+    await rate(home, 'Klaas Punt', 9)
+    await importTheBook()
+
+    // The second fan grades the same player after the import, and both close their account.
+    const [player] = await database.db
+      .select()
+      .from(matchAppearances)
+      .where(and(eq(matchAppearances.matchId, home), eq(matchAppearances.sourceName, 'Klaas Punt')))
+    const [, other] = await database.db.select().from(supporters).orderBy(asc(supporters.id))
+
+    await database.db.delete(playerRatings).where(eq(playerRatings.appearanceId, player!.id))
+    await database.db
+      .insert(playerRatings)
+      .values({ appearanceId: player!.id, createdAt: now, grade: 5, supporterId: other!.id, updatedAt: now })
+    for (const supporter of await database.db.select().from(supporters)) {
+      await closeAccount(database.db, supporter.id)
+    }
+
+    const { code, text } = await remove({ yes: true })
+
+    expect(code, text).toBe(0)
+    expect((await gradesOf(home)).map((row) => row.grade).toSorted()).toEqual([5, 9])
   })
 
   it('gives a match of Wikipedia the day as text when the editors gave no time since', async () => {
