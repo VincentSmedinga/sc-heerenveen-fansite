@@ -553,7 +553,7 @@ De andere clubs hebben er minder en hebben geen rij.
 
 Wedstrijden is wat je opzoekt, een lijst van wedstrijden en de stand.
 Wat uit veel wedstrijden volgt, een telling, een rangorde of een verloop, staat op acht themapagina's: Verloop, Resultaten, Doelpunten, Records, Historie, Beker, Europa en Rondom (#1812, #1938, #2702).
-Samen vervangen ze de pagina Cijfers: alles onder haar adres is "niet gevonden", zonder omleiding, omdat de site nog niet openbaar is (#1817).
+Samen vervangen ze de pagina Cijfers: alles onder haar adres is "niet gevonden", zonder omleiding, omdat de site toen nog niet openbaar was (#1817).
 Resultaten, Doelpunten en Rondom staan op `/wedstrijden/<thema>` (het lopende seizoen), `/wedstrijden/<thema>/<seizoen>` en `/wedstrijden/<thema>/alle`, met `<thema>` `resultaten`, `doelpunten` of `rondom`.
 Verloop staat op `/wedstrijden/verloop` en `/wedstrijden/verloop/<seizoen>`, zonder `/alle`.
 Records en Historie tellen alle seizoenen en staan alleen op `/wedstrijden/records` en `/wedstrijden/historie`.

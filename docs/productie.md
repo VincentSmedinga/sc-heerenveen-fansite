@@ -213,6 +213,8 @@ UptimeRobot heeft twee controles van het type _Keyword_, elk met een interval va
 | `https://sc.heerenveen.org/`        | `Laatste nieuws`              |
 | `https://sc.heerenveen.org/bronnen` | `Enkele gegevens van spelers` |
 
+Daarnaast is er een derde controle, van het type _HTTP_, op de voorpagina.
+
 Hoe het account is gemaakt en geprobeerd, staat in [`productie-instellen.md`](productie-instellen.md).
 
 Kies of wijzig je een woord, zoek het dan in de HTML van de live site, niet in de broncode:
@@ -279,7 +281,7 @@ Kloppen ze niet, meld dat dan in een issue.
 
 ### Pauzeren tijdens onderhoud
 
-Zet vóór gepland onderhoud beide controles in UptimeRobot op pauze (_Pause_), en daarna weer aan.
+Zet vóór gepland onderhoud de controles in UptimeRobot op pauze (_Pause_), en daarna weer aan.
 De controle op de host hoeft niet uit: zij merkt alleen hoe vol het account is.
 Ook een deploy kan heel even een melding geven, als de dienst net dan vraagt.
 

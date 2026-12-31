@@ -18,6 +18,7 @@ Bouw je de host opnieuw op, doe dan dit anders:
   Zet dan de dump terug (zie _Terugzetten_ in [`back-ups.md`](back-ups.md)) en start de app.
 - **Het adres:** zet geen doorverwijzing naar het forum.
   Sla dat deel van stap 6 over.
+  Zet wel de regel voor het pad `/forum` terug (zie _Hoe het adres er nu voor staat_).
 - **Zoekmachines:** zet `NOINDEX` niet, en laat `LANCERING` op `true` staan.
 - **De cronjobs:** zet alle vier meteen aan (zie _Cronjobs_ in [`productie.md`](productie.md)).
 - **Tellen:** zet `GOATCOUNTER_URL` en `GOATCOUNTER_TOKEN` bij de app van productie.
@@ -273,7 +274,13 @@ Dit is er gedaan, in deze volgorde:
 ## Hoe het adres er nu voor staat
 
 - De doorverwijzing van `sc.heerenveen.org` naar het forum is weg.
-  Alleen een regel voor het pad `/forum` staat nog in de `.htaccess`.
+  Alleen een regel voor het pad `/forum` staat nog in de `.htaccess` van `public_html`.
+  Ze stuurt `/forum`, met wat erachter staat, met een 301 door naar het forum, zoals deze regel doet:
+
+  ```apache
+  Redirect 301 /forum https://forum.heerenveen.org
+  ```
+
 - HTTP/3 staat nog aan voor `sc.heerenveen.org`.
 
 **Gezien bij het instellen, niet bevestigd:** Safari op de Mac van de eigenaar ging achter de doorverwijzing toch naar het forum, terwijl `curl` en Firefox op dezelfde computer de site kregen.
