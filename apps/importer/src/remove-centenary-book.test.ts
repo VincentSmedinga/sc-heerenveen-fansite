@@ -47,7 +47,7 @@ import { readDatabaseRows } from './test-database-rows.ts'
 import { fetcherFor, reply, startServer } from './test-server.ts'
 
 const archiveSeason = '1990/91'
-const wikipediaSeason = '2025/26'
+const wikipediaSeason = '2019/20'
 const now = new Date('2026-10-25T12:00:00Z')
 
 /**
@@ -151,7 +151,11 @@ const archiveBook: CentenaryBookSeason = {
 const crossTables = async (seasons: readonly CrossTableSeason[]): Promise<FetchedCrossTable[]> =>
   seasons.map((season) => ({ ...season, kind: 'none', reason: 'test' }))
 
-const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8')
+/** The pages of 2025/26, moved to a season that the book has. */
+const fixture = (name: string) =>
+  readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8')
+    .replaceAll('2025', '2019')
+    .replaceAll('2026', '2020')
 const wikiPages = {
   cup: fixture('wikipedia-season-cup.wiki'),
   programme: fixture('wikipedia-season-programme.wiki'),
@@ -254,7 +258,7 @@ beforeEach(async () => {
 })
 
 afterEach(() => {
-  rmSync(path.join(bookFolders.both, '2025-26.json'), { force: true })
+  rmSync(path.join(bookFolders.both, '2019-20.json'), { force: true })
 })
 
 /**
@@ -421,7 +425,7 @@ async function writeWikipediaBook(from: TestDatabase) {
     version: 1,
   }
 
-  writeFileSync(path.join(bookFolders.both, '2025-26.json'), JSON.stringify(book))
+  writeFileSync(path.join(bookFolders.both, '2019-20.json'), JSON.stringify(book))
 }
 
 const rowsOf = (one: TestDatabase) => readDatabaseRows(one.pool, leftOut)
@@ -912,7 +916,7 @@ describe('the command that removes the centenary book', () => {
     const real = await remove({ env, yes: true })
 
     expect(real.code).toBe(1)
-    expect(real.text).toContain('Still in the folder of the book: 1990-91.json, 2025-26.json')
+    expect(real.text).toContain('Still in the folder of the book: 1990-91.json, 2019-20.json')
     expect((await remove({ env })).code).toBe(0)
     expect(await rowsOf(database)).toEqual(before)
   })
