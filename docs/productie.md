@@ -288,7 +288,7 @@ Je maakt die twee keer:
 
 Wat er tussen die twee op productie gebeurt, gaat verloren.
 De redactie werkt tot de lancering op acceptatie.
-Daarin staan de wijzigingen van de redactie, de verborgen berichten, de artikelen, de accounts en de oudere koppen.
+In de kopie staan de wijzigingen van de redactie, de verborgen berichten, de artikelen, de accounts en de oudere koppen.
 De accounts van fans gaan mee, wat in de spellen is ingevuld en de stukjes van Fan 'e tribune niet: Fans begint op productie leeg, en alle spellen beginnen in 2027.
 
 **Wanneer:** de proef maak je vlak vóór het samenvoegen van de release-pull request van de eerste deploy, en zonder andere samenvoegingen ertussen.
