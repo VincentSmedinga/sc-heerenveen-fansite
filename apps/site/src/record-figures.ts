@@ -302,7 +302,8 @@ export function minutesPerGoalSentence(
   { known, played, players }: Pick<RecordFigures, 'known' | 'played' | 'players'>,
   allGoals: number,
 ): string | undefined {
-  const goals = players.reduce((total, player) => total + player.goals, 0)
+  // A goal of a match whose minutes we don't know is left out of the figure, and so here.
+  const goals = players.reduce((total, player) => total + player.goals - (player.goalsInUnknownMinutes ?? 0), 0)
 
   const counted =
     known === played && goals === allGoals

@@ -61,6 +61,14 @@ describe('the minutes per goal', () => {
       )
     })
 
+    it('leaves a goal of a match whose minutes we do not know out of the goals it counts', () => {
+      const one = { ...players[0]!, goalsInUnknownMinutes: 1, unknownMinutes: [7] }
+
+      expect(minutesPerGoalSentence({ known: 31, played: 31, players: [one, players[1]!] }, 55)).toBe(
+        'Minuten per doelpunt telt 54 van de 55 doelpunten, uit 31 van de 31 wedstrijden. Van 1 wedstrijd kennen we niet alle minuten. Die tellen niet mee.',
+      )
+    })
+
     it('says it when every match has a record but a goal is still missing', () => {
       expect(minutesPerGoalSentence({ known: 31, played: 31, players }, 60)).toBe(
         'Minuten per doelpunt telt 55 van de 60 doelpunten, uit 31 van de 31 wedstrijden.',
