@@ -332,7 +332,8 @@ export function deriveCentenaryBookRecord(
  * Before it writes anything it refuses the files when a player of ours is none of these, when a
  * match fits two rows or only a row on the other side (home or away), when
  * we have a match in a competition of a file that the file lacks, or when a new match would
- * take a round that another match keeps.
+ * take a round that another match keeps. A cancelled match of ours was never played, so a file
+ * may lack it: it stays as it is, with its round.
  *
  * The book decides what it gives, over the editors too, and what it doesn't give stays
  * (`centenary-book-merge.ts`). The first time, a match the editors added gets the source of the
@@ -833,7 +834,12 @@ function ninetyMinutes(match: CentenaryBookMatch): null | { against: number; for
  * of their date, as the archive counts them, or the lowest number that is free. A new match
  * outside the leagues gets the round of the file.
  */
-function planRounds(book: readonly BookMatch[], pairs: ReadonlyMap<BookMatch, Match>, notes: Note[]): PlannedMatch[] {
+function planRounds(
+  book: readonly BookMatch[],
+  pairs: ReadonlyMap<BookMatch, Match>,
+  cancelled: readonly Match[],
+  notes: Note[],
+): PlannedMatch[] {
   const byDate = book.toSorted((a, b) => a.match.date.localeCompare(b.match.date))
   const sizes = new Map<Competition, number>()
 
@@ -851,6 +857,10 @@ function planRounds(book: readonly BookMatch[], pairs: ReadonlyMap<BookMatch, Ma
   const taken = new Set(
     book.filter((one) => keeps(one)).map((one) => `${one.match.competition}|${pairs.get(one)!.round}`),
   )
+  for (const row of cancelled) {
+    taken.add(`${row.competition}|${row.round}`)
+  }
+
   const rounds = new Map<BookMatch, string>()
   const numbers = new Map<Competition, number>()
   const waiting: { one: BookMatch; prefix: string }[] = []
@@ -900,8 +910,8 @@ function planRounds(book: readonly BookMatch[], pairs: ReadonlyMap<BookMatch, Ma
     rounds.set(one, `${prefix} ${number}`)
   }
 
-  // A row the file doesn't claim is in a competition the file doesn't have, so its round can't
-  // collide with one of the book.
+  // A row the file doesn't claim is cancelled, and its round is taken above, or it is in a
+  // competition the file doesn't have. So no round collides with one of the book.
   return byDate.map((one) => ({ ...one, round: rounds.get(one)!, row: pairs.get(one) }))
 }
 
@@ -940,9 +950,12 @@ function planSeason(
 
   for (const one of book) {
     const clubId = clubIds.get(one.match.opponent)
-    const found = rows.filter(
+    const fitting = rows.filter(
       (row) => row.competition === one.match.competition && row.clubId === clubId && row.home === one.match.home,
     )
+    // A cancelled match counts only when no other fits.
+    const notCancelled = fitting.filter((row) => row.status !== 'cancelled')
+    const found = notCancelled.length > 0 ? notCancelled : fitting
 
     if (found.length > 1) {
       throw new CentenaryBookError(
@@ -975,6 +988,7 @@ function planSeason(
         row.competition === one.match.competition &&
         row.clubId === clubId &&
         row.home !== one.match.home &&
+        row.status !== 'cancelled' &&
         !claimed.has(row.id),
     )
 
@@ -987,7 +1001,10 @@ function planSeason(
   }
 
   const competitionsOfFile = new Set(season.matches.map((match) => match.competition))
-  const missing = rows.filter((row) => competitionsOfFile.has(row.competition) && !claimed.has(row.id))
+  // A cancelled match was never played, so the book doesn't have it.
+  const unclaimed = rows.filter((row) => competitionsOfFile.has(row.competition) && !claimed.has(row.id))
+  const cancelled = unclaimed.filter((row) => row.status === 'cancelled')
+  const missing = unclaimed.filter((row) => row.status !== 'cancelled')
 
   if (missing.length > 0) {
     const what = `The file of ${season.season} lacks ${missing.length} of the matches we have in its competitions, so nothing was written`
@@ -998,7 +1015,7 @@ function planSeason(
     )
   }
 
-  return planRounds(book, pairs, notes)
+  return planRounds(book, pairs, cancelled, notes)
 }
 
 /** The key that makes a match of the book: the season, the competition, the club and side. */
