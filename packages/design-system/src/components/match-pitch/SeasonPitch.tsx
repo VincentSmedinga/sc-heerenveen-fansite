@@ -9,7 +9,6 @@ import { PitchLines } from './PitchLines'
 import { pitchFullName, pitchShownName } from './PitchPlayer'
 import { PitchSurname } from './PitchSurname'
 import { PlayerDisc } from './PlayerDisc'
-import { SeasonPitchTable } from './SeasonPitchTable'
 
 /** A place in the formation, with the players who started there most often. */
 export type SeasonPitchPlace = {
@@ -117,7 +116,7 @@ const halvesOf = <Item,>(line: readonly Item[]) =>
     ? [line]
     : [line.slice(0, Math.ceil(line.length / 2)), line.slice(Math.ceil(line.length / 2))]
 
-const SeasonPitchRoot = ({ className, formation, matches, places, teamName, ...props }: SeasonPitchProps) => {
+export const SeasonPitch = ({ className, formation, matches, places, teamName, ...props }: SeasonPitchProps) => {
   const layout = pitchLayout(formation, places.length, true)
 
   if (layout === null || matches < 1) {
@@ -218,8 +217,6 @@ const SeasonPitchRoot = ({ className, formation, matches, places, teamName, ...p
  * pitch has a short line between the lines. The disc is 3 rem, and 2.5 rem on a narrow pitch.
  *
  * For a screen reader the pitch is a list, "Opstelling <team>, <formation>", with one sentence
- * for each place; everything drawn is hidden from it. The pitch has no controls. The same facts
- * for everyone are in `SeasonPitch.Table`. season-pitch.css gives it its look, on top of that
- * of the match pitch.
+ * for each place; everything drawn is hidden from it. The pitch has no controls.
+ * season-pitch.css gives it its look, on top of that of the match pitch.
  */
-export const SeasonPitch = Object.assign(SeasonPitchRoot, { Table: SeasonPitchTable })
