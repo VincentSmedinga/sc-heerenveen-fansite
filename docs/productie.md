@@ -135,7 +135,7 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
    ```
 
    De vijf variabelen van de mail vul je zoals in stap 11 van _Eenmalig instellen_ in [`acceptatieomgeving.md`](acceptatieomgeving.md).
-   `ALERT_MAIL_TO` is het adres waar de importer mailt als een import blijft falen: één adres, of een naam gevolgd door een adres in `< >`.
+   `ALERT_MAIL_TO` is het adres waar de importer mailt als een import blijft falen, en de bewaking van de host als het account vol raakt: één adres, of een naam gevolgd door een adres in `< >`.
    Zonder dit adres is de deploy rood.
    `FANS_REMINDER_SECRET` is nieuw, minstens 32 willekeurige tekens, en niet dat van acceptatie.
    `YOUTUBE_API_KEY` neem je over uit `~/fansite-acceptatie.env` als de import de Sportcast moet lezen.
