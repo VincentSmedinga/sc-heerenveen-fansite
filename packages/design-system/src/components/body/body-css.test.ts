@@ -60,7 +60,7 @@ describe('the one place for hyphens', () => {
     expect(read('heading/heading.css')).not.toContain('hyphens')
   })
 
-  it('has hyphens at every width only where a decision says so: a narrow card, a table, a list in parts, a legend and the pitch', () => {
+  it('has hyphens at every width only where a decision says so: a narrow card, a table, a list in parts, a form, a legend and the pitch', () => {
     // Each file with `hyphens: auto` of its own, and how many times.
     const own = Object.fromEntries(
       readdirSync(components, { recursive: true })
@@ -78,6 +78,8 @@ describe('the one place for hyphens', () => {
       'data-table/data-table.css': 4,
       // The name of a part of a list in parts, which is in small capitals (#2760).
       'description-list/description-list.css': 1,
+      // The name of a club in a card that is narrow for its text (#2978).
+      'form-table/form-table.css': 1,
       // The names above the columns, once for each width of a row on one line.
       'input-table/input-table.css': 2,
       'match-pitch/pitch-player.css': 1,
