@@ -581,6 +581,65 @@ Een wedstrijd uit het boek heeft nog geen eigen bronvermelding, en het boek is n
 
 5. Klopt het, start dan de workflow _Import old site_ met de keuze `import`.
 
+### De gegevens van het jubileumboek weer verwijderen
+
+De opdracht `--remove-centenary-book` haalt de gegevens van het jubileumboek uit de database, van één seizoen of van alle seizoenen.
+Een wedstrijd die het boek veranderde, gaat terug naar wat ze was.
+Een wedstrijd die het boek toevoegde, verdwijnt met alles wat eraan hangt, ook de verhalen van fans.
+Wat ze precies doet, staat onder _De gegevens van het jubileumboek weer verwijderen_ in de [README van de importer](../apps/importer/README.md).
+
+Je draait haar zelf op de host, over SSH, want haar uitvoer noemt wedstrijden, spelers en waarden.
+De opdrachten hieronder zijn die voor acceptatie.
+Op productie gebruik je `$HOME/fansite-productie.env` in plaats van `$HOME/fansite-acceptatie.env`, en `domains/sc.heerenveen.org` in plaats van `domains/acc.sc.heerenveen.org`.
+
+1. Maak een back-up:
+
+   ```sh
+   /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-acceptatie.env $HOME/domains/acc.sc.heerenveen.org/app/packages/db/backup.mjs backup
+   ```
+
+2. Haal het bestand van het seizoen, zoals `1990-91.json`, uit de map van `CENTENARY_BOOK_FOLDER`.
+   Laat de variabele staan: zo kan de opdracht controleren dat het bestand weg is.
+   Acceptatie en productie kunnen elk een eigen map hebben.
+3. Kijk eerst wat de opdracht zou doen.
+   Zonder seizoen gaat het om alle seizoenen met een wedstrijd uit het boek:
+
+   ```sh
+   /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-acceptatie.env $HOME/domains/acc.sc.heerenveen.org/app/apps/importer/import.mjs --remove-centenary-book 1990/91
+   ```
+
+   Lees de regels over de redactie en over fans.
+   Bewaar de uitvoer als je later iets wilt nakijken.
+   Klopt het, draai de opdracht dan nog een keer met `--yes` erachter.
+   Zegt ze dat er een import draait, probeer het dan na een paar minuten opnieuw.
+
+4. Start de workflow _Import old site_ met de keuze `import`, en daarna _Import season_ voor elk seizoen dat je verwijderde.
+   _Import old site_ is er voor de seizoenen tot en met 2006/07.
+   Zegt het logboek dat Wikipedia niet te lezen was, start hem dan opnieuw voordat je verdergaat.
+5. Start de site opnieuw.
+   Anders kan een pagina nog een uur de oude gegevens tonen:
+
+   ```sh
+   touch $HOME/domains/acc.sc.heerenveen.org/app/tmp/restart.txt
+   ```
+
+Dit doet de opdracht niet.
+Kijk het met de hand na:
+
+- **Een speler die je in Beheer toevoegde voor het boek**, blijft staan.
+- **Een seizoen dat als compleet is gemarkeerd**, blijft gemarkeerd.
+- **De linies van vijf spelers** in `personLines` blijven.
+- **De inleidingen van spelers** verandert de opdracht niet.
+  `introductions check` noemt elke inleiding waarvan de gegevens veranderden, en een mens leest de tekst na (zie [`player-introductions.md`](../apps/site/src/player-introductions.md)).
+- **Teksten die een feit uit het boek noemen** blijven: artikelen, verhalen, citaten en regels in het logboek van het beheer.
+- **Wat de redactie invulde** bij een wedstrijd die blijft, blijft ook.
+  De opdracht noemt elk deel met zijn waarden, en de redactie kijkt na of die uit het boek komen.
+- **De back-ups op de host** verdwijnen na `BACKUP_KEEP_DAYS` dagen, of na 14 dagen als niets is ingesteld.
+  Dat geldt ook voor de back-up van stap 1.
+  Zet iemand zo'n back-up terug, draai de opdracht dan opnieuw.
+- **Lokale kopieën** ruim je zelf op: van de database, zoals `fansite_acc` en die van werkmappen, en van het bestand.
+- **Kopieën buiten de site** kunnen we niet terughalen: zoekmachines, webarchieven en wie de gegevens overnam.
+
 ### Een mail als een import blijft falen
 
 Faalt dezelfde import drie runs achter elkaar, dan mailt de importer de projecteigenaar.

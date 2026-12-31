@@ -394,6 +394,13 @@ Dan kijkt niemand of er een deploy wacht.
   Start je een tweede import terwijl een deploy wacht, dan weigert die, zodat de deploy zijn plek houdt.
   Een wachtende import kan wel plaatsmaken voor een nieuwere run: staat hij in _Actions_ als geannuleerd, start hem dan opnieuw.
 
+### De gegevens van het jubileumboek weer verwijderen
+
+Dat doe je met een opdracht op de host, niet met een workflow.
+De stappen staan in [`acceptatieomgeving.md`](acceptatieomgeving.md), onder _De gegevens van het jubileumboek weer verwijderen_.
+Daar staat ook welk bestand en welke map je op productie gebruikt.
+De imports van stap 4 start je zoals hierboven, met `environment` op `productie`.
+
 ## Teruggaan
 
 Is een nieuwe versie stuk, dan zijn er drie wegen.

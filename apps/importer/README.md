@@ -3560,6 +3560,49 @@ We tonen ze onder de voorwaarden van TheStatsAPI, en wie ze wil overnemen, heeft
 Die voorwaarden verbieden publicatie in bulk, dus de gegevens komen niet in de repository, ook niet als voorbeeld in een test.
 De importer vraagt de API nooit iets.
 
+#### De gegevens van het jubileumboek weer verwijderen
+
+`pnpm --filter @fansite/importer remove:centenary-book [seizoen]` (op de host `import.mjs --remove-centenary-book [seizoen]`) haalt het boek weer uit de database.
+De code staat in [`src/remove-centenary-book.ts`](src/remove-centenary-book.ts).
+Zonder seizoen gaat het om alle seizoenen met een wedstrijd uit het boek.
+
+```sh
+pnpm --filter @fansite/importer remove:centenary-book 1990/91
+pnpm --filter @fansite/importer remove:centenary-book 1990/91 --yes
+```
+
+- **Eerst kijken.**
+  Zonder `--yes` doet de opdracht alles in een transactie die ze terugdraait.
+  Ze zegt dan wat ze zou doen, en schrijft niets.
+  Met `--yes` voert ze het uit, in één transactie.
+  In beide gevallen neemt ze de lock van de import.
+- **Wanneer ze stopt.**
+  Met `--yes` stopt ze als het bestand van een gekozen seizoen nog in `CENTENARY_BOOK_FOLDER` staat: de volgende import zou alles terugzetten.
+  Ze stopt ook als een wedstrijd met de bron `jubileumboek` geen bewaarde rij heeft, of als een wedstrijd die blijft een ronde heeft die een andere terug moet krijgen.
+  Ze schrijft dan niets.
+- **Een wedstrijd die het boek veranderde**, gaat terug naar wat ze was (`match_book_originals`).
+  Ze houdt haar `id`, en krijgt haar velden, bron, ronde, wedstrijdgegevens, doelpunten en invoer van de redactie terug.
+- **Een wedstrijd die het boek toevoegde**, verdwijnt met alles wat eraan hangt.
+  De opdracht noemt per wedstrijd wat er meegaat, ook verhalen en citaten.
+- **Wat sinds de import elders is toegevoegd**, blijft: verhalen, citaten, de link naar het forum, geschreven verslagen, cijfers van fans en statistieken.
+  Een cijfer bij een speler verhuist mee naar dezelfde speler.
+  Stond die niet in de wedstrijd van voor het boek, dan gaat het cijfer weg, en de opdracht noemt het aantal.
+- **Wat de redactie na de import invulde**, blijft, en de opdracht noemt elk deel met zijn waarden.
+  Had de redactie voor de import al iets ingevuld, dan komt dat erbij.
+  "Invoer weghalen" geeft nooit een waarde uit het boek.
+- **Wedstrijdgegevens die de redactie na de import opsloeg**, gaan terug naar die van voor het boek, met hun doelpunten.
+  Het grootste deel daarvan komt uit het boek.
+  De opdracht noemt de wedstrijd.
+- **Voorstellen die het boek opzij zette**, wachten weer op de redactie.
+  Weet de opdracht niet zeker dat het boek dat deed, dan blijft het voorstel liggen en noemt ze het.
+- **Wat verder weggaat:**
+  de bewaarde rijen, de zoekopdrachten naar tegenstanders sinds de import, en een club of scheidsrechter van deze wedstrijden waar niets meer naar verwijst.
+  De score van de selectie telt ze opnieuw.
+
+Daarna vult de gewone import de rest: eerst `import:old-site`, dan `import:season` voor elk seizoen dat je verwijderde.
+De tests vergelijken de hele database daarna met een database die het boek nooit had ([`src/test-database-rows.ts`](src/test-database-rows.ts)).
+De stappen op de host, en wat je met de hand nakijkt, staan in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md), onder _De gegevens van het jubileumboek weer verwijderen_.
+
 ### De map en de bestanden
 
 De variabele `THESTATSAPI_FOLDER` noemt de map met de bestanden: een absoluut pad, buiten de repository en buiten `public_html`.
