@@ -3507,6 +3507,7 @@ Hieronder staat "een regel in het logboek" voor een aantal, en met `--book-detai
   - de minuut van een doelpunt, wissel of kaart die het boek niet geeft;
   - een naam die bij de onze past (`isSameName`), houdt onze schrijfwijze.
 - **Wat niet meer past, gaat weg** en staat in de lijst, zoals de assist van een speler die volgens het boek niet speelde.
+  Dat geldt ook voor een assist of gemiste strafschop van een speler die niet op het veld stond, en voor de schoten van een serie die de wedstrijd niet heeft.
   Zet een verbeterd bestand die speler terug, dan komt de assist terug uit de bewaarde wedstrijd.
   Wat de redactie na een import weghaalde terwijl het wel paste, blijft weg.
 - **Ruststand.**
@@ -3529,6 +3530,7 @@ Hieronder staat "een regel in het logboek" voor een aantal, en met `--book-detai
   Een kaart van een speler die niet speelde.
   De gegevens blijven dan `bezig`, met een regel in het logboek, net als wanneer een regel voor wedstrijdgegevens niet klopt.
 - **Cijfers van fans** (`player_ratings`) gaan mee naar de nieuwe rij van hun speler.
+  Viel een speler weg door een fout in een bestand, dan komen ze na de verbetering uit de bewaarde wedstrijd terug.
 - **Het archief en Wikipedia laten de wedstrijd staan.**
   De stappen `matches`, `doelpunten`, `uitslagenlijst` en `opstellingen` laten een wedstrijd van het archief weg als het boek hem heeft, met één regel in het logboek.
   In een competitie die het boek heeft, telt ook een wedstrijd van de redactie als een wedstrijd van het boek.
