@@ -189,22 +189,61 @@ function sameIn(
 ): number | undefined {
   const one = index === null || index === undefined ? undefined : from?.appearances[index]
 
-  return one && find(record, one.ours, one.name, one.playerId)
+  if (!one) {
+    return undefined
+  }
+  if (!one.ours) {
+    // The line-up of the opponent can hold a name twice: then the order in it tells them apart.
+    const namesakes = (state: BookRecord | undefined) =>
+      state?.appearances.flatMap((other, at) => (!other.ours && other.name === one.name ? [at] : [])) ?? []
+    const found = namesakes(record)[namesakes(from).indexOf(index!)]
+
+    if (found !== undefined) {
+      return found
+    }
+  }
+
+  return find(record, one.ours, one.name, one.playerId)
 }
 
 /** A player who sat on the bench and did not come on. */
 const unused = (record: BookRecord, index: number) =>
   !record.appearances[index]!.starter && !record.substitutions.some((one) => one.in === index)
 
-type GoalKey = Pick<Goal, 'minute' | 'ours' | 'ownGoal' | 'player'>
+type GoalKey = Pick<Goal, 'minute' | 'ours' | 'ownGoal' | 'player' | 'playerId'>
 
 type HalfTime = Pick<Match, 'halfTimeAgainst' | 'halfTimeFor' | 'halfTimeSource'>
+
+type RulesMatch = Parameters<typeof checkMatchRecord>[1]
 
 type Sources = {
   /** The match as this run found it; undefined for a match the run adds. */
   current: MatchState | undefined
   /** The match as it was before the book; null for one the book added. */
   original: MatchState | null
+}
+
+/**
+ * Takes out what the book's match leaves no room for: an assist of a player who was not on the
+ * pitch or with a penalty, a missed penalty of a player on the bench, and the kicks of a
+ * shoot-out the match doesn't have.
+ */
+export function dropWhatNoLongerFits(record: BookRecord, match: RulesMatch) {
+  const issues = issuesOf(record, match)
+  const at = (part: string, code: (code: string) => boolean) =>
+    new Set(
+      issues.flatMap((issue) =>
+        issue.place.part === part && code(issue.code) && 'index' in issue.place ? [issue.place.index] : [],
+      ),
+    )
+  const assists = at('goals', (code) => code.startsWith('assist-'))
+  const incidents = at('incidents', (code) => code === 'incident-not-on-pitch')
+
+  record.goals = record.goals.map((goal, index) => (assists.has(index) ? { ...goal, assist: null } : goal))
+  record.incidents = record.incidents.filter((_, index) => !incidents.has(index))
+  if (issues.some((issue) => issue.code === 'shootout-without-score')) {
+    record.shootout = []
+  }
 }
 
 /**
@@ -293,51 +332,35 @@ export function mergeBookRecord(
   const appearances: Appearance[] = []
   const add = (one: Appearance) => appearances.push(one) - 1
 
-  // Our players of the book, with our spelling, numbers and captain.
-  const taken = new Set<number>()
-  let captain = false
-
-  for (const one of book.appearances.toSorted((a, b) => a.place - b.place)) {
-    const inNow = find(now, true, one.name, one.playerId)
-    const inOld = find(old, true, one.name, one.playerId)
+  // Our players of the book, with our spelling, numbers and captain. First everyone gets what
+  // the stored match has of them; only then does the kept one give what is still free.
+  const ours: { kept: Appearance | undefined; one: Appearance; stored: Appearance | undefined }[] = []
+  const addOurs = (
+    one: Pick<Appearance, 'name' | 'personId' | 'place' | 'playerId' | 'starter'>,
+    inNow: number | undefined,
+    inOld: number | undefined,
+  ) => {
     const stored = inNow === undefined ? undefined : now!.appearances[inNow]
     const kept = inOld === undefined ? undefined : old!.appearances[inOld]
-    const heldByOther = (test: (other: Appearance) => boolean) =>
-      now?.appearances.some((other, index) => other.ours && index !== inNow && test(other)) ?? false
-
-    let shirtNumber = stored?.shirtNumber ?? null
-
-    if (shirtNumber === null && kept && kept.shirtNumber !== null) {
-      // It did not fit when the player was not in the match or another one wore it.
-      const fitted = stored !== undefined && !heldByOther((other) => other.shirtNumber === kept.shirtNumber)
-
-      shirtNumber = fitted ? null : kept.shirtNumber
-    }
-    if (shirtNumber !== null && taken.has(shirtNumber)) {
-      shirtNumber = null
-    }
-    if (shirtNumber !== null) {
-      taken.add(shirtNumber)
-    }
-
-    let isCaptain = stored?.captain ?? false
-
-    if (!isCaptain && kept?.captain) {
-      isCaptain = stored === undefined || heldByOther((other) => other.captain)
-    }
-    isCaptain &&= !captain
-    captain ||= isCaptain
-
-    add({
-      captain: isCaptain,
+    const player: Appearance = {
+      ...one,
+      captain: stored?.captain ?? false,
       name: stored?.name ?? kept?.name ?? one.name,
       ours: true,
-      personId: stored?.personId ?? null,
-      place: one.place,
-      playerId: one.playerId,
-      shirtNumber,
-      starter: one.starter,
-    })
+      personId: stored?.personId ?? kept?.personId ?? one.personId,
+      shirtNumber: stored?.shirtNumber ?? null,
+    }
+
+    ours.push({ kept, one: player, stored })
+    add(player)
+  }
+
+  for (const one of book.appearances.toSorted((a, b) => a.place - b.place)) {
+    addOurs(
+      { name: one.name, personId: null, place: one.place, playerId: one.playerId, starter: one.starter },
+      find(now, true, one.name, one.playerId),
+      find(old, true, one.name, one.playerId),
+    )
   }
 
   const bookNames = new Map(book.appearances.toSorted((a, b) => a.place - b.place).map((one, at) => [one.name, at]))
@@ -360,35 +383,51 @@ export function mergeBookRecord(
 
   // Our unused substitutes stay: the book names only who played.
   let place = appearances.length
-  const addUnused = (state: BookRecord, index: number) => {
-    const one = state.appearances[index]!
-
-    if (one.ours && unused(state, index) && find(record, true, one.name, one.playerId) === undefined) {
-      const free = one.shirtNumber === null || !taken.has(one.shirtNumber)
-
+  const addUnused = (one: Appearance, inNow: number | undefined, inOld: number | undefined) => {
+    if (one.ours && find(record, true, one.name, one.playerId) === undefined) {
       place += 1
-      add({
-        ...one,
-        captain: one.captain && !captain,
-        place,
-        shirtNumber: free ? one.shirtNumber : null,
-      })
-      captain ||= one.captain
-      if (free && one.shirtNumber !== null) {
-        taken.add(one.shirtNumber)
-      }
+      addOurs({ name: one.name, personId: one.personId, place, playerId: one.playerId, starter: false }, inNow, inOld)
     }
   }
 
-  now?.appearances.forEach((_, index) => addUnused(now, index))
+  now?.appearances.forEach((one, index) => {
+    if (unused(now, index)) {
+      addUnused(one, index, find(old, one.ours, one.name, one.playerId))
+    }
+  })
   old?.appearances.forEach((one, index) => {
     const inNow = find(now, one.ours, one.name, one.playerId)
 
     // Only one who played in the stored match did not fit there as an unused substitute.
-    if (inNow !== undefined && !unused(now!, inNow)) {
-      addUnused(old, index)
+    if (unused(old, index) && inNow !== undefined && !unused(now!, inNow)) {
+      addUnused(one, inNow, index)
     }
   })
+
+  // A kept number or the kept band did not fit the stored match when its player was not in it,
+  // or another one had it there.
+  const numbers = new Set(ours.map(({ one }) => one.shirtNumber))
+  let captain = ours.some(({ one }) => one.captain)
+
+  for (const { kept, one, stored } of ours) {
+    const heldByOther = (test: (other: Appearance) => boolean) =>
+      now?.appearances.some((other) => other.ours && other !== stored && test(other)) ?? false
+
+    if (
+      one.shirtNumber === null &&
+      kept &&
+      kept.shirtNumber !== null &&
+      !numbers.has(kept.shirtNumber) &&
+      (stored === undefined || heldByOther((other) => other.shirtNumber === kept.shirtNumber))
+    ) {
+      one.shirtNumber = kept.shirtNumber
+      numbers.add(kept.shirtNumber)
+    }
+    if (!captain && kept?.captain && (stored === undefined || heldByOther((other) => other.captain))) {
+      one.captain = true
+      captain = true
+    }
+  }
 
   // The opponent's line-up is not in the book.
   for (const one of now?.appearances ?? []) {
@@ -405,15 +444,16 @@ export function mergeBookRecord(
       state?.substitutions.find(
         (other) => other.ours && sameIn(record, state, other.in) === inId && sameIn(record, state, other.out) === outId,
       )
-    const kept = sameOf(now) ?? sameOf(old)
-    const minute = one.minute ?? kept?.minute ?? null
+    const [stored, earlier] = [sameOf(now), sameOf(old)]
+    const minute = one.minute ?? (stored ?? earlier)?.minute ?? null
+    const sameMinute = [stored, earlier].find((other) => other !== undefined && other.minute === minute)
 
     return {
       in: inId,
       minute,
       ours: true,
       out: outId,
-      stoppage: kept && kept.minute === minute ? kept.stoppage : null,
+      stoppage: sameMinute?.stoppage ?? null,
     }
   })
   record.substitutions.push(
@@ -459,6 +499,7 @@ export function mergeBookRecord(
   const kept = <Item extends { appearance: null | number }>(
     list: (state: BookRecord) => Item[],
     key: (item: Item) => string,
+    fitsStored: (item: Item) => boolean,
   ): Item[] => {
     const found = new Map<string, Item>()
     const keep = (state: BookRecord, item: Item) => {
@@ -473,44 +514,56 @@ export function mergeBookRecord(
       keep(now!, item)
     }
     for (const item of old ? list(old) : []) {
-      const fitted = item.appearance === null || sameIn(now, old, item.appearance) !== undefined
+      const inNow = item.appearance === null ? null : sameIn(now, old, item.appearance)
 
-      if (!fitted) {
+      if (inNow === undefined || !fitsStored({ ...item, appearance: inNow })) {
         keep(old!, item)
       }
     }
 
     return [...found.values()]
   }
+  const incidentFits = (incident: BookRecord['incidents'][number]) =>
+    !now ||
+    issuesOf({ ...now, incidents: [incident] }, current!.match).every((issue) => issue.place.part !== 'incidents')
 
   record.incidents = kept(
     (state) => state.incidents,
     (one) => `${one.ours}|${one.kind}|${one.minute}|${one.stoppage}`,
+    incidentFits,
   )
   record.shootout = kept(
     (state) => state.shootout,
     (one) => `${one.ours}|${one.round}`,
+    () => current?.match.penaltiesFor !== null,
   )
 
   // Our missed penalties of a match that had no record are beside it (`match_penalty_misses`),
   // where the site no longer counts them once the match has our line-up.
   for (const miss of misses) {
     const player = miss.ours && miss.minute !== null ? find(record, true, miss.name) : undefined
-    const fitted = !first && find(now, true, miss.name) !== undefined
+    const inNow = find(now, true, miss.name)
 
-    if (player === undefined || fitted || record.incidents.some((one) => one.ours && one.minute === miss.minute)) {
+    if (player === undefined || record.incidents.some((one) => one.ours && one.minute === miss.minute)) {
       continue
     }
-    record.incidents.push({
+
+    const incident = {
       appearance: player,
-      kind: miss.reason === 'gepakt' ? 'strafschop-gestopt' : 'strafschop-gemist',
+      kind: miss.reason === 'gepakt' ? ('strafschop-gestopt' as const) : ('strafschop-gemist' as const),
       minute: miss.minute!,
       ours: true,
       stoppage: miss.stoppageMinutes,
-    })
+    }
+
+    // Missing while it did fit the stored record: an editor took it out.
+    if (!first && inNow !== undefined && incidentFits({ ...incident, appearance: inNow })) {
+      continue
+    }
+    record.incidents.push(incident)
   }
 
-  record.goals = mergeGoals(book, record, now, old, bookNames)
+  record.goals = mergeGoals(book, record, { bookNames, current, now, old })
 
   return record
 }
@@ -545,7 +598,11 @@ export function mergeHalfTime(goals: readonly Goal[], { current, original }: Sou
 }
 
 /** What the rules of a record find wrong with the merged record, each as a line for the log. */
-export function recordProblems(record: BookRecord, match: Parameters<typeof checkMatchRecord>[1]): string[] {
+export function recordProblems(record: BookRecord, match: RulesMatch): string[] {
+  return issuesOf(record, match).map((issue) => `rule ${issue.code}: ${issue.message}`)
+}
+
+function issuesOf(record: BookRecord, match: RulesMatch) {
   const toCheck: RecordToCheck = {
     appearances: record.appearances.map((one, id) => ({ ...one, id })),
     cards: record.cards.map((card) => ({
@@ -586,15 +643,23 @@ export function recordProblems(record: BookRecord, match: Parameters<typeof chec
     })),
   }
 
-  return checkMatchRecord(toCheck, match).errors.map((issue) => `rule ${issue.code}: ${issue.message}`)
+  return checkMatchRecord(toCheck, match).errors
 }
 
 function mergeGoals(
   book: CentenaryBookRecord,
   record: BookRecord,
-  now: BookRecord | undefined,
-  old: BookRecord | undefined,
-  bookNames: ReadonlyMap<string, number>,
+  {
+    bookNames,
+    current,
+    now,
+    old,
+  }: {
+    bookNames: ReadonlyMap<string, number>
+    current: MatchState | undefined
+    now: BookRecord | undefined
+    old: BookRecord | undefined
+  },
 ): Goal[] {
   const inNow = pairGoals(book.goals, now?.goals)
   const inOld = pairGoals(book.goals, old?.goals)
@@ -626,8 +691,15 @@ function mergeGoals(
         : null
     }
     const keptAssistInNow = sameIn(now, old, kept?.assist)
-    // It did not fit the stored match when the goal or the player who gave it was not in it.
-    const fitted = stored !== undefined && keptAssistInNow !== undefined && played(now!, keptAssistInNow)
+    // It did not fit the stored match when the goal or the player who gave it was not in it, or
+    // the rules refused it there, as with a goal that was a penalty.
+    const fitted =
+      stored !== undefined &&
+      keptAssistInNow !== undefined &&
+      played(now!, keptAssistInNow) &&
+      issuesOf({ ...now!, goals: [{ ...stored, assist: keptAssistInNow }] }, current!.match).every(
+        (issue) => !issue.code.startsWith('assist-'),
+      )
     const assist =
       (stored !== undefined && stored.assist !== null) || fitted ? assistOf(now, stored) : assistOf(old, kept)
 
@@ -660,7 +732,7 @@ function pairGoals(book: readonly GoalKey[], stored: readonly Goal[] = []): (Goa
           !taken.has(other) &&
           other.ours === goal.ours &&
           other.ownGoal === goal.ownGoal &&
-          isSameName(other.player, goal.player) &&
+          ((goal.playerId !== null && other.playerId === goal.playerId) || isSameName(other.player, goal.player)) &&
           (!sameMinute || other.minute === goal.minute)
 
         if (fits) {

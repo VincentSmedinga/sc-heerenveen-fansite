@@ -44,7 +44,9 @@ import type { OldSiteDatabase, OldSiteStepReport } from './old-site-step.ts'
 import { CentenaryBookError, formationOf, scoredByUs, startersOf } from './centenary-book-file.ts'
 import { bookListFileName, type BookListLine, compareWithOriginals, formatBookList } from './centenary-book-list.ts'
 import {
+  type Appearance,
   type BookRecord,
+  dropWhatNoLongerFits,
   isSameRecord,
   mergeBookFields,
   mergeBookRecord,
@@ -444,8 +446,8 @@ export async function withoutCentenaryBookMatches(
     .where(inArray(matches.dataSource, [centenaryBookSource, 'redactie']))
   const groupOf = (row: Pick<Match, 'competition' | 'season'>) => `${row.season} ${row.competition}`
   const ofTheBook = new Set(found.filter((row) => row.dataSource === centenaryBookSource).map(groupOf))
-  // The book leaves a match the editors added as it is, so in a competition that the book has,
-  // such a row counts as the book's: the archive doesn't number or write it either.
+  // A match the editors added that no file of the book has, in a competition that the book has,
+  // counts as the book's: the archive doesn't number or write it either.
   const rows = found.filter((row) => ofTheBook.has(groupOf(row)))
 
   if (rows.length === 0) {
@@ -754,24 +756,25 @@ async function importSeason(
       matchId = row.id
     }
 
-    const problems = [
-      ...book.omitted,
-      ...recordProblems(record, {
-        extraTime: merged.extraTime,
-        goalsAgainst: merged.goalsAgainst,
-        goalsFor: merged.goalsFor,
-        home: merged.home,
-        penaltiesAgainst: merged.penaltiesAgainst,
-        penaltiesFor: merged.penaltiesFor,
-        status: merged.status,
-      }),
-    ]
+    const rules = {
+      extraTime: merged.extraTime,
+      goalsAgainst: merged.goalsAgainst,
+      goalsFor: merged.goalsFor,
+      home: merged.home,
+      penaltiesAgainst: merged.penaltiesAgainst,
+      penaltiesFor: merged.penaltiesFor,
+      status: merged.status,
+    }
+
+    dropWhatNoLongerFits(record, rules)
+
+    const problems = [...book.omitted, ...recordProblems(record, rules)]
 
     if (problems.length > 0) {
       record.record!.status = 'bezig'
       notes.push({ kind: 'bezig', text: `${one.label}: the record is bezig: ${problems.join('; ')}` })
     }
-    touched = (await storeRecord(db, matchId, current, record)) || touched
+    touched = (await storeRecord(db, matchId, sources, record)) || touched
 
     if (current?.edit) {
       await clearMarks(db, current.edit, current, merged, record, first)
@@ -1056,7 +1059,7 @@ const sameValue = (a: unknown, b: unknown) =>
 async function storeRecord(
   db: Pick<OldSiteDatabase, 'delete' | 'insert' | 'select'>,
   matchId: number,
-  current: MatchState | undefined,
+  { current, original }: { current: MatchState | undefined; original: MatchState | null },
   wanted: BookRecord,
 ): Promise<boolean> {
   const stored = current && storedRecord(current)
@@ -1157,13 +1160,18 @@ async function storeRecord(
     })
   }
 
-  for (const rating of current?.ratings ?? []) {
-    const old = current!.appearances.find((row) => row.id === rating.appearanceId)
-    const at = wanted.appearances.findIndex((one) => one.ours === old?.ours && one.name === old.sourceName)
+  // The grades of a player who was out of the match come back from the kept one with him.
+  const rows = (state: MatchState | null | undefined, one: Appearance) =>
+    state?.appearances.find((row) => row.ours === one.ours && row.sourceName === one.name)
 
-    // A player who is no longer in the match has his grades in the kept row only.
-    if (at !== -1) {
-      await db.insert(playerRatings).values({ ...rating, appearanceId: id(at) })
+  for (const [index, one] of wanted.appearances.entries()) {
+    const state = rows(current, one) ? current : original
+    const row = rows(state, one)
+
+    for (const rating of state?.ratings ?? []) {
+      if (rating.appearanceId === row?.id) {
+        await db.insert(playerRatings).values({ ...rating, appearanceId: id(index) })
+      }
     }
   }
 

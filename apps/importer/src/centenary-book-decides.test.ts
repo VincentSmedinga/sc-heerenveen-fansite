@@ -13,7 +13,9 @@ import {
   matchGoals,
   matchIncidents,
   matchPenaltyMisses,
+  matchQuotes,
   matchRecords,
+  matchReports,
   matchShootoutKicks,
   matchSubstitutions,
   matchUnrecordedCards,
@@ -566,5 +568,141 @@ describe('what the centenary book decides', () => {
     expect(found.ratings).toMatchObject([
       { appearanceId: found.appearances.find((one) => one.sourceName === 'Klaas Punt')!.id, grade: 7.5 },
     ])
+  })
+
+  it('keeps the neutral ground, the forum link, a quote, a story and a written report', async () => {
+    const id = await storedMatch({ match: { forumThread: 'https://forum.example.org/1', neutral: true } })
+    const now = new Date('2026-01-01T10:00:00Z')
+
+    await database.db
+      .insert(matchQuotes)
+      .values({ addedAt: now, matchId: id, screenName: 'Verzonnen', text: 'Mooi', url: 'https://forum.example.org/2' })
+    await database.db.insert(matchReports).values({ matchId: id, summary: 'Een verzonnen verslag' })
+
+    const beside = async () => [
+      await database.db.select().from(matchQuotes),
+      await database.db.select().from(matchReports),
+    ]
+    const before = await beside()
+
+    await run(bookMatch())
+
+    expect((await state(id)).match).toMatchObject({ forumThread: 'https://forum.example.org/1', neutral: true })
+    expect(await beside()).toEqual(before)
+  })
+
+  it('keeps the minute of a first yellow card beside a yellow-red one', async () => {
+    const id = await storedMatch()
+
+    await run(bookMatch({ cards: [{ kind: 'geel-rood', player: 'Bauke Back' }] }))
+
+    expect((await recordOf(id)).cards.filter(([name]) => name === 'Bauke Back')).toEqual([
+      ['Bauke Back', 'geel', 30],
+      ['Bauke Back', 'geel-rood', null],
+    ])
+  })
+
+  it('leaves a number and the band where an editor moved them', async () => {
+    const id = await storedMatch()
+
+    await run(bookMatch())
+
+    const set = (name: string, values: { captain?: boolean; shirtNumber?: null | number }) =>
+      database.db.update(matchAppearances).set(values).where(eq(matchAppearances.sourceName, name))
+
+    await set('Ane Keeper', { captain: false, shirtNumber: null })
+    await set('Bauke Back', { captain: true, shirtNumber: 1 })
+
+    expect(await run(bookMatch())).toMatchObject({ changed: 0, unchanged: 1 })
+    const { appearances } = await recordOf(id)
+
+    expect(appearances).toContainEqual(['Ane Keeper', null, false])
+    expect(appearances).toContainEqual(['Bauke Back', 1, true])
+  })
+
+  it('tells two opponents with the same name apart', async () => {
+    const id = await storedMatch()
+
+    await database.db
+      .update(matchAppearances)
+      .set({ sourceName: 'Gast Veld' })
+      .where(eq(matchAppearances.sourceName, 'Gast Invaller'))
+
+    await run(bookMatch())
+
+    const found = await state(id)
+    const [starter, substitute] = found.appearances.filter((one) => !one.ours).toSorted((a, b) => a.place - b.place)
+
+    expect(found.substitutions.find((one) => !one.ours)).toMatchObject({
+      appearanceInId: substitute!.id,
+      appearanceOutId: starter!.id,
+    })
+    expect(found.cards.find((one) => !one.ours)).toMatchObject({ appearanceId: starter!.id })
+    expect(await run(bookMatch())).toMatchObject({ changed: 0 })
+  })
+
+  it('takes out an assist and a missed penalty of a player who was off the pitch', async () => {
+    const id = await storedMatch()
+    const changed = bookMatch({ goals: [goal('Klaas Punt', 70), ...bookMatch().goals.slice(1)] })
+    const without = bookMatch({ substitutions: [{ in: 'Meindert Wissel', minute: 40, out: 'Jan Spits' }] })
+
+    await run({ ...changed, substitutions: without.substitutions })
+    expect((await recordOf(id)).goals[0]).toEqual(['Klaas Punt', 70, null, null, false])
+
+    await run(bookMatch({ substitutions: [{ in: 'Meindert Wissel', minute: null, out: 'Klaas Punt' }] }))
+    expect((await recordOf(id)).incidents).toContainEqual(['Klaas Punt', 50])
+
+    await run(
+      bookMatch({
+        goals: [goal('Jan Spits', 12), ...bookMatch().goals.slice(1)],
+        substitutions: [{ in: 'Meindert Wissel', minute: 45, out: 'Klaas Punt' }],
+      }),
+    )
+    expect((await recordOf(id)).incidents).toEqual([['Gast Veld', 55]])
+  })
+
+  it('gives back the assist of a goal that the file wrongly had as a penalty', async () => {
+    const id = await storedMatch()
+
+    await run(bookMatch({ goals: [goal('Klaas Punt', 12, { penalty: true }), ...bookMatch().goals.slice(1)] }))
+    expect((await recordOf(id)).goals[0]).toEqual(['Klaas Punt', 12, null, null, false])
+
+    await run(bookMatch())
+
+    expect((await recordOf(id)).goals[0]).toEqual(['Klaas Punt', 12, null, 'Jan Spits', false])
+  })
+
+  it('gives back the added time of a substitution after a corrected minute', async () => {
+    const id = await storedMatch()
+
+    await database.db
+      .update(matchSubstitutions)
+      .set({ minute: 90, stoppageMinutes: 2 })
+      .where(eq(matchSubstitutions.ours, true))
+
+    const at = (minute: number) =>
+      bookMatch({ substitutions: [{ in: 'Meindert Wissel', minute, out: 'Lolke Vleugel' }] })
+
+    await run(at(80))
+    await run(at(90))
+
+    expect((await state(id)).substitutions.find((one) => one.ours)).toMatchObject({ minute: 90, stoppageMinutes: 2 })
+  })
+
+  it('gives back the fan grades of a player whom a correction puts back', async () => {
+    const id = await storedMatch()
+    const before = (await state(id)).appearances.find((one) => one.sourceName === 'Jan Spits')!
+    const without = bookMatch()
+
+    without.lineup.midfielders = without.lineup.midfielders.map((name) =>
+      name === 'Jan Spits' ? 'Nanne Reserve' : name,
+    )
+    await database.db.insert(playerRatings).values({ appearanceId: before.id, grade: 6 })
+    await run(without)
+    expect((await state(id)).ratings).toEqual([])
+
+    await run(bookMatch())
+
+    expect((await state(id)).ratings).toMatchObject([{ grade: 6 }])
   })
 })

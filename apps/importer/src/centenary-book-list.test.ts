@@ -468,8 +468,11 @@ describe('the list of what the centenary book replaces', () => {
     expect(lines).toContain(line('doelpunt', 'Vreemde Spits 12’ (assist Ane Keeper)', 'Klaas Punt 12’'))
     expect(lines).toContain(line('kaart', 'Vreemde Spits geel 30’', notInTheBook))
     expect(lines).toContain(line('gemiste strafschop', 'Vreemde Spits 50’', notInTheBook))
-    // Bank Zitter is an unused substitute, so he stays, and his kick of the shoot-out too.
-    expect(lines.filter((one) => one.includes('Bank Zitter'))).toEqual([])
+    // Bank Zitter is an unused substitute, so he stays. The book's match had no shoot-out, so
+    // his kick goes and is named.
+    expect(lines.filter((one) => one.includes('Bank Zitter'))).toEqual([
+      line('strafschoppenserie', 'ronde 1: Bank Zitter raak', notInTheBook),
+    ])
     // The book decides over the editors too, and the line says that they entered the value.
     expect(lines).toContain(line('toeschouwers', '999', '1234', 'ja'))
     expect(lines.filter((one) => /;(scheidsrechter|uitslag);/u.test(one))).toEqual([])
