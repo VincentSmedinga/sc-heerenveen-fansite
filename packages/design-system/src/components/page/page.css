@@ -698,7 +698,9 @@
    *
    * A row that would cover more than a fifth of the height of the window doesn't stay, such
    * as with text that is enlarged without the media queries knowing (see
-   * data-hf-row-released below). Without JavaScript it stays, whatever its height.
+   * data-hf-row-released below). Without JavaScript it doesn't stay at all, at any width or
+   * text size (see the scripting query below): the row can't be measured there, and a high row
+   * would hide the bar under it.
    */
   @media screen and (width >= 20em) and (height >= 32rem) {
     :root:has(.hf-page > .hf-page-header) {
@@ -821,6 +823,30 @@
     }
 
     .hf-page-header[data-hf-row-released] {
+      position: static;
+
+      > *,
+      .hf-logo-mark,
+      .hf-logo-wordmark {
+        animation-name: none;
+        scale: none;
+        translate: none;
+      }
+    }
+  }
+
+  /*
+   * Without JavaScript the row scrolls away with the rest of the header, as when the script
+   * lets it go: nothing measures it there, and at large text it would cover the bars under it,
+   * and a link to a heading would come out under them (WCAG 2.4.11). A browser that doesn't
+   * know `scripting` keeps the row where it is.
+   */
+  @media screen and (scripting: none) {
+    :root:has(.hf-page > .hf-page-header) {
+      --hf-page-header-stuck: initial;
+    }
+
+    .hf-page-header {
       position: static;
 
       > *,

@@ -60,3 +60,13 @@ describe.each([
     expect(said()?.replace('\u00ad', '')).toBe('Gesorteerd op Wedstrijd, van nieuw naar oud')
   })
 })
+
+// "Zonder publiek" on one line made the table of the card wider than the card (#2893).
+it('lets the words for a match without an audience wrap', () => {
+  // Four known crowds above zero make the table, and a fifth match had no audience.
+  const empty = [...matches, { ...matches[0]!, attendance: 0, id: 9, matchDate: '2025-09-28' }]
+
+  render(<ClubAttendanceCard attendance={clubAttendanceOf(empty, 'all')} choice="all" name="Testclub" />)
+
+  expect(screen.getByText('Zonder publiek').closest('td')?.className).toContain('hf-cell-wraps')
+})
