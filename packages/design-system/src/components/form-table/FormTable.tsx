@@ -88,7 +88,8 @@ const FormMatches = ({ club, label, matches }: { club: string; label: string; ma
  * matches. An arrow at the end of a row opens the matches in a row under it, each club on its
  * own, both closed at first. Without JavaScript there is no arrow and the matches are shown.
  * Where the card has no room for the column of the marks, they stand under the name of the
- * club. A screen reader gets the marks in words once, in their own column, at every width.
+ * club, and with large text in a narrow card over the whole table. A screen reader gets the
+ * marks in words once, in their own column, at every width.
  */
 export const FormTable = ({ caption, className, clubs, ...props }: FormTableProps) => (
   <div {...props} className={classNames('hf-form-table', className)}>
@@ -112,7 +113,7 @@ export const FormTable = ({ caption, className, clubs, ...props }: FormTableProp
               cells={
                 <>
                   <th scope="row">
-                    {club}
+                    <span className="hf-form-table-name">{club}</span>
                     <Marks className="hf-form-table-under" matches={matches} />
                   </th>
                   <td className="hf-form-table-marks">

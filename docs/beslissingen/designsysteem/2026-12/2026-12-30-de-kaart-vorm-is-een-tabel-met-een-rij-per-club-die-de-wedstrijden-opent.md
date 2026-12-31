@@ -22,3 +22,4 @@
   De tekens altijd onder de naam.
   Ook de punten en de doelpunten in de tabel; de kaart gaat over de vorm, en met die kolommen past een club op een telefoon niet op één regel.
   `TopScorersTable` of `DataTable` uitbreiden; die zijn voor spelers en voor sorteren, en hun rijen zien er anders uit.
+- **Later:** zie _In een smalle kaart met grote tekst breekt de clubnaam af en krijgen de tekens de hele tabel_: in een kaart die smal is voor haar tekst, breekt de clubnaam af en staan de tekens over de hele tabel.

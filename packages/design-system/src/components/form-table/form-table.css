@@ -2,7 +2,8 @@
  * The form of a few clubs: a table with a row for each and its marks, and an arrow that opens
  * the matches in a row under it. The cells and the marks have the room of
  * other tables. Where the card is too narrow for the column of the marks, they go under the
- * name.
+ * name. Where it is narrow for its text, as with large text, the name breaks and the marks
+ * take the whole width of the table.
  */
 
 @layer hf.components {
@@ -94,6 +95,9 @@
     border-radius: 0.5rem;
     padding-block: 0 var(--hf-space-s);
     padding-inline: var(--hf-space-s);
+
+    /* The matches take the width of the table and never make it wider. */
+    contain: inline-size;
   }
 
   /* In a soft card the tint is the card itself, so the block has the colour of a white card. */
@@ -122,6 +126,39 @@
 
     .hf-form-table :is(th, td).hf-form-table-marks {
       padding-inline: 0;
+    }
+  }
+
+  /*
+   * Narrow for its text, so only with large text: in em, the card is as narrow as this at any
+   * size of the text, also where the browser does not break words yet (body.css). The name may
+   * break, anywhere if it must, as the column of the arrow takes its room from it. The marks
+   * run under the arrow to the end of the table. So the arrow stands at the top, and the name
+   * is at least as high as the arrow, so the marks come below it.
+   */
+  @container hf-form-table (inline-size < 12em) {
+    .hf-form-table .hf-form-table-row > :is(th, td) {
+      vertical-align: top;
+    }
+
+    .hf-form-table tr > th:first-child {
+      hyphens: auto;
+      overflow-wrap: anywhere;
+
+      @supports (hyphenate-limit-chars: 6 3 3) {
+        hyphenate-limit-chars: 6 3 3;
+      }
+    }
+
+    .hf-form-table-name {
+      align-content: center;
+      display: grid;
+      min-block-size: var(--hf-size-control);
+    }
+
+    /* Past the space at the end of the cell and the column of the arrow. */
+    .hf-form-table-under {
+      margin-inline-end: calc(-1 * (var(--hf-space-s) + var(--hf-size-control)));
     }
   }
 
