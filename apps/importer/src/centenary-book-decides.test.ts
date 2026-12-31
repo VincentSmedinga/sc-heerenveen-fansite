@@ -766,4 +766,33 @@ describe('what the centenary book decides', () => {
 
     expect(numbers).toEqual([10, null])
   })
+
+  it.each([
+    ['the same minute and surname', 'Piet Veld', 40, 'Gast Veld'],
+    ['another minute', 'Piet Veld', 41, null],
+    ['another surname', 'Piet Weide', 40, null],
+  ])(
+    'links a goal of the opponent under another name to their player only with %s',
+    async (_, name, minute, scorer) => {
+      const id = await storedMatch()
+      const veld = (await state(id)).appearances.find((one) => one.sourceName === 'Gast Veld')!
+
+      await database.db
+        .update(matchGoals)
+        .set({ appearanceId: veld.id, sourceName: 'Gast Veld' })
+        .where(eq(matchGoals.sourceName, 'Gast Scorer'))
+
+      await run(
+        bookMatch({
+          goals: [goal('Klaas Punt', 12), goal(name, minute, { ours: false }), goal('Meindert Wissel', 90)],
+        }),
+      )
+
+      const found = await state(id)
+      const against = found.goals.find((one) => !one.ours)!
+
+      expect(found.appearances.find((one) => one.id === against.appearanceId)?.sourceName ?? null).toBe(scorer)
+      expect(against.sourceName).toBe(scorer ?? name)
+    },
+  )
 })

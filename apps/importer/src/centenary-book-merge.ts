@@ -728,7 +728,14 @@ function mergeGoals(
   })
 }
 
-/** Pairs each goal of the book with a stored goal of the same scorer, the same minute first. */
+const surnameOf = (name: string) => name.trim().split(/\s+/).at(-1)!
+
+/**
+ * Pairs each goal of the book with a stored goal of the same scorer, the same minute first. A
+ * scorer of the opponent whom the book names otherwise is the same one for a goal in the same
+ * minute with the same surname: their line-up is not in the book, so the goal keeps its player
+ * there.
+ */
 function pairGoals(book: readonly GoalKey[], stored: readonly Goal[] = []): (Goal | undefined)[] {
   const pairs: (Goal | undefined)[] = book.map(() => undefined)
   const taken = new Set<Goal>()
@@ -750,6 +757,28 @@ function pairGoals(book: readonly GoalKey[], stored: readonly Goal[] = []): (Goa
         return fits
       })
     }
+  }
+
+  for (const [index, goal] of book.entries()) {
+    // The opponent scored it: a goal against us, or an own goal for us.
+    if (goal.ours !== goal.ownGoal || goal.minute === null) {
+      continue
+    }
+
+    pairs[index] ??= stored.find((other) => {
+      const fits =
+        !taken.has(other) &&
+        other.ours === goal.ours &&
+        other.ownGoal === goal.ownGoal &&
+        other.minute === goal.minute &&
+        isSameName(surnameOf(other.player), surnameOf(goal.player))
+
+      if (fits) {
+        taken.add(other)
+      }
+
+      return fits
+    })
   }
 
   return pairs

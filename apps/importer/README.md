@@ -3506,6 +3506,8 @@ Hieronder staat "een regel in het logboek" voor een aantal, en met `--book-detai
   - bij een doelpunt van dezelfde maker: de assist, "Geen assist", de persoon van de maker, en de blessuretijd bij dezelfde minuut (onze 90+4 blijft als het boek 90 zegt);
   - de minuut van een doelpunt, wissel of kaart die het boek niet geeft;
   - een naam die bij de onze past (`isSameName`), houdt onze schrijfwijze.
+  - een doelpunt van de tegenstander blijft bij hun speler als het boek hem anders noemt, mits de minuut en de achternaam gelijk zijn.
+    Het houdt dan de opgeslagen naam, en daarom staat het niet in de lijst.
 - **Wat niet meer past, gaat weg** en staat in de lijst, zoals de assist van een speler die volgens het boek niet speelde.
   Dat geldt ook voor een assist of gemiste strafschop van een speler die niet op het veld stond, en voor de schoten van een serie die de wedstrijd niet heeft.
   Zet een verbeterd bestand die speler terug, dan komt de assist terug uit de bewaarde wedstrijd.
