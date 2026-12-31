@@ -94,7 +94,11 @@ export const GroteTekst = meta.story({
   args: {
     caption: 'De laatste vijf wedstrijden van sc Heerenveen, Excelsior Proefdorp en AZ',
     // An opponent with a word that is wider than the block of the matches at 190 pixels.
-    clubs: [...clubs, { club: 'AZ', matches: [match(1, 'SV Voorbeeldingahuizen', true, 1, 1)] }],
+    clubs: [
+      ...clubs,
+      // With the widest day a page writes: two figures and a wide month.
+      { club: 'AZ', matches: [{ ...match(1, 'SV Voorbeeldingahuizen', true, 1, 1), dateText: '28 mei 2026' }] },
+    ],
   },
   name: 'Met tekst op 200%',
   play: async ({ canvasElement }) => {

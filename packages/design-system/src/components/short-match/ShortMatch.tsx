@@ -55,7 +55,7 @@ export type ShortMatchShootOut =
   | {
       /** The penalties scored by the opponent. */
       penaltiesAgainst: number
-      /** The penalties scored by sc Heerenveen. */
+      /** The penalties scored by the club of the line. */
       penaltiesFor: number
     }
   | { penaltiesAgainst?: never; penaltiesFor?: never }
@@ -92,10 +92,10 @@ const outcomeWords: Record<Outcome, string> = { draw: 'gelijkgespeeld', loss: 'v
  * ground the stadium), and the result. short-match.css gives it its look.
  *
  * The result is in the order of the clubs, the home club first, as in `Match`: for a match away
- * the goals of the opponent come first. It has the colour of the outcome for sc Heerenveen,
- * green for a win, red for a loss and neutral for a draw, and is bold. A screen reader hears
- * the opponent and `thuis`, `uit` or the stadium, then the result as "2 tegen 0", and then the
- * outcome in words, so the colour is never the only sign.
+ * the goals of the opponent come first. It has the colour of the outcome for the club of the
+ * line, green for a win, red for a loss and neutral for a draw, and is bold. A screen reader
+ * hears the opponent and `thuis`, `uit` or the stadium, then the result as "2 tegen 0", and
+ * then the outcome in words, so the colour is never the only sign.
  *
  * Where the page is about another club, as under a row of `FormTable`, the line is told for
  * that club: `goalsFor`, `home`, the colour and the words of the outcome are then its, and

@@ -1,6 +1,6 @@
 /*
  * A short match: the opponent, thuis or uit, and the result, in one line of the size of the
- * text around it. The result is bold and has the colour of the outcome for sc Heerenveen; with
+ * text around it. The result is bold and has the colour of the outcome for its club; with
  * a link, the opponent has the colour of a link. The rules of the outcome and of the link are a
  * copy of `.hf-match-win`, `-loss`, `-draw` and `.hf-match-link` in match.css: change them
  * together.
@@ -37,7 +37,7 @@
   }
 
   /*
-   * The outcome for sc Heerenveen, whichever side it played on. The colour adds to the words
+   * The outcome for the club of the line, whichever side it played on. The colour adds to the words
    * that a screen reader hears; a forced colour replaces it, and the result stays as readable.
    */
   .hf-short-match-win {

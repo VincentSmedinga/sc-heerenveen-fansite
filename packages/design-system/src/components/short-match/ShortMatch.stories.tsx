@@ -35,7 +35,7 @@ const meta = preview.meta({
         component: [
           'Een gespeelde wedstrijd in één korte regel, zoals "Testclub thuis 2–0". Bij een wedstrijd op neutraal terrein, zoals een finale, staat het stadion tussen haakjes: "Testclub (Teststadion) 1–0".',
           'Kies hem waar de kop over iets anders gaat dan wedstrijden, zoals een speler, een record, een cijfer of je punten, en de wedstrijd alleen zegt waar dat vandaan komt. Kies hem ook waar geen ruimte is voor de hele regel, zoals in een cel van een tabel. Gaat de kop over wedstrijden, of heeft de wedstrijd nog geen uitslag, kies dan `Match`.',
-          'De uitslag staat in de volgorde van de clubs, de thuisclub eerst, en heeft de kleur van de uitkomst voor sc Heerenveen. Een schermlezer hoort de uitkomst ook in woorden.',
+          'De uitslag staat in de volgorde van de clubs, de thuisclub eerst, en heeft de kleur van de uitkomst voor de club van de regel. Een schermlezer hoort de uitkomst ook in woorden.',
           'De regel kan ook over een andere club gaan, zoals onder een rij van `FormTable`. De doelpunten voor, `home`, de kleur en de woorden gelden dan voor die club.',
         ].join('\n'),
       },
