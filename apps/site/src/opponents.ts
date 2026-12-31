@@ -67,6 +67,7 @@ export type CountableMatch = Pick<
   PublicClubMatch,
   | 'competition'
   | 'dataSource'
+  | 'editorEntered'
   | 'goalsAgainst'
   | 'goalsFor'
   | 'id'
@@ -74,6 +75,7 @@ export type CountableMatch = Pick<
   | 'matchDate'
   | 'penaltiesAgainst'
   | 'penaltiesFor'
+  | 'previousSources'
   | 'season'
   | 'status'
 >

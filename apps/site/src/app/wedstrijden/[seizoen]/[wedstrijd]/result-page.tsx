@@ -7,7 +7,6 @@
 import type { ResultGoal, ScheduledMatch } from '@fansite/db/match-records'
 import type { Metadata } from 'next'
 
-import { oldMatchSources } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { Card, Link, MatchNeighbours, Page, RoundResults, Text } from '@fansite/design-system'
 import { homeFirst } from '@fansite/design-system/score'
@@ -16,6 +15,7 @@ import { cache } from 'react'
 import type { MatchPageData } from '#src/match-page'
 import type { PageContent } from '#src/page-cards'
 
+import { centenaryBookSentence } from '#src/centenary-book-credit'
 import { reasonOf } from '#src/errors'
 import { listedCredit } from '#src/listed-result-credit'
 import { afterNinetyText, matchMeta } from '#src/match-format'
@@ -23,6 +23,7 @@ import { type MatchHeadToHead, readMatchHeadToHead } from '#src/match-head-to-he
 import { MatchMetaLine } from '#src/match-meta-line'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { readMatchReport } from '#src/match-report-read'
+import { sourceOf } from '#src/match-sources'
 import { getMatchData, type MatchData } from '#src/matches'
 import { MatchFactsCard, MatchPageHeader } from '#src/MatchPageView'
 import { MatchReportCard } from '#src/MatchReportCard'
@@ -241,7 +242,7 @@ function ResultCredit({
   if (listed.extraPages !== undefined) {
     return (
       <SourceCredit
-        edited={counted.edited}
+        edited={match.editorEntered || counted.edited}
         pages={counted.pages}
         season={data.season}
         {...listed}
@@ -252,12 +253,24 @@ function ResultCredit({
 
   const pages = [...data.pages, ...counted.pages]
 
-  if (pages.length === 0 && oldMatchSources.includes(match.dataSource)) {
-    return <Text appearance="meta">Bron: sc Heerenveen Fansite.</Text>
+  const own = sourceOf([match])
+
+  if (pages.length === 0 && (own.archive || own.book)) {
+    return (
+      <>
+        {own.archive ? <Text appearance="meta">Bron: sc Heerenveen Fansite.</Text> : null}
+        {own.book ? <Text appearance="meta">{centenaryBookSentence}</Text> : null}
+      </>
+    )
   }
 
   return (
-    <SourceCredit edited={data.edited || counted.edited} pages={pages} season={data.season} source={counted.source} />
+    <SourceCredit
+      edited={match.editorEntered || counted.edited}
+      pages={pages}
+      season={data.season}
+      source={counted.source}
+    />
   )
 }
 

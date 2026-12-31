@@ -9,8 +9,8 @@ import {
   listClubStandings,
   listGroupStandings,
   listLeagueResults,
-  listMatchDataSources,
   listMatchSeasons,
+  listMatchSources,
   listPersonBirthDates,
   listPersonSeasons,
   listPersonTraits,
@@ -218,21 +218,20 @@ export function describeShowDelay(season: string, now = new Date()): string {
 
 async function loadSeason(season: string): Promise<MatchData> {
   const { db } = getDatabase()
-  const [matches, announcements, standings, groupStandings, pages, coaches, edited, book] = await Promise.all([
+  const [matches, announcements, standings, groupStandings, pages, coaches, book] = await Promise.all([
     listSeasonMatches(db, season),
     listSeasonAnnouncements(db, season),
     listSeasonStandings(db, season),
     listGroupStandings(db, season),
     listWikipediaPages(db, season),
     listStaffInSeason(db, 'coach', season),
-    hasEditedMatches(db),
     readNameBook(db),
   ])
 
   return {
     announcements,
     coaches,
-    edited,
+    edited: matches.some((match) => match.editorEntered),
     groupStandings,
     matches,
     pages,
@@ -589,14 +588,18 @@ export const getPersonBirthDates = cacheFor(
  */
 export const getRecordSeasons = cacheFor(currentSeasonPeriod, () => listRecordSeasons(getDatabase().db))
 
-const allMatchSources = cacheFor(pastSeasonPeriod, () => listMatchDataSources(getDatabase().db))
+/**
+ * Where the matches of each season come from and whether the editors entered something of
+ * them (see `listMatchSources`), for the credit of a page that counts across seasons.
+ */
+export const getMatchSources = cacheFor(currentSeasonPeriod, () => listMatchSources(getDatabase().db))
 
 /**
  * Where the matches of all seasons come from, for a page that counts across them, such as the
- * list of the opponents: Wikipedia, the archive of the old fansite, or both.
+ * list of the opponents (see `sourceOf`).
  */
 export async function getMatchSource(): Promise<MatchSource> {
-  return sourceOf((await allMatchSources()).map((dataSource) => ({ dataSource })))
+  return sourceOf(await getMatchSources())
 }
 
 /**

@@ -204,9 +204,13 @@ describe('the page of a played match without a record (#2744)', () => {
   })
 
   it('says in the fold that the editors filled in data', async () => {
+    // An entry elsewhere in the season says nothing of this match.
     vi.mocked(getMatchData).mockResolvedValue({ ...matchData, edited: true, season: '2009/10' })
 
-    expect(fold(await page({ dataSource: 'redactie' }))).toContain('heeft onze redactie zelf ingevuld of aangepast')
+    expect(fold(await page({ dataSource: 'redactie', editorEntered: true }))).toContain(
+      'heeft onze redactie zelf ingevuld of aangepast',
+    )
+    expect(fold(await page())).not.toContain('onze redactie')
   })
 
   it('names the archive in a line when the season has no page of Wikipedia', async () => {
@@ -214,6 +218,18 @@ describe('the page of a played match without a record (#2744)', () => {
 
     expect(plain(await page({ dataSource: 'oude-fansite' }))).toContain('Bron: sc Heerenveen Fansite.')
     expect(plain(await page())).not.toContain('Bron:')
+  })
+
+  it('names the book in a line, with its licence, for a match of the book without a page of Wikipedia', async () => {
+    vi.mocked(getMatchData).mockResolvedValue({ ...matchData, pages: [], season: '2009/10' })
+
+    const added = plain(await page({ dataSource: 'jubileumboek', previousSources: null }))
+    const fromArchive = plain(await page({ dataSource: 'jubileumboek', previousSources: ['oude-fansite'] }))
+
+    expect(added).toContain('jubileumboek 100 jaar vv &amp; sc Heerenveen (2020). Die gegevens vallen niet onder')
+    expect(added).not.toContain('sc Heerenveen Fansite')
+    expect(fromArchive).toContain('Bron: sc Heerenveen Fansite.')
+    expect(fromArchive).toContain('jubileumboek')
   })
 
   it('names the clubs, the score, the day and the competition, and may be indexed', async () => {

@@ -20,9 +20,9 @@ import {
   listClubStandings,
   listEnabledSources,
   listLeagueResults,
-  listMatchDataSources,
   listMatchSeasons,
   listMatchSequence,
+  listMatchSources,
   listNewestDiscussions,
   listPersonBirthDates,
   listPersonSeasons,
@@ -2233,6 +2233,7 @@ describe('the matches and the table of a season', () => {
           'opponent',
           'penaltiesAgainst',
           'penaltiesFor',
+          'previousSources',
           'round',
           'season',
           'stadium',
@@ -2386,20 +2387,37 @@ describe('the matches and the table of a season', () => {
       expect(await listSeasonFormations(database.db, '2010/11')).toMatchObject([{ formation: '3-5-2' }])
     })
 
-    it('gives the sources the matches come from, each once', async () => {
+    it('gives the sources the matches come from, each combination once', async () => {
       const [first, second] = madeUpMatches(now)
 
-      expect(await listMatchDataSources(database.db)).toEqual([])
+      expect(await listMatchSources(database.db)).toEqual([])
 
       await database.db.insert(matches).values(await withClubs(database.db, [first!, second!]))
 
-      expect(await listMatchDataSources(database.db)).toEqual(['wikipedia'])
+      const own = { dataSource: 'wikipedia', editorEntered: false, previousSources: null, season: first!.season }
 
-      await database.db
-        .insert(matches)
-        .values(await withClubs(database.db, [{ ...second!, dataSource: 'oude-fansite', season: '1999/00' }]))
+      expect(await listMatchSources(database.db)).toEqual([own])
 
-      expect((await listMatchDataSources(database.db)).sort()).toEqual(['oude-fansite', 'wikipedia'])
+      await database.db.insert(matches).values(
+        await withClubs(database.db, [
+          {
+            ...second!,
+            dataSource: 'jubileumboek',
+            previousSources: ['oude-fansite', 'wikipedia'],
+            season: '1999/00',
+          },
+        ]),
+      )
+
+      expect(await listMatchSources(database.db)).toEqual([
+        {
+          dataSource: 'jubileumboek',
+          editorEntered: false,
+          previousSources: ['wikipedia', 'oude-fansite'],
+          season: '1999/00',
+        },
+        own,
+      ])
     })
 
     it('gives the season, day, competition and score of every match of every season, by day, for the results per coach', async () => {
@@ -2699,6 +2717,7 @@ describe('the matches and the table of a season', () => {
         'competition',
         'dataSource',
         'dateText',
+        'editorEntered',
         'extraTime',
         'goals',
         'goalsAgainst',
@@ -2712,6 +2731,7 @@ describe('the matches and the table of a season', () => {
         'opponent',
         'penaltiesAgainst',
         'penaltiesFor',
+        'previousSources',
         'referee',
         'refereeCountry',
         'refereeFamilyName',

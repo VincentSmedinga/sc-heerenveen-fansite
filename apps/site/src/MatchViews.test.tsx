@@ -3,6 +3,7 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import { wikipediaSource } from './match-sources'
 import { imageCredit, MatchLine, MatchLines, SourceCredit } from './MatchViews'
 import { OpponentsCredit } from './OpponentViews'
 
@@ -19,6 +20,9 @@ const page = {
   title: 'Eredivisie 2026/27',
 } as const
 const seasonPage = { ...page, season: '1996/97' }
+
+const archive = { archive: true, book: false, wikipedia: false }
+const both = { ...archive, wikipedia: true }
 
 describe('imageCredit', () => {
   it('has no button for a card without facts', () => {
@@ -42,7 +46,7 @@ describe('the credit under the image of a card', () => {
     expect(textOf(imageCredit(true, undefined, [{ dataSource: 'wikipedia' }])?.source)).toBe('Gegevens van Wikipedia')
     // Matches that are all ours need no credit under the image.
     expect(imageCredit(true, undefined, [{ dataSource: 'oude-fansite' }])?.source).toBeUndefined()
-    expect(textOf(imageCredit(true, undefined, 'both')?.source)).toBe('Gegevens van Wikipedia en sc Heerenveen Fansite')
+    expect(textOf(imageCredit(true, undefined, both)?.source)).toBe('Gegevens van Wikipedia en sc Heerenveen Fansite')
   })
 })
 
@@ -51,13 +55,13 @@ describe('SourceCredit', () => {
     textOf(<SourceCredit edited={false} pages={[]} season="1996/97" {...props} />)
 
   it('is nothing for old matches and no page of Wikipedia: our own data needs no credit', () => {
-    expect(renderToStaticMarkup(<SourceCredit edited={false} pages={[]} season="1996/97" source="archive" />)).toBe('')
+    expect(renderToStaticMarkup(<SourceCredit edited={false} pages={[]} season="1996/97" source={archive} />)).toBe('')
   })
 
   it('names Wikipedia and the archive when the matches come from both, or a page of Wikipedia was read', () => {
-    expect(credit({ pages: [page], source: 'both' })).toContain('Bronnen')
+    expect(credit({ pages: [page], source: both })).toContain('Bronnen')
     // The league table comes from Wikipedia, so it is named even when all matches are old.
-    expect(credit({ pages: [page], source: 'archive' })).toContain('Bronnen')
+    expect(credit({ pages: [page], source: archive })).toContain('Bronnen')
   })
 
   it('names Wikipedia alone when the matches come from it, as it always did', () => {
@@ -78,7 +82,7 @@ describe('SourceCredit', () => {
       'Wikipedia, licentie CC BY-SA 4.0 . Pagina’s: sc Heerenveen in het seizoen 2009/10 (Engelse Wikipedia) , KNVB Beker 2008/09 (mannen) .',
     )
     expect(
-      renderToStaticMarkup(<SourceCredit edited={false} pages={[english]} season="2009/10" source="wikipedia" />),
+      renderToStaticMarkup(<SourceCredit edited={false} pages={[english]} season="2009/10" source={wikipediaSource} />),
     ).toContain('href="https://en.wikipedia.org/wiki/2009%E2%80%9310_SC_Heerenveen_season"')
   })
 
@@ -110,11 +114,11 @@ describe('OpponentsCredit', () => {
     textOf(<OpponentsCredit edited={false} pages={[]} seasons={['1996/97']} {...props} />)
 
   it('is nothing when no season has a page of Wikipedia and the matches are all ours', () => {
-    expect(credit({ source: 'archive' })).toBe('')
+    expect(credit({ source: archive })).toBe('')
   })
 
   it('names both when seasons have a page of Wikipedia and some matches are old', () => {
-    expect(credit({ pages: [seasonPage], source: 'both' })).toContain('Bronnen')
+    expect(credit({ pages: [seasonPage], source: both })).toContain('Bronnen')
   })
 
   it('is nothing for Wikipedia without a page', () => {

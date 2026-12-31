@@ -18,6 +18,11 @@ vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getEditedMatches: vi.fn(async () => false),
   getMatchSeasons: vi.fn(async () => ['2003/04', '2002/03']),
+  // Matches of the seasons of the player, for the credit.
+  getMatchSources: vi.fn(async () => [
+    { dataSource: 'oude-fansite', editorEntered: false, previousSources: null, season: '2002/03' },
+    { dataSource: 'oude-fansite', editorEntered: false, previousSources: null, season: '2003/04' },
+  ]),
 }))
 vi.mock('#src/opponents', async (importOriginal) => ({
   ...(await importOriginal<object>()),

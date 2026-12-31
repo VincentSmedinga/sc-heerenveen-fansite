@@ -179,5 +179,6 @@ Dit valt er niet onder:
 - de wedstrijdgegevens en de selectie, die we van de Nederlandse Wikipedia nemen en daarom onder [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.nl) publiceren.
 - de wedstrijdgegevens met de bron TheStatsAPI (opstellingen, wissels en kaarten van 2020/21 tot en met 2025/26) en de statistieken per wedstrijd met die bron (balbezit, schoten, grote kansen, xG en meer), die niet onder CC BY-SA 4.0 vallen.
   We tonen ze onder de voorwaarden van TheStatsAPI, en wie ze wil overnemen, heeft daar zelf een licentie van TheStatsAPI voor nodig.
+- de wedstrijdgegevens met de bron `jubileumboek`, uit het jubileumboek 100 jaar vv & sc Heerenveen (2020), die ook niet onder CC BY-SA 4.0 vallen.
 
 Wie de code al onder MIT heeft ontvangen, houdt die rechten voor die versies.

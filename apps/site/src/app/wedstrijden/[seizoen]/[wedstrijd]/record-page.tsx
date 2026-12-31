@@ -13,6 +13,7 @@ import { Card, Contents, Link, MatchNeighbours, Page, RoundResults, Text } from 
 import { homeFirst } from '@fansite/design-system/score'
 import { cache } from 'react'
 
+import { centenaryBookSentence } from '#src/centenary-book-credit'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { hasBegun } from '#src/fans/stories'
@@ -28,6 +29,7 @@ import { buildMatchPage } from '#src/match-page'
 import { readMatchQuotes } from '#src/match-quotes-read'
 import { readMatchReport } from '#src/match-report-read'
 import { matchShareImage } from '#src/match-share-image'
+import { sourceOf } from '#src/match-sources'
 import { getMatchData, type MatchData } from '#src/matches'
 import { MatchFiguresCard } from '#src/MatchFiguresCard'
 import { MatchCourseCards, MatchFactsCard, MatchLineupCard, MatchPageHeader } from '#src/MatchPageView'
@@ -429,14 +431,21 @@ function RecordCredit({
   // The line-up of Wikipedia comes from the page of the season, which the credit names too
   // (#2203), also after the editors saved the record: it is still the text of that page.
   const seasonPage = `Sc Heerenveen in het seizoen ${data.season} (mannen)`
-  // `savedAt` is when the import read the page, until an editor saves the record: then it must
-  // not pass for a time of reading, and the page takes that of the other pages.
+  // The centenary book writes over a record and keeps what it doesn't have, such as the line-up
+  // of the opponent. `previousSources` doesn't say whether Wikipedia gave the record or only
+  // the match, so the page names the article in both cases: one too many, never one too few.
+  const fromSeasonPage =
+    source === wikipediaRecordSource ||
+    (recorded.match.dataSource === 'jubileumboek' && recorded.match.previousSources?.includes('wikipedia') === true)
+  // `savedAt` is when the import read the page, until an editor saves the record or the book
+  // writes over it: then it must not pass for a time of reading, and the page takes that of the
+  // other pages.
   const seasonPageReadAt =
-    savedBy === null || data.pages.length === 0
+    (savedBy === null && source === wikipediaRecordSource) || data.pages.length === 0
       ? savedAt
       : new Date(Math.max(...data.pages.map((page) => page.readAt.getTime())))
   const pages =
-    source === wikipediaRecordSource && !data.pages.some((page) => page.title === seasonPage)
+    fromSeasonPage && !data.pages.some((page) => page.title === seasonPage)
       ? [...data.pages, { kind: 'matches' as const, language: 'nl', readAt: seasonPageReadAt, title: seasonPage }]
       : data.pages
   // The sources that the credit below already names. That of the centenary book is a sentence
@@ -451,6 +460,9 @@ function RecordCredit({
 
   const listed = listedCredit(recorded.match, recorded.stored.goals)
   const counted = headToHeadCredit(recorded.match, data.season, headToHead)
+  // Without a page there is no fold, so the book then gets its sentence as a line.
+  const bookLine =
+    pages.length + counted.pages.length + (listed.extraPages?.length ?? 0) === 0 && sourceOf([recorded.match]).book
 
   return (
     <>
@@ -459,11 +471,16 @@ function RecordCredit({
           <Text appearance="meta">{`Bron: ${source}.`}</Text>
         </Card>
       )}
+      {bookLine ? (
+        <Card as="div" surface="transparent">
+          <Card.Note>{centenaryBookSentence}</Card.Note>
+        </Card>
+      ) : null}
       <SourceCredit
         // The line-ups and the figures of TheStatsAPI are not under the licence of Wikipedia
         // (#2174, #2345), and the fold names it as the credit of the other pages do (#2177).
         {...statsApiMatchCreditProps({ figures: figuresFromStatsApi, record: source === statsApiRecordSource })}
-        edited={data.edited || counted.edited}
+        edited={recorded.match.editorEntered || counted.edited}
         {...listed}
         pages={[...pages, ...counted.pages]}
         season={data.season}

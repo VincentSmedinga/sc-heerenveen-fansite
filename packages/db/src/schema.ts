@@ -992,6 +992,21 @@ export type MatchDataSource = (typeof matchDataSources)[number]
 export const oldMatchSources: readonly MatchDataSource[] = ['oude-fansite', 'jubileumboek']
 
 /**
+ * Whether a match is one of `oldMatchSources`. The centenary book also writes over matches of
+ * Wikipedia and of the editors, so for a match of the book what it came from before
+ * (`previousSources`) says it: an old one came from the archive, or the book added it.
+ */
+export const isOldMatch = ({
+  dataSource,
+  previousSources,
+}: {
+  dataSource: MatchDataSource
+  previousSources: null | readonly PreviousMatchSource[]
+}) =>
+  oldMatchSources.includes(dataSource) &&
+  (dataSource === 'oude-fansite' || previousSources === null || previousSources.includes('oude-fansite'))
+
+/**
  * The competitions the squad table has numbers for. The play-offs are not in it, so they have
  * no rows in `player_season_stats`.
  */

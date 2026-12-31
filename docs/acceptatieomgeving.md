@@ -552,9 +552,6 @@ De stap `jubileumboek` van _Import old site_ leest een bestand per seizoen met d
 Die bestanden staan niet in de repository, dus de deploy brengt ze niet mee.
 Zonder de map of zonder de variabele doet de stap niets.
 
-**Zet nog geen echte seizoenen op de host.**
-Een wedstrijd uit het boek heeft nog geen eigen bronvermelding.
-
 1. Kopieer de map met de bestanden van je computer naar je thuismap op de host, buiten `public_html` (poort 26, zoals bij de deploy):
 
    ```sh

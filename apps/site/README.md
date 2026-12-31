@@ -521,10 +521,14 @@ Ook de pagina's over alle seizoenen, de zoekpagina's en de pagina's van Fans heb
 De pagina's met de spellen van Fans noemen alle seizoenen vanaf 2026/27, het eerste seizoen met spellen.
 Kan het lezen van de artikelen niet, dan staat de pagina er zonder uitklap en komt de fout in het log.
 Wedstrijden uit de gegevens van de sc Heerenveen Fansite zelf (1990 tot 2007, `data_source = 'oude-fansite'`) zijn onze eigen gegevens.
-Een wedstrijd uit het jubileumboek (`data_source = 'jubileumboek'`) telt voorlopig ook als een wedstrijd van het archief: het boek heeft nog geen eigen bronvermelding.
-`sourceOf` (`src/match-sources.ts`) leest de bron van de wedstrijden op de pagina of de kaart: Wikipedia, het archief of allebei.
+`sourceOf` (`src/match-sources.ts`) leest de bron van de wedstrijden op de pagina of de kaart: Wikipedia, het archief en het jubileumboek "100 jaar vv & sc Heerenveen (2020)".
 Het archief alleen geeft geen bronvermelding, ook niet in de afbeelding van een kaart.
 Allebei geeft `SourcesDisclosure` met `archive`, dat in de uitklap zegt dat oudere wedstrijden van de sc Heerenveen Fansite komen.
+Een wedstrijd uit het boek (`data_source = 'jubileumboek'`) telt ook mee voor de bronnen die ze eerst had (`previous_sources`).
+Staat er een wedstrijd uit het boek op de pagina, dan noemt de uitklap het boek, met de zin dat die gegevens niet onder CC BY-SA 4.0 vallen.
+De zinnen staan in `src/centenary-book-credit.ts`.
+Een afbeelding van een kaart en de korte regel noemen het boek niet.
+Of de redactie iets van een wedstrijd invulde, leest `editorEntered` van `@fansite/db`.
 De zinnen over onze eigen gegevens (`edited`, en `wikidata` voor de pagina Spelers) staan in de uitklap, niet eronder.
 Onze bronnen heeft er de kaart "Wedstrijden, standen en spelers" voor (anker `wedstrijden-en-spelers`), zonder lijst van artikelen: die staan in de uitklap van elke pagina.
 Een pagina met pagina's van Wikipedia (voor de stand) noemt Wikipedia altijd.
@@ -2096,8 +2100,11 @@ Wat een redacteur ziet en verwacht, staat in [`docs/wedstrijden-invullen.md`](..
   `addQuote` sluit de rij van de wedstrijd af voordat het telt, zodat er ook bij twee redacteuren tegelijk hoogstens drie citaten komen.
   De knoppen "Haal weg" noemen de schermnaam en het begin van het citaat in hun naam.
   De pagina van de wedstrijd toont ze in de kaart "Wat fans ervan vonden" (#2188, zie _De wedstrijden_).
-- Zolang minstens één wedstrijd een markering heeft of door de redactie is toegevoegd, zetten de pagina's met de volledige bronvermelding (`SourceCredit`, `OpponentsCredit`) in de uitklap van die bronvermelding de zin "Enkele gegevens heeft onze redactie zelf ingevuld of aangepast." (`edited` van `SourcesDisclosure`).
-  De vlag komt uit `hasEditedMatches` en is zo vers als de gegevens van het seizoen.
+- Pagina's met de volledige bronvermelding (`SourceCredit`, `OpponentsCredit`) zetten in de uitklap de zin "Enkele gegevens heeft onze redactie zelf ingevuld of aangepast." (`edited` van `SourcesDisclosure`).
+  De redactie vulde iets in bij een wedstrijd die ze toevoegde, waarvan ze de ruststand, een onderdeel of de wedstrijdgegevens invulde, ook als het jubileumboek dat daarna overschreef (`editorEntered`).
+  Op de pagina van een wedstrijd of een seizoen staat de zin alleen als dat daar zo is, en `seasonsCredit` kijkt naar de seizoenen die de pagina toont.
+  Op de andere pagina's staat hij zolang dat voor minstens één wedstrijd zo is.
+  Voor een wedstrijd, een seizoen en `seasonsCredit` komt de vlag uit `editorEntered`, voor de andere pagina's uit `hasEditedMatches`; ze is zo vers als de gegevens van het seizoen.
   De bron van een toegevoegde wedstrijd (`matches.source_line`) staat alleen in het beheer, niet op de site (#2566).
 
 Heeft de wedstrijd een geschreven verslag uit het archief van de Fansite (`match_reports`), dan staat op de pagina van de hele wedstrijd ook de kaart "Geschreven verslag" (`ReportCard.tsx`): de hele tekst, of die op de site staat, en de knop "Geschreven verslag verbergen" of "Geschreven verslag tonen".

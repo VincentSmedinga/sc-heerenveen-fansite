@@ -600,6 +600,40 @@ describe('the page of a match', () => {
     expect(html).not.toContain('2031-01-01')
   })
 
+  it.each([
+    ['names', 'wikipedia' as const, true],
+    ['does not name', 'oude-fansite' as const, false],
+  ])('%s the page of the season for a match of the centenary book that came from %s', async (_, previous, named) => {
+    const recorded = recordedMatch()
+
+    recorded.match.dataSource = 'jubileumboek'
+    recorded.match.previousSources = [previous]
+    recorded.stored.record.source = centenaryBookRecordSource
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
+
+    const title = `Sc Heerenveen in het seizoen ${matchData.season} (mannen)`
+
+    expect(plain(await render()).includes(title)).toBe(named)
+  })
+
+  it('names every source a match of the centenary book kept something of', async () => {
+    const recorded = recordedMatch()
+
+    // Such as a line-up of the opponent from Wikipedia and an assist of the editors.
+    recorded.match.dataSource = 'jubileumboek'
+    recorded.match.previousSources = ['wikipedia', 'oude-fansite', 'redactie']
+    recorded.match.editorEntered = true
+    recorded.stored.record.source = centenaryBookRecordSource
+    vi.mocked(getPublicRecord).mockResolvedValue(recorded)
+
+    const text = plain(await render())
+
+    expect(text).toContain(`Sc Heerenveen in het seizoen ${matchData.season} (mannen)`)
+    expect(text).toContain('komen van de sc Heerenveen Fansite')
+    expect(text).toContain('vanuit het jubileumboek')
+    expect(text).toContain('Enkele gegevens heeft onze redactie zelf ingevuld of aangepast.')
+  })
+
   it('names no source for the records when the record has none: they are ours', async () => {
     const recorded = recordedMatch()
 
@@ -621,13 +655,21 @@ describe('the page of a match', () => {
     expect(text).not.toContain('komen van de sc Heerenveen Fansite')
   })
 
-  it('names no source line when the record comes from the centenary book: its credit is not built yet', async () => {
+  it.each([
+    ['in the fold, with a page of Wikipedia', matchData.pages],
+    ['as a line, without any page', []],
+  ])('names the centenary book once, %s', async (_, pages) => {
     const recorded = recordedMatch()
 
+    recorded.match.dataSource = 'jubileumboek'
     recorded.stored.record.source = centenaryBookRecordSource
     vi.mocked(getPublicRecord).mockResolvedValue(recorded)
+    vi.mocked(getMatchData).mockResolvedValue({ ...matchData, pages })
 
-    expect(plain(await render())).not.toContain('Bron: 100 jaar')
+    const text = plain(await render())
+
+    expect(text).not.toContain('Bron: 100 jaar')
+    expect(text.match(/vanuit het jubileumboek/gu)?.length).toBe(1)
   })
 
   it('loads nothing from another domain', async () => {

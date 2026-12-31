@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { wikipediaSource } from '#src/match-sources'
 import {
   getEditedMatches,
   getMatchSeasons,
@@ -50,7 +51,7 @@ beforeEach(() => {
   vi.mocked(getSquadPeople).mockResolvedValue(people)
   vi.mocked(getEditedMatches).mockResolvedValue(false)
   vi.mocked(getMatchSeasons).mockResolvedValue(matchSeasons)
-  vi.mocked(getMatchSource).mockResolvedValue('wikipedia')
+  vi.mocked(getMatchSource).mockResolvedValue(wikipediaSource)
   vi.mocked(getSourcePages).mockResolvedValue(sourcePages)
   vi.mocked(getSquadSourcePages).mockResolvedValue([])
 })

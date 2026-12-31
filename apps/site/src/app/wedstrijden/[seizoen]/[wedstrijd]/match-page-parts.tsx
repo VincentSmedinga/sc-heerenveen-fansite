@@ -5,12 +5,13 @@ import type { RecordedPlayerName } from '@fansite/db/match-records'
 import type { Match } from '@fansite/db/schema'
 import type { ComponentProps, ReactNode } from 'react'
 
-import { oldMatchSources } from '@fansite/db/schema'
+import { isOldMatch } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { CardColumns, HeadToHeadCard, type MatchHeaderFact, Page } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
 import type { MatchHeadToHead } from '#src/match-head-to-head'
+import type { SourcedMatch } from '#src/match-sources'
 
 import { reasonOf } from '#src/errors'
 import { FjouwerCrowdCard, readFjouwerCard } from '#src/FjouwerCrowdCard'
@@ -104,14 +105,14 @@ export function headToHeadCard(opponent: string, headToHead: Pick<MatchHeadToHea
  * of the old fansite, and whether the editors entered one of them.
  */
 export function headToHeadCredit(
-  match: Pick<Match, 'dataSource'>,
+  match: SourcedMatch,
   season: string,
   headToHead: MatchHeadToHead | undefined,
 ): { edited: boolean; pages: MatchHeadToHead['pages']; source: MatchSource } {
   const counted = headToHead?.counted ?? []
 
   return {
-    edited: counted.some((meeting) => meeting.dataSource === 'redactie'),
+    edited: counted.some((meeting) => meeting.editorEntered),
     pages: (headToHead?.pages ?? []).filter((page) => page.season !== season),
     source: sourceOf([match, ...counted]),
   }
@@ -198,7 +199,7 @@ export async function readFanCards(match: Match, names: ReadonlyMap<number, Reco
   // Foarsizzing is not there without figures, unless the form of the match is open (issue
   // 1906): then it invites to be the first. An old match has the counts of the old fansite
   // instead (see `OldPredictionCrowdCard`).
-  const oldMatch = oldMatchSources.includes(match.dataSource)
+  const oldMatch = isOldMatch(match)
   const prediction = oldMatch ? undefined : await readPredictionCrowd(match)
   const fjouwer = oldMatch ? undefined : await readFjouwerCard(match)
   const oldPrediction = oldMatch ? await readOldPredictionCrowd(match) : undefined

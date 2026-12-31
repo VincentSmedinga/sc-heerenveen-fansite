@@ -12,3 +12,4 @@
   Dit is een lezing van de licentie en geen juridisch advies.
 - **Alternatieven:** de regel houden zoals hij is (noemt niet elke bron); alle bronnen in de regel (te lang); de uitklap altijd open (de lijst met pagina's is op sommige pagina's langer dan de pagina zelf).
 - **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
+- **Later:** de uitklap noemt ook het jubileumboek, met de zin dat die gegevens niet onder CC BY-SA 4.0 vallen (30 december 2026, _De bronvermelding noemt de bronnen die elke wedstrijd had, en geen jaar beslist_).

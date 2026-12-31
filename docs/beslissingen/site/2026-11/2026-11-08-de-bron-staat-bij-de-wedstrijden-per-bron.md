@@ -49,3 +49,4 @@
   Zo heeft de kaart Uitgeschakeld door met de verzonnen gegevens een rij, en Per seizoen een "n.v.".
 - **Later:** de dag van een gespeelde wedstrijd is sinds 13 december 2026 zonder weekdag, zoals "21 nov 1992" (zie _Een gespeelde wedstrijd toont de dag van de week alleen in de kop van haar eigen pagina_ in `redactie/`).
 - **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
+- **Later:** `listMatchDataSources` heet `listMatchSources` en leest ook waar een wedstrijd uit het jubileumboek eerst vandaan kwam (`redactie/`, 30 december 2026, _De bronvermelding noemt de bronnen die elke wedstrijd had, en geen jaar beslist_).

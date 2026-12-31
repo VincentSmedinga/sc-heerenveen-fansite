@@ -43,6 +43,8 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getEditedMatches: vi.fn(async () => false),
   getLeagueResults: vi.fn(),
   getMatchData: vi.fn(),
+  // The matches behind the credit.
+  getMatchSources: vi.fn(async () => []),
 }))
 vi.mock('#src/old-acquaintances', () => ({ getOldAcquaintances: vi.fn() }))
 vi.mock('#src/opponents', async (importOriginal) => ({
