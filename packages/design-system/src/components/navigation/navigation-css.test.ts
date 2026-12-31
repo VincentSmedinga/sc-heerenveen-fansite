@@ -309,8 +309,8 @@ describe('a link of a menu in navigation.css', () => {
   })
 
   it('is 0.5rem wider than its word on each side and takes it back, so the word stays where it was', () => {
-    expect(link).toContain('padding-inline: var(--hf-space-s);')
-    expect(link).toContain('margin-inline: calc(-1 * var(--hf-space-s));')
+    expect(link).toContain('padding-inline: var(--hf-navigation-link-inset, var(--hf-space-s));')
+    expect(link).toContain('margin-inline: calc(-1 * var(--hf-navigation-link-inset, var(--hf-space-s)));')
     expect(link).toContain('border-radius: 0.5rem;')
   })
 
@@ -574,5 +574,18 @@ describe('the main menu that can reveal items in navigation.css', () => {
     expect(css).toMatch(
       /:root\[data-hf-reveal\] \.hf-navigation-reveals \.hf-navigation-list > li > div \{\s*display: none;/,
     )
+  })
+})
+
+describe('the fills of the links of the main menu (#2893)', () => {
+  const narrow = rule('.hf-navigation-header').match(/@media \(width < 30rem\) \{([^{}]*)\}/)?.[1] ?? ''
+
+  it('are on each side no wider than half the least room between two links on a phone', () => {
+    expect(narrow).toContain('--hf-navigation-link-inset: var(--hf-space-xs);')
+    expect(narrow).toContain('column-gap: var(--hf-space-s);')
+    expect(rule('.hf-navigation-link')).toContain(
+      'margin-inline: calc(-1 * var(--hf-navigation-link-inset, var(--hf-space-s)));',
+    )
+    expect(rule('.hf-navigation-link')).toContain('padding-inline: var(--hf-navigation-link-inset, var(--hf-space-s));')
   })
 })

@@ -60,10 +60,10 @@
      * It sticks to the top of the window when the page scrolls, so the links are at hand along
      * the whole page. It sticks under the row of the header that stays
      * (--hf-page-header-stuck, see page.css), or where that row doesn't stay, such as in a low
-     * window or when it would cover more than a fifth of the window, under the strip
-     * over the status bar (--hf-top-edge), and over the cells. A wrapped bar is too tall to
-     * stick: it would take a large part of a small window. Over the strip it would give Safari
-     * its own colour for the status bar, instead of the blue of the strip.
+     * window, when it would cover more than a fifth of the window, or without JavaScript, under
+     * the strip over the status bar (--hf-top-edge), and over the cells. A wrapped bar is too
+     * tall to stick: it would take a large part of a small window. Over the strip it would give
+     * Safari its own colour for the status bar, instead of the blue of the strip.
      */
     @media (width > 20em) {
       inset-block-start: var(--hf-page-header-stuck, var(--hf-top-edge, env(safe-area-inset-top, 0)));

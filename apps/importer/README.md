@@ -3024,7 +3024,12 @@ Ook de samenvatting van NEC uit in 1995/96 gaat niet mee: die is alleen de naam 
 Negen wedstrijden staan in `excludedReports`, omdat hun verslag zelf een bron buiten de Fansite noemt: daarvan komt geen deel in de bestanden.
 Zeven wedstrijden van vóór 1997/98 staan in `unsourcedReports` (#2884).
 Hun samenvatting, het enige deel, leest als een krantenverslag en niets toont waar die vandaan komt: we nemen het risico niet dat we tekst van een ander tonen.
-Zo tellen de bestanden 329 geschreven verslagen: 168 met een verslag van een helft en 161 zonder.
+Voor twee wedstrijden leest de export ook de kolom `opstellingen`, omdat het verslag daar staat (#2893).
+Bij FC Utrecht uit van 1998/99 is dat de eerste helft.
+Bij Roda JC thuis van 2003/04 is het de hele wedstrijd: de openingsalinea komt achter de samenvatting, en de rest is verdeeld over de twee helften.
+Bij de andere wedstrijden staat in die kolom vooral nieuws over de opstelling, deels uit kranten, en die neemt hij niet over.
+Bij NAC uit van 2003/04 staat de tweede helft onder de eerste, en de export zet die alinea onder een eigen kopje.
+Zo tellen de bestanden 329 geschreven verslagen: 169 met een verslag van een helft en 160 zonder.
 
 #### Verbeteringen in de geschreven verslagen
 
@@ -3160,6 +3165,7 @@ Hij doet dit:
   Drie regels hebben een `correction`, omdat het bestand de verkeerde kant heeft, en de stap leest ze zoals Wikipedia ze heeft:
   de tweede ronde tegen GVVV van 29 september 1992 (thuis, 7-1; #2734), de groepswedstrijd tegen Emmen van 12 augustus 1995 (thuis, 2-1) en de achtste finale bij NEC van 11 februari 1998 (uit, 3-1).
   Zeven datums van bekerwedstrijden zijn in de bestanden hersteld en staan met hun oude datum in `oldSiteDateCorrections`.
+  De export (`export:old-site`) past die lijst toe, met ook de twee datums van competitiewedstrijden erin, zodat een nieuwe export de datums niet terugzet.
   De migratie `0122_set_old_cup_round_names` zet de 58 opgeslagen rijen bij de deploy op hun naam, en de eerste import daarna paste negen rijen aan: de zeven datums en de kant en de uitslag van Emmen en NEC.
   De correctie van GVVV (#2734) zet de eerste import daarna goed: die past alleen de kant van die ene rij aan.
 - De opmerking van de uitslag geeft verlenging en strafschoppen (zie de beslissing in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/)).

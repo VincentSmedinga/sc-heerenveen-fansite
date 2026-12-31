@@ -459,11 +459,15 @@ export function ClubAttendanceCard({
     )
   }
 
-  // A match without a number sorts last, whichever way the column is sorted.
-  const cell = (value: null | number): DataTableCell =>
-    value === null
-      ? { missing: 'niet bekend' }
-      : { sortValue: value, text: value === 0 ? 'Zonder publiek' : formatNumber(value) }
+  // A match without a number sorts last, whichever way the column is sorted. "Zonder publiek"
+  // may break between its words: on one line it makes the table wider than its card (#2893).
+  const cell = (value: null | number): DataTableCell => {
+    if (value === null) return { missing: 'niet bekend' }
+
+    return value === 0
+      ? { sortValue: value, text: 'Zonder publiek', wraps: true }
+      : { sortValue: value, text: formatNumber(value) }
+  }
 
   const crowdTable = (
     <DataTable

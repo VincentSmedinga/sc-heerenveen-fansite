@@ -236,6 +236,23 @@ describe('buildOldSiteExport', () => {
     })
   })
 
+  it('gives a match the date of the list of corrections, in the place of the old date', () => {
+    const built = buildOldSiteExport({
+      ...rows,
+      matches: [
+        match('vvog.bekeruit', '9798', '1997-09-01 00:00:00', 2),
+        match('ajax.thuis', '9798', '1997-08-23 19:30:00'),
+      ],
+      results: [result('vvog.bekeruit', '9798', 10, 1), result('ajax.thuis', '9798', 1, 1)],
+    })
+    const file = parseOldSiteFile(built.files.get('matches-9798.json') ?? '')
+
+    expect('matches' in file ? file.matches.map(({ code, dateTime }) => [code, dateTime]) : []).toEqual([
+      ['ajax.thuis', '1997-08-23 19:30:00'],
+      ['vvog.bekeruit', '1997-08-16 00:00:00'],
+    ])
+  })
+
   it('gives the same bytes in a second run', () => {
     expect([...buildOldSiteExport(rows).files]).toEqual([...built.files])
   })

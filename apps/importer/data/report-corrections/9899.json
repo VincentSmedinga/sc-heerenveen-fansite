@@ -866,6 +866,25 @@
       "to": "Rząsa"
     },
     {
+      "matchCode": "fcutrecht.uit",
+      "part": "firstHalf",
+      "from": "afstandsschot over geschoten",
+      "to": "afstandsschot overgeschoten"
+    },
+    {
+      "matchCode": "fcutrecht.uit",
+      "part": "firstHalf",
+      "from": "Samardzic",
+      "to": "Samardžić"
+    },
+    {
+      "matchCode": "fcutrecht.uit",
+      "part": "firstHalf",
+      "from": "Gusatu",
+      "to": "Gușatu",
+      "count": 2
+    },
+    {
       "matchCode": "ksamicawronki.uit",
       "part": "conclusion",
       "from": "Abe Lenstra-stadion",

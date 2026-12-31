@@ -2,6 +2,13 @@
   "season": "0102",
   "corrections": [
     {
+      "matchCode": "ajax.thuis",
+      "part": "reactions",
+      "from": "''",
+      "to": "\"",
+      "count": 2
+    },
+    {
       "matchCode": "ajax.uit",
       "part": "summary",
       "from": "om eh.. het",

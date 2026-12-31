@@ -12,3 +12,4 @@
 - **Nadeel:** met flink vergrote tekst is de header hoger, en bij sommige maten staan de twee knoppen onder elkaar.
   De maat van acht keer hoort bij deze naam: met een langere naam moet je hem opnieuw meten.
 - **Alternatieven:** het raster houden (de naam blijft over de knoppen vallen); de naam binnen een woord laten afbreken (slecht leesbaar); een breekpunt in pixels (volgt de lettergrootte en het aantal knoppen niet).
+- **Later:** de twee knoppen staan niet meer onder elkaar, zie _De knoppen voor je account en voor licht en donker gaan samen naar de volgende rij_ (31 december 2026).

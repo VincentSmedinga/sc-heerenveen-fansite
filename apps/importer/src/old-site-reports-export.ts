@@ -44,9 +44,54 @@ export const reportColumns = {
   summary: 'kort',
 } as const
 
-export type ReportRow = { [Column in (typeof reportColumns)[keyof typeof reportColumns]]?: null | string } & {
+export type ReportRow = {
+  /** The line-up talk, which the export reads for the matches of `inLineupText` only. */
+  opstellingen?: null | string
   wsd_code: string
   wsd_seizoen: string
+} & { [Column in (typeof reportColumns)[keyof typeof reportColumns]]?: null | string }
+
+type Parts = Partial<Record<keyof typeof reportColumns, string>>
+
+/**
+ * The two matches whose missing report is in the column `opstellingen` (issue 2893), as
+ * `season/code`. For every other match that column is mostly line-up talk, some of it from
+ * newspapers.
+ */
+const inLineupText: Readonly<Record<string, (parts: Parts, text: string) => Parts>> = {
+  // Roda JC at home: the column is the whole match, with its opening for the summary.
+  '0304/rodajc.thuis': (parts, text) => {
+    const [opening = '', ...rest] = paragraphsOf(text)
+
+    return {
+      ...splitHalves(parts, rest, 'De tweede helft kon lange tijd niet boeien'),
+      summary: [parts.summary, opening].filter(Boolean).join('\n\n'),
+    }
+  },
+  // FC Utrecht away: the column is the first half.
+  '9899/fcutrecht.uit': (parts, text) => ({ ...parts, firstHalf: text }),
+}
+
+/**
+ * Matches whose first half holds the second one too, with the words the second half starts
+ * with, as `season/code` (issue 2893).
+ */
+const secondHalfInFirst: Readonly<Record<string, string>> = {
+  '0304/nac.uit': 'NAC maakte in de 92ste minuut',
+}
+
+function paragraphsOf(text: string) {
+  return text.split(/\n{2,}/u)
+}
+
+/** The paragraphs as the two halves: the second starts at the one that begins with `start`. */
+function splitHalves(parts: Parts, paragraphs: string[], start: string): Parts {
+  const found = paragraphs.findIndex((paragraph) => paragraph.startsWith(start))
+  const at = found === -1 ? paragraphs.length : found
+  const firstHalf = paragraphs.slice(0, at).join('\n\n')
+  const secondHalf = paragraphs.slice(at).join('\n\n')
+
+  return { ...parts, ...(firstHalf && { firstHalf }), ...(secondHalf && { secondHalf }) }
 }
 
 /** A text that is nothing but an address: a link without a visible word. */
@@ -88,11 +133,29 @@ export function reportOfRow(row: ReportRow): null | OldSiteMatchReport {
     return null
   }
 
-  const parts = Object.entries(reportColumns).flatMap(([part, column]) => {
-    const text = cleanReportText(row[column])
+  let parts: Parts = Object.fromEntries(
+    Object.entries(reportColumns).flatMap(([part, column]) => {
+      const text = cleanReportText(row[column])
 
-    return text === null || (part === 'summary' && refereeOnlySummaries.has(key)) ? [] : [[part, text] as const]
+      return text === null || (part === 'summary' && refereeOnlySummaries.has(key)) ? [] : [[part, text] as const]
+    }),
+  )
+  const lineupText = cleanReportText(row.opstellingen)
+  const secondHalfStart = secondHalfInFirst[key]
+
+  if (lineupText !== null) {
+    parts = inLineupText[key]?.(parts, lineupText) ?? parts
+  }
+  if (secondHalfStart !== undefined && parts.firstHalf !== undefined) {
+    parts = splitHalves(parts, paragraphsOf(parts.firstHalf), secondHalfStart)
+  }
+
+  // In the order of the columns, so that a part that is added takes its own place in the file.
+  const ordered = Object.keys(reportColumns).flatMap((part) => {
+    const text = parts[part as keyof Parts]
+
+    return text === undefined ? [] : [[part, text] as const]
   })
 
-  return parts.length === 0 ? null : { ...Object.fromEntries(parts), matchCode: row.wsd_code }
+  return ordered.length === 0 ? null : { ...Object.fromEntries(ordered), matchCode: row.wsd_code }
 }

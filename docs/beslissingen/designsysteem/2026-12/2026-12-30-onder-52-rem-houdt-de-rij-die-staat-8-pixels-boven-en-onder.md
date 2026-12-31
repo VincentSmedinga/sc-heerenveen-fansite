@@ -9,3 +9,4 @@
 - **Waarom:** de rij kan alleen stilstaan als ze bovenaan net zoveel ruimte boven zich heeft als wanneer ze blijft staan.
   Met 8 pixels staat ze in het midden, net als vanaf 52 rem.
 - **Alternatieven:** de 16 pixels boven de rij houden (bovenaan verandert niets, maar de staande rij wordt 64 pixels hoog, met 16 pixels boven en 4 onder); 4 pixels boven en onder (de staande rij blijft zoals nu, maar bovenaan staat de header krap tegen de rand).
+- **Later:** zonder JavaScript blijft de rij niet meer staan, zie _Zonder JavaScript blijft de bovenste rij van de header niet staan_ (30 december 2026).

@@ -62,9 +62,9 @@ async function main() {
 
 /**
  * Reads the tables the export needs. It asks for named columns only: of the reports it takes
- * the referee, the attendance and the texts of the written report, and of the players the name,
- * the code, the line (`linie`) and the country (`nationaliteit`), so nothing else of the old
- * database can reach the files.
+ * the referee, the attendance, the texts of the written report and the line-up talk, and of
+ * the players the name, the code, the line (`linie`) and the country (`nationaliteit`), so
+ * nothing else of the old database can reach the files.
  */
 async function readRows(url: string): Promise<OldSiteRows> {
   const connection = await createConnection({ charset: 'UTF8MB4_UNICODE_CI', dateStrings: true, uri: url })
@@ -104,7 +104,7 @@ async function readRows(url: string): Promise<OldSiteRows> {
       // `fm`, the writer, is never read.
       reports: await select(
         `SELECT wsd_code, wsd_seizoen, scheidsrechter, toeschouwers,
-          ${Object.values(reportColumns)
+          ${[...Object.values(reportColumns), 'opstellingen']
             .map((column) => `CONVERT(${column} USING latin1) AS ${column}`)
             .join(', ')}
           FROM wedstrijd_vsg ORDER BY id`,

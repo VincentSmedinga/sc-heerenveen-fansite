@@ -14,6 +14,7 @@ const meta = preview.meta({
           'Je kiest hem voor elke pagina; alles erin krijgt zelf de kleuren die bij de donkere achtergrond horen.',
           'De rij blijft bovenaan staan als de pagina scrolt, in een venster dat daar breed en hoog genoeg voor is; op een breed scherm krimpen het schild en het woordmerk dan.',
           'Zou de rij meer dan een vijfde van de hoogte van het venster bedekken, zoals met sterk vergrote tekst, dan scrolt ze mee weg.',
+          'Zonder JavaScript blijft de rij niet staan: daar kan niemand haar hoogte meten.',
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -47,7 +48,7 @@ export const Stays = meta.story({
     docs: {
       description: {
         story:
-          'Scrol de pagina: de rij blijft staan en het menu scrollt weg. In een venster waar de rij meer dan een vijfde van de hoogte zou bedekken, scrolt ze mee.',
+          'Scrol de pagina: de rij blijft staan en het menu scrollt weg. In een venster waar de rij meer dan een vijfde van de hoogte zou bedekken, en zonder JavaScript, scrolt ze mee.',
       },
     },
   },

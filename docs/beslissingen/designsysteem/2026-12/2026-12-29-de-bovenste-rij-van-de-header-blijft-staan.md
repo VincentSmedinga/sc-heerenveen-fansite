@@ -10,3 +10,4 @@
 - **Later:** zie _Onder 52 rem houdt de rij 8 pixels boven en onder, ook bovenaan de pagina_.
   De rij blijft staan zoals hierboven staat.
 - **Later:** een rij die meer dan een vijfde van de hoogte van het venster zou bedekken, blijft niet staan; zie _Een te hoge rij van de header blijft niet staan_ (30 december 2026).
+- **Later:** zie _Zonder JavaScript blijft de bovenste rij van de header niet staan_ (30 december 2026).

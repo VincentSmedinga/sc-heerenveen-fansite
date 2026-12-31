@@ -641,3 +641,20 @@ describe('the row of the header that stays in page.css', () => {
     expect([...css.matchAll(/border-inline-end: 1px/g)]).toHaveLength(1)
   })
 })
+
+describe('the row of the header (#2893)', () => {
+  const noScript = css.match(/@media screen and \(scripting: none\) \{([\s\S]*?)\n {2}\}\n/)?.[1] ?? ''
+
+  it('does not stay without JavaScript, and the bars under it start at the top of the window', () => {
+    expect(noScript).toMatch(/:root:has\(\.hf-page > \.hf-page-header\) \{\s*--hf-page-header-stuck: initial;\s*\}/)
+    expect(noScript).toMatch(/\.hf-page-header \{\s*position: static;/)
+    expect(noScript).toContain('animation-name: none;')
+    // After the rules that make the row stay, which have the same weight.
+    expect(css.indexOf('(scripting: none)')).toBeGreaterThan(css.indexOf('position: sticky;'))
+  })
+
+  it('keeps two buttons together: the logo takes the whole row where both do not fit beside it', () => {
+    expect(css).toMatch(/&:has\(> \.hf-round-button ~ \.hf-round-button\) > :is\(\.hf-logo,/)
+    expect(css).toContain('(var(--hf-wordmark-font-size) * 8 + var(--hf-space-s) + 5.5rem - 100%) * 999')
+  })
+})

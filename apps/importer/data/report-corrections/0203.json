@@ -1014,6 +1014,20 @@
     },
     {
       "matchCode": "feyenoord.thuis",
+      "part": "reactions",
+      "from": ",,",
+      "to": "\"",
+      "count": 2
+    },
+    {
+      "matchCode": "feyenoord.thuis",
+      "part": "reactions",
+      "from": "’’",
+      "to": "\"",
+      "count": 2
+    },
+    {
+      "matchCode": "feyenoord.thuis",
       "part": "summary",
       "from": "Abe Lenstrastadion",
       "to": "Abe Lenstra Stadion"
