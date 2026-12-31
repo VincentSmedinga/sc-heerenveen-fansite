@@ -18,3 +18,5 @@
   Dat is een major-update buiten wat de plugin vraagt, terwijl plugin 0.9.1 `glob` helemaal niet meer gebruikt.
 - **Later:** de override voor `@joshwooding/vite-plugin-react-docgen-typescript` is weg sinds Storybook 11 (7 december 2026).
   `@storybook/react-vite` 11 haalt de props met de TypeScript-compiler op en heeft de plugin niet meer nodig.
+- **Later:** zie _Past de goede versie binnen de reeks, dan werken we alleen het lockfile bij_.
+  De override blijft voor een reeks die de goede versie tegenhoudt.
