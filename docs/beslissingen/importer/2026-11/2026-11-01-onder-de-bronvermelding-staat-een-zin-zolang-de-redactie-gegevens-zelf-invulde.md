@@ -14,3 +14,4 @@
 - **Alternatieven:** een zin bij de wedstrijd zelf (een extra regel in elke lijst, en `Match` en `ShortMatch` moeten hem kennen); de zin in de uitklap (een bezoeker ziet hem alleen als hij openklapt); de zin ook op de korte vorm (een lange zin in een kleine kaart op home).
 - **Later:** zie _Een pagina met gegevens van Wikipedia heeft één bronvermelding_ (`redactie/`, 11 november 2026): de zin staat in de uitklap in plaats van eronder, en "nergens anders" geldt niet meer voor de korte vorm.
 - **Later:** zie _Bezoekers zien de bron van een toegevoegde wedstrijd niet meer apart_ (`redactie/`, 25 december 2026): de zin staat er ook zolang de redactie zelf een wedstrijd toevoegde.
+- **Later:** op de pagina van een wedstrijd of een seizoen staat de zin alleen als de redactie daar iets invulde (30 december 2026, _De bronvermelding noemt de bronnen die elke wedstrijd had, en geen jaar beslist_ in `redactie/`).

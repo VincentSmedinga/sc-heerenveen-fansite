@@ -96,7 +96,8 @@ Een wedstrijd uit een import kun je niet verwijderen.
 
 De waarden die je invult, op de plekken waar de waarden van Wikipedia staan.
 "Gegevens nog niet beschikbaar" verdwijnt bij een wedstrijd met uitslag.
-Zolang de redactie bij minstens één wedstrijd iets invulde, of zelf een wedstrijd toevoegde, staat in de uitklap van de bronvermelding van Wikipedia: "Enkele gegevens heeft onze redactie zelf ingevuld of aangepast."
+Op de pagina van een wedstrijd of een seizoen waar de redactie iets invulde, of zelf een wedstrijd toevoegde, staat in de uitklap Bronnen: "Enkele gegevens heeft onze redactie zelf ingevuld of aangepast."
+Pagina's over alle seizoenen of over een club tonen de zin ook.
 
 ## Wat de import doet
 

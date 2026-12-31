@@ -13,6 +13,7 @@ import { Card, Contents, Link, MatchNeighbours, Page, RoundResults, Text } from 
 import { homeFirst } from '@fansite/design-system/score'
 import { cache } from 'react'
 
+import { centenaryBookSentence } from '#src/centenary-book-credit'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { hasBegun } from '#src/fans/stories'
@@ -28,6 +29,7 @@ import { buildMatchPage } from '#src/match-page'
 import { readMatchQuotes } from '#src/match-quotes-read'
 import { readMatchReport } from '#src/match-report-read'
 import { matchShareImage } from '#src/match-share-image'
+import { sourceOf } from '#src/match-sources'
 import { getMatchData, type MatchData } from '#src/matches'
 import { MatchFiguresCard } from '#src/MatchFiguresCard'
 import { MatchCourseCards, MatchFactsCard, MatchLineupCard, MatchPageHeader } from '#src/MatchPageView'
@@ -451,6 +453,9 @@ function RecordCredit({
 
   const listed = listedCredit(recorded.match, recorded.stored.goals)
   const counted = headToHeadCredit(recorded.match, data.season, headToHead)
+  // Without a page there is no fold, so the book then gets its sentence as a line.
+  const bookLine =
+    pages.length + counted.pages.length + (listed.extraPages?.length ?? 0) === 0 && sourceOf([recorded.match]).book
 
   return (
     <>
@@ -459,6 +464,11 @@ function RecordCredit({
           <Text appearance="meta">{`Bron: ${source}.`}</Text>
         </Card>
       )}
+      {bookLine ? (
+        <Card as="div" surface="transparent">
+          <Text appearance="meta">{centenaryBookSentence}</Text>
+        </Card>
+      ) : null}
       <SourceCredit
         // The line-ups and the figures of TheStatsAPI are not under the licence of Wikipedia
         // (#2174, #2345), and the fold names it as the credit of the other pages do (#2177).
