@@ -86,7 +86,7 @@
   }
 
   .hf-match-bars-swatch-unknown {
-    --hf-chart-colour: var(--hf-colour-text);
+    --hf-chart-colour: var(--hf-colour-text-default);
   }
 
   .hf-match-bars-swatch-unknown::before {

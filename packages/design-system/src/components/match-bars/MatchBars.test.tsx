@@ -312,6 +312,8 @@ describe('match-bars.css', () => {
 
   it('draws the swatch of minutes nobody knows as a line and a question mark, not a square', () => {
     expect(rule('.hf-match-bars-swatch-unknown::before')).toContain('block-size: 0.125rem')
+    // A token that does not exist leaves the line transparent.
+    expect(css).toContain('--hf-chart-colour: var(--hf-colour-text-default);')
     expect(css).not.toMatch(/\.hf-match-bars-swatch-unknown \{[^}]*background-color/u)
   })
 
