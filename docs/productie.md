@@ -193,7 +193,7 @@ De eerste run vanaf 07:00 Nederlandse tijd stuurt de mail, ook als er niets te m
 Een mail die uitblijft, betekent dus dat er iets mis is.
 In de mail staan alleen aantallen en paden van openbare pagina's:
 
-- **Fans:** nieuwe accounts en het totaal, voorspellingen, Fjouwers, Fantests, cijfers in Uitblinker en stukjes van Fan ’e tribune;
+- **Fans:** nieuwe accounts en het totaal, en per spel wat er binnenkwam: Foarsizzing, Fjouwer, Fankwis, Útblinker en Fan ’e tribune;
 - **Berichten:** nieuwe berichten van Help mee en Contact, en wat nog niet is afgehandeld;
 - **Bezoek:** de bezoekers en de drie meest bekeken pagina's volgens GoatCounter.
 

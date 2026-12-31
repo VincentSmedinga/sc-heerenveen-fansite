@@ -216,11 +216,11 @@ describe('the daily report', () => {
     for (const line of [
       'FANS',
       'Nieuwe accounts: 1 (in totaal 2)',
-      'Voorspellingen (Foarsizzing): 1',
-      'Fjouwers: 1',
-      'Fantests: 1',
-      'Cijfers in Uitblinker: 2, van 1 fan',
-      'Stukjes van Fan ’e tribune: 1 (1 wacht op de redactie)',
+      'Foarsizzing: 1',
+      'Fjouwer: 1',
+      'Fankwis: 1',
+      'Útblinker: 2, van 1 fan',
+      'Fan ’e tribune: 1 (1 wacht op de redactie)',
       'BERICHTEN',
       'Help mee: 1',
       'Contact: 0',
@@ -255,7 +255,7 @@ describe('the daily report', () => {
     await step()
 
     expect(mails[0]?.text).toContain('Nieuwe accounts: 0 (in totaal 0)')
-    expect(mails[0]?.text).toContain('Cijfers in Uitblinker: 0, van 0 fans')
+    expect(mails[0]?.text).toContain('Útblinker: 0, van 0 fans')
   })
 
   it('waits until 07:00 Dutch time, in winter and in summer', async () => {

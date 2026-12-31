@@ -97,11 +97,11 @@ function fansSection({ fans }: ReportFigures): Section {
     heading: 'Fans',
     lines: [
       `Nieuwe accounts: ${n(fans.newAccounts)} (in totaal ${n(fans.accounts)})`,
-      `Voorspellingen (Foarsizzing): ${n(fans.predictions)}`,
-      `Fjouwers: ${n(fans.picks)}`,
-      `Fantests: ${n(fans.quizEntries)}`,
-      `Cijfers in Uitblinker: ${n(fans.ratings)}, van ${n(fans.raters)} ${fans.raters === 1 ? 'fan' : 'fans'}`,
-      `Stukjes van Fan ’e tribune: ${n(fans.stories)} (${n(fans.storiesWaiting)} ${fans.storiesWaiting === 1 ? 'wacht' : 'wachten'} op de redactie)`,
+      `Foarsizzing: ${n(fans.predictions)}`,
+      `Fjouwer: ${n(fans.picks)}`,
+      `Fankwis: ${n(fans.quizEntries)}`,
+      `Útblinker: ${n(fans.ratings)}, van ${n(fans.raters)} ${fans.raters === 1 ? 'fan' : 'fans'}`,
+      `Fan ’e tribune: ${n(fans.stories)} (${n(fans.storiesWaiting)} ${fans.storiesWaiting === 1 ? 'wacht' : 'wachten'} op de redactie)`,
     ],
   }
 }
