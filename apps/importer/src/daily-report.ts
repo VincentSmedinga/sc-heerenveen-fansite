@@ -96,12 +96,12 @@ function fansSection({ fans }: ReportFigures): Section {
   return {
     heading: 'Fans',
     lines: [
-      `Nieuwe accounts: ${n(fans.newAccounts)} (in totaal ${n(fans.accounts)})`,
+      `Aanmeldingen: +${n(fans.newAccounts)} = ${n(fans.accounts)}`,
       `Foarsizzing: ${n(fans.predictions)}`,
+      `Útblinker: ${n(fans.raters)} (${n(fans.ratings)} ${fans.ratings === 1 ? 'cijfer' : 'cijfers'})`,
       `Fjouwer: ${n(fans.picks)}`,
       `Fankwis: ${n(fans.quizEntries)}`,
-      `Útblinker: ${n(fans.ratings)}, van ${n(fans.raters)} ${fans.raters === 1 ? 'fan' : 'fans'}`,
-      `Fan ’e tribune: ${n(fans.stories)} (${n(fans.storiesWaiting)} ${fans.storiesWaiting === 1 ? 'wacht' : 'wachten'} op de redactie)`,
+      `Fan ’e tribune: ${n(fans.stories)} (${n(fans.storiesWaiting)} ${fans.storiesWaiting === 1 ? 'wacht' : 'wachten'} op redactie)`,
     ],
   }
 }

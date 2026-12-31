@@ -215,12 +215,12 @@ describe('the daily report', () => {
 
     for (const line of [
       'FANS',
-      'Nieuwe accounts: 1 (in totaal 2)',
+      'Aanmeldingen: +1 = 2',
       'Foarsizzing: 1',
+      'Útblinker: 1 (2 cijfers)',
       'Fjouwer: 1',
       'Fankwis: 1',
-      'Útblinker: 2, van 1 fan',
-      'Fan ’e tribune: 1 (1 wacht op de redactie)',
+      'Fan ’e tribune: 1 (1 wacht op redactie)',
       'BERICHTEN',
       'Help mee: 1',
       'Contact: 0',
@@ -254,8 +254,8 @@ describe('the daily report', () => {
   it('also mails a day with nothing but zeros', async () => {
     await step()
 
-    expect(mails[0]?.text).toContain('Nieuwe accounts: 0 (in totaal 0)')
-    expect(mails[0]?.text).toContain('Útblinker: 0, van 0 fans')
+    expect(mails[0]?.text).toContain('Aanmeldingen: +0 = 0')
+    expect(mails[0]?.text).toContain('Útblinker: 0 (0 cijfers)')
   })
 
   it('waits until 07:00 Dutch time, in winter and in summer', async () => {
@@ -318,7 +318,7 @@ describe('the daily report', () => {
     expect(line).toContain(why)
     expect(line).not.toContain('leessleutel')
     expect(mails[0]?.text).toContain('De cijfers van GoatCounter waren niet op te halen.')
-    expect(mails[0]?.text).toContain('Nieuwe accounts: 0')
+    expect(mails[0]?.text).toContain('Aanmeldingen: +0 = 0')
   })
 })
 
@@ -341,7 +341,7 @@ describe('the day of the report', () => {
 
     await step()
 
-    expect(mails[0]?.text).toContain('Nieuwe accounts: 1 (in totaal 3)')
+    expect(mails[0]?.text).toContain('Aanmeldingen: +1 = 3')
   })
 })
 
