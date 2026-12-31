@@ -1,18 +1,21 @@
-import type { MySqlTable } from 'drizzle-orm/mysql-core'
-
 // Who the players of ours in the files of the centenary book are, for the step `jubileumboek`
 // (`centenary-book.ts`). A name that is in `players` of the season is that row. A name that
 // isn't gets a row when one person we know has exactly that name, or when `newPlayers` of the
 // file has it: only that list makes a new person, so a misread letter never becomes a second
 // player with his own page. Every other name refuses the files before anything is written, with
-// the closest names we know as a suggestion, never as a link. The rows and persons the book
-// added are kept with its matches (`centenary-book-originals.ts`), so `remove:centenary-book`
-// takes out exactly those. A new person gets the address of his page as every person does
-// (`updatePlayerAddresses`).
+// the closest names we know as a suggestion, never as a link. Another spelling of a person
+// (`person_spellings`) makes a name known too: it is never new, and it is suggested. The rows
+// and persons the book added are kept with its matches (`centenary-book-originals.ts`), so
+// `remove:centenary-book` takes out exactly those. A new person gets the address of his page as
+// every person does (`updatePlayerAddresses`).
+import type { MySqlTable } from 'drizzle-orm/mysql-core'
+
+import { readSpelledPersons } from '@fansite/db/person-spellings'
 import {
   clubSquadPlayers,
   fantasyPicks,
   matchAppearances,
+  matchBookOriginals,
   matchGoals,
   matchPenaltyMisses,
   matchPlayerRatings,
@@ -32,6 +35,7 @@ import {
   playerStatDifferences,
   supporterStories,
 } from '@fansite/db/schema'
+import { nameKey } from '@fansite/shared/player-name'
 import { and, asc, count, eq, inArray, isNull, or, type SQL } from 'drizzle-orm'
 
 import type { CentenaryBookMatch, CentenaryBookSeason } from './centenary-book-file.ts'
@@ -142,6 +146,8 @@ export async function planBookPlayers(
     .from(persons)
     .orderBy(asc(persons.id))
   const own = await bookOwn(db)
+  const spelled = await readSpelledPersons(db)
+  const spelledIds = (name: string) => [...(spelled.get(nameKey(name)) ?? [])]
   const created = new Map<string, NewPerson>()
   // By season and name, so a name is counted once for each season.
   const found = new Map<string, Fault>()
@@ -162,7 +168,9 @@ export async function planBookPlayers(
       const inSquad = rows.filter((row) => fold(row.sourceName) === fold(name))
       const known = people.filter((one) => one.name !== null && fold(one.name) === fold(name))
 
-      if (inSquad.some((row) => !own.rows.has(row.id)) || known.some((one) => !own.persons.has(one.id))) {
+      const others = [...known.map((one) => one.id), ...spelledIds(name)]
+
+      if (inSquad.some((row) => !own.rows.has(row.id)) || others.some((id) => !own.persons.has(id))) {
         fault('known', name, `${name} (${season}) is in newPlayers, but we know the name: take it off the list`)
       }
     }
@@ -185,12 +193,28 @@ export async function planBookPlayers(
         const pending = created.get(name)
         const where = `${name} (${season}, first ${match.date} ${match.competition} ${match.opponent})`
 
-        if (fits.length + (pending === undefined ? 0 : 1) > 1) {
+        // Everyone the name can be: by the name itself or by another spelling of a person.
+        const candidates = new Set([...fits.map((one) => one.id), ...spelledIds(name)])
+
+        if (candidates.size + (pending === undefined ? 0 : 1) > 1) {
           fault('twice', name, `${where}: more than one person has this name, so add the right one to the squad`)
           continue
         }
 
         const person = fits[0]
+
+        // A spelling says who it may be, and never links.
+        if (person === undefined && candidates.size > 0) {
+          const meant = [...candidates].map((id) => {
+            const row = rows.find((one) => one.personId === id)
+
+            return row === undefined ? people.find((one) => one.id === id)!.name! : `${row.sourceName} (in the squad)`
+          })
+
+          fault('unknown', name, `${where}: perhaps ${meant.join(' or ')}`)
+          continue
+        }
+
         const ofPerson = person === undefined ? undefined : rows.find((row) => row.personId === person.id)
 
         if (ofPerson !== undefined) {
@@ -200,9 +224,9 @@ export async function planBookPlayers(
         }
 
         // A row under another spelling would make the name twice in one season.
-        const spelled = rows.some((row) => fold(row.sourceName) === fold(name))
+        const taken = rows.some((row) => fold(row.sourceName) === fold(name))
 
-        if (!spelled && person !== undefined) {
+        if (!taken && person !== undefined) {
           plan.additions.push({
             ...addition,
             person: { id: person.id, madeByBook: own.persons.has(person.id) },
@@ -210,11 +234,11 @@ export async function planBookPlayers(
           })
           plan.notes.push({ kind: 'addedPlayer', text: `${name} (${season}) is added to the squad: we know him` })
           squad.set(name, planned)
-        } else if (!spelled && pending !== undefined) {
+        } else if (!taken && pending !== undefined) {
           plan.additions.push({ ...addition, person: pending })
           plan.notes.push({ kind: 'addedPlayer', text: `${name} (${season}) is added to the squad: we know him` })
           squad.set(name, planned)
-        } else if (!spelled && entry !== undefined) {
+        } else if (!taken && entry !== undefined) {
           if (!fitsColumns(personNameOf(name, null, manualNames(personNames)))) {
             fault('long', name, `${where}: the name does not fit the columns of a person`)
             continue
@@ -254,7 +278,11 @@ export async function planBookPlayers(
   return plan
 }
 
-/** Keeps each added player with the first match of the file that names him. */
+/**
+ * Keeps each added player with a match that has a kept row: the first that names him, or else
+ * another of the season. A match that was the book's already without one gets none. It throws
+ * when the season has no match with a row, so the run writes nothing.
+ */
 export async function recordAddedPlayers(
   db: Pick<OldSiteDatabase, 'select' | 'update'>,
   bookMatches: readonly CentenaryBookMatch[],
@@ -264,8 +292,27 @@ export async function recordAddedPlayers(
   const byMatch = new Map<number, AddedPlayer[]>()
   const inOrder = bookMatches.toSorted((a, b) => a.date.localeCompare(b.date))
 
+  if (added.length === 0) {
+    return
+  }
+
+  const ids = inOrder.map((match) => matchIds.get(match)!)
+  const kept = await db
+    .select({ matchId: matchBookOriginals.matchId })
+    .from(matchBookOriginals)
+    .where(inArray(matchBookOriginals.matchId, ids))
+  const withRow = new Set(kept.map((row) => row.matchId))
+
   for (const player of added) {
-    const matchId = matchIds.get(inOrder.find((match) => ourNamesOf(match).includes(player.name))!)!
+    const naming = inOrder.filter((match) => ourNamesOf(match).includes(player.name))
+    const matchId = [...naming, ...inOrder].map((match) => matchIds.get(match)!).find((id) => withRow.has(id))
+
+    if (matchId === undefined) {
+      const what = 'No match of a season has a kept row for a player to add, so nothing was written'
+      const fix = 'add the player to the squad of the season first'
+
+      throw new CentenaryBookError(`${what}: ${fix}.`, `${what}: ${player.name}: ${fix}.`)
+    }
 
     byMatch.set(matchId, [...(byMatch.get(matchId) ?? []), player])
   }

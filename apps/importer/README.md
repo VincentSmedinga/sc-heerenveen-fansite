@@ -3453,6 +3453,8 @@ Een latere import schrijft die rij niet over.
 Een wedstrijd die het boek toevoegt, krijgt een rij zonder wedstrijd.
 In `bookPlayers` staan bij een rij de spelers en personen die de stap toevoegde, zodat de opdracht die het boek verwijdert ze terugvindt.
 Een wedstrijd die de bron `jubileumboek` al heeft zonder zo'n rij, krijgt er geen: wat ze nu heeft, is niet wat er voor het boek stond.
+Een toegevoegde speler staat bij de eerste wedstrijd met een rij die hem noemt, en anders bij een andere van het seizoen.
+Heeft geen wedstrijd van het seizoen een rij, dan stopt de stap: zet de speler eerst in de selectie.
 Op hetzelfde moment krijgt de wedstrijd in `previous_sources` waar ze vandaan kwam (zie de [README van `@fansite/db`](../../packages/db/README.md)).
 
 Met `--book-list` schrijft de stap in de map van `CENTENARY_BOOK_FOLDER` voor elk seizoen met een bestand een lijst, zoals `wijzigingen-1993-94.csv`, ook bij `--dry-run`:
@@ -3500,6 +3502,9 @@ Hieronder staat "een regel in het logboek" voor een aantal, en met `--book-detai
     Alleen die lijst maakt een persoon, zodat een verkeerd gelezen letter nooit een tweede speler met een eigen pagina wordt.
     Staat een naam uit de lijst al bij ons, als persoon of in de selectie, dan stopt de stap.
     Dat geldt niet voor wat het boek zelf eerder toevoegde.
+  - Een andere schrijfwijze van een persoon (`person_spellings`) telt ook als een naam die we kennen.
+    De stap koppelt er niet op: hij stopt en stelt die persoon voor.
+    Is de naam de schrijfwijze van de een en de naam van een ander, dan passen er meer personen.
   - Elke andere naam stopt de stap.
     Met `--book-details` noemt de melding erbij welke naam die we kennen het dichtst bij komt: dezelfde letters zonder accenten, een korte voornaam met dezelfde achternaam, of hoogstens twee letters verschil.
     Het blijft een voorstel: verbeter de naam in het bestand.

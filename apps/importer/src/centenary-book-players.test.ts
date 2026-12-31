@@ -9,6 +9,7 @@ import {
   matches,
   matchGoals,
   persons,
+  personSpellings,
   players,
   playerSeasonStats,
 } from '@fansite/db/schema'
@@ -54,6 +55,7 @@ beforeEach(async () => {
     'matches',
     'player_season_stats',
     'players',
+    'person_spellings',
     'persons',
     'clubs',
     'referees',
@@ -78,6 +80,10 @@ async function addPerson(name: string, values: Partial<typeof persons.$inferInse
     .values({ familyName: name, name, nameSource: 'guess', ...values })
 
   return insertId
+}
+
+async function addSpelling(personId: number, name: string) {
+  await database.db.insert(personSpellings).values({ name, nameKey: name.toLowerCase(), personId })
 }
 
 async function addSquad(season: string, names: readonly string[]) {
@@ -282,6 +288,94 @@ describe('a player of the book who is not in the squad of the season', () => {
 
     expect(error.summary).toContain('names in newPlayers are known already')
     expect(error.message).toContain(`${fresh} (2013/14) is in newPlayers`)
+    // Known from the squad alone: no person has this name.
+    expect(error.message).toContain('Klaas Punt (2013/14) is in newPlayers')
+  })
+
+  it('refuses a name of the list that is another spelling of a person', async () => {
+    await addPerson(known)
+    await addSpelling(await addPerson('Ype Nieuwling'), fresh)
+
+    const error = await refused([bookSeason('2013/14')])
+
+    expect(error.summary).toBe('1 names in newPlayers are known already, so nothing was written.')
+  })
+
+  it('suggests the person of a spelling and never links on it', async () => {
+    const other = await addPerson('S. Sprinter')
+
+    await addSpelling(other, known)
+
+    const error = await refused([bookSeason('2013/14')])
+
+    expect(error.message).toContain('perhaps S. Sprinter')
+
+    await database.db
+      .insert(players)
+      .values({ personId: other, searchTerm: 'Sprinter', season: '2013/14', sourceName: 'Sietze Sprinter' })
+
+    expect((await refused([bookSeason('2013/14')])).message).toContain('perhaps Sietze Sprinter (in the squad)')
+  })
+
+  it('refuses a name that is one person by name and another by spelling', async () => {
+    await addPerson(known)
+    await addSpelling(await addPerson('S. Sprinter'), known)
+
+    const error = await refused([bookSeason('2013/14')])
+
+    expect(error.summary).toBe('1 names fit more than one person, so nothing was written.')
+  })
+
+  it('refuses a new name that does not fit a person', async () => {
+    const long = `Ype ${'Nieuweling'.repeat(30)}`
+
+    await addPerson(known)
+
+    const error = await refused([bookSeason('2013/14', [known, long], [{ name: long }])])
+
+    expect(error.summary).toBe('1 names in newPlayers are too long for a person, so nothing was written.')
+  })
+
+  it('knows a person it made after a later import merged them into another', async () => {
+    await addPerson(known)
+    await run([bookSeason('2013/14')])
+
+    const [made] = await personsNamed(fresh)
+    const kept = await addPerson(fresh, { wikipediaPage: fresh })
+
+    await database.db.update(players).set({ personId: kept }).where(eq(players.personId, made!.id))
+    await database.db.delete(persons).where(eq(persons.id, made!.id))
+    await run([bookSeason('2013/14'), bookSeason('2014/15')])
+
+    expect((await rowsNamed(fresh)).map((row) => row.personId)).toEqual([kept, kept])
+    expect(await personsNamed(fresh)).toHaveLength(1)
+  })
+
+  it('keeps an added player with another match when the first has no kept row', async () => {
+    const squadOnly = bookSeason('2013/14', ['Klaas Punt', 'Lolke Vleugel'], [])
+
+    await addPerson(known)
+    await run([squadOnly])
+
+    const [first, second] = await database.db.select().from(matches).orderBy(asc(matches.kickoffAt))
+
+    await database.db.delete(matchBookOriginals).where(eq(matchBookOriginals.matchId, first!.id))
+    await run([bookSeason('2013/14')])
+
+    const [row] = await database.db.select().from(matchBookOriginals)
+
+    expect(row).toMatchObject({ matchId: second!.id })
+    expect(row!.original).toContain(fresh)
+  })
+
+  it('stops with a message when no match of the season has a kept row', async () => {
+    await addPerson(known)
+    await run([bookSeason('2013/14', ['Klaas Punt', 'Lolke Vleugel'], [])])
+    await database.db.delete(matchBookOriginals)
+
+    const error = await refused([bookSeason('2013/14')])
+
+    expect(error.summary).toContain('add the player to the squad of the season first')
   })
 })
 
@@ -334,6 +428,17 @@ describe('taking the book out', () => {
     await remove(['2014/15'])
 
     expect(await everything()).toEqual(before)
+  })
+
+  it('keeps a person about whom more is known by now', async () => {
+    await run([bookSeason('2013/14')])
+    await database.db.update(persons).set({ birthDate: '1990-01-01' }).where(eq(persons.name, fresh))
+
+    const lines = await remove(['2013/14'])
+
+    expect(lines).toContain(`The person ${fresh} stays: more is known about him now`)
+    expect(await rowsNamed(fresh)).toEqual([])
+    expect(await personsNamed(fresh)).toHaveLength(1)
   })
 
   it('leaves a row and a person that something else uses, and says so', async () => {
