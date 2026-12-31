@@ -404,7 +404,7 @@ export async function readCentenaryBookOf(
   return folder === undefined ? undefined : readCentenaryBook(folder)
 }
 
-/** A season with every player the owner renamed in his new spelling (`renamedPlayers`). */
+/** A season with every renamed player in his new spelling (`renamedPlayers`). */
 function withRenamedPlayers(season: CentenaryBookSeason): CentenaryBookSeason {
   return {
     ...season,
