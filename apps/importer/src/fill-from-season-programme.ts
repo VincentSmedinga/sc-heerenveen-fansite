@@ -111,6 +111,25 @@ export async function fillFromSeasonProgramme(
       continue
     }
 
+    const [ofTheBook] = await db
+      .select({ id: matches.id })
+      .from(matches)
+      .where(
+        and(
+          eq(matches.season, season),
+          eq(matches.competition, row.competition),
+          eq(matches.clubId, club.id),
+          eq(matches.home, row.home),
+          eq(matches.dataSource, 'jubileumboek'),
+        ),
+      )
+
+    // Whatever round or day the page has: the book has one such match, and decides it.
+    if (ofTheBook !== undefined) {
+      report.lines.push(`${label}: left as it is, the match comes from the centenary book`)
+      continue
+    }
+
     const date = isoDate(season, row)
     let match: Match | undefined
     let isNew = false
