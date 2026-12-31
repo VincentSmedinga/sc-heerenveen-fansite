@@ -152,7 +152,7 @@ describe('the page /spelers/speeltijd', () => {
     expect(html).toContain('aria-label="De minuten, doelmannen, kaarten en wissels"')
   })
 
-  it('has Basisspelers per positie below Speeltijd per speler, with the pitch, the legend and the table behind a fold', async () => {
+  it('has Basisspelers per positie below Speeltijd per speler, with the pitch, the legend and the contenders behind a fold', async () => {
     vi.mocked(getSeasonLineUps).mockResolvedValue(lineUps(6))
 
     const html = await render()
@@ -169,10 +169,26 @@ describe('the page /spelers/speeltijd', () => {
     expect(getSeasonLineUps).toHaveBeenCalledWith('2026/27')
     expect(card).toContain('2026/27: 6 wedstrijden in de Eredivisie.')
     expect(card).toContain('Linksbuiten: Voor Speler8, 4 van 6 wedstrijden, 67%. Ook Voor Speler12, 2 van 6, 33%')
-    expect(card).toContain('Alle spelers per plek')
+    expect(card).toContain('Concurrenten')
+    expect(card).toContain('Hoe vaak ieder op die plek begon.')
     // The image of the card has the pitch and the legend, not the fold.
     expect(html).toMatch(/<details[^>]*data-hf-card-share-skip/)
-    expect(html).toContain('Wie er per plek begon, 6 wedstrijden')
+    expect(card).toContain('Vast op hun plek')
+  })
+
+  it('has no fold on the card when every place has a player who began 75% or more', async () => {
+    const all = lineUps(6)
+    const [first] = all.matches
+
+    vi.mocked(getSeasonLineUps).mockResolvedValue({
+      ...all,
+      matches: all.matches.map((match) => ({ ...match, players: first!.players })),
+    })
+
+    const card = cardText(await render(), 'basisspelers-per-positie')
+
+    expect(card).toContain('Opstelling sc Heerenveen')
+    expect(card).not.toContain('Concurrenten')
   })
 
   it('has only the line and the reason on the card for a choice with fewer than five line-ups', async () => {

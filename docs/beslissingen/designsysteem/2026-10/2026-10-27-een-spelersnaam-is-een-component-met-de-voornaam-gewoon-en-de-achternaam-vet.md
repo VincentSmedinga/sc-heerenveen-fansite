@@ -23,3 +23,4 @@
   De achternaam heeft het gewicht van een rijkop (600) in plaats van het zwaardere (700); de voornaam blijft gewoon.
 - **Later:** zie _Het rugnummer en een regel achter de naam zijn opties van PlayerName, en ShortPlayer vervalt_ (7 november 2026): `PlayerName` heeft nu ook een rugnummer en een regel achter de naam, en het onderdeel `ShortPlayer`, dat de naam met een rugnummer toonde, is weg.
 - **Later:** zie _De volledige naam, behalve op het veld en de vakjes van Fjouwer_ en _Naamgenoten krijgen een beginletter_ in `site/` (28 november 2026): de doelpuntenregel toont de volledige naam, en `goalsWithInitials` is weg.
+- **Later:** zie _In de lijst Concurrenten staan alleen achternamen, in het gewone gewicht_ in `redactie/` (30 december 2026): die lijst is een uitzondering.

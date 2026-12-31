@@ -196,28 +196,46 @@ describe('seasonPitchFigures', () => {
     )!
 
     expect(figures.pitch!.places.slice(0, 3).map(({ first }) => first.lead)).toEqual(['W.', 'B.', undefined])
-    expect(figures.pitch!.table[0]!.players[0]!.name).toEqual({ givenName: 'Wim', surname: 'Jansma' })
+    expect(figures.pitch!.contenders.settled.slice(0, 2).map(({ lead, name }) => [lead, name.surname])).toEqual([
+      ['W.', 'Jansma'],
+      ['B.', 'Jansma'],
+    ])
   })
 
   it('links a player with a page', () => {
     const figures = seasonPitchFigures(lineUpsOf(times(5), { 1: { slug: 'voor-speler' } }), '2026/27', 'all')!
 
-    expect(figures.pitch!.table[0]!.players[0]!.name.href).toBe('/spelers/voor-speler')
+    expect(figures.pitch!.contenders.settled[0]!.name.href).toBe('/spelers/voor-speler')
   })
 
-  it('lists everyone who began at a place in the table, the most frequent one first', () => {
-    const matches = [{ lineUp: with_(0, 13) }, ...times(2, { lineUp: with_(0, 12) }), ...times(8)]
-    const figures = figuresOf(matches)!.pitch!
+  const contendersOf = (matches: MadeUp[]) => figuresOf(matches)!.pitch!.contenders
 
-    expect(figures.caption).toBe('Wie er per plek begon, 11 wedstrijden')
-    expect(figures.table.map(({ label }) => label)).toEqual(placeLabels('4-2-3-1'))
-    expect(figures.table[0]!.players.map(({ name, percentage, starts }) => [name.surname, starts, percentage])).toEqual(
-      [
-        ['Speler1', 8, 73],
-        ['Speler12', 2, 18],
-        ['Speler13', 1, 9],
-      ],
-    )
+  it('lists a place where nobody began 75% or more, with everyone who began there', () => {
+    const matches = [{ lineUp: with_(0, 13) }, ...times(3, { lineUp: with_(0, 12) }), ...times(8)]
+    const { places, settled } = contendersOf(matches)
+
+    expect(places.map(({ label }) => label)).toEqual(['Doelman'])
+    expect(places[0]!.players.map(({ name, starts }) => [name.surname, starts])).toEqual([
+      ['Speler1', 8],
+      ['Speler12', 3],
+      ['Speler13', 1],
+    ])
+    expect(settled.map(({ name }) => name.surname)).toEqual(eleven.slice(1).map((id) => `Speler${id}`))
+  })
+
+  it('counts a player who began exactly 75% as settled, and one below it not', () => {
+    expect(contendersOf([...times(6), ...times(2, { lineUp: with_(0, 12) })]).places).toEqual([])
+    expect(contendersOf([...times(8), ...times(3, { lineUp: with_(0, 12) })]).places).toHaveLength(1)
+  })
+
+  it('orders the places and their players as the pitch does', () => {
+    const matches = [...times(3, { lineUp: with_(10, 12) }), ...times(3, { lineUp: with_(0, 13) })]
+    const { places } = contendersOf(matches)
+
+    expect(places.map(({ label }) => label)).toEqual(['Doelman', 'Spits'])
+    // With as many, the one who began there most recently first.
+    expect(places[0]!.players.map(({ name }) => name.surname)).toEqual(['Speler13', 'Speler1'])
+    expect(places[1]!.players.map(({ name }) => name.surname)).toEqual(['Speler11', 'Speler12'])
   })
 })
 
@@ -226,11 +244,11 @@ describe('placeLabels', () => {
     expect(placeLabels('4-2-3-1')).toEqual([
       'Doelman',
       'Linksback',
-      'Linker centrale verdediger',
-      'Rechter centrale verdediger',
+      'Centrale verdediger links',
+      'Centrale verdediger rechts',
       'Rechtsback',
-      'Linker verdedigende middenvelder',
-      'Rechter verdedigende middenvelder',
+      'Verdedigende middenvelder links',
+      'Verdedigende middenvelder rechts',
       'Linksbuiten',
       'Aanvallende middenvelder',
       'Rechtsbuiten',

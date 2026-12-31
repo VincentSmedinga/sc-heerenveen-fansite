@@ -85,10 +85,11 @@ export const SplitBar = ({ className, numbers = false, parts, showEmpty = false,
       aria-hidden="true"
       className={classNames('hf-split-bar', numbers && 'hf-split-bar-numbers', className)}
     >
-      {shown.map(({ count, text, tone }) => (
+      {shown.map(({ count, text, tone }, index) => (
         <span
           className={classNames('hf-split-bar-part', toneClass(tone), count === 0 && 'hf-split-bar-part-empty')}
-          key={tone}
+          // A tone can come back, such as the greys of a place with many players.
+          key={index}
           style={
             {
               '--hf-split-bar-count': equal ? 1 : count / whole,

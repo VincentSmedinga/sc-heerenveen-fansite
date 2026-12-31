@@ -130,42 +130,6 @@ describe('SeasonPitch', () => {
 
     expect(container.childElementCount).toBe(0)
   })
-
-  it('has the facts in a table with a hidden caption and a group of rows for each place', () => {
-    const { container } = render(
-      <SeasonPitch.Table
-        caption="Wie er per plek begon, 18 wedstrijden"
-        places={[
-          {
-            label: 'Linksbuiten',
-            players: [
-              {
-                name: { givenName: 'Wim', href: '/spelers/wim-schets', surname: 'Schets' },
-                percentage: 61,
-                starts: 11,
-              },
-              { name: { givenName: 'Bas', surname: 'Patroon' }, percentage: 22, starts: 4 },
-            ],
-          },
-        ]}
-      />,
-    )
-
-    expect(screen.getByRole('table', { name: 'Wie er per plek begon, 18 wedstrijden' })).toBeTruthy()
-    // With large text on a phone the table scrolls on its own, and the page does not.
-    expect(container.querySelector('table')?.parentElement?.classList.contains('hf-table-scroll')).toBe(true)
-    expect(container.querySelector('caption')?.classList.contains('hf-visually-hidden')).toBe(true)
-    expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Speler', 'Basis', 'Aandeel'])
-    expect(container.querySelector('th[scope="rowgroup"]')?.textContent).toBe('Linksbuiten')
-    // Each figure has the player of its row as its header (WCAG 1.3.1).
-    expect(screen.getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual([
-      'Linksbuiten',
-      'Wim Schets',
-      'Bas Patroon',
-    ])
-    expect(screen.getByRole('link', { name: 'Wim Schets' }).getAttribute('href')).toBe('/spelers/wim-schets')
-    expect([...container.querySelectorAll('tbody tr')].at(-1)?.textContent).toBe('Bas Patroon422%')
-  })
 })
 
 describe('season-pitch.css', () => {
@@ -187,8 +151,6 @@ describe('season-pitch.css', () => {
   it('writes the second name in the secondary colour and never lies down', () => {
     expect(css).toMatch(/\.hf-season-pitch-second \{[^}]*color: var\(--hf-colour-text-secondary\);/u)
     expect(css).not.toContain('hf-match-pitch (')
-    // A name in the table breaks only between words, whatever PlayerName does elsewhere.
-    expect(css).toMatch(/\.hf-player-name \{\s*overflow-wrap: break-word;\s*\}/u)
     expect(css).not.toMatch(/^\s*min-width:/mu)
   })
 

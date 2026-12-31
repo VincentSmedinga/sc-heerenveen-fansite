@@ -35,7 +35,7 @@ const meta = preview.meta({
       description: {
         component: [
           'Wie er in een seizoen op elke plek het vaakst begon, op onze helft van het veld: een rondje met het aandeel van de wedstrijden, met de achternaam eronder en soms een tweede naam.',
-          'Kies hem om een heel seizoen in één blik te laten zien; voor de opstelling van één wedstrijd is er de `MatchPitch`. Een schermlezer hoort een lijst met één zin per plek, en dezelfde feiten staan voor iedereen in `SeasonPitch.Table`.',
+          'Kies hem om een heel seizoen in één blik te laten zien; voor de opstelling van één wedstrijd is er de `MatchPitch`. Een schermlezer hoort een lijst met één zin per plek. Om welke plekken concurrentie was, laat `PlaceContenders` eronder zien.',
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -61,11 +61,11 @@ const place = (label: string, first: SeasonPitchStarter, second?: SeasonPitchSta
 const places: SeasonPitchPlace[] = [
   place('Doelman', starter('Rick', 'Demo', 18)),
   place('Linksback', starter('Thijs', 'Idzenga', 18)),
-  place('Linker centrale verdediger', starter('Gerrit', 'Nepper', 13), starter('Sam', 'Proef', 4)),
-  place('Rechter centrale verdediger', starter('Daan', 'Boerema', 18)),
+  place('Centrale verdediger links', starter('Gerrit', 'Nepper', 13), starter('Sam', 'Proef', 4)),
+  place('Centrale verdediger rechts', starter('Daan', 'Boerema', 18)),
   place('Rechtsback', starter('Okke', 'Sjabloon', 16)),
-  place('Linker verdedigende middenvelder', starter('Piet', 'Voorbeeld', 12), starter('Jan', 'Fictief', 6)),
-  place('Rechter verdedigende middenvelder', starter('Kees', 'Model', 14)),
+  place('Verdedigende middenvelder links', starter('Piet', 'Voorbeeld', 12), starter('Jan', 'Fictief', 6)),
+  place('Verdedigende middenvelder rechts', starter('Kees', 'Model', 14)),
   place('Linksbuiten', starter('Wim', 'Schets', 11), starter('Bas', 'Patroon', 4)),
   place('Aanvallende middenvelder', starter('Jos', 'Maquette', 9), starter('Bas', 'Patroon', 8)),
   place('Rechtsbuiten', starter('Teun', 'Kopie', 18)),
@@ -304,28 +304,5 @@ export const LargeText = meta.story({
     <div data-room style={{ inlineSize: largeTextRoom }}>
       <SeasonPitch {...args} />
     </div>
-  ),
-})
-
-export const Table = meta.story({
-  args: { formation: '4-2-3-1', matches: 18, places, teamName: 'sc Heerenveen' },
-  name: 'De tabel per plek',
-  parameters: { controls: { disable: true } },
-  play: async ({ canvasElement }) => expectInside(canvasElement),
-  render: () => (
-    <SeasonPitch.Table
-      caption="Wie er per plek begon, 18 wedstrijden"
-      places={[
-        { label: 'Doelman', players: [starter('Rick', 'Demo', 18)] },
-        {
-          label: 'Linker centrale verdediger',
-          players: [
-            { ...starter('Gerrit', 'Nepper', 13), name: { givenName: 'Gerrit', href: '#nepper', surname: 'Nepper' } },
-            starter('Sam', 'Proef', 4),
-            starter('Maximiliaan', 'Van der Voorbeeldhuizenga', 1),
-          ],
-        },
-      ]}
-    />
   ),
 })

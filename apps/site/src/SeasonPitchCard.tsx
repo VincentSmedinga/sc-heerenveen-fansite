@@ -1,13 +1,14 @@
-import { Card, Disclosure, Heading, SeasonPitch, Text } from '@fansite/design-system'
+import { Card, Disclosure, Heading, PlaceContenders, SeasonPitch, Text } from '@fansite/design-system'
 
 import { ourClub } from './match-page'
 import { fewestMatches, type SeasonPitchFigures } from './season-pitch'
 
 /**
  * The card "Basisspelers per positie" of Spelers › Speeltijd (#2074): our half of the pitch
- * with who began most matches at each place, and behind a fold everyone who did. With too few
- * matches of the chosen competition it has only the line about the matches and a sentence that
- * says why. Its image has the pitch and its legend, not the fold.
+ * with who began most matches at each place, and behind a fold the places with competition,
+ * when there are any. With too few matches of the chosen competition it has only the line about
+ * the matches and a sentence that says why. Its image has the pitch and its legend, not the
+ * fold.
  */
 export function SeasonPitchCard({
   line,
@@ -31,9 +32,11 @@ export function SeasonPitchCard({
       ) : (
         <>
           <SeasonPitch formation={pitch.formation} matches={pitch.matches} places={pitch.places} teamName={ourClub} />
-          <Disclosure data-hf-card-share-skip summary="Alle spelers per plek">
-            <SeasonPitch.Table caption={pitch.caption} places={pitch.table} />
-          </Disclosure>
+          {pitch.contenders.places.length === 0 ? null : (
+            <Disclosure data-hf-card-share-skip summary="Concurrenten">
+              <PlaceContenders {...pitch.contenders} />
+            </Disclosure>
+          )}
         </>
       )}
     </Card>
