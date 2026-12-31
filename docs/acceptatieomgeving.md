@@ -274,13 +274,16 @@ Zo lees je een stilval:
 
 1. Zoek de regels rond het tijdstip, in UTC.
    In de winter loopt de Nederlandse tijd 1 uur voor, in de zomer 2 uur.
-2. Regels met `connection` of `query` wijzen naar de database of de verbindingen ermee.
-3. Een regel met `delay` wijst naar de app zelf of naar de machine waarop ze draait.
-4. Alleen regels met `request` betekenen dat de app lang deed over een verzoek zonder dat de database of een timer wachtte.
+2. Een regel met `delay` gaat voor: de app zelf of de machine waarop ze draait stond stil of was druk.
+   Lopende queries, wachtende verbindingen en verzoeken krijgen in die tijd ook een regel, dus lees die niet als oorzaak.
+3. Regels met `connection` of `query` zonder `delay` uit dezelfde tijd wijzen naar de database of de verbindingen ermee.
+4. Alleen regels met `request` betekenen dat de app lang deed over een verzoek, terwijl geen enkele verbinding, query of timer meer dan 1 seconde nam.
+   Veel kortere wachttijden na elkaar kunnen dan nog steeds de oorzaak zijn.
 5. Staat er niets, dan zat de vertraging vóór de app: bij de webserver, de host of het netwerk.
    Zo kan het opzetten van de beveiligde verbinding (TLS) seconden duren zonder dat de app het verzoek al heeft.
 
-Een pad buiten de site staat als `other`, en het eerste deel van een pad is het enige wat er van een adres staat.
+Een eerste deel van een pad dat geen map van `app` of bestand van de site is, staat als `other`.
+Het eerste deel van een pad is het enige wat er van een adres staat.
 De migraties bij het starten en de importer meet de app niet.
 
 ## Wat de host toestaat

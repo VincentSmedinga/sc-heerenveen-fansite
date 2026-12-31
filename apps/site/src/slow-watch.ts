@@ -6,26 +6,38 @@ import { subscribe } from 'node:diagnostics_channel'
 /**
  * The first parts of the paths of the site. A visitor can ask for any path, with anything in
  * it, so a line names a part only when it is in this list. A test keeps it in step with the
- * folders in `app`.
+ * folders in `app` and the files in `public`.
  */
 export const knownFirstParts = new Set([
   '_next',
+  'apple-touch-icon.png',
   'beheer',
   'bronnen',
   'contact',
   'deelafbeelding',
   'fans',
+  'favicon.ico',
+  'icon-192.png',
+  'icon-512.png',
+  'icon-maskable-512.png',
+  'icon.svg',
   'manifest.webmanifest',
   'meehelpen',
   'nieuws',
+  'offline.html',
   'over-ons',
   'privacy',
   'redactie',
   'robots.txt',
+  'share-image.png',
   'sitemap.xml',
   'spelers',
   'stats',
+  'stats.js',
+  'storing.html',
+  'sw.js',
   'tegenstanders',
+  'theme.js',
   'toegankelijkheid',
   'updates',
   'wedstrijden',

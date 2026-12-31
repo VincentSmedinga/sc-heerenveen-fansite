@@ -104,14 +104,17 @@ describe('firstPartOf', () => {
     expect(firstPartOf(url)).toBe(part)
   })
 
-  it('knows every folder and metadata file at the top of app', () => {
+  it('knows every folder and metadata file at the top of app, and every file in public', () => {
     const app = path.join(import.meta.dirname, 'app')
     const metadata = { 'manifest.ts': 'manifest.webmanifest', 'robots.ts': 'robots.txt', 'sitemap.ts': 'sitemap.xml' }
     const folders = readdirSync(app, { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && !/^[@([_]/.test(entry.name))
       .map((entry) => entry.name)
 
+    const files = readdirSync(path.join(import.meta.dirname, '../public'))
+
     expect(existsSync(path.join(app, 'spelers'))).toBe(true)
-    expect([...folders, ...Object.values(metadata)].filter((name) => !knownFirstParts.has(name))).toEqual([])
+    expect(files).toContain('sw.js')
+    expect([...folders, ...files, ...Object.values(metadata)].filter((name) => !knownFirstParts.has(name))).toEqual([])
   })
 })
