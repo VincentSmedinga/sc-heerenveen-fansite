@@ -2104,7 +2104,7 @@ Wat een redacteur ziet en verwacht, staat in [`docs/wedstrijden-invullen.md`](..
   De redactie vulde iets in bij een wedstrijd die ze toevoegde, waarvan ze de ruststand, een onderdeel of de wedstrijdgegevens invulde, ook als het jubileumboek dat daarna overschreef (`editorEntered`).
   Op de pagina van een wedstrijd of een seizoen staat de zin alleen als dat daar zo is, en `seasonsCredit` kijkt naar de seizoenen die de pagina toont.
   Op de andere pagina's staat hij zolang dat voor minstens één wedstrijd zo is.
-  De vlag komt uit `hasEditedMatches` en is zo vers als de gegevens van het seizoen.
+  Voor een wedstrijd, een seizoen en `seasonsCredit` komt de vlag uit `editorEntered`, voor de andere pagina's uit `hasEditedMatches`; ze is zo vers als de gegevens van het seizoen.
   De bron van een toegevoegde wedstrijd (`matches.source_line`) staat alleen in het beheer, niet op de site (#2566).
 
 Heeft de wedstrijd een geschreven verslag uit het archief van de Fansite (`match_reports`), dan staat op de pagina van de hele wedstrijd ook de kaart "Geschreven verslag" (`ReportCard.tsx`): de hele tekst, of die op de site staat, en de knop "Geschreven verslag verbergen" of "Geschreven verslag tonen".
