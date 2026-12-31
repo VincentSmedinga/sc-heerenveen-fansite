@@ -170,7 +170,6 @@ const swatchClass = (place: MatchBarsLegendPart['place']) => {
   if (place === 'bench') return classNames('hf-match-bars-swatch-bar', 'hf-split-bar-tone-theirs')
   if (place === 'not-played') return 'hf-match-bars-swatch-not-played'
   if (place === 'no-line-up') return 'hf-match-bars-swatch-no-line-up'
-  // Hatched in the grey of `theirs`: the bars themselves keep the tone of their part.
   if (place === 'unknown') return 'hf-match-bars-swatch-unknown'
 
   return classNames('hf-match-bars-swatch-bar', toneClass(place))

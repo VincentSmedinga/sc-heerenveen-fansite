@@ -545,3 +545,14 @@ describe('the page /spelers/speeltijd/<season>/alle-spelers', () => {
     expect(metadata.alternates?.canonical).toMatch(/\/spelers\/speeltijd\/2005-06\/alle-spelers$/)
   })
 })
+
+describe('the sentence about minutes nobody knows', () => {
+  it('stands under the table of all players', async () => {
+    vi.mocked(getSeasonRecordFigures).mockResolvedValue({
+      ...figuresData,
+      players: figuresData.players.map((player) => ({ ...player, unknownMinutes: [7] })),
+    })
+
+    expect(await render()).toContain('Van 1 wedstrijd kennen we niet alle minuten.')
+  })
+})

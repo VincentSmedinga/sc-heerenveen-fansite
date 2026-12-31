@@ -468,7 +468,7 @@ describe('Basis of bank with minutes nobody knows', () => {
     unknownMinutes: 1,
   }
 
-  it('says how many matches, and keys the hatched bar', () => {
+  it('says how many matches, and keys the question mark', () => {
     const html = renderToStaticMarkup(<PlayerHowCard how={how({ cameOn: 1 })} perMatch={perMatch} />)
 
     expect(html).toContain('Van 1 wedstrijd kennen we de minuten niet.')

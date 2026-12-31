@@ -210,3 +210,13 @@ describe('the small card Doelpuntenmakers of a season with few known scorers (#2
     expect(html).toContain('href="/spelers/doelpunten#doelpuntenmakers"')
   })
 })
+
+describe('the small card Minuten when a match is missing', () => {
+  it('says so', () => {
+    const missing = { ...figures, players: [recordPlayer(1, 'Een Alleen', { minutes: 90, unknownMinutes: [7] })] }
+
+    expect(renderToStaticMarkup(<RecordShortCard figure="minutes" figures={missing} href="/x" />)).toContain(
+      'Van 1 wedstrijd kennen we niet alle minuten.',
+    )
+  })
+})

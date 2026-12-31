@@ -1094,3 +1094,16 @@ describe('checkRecordForm for the shoot-out', () => {
     expect(order.indexOf('serie-wij')).toBeGreaterThan(order.indexOf('strafschop-zij'))
   })
 })
+
+describe('the lists of a substitution without a minute', () => {
+  it('leave the cards out, so a substitute who was sent off later is still on the bench', () => {
+    const values = record({
+      wij: {
+        kaart: [{ ...emptyRow('kaart'), minuut: '80', soort: 'rood', speler: '12' }],
+        wissel: [sub({ erin: '12', eruit: '11', minuut: '' })],
+      },
+    })
+
+    expect(squadOnRows(values, 'wij', 0).bench.has('12')).toBe(true)
+  })
+})

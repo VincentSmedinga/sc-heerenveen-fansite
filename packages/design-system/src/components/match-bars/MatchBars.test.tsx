@@ -310,6 +310,11 @@ describe('match-bars.css', () => {
     )
   })
 
+  it('draws the swatch of minutes nobody knows as a line and a question mark, not a square', () => {
+    expect(rule('.hf-match-bars-swatch-unknown::before')).toContain('block-size: 0.125rem')
+    expect(css).not.toMatch(/\.hf-match-bars-swatch-unknown \{[^}]*background-color/u)
+  })
+
   it('has no hatching left', () => {
     expect(css).not.toContain('gradient')
     expect(css).not.toContain('forced-color-adjust')

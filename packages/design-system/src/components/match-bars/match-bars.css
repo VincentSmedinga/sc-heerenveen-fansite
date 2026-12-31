@@ -87,10 +87,15 @@
 
   .hf-match-bars-swatch-unknown {
     --hf-chart-colour: var(--hf-colour-text);
+  }
 
+  .hf-match-bars-swatch-unknown::before {
     background-color: var(--hf-chart-colour);
     block-size: 0.125rem;
-    align-self: flex-end;
+    content: '';
+    inset-block-end: 0;
+    inset-inline: 0;
+    position: absolute;
   }
 
   .hf-match-bars-unknown::after,
@@ -258,7 +263,7 @@
       background-color: CanvasText;
     }
 
-    .hf-match-bars-swatch-unknown {
+    .hf-match-bars-swatch-unknown::before {
       background-color: CanvasText;
     }
 
