@@ -266,13 +266,14 @@ Elke regel begint met de datum en tijd in UTC en het nummer van het proces:
 | `connection 1500 ms, existing connection, 3 queries waiting`       | Een query wachtte op een vrije verbinding. Er wachtten er op dat moment hoogstens 3 tegelijk.                             |
 | `connection 3000 ms, new connection, 0 queries waiting, failed: …` | Een nieuwe verbinding met de database duurde lang of mislukte. Achter `failed:` staat de code van de fout.                |
 | `query 1250 ms, select items, sources`                             | De database deed lang over een query, met het soort opdracht en de tabellen. Wachten op een slot in de database telt mee. |
-| `delay 6200 ms, 40 ms processor time`                              | De app zelf liep achter. Bij weinig rekentijd kon het proces niet draaien; bij veel rekentijd was het aan het rekenen.    |
+| `delay 6200 ms, 40 ms processor time`                              | De app zelf liep achter. Bij weinig rekentijd stond het proces stil; bij veel rekentijd was het aan het rekenen.          |
 | `request 2400 ms, /spelers, 12 requests at once`                   | Een verzoek in de app duurde lang, gemeten tot het antwoord weg was. Een trage bezoeker telt dus mee.                     |
 | `skipped 15 lines`                                                 | Een proces schrijft hoogstens 30 regels per minuut. Zoveel zijn er overgeslagen.                                          |
 
 Zo lees je een stilval:
 
-1. Zoek de regels rond het tijdstip, in UTC. In de winter loopt de Nederlandse tijd 1 uur voor, in de zomer 2 uur.
+1. Zoek de regels rond het tijdstip, in UTC.
+   In de winter loopt de Nederlandse tijd 1 uur voor, in de zomer 2 uur.
 2. Regels met `connection` of `query` wijzen naar de database of de verbindingen ermee.
 3. Een regel met `delay` wijst naar de app zelf of naar de machine waarop ze draait.
 4. Alleen regels met `request` betekenen dat de app lang deed over een verzoek zonder dat de database of een timer wachtte.
