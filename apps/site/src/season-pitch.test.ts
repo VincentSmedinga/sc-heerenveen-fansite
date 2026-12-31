@@ -76,7 +76,7 @@ describe('seasonPitchFigures', () => {
 
     expect(figures.pitch!.matches).toBe(5)
     // The record holds each line from left to right, so the first of the defence is left.
-    expect(figures.pitch!.table[1]!.label).toBe('Linksback')
+    expect(placeLabels(figures.pitch!.formation)[1]).toBe('Linksback')
     expect(figures.pitch!.places[1]!.first.name.surname).toBe('Speler2')
   })
 
