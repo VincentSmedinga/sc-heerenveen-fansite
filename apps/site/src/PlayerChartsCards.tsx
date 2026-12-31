@@ -109,6 +109,9 @@ export function PlayerHowCard({
     ...parts.filter(({ count }) => count > 0).map(({ label, tone }) => ({ label, place: tone })),
     ...(how.benched > 0 ? [{ label: 'Op de bank', place: 'bench' } as const] : []),
     ...(places.includes('not-played') ? [{ label: 'Niet gespeeld', place: 'not-played' } as const] : []),
+    ...(places.some((place) => typeof place === 'object' && place.height === null)
+      ? [{ label: 'Minuten onbekend', place: 'unknown' } as const]
+      : []),
     ...(places.includes('no-line-up') ? [{ label: 'Geen opstelling', place: 'no-line-up' } as const] : []),
   ]
 
@@ -143,7 +146,7 @@ export function PlayerHowCard({
           how.benched > 0 && how.playedBeforeBench && `Wie op de bank zat, weten we sinds ${benchKnownFrom}.`,
           missingData(how.counted, how.played, 'de opstelling'),
           perMatch?.unknownMinutes !== undefined &&
-            `Van ${perMatch.unknownMinutes === 1 ? '1 wedstrijd' : `${perMatch.unknownMinutes} wedstrijden`} kennen we de minuten niet. Die staan er als een streepje.`,
+            `Van ${perMatch.unknownMinutes === 1 ? '1 wedstrijd' : `${perMatch.unknownMinutes} wedstrijden`} kennen we de minuten niet.`,
         ]}
       />
     </Card>

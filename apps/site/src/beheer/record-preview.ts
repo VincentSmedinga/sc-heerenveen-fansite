@@ -35,7 +35,7 @@ import {
 // The preview next to the form of a record: the page of the match, built again at every change
 // from what the form holds. The form is a client component and so is this file, so it imports
 // nothing the browser should not load. It reads the values of the form leniently: a row that is
-// not finished, such as a substitution without a minute, is left out of the preview and not an
+// not finished, such as a substitution without a player, is left out of the preview and not an
 // error, since the form says what is wrong and the preview only shows what is right. The rules
 // of the record (record-form.ts) are for saving.
 
@@ -178,7 +178,7 @@ export function previewDataOf(
     values[side].wissel.forEach((row, index) => {
       const out = placeOf.get(`${side}-${row.eruit ?? ''}`)
       const into = placeOf.get(`${side}-${row.erin ?? ''}`)
-      const time = momentOf(row)
+      const time = optionalMomentOf(row, true)
 
       if (out !== undefined && into !== undefined && time !== undefined) {
         substitutions.push({ ...frame(isChanged('wissel', side, index + 1)), inId: into, outId: out, ...time })
@@ -188,7 +188,7 @@ export function previewDataOf(
     values[side].kaart.forEach((row, index) => {
       const kind = cardKindChoices.find((choice) => choice.value === row.soort)?.value
       const player = placeOf.get(`${side}-${row.speler ?? ''}`)
-      const time = optionalMomentOf(row, kind === 'geel')
+      const time = optionalMomentOf(row, true)
 
       if (kind !== undefined && player !== undefined && time !== undefined) {
         cards.push({ ...frame(isChanged('kaart', side, index + 1)), kind, playerId: player, ...time })

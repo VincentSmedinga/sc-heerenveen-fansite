@@ -50,7 +50,7 @@ const meta = preview.meta({
     },
     rows: {
       description:
-        'De rijen, elk met een label en de plaatsen of een tekst. Een plaats is gespeeld (een hoogte van 0 tot 1 en een toon), `not-played` of `no-line-up`.',
+        'De rijen, elk met een label en de plaatsen of een tekst. Een plaats is gespeeld (een hoogte van 0 tot 1, of `null` als we de minuten niet kennen, en een toon), `not-played` of `no-line-up`.',
     },
   },
   component: MatchBars,
@@ -106,6 +106,35 @@ export const Default = meta.story({
             { label: 'Geen opstelling', place: 'no-line-up' },
           ]}
         />
+        <MatchBars {...args} />
+      </Card>
+    </div>
+  ),
+})
+
+export const MinutesUnknown = meta.story({
+  args: {
+    places: 4,
+    rows: [
+      {
+        label: '2005/06',
+        places: [
+          { height: 1, tone: 'whole' },
+          { height: null, tone: 'came-on' },
+          { height: null, tone: 'sent-off' },
+          { height: 0.3, tone: 'substituted' },
+        ],
+      },
+    ],
+  },
+  name: 'Minuten onbekend: een vraagteken',
+  render: (args) => (
+    <div style={{ maxInlineSize: '24rem' }}>
+      <Card aria-labelledby="onbekend-een" surface="soft">
+        <Heading id="onbekend-een" level={2}>
+          Basis of bank
+        </Heading>
+        <MatchBars.Legend parts={[{ label: 'Minuten onbekend', place: 'unknown' }]} />
         <MatchBars {...args} />
       </Card>
     </div>

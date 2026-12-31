@@ -78,6 +78,7 @@ De kleuren staan als vaste waarden in `mail-frame.ts`, en een test houdt ze geli
 `minutesPlayed` rekent de minuten van een speler uit de wissels en de rode kaarten, en `playedMatch` zegt of hij speelde.
 Een wissel in minuut 46, 91 of 106 telt daarbij als een wissel in de rust ervoor, dus als 45, 90 of 105 (`countedSubstitutionMinute`).
 Een rode kaart telt op de ingevulde minuut.
+`minutesPlayed` geeft `undefined` voor een speler in een wissel of met een rode kaart zonder minuut.
 `formationProblem` keurt een formatie, zoals `4-3-3`: getallen met een koppelteken ertussen die samen tien zijn, en `formationChoices` is de lijst met de gebruikelijke formaties.
 De functies gebruiken geen database; `@fansite/db/match-records` (`recordForRules`, `matchForRules`) zet opgeslagen wedstrijdgegevens in de vorm die ze lezen.
 De regels staan in _De regels voor een verslag staan op één plek, in `packages/shared`_ in [`docs/beslissingen/hosting-en-data/`](../../docs/beslissingen/hosting-en-data/).

@@ -664,9 +664,11 @@ export function squadOnRows(values: RecordValues, side: Side, index: number) {
   const rows = values[side]
   const own = rows.wissel[index]
   const place = (row: Row) => ((row.speler ?? '') === '' ? undefined : row.speler)
+  // A substitution without a minute is checked without the cards, as `checkMatchRecord` does.
+  const untimed = own !== undefined && !Number.isFinite(clockOfRow(own))
   const squad: Squad<string> = {
     bench: rows.speler.flatMap((row, at) => (row.rol === 'bank' ? [String(at + 1)] : [])),
-    cards: rows.kaart.flatMap((row) =>
+    cards: (untimed ? [] : rows.kaart).flatMap((row) =>
       (row.soort === 'rood' || row.soort === 'geel-rood') &&
       Number.isFinite(clockOfRow(row)) &&
       place(row) !== undefined

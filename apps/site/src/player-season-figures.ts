@@ -8,6 +8,7 @@ import {
   goalsOf,
   hasGoalInvolvement,
   hrefOf,
+  knownMinutesOf,
   minutesPerGoalOf,
   nameOf,
   playingTimeShare,
@@ -113,6 +114,7 @@ export function seasonFigureTable(
     .map((stats): SeasonFigureRow => {
       const { red, yellow } = cardsOf(stats)
       const whole = seasonOf.get(stats.playerId)
+      const minutes = knownMinutesOf(stats)
       const figures: Record<SeasonFigureColumn, SeasonFigure> = {
         assists: stats.assists === 0 && !assistsKnown ? unknown : value(stats.assists),
         cleanSheets: stats.personLine === 'doelman' ? value(stats.cleanSheets) : { status: 'no-keeper' },
@@ -124,11 +126,11 @@ export function seasonFigureTable(
               : unknown,
         goals: value(goalsOf(stats, choice.everyGoal)),
         matches: value(stats.matches),
-        minutes: value(stats.minutes),
+        minutes: minutes === undefined ? unknown : value(minutes),
         minutesPerGoal: covered ? minutesPerGoal(stats) : unknown,
         playingTimeShare:
-          choice.maxMinutes > 0
-            ? value(stats.minutes / choice.maxMinutes, playingTimeShare(stats.minutes, choice.maxMinutes))
+          choice.maxMinutes > 0 && minutes !== undefined
+            ? value(minutes / choice.maxMinutes, playingTimeShare(minutes, choice.maxMinutes))
             : unknown,
         redCards: value(red),
         starts: value(stats.starts),

@@ -315,7 +315,11 @@ export function howPerMatchOf(facts: PlayerSeasonFacts, choice: CompetitionChoic
       const part = playedPartOf(appearance)
       const length = match.extraTime ? 120 : 90
 
-      return { height: part === 'whole' ? 1 : (minutes.get(match.id) ?? 0) / length, tone: playedTones[part] }
+      // A row without minutes is a match whose minutes we don't know: never a bar of nought.
+      const played = minutes.has(match.id) ? minutes.get(match.id) : 0
+      const height = part === 'whole' ? 1 : played === undefined ? null : played / length
+
+      return { height, tone: playedTones[part] }
     })
 
     rows.push({ label: season.season, places })

@@ -598,3 +598,18 @@ describe('the table Per seizoen of a player who has left (#2831)', () => {
     expect(html).toContain('Opstellingen: 2004/05 (8 van 41), 2009/10 (36 van 42).')
   })
 })
+
+describe('the line about matches without minutes', () => {
+  it('says how many matches of the seasons do not count', () => {
+    const html = render([season('2004/05', { minutes: 90, unknownMinutes: 2 })])
+
+    expect(html).toContain('Van 2 wedstrijden kennen we de minuten niet. Die tellen niet mee.')
+  })
+
+  it('does not blame the line-ups for a season whose minutes nobody knows', () => {
+    const html = render([season('2004/05', { minutes: undefined, unknownMinutes: 1 })])
+
+    expect(html).toContain('Van 1 wedstrijd kennen we de minuten niet.')
+    expect(html).not.toContain('een opstelling bij elke wedstrijd')
+  })
+})

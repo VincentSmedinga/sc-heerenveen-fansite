@@ -230,7 +230,11 @@ export function playerSeasonsNotes(
         : 'Een streepje: van dat seizoen hebben we geen opstellingen.',
     )
   }
-  if (shown.includes('minutes') && seasons.some((season) => season.minutes === undefined)) {
+  if (
+    shown.includes('minutes') &&
+    // A season whose minutes nobody knows has its own line below.
+    seasons.some((season) => season.minutes === undefined && season.unknownMinutes === undefined)
+  ) {
     notes.push(minutesNote)
   }
   const unknownMinutes = seasons.reduce((total, season) => total + (season.unknownMinutes ?? 0), 0)

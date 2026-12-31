@@ -6,6 +6,7 @@ import {
   goalkeeperRows,
   hasGoalInvolvement,
   involvementMinGoals,
+  knownMinutesOf,
   minutesPerGoalOf,
   minutesPerGoalSentence,
   partlyKnownAssists,
@@ -33,6 +34,10 @@ describe('the minutes per goal', () => {
     expect(minutesPerGoalOf({ goals: 3, minutes: 100 })).toBe(33)
   })
 
+  it('wants the 3 goals in the matches whose minutes we know', () => {
+    expect(minutesPerGoalOf({ goals: 3, goalsInUnknownMinutes: 2, minutes: 90 })).toBeUndefined()
+  })
+
   describe('minutesPerGoalSentence', () => {
     const player = (id: number, family: string, goals: number, minutes: number) =>
       recordPlayer(id, `Jan ${family}`, { goals, minutes, personFamilyName: family, personGivenName: 'Jan' })
@@ -46,6 +51,14 @@ describe('the minutes per goal', () => {
 
     it('says nothing when every match has a record and no goal is missing', () => {
       expect(minutesPerGoalSentence({ known: 31, played: 31, players }, 55)).toBeUndefined()
+    })
+
+    it('says that a match is missing from the minutes', () => {
+      const unknown = players.map((one) => ({ ...one, unknownMinutes: [7] }))
+
+      expect(minutesPerGoalSentence({ known: 31, played: 31, players: unknown }, 55)).toBe(
+        'Van 1 wedstrijd kennen we niet alle minuten. Die tellen niet mee.',
+      )
     })
 
     it('says it when every match has a record but a goal is still missing', () => {
@@ -528,5 +541,24 @@ describe('unknownMinutesNote', () => {
       'Van 1 wedstrijd kennen we niet alle minuten. Die tellen niet mee.',
     )
     expect(unknownMinutesNote([{ unknownMinutes: [1] }, { unknownMinutes: [2] }])).toContain('Van 2 wedstrijden')
+  })
+})
+
+describe('a player whose minutes we know of no match', () => {
+  const unknown = recordPlayer(1, 'Jan Aal', {
+    matches: 2,
+    minutes: 0,
+    personLine: 'doelman',
+    unknownMinutes: [3, 4],
+  })
+
+  it('has no minutes, not nought', () => {
+    expect(knownMinutesOf(unknown)).toBeUndefined()
+    expect(goalkeeperRows([unknown])[0]?.minutes).toBeUndefined()
+    expect(figureRows([unknown], true)[0]?.minutes).toBeUndefined()
+  })
+
+  it('keeps the minutes of the other matches', () => {
+    expect(knownMinutesOf({ matches: 3, minutes: 90, unknownMinutes: [3, 4] })).toBe(90)
   })
 })

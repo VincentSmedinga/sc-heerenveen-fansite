@@ -561,7 +561,7 @@ export function GoalkeepersCard({
               ]}
               legend={tableLegend(goalkeeperColumns)}
               rows={rows.map((row) => ({
-                cells: [row.matches, row.minutes, row.cleanSheets],
+                cells: [row.matches, row.minutes ?? { missing: 'niet bekend' }, row.cleanSheets],
                 display: <PlayerName givenName={row.givenName} href={row.href} surname={row.surname} />,
                 header: row.name,
                 sortHeader: row.sortName,
