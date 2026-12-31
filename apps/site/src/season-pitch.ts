@@ -1,6 +1,7 @@
 import type { LineUpMatch, LineUpPlayer, SeasonLineUps } from '@fansite/db/match-records'
 import type { Competition } from '@fansite/db/schema'
-import type { SeasonPitchPlace, SeasonPitchStarter, SeasonPitchTablePlace } from '@fansite/design-system'
+import type { PlaceContenders, SeasonPitchPlace, SeasonPitchStarter } from '@fansite/design-system'
+import type { ComponentProps } from 'react'
 
 import { parseFormation } from '@fansite/design-system'
 import { lineUpSize } from '@fansite/shared/match-record'
@@ -22,6 +23,9 @@ export const centenaryBookRecordSource = '100 jaar vv & sc Heerenveen (2020)'
 /** With fewer counted matches than this there is no pitch. */
 export const fewestMatches = 5
 
+/** A place has competition when nobody began this share of its matches there, or more. */
+const settledShare = 0.75
+
 /** A second name shows when he began at least one in this many of the matches. */
 const secondNameShare = 5
 
@@ -32,12 +36,11 @@ export type SeasonPitchFigures = {
   pitch?:
     | undefined
     | {
-        /** The caption of the table. */
-        caption: string
+        /** The places with competition, and the players of the other places. */
+        contenders: Pick<ComponentProps<typeof PlaceContenders>, 'places' | 'settled'>
         formation: string
         matches: number
         places: SeasonPitchPlace[]
-        table: SeasonPitchTablePlace[]
       }
 }
 
@@ -108,7 +111,7 @@ type Starts = { last: { match: number; player: LineUpPlayer }; starts: number }
  */
 export function placeLabels(formation: string): string[] {
   if (formation === '4-2-3-1' || formation === '4-3-3') {
-    const defence = ['Linksback', 'Linker centrale verdediger', 'Rechter centrale verdediger', 'Rechtsback']
+    const defence = ['Linksback', 'Centrale verdediger links', 'Centrale verdediger rechts', 'Rechtsback']
 
     return [
       'Doelman',
@@ -123,8 +126,8 @@ export function placeLabels(formation: string): string[] {
             'Rechtsbuiten',
           ]
         : [
-            'Linker verdedigende middenvelder',
-            'Rechter verdedigende middenvelder',
+            'Verdedigende middenvelder links',
+            'Verdedigende middenvelder rechts',
             'Linksbuiten',
             'Aanvallende middenvelder',
             'Rechtsbuiten',
@@ -212,7 +215,7 @@ export function seasonPitchFigures(
   return {
     line,
     pitch: {
-      caption: `Wie er per plek begon, ${matchWords(shown.length)}`,
+      contenders: contendersOf(places, shown.length, starter),
       formation,
       matches: shown.length,
       places: places.map(({ label, starters: [first, second] }) => ({
@@ -220,8 +223,26 @@ export function seasonPitchFigures(
         label,
         second: second !== undefined && second.starts * secondNameShare >= shown.length ? starter(second) : undefined,
       })),
-      table: places.map(({ label, starters }) => ({ label, players: starters.map(starter) })),
     },
+  }
+}
+
+/**
+ * The places where nobody began 75% or more of the matches, each with everyone who began there,
+ * and of every other place the player who began there most often.
+ */
+function contendersOf(
+  places: readonly { label: string; starters: readonly Starts[] }[],
+  matches: number,
+  starter: (starts: Starts) => SeasonPitchStarter,
+) {
+  const isSettled = ({ starters }: { starters: readonly Starts[] }) => starters[0]!.starts >= matches * settledShare
+
+  return {
+    places: places
+      .filter((place) => !isSettled(place))
+      .map(({ label, starters }) => ({ label, players: starters.map(starter) })),
+    settled: places.filter(isSettled).map(({ starters }) => starter(starters[0]!)),
   }
 }
 

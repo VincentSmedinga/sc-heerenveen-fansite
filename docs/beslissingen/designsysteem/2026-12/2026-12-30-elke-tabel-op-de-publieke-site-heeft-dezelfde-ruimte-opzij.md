@@ -22,3 +22,4 @@
   - Opvallende uitslagen zet de uitslagen onder de club als het blok smaller is dan 17em.
   - Een test leest de CSS van elk onderdeel dat een tabel toont, en faalt op elke regel die een cel opzij minder ruimte geeft, buiten een lijst met de reden erbij.
 - **Later:** zie _Past een tabel niet of breekt een woord verkeerd, dan verandert de opzet en niet de ruimte_ (30 december 2026): een groep met `roomy` vraagt 8,5rem per tabel, en Opvallende uitslagen zet onder 13em de plaats boven de club.
+- **Later:** zie _Onder het seizoensveld staan de plekken met concurrentie als balken_ (30 december 2026): de tabel van de basisspelers per positie is weg, en haar uitzondering ook.

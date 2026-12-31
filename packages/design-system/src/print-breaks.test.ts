@@ -68,6 +68,7 @@ describe('where a sheet breaks', () => {
     ['components/match-pitch/season-pitch.css', '.hf-season-pitch'],
     ['components/match-score-bar/match-score-bar.css', '.hf-match-score-bar'],
     ['components/notice/notice.css', '.hf-notice'],
+    ['components/place-contenders/place-contenders.css', '.hf-place-contenders-place'],
     ['components/split-bar/split-bar.css', '.hf-split-bar'],
     ['components/winner/winner.css', '.hf-winner'],
   ])('keeps a chart, a field or a small block whole: %s, %s', (file, selector) => {

@@ -13,3 +13,4 @@
 - **Later:** zie _In een smalle tabel met namen of dagen blijven woorden heel, met minder ruimte opzij_ (27 december 2026): in die tabellen is het in een smalle kaart 8 pixels.
 - **Later:** zie _Op een telefoon heeft de tabel met basisspelers per positie 8 pixels opzij_ (29 december 2026): ook die tabel is een uitzondering.
 - **Later:** zie _Elke tabel op de publieke site heeft dezelfde ruimte opzij_ (30 december 2026): de latere uitzonderingen vervallen, behalve die van de basisspelers per positie.
+- **Later:** zie _Onder het seizoensveld staan de plekken met concurrentie als balken_ (30 december 2026): ook de uitzondering van de basisspelers per positie is vervallen.

@@ -132,8 +132,6 @@ describe('the room between the columns of a table', () => {
     'input-table/input-table.css: .hf-input-table-one-line-short .hf-input-table-shared-line { padding-inline-start: calc(var(--hf-input-table-number) + var(--hf-space-s)); }',
     'input-table/input-table.css: .hf-input-table-one-line-long tr { padding: var(--hf-space-xs) 0; }',
     'input-table/input-table.css: .hf-input-table-one-line-long .hf-input-table-shared-line { padding-inline-start: calc(var(--hf-input-table-number) + var(--hf-space-s)); }',
-    // The card Basisspelers per positie, until it gets a new design (#2976).
-    'match-pitch/season-pitch.css: :is(th, td) { padding-inline: var(--hf-space-xs); }',
     // The inside of the block of a score, which is no cell.
     'standout-results-table/standout-results-table.css: .hf-standout-results-score { padding-inline: 0.375em; }',
     // A very narrow table of streaks: the number stands over its series, at the outside.
