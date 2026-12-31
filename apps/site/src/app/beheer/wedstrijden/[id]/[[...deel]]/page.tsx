@@ -46,6 +46,7 @@ import { RemoveEntryForm } from '#src/app/beheer/wedstrijden/RemoveEntryForm'
 import { RemoveMatchForm } from '#src/app/beheer/wedstrijden/RemoveMatchForm'
 import { ReportCard } from '#src/app/beheer/wedstrijden/ReportCard'
 import { toolbarAreas } from '#src/beheer/areas'
+import { BookNotice } from '#src/beheer/BookNotice'
 import { compact } from '#src/beheer/density'
 import { differenceWords } from '#src/beheer/difference-words'
 import { DifferenceTable } from '#src/beheer/DifferenceTable'
@@ -357,6 +358,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
             </Notice>
           )}
           {reportGone ? <FocusOnLoad id={reportNoticeAnchor} /> : null}
+          <BookNotice match={match} />
           {!shows('wijzigingen')
             ? null
             : differences.map((difference) => {

@@ -165,6 +165,19 @@ describe('submitRecord', () => {
     expect(await database.db.select().from(auditLog)).toMatchObject([{ action: 'match.edit', itemId: matchId, userId }])
   })
 
+  it('stores a changed goal and an added assist for a match of the centenary book, which stays of the book', async () => {
+    await database.db.update(matches).set({ dataSource: 'jubileumboek' }).where(eq(matches.id, matchId))
+    const goals = [goal({ minuut: '14', speler: 'wij-9' }), goal({ assist: 'wij-9', minuut: '77', speler: 'wij-10' })]
+
+    expect(await submit(matchId, record({ wij: { doelpunt: goals } }))).toEqual({ redirect: recordAddress('klaar') })
+
+    const stored = await database.db.select().from(matchGoals).where(eq(matchGoals.ours, true))
+
+    expect(stored.map((one) => one.minute).toSorted()).toEqual([14, 77])
+    expect(stored.filter((one) => one.assistAppearanceId !== null)).toHaveLength(1)
+    expect((await database.db.select().from(matches))[0]?.dataSource).toBe('jubileumboek')
+  })
+
   it('stores a record that is bezig even when the rules find something, since a person fills it in over several sessions', async () => {
     const rows = record().wij.speler.slice(0, 10)
 

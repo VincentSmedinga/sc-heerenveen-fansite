@@ -1913,3 +1913,25 @@ describe('the written report on the page of a match (issue 2873)', () => {
     expect(await partForm(await withReport(), 'details')).not.toContain('Geschreven verslag')
   })
 })
+
+describe('a match of the centenary book', () => {
+  const notice = 'Uit het jubileumboek.'
+  const firstField = (html: string) => html.search(/<(input|select|textarea)[\s>]/)
+  const played = { goalsAgainst: 1, goalsFor: 2, status: 'played' } as const
+
+  it.each([
+    ['the whole page', (id: number) => form(id)],
+    ['the part Uitslag', (id: number) => partForm(id, 'uitslag')],
+    ['the part Details', (id: number) => partForm(id, 'details')],
+    ['the part Doelpunten', (id: number) => partForm(id, 'doelpunten')],
+  ])('has the notice before the form on %s', async (_name, render) => {
+    const html = await render(await addMatch({ ...played, dataSource: 'jubileumboek' }))
+
+    expect(html).toContain(notice)
+    expect(html.indexOf(notice)).toBeLessThan(firstField(html))
+  })
+
+  it('has no notice on the page of another match', async () => {
+    expect(await form(await addMatch({ ...played, dataSource: 'oude-fansite' }))).not.toContain(notice)
+  })
+})

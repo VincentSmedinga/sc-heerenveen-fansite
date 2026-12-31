@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 
 import { matchPath, recordPath } from '#src/app/beheer/wedstrijden/paths'
 import { toolbarAreas } from '#src/beheer/areas'
+import { BookNotice } from '#src/beheer/BookNotice'
 import { compact } from '#src/beheer/density'
 import { parseItemId } from '#src/beheer/items'
 import { findRecordScreen, recordBasis, seriesOf } from '#src/beheer/match-records'
@@ -76,6 +77,7 @@ export default async function PasteRecordPage({ params }: Props) {
         </Page.Cell>
         <PasteToolbar />
         <Page.Cell area="main">
+          <BookNotice match={match} />
           <PasteBody />
         </Page.Cell>
       </Page.Main>

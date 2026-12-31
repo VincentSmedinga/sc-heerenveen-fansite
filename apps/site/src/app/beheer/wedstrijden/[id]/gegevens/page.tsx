@@ -10,6 +10,7 @@ import { notFound } from 'next/navigation'
 import { OpponentPlayersCard } from '#src/app/beheer/wedstrijden/OpponentPlayersCard'
 import { finishPath, livePath, matchPath, pastePath, recordPreviewPath } from '#src/app/beheer/wedstrijden/paths'
 import { rowAreas, rowStyle } from '#src/beheer/areas'
+import { BookNotice } from '#src/beheer/BookNotice'
 import { findClubColour } from '#src/beheer/club-colour'
 import { compact } from '#src/beheer/density'
 import { recordFormId } from '#src/beheer/form-ids'
@@ -200,6 +201,7 @@ export default async function RecordPage({ params, searchParams }: Props) {
               <Strong>{notice.title}.</Strong> {notice.text}
             </Notice>
           )}
+          <BookNotice match={match} />
           <RecordWorkspace />
           <RecordSavePanel cancelHref={matchPath(match.id)} />
         </Page.Cell>

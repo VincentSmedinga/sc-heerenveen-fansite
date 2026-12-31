@@ -2083,6 +2083,7 @@ De pagina van een wedstrijd (`/beheer/wedstrijden/<nummer>`, `src/app/beheer/wed
 Een deel heeft een eigen adres, `/beheer/wedstrijden/<nummer>/<deel>` met `uitslag`, `gegevens`, `doelpunten` of `wijzigingen`, en toont alleen zijn kaarten met het blok om op te slaan.
 `submitMatchPart` neemt dan alleen de velden van dat deel uit het formulier, en de andere zoals de database ze nu heeft (`mergePart` in `src/beheer/match-fields.ts`).
 De velden van het blok om op te slaan horen bij het formulier met het attribuut `form`, en `MatchFormProvider` deelt de toestand van het formulier met de foutsamenvatting, de kaarten en dat blok.
+Bij een wedstrijd uit het jubileumboek staat boven het formulier de melding "Uit het jubileumboek." (zie _De wedstrijdgegevens invullen_).
 Wat een redacteur ziet en verwacht, staat in [`docs/wedstrijden-invullen.md`](../../docs/wedstrijden-invullen.md); de import is beschreven in de [README van de importer](../importer/README.md).
 
 - Het formulier is een client-component met `useActionState`, en een gewone post die zonder JavaScript werkt.
@@ -2117,6 +2118,10 @@ Dit is niet de wedstrijdgegevens met de opstellingen en de gebeurtenissen.
 ### De wedstrijdgegevens invullen
 
 `/beheer/wedstrijden/<nummer>/gegevens` (`src/app/beheer/wedstrijden/[id]/gegevens`) is het scherm voor de wedstrijdgegevens van een gespeelde wedstrijd, of van een wedstrijd die nog wordt gespeeld (`scheduled`, vanaf zijn dag): de bron en de status, en voor sc Heerenveen en de tegenstander de opstelling en de bank, de wissels, de doelpunten, de kaarten en de gemiste strafschoppen, en bij een wedstrijd met een uitslag van de strafschoppenserie ook de schoten van de serie.
+Een wedstrijd uit het jubileumboek (`data_source = 'jubileumboek'`) heeft boven het formulier de melding "Uit het jubileumboek." (`BookNotice` in `src/beheer/BookNotice.tsx`).
+Ze zegt wat de volgende import van het boek terugzet en wat blijft staan.
+De melding staat op de pagina van de wedstrijd en al haar delen, op dit scherm en op Gegevens plakken.
+Er is niets op slot, en opslaan werkt als bij elke andere wedstrijd.
 Een wedstrijd die niet bestaat, van een latere dag is, uitgesteld of afgelast is, geeft "niet gevonden".
 Bij een wedstrijd die nog wordt gespeeld staat in de rij onder het formulier de link "Wedstrijd afgelopen", in de blauwe balk van de kaart, die naar `/beheer/wedstrijden/<nummer>/gegevens/afgelopen` gaat: daar bevestigt de redactie de stand uit de doelpunten in de wedstrijdgegevens (`finishMatch`), de wedstrijd krijgt zijn uitslag en wordt `played`, en de gegevens blijven `bezig`.
 De lijst met wedstrijden heeft een kolom Gegevens (Leeg, Bezig, Klaar of Controleer), en de pagina van een wedstrijd linkt naar het scherm.

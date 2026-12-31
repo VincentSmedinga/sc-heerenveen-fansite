@@ -19,3 +19,4 @@
 - **Later:** de import van Wikipedia meldt sinds 9 november 2026 geen verschil per veld meer voor een wedstrijd van de redactie die hij op datum en club vindt, maar één regel dat hij haar overslaat; zie _De import slaat een wedstrijd van de redactie over_.
   Voor 63 wedstrijden van 2007/08 tot en met 2009/10 is er sindsdien wel een bron die de import leest (#1001).
 - **Later:** sinds 26 november 2026 leest de import alle wedstrijden van 2007/08; zie _De competitie van 2007/08 komt uit het programma op de pagina van de Eredivisie_ (#1676).
+- **Later:** zie _Het jubileumboek beslist wat het geeft, in elk seizoen, ook over de redactie_ (30 december 2026): de stap `jubileumboek` wijzigt zo'n rij wel.
