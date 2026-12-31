@@ -3501,8 +3501,11 @@ Hieronder staat "een regel in het logboek" voor een aantal, en met `--book-detai
   Het boek noemt een linie van rechts naar links, dus de stap draait haar om, met dezelfde functie als het archief (`turnLines` in [`src/old-site-record.ts`](src/old-site-record.ts)).
   De invallers houden hun volgorde.
   De scheidsrechter wordt gekoppeld aan zijn eigen gegeven (`linkMatchToReferee`), en een bekerfinale krijgt `neutral`.
+- **Zonder minuut.**
+  Een wissel zonder minuut komt mee met zijn twee spelers, en een kaart heeft in het boek nooit een minuut.
+  Een geel-rode kaart zonder gele kaart krijgt er een vóór zich, zonder minuut, zoals bij de import van het archief.
 - **Wat de stap weglaat.**
-  Een rode of geel-rode kaart zonder minuut, een wissel zonder minuut en een kaart van een speler die niet speelde.
+  Een kaart van een speler die niet speelde.
   De gegevens blijven dan `bezig`, met een regel in het logboek.
 - **De redactie gaat voor.**
   Een wedstrijd met de bron `redactie` slaat de stap over.

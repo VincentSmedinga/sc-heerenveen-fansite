@@ -279,35 +279,65 @@ describe('the step jubileumboek', () => {
     const { lines } = await importCentenaryBook(database.db, madeUpSeasons())
 
     expect(lines).toEqual([
-      '1 records are bezig: a card or a substitution is left out, or a rule does not hold',
       '2 dates change',
       '1 new clubs for the centenary book',
-      '10 values are replaced and 44 empty ones are filled, compared with before the book',
+      '10 values are replaced and 45 empty ones are filled, compared with before the book',
     ])
   })
 
-  it('leaves a red card without a minute out, and keeps the record bezig with a line', async () => {
-    const { away } = await archive()
-    const report = await importCentenaryBook(database.db, madeUpSeasons(), { details: true })
-    const cards = await database.db.select().from(matchCards).where(eq(matchCards.matchId, away))
+  it('keeps a red card and a substitution without a minute, in a record that is klaar', async () => {
+    const [season] = madeUpSeasons()
+    const match = madeUpMatch({
+      cards: [{ kind: 'rood', player: 'Cor Centrum' }],
+      substitutions: [{ in: 'Meindert Wissel', minute: null, out: 'Lolke Vleugel' }],
+    })
+    const files = [{ ...season!, matches: [match] }]
+    const report = await importCentenaryBook(database.db, files, { details: true })
+    const cards = await database.db.select().from(matchCards)
+    const substitutions = await database.db.select().from(matchSubstitutions)
 
-    expect(cards.map((card) => [card.kind, card.minute])).toEqual([['geel', null]])
-    expect((await database.db.select().from(matchRecords).where(eq(matchRecords.matchId, away)))[0]?.status).toBe(
-      'bezig',
-    )
-    expect(report.lines).toContain(
-      '1990/91 1990-09-09 Eredivisie Havenstad: the record is bezig: the rood card for Cor Centrum has no minute, so it is left out',
-    )
+    expect(cards.map((card) => [card.kind, card.minute])).toEqual([['rood', null]])
+    expect(substitutions.map((one) => one.minute)).toEqual([null])
+    expect((await database.db.select().from(matchRecords))[0]?.status).toBe('klaar')
+    expect(report.lines.filter((line) => line.includes('bezig'))).toEqual([])
+    expect(await importCentenaryBook(database.db, files)).toMatchObject({ changed: 0, unchanged: 1 })
   })
 
-  it('leaves a substitution without a minute out, and keeps the record bezig', async () => {
+  it('gives a yellow-red card without a yellow card one before it, without a minute', async () => {
     const [season] = madeUpSeasons()
-    const match = madeUpMatch({ substitutions: [{ in: 'Meindert Wissel', minute: null, out: 'Lolke Vleugel' }] })
+    const match = madeUpMatch({
+      cards: [
+        { kind: 'geel-rood', player: 'Cor Centrum' },
+        { kind: 'geel', player: 'Bauke Back' },
+        { kind: 'geel-rood', player: 'Bauke Back' },
+      ],
+    })
+    const files = [{ ...season!, matches: [match] }]
+
+    await importCentenaryBook(database.db, files)
+
+    const appearances = await database.db.select().from(matchAppearances)
+    const nameOf = new Map(appearances.map((one) => [one.id, one.sourceName]))
+    const cards = await database.db.select().from(matchCards).orderBy(asc(matchCards.id))
+
+    expect(cards.map((card) => [card.kind, nameOf.get(card.appearanceId), card.minute])).toEqual([
+      ['geel', 'Cor Centrum', null],
+      ['geel-rood', 'Cor Centrum', null],
+      ['geel', 'Bauke Back', null],
+      ['geel-rood', 'Bauke Back', null],
+    ])
+    expect((await database.db.select().from(matchRecords))[0]?.status).toBe('klaar')
+    expect(await importCentenaryBook(database.db, files)).toMatchObject({ changed: 0, unchanged: 1 })
+  })
+
+  it('leaves the card of a player who did not play out, and keeps the record bezig with a line', async () => {
+    const [season] = madeUpSeasons()
+    const match = madeUpMatch({ cards: [{ kind: 'rood', player: 'Nanne Reserve' }] })
     const report = await importCentenaryBook(database.db, [{ ...season!, matches: [match] }], { details: true })
 
-    expect(await database.db.select().from(matchSubstitutions)).toEqual([])
+    expect(await database.db.select().from(matchCards)).toEqual([])
     expect(report.lines).toContain(
-      '1990/91 1990-09-04 Eredivisie Hoofdstad FC: the record is bezig: the substitution of Meindert Wissel for Lolke Vleugel has no minute, so it is left out',
+      '1990/91 1990-09-04 Eredivisie Hoofdstad FC: the record is bezig: the rood card for Nanne Reserve is left out: he did not play',
     )
   })
 
