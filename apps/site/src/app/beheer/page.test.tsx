@@ -195,9 +195,9 @@ describe('the admin', () => {
   })
 
   it.each([
-    ['editor', screens.account],
-    ['owner', ['/beheer/mijn-account', '/beheer/accounts']],
-  ])('shows the role %s Te doen and a card for each group of the menu', async (role, account) => {
+    ['editor', screens.account, [], []],
+    ['owner', ['/beheer/mijn-account', '/beheer/accounts'], ['h2 Site'], ['/beheer/stand']],
+  ])('shows the role %s Te doen and a card for each group of the menu', async (role, account, siteHeading, site) => {
     requireRole.mockResolvedValue({ email: 'jelle@example.org', firstName: '', role, userId: 1 })
 
     const html = renderToStaticMarkup(await AdminPage())
@@ -210,9 +210,16 @@ describe('the admin', () => {
       'h3 Kwaliteit',
       'h2 Redactie',
       'h2 Fans',
+      ...siteHeading,
       'h2 Account',
     ])
-    expect(hrefs(cards(html))).toEqual([...screens.football, ...screens.editorial, ...screens.fans, ...account])
+    expect(hrefs(cards(html))).toEqual([
+      ...screens.football,
+      ...screens.editorial,
+      ...screens.fans,
+      ...site,
+      ...account,
+    ])
     expect(lines(cards(html))).toContain('Mijn account: Je gegevens en mails')
     expect(lines(cards(html))).toContain('Wedstrijden: Uitslagen, wedstrijdgegevens, citaten')
   })

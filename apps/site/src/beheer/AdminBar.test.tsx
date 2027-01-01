@@ -40,6 +40,7 @@ describe('the bar of the admin', () => {
       ['/beheer/wedstrijden', 'Voetbal'],
       ['/beheer/artikelen', 'Redactie'],
       ['/beheer/tribune', 'Fans'],
+      ['/beheer/stand', 'Site'],
       ['/beheer/mijn-account', 'Account'],
       ['/beheer/artikelen', 'Artikelen'],
       ['/beheer/berichten', 'Berichten'],

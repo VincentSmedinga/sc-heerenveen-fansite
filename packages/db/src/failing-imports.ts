@@ -64,7 +64,7 @@ export async function countImportRuns(db: Database, { end, start }: { end: Date;
  * them is no failure. Two feeds of one source have one name: it is named once, since the first
  * of them failed.
  */
-export async function readFailingImports(db: Database, now: Date): Promise<FailingImport[]> {
+export async function readFailingImports(db: Pick<Database, 'select'>, now = new Date()): Promise<FailingImport[]> {
   const season = seasonOf(now)
   const known = [
     ...(

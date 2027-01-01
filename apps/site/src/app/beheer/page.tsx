@@ -63,6 +63,7 @@ const notes: Record<string, string> = {
   '/beheer/scheidsrechters': 'Namen en landen',
   '/beheer/spelers': 'Selectie en gegevens',
   '/beheer/stadions': 'Namen, adressen, thuisvelden',
+  '/beheer/stand': 'Imports en server',
   '/beheer/supporters': 'Schermnamen en blokkades',
   '/beheer/tribune': 'Stukjes goedkeuren',
   '/beheer/wedstrijden': 'Uitslagen, wedstrijdgegevens, citaten',
@@ -227,7 +228,9 @@ const readAdminPage = cache(async (): Promise<PageContent> => {
     },
   ]
 
-  const groups: GroupCard[] = screenGroups.map((group) => ({
+  // A group without a screen for the role, such as Site for an editor, gets no card.
+  const visible = screenGroups.filter((group) => group.screens.some((screen) => screen.roles.includes(role)))
+  const groups: GroupCard[] = visible.map((group) => ({
     rows: group.screens
       // Gegevens gets no line: its lists still stand in the card until issue 3062.
       .filter((screen) => screen.roles.includes(role) && screen.href !== dataPath)
