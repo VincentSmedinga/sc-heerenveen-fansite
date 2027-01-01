@@ -26,8 +26,11 @@
   }
 
   @container hf-task-list (inline-size < 30rem) {
+    /* The tag and the moment share a line while both fit, and stand under each other when
+       they don't, such as with large text. */
     .hf-task {
-      grid-template-columns: auto minmax(0, 1fr);
+      display: flex;
+      flex-wrap: wrap;
     }
 
     .hf-task-tag-before {
@@ -39,7 +42,7 @@
     }
 
     .hf-task-link {
-      grid-column: 1 / -1;
+      flex-basis: 100%;
     }
 
     .hf-task-moment {
