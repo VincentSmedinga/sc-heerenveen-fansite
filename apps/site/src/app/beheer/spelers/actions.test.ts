@@ -532,8 +532,9 @@ describe('submitMarkSquad and submitUnmarkSquad (#1675)', () => {
     const id = (await stored()).at(-1)?.id ?? 0
     await remove(id)
 
+    // Who is out of the squad and did not play is not with the season (#3040).
     expect(await marks()).toHaveLength(1)
-    expect(await outcome()).toMatchObject({ level: 'compleet', playerCount: 2 })
+    expect(await outcome()).toMatchObject({ level: 'compleet', playerCount: 1 })
   })
 
   it('takes the mark back, gives the old outcome and writes the log', async () => {

@@ -1011,8 +1011,8 @@ describe('the completeness of the season (#1040)', () => {
     expect(await rows()).toMatchObject([{ playerCount: 2 }])
 
     expect(await removePlayer(database.db, userId, id, t0)).toBe('done')
-    // The row of the player stays in the table, so the list keeps its two players.
-    expect(await rows()).toMatchObject([{ playerCount: 2, season }])
+    // The row stays in the table, but a player who did not play is not with the season (#3040).
+    expect(await rows()).toMatchObject([{ playerCount: 1, season }])
   })
 
   it('leaves the change of the player standing and logs a warning when the calculation fails', async () => {
