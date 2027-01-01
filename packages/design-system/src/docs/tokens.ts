@@ -471,6 +471,22 @@ const onPart = (part: string, label: string): Pair => ({
   requirement: 'AA',
 })
 
+/** The percentage in a circle of `PlacePitch`: the circle is its background. */
+const onShare = (rank: string, label: string): Pair => ({
+  background: `--hf-colour-share-${rank}`,
+  foreground: '--hf-colour-text-on-share',
+  label: `Percentage in een rondje (${label})`,
+  requirement: 'AA',
+})
+
+/** A circle of the small pitch on a stripe of the grass. */
+const onGrass = (rank: string, grass: string, label: string): Pair => ({
+  background: `--hf-colour-background-${grass}`,
+  foreground: `--hf-colour-share-${rank}`,
+  label,
+  requirement: 'grafisch',
+})
+
 export const pairGroups: { description: string; label: string; pairs: Pair[]; text: boolean }[] = [
   {
     description: 'Lopende tekst moet AAA halen.',
@@ -614,9 +630,9 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
       onPart('outcome-win', 'gewonnen'),
       onPart('outcome-draw-fill', 'gelijk'),
       onPart('outcome-loss', 'verloren'),
-      pair('text-on-share', 'share-first', 'Percentage in het rondje van de eerste plek', 'AA'),
-      pair('text-on-share', 'share-second', 'Percentage in het rondje van de tweede plek', 'AA'),
-      pair('text-on-share', 'share-other', 'Percentage in het rondje van een andere plek', 'AA'),
+      onShare('first', 'de plek met de meeste keren'),
+      onShare('second', 'de tweede plek'),
+      onShare('other', 'een andere plek'),
       onPart('appearance-whole', 'De hele wedstrijd'),
       onPart('appearance-substituted', 'Gewisseld'),
       onPart('appearance-came-on', 'Ingevallen'),
@@ -800,6 +816,12 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
       pair('outcome-draw-fill', 'surface-soft', 'Staaf of deel van een gelijkspel op een zacht vlak', 'grafisch'),
       pair('outcome-draw-fill', 'surface-strong', 'Staaf of deel van een gelijkspel op een sterk vlak', 'grafisch'),
       pair('outcome-draw-fill', 'surface-warm', 'Staaf of deel van een gelijkspel op een warm vlak', 'grafisch'),
+      onGrass('first', 'pitch', 'Rondje van de eerste plek op het gras'),
+      onGrass('first', 'pitch-stripe', 'Rondje van de eerste plek op een streep in het gras'),
+      onGrass('second', 'pitch', 'Rondje van de tweede plek op het gras'),
+      onGrass('second', 'pitch-stripe', 'Rondje van de tweede plek op een streep in het gras'),
+      onGrass('other', 'pitch', 'Rondje van een andere plek op het gras'),
+      onGrass('other', 'pitch-stripe', 'Rondje van een andere plek op een streep in het gras'),
       pair('appearance-whole', 'surface', 'Deel van een balk (De hele wedstrijd) op een vlak', 'grafisch'),
       pair('appearance-whole', 'surface-strong', 'Deel van een balk (De hele wedstrijd) op een sterk vlak', 'grafisch'),
       pair('appearance-whole', 'surface-soft', 'Deel van een balk (De hele wedstrijd) op een zacht vlak', 'grafisch'),
