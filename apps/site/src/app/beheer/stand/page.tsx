@@ -16,6 +16,7 @@ import {
   momentText,
   readSiteStatusPage,
   siteFaults,
+  type SiteFaults,
   type SiteStatus,
   staleText,
 } from '#src/beheer/site-status-page'
@@ -54,7 +55,7 @@ export default async function SiteStatusPage() {
         <ImportCard imports={status.imports} now={now} />
       </Page.Cell>
       <Page.Cell area="server">
-        <ServerCard now={now} status={status} />
+        <ServerCard faults={siteFaults(status, now)} now={now} status={status} />
       </Page.Cell>
     </Page.Main>
   )
@@ -132,6 +133,8 @@ const nothingFailing = (total: number) => (total > 1 ? `Niets. Alle ${formatNumb
 /** The error of the log as a sentence: with a stop at the end. */
 const sentence = (text: string) => (/[.!?…]$/u.test(text) ? text : `${text}.`)
 
+type UsageItemProps = { figure: Figure<UsageValue>; full: boolean; name: string; now: Date }
+
 /** The words of a figure: what was measured, or why there is nothing new. */
 function figureText<Value>(figure: Figure<Value>, now: Date, failure: string, text: (value: Value) => string) {
   if (!figure.tried) return 'nog niet gemeten'
@@ -147,10 +150,12 @@ function figureText<Value>(figure: Figure<Value>, now: Date, failure: string, te
   return text(known.value)
 }
 
-function Item({ children, name }: { children: ReactNode; name: string }) {
+function Item({ children, name, wrong = false }: { children: ReactNode; name: string; wrong?: boolean }) {
   return (
     <List.Item>
-      <Text>{name}</Text>
+      <Text style={rowStyle}>
+        <Text as="span">{name}</Text> {wrong && <Tag tone="attention">Storing</Tag>}
+      </Text>
       <Text appearance="meta">{children}</Text>
     </List.Item>
   )
@@ -167,19 +172,24 @@ function Row({ children, name }: { children: ReactNode; name: string }) {
   )
 }
 
-function ServerCard({ now, status }: { now: Date; status: SiteStatus }) {
+function ServerCard({ faults, now, status }: { faults: SiteFaults; now: Date; status: SiteStatus }) {
   const { backup, dailyReportSentAt, memory, storage } = status
   const [newest, earlier] = backup.known?.value ?? []
+  const backupWrong = faults.backup.state === 'failed' || faults.backup.state === 'missing'
+  const memoryFull = faults.memory.state === 'full'
+  const storageFull = faults.storage.state === 'full'
 
   return (
-    <Card aria-labelledby="server-kop">
+    <Card aria-labelledby="server-kop" surface={backupWrong || memoryFull || storageFull ? 'warm' : 'default'}>
       <Heading id="server-kop" level={2}>
         Server
       </Heading>
       <List lines role="list">
-        <UsageItem figure={memory} name="Geheugen" now={now} />
-        <UsageItem figure={storage} name="Opslag" now={now} />
-        <Item name="Back-up">{figureText(backup, now, 'niet te bepalen', () => backupText(newest ?? null, now))}</Item>
+        <UsageItem figure={memory} full={memoryFull} name="Geheugen" now={now} />
+        <UsageItem figure={storage} full={storageFull} name="Opslag" now={now} />
+        <Item name="Back-up" wrong={backupWrong}>
+          {figureText(backup, now, 'niet te bepalen', () => backupText(newest ?? null, now))}
+        </Item>
         {earlier && !backup.failed && (
           <Item name={earlierDumpName(earlier, now)}>
             {earlierDumpTime(earlier, now)}, {sizeText(earlier.bytes)}
@@ -195,13 +205,14 @@ function ServerCard({ now, status }: { now: Date; status: SiteStatus }) {
   )
 }
 
-function UsageItem({ figure, name, now }: { figure: Figure<UsageValue>; name: string; now: Date }) {
+function UsageItem({ figure, full, name, now }: UsageItemProps) {
   const current = figure.failed ? undefined : figure.known?.value
 
   return (
     <List.Item>
       <Text style={rowStyle}>
         <Text as="span">{name}</Text> <Text as="span">{figureText(figure, now, 'niet te meten', usageText)}</Text>
+        {full && <Tag tone="attention">Storing</Tag>}
       </Text>
       {current && (
         <SplitBar

@@ -10,3 +10,4 @@
 - **Waarom:** de pagina was vooral een pagina met links.
   Wie inlogt, wil zien wat er moet gebeuren, wat de fans deden en hoe compleet de gegevens zijn.
 - **Alternatieven:** een kaart per onderwerp, waarbij je het probleem moet zoeken en de pagina op een telefoon lang wordt.
+- **Later:** zie _De kaart Site toont alleen wat mis is, en één zin voor de rest_ (1 januari 2027): voor de eigenaar staat de kaart Site naast Te doen, en op een telefoon eronder.

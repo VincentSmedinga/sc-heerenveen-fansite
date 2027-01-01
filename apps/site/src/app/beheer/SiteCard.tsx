@@ -108,7 +108,15 @@ function importDetail(failing: SiteFaults['imports'], feeds: SiteStatus['imports
     parts.push(`${formatNumber(feeds.succeeding)} van de ${formatNumber(feeds.total)} feeds goed`)
   }
 
-  if (others.length === 1) parts.push(`${others[0]!.label} mislukt`)
+  const [first] = others
+
+  // After the feeds the label goes on in the same sentence, so it loses its capital.
+  if (first !== undefined && others.length === 1) {
+    parts.push(
+      `${parts.length === 0 ? first.label : first.label.charAt(0).toLowerCase() + first.label.slice(1)} mislukt`,
+    )
+  }
+
   if (others.length > 1) parts.push(`${formatNumber(others.length)} onderdelen mislukt`)
 
   return parts.join(', ')

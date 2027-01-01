@@ -93,6 +93,11 @@ describe('the card Site', () => {
       'Import De import van de wedstrijden 2026/27 mislukt Storing',
     )
     expect(text(status({}, { failing: [matches, squad] }))).toContain('Import 2 onderdelen mislukt Storing')
+    expect(
+      text(
+        status({}, { failing: [failing('Testkrant'), matches], feeds: { at: measured, succeeding: 43, total: 44 } }),
+      ),
+    ).toContain('Import 43 van de 44 feeds goed, de import van de wedstrijden 2026/27 mislukt Storing')
   })
 
   it('counts usage as a fault above 80 percent only', () => {

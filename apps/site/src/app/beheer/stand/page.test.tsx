@@ -129,6 +129,24 @@ describe('Site › Stand (issue 3063)', () => {
     expect(text).toContain('Dagrapport vandaag om 07:00 verstuurd')
   })
 
+  it('marks what is wrong with the server, and nothing when all is well', async () => {
+    await measure()
+    expect(await html()).not.toContain('Storing')
+
+    await database.db.delete(siteStatus)
+    await saveMeasurement(database.db, 'memory', { limit: 100, used: 81 }, measured)
+    await saveMeasurement(database.db, 'storage', { limit: 100, used: 20 }, measured)
+    await saveMeasurement(database.db, 'backup', { dumps: [] }, measured)
+
+    const markup = await html()
+    const server = markup.slice(markup.indexOf('aria-labelledby="server-kop"'))
+
+    expect(server.match(/>Storing</g)).toHaveLength(2)
+    expect(markup).toContain('hf-card-warm')
+    expect(await page()).toContain('Geheugen 0 van 0 GB (81%) Storing')
+    expect(await page()).toContain('Back-up Storing er is geen nachtelijke dump')
+  })
+
   it('warns that the figures are old after an hour', async () => {
     await measure(new Date('2027-01-01T10:59:00Z'))
     expect(await page()).toContain('De cijfers zijn van 11:59. De importer draait mogelijk niet.')
