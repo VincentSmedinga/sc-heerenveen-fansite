@@ -12,3 +12,4 @@
   Elk seizoen met een waarschuwing (bij een onvolledige selectie is de lijst dan vooral onjuist).
 - **Later:** sinds 26 november 2026 heet de kaart "Mutaties" (zie _De mutaties staan onder de selectie, als "Erin" en "Eruit"_, #1700).
   Wanneer de kaart verschijnt en wie in welke lijst staat, blijft zoals het is.
+- **Later:** wie alleen uit de wedstrijdgegevens komt, staat nu op de kaart Selectie en telt dus ook als nieuw of weg; zie _De kaart Selectie toont iedereen die dat seizoen speelde_ (1 januari 2027).

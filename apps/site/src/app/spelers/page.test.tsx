@@ -493,7 +493,7 @@ describe('the card Selectie on /spelers', () => {
     expect(linesOf(html).map(([, name]) => name)).toEqual(['Testkeeper Een', 'Testspeler van Twee', 'Proefman Drie'])
   })
 
-  it('counts only the players on the card in the sentence', async () => {
+  it('counts the players on the card in the sentence', async () => {
     withSquad({
       completeness: { bestSource: 'selectie', level: 'compleet', markedComplete: false, playerCount: 6 },
       players: [
@@ -508,10 +508,10 @@ describe('the card Selectie on /spelers', () => {
       ],
     })
 
-    expect(sentenceOf(await render())).toContain('We kennen 5 spelers')
+    expect(sentenceOf(await render())).toContain('We kennen 6 spelers')
   })
 
-  it('leaves the players from the records off the card when a better source has the season', async () => {
+  it('keeps the players from the records on the card next to a better source (#3040)', async () => {
     withSquad({
       players: [
         ...squadData.players,
@@ -527,8 +527,22 @@ describe('the card Selectie on /spelers', () => {
 
     const html = await render()
 
-    expect(linesOf(html).map(([, name]) => name)).not.toContain('Gegevens Speler')
-    expect(linesOf(html)).toHaveLength(5)
+    expect(linesOf(html).map(([, name]) => name)).toContain('Gegevens Speler')
+    expect(linesOf(html)).toHaveLength(6)
+  })
+
+  it('says in the sentence that a list from goals has players from the match records (#3040)', async () => {
+    withSquad({
+      completeness: { bestSource: 'doelpunten', level: 'deels', markedComplete: false, playerCount: 2 },
+      players: [
+        { ...squadData.players[0]!, source: 'doelpunten' },
+        { ...squadData.players[1]!, source: 'wedstrijdgegevens' },
+      ],
+    })
+
+    expect(sentenceOf(await render())).toBe(
+      'We kennen 2 spelers van dit seizoen: wie scoorde, in de wedstrijdgegevens staat of door de redactie is toegevoegd. De selectie is niet compleet.',
+    )
   })
 
   it('shows a player the editors added on the card, whatever the best source of the season is', async () => {

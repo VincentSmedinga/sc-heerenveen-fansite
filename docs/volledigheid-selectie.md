@@ -6,6 +6,7 @@ Het is een schatting en geen gemeten waarheid, en elk getal op de site zegt dat 
 De regel staat in `packages/db/src/squad-completeness.ts` (`squadCompleteness`).
 De functie leest niets en vraagt niets: de aanroeper geeft de gegevens van één seizoen en de dag van vandaag, zodat een test die kan zetten.
 Een markering van de redactie verandert de regel voor dat seizoen (zie _De markering van de redactie_).
+De aanroeper geeft alleen de spelers die voor bezoekers bij het seizoen staan (`tookPart`): wie uit de selectie is en niet speelde, telt niet mee (#3040).
 
 ## De regel
 

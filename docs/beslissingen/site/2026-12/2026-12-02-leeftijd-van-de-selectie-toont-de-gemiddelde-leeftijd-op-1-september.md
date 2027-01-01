@@ -33,3 +33,4 @@
 - **Later:** zie _De tabel van Leeftijd van de selectie heeft geen kolom "Met geboortedatum"_ (23 december 2026).
 - **Later:** zie _Historie onder Spelers heet Selecties_ (26 december 2026): de kaart staat op Selecties.
 - **Later:** zie _Selecties zet Nederlandse en buitenlandse spelers niet tegenover elkaar_ in `redactie/`.
+- **Later:** een speler uit de wedstrijdgegevens telt nu altijd mee; zie _De kaart Selectie toont iedereen die dat seizoen speelde_ (1 januari 2027) in `site/`.

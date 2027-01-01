@@ -2,7 +2,7 @@ import type { CompletenessLevel } from '@fansite/db/squad-completeness'
 
 import { describe, expect, it } from 'vitest'
 
-import type { PersonSeason, SquadSources } from './season-squad'
+import type { PersonSeason } from './season-squad'
 
 import {
   ageOnFirstSeptember,
@@ -13,18 +13,13 @@ import {
   squadAgeStoryOf,
 } from './squad-age'
 
-/** The rows of `getPersonSeasonSources` for seasons per person, all from one source. */
-const rowsOf = (seasons: ReadonlyMap<number, readonly string[]>, source: PersonSeason['source'] = 'selectie') =>
-  [...seasons].flatMap(([personId, list]) => list.map((season): PersonSeason => ({ personId, season, source })))
+/** The rows of `getPersonSeasonSources` per person, as far as the card reads them. */
+const rowsOf = (seasons: ReadonlyMap<number, readonly string[]>) =>
+  [...seasons].flatMap(([personId, list]) => list.map((season): PersonSeason => ({ personId, season })))
 
-/** The completeness of each season with these levels, from the page of the squad, unmarked. */
+/** The completeness of each season with these levels. */
 const completenessOf = (levels: Iterable<readonly [string, CompletenessLevel]>) =>
-  new Map(
-    [...levels].map(([season, level]): [string, SquadSources] => [
-      season,
-      { bestSource: 'selectie', level, markedComplete: false },
-    ]),
-  )
+  new Map([...levels].map(([season, level]) => [season, { level }]))
 
 const season = (name: string, average: number | undefined, incomplete = false): SquadAgeSeason => ({
   average,
@@ -118,31 +113,30 @@ describe('squadAgeOf', () => {
     expect(only?.average).toBe(20.6)
   })
 
-  it('leaves out the players from the records when a better source has the season, as Spelers does (#1954)', () => {
-    const rows: PersonSeason[] = [
-      ...rowsOf(new Map([1, 2, 3].map((person) => [person, ['1990/91', '1991/92']]))),
-      { personId: 4, season: '1990/91', source: 'wedstrijdgegevens' },
-      { personId: 5, season: '1990/91', source: 'wedstrijdgegevens' },
-      { personId: 4, season: '1991/92', source: 'wedstrijdgegevens' },
-    ]
-    const born = new Map([1, 2, 3, 4].map((person) => [person, `${1969 + person}-09-01`]))
+  it('counts every player of the season, and says which squads are probably not complete (#3040)', () => {
+    const rows: PersonSeason[] = rowsOf(
+      new Map([
+        [1, ['1990/91']],
+        [2, ['1990/91']],
+        [3, ['1990/91', '1991/92']],
+      ]),
+    )
+    const born = new Map([1, 2].map((person) => [person, `${1969 + person}-09-01`]))
     const { missing, players, seasons } = squadAgeOf(
       rows,
       born,
       new Map([
-        ['1990/91', { bestSource: 'selectie', level: 'compleet', markedComplete: false }],
-        ['1991/92', { bestSource: 'wedstrijdgegevens', level: 'deels', markedComplete: false }],
+        ['1990/91', { level: 'compleet' }],
+        ['1991/92', { level: 'deels' }],
       ]),
     )
 
-    // 1990/91: Een, Twee and Drie (20, 19 and 18). 1991/92 has the records as its best source,
-    // so Vier counts too (21, 20, 19 and 18); Vijf is in no squad that the card counts.
     expect(seasons).toEqual([
-      { average: 19, incomplete: false, known: 3, players: 3, season: '1990/91' },
-      { average: 19.5, incomplete: true, known: 4, players: 4, season: '1991/92' },
+      { average: undefined, incomplete: false, known: 2, players: 3, season: '1990/91' },
+      { average: undefined, incomplete: true, known: 0, players: 1, season: '1991/92' },
     ])
-    expect(players).toBe(4)
-    expect(missing).toBe(0)
+    expect(players).toBe(3)
+    expect(missing).toBe(1)
   })
 
   it('marks a squad of the levels deels, weinig or onbekend, or without a level, as probably not complete', () => {

@@ -9,3 +9,4 @@
 - **Alternatieven:** "Dit is de hele selectie" (zegt niet wie dat weet).
   De zin van `compleet` met "Waarschijnlijk" (zwakker dan wat de redactie weet).
 - **Later:** sinds 1 december 2026 noemt de zin van een afgelopen seizoen dat seizoen, zoals "We kennen N spelers van 2007/08." (#1835); zie _Elke tekst van een afgelopen seizoen noemt dat seizoen_ in `site/`.
+- **Later:** de kaart toont nu in elk seizoen alle spelers, ook zonder markering; zie _De kaart Selectie toont iedereen die dat seizoen speelde_ (1 januari 2027).

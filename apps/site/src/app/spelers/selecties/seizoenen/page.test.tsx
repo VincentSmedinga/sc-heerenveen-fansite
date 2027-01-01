@@ -84,7 +84,7 @@ describe('the page /spelers/selecties/seizoenen', () => {
 
     expect(await render()).toContain('Van 2 van de 2 seizoenen is de selectie waarschijnlijk niet compleet.')
 
-    const complete = { bestSource: 'redactie', level: 'compleet', markedComplete: true } as const
+    const complete = { level: 'compleet' } as const
 
     vi.mocked(getSquadCompleteness).mockResolvedValue(
       new Map([

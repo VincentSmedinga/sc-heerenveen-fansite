@@ -511,8 +511,8 @@ export const getAllTimeMatches = cacheFor(pastSeasonPeriod, () => listAllMatchGo
 
 /**
  * The seasons in which each person was in the squad, with the source of the row, for the cards
- * on Selecties of Spelers that count the squad as the card Selectie does (`squadPersonsOf`).
- * One query for all seasons, kept for an hour.
+ * on Selecties of Spelers: they count the squad as the card Selectie does (`squadPersonsOf`),
+ * and the source is for their credit. One query for all seasons, kept for an hour.
  */
 export const getPersonSeasonSources = cacheFor(pastSeasonPeriod, () => listPersonSeasons(getDatabase().db))
 
@@ -548,8 +548,7 @@ export const getSquadPeople = cacheFor(
 
 /**
  * The chance that the squad of a season is whole, by season, for the cards on Selecties of
- * Spelers: the level, for the hatched bars and the dotted line, and the best source and the
- * mark of the editors, for the players they count (`squadPersonsOf`). A season without one is
+ * Spelers: the level, for the hatched bars and the dotted line. A season without one is
  * `onbekend`. One query for all seasons, kept for an hour.
  */
 export const getSquadCompleteness = cacheFor(

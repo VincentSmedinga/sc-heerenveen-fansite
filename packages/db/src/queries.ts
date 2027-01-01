@@ -922,11 +922,11 @@ export async function listPersonBirthDates(db: Database) {
 }
 
 /**
- * The seasons in which each person was in the squad, for the years a player was with the club,
- * with the source of the row, so the cards on Selecties of Spelers can leave out the players
- * from our records as the card Selectie does (#1954): one row per person, season and source, in
- * the order of the season. A player without a person has no row, and a season in which the
- * person has more than one title from one source is one row.
+ * The seasons in which each person was in the squad, for the years a player was with the club
+ * and the cards on Selecties of Spelers, with the source of the row for the credit of those
+ * pages: one row per person, season and source, in the order of the season. A player without a
+ * person has no row, and a season in which the person has more than one title from one source
+ * is one row.
  */
 export async function listPersonSeasons(db: Database) {
   return db
@@ -1375,24 +1375,15 @@ export function listSquad(db: Database, season: string) {
 }
 
 /**
- * The chance that the list of players is the whole squad, of every season that has one, in the
- * order of the season, for the cards on Selecties of Spelers: the level, the source it rests on
- * and whether the editors marked the squad as complete, as `findSquadCompleteness` gives them
- * for one season. A season without a row has no players, which the site reads as `onbekend`.
+ * The level of the chance that the list of players is the whole squad, of every season that has
+ * one, in the order of the season, for the cards on Selecties of Spelers. A season without a
+ * row has no players, which the site reads as `onbekend`.
  */
-export async function listSquadCompleteness(db: Database) {
-  const rows = await db
-    .select({
-      bestSource: squadCompleteness.bestSource,
-      level: squadCompleteness.level,
-      markedSeason: squadCompleteMarks.season,
-      season: squadCompleteness.season,
-    })
+export function listSquadCompleteness(db: Database) {
+  return db
+    .select({ level: squadCompleteness.level, season: squadCompleteness.season })
     .from(squadCompleteness)
-    .leftJoin(squadCompleteMarks, eq(squadCompleteMarks.season, squadCompleteness.season))
     .orderBy(asc(squadCompleteness.season))
-
-  return rows.map(({ markedSeason, ...completeness }) => ({ ...completeness, markedComplete: markedSeason !== null }))
 }
 
 /**

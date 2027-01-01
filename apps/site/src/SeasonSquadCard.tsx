@@ -2,7 +2,7 @@ import { Card, Heading, List, PlayerName, ShortFact, Text } from '@fansite/desig
 import { Fragment } from 'react'
 
 import { DataLine } from './DataLine'
-import { cardPlayers, completenessSentence, type SeasonSquad, showsPlayers, squadParts } from './season-squad'
+import { completenessSentence, type SeasonSquad, showsPlayers, squadParts } from './season-squad'
 
 /**
  * The card Selectie on the page Spelers: every player of the season in parts by position, and
@@ -21,9 +21,14 @@ export function SeasonSquadCard({
   over?: string | undefined
   squad: SeasonSquad
 }) {
-  const parts = showsPlayers(squad) ? squadParts(cardPlayers(squad), squad.seasonNumbers) : []
+  const parts = showsPlayers(squad) ? squadParts(squad.players, squad.seasonNumbers) : []
   // Which squad we know is the line under the players, and alone it is the card's own text.
-  const completeness = completenessSentence(squad.completeness, cardPlayers(squad).length, over)
+  const completeness = completenessSentence(
+    squad.completeness,
+    squad.players.length,
+    over,
+    squad.players.some((player) => player.source === 'wedstrijdgegevens'),
+  )
 
   return (
     <Card aria-labelledby="selectie">

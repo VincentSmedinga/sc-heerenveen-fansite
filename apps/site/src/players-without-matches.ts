@@ -5,7 +5,6 @@ import { type CompetitionChoice, competitionWords } from './competition'
 import { playerHref } from './player-address'
 import { compareByName, nameOrderOf, type NameParts } from './player-name'
 import { listedPlayers, nameOf, type RecordFigures } from './record-figures'
-import { shownPlayers, type SquadSources } from './season-squad'
 
 // Who did not play, for the sentence under the tables with the figures of a whole squad
 // (#2606): those tables have no rows of zeros, so the players without a match stand below.
@@ -15,7 +14,7 @@ export type RosterPlayer = Awaited<ReturnType<typeof listSeasonRoster>>[number]
 
 /** The rows of a season and how sure we are of its squad (see `findSquadCompleteness`). */
 export type SeasonRoster = {
-  completeness: (SquadSources & { level: string }) | undefined
+  completeness: undefined | { level: string }
   players: RosterPlayer[]
 }
 
@@ -72,10 +71,7 @@ export function playersWithoutMatches({
   const squad =
     completeness === undefined || completeness.level === 'onbekend'
       ? []
-      : shownPlayers(
-          roster.players.filter((player) => player.tookPart),
-          completeness,
-        )
+      : roster.players.filter((player) => player.tookPart)
   const candidates: Candidate[] = [
     ...squad.map((player) => ({ ...player, keeper: player.position === 'doelman' })),
     ...season.players.map((player) => ({ ...player, id: player.playerId, keeper: player.personLine === 'doelman' })),

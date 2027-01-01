@@ -1,13 +1,12 @@
 import { formatNumber } from '@fansite/design-system/number'
 
-import { type PersonSeason, squadPersonsOf, type SquadSources } from './season-squad'
+import { type PersonSeason, squadPersonsOf } from './season-squad'
 
 /**
  * The card Leeftijd van de selectie on Selecties of Spelers: per season the average age of the
  * players of the squad, once per person, on 1 September of the first year of the season. These
- * are the players that the card Selectie counts (`squadPersonsOf`,
- * #1954): without the players we know only from a match record, unless the records are the best
- * source of the season or the editors marked the squad as complete. Only a player whose full
+ * are the players that the card Selectie counts (`squadPersonsOf`, #3040). Only a player whose
+ * full
  * birth date we know counts: one with only a year or a month has no age to the day. The average
  * is over every player of the squad, also those who left during the season. The birth dates
  * stay on the server: the card shows averages only.
@@ -88,20 +87,19 @@ export function incompleteSquadsSentence(seasons: readonly Pick<SquadAgeSeason, 
 
 /**
  * The seasons of the card, from the first with a squad to the last. `rows` gives the seasons of
- * each person in a squad with the source of the row (`getPersonSeasonSources`), `births` the
- * full birth date of a person (`getPersonBirthDates`, only those known to the day), and
- * `completeness` the completeness of each squad (`getSquadCompleteness`), which decides with
- * the sources who counts: a season without a level, or with `deels`, `weinig` or `onbekend`, is
- * probably not complete.
+ * each person in a squad (`getPersonSeasonSources`), `births` the full birth date of a person
+ * (`getPersonBirthDates`, only those known to the day), and `completeness` the completeness of
+ * each squad (`getSquadCompleteness`): a season without a level, or with `deels`, `weinig` or
+ * `onbekend`, is probably not complete.
  */
 export function squadAgeOf(
   rows: readonly PersonSeason[],
   births: ReadonlyMap<number, string>,
-  completeness: ReadonlyMap<string, SquadSources>,
+  completeness: ReadonlyMap<string, { level: string }>,
 ): SquadAge {
   const persons = new Set<number>()
 
-  const seasons = [...squadPersonsOf(rows, completeness)]
+  const seasons = [...squadPersonsOf(rows)]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([season, squad]) => {
       const level = completeness.get(season)?.level

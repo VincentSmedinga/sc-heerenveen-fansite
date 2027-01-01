@@ -909,8 +909,11 @@ Het land komt uit `persons.country`, en anders uit `players.country` (#946, #128
 De tabel van de pagina Spelers in het beheer volgt dezelfde regel (#1070): de linie van de persoon staat er als "Aanvaller (linie van de persoon)".
 Een speler met een land zonder tekening in het designsysteem toont de landcode in een kader van dezelfde breedte, een speler zonder land krijgt een lege plek, en een deel waarin niemand een land heeft, heeft geen plek voor een vlag.
 Onder de kop staat de zin over de volledigheid van de lijst, uit `squad_completeness` (`completenessSentence` in `src/season-squad.ts`); bij `onbekend` of zonder spelers staat er alleen de kop en die zin.
-Telt de markering van de redactie (`markedComplete` en het niveau `compleet`, #1675), dan zegt de zin "Volgens de redactie is de selectie compleet." en toont de kaart alle spelers, ook die uit de wedstrijdgegevens.
-Bij de beste bron `wedstrijdgegevens` (een seizoen met alleen spelers uit onze wedstrijdgegevens) zegt de zin dat de lijst uit de wedstrijdgegevens komt, en staat er één lijst met alleen namen; spelers uit wedstrijdgegevens staan niet op de kaart als een betere bron het seizoen heeft (`cardPlayers`).
+De kaart toont iedereen die voor bezoekers bij het seizoen staat, uit welke bron we hem ook kennen, ook uit onze wedstrijdgegevens naast een betere bron (#3040).
+De zin noemt hetzelfde aantal als de lijst.
+Telt de markering van de redactie (`markedComplete` en het niveau `compleet`, #1675), dan zegt de zin "Volgens de redactie is de selectie compleet.".
+Komt de lijst vooral uit doelpunten of van de redactie (de beste bron `doelpunten` of `redactie`) en staan er spelers uit de wedstrijdgegevens in, dan zegt de zin dat ook.
+Bij de beste bron `wedstrijdgegevens` (een seizoen met alleen spelers uit onze wedstrijdgegevens) zegt de zin dat de lijst uit de wedstrijdgegevens komt, en staat er één lijst met alleen namen.
 De spelers komen uit `listSeasonPlayers` in `@fansite/db/queries`, in de volgorde van het rugnummer en daarna de zoekterm en de naam.
 De werkbalk van `/spelers` heeft alleen de seizoenskiezer, zonder keuze van competitie, en `/spelers` leest `?competitie=` niet.
 Onder de selectie, in de hoofdkolom, staat de witte kaart "Mutaties" (`SquadChangesCard` in `src/SquadChangesCard.tsx`, de vergelijking uit `getSquadChanges` in `src/squad-changes.ts`, #788), met de delen "Plus x" en "Min y" en het aantal namen in elke kop.
@@ -1255,8 +1258,8 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Een kaart zonder gegevens staat er niet, en zonder speler heeft de pagina de kop en één zin.
   Kan de database niet worden gelezen, dan toont de pagina de foutpagina.
 - **De kaart Leeftijd van de selectie telt dezelfde spelers** als de kaart Selectie (`squadPersonsOf` in `src/season-squad.ts`, #1954).
-  Ze leest de seizoenen van elke persoon met de bron van de rij (`getPersonSeasonSources`) en per seizoen het niveau, de beste bron en de markering van de redactie (`getSquadCompleteness`).
-  Een speler die we alleen uit wedstrijdgegevens kennen, telt niet mee als een betere bron het seizoen heeft, tenzij de redactie de selectie compleet heeft gemaakt (`shownPlayers`).
+  Ze leest de seizoenen van elke persoon met de bron van de rij (`getPersonSeasonSources`) en per seizoen het niveau (`getSquadCompleteness`).
+  Elke speler telt mee, uit welke bron we hem ook kennen (#3040).
   De kerngetallen, Meeste seizoenen in de selectie en de jaren bij de club tellen elk seizoen met een rij (`getPersonSeasons`).
 - **Leeftijd van de selectie** toont per seizoen de gemiddelde leeftijd van de selectie op 1 september (`squadAgeOf` in `src/squad-age.ts`), als een lijn met een tooltip per seizoen.
   Alleen een speler met een volledige geboortedatum telt mee (`getPersonBirthDates`), en de regel over de gegevens zegt van hoeveel spelers die ontbreekt.

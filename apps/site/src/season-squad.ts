@@ -87,30 +87,20 @@ const seasonSquads = cacheForKey(squadKeptFor, loadSquad)
 // The card shows the shirt numbers, which Beheer writes.
 forgetWithPlayerPages(seasonSquads.clear)
 
-/** A season in which a person was in the squad, with the source of the row. */
-export type PersonSeason = { personId: number; season: string; source: PublicSeasonPlayer['source'] }
-
-/** What the rule of `shownPlayers` reads of the completeness of a season. */
-export type SquadSources = Pick<NonNullable<SeasonSquad['completeness']>, 'bestSource' | 'level' | 'markedComplete'>
-
-/**
- * The players on the card: those of the season, by the rule of `shownPlayers`. The page lists
- * the players it leaves out under "Alle spelers" in every case.
- */
-export function cardPlayers(squad: SeasonSquad): PublicSeasonPlayer[] {
-  return shownPlayers(squad.players, squad.completeness)
-}
+/** A season in which a person was in the squad. */
+export type PersonSeason = { personId: number; season: string }
 
 /**
  * The sentence under the heading of the card: what we know of the season and how sure we are
  * that the list is the whole squad, without a percentage. A season without a row is a season
  * without players. A season that is over (`over`, such as "2025/26") is named; the current one
- * is "dit seizoen".
+ * is "dit seizoen". `withRecords` says that the list has players from our match records.
  */
 export function completenessSentence(
   completeness: SeasonSquad['completeness'],
   playerCount?: number,
   over?: string,
+  withRecords = false,
 ): string {
   const season = over ?? 'dit seizoen'
 
@@ -131,8 +121,13 @@ export function completenessSentence(
     return `${known}, uit de wedstrijdgegevens. Wie niet speelde, ontbreekt waarschijnlijk.`
   }
 
-  // The list of the matches and the editors: who scored and who the editors added.
+  // The list of the matches and the editors: who scored and who the editors added, and, next to
+  // them, who stands in the match records (#3040).
   if (completeness.bestSource === 'doelpunten' || completeness.bestSource === 'redactie') {
+    if (withRecords) {
+      return `${known}: wie scoorde, in de wedstrijdgegevens staat of door de redactie is toegevoegd. De selectie is niet compleet.`
+    }
+
     return `${known}: wie scoorde of door de redactie is toegevoegd. De selectie is niet compleet.`
   }
 
@@ -183,24 +178,9 @@ export function linesOf(players: PublicSeasonPlayer[], seasonNumbers: SeasonSqua
   })
 }
 
-/**
- * The players of a season that the card Selectie and the cards on Selecties count (#1954):
- * all of them, except the players from our records when a better source has the season (#935).
- * The records are the last source, so their players count only when nothing better is there. A
- * squad that is complete by the mark of the editors (#1675) leaves nobody out.
- */
-export function shownPlayers<T extends { source: PublicSeasonPlayer['source'] }>(
-  players: T[],
-  completeness: SquadSources | undefined,
-): T[] {
-  return completeness?.bestSource === 'wedstrijdgegevens' || isCompleteByEditors(completeness)
-    ? players
-    : players.filter((player) => player.source !== 'wedstrijdgegevens')
-}
-
 /** Whether the card has a list: a season whose squad we don't know shows the sentence alone. */
 export function showsPlayers(squad: SeasonSquad) {
-  return cardPlayers(squad).length > 0 && squad.completeness !== undefined && squad.completeness.level !== 'onbekend'
+  return squad.players.length > 0 && squad.completeness !== undefined && squad.completeness.level !== 'onbekend'
 }
 
 /**
@@ -238,31 +218,21 @@ export function squadParts(
 }
 
 /**
- * The persons of each season that the cards on Selecties count, each once, by the rule of
- * `shownPlayers`: `rows` are the seasons of each person with the source of the row
- * (`getPersonSeasonSources`), `completeness` the completeness of each season
- * (`getSquadCompleteness`). A season of which the rule leaves nobody is left out.
+ * The persons of each season that the cards on Selecties count, each once: the players of the
+ * card Selectie, whatever the source we know them from (#3040). `rows` are the seasons of each
+ * person (`getPersonSeasonSources`).
  */
-export function squadPersonsOf(
-  rows: readonly PersonSeason[],
-  completeness: ReadonlyMap<string, SquadSources>,
-): Map<string, number[]> {
-  const bySeason = new Map<string, PersonSeason[]>()
+export function squadPersonsOf(rows: readonly PersonSeason[]): Map<string, number[]> {
+  const bySeason = new Map<string, Set<number>>()
 
-  for (const row of rows) {
-    bySeason.set(row.season, [...(bySeason.get(row.season) ?? []), row])
+  for (const { personId, season } of rows) {
+    bySeason.set(season, (bySeason.get(season) ?? new Set()).add(personId))
   }
 
-  return new Map(
-    [...bySeason].flatMap(([season, list]) => {
-      const persons = [...new Set(shownPlayers(list, completeness.get(season)).map(({ personId }) => personId))]
-
-      return persons.length === 0 ? [] : [[season, persons] as const]
-    }),
-  )
+  return new Map([...bySeason].map(([season, persons]) => [season, [...persons]]))
 }
 
 /** Whether the mark of the editors counts: the squad is marked and the level is `compleet`. */
-function isCompleteByEditors(completeness: SquadSources | undefined) {
+function isCompleteByEditors(completeness: SeasonSquad['completeness']) {
   return completeness?.markedComplete === true && completeness.level === 'compleet'
 }

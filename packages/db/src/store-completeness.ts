@@ -20,6 +20,7 @@ import {
   squadCompleteness,
 } from './schema.ts'
 import { squadCompleteness as calculate, missingScorers, nameKey } from './squad-completeness.ts'
+import { tookPart } from './took-part.ts'
 
 /** What a calculation did to the row of a season. */
 export type CompletenessChange =
@@ -38,7 +39,7 @@ export async function findMissingScorers(db: Pick<Database, 'select'>, season: s
   const list = await db
     .select({ name: players.sourceName, personId: players.personId })
     .from(players)
-    .where(eq(players.season, season))
+    .where(and(eq(players.season, season), tookPart()))
 
   const missing = missingScorers(list, (await scorersOf(db, season)) ?? [])
   const ids = missing.flatMap((scorer) => (scorer.personId === null ? [] : [scorer.personId]))
@@ -58,7 +59,8 @@ export async function findMissingScorers(db: Pick<Database, 'select'>, season: s
  * Works out the chance of one season and stores it when it differs from the row that is there.
  * The sums of the table come from the caller, who has just read the page; without them the
  * sums that were stored stay. A season without players has no row: one that is there is
- * removed, since the players it was about are gone. It writes nothing when the chance, the
+ * removed, since the players it was about are gone. Only the players who are with the season
+ * for visitors count (`tookPart`, #3040). It writes nothing when the chance, the
  * level, the checks and the sums are the same as before, so the moment of the calculation is
  * the moment something changed.
  */
@@ -72,7 +74,7 @@ export async function storeCompleteness(
   const list = await db
     .select({ name: players.sourceName, personId: players.personId, source: players.source })
     .from(players)
-    .where(eq(players.season, season))
+    .where(and(eq(players.season, season), tookPart()))
 
   if (list.length === 0) {
     if (was !== undefined) {

@@ -17,3 +17,4 @@
 - **Op acceptatie:** na de deploy draait de import van de oude site opnieuw, zodat de rijen voor alle seizoenen zonder andere bron er zijn.
 - **Later:** de opgeslagen bron `verslag` heet sinds 30 december 2026 `wedstrijdgegevens` (#2940).
   Zie _Ook opgeslagen waarden die niemand ziet, krijgen de nieuwe naam_.
+- **Later:** de kaart en haar aantal tellen de spelers uit de wedstrijdgegevens ook naast een betere bron; zie _De kaart Selectie toont iedereen die dat seizoen speelde_ (1 januari 2027) in `site/`.
