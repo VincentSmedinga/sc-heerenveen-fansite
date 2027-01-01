@@ -14,3 +14,4 @@
 - **Alternatieven:** de namen "Op het veld en op de bank" en "Basis of bank"; de kaart in de zijkolom houden; de tabel houden (een extra blok in een volle kaart).
 - **Later:** de kaart heet nu Basis of bank en heeft geen zin meer onder de balk, maar een legenda (_De kaart over hoe een speler speelde heet Basis of bank_ en _Basis of bank heeft één legenda onder de balk, voor balk en rijen samen_, 26 december 2026).
   De plaats in de hoofdkolom en de rijen zonder tabel blijven.
+- **Later:** sinds 1 januari 2027 staat de kaart Plek op het veld boven de kaart met de uitslagen, als de speler die kaart heeft (_De plek van een speler op het veld komt uit onze opstellingen_).
