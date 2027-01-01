@@ -9,3 +9,4 @@
   Zolang een deploy op goedkeuring wacht, weigert een import op productie.
 - **Alternatieven:** de workflow Production tijdelijk uitzetten, maar dat laat een rode run achter.
   De release niet samenvoegen tot productie klaar is, maar dan toont Updates de versie ook op acceptatie niet.
+- **Later:** sinds 1 januari 2027 heeft `productie` geen verplichte reviewer meer, en wacht een import in `productie-import` (zie _Een import op productie wacht in een eigen omgeving op goedkeuring_).

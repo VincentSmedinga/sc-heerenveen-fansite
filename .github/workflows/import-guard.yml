@@ -1,7 +1,7 @@
-# The first job of the five import workflows, which call it. It has no environment and no secret, so it can say no
-# before either is used. Acceptance passes. Production passes only from a release tag on main, and only while no deploy
-# to production runs or waits (scripts/deploy-guard.js). GitHub itself refuses a branch for the environment productie
-# too, but with a message that doesn't say what to do.
+# The first job of the five import workflows, which call it. It has no environment and no
+# secret, so it can say no before either is used. Acceptance passes. Production passes only from
+# main, only while no deploy to production runs or waits, and only when the environment
+# productie-import has a required reviewer (scripts/deploy-guard.js).
 
 name: Import guard
 
@@ -22,10 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # The whole history, so the check can tell whether the tag is on main.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
 
       - name: Check that an import may start

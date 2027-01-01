@@ -3,7 +3,7 @@
 De acceptatieomgeving staat op <https://acc.sc.heerenveen.org>.
 Het is een tweede website op de gedeelde hosting van mijn.host, naast het forum.
 Elke merge naar `main` zet er een nieuwe versie van de site op.
-Zo kijkt de groep een versie na voordat hij live gaat (productie krijgt alleen een release, zie [`productie.md`](productie.md)).
+Acceptatie is de automatische poort voor productie: slaagt de deploy hier en slaagt CI, dan gaat dezelfde commit vanzelf naar productie (zie [`productie.md`](productie.md)).
 
 Op de host haalt de importer elke 15 minuten de koppen op van de bronnen.
 Dit bestand zegt hoe dat werkt, wat de eigenaar eenmalig zelf instelt, en hoe je controleert dat het klopt.
@@ -1458,5 +1458,5 @@ De eerste deploy, op 21 oktober 2026, en de eerste run van de importer, op 23 ok
 ## Productie
 
 Productie heeft een eigen omgeving in GitHub en een eigen app op de hosting.
-Een nieuwe versie komt er alleen met een release-tag.
+Wat op `main` door de controles komt, staat er vanzelf.
 Hoe dat werkt, staat in [`productie.md`](productie.md), en wat de eigenaar daarvoor instelde in [`productie-instellen.md`](productie-instellen.md).

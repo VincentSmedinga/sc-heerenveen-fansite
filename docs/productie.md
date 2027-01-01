@@ -2,7 +2,8 @@
 
 Productie staat op <https://sc.heerenveen.org>, op dezelfde gedeelde hosting van mijn.host als [acceptatie](acceptatieomgeving.md) en het forum.
 De site is sinds 31 december 2026 openbaar.
-Een nieuwe versie komt er alleen met een release-tag `vX.Y.Z`.
+Wat op `main` komt en door de controles gaat, staat vanzelf op productie.
+Een versie en een release-tag zetten niets live: ze groeperen wat al live is, voor de pagina Updates.
 De redactie werkt op productie, en productie is de bron van de gegevens.
 
 Dit bestand zegt hoe productie draait en hoe je haar bedient.
@@ -11,39 +12,59 @@ Een agent heeft geen toegang tot de host.
 
 ## Productie en acceptatie
 
-Op acceptatie kijk je een versie na, vóór de release.
+Acceptatie is de automatische poort voor productie: elke merge naar `main` gaat er eerst heen, en niemand hoeft daar iets goed te keuren.
 De gegevens daar lopen achter: ze krijgen niet wat de redactie en de fans op productie doen.
 De twee cronjobs van acceptatie, de import en de back-up, draaien nog.
 
 **Zet nooit meer iets van de database van acceptatie in de database van productie.**
 Dat overschrijft het werk van de redactie, de accounts en de inzendingen van fans.
 
-## Releases
+## Deploys
 
-De workflow [`production.yml`](../.github/workflows/production.yml) zet een release op productie.
-Hij start op drie manieren:
+De workflow [`production.yml`](../.github/workflows/production.yml) zet `main` op productie.
+Een merge naar `main` komt er zonder handeling, zodra voor die commit twee workflows zijn geslaagd: [_Acceptance_](../.github/workflows/acceptance.yml) en [_CI_](../.github/workflows/ci.yml).
+Faalt of stopt een van de twee, dan gebeurt er niets op productie.
+Reken op ongeveer een kwartier tussen de merge en de nieuwe versie.
 
-- op een tag `v*`;
-- met de hand, met _Actions → Production → Run workflow_, waarbij je bij _Use workflow from_ de tag kiest;
-- vanuit [`release.yml`](../.github/workflows/release.yml), nadat die een release maakte.
-  Een tag die een workflow maakt, start zelf geen workflow.
+- **Welke commit.**
+  De nieuwste commit op `main` die beide heeft doorstaan.
+  Volgen merges snel op elkaar, dan slaat GitHub soms de controles van een tussenliggende commit over; die zit dan in de volgende.
+- **Nooit terug.**
+  Een run voor een oudere commit doet niets, ook als zijn controles later klaar zijn of als je hem opnieuw start.
+  Vlak voor de dump kijkt de deploy bovendien welke commit op de host staat (het bestand `.release`), en stopt rood als die nieuwer is.
+- **Om de beurt.**
+  Er draait hoogstens één deploy of import van productie tegelijk, in de `concurrency`-groep `production`.
+  Wie moet wachten, wacht in een rij (`queue: max`): niets annuleert een wachtende run.
+  Een draaiende deploy wordt niet afgebroken.
+- **Wanneer een run niets doet.**
+  De meeste runs van _Production_ zijn groen en zonder deploy: de andere workflow is nog bezig, of een nieuwere commit ging voor.
+  Een melding in de run zegt waarom.
 
-Elke run van Production wacht eerst op de goedkeuring van de projecteigenaar, ook de run die na het samenvoegen van de release-pull request start.
-De release en de tag zijn er dan al.
-Als eigenaar open je de run in _Actions → Production_, kies je _Review deployments_ en keur je de omgeving `productie` goed.
-Zonder die goedkeuring wordt er niets gebouwd of gekopieerd.
-Een run die 30 dagen wacht, faalt.
-Je kunt hem daarna opnieuw starten vanaf de tag, met _Run workflow_.
-Geen agent keurt zo'n run goed, ook niet met het account van de eigenaar.
+Een deploy die je zelf wilt starten, bijvoorbeeld na een rode run door een haperende verbinding, start je met _Actions → Production → Run workflow_, met _Use workflow from_ op `main`.
+Laat _commit_ leeg voor de nieuwste die door de controles kwam.
+Een agent vraagt eerst.
 
-Voordat hij iets bouwt of verbinding maakt, controleert hij de verwijzing (`scripts/deploy-guard.js`).
-Hij weigert:
+### De automatische deploys tegenhouden
 
-- een verwijzing die geen tag `vX.Y.Z` is;
-- een tag die niet op `main` staat;
-- een tag met een andere versie dan `package.json`.
+De repository-variabele `PRODUCTIE_DEPLOYS` zet de automatische deploys uit en aan.
+Je vindt haar in GitHub onder _Settings → Secrets and variables → Actions → Variables_, bij _Repository variables_.
 
-Daarna doet hij wat acceptatie doet, met dezelfde stappen uit [`.github/actions/deploy`](../.github/actions/deploy/action.yml): bouwen, de map samenstellen, de rooktest, de importer één keer proberen, de geheimen controleren, kopiëren over SSH naar een aparte map, de storingspagina in de documentroot zetten, de mappen omwisselen en de app herstarten, de site controleren en controleren of de importer kan mailen.
+- `uit`: niets gaat vanzelf naar productie.
+  Een run zegt in een melding dat hij niets deed, en blijft groen.
+  Acceptatie gaat gewoon door.
+- `aan`, of geen variabele: de automatische deploys lopen.
+  Een andere waarde maakt de run rood, en er gaat niets naar productie.
+
+Na `aan` brengt de volgende merge, of een start met de hand, productie weer bij.
+Een run die al wachtte toen je `uit` zette, kan nog de oude waarde hebben: annuleer hem in _Actions → Production_.
+
+Voordat hij iets bouwt of verbinding maakt, zoekt de run de commit (`scripts/deploy-guard.js`).
+Bij een start met de hand weigert hij:
+
+- een commit die niet op `main` staat (geef de SHA, minstens 7 tekens);
+- een commit waarvoor _Acceptance_ en _CI_ op `main` niet beide zijn geslaagd.
+
+Daarna doet hij wat acceptatie doet, met dezelfde stappen uit [`.github/actions/deploy`](../.github/actions/deploy/action.yml): bouwen, de map samenstellen, de rooktest, de importer één keer proberen, de geheimen controleren, kijken of de host niets nieuwers heeft, kopiëren over SSH naar een aparte map, de storingspagina in de documentroot zetten, de mappen omwisselen en de app herstarten, de site controleren en controleren of de importer kan mailen.
 De wissel neemt `tmp/`, `.htaccess` en `stderr.log` mee, en de vorige versie blijft staan in `app.previous`.
 Zo werkt ook acceptatie, zie _De wissel_ in [`acceptatieomgeving.md`](acceptatieomgeving.md).
 Wat er bij een haperende verbinding gebeurt, staat in _Opnieuw proberen bij een haperende verbinding_ in [`acceptatieomgeving.md`](acceptatieomgeving.md).
@@ -58,8 +79,6 @@ Vóór de eerste kopie stopt hij als een pad niet klopt:
 - `DOCUMENT_ROOT` is een volledig pad dat eindigt op `/domains/sc.heerenveen.org/public_html`.
 
 Zo kunnen `rsync --delete` en de wissel acceptatie en het forum niet raken.
-Er draait hoogstens één deploy van productie tegelijk, en een draaiende deploy wordt niet afgebroken.
-
 Na de deploy controleert hij de site (`apps/site/scripts/check-production.js`):
 
 - `/` en `/bronnen` antwoorden met 200, en `/bronnen` toont de echte bronnen en geen testbron.
@@ -90,9 +109,9 @@ Zet in dat geval ook `LANCERING` niet op `true`, anders is de volgende run rood.
 Ontbreekt `NOINDEX` of is ze `off`, dan beslist `SITE_ENV` alleen.
 Met een andere waarde start de site niet.
 
-### Controleren na een release
+### Controleren na een deploy
 
-- De run van _Production_ is groen, ook de stap _Check that the importer can mail_.
+- De run van _Production_ die deployde, is groen, ook de stap _Check that the importer can mail_.
 - `curl -sI https://sc.heerenveen.org` toont geen `x-robots-tag`.
 - <https://sc.heerenveen.org/robots.txt> weigert niet alles en noemt de sitemap.
 - <https://sc.heerenveen.org/bronnen> toont de echte bronnen en geen Testkrant.
@@ -111,38 +130,34 @@ Een agent vraagt eerst.
 
 ## Een import op productie
 
-Verandert de importer of de wedstrijdgegevens, dan lees je ze op productie opnieuw, na de release met die wijziging.
+Verandert de importer of de wedstrijdgegevens, dan lees je ze op productie opnieuw, zodra die wijziging daar staat.
 Dat doe je met dezelfde vijf workflows als op acceptatie.
 Welke je na welke wijziging start, staat in [`acceptatieomgeving.md`](acceptatieomgeving.md), vanaf _Een afgelopen seizoen importeren_.
 
-1. Kijk welke release op productie staat: de tag van de laatste groene run in _Actions → Production_.
-   Is die run rood, neem dan de tag van de laatste run die de mappen omwisselde.
+1. Kijk of de wijziging op productie staat: de laatste run van _Actions → Production_ die deployde, noemt de commit.
 2. Open in GitHub _Actions_, kies de workflow en dan _Run workflow_.
-3. Kies bij _Use workflow from_ die tag, onder _Tags_, en niet de branch `main`.
+3. Laat _Use workflow from_ op `main`.
    Vul bij `environment` `productie` in en vul de rest in zoals op acceptatie.
 4. Keur de run goed met _Review deployments_.
-   De taak die importeert, gebruikt de omgeving `productie` en wacht op dezelfde goedkeuring als een deploy.
-   De eerste taak van de run draait al daarvoor.
-   Ook zo'n run keurt geen agent goed.
+   De taak _Wait for approval_ gebruikt de omgeving `productie-import` en wacht op jou.
+   Geen agent keurt zo'n run goed, ook niet met het account van de eigenaar.
 5. Kijk in de samenvatting van de run welke dump hij maakte, en lees het logboek van de laatste stap.
 
 Start een import opnieuw met _Run workflow_, niet met _Re-run_.
-Met _Re-run failed jobs_ draait de eerste taak niet opnieuw als ze al geslaagd was.
-Dan kijkt niemand of er een deploy wacht.
+Een import op productie weigert een herhaling, omdat _Re-run failed jobs_ de goedkeuring en de eerste controle overslaat.
 
 - De eerste taak van de run (_Check the environment and the ref_) weigert met een melding, voordat hij een geheim gebruikt:
-  een branch, een tag die niet op `main` staat of een andere versie heeft dan `package.json`, en elke tag zolang een deploy van productie draait of wacht.
-  Kies bij een branch de tag, en start de import na een deploy opnieuw.
-  Een deploy die op goedkeuring wacht, telt ook mee: keur die eerst goed of wijs hem af.
-- Een tag van vóór `v0.13.0` kent de keuze `environment` niet: een import op productie kan vanaf die versie.
+  een andere verwijzing dan `main`, een omgeving `productie-import` zonder verplichte reviewer, en elke import zolang een deploy van productie draait of wacht.
+  Start de import na de deploy opnieuw.
 - De import draait op de host met de versie die daar staat, met `~/fansite-productie.env` en de geheimen van de omgeving `productie`.
-  De tag kiest alleen welke versie van de workflow draait.
+  De workflow zelf komt van `main`.
 - Hij maakt eerst een dump van de database van productie, en importeert niets als die mislukt.
-- Een import en een deploy van productie draaien nooit tegelijk: beide staan in de `concurrency`-groep `production`.
-- GitHub houdt per groep één wachtende run.
-  Start je tijdens een lange import een release, dan wacht de deploy tot de import klaar is.
-  Start je een tweede import terwijl een deploy wacht, dan weigert die, zodat de deploy zijn plek houdt.
-  Een wachtende import kan wel plaatsmaken voor een nieuwere run: staat hij in _Actions_ als geannuleerd, start hem dan opnieuw.
+- Een import en een deploy van productie draaien nooit tegelijk.
+- **Komt er een deploy terwijl een import op goedkeuring wacht,** dan gaat de deploy gewoon door.
+  Een wachtende import staat niet in de rij.
+  Na je goedkeuring wacht hij tot de deploys vóór hem klaar zijn, en draait dan op de nieuwe versie.
+- **Komt er een deploy terwijl een import draait of in de rij staat,** dan wacht de deploy op zijn beurt.
+  Niemand annuleert de ander.
 
 ### De gegevens van het jubileumboek weer verwijderen
 
@@ -331,14 +346,14 @@ Kloppen ze niet, meld dat dan in een issue.
 
 ### Wat je doet bij een melding
 
-| Melding                                                | Wat je doet                                                                                                                                                                                                |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/` en `/bronnen` falen allebei                        | Open de site. Werkt hij niet, herstart dan de app in DirectAdmin en kijk in `stderr.log` in de map van de app. Kwam het na een release, zie _Teruggaan_. Is ook het forum weg, meld het dan bij mijn.host. |
-| Alleen `/bronnen`, of de site toont "Er ging iets mis" | De app draait, maar leest de database niet. Kijk in `stderr.log`, en of de database in DirectAdmin en phpMyAdmin werkt.                                                                                    |
-| De dienst meldt een fout, de site werkt                | De dienst kreeg misschien de wachtpagina van de host tegen bots. Gebeurt dat vaker, vraag mijn.host dan de adressen van de dienst toe te laten.                                                            |
-| Geheugen boven 80%                                     | Kijk in DirectAdmin, onder _Resource Usage_, hoe hoog het is en of de grens is geraakt. Herstart de app. Blijft het hoog, kijk dan of het forum of een import het geheugen gebruikt.                       |
-| Opslag boven 80%                                       | Kijk wat groot is met `du -sh ~/* ~/domains/*`. Ruim oude back-ups en logbestanden op, of zet `BACKUP_KEEP_DAYS` lager (zie [`back-ups.md`](back-ups.md)).                                                 |
-| Niet te meten                                          | Draai het script met de hand, zoals hierboven, en maak een issue met de regels uit de uitvoer.                                                                                                             |
+| Melding                                                | Wat je doet                                                                                                                                                                                               |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/` en `/bronnen` falen allebei                        | Open de site. Werkt hij niet, herstart dan de app in DirectAdmin en kijk in `stderr.log` in de map van de app. Kwam het na een deploy, zie _Teruggaan_. Is ook het forum weg, meld het dan bij mijn.host. |
+| Alleen `/bronnen`, of de site toont "Er ging iets mis" | De app draait, maar leest de database niet. Kijk in `stderr.log`, en of de database in DirectAdmin en phpMyAdmin werkt.                                                                                   |
+| De dienst meldt een fout, de site werkt                | De dienst kreeg misschien de wachtpagina van de host tegen bots. Gebeurt dat vaker, vraag mijn.host dan de adressen van de dienst toe te laten.                                                           |
+| Geheugen boven 80%                                     | Kijk in DirectAdmin, onder _Resource Usage_, hoe hoog het is en of de grens is geraakt. Herstart de app. Blijft het hoog, kijk dan of het forum of een import het geheugen gebruikt.                      |
+| Opslag boven 80%                                       | Kijk wat groot is met `du -sh ~/* ~/domains/*`. Ruim oude back-ups en logbestanden op, of zet `BACKUP_KEEP_DAYS` lager (zie [`back-ups.md`](back-ups.md)).                                                |
+| Niet te meten                                          | Draai het script met de hand, zoals hierboven, en maak een issue met de regels uit de uitvoer.                                                                                                            |
 
 ### Pauzeren tijdens onderhoud
 
@@ -348,7 +363,8 @@ Ook een deploy kan heel even een melding geven, als de dienst net dan vraagt.
 
 ## Teruggaan
 
-Is een nieuwe versie stuk, dan zijn er drie wegen.
+Is productie stuk na een deploy, dan zijn er drie wegen.
+Zet bij elke weg de automatische deploys uit (`PRODUCTIE_DEPLOYS` op `uit`), anders komt de stukke versie terug.
 
 - **De vorige map terugzetten, met SSH.**
   Dit is het snelst, en kan alleen als de nieuwe versie geen migratie had.
@@ -360,13 +376,13 @@ Is een nieuwe versie stuk, dan zijn er drie wegen.
   ```
 
   Wat de regel doet en wat je doet als hij niets doet, staat in _Teruggaan naar de vorige versie_ in [`acceptatieomgeving.md`](acceptatieomgeving.md).
-  Start je daarna dezelfde tag opnieuw, dan komt die versie er weer op.
+  Daarmee staat de vorige versie er weer.
+  Wil je een andere commit, start die dan met de hand, zoals hieronder.
 
-- **Een oudere versie, met de hand.**
-  Dit kan alleen als er sinds die tag geen migratie is bijgekomen.
-  Kijk dat na met `git diff --name-only v<oud> v<nieuw> -- packages/db/drizzle`: is de uitvoer leeg, dan mag het.
-  Start daarna _Actions → Production → Run workflow_ en kies bij _Use workflow from_ de oudere tag.
-  Een tag van vóór `v0.13.0` heeft deze workflow niet.
+- **Een eerdere commit, met de hand.**
+  Dit kan alleen als er sinds die commit geen migratie is bijgekomen.
+  Kijk dat na met `git diff --name-only <goede commit> <stukke commit> -- packages/db/drizzle`: is de uitvoer leeg, dan mag het.
+  Start daarna _Actions → Production → Run workflow_ en vul bij _commit_ de SHA van de goede commit in.
 - **Een dump terugzetten.**
   Is er wel een migratie bijgekomen, dan kent de oude code de database niet.
   Zet dan een dump van vóór de nieuwe versie terug, zoals _Terugzetten_ in [`back-ups.md`](back-ups.md) zegt, met `~/fansite-productie.env` en de map van de app van productie, en zet daarna de oudere versie neer.
@@ -375,6 +391,26 @@ Is een nieuwe versie stuk, dan zijn er drie wegen.
   Kies die dump.
   Let op: een run na een mislukte of half afgebroken deploy maakt opnieuw een dump, van de database zoals die dan is.
   Kies dan de dump van de eerste run van die versie.
+
+Herstel daarna `main` met een revert van de stukke wijziging.
+Staat de revert op `main` en zijn de controles geslaagd, zet de automatische deploys dan weer `aan` en start _Production_ met de hand.
+
+## Eenmalige stappen in GitHub
+
+Deze stappen doe je als eigenaar rond het samenvoegen van de wijziging die productie aan `main` koppelt (#3036), in deze volgorde.
+
+1. **Maak de omgeving voor imports** (_Settings → Environments → New environment_), met de naam `productie-import`.
+   Zet _Required reviewers_ aan met jezelf als reviewer, en laat _Prevent self-review_ uit.
+   Beperk _Deployment branches and tags_ tot de branch `main`.
+   Ze heeft geen geheimen en geen variabelen: de imports gebruiken die van `productie`.
+2. **Laat `main` toe op de omgeving `productie`** (_Deployment branches and tags → Add deployment branch or tag rule_, naam `main`).
+3. **Voeg de pull request samen.**
+   De deploy van de merge-commit wacht dan op de goedkeuring van `productie`.
+4. **Haal op de omgeving `productie` de verplichte reviewer weg** (vink _Required reviewers_ uit en kies _Save protection rules_).
+   Wacht er al een run van _Production_, keur die dan goed.
+5. **Mag weg:** de regel voor de tags `v*` op de omgeving `productie`.
+
+De eerste automatische deploy neemt alles mee wat sinds `v1.0.0` is samengevoegd.
 
 ## Als iets faalt
 
@@ -399,6 +435,6 @@ Is een nieuwe versie stuk, dan zijn er drie wegen.
   DirectAdmin schrijft dan in de `.htaccess` van `public_html`.
   Kijk of de regels van de storingspagina er nog staan (zie _Na een wijziging van de app in DirectAdmin_ in [`acceptatieomgeving.md`](acceptatieomgeving.md)).
 - **Na een wijziging van `~/fansite-productie.env`.**
-  Stuur de twee proefmails opnieuw (stap 10 in [`productie-instellen.md`](productie-instellen.md)): de deploy ziet het bestand pas bij de volgende release.
+  Stuur de twee proefmails opnieuw (stap 10 in [`productie-instellen.md`](productie-instellen.md)): de deploy ziet het bestand pas bij de volgende deploy.
 - **Een mail over een import of een back-up die blijft falen.**
   Zie _Een mail als een import blijft falen_ in [`acceptatieomgeving.md`](acceptatieomgeving.md), en kijk in het logbestand van de cronjob op productie.

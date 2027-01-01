@@ -1,6 +1,8 @@
-# Lints, typechecks, tests and builds every pull request and main, in jobs that run side by side. The last job, "Lint,
-# typecheck, test and build", waits for all the others and is the check that the rules for main require, so a pull
-# request with a type error or a failing test can't be merged. docs/beslissingen/werkwijze/ (CI draait in
+# Lints, typechecks, tests and builds every pull request and main, in jobs that run side by
+# side. The last job, "Lint, typecheck, test and build", waits for all the others and is the
+# check that the rules for main require, so a pull request with a type error or a failing test
+# can't be merged. On main it is also a gate for production: a commit goes there once this and
+# Acceptance have succeeded for it (production.yml). docs/beslissingen/werkwijze/ (CI draait in
 # parallelle jobs) says why it is built this way.
 #
 #   changes         decides which checks run (scripts/ci-changes.js): those of the site and the stories on a pull

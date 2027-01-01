@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, it } from 'node:test'
 
-import { checkImport, checkRef, checkSecrets, pathProblem, refProblem, requiredSecrets } from './deploy-guard.js'
+import { checkImport, checkNewer, checkSecrets, checkTarget, pathProblem, requiredSecrets } from './deploy-guard.js'
 
 const script = path.join(import.meta.dirname, 'deploy-guard.js')
 const read = (file) => readFileSync(new URL(`../.github/${file}`, import.meta.url), 'utf8')
@@ -187,127 +187,267 @@ describe('the secrets of a deploy', () => {
   })
 })
 
-describe('the ref of a deploy to production', () => {
-  const release = { onMain: true, ref: 'refs/tags/v1.2.3', version: '1.2.3' }
+describe('with a repository of commits on main', () => {
+  let folder
+  const git = (...args) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.org', ...args], {
+      cwd: folder,
+      encoding: 'utf8',
+      stdio: 'pipe',
+    }).trim()
+  const commit = (message) => {
+    git('commit', '--quiet', '--no-verify', '--allow-empty', '-m', message)
 
-  it('takes a tag vX.Y.Z on main with the version of package.json', () => {
-    assert.equal(refProblem(release), undefined)
-  })
-
-  for (const ref of [
-    'refs/heads/main',
-    'refs/heads/v1.2.3',
-    'refs/tags/1.2.3',
-    'refs/tags/v1.2',
-    'refs/tags/v1.2.3-rc.1',
-    'refs/tags/v01.2.3',
-    'refs/tags/v1.2.3 ',
-    '',
-    undefined,
-  ]) {
-    it(`refuses ${JSON.stringify(ref)}`, () => {
-      assert.equal(refProblem({ ...release, ref }), 'only a tag vX.Y.Z goes to production.')
-    })
+    return git('rev-parse', 'HEAD')
   }
+  let one
+  let two
+  let three
 
-  it('refuses a tag that is not on main, and one of another version', () => {
-    assert.equal(refProblem({ ...release, onMain: false }), 'the tag is not on main.')
-    assert.equal(refProblem({ ...release, version: '1.2.4' }), 'the tag is version 1.2.3, and package.json says 1.2.4.')
+  // A `gh` of the test. It writes what it is asked, and answers each question with a file.
+  const gh = (answers = {}) => {
+    const file = path.join(folder, 'gh')
+    const cases = Object.entries(answers)
+      .map(([part, answer]) => `  *${part}*) ${answer} ;;`)
+      .join('\n')
+
+    writeFileSync(file, `#!/usr/bin/env bash\necho "$@" >> "${folder}/asked"\ncase "$2" in\n${cases}\nesac\n`)
+    chmodSync(file, 0o755)
+  }
+  const asked = () => readFileSync(path.join(folder, 'asked'), 'utf8')
+  const lines = (shas) => (shas.length === 0 ? 'true' : `printf '%s\\n' ${shas.join(' ')}`)
+  const env = (extra) => ({ GITHUB_REPOSITORY: 'owner/repository', PATH: `${folder}:${process.env.PATH}`, ...extra })
+
+  beforeEach(() => {
+    folder = mkdtempSync(path.join(tmpdir(), 'guard-main-'))
+    git('init', '--initial-branch=main', '--quiet')
+    one = commit('one')
+    two = commit('two')
+    three = commit('three')
+    // What a checkout with the whole history has.
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD')
   })
 
-  describe('in a repository', () => {
-    let folder
-    const git = (...args) =>
-      execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.org', ...args], {
-        cwd: folder,
-        stdio: 'pipe',
-      })
+  afterEach(() => rmSync(folder, { force: true, recursive: true }))
 
-    beforeEach(() => {
-      folder = mkdtempSync(path.join(tmpdir(), 'guard-ref-'))
-      git('init', '--initial-branch=main', '--quiet')
-      writeFileSync(path.join(folder, 'package.json'), '{"version":"1.2.3"}')
-      git('add', 'package.json')
-      git('commit', '--quiet', '--no-verify', '-m', 'one')
-      // What a checkout with the whole history has.
-      git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+  describe('the commit that goes to production', () => {
+    const target = ({ acceptance, ci, ...extra }) => {
+      gh({ 'acceptance.yml': lines(acceptance ?? []), 'ci.yml': lines(ci ?? []) })
+
+      return checkTarget(env({ EVENT: 'workflow_run', ...extra }), { cwd: folder })
+    }
+
+    it('is the commit that started the run, once both workflows have passed it', () => {
+      const result = target({ acceptance: [two, one], ci: [two, one], TRIGGER_COMMIT: two })
+
+      assert.deepEqual([result.code, result.commit], [0, two])
     })
 
-    afterEach(() => rmSync(folder, { force: true, recursive: true }))
+    it('asks for successful runs on main, and not for those of pull requests or forks', () => {
+      target({ acceptance: [one], ci: [one] })
 
-    const check = () => checkRef({ GITHUB_REF: 'refs/tags/v1.2.3' }, { cwd: folder })
-
-    it('passes on a commit of main, also when main has moved on', () => {
-      assert.equal(check().code, 0)
-
-      git('commit', '--quiet', '--no-verify', '--allow-empty', '-m', 'two')
-      git('update-ref', 'refs/remotes/origin/main', 'HEAD')
-      git('checkout', '--quiet', 'HEAD~1')
-      assert.equal(check().code, 0)
-    })
-
-    describe('and an import', () => {
-      // A `gh` of the test: it writes what it is asked, and answers with the runs or fails.
-      const run = ({ environment = 'productie', gh = 'exit 0', ref = 'refs/tags/v1.2.3' } = {}) => {
-        writeFileSync(path.join(folder, 'gh'), `#!/usr/bin/env bash\necho "$@" > "${folder}/asked"\n${gh}\n`)
-        chmodSync(path.join(folder, 'gh'), 0o755)
-
-        return checkImport(
-          {
-            ENVIRONMENT: environment,
-            GITHUB_REF: ref,
-            GITHUB_REPOSITORY: 'owner/repository',
-            PATH: `${folder}:${process.env.PATH}`,
-          },
-          { cwd: folder },
+      for (const workflow of ['acceptance.yml', 'ci.yml']) {
+        assert.ok(
+          asked().includes(
+            `api repos/owner/repository/actions/workflows/${workflow}/runs?branch=main&status=success&per_page=100 --jq `,
+          ),
         )
       }
 
-      it('takes every ref on acceptance, and asks GitHub nothing', () => {
-        assert.deepEqual(run({ environment: 'acceptatie', gh: 'exit 1', ref: 'refs/heads/main' }), {
-          code: 0,
-          lines: [],
-        })
-        assert.throws(() => readFileSync(path.join(folder, 'asked')))
-      })
-
-      it('takes a release tag on production while no deploy runs or waits', () => {
-        assert.equal(run().code, 0)
-        assert.match(
-          readFileSync(path.join(folder, 'asked'), 'utf8'),
-          /^api repos\/owner\/repository\/actions\/workflows\/production\.yml\/runs\?per_page=100 --jq .*status != "completed"/u,
-        )
-      })
-
-      it('refuses a branch on production, and says what to choose', () => {
-        const result = run({ ref: 'refs/heads/main' })
-
-        assert.equal(result.code, 1)
-        assert.match(result.lines.join(), /^::error title=Import refused::only a tag vX\.Y\.Z .*Use workflow from/u)
-      })
-
-      it('refuses production while a deploy runs or waits, or when GitHub does not say', () => {
-        const busy = run({ gh: "echo 'https://github.example/run/1'" })
-        const unknown = run({ gh: 'exit 1' })
-
-        assert.equal(busy.code, 1)
-        assert.match(busy.lines.join(), /a deploy to production is running or waiting/u)
-        assert.equal(unknown.code, 1)
-        assert.match(unknown.lines.join(), /did not say/u)
-      })
-
-      it('refuses an environment it does not know', () => {
-        assert.match(run({ environment: 'test' }).lines.join(), /no environment/u)
-      })
+      assert.match(asked(), /\.conclusion == "success" and \(\.event == "push" or \.event == "workflow_dispatch"\)/u)
+      assert.match(asked(), /\.head_repository\.full_name == "owner\/repository"/u)
     })
 
-    it('refuses a commit that main does not have', () => {
-      git('commit', '--quiet', '--no-verify', '--allow-empty', '-m', 'beside main')
+    for (const [what, checks] of [
+      ['only acceptance passed', () => ({ acceptance: [two, one], ci: [one] })],
+      ['only CI passed', () => ({ acceptance: [one], ci: [two, one] })],
+    ]) {
+      it(`is nothing while ${what} for the commit that started the run`, () => {
+        const result = target({ ...checks(), TRIGGER_COMMIT: two })
 
-      const result = check()
+        assert.deepEqual([result.code, result.commit], [0, ''])
+        assert.match(result.lines.join(), /^::notice title=Nothing deployed::.*not both/u)
+      })
+    }
+
+    it('is nothing for a run of an older commit, whether its checks finish late or it runs again', () => {
+      const result = target({ acceptance: [three, one], ci: [one, three], TRIGGER_COMMIT: one })
+
+      assert.deepEqual([result.code, result.commit], [0, ''])
+      assert.match(result.lines.join(), /newer commit/u)
+    })
+
+    it('is, in the deploy job, the newest commit on main that passed, in the order of main and not of the runs', () => {
+      // Merged quickly after each other: three has not passed CI yet, and the checks of one
+      // finished last.
+      const result = target({ acceptance: [one, three, two], ci: [one, two] })
+
+      assert.equal(result.commit, two)
+    })
+
+    it('ignores a commit that passed and is not on main', () => {
+      git('checkout', '--quiet', '-b', 'beside')
+
+      const beside = commit('beside')
+
+      assert.equal(target({ acceptance: [beside, one], ci: [beside, one] }).commit, one)
+    })
+
+    it('is nothing, green, while the deploys are off', () => {
+      const result = target({ acceptance: [three], ci: [three], PAUSE: 'uit' })
+
+      assert.deepEqual([result.code, result.commit], [0, ''])
+      assert.match(result.lines.join(), /PRODUCTIE_DEPLOYS is uit/u)
+      assert.throws(asked)
+    })
+
+    it('goes on with aan, and stops red on any other value', () => {
+      assert.equal(target({ acceptance: [three], ci: [three], PAUSE: 'aan' }).commit, three)
+      assert.equal(target({ acceptance: [three], ci: [three], PAUSE: 'Uit' }).code, 1)
+    })
+
+    const byHand = (COMMIT, checks = { acceptance: [two, one], ci: [two, one] }) =>
+      target({ ...checks, COMMIT, EVENT: 'workflow_dispatch', PAUSE: 'uit' })
+
+    it('is the typed commit by hand, also an earlier one and while the deploys are off', () => {
+      assert.equal(byHand(one).commit, one)
+      assert.equal(byHand(one.slice(0, 7)).commit, one)
+      assert.match(asked(), new RegExp(`per_page=100&head_sha=${one} `, 'u'))
+    })
+
+    it('is the newest commit that passed by hand without one', () => {
+      assert.equal(byHand('').commit, two)
+    })
+
+    it('refuses by hand a commit that did not pass', () => {
+      const result = byHand(three)
 
       assert.equal(result.code, 1)
-      assert.match(result.lines.join(), /the tag is not on main/u)
+      assert.match(result.lines.join(), /^::error title=Deploy refused::.*not both succeeded/u)
+    })
+
+    it('refuses by hand what is not one commit on main', () => {
+      git('checkout', '--quiet', '-b', 'beside')
+
+      const beside = commit('beside')
+
+      for (const typed of [beside, 'main', 'HEAD~1', one.slice(0, 6), `${one} ; rm`, 'f'.repeat(40)]) {
+        const result = byHand(typed, { acceptance: [beside, one], ci: [beside, one] })
+
+        assert.deepEqual([result.code, result.commit], [1, ''], typed)
+        assert.match(result.lines.join(), /not one commit on main/u)
+      }
+    })
+
+    it('deploys nothing when GitHub does not say, by hand or not', () => {
+      gh({ 'acceptance.yml': 'exit 1' })
+
+      for (const extra of [{ EVENT: 'workflow_run' }, { COMMIT: one, EVENT: 'workflow_dispatch' }]) {
+        const result = checkTarget(env(extra), { cwd: folder })
+
+        assert.deepEqual([result.code, result.commit], [1, ''])
+      }
+    })
+
+    it('writes the commit for the steps after it, as the workflow runs it', () => {
+      const output = path.join(folder, 'output')
+
+      gh({ 'acceptance.yml': lines([three]), 'ci.yml': lines([three]) })
+      writeFileSync(output, '')
+
+      const result = spawnSync(process.execPath, [script, 'target'], {
+        cwd: folder,
+        env: env({ EVENT: 'workflow_run', GITHUB_OUTPUT: output }),
+      })
+
+      assert.equal(result.status, 0)
+      assert.equal(readFileSync(output, 'utf8'), `commit=${three}\n`)
+    })
+  })
+
+  describe('an automatic deploy over the version on the host', () => {
+    const over = (release, checkout) => {
+      git('checkout', '--quiet', checkout)
+
+      return checkNewer({ HOST_RELEASE: release }, { cwd: folder })
+    }
+
+    it('goes on over an older commit, the same one, and a host without the file', () => {
+      assert.equal(over(`${one}-123-1\n`, two).code, 0)
+      assert.equal(over(`${two}-123-1`, two).code, 0)
+      assert.equal(over('', one).code, 0)
+    })
+
+    it('stops red when the host has a newer commit', () => {
+      const result = over(`${three}-123-1`, two)
+
+      assert.equal(result.code, 1)
+      assert.match(result.lines.join(), /^::error title=Deploy refused::production has a newer commit/u)
+    })
+
+    for (const [what, release] of [
+      ['a commit that is not here', `${'f'.repeat(40)}-123-1`],
+      ['something else', 'nonsense'],
+    ]) {
+      it(`stops red when the host has ${what}`, () => {
+        const result = over(release, three)
+
+        assert.equal(result.code, 1)
+        assert.match(result.lines.join(), /not known here/u)
+      })
+    }
+  })
+
+  describe('an import', () => {
+    const run = ({ environment = 'productie', ref = 'refs/heads/main', reviewers = 'echo 1', runs = 'true' } = {}) => {
+      gh({ 'environments/productie-import': reviewers, 'production.yml': runs })
+
+      return checkImport(env({ ENVIRONMENT: environment, GITHUB_REF: ref }))
+    }
+
+    it('takes every ref on acceptance, and asks GitHub nothing', () => {
+      assert.deepEqual(run({ environment: 'acceptatie', ref: 'refs/heads/other', reviewers: 'exit 1' }), {
+        code: 0,
+        lines: [],
+      })
+      assert.throws(asked)
+    })
+
+    it('takes main on production while no deploy runs or waits', () => {
+      assert.equal(run().code, 0)
+      assert.match(asked(), /actions\/workflows\/production\.yml\/runs\?per_page=100 --jq .*status != "completed"/u)
+    })
+
+    it('refuses a branch or a tag on production, and says what to choose', () => {
+      for (const ref of ['refs/heads/other', 'refs/tags/v1.2.3']) {
+        const result = run({ ref })
+
+        assert.equal(result.code, 1)
+        assert.match(result.lines.join(), /^::error title=Import refused::.*starts from main.*Use workflow from/u)
+      }
+    })
+
+    it('refuses production without a required reviewer on the environment of the approval', () => {
+      for (const reviewers of ['echo 0', 'exit 1', 'true']) {
+        const result = run({ reviewers })
+
+        assert.equal(result.code, 1, reviewers)
+        assert.match(result.lines.join(), /productie-import has no required reviewer/u)
+      }
+    })
+
+    it('refuses production while a deploy runs or waits, or when GitHub does not say', () => {
+      const busy = run({ runs: "echo 'https://github.example/run/1'" })
+      const unknown = run({ runs: 'exit 1' })
+
+      assert.equal(busy.code, 1)
+      assert.match(busy.lines.join(), /a deploy to production is running or waiting/u)
+      assert.equal(unknown.code, 1)
+      assert.match(unknown.lines.join(), /did not say/u)
+    })
+
+    it('refuses an environment it does not know', () => {
+      assert.match(run({ environment: 'test' }).lines.join(), /no environment/u)
     })
   })
 })
@@ -316,6 +456,7 @@ describe('the workflows of the deploys', () => {
   const action = read('actions/deploy/action.yml')
   const production = read('workflows/production.yml')
   const release = read('workflows/release.yml')
+  const [gate, deploy] = production.split('\n  deploy:\n')
 
   it('check the secrets and the paths before anything connects to the host', () => {
     const guard = action.indexOf('run: node scripts/deploy-guard.js secrets')
@@ -340,11 +481,25 @@ describe('the workflows of the deploys', () => {
     const after = action.slice(action.indexOf('run: node scripts/deploy-guard.js secrets'))
     const steps = after.split(/^ {4}- /mu).slice(1)
 
-    assert.equal(steps.length, 8)
+    assert.equal(steps.length, 9)
 
     for (const step of steps) {
       assert.match(step, /^ {6}if: steps\.secrets\.outputs\.ready == 'true'/mu, step.split('\n')[0])
     }
+  })
+
+  it('check for a newer version on the host before the dump, for an automatic deploy to production', () => {
+    const newer = action.indexOf('node scripts/deploy-guard.js newer')
+
+    assert.ok(newer > 0 && newer < action.indexOf('run: bash scripts/back-up-host.sh'))
+    assert.match(action, /if: steps\.secrets\.outputs\.ready == 'true' && inputs\.newer-only == 'true'\n/u)
+    assert.match(deploy, /newer-only: \$\{\{ github\.event_name != 'workflow_dispatch' \}\}\n/u)
+    assert.doesNotMatch(read('workflows/acceptance.yml'), /newer-only/u)
+  })
+
+  it('name the commit that was built, and never that of the run', () => {
+    assert.doesNotMatch(action, /github\.sha \}\}/u)
+    assert.match(action, /git rev-parse HEAD/u)
   })
 
   it('check last that the importer can mail, with the file of the cron job of each environment', () => {
@@ -353,34 +508,48 @@ describe('the workflows of the deploys', () => {
     assert.match(production, /^ {10}env-file: fansite-productie\.env$/mu)
   })
 
-  it('check the ref on production before the build', () => {
-    const ref = production.indexOf('run: node scripts/deploy-guard.js ref')
-
-    assert.ok(ref > production.indexOf('fetch-depth: 0'))
-    assert.ok(production.indexOf('uses: ./.github/actions/deploy') > ref)
-  })
-
-  it('deploy production for a release tag or by hand, one at a time, to its own environment', () => {
-    assert.match(production, /^on:\n {2}push:\n {4}tags: \['v\*'\]\n {2}workflow_dispatch:\n$/mu)
-    assert.match(production, /^concurrency:\n {2}cancel-in-progress: false\n {2}group: production\n/mu)
-    assert.match(production, /^permissions:\n {2}contents: read\n\n/mu)
-    assert.match(production, /^ {4}environment:\n {6}name: productie\n/mu)
+  it('deploy production after acceptance or CI on main, or by hand, and never for a tag', () => {
     assert.match(
       production,
+      /^on:\n {2}workflow_run:\n {4}workflows: \[Acceptance, CI\]\n {4}types: \[completed\]\n {4}branches: \[main\]\n {2}workflow_dispatch:\n/mu,
+    )
+    assert.doesNotMatch(production, /tags:|\n {2}push:/u)
+    assert.match(read('workflows/acceptance.yml'), /^name: Acceptance$/mu)
+    assert.match(read('workflows/ci.yml'), /^name: CI$/mu)
+    assert.match(production, /^permissions:\n {2}actions: read\n {2}contents: read\n\n/mu)
+  })
+
+  it('go on after a successful run of this repository only', () => {
+    assert.match(gate, /github\.event\.workflow_run\.conclusion == 'success'/u)
+    assert.match(gate, /github\.event\.workflow_run\.event != 'pull_request'/u)
+    assert.match(gate, /github\.event\.workflow_run\.head_repository\.full_name == github\.repository/u)
+  })
+
+  it('decide outside the group whether there is something to deploy, and in the group take one at a time', () => {
+    assert.doesNotMatch(gate, /concurrency:|environment:|secrets\./u)
+    assert.match(gate, /run: node scripts\/deploy-guard\.js target\n/u)
+    assert.match(deploy, /\n {4}needs: gate\n {4}if: needs\.gate\.outputs\.commit != ''\n/u)
+    assert.match(deploy, /\n {4}concurrency:\n {6}cancel-in-progress: false\n {6}group: production\n {6}queue: max\n/u)
+    assert.match(deploy, /\n {4}environment:\n {6}name: productie\n/u)
+    assert.match(
+      deploy,
       /environment: productie\n {10}guide: docs\/productie\.md\n {10}env-file: fansite-productie\.env\n {10}launched: \$\{\{ vars\.LANCERING \}\}/u,
     )
   })
 
-  it('start production after a release, on its tag, with one permission more', () => {
-    assert.match(
-      release,
-      /^permissions:\n {2}actions: write\n {2}contents: write\n {2}issues: write\n {2}pull-requests: write\n\n/mu,
-    )
-    assert.match(release, /if: steps\.release\.outputs\.release_created == 'true'/u)
-    assert.match(
-      release,
-      /TAG: \$\{\{ steps\.release\.outputs\.tag_name \}\}\n {8}run: gh workflow run production\.yml --ref "\$TAG"/u,
-    )
+  it('find the commit again in the group, and check it out before the build', () => {
+    const target = deploy.indexOf('run: node scripts/deploy-guard.js target')
+    const checkout = deploy.indexOf('run: git checkout --quiet --detach "$COMMIT"')
+
+    assert.ok(target > deploy.indexOf('fetch-depth: 0'))
+    assert.ok(checkout > target)
+    assert.ok(deploy.indexOf('uses: ./.github/actions/deploy') > checkout)
+    assert.doesNotMatch(deploy.slice(0, checkout), /TRIGGER_COMMIT/u)
+  })
+
+  it('start nothing on production after a release', () => {
+    assert.match(release, /^permissions:\n {2}contents: write\n {2}issues: write\n {2}pull-requests: write\n\n/mu)
+    assert.doesNotMatch(release, /production\.yml --ref|gh workflow run/u)
   })
 
   it('pin every action to a full commit', () => {

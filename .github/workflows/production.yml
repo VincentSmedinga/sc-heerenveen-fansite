@@ -1,28 +1,74 @@
-# Puts a release on production, https://sc.heerenveen.org. It runs for a tag v*, by hand, and release.yml starts it
-# after it made a release: a tag made with the token of a workflow starts no workflow itself. Before anything is built
-# or connected to, it refuses a ref that is not a tag vX.Y.Z on main with the version of package.json. The steps it
-# shares with acceptance are in .github/actions/deploy. The secrets are those of the GitHub environment productie, which
-# only tags may use. docs/productie.md says what the owner sets up. Until the secrets are there, the job builds and
-# checks, and skips the copy and the steps after it with a notice.
+# Puts main on production, https://sc.heerenveen.org, without anyone doing anything: when
+# Acceptance and CI have both succeeded for a commit of main. The variable PRODUCTIE_DEPLOYS of
+# the repository pauses that (`uit`) and starts it again (`aan`). By hand it takes an earlier
+# commit of main that passed, also while paused. The job `gate` decides whether this run has
+# something to do, so a run with nothing to do never waits in the group of the deploys. The job
+# `deploy` takes the newest commit that passed at the moment it may start
+# (scripts/deploy-guard.js), so the order in which runs and checks finish doesn't matter. The
+# steps it shares with acceptance are in .github/actions/deploy. The secrets are those of the
+# GitHub environment productie, which only main may use. A tag or a release starts nothing here.
+# docs/productie.md says how it works and what the owner sets up.
 
 name: Production
 
 on:
-  push:
-    tags: ['v*']
+  workflow_run:
+    workflows: [Acceptance, CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      commit:
+        description: An earlier commit of main that passed the checks, or empty for the newest one
+        type: string
 
 permissions:
+  actions: read
   contents: read
 
-# One deploy at a time, and a running deploy finishes: a half-copied folder would break the site.
-concurrency:
-  cancel-in-progress: false
-  group: production
-
 jobs:
+  # No environment, no secret and no group. The branches filter above also lets through a pull
+  # request from a branch called main of a fork, so only runs of this repository that are not of
+  # a pull request go on.
+  gate:
+    name: Check whether there is something to deploy
+    if: >-
+      github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event != 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    outputs:
+      commit: ${{ steps.target.outputs.commit }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The whole history of main, so the check can put the commits in order.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: main
+
+      - id: target
+        name: Find the commit to deploy
+        env:
+          COMMIT: ${{ inputs.commit }}
+          EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+          PAUSE: ${{ vars.PRODUCTIE_DEPLOYS }}
+          TRIGGER_COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: node scripts/deploy-guard.js target
+
   deploy:
     name: Deploy to production
+    needs: gate
+    if: needs.gate.outputs.commit != ''
+    # One deploy or import at a time, and a running one finishes: a half-copied folder would
+    # break the site. Every run waits its turn (queue: max), so an import or a newer deploy
+    # never cancels a waiting one.
+    concurrency:
+      cancel-in-progress: false
+      group: production
+      queue: max
     runs-on: ubuntu-latest
     # The dump and three steps after it try for 15 minutes each at most, and the file .release
     # and the check of the mail for 5 each (scripts/retry.sh), and the rest takes about ten.
@@ -50,22 +96,38 @@ jobs:
         ports:
           - 3306:3306
     steps:
-      # The whole history, so the check can tell whether the tag is on main.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
+          ref: main
 
-      # Before anything is built, and long before anything connects to the host.
-      - name: Check that this is a release on main
-        run: node scripts/deploy-guard.js ref
+      # Again, now that it is this run's turn: merges may have passed while it waited.
+      - id: target
+        name: Find the commit to deploy
+        env:
+          COMMIT: ${{ inputs.commit }}
+          EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+          PAUSE: ${{ vars.PRODUCTIE_DEPLOYS }}
+        run: node scripts/deploy-guard.js target
+
+      # The build and the steps come from that commit.
+      - name: Check out that commit
+        if: steps.target.outputs.commit != ''
+        env:
+          COMMIT: ${{ steps.target.outputs.commit }}
+        run: git checkout --quiet --detach "$COMMIT"
 
       - uses: ./.github/actions/deploy
+        if: steps.target.outputs.commit != ''
         with:
           environment: productie
           guide: docs/productie.md
           env-file: fansite-productie.env
           launched: ${{ vars.LANCERING }}
+          # A run by hand may go back to an earlier commit, an automatic one never does.
+          newer-only: ${{ github.event_name != 'workflow_dispatch' }}
           deploy-path: ${{ secrets.DEPLOY_PATH }}
           document-root: ${{ secrets.DOCUMENT_ROOT }}
           ssh-host: ${{ secrets.SSH_HOST }}

@@ -5,6 +5,8 @@
 # the host starts it, and cron starts the importer there. docs/acceptatieomgeving.md says what
 # the owner sets up on the host and in GitHub. Until the secrets are there, the job builds and
 # checks, and skips the copy and the steps after it with a notice, so main stays green.
+# It is also a gate for production: once this and CI have succeeded for a commit of main,
+# production.yml puts that commit on production. Nobody approves a version here.
 
 name: Acceptance
 

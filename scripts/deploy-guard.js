@@ -2,19 +2,23 @@
 // acceptance or the forum with `rsync --delete` or the swap of the folders, so they are code
 // with tests and not only lines in a workflow.
 //
-//   node scripts/deploy-guard.js ref       production only: is this a release tag on main?
+//   node scripts/deploy-guard.js target    production only: which commit of main goes now?
+//   node scripts/deploy-guard.js newer     an automatic deploy: is this older than the host's?
 //   node scripts/deploy-guard.js secrets   are the secrets there, and do the paths fit?
 //   node scripts/deploy-guard.js import    may an import start on this environment from here?
 //
-// All read only environment variables: a tag name or a secret never reaches the text of a
-// command. `ref` reads GITHUB_REF and needs the whole history of the repository. `secrets`
-// reads ENVIRONMENT (the name of the GitHub environment), GUIDE (the page that explains it),
-// WHAT (`Deploy` or `Import`, for the titles) and the secrets, and writes `ready=true` or
-// `ready=false` to GITHUB_OUTPUT. `import` reads ENVIRONMENT, and for production also what
-// `ref` reads, GITHUB_REPOSITORY and GH_TOKEN. Nothing here prints a value of a secret: the log
-// is public. Dependency-free.
+// All read only environment variables: a typed commit or a secret never reaches the text of a
+// command. `target` reads EVENT (the event of the run), TRIGGER_COMMIT (the commit of the run
+// that started it), COMMIT (typed by hand), PAUSE (the variable PRODUCTIE_DEPLOYS),
+// GITHUB_REPOSITORY and GH_TOKEN, and writes `commit=<sha>`, empty when nothing goes, to
+// GITHUB_OUTPUT. It and `newer` need the whole history of the repository. `newer` reads
+// HOST_RELEASE, the file `.release` of the app on the host. `secrets` reads ENVIRONMENT (the
+// name of the GitHub environment), GUIDE (the page that explains it), WHAT (`Deploy` or
+// `Import`, for the titles) and the secrets, and writes `ready=true` or `ready=false`.
+// `import` reads ENVIRONMENT, and for production also GITHUB_REF, GITHUB_REPOSITORY and
+// GH_TOKEN. Nothing here prints a value of a secret: the log is public. Dependency-free.
 import { spawnSync } from 'node:child_process'
-import { appendFileSync, readFileSync, realpathSync } from 'node:fs'
+import { appendFileSync, realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 /** The secrets a deploy can't do without. DOCUMENT_ROOT may be left out. */
@@ -26,14 +30,18 @@ const name = String.raw`[A-Za-z0-9_-][A-Za-z0-9._-]*`
 const publicFolders = ['public_html', 'private_html']
 // The domain of each environment.
 const domains = { acceptatie: 'acc.sc.heerenveen.org', productie: 'sc.heerenveen.org' }
+/** The workflows that must both succeed for a commit of main before it goes to production. */
+export const gates = ['acceptance.yml', 'ci.yml']
+/** The GitHub environment that makes an import on production wait for the owner. */
+export const importEnvironment = 'productie-import'
 
 /**
  * Whether an import may start. Acceptance takes every ref that its environment allows.
- * Production takes a release tag only, and no import while a deploy to production runs or
- * waits: GitHub keeps one waiting run for each concurrency group, so a newer import would take
- * the place of a waiting deploy. Returns the lines for the log and the exit code.
+ * Production takes `main` only, and no import while a deploy to production runs or waits. It
+ * also wants the environment of the approval to have a required reviewer: GitHub makes an
+ * environment without one as soon as a workflow names it. Returns the lines and the exit code.
  */
-export function checkImport(env, { cwd = process.cwd() } = {}) {
+export function checkImport(env) {
   const refuse = (problem) => ({
     code: 1,
     lines: [`::error title=Import refused::${problem} Nothing was imported. See docs/productie.md.`],
@@ -47,44 +55,70 @@ export function checkImport(env, { cwd = process.cwd() } = {}) {
     return refuse('there is no environment with this name.')
   }
 
-  const { problem, version } = release(env, cwd)
-
-  if (problem !== undefined) {
-    return refuse(`${problem} Choose the tag that is on production under "Use workflow from".`)
+  if (env['GITHUB_REF'] !== 'refs/heads/main') {
+    return refuse('an import on production starts from main. Choose main under "Use workflow from".')
   }
 
-  const runs = spawnSync(
-    'gh',
-    [
-      'api',
-      `repos/${env['GITHUB_REPOSITORY']}/actions/workflows/production.yml/runs?per_page=100`,
-      '--jq',
-      '.workflow_runs[] | select(.status != "completed") | .html_url',
-    ],
-    { encoding: 'utf8', env },
+  const reviewers = gh(
+    env,
+    `repos/${env['GITHUB_REPOSITORY']}/environments/${importEnvironment}`,
+    '[.protection_rules[] | select(.type == "required_reviewers")] | length',
   )
 
-  if (runs.status !== 0) {
+  if (reviewers === undefined || !(Number(reviewers) > 0)) {
+    return refuse(`the environment ${importEnvironment} has no required reviewer, or GitHub did not say.`)
+  }
+
+  const runs = gh(
+    env,
+    `repos/${env['GITHUB_REPOSITORY']}/actions/workflows/production.yml/runs?per_page=100`,
+    '.workflow_runs[] | select(.status != "completed") | .html_url',
+  )
+
+  if (runs === undefined) {
     return refuse('GitHub did not say whether a deploy to production is running. Start the import again.')
   }
 
-  if (runs.stdout.trim() !== '') {
+  if (runs !== '') {
     return refuse('a deploy to production is running or waiting. Start the import again when it has finished.')
   }
 
-  return { code: 0, lines: [`Version ${version} is a release on main, and no deploy is running.`] }
+  return { code: 0, lines: ['No deploy to production is running.'] }
 }
 
-/** Checks the ref of this run against main and package.json. Returns the lines and the code. */
-export function checkRef(env, { cwd = process.cwd() } = {}) {
-  const { problem, version } = release(env, cwd)
+/**
+ * Whether the checkout is older than what is on the host, which an automatic deploy never puts
+ * there. `HOST_RELEASE` is `<commit>-<run>-<attempt>`, as the deploy writes it, or empty.
+ */
+export function checkNewer(env, { cwd = process.cwd() } = {}) {
+  const refuse = (problem) => ({
+    code: 1,
+    lines: [`::error title=Deploy refused::${problem} Nothing on the host was changed. See docs/productie.md.`],
+  })
+  const release = (env['HOST_RELEASE'] ?? '').trim()
 
-  return problem === undefined
-    ? { code: 0, lines: [`Version ${version} is a release on main.`] }
-    : {
-        code: 1,
-        lines: [`::error title=Deploy refused::${problem} Nothing was built or copied. See docs/productie.md.`],
-      }
+  if (release === '') {
+    return { code: 0, lines: ['The host does not say which version it has.'] }
+  }
+
+  const live = /^([0-9a-f]{40})-\d+-\d+$/.exec(release)?.[1]
+  const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd, encoding: 'utf8' }).stdout?.trim()
+
+  if (live === head) {
+    return { code: 0, lines: ['The host already has this commit.'] }
+  }
+
+  // 0: the checkout is part of the history of the live commit, so it is older. 1: it is not.
+  const older =
+    live === undefined ? undefined : spawnSync('git', ['merge-base', '--is-ancestor', 'HEAD', live], { cwd }).status
+
+  if (older === 1) {
+    return { code: 0, lines: ['This commit is newer than the one on the host.'] }
+  }
+
+  return refuse(
+    older === 0 ? 'production has a newer commit than this one.' : 'the version on the host is not known here.',
+  )
 }
 
 /**
@@ -111,6 +145,87 @@ export function checkSecrets(env) {
     : { code: 1, lines: [`::error title=${what} stopped::${problem} See ${guide}.`], ready: false }
 }
 
+/**
+ * Which commit of main a run of Production puts there. An automatic run takes the newest commit
+ * that passed both workflows, and only when the commit that started it passed them too, so the
+ * first of the two to finish does nothing. A run by hand takes the typed commit, or the newest
+ * one without it, also while the automatic deploys are off. Returns the lines, the exit code
+ * and `commit`, which is empty when nothing goes.
+ */
+export function checkTarget(env, { cwd = process.cwd() } = {}) {
+  const stop = (line, code = 0) => ({ code, commit: '', lines: [line] })
+  const refuse = (problem) =>
+    stop(`::error title=Deploy refused::${problem} Nothing was built or copied. See docs/productie.md.`, 1)
+  const skip = (reason) => stop(`::notice title=Nothing deployed::${reason}`)
+  const automatic = env['EVENT'] !== 'workflow_dispatch'
+  const pause = env['PAUSE'] ?? ''
+
+  if (automatic && pause === 'uit') {
+    return skip('PRODUCTIE_DEPLOYS is uit, so no commit goes to production by itself.')
+  }
+
+  if (automatic && pause !== '' && pause !== 'aan') {
+    return refuse('the variable PRODUCTIE_DEPLOYS must be aan or uit.')
+  }
+
+  const history = spawnSync('git', ['rev-list', 'refs/remotes/origin/main'], {
+    cwd,
+    encoding: 'utf8',
+    maxBuffer: 2 ** 26,
+  })
+
+  if (history.status !== 0) {
+    return refuse('git did not list the commits of main.')
+  }
+
+  const main = history.stdout.split('\n').filter(Boolean)
+  const typed = env['COMMIT'] ?? ''
+
+  if (!automatic && typed !== '') {
+    const commit = /^[0-9a-f]{7,40}$/.test(typed) ? main.filter((sha) => sha.startsWith(typed)) : []
+
+    if (commit.length !== 1) {
+      return refuse('this is not one commit on main. Give its SHA, at least 7 characters.')
+    }
+
+    const passed = passedCommits(env, commit[0])
+
+    if (passed === undefined) {
+      return refuse('GitHub did not say whether the checks of this commit passed.')
+    }
+
+    return passed.has(commit[0])
+      ? { code: 0, commit: commit[0], lines: [`Commit ${commit[0]} is on main and passed the checks.`] }
+      : refuse('acceptance and CI have not both succeeded for this commit on main.')
+  }
+
+  const passed = passedCommits(env)
+
+  if (passed === undefined) {
+    return refuse('GitHub did not say which commits passed the checks.')
+  }
+
+  const newest = main.find((sha) => passed.has(sha))
+
+  if (newest === undefined) {
+    return skip('No commit on main has passed both acceptance and CI.')
+  }
+
+  // The trigger may be older than the newest: its turn is over. Without it, this is the deploy
+  // job, which takes the newest commit at the moment it may start.
+  const trigger = env['TRIGGER_COMMIT'] ?? ''
+
+  if (automatic && trigger !== '' && !passed.has(trigger)) {
+    return skip('Acceptance and CI have not both succeeded for this commit (yet).')
+  }
+
+  if (automatic && trigger !== '' && trigger !== newest) {
+    return skip('A newer commit on main has passed the checks, and its own run deploys it.')
+  }
+
+  return { code: 0, commit: newest, lines: [`Commit ${newest} is the newest that passed the checks.`] }
+}
+
 /** Why the paths of a deploy to `environment` are refused, or undefined when they are fine. */
 export function pathProblem({ deployPath, documentRoot, environment }) {
   if (environment !== 'productie' && environment !== 'acceptatie') {
@@ -135,26 +250,11 @@ export function pathProblem({ deployPath, documentRoot, environment }) {
   return undefined
 }
 
-/**
- * Why `ref` is no release of this code, or undefined when it is one. `version` is the version
- * in package.json, and `onMain` says whether the commit of the tag is part of main.
- */
-export function refProblem({ onMain, ref, version }) {
-  const tagged = /^refs\/tags\/v((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))$/.exec(ref ?? '')?.[1]
+/** What `gh api` answers to a path with a filter, or undefined when it fails. */
+function gh(env, path, filter) {
+  const result = spawnSync('gh', ['api', path, '--jq', filter], { encoding: 'utf8', env })
 
-  if (tagged === undefined) {
-    return 'only a tag vX.Y.Z goes to production.'
-  }
-
-  if (!onMain) {
-    return 'the tag is not on main.'
-  }
-
-  if (tagged !== version) {
-    return `the tag is version ${tagged}, and package.json says ${version}.`
-  }
-
-  return undefined
+  return result.status === 0 ? result.stdout.trim() : undefined
 }
 
 /**
@@ -168,25 +268,47 @@ function isInDomain(path, domain) {
   return inside.test(path) && path.split('/').filter((part) => part === 'domains').length === 1
 }
 
-/** The version of this checkout, and why the ref of this run is no release of it. */
-function release(env, cwd) {
-  const onMain =
-    spawnSync('git', ['merge-base', '--is-ancestor', 'HEAD', 'refs/remotes/origin/main'], { cwd }).status === 0
-  const { version } = JSON.parse(readFileSync(`${cwd}/package.json`, 'utf8'))
+/**
+ * The commits of main for which every workflow in `gates` succeeded, or undefined when GitHub
+ * does not say. Runs of pull requests and of forks don't count. With `commit` it asks for that
+ * commit only, however old; without, for the last 100 runs of each.
+ */
+function passedCommits(env, commit) {
+  const repository = env['GITHUB_REPOSITORY']
+  const filter = `.workflow_runs[] | select(.conclusion == "success" and (.event == "push" or .event == "workflow_dispatch") and .head_repository.full_name == "${repository}") | .head_sha`
+  const query = `branch=main&status=success&per_page=100${commit === undefined ? '' : `&head_sha=${commit}`}`
+  let passed
 
-  return { problem: refProblem({ onMain, ref: env['GITHUB_REF'], version }), version }
+  for (const workflow of gates) {
+    const answer = gh(env, `repos/${repository}/actions/workflows/${workflow}/runs?${query}`, filter)
+
+    if (answer === undefined) {
+      return undefined
+    }
+
+    const commits = new Set(answer.split('\n').filter(Boolean))
+
+    passed = passed === undefined ? commits : new Set([...passed].filter((sha) => commits.has(sha)))
+  }
+
+  return passed
 }
 
 if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [command, ...rest] = process.argv.slice(2)
-  const checks = { import: checkImport, ref: checkRef, secrets: checkSecrets }
+  const checks = {
+    import: checkImport,
+    newer: checkNewer,
+    secrets: checkSecrets,
+    target: checkTarget,
+  }
 
   if (!Object.hasOwn(checks, command ?? '') || rest.length > 0) {
-    console.error('Usage: node scripts/deploy-guard.js import|ref|secrets')
+    console.error('Usage: node scripts/deploy-guard.js import|newer|secrets|target')
     process.exit(2)
   }
 
-  const { code, lines, ready } = checks[command](process.env)
+  const { code, commit, lines, ready } = checks[command](process.env)
 
   for (const line of lines) {
     console.log(line)
@@ -194,6 +316,10 @@ if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === fileURLTo
 
   if (ready !== undefined && code === 0) {
     appendFileSync(process.env['GITHUB_OUTPUT'], `ready=${ready}\n`)
+  }
+
+  if (commit !== undefined && code === 0) {
+    appendFileSync(process.env['GITHUB_OUTPUT'], `commit=${commit}\n`)
   }
 
   process.exitCode = code

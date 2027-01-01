@@ -456,11 +456,10 @@ describe('the steps of the deploy that copy and swap', () => {
 
     assert.ok(at('$DEPLOY_PATH.new/"') < at('$DEPLOY_PATH.new/.release"'))
     assert.ok(at('$DEPLOY_PATH.new/.release"') < at('run: bash scripts/swap-on-host.sh'))
+    // The commit that was built with the run and the attempt, which the swap gets too.
+    assert.match(action, /RELEASE="\$\(git rev-parse HEAD\)-\$GITHUB_RUN_ID-\$GITHUB_RUN_ATTEMPT"\n/u)
+    assert.match(action, /echo "RELEASE=\$RELEASE" >> "\$GITHUB_ENV"\n/u)
     assert.match(action, /printf '%s\\n' "\$RELEASE" > "\$RUNNER_TEMP\/release"/u)
-
-    const releases = action.match(/^ {8}RELEASE: .+$/gmu)
-
-    assert.equal(releases?.length, 2)
-    assert.equal(releases[0], releases[1])
+    assert.doesNotMatch(action, /^ +RELEASE: /mu)
   })
 })

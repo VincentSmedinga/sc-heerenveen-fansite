@@ -49,4 +49,4 @@ You open it yourself, from a branch of its own, and start the Reviewer as the Bu
 ## 5. Check afterwards
 
 After the release merges, `pnpm --filter site smoke` checks that `/updates` shows the versions that have lines, and the feed links point to the right host (see _De controles_ in `CONTRIBUTING.md`).
-Look at `/updates` on the acceptance environment, and read the lines once more as a fan.
+The merge puts the version on production by itself, like every merge; once `Production` has deployed it, look at `/updates` there, and read the lines once more as a fan.
