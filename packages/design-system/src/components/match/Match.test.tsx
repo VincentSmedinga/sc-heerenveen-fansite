@@ -1110,3 +1110,29 @@ describe('Match that is being played', () => {
     })
   })
 })
+
+describe('Match with a tag', () => {
+  const scheduled = {
+    competition: 'Eredivisie',
+    dateTime: '2026-11-21T15:45:00Z',
+    home: true,
+    opponent: 'Testclub',
+    status: 'scheduled' as const,
+    time: 'za 21 nov 16:45',
+  }
+
+  it('puts the tag in one head with the line of the competition, before the clubs', () => {
+    const { container } = render(<Match {...scheduled} tag="Nog te doen" />)
+    const head = container.querySelector('.hf-match-head')
+
+    expect(head?.querySelector('.hf-match-when')?.textContent).toContain('Eredivisie')
+    expect(head?.querySelector('.hf-match-tag')?.textContent).toBe('Nog te doen')
+    expect(head?.nextElementSibling?.className).toBe('hf-match-clubs')
+  })
+
+  it('has no head without a tag', () => {
+    const { container } = render(<Match {...scheduled} />)
+
+    expect(container.querySelector('.hf-match-head')).toBeNull()
+  })
+})

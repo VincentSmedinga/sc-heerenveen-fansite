@@ -9,6 +9,7 @@ import { Heading } from '../heading/Heading'
 import { List } from '../list/List'
 import { MarkRow } from '../mark-row/MarkRow'
 import { SourcesDisclosure } from '../sources-disclosure/SourcesDisclosure'
+import { Tag } from '../tag/Tag'
 import { Text } from '../text/Text'
 import { Match } from './Match'
 
@@ -1050,4 +1051,30 @@ const renderMetaLines = () => (
 export const MetaLines = meta.story({
   name: 'Metaregels: de dag bij de ronde of onder de clubs',
   render: renderMetaLines,
+})
+
+// A label at the end of the line with the competition and the round, as the cards of a game
+// of Fans have it. On a narrow place it has a line of its own.
+const renderTag = () => (
+  <>
+    {['24rem', '16rem'].map((width) => (
+      <div key={width} style={{ maxInlineSize: width }}>
+        <Match
+          competition="Eredivisie"
+          dateTime="2026-11-21T15:45:00Z"
+          home
+          opponent="Testclub"
+          round="Speelronde 14"
+          status="scheduled"
+          tag={<Tag tone="open">Open tot zaterdag 16:45</Tag>}
+          time="za 21 nov 16:45"
+        />
+      </div>
+    ))}
+  </>
+)
+
+export const WithTag = meta.story({
+  name: 'Met een label op de regel van de competitie en de ronde',
+  render: renderTag,
 })

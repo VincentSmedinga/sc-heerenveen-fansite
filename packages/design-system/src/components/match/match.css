@@ -38,6 +38,23 @@
   }
 
   /*
+   * The line with the competition and the round, with a label at its end (`tag`). Where the
+   * label does not fit beside the line, it goes under it, at the end too.
+   */
+  .hf-match-head {
+    align-items: center;
+    gap: var(--hf-space-xs) var(--hf-space-s);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .hf-match-tag {
+    margin-inline-start: auto;
+    text-align: end;
+  }
+
+  /*
    * A part of a meta line stays in one piece, so the line breaks between two parts and not in
    * one. A block that sits in the line as a whole; a part wider than the line still breaks.
    */
