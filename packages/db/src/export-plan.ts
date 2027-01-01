@@ -1,16 +1,21 @@
-// What `backup.mjs export` does with each table, for the copy of the acceptance database on
-// the owner's computer (see docs/back-ups.md, _Een kopie van acceptatie_). The export only
-// takes tables and columns that are named here: a table or a column this file doesn't know
-// stops it. A test compares the list with the schema, so a new table can't be forgotten.
+// What `backup.mjs export` does with each table, for the copies of the databases of acceptance
+// and production on the owner's computer (see docs/back-ups.md, _Een kopie van acceptatie op je
+// eigen computer_ and _Een kopie van productie op je eigen computer_). The export only takes
+// tables and columns that are named here: a table or a column this file doesn't know stops it.
+// A test compares the list with the schema, so a new table can't be forgotten.
 
-/** The local database of the copy. No worktree gets this name (scripts/worktree-env.js). */
+/** The local databases of the copies. A worktree gets neither (scripts/worktree-env.js). */
 export const acceptanceCopyDatabase = 'fansite_acc'
+export const productionCopyDatabase = 'fansite_prd'
 
 /**
  * The table the export adds, outside the schema of the site: when the dump was made on the host
  * and when it was loaded, both UTC. Whoever queries the copy reads its age here.
  */
 export const copyInfoTable = 'acceptance_copy'
+
+/** What `pnpm db:pull-production` renames that table to in the copy of production. */
+export const productionCopyInfoTable = 'production_copy'
 
 /** The address of account `id` in the copy. `.invalid` never gets mail (RFC 2606). */
 export const madeUpAddress = (id: number | string) => `beheerder-${id}@example.invalid`
@@ -71,6 +76,10 @@ export const supporterTables = [
  * the mails and the times stay, so "who did what" can still be followed as a number.
  * The real address is never read: the query asks for the made-up one.
  *
+ * `audit_log` is copied, but two things in it hold what the tables above leave out: the detail
+ * of a quote (the screen name, the words and the link, as the site writes them) and the reason
+ * of a block of a supporter (free text about one person). Both become `NULL`.
+ *
  * Everything else is copied. It is what the site shows, what the importer read from public
  * sources, the work of the editors and the logs, which name an account by its number.
  */
@@ -84,7 +93,13 @@ export const exportPlan: Readonly<Record<string, ExportRule>> = {
   },
   article_versions: 'copy',
   articles: 'copy',
-  audit_log: 'copy',
+  audit_log: {
+    keep: ['id', 'created_at', 'user_id', 'action', 'item_id'],
+    replace: {
+      detail: "IF(`action` IN ('quote.add', 'quote.remove'), NULL, `detail`)",
+      reason: "IF(`action` = 'supporter.block', NULL, `reason`)",
+    },
+  },
   club_home_grounds: 'copy',
   club_name_periods: 'copy',
   club_names: 'copy',

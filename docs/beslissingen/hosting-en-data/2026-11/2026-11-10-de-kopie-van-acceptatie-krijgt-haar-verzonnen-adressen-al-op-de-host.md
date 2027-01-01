@@ -12,3 +12,4 @@
   Dat is eenvoudiger, maar de echte adressen staan dan even op de schijf.
   Of een lijst van wat niet mee mag, zoals bij de nachtelijke dump (een nieuwe tabel met persoonsgegevens gaat dan mee tot iemand eraan denkt).
 - **Later:** sinds _De kopie van acceptatie bevat geen accounts van supporters_ (20 november 2026) komen ook `supporters`, `supporter_sessions`, `supporter_login_links`, `supporter_login_attempts` en `supporter_email_changes` zonder rijen in de kopie.
+- **Later:** zie _De kopie krijgt geen citaat en geen toelichting bij een blokkade uit het logboek_ (1 januari 2027): de export schrijft nu ook de rijen van `audit_log` zelf.

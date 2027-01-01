@@ -7,3 +7,4 @@
 - **Waarom:** de naam past bij de andere databases.
   Een werkmap met de naam `acc` zou anders de kopie als testdatabase gebruiken en leegmaken.
 - **Alternatieven:** een naam buiten het voorvoegsel `fansite_`, zoals `acceptance_copy`.
+- **Later:** zie _De kopie van productie heet `fansite_prd` en volgt hetzelfde exportplan_: ook `fansite_prd` krijgt geen werkmap, en de code heet nu `database-copy.ts`.

@@ -37,6 +37,12 @@ describe('worktreeDatabaseName', () => {
     )
   })
 
+  it('leaves the copy of production alone too', () => {
+    expect(() => worktreeDatabaseName('mysql://root@127.0.0.1:3306/fansite_prd')).toThrow(
+      /holds the copy of production.*leaves it alone/,
+    )
+  })
+
   it('leaves fansite and other databases alone', () => {
     for (const name of ['fansite', 'mysql', 'other', 'fansite_', 'Fansite_x', 'fansite_a-b']) {
       expect(() => worktreeDatabaseName(`mysql://root@127.0.0.1:3306/${name}`), name).toThrow(/leaves it alone/)

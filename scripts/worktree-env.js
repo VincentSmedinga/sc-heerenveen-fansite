@@ -75,11 +75,11 @@ export const blockCount = 500
 export const defaultDatabase = 'fansite'
 
 /**
- * The database with the copy of acceptance that `pnpm db:pull-acceptance` makes (see
- * packages/db/src/export-plan.ts). A worktree never gets it: its tests and `drop` would empty
- * the copy.
+ * The databases with the copies of acceptance and production that `pnpm db:pull-acceptance` and
+ * `pnpm db:pull-production` make (see packages/db/src/export-plan.ts). A worktree never gets
+ * one of them: its tests and `drop` would empty the copy.
  */
-export const acceptanceCopyDatabase = 'fansite_acc'
+export const copyDatabases = { fansite_acc: 'acceptance', fansite_prd: 'production' }
 
 const longestName = 32
 
@@ -130,9 +130,11 @@ export function deriveEnv({ databaseUrl, env, folder, linked }) {
   const worktree = worktreeNameOf({ env, folder, linked })
   const slug = slugOf(worktree)
 
-  if (slug !== undefined && `${defaultDatabase}_${slug}` === acceptanceCopyDatabase) {
+  const own = `${defaultDatabase}_${slug}`
+
+  if (slug !== undefined && Object.hasOwn(copyDatabases, own)) {
     throw new WorktreeEnvError(
-      `The worktree "${worktree}" would get the database ${acceptanceCopyDatabase}, which holds the copy of acceptance. ` +
+      `The worktree "${worktree}" would get the database ${own}, which holds the copy of ${copyDatabases[own]}. ` +
         'Give the folder another name, or set WORKTREE_NAME to one.',
     )
   }

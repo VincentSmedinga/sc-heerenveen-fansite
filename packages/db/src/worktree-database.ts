@@ -1,6 +1,6 @@
 import { connect } from './client.ts'
 import { readDatabaseEnv } from './env.ts'
-import { acceptanceCopyDatabase } from './export-plan.ts'
+import { acceptanceCopyDatabase, productionCopyDatabase } from './export-plan.ts'
 import { migrateDatabase } from './migrate.ts'
 import { seedMatches, seedSources, seedSquad } from './seed.ts'
 import { seedStaff } from './staff-seed.ts'
@@ -58,9 +58,11 @@ export async function ensureWorktreeDatabase(url: string, { seed = false }: { se
 export function worktreeDatabaseName(url: string) {
   const name = new URL(url).pathname.slice(1)
 
-  if (name === acceptanceCopyDatabase) {
+  const copy = { [acceptanceCopyDatabase]: 'acceptance', [productionCopyDatabase]: 'production' }[name]
+
+  if (copy !== undefined) {
     throw new Error(
-      `The database "${name}" holds the copy of acceptance, not the data of a worktree, so this command leaves it alone.`,
+      `The database "${name}" holds the copy of ${copy}, not the data of a worktree, so this command leaves it alone.`,
     )
   }
 

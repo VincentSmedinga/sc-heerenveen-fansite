@@ -1,7 +1,7 @@
-// `pnpm db:pull-acceptance` (see acceptance-copy.ts). `ssh`, `docker` and the database client
-// are small programs of our own here: no test reaches the host, and the dump is made up. The
-// copy goes into a database of the test, never into `fansite_acc`: a test must not drop the
-// copy on the computer it runs on.
+// `pnpm db:pull-acceptance` and `pnpm db:pull-production` (see database-copy.ts). `ssh`,
+// `docker` and the database client are small programs of our own here: no test reaches the
+// host, and the dump is made up. The copy goes into a database of the test, never into
+// `fansite_acc` or `fansite_prd`: a test must not drop a copy on the computer it runs on.
 import type { RowDataPacket } from 'mysql2/promise'
 
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -9,9 +9,9 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { PullEnv } from './acceptance-copy.ts'
+import type { PullEnv, PullOptions } from './database-copy.ts'
 
-import { pullAcceptanceCopy, pullEnvSchema, runPullCommand } from './acceptance-copy.ts'
+import { pullCopy, pullEnvSchemas, runPullCommand } from './database-copy.ts'
 import { readDatabaseEnv } from './env.ts'
 import { connectToServer, scratchDatabaseName } from './test-database.ts'
 
@@ -61,6 +61,9 @@ afterEach(async () => {
   await server.query('DROP DATABASE IF EXISTS ??', [database])
 })
 
+const pullAcceptanceCopy = (env: PullEnv, at: Date, options: PullOptions) => pullCopy('acceptance', env, at, options)
+const pullProductionCopy = (env: PullEnv, at: Date, options: PullOptions) => pullCopy('production', env, at, options)
+
 function env(overrides: Partial<PullEnv> = {}): PullEnv {
   return {
     ACCEPTANCE_APP_PATH: '/home/made-up/domains/acc.example.test/app',
@@ -70,6 +73,7 @@ function env(overrides: Partial<PullEnv> = {}): PullEnv {
     ACCEPTANCE_SSH_USER: 'made-up',
     DATABASE_URL: serverUrl,
     MYSQL_COMMAND: fakeClient('mysql'),
+    PRODUCTION_APP_PATH: '/home/made-up/domains/made-up.example.test/app',
     ...overrides,
   }
 }
@@ -343,7 +347,65 @@ describe('pullAcceptanceCopy', () => {
   })
 })
 
-describe('pullEnvSchema', () => {
+describe('pullCopy from production', () => {
+  it('starts the export with the file and the folder of production', async () => {
+    await pullProductionCopy(env(), now, { database, ssh: fakeSsh() })
+
+    expect(recorded('ssh-args').slice(-2)).toEqual([
+      'made-up@ssh.example.test',
+      '/opt/alt/alt-nodejs24/root/usr/bin/node --env-file="$HOME/fansite-productie.env" /home/made-up/domains/made-up.example.test/app/packages/db/backup.mjs export',
+    ])
+  })
+
+  it('keeps the times in production_copy, and loads into the database it is given', async () => {
+    const result = await pullProductionCopy(env(), now, { database, ssh: fakeSsh() })
+
+    expect(result).toEqual({ database, dumpedAt: '2026-11-10 09:30:07', loadedAt: '2026-11-10 09:31:15', tables: 3 })
+
+    const [times] = await server.query({
+      dateStrings: true,
+      sql: `SELECT dumped_at, loaded_at FROM \`${database}\`.production_copy`,
+    })
+    const [tables] = await server.query<RowDataPacket[]>(
+      'SELECT table_name AS name FROM information_schema.tables WHERE table_schema = ? ORDER BY table_name',
+      [database],
+    )
+
+    expect(times).toEqual([{ dumped_at: '2026-11-10 09:30:07', loaded_at: '2026-11-10 09:31:15' }])
+    expect(tables.map((row) => String(row['name']))).toEqual(['admin_users', 'items', 'production_copy'])
+  })
+
+  it('only goes into fansite_prd or a database of a test, never into the copy of acceptance', async () => {
+    for (const name of ['fansite_acc', 'fansite', 'fansite_514_worktree_env', 'fansite_prd_2']) {
+      await expect(pullProductionCopy(env(), now, { database: name, ssh: fakeSsh() }), name).rejects.toThrow(
+        `The copy goes into fansite_prd, never into ${name}.`,
+      )
+    }
+    await expect(pullAcceptanceCopy(env(), now, { database: 'fansite_prd', ssh: fakeSsh() })).rejects.toThrow(
+      'The copy goes into fansite_acc, never into fansite_prd.',
+    )
+    expect(() => recorded('ssh-args')).toThrow(/ENOENT/)
+  })
+
+  it('refuses a database server that is not on this computer, before it reaches the host', async () => {
+    await expect(
+      pullProductionCopy(env({ DATABASE_URL: 'mysql://fansite:s3cret-word@db.example.test:3306/fansite' }), now, {
+        database,
+        ssh: fakeSsh(),
+      }),
+    ).rejects.toThrow(/DATABASE_URL does not point at this computer/)
+    expect(() => recorded('ssh-args')).toThrow(/ENOENT/)
+  })
+
+  it('removes the half copy when the dump stops before its last line', async () => {
+    await expect(
+      pullProductionCopy(env(), now, { database, ssh: fakeSsh(`${madeUpDump.slice(0, 5).join('\n')}\n`) }),
+    ).rejects.toThrow(/The dump stopped before its last line/)
+    expect(await exists(database)).toBe(false)
+  })
+})
+
+describe('pullEnvSchemas', () => {
   const source = {
     ACCEPTANCE_APP_PATH: '/home/made-up/domains/acc.example.test/app',
     ACCEPTANCE_SSH_HOST: 'ssh.example.test',
@@ -353,9 +415,9 @@ describe('pullEnvSchema', () => {
   }
 
   it('takes the settings of the host, with port 26 unless another is set', () => {
-    expect(pullEnvSchema.parse(source)).toMatchObject({ ACCEPTANCE_SSH_PORT: 26 })
-    expect(pullEnvSchema.parse(source).MYSQL_COMMAND).toBeUndefined()
-    expect(pullEnvSchema.parse({ ...source, ACCEPTANCE_SSH_PORT: '2222' }).ACCEPTANCE_SSH_PORT).toBe(2222)
+    expect(pullEnvSchemas.acceptance.parse(source)).toMatchObject({ ACCEPTANCE_SSH_PORT: 26 })
+    expect(pullEnvSchemas.acceptance.parse(source).MYSQL_COMMAND).toBeUndefined()
+    expect(pullEnvSchemas.acceptance.parse({ ...source, ACCEPTANCE_SSH_PORT: '2222' }).ACCEPTANCE_SSH_PORT).toBe(2222)
   })
 
   it('refuses a value that ssh would read as an option or the shell of the host as a command', () => {
@@ -370,8 +432,22 @@ describe('pullEnvSchema', () => {
       ['ACCEPTANCE_SSH_KEY', '~/.ssh/made-up-key'],
       ['ACCEPTANCE_SSH_PORT', '0'],
     ] as const) {
-      expect(pullEnvSchema.safeParse({ ...source, [name]: value }).success, `${name}=${value}`).toBe(false)
+      expect(pullEnvSchemas.acceptance.safeParse({ ...source, [name]: value }).success, `${name}=${value}`).toBe(false)
     }
+    expect(
+      pullEnvSchemas.production.safeParse({ ...source, PRODUCTION_APP_PATH: '/home/made-up/app; rm -rf ~' }).success,
+    ).toBe(false)
+  })
+
+  it('asks production for its own folder, not that of acceptance', () => {
+    expect(pullEnvSchemas.production.safeParse(source).success).toBe(false)
+    expect(
+      pullEnvSchemas.production.safeParse({
+        ...source,
+        ACCEPTANCE_APP_PATH: undefined,
+        PRODUCTION_APP_PATH: '/home/made-up/domains/made-up.example.test/app',
+      }).success,
+    ).toBe(true)
   })
 })
 
@@ -389,7 +465,7 @@ describe('runPullCommand', () => {
   it('exits with 0 and ends with the time of the copy', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
 
-    expect(await runPullCommand([], source(), now, { database, ssh: fakeSsh() })).toBe(0)
+    expect(await runPullCommand(['acceptance'], source(), now, { database, ssh: fakeSsh() })).toBe(0)
     expect(log).toHaveBeenCalledTimes(1)
     expect(String(log.mock.calls[0]?.[0])).toBe(
       [
@@ -403,7 +479,9 @@ describe('runPullCommand', () => {
   it('exits with 1 and says why when getting the dump fails, without the settings of the host', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
 
-    expect(await runPullCommand([], source(), now, { database, ssh: fakeSsh('', 255, 'Connection timed out') })).toBe(1)
+    expect(
+      await runPullCommand(['acceptance'], source(), now, { database, ssh: fakeSsh('', 255, 'Connection timed out') }),
+    ).toBe(1)
     expect(String(error.mock.calls[0]?.[0])).toMatch(
       /^The copy failed: .* stopped with code 255\. It said:\nConnection timed out$/,
     )
@@ -414,7 +492,10 @@ describe('runPullCommand', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
 
     expect(
-      await runPullCommand([], { ACCEPTANCE_SSH_HOST: '', DATABASE_URL: serverUrl }, now, { database, ssh: fakeSsh() }),
+      await runPullCommand(['acceptance'], { ACCEPTANCE_SSH_HOST: '', DATABASE_URL: serverUrl }, now, {
+        database,
+        ssh: fakeSsh(),
+      }),
     ).toBe(1)
 
     const message = String(error.mock.calls[0]?.[0])
@@ -425,10 +506,27 @@ describe('runPullCommand', () => {
     expect(() => recorded('ssh-args')).toThrow(/ENOENT/)
   })
 
+  it('names the production copy and its folder for production', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+    const settings = source({ PRODUCTION_APP_PATH: '/home/made-up/domains/made-up.example.test/app' })
+
+    expect(await runPullCommand(['production'], settings, now, { database, ssh: fakeSsh() })).toBe(0)
+    expect(String(log.mock.calls[0]?.[0])).toContain(`Copied the production database into ${database} (3 tables).`)
+    expect(String(log.mock.calls[0]?.[0])).toContain('Log in on the copy as beheer@example.test.')
+  })
+
+  it('exits with 2 for a source it does not know', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    expect(await runPullCommand(['fansite'], source(), now, { database, ssh: fakeSsh() })).toBe(2)
+    expect(await runPullCommand([], source(), now, { database, ssh: fakeSsh() })).toBe(2)
+    expect(() => recorded('ssh-args')).toThrow(/ENOENT/)
+  })
+
   it('exits with 2 when it gets an argument', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
 
-    expect(await runPullCommand(['fansite'], source(), now, { database, ssh: fakeSsh() })).toBe(2)
+    expect(await runPullCommand(['acceptance', 'fansite'], source(), now, { database, ssh: fakeSsh() })).toBe(2)
     expect(String(error.mock.calls[0]?.[0])).toContain('Usage: pnpm db:pull-acceptance')
   })
 })

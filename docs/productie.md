@@ -204,6 +204,10 @@ Hun minuten zijn anders dan die van acceptatie (import op 7, 22, 37 en 52; back-
 
 `tail -n 20 ~/fansite-import-productie.log` toont de laatste runs van de import, met een regel per feed.
 
+## Een kopie op je eigen computer
+
+Met `pnpm db:pull-production` zet de projecteigenaar een kopie van de database van productie, zonder persoonsgegevens, in de lokale database `fansite_prd` (zie _Een kopie van productie op je eigen computer_ in [`back-ups.md`](back-ups.md)).
+
 ## Het dagrapport
 
 Elke ochtend mailt de importer de projecteigenaar wat er de vorige dag gebeurde.

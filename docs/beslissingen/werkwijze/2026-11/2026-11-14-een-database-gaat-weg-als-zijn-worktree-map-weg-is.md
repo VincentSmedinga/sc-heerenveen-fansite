@@ -7,3 +7,4 @@
 - **Waarom:** de naam van de database volgt de mapnaam (`scripts/worktree-env.js`), dus zonder map heeft niemand de database nog nodig.
   Op een computer stonden ruim honderd van die testdatabases over.
 - **Alternatieven:** ze op leeftijd verwijderen; dat raakt een database van een map die nog bestaat.
+- **Later:** zie _De kopie van productie heet `fansite_prd` en volgt hetzelfde exportplan_ in `hosting-en-data/`: ook `fansite_prd` blijft altijd staan.
