@@ -391,7 +391,8 @@ The repository is public, so an agent doesn't put the text of a message or a not
 
 ## The copies of the databases
 
-The owner's computer has copies of two databases, without personal data: the accounts have made-up addresses, and the tables with sessions, login links, login attempts, discussions, quotes, fans and their input and visitors' messages are empty.
+The owner's computer has copies of two databases, without personal data: the accounts have made-up addresses, and the tables with sessions, login links, login attempts, discussions, quotes, the accounts of fans, their stories and quiz entries, and visitors' messages are empty.
+Predictions, fantasy picks and ratings of fans are in the copies, without the fan.
 `fansite_prd` is the copy of production, where the editors and the fans work, and `fansite_acc` the copy of acceptance, which only gets older.
 `docs/back-ups.md` says what is in them, under _Een kopie van acceptatie op je eigen computer_ and _Een kopie van productie op je eigen computer_.
 

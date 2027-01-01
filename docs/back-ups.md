@@ -248,7 +248,7 @@ pnpm db:pull-acceptance
 De opdracht start over SSH `backup.mjs export` op de host en geeft wat die schrijft direct aan de lokale database.
 De dump wordt nergens een bestand, niet op de host en niet op je computer.
 Alleen de projecteigenaar draait de opdracht: hij gebruikt de SSH-sleutel van de host, en agents hebben geen toegang tot de host.
-Agents bevragen de kopie alleen (zie _The copy of the acceptance database_ in `AGENTS.md`).
+Agents bevragen de kopie alleen (zie _The copies of the databases_ in `AGENTS.md`).
 
 ### Wat er in de kopie staat
 
@@ -306,6 +306,7 @@ Na het laden zet de opdracht één account in de kopie om lokaal mee in te logge
    Zo kent je computer de sleutel van de host.
    De opdracht stelt zelf geen vragen en vraagt geen wachtwoord: lukt het inloggen niet zonder, dan stopt hij.
 4. De host moet een deploy hebben gehad met de opdracht `export` erin.
+   Gebruik een versie die de citaten en toelichtingen in het logboek leegmaakt (zie _Wat er in de kopie staat_).
 
 ### Wat je ziet
 
@@ -387,7 +388,8 @@ De instellingen zijn die van acceptatie, plus één.
 | `PRODUCTION_APP_PATH` | Het volledige pad van de map van de app van productie, `DEPLOY_PATH` daar |
 
 Zet hem in de `.env` in de root.
-Productie moet een deploy hebben gehad met de opdracht `export` erin, en dat is zo.
+Productie moet de versie hebben die in het logboek `detail` van een citaat en `reason` van een blokkade leegmaakt.
+Een oudere versie kopieert die teksten nog mee.
 
 ### Wat je ziet
 
