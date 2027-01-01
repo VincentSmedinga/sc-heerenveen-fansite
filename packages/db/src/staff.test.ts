@@ -6,8 +6,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { NewStaff, StaffRole } from './schema.ts'
 import type { TestDatabase } from './test-database.ts'
 
-import { findStaffOn, listAllStaff, listStaffInSeason } from './queries.ts'
-import { staff, staffRoles } from './schema.ts'
+import { findStaffOn, listAllStaff, listSeasonStaff, listStaffInSeason } from './queries.ts'
+import { seasonStaff, staff, staffFunctions, staffRoles } from './schema.ts'
 import { headCoaches, seedStaff } from './staff-seed.ts'
 import { coverage, rangeOf, servedInSeason } from './staff.ts'
 import { createTestDatabase } from './test-database.ts'
@@ -332,5 +332,34 @@ describe('the days a date can be', () => {
     expect(servedInSeason(open, '2023/24')).toBe(false)
     expect(servedInSeason(open, '2024/25')).toBe(true)
     expect(servedInSeason({ ...open, endDate: '2024-06-01', endPrecision: 'month' }, '2024/25')).toBe(false)
+  })
+})
+
+describe('listSeasonStaff', () => {
+  beforeAll(async () => {
+    await database.db.insert(staffFunctions).values([
+      { id: 1, plural: 'Verzorgers', position: 2, singular: 'Verzorger', source: 'redactie' },
+      { id: 2, plural: 'Assistent-trainers', position: 1, singular: 'Assistent-trainer', source: 'redactie' },
+    ])
+    await database.db.insert(seasonStaff).values([
+      { functionId: 1, name: 'Cor Mol', season: '2005/06', source: 'jubileumboek' },
+      { functionId: 2, name: 'Bert Kok', season: '2005/06', source: 'redactie' },
+      { functionId: 2, name: 'Anna Bos', season: '2005/06', source: 'redactie' },
+      { functionId: 2, name: 'Weg Gehaald', removed: true, season: '2005/06', source: 'redactie' },
+      { functionId: 2, name: 'Ander Seizoen', season: '2006/07', source: 'redactie' },
+    ])
+  })
+
+  it('gives the season, by the position of the function and then as stored, without the removed', async () => {
+    const rows = await listSeasonStaff(database.db, '2005/06')
+
+    expect(names(rows)).toEqual(['Bert Kok', 'Anna Bos', 'Cor Mol'])
+    expect(rows[2]).toEqual({
+      functionId: 1,
+      name: 'Cor Mol',
+      plural: 'Verzorgers',
+      singular: 'Verzorger',
+      source: 'jubileumboek',
+    })
   })
 })

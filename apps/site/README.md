@@ -916,7 +916,12 @@ Komt de lijst vooral uit doelpunten of van de redactie (de beste bron `doelpunte
 Bij de beste bron `wedstrijdgegevens` (een seizoen met alleen spelers uit onze wedstrijdgegevens) zegt de zin dat de lijst uit de wedstrijdgegevens komt, en staat er één lijst met alleen namen.
 De spelers komen uit `listSeasonPlayers` in `@fansite/db/queries`, in de volgorde van het rugnummer en daarna de zoekterm en de naam.
 De werkbalk van `/spelers` heeft alleen de seizoenskiezer, zonder keuze van competitie, en `/spelers` leest `?competitie=` niet.
-Onder de selectie, in de hoofdkolom, staat de witte kaart "Mutaties" (`SquadChangesCard` in `src/SquadChangesCard.tsx`, de vergelijking uit `getSquadChanges` in `src/squad-changes.ts`, #788), met de delen "Plus x" en "Min y" en het aantal namen in elke kop.
+Direct onder de selectie staat de witte kaart "Staf" (`StaffCard` in `src/StaffCard.tsx`, anker `#staf`, #3049): per functie een paar van een `DescriptionList`, met de functie links en de namen rechts, elke naam op een eigen regel en zonder link.
+De hoofdtrainers komen uit onze periodes (`staff`) en staan bovenaan, de andere functies uit `season_staff` (`getSeasonStaff`, vijf minuten bewaard) in de volgorde van `staff_functions`, zonder wat de redactie weghaalde.
+Had een seizoen meer dan één hoofdtrainer, dan staat onder elke naam wanneer dat was, voor zover binnen het seizoen ("tot 14 mrt", "vanaf 15 mrt, interim", `src/staff-groups.ts`).
+Zonder hoofdtrainer en staf, of als de staf niet te lezen is, is er geen kaart.
+Komt er een regel uit het jubileumboek op de kaart, dan noemt de vouw "Bronnen" het boek; bij een regel van de redactie zegt de vouw dat de redactie iets invulde.
+Onder de kaart Staf staat de witte kaart "Mutaties" (`SquadChangesCard` in `src/SquadChangesCard.tsx`, de vergelijking uit `getSquadChanges` in `src/squad-changes.ts`, #788), met de delen "Plus x" en "Min y" en het aantal namen in elke kop.
 De delen staan naast elkaar als de kaart breed genoeg is, en anders onder elkaar (`CardColumns`).
 Elke lijst staat op achternaam zonder voorvoegsel en dan op voornaam (`compareByName` in `src/player-name.ts`, dezelfde regel als de lijst op naam); een deel zonder spelers zegt "Niemand.".
 De kaart is er alleen als het opgeslagen niveau van het seizoen en van het seizoen ervoor `bijna` of `compleet` is.

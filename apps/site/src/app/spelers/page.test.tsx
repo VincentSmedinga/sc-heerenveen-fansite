@@ -7,6 +7,7 @@ import { readSeasonUitblinker } from '#src/fans/season-uitblinker'
 import { getMatchData, getMatchSeasons } from '#src/matches'
 import { getSeasonRecordFigures } from '#src/season-record-figures'
 import { getSeasonSquad } from '#src/season-squad'
+import { getSeasonStaff } from '#src/season-staff'
 import { getSquadChanges } from '#src/squad-changes'
 import { getSquadSummary } from '#src/squad-summary'
 import { matchData } from '#src/test-matches'
@@ -36,6 +37,9 @@ vi.mock('#src/season-squad', async (importOriginal) => ({
   getSeasonSquad: vi.fn(),
 }))
 
+// The staff of the season is made up too: by default there is none.
+vi.mock('#src/season-staff', () => ({ getSeasonStaff: vi.fn() }))
+
 // The figures of the squad are made up too: they come from the dates of birth in the database.
 vi.mock('#src/squad-summary', () => ({ getSquadSummary: vi.fn() }))
 
@@ -61,6 +65,8 @@ beforeEach(() => {
   vi.stubEnv('SITE_ENV', 'production')
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchSeasons).mockReset()
+  vi.mocked(getSeasonStaff).mockReset()
+  vi.mocked(getSeasonStaff).mockResolvedValue([])
   vi.mocked(getSeasonRecordFigures).mockReset()
   vi.mocked(getSeasonRecordFigures).mockResolvedValue(noRecords)
   vi.mocked(getSeasonSquad).mockReset()
@@ -663,6 +669,86 @@ describe('the card Selectie on /spelers', () => {
     vi.mocked(getSeasonSquad).mockRejectedValue(new Error('no database'))
 
     expect(await render()).toContain('Er ging iets mis')
+  })
+})
+
+describe('the card Staf on /spelers', () => {
+  const trainer = {
+    endDate: null,
+    endPrecision: null,
+    interim: false,
+    name: 'Henk Voorbeeld',
+    startDate: '2026-07-01',
+    startPrecision: 'day',
+    wikipediaPage: null,
+  } as const
+  const member = (name: string, source: 'jubileumboek' | 'redactie' = 'redactie') => ({
+    functionId: 1,
+    name,
+    plural: 'Assistent-trainers',
+    singular: 'Assistent-trainer',
+    source,
+  })
+
+  beforeEach(() => {
+    vi.mocked(getMatchData).mockResolvedValue({ ...matchData, coaches: [trainer] })
+  })
+
+  it('stands directly under Selectie, above Mutaties, with the anchor staf', async () => {
+    vi.mocked(getSquadChanges).mockResolvedValue({
+      arrived: [],
+      departed: [],
+      incomplete: [],
+      previous: '2025/26',
+      source: { pages: [], wikidata: false },
+    })
+
+    const html = await render()
+    const cards = [...html.matchAll(/<section [^>]*aria-labelledby="(selectie|staf|mutaties)"/g)].map(
+      (match) => match[1],
+    )
+
+    expect(cards).toEqual(['selectie', 'staf', 'mutaties'])
+    expect(html).toContain('href="#staf"')
+  })
+
+  it('is there with a head coach alone, and not without a head coach and staff', async () => {
+    expect(plain(await render())).toContain('HoofdtrainerHenk Voorbeeld')
+
+    vi.mocked(getMatchData).mockResolvedValue(matchData)
+
+    expect(await render()).not.toContain('id="staf"')
+  })
+
+  it('is left out, and the error logged, when the staff can not be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    vi.mocked(getSeasonStaff).mockRejectedValue(new Error('down'))
+
+    const html = await render()
+
+    expect(html).not.toContain('id="staf"')
+    expect(html).toContain('id="selectie"')
+    expect(error).toHaveBeenCalledWith('Could not read the staff for /spelers: down')
+  })
+
+  it('names the centenary book in the fold Bronnen, and only there, when a line is from it', async () => {
+    const pages = [{ readAt: now, title: 'Selectie van een voorbeeld' }]
+
+    vi.mocked(getSeasonSquad).mockResolvedValue({ ...squadData, pages })
+    vi.mocked(getSeasonStaff).mockResolvedValue([member('Nico Nieuw', 'jubileumboek')])
+
+    const html = await render()
+
+    expect(html.slice(html.indexOf('hf-sources-disclosure'))).toContain('jubileumboek')
+    expect(html.slice(0, html.indexOf('hf-sources-disclosure'))).not.toContain('jubileumboek')
+
+    vi.mocked(getSeasonStaff).mockResolvedValue([member('Nico Nieuw')])
+
+    const edited = await render()
+
+    expect(edited).not.toContain('jubileumboek')
+    expect(edited).toContain('Enkele gegevens heeft onze redactie zelf ingevuld of aangepast.')
   })
 })
 
