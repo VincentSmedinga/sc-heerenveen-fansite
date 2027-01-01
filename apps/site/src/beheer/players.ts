@@ -1128,8 +1128,9 @@ async function storePlayerEdit(
 }
 
 /**
- * Takes a player out of the squad of his season: `in_squad` goes off, with the moment. The row
- * stays, as it does when the importer finds a player gone. A player with a goal or an
+ * Takes a player out of the squad of his season: `in_squad` goes off, with the moment, and
+ * `removed_by_editors` on, so no import puts him back (issue 3041). The row stays, as it does
+ * when the importer finds a player gone. A player with a goal or an
  * appearance belongs to the season and stays in. Writes `player.remove`.
  */
 async function storePlayerRemoval(
@@ -1154,7 +1155,10 @@ async function storePlayerRemoval(
       return 'in-use'
     }
 
-    await transaction.update(players).set({ inSquad: false, leftSquadAt: now }).where(eq(players.id, id))
+    await transaction
+      .update(players)
+      .set({ inSquad: false, leftSquadAt: now, removedByEditors: true })
+      .where(eq(players.id, id))
     await recordAction(
       transaction,
       {
@@ -1348,7 +1352,10 @@ export async function restorePlayer(
       return 'unchanged' as const
     }
 
-    await transaction.update(players).set({ inSquad: true, leftSquadAt: null }).where(eq(players.id, id))
+    await transaction
+      .update(players)
+      .set({ inSquad: true, leftSquadAt: null, removedByEditors: false })
+      .where(eq(players.id, id))
     await recordAction(
       transaction,
       {

@@ -574,6 +574,16 @@ describe('the form of a player', () => {
     expect(html).toContain('Hij heeft nog geen persoon')
   })
 
+  it('says in the card that the import leaves a player the editors took out (#3041)', async () => {
+    const id = await idOf('Jan Vos')
+
+    expect(squadCard(await playerForm(id))).not.toContain('De import zet hem niet terug')
+
+    await database.db.update(players).set({ removedByEditors: true }).where(eq(players.id, id))
+
+    expect(squadCard(await playerForm(id))).toContain('De redactie haalde hem eruit. De import zet hem niet terug')
+  })
+
   it.each([
     ['opgeslagen', 'Opgeslagen'],
     ['ongewijzigd', 'Niets veranderd'],

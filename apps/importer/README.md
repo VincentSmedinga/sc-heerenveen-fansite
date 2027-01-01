@@ -2836,7 +2836,9 @@ Een goede lezing werkt de selectie van het lopende seizoen bij en vervangt haar 
 - een nieuwe speler krijgt een rij, en een nieuw rugnummer, een andere positie, naam of pagina wordt overgenomen;
 - een speler die niet meer in de tabel staat, blijft staan met `in_squad` onwaar en het moment in `left_squad_at`, met zijn doelpunten, en staat niet meer in de lijst op de zoekpagina;
 - komt hij terug, dan staat hij weer in de selectie met dezelfde `id`;
-- in een seizoen dat voorbij is, blijft een speler die uit de selectie is eruit, ook als de tabel hem noemt: de redactie kan hem eruit gehaald hebben (#2412).
+- wie de redactie uit de selectie haalde (`removed_by_editors`), blijft eruit, ook als de tabel hem noemt (#3041);
+  een samenvoeging van personen houdt die keuze (`mergePlayerInto`);
+- in een seizoen dat voorbij is, blijft iedereen die uit de selectie is eruit, ook als de tabel hem noemt (#2412).
 
 De import houdt namen uit elkaar zoals de database dat doet: zonder accenten en hoofdletters.
 Rijen van een eerder seizoen blijven bewaard en worden niet getoond.

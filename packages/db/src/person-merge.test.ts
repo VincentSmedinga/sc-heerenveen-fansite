@@ -937,6 +937,34 @@ describe('mergeChosenPersons', () => {
     ])
   })
 
+  it.each([
+    ['the row that goes', 'gone'],
+    ['the row that stays', 'stays'],
+  ])('keeps the choice of the editors when they took %s out of the squad (#3041)', async (_label, which) => {
+    const { old, renamed } = await twoPersons()
+    const out = new Date('2027-01-01T10:00:00Z')
+    const removed = { inSquad: false, leftSquadAt: out, removedByEditors: true }
+    // The row of the editors stays, so the other one goes.
+    const gone = await addPlayer({
+      personId: renamed,
+      season: '2004/05',
+      sourceName: 'Nieuwe Naam',
+      ...(which === 'gone' ? removed : {}),
+    })
+    const stays = await addPlayer({
+      editorsFields: ['name'],
+      personId: old,
+      season: '2004/05',
+      sourceName: 'O. Naam',
+      ...(which === 'stays' ? removed : {}),
+    })
+
+    await mergeChosenPersons(database.db, { describe: describePlan, keptId: renamed, otherId: old, userId: null })
+
+    expect(gone).not.toBe(stays)
+    expect(await playerRows()).toMatchObject([{ ...removed, id: stays }])
+  })
+
   it('keeps the name of the editors, and gives a person without a title the title of the other', async () => {
     const [{ insertId: untitled }] = await database.db
       .insert(persons)

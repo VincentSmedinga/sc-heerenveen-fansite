@@ -140,6 +140,11 @@ export default async function PlayerPage({ params, searchParams }: Props) {
               <Text>
                 {player.name} is uit de selectie van {player.season}.
               </Text>
+              {player.removedByEditors ? (
+                <Text>
+                  De redactie haalde hem eruit. De import zet hem niet terug, ook niet als de bron hem nog noemt.
+                </Text>
+              ) : null}
               <Form action={submitRestorePlayer.bind(null, id)}>
                 <Button appearance="soft" aria-label={`${player.name} weer in de selectie zetten`} type="submit">
                   Weer in de selectie zetten

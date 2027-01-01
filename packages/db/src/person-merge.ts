@@ -391,7 +391,8 @@ export async function mergePersons(
  * own row: the other appearance stays in the record without a player, and the other numbers go
  * with the row. The name of the row that goes becomes a spelling of the person
  * (`rememberName`). Returns the competitions whose numbers went and were not the same, so the
- * run can say so. Use the transaction of the step.
+ * run can say so. When the editors took either row out of the squad, the row that stays is out
+ * too (`keepRemoval`). Use the transaction of the step.
  */
 export async function mergePlayerInto(db: MergeDatabase, fromId: number, intoId: number): Promise<string[]> {
   await db.update(matchGoals).set({ playerId: intoId }).where(eq(matchGoals.playerId, fromId))
@@ -455,6 +456,7 @@ export async function mergePlayerInto(db: MergeDatabase, fromId: number, intoId:
   await moveRatings(db, fromId, intoId)
   await moveFjouwer(db, fromId, intoId)
   await rememberName(db, fromId, intoId)
+  await keepRemoval(db, fromId, intoId)
   await db.delete(players).where(eq(players.id, fromId))
 
   return dropped.map((row) => row.competition)
@@ -562,6 +564,28 @@ function doubleRows<Row extends Player>(rows: readonly Row[], title: null | stri
 
     return stays === undefined || doubles.length === 0 ? [] : [{ doubles, season, stays }]
   })
+}
+
+/**
+ * Keeps the choice of the editors to take a player out of the squad (issue 3041): when the row
+ * that goes has it, the row that stays gets it, and leaves the squad.
+ */
+async function keepRemoval(db: MergeDatabase, fromId: number, intoId: number) {
+  const rows = await db
+    .select()
+    .from(players)
+    .where(inArray(players.id, [fromId, intoId]))
+  const gone = rows.find((row) => row.id === fromId)
+  const stays = rows.find((row) => row.id === intoId)
+
+  if (gone?.removedByEditors !== true || stays === undefined || stays.removedByEditors) {
+    return
+  }
+
+  await db
+    .update(players)
+    .set({ inSquad: false, leftSquadAt: stays.leftSquadAt ?? gone.leftSquadAt, removedByEditors: true })
+    .where(eq(players.id, intoId))
 }
 
 /**

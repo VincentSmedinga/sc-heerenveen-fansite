@@ -565,6 +565,7 @@ async function storePlayers(
         leftSquadAt: null,
         name: player.name,
         previousShirtNumber: null,
+        removedByEditors: false,
         shirtNumberFrom: null,
       }
 

@@ -403,6 +403,21 @@ describe('importPastSquad', () => {
     expect(await database.db.select().from(persons)).toEqual(before.persons)
   })
 
+  it('leaves a player the editors took out of a season that is over out, and adds no second row (#3041)', async () => {
+    const server = await serve({ [squadPageTitle(season)]: twoLists })
+
+    await importAt(server, season)
+    await database.db
+      .update(players)
+      .set({ inSquad: false, leftSquadAt: now, removedByEditors: true })
+      .where(eq(players.sourceName, 'Marten de Roon'))
+
+    const before = await storedPlayers()
+
+    expect(await importAt(server, season)).toMatchObject({ kind: 'imported', players: { added: 0 } })
+    expect(await storedPlayers()).toEqual(before)
+  })
+
   it('stores the country of the flag, says how many players have one, and changes nothing the second time', async () => {
     const server = await serve({ [squadPageTitle(season)]: twoLists })
     const report = await importAt(server, season)

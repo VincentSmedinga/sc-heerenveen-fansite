@@ -88,7 +88,7 @@ export function editorsByPerson<Row extends Player>(rows: readonly Row[]): Map<n
   const twice = new Set<number>()
 
   for (const row of rows) {
-    if (isOfEditors(row) && row.personId !== null) {
+    if ((isOfEditors(row) || row.removedByEditors) && row.personId !== null) {
       if (found.has(row.personId)) {
         twice.add(row.personId)
       }
@@ -470,8 +470,8 @@ async function storePlayers(
   now: Date,
   personBook: { resolve: (title: string) => Promise<null | number> },
 ) {
-  // Who is out of the squad of a season that is over stays out: the editors may have taken him
-  // out, such as a player who was on loan the whole season (issue 2412).
+  // Who is out of the squad of a season that is over stays out (issue 2412), and so does who
+  // the editors took out of the running season (issue 3041), such as a player on loan.
   const over = season < seasonOf(now)
   const rows = await readNamedPlayers(db, eq(players.season, season))
   const byPage = new Map<string, NamedPlayer>()
@@ -545,7 +545,7 @@ async function storePlayers(
       await mergeEditorsPersonInto(db, before.personId, wantedPerson)
     }
 
-    const stays = over && !before.inSquad
+    const stays = before.removedByEditors || (over && !before.inSquad)
 
     if (
       (before.inSquad || stays) &&

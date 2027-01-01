@@ -3587,6 +3587,21 @@ describe('linking the goals to the players of the squad', () => {
     expect(await goalRows()).toEqual(before)
   })
 
+  it('links the goals of a player the editors took out, and leaves him out (#3041)', async () => {
+    await addPlayers([['Jacob Trenskow', 'Jacob Trenskow']], { inSquad: false })
+    await database.db.update(players).set({ removedByEditors: true })
+
+    const { server } = await serve()
+
+    await importAt(server, first)
+    await importAt(server, new Date(first.getTime() + hours(1)))
+
+    const rows = await database.db.select().from(players).where(eq(players.sourceName, 'Jacob Trenskow'))
+
+    expect(rows).toMatchObject([{ inSquad: false, removedByEditors: true }])
+    expect(await linksOf('Speelronde 2')).toContainEqual(['Trenskow', 'Jacob Trenskow', 'Jacob Trenskow'])
+  })
+
   it('does not link a surname that two players have, but does link them by their pages', async () => {
     await addPlayers([
       ['Jacob Trenskow', 'Jacob Trenskow'],

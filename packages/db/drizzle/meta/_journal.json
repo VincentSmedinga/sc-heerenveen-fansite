@@ -1121,6 +1121,13 @@
       "when": 1798755489433,
       "tag": "0159_add_daily_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 160,
+      "version": "5",
+      "when": 1798769693229,
+      "tag": "0160_add_players_removed_by_editors",
+      "breakpoints": true
     }
   ]
 }
