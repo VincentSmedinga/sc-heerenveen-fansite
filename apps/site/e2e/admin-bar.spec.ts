@@ -31,7 +31,7 @@ test('gives the owner the groups, and marks the page and its group', async ({ ba
 
   const bar = page.getByRole('navigation', { name: 'Beheer' })
 
-  await expect(bar.getByRole('link')).toHaveText(['Overzicht', 'Voetbal', 'Redactie', 'Fans', 'Account'])
+  await expect(bar.getByRole('link')).toHaveText(['Overzicht', 'Voetbal', 'Redactie', 'Fans', 'Site', 'Account'])
   await expect(bar.getByRole('button')).toHaveText(['Uitloggen'])
 
   const editorial = page.getByRole('navigation', { name: 'Redactie' })
