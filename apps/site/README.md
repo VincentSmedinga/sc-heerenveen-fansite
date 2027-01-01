@@ -866,6 +866,7 @@ Onder de tabel staan dezelfde regels als op de kaart, over alle seizoenen.
   Opzij staan hoogstens drie getallen, in gelijke stappen van een veelvoud van 5.000: de kleinste stap waarmee drie getallen tot het hoogste aantal reiken.
   De schaal eindigt op het bovenste getal, de eerste stap die het hoogste aantal haalt.
   Onder de grafiek staan het gemiddelde, het hoogste aantal en een tabel met elke wedstrijd; zonder getal boven 0 staat er een zin in plaats van de grafiek.
+  In die tabel blijft elk woord van de dag en de club heel (`WholeWords`), en een tabel die dan niet past, schuift in haar eigen vlak.
   Het gemiddelde en het hoogste aantal staan in één alinea, met de aantallen vet.
   De bijschriften van de kaarten noemen wat meetelt: "de Eredivisie en de play-offs", of met beide "de Eredivisie, de KNVB Beker en de play-offs" (`competitionNames`).
   Een eerder seizoen werkt hetzelfde; is zijn beker niet geïmporteerd, dan telt Alles alleen de wedstrijden die er zijn.
@@ -2626,7 +2627,8 @@ Zonder de twee instellingen staat het script niet in de pagina en doet de route 
 
 De omgevingsvariabele `SITE_ENV` bepaalt of zoekmachines de site mogen indexeren.
 Alleen `production` mag.
-Bij `local` en `acceptance` krijgt elk antwoord de header `X-Robots-Tag: noindex, nofollow`, en `/robots.txt` weigert alles.
+Bij `local` en `acceptance` krijgt elk antwoord de header `X-Robots-Tag: noindex, nofollow`.
+`/robots.txt` weigert daar alleen `/beheer` en noemt geen sitemap: een zoekmachine moet een pagina kunnen ophalen om de header te zien.
 Op `production` doet `NOINDEX=on` hetzelfde; dat is niet gezet, dus zoekmachines vinden de site (zie [`docs/productie.md`](../../docs/productie.md)).
 Het beheer (`/beheer`) krijgt die header op elke omgeving, ook op `production`, en `/robots.txt` weigert `/beheer` overal.
 De site leest `SITE_ENV` als de server draait, dus dezelfde build kan naar elke omgeving.
@@ -2700,6 +2702,7 @@ Fans, Foarsizzing, Fjouwer, Útblinker en Fankwis hebben voor een bezoeker het f
 Het is overal dezelfde kaart, `LogInCard` uit het designsysteem, los op een pagina en in de kaart van een spel.
 De pagina Inloggen (`/fans/inloggen`) toont dezelfde kaart.
 De velden staan in `LogInFields` (`LogInForm.tsx`), met dezelfde actie (`actions.ts`), en na het inloggen kom je terug op de pagina waar het formulier stond.
+De kaarten "Voorspel de volgende wedstrijd" en "Voorspel alvast de wedstrijden daarna" zetten "Open tot …" aan het eind van de regel met de competitie en de ronde (`tag` van `Match`).
 De Foarsizzing heeft een kaart voor elk van de drie komende wedstrijden, dus een formulier per kaart voor een fan; een bezoeker ziet alleen de eerste kaart.
 `idPrefix` geeft elk formulier de ids van zijn kaart, zoals `wedstrijd-12-e-mail`.
 Wat de spellen verder delen, staat in `src/fans/GameCards.tsx`: de wedstrijdregel, de kaart "Stand" met haar tabel, de kaart zonder wedstrijd, en voor de zijkolom `GameLayout.tsx` en de kaarten "Spelregels", "Vorige ronde", "Je punten" en "In cijfers".

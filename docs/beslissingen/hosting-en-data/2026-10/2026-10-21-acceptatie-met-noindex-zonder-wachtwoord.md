@@ -10,3 +10,4 @@
   Een wachtwoord vraagt instellingen in DirectAdmin en test de deploy niet.
 - **Alternatieven:** een wachtwoord via DirectAdmin.
   Dat bekijken we zodra er testgegevens op staan.
+- **Later:** sinds 1 januari 2027 weigert `robots.txt` daar alleen nog `/beheer`; zie _Acceptatie weert zoekmachines alleen met de header noindex_ (#3037).

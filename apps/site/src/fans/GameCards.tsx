@@ -125,8 +125,25 @@ export function LastRoundCard({
  * The match of a card, in the look of the lists: the day and the competition small above. With
  * `played` it shows the result and links to the record, and without it the match to come.
  */
-export function MatchLine({ match, now, played = false }: { match: GameMatch; now: Date; played?: boolean }) {
-  const shared = { competition: match.competition, home: match.home, opponent: match.opponent, round: match.round }
+export function MatchLine({
+  match,
+  now,
+  played = false,
+  tag,
+}: {
+  match: GameMatch
+  now: Date
+  played?: boolean
+  /** A label at the end of the line with the competition and the round. */
+  tag?: ReactNode
+}) {
+  const shared = {
+    competition: match.competition,
+    home: match.home,
+    opponent: match.opponent,
+    round: match.round,
+    ...(tag === undefined ? {} : { tag }),
+  }
 
   return played ? (
     <Match

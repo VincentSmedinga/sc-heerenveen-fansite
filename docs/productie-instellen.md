@@ -288,6 +288,9 @@ Dit is er gedaan, in deze volgorde:
   ```
 
 - HTTP/3 staat nog aan voor `sc.heerenveen.org`.
+- De DNS van `heerenveen.org` beheer je in DirectAdmin, onder _DNS Beheer_.
+- Daar staat een controlerecord van Google Search Console, een TXT-record.
+  Laat het staan: Google leest eraan dat het domein van ons is.
 
 **Gezien bij het instellen, niet bevestigd:** Safari op de Mac van de eigenaar ging achter de doorverwijzing toch naar het forum, terwijl `curl` en Firefox op dezelfde computer de site kregen.
 Mogelijk kwam dat door Privé-doorgifte van iCloud.

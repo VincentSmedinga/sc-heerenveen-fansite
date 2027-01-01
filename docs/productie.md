@@ -83,7 +83,7 @@ Na de deploy controleert hij de site (`apps/site/scripts/check-production.js`):
 
 - `/` en `/bronnen` antwoorden met 200, en `/bronnen` toont de echte bronnen en geen testbron.
 - De variabele `LANCERING` van de omgeving `productie` is `true`: `/` heeft geen header `X-Robots-Tag: noindex, nofollow`, en `/robots.txt` weigert niet alles.
-  Is ze niet `true`, dan eist de controle het omgekeerde.
+  Is ze niet `true`, dan eist de controle die header op `/`, en een `/robots.txt` zonder sitemap die niet alles weigert.
 
 Faalt een controle, dan is de run rood.
 Krijgt de runner de wachtpagina van de host tegen bots, dan controleert hij vanaf de host en waarschuwt hij, net als op acceptatie (zie _Een waarschuwing bij `/bronnen`_ in [`acceptatieomgeving.md`](acceptatieomgeving.md)).
@@ -104,7 +104,7 @@ Zoekmachines mogen de site dus vinden.
 `LANCERING` is een variabele van de GitHub-omgeving `productie`, en is `true`: daarmee eist de controle na de deploy een site die zoekmachines kunnen vinden.
 
 Wil je de site weer voor zoekmachines verbergen, zet dan in DirectAdmin bij de app `NOINDEX` op `on`, kies _Save_ en dan _Restart_.
-Elk antwoord krijgt dan `X-Robots-Tag: noindex, nofollow`, en `/robots.txt` weigert alles, zonder sitemap, ook met `SITE_ENV=production`.
+Elk antwoord krijgt dan `X-Robots-Tag: noindex, nofollow`, en `/robots.txt` weigert alleen `/beheer` en noemt geen sitemap, ook met `SITE_ENV=production`.
 Zet in dat geval ook `LANCERING` niet op `true`, anders is de volgende run rood.
 Ontbreekt `NOINDEX` of is ze `off`, dan beslist `SITE_ENV` alleen.
 Met een andere waarde start de site niet.

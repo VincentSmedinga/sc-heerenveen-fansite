@@ -137,7 +137,8 @@ Stap 4 tot en met 8 vervallen dan.
 
 De site leest bij het opstarten de variabelen `SITE_ENV` en `DATABASE_URL`, en de vijf van de mail: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` en `MAIL_FROM`.
 Op acceptatie is `SITE_ENV` `acceptance`.
-Dan krijgt elk antwoord de header `X-Robots-Tag: noindex, nofollow`, en weigert `/robots.txt` alles.
+Dan krijgt elk antwoord de header `X-Robots-Tag: noindex, nofollow`.
+`/robots.txt` weigert daar alleen `/beheer` en noemt geen sitemap: een zoekmachine moet een pagina kunnen ophalen om de header te zien.
 `DATABASE_URL` wijst naar de database van acceptatie (stap 3 hieronder), en de mailvariabelen naar de brievenbus van de redactie (stap 11).
 Zonder een van deze start de site niet.
 
@@ -1263,8 +1264,8 @@ Kijk daarom na zo'n wijziging of de drie regels er nog staan, en zet ze terug al
   Toont hij "Er ging iets mis", dan kan de site de database niet lezen: kijk in het logboek.
 - `curl -I https://acc.sc.heerenveen.org` toont `x-robots-tag: noindex, nofollow`.
   Die header staat ook bij `/robots.txt` en bij een pagina die niet bestaat.
-- <https://acc.sc.heerenveen.org/robots.txt> toont `Disallow: /` en `Disallow: /beheer`.
-  Productie doet dat niet: zij toont `Disallow: /beheer` en `Disallow: /fans/`, met de sitemap.
+- <https://acc.sc.heerenveen.org/robots.txt> toont `Disallow: /beheer`, zonder `Disallow: /` en zonder sitemap.
+  Productie toont `Disallow: /beheer` en `Disallow: /fans/`, met de sitemap.
 - <https://acc.sc.heerenveen.org/bestaat-niet> toont de Nederlandse 404-pagina "Pagina niet gevonden".
 - <https://acc.sc.heerenveen.org/bronnen> toont "Onze bronnen" met de echte bronnen uit de seed, zoals de Leeuwarder Courant, en onder Forum sc Heerenveen Forum.
   Er staan geen testbronnen, zoals Testkrant.

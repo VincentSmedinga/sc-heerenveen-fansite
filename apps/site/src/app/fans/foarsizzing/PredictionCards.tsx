@@ -19,11 +19,15 @@ import { PageLogIn } from '../inloggen/PageLogIn'
 import { AheadForm, type AheadItem } from './AheadForm'
 import { PredictionForm } from './PredictionForm'
 
+/** Until when the form is open, or without a known kick-off that it is not known. */
+const openTag = (kickoffAt: Date | null, now: Date) =>
+  kickoffAt === null ? <Tag>Aftrap nog niet bekend</Tag> : <Tag tone="open">{deadlineText(kickoffAt, now)}</Tag>
+
 /**
  * The card of the matches after the next, for a supporter who is logged in: one heading, a line
- * that says why to predict ahead, and one form for all the matches. Each match shows its Tag,
- * its line and its fields, or the line that its kick-off is not known. A visitor does not see
- * the card: the page shows the first match only.
+ * that says why to predict ahead, and one form for all the matches. Each match shows its line
+ * with its Tag, and its fields, or the line that its kick-off is not known. A visitor does not
+ * see the card: the page shows the first match only.
  */
 export function AheadCard({
   id,
@@ -44,18 +48,7 @@ export function AheadCard({
     return {
       awayName: clubs.away,
       homeName: clubs.home,
-      info: (
-        <>
-          <Text>
-            {open && match.kickoffAt !== null ? (
-              <Tag tone="open">{deadlineText(match.kickoffAt, now)}</Tag>
-            ) : (
-              <Tag>Aftrap nog niet bekend</Tag>
-            )}
-          </Text>
-          <MatchLine match={match} now={now} />
-        </>
-      ),
+      info: <MatchLine match={match} now={now} tag={openTag(open ? match.kickoffAt : null, now)} />,
       matchId: match.id,
       open,
       opponent: match.opponent,
@@ -129,7 +122,7 @@ export function NoMatchCard({ heading, id }: { heading: string; id: string }) {
 }
 
 /**
- * The card of the next match to come: the heading with the Tag and the deadline, the match, and
+ * The card of the next match to come: the heading, the match with its Tag and the deadline, and
  * then the form for a supporter who is logged in, or the way in for a visitor. With no known
  * kick-off the form stays closed and a line says why.
  */
@@ -173,14 +166,7 @@ export function OpenCard({
         Voorspel de volgende wedstrijd
         <ForScreenReaders>{`: ${match.opponent}`}</ForScreenReaders>
       </Heading>
-      <Text>
-        {open && match.kickoffAt !== null ? (
-          <Tag tone="open">{deadlineText(match.kickoffAt, now)}</Tag>
-        ) : (
-          <Tag>Aftrap nog niet bekend</Tag>
-        )}
-      </Text>
-      <MatchLine match={match} now={now} />
+      <MatchLine match={match} now={now} tag={openTag(open ? match.kickoffAt : null, now)} />
       {body}
     </Card>
   )

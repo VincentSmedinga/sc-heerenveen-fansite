@@ -1781,6 +1781,18 @@ describe('the card Toeschouwers', () => {
     expect(html).not.toContain(' kennen we ')
   })
 
+  it('keeps every word of a match in the table whole, so a narrow table scrolls instead (#3037)', async () => {
+    withMatches(home(1, 20000))
+
+    const html = await toeschouwers()
+    const header = html.match(/<th[^>]*scope="row"[^>]*>(.*?)<\/th>/)?.[1] ?? ''
+    const words = [...header.matchAll(/<span class="hf-data-table-whole">([^<]*)<\/span>/g)].map((found) => found[1])
+
+    // Nothing of the row header stands outside a whole word, but the spaces between them.
+    expect(words.length).toBeGreaterThan(2)
+    expect(header.replaceAll(/<span[^>]*>[^<]*<\/span>/g, '').trim()).toBe('')
+  })
+
   it('writes at most three numbers at the side in Dutch, in equal steps up to the top of the scale', async () => {
     withMatches(home(1, 20001))
 

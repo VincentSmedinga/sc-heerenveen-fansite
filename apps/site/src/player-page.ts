@@ -187,6 +187,42 @@ export async function getPlayerSlugs(): Promise<string[]> {
 
 export { playerAddress } from './player-address'
 
+/**
+ * What the line under the name of a player shows of his life (#1147), the four cases in the
+ * order they are tried:
+ *
+ * 1. A date of death: place, birth year and death year, and no age.
+ * 2. Born more than a hundred years ago, without a date of death: only "geboren in …".
+ * 3. A full birth date, and he is in the squad of the current season and has not left it:
+ *    place, year and age.
+ * 4. Anything else, a former player or a birth date that is only a year: place and year, no
+ *    age.
+ *
+ * `today` and whether he is in the squad now come in, so a test needs no clock.
+ */
+export function lifeOf(
+  person: Pick<Person, 'birthDate' | 'birthDatePrecision' | 'deathDate'>,
+  { birthPlace, inSquadNow, today }: { birthPlace: string | undefined; inSquadNow: boolean; today: Date },
+): Pick<PlayerPage, 'age' | 'birthPlace' | 'birthYear' | 'bornLongAgo' | 'deathYear'> {
+  const birthYear = person.birthDate?.slice(0, 4)
+  const deathYear = person.deathDate?.slice(0, 4)
+
+  if (deathYear !== undefined) {
+    return { age: undefined, birthPlace, birthYear, bornLongAgo: false, deathYear }
+  }
+  if (birthYear !== undefined && Number(birthYear) < Number(dayFormat.format(today).slice(0, 4)) - 100) {
+    return { age: undefined, birthPlace, birthYear, bornLongAgo: true, deathYear: undefined }
+  }
+
+  return {
+    age: inSquadNow ? ageOf(person, today) : undefined,
+    birthPlace,
+    birthYear,
+    bornLongAgo: false,
+    deathYear: undefined,
+  }
+}
+
 /** The season after a season: `2003/04` after `2002/03`, `2000/01` after `1999/00`. */
 export function nextSeason(season: string): string {
   const start = Number(season.slice(0, 4)) + 1
@@ -231,9 +267,11 @@ export function playerPageOf(
     personGivenName: person.givenName,
   })
 
+  const inSquadNow = rows.some((row) => row.season === seasonOf(today) && row.inSquad === true)
+
   return {
-    ...lifeOf(person, { birthPlace, inCurrentSeason: rows.some((row) => row.season === seasonOf(today)), today }),
-    ...(rows.some((row) => row.season === seasonOf(today) && row.inSquad === true) ? { inSquadNow: true } : {}),
+    ...lifeOf(person, { birthPlace, inSquadNow, today }),
+    ...(inSquadNow ? { inSquadNow: true } : {}),
     country: person.country ?? undefined,
     edited:
       person.nameSource === 'redactie' ||
@@ -251,48 +289,6 @@ export function playerPageOf(
       person.wikipediaPage === null
         ? undefined
         : { language: person.englishTitle ? 'en' : 'nl', title: person.wikipediaPage },
-  }
-}
-
-/** How many days after a reading of Wikidata we trust that a player without a death lives. */
-const trustedDays = 60
-
-/**
- * What the line under the name of a player shows of his life (#1147), the four cases in the
- * order they are tried:
- *
- * 1. A date of death: place, birth year and death year, and no age.
- * 2. Born more than a hundred years ago, without a date of death: only "geboren in …".
- * 3. A full birth date, and he is in a squad of the current season or Wikidata was read in the
- *    last 60 days: place, year and age.
- * 4. Anything else, an old player without a recent reading or a birth date that is only a year:
- *    place and year, no age.
- *
- * `today` and whether he is in the current season come in, so a test needs no clock.
- */
-export function lifeOf(
-  person: Pick<Person, 'birthDate' | 'birthDatePrecision' | 'deathDate' | 'wikidataReadAt'>,
-  { birthPlace, inCurrentSeason, today }: { birthPlace: string | undefined; inCurrentSeason: boolean; today: Date },
-): Pick<PlayerPage, 'age' | 'birthPlace' | 'birthYear' | 'bornLongAgo' | 'deathYear'> {
-  const birthYear = person.birthDate?.slice(0, 4)
-  const deathYear = person.deathDate?.slice(0, 4)
-
-  if (deathYear !== undefined) {
-    return { age: undefined, birthPlace, birthYear, bornLongAgo: false, deathYear }
-  }
-  if (birthYear !== undefined && Number(birthYear) < Number(dayFormat.format(today).slice(0, 4)) - 100) {
-    return { age: undefined, birthPlace, birthYear, bornLongAgo: true, deathYear: undefined }
-  }
-
-  const recent =
-    person.wikidataReadAt !== null && today.getTime() - person.wikidataReadAt.getTime() <= trustedDays * 86_400_000
-
-  return {
-    age: inCurrentSeason || recent ? ageOf(person, today) : undefined,
-    birthPlace,
-    birthYear,
-    bornLongAgo: false,
-    deathYear: undefined,
   }
 }
 

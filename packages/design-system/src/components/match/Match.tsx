@@ -193,6 +193,12 @@ type MatchBaseProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
    * referee after it. Without any of the three there is no such line.
    */
   stadium?: null | string | undefined
+  /**
+   * A label about this match, such as a `Tag` with "Open tot zaterdag 16:45". It stands at the
+   * end of the line with the competition and the round, and on a line of its own, also at the
+   * end, where it does not fit beside them. A screen reader hears it after that line.
+   */
+  tag?: ReactNode
 }
 
 /** A match that is called off has no time and no result, only the word for its status. */
@@ -329,6 +335,7 @@ export const Match = ({
   round,
   stadium,
   status,
+  tag,
   time,
   ...props
 }: MatchProps) => {
@@ -439,16 +446,27 @@ export const Match = ({
     </>
   )
 
+  const topLine = (
+    <Text appearance="meta" className="hf-match-when">
+      {top.map((part, index) => (
+        <Fragment key={index}>
+          {index > 0 ? <Dot /> : null}
+          <span className="hf-match-part">{part}</span>
+        </Fragment>
+      ))}
+    </Text>
+  )
+
   return (
     <div {...props} className={classNames('hf-match', className)}>
-      <Text appearance="meta" className="hf-match-when">
-        {top.map((part, index) => (
-          <Fragment key={index}>
-            {index > 0 ? <Dot /> : null}
-            <span className="hf-match-part">{part}</span>
-          </Fragment>
-        ))}
-      </Text>
+      {tag === undefined ? (
+        topLine
+      ) : (
+        <div className="hf-match-head">
+          {topLine}
+          <div className="hf-match-tag">{tag}</div>
+        </div>
+      )}
       <p className="hf-match-clubs">
         {recordHref === undefined ? (
           clubs
