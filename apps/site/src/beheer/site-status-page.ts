@@ -3,13 +3,8 @@
 import type { Database } from '@fansite/db/client'
 import type * as z from 'zod'
 
-import {
-  countImportRuns,
-  type FailingImport,
-  feedSubject,
-  readFailingImports,
-  yesterdayOf,
-} from '@fansite/db/failing-imports'
+import { yesterdayOf } from '@fansite/db/day-figures'
+import { countImportRuns, type FailingImport, feedSubject, readFailingImports } from '@fansite/db/failing-imports'
 import { dailyReports, feeds, importAlerts, matchImports, sources, squadImports, standings } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { amsterdamTime } from '@fansite/db/send-reminders'

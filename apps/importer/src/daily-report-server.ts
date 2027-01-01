@@ -2,13 +2,12 @@
 // read on its own and is undefined when it can't be, so it holds back nothing else. The result
 // holds figures, times and names of sources only: no path, host or error message.
 import type { Database } from '@fansite/db/client'
+import type { Period } from '@fansite/db/day-figures'
 import type { Run, Usage } from '@fansite/shared/host-usage'
 
 import { countImportRuns, type FailingImport, readFailingImports } from '@fansite/db/failing-imports'
 import { readMemory, readStorage } from '@fansite/shared/host-usage'
 import { homedir, userInfo } from 'node:os'
-
-import type { Period } from './daily-report-figures.ts'
 
 import { nightlyDumpsOf } from './site-status/backup.ts'
 

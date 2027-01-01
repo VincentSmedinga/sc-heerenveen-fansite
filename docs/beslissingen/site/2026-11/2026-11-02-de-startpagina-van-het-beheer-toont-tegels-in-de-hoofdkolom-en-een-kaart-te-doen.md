@@ -26,3 +26,4 @@
 - **Later:** zie _De kaart Aan de beurt kiest één wedstrijd, en de startpagina toont dezelfde stap als eerste regel_ (7 december 2026): heeft de kaart Aan de beurt een stap, dan is die stap de eerste, vette regel van Te doen, en telt de regel "andere wedstrijden waar nog iets ontbreekt" de wedstrijd van die stap niet mee.
 - **Later:** zie _De startpagina van het beheer toont per groep links, en Te doen in drie delen_ (23 december 2026): de tegels zijn links per groep, en de kaart Te doen staat er voor de eigenaar en de redacteuren altijd.
 - **Later:** de verschillen uit het archief van de Fansite hebben een eigen regel; zie _De startpagina van Beheer telt verschillen uit het archief van de Fansite apart_ (#2868).
+- **Later:** zie _De startpagina van Beheer is een dashboard met één lijst Te doen_ (1 januari 2027, #3062).

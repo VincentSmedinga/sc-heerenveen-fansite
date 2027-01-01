@@ -1,12 +1,11 @@
-// What fails in the importer now and what it did on a day, with the rules of the daily report
-// (issues 3031 and 3063). The report mails it and the page Site › Stand shows it.
+// What fails in the importer now and how often it ran, with the rules of the daily report
+// (issue 3031). The report, the start page of the admin (3062) and Site › Stand (3063) show it.
 import { and, count, eq, gte, lt } from 'drizzle-orm'
 
 import type { Database } from './client.ts'
 
 import { feeds, importAlerts, importRuns, sources } from './schema.ts'
 import { seasonOf } from './season.ts'
-import { amsterdamTime } from './send-reminders.ts'
 
 /** What the mail calls a feed: the source it belongs to. */
 export function feedSubject(feed: { id: number; sourceName: string }) {
@@ -45,8 +44,6 @@ export type FailingImport = {
   /** How many runs in a row it failed. */
   times: number
 }
-
-const hour = 60 * 60 * 1000
 
 /** The runs of the importer that started in the period, without those that found one busy. */
 export async function countImportRuns(db: Database, { end, start }: { end: Date; start: Date }) {
@@ -97,26 +94,4 @@ export async function readFailingImports(db: Pick<Database, 'select'>, now = new
   }
 
   return [...failing.values()]
-}
-
-/** The Dutch date before the one of `now`, and the moments it lasts from and to. */
-export function yesterdayOf(now: Date): { date: string; end: Date; start: Date } {
-  const today = amsterdamTime(now).date
-  const date = new Date(Date.parse(`${today}T12:00:00Z`) - 24 * hour).toISOString().slice(0, 10)
-
-  return { date, end: midnight(today), start: midnight(date) }
-}
-
-/** The moment a Dutch day starts, in summer and in winter time. */
-function midnight(date: string) {
-  const utc = Date.parse(`${date}T00:00:00Z`)
-
-  // The Netherlands is one or two hours ahead, and the clock changes after midnight.
-  return [1, 2]
-    .map((ahead) => new Date(utc - ahead * hour))
-    .find((moment) => {
-      const local = amsterdamTime(moment)
-
-      return local.date === date && local.hour === 0
-    })!
 }

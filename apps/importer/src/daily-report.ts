@@ -9,8 +9,8 @@ import type { Mail } from '@fansite/shared/mail'
 import type { MailBlock } from '@fansite/shared/mail-frame'
 
 import { connect } from '@fansite/db/client'
+import { countFigures, type ReportFigures, yesterdayOf } from '@fansite/db/day-figures'
 import { problemCode } from '@fansite/db/doubtful-mail'
-import { yesterdayOf } from '@fansite/db/failing-imports'
 import { dailyReports } from '@fansite/db/schema'
 import { amsterdamTime } from '@fansite/db/send-reminders'
 import { backupText, reportHour, usageText } from '@fansite/db/site-status'
@@ -21,11 +21,9 @@ import { readGoatCounterReadEnv, readReportRecipient } from '@fansite/shared/rep
 import { environmentNames } from '@fansite/shared/site-env'
 import { eq } from 'drizzle-orm'
 
-import type { ReportFigures } from './daily-report-figures.ts'
 import type { Host, ServerFigures } from './daily-report-server.ts'
 import type { Visits } from './goatcounter.ts'
 
-import { countFigures } from './daily-report-figures.ts'
 import { readServer } from './daily-report-server.ts'
 import { GoatCounterError, readVisits } from './goatcounter.ts'
 

@@ -8,3 +8,4 @@
 - **Tot dan:** zolang de lijsten van spelers en clubs niet verhuisd waren, leidde `/beheer/kwaliteit` nog naar die lijsten, met een korte pagina zonder tellers; #1306 haalde de pagina weg.
 - **Later:** sinds 23 december 2026 zegt de regel "4 ontbrekende gegevens in 2 wedstrijden"; zie _Het beheer zegt "ontbrekende gegevens" in plaats van "gat"_.
 - **Later:** zie _De startpagina van het beheer toont per groep links, en Te doen in drie delen_ (23 december 2026): de aantallen ontbrekende gegevens staan niet meer in Te doen maar in de kaart Voetbal, onder Kwaliteit.
+- **Later:** zie _De startpagina van Beheer is een dashboard met één lijst Te doen_ (1 januari 2027, #3062): de kaart Voetbal vervalt; wat ontbreekt staat onder Voetbal › Gegevens.

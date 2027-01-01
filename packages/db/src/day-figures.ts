@@ -1,7 +1,11 @@
-// The counts of the daily report (#3029). They are numbers only: no query here reads a screen
-// name, an address or a text.
-import type { Database } from '@fansite/db/client'
+// The counts of one day of the fans and the messages, for the daily report of the importer
+// (#3029) and the card Gisteren of the admin (issue 3062). They are numbers only: no query here
+// reads a screen name, an address or a text.
 import type { MySqlColumn, MySqlTable } from 'drizzle-orm/mysql-core'
+
+import { and, count, eq, gte, isNull, lt, type SQL } from 'drizzle-orm'
+
+import type { Database } from './client.ts'
 
 import {
   coachRatings,
@@ -12,13 +16,40 @@ import {
   readerMessages,
   supporters,
   supporterStories,
-} from '@fansite/db/schema'
-import { and, count, eq, gte, isNull, lt, type SQL } from 'drizzle-orm'
+} from './schema.ts'
+import { amsterdamTime } from './send-reminders.ts'
 
 /** A day as moments: from `start` up to `end`, without `end`. */
 export type Period = { end: Date; start: Date }
 
 export type ReportFigures = Awaited<ReturnType<typeof countFigures>>
+
+const hour = 60 * 60 * 1000
+
+/** The moment a Dutch day starts, in summer and in winter time. */
+function midnight(date: string) {
+  const utc = Date.parse(`${date}T00:00:00Z`)
+
+  // The Netherlands is one or two hours ahead, and the clock changes after midnight.
+  return [1, 2]
+    .map((ahead) => new Date(utc - ahead * hour))
+    .find((moment) => {
+      const local = amsterdamTime(moment)
+
+      return local.date === date && local.hour === 0
+    })!
+}
+
+const shift = (date: string, days: number) =>
+  new Date(Date.parse(`${date}T12:00:00Z`) + days * 24 * hour).toISOString().slice(0, 10)
+
+/** The Dutch date before the one of `now`, and the moments it lasts from and to. */
+export function yesterdayOf(now: Date): Period & { date: string } {
+  const today = amsterdamTime(now).date
+  const date = shift(today, -1)
+
+  return { date, end: midnight(today), start: midnight(date) }
+}
 
 const within = (column: MySqlColumn, { end, start }: Period) => and(gte(column, start), lt(column, end))
 

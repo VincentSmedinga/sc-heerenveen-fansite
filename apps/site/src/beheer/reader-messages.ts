@@ -1,7 +1,7 @@
 import type { Database } from '@fansite/db/client'
 
 import { type ReaderMessageForm, readerMessageNoteMaxLength, readerMessages } from '@fansite/db/schema'
-import { and, count, desc, eq, isNull } from 'drizzle-orm'
+import { and, count, desc, eq, isNull, min } from 'drizzle-orm'
 
 import { lengthOf, newLine } from '../contact-message'
 
@@ -44,6 +44,16 @@ export async function handleMessage(db: Database, id: number, note: string, now 
 /** Every message, the newest first. */
 export function listReaderMessages(db: Pick<Database, 'select'>): Promise<ReaderMessage[]> {
   return db.select().from(readerMessages).orderBy(desc(readerMessages.sentAt), desc(readerMessages.id))
+}
+
+/** When the open message that has waited longest was sent, for Te doen. */
+export async function oldestOpenReaderMessage(db: Pick<Database, 'select'>): Promise<Date | undefined> {
+  const [row] = await db
+    .select({ at: min(readerMessages.sentAt) })
+    .from(readerMessages)
+    .where(isNull(readerMessages.handledAt))
+
+  return row?.at ?? undefined
 }
 
 /** A note as typed, or `undefined` when it is too long. A line break counts as one. */
