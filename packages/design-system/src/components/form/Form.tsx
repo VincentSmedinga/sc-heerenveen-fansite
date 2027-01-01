@@ -6,6 +6,8 @@ export type FormActionsProps = ComponentPropsWithoutRef<'div'>
 
 export type FormButtonsProps = ComponentPropsWithoutRef<'div'>
 
+export type FormGroupProps = ComponentPropsWithoutRef<'div'>
+
 export type FormProps = ComponentPropsWithoutRef<'form'> & {
   /**
    * Puts the fields and the button on one line, such as a search field with its button. The
@@ -35,6 +37,18 @@ const Buttons = ({ className, ...props }: FormButtonsProps) => (
 
 // The name in React's developer tools and in the code examples in Storybook.
 Buttons.displayName = 'Form.Buttons'
+
+/**
+ * The part of a form that belongs to one thing, such as one match of several: what is in it has
+ * the space of a form, and the group has the large step under it, so it stands apart from the
+ * next one and from the button. Give it `role="group"` and a name. It only works inside a Form,
+ * so it is written as Form.Group.
+ */
+const Group = ({ className, ...props }: FormGroupProps) => (
+  <div className={classNames('hf-form-group', 'hf-flow', className)} {...props} />
+)
+
+Group.displayName = 'Form.Group'
 
 /**
  * Short fields of one subject side by side, as long as they fit, such as the source, the status
@@ -75,4 +89,5 @@ export const Form = ({ className, inline = false, narrow = false, noValidate = t
 
 Form.Actions = Actions
 Form.Buttons = Buttons
+Form.Group = Group
 Form.Row = Row

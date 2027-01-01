@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { Form } from './Form'
@@ -82,5 +82,19 @@ describe('Form.Row', () => {
     )
 
     expect(container.innerHTML).toBe('<div class="hf-form-row"><p>veld</p></div>')
+  })
+})
+
+describe('Form.Group', () => {
+  it('is a flow of its own in the form, with what the caller gives it', () => {
+    render(
+      <Form>
+        <Form.Group aria-label="Testclub" role="group">
+          <p>Veld</p>
+        </Form.Group>
+      </Form>,
+    )
+
+    expect(screen.getByRole('group', { name: 'Testclub' }).className).toBe('hf-form-group hf-flow')
   })
 })

@@ -3,18 +3,7 @@
 import type { ScoreField } from '@fansite/design-system'
 import type { ReactNode } from 'react'
 
-import {
-  Button,
-  Contents,
-  ErrorSummary,
-  Form,
-  Heading,
-  Input,
-  Notice,
-  Rule,
-  ScoreGrid,
-  Text,
-} from '@fansite/design-system'
+import { Button, ErrorSummary, Form, Heading, Input, Notice, Rule, ScoreGrid, Text } from '@fansite/design-system'
 import { Fragment, useActionState, useEffect } from 'react'
 
 import { ForScreenReaders } from '#src/fans/ForScreenReaders'
@@ -108,7 +97,7 @@ export function AheadForm({ items }: { items: readonly AheadItem[] }) {
           return (
             <Fragment key={item.matchId}>
               {index === 0 ? null : <Rule />}
-              <Contents
+              <Form.Group
                 aria-labelledby={`${matchAnchor(item.matchId)}-kop`}
                 id={matchAnchor(item.matchId)}
                 role="group"
@@ -140,7 +129,7 @@ export function AheadForm({ items }: { items: readonly AheadItem[] }) {
                 ) : (
                   <Text>Zodra de aftrap bekend is, kun je hier voorspellen.</Text>
                 )}
-              </Contents>
+              </Form.Group>
             </Fragment>
           )
         })}

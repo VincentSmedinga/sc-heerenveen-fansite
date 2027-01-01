@@ -117,6 +117,33 @@ export const OneLine = meta.story({
   ),
 })
 
+export const Group = meta.story({
+  name: 'Delen met een eigen naam',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`Form.Group` houdt bij elkaar wat bij één ding hoort, zoals een wedstrijd van meerdere, met meer wit tot het volgende deel en tot de knop.',
+      },
+    },
+  },
+  render: () => (
+    <Form onSubmit={(event) => event.preventDefault()}>
+      {['Testclub', 'Proefstad'].map((club) => (
+        <Form.Group aria-labelledby={`deel-${club}`} key={club} role="group">
+          <Heading id={`deel-${club}`} level={3}>
+            {club}
+          </Heading>
+          <Field id={`deel-veld-${club}`} label={`Doelpunten tegen ${club}`}>
+            <Input inputMode="numeric" name={club} width="narrow" />
+          </Field>
+        </Form.Group>
+      ))}
+      <Button type="submit">Opslaan</Button>
+    </Form>
+  ),
+})
+
 export const Row = meta.story({
   name: 'Velden naast elkaar',
   parameters: {
