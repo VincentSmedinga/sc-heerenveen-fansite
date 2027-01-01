@@ -108,8 +108,8 @@ describe('the page Toegankelijkheid', () => {
     expect(html).toContain('De cijfers van grafieken staan ook als tekst.')
   })
 
-  it('says what we went through on that day, and that a screen reader was not part of it', () => {
-    expect(html).toContain('Die dag keken we de openbare pagina’s na op toetsenbord, koppen,')
+  it('says what we went through on the day of the round, and that a screen reader was not part of it', () => {
+    expect(html).toContain('Op 1 januari 2027 keken we de openbare pagina’s na op toetsenbord, koppen,')
     expect(html).toContain('Nog niet met een schermlezer.')
   })
 

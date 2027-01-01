@@ -69,8 +69,8 @@ export default function AccessibilityPage() {
           werken haar bij als er iets verandert.
         </Text>
         <Text>
-          Die dag keken we de openbare pagina’s na op toetsenbord, koppen, linknamen, formulieren, contrast, zoom,
-          tekstafstand, beweging en taal. Nog niet met een schermlezer.
+          Op 1 januari 2027 keken we de openbare pagina’s na op toetsenbord, koppen, linknamen, formulieren, contrast,
+          zoom, tekstafstand, beweging en taal. Nog niet met een schermlezer.
         </Text>
       </Page.Cell>
       <Page.Section area="side" aria-label="Wat we in de praktijk doen">

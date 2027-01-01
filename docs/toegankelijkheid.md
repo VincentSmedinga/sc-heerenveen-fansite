@@ -41,12 +41,13 @@ Controleer daarom op de gerenderde pagina, in licht en donker:
 - **Tab op de pagina’s:** CI drukt op elke openbare pagina uit dezelfde lijst op Tab, in licht.
   Elke link en knop moet zo te bereiken zijn en dan een focusrand op zichzelf hebben (`apps/site/e2e/check-focus.ts`).
   Het beheer doet hier niet mee, en de link naar boven ook niet: die verschijnt pas na scrollen en heeft een eigen test.
+  De test logt niet in: wat alleen een ingelogde fan ziet, toetst hij niet.
 - **Wat axe niet ziet:** hover, focus en bezocht, de volgorde van het toetsenbord, schermlezers, alt-teksten, zoom tot 400% en regels voor een hele pagina.
   Daarom blijven de controle van de pagina's en de checklist van de reviewer.
 - **Een mens, straks:** na de ronde hieronder loopt de projecteigenaar met VoiceOver in Safari vier taken door (#25).
   Tot dat gebeurd is, zijn schermlezers en de volgorde van de focus niet door een mens nagekeken.
 - **De ronde van 1 januari 2027 (#25):** een agent liep de openbare pagina’s na, ook die van een ingelogde fan, op een eigen build met verzonnen gegevens.
-  Gemeten zijn: Tab en de focusrand, contrast bij hover en focus in licht en donker, 400% zoom, tekst op 200%, de tekstafstand van WCAG 1.4.12, minder beweging, koppen, namen van links, en formulieren leeg en fout verstuurd.
+  Gemeten zijn: Tab en de focusrand, contrast bij hover en focus in licht en donker, inzoomen tot 200%, tekst op 200%, de tekstafstand van WCAG 1.4.12, minder beweging, koppen, namen van links, en formulieren leeg en fout verstuurd.
   Of een kopstructuur of de naam van een link iets zegt, is zwak te beoordelen: dat is voor de ronde met VoiceOver.
 - **Bekende problemen die zijn blijven staan:**
   - In de staven, vormgrafieken en uitslagbalken, zoals op een wedstrijdpagina, verschillen groen en rood alleen in kleur (1.4.1, niveau A; #1875 en #1876).

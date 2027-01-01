@@ -8,3 +8,6 @@
   Elke controle is een paar regels.
 - **Alternatieven:** alleen axe, en de rest aan de checklist laten.
   Of ook de bediening met het toetsenbord en de volgorde van de focus; die zijn lastig betrouwbaar te automatiseren en blijven bij #25.
+
+**Later:** sinds 1 januari 2027 toetst een eigen test per openbare pagina met Tab of elke link en knop te bereiken is en een focusrand heeft ([Een test drukt op elke openbare pagina op Tab](../../werkwijze/2027-01/2027-01-01-een-test-drukt-op-elke-openbare-pagina-op-tab.md)).
+De volgorde van de focus blijft handwerk.
