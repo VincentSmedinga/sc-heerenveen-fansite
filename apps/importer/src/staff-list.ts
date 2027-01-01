@@ -286,10 +286,15 @@ function planFunctions(list: StaffList, stored: readonly StaffFunction[]) {
   return { listed, wanted }
 }
 
-/** Works out what the list asks for. It only reads. */
+/** Works out what the list asks for. It writes nothing. */
 async function planStaffList(db: Pick<Database, 'select'>, list: StaffList): Promise<Plan> {
-  const stored = await db.select().from(staffFunctions).orderBy(asc(staffFunctions.position), asc(staffFunctions.id))
-  const rows: SeasonStaffRow[] = await db.select().from(seasonStaff).orderBy(asc(seasonStaff.id))
+  // Locked until the transaction ends, so what an editor saves meanwhile waits for it.
+  const stored = await db
+    .select()
+    .from(staffFunctions)
+    .orderBy(asc(staffFunctions.position), asc(staffFunctions.id))
+    .for('update')
+  const rows: SeasonStaffRow[] = await db.select().from(seasonStaff).orderBy(asc(seasonStaff.id)).for('update')
   const coaches = await db.select().from(staff).where(eq(staff.role, 'coach'))
   const functionKeys = new Map(stored.map((one) => [one.id, nameKey(one.singular)]))
   const lineKey = (functionKey: string, name: string) => `${functionKey}|${nameKey(name)}`
