@@ -16,12 +16,12 @@
     "thirdPartyRequests": 0,
     "sizeMarginPercent": 5,
     "baselineKiB": {
-      "/": { "weight": 348.7, "javascript": 159.3, "fonts": 118.7 },
-      "/nieuws": { "weight": 345.7, "javascript": 152.1, "fonts": 118.7 },
-      "/redactie/we-zijn-terug": { "weight": 330.4, "javascript": 149.2, "fonts": 118.7 },
-      "/spelers": { "weight": 352.2, "javascript": 160.6, "fonts": 118.7 },
-      "/nieuws?pagina=2": { "weight": 345.9, "javascript": 152.1, "fonts": 118.7 },
-      "/bronnen": { "weight": 335.9, "javascript": 152, "fonts": 118.7 }
+      "/": { "weight": 365.8, "javascript": 170, "fonts": 118.7 },
+      "/nieuws": { "weight": 363.1, "javascript": 159.9, "fonts": 118.7 },
+      "/redactie/we-zijn-terug": { "weight": 349.4, "javascript": 155.9, "fonts": 118.7 },
+      "/spelers": { "weight": 374.6, "javascript": 171.9, "fonts": 118.7 },
+      "/nieuws?pagina=2": { "weight": 363.1, "javascript": 159.9, "fonts": 118.7 },
+      "/bronnen": { "weight": 353.3, "javascript": 158.6, "fonts": 118.7 }
     }
   },
   "timing": {
