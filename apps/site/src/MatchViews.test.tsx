@@ -97,6 +97,14 @@ describe('SourceCredit', () => {
     expect(credit({ pages: [page] })).toContain('Onze wedstrijdgegevens zijn ook CC BY-SA 4.0.')
   })
 
+  it('names a page of another season, such as one of an earlier meeting, with that season', () => {
+    const cup = { kind: 'cup', language: 'nl', readAt: page.readAt, title: 'KNVB Beker 1995/96 (mannen)' } as const
+    const text = credit({ pages: [{ ...cup, season: '1995/96' }] })
+
+    expect(text).toContain('KNVB Beker 1995/96')
+    expect(text).not.toContain('KNVB Beker 1996/97')
+  })
+
   it('is nothing for Wikipedia without a page, as it always was', () => {
     expect(credit({})).toBe('')
   })
