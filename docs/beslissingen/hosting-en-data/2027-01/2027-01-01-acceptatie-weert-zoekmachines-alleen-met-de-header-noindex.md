@@ -8,3 +8,4 @@
   Met `Disallow: /` kan een gelinkt adres kaal in de resultaten komen.
 - **Nadeel:** crawlers laden pagina's op de host.
 - **Alternatieven:** beide houden en een kale vermelding accepteren.
+- **Later:** op acceptatie krijgt een crawler nu de uitlegpagina, met dezelfde header (#302); zie _De poort van acceptatie is een rewrite in de proxy met een kale opmaak_ (1 januari 2027).

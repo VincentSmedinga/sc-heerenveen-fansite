@@ -90,6 +90,8 @@ export default defineConfig({
       // that.
       env: {
         ...smtp,
+        // The gate of acceptance has tests of its own (e2e/gate.spec.ts).
+        ACCESS_GATE: 'off',
         // The match of the rating tests is played minutes ago, before the real start.
         E2E_RATING_START_DATE: '2000-01-01',
         HOSTNAME: '127.0.0.1',
@@ -106,6 +108,8 @@ export default defineConfig({
       command: startServer,
       env: {
         ...smtp,
+        // The gate of acceptance has tests of its own (e2e/gate.spec.ts).
+        ACCESS_GATE: 'off',
         DATABASE_URL: 'mysql://root@127.0.0.1:1/fansite',
         HOSTNAME: '127.0.0.1',
         PORT: withoutDatabasePort,

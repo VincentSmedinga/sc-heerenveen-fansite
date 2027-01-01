@@ -8,7 +8,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, it } from 'node:test'
 
-import { checkSources, timing } from './check-sources.js'
+import { checkHealth, checkSources, timing, unmetHealth } from './check-sources.js'
 
 const script = path.join(import.meta.dirname, 'check-sources.js')
 const workflow = readFileSync(path.resolve(import.meta.dirname, '../../../.github/actions/deploy/action.yml'), 'utf8')
@@ -619,11 +619,40 @@ esac
   })
 })
 
+describe('the check of /gezondheid on acceptance', () => {
+  const healthy = 'De site en de database zijn in orde.'
+
+  it('passes only an answer of 200 that says the site and the database are in order', () => {
+    assert.deepEqual(unmetHealth({ body: healthy, status: 200 }), [])
+    assert.equal(unmetHealth({ body: 'Niet in orde.', status: 503 }).length, 2)
+    assert.equal(unmetHealth({ body: '<h1>Dit is de testomgeving</h1>', status: 403 }).length, 2)
+    assert.deepEqual(unmetHealth({}), ['there is no answer'])
+  })
+
+  it('looks for the text that the site answers with', () => {
+    const source = readFileSync(path.join(import.meta.dirname, '../src/health.ts'), 'utf8')
+
+    assert.ok(source.includes(`healthyText = '${healthy}'`))
+  })
+
+  it('is what checkHealth asks', async () => {
+    const lines = []
+
+    assert.equal(
+      await checkHealth('http://127.0.0.1:1/gezondheid', { env: {}, log: (l) => lines.push(l), pause: 0, seconds: 0 }),
+      false,
+    )
+    assert.ok(lines.join('\n').includes('/gezondheid'))
+  })
+})
+
 describe('the step of the check on acceptance', () => {
-  const step = workflow.split('\n    - ').find((block) => block.startsWith('name: Check the sources page'))
+  const step = workflow.split('\n    - ').find((block) => block.startsWith('name: Check the health of acceptance'))
 
   it('runs the check on acceptance for a minute, with what SSH needs', () => {
-    assert.ok(step.includes('run: node apps/site/scripts/check-sources.js https://acc.sc.heerenveen.org/bronnen 60\n'))
+    assert.ok(
+      step.includes('run: node apps/site/scripts/check-sources.js https://acc.sc.heerenveen.org/gezondheid 60\n'),
+    )
     assert.ok(step.includes("if: steps.secrets.outputs.ready == 'true' && inputs.environment == 'acceptatie'\n"))
     assert.ok(step.includes('SSH_HOST: ${{ inputs.ssh-host }}'))
     assert.ok(step.includes('SSH_USER: ${{ inputs.ssh-user }}'))

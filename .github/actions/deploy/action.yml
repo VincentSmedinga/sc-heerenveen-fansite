@@ -227,9 +227,8 @@ runs:
       run: bash scripts/swap-on-host.sh
 
     # The site migrates the database and puts the real sources in it when the host starts the app, and takes out the test
-    # sources it had, so a page that reads the register shows whether that worked. The check looks for the link to the
-    # site of the Leeuwarder Courant, not for its name, because the icon sits inside the last word of the name. A
-    # migration that fails turns this run red. The host starts the app on the first request after the restart, so the
+    # sources it had. Acceptance is closed to all but the editors, so the check reads /gezondheid, which says whether that
+    # worked and nothing else. A migration that fails turns this run red. The host starts the app on the first request after the restart, so the
     # check asks with curl for a minute. A red check logs what the host answered, and then asks for the page from the
     # host over SSH too. That only reports: the run stays red.
     #
@@ -238,13 +237,13 @@ runs:
     # again. If that passes, the step passes with the warning "Checked from the host only": nobody checked the site
     # from outside, so open the page in your browser. If it fails, or SSH does, the step is red. Nothing gets past the
     # wait page.
-    - name: Check the sources page on acceptance
+    - name: Check the health of acceptance
       if: steps.secrets.outputs.ready == 'true' && inputs.environment == 'acceptatie'
       shell: bash
       env:
         SSH_HOST: ${{ inputs.ssh-host }}
         SSH_USER: ${{ inputs.ssh-user }}
-      run: node apps/site/scripts/check-sources.js https://acc.sc.heerenveen.org/bronnen 60
+      run: node apps/site/scripts/check-sources.js https://acc.sc.heerenveen.org/gezondheid 60
 
     # Production: / and /bronnen answer 200, /bronnen shows the real sources, and search engines are kept out until the
     # variable LANCERING of the environment is 'true'. The same rules for the wait page hold.

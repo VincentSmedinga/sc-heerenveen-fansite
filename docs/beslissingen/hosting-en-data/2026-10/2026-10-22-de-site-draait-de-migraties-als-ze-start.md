@@ -23,3 +23,4 @@
   Een SSH-sessie krijgt de variabelen van de app niet, dus `DATABASE_URL` moet dan ook in een bestand op de host, en we moeten Node daar zelf vinden.
   Of vanuit GitHub migreren door een SSH-tunnel; dan komt `DATABASE_URL` in de geheimen van GitHub.
   Of de server laten stoppen als het niet lukt; dan toont de host zijn eigen foutpagina, zonder uitleg en buiten onze huisstijl.
+- **Later:** sinds 1 januari 2027 vraagt de controle na de deploy van acceptatie `/gezondheid` in plaats van `/bronnen` (#302); zie _De controle van acceptatie vraagt de migraties en de bronnen op /gezondheid_.

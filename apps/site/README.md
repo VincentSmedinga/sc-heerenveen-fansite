@@ -109,6 +109,7 @@ Dit moet eerst draaien, vanuit de root:
 1. De database: `docker compose up -d --wait`.
    De gebouwde site draait de migraties en zet de echte bronnen uit de seed er zelf in, want de controle start hem met `SITE_ENV=acceptance`.
    De testbronnen zet de controle er zelf bij (`e2e/test-sources.ts`), alleen in een database op deze computer.
+   De poort van acceptatie staat daarbij uit (`ACCESS_GATE=off`); `e2e/gate.spec.ts` start zelf een site met de poort aan.
 2. `pnpm build`.
 3. Eenmalig Chromium: `pnpm --filter site exec playwright install chromium`.
    CI installeert niets: die gebruikt de Google Chrome die op de runner staat.
@@ -2658,6 +2659,17 @@ De afbeelding bij het delen van links is `public/share-image.png`, het schild va
 `pnpm --filter site share-image` maakt hem opnieuw met Playwright; we doen dat alleen als het logo verandert.
 
 Hoe de acceptatieomgeving op de hosting staat, staat in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md).
+
+## De poort van acceptatie
+
+Met `SITE_ENV=acceptance` is de site alleen voor de redactie (`isGated()` in `src/env.ts`).
+De proxy (`src/proxy.ts`) toont wie geen toegang heeft op hetzelfde adres de pagina `/toegang`, met status 403.
+Alleen de adressen in `src/beheer/access.ts` zijn open, dus een nieuwe pagina of route is vanzelf dicht.
+Na het inloggen op het beheer krijgt de redacteur de cookie `toegang` voor de hele site.
+`/gezondheid` is de controle na de deploy.
+`ACCESS_GATE=off` zet de poort uit en is alleen voor tests.
+Lokaal en op `production` verandert er niets.
+Wat de redactie en de eigenaar daarvan merken, staat in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md) (_De poort_).
 
 ## Het hoofdstuk Fans
 

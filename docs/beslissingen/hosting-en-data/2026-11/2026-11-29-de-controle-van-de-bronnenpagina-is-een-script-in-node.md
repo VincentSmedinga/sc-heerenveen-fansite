@@ -18,3 +18,4 @@
   De regels voor veilig loggen blijven in `log-line.js`.
 - **Later:** zie _Bij de wachtpagina controleert de deploy vanaf de host_ (29 november 2026): bij de wachtpagina draait `curl` op de host vaker, tot de pagina slaagt of de tijd om is.
   De code die vanaf de host vraagt, staat in `apps/design-system-mcp/scripts/from-host.js`, en `curl` leest daar geen instellingenbestand (`--disable`).
+- **Later:** sinds 1 januari 2027 vraagt de controle na de deploy van acceptatie `/gezondheid` in plaats van `/bronnen` (#302); zie _De controle van acceptatie vraagt de migraties en de bronnen op /gezondheid_.

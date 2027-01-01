@@ -1,6 +1,9 @@
 import { type NextRequest, NextResponse } from 'next/server'
 
-import { isIndexable } from './env'
+import { accessCookieName, gateHeader, gatePath, hasAccess, isOpenPath } from './beheer/access'
+import { pageParameter } from './beheer/login-return'
+import { getDatabase } from './database'
+import { isGated, isIndexable } from './env'
 
 /**
  * Blocks requests to other domains: a page loads everything from our own server (editorial
@@ -46,8 +49,12 @@ export function isFansPath(pathname: string) {
 // null` with a form that posts, and Next.js refuses a server action with it, so no form of the
 // admin would work without JavaScript.
 //
-export function proxy(request: NextRequest) {
-  const response = NextResponse.next()
+// On acceptance it is also the gate (#302): a request for a closed path without a pass gets the
+// page of the gate in its place, at the same address, with status 403. On local and production
+// there is no gate, and no request reads the database here.
+export async function proxy(request: NextRequest) {
+  const closed = isGated() && !isOpenPath(request.nextUrl.pathname) && !(await holdsPass(request))
+  const response = closed ? gate(request) : pass(request)
 
   response.headers.set('Content-Security-Policy', contentSecurityPolicy)
   response.headers.set('X-Frame-Options', 'DENY')
@@ -72,7 +79,54 @@ export function proxy(request: NextRequest) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow')
   }
 
+  if (closed) {
+    response.headers.set('Cache-Control', 'no-store')
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  }
+
   return response
+}
+
+/**
+ * The page of the gate in the place of the one asked for, with the address of that page for the
+ * login to come back to. The path of the gate itself keeps its own query.
+ */
+function gate(request: NextRequest) {
+  const { pathname, search } = request.nextUrl
+  // A clone of `nextUrl` and not a URL of our own: Next.js only serves a rewrite itself when
+  // its origin is the one of the request it has, which it builds from HOSTNAME and PORT.
+  // Another one it would fetch over the network, through this gate again. It writes 127.0.0.1
+  // in `nextUrl` as `localhost`, so a server that should show the gate can't have a loopback
+  // address as its HOSTNAME.
+  const url = request.nextUrl.clone()
+  url.pathname = gatePath
+
+  if (pathname !== gatePath) {
+    url.search = new URLSearchParams({ [pageParameter]: `${pathname}${search}` }).toString()
+  }
+
+  const headers = new Headers(request.headers)
+  headers.set(gateHeader, '1')
+
+  return NextResponse.rewrite(url, { request: { headers }, status: 403 })
+}
+
+/** Whether the request has a valid pass. Without a database nobody gets in. */
+async function holdsPass(request: NextRequest) {
+  const token = request.cookies.get(accessCookieName)?.value
+
+  if (token === undefined) {
+    return false
+  }
+
+  try {
+    return await hasAccess(getDatabase().db, token)
+  } catch (error) {
+    // The name only: the message of a failed query can quote its values.
+    console.error(`Could not check a pass (${error instanceof Error ? error.name : 'unknown error'}).`)
+
+    return false
+  }
 }
 
 /**
@@ -84,6 +138,18 @@ function isPersonalFansPath(pathname: string) {
   return ['/fans/herinnering', '/fans/mijn-account', '/fans/foarsizzing', '/fans/utblinker'].some(
     (page) => pathname === page || pathname.startsWith(`${page}/`),
   )
+}
+
+/** Passes the request on. Only the gate may say that a request is for its page. */
+function pass(request: NextRequest) {
+  if (!request.headers.has(gateHeader)) {
+    return NextResponse.next()
+  }
+
+  const headers = new Headers(request.headers)
+  headers.delete(gateHeader)
+
+  return NextResponse.next({ request: { headers } })
 }
 
 export const config = {
