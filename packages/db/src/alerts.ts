@@ -75,8 +75,9 @@ export function formatDateTime(time: Date): string {
 }
 
 /**
- * Keeps track of the nightly backup (`pnpm db:backup`), which has no database of its own to
- * report to: it opens the database in `DATABASE_URL` for this alone. It never throws.
+ * Keeps track of the nightly backup (`backup.mjs backup` with `BACKUP_NIGHTLY=1`), which has no
+ * database of its own to report to: it opens the one in `DATABASE_URL` for this alone. It never
+ * throws.
  */
 export async function recordBackupRun(
   outcome: { error: string; ok: false } | { ok: true },
