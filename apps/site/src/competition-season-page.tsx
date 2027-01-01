@@ -12,6 +12,7 @@ import { reasonOf } from './errors'
 import { seasonSourceOf, sourceName, sourceOf } from './match-sources'
 import { SourceCredit } from './MatchViews'
 import { seasonPageMetadata } from './metadata'
+import { logFailedPart } from './part-failure'
 import { getLiveRecords, getPreviewAddresses, getRecordAddresses } from './record-data'
 import { competitionSeasonAddress, type cupPath, type europePath, loadSeasonPage } from './season-page'
 import { getSeasonRecordFigures } from './season-record-figures'
@@ -219,7 +220,7 @@ async function matchPagesOf(season: string, path: string): Promise<MatchPageLink
 
     return { liveRecords, previewAddresses, recordAddresses }
   } catch (error) {
-    console.error(`Could not read the match records for ${path}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the match records for ${path}: ${reasonOf(error)}`)
 
     return { liveRecords: undefined, previewAddresses: undefined, recordAddresses: undefined }
   }

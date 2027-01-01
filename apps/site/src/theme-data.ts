@@ -20,6 +20,7 @@ import {
 } from './matches'
 import { pageMetadata, seasonPageMetadata } from './metadata'
 import { getSourcePages } from './opponents'
+import { logFailedPart } from './part-failure'
 import { loadSeasonPage } from './season-page'
 import { seasonAddress } from './seasons'
 import { serverErrorTitle } from './ServerError'
@@ -63,7 +64,7 @@ export async function readAllMatches(path: string) {
   try {
     return await getAllMatches()
   } catch (error) {
-    console.error(`Could not read the matches of all seasons for ${path}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the matches of all seasons for ${path}: ${reasonOf(error)}`)
 
     return []
   }
@@ -78,7 +79,7 @@ export async function readAwayStadiumMatches(path: string) {
   try {
     return await getAwayStadiumMatches()
   } catch (error) {
-    console.error(`Could not read the stadiums of the matches for ${path}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the stadiums of the matches for ${path}: ${reasonOf(error)}`)
 
     return []
   }
@@ -93,7 +94,7 @@ export async function readFinalPlaces(path: string) {
   try {
     return await getFinalPlaces()
   } catch (error) {
-    console.error(`Could not read our place in the seasons for ${path}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read our place in the seasons for ${path}: ${reasonOf(error)}`)
 
     return []
   }
@@ -108,7 +109,7 @@ export async function readPersonTraits(path: string) {
   try {
     return await getPersonTraits()
   } catch (error) {
-    console.error(`Could not read the lines of the players for ${path}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the lines of the players for ${path}: ${reasonOf(error)}`)
 
     return new Map<number, PersonTraits>()
   }
@@ -123,7 +124,7 @@ export async function readSearchableMatches(path: string) {
   try {
     return (await getSearchWorld()).matches
   } catch (error) {
-    console.error(`Could not read the matches for the links of ${path}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the matches for the links of ${path}: ${reasonOf(error)}`)
 
     return []
   }

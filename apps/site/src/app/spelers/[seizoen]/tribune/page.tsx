@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 
 import { AllStoriesPage } from '#src/AllStories'
 import { allPlayerStoriesPath, playerStoryPath } from '#src/fans/stories-form'
+import { logFailedPart } from '#src/part-failure'
 import { playerAddress } from '#src/player-address'
 import { loadPlayerPage } from '#src/player-page'
 import { isSeasonAddress } from '#src/season-page'
@@ -53,7 +54,7 @@ async function load(part: string) {
     permanentRedirect(allPlayerStoriesPath(loaded.slug))
   }
   if (loaded.kind === 'error') {
-    console.error(`Could not read the player of the stories at ${part}: ${loaded.reason}`)
+    logFailedPart(`Could not read the player of the stories at ${part}: ${loaded.reason}`)
 
     return undefined
   }

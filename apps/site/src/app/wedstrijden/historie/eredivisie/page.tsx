@@ -7,6 +7,7 @@ import { allTimeCardId, allTimeHeading, allTimePath } from '#src/alltime-eredivi
 import { getAllTimeEredivisie } from '#src/alltime-eredivisie-data'
 import { AllTimeEredivisieTable } from '#src/AllTimeEredivisieTable'
 import { reasonOf } from '#src/errors'
+import { FailedPartNotice } from '#src/FailedPartNotice'
 import { pageMetadata } from '#src/metadata'
 import { OpponentsCredit } from '#src/OpponentViews'
 import { pageAreas } from '#src/page-areas'
@@ -66,6 +67,7 @@ export default async function AllTimeEredivisiePage() {
             {`We telden de eindstanden van onze Eredivisieseizoenen op, tot en met ${last}. Tot en met 1994/95 gaf een zege 2 punten, daarna 3. 2019/20 stopte in maart 2020 en telt mee met de stand van toen.`}
           </Text>
         )}
+        <FailedPartNotice />
       </Page.Cell>
       <Page.Cell area="table">
         {last === undefined ? (

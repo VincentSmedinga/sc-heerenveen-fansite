@@ -16,6 +16,7 @@ import {
   opponentsPath,
   tallyOf,
 } from './opponents'
+import { logFailedPart } from './part-failure'
 
 // The card "Onderling" of the Voorbeschouwing (#2909): the card of a played match (#2908), but
 // for a match to come. It counts all our matches against the club so far, at home, away and on
@@ -108,7 +109,7 @@ export async function readPreviewHeadToHead(
     // A club we never played has no page.
     return { ...card, href: card.counted.length > 0 ? `${opponentsPath}/${slug}` : undefined }
   } catch (error) {
-    console.error(`Could not read the matches against ${slug}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the matches against ${slug}: ${reasonOf(error)}`)
 
     return undefined
   }

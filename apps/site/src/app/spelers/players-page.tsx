@@ -6,6 +6,7 @@ import { cache } from 'react'
 
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
+import { FailedPartNotice } from '#src/FailedPartNotice'
 import { readSeasonUitblinker } from '#src/fans/season-uitblinker'
 import { seasonSourceOf, sourceName, sourceOf } from '#src/match-sources'
 import { scorersCard } from '#src/matchShortcuts'
@@ -21,6 +22,7 @@ import {
   type PageContent,
   withoutCards,
 } from '#src/page-cards'
+import { logFailedPart } from '#src/part-failure'
 import { CleanSheetsShortCard, RecordShortCard, TopScorersShortCard } from '#src/PlayersTopCards'
 import { recordsCoverSeason } from '#src/record-figures'
 import { sortedPlayersAddress } from '#src/RecordFiguresCards'
@@ -170,6 +172,7 @@ const readPlayersPage = cache(async (season: string): Promise<PageContent> => {
     <Page.Main areas={pageAreas({ after: ['side'], toolbar: true })}>
       <Page.Cell area="head">
         <Heading level={1}>Spelers</Heading>
+        <FailedPartNotice />
       </Page.Cell>
       <Page.Toolbar>
         <SeasonPicker action={pickerPath} options={seasonChoices(seasons)} size="small" value={seasonSlug(season)} />
@@ -204,7 +207,7 @@ async function loadChanges(squad: SeasonSquad, season: string, seasons: readonly
   try {
     return await getSquadChanges(squad, season, seasons)
   } catch (error) {
-    console.error(`Could not read the changes of the squad for ${playersPath}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the changes of the squad for ${playersPath}: ${reasonOf(error)}`)
 
     return undefined
   }
@@ -218,7 +221,7 @@ async function loadFigures(season: string) {
   try {
     return await getSeasonRecordFigures(season, 'all')
   } catch (error) {
-    console.error(`Could not read the match records for ${playersPath}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the match records for ${playersPath}: ${reasonOf(error)}`)
 
     return undefined
   }
@@ -240,7 +243,7 @@ async function loadStaff(season: string) {
   try {
     return await getSeasonStaff(season)
   } catch (error) {
-    console.error(`Could not read the staff for ${playersPath}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the staff for ${playersPath}: ${reasonOf(error)}`)
 
     return undefined
   }
@@ -251,7 +254,7 @@ async function loadSummary(squad: SeasonSquad, season: string) {
   try {
     return await getSquadSummary(squad, season, new Date())
   } catch (error) {
-    console.error(`Could not read the figures of the squad for ${playersPath}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the figures of the squad for ${playersPath}: ${reasonOf(error)}`)
 
     return undefined
   }

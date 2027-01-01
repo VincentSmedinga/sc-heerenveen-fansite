@@ -3,6 +3,9 @@ import type { Metadata } from 'next'
 import { ArticleCard, Card, CardLink, Heading, List, NewsItem, OpenGameCards, Page, Text } from '@fansite/design-system'
 import { cache } from 'react'
 
+import { FailedPartNotice } from '#src/FailedPartNotice'
+import { logFailedPart } from '#src/part-failure'
+
 import { getDiscussions } from '../discussions'
 import { reviewBranch } from '../env'
 import { reasonOf } from '../errors'
@@ -33,7 +36,7 @@ async function loadMatches(): Promise<MatchData | undefined> {
   try {
     return await getMatchData()
   } catch (error) {
-    console.error(`Could not read the matches and the table for the homepage: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the matches and the table for the homepage: ${reasonOf(error)}`)
 
     return undefined
   }
@@ -58,7 +61,7 @@ async function loadMatchLinks(data: MatchData | undefined) {
 
     return { liveRecords, previewAddresses, recordAddresses }
   } catch (error) {
-    console.error(`Could not read the pages of the matches for the homepage: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the pages of the matches for the homepage: ${reasonOf(error)}`)
 
     return undefined
   }
@@ -142,6 +145,7 @@ export default async function HomePage() {
             <Heading className="hf-visually-hidden" level={1}>
               sc Heerenveen Fansite
             </Heading>
+            <FailedPartNotice />
             <ArticleCard
               date={formatArticleDate(article.publishedAt)}
               dateTime={dayOf(article.publishedAt)}
@@ -153,9 +157,12 @@ export default async function HomePage() {
         )}
         <Page.Cell area="news">
           {article === undefined && (
-            <Heading className="hf-visually-hidden" level={1}>
-              sc Heerenveen Fansite
-            </Heading>
+            <>
+              <Heading className="hf-visually-hidden" level={1}>
+                sc Heerenveen Fansite
+              </Heading>
+              <FailedPartNotice />
+            </>
           )}
           <Card aria-labelledby="laatste-nieuws">
             <Heading id="laatste-nieuws" level={2}>

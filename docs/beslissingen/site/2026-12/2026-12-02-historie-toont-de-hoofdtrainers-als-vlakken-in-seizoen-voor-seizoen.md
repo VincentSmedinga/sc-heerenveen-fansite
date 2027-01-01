@@ -43,3 +43,4 @@
   De vlakken en het lijstje zeggen het al.
 - **Later:** zie _De namen van de hoofdtrainers passen ook met grote tekst, en de huidige hoofdtrainer krijgt als eerste een rij_ (10 december 2026): de rijen gelden voor zeven breedtestappen en tellen de letterafstand van WCAG 1.4.12 mee, de huidige hoofdtrainer gaat vóór in de volgorde, en de aantallen namen en de drie breedtes hierboven kloppen niet meer.
 - **Later:** zie _Records is een eigen pagina onder Wedstrijden_ en de beslissingen erbij (26 december 2026): de kaart heet Onze plek per seizoen (#2702).
+- **Later:** zie _Een openbare pagina zegt met één regel dat een deel niet lukt_ (23 december 2026, #2449): de pagina zegt het nu ook.

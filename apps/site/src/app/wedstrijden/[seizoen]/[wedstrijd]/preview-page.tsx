@@ -27,6 +27,7 @@ import { getOldAcquaintances } from '#src/old-acquaintances'
 import { getClubNews, getClubPage, getSquadPersonIds, getStadiumPlace } from '#src/opponents'
 import { pageAreas } from '#src/page-areas'
 import { contentPage, type PageContent, withoutCards } from '#src/page-cards'
+import { logFailedPart } from '#src/part-failure'
 import { PredictionCrowdCard, readPredictionCrowd } from '#src/PredictionCrowdCard'
 import { readPreviewHeadToHead } from '#src/preview-head-to-head'
 import { scorersOf } from '#src/preview-scorers'
@@ -72,7 +73,7 @@ const loadPreview = cache(async (seizoen: string, wedstrijd: string) => {
       getMatchData(season),
       // Without the club the page stays up, without the cards that need it.
       getClubPage(found.clubSlug).catch((error: unknown) => {
-        console.error(`Could not read the club ${found.clubSlug}: ${reasonOf(error)}`)
+        logFailedPart(`Could not read the club ${found.clubSlug}: ${reasonOf(error)}`)
 
         return undefined
       }),
@@ -88,7 +89,7 @@ const loadPreview = cache(async (seizoen: string, wedstrijd: string) => {
     const addresses =
       forms.length > 0
         ? await getRecordAddresses(season).catch((error: unknown) => {
-            console.error(`Could not read the match pages of ${season} for the card Vorm: ${reasonOf(error)}`)
+            logFailedPart(`Could not read the match pages of ${season} for the card Vorm: ${reasonOf(error)}`)
 
             return new Map<string, string>()
           })

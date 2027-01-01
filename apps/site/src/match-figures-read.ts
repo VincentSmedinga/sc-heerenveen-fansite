@@ -7,6 +7,8 @@ import { getDatabase } from '#src/database'
 import { reasonOf } from '#src/errors'
 import { figuresOf } from '#src/match-figures'
 
+import { logFailedPart } from './part-failure'
+
 // The figures of a match for the card Cijfers (#2345), read from `match_statistics`.
 
 /**
@@ -31,7 +33,7 @@ export async function readMatchFigures(matchId: number, home: boolean) {
   try {
     return await loadMatchFigures(getDatabase().db, matchId, home)
   } catch (error) {
-    console.error(`Could not read the figures of match ${matchId}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the figures of match ${matchId}: ${reasonOf(error)}`)
 
     return undefined
   }

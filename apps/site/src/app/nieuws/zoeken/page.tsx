@@ -5,7 +5,9 @@ import { cache } from 'react'
 
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
+import { FailedPartNotice } from '#src/FailedPartNotice'
 import { pageAreas } from '#src/page-areas'
+import { logFailedPart } from '#src/part-failure'
 import { getSquad, parseResultCount, parseSearch, searchHref, searchSite, type Squad } from '#src/search'
 import { SearchCard, SquadCard } from '#src/SearchViews'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
@@ -25,7 +27,7 @@ async function loadSquad(): Promise<Squad | undefined> {
   try {
     return await getSquad()
   } catch (error) {
-    console.error(`Could not read the squad for /nieuws/zoeken: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the squad for /nieuws/zoeken: ${reasonOf(error)}`)
 
     return undefined
   }
@@ -94,6 +96,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <Page.Cell area="head">
           <Heading level={1}>Zoeken</Heading>
           <Text appearance="intro">Zoek in de koppen van nieuws, podcasts en artikelen.</Text>
+          <FailedPartNotice />
         </Page.Cell>
         <Page.Cell area="main">
           <SearchCard

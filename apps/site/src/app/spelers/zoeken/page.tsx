@@ -6,7 +6,9 @@ import { cache } from 'react'
 import { seasonsCredit } from '#src/all-seasons-credit'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
+import { FailedPartNotice } from '#src/FailedPartNotice'
 import { pageAreas } from '#src/page-areas'
+import { logFailedPart } from '#src/part-failure'
 import { factsOf, findPlayers, nameOf, playerSearchPath } from '#src/player-search'
 import { getPlayersOverview } from '#src/players-overview'
 import { parseSearch } from '#src/search'
@@ -86,6 +88,7 @@ export default async function PlayerSearchPage({ searchParams }: { searchParams:
           <Heading level={1}>Zoeken naar een speler</Heading>
         </Page.Title>
         <Text appearance="intro">Zoek een speler van sc Heerenveen op zijn naam.</Text>
+        <FailedPartNotice />
       </Page.Cell>
       <Page.Cell area="main">
         <Card as="div" surface="warm">
@@ -138,7 +141,7 @@ async function hasWikidata() {
   try {
     return (await getPlayersOverview()).wikidata === true
   } catch (error) {
-    console.error(`Could not read the players for ${playerSearchPath}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the players for ${playerSearchPath}: ${reasonOf(error)}`)
 
     return false
   }

@@ -17,7 +17,9 @@ import {
 import { CompetitionLinks } from '#src/CompetitionSwitch'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
+import { FailedPartNotice } from '#src/FailedPartNotice'
 import { seasonPageMetadata } from '#src/metadata'
+import { logFailedPart } from '#src/part-failure'
 import { playerRatingsListAddress } from '#src/player-address'
 import { loadPlayerPage, playerAddress } from '#src/player-page'
 import { minimumRatings, oldSourceLine, type PlayerRatingList, readPlayerRatingList } from '#src/player-ratings'
@@ -164,6 +166,7 @@ export async function PlayerRatingsPageView({
           {page.name}
         </Heading>
         <Text appearance="meta">{countedNote}</Text>
+        <FailedPartNotice />
       </Page.Cell>
       <Page.Toolbar>
         <CompetitionLinks address={address} competition={chosen} league={leagueLabel(competitions)} options={options} />
@@ -187,7 +190,7 @@ async function fromStatsApi(personId: number) {
   try {
     return (await loadPlayerSeasonFacts(personId)).fromStatsApi === true
   } catch (error) {
-    console.error(`Could not read the seasons of a player for the page of his ratings: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the seasons of a player for the page of his ratings: ${reasonOf(error)}`)
 
     return false
   }

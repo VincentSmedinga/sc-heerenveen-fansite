@@ -5,9 +5,11 @@ import { cache } from 'react'
 
 import { notUnderLicence } from '#src/centenary-book-credit'
 import { reasonOf } from '#src/errors'
+import { FailedPartNotice } from '#src/FailedPartNotice'
 import { getMatchSource } from '#src/matches'
 import { pageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
+import { logFailedPart } from '#src/part-failure'
 import { groupByKind, isYoutubeSource, kindAnchors, websiteOf, youtubeTermsHref } from '#src/register'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { getSources } from '#src/sources'
@@ -60,6 +62,7 @@ export default async function SourcesPage() {
               We hebben nog geen bronnen. Binnenkort lees je hier waar we het nieuws vandaan halen.
             </Text>
           )}
+          <FailedPartNotice />
         </Page.Cell>
         {groups.map(({ heading, kind, sources }) => (
           <Page.Cell area={kind} key={kind}>
@@ -158,7 +161,7 @@ async function hasCentenaryBook() {
   try {
     return (await getMatchSource()).book
   } catch (error) {
-    console.error(`Could not read the sources of the matches for /bronnen: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the sources of the matches for /bronnen: ${reasonOf(error)}`)
 
     return false
   }

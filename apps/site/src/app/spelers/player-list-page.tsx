@@ -17,6 +17,7 @@ import {
 import { CompetitionLinks } from '#src/CompetitionSwitch'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
+import { FailedPartNotice } from '#src/FailedPartNotice'
 import { seasonPageMetadata } from '#src/metadata'
 import {
   playerAssistsListAddress,
@@ -276,6 +277,7 @@ export async function PlayerListPageView({
           {`${list.heading} `}
           {page.name}
         </Heading>
+        <FailedPartNotice />
       </Page.Cell>
       <Page.Toolbar>
         <SwitchLinks

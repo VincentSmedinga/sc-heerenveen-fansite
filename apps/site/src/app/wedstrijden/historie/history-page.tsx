@@ -28,6 +28,7 @@ import {
   type PageContent,
   withoutCards,
 } from '#src/page-cards'
+import { logFailedPart } from '#src/part-failure'
 import { historyPath, type SearchParams } from '#src/season-page'
 import { PlaceBySeasonCard, SeasonsCard } from '#src/SeasonBySeasonCard'
 import { seasonTalliesOf, unknownResultsOf } from '#src/seasonTally'
@@ -193,7 +194,7 @@ async function readAllTimeCard() {
 
     return last === undefined || !clubs.some((club) => club.ours) ? undefined : AllTimeEredivisieCard({ clubs, last })
   } catch (error) {
-    console.error(`Could not read the final standings for the card to ${allTimePath}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the final standings for the card to ${allTimePath}: ${reasonOf(error)}`)
 
     return undefined
   }
@@ -209,7 +210,7 @@ async function readCoaches() {
   try {
     return (await getCoachResultData()).coaches
   } catch (error) {
-    console.error(`Could not read the head coaches for the chart of ${historyPath}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the head coaches for the chart of ${historyPath}: ${reasonOf(error)}`)
 
     return []
   }
@@ -236,7 +237,7 @@ async function readCoachResults(competition: CompetitionChoice) {
           surface: 'default',
         })
   } catch (error) {
-    console.error(`Could not read the results per head coach for ${historyPath}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the results per head coach for ${historyPath}: ${reasonOf(error)}`)
 
     return undefined
   }

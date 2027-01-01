@@ -7,6 +7,7 @@ import { getNewestArticle } from './articles'
 import { reasonOf } from './errors'
 import { forumUrl } from './forum'
 import { dateTimeOf, dayOf, episodeDetails, formatArticleDay, formatDiscussionTime, formatEpisodeTime } from './news'
+import { logFailedPart } from './part-failure'
 
 /** The card with the newest discussions of the forum, our sister site, and the link to it. */
 export function DiscussionsCard({
@@ -131,7 +132,7 @@ export async function loadArticle(page: string) {
   try {
     return await getNewestArticle()
   } catch (error) {
-    console.error(`Could not read the newest article for ${page}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the newest article for ${page}: ${reasonOf(error)}`)
 
     return undefined
   }

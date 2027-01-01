@@ -4,6 +4,7 @@ import { renderToStaticMarkup, renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import Shortcuts from '#src/app/@shortcuts/page'
+import { failedPartLine, oneRequest } from '#src/test-request'
 
 import { getNewestArticle } from '../articles'
 import { getDiscussions } from '../discussions'
@@ -22,6 +23,10 @@ import { heard, seen, timesOf } from '../test-spoken'
 import { withoutIcons } from '../without-icons'
 import HomePage, { generateMetadata } from './page'
 
+vi.mock('react', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  cache: (await import('#src/test-request')).requestCache,
+}))
 // The home page must not read the cookies: the cookie of a supporter would make the page
 // personal, so a visitor who is logged in would get another page than one who is not.
 vi.mock('next/headers', () => ({
@@ -1512,5 +1517,33 @@ describe('the bar "Op deze pagina:"', () => {
 
     expect((await render()).match(/<h2 /g)?.length).toBeGreaterThanOrEqual(5)
     expect(Shortcuts()).toBeNull()
+  })
+})
+
+describe('the line about a part of the homepage that can not be read (#2449)', () => {
+  beforeEach(() => {
+    vi.mocked(getHeadlines).mockResolvedValue(headlines)
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+  })
+
+  it('is not there when everything is read', async () => {
+    expect(await oneRequest(render)).not.toContain('Een deel van deze pagina')
+    expect(console.error).not.toHaveBeenCalled()
+  })
+
+  it('stands once under the heading, before the first card, and goes when the reading works again', async () => {
+    vi.mocked(getMatchData).mockRejectedValue(new Error('connect ECONNREFUSED'))
+    vi.mocked(getNewestArticle).mockRejectedValue(new Error('connect ECONNREFUSED'))
+
+    const html = await oneRequest(render)
+
+    expect(html.split(failedPartLine)).toHaveLength(2)
+    expect(html).toContain(`</h1>${failedPartLine}<section`)
+    expect(console.error).toHaveBeenCalledTimes(2)
+
+    vi.mocked(getMatchData).mockResolvedValue(noMatchData)
+    vi.mocked(getNewestArticle).mockResolvedValue(undefined)
+
+    expect(await oneRequest(render)).not.toContain('Een deel van deze pagina')
   })
 })

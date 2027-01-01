@@ -8,6 +8,7 @@ import type { SearchParams } from '#src/filter-query'
 
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
+import { FailedPartNotice } from '#src/FailedPartNotice'
 import { FilterForm } from '#src/FilterForm'
 import { pageMetadata } from '#src/metadata'
 import { dateTimeOf, episodeDetails, formatEpisodeTime } from '#src/news'
@@ -89,6 +90,7 @@ export default async function PodcastsPage({ searchParams }: { searchParams: Pro
       <Page.Main areas={areas} columns="narrow-side">
         <Page.Cell area="head">
           <Heading level={1}>{podcastsHeading(selected.map((item) => item.name))}</Heading>
+          <FailedPartNotice />
         </Page.Cell>
         {podcasts.length > 0 && (
           // The filter and the card about a podcast come before the list in the source, so on

@@ -24,6 +24,7 @@ import {
   type PageContent,
   withoutCards,
 } from '#src/page-cards'
+import { logFailedPart } from '#src/part-failure'
 import { playersWithoutMatches } from '#src/players-without-matches'
 import { loadSeasonRoster } from '#src/players-without-matches-data'
 import { cardsPartly, unknownCardsNote } from '#src/record-figures'
@@ -343,7 +344,7 @@ async function loadPitch(season: string, competition: Parameters<typeof seasonPi
   try {
     return seasonPitchFigures(await getSeasonLineUps(season), season, competition)
   } catch (error) {
-    console.error(`Could not read the line-ups for ${playerPlayingTimePath}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the line-ups for ${playerPlayingTimePath}: ${reasonOf(error)}`)
 
     return undefined
   }
@@ -367,7 +368,7 @@ async function loadRatings(season: string) {
       seasonOnly: rows.some((row) => row.matches === undefined),
     }
   } catch (error) {
-    console.error(`Could not read the ratings of supporters for ${playerPlayingTimePath}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the ratings of supporters for ${playerPlayingTimePath}: ${reasonOf(error)}`)
 
     return undefined
   }
@@ -381,7 +382,7 @@ async function readFormations(season: string) {
   try {
     return await getSeasonFormations(season)
   } catch (error) {
-    console.error(`Could not read the formations for ${playerPlayingTimePath}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the formations for ${playerPlayingTimePath}: ${reasonOf(error)}`)
 
     return []
   }

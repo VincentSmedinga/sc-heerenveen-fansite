@@ -7,6 +7,7 @@ import type { ScoredMatch } from './matches'
 
 import { type CompetitionChoice, competitionFields, competitionQuery } from './competition'
 import { CompetitionSwitch } from './CompetitionSwitch'
+import { FailedPartNotice } from './FailedPartNotice'
 import { pickerPathOf } from './season-page'
 import {
   allSeasonsAddress,
@@ -209,6 +210,7 @@ export function ThemePage({ choices, theme, ...content }: ThemePageProps) {
     <Page.Main areas={areas} columns={content.columns ?? 'side'}>
       <Page.Cell area="head">
         <Heading level={1}>{theme}</Heading>
+        <FailedPartNotice />
       </Page.Cell>
       {choices === undefined ? null : <Page.Toolbar>{choices}</Page.Toolbar>}
       {content.notice === undefined ? null : <Page.Cell area="notice">{content.notice}</Page.Cell>}

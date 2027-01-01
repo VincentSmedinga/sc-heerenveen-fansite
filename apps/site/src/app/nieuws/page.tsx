@@ -16,6 +16,7 @@ import {
 } from '#src/archive-query'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
+import { FailedPartNotice } from '#src/FailedPartNotice'
 import { FilterForm } from '#src/FilterForm'
 import { pageMetadata } from '#src/metadata'
 import { dateTimeOf, formatNewsTime } from '#src/news'
@@ -102,6 +103,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
       <Page.Main areas={areas} columns="narrow-side">
         <Page.Cell area="head">
           <Heading level={1}>{archiveHeading(selected.map((item) => item.name))}</Heading>
+          <FailedPartNotice />
         </Page.Cell>
         {hasFilter && (
           // A choice applies at once, and without JavaScript the form is a GET to this page. On

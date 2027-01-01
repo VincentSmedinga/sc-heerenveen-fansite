@@ -35,6 +35,8 @@ import { closingText, coachRow, findRatingWindow, ratingPath } from '#src/fans/r
 import { splitPersonName } from '#src/player-name'
 import { nameOfPlayer } from '#src/record-view'
 
+import { logFailedPart } from './part-failure'
+
 // The card Uitblinker on the page of a match: for an old match (issue 1467) the ratings that
 // visitors of the old fansite gave, for a new one (issue 1472) what supporters gave, with the
 // Uitblinker of the match with the mark of an Uitblinker. The card is the same for every
@@ -278,7 +280,7 @@ export async function readNewMatchRatings(match: { id: number }) {
   try {
     return await loadNewMatchRatings(match)
   } catch (error) {
-    console.error(`Could not read what supporters rated at match ${match.id}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read what supporters rated at match ${match.id}: ${reasonOf(error)}`)
 
     return undefined
   }
@@ -289,7 +291,7 @@ export async function readOldMatchRatings(match: { id: number }) {
   try {
     return await loadOldMatchRatings(match)
   } catch (error) {
-    console.error(`Could not read what supporters rated at old match ${match.id}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read what supporters rated at old match ${match.id}: ${reasonOf(error)}`)
 
     return undefined
   }

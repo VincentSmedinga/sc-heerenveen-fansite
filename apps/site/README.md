@@ -309,15 +309,26 @@ Een spel is open als:
 - de Fankwis: er is een gepubliceerde quiz van deze maand.
 
 Het lezen gebeurt bij elk bezoek en kijkt niet wie er kijkt.
-Kan een spel niet gelezen worden, dan ontbreekt alleen dat spel, en het logboek zegt waarom.
+Kan een spel niet gelezen worden, dan ontbreekt alleen dat spel, de pagina zegt dat een deel niet lukt en het logboek zegt waarom.
 Zonder open spel is er geen kaart.
 
 Boven de discussies staan twee blokken met wedstrijden: "Wedstrijden" en "Stand" (zie _De wedstrijden_).
 Op een telefoon is de volgorde het artikel, het nieuws, de podcasts, de wedstrijden, de stand, het forum en de spellen.
 Zonder gegevens van de wedstrijden staat er een zin voor bezoekers.
-Lukt het lezen van de wedstrijden niet, dan verdwijnen de twee blokken en schrijft de site de reden in het logboek, zoals bij het artikel; de rest van de pagina blijft werken.
+Lukt het lezen van de wedstrijden niet, dan verdwijnen de twee blokken en schrijft de site de reden in het logboek, zoals bij het artikel; de rest van de pagina blijft werken (zie _Een deel dat niet lukt_).
 
 Lokaal staan er berichten en discussies na `pnpm run import` (zie de [README van de importer](../importer/README.md)).
+
+## Een deel dat niet lukt
+
+Kan een openbare pagina een deel niet lezen, dan laat ze het weg en zegt ze dat in één regel onder de kop, met de link "Probeer het opnieuw" (`src/FailedPartNotice.tsx`, #2449).
+Er staat hoogstens één regel, hoeveel delen er ook ontbreken.
+Lukt het hoofddeel van een pagina niet, dan staat er de foutpagina.
+
+Bouw je een lezing die de pagina kan overslaan, schrijf de fout dan met `logFailedPart` (`src/part-failure.ts`) en niet met `console.error`.
+Lees ook alles voordat de pagina wordt getekend: een component die zelf later leest, komt te laat voor de regel.
+Een nieuwe pagina met zo'n lezing zet `<FailedPartNotice />` onder haar kop.
+De pagina's die `ThemePage`, `ListPage` of de kop van een wedstrijd gebruiken, hebben hem al.
 
 ## De wedstrijden
 

@@ -4,6 +4,7 @@ import { Card, CardLink, Contents, Heading, Link, Page, Text } from '@fansite/de
 
 import { type CompetitionChoice, competitionQuery } from './competition'
 import { CompetitionSwitch } from './CompetitionSwitch'
+import { FailedPartNotice } from './FailedPartNotice'
 import { competitionOptionsOf, type ScoredMatch } from './matches'
 
 /**
@@ -98,6 +99,7 @@ export function ListPage({
       <Page.Cell area="head">
         <Heading level={1}>{title}</Heading>
         {line === undefined ? null : <Text appearance="meta">{line}</Text>}
+        <FailedPartNotice />
       </Page.Cell>
       {choose ? (
         <Page.Toolbar>

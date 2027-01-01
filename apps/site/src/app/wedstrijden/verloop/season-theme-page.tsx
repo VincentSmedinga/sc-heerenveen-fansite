@@ -20,6 +20,7 @@ import {
   type PageContent,
   withoutCards,
 } from '#src/page-cards'
+import { logFailedPart } from '#src/part-failure'
 import { placeLines } from '#src/placeHistory'
 import { PlacePerRoundCard } from '#src/PlacePerRoundCard'
 import { pointsOfSeason } from '#src/points'
@@ -199,7 +200,7 @@ async function readComparison({
   try {
     return seasonComparisonOf({ data, previous: await getMatchData(before), season })
   } catch (error) {
-    console.error(`Could not read the season before ${season} for ${seasonThemePath}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the season before ${season} for ${seasonThemePath}: ${reasonOf(error)}`)
 
     return undefined
   }
@@ -213,7 +214,7 @@ async function readPlacePerRound(season: string) {
   try {
     return await getPlacePerRound(season)
   } catch (error) {
-    console.error(`Could not read the league results for ${seasonThemePath}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the league results for ${seasonThemePath}: ${reasonOf(error)}`)
 
     return undefined
   }

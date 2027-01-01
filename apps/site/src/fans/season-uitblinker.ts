@@ -3,6 +3,7 @@ import { seasonOf } from '@fansite/db/season'
 import { getDatabase } from '#src/database'
 import { reasonOf } from '#src/errors'
 import { gradeText, supportersText } from '#src/MatchRatingsCard'
+import { logFailedPart } from '#src/part-failure'
 import { yearWinnersSource } from '#src/SupporterRatingsCards'
 
 import { latestResult, resultLine } from './match-ratings'
@@ -35,7 +36,7 @@ export async function readSeasonUitblinker(season: string, now = new Date()): Pr
   try {
     return season === seasonOf(now) ? await lastMatchOf(season, now) : await yearOf(season, now)
   } catch (error) {
-    console.error(`Could not read the Útblinker of ${season} for the page Spelers: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the Útblinker of ${season} for the page Spelers: ${reasonOf(error)}`)
 
     return undefined
   }

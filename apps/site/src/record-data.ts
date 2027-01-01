@@ -14,6 +14,7 @@ import { reasonOf } from './errors'
 import { isCompleteRecord } from './half-time'
 import { type MatchPage, type MatchPageKey, matchPageKey } from './match-pages'
 import { getMatchSeasons } from './matches'
+import { logFailedPart } from './part-failure'
 import { seasonSlug } from './seasons'
 
 // The page of a match exists for every played match with a record, whatever its status. A
@@ -240,7 +241,7 @@ export async function getMatchPages(matches: readonly MatchPageKey[], now = new 
         }
       }
     } catch (error) {
-      console.error(`Could not read the pages of the matches of ${season}: ${reasonOf(error)}`)
+      logFailedPart(`Could not read the pages of the matches of ${season}: ${reasonOf(error)}`)
     }
   }
 

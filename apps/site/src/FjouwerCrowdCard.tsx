@@ -4,6 +4,8 @@ import { formatNumber } from '@fansite/design-system/number'
 import { reasonOf } from '#src/errors'
 import { type FjouwerCrowd, fjouwerCrowd } from '#src/fans/fjouwer-crowd'
 
+import { logFailedPart } from './part-failure'
+
 // The card Fjouwer on the page of a match (issue 1475): which players supporters had in their
 // four, as figures for a group and never a name of a supporter. The page is the same for every
 // visitor, so the card reads nothing personal: only the cached figures of the match.
@@ -67,7 +69,7 @@ export async function readFjouwerCard(match: { id: number; kickoffAt: Date | nul
   try {
     return await loadFjouwerCard(match, now)
   } catch (error) {
-    console.error(`Could not read what supporters chose for match ${match.id}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read what supporters chose for match ${match.id}: ${reasonOf(error)}`)
 
     return undefined
   }
