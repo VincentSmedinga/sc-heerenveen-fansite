@@ -23,6 +23,7 @@
     "import:season": "node ../../scripts/worktree-env.js guard -- node --env-file-if-exists=../../.env src/import.ts --season",
     "import:seasons": "node ../../scripts/worktree-env.js guard -- node --env-file-if-exists=../../.env src/import.ts --from-season",
     "import:squad": "node ../../scripts/worktree-env.js guard -- node --env-file-if-exists=../../.env src/import.ts --squad",
+    "import:squad-list": "node ../../scripts/worktree-env.js guard -- node --env-file-if-exists=../../.env src/import.ts --squad-list",
     "import:squads": "node ../../scripts/worktree-env.js guard -- node --env-file-if-exists=../../.env src/import.ts --from-squad",
     "import:tables": "node ../../scripts/worktree-env.js guard -- node --env-file-if-exists=../../.env src/import.ts --tables",
     "import:status": "node --env-file-if-exists=../../.env src/import.ts --status",

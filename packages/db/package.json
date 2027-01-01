@@ -39,6 +39,7 @@
     "./migration-check": "./src/migration-check.ts",
     "./player-field-differences": "./src/player-field-differences.ts",
     "./player-stat-differences": "./src/player-stat-differences.ts",
+    "./player-usage": "./src/player-usage.ts",
     "./prediction-matches": "./src/prediction-matches.ts",
     "./rating-window": "./src/rating-window.ts",
     "./prepare": "./src/prepare.ts",

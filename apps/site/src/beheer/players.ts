@@ -17,6 +17,7 @@ import {
   setEditorsName,
   setEditorsPersonFacts,
 } from '@fansite/db/persons'
+import { readPlayerUsage } from '@fansite/db/player-usage'
 import { listMatchSeasons } from '@fansite/db/queries'
 import {
   matchAppearances,
@@ -31,7 +32,6 @@ import {
   type PlayerPosition,
   playerPositions,
   players,
-  playerSeasonStats,
 } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import {
@@ -43,7 +43,7 @@ import {
 } from '@fansite/db/shown-name'
 import { storeCompleteness } from '@fansite/db/store-completeness'
 import { splitStoredName } from '@fansite/shared/player-name'
-import { and, asc, count, eq, getTableColumns, gt, inArray, isNull, max, min, ne, or, sql } from 'drizzle-orm'
+import { and, asc, count, eq, getTableColumns, inArray, isNull, max, min, ne, or, sql } from 'drizzle-orm'
 
 import { adminFailure } from './failure'
 import { checkCountry, checkDeathYear, checkLine, checkName, checkPage } from './person-checks'
@@ -233,7 +233,7 @@ export async function findAdminPlayer(db: Pick<Database, 'select'>, id: number):
 
   const [person, usage] = await Promise.all([
     player.personId === null ? undefined : findPerson(db, player.personId),
-    usageOf(db, id),
+    readPlayerUsage(db, id),
   ])
 
   return { ...usage, person, player }
@@ -1149,7 +1149,7 @@ async function storePlayerRemoval(
       return 'unchanged'
     }
 
-    const { appearances, goals } = await usageOf(transaction, id)
+    const { appearances, goals } = await readPlayerUsage(transaction, id)
 
     if (appearances > 0 || goals > 0) {
       return 'in-use'
@@ -1402,23 +1402,4 @@ export function searchTermOf(name: Pick<Person, 'familyName' | 'familyNamePrefix
  */
 function playerNameOf(person: Pick<Person, 'name' | 'wikipediaPage'>) {
   return person.name ?? (person.wikipediaPage ?? '').replace(/\s*\([^)]*\)$/u, '')
-}
-
-/** What holds a player in the squad: his goals, and where he played. */
-async function usageOf(db: Pick<Database, 'select'>, id: number) {
-  const [[goals], [played], [counted]] = await Promise.all([
-    db.select({ n: count() }).from(matchGoals).where(eq(matchGoals.playerId, id)),
-    db.select({ n: count() }).from(matchAppearances).where(eq(matchAppearances.playerId, id)),
-    db
-      .select({ n: count() })
-      .from(playerSeasonStats)
-      .where(
-        and(
-          eq(playerSeasonStats.playerId, id),
-          or(gt(playerSeasonStats.appearances, 0), gt(playerSeasonStats.goals, 0)),
-        ),
-      ),
-  ])
-
-  return { appearances: (played?.n ?? 0) + (counted?.n ?? 0), goals: goals?.n ?? 0 }
 }
