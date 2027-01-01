@@ -68,6 +68,7 @@ const meta = preview.meta({
           'Zonder staafjes mag de as met `min` hoger beginnen dan 0; het getal bij de grond zegt dan waar ze begint.',
           'Met `slices` snijden vlakken met een naam de grafiek in stukken, zoals de periodes van de hoofdtrainers: de lijn loopt eroverheen, en de pagina zegt in welke rij van de zone erboven elke naam staat.',
           'Met `labels` op de lijn volgt een tooltip de aanwijzer en toont de tekst van het dichtstbijzijnde punt; een tik of sleep met de vinger doet hetzelfde.',
+          'Moet een smalle grafiek minder plekken tonen, geef dan `BarChart.ByWidth` twee versies: de breedte van de plek kiest er een.',
           'De grafiek is een plaatje van getallen en daarom verborgen voor een schermlezer: zet dezelfde getallen als tekst of in een `DataTable` ernaast.',
         ].join('\n'),
       },
@@ -799,4 +800,37 @@ export const HatchedDark = meta.story({
   globals: { theme: 'dark' },
   name: 'Gearceerde staafjes in donker: de strepen blijven in de kleur van het staafje',
   render: () => <ShareCard inline="46rem" />,
+})
+
+const visitors = [150, 268, 131, 118, 142, 97, 76, 188, 305, 162, 149, 158, 214]
+
+const lastDays = (count: number) => (
+  <BarChart
+    bars={visitors.slice(-count).map((value) => ({ label: formatNumber(value), tone: 'plain' as const, value }))}
+    max={Math.max(...visitors)}
+  />
+)
+
+/** Seven places where the card is narrow, thirteen where it has room. */
+export const ByWidth = meta.story({
+  args: { bars: [], max: 1 },
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <Card>
+      <BarChart.ByWidth
+        narrow={
+          <>
+            {lastDays(7)}
+            <Text appearance="meta">De laatste zeven dagen.</Text>
+          </>
+        }
+        wide={
+          <>
+            {lastDays(13)}
+            <Text appearance="meta">De laatste dertien dagen.</Text>
+          </>
+        }
+      />
+    </Card>
+  ),
 })

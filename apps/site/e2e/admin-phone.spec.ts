@@ -58,6 +58,7 @@ const screens = [
   '/beheer/scheidsrechters/samenvoegen?scheidsrechter={referee}&met={otherReferee}',
   '/beheer/gegevens',
   '/beheer/stand',
+  '/beheer/bezoek',
   '/beheer/wedstrijden/kwaliteit',
   `/beheer/wedstrijden/kwaliteit/${earlierSeasonSlug()}`,
   '/beheer/wedstrijden/kwaliteit/formaties',

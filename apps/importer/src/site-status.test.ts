@@ -78,6 +78,7 @@ describe('the figures of the site in the database (issue 3063)', () => {
       },
       memory: { failedAt: null, measuredAt: now, value: { limit: 3 * 1024 ** 3, used: 1024 ** 3 } },
       storage: { failedAt: null, measuredAt: now, value: { limit: 10 * 1024 ** 3, used: 2 * 1024 ** 3 } },
+      visits: { failedAt: null, measuredAt: now, value: { configured: false } },
     })
   })
 
@@ -106,7 +107,7 @@ describe('the figures of the site in the database (issue 3063)', () => {
     })
 
     expect(lines).toEqual([expect.stringMatching(/^Site status: warning, x+ not stored \(.+\)$/)])
-    expect(Object.keys(await values()).toSorted()).toEqual(['backup', 'memory', 'storage'])
+    expect(Object.keys(await values()).toSorted()).toEqual(['backup', 'memory', 'storage', 'visits'])
   })
 
   it('measures nothing on the computer of a developer', async () => {
@@ -126,6 +127,6 @@ describe('the figures of the site in the database (issue 3063)', () => {
 
     expect(code).toBe(0)
     expect(lines).toContain('Site status: warning, backup not measured')
-    expect(Object.keys(await values()).toSorted()).toEqual(['backup', 'memory', 'storage'])
+    expect(Object.keys(await values()).toSorted()).toEqual(['backup', 'memory', 'storage', 'visits'])
   })
 })

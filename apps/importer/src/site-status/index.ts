@@ -3,7 +3,7 @@
 import type { Database } from '@fansite/db/client'
 
 import { problemCode } from '@fansite/db/doubtful-mail'
-import { saveFailure, saveMeasurement } from '@fansite/db/site-status'
+import { readSiteStatus, saveFailure, saveMeasurement } from '@fansite/db/site-status'
 
 import type { Host } from '../daily-report-server.ts'
 import type { StatusReader } from './reader.ts'
@@ -11,9 +11,10 @@ import type { StatusReader } from './reader.ts'
 import { backupReader } from './backup.ts'
 import { memoryReader } from './memory.ts'
 import { storageReader } from './storage.ts'
+import { visitsReader } from './visits.ts'
 
 /** Every source of figures, one line each. */
-export const statusReaders: readonly StatusReader[] = [memoryReader, storageReader, backupReader]
+export const statusReaders: readonly StatusReader[] = [memoryReader, storageReader, backupReader, visitsReader]
 
 export type SiteStatusOptions = {
   env?: Record<string, string | undefined>
@@ -36,6 +37,8 @@ export async function recordSiteStatus(
   }
 
   const lines: string[] = []
+  // Without what is stored a reader starts from nothing.
+  const stored = await readSiteStatus(db).catch(() => undefined)
 
   for (const { read, subject } of readers) {
     try {
@@ -43,7 +46,7 @@ export async function recordSiteStatus(
       let measured = true
 
       try {
-        value = await read({ env, host })
+        value = await read({ env, host, now, previous: stored?.get(subject)?.value })
       } catch {
         // The error can name a path of the host, so nothing of it goes in the log.
         measured = false

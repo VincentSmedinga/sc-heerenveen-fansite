@@ -212,6 +212,9 @@ Elke run op acceptatie en productie bewaart aan het eind, onder dezelfde lock, h
 De pagina Site › Stand in het beheer leest die tabel, `site_status`, en verder niets van de host.
 
 - **Wat:** het geheugen en de opslag van het account, en de twee nieuwste nachtelijke dumps uit `BACKUP_FOLDER`.
+- **Bezoek (#3066):** de bezoekers per dag en de vijf meest bekeken pagina's van gisteren komen uit GoatCounter ([`src/site-status/visits.ts`](src/site-status/visits.ts)), met `GOATCOUNTER_URL` en `GOATCOUNTER_READ_TOKEN`.
+  Een run vraagt gisteren op, en een oudere dag alleen zolang die ontbreekt, met een halve seconde ertussen.
+  Zonder die instellingen staat in de tabel dat GoatCounter niet is ingesteld.
 - **Een bron erbij:** een eigen bestand in `src/site-status/` en een regel in `statusReaders`.
   Wat de bron teruggeeft, komt zo in de tabel: alleen cijfers, tijden en namen van bronnen.
 - **Als het misgaat:** de vorige waarde blijft staan, met de tijd van de mislukking erbij.

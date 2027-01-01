@@ -77,6 +77,15 @@ export const standAreas = {
 } as const satisfies PageAreas
 
 /**
+ * The areas of Site › Bezoek (issue 3066): the visitors per day over the whole width, and under
+ * them the most viewed pages beside the fans.
+ */
+export const visitsAreas = {
+  narrow: ['head', 'days', 'pages', 'fans'],
+  wide: ['head head', 'days days', 'pages fans'],
+} as const satisfies PageAreas
+
+/**
  * The areas of a page that is one block in the first column, without a heading of its own over
  * the page: the login pages and the previews of an article. The block is as wide as the main
  * column of the other pages.
