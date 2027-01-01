@@ -86,10 +86,7 @@ export type SourcesDisclosureProps =
       compact: true
       data?: never
       edited?: never
-      /**
-       * What stands before "Wikipedia" instead of `Bron:`, such as `Gegevens van` in the strip
-       * under the image of a card.
-       */
+      /** What stands before "Wikipedia" instead of `Bron:`, such as `Wedstrijden en stand:`. */
       lead?: string
       open?: never
       otherSource?: never

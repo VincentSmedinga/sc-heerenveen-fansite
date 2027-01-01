@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { wikipediaSource } from './match-sources'
-import { imageCredit, MatchLine, MatchLines, SourceCredit } from './MatchViews'
+import { cardImage, MatchLine, MatchLines, SourceCredit } from './MatchViews'
 import { OpponentsCredit } from './OpponentViews'
 
 const textOf = (element: Parameters<typeof renderToStaticMarkup>[0]) =>
@@ -24,29 +24,22 @@ const seasonPage = { ...page, season: '1996/97' }
 const archive = { archive: true, book: false, wikipedia: false }
 const both = { ...archive, wikipedia: true }
 
-describe('imageCredit', () => {
+describe('cardImage', () => {
   it('has no button for a card without facts', () => {
-    expect(imageCredit(false)).toBeUndefined()
-    expect(imageCredit(false, '2025/26')).toBeUndefined()
+    expect(cardImage(false)).toBeUndefined()
+    expect(cardImage(false, '2025/26')).toBeUndefined()
   })
 
-  it('gives the credit of Wikipedia for a card with facts, and no season for the current season', () => {
-    expect(imageCredit(true)).toMatchObject({ season: undefined })
-    expect(imageCredit(true)?.source).toBeDefined()
+  it('gives no season for the current season, and no credit of a source', () => {
+    expect(cardImage(true)).toStrictEqual({ season: undefined })
   })
 
   it('gives the season of a card of a season that is over, for the image and its file name', () => {
-    expect(imageCredit(true, '2025/26')).toMatchObject({ season: '2025/26' })
+    expect(cardImage(true, '2025/26')).toStrictEqual({ season: '2025/26' })
   })
-})
 
-describe('the credit under the image of a card', () => {
-  it('names the source of the matches the card counts: Wikipedia, the archive or both', () => {
-    expect(textOf(imageCredit(true)?.source)).toBe('Gegevens van Wikipedia')
-    expect(textOf(imageCredit(true, undefined, [{ dataSource: 'wikipedia' }])?.source)).toBe('Gegevens van Wikipedia')
-    // Matches that are all ours need no credit under the image.
-    expect(imageCredit(true, undefined, [{ dataSource: 'oude-fansite' }])?.source).toBeUndefined()
-    expect(textOf(imageCredit(true, undefined, both)?.source)).toBe('Gegevens van Wikipedia en sc Heerenveen Fansite')
+  it('gives the first season of a card of all seasons', () => {
+    expect(cardImage(true, { since: '1990/91' })).toStrictEqual({ since: '1990/91' })
   })
 })
 

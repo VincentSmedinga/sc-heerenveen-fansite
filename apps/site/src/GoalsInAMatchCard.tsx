@@ -8,7 +8,7 @@ import { formatNumber } from '@fansite/design-system/number'
 import type { CompetitionChoice } from './competition'
 
 import { goalPlaces, goalsInAMatchOf, goalsScaleOf } from './goals-in-a-match'
-import { imageCredit, scopeOf } from './MatchViews'
+import { cardImage, scopeOf } from './MatchViews'
 
 /** The numbers under the chart: 0 to 3, and the fifth place with a short and a long text. */
 const axisLabels = [
@@ -60,7 +60,7 @@ export function GoalsInAMatchCard({
   return (
     <Card
       aria-labelledby="doelpunten-in-een-wedstrijd"
-      shareable={imageCredit(played > 0, scopeOf(season, since), matches)}
+      shareable={cardImage(played > 0, scopeOf(season, since))}
       surface={surface}
     >
       <Heading anchor id="doelpunten-in-een-wedstrijd" level={2}>

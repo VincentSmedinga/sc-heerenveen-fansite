@@ -15,11 +15,10 @@ vi.mock('./shareImage', async (importOriginal) => ({
 }))
 
 const png = new Blob(['png'], { type: 'image/png' })
-const source = <p>Bron: Testbron</p>
 
 const renderCard = () =>
   render(
-    <Card aria-labelledby="stand" shareable={{ source }}>
+    <Card aria-labelledby="stand" shareable={{}}>
       <Heading id="stand" level={2}>
         Stand
       </Heading>
@@ -87,7 +86,7 @@ describe('a Card with shareable', () => {
   })
 
   it('has no button when it has no heading to name it', () => {
-    render(<Card shareable={{ source }}>Zonder kop</Card>)
+    render(<Card shareable={{}}>Zonder kop</Card>)
 
     expect(screen.queryByRole('button')).toBeNull()
   })
@@ -122,10 +121,10 @@ describe('a click on the button', () => {
     expect(copy).not.toContain('<button')
     expect(copy).not.toContain('role="status"')
     expect(stage?.querySelector('.hf-card-share-copy')?.className).not.toContain('hf-card-shareable')
-    // The strip: the logo, the address of the site, the day, and the source of the card.
+    // The strip: the logo, the address of the site and the day, and nothing else.
     expect(stage?.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('sc Heerenveen Fansite')
     expect(stage?.querySelector('.hf-card-share-address')?.textContent).toBe(`${window.location.host} · 28 okt 2026`)
-    expect(stage?.textContent).toContain('Bron: Testbron')
+    expect(stage?.querySelector('.hf-card-share-strip')?.children).toHaveLength(2)
     // The card on the page is as it was.
     expect(container.querySelector('.hf-card-share-copy')).toBeNull()
   })
@@ -139,7 +138,7 @@ describe('a click on the button', () => {
       return Promise.resolve(png)
     })
     const { container } = render(
-      <Card aria-labelledby="stand" shareable={{ source }}>
+      <Card aria-labelledby="stand" shareable={{}}>
         <Heading id="stand" level={2}>
           Stand
         </Heading>
@@ -165,7 +164,7 @@ describe('a click on the button', () => {
       return Promise.resolve(png)
     })
     render(
-      <Card aria-labelledby="stand" shareable={{ season: '2025/26', source }}>
+      <Card aria-labelledby="stand" shareable={{ season: '2025/26' }}>
         <Heading id="stand" level={2}>
           Stand
         </Heading>
@@ -191,7 +190,7 @@ describe('a click on the button', () => {
       return Promise.resolve(png)
     })
     render(
-      <Card aria-labelledby="stand" shareable={{ since: '1990/91', source }}>
+      <Card aria-labelledby="stand" shareable={{ since: '1990/91' }}>
         <Heading id="stand" level={2}>
           Stand
         </Heading>
@@ -206,28 +205,6 @@ describe('a click on the button', () => {
       fileName: 'sc-heerenveen-stand-sinds-1990-91-2026-10-28.png',
       title: 'Stand',
     })
-  })
-
-  it('makes the image without a credit strip for a card that has no source', async () => {
-    let credit: Element | null | undefined
-
-    vi.mocked(makeCardImage).mockImplementation((element) => {
-      credit = element.closest('.hf-card-share-stage')?.querySelector('.hf-card-share-credit')
-
-      return Promise.resolve(png)
-    })
-    render(
-      <Card aria-labelledby="stand" shareable={{}}>
-        <Heading id="stand" level={2}>
-          Stand
-        </Heading>
-      </Card>,
-    )
-
-    fireEvent.click(button())
-    await waitFor(() => expect(deliverImage).toHaveBeenCalledOnce())
-
-    expect(credit).toBeNull()
   })
 
   it('puts the stage out of sight of everyone, and takes it away when the image is done', async () => {
@@ -257,7 +234,7 @@ describe('a click on the button', () => {
       return Promise.resolve(png)
     })
     render(
-      <Card aria-labelledby="stand" shareable={{ source }}>
+      <Card aria-labelledby="stand" shareable={{}}>
         <Heading id="stand" level={2}>
           Stand
         </Heading>

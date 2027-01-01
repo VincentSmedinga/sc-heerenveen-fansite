@@ -12,7 +12,7 @@ import {
   Time,
 } from '@fansite/design-system'
 
-import type { AllTimeMatch, Feat, FeatEntry, PlayerFeats, PlayerRecords, RecordEntry } from './all-time-players'
+import type { Feat, FeatEntry, PlayerFeats, PlayerRecords, RecordEntry } from './all-time-players'
 import type {
   CareerHolder,
   CareerRecord,
@@ -26,7 +26,7 @@ import { recordFigure } from './AllTimePlayersCards'
 import { type CompetitionChoice, competitionQuery } from './competition'
 import { counted, DataLine, missingData } from './DataLine'
 import { formatShortDay } from './match-format'
-import { imageCredit } from './MatchViews'
+import { cardImage } from './MatchViews'
 import { HolderName, recordMatch } from './record-holder'
 import { allMultipleGoalsPath, allPlayersPath, allScorersPath } from './season-page'
 
@@ -43,10 +43,6 @@ export const playerLoyaltyCard = { id: 'trouw', name: 'Trouw' } as const
 export const playerPositionsCard = { id: 'posities', name: 'Posities' } as const
 export const playerOpponentsCard = { id: 'tegenstanders', name: 'Tegenstanders' } as const
 
-type CardProps = {
-  matches: readonly Pick<AllTimeMatch, 'dataSource'>[]
-}
-
 /** A record of the card: its name, its figure and those who hold it. */
 type Row = {
   figure: string
@@ -59,10 +55,9 @@ type Row = {
 
 /** The card Leeftijd: the youngest and the oldest scorer, with their age on the day. */
 export function PlayerAgeCard({
-  matches,
   recordHrefs,
   records,
-}: CardProps & {
+}: {
   recordHrefs: ReadonlyMap<string, string>
   records: Pick<PlayerRecords, 'oldest' | 'youngest'>
 }) {
@@ -88,7 +83,6 @@ export function PlayerAgeCard({
         />
       </>
     ),
-    matches,
     rows,
     surface: 'soft',
   })
@@ -102,11 +96,10 @@ export function PlayerAgeCard({
 export function PlayerExtremesCard({
   competition,
   feats,
-  matches,
   recordHrefs,
   records,
   seasonHref,
-}: CardProps & {
+}: {
   competition: CompetitionChoice
   feats: PlayerFeats
   recordHrefs: ReadonlyMap<string, string>
@@ -164,7 +157,6 @@ export function PlayerExtremesCard({
         )}
       </>
     ),
-    matches,
     rows,
   })
 }
@@ -178,9 +170,8 @@ export function PlayerLoyaltyCard({
   competition,
   lineUps,
   loyalty,
-  matches,
   squads,
-}: CardProps & {
+}: {
   competition: CompetitionChoice
   lineUps: { known: number; total: number }
   loyalty: ReturnType<typeof loyaltyOf>
@@ -215,17 +206,13 @@ export function PlayerLoyaltyCard({
         <CardLink href={`${allPlayersPath}${competitionQuery(competition)}`}>Alle spelers, alle cijfers</CardLink>
       </>
     ),
-    matches,
     rows,
     surface: 'soft',
   })
 }
 
 /** The card Tegenstanders: against the most clubs, and the most against one club. */
-export function PlayerOpponentsCard({
-  matches,
-  opponents,
-}: CardProps & { opponents: ReturnType<typeof opponentRecordsOf> }) {
+export function PlayerOpponentsCard({ opponents }: { opponents: ReturnType<typeof opponentRecordsOf> }) {
   const rows: Row[] = [
     ...careerRow('clubs', 'Tegen de meeste clubs gescoord', opponents.mostClubs, (value) => ({
       figure: `${value}`,
@@ -237,15 +224,17 @@ export function PlayerOpponentsCard({
     })),
   ]
 
-  return recordsCard({ card: playerOpponentsCard, matches, rows, surface: 'soft' })
+  return recordsCard({ card: playerOpponentsCard, rows, surface: 'soft' })
 }
 
 /** The card Posities: the most goals of a defender, a midfielder and a forward. */
 export function PlayerPositionsCard({
   competition,
-  matches,
   positions,
-}: CardProps & { competition: CompetitionChoice; positions: ReturnType<typeof positionRecordsOf> }) {
+}: {
+  competition: CompetitionChoice
+  positions: ReturnType<typeof positionRecordsOf>
+}) {
   const goals = (value: number) => ({ figure: `${value}`, word: value === 1 ? 'doelpunt' : 'doelpunten' })
   const rows: Row[] = [
     ...careerRow('defender', 'Meeste doelpunten door een verdediger', positions.defender, goals),
@@ -267,7 +256,6 @@ export function PlayerPositionsCard({
         <CardLink href={`${allScorersPath}${competitionQuery(competition)}`}>Alle doelpuntenmakers</CardLink>
       </>
     ),
-    matches,
     rows,
     surface: 'soft',
   })
@@ -279,10 +267,9 @@ export function PlayerPositionsCard({
  */
 export function PlayerSpeedCard({
   feats,
-  matches,
   recordHrefs,
   records,
-}: CardProps & {
+}: {
   feats: PlayerFeats
   recordHrefs: ReadonlyMap<string, string>
   records: Pick<PlayerRecords, 'fastest'>
@@ -333,13 +320,12 @@ export function PlayerSpeedCard({
         />
       </>
     ),
-    matches,
     rows,
   })
 }
 
 /** The card Reeksen: the most matches in a row with a goal, and on the pitch. */
-export function PlayerStreaksCard({ matches, streaks }: CardProps & { streaks: ReturnType<typeof playerStreaksOf> }) {
+export function PlayerStreaksCard({ streaks }: { streaks: ReturnType<typeof playerStreaksOf> }) {
   const series = (value: number) => ({ figure: `${value}`, word: value === 1 ? 'wedstrijd' : 'wedstrijden' })
   const rows: Row[] = [
     ...careerRow('scored', 'Wedstrijden op rij gescoord', streaks.scored, series),
@@ -356,7 +342,6 @@ export function PlayerStreaksCard({ matches, streaks }: CardProps & { streaks: R
         )}
       </>
     ),
-    matches,
     rows,
   })
 }
@@ -434,17 +419,16 @@ function featRow(
 function recordsCard({
   card,
   children,
-  matches,
   rows,
   surface = 'default',
-}: CardProps & {
+}: {
   card: { id: string; name: string }
   children?: ReactNode
   rows: readonly Row[]
   surface?: 'default' | 'soft'
 }) {
   return rows.length === 0 ? null : (
-    <Card aria-labelledby={card.id} shareable={imageCredit(true, undefined, [...matches])} surface={surface}>
+    <Card aria-labelledby={card.id} shareable={cardImage(true)} surface={surface}>
       <Heading anchor id={card.id} level={2}>
         {card.name}
       </Heading>

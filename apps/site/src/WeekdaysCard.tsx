@@ -7,7 +7,7 @@ import { type CompetitionChoice, competitionWords } from './competition'
 import { DataLine, missingData } from './DataLine'
 import { type DayTimeChoice, DayTimeSwitch } from './DayTimeSwitch'
 import { playedMatchesOf } from './matches'
-import { imageCredit, noResultsSentence, perMatch, scopeOf, whenOf } from './MatchViews'
+import { cardImage, noResultsSentence, perMatch, scopeOf, whenOf } from './MatchViews'
 import { type PointsCount, pointsSentence, threePoints } from './points'
 import { kickoffHourOf, kickoffHoursOf, type Tally, weekdayOf, weekdaysOf } from './weekdays'
 import { WholeWords } from './WholeWords'
@@ -176,7 +176,7 @@ export function WeekdaysCard({
   return (
     <Card
       aria-labelledby="speelmoment"
-      shareable={imageCredit(rows.length > 0, scopeOf(season, since), matches)}
+      shareable={cardImage(rows.length > 0, scopeOf(season, since))}
       surface={surface}
     >
       <Heading anchor id="speelmoment" level={2}>

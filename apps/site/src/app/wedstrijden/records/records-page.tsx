@@ -172,7 +172,7 @@ async function readStreaks(matches: readonly AllMatch[], competition: Competitio
   try {
     const matchPages = await getMatchPages(streaks.flatMap((streak) => streak.matches))
 
-    return RecordStreaksCard({ choice: competition, matches, matchPages, now, since, streaks, unbeaten, winless })
+    return RecordStreaksCard({ choice: competition, matchPages, now, since, streaks, unbeaten, winless })
   } catch (error) {
     logFailedPart(`Could not read the series for ${recordsPath}: ${reasonOf(error)}`)
 
