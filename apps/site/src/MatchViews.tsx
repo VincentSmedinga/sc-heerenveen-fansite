@@ -129,11 +129,11 @@ const noTimedGoals = ({
       : 'We hebben nog geen doelpunten met een minuut van dit seizoen. Kijk straks nog eens.')
 
 /**
- * What the button for an image of a card with figures puts under the image, next to the logo,
- * the address and the day. It is a function, so a card that has no facts yet has no button. A
- * card of a season that is over also gets the season (`2025/26`), which goes under the image
- * and into the name of the file. A card of all seasons gets `{ since }`, the first season it
- * counts (`1990/91`), which says "Sinds 1990/91" there.
+ * What the button for an image of a card with figures puts in the bar under the card, besides
+ * the shield, the name, the address and the day. It is a function, so a card that has no facts
+ * yet has no button. A card of a season that is over also gets the season (`2025/26`), which
+ * goes under the address and into the name of the file. A card of all seasons gets `{ since }`,
+ * the first season it counts (`1990/91`), which says "Sinds 1990/91" there.
  */
 export const cardImage = (hasFacts: boolean, scope?: string | { since: string }) =>
   hasFacts ? (typeof scope === 'object' ? { since: scope.since } : { season: scope }) : undefined
