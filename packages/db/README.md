@@ -385,7 +385,7 @@ De importer bewaart hier over welke dagen de projecteigenaar het dagrapport kree
 
 ## De tabel `site_status`
 
-Hoe de site draait (#3063): de importer schrijft elke run één rij per onderwerp, en Site › Stand leest ze.
+Hoe de site draait (#3063): de importer schrijft elke run op acceptatie en productie één rij per onderwerp, en Site › Stand leest ze.
 
 | Kolom         | Wat erin staat                                                               |
 | ------------- | ---------------------------------------------------------------------------- |
