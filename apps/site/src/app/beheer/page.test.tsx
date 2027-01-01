@@ -1,3 +1,4 @@
+import { yesterdayOf } from '@fansite/db/day-figures'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -14,6 +15,7 @@ const {
   readDataSummary,
   readSiteStatusPage,
   readTasks,
+  readVisitsFigure,
   requireRole,
   sessionToken,
 } = vi.hoisted(() => ({
@@ -24,6 +26,7 @@ const {
   readDataSummary: vi.fn(),
   readSiteStatusPage: vi.fn(),
   readTasks: vi.fn(),
+  readVisitsFigure: vi.fn(),
   requireRole: vi.fn(),
   sessionToken: vi.fn(),
 }))
@@ -40,6 +43,10 @@ vi.mock('#src/beheer/require-role', () => ({ requireRole, sessionToken }))
 vi.mock('#src/beheer/site-status-page', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   readSiteStatusPage,
+}))
+vi.mock('#src/beheer/visits-page', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  readVisitsFigure,
 }))
 vi.mock('#src/beheer/sessions', () => ({ findSession, loginLinkWorks }))
 vi.mock('next/navigation', () => ({
@@ -90,6 +97,8 @@ beforeEach(() => {
   readSiteStatusPage.mockResolvedValue(siteStatus)
   readTasks.mockReset()
   readTasks.mockResolvedValue([])
+  readVisitsFigure.mockReset()
+  readVisitsFigure.mockResolvedValue({ failed: false, known: undefined, tried: false })
   requireRole.mockReset()
   sessionToken.mockReset()
   sessionToken.mockResolvedValue(undefined)
@@ -201,6 +210,60 @@ describe('the admin', () => {
     expect(text).toContain('9 Útblinker: fans')
     expect(text).toContain('12 Fjouwer')
     expect(text).toContain('6 Fankwis')
+  })
+
+  describe('the visitors (issue 3066)', () => {
+    const pageOf = async (role: 'editor' | 'owner') => {
+      requireRole.mockResolvedValue(account(role))
+
+      return renderToStaticMarkup(await AdminPage())
+    }
+    // A date far enough in the future would not be yesterday.
+    const figure = (date: string, failed = false) => ({
+      failed,
+      known: { at: new Date(), value: { configured: true, days: [{ date, visitors: 214 }], pages: [] } },
+      tried: true,
+    })
+    const yesterday = () => yesterdayOf(new Date()).date
+
+    it('gives the owner the visitors of yesterday first, with a link to Bezoek', async () => {
+      readVisitsFigure.mockResolvedValue(figure(yesterday()))
+
+      const html = await pageOf('owner')
+
+      expect(html).toMatch(/>214<\/span>\s*<span[^>]*>bezoekers</)
+      expect(html.indexOf('bezoekers')).toBeLessThan(html.indexOf('nieuwe fans'))
+      expect(html).toContain('href="/beheer/bezoek"')
+    })
+
+    it('shows an editor no visitors and no link, and does not read them', async () => {
+      readVisitsFigure.mockResolvedValue(figure(yesterday()))
+
+      const html = await pageOf('editor')
+
+      expect(html).not.toContain('bezoekers')
+      expect(html).not.toContain('/beheer/bezoek')
+      expect(readVisitsFigure).not.toHaveBeenCalled()
+    })
+
+    it('says that the figures could not be read, and shows no older day as yesterday', async () => {
+      readVisitsFigure.mockResolvedValue(figure('2000-01-01', true))
+
+      const html = await pageOf('owner')
+
+      expect(html).toContain('De cijfers van GoatCounter waren niet op te halen.')
+      expect(html).not.toContain('214')
+    })
+
+    it('says that GoatCounter is not set up', async () => {
+      readVisitsFigure.mockResolvedValue({
+        failed: false,
+        known: { at: new Date(), value: { configured: false } },
+        tried: true,
+      })
+
+      expect(await pageOf('owner')).toContain('GoatCounter is op deze omgeving niet ingesteld.')
+    })
   })
 
   it('says each bar of Gegevens in words, with links to Voetbal › Gegevens', async () => {

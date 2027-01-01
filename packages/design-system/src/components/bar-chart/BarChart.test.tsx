@@ -1138,3 +1138,12 @@ describe('BarChart with a min above 0', () => {
     expect(container.querySelector('.hf-bar-chart')?.className).not.toContain('hf-bar-chart-raised')
   })
 })
+
+describe('BarChart.ByWidth', () => {
+  it('holds the narrow and the wide version, each in its own element', () => {
+    const { container } = render(<BarChart.ByWidth narrow={<p>zeven</p>} wide={<p>dertien</p>} />)
+
+    expect(container.querySelector('.hf-bar-chart-by-width-narrow')?.textContent).toBe('zeven')
+    expect(container.querySelector('.hf-bar-chart-by-width-wide')?.textContent).toBe('dertien')
+  })
+})

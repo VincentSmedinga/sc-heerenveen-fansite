@@ -100,7 +100,7 @@ export function earlierDumpTime(dump: Dump, now: Date) {
   return earlierDumpName(dump, now) === 'Back-up van gisteren' ? time : `${dayText(dump.takenAt, now)} ${time}`
 }
 
-function figureOf<Value>(row: SiteStatusRow | undefined, schema: z.ZodType<Value>): Figure<Value> {
+export function figureOf<Value>(row: SiteStatusRow | undefined, schema: z.ZodType<Value>): Figure<Value> {
   const value = schema.safeParse(row?.value)
   const known = row?.measuredAt && value.success ? { at: row.measuredAt, value: value.data } : undefined
   const failedAt = row?.failedAt ?? null

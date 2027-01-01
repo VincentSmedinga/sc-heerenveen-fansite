@@ -24,12 +24,32 @@ export const backupSchema = z.object({
 
 export type BackupValue = z.infer<typeof backupSchema>
 
+/** How many days of visitors are kept, up to yesterday (issue 3066). */
+export const visitorDays = 13
+
+/**
+ * The visits of GoatCounter (issue 3066): the visitors of each Dutch day that is known, the
+ * oldest first, and the most viewed pages of the newest. `configured` is false where
+ * GoatCounter is not set up.
+ */
+export const visitsSchema = z.discriminatedUnion('configured', [
+  z.object({ configured: z.literal(false) }),
+  z.object({
+    configured: z.literal(true),
+    days: z.array(z.object({ date: z.iso.date(), visitors: z.number().int().nonnegative() })),
+    // A path of the site only: `//` would lead to another domain.
+    pages: z.array(z.object({ count: z.number().int().nonnegative(), path: z.string().regex(/^\/(?!\/)/) })),
+  }),
+])
+
 /** What is known of one subject. */
 export type SiteStatusRow = {
   failedAt: Date | null
   measuredAt: Date | null
   value: unknown
 }
+
+export type VisitsValue = z.infer<typeof visitsSchema>
 
 type Executor = Pick<Database, 'insert' | 'select'>
 

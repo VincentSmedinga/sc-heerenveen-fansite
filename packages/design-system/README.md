@@ -146,6 +146,7 @@ Kijk de afdruk in Firefox en Safari met de hand na: die doen op papier dingen an
 Een label met `optional`, zoals een jaar, valt weg waar de grafiek te smal is voor alle.
 Elk getal of elke naam onder de as heeft een streepje erboven, bij de plek waar het bij hoort.
 Een plek kan twee staven hebben (`bars` neemt een paar), zoals de doelpunten voor en tegen, op één schaal; `BarChart.Swatch` is de sleutel en `BarChart.WithTable` zet de grafiek en zijn tabel naast elkaar waar de kaart ruimte heeft.
+`BarChart.ByWidth` toont een smalle of een brede versie van een grafiek, op de breedte van de plek, zoals zeven of dertien dagen.
 Een `BarChart.Trend` met `labels` krijgt een `Tooltip` die de aanwijzer volgt; `Tooltip` weet niets van grafieken en is ook elders te gebruiken.
 Een label mag een stukje opmaak zijn, zoals een `Strong` om het antwoord.
 De grafiek zelf blijft verborgen voor een schermlezer, dus de pagina zet dezelfde getallen als tekst ernaast.

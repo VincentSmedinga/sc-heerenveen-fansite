@@ -2155,6 +2155,14 @@ De kaart Server toont het geheugen, de opslag, de twee nieuwste nachtelijke back
 De pagina leest alleen de database (`src/beheer/site-status-page.ts`): de importer meet de server en schrijft de tabel `site_status`.
 Op je eigen computer meet de importer niet, dus daar zegt de pagina dat er nog niet gemeten is.
 
+### Het bezoek
+
+`/beheer/bezoek` is de pagina Site › Bezoek, alleen voor de eigenaar (#3066).
+Ze toont de bezoekers per dag (dertien dagen, op een smal scherm zeven), de vijf meest bekeken pagina's van gisteren en de fans van de laatste vijf dagen.
+De cijfers van GoatCounter haalt de importer op: de pagina leest alleen de database (`src/beheer/visits-page.ts`).
+Op de startpagina staan voor de eigenaar de bezoekers van gisteren bij Gisteren, met de link Naar Bezoek.
+Spellen is de som van de inzendingen zoals Gisteren ze telt: bij Útblinker het aantal fans dat cijfers gaf.
+
 ### De wedstrijdgegevens invullen
 
 `/beheer/wedstrijden/<nummer>/gegevens` (`src/app/beheer/wedstrijden/[id]/gegevens`) is het scherm voor de wedstrijdgegevens van een gespeelde wedstrijd, of van een wedstrijd die nog wordt gespeeld (`scheduled`, vanaf zijn dag): de bron en de status, en voor sc Heerenveen en de tegenstander de opstelling en de bank, de wissels, de doelpunten, de kaarten en de gemiste strafschoppen, en bij een wedstrijd met een uitslag van de strafschoppenserie ook de schoten van de serie.
