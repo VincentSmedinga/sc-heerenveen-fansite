@@ -11,3 +11,4 @@
 - **Waarom:** de tegels zijn groot en ongeordend.
   De aantallen ontbrekende gegevens staan er altijd, waardoor je in Te doen niet ziet wat nu wacht.
 - **Alternatieven:** de tegels houden; de aantallen in Te doen houden.
+- **Later:** zie _De startpagina van Beheer is een dashboard met één lijst Te doen_ (1 januari 2027, #3062): de kaarten per groep en de drie delen van Te doen vervallen.

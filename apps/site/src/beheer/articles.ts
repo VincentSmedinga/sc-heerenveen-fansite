@@ -93,6 +93,21 @@ export function listArticles(db: Pick<Database, 'select'>, createdBy?: number) {
     .limit(listLength)
 }
 
+/** The newest articles that `createdBy` made, the one changed last first. */
+export function listRecentArticles(db: Pick<Database, 'select'>, createdBy: number, limit: number) {
+  return db
+    .select({
+      id: articles.id,
+      publishedAt: articles.publishedAt,
+      title: articles.title,
+      updatedAt: articles.updatedAt,
+    })
+    .from(articles)
+    .where(eq(articles.createdBy, createdBy))
+    .orderBy(desc(articles.updatedAt), desc(articles.id))
+    .limit(limit)
+}
+
 /** The number of the account whose articles only `reader` may see, or `undefined` for all. */
 export function ownArticlesOf(reader: ArticleReader) {
   return reader.role === 'author' ? reader.userId : undefined

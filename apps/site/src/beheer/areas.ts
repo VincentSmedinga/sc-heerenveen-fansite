@@ -44,12 +44,12 @@ export const sideHeadedAreas = {
 } as const satisfies PageAreas
 
 /**
- * The areas of the start of the admin for the owner and an editor: the card Te doen over the
- * whole width, before the cards of the groups.
+ * The areas of the start of the admin for the owner and an editor: the cards Te doen, Gisteren
+ * and Gegevens under each other. Issue 3064 puts the card Site beside Te doen.
  */
 export const homeAreas = {
-  narrow: ['head', 'todo', 'main'],
-  wide: ['head head', 'todo todo', 'main main'],
+  narrow: ['head', 'todo', 'yesterday', 'data'],
+  wide: ['head head', 'todo todo', 'yesterday yesterday', 'data data'],
 } as const satisfies PageAreas
 
 /**

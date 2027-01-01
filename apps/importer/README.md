@@ -191,7 +191,7 @@ De stap draait aan het eind van elke run, onder dezelfde lock.
   Een gemiste dag wordt niet ingehaald.
 - **Wie:** het ene adres in `REPORT_MAIL_TO`.
   Zonder die variabele gebeurt er niets.
-- **Wat erin staat:** de delen _Fans_, _Berichten_ en _Bezoek_, met alleen aantallen en paden van openbare pagina's ([`src/daily-report-figures.ts`](src/daily-report-figures.ts)).
+- **Wat erin staat:** de delen _Fans_, _Berichten_ en _Bezoek_, met alleen aantallen en paden van openbare pagina's ([`packages/db/src/day-figures.ts`](../../packages/db/src/day-figures.ts)).
 - **Server:** daaronder staan het geheugen en de opslag van het account, de nieuwste nachtelijke dump en de import ([`src/daily-report-server.ts`](src/daily-report-server.ts)).
   De meting is die van de bewaking van de host (`@fansite/shared/host-usage`).
   De dump leest de importer uit `BACKUP_FOLDER`.

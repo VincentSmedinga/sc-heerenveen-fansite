@@ -1,9 +1,10 @@
+import { feedSubject, matchesSubject, squadSubject } from '@fansite/db/failing-imports'
 import { describe, expect, it } from 'vitest'
 
 import type { FeedReport } from './import-feeds.ts'
 import type { HealthReport } from './import-matches.ts'
 
-import { alertRunOf, feedSubject, matchesSubject, squadSubject } from './alert-runs.ts'
+import { alertRunOf } from './alert-runs.ts'
 import { healthAfter } from './run-log.ts'
 
 const subject = { label: 'De feed van Voorbeeld', subject: 'feed:1' }

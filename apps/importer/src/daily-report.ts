@@ -10,6 +10,7 @@ import type { Mail } from '@fansite/shared/mail'
 import type { MailBlock } from '@fansite/shared/mail-frame'
 
 import { connect } from '@fansite/db/client'
+import { countFigures, type ReportFigures, yesterdayOf } from '@fansite/db/day-figures'
 import { problemCode } from '@fansite/db/doubtful-mail'
 import { dailyReports } from '@fansite/db/schema'
 import { amsterdamTime } from '@fansite/db/send-reminders'
@@ -21,11 +22,9 @@ import { environmentNames } from '@fansite/shared/site-env'
 import { formatTime } from '@fansite/shared/time'
 import { eq } from 'drizzle-orm'
 
-import type { Period, ReportFigures } from './daily-report-figures.ts'
 import type { Host, ServerFigures } from './daily-report-server.ts'
 import type { Visits } from './goatcounter.ts'
 
-import { countFigures } from './daily-report-figures.ts'
 import { readServer } from './daily-report-server.ts'
 import { GoatCounterError, readVisits } from './goatcounter.ts'
 
@@ -39,33 +38,6 @@ export type DailyReportOptions = {
   host?: Host
   /** Sends a mail. A test gives a fake one, so nothing real is sent. */
   send?: (mail: Mail) => Promise<void>
-}
-
-const hour = 60 * 60 * 1000
-
-/** The moment a Dutch day starts, in summer and in winter time. */
-function midnight(date: string) {
-  const utc = Date.parse(`${date}T00:00:00Z`)
-
-  // The Netherlands is one or two hours ahead, and the clock changes after midnight.
-  return [1, 2]
-    .map((ahead) => new Date(utc - ahead * hour))
-    .find((moment) => {
-      const local = amsterdamTime(moment)
-
-      return local.date === date && local.hour === 0
-    })!
-}
-
-const shift = (date: string, days: number) =>
-  new Date(Date.parse(`${date}T12:00:00Z`) + days * 24 * hour).toISOString().slice(0, 10)
-
-/** The Dutch date before the one of `now`, and the moments it lasts from and to. */
-export function yesterdayOf(now: Date): Period & { date: string } {
-  const today = amsterdamTime(now).date
-  const date = shift(today, -1)
-
-  return { date, end: midnight(today), start: midnight(date) }
 }
 
 const number = new Intl.NumberFormat('nl-NL')

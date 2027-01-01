@@ -12,3 +12,4 @@
 - **Alternatieven:** per pagina een vaste lijst met links, zonder de gegevens van de pagina te lezen (dan staan er links bij een foutpagina).
 - **Later:** zie _De pagina's van Fans hebben geen balk "Op deze pagina:"_ (30 december 2026, #2972): voor Fans vervalt de balk.
   Voor het beheer blijft dit gelden.
+- **Later:** zie _De startpagina van Beheer is een dashboard met één lijst Te doen_ (1 januari 2027, #3062): de startpagina van het beheer heeft minder dan vijf kaarten en dus geen balk.

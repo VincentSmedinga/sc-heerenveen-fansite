@@ -2,7 +2,7 @@ import type { Database } from '@fansite/db/client'
 
 import { listLoggedActions } from '@fansite/db/audit-log'
 import { type StoryStatus, supporters, supporterStories } from '@fansite/db/schema'
-import { and, count, desc, eq, isNull, ne, or } from 'drizzle-orm'
+import { and, count, desc, eq, isNull, min, ne, or } from 'drizzle-orm'
 import { createHash } from 'node:crypto'
 
 import { isAboutPlayerWithoutPage } from '../fans/story-name'
@@ -164,6 +164,17 @@ export async function listFanStories(db: Database, view: StoryView): Promise<Fan
 /** The stories of one account, the newest first. */
 export async function listStoriesOfSupporter(db: Database, supporterId: number) {
   return readStories(db, eq(supporterStories.supporterId, supporterId))
+}
+
+/** When the story that has waited longest was sent, for Te doen. */
+export async function oldestWaitingStory(db: Pick<Database, 'select'>): Promise<Date | undefined> {
+  const [row] = await db
+    .select({ at: min(supporterStories.submittedAt) })
+    .from(supporterStories)
+    .innerJoin(supporters, eq(supporters.id, supporterStories.supporterId))
+    .where(queue)
+
+  return row?.at ?? undefined
 }
 
 /** The last decision of each story, with the first name of the account that took it. */

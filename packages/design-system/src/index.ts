@@ -375,6 +375,8 @@ export { legendOf, type LegendSign, signedNumber, tableColumns, tableLegend } fr
 export type { MoreColumn, TableColumn } from './components/table-columns'
 export { Tag, tagTones } from './components/tag/Tag'
 export type { TagProps } from './components/tag/Tag'
+export { TaskList } from './components/task-list/TaskList'
+export type { Task, TaskListProps } from './components/task-list/TaskList'
 export { Text, textAppearances, textElements } from './components/text/Text'
 export type { TextAppearance, TextElement, TextProps } from './components/text/Text'
 export { Textarea } from './components/textarea/Textarea'

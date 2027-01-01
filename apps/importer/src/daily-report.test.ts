@@ -2,6 +2,7 @@ import type { TestDatabase } from '@fansite/db/test-database'
 import type { Mail } from '@fansite/shared/mail'
 import type { AddressInfo } from 'node:net'
 
+import { yesterdayOf } from '@fansite/db/day-figures'
 import {
   clubs,
   coachRatings,
@@ -33,7 +34,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 
 import type { DailyReportOptions } from './daily-report.ts'
 
-import { composeReport, runDailyReportCommand, sendDailyReport, yesterdayOf } from './daily-report.ts'
+import { composeReport, runDailyReportCommand, sendDailyReport } from './daily-report.ts'
 import { runImport } from './import-feeds.ts'
 
 // Thursday 31 December 2026, 07:00 Dutch time: the report is about Wednesday 30 December.
