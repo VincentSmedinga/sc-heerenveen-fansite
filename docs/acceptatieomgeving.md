@@ -1160,6 +1160,7 @@ Op productie doe je dit zodra de wijziging daar staat, met dezelfde stappen en `
 Acceptatie is alleen voor de redactie (#302).
 Wie geen toegang heeft, ziet op elk adres een pagina die zegt dat dit de testomgeving is, met een link naar de Fansite en een naar het forum.
 Het adres blijft staan, en het antwoord is `403` met `X-Robots-Tag: noindex, nofollow` en `Cache-Control: no-store`.
+Een verzoek dat iets verstuurt, zoals een `POST`, krijgt zonder toegang alleen een korte tekst met `403`.
 Op productie en op je eigen computer is er geen poort.
 
 **Wie erdoor mag.**

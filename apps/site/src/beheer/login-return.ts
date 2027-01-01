@@ -16,19 +16,17 @@ export const pageParameter = 'terug'
 // Only to read a path against; nothing is ever asked from it.
 const base = 'https://own.invalid'
 
+// A backslash, which a browser reads as a slash, or a control character.
+// eslint-disable-next-line no-control-regex
+const unsafeCharacters = /[\\\u0000-\u001f\u007f]/
+
 /**
  * A path of our own site with its query, or `undefined`: for another site, for anything a
  * browser could read as another site (`//`, a backslash, a control character), and for the
  * pages of the login and the gate themselves, which would lead round in a circle.
  */
 export function parsePage(value: unknown) {
-  // eslint-disable-next-line no-control-regex
-  if (
-    typeof value !== 'string' ||
-    value.length > 1000 ||
-    !value.startsWith('/') ||
-    /[\\\u0000-\u001f\u007f]/.test(value)
-  ) {
+  if (typeof value !== 'string' || value.length > 1000 || !value.startsWith('/') || unsafeCharacters.test(value)) {
     return undefined
   }
 

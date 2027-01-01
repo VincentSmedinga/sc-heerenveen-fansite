@@ -56,6 +56,19 @@ describe('the gate of acceptance', () => {
     },
   )
 
+  it.each(['POST', 'PUT', 'DELETE'])('answers %s without a pass itself, so nothing of Next.js runs', async (method) => {
+    const response = await proxy(
+      new NextRequest(new URL('/fans/inloggen', origin), { headers: { 'Next-Action': 'abc' }, method }),
+    )
+
+    expect(response.status).toBe(403)
+    expect(rewrittenTo(response)).toBeNull()
+    expect(response.headers.get('x-middleware-next')).toBeNull()
+    expect(response.headers.get('X-Robots-Tag')).toBe('noindex, nofollow')
+    expect(response.headers.get('Cache-Control')).toBe('no-store')
+    expect(await response.text()).toBe('Alleen voor de redactie.')
+  })
+
   it('keeps the query of the page for after the login, and the query of the gate for the gate', async () => {
     expect(rewrittenTo(await ask('/wedstrijden?seizoen=2003-04'))?.searchParams.get('terug')).toBe(
       '/wedstrijden?seizoen=2003-04',

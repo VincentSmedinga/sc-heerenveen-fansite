@@ -3,6 +3,7 @@
 - **Datum:** 1 januari 2027
 - **Besluit:** de proxy beslist voor elk verzoek of de bezoeker door mag.
   Zo niet, dan toont ze op hetzelfde adres de uitlegpagina, met status 403.
+  Een ander verzoek dan `GET` of `HEAD` beantwoordt ze zelf, zodat er geen server action draait.
   De opmaak van de site ziet aan een header van de proxy dat ze alleen het logo en de pagina toont.
   Het formulier op die pagina stuurt naar een eigen route, niet naar een server action.
 - **Hoe:** `apps/site/src/proxy.ts`, met de lijst van open adressen in `apps/site/src/beheer/access.ts`.

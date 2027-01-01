@@ -1,10 +1,7 @@
-import { connect } from '@fansite/db/client'
-import { readDatabaseEnv } from '@fansite/db/env'
 import { adminUsers } from '@fansite/db/schema'
+import { createTestDatabase, type TestDatabase } from '@fansite/db/test-database'
 import { expect, type Page, test } from '@playwright/test'
-import { eq } from 'drizzle-orm'
 import { type ChildProcess, spawn } from 'node:child_process'
-import { randomUUID } from 'node:crypto'
 import { once } from 'node:events'
 import net from 'node:net'
 import path from 'node:path'
@@ -13,14 +10,15 @@ import { checkPage, watchRequests } from './check-page'
 import { fakeMailFolder, fakeMailPort, sentMails } from './fake-mail'
 
 // The gate of acceptance (#302), on a copy of the site of its own: the other checks run with
-// ACCESS_GATE off. Its editor is made here and removed afterwards, and each test logs in with
-// the mail the site sends, as an editor does.
+// ACCESS_GATE off. It has a database of its own too, because a site that starts as acceptance
+// takes the test sources of the other checks out of the database. Each test logs in with the
+// mail the site sends, as an editor does.
 const app = path.resolve(import.meta.dirname, '..')
 const folder = path.resolve(app, process.env['SITE_FOLDER'] ?? '.next/a11y')
-// A new address every run: the login allows a few links per address in a quarter of an hour.
-const email = `e2e-poort-${randomUUID().slice(0, 8)}@example.test`
+const email = 'e2e-poort@example.test'
 const heading = 'Dit is de testomgeving'
 
+let database: TestDatabase
 let site: ChildProcess
 let origin: string
 
@@ -37,12 +35,8 @@ async function freePort() {
 test.describe.configure({ mode: 'serial' })
 
 test.beforeAll(async () => {
-  const database = connect(readDatabaseEnv().DATABASE_URL)
-  await database.db
-    .insert(adminUsers)
-    .values({ createdAt: new Date(), email, firstName: 'Poort', role: 'editor' })
-    .onDuplicateKeyUpdate({ set: { disabledAt: null } })
-  await database.close()
+  database = await createTestDatabase()
+  await database.db.insert(adminUsers).values({ createdAt: new Date(), email, firstName: 'Poort', role: 'editor' })
 
   const port = await freePort()
   // `localhost` and not 127.0.0.1: Next.js can't show the gate with that (see src/proxy.ts).
@@ -52,6 +46,7 @@ test.beforeAll(async () => {
     env: {
       ...process.env,
       ACCESS_GATE: '',
+      DATABASE_URL: database.url,
       HOSTNAME: 'localhost',
       MAIL_FROM: 'Test <test@example.org>',
       NODE_EXTRA_CA_CERTS: `${fakeMailFolder}/cert.pem`,
@@ -78,10 +73,7 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   site.kill()
-
-  const database = connect(readDatabaseEnv().DATABASE_URL)
-  await database.db.delete(adminUsers).where(eq(adminUsers.email, email))
-  await database.close()
+  await database.drop()
 })
 
 /** Fills in the form of the gate and submits it. */
@@ -136,8 +128,12 @@ test('shows a visitor the page of the gate at every closed address, in light and
   }
 
   expect((await request.get(`${origin}/robots.txt`)).status()).toBe(200)
-  // The test sources of the other checks are in this database, so the answer may be "not well".
-  expect([200, 503]).toContain((await request.get(`${origin}/gezondheid`)).status())
+  expect((await request.get(`${origin}/gezondheid`)).status()).toBe(200)
+
+  // A server action without a pass: the answer of the proxy itself, and nothing of Next.js.
+  const posted = await request.post(`${origin}/fans/inloggen`, { data: '[]', headers: { 'Next-Action': 'abc' } })
+  expect(posted.status()).toBe(403)
+  expect(await posted.text()).toBe('Alleen voor de redactie.')
 })
 
 test('lets an editor in with the link in the mail, back on the page they began on', async ({ context, page }) => {

@@ -226,11 +226,11 @@ runs:
         SSH_USER: ${{ inputs.ssh-user }}
       run: bash scripts/swap-on-host.sh
 
-    # The site migrates the database and puts the real sources in it when the host starts the app, and takes out the test
-    # sources it had. Acceptance is closed to all but the editors, so the check reads /gezondheid, which says whether that
-    # worked and nothing else. A migration that fails turns this run red. The host starts the app on the first request after the restart, so the
-    # check asks with curl for a minute. A red check logs what the host answered, and then asks for the page from the
-    # host over SSH too. That only reports: the run stays red.
+    # The site migrates the database and puts the real sources in it when the host starts the app, and takes out the
+    # test sources it had. Acceptance is closed to all but the editors, so the check reads /gezondheid, which says
+    # whether that worked and nothing else. A migration that fails turns this run red. The host starts the app on the
+    # first request after the restart, so the check asks with curl for a minute. A red check logs what the host
+    # answered, and then asks for the page from the host over SSH too. That only reports: the run stays red.
     #
     # The one exception is the wait page of the host against bots, "One moment, please...". When that is the last
     # answer the runner got, the check asks from the host over SSH, with curl, the same requirements and a minute

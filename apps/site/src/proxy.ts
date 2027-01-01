@@ -54,7 +54,7 @@ export function isFansPath(pathname: string) {
 // there is no gate, and no request reads the database here.
 export async function proxy(request: NextRequest) {
   const closed = isGated() && !isOpenPath(request.nextUrl.pathname) && !(await holdsPass(request))
-  const response = closed ? gate(request) : pass(request)
+  const response = closed ? shut(request) : pass(request)
 
   response.headers.set('Content-Security-Policy', contentSecurityPolicy)
   response.headers.set('X-Frame-Options', 'DENY')
@@ -150,6 +150,22 @@ function pass(request: NextRequest) {
   headers.delete(gateHeader)
 
   return NextResponse.next({ request: { headers } })
+}
+
+/**
+ * What somebody without a pass gets for a closed path. Only a request to read gets the page of
+ * the gate: a rewrite keeps the method and the headers, so a POST would reach Next.js, which
+ * could run a server action of a closed page with it. Such a request is answered here.
+ */
+function shut(request: NextRequest) {
+  if (request.method === 'GET' || request.method === 'HEAD') {
+    return gate(request)
+  }
+
+  return new NextResponse('Alleen voor de redactie.', {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    status: 403,
+  })
 }
 
 export const config = {
