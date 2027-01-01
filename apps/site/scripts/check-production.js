@@ -4,9 +4,10 @@
 //
 // / and /bronnen answer 200, and /bronnen shows the real sources and no test source. Until the
 // variable LANCERING is `true`, / has the header `X-Robots-Tag: noindex, nofollow` and
-// /robots.txt refuses everything; from then on / has no such header and /robots.txt doesn't
-// refuse everything. Each address is asked for as check-sources.js does, the wait page of the
-// host included. All three are checked, and one that fails makes the run fail (exit code 1).
+// /robots.txt names no sitemap; from then on / has no such header. /robots.txt never refuses
+// everything: a crawler has to fetch a page to see the header. Each address is asked for as
+// check-sources.js does, the wait page of the host included. All three are checked, and one
+// that fails makes the run fail (exit code 1).
 import { fileURLToPath } from 'node:url'
 
 import { isWaitPageAnswer } from '../../design-system-mcp/scripts/wait-page.js'
@@ -14,6 +15,7 @@ import { checkPage, timing, unmetSources } from './check-sources.js'
 
 const noindex = 'noindex, nofollow'
 const refusesAll = /^Disallow: \/[ \t\r]*$/m
+const namesSitemap = /^Sitemap:/im
 
 /** Checks every address of production. Returns true when all of them passed. */
 export async function checkProduction(origin, options = {}) {
@@ -62,12 +64,12 @@ export function requirements(origin, launched) {
       },
     ),
     requirement('/bronnen', 'answer 200 with the real sources', unmetSources),
-    requirement('/robots.txt', launched ? 'let search engines in' : 'refuse everything', ({ body, status }) => {
-      if (launched) {
-        return present([ok(status), refusesAll.test(body) ? 'it refuses everything' : undefined])
-      }
-
-      return present([ok(status), refusesAll.test(body) ? undefined : 'it does not refuse everything'])
+    requirement('/robots.txt', launched ? 'let search engines in' : 'name no sitemap', ({ body, status }) => {
+      return present([
+        ok(status),
+        refusesAll.test(body) ? 'it refuses everything' : undefined,
+        !launched && namesSitemap.test(body) ? 'it names a sitemap' : undefined,
+      ])
     }),
   ]
 }

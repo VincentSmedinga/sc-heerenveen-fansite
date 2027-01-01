@@ -2626,7 +2626,8 @@ Zonder de twee instellingen staat het script niet in de pagina en doet de route 
 
 De omgevingsvariabele `SITE_ENV` bepaalt of zoekmachines de site mogen indexeren.
 Alleen `production` mag.
-Bij `local` en `acceptance` krijgt elk antwoord de header `X-Robots-Tag: noindex, nofollow`, en `/robots.txt` weigert alles.
+Bij `local` en `acceptance` krijgt elk antwoord de header `X-Robots-Tag: noindex, nofollow`.
+`/robots.txt` weigert daar alleen `/beheer` en noemt geen sitemap: een zoekmachine moet een pagina kunnen ophalen om de header te zien.
 Op `production` doet `NOINDEX=on` hetzelfde; dat is niet gezet, dus zoekmachines vinden de site (zie [`docs/productie.md`](../../docs/productie.md)).
 Het beheer (`/beheer`) krijgt die header op elke omgeving, ook op `production`, en `/robots.txt` weigert `/beheer` overal.
 De site leest `SITE_ENV` als de server draait, dus dezelfde build kan naar elke omgeving.

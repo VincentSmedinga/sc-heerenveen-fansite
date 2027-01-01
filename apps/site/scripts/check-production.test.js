@@ -12,7 +12,9 @@ import { checkProduction } from './check-production.js'
 const sources = '<a href="https://www.lc.nl">Leeuwarder Courant</a>'
 const hidden = { 'x-robots-tag': 'noindex, nofollow' }
 const closed = 'User-Agent: *\nDisallow: /\nDisallow: /beheer\n'
-const open = 'User-Agent: *\nAllow: /\nDisallow: /beheer\nDisallow: /fans/\n'
+const hiddenRobots = 'User-Agent: *\nDisallow: /beheer\n'
+const open =
+  'User-Agent: *\nAllow: /\nDisallow: /beheer\nDisallow: /fans/\n\nSitemap: https://sc.heerenveen.org/sitemap.xml\n'
 const waitPage = {
   body: '<!DOCTYPE html><title>One moment, please...</title>',
   headers: { 'content-type': 'text/html' },
@@ -25,7 +27,7 @@ const site = (launched, changes = {}) => {
   return {
     '/': { body: 'Home', headers },
     '/bronnen': { body: sources, headers },
-    '/robots.txt': { body: launched ? open : closed, headers },
+    '/robots.txt': { body: launched ? open : hiddenRobots, headers },
     ...changes,
   }
 }
@@ -95,10 +97,16 @@ describe('the check of production', () => {
   for (const [what, answers, lancering, reason] of [
     ['an open site before the launch', site(true), undefined, 'it has no header X-Robots-Tag: noindex, nofollow'],
     [
-      'a robots.txt that lets search engines in before the launch',
+      'a robots.txt that names a sitemap before the launch',
       site(false, { '/robots.txt': { body: open, headers: hidden } }),
       undefined,
-      'it does not refuse everything',
+      'it names a sitemap',
+    ],
+    [
+      'a robots.txt that refuses everything before the launch',
+      site(false, { '/robots.txt': { body: closed, headers: hidden } }),
+      undefined,
+      'it refuses everything',
     ],
     ['a hidden site after the launch', site(false), 'true', 'it has the header X-Robots-Tag'],
     [

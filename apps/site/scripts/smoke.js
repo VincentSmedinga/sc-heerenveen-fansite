@@ -1040,8 +1040,8 @@ await withEmptyDatabase((database) =>
 
     const robots = await fetch(`${origin}/robots.txt`)
     const robotsText = await robots.text()
-    assert.match(robotsText, /^Disallow: \/$/m)
-    assert.doesNotMatch(robotsText, /^Sitemap:/im, 'acceptance refuses everything, so it points to no sitemap')
+    assert.doesNotMatch(robotsText, /^Disallow: \/$/m, 'a crawler has to fetch a page to see noindex')
+    assert.doesNotMatch(robotsText, /^Sitemap:/im, 'acceptance is not to be found, so it points to no sitemap')
     await checkAdmin()
 
     // Each page has its description, canonical URL and Open Graph tags with the address of
