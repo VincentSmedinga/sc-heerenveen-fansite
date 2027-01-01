@@ -9,6 +9,18 @@ import { hydrated } from './hydrated'
 // pixels, whatever the window, unless the visitor opened a table that needs more.
 const imageWidth = 32 * 16 * 2
 
+/** The fill of the bar under the card: the blue of the header in light and in dark. */
+const barColour = { dark: '#05326f', light: '#04214e' }
+
+/** The bar fills the foot of the image, up to both sides and the bottom edge. */
+const expectBar = (png: ReturnType<typeof readPng>, colour: string) => {
+  for (const x of [0, png.width - 1]) {
+    for (const y of [png.height - 1, png.height - 40]) {
+      expect(hexOf(png.pixel(x, y)), `pixel ${x}, ${y}`).toBe(colour)
+    }
+  }
+}
+
 const button = (page: Page) => page.getByRole('button', { name: 'Maak een afbeelding van Stand' })
 
 /** The addresses the page asks for, apart from its own and the `data:` and `blob:` ones. */
@@ -82,6 +94,18 @@ const measureStage = (page: Page) =>
     }
 
     return {
+      // The two parts of the bar under the card: the name in two lines, and what is beside it.
+      bar: (() => {
+        const name = stage.querySelector('.hf-card-share-name')!
+        const source = stage.querySelector('.hf-card-share-source')!
+        const range = document.createRange()
+        range.selectNodeContents(name)
+
+        return {
+          nameLines: new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size,
+          overlap: name.getBoundingClientRect().right > source.getBoundingClientRect().left,
+        }
+      })(),
       broken,
       cut: [...stage.querySelectorAll('.hf-table-scroll')].filter((block) => block.scrollWidth > block.clientWidth)
         .length,
@@ -96,7 +120,7 @@ const measureStage = (page: Page) =>
 // The unit tests can't see this: it needs a browser that draws the card, with the fonts and the
 // styles of the real page, under the content security policy of the site.
 test.describe('the image of a card on /wedstrijden', () => {
-  test('is downloaded as a PNG of the card with its strip, without a request to another domain', async ({ page }) => {
+  test('is downloaded as a PNG of the card with its bar, without a request to another domain', async ({ page }) => {
     // A browser without file sharing, so the download is the way out.
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'canShare', { value: undefined })
@@ -125,6 +149,7 @@ test.describe('the image of a card on /wedstrijden', () => {
 
     expect(png.width).toBe(imageWidth)
     expect(png.height).toBeGreaterThan(300)
+    expectBar(png, barColour.light)
 
     // Not an empty image: a pixel every so often holds more than one colour.
     for (let y = 0; y < png.height; y += 7) {
@@ -137,6 +162,20 @@ test.describe('the image of a card on /wedstrijden', () => {
     await expect(page.getByRole('status').filter({ hasText: 'Afbeelding is klaar' })).toHaveCount(1)
     expect(foreign).toEqual([])
     expect(violations).toEqual([])
+  })
+
+  test('has the bar in the lighter blue in dark', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'canShare', { value: undefined })
+    })
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.goto('/wedstrijden')
+
+    const download = page.waitForEvent('download')
+
+    await button(page).click()
+
+    expectBar(readPng(await readFile(await (await download).path())), barColour.dark)
   })
 
   test('is shared with the share sheet where the browser can share files, and a closed sheet is no error', async ({
@@ -225,7 +264,12 @@ test.describe('the image of a card with a table in an uitklapper', () => {
 
       const bytes = await page.evaluate(() => (window as unknown as { shared: number[] }).shared)
 
-      expect(readPng(Buffer.from(bytes)).width).toBeGreaterThan(imageWidth)
+      expect(stage.bar).toEqual({ nameLines: 2, overlap: false })
+
+      const wide = readPng(Buffer.from(bytes))
+
+      expect(wide.width).toBeGreaterThan(imageWidth)
+      expectBar(wide, barColour.light)
     })
   }
 

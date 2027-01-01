@@ -40,7 +40,7 @@ const meta = preview.meta({
     },
     shareable: {
       description:
-        'Zet rechtsboven een knop die een afbeelding van de kaart maakt. Onder de afbeelding staan het logo, het adres en de datum, met `season` of `since` ook het seizoen.',
+        'Zet rechtsboven een knop die een afbeelding van de kaart maakt. Op de afbeelding staat onder de kaart een blauwe balk met het schild, de naam, het adres en de datum, met `season` of `since` ook het seizoen.',
       table: { type: { summary: '{ season?: string; since?: string }' } },
     },
     surface: {
@@ -61,7 +61,7 @@ const meta = preview.meta({
           'Buurkaarten mogen dezelfde kleur hebben, en kleur is nooit het enige teken: in donker zijn de vier vlakken vier stappen van hetzelfde blauw, en hoe belangrijker het vlak, hoe lichter.',
           'Een kaart van een spel (Foarsizzing, Útblinker, Fjouwer of Fankwis) krijgt met `game` een groot, zacht watermerk van dat spel in de rechterbovenhoek, als de kaart wit is; kies het alleen voor kaarten die bij een spel horen, en niet voor kaarten voor een account, een uitnodiging of een vraag van de Fankwis. Op papier staat het watermerk er niet.',
           'Elk spel heeft een eigen kleur voor het watermerk en de koppen: Foarsizzing rood, Útblinker paars, Fjouwer groen en Fankwis goudgeel. Een kaart van een spel is wit; geef haar alleen het zachte vlak als ze tussen de andere kaarten van haar spel moet opvallen. De naam, de tekening en de linktekst zeggen ook zonder kleur welk spel het is.',
-          'Met `shareable` krijgt de kaart een knop die er een afbeelding van maakt, met het logo, het adres van de site en de datum; gebruik hem alleen voor cijfers en feiten, nooit voor het werk van journalisten.',
+          'Met `shareable` krijgt de kaart een knop die er een afbeelding van maakt, met daaronder een blauwe balk met het schild, de naam, het adres van de site en de datum; gebruik hem alleen voor cijfers en feiten, nooit voor het werk van journalisten.',
         ].join('\n'),
       },
       page: ControlsDocsPage,

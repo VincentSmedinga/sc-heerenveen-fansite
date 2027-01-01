@@ -93,11 +93,12 @@
   }
 
   /*
-   * The stage is a frame of one and a half rem round a copy of the card, with the strip under it. It sits out of sight, in the page
-   * itself, so the browser works out the same styles for it as for the card, and is taken away when the image is done.
-   * The copy has a width that fits the sidebar of a wide screen and the padding the card has there, whatever the screen is, and not
-   * the button, which is left out of the copy. A card with a table that the visitor opened may
-   * be wider (see openTables.ts), so the stage ends a screen width before the start of the
+   * The stage is a copy of the card in a frame, with the bar under it from edge to edge. It
+   * sits out of sight, in the page itself, so the browser works out the same styles for it as
+   * for the card, and is taken away when the image is done. The copy has a width that fits the
+   * sidebar of a wide screen and the padding the card has there, whatever the screen is, and
+   * not the button, which is left out of the copy. A card with a table that the visitor opened
+   * may be wider (see openTables.ts), so the stage ends a screen width before the start of the
    * page, however wide it gets.
    */
   .hf-card-share-offscreen {
@@ -112,8 +113,10 @@
     box-sizing: border-box;
     color: var(--hf-colour-text-default);
     display: grid;
-    gap: var(--hf-space-s);
     inline-size: 32rem;
+  }
+
+  .hf-card-share-frame {
     padding: var(--hf-space-l);
   }
 
@@ -151,23 +154,51 @@
   }
 
   /*
-   * The strip is a signature, not a title: the logo is smaller than in the header. The address
-   * and the day sit at the end side, level with the logo.
+   * The bar signs the image. It has the fill of the header, dark blue in light and a lighter
+   * blue in dark, so it shows as a bar in both. Its sizes of letters are fixed: an image looks
+   * the same from every screen. The name keeps its two lines, and the
+   * address and the day take the room that is left, at the end side.
    */
-  .hf-card-share-strip {
-    --hf-logo-gap: var(--hf-space-s);
-    --hf-wordmark-font-size: 0.9375rem;
-
+  .hf-card-share-bar {
     align-items: center;
+    background-color: var(--hf-colour-background-header);
+    color: var(--hf-colour-text-on-share-bar);
     display: grid;
+    font-family: var(--hf-font-family-text);
     gap: var(--hf-space-m);
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto auto minmax(0, 1fr);
+    padding: var(--hf-space-m) var(--hf-space-l);
+
+    p {
+      margin: 0;
+    }
+
+    .hf-card-share-shield {
+      block-size: 3.5rem;
+      inline-size: 3.5rem;
+    }
+
+    .hf-card-share-name {
+      font-size: var(--hf-share-name-font-size);
+      font-weight: var(--hf-strong-font-weight);
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .hf-card-share-source {
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+      text-align: end;
+    }
 
     .hf-card-share-address {
-      color: var(--hf-colour-text-default);
-      line-height: 1.3;
-      margin: 0;
-      text-align: end;
+      font-size: var(--hf-share-address-font-size);
+      font-weight: var(--hf-name-font-weight);
+    }
+
+    .hf-card-share-day {
+      color: var(--hf-colour-text-on-share-bar-secondary);
+      font-size: var(--hf-share-day-font-size);
     }
   }
 }

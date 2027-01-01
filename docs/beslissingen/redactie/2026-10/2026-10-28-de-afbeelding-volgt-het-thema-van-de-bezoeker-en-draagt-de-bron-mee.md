@@ -20,3 +20,5 @@
   Zie _De afbeelding van een kaart met een uitgeklapte tabel wordt zo breed als de tabel nodig heeft_ in `designsysteem/`.
 - **Later:** zie _De afbeelding van een kaart heeft geen bronregel_ (`redactie/`, 1 januari 2027): de afbeelding noemt geen bron meer.
   Het thema, de breedte en de rest van de strook blijven.
+- **Later:** zie _De afbeelding van een kaart heeft onder de kaart een blauwe balk_ (`redactie/`, 1 januari 2027): een balk met het schild en de naam vervangt de strook met het logo.
+  Het thema en de breedte blijven.

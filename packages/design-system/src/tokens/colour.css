@@ -333,6 +333,10 @@
     --hf-colour-text-on-header: var(--hf-colour-blue-50);
     --hf-colour-text-on-header-secondary: var(--hf-colour-blue-200);
     --hf-colour-text-on-band: var(--hf-colour-blue-100);
+
+    /* The bar under the image of a card, which has the fill of the header (card-share.css). */
+    --hf-colour-text-on-share-bar: var(--hf-colour-white);
+    --hf-colour-text-on-share-bar-secondary: var(--hf-colour-blue-100);
     --hf-colour-text-on-badge: var(--hf-colour-white);
     --hf-colour-text-on-button: light-dark(var(--hf-colour-white), var(--hf-colour-blue-950));
     --hf-colour-text-on-button-soft: light-dark(var(--hf-colour-blue-800), var(--hf-colour-blue-50));

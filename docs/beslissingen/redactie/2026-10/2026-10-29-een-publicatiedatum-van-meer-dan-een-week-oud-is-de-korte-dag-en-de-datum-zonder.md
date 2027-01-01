@@ -21,3 +21,4 @@
   Een relatieve tijd als "3 weken geleden" (klopt niet meer in een pagina uit het geheugen en een schermlezer leest hem minder gemakkelijk).
 - **Later:** een gespeelde wedstrijd staat sinds 13 december 2026 zonder dag van de week en altijd met haar jaartal (zie _Een gespeelde wedstrijd toont de dag van de week alleen in de kop van haar eigen pagina_ en _Een gespeelde wedstrijd heeft altijd haar jaartal_).
   Wat nog komt, houdt zijn notatie.
+- **Later:** zie _De afbeelding van een kaart heeft onder de kaart een blauwe balk_ (`redactie/`, 1 januari 2027): de strook is nu een balk, met de datum in dezelfde vorm.

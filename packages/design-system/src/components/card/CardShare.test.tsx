@@ -100,7 +100,7 @@ describe('a Card with shareable', () => {
 })
 
 describe('a click on the button', () => {
-  it('makes the image from a copy of the card with the strip under it, and not from the card itself', async () => {
+  it('makes the image from a copy of the card with the bar under it, and not from the card itself', async () => {
     let stage: HTMLElement | undefined
     let copy: string | undefined
 
@@ -121,10 +121,18 @@ describe('a click on the button', () => {
     expect(copy).not.toContain('<button')
     expect(copy).not.toContain('role="status"')
     expect(stage?.querySelector('.hf-card-share-copy')?.className).not.toContain('hf-card-shareable')
-    // The strip: the logo, the address of the site and the day, and nothing else.
-    expect(stage?.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('sc Heerenveen Fansite')
-    expect(stage?.querySelector('.hf-card-share-address')?.textContent).toBe(`${window.location.host} · 28 okt 2026`)
-    expect(stage?.querySelector('.hf-card-share-strip')?.children).toHaveLength(2)
+    // The bar: the shield, the name, the address of the site and the day, and nothing else.
+    const bar = stage?.querySelector('.hf-card-share-bar')
+
+    expect(bar?.children).toHaveLength(3)
+    expect(bar?.querySelector('svg.hf-card-share-shield')).not.toBeNull()
+    expect(bar?.querySelector('.hf-card-share-name')?.textContent).toBe('sc Heerenveen Fansite')
+    expect(bar?.querySelector('.hf-card-share-address')?.textContent).toBe(window.location.host)
+    // A card without a season has the day alone, with no dot before it.
+    expect(bar?.querySelector('.hf-card-share-day')?.textContent).toBe('28 okt 2026')
+    // The bar is a child of the stage beside the frame of the card, so it spans the image.
+    expect(bar?.parentElement).toBe(stage)
+    expect(stage?.querySelector('.hf-card-share-frame > .hf-card-share-copy')).not.toBeNull()
     // The card on the page is as it was.
     expect(container.querySelector('.hf-card-share-copy')).toBeNull()
   })
@@ -159,7 +167,7 @@ describe('a click on the button', () => {
     let address: null | string | undefined
 
     vi.mocked(makeCardImage).mockImplementation((element) => {
-      address = element.querySelector('.hf-card-share-address')?.textContent
+      address = element.querySelector('.hf-card-share-day')?.textContent
 
       return Promise.resolve(png)
     })
@@ -174,7 +182,7 @@ describe('a click on the button', () => {
     fireEvent.click(button())
     await waitFor(() => expect(deliverImage).toHaveBeenCalledOnce())
 
-    expect(address).toBe(`Seizoen 2025/26 · ${window.location.host} · 28 okt 2026`)
+    expect(address).toBe('Seizoen 2025/26 · 28 okt 2026')
     expect(deliverImage).toHaveBeenCalledWith(png, {
       fileName: 'sc-heerenveen-stand-2025-26-2026-10-28.png',
       title: 'Stand',
@@ -185,7 +193,7 @@ describe('a click on the button', () => {
     let address: null | string | undefined
 
     vi.mocked(makeCardImage).mockImplementation((element) => {
-      address = element.querySelector('.hf-card-share-address')?.textContent
+      address = element.querySelector('.hf-card-share-day')?.textContent
 
       return Promise.resolve(png)
     })
@@ -200,7 +208,7 @@ describe('a click on the button', () => {
     fireEvent.click(button())
     await waitFor(() => expect(deliverImage).toHaveBeenCalledOnce())
 
-    expect(address).toBe(`Sinds 1990/91 · ${window.location.host} · 28 okt 2026`)
+    expect(address).toBe('Sinds 1990/91 · 28 okt 2026')
     expect(deliverImage).toHaveBeenCalledWith(png, {
       fileName: 'sc-heerenveen-stand-sinds-1990-91-2026-10-28.png',
       title: 'Stand',
@@ -382,5 +390,48 @@ describe('the button in card-share.css', () => {
   it('has no animation while the image is made: busy is a look, not a movement', () => {
     expect(css).toMatch(/&\[aria-disabled='true'\] \{\s*cursor: progress;/)
     expect(css).not.toContain('@keyframes')
+  })
+})
+
+describe('the bar under the image in card-share.css', () => {
+  const css = readFileSync(join(import.meta.dirname, 'card-share.css'), 'utf8').replace(/\/\*.*?\*\//gs, '')
+  const tokens = readFileSync(join(import.meta.dirname, '../../tokens/colour.css'), 'utf8')
+  const value = (name: string) => tokens.match(new RegExp(`--hf-colour-${name}: ([^;]+);`))![1]!
+  const scale = (step: string) => value(step)
+
+  /** The relative luminance of a colour written as #rgb or #rrggbb (WCAG). */
+  const luminance = (hex: string) => {
+    const digits = hex.length === 4 ? hex.slice(1).replace(/./g, '$&$&') : hex.slice(1)
+    const [red, green, blue] = [0, 2, 4].map((at) => {
+      const channel = Number.parseInt(digits.slice(at, at + 2), 16) / 255
+
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+    })
+
+    return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!
+  }
+
+  const contrast = (light: string, dark: string) => (luminance(light) + 0.05) / (luminance(dark) + 0.05)
+
+  it('has the fill of the header, and no padding or gap between the bar and the edges of the image', () => {
+    expect(css).toMatch(/\.hf-card-share-bar \{[^}]*background-color: var\(--hf-colour-background-header\);/s)
+    expect(css).toMatch(/\.hf-card-share-stage \{(?![^}]*\b(padding|gap))[^}]*\}/s)
+    expect(css).not.toMatch(/\.hf-card-share-bar \{[^}]*border-radius/s)
+  })
+
+  it('keeps the name on its two lines', () => {
+    expect(css).toMatch(/\.hf-card-share-name \{[^}]*white-space: nowrap;/s)
+  })
+
+  it('reaches 4.5:1 for both colours of text, on the blue of light and of dark', () => {
+    expect(value('background-header')).toBe('light-dark(var(--hf-colour-blue-900), var(--hf-colour-blue-800))')
+
+    for (const text of ['text-on-share-bar', 'text-on-share-bar-secondary']) {
+      const colour = scale(value(text).match(/--hf-colour-([a-z0-9-]+)/)![1]!)
+
+      for (const fill of ['blue-900', 'blue-800']) {
+        expect(contrast(colour, scale(fill)), `${text} on ${fill}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
   })
 })
