@@ -203,7 +203,7 @@ describe('a list from goals and the editors with players from the match records 
     const completeness = { bestSource, level: 'deels' as const, markedComplete: false, playerCount: 7 }
 
     expect(completenessSentence(completeness, 7, '2007/08', true)).toBe(
-      'We kennen 7 spelers van 2007/08: wie in de wedstrijdgegevens staat, scoorde of door de redactie is toegevoegd. De selectie is niet compleet.',
+      'We kennen 7 spelers van 2007/08: wie scoorde, in de wedstrijdgegevens staat of door de redactie is toegevoegd. De selectie is niet compleet.',
     )
   })
 

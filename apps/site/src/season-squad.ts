@@ -125,7 +125,7 @@ export function completenessSentence(
   // them, who stands in the match records (#3040).
   if (completeness.bestSource === 'doelpunten' || completeness.bestSource === 'redactie') {
     if (withRecords) {
-      return `${known}: wie in de wedstrijdgegevens staat, scoorde of door de redactie is toegevoegd. De selectie is niet compleet.`
+      return `${known}: wie scoorde, in de wedstrijdgegevens staat of door de redactie is toegevoegd. De selectie is niet compleet.`
     }
 
     return `${known}: wie scoorde of door de redactie is toegevoegd. De selectie is niet compleet.`

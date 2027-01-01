@@ -531,6 +531,20 @@ describe('the card Selectie on /spelers', () => {
     expect(linesOf(html)).toHaveLength(6)
   })
 
+  it('says in the sentence that a list from goals has players from the match records (#3040)', async () => {
+    withSquad({
+      completeness: { bestSource: 'doelpunten', level: 'deels', markedComplete: false, playerCount: 2 },
+      players: [
+        { ...squadData.players[0]!, source: 'doelpunten' },
+        { ...squadData.players[1]!, source: 'wedstrijdgegevens' },
+      ],
+    })
+
+    expect(sentenceOf(await render())).toBe(
+      'We kennen 2 spelers van dit seizoen: wie scoorde, in de wedstrijdgegevens staat of door de redactie is toegevoegd. De selectie is niet compleet.',
+    )
+  })
+
   it('shows a player the editors added on the card, whatever the best source of the season is', async () => {
     const added = { ...squadData.players[0]!, name: 'Redactie Speler', shirtNumber: 40, source: 'redactie' as const }
 
