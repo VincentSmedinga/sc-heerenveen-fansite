@@ -98,7 +98,8 @@ export default async function DataPage() {
             columns={[
               { date: true, name: 'Seizoen' },
               { abbreviation: 'Sel', name: 'Selectie' },
-              ...seasonColumns.map(({ letter, name }) => ({ abbreviation: letter, name, numeric: true })),
+              // Narrow columns, as in the quality tables, so the table fits a phone.
+              ...seasonColumns.map(({ letter, name }) => ({ abbreviation: letter, mark: true, name })),
             ]}
             rows={seasons.map(seasonRow)}
           />
