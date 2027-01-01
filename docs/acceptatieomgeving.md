@@ -905,7 +905,7 @@ Met `ja` gebeurt dit, in deze volgorde:
    Hij wordt nergens een bestand.
 3. De migraties die acceptatie verder is dan productie draaien.
 4. De accounts van de redactie van acceptatie komen terug.
-5. De app van acceptatie herstart, en de workflow controleert dat `/` en `/bronnen` met 200 antwoorden.
+5. De app van acceptatie herstart, en de workflow controleert `/gezondheid` (zie _De poort_).
 
 ### Wat blijft en wat verloren gaat
 
@@ -961,7 +961,7 @@ De database van acceptatie is dan half: zet de back-up van die run terug.
    /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-acceptatie.env $HOME/domains/acc.sc.heerenveen.org/app/packages/db/backup.mjs restore $HOME/fansite-back-ups/<bestand>.sql.gz
    ```
 
-3. Herstart de app met `touch $HOME/domains/acc.sc.heerenveen.org/app/tmp/restart.txt` en controleer `/bronnen`.
+3. Herstart de app met `touch $HOME/domains/acc.sc.heerenveen.org/app/tmp/restart.txt` en controleer `/gezondheid`.
 
 Wordt de run rood vóór dat punt, dan is acceptatie zoals ze was.
 

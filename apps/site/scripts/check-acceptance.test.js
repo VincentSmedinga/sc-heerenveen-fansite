@@ -8,6 +8,9 @@ import { afterEach, beforeEach, describe, it } from 'node:test'
 
 import { checkAcceptance } from './check-acceptance.js'
 
+// The answer of src/health.ts.
+const healthyText = 'De site en de database zijn in orde.'
+
 let folder
 let log
 
@@ -20,8 +23,8 @@ afterEach(() => {
   rmSync(folder, { force: true, recursive: true })
 })
 
-/** Runs the check with a `curl` that answers `home` for `/` and `sources` for `/bronnen`. */
-function check(home, sources) {
+/** Runs the check with a `curl` that answers `/gezondheid` with `answer`, and 403 elsewhere. */
+function check(answer) {
   const program = path.join(folder, 'curl')
 
   writeFileSync(
@@ -29,8 +32,8 @@ function check(home, sources) {
     `#!/bin/sh
 for last; do :; done
 case "$last" in
-  */bronnen) printf '%s\\r\\n\\r\\n%s' "HTTP/1.1 ${sources.status}" '${sources.body}' ;;
-  *) printf '%s\\r\\n\\r\\n%s' "HTTP/1.1 ${home.status}" '${home.body}' ;;
+  */gezondheid) printf '%s\\r\\n\\r\\n%s' "HTTP/1.1 ${answer.status}" '${answer.body}' ;;
+  *) printf '%s\\r\\n\\r\\n%s' "HTTP/1.1 403 Forbidden" 'gate' ;;
 esac
 `,
   )
@@ -44,18 +47,16 @@ esac
   })
 }
 
-const sources = { body: '<a href="https://www.lc.nl">LC</a>', status: '200 OK' }
-
 describe('checkAcceptance', () => {
-  it('passes when both pages answer 200 and /bronnen shows the real sources', async () => {
-    assert.equal(await check({ body: 'home', status: '200 OK' }, sources), true)
+  it('passes when /gezondheid says the site and the database are in order', async () => {
+    assert.equal(await check({ body: healthyText, status: '200 OK' }), true)
   })
 
-  it('fails when the homepage does not answer 200', async () => {
-    assert.equal(await check({ body: 'oops', status: '500 Internal Server Error' }, sources), false)
+  it('fails when /gezondheid does not answer 200', async () => {
+    assert.equal(await check({ body: 'Niet in orde.', status: '503 Service Unavailable' }), false)
   })
 
-  it('fails when /bronnen does not answer 200', async () => {
-    assert.equal(await check({ body: 'home', status: '200 OK' }, { body: 'oops', status: '503 Unavailable' }), false)
+  it('fails on a 200 that does not say so', async () => {
+    assert.equal(await check({ body: 'home', status: '200 OK' }), false)
   })
 })
