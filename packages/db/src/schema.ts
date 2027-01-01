@@ -274,6 +274,23 @@ export const items = mysqlTable(
 
 export type Item = typeof items.$inferSelect
 
+/** The most characters of the subject of a row of `site_status`. */
+export const siteStatusSubjectMaxLength = 40
+
+/**
+ * How the site runs (issue 3063): one row for each subject of figures, such as `memory` or
+ * `backup`. The importer writes it every run and the page Site › Stand reads it. A measurement
+ * that works sets `measured_at` and `value`; one that fails sets only `failed_at`, so the last
+ * known value stays. The value holds figures, times and names of sources only: no path, no
+ * address of the host and no secret. Times are UTC.
+ */
+export const siteStatus = mysqlTable('site_status', {
+  subject: varchar('subject', { length: siteStatusSubjectMaxLength }).primaryKey(),
+  measuredAt: datetime('measured_at'),
+  failedAt: datetime('failed_at'),
+  value: json('value').$type<unknown>(),
+})
+
 /**
  * The daily reports to the owner that went out (#3029): one row for each day a mail was about,
  * so a later run sends nothing for that day. `day` is the Dutch date; `sent_at` is in UTC.

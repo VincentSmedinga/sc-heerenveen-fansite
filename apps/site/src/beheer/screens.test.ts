@@ -14,7 +14,7 @@ describe('the screens of the admin', () => {
   it('has the start and four groups, with the pages of the current group below', () => {
     const owner = menuFor('owner', '/beheer/stadions', 'Eva')
 
-    expect(labels(owner.first)).toEqual(['Overzicht', 'Voetbal', 'Redactie', 'Fans', 'Account'])
+    expect(labels(owner.first)).toEqual(['Overzicht', 'Voetbal', 'Redactie', 'Fans', 'Site', 'Account'])
     expect(owner.second?.label).toBe('Voetbal')
     expect(labels(owner.second?.items)).toEqual([
       'Wedstrijden',
@@ -24,7 +24,7 @@ describe('the screens of the admin', () => {
       'Scheidsrechters',
       'Gegevens',
     ])
-    expect(owner.first.map(({ current }) => current)).toEqual([false, 'section', false, false, false])
+    expect(owner.first.map(({ current }) => current)).toEqual([false, 'section', false, false, false, false])
     expect(owner.second?.items.map(({ current }) => current)).toEqual([false, false, false, true, false, false])
   })
 
@@ -36,6 +36,7 @@ describe('the screens of the admin', () => {
       '/beheer/wedstrijden',
       '/beheer/artikelen',
       '/beheer/tribune',
+      '/beheer/stand',
       '/beheer/mijn-account',
     ])
     expect(labels(owner.second?.items)).toEqual(['Mijn account (Eva)', 'Accounts'])
@@ -56,7 +57,7 @@ describe('the screens of the admin', () => {
     const start = menuFor('owner', '/beheer', 'Eva')
 
     expect(start.second).toBeUndefined()
-    expect(start.first.map(({ current }) => current)).toEqual([true, false, false, false, false])
+    expect(start.first.map(({ current }) => current)).toEqual([true, false, false, false, false, false])
 
     const editor = menuFor('editor', '/beheer/mijn-account', 'Eva')
 
@@ -143,5 +144,25 @@ describe('the screens of the admin', () => {
     expect(isLoginPage('/beheer/inloggen/bevestigen')).toBe(true)
     expect(isLoginPage('/beheer/inloggenx')).toBe(false)
     expect(isLoginPage('/beheer')).toBe(false)
+  })
+
+  it('shows the group Site and Stand to the owner only (issue 3063)', () => {
+    const owner = menuFor('owner', '/beheer/stand', 'Eva')
+
+    expect(labels(owner.first)).toContain('Site')
+    // One page, so the group's link is the page itself and there is no second row.
+    expect(owner.first.find(({ label }) => label === 'Site')).toEqual({
+      current: true,
+      href: '/beheer/stand',
+      label: 'Site',
+    })
+    expect(owner.second).toBeUndefined()
+
+    for (const role of ['editor', 'author'] as const) {
+      const { first, second } = menuFor(role, '/beheer', '')
+
+      expect([...first, ...(second?.items ?? [])].map(({ href }) => href)).not.toContain('/beheer/stand')
+      expect(labels(first)).not.toContain('Site')
+    }
   })
 })

@@ -1,10 +1,10 @@
-// The imports that fail now (`import_alerts`), for the daily report of the importer (#3031) and
-// the start page of the admin (issue 3062), with what each is called, in Dutch.
-import { eq } from 'drizzle-orm'
+// What fails in the importer now and how often it ran, with the rules of the daily report
+// (issue 3031). The report, the start page of the admin (3062) and Site › Stand (3063) show it.
+import { and, count, eq, gte, lt } from 'drizzle-orm'
 
 import type { Database } from './client.ts'
 
-import { feeds, importAlerts, sources } from './schema.ts'
+import { feeds, importAlerts, importRuns, sources } from './schema.ts'
 import { seasonOf } from './season.ts'
 
 /** What the mail calls a feed: the source it belongs to. */
@@ -31,38 +31,67 @@ export const cleanUpSubjects = {
   supporters: { label: 'Het opruimen van accounts van fans', subject: 'clean-up:supporters' },
 }
 
+/** The nightly backup, which reports to the same alerts as the imports. */
+export const backupSubject = { label: 'De back-up van de database', subject: 'backup' }
+
+/** One import that fails now. */
+export type FailingImport = {
+  error: null | string
+  label: string
+  /** The name of the source for a feed, and the label for all else. */
+  name: string
+  since: Date
+  /** How many runs in a row it failed. */
+  times: number
+}
+
+/** The runs of the importer that started in the period, without those that found one busy. */
+export async function countImportRuns(db: Database, { end, start }: { end: Date; start: Date }) {
+  const [row] = await db
+    .select({ count: count() })
+    .from(importRuns)
+    .where(and(gte(importRuns.startedAt, start), lt(importRuns.startedAt, end), eq(importRuns.lockTaken, false)))
+
+  return row!.count
+}
+
 /**
- * The imports that fail now, the one that has failed longest first. A feed of a source that is
- * switched off and a season that has passed are not read any more, so what is left of them is
- * no failure.
+ * The imports that fail now (`import_alerts`), the longest failing first. A feed of a source
+ * that is switched off and a season that has passed are not read any more, so what is left of
+ * them is no failure. Two feeds of one source have one name: it is named once, since the first
+ * of them failed.
  */
-export async function readFailingImports(db: Pick<Database, 'select'>, now = new Date()) {
+export async function readFailingImports(db: Pick<Database, 'select'>, now = new Date()): Promise<FailingImport[]> {
   const season = seasonOf(now)
-  const named = [
+  const known = [
     ...(
       await db
         .select({ id: feeds.id, sourceName: sources.name })
         .from(feeds)
         .innerJoin(sources, eq(feeds.sourceId, sources.id))
         .where(eq(sources.enabled, true))
-    ).map(feedSubject),
-    matchesSubject(season),
-    squadSubject(season),
-    ...Object.values(cleanUpSubjects),
-    { label: 'De back-up van de database', subject: 'backup' },
+    ).map((feed) => ({ ...feedSubject(feed), name: feed.sourceName })),
+    ...[matchesSubject(season), squadSubject(season), ...Object.values(cleanUpSubjects), backupSubject].map(
+      (subject) => ({ ...subject, name: subject.label }),
+    ),
   ]
-  const labels = new Map(named.map(({ label, subject }) => [subject, label]))
+  const bySubject = new Map(known.map((entry) => [entry.subject, entry]))
   const alerts = await db.select().from(importAlerts).orderBy(importAlerts.failingSince)
-  const failing = new Map<string, Date>()
+  const failing = new Map<string, FailingImport>()
 
-  // Two feeds of one source have one name: it is named once, since the first of them failed.
-  for (const { failingSince, subject } of alerts) {
-    const label = labels.get(subject)
+  for (const alert of alerts) {
+    const entry = bySubject.get(alert.subject)
 
-    if (label !== undefined && !failing.has(label)) {
-      failing.set(label, failingSince)
+    if (entry !== undefined && !failing.has(entry.label)) {
+      failing.set(entry.label, {
+        error: alert.lastError,
+        label: entry.label,
+        name: entry.name,
+        since: alert.failingSince,
+        times: alert.failuresInARow,
+      })
     }
   }
 
-  return [...failing].map(([label, since]) => ({ label, since }))
+  return [...failing.values()]
 }

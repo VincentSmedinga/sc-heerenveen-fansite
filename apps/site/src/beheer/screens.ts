@@ -77,6 +77,10 @@ export const screenGroups: readonly ScreenGroup[] = [
     ],
   },
   {
+    label: 'Site',
+    screens: [{ href: '/beheer/stand', label: 'Stand', roles: ['owner'] }],
+  },
+  {
     label: 'Account',
     screens: [
       { href: myAccountHref, label: 'Mijn account', roles: allRoles },

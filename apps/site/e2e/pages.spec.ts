@@ -791,6 +791,9 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // Voetbal › Gegevens (issue 3061), and the columns of a season it links to.
   { admin: 'editor', path: '/beheer/gegevens', status: 200 },
   { admin: 'author', path: '/beheer/gegevens', status: 404 },
+  { admin: 'owner', path: '/beheer/stand', status: 200 },
+  { admin: 'editor', path: '/beheer/stand', status: 404 },
+  { admin: 'author', path: '/beheer/stand', status: 404 },
   { admin: 'editor', path: `/beheer/wedstrijden/kwaliteit/${earlierSeasonSlug()}?kolom=kaarten`, status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/kwaliteit', status: 200 },
   { admin: 'editor', path: `/beheer/wedstrijden/kwaliteit/${earlierSeasonSlug()}`, status: 200 },

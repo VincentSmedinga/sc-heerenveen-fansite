@@ -1,0 +1,101 @@
+// The figures about how the site runs (issue 3063): the importer measures them and writes them
+// to `site_status`, and the page Site › Stand reads them. The daily report names the same
+// figures, so what they look like and the words for them are here, once.
+import { formatTime } from '@fansite/shared/time'
+import * as z from 'zod'
+
+import type { Database } from './client.ts'
+
+import { siteStatus } from './schema.ts'
+import { amsterdamTime } from './send-reminders.ts'
+
+/** The Dutch hour from which the daily report goes out; a dump before it is of last night. */
+export const reportHour = 7
+
+/** Memory and storage: bytes used of a limit. */
+export const usageSchema = z.object({ limit: z.number().positive(), used: z.number().nonnegative() })
+
+export type UsageValue = z.infer<typeof usageSchema>
+
+/** The newest nightly dumps, the newest first. None when the folder holds no nightly dump. */
+export const backupSchema = z.object({
+  dumps: z.array(z.object({ bytes: z.number().nonnegative(), takenAt: z.iso.datetime() })),
+})
+
+export type BackupValue = z.infer<typeof backupSchema>
+
+/** What is known of one subject. */
+export type SiteStatusRow = {
+  failedAt: Date | null
+  measuredAt: Date | null
+  value: unknown
+}
+
+type Executor = Pick<Database, 'insert' | 'select'>
+
+/** Every row of the table by its subject. */
+export async function readSiteStatus(db: Executor): Promise<Map<string, SiteStatusRow>> {
+  const rows = await db.select().from(siteStatus)
+
+  return new Map(
+    rows.map(({ failedAt, measuredAt, subject, value }) => [
+      subject,
+      // MariaDB keeps JSON as text, so the driver can give it back as it was written.
+      { failedAt, measuredAt, value: typeof value === 'string' ? (JSON.parse(value) as unknown) : value },
+    ]),
+  )
+}
+
+/** Keeps that a measurement failed. What was measured before stays. */
+export async function saveFailure(db: Executor, subject: string, now: Date) {
+  await db
+    .insert(siteStatus)
+    .values({ failedAt: now, subject })
+    .onDuplicateKeyUpdate({ set: { failedAt: now } })
+}
+
+/** Keeps a measurement that worked. */
+export async function saveMeasurement(db: Executor, subject: string, value: unknown, now: Date) {
+  await db
+    .insert(siteStatus)
+    .values({ measuredAt: now, subject, value })
+    .onDuplicateKeyUpdate({ set: { measuredAt: now, value } })
+}
+
+const number = new Intl.NumberFormat('nl-NL')
+const fraction = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 })
+const dayName = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', timeZone: 'UTC', weekday: 'long' })
+
+/** How much of the limit is used, in whole percents. */
+export const percentOf = ({ limit, used }: UsageValue) => Math.round((used / limit) * 100)
+
+/** "0,2 van 3 GB (7%)". */
+export function usageText(usage: UsageValue) {
+  const gigabytes = (bytes: number) => fraction.format(bytes / 1024 ** 3)
+
+  return `${gigabytes(usage.used)} van ${gigabytes(usage.limit)} GB (${percentOf(usage)}%)`
+}
+
+/** "11,8 MB", or "812 KB" under a megabyte. */
+export const sizeText = (bytes: number) =>
+  bytes < 1024 ** 2
+    ? `${number.format(Math.max(1, Math.round(bytes / 1024)))} KB`
+    : `${fraction.format(bytes / 1024 ** 2)} MB`
+
+/**
+ * The newest nightly dump is the one of last night when it was made today, Dutch time. The
+ * dumps of a deploy or an import are not counted (see `nightlyDumps`). `null` is no dump.
+ */
+export function backupText(newest: null | { bytes: number; takenAt: Date }, now: Date) {
+  if (newest === null) return 'er is geen nachtelijke dump'
+
+  const { bytes, takenAt } = newest
+
+  if (amsterdamTime(takenAt).date !== amsterdamTime(now).date) {
+    return `de nieuwste is van ${dayName.format(new Date(`${amsterdamTime(takenAt).date}T12:00:00Z`))}, ${sizeText(bytes)}`
+  }
+
+  const when = amsterdamTime(takenAt).hour < reportHour ? 'vannacht' : 'vandaag'
+
+  return `${when} om ${formatTime(takenAt)} gelukt, ${sizeText(bytes)}`
+}

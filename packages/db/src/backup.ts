@@ -230,24 +230,35 @@ export async function exportDump(env: ExportEnv, out: Writable, now = new Date()
   return { copied: copy.length, database: connection.database, structureOnly: structure.length }
 }
 
-/**
- * When the newest complete dump of the nightly run in the folder was made, and its size, or
- * undefined when there is none, also when the folder isn't there yet. Other dumps, of a deploy,
- * an import or by hand, don't count.
- */
+/** The newest of `nightlyDumps`, or undefined when there is none. */
 export async function latestNightlyDump(folder: string, database: string) {
+  const [newest] = await nightlyDumps(folder, database, 1)
+
+  return newest
+}
+
+/**
+ * When the newest complete dumps of the nightly run in the folder were made, and their sizes,
+ * the newest first and at most `count` of them. There are none when there is no dump, also
+ * when the folder isn't there yet. Other dumps, of a deploy, an import or by hand, don't count.
+ */
+export async function nightlyDumps(folder: string, database: string, count: number) {
   const names = await readdir(folder).catch((error: NodeJS.ErrnoException) => {
     if (error.code === 'ENOENT') return []
 
     throw error
   })
-  const [newest] = dumpsIn(names, database)
+  const newest = dumpsIn(names, database)
     .filter(({ nightly, partial }) => nightly && !partial)
     .sort((a, b) => b.taken - a.taken)
+    .slice(0, count)
 
-  if (newest === undefined) return undefined
-
-  return { bytes: (await stat(path.join(folder, newest.name))).size, takenAt: new Date(newest.taken) }
+  return Promise.all(
+    newest.map(async ({ name, taken }) => ({
+      bytes: (await stat(path.join(folder, name))).size,
+      takenAt: new Date(taken),
+    })),
+  )
 }
 
 /**

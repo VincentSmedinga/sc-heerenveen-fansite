@@ -1879,7 +1879,7 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
   - **Jouw artikelen** zijn hoogstens vijf eigen artikelen, het laatst aangepaste boven.
 - Het menu is de kaart van het beheer: `src/beheer/screens.ts` zegt welke rol welk scherm ziet; `src/beheer/routes.test.ts` controleert dat elke pagina en actie de rol vraagt die erbij hoort.
   Onder het hoofdmenu staat op elke pagina onder `/beheer` (behalve de inlogpagina's) het menu van het beheer: `NavigationBar` van het designsysteem, met een `label`, getekend door `AdminBar` in het slot `@shortcuts` (`app/@shortcuts/beheer`).
-  De eerste regel heeft Overzicht, de groepen Voetbal, Redactie, Fans en Account, en rechts Uitloggen.
+  De eerste regel heeft Overzicht, de groepen Voetbal, Redactie, Fans, Site (alleen voor de eigenaar) en Account, en rechts Uitloggen.
   De tweede, lichtere regel (`tone="light"`) heeft de pagina's van de groep waarin je bent; op Overzicht en bij een groep met één pagina is hij er niet, en een auteur heeft één regel met zijn pagina's.
   `menuFor` in `src/beheer/screens.ts` maakt beide regels uit `screenGroups`.
   De link naar Mijn account heet "Mijn account (Eva)", met de voornaam van het account.
@@ -2140,6 +2140,14 @@ Na de actie staat de melding in de kaart, en `FocusOnLoad` geeft haar de focus, 
 Verbergen en tonen schrijven, als er iets verandert, in dezelfde transactie `report.hide` of `report.show` in het logboek `audit_log`, met het nummer van de wedstrijd (#2881).
 Een reden is er niet.
 Dit is niet de wedstrijdgegevens met de opstellingen en de gebeurtenissen.
+
+### De stand van de site
+
+`/beheer/stand` is de pagina Site › Stand, alleen voor de eigenaar (#3063).
+De kaart Import toont wat nu mislukt en wanneer elke import het laatst lukte, met de regels van het dagrapport.
+De kaart Server toont het geheugen, de opslag, de twee nieuwste nachtelijke back-ups en het dagrapport.
+De pagina leest alleen de database (`src/beheer/site-status-page.ts`): de importer meet de server en schrijft de tabel `site_status`.
+Op je eigen computer meet de importer niet, dus daar zegt de pagina dat er nog niet gemeten is.
 
 ### De wedstrijdgegevens invullen
 

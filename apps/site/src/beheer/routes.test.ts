@@ -191,6 +191,7 @@ describe('the admin', () => {
       'app/beheer/accounts/actions.ts',
       'app/beheer/accounts/nieuw/page.tsx',
       'app/beheer/accounts/page.tsx',
+      'app/beheer/stand/page.tsx',
       'app/beheer/supporters/adressen/actions.ts',
       'app/beheer/supporters/adressen/page.tsx',
     ]

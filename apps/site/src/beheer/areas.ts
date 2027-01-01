@@ -70,6 +70,12 @@ export const dataAreas = {
   wide: ['head head', 'lists week', 'main main'],
 } as const satisfies PageAreas
 
+/** The areas of Site › Stand (issue 3063): the card Import beside the card Server. */
+export const standAreas = {
+  narrow: ['head', 'import', 'server'],
+  wide: ['head head', 'import server'],
+} as const satisfies PageAreas
+
 /**
  * The areas of a page that is one block in the first column, without a heading of its own over
  * the page: the login pages and the previews of an article. The block is as wide as the main
