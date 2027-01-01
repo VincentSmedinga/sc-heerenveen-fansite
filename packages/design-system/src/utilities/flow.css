@@ -52,13 +52,14 @@
 
     /*
      * The large building blocks: a table, a group of data tables, a table with groups of
-     * columns, a table with a button for more columns, a table that can stack, the
-     * place of the table of the standings, of the top scorers or of a record (the table with
-     * its legend, which bar.css keeps the medium step from), a bar chart, a bar chart with its
-     * table, the chart of the form, the table of the form of a few clubs, the table of a form,
-     * the grid of tiles, a list with a ShowAll, our results against every club, a table of
-     * series and a group of a form (Form.Group). A new large block goes in this list, and the
-     * test in flow-css.test.ts checks the list.
+     * columns, a table with a button for more columns, a table that can stack, the place of the
+     * table of the standings, of the top scorers or of a record (the table with its legend,
+     * which bar.css keeps the medium step from), a bar chart, a bar chart with its table, the
+     * chart of the form, the table of the form of a few clubs, the table of a form, the grid of
+     * tiles, a list with a ShowAll, our results against every club, a table of series, a group
+     * of a form (Form.Group), and the bars with letters, their keys and the legends, which
+     * stand a step further from what follows (#1875). A new large block goes in this list, and
+     * the test in flow-css.test.ts checks the list.
      */
     > :is(h1, h2, h3, h4, h5, h6),
     > :where(
@@ -72,6 +73,11 @@
       .hf-bar-place,
       .hf-bar-chart,
       .hf-bar-chart-with-table,
+      .hf-bar-chart-keys,
+      .hf-split-bar-lettered,
+      .hf-split-bar-legend-lettered,
+      .hf-match-score-bar,
+      .hf-outcome-line,
       .hf-form-chart,
       .hf-form-table,
       .hf-input-table,

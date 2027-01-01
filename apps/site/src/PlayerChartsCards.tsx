@@ -234,9 +234,9 @@ export function PlayerRecordCard({
         <SplitBar
           numbers
           parts={[
-            { count: record.wins, tone: 'positive' },
-            { count: record.draws, tone: 'neutral' },
-            { count: record.losses, tone: 'negative' },
+            { count: record.wins, letter: 'W', tone: 'positive' },
+            { count: record.draws, letter: 'G', tone: 'neutral' },
+            { count: record.losses, letter: 'V', tone: 'negative' },
           ]}
         />
       )}

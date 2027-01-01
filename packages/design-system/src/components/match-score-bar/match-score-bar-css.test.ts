@@ -7,19 +7,28 @@ import { scoreSizes } from './score-bar'
 const css = readFileSync(join(import.meta.dirname, 'match-score-bar.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
 
 describe('match-score-bar.css', () => {
-  it('colours the pieces with the tokens of an outcome, in a calm part', () => {
-    expect(css).toMatch(
-      /color-mix\(\s*in srgb,\s*var\(--hf-match-score-bar-colour\) var\(--hf-match-score-bar-strength, 80%\),\s*transparent\s*\)/u,
-    )
+  it('colours the pieces in the full colour of an outcome, with their letter in the colour for a part', () => {
+    const piece = /\.hf-match-score-bar-piece \{[^}]*?\}/u.exec(css)?.[0]
+
+    expect(piece).toMatch(/background-color: var\(--hf-match-score-bar-colour\);/u)
+    expect(piece).toMatch(/color: var\(--hf-colour-text-on-part\);/u)
+    expect(piece).toMatch(/font-weight: var\(--hf-figure-font-weight\);/u)
     expect(css).toMatch(/\.hf-match-score-bar-win \{\s*--hf-match-score-bar-colour: var\(--hf-colour-outcome-win\)/u)
     expect(css).toMatch(
-      /\.hf-match-score-bar-draw \{\s*--hf-match-score-bar-colour: var\(--hf-colour-outcome-draw-fill\)/u,
+      /\.hf-match-score-bar-draw \{\s*--hf-match-score-bar-colour: var\(--hf-colour-outcome-draw-fill\);\s*--hf-match-score-bar-text: var\(--hf-colour-outcome-draw\)/u,
     )
     expect(css).toMatch(/\.hf-match-score-bar-loss \{\s*--hf-match-score-bar-colour: var\(--hf-colour-outcome-loss\)/u)
   })
 
-  it('gives the pieces of a draw the strength of the theme, so all of their grey in light', () => {
-    expect(css).toMatch(/--hf-match-score-bar-strength: var\(--hf-chart-draw-strength, 100%\);/u)
+  it('writes the scores and the words of the legend in the colour of their outcome', () => {
+    expect(css).toMatch(/\.hf-match-score-bar-score \{\s*color: var\(--hf-match-score-bar-text\)/u)
+    expect(css).toMatch(/\.hf-table-legend-item \{\s*color: var\(--hf-match-score-bar-text\)/u)
+  })
+
+  it('leaves out the letter of a piece that is too narrow for it', () => {
+    expect(css).toMatch(
+      /@container hf-match-score-bar-piece \(inline-size < 1rem\) \{\s*\.hf-match-score-bar-letter \{\s*visibility: hidden/u,
+    )
   })
 
   it('parts the pieces with room and no border, so every corner keeps the radius of a bar', () => {
@@ -31,17 +40,11 @@ describe('match-score-bar.css', () => {
     expect(css).not.toMatch(/border-inline-start: 2px|background-clip/u)
   })
 
-  it('keeps the pieces visible in forced colours with a system colour', () => {
+  it('draws the pieces and squares open in forced colours, with their letters and a legend', () => {
     expect(css).toMatch(
-      /@media \(forced-colors: active\) \{\s*\.hf-match-score-bar-piece \{\s*background-color: CanvasText/u,
+      /@media \(forced-colors: active\) \{\s*\.hf-match-score-bar-piece,\s*\.hf-match-score-bar-swatch \{\s*background-color: Canvas;\s*border: 2px solid CanvasText;\s*color: CanvasText/u,
     )
-  })
-
-  it('colours a square of the legend as its pieces, and has no legend in forced colours', () => {
-    expect(css).toMatch(
-      /\.hf-match-score-bar-swatch \{\s*background-color: color-mix\(\s*in srgb,\s*var\(--hf-match-score-bar-colour\) var\(--hf-match-score-bar-strength, 80%\),\s*transparent\s*\)/u,
-    )
-    expect(css).toMatch(/\.hf-match-score-bar-legend \{\s*display: none;/u)
+    expect(css).not.toMatch(/\.hf-match-score-bar-legend \{\s*display: none/u)
   })
 
   it('has nothing that scrolls sideways, and no minimum width', () => {

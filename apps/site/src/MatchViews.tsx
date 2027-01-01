@@ -423,8 +423,8 @@ export function GoalsPerQuarterCard({
   const charted = goals >= quarterChartMinimum
   const sentence = lastQuarterSentence(scored, conceded)
   const swatches = {
-    conceded: <BarChart.Swatch tone="negative" />,
-    scored: <BarChart.Swatch tone="positive" />,
+    conceded: <BarChart.Swatch letter="T" tone="negative" />,
+    scored: <BarChart.Swatch letter="V" tone="positive" />,
   }
 
   return (
@@ -445,22 +445,29 @@ export function GoalsPerQuarterCard({
         </Text>
       ) : (
         <>
-          <Text aria-hidden="true">
-            {swatches.scored}
-            voor
-            <BarChart.Swatch style={{ marginInlineStart: '1rem' }} tone="negative" />
-            tegen
-          </Text>
           <BarChart
             axis={{ labels: quarterLabels.map((text, index) => ({ at: index + 0.5, text })) }}
             bars={scored.map((value, index): BarChartPair => [
-              { label: formatNumber(value), tone: 'positive', value },
-              { label: formatNumber(conceded[index] ?? 0), tone: 'negative', value: conceded[index] ?? 0 },
+              { label: formatNumber(value), letter: 'V', tone: 'positive', value },
+              {
+                label: formatNumber(conceded[index] ?? 0),
+                letter: 'T',
+                tone: 'negative',
+                value: conceded[index] ?? 0,
+              },
             ])}
             max={Math.max(...scored, ...conceded)}
             style={quarterChartHeight}
             tight
           />
+          <Text aria-hidden="true" className="hf-bar-chart-keys">
+            <BarChart.Swatch letter="V" tone="positive">
+              voor
+            </BarChart.Swatch>
+            <BarChart.Swatch letter="T" tone="negative">
+              tegen
+            </BarChart.Swatch>
+          </Text>
           {sentence === undefined ? null : <Text>{sentence}</Text>}
           {/* Two halves side by side; where they don't fit, one under the other. */}
           <DataTable.Group pair>
@@ -1432,9 +1439,9 @@ export function ScoreCountsBody({
       ) : (
         <ScoreBar
           parts={[
-            { count: won, label: 'gewonnen', tone: 'positive' },
-            { count: drawn, label: 'gelijk', tone: 'neutral' },
-            { count: lost, label: 'verloren', tone: 'negative' },
+            { count: won, label: 'gewonnen', letter: 'W', tone: 'positive' },
+            { count: drawn, label: 'gelijk', letter: 'G', tone: 'neutral' },
+            { count: lost, label: 'verloren', letter: 'V', tone: 'negative' },
           ]}
           sentence={resultsSentence(won, drawn, lost)}
         />
@@ -1444,8 +1451,8 @@ export function ScoreCountsBody({
           <Heading level={3}>Doelpunten</Heading>
           <ScoreBar
             parts={[
-              { count: goals.for, label: 'voor', tone: 'positive' },
-              { count: goals.against, label: 'tegen', tone: 'negative' },
+              { count: goals.for, label: 'voor', letter: 'V', tone: 'positive' },
+              { count: goals.against, label: 'tegen', letter: 'T', tone: 'negative' },
             ]}
             sentence={goalsSentence(goals)}
           />

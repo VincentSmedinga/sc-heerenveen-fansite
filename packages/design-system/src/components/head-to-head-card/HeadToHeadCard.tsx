@@ -59,9 +59,9 @@ export const HeadToHeadCard = ({
           <SplitBar
             numbers
             parts={[
-              { count: tally.won, tone: 'positive' },
-              { count: tally.drawn, tone: 'neutral' },
-              { count: tally.lost, tone: 'negative' },
+              { count: tally.won, letter: 'W', tone: 'positive' },
+              { count: tally.drawn, letter: 'G', tone: 'neutral' },
+              { count: tally.lost, letter: 'V', tone: 'negative' },
             ]}
           />
           <Text appearance="meta">

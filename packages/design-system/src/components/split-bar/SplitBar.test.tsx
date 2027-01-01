@@ -135,12 +135,16 @@ const rule = (selector: string) =>
 describe('split-bar.css', () => {
   it('takes the strength of a tone without numbers, and the full colour with numbers', () => {
     expect(rule('.hf-split-bar-part')).toContain('var(--hf-chart-strength, 100%)')
-    expect(rule('.hf-split-bar-numbers .hf-split-bar-part')).toContain('background-color: var(--hf-chart-colour);')
-    expect(rule('.hf-split-bar-numbers .hf-split-bar-part')).toContain('color: var(--hf-colour-text-on-part);')
+    expect(rule(':is\\(.hf-split-bar-numbers, .hf-split-bar-letters\\) .hf-split-bar-part')).toContain(
+      'background-color: var(--hf-chart-colour);',
+    )
+    expect(rule(':is\\(.hf-split-bar-numbers, .hf-split-bar-letters\\) .hf-split-bar-part')).toContain(
+      'color: var(--hf-colour-text-on-part);',
+    )
   })
 
   it('lets the parts of a bar with numbers go to a next line when they do not fit', () => {
-    expect(rule('.hf-split-bar-numbers')).toContain('flex-wrap: wrap;')
+    expect(rule('.hf-split-bar-letters')).toContain('flex-wrap: wrap;')
   })
 
   it('takes the colours of how a player played from their role tokens, never the scales', () => {
@@ -168,7 +172,7 @@ describe('split-bar.css in forced colours', () => {
   it('gives a part with a number a rim, so the bar does not vanish and the number stays readable', () => {
     // A fill would be hidden by the box the browser draws behind the number.
     expect(forced).toMatch(
-      /\.hf-split-bar-numbers \.hf-split-bar-part \{\s*background-color: Canvas;\s*border: 2px solid CanvasText;\s*color: CanvasText;/u,
+      /:is\(\.hf-split-bar-numbers, \.hf-split-bar-letters\) \.hf-split-bar-part \{\s*background-color: Canvas;\s*border: 2px solid CanvasText;\s*color: CanvasText;/u,
     )
   })
 })
@@ -235,5 +239,44 @@ describe('the colours of the parts', () => {
 
     expect(bench!.style.getPropertyValue('--hf-split-bar-share')).toBe('0.2')
     expect(whole!.style.getPropertyValue('--hf-split-bar-share')).toBe('')
+  })
+})
+
+describe('SplitBar with letters', () => {
+  const parts = [
+    { count: 12, label: 'gewonnen', letter: 'W', tone: 'positive' },
+    { count: 0, label: 'gelijk', letter: 'G', tone: 'neutral' },
+    { count: 5, label: 'verloren', letter: 'V', tone: 'negative' },
+  ] as const
+  const textsOf = (container: HTMLElement, selector: string) =>
+    [...container.querySelectorAll(selector)].map((element) => element.textContent)
+
+  it('writes the letter before the number of a part, also of a part of 0 that stays', () => {
+    const { container } = render(<SplitBar numbers parts={parts} showEmpty />)
+
+    expect(textsOf(container, '.hf-split-bar-part')).toEqual(['W 12', 'G 0', 'V 5'])
+  })
+
+  it('shows the letter alone without numbers, as high as a bar with numbers, and leaves out a part of 0', () => {
+    const { container } = render(<SplitBar parts={parts} />)
+
+    expect(textsOf(container, '.hf-split-bar-part')).toEqual(['W', 'V'])
+    expect(container.firstElementChild?.className).toBe('hf-split-bar hf-split-bar-letters hf-split-bar-lettered')
+  })
+
+  it('has the letter in the square of the legend, and the word in the colour of the tone', () => {
+    const { container } = render(<SplitBar.Legend parts={parts} />)
+
+    expect(textsOf(container, '.hf-split-bar-swatch')).toEqual(['W', 'V'])
+    expect(container.querySelector('.hf-split-bar-legend-item')?.className).toBe(
+      'hf-split-bar-legend-item hf-chart-tone-positive hf-chart-tone-text',
+    )
+  })
+
+  it('leaves a bar without letters as it was', () => {
+    const { container } = render(<SplitBar parts={results(3, 2, 1)} />)
+
+    expect(container.firstElementChild?.className).toBe('hf-split-bar')
+    expect(textsOf(container, '.hf-split-bar-part')).toEqual(['', '', ''])
   })
 })

@@ -119,7 +119,7 @@ describe('the page Toegankelijkheid', () => {
   })
 
   it('shows the date of the statement in a time element with the full date', () => {
-    expect(html).toContain('<time dateTime="2027-01-01">1 januari 2027</time>')
+    expect(html).toContain('<time dateTime="2027-01-02">2 januari 2027</time>')
   })
 
   it('writes the club as sc Heerenveen', () => {

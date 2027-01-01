@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { BarChart, type BarChartBar } from './BarChart'
+import { BarChart, type BarChartBar, type BarChartPair } from './BarChart'
 import { type BarChartSlice, type BarChartSliceName } from './slices'
 
 const win: BarChartBar = { tone: 'positive', value: 3 }
@@ -1145,5 +1145,42 @@ describe('BarChart.ByWidth', () => {
 
     expect(container.querySelector('.hf-bar-chart-by-width-narrow')?.textContent).toBe('zeven')
     expect(container.querySelector('.hf-bar-chart-by-width-wide')?.textContent).toBe('dertien')
+  })
+})
+
+describe('BarChart with letters', () => {
+  const pair: BarChartPair = [
+    { label: '3', letter: 'V', tone: 'positive', value: 3 },
+    { label: '0', letter: 'T', tone: 'negative', value: 0 },
+  ]
+
+  it('puts the letter under each bar of a pair, also under the stub of a 0', () => {
+    const { container } = render(<BarChart bars={[pair]} max={3} />)
+
+    expect([...container.querySelectorAll('.hf-bar-chart-bar-letter')].map((letter) => letter.textContent)).toEqual([
+      'V',
+      'T',
+    ])
+    expect(container.firstElementChild?.classList).toContain('hf-bar-chart-paired')
+    expect(container.firstElementChild?.classList).toContain('hf-bar-chart-lettered')
+  })
+
+  it('has no letters and no paired ground on a chart of single bars', () => {
+    const { container } = render(<BarChart bars={bars} max={3} />)
+
+    expect(container.querySelector('.hf-bar-chart-bar-letter')).toBeNull()
+    expect(container.firstElementChild?.classList).not.toContain('hf-bar-chart-paired')
+  })
+
+  it('has the letter in the square of a key, and the word in the colour of the tone', () => {
+    const { container } = render(
+      <BarChart.Swatch letter="V" tone="positive">
+        voor
+      </BarChart.Swatch>,
+    )
+
+    expect(container.querySelector('.hf-bar-chart-swatch')?.textContent).toBe('V')
+    expect(container.firstElementChild?.className).toBe('hf-bar-chart-key hf-chart-tone-positive hf-chart-tone-text')
+    expect(container.firstElementChild?.textContent).toBe('Vvoor')
   })
 })

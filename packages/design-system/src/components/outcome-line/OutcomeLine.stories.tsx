@@ -23,7 +23,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'Eén regel met de uitslagen van een lijst wedstrijden: een smalle balk in de kleuren van winst, gelijkspel en verlies, en de tekst ernaast.',
+          'Eén regel met de uitslagen van een lijst wedstrijden: een balk in de kleuren van winst, gelijkspel en verlies, met de letters W, G en V, en de tekst ernaast.',
           'De balk is versiering en voor een schermlezer verborgen; de tekst draagt de betekenis.',
         ].join('\n'),
       },

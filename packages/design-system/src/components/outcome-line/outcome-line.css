@@ -1,11 +1,8 @@
 /*
- * The line of the results: a thin bar next to the text: the whole width in a narrow column,
- * with the text under it, and a fixed width in a wide one. The line is the container; the bar
- * asks it. The bar is the `SplitBar` with the thin height, and split-bar.css has its colours,
- * also in forced colours: there the three parts can't differ in colour, and the text says the
- * numbers. Its rules name the line too, so they
- * beat the thick height of `.hf-split-bar`, which is in the same layer and comes later in
- * index.css.
+ * The line of the results: a bar next to the text: the whole width in a narrow column, with the
+ * text under it, and a fixed width in a wide one. The line is the container; the bar asks it.
+ * The bar is the `SplitBar` with letters, and split-bar.css has its height and colours, also in
+ * forced colours.
  */
 
 @layer hf.components {
@@ -13,14 +10,13 @@
     container-name: hf-outcome-line;
     container-type: inline-size;
     align-items: center;
-    gap: var(--hf-space-s) var(--hf-space-m);
+    gap: var(--hf-space-l) var(--hf-space-m);
     display: flex;
     flex-wrap: wrap;
     font-variant-numeric: tabular-nums;
   }
 
   .hf-outcome-line > .hf-outcome-line-bar {
-    block-size: var(--hf-size-bar-thin);
     flex: none;
     inline-size: 100%;
   }
