@@ -12,6 +12,7 @@ import {
   problemCode,
   sendDoubtfulMail,
 } from '@fansite/db/doubtful-mail'
+import { cleanUpSubjects, feedSubject, matchesSubject, squadSubject } from '@fansite/db/failing-imports'
 import { hideNewVersion, lockHiddenStories } from '@fansite/db/hidden-stories'
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import { mailConflicts } from '@fansite/db/match-conflict-mail'
@@ -30,7 +31,7 @@ import type { FeedItem, SkippedItem, ThreadRule } from './read-feed.ts'
 import type { ForumDiscussion } from './read-forum.ts'
 import type { MatchDay } from './relevance.ts'
 
-import { alertRunOf, cleanUpSubjects, feedSubject, matchesSubject, squadSubject } from './alert-runs.ts'
+import { alertRunOf } from './alert-runs.ts'
 import { cleanUpItems, describeCleanUpItems } from './clean-up-items.ts'
 import { connect } from './connect.ts'
 import { sendDailyReport } from './daily-report.ts'
@@ -69,6 +70,7 @@ import { judgeRelevance, opponentsAround } from './relevance.ts'
 import { robotsStoreFor } from './robots-store.ts'
 import { finishRun, reasonOf, recordLockTaken, recordReport, removeOldRuns, startRun } from './run-log.ts'
 import { importOpponentSearch } from './search-opponent-persons.ts'
+import { recordSiteStatus, type SiteStatusOptions } from './site-status/index.ts'
 import { syncItemClubs } from './store-item-clubs.ts'
 import { describeError } from './text.ts'
 import { updateHalfTimes } from './update-half-times.ts'
@@ -150,6 +152,8 @@ export type ImportOptions = {
   makeFetcher?: (robots: RobotsStore) => Fetcher
   /** The wait between two requests of the persons step in milliseconds. A test gives 0. */
   personDataPause?: number
+  /** The environment, host and readers of the figures about the site (#3063). For a test. */
+  siteStatus?: SiteStatusOptions
   /** The environment and the mailer of the supporter clean-up (#1460). A test gives its own. */
   supporters?: CleanUpOptions
   /**
@@ -404,6 +408,7 @@ export async function runImport(
     englishOrigin,
     makeFetcher = (robots) => createFetcher({ robots }),
     personDataPause,
+    siteStatus = {},
     supporters: supporterOptions = {},
     wikidataOrigin: wikidata,
     wikipediaOrigin: origin = wikipediaOrigin,
@@ -578,6 +583,10 @@ export async function runImport(
       // by the first run from 07:00 (#3029). It never fails the run; its line holds no data.
       const reportLines = await sendDailyReport(db, clock(), dailyReport)
 
+      // After the daily report: how the site runs now, for Site › Stand (#3063). It never
+      // fails the run.
+      const statusLines = await recordSiteStatus(db, clock(), siteStatus)
+
       await finishRun(db, runId, clock())
 
       return {
@@ -593,6 +602,7 @@ export async function runImport(
           ...stadiumLines,
           ...halfTimeLines,
           ...reportLines,
+          ...statusLines,
         ],
         reports,
         wikipedia,

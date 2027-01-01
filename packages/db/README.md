@@ -383,6 +383,17 @@ De importer bewaart hier over welke dagen de projecteigenaar het dagrapport kree
 | `day`     | De dag waar de mail over ging, in Nederlandse tijd |
 | `sent_at` | Wanneer de mailserver de mail aannam (UTC)         |
 
+## De tabel `site_status`
+
+Hoe de site draait (#3063): de importer schrijft elke run één rij per onderwerp, en Site › Stand leest ze.
+
+| Kolom         | Wat erin staat                                                               |
+| ------------- | ---------------------------------------------------------------------------- |
+| `subject`     | Het onderwerp: `memory`, `storage` of `backup`                               |
+| `measured_at` | De laatste geslaagde meting (UTC)                                            |
+| `failed_at`   | De laatste mislukte meting (UTC); de waarde van daarvoor blijft staan        |
+| `value`       | De meting als JSON: cijfers, tijden en namen van bronnen, geen pad of geheim |
+
 ## De tabel `match_edits`
 
 Wat de redactie van een wedstrijd invulde of verbeterde (zie [`docs/wedstrijden-invullen.md`](../../docs/wedstrijden-invullen.md)).

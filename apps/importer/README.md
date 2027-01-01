@@ -206,6 +206,17 @@ Dat telt niet als het rapport van de ochtend.
 Lokaal zonder brievenbus staat de mail in de uitvoer van de opdracht en gaat er niets weg.
 Hoe je het op productie instelt, staat in [`docs/productie.md`](../../docs/productie.md), onder _Het dagrapport_.
 
+### De stand van de site
+
+Elke run op acceptatie en productie bewaart aan het eind, onder dezelfde lock, hoe de server ervoor staat (#3063, [`src/site-status/`](src/site-status/index.ts)).
+De pagina Site › Stand in het beheer leest die tabel, `site_status`, en verder niets van de host.
+
+- **Wat:** het geheugen en de opslag van het account, en de twee nieuwste nachtelijke dumps uit `BACKUP_FOLDER`.
+- **Een bron erbij:** een eigen bestand in `src/site-status/` en een regel in `statusReaders`.
+  Wat de bron teruggeeft, komt zo in de tabel: alleen cijfers, tijden en namen van bronnen.
+- **Als het misgaat:** de vorige waarde blijft staan, met de tijd van de mislukking erbij.
+  De import gaat door en de exitcode verandert niet; het logboek noemt alleen het onderwerp.
+
 ### Wachten
 
 De kolom `feeds.retry_at` zegt tot wanneer de import een feed overslaat.

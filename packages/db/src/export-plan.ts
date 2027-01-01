@@ -210,6 +210,9 @@ export const exportPlan: Readonly<Record<string, ExportRule>> = {
   referees: 'copy',
   robots_txt: 'copy',
   season_staff: 'copy',
+  // The figures of one server, which the next run of the importer there writes anew (issue
+  // 3063). A copy gets none, so acceptance never shows those of production after a refresh.
+  site_status: 'structure',
   source_clubs: 'copy',
   sources: 'copy',
   squad_complete_marks: 'copy',

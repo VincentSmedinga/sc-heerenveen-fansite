@@ -5,23 +5,23 @@
 // paths of public pages, times and names of sources, and the lines for the log hold no more
 // than that either.
 import type { Database } from '@fansite/db/client'
-import type { Usage } from '@fansite/shared/host-usage'
 import type { Mail } from '@fansite/shared/mail'
 import type { MailBlock } from '@fansite/shared/mail-frame'
 
 import { connect } from '@fansite/db/client'
 import { problemCode } from '@fansite/db/doubtful-mail'
+import { yesterdayOf } from '@fansite/db/failing-imports'
 import { dailyReports } from '@fansite/db/schema'
 import { amsterdamTime } from '@fansite/db/send-reminders'
+import { backupText, reportHour, usageText } from '@fansite/db/site-status'
 import { sendMail } from '@fansite/shared/mail'
 import { readMailEnv } from '@fansite/shared/mail-env'
 import { frameMail } from '@fansite/shared/mail-frame'
 import { readGoatCounterReadEnv, readReportRecipient } from '@fansite/shared/report-env'
 import { environmentNames } from '@fansite/shared/site-env'
-import { formatTime } from '@fansite/shared/time'
 import { eq } from 'drizzle-orm'
 
-import type { Period, ReportFigures } from './daily-report-figures.ts'
+import type { ReportFigures } from './daily-report-figures.ts'
 import type { Host, ServerFigures } from './daily-report-server.ts'
 import type { Visits } from './goatcounter.ts'
 
@@ -29,8 +29,7 @@ import { countFigures } from './daily-report-figures.ts'
 import { readServer } from './daily-report-server.ts'
 import { GoatCounterError, readVisits } from './goatcounter.ts'
 
-/** The Dutch hour from which the report of the day before goes out. */
-export const reportHour = 7
+export { reportHour, yesterdayOf }
 
 export const dailyReportUsage = 'Use --daily-report alone to send the daily report of yesterday now.'
 
@@ -41,35 +40,7 @@ export type DailyReportOptions = {
   send?: (mail: Mail) => Promise<void>
 }
 
-const hour = 60 * 60 * 1000
-
-/** The moment a Dutch day starts, in summer and in winter time. */
-function midnight(date: string) {
-  const utc = Date.parse(`${date}T00:00:00Z`)
-
-  // The Netherlands is one or two hours ahead, and the clock changes after midnight.
-  return [1, 2]
-    .map((ahead) => new Date(utc - ahead * hour))
-    .find((moment) => {
-      const local = amsterdamTime(moment)
-
-      return local.date === date && local.hour === 0
-    })!
-}
-
-const shift = (date: string, days: number) =>
-  new Date(Date.parse(`${date}T12:00:00Z`) + days * 24 * hour).toISOString().slice(0, 10)
-
-/** The Dutch date before the one of `now`, and the moments it lasts from and to. */
-export function yesterdayOf(now: Date): Period & { date: string } {
-  const today = amsterdamTime(now).date
-  const date = shift(today, -1)
-
-  return { date, end: midnight(today), start: midnight(date) }
-}
-
 const number = new Intl.NumberFormat('nl-NL')
-const fraction = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 })
 
 const dayName = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', timeZone: 'UTC', weekday: 'long' })
 const shortDayName = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', timeZone: 'UTC' })
@@ -162,58 +133,11 @@ function messagesSection({ messages }: ReportFigures): Section {
   }
 }
 
-/** "0,2 van 3 GB (7%)". */
-function usageText(usage: undefined | Usage) {
-  if (usage === undefined) return 'niet te meten'
-
-  const gigabytes = (bytes: number) => fraction.format(bytes / 1024 ** 3)
-
-  return `${gigabytes(usage.used)} van ${gigabytes(usage.limit)} GB (${Math.round((usage.used / usage.limit) * 100)}%)`
-}
-
-/** `visits` is nothing when GoatCounter could not be read. */
-function visitsSection(visits: undefined | Visits): Section {
-  if (visits === undefined) {
-    return { heading: 'Bezoek', lines: ['De cijfers van GoatCounter waren niet op te halen.'] }
-  }
-
-  const pages = visits.pages.map(({ count, path }) => `${path} (${number.format(count)})`)
-  const visitors = `Bezoekers: ${number.format(visits.visitors)}`
-
-  return pages.length === 0
-    ? { heading: 'Bezoek', lines: [visitors, 'Meest bekeken: geen'] }
-    : { bullets: pages, heading: 'Bezoek', lines: [visitors, 'Meest bekeken:'] }
-}
-
-const sizeText = (bytes: number) =>
-  bytes < 1024 ** 2
-    ? `${number.format(Math.max(1, Math.round(bytes / 1024)))} KB`
-    : `${fraction.format(bytes / 1024 ** 2)} MB`
-
-/**
- * The newest nightly dump is the one of last night when it was made today, Dutch time. The
- * dumps of a deploy or an import are not counted (see `latestNightlyDump`).
- */
-function backupText(backup: ServerFigures['backup'] | undefined, now: Date) {
-  if (backup === undefined) return 'niet te bepalen'
-  if (backup === null) return 'er is geen nachtelijke dump'
-
-  const { bytes, takenAt } = backup
-
-  if (amsterdamTime(takenAt).date !== amsterdamTime(now).date) {
-    return `de nieuwste is van ${dayName.format(dutchDay(takenAt))}, ${sizeText(bytes)}`
-  }
-
-  const when = amsterdamTime(takenAt).hour < reportHour ? 'vannacht' : 'vandaag'
-
-  return `${when} om ${formatTime(takenAt)} gelukt, ${sizeText(bytes)}`
-}
-
 function serverSection({ backup, imports, memory, storage }: ServerFigures, now: Date): Section {
   const lines = [
-    `Geheugen: ${usageText(memory)}`,
-    `Opslag: ${usageText(storage)}`,
-    `Back-up: ${backupText(backup, now)}`,
+    `Geheugen: ${memory === undefined ? 'niet te meten' : usageText(memory)}`,
+    `Opslag: ${storage === undefined ? 'niet te meten' : usageText(storage)}`,
+    `Back-up: ${backup === undefined ? 'niet te bepalen' : backupText(backup, now)}`,
   ]
 
   if (imports === undefined) {
@@ -236,6 +160,20 @@ function serverSection({ backup, imports, memory, storage }: ServerFigures, now:
         ...section,
         bullets: failing.map(({ label, since }) => `${label}, sinds ${shortDayName.format(dutchDay(since))}`),
       }
+}
+
+/** `visits` is nothing when GoatCounter could not be read. */
+function visitsSection(visits: undefined | Visits): Section {
+  if (visits === undefined) {
+    return { heading: 'Bezoek', lines: ['De cijfers van GoatCounter waren niet op te halen.'] }
+  }
+
+  const pages = visits.pages.map(({ count, path }) => `${path} (${number.format(count)})`)
+  const visitors = `Bezoekers: ${number.format(visits.visitors)}`
+
+  return pages.length === 0
+    ? { heading: 'Bezoek', lines: [visitors, 'Meest bekeken: geen'] }
+    : { bullets: pages, heading: 'Bezoek', lines: [visitors, 'Meest bekeken:'] }
 }
 
 const sentLine = ({ date, without }: { date: string; without: string | undefined }) =>

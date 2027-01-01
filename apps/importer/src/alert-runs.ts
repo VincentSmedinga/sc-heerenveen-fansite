@@ -33,27 +33,3 @@ export function alertRunOf(
       return { ...subject, ok: true }
   }
 }
-
-/** What the mail calls a feed: the source it belongs to. */
-export function feedSubject(feed: { id: number; sourceName: string }) {
-  return { label: `De feed van ${feed.sourceName}`, subject: `feed:${feed.id}` }
-}
-
-/** What the mail calls the import of the matches of a season. */
-export function matchesSubject(season: string) {
-  return { label: `De import van de wedstrijden ${season}`, subject: `matches:${season}` }
-}
-
-/** What the mail calls the import of the squad of a season. */
-export function squadSubject(season: string) {
-  return { label: `De import van de selectie ${season}`, subject: `squad:${season}` }
-}
-
-/** What the mail calls the daily clean-ups of personal data. */
-export const cleanUpSubjects = {
-  readerMessages: {
-    label: 'Het opruimen van berichten van bezoekers',
-    subject: 'clean-up:reader-messages',
-  },
-  supporters: { label: 'Het opruimen van accounts van fans', subject: 'clean-up:supporters' },
-}

@@ -74,7 +74,9 @@
     "./stadiums": "./src/stadiums.ts",
     "./unrecorded-cards": "./src/unrecorded-cards.ts",
     "./venue": "./src/venue.ts",
-    "./test-database": "./src/test-database.ts"
+    "./test-database": "./src/test-database.ts",
+    "./failing-imports": "./src/failing-imports.ts",
+    "./site-status": "./src/site-status.ts"
   },
   "scripts": {
     "db:backup": "node --env-file-if-exists=../../.env src/backup-command.ts backup",
