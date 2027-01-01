@@ -48,7 +48,7 @@ export function MilestonesCard({
 }: {
   /** The seasons in the Eerste divisie, which don't count. */
   firstDivision: readonly string[]
-  /** Our matches of every season, for the credit of the image. */
+  /** Our matches of every season, which the milestones count. */
   matches: readonly AllMatch[]
   /** The pages of the matches of the rows, by `matchPageKey`. */
   matchPages: ReadonlyMap<string, MatchPage>
