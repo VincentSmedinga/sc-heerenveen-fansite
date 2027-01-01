@@ -156,4 +156,11 @@ describe('what GitHub says about the site (issue 3065)', () => {
     asked.mockImplementationOnce(() => Promise.reject(new Error(`Bearer ${token}`)))
     await expect(read(undefined, { env })).rejects.toThrow(/^GitHub did not answer$/u)
   })
+
+  it('refuses a wrong key without naming it, and asks nothing', async () => {
+    await expect(read(undefined, { env: { GITHUB_READ_TOKEN: `${token} x` } })).rejects.toThrow(
+      /GITHUB_READ_TOKEN(?!.*secret)/u,
+    )
+    expect(asked).not.toHaveBeenCalled()
+  })
 })
