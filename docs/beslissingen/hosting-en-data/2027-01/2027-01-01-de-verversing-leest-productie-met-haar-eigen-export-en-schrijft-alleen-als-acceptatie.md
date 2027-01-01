@@ -2,6 +2,7 @@
 
 - **Datum:** 1 januari 2027
 - **Besluit:** één opdracht op de host, `packages/db/refresh-acceptance.mjs`, doet de verversing (#2543).
+  - Vooraf leest de opdracht zelf de tabel met migraties van productie, met een `SELECT`.
   - Ze start `backup.mjs export` van de app die op productie draait, met alleen de gegevens van de gebruiker van productie, en stuurt de uitvoer direct naar de client van acceptatie.
   - Het pad van productie en haar bestand met instellingen staan vast in de code, en er is geen argument voor bron of doel.
   - Ze weigert als de gebruiker van acceptatie de database van productie kan zien.

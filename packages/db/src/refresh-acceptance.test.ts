@@ -290,6 +290,16 @@ describe('the refusals', () => {
     await refuses(/export of production stopped with code 1/i)
   })
 
+  it('reports a failed export of production by its codes only, since the log is public', async () => {
+    const said = `mysqldump: Got error: 1045: "Access denied for user 'made-up'@'localhost'"`
+
+    writeProductionFiles({
+      MYSQLDUMP_COMMAND: program('denied', `console.error(${JSON.stringify(said)}); process.exit(2)`),
+    })
+
+    await refuses(/^The export of production stopped with code 1 \(error: 1045\)\.$/)
+  })
+
   it('waits for a running import, and changes nothing when it keeps running', async () => {
     const { close, pool } = connect(acceptance.database.url)
 

@@ -934,7 +934,9 @@ De opdracht weigert, vóór ze iets verandert, als:
 - acceptatie geen account van de redactie heeft om te bewaren.
 
 Alles wat schrijft of verwijdert, gebruikt alleen de gebruiker van de database van acceptatie.
-Alleen de export krijgt de gegevens van de gebruiker van productie, en die leest alleen.
+De gegevens van de gebruiker van productie worden twee keer gebruikt, en allebei de keren alleen om te lezen.
+De opdracht kijkt eerst zelf welke migraties productie heeft, en daarna leest de export de database.
+Mislukt de export, dan staan in het logboek alleen de afsluitcode en de foutcode.
 
 Een import die tijdens het verversen wil draaien, doet niets: de opdracht houdt het slot van de import.
 Loopt er al een import, dan wacht ze hoogstens 10 minuten.

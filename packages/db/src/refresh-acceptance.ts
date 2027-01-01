@@ -4,11 +4,11 @@
 //
 // The direction is fixed here: no argument and no input picks the source or the target. The
 // target is the database of the environment this command starts in, which must be acceptance.
-// The source is production, found at a fixed place in the home folder. Only the export of the
-// version that runs there gets the login of production, and it only reads. Everything that
-// writes or removes uses the login of acceptance, and the command refuses when that login can
-// see the database of production. The export is streamed into acceptance and never becomes a
-// file on the host.
+// The source is production, found at a fixed place in the home folder. Its login is used twice,
+// both times only to read: the check of its migrations, which this command does itself, and the
+// export of the version that runs there. Everything that writes or removes uses the login of
+// acceptance, and the command refuses when that login can see the database of production. The
+// export is streamed into acceptance and never becomes a file on the host.
 //
 // It imports nothing with an `import.meta.main` block (prepare.ts imports seed.ts, which has
 // one): in the bundle such a block would run.
@@ -184,7 +184,7 @@ async function checkRefresh(env: Env, production: ReturnType<typeof productionOn
   }
 
   // Acceptance gets the migrations that production lacks. The other way round, it would not
-  // know what is in the copy.
+  // know what is in the copy. This reads production's table of migrations, and nothing else.
   const { unknown } = await checkMigrations(sourceUrl)
 
   if (unknown > 0) {
@@ -360,11 +360,28 @@ async function startProductionExport(env: Env, { backupScript, settings, sourceU
     }).filter(([, value]) => value !== undefined),
   ) as NodeJS.ProcessEnv
   const child = spawn(process.execPath, [backupScript, 'export'], { env: childEnv, stdio: ['ignore', 'pipe', 'pipe'] })
-  const dump = await openExport(child, 'The export of production', '')
+  const dump = await openExport(child, 'The export of production', '').catch(withoutItsWords)
 
   if (dump === undefined) {
     throw new Error('The export of production sent nothing. Nothing was changed.')
   }
 
-  return dump
+  const done = dump.done.catch(withoutItsWords)
+
+  // loadExport handles a failure when it gets there.
+  done.catch(() => {})
+
+  return { ...dump, done }
+}
+
+/**
+ * Throws a failure of the export of production again with its exit code and error code only.
+ * What the export prints can name the user and the database, and the log of the run is public.
+ */
+function withoutItsWords(error: unknown): never {
+  const message = error instanceof Error ? error.message : ''
+  const [what = 'The export of production failed'] = message.split(/\.(?: It said:)?(?:\n|$)/)
+  const code = /\bER_[A-Z_]+\b|\b(?:error|errno):? \d+\b/i.exec(message)?.[0]
+
+  throw new Error(`${what}${code === undefined ? '' : ` (${code})`}.`)
 }
