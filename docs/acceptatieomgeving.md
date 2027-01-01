@@ -628,11 +628,54 @@ Op acceptatie gebruik je `fansite-acceptatie.env` in plaats van `fansite-product
 7. Een pagina kan nog een uur de oude selectie tonen.
    Start de site opnieuw als je niet wilt wachten.
 
+### De lijst van de staf op de host
+
+De opdracht `--staff-list` zet de staf van seizoenen in de database, uit een lijst die niet in de repository staat.
+Wat ze doet en hoe de lijst eruitziet, staat onder _De staf van een seizoen uit een lijst_ in de [README van de importer](../apps/importer/README.md).
+
+Je draait haar zelf op de host, over SSH.
+De stappen hieronder zijn die voor productie.
+Op acceptatie gebruik je `fansite-acceptatie.env` in plaats van `fansite-productie.env`, en `domains/acc.sc.heerenveen.org` in plaats van `domains/sc.heerenveen.org`.
+
+1. Maak op de host een map buiten `public_html`:
+
+   ```sh
+   ssh -p 26 nx140873@h68.mijn.host 'mkdir -p -m 700 $HOME/staff-list'
+   ```
+
+2. Kopieer de lijst erheen, vanaf je computer, uit de map waarin `staff-list.json` staat:
+
+   ```sh
+   scp -P 26 staff-list.json nx140873@h68.mijn.host:staff-list/
+   ```
+
+3. Zet de map in `~/fansite-productie.env`, met een volledig pad:
+
+   ```sh
+   STAFF_LIST_FOLDER=/home/nx140873/staff-list
+   ```
+
+4. Maak een back-up:
+
+   ```sh
+   /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-productie.env $HOME/domains/sc.heerenveen.org/app/packages/db/backup.mjs backup
+   ```
+
+5. Kijk wat de opdracht zou doen:
+
+   ```sh
+   /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-productie.env $HOME/domains/sc.heerenveen.org/app/apps/importer/import.mjs --staff-list --names
+   ```
+
+6. Klopt het, draai dezelfde opdracht nog een keer met `--yes` erachter.
+   Zegt ze dat er een import draait, probeer het dan na een paar minuten opnieuw.
+
 ### De gegevens van het jubileumboek weer verwijderen
 
 De opdracht `--remove-centenary-book` haalt de gegevens van het jubileumboek uit de database, van één seizoen of van alle seizoenen.
 Een wedstrijd die het boek veranderde, gaat terug naar wat ze was.
 Een wedstrijd die het boek toevoegde, verdwijnt met alles wat eraan hangt, ook de verhalen van fans.
+De staf uit de lijst van `--staff-list` gaat ook weg.
 Wat ze precies doet, staat onder _De gegevens van het jubileumboek weer verwijderen_ in de [README van de importer](../apps/importer/README.md).
 
 Je draait haar zelf op de host, over SSH, want haar uitvoer noemt wedstrijden, spelers en waarden.

@@ -3735,6 +3735,65 @@ export type NewStaff = typeof staff.$inferInsert
 
 export type StaffMember = typeof staff.$inferSelect
 
+/**
+ * Where a line of the staff of a season comes from: `jubileumboek` is a line of the list of the
+ * command `import:staff-list`, and `redactie` one the editors added or changed themselves.
+ */
+export const seasonStaffSources = ['jubileumboek', 'redactie'] as const
+
+export type SeasonStaffSource = (typeof seasonStaffSources)[number]
+
+/** The most characters a column of `staff_functions` and `season_staff` holds. */
+export const seasonStaffLimits = { function: 60, name: staffLimits.name }
+
+/**
+ * What a member of the staff of a season does (issue 3048), with the word for one and for more
+ * people. `position` is the place of the function in the order the site shows them in, the
+ * lowest first. The head coaches are not one of them: they come from the periods in `staff`.
+ * `source` says who made the function; the command leaves the words of a function of the
+ * editors as they are.
+ */
+export const staffFunctions = mysqlTable('staff_functions', {
+  id: int('id', { unsigned: true }).autoincrement().primaryKey(),
+  singular: varchar('singular', { length: seasonStaffLimits.function }).notNull().unique(),
+  plural: varchar('plural', { length: seasonStaffLimits.function }).notNull(),
+  position: smallint('position', { unsigned: true }).notNull(),
+  source: mysqlEnum('source', seasonStaffSources).notNull(),
+})
+
+export type StaffFunction = typeof staffFunctions.$inferSelect
+
+/**
+ * The staff of sc Heerenveen 1 (men) per season, without dates, one row per person and function
+ * (issue 3048): a person with two functions in a season has two rows.
+ *
+ * The command `import:staff-list` writes and removes the rows with the source `jubileumboek`
+ * and leaves every row with the source `redactie` as it is. So a change of the editors takes
+ * that source. A line the editors take away is not deleted: it stays with `removed` on and the
+ * source `redactie`, so the command doesn't put it back, and adding the same person again turns
+ * `removed` off. A change of the name (other than its capitals or accents) or of the function
+ * leaves such a removed row with the old values behind, next to the new one.
+ */
+export const seasonStaff = mysqlTable(
+  'season_staff',
+  {
+    id: int('id', { unsigned: true }).autoincrement().primaryKey(),
+    season: varchar('season', { length: matchLimits.season }).notNull(),
+    functionId: int('function_id', { unsigned: true })
+      .notNull()
+      .references(() => staffFunctions.id),
+    name: varchar('name', { length: seasonStaffLimits.name }).notNull(),
+    source: mysqlEnum('source', seasonStaffSources).notNull(),
+    removed: boolean('removed').notNull().default(false),
+  },
+  (table) => [
+    unique('season_staff_season_function_id_name_unique').on(table.season, table.functionId, table.name),
+    check('season_staff_removed_by_editors', sql`${table.removed} = false or ${table.source} = 'redactie'`),
+  ],
+)
+
+export type SeasonStaffRow = typeof seasonStaff.$inferSelect
+
 /** What a mark that a gap is not available can belong to: for now only a person (#1308). */
 export const unavailableSubjects = ['person'] as const
 

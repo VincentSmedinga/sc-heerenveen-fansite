@@ -49,6 +49,11 @@
 // import:squad-list`). It shows what it would do, and does it only with `--yes`; `--names`
 // names the players in its lines, which only count without it.
 //
+// With `--staff-list` it stores the staff of seasons from the list in the folder of
+// `STAFF_LIST_FOLDER` (`pnpm --filter @fansite/importer import:staff-list`). It shows what it
+// would do, and does it only with `--yes`; `--names` names the people in its lines, which only
+// count without it.
+//
 // With `--remove-centenary-book [season]` it takes the data of the centenary book out of the
 // database again, of one season or of every season
 // (`pnpm --filter @fansite/importer remove:centenary-book`). It shows what it would do, and
@@ -95,6 +100,7 @@ import { runTablesImport, tablesUsage } from './import-tables.ts'
 import { runCheckMail, runTestMail } from './mail-check.ts'
 import { removeCentenaryBookUsage, runRemoveCentenaryBook } from './remove-centenary-book.ts'
 import { runSquadList, squadListUsage } from './squad-list.ts'
+import { runStaffList, staffListUsage } from './staff-list.ts'
 import { showStatus } from './status.ts'
 import { runCompletenessCommand } from './store-completeness.ts'
 import { runItemClubsCommand } from './store-item-clubs.ts'
@@ -127,6 +133,7 @@ const { positionals, values } = parseArgs({
     squad: { type: 'boolean' },
     'squad-list': { type: 'boolean' },
     stadiums: { type: 'boolean' },
+    'staff-list': { type: 'boolean' },
     status: { type: 'boolean' },
     tables: { type: 'boolean' },
     'test-mail': { type: 'boolean' },
@@ -155,6 +162,7 @@ const modes = [
   values.squad,
   values['squad-list'],
   values.stadiums,
+  values['staff-list'],
   values.status,
   values.tables,
   values['test-mail'],
@@ -169,8 +177,11 @@ const wrongArguments =
     values['match-statistics'] !== true) ||
   (values.report === true && (values['old-site'] !== true || values['dry-run'] === true)) ||
   (values['book-details'] === true && values['old-site'] !== true) ||
-  (values.yes === true && values['remove-centenary-book'] !== true && values['squad-list'] !== true) ||
-  (values.names === true && values['squad-list'] !== true) ||
+  (values.yes === true &&
+    values['remove-centenary-book'] !== true &&
+    values['squad-list'] !== true &&
+    values['staff-list'] !== true) ||
+  (values.names === true && values['squad-list'] !== true && values['staff-list'] !== true) ||
   (values['book-list'] === true && (values['old-site'] !== true || values.report === true)) ||
   (values.season === true ||
   fromSeason === true ||
@@ -183,7 +194,7 @@ const wrongArguments =
 
 if (wrongArguments) {
   console.error(
-    `Wrong arguments. ${seasonUsage}\n${fromSeasonUsage}\n${squadUsage}\n${fromSquadUsage}\n${tablesUsage}\n${oldSiteUsage}\n${removeCentenaryBookUsage}\n${squadListUsage}\n${matchAssistsUsage}\n${matchRecordsUsage}\n${matchStatisticsUsage}\n${dailyReportUsage}\nOr use --status alone, --old-site (alone, or with --dry-run or --report, and --book-details or --book-list) alone, --completeness alone, --club-numbers alone, --fill-stadiums alone, --item-clubs alone, --check-mail alone, --test-mail alone, --changes, or no argument for the hourly import, which --no-wikipedia keeps off Wikipedia and Wikidata.`,
+    `Wrong arguments. ${seasonUsage}\n${fromSeasonUsage}\n${squadUsage}\n${fromSquadUsage}\n${tablesUsage}\n${oldSiteUsage}\n${removeCentenaryBookUsage}\n${squadListUsage}\n${staffListUsage}\n${matchAssistsUsage}\n${matchRecordsUsage}\n${matchStatisticsUsage}\n${dailyReportUsage}\nOr use --status alone, --old-site (alone, or with --dry-run or --report, and --book-details or --book-list) alone, --completeness alone, --club-numbers alone, --fill-stadiums alone, --item-clubs alone, --check-mail alone, --test-mail alone, --changes, or no argument for the hourly import, which --no-wikipedia keeps off Wikipedia and Wikidata.`,
   )
   process.exit(2)
 }
@@ -218,56 +229,58 @@ process.exitCode = values.tables
   ? await runTablesImport(DATABASE_URL, positionals[0])
   : values['squad-list']
     ? await runSquadList(DATABASE_URL, { names: values.names === true, yes: values.yes === true })
-    : fromSeason
-      ? await runSeasonsImport(DATABASE_URL, positionals[0])
-      : values.season
-        ? await runSeasonImport(DATABASE_URL, positionals[0])
-        : fromSquad
-          ? await runSquadsImport(DATABASE_URL, positionals[0])
-          : values.squad
-            ? await runSquadImport(DATABASE_URL, positionals[0])
-            : values.changes
-              ? await runChangesCommand(DATABASE_URL, positionals)
-              : values.status
-                ? await showStatus(DATABASE_URL)
-                : values.completeness
-                  ? await runCompletenessCommand(DATABASE_URL)
-                  : values['country-facts']
-                    ? await runCountryFactsCommand(DATABASE_URL)
-                    : values['daily-report']
-                      ? await runDailyReportCommand(DATABASE_URL)
-                      : values['fill-stadiums']
-                        ? await runFillStadiumsCommand(DATABASE_URL)
-                        : values.stadiums
-                          ? await runStadiumsCommand(DATABASE_URL)
-                          : values['club-numbers']
-                            ? await runClubNumbersCommand(DATABASE_URL)
-                            : values['item-clubs']
-                              ? await runItemClubsCommand(DATABASE_URL)
-                              : values['match-assists']
-                                ? await runMatchAssistsImport(DATABASE_URL, { dryRun: values['dry-run'] === true })
-                                : values['match-records']
-                                  ? await runMatchRecordsImport(DATABASE_URL, { dryRun: values['dry-run'] === true })
-                                  : values['match-statistics']
-                                    ? await runMatchStatisticsImport(DATABASE_URL, {
-                                        dryRun: values['dry-run'] === true,
-                                      })
-                                    : values['old-site']
-                                      ? values.report
-                                        ? await runOldSiteReport(DATABASE_URL, {
-                                            bookDetails: values['book-details'] === true,
-                                          })
-                                        : await runOldSiteImport(DATABASE_URL, {
-                                            bookDetails: values['book-details'] === true,
-                                            bookList: values['book-list'] === true,
-                                            dryRun: values['dry-run'] === true,
-                                          })
-                                      : values['remove-centenary-book']
-                                        ? await runRemoveCentenaryBook(DATABASE_URL, {
-                                            season: positionals[0],
-                                            yes: values.yes === true,
-                                          })
-                                        : await runImport(
-                                            DATABASE_URL,
-                                            values['no-wikipedia'] ? { wikipediaOrigin: null } : {},
-                                          )
+    : values['staff-list']
+      ? await runStaffList(DATABASE_URL, { names: values.names === true, yes: values.yes === true })
+      : fromSeason
+        ? await runSeasonsImport(DATABASE_URL, positionals[0])
+        : values.season
+          ? await runSeasonImport(DATABASE_URL, positionals[0])
+          : fromSquad
+            ? await runSquadsImport(DATABASE_URL, positionals[0])
+            : values.squad
+              ? await runSquadImport(DATABASE_URL, positionals[0])
+              : values.changes
+                ? await runChangesCommand(DATABASE_URL, positionals)
+                : values.status
+                  ? await showStatus(DATABASE_URL)
+                  : values.completeness
+                    ? await runCompletenessCommand(DATABASE_URL)
+                    : values['country-facts']
+                      ? await runCountryFactsCommand(DATABASE_URL)
+                      : values['daily-report']
+                        ? await runDailyReportCommand(DATABASE_URL)
+                        : values['fill-stadiums']
+                          ? await runFillStadiumsCommand(DATABASE_URL)
+                          : values.stadiums
+                            ? await runStadiumsCommand(DATABASE_URL)
+                            : values['club-numbers']
+                              ? await runClubNumbersCommand(DATABASE_URL)
+                              : values['item-clubs']
+                                ? await runItemClubsCommand(DATABASE_URL)
+                                : values['match-assists']
+                                  ? await runMatchAssistsImport(DATABASE_URL, { dryRun: values['dry-run'] === true })
+                                  : values['match-records']
+                                    ? await runMatchRecordsImport(DATABASE_URL, { dryRun: values['dry-run'] === true })
+                                    : values['match-statistics']
+                                      ? await runMatchStatisticsImport(DATABASE_URL, {
+                                          dryRun: values['dry-run'] === true,
+                                        })
+                                      : values['old-site']
+                                        ? values.report
+                                          ? await runOldSiteReport(DATABASE_URL, {
+                                              bookDetails: values['book-details'] === true,
+                                            })
+                                          : await runOldSiteImport(DATABASE_URL, {
+                                              bookDetails: values['book-details'] === true,
+                                              bookList: values['book-list'] === true,
+                                              dryRun: values['dry-run'] === true,
+                                            })
+                                        : values['remove-centenary-book']
+                                          ? await runRemoveCentenaryBook(DATABASE_URL, {
+                                              season: positionals[0],
+                                              yes: values.yes === true,
+                                            })
+                                          : await runImport(
+                                              DATABASE_URL,
+                                              values['no-wikipedia'] ? { wikipediaOrigin: null } : {},
+                                            )
