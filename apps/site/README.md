@@ -1785,7 +1785,7 @@ Zonder ze, alleen lokaal, schrijft `sendMail` de mail in het logboek van `pnpm d
 
 Wie het beheer in mag, logt in met een link die de site per e-mail stuurt, zonder wachtwoord (zie `src/beheer` en `src/app/beheer`).
 Er is geen aanmeldpagina.
-Op een telefoon hebben de startpagina en het voorbeeld van de wedstrijdgegevens vanaf vijf kaarten de balk "Op deze pagina:", onder de balk met de schermen (`app/@shortcuts/beheer`, #2489).
+Op een telefoon heeft het voorbeeld van de wedstrijdgegevens vanaf vijf kaarten de balk "Op deze pagina:", onder de balk met de schermen (#2489).
 Het voorbeeld loopt mee met het formulier, en de balk ook (`RecordWindowShortcuts`).
 De balk tekent niets voor wie de pagina niet mag zien.
 
@@ -2102,7 +2102,7 @@ Een wijziging van Wikipedia die de importer vasthoudt, omdat ze verdacht lijkt (
 De pagina van de wedstrijd heeft per vastgehouden wijziging een kaart, met wat de site heeft en wat Wikipedia zegt (`describeHeldChange` in `src/beheer/held-changes.ts`, uit het voorstel van de import), waarom ze wacht (`explainHold`, de Nederlandse tekst bij de Engelse reden van de import), wat er zonder besluit gebeurt (`describeWithoutDecision`), een koppeling naar de pagina van het seizoen op Wikipedia en het formulier `HeldChangeForm`: "Neem Wikipedia over" en "Wijs af", met een verplichte reden.
 De actie `submitHeldChange` roept `decideChange` van `@fansite/db/match-changes` aan, dezelfde code als de opdracht `pnpm run import:changes` van de importer.
 De controles zetten er een verzonnen wijziging voor in `e2e/held-changes.ts`.
-De link Wedstrijden op de startpagina wijst altijd naar de lijst zoals die opent.
+De link Wedstrijden in het menu wijst altijd naar de lijst zoals die opent.
 `?seizoen=2025-26` kiest een ouder seizoen, en een seizoen zonder wedstrijden valt terug op het huidige.
 De pagina van een wedstrijd (`/beheer/wedstrijden/<nummer>`, `src/app/beheer/wedstrijden/[id]/[[...deel]]/page.tsx`) is één brede kolom: de navigatie "Delen van de wedstrijd", de wachtende wijzigingen, de kaarten van het formulier (`MatchFields` in `MatchForm.tsx`), het blok om op te slaan, en daaronder de laatste invoer en het uitklapblok "Invoer weghalen".
 Een deel heeft een eigen adres, `/beheer/wedstrijden/<nummer>/<deel>` met `uitslag`, `gegevens`, `doelpunten` of `wijzigingen`, en toont alleen zijn kaarten met het blok om op te slaan.
@@ -2478,7 +2478,7 @@ De pagina heeft drie kaarten (`src/beheer/data-overview.ts` en `week-work.ts`):
 
 `/beheer/wedstrijden/kwaliteit` (`src/app/beheer/wedstrijden/kwaliteit`, onder Wedstrijden sinds #1304) is alleen voor de eigenaar en de redacteuren: een auteur krijgt "niet gevonden".
 De adressen staan als constanten in `src/beheer/quality.ts` (`matchQualityPath`), `quality-table.ts` (`seasonTablePath`) en `formations.ts` (`unusualFormationsPath`); `playerQualityPath` (`quality.ts`) is het begin van de kwaliteit van spelers en personen (#1305), en `clubCountryListPath` (`club-country.ts`) is die van de clubs zonder land (#1306).
-De zijbalk van de lijst van wedstrijden heeft een link naar deze pagina, en de startpagina heeft onder Voetbal, Kwaliteit een link erheen met het aantal ontbrekende gegevens.
+De zijbalk van de lijst van wedstrijden heeft een link naar deze pagina, en Voetbal › Gegevens heeft een link erheen met het aantal ontbrekende gegevens.
 De link terug naar Gegevens staat boven de titel, en onder de inleiding staat de link "Afwijkende formaties".
 De pagina toont een tabel met een rij per seizoen sinds 1990/91, het nieuwste bovenaan, en een kolom voor elk deel van een wedstrijd (#1163): Uitslag, Aftrap, Doelpunten, Opstelling, Plaatsen, Gegevens, Details, Stadion en Wacht.
 Plaatsen (P) is een `!` bij een gespeelde wedstrijd met gegevens die de redactie niet opsloeg en waarvan de plaatsen een schatting zijn: gegevens van TheStatsAPI (`recordPlacesUnknown`) of een formatie die uit het archief van de Fansite is afgeleid (`recordFormationDerived`) (#2201).
@@ -2503,7 +2503,7 @@ Een adres zonder seizoen sinds 1990/91 geeft "niet gevonden".
 
 `/beheer/stadions/kwaliteit` (`src/app/beheer/stadions/kwaliteit`, `stadiumQualityPath` in `quality.ts`) is alleen voor de eigenaar en de redacteuren: wat de stadions en de clubs nog missen (#1307).
 De link terug gaat naar Gegevens, net als die van de clubs zonder land (#3061).
-Een link "Wat ontbreekt" staat in de kaart "Andere lijsten" op Stadions, en de startpagina telt de ontbrekende gegevens onder Voetbal, Kwaliteit.
+Een link "Wat ontbreekt" staat in de kaart "Andere lijsten" op Stadions, en Voetbal › Gegevens telt de ontbrekende gegevens.
 Elk van de vier soorten heeft een warme kaart met een lijst van links naar het scherm van het stadion of de club: stadions zonder Wikidata-nummer, zonder coördinaten, zonder adres (straat en postcode), en clubs zonder thuisveld.
 Een club mist een thuisveld als hij thuis speelde tegen ons en geen thuisveld heeft, of zijn eerste thuisveld begon na zijn eerste thuiswedstrijd; de thuisvelden van sc Heerenveen tellen niet.
 `readStadiumGaps` in `src/beheer/stadium-quality.ts` leest de vier lijsten.
@@ -2542,7 +2542,7 @@ Per regel staan de naam, het profiel met wat naamgenoten onderscheidt, de clubs 
 Na het bewaren zegt een melding wat er gebeurd is, en de regel is weg.
 Een regel die je niet bewaart, blijft staan en doet niets.
 
-`/beheer/clubs/kwaliteit` (`src/app/beheer/clubs/kwaliteit`, `clubCountryListPath`) toont de clubs zonder land (#1265), die van de wedstrijden in Europa eerst, met een link in de kaart "Andere lijsten" op de lijst van clubs en onder Voetbal, Kwaliteit, op de startpagina.
+`/beheer/clubs/kwaliteit` (`src/app/beheer/clubs/kwaliteit`, `clubCountryListPath`) toont de clubs zonder land (#1265), die van de wedstrijden in Europa eerst, met een link in de kaart "Andere lijsten" op de lijst van clubs en op Voetbal › Gegevens.
 `kwaliteit` is een vaste naam naast het deel van een club, en een club heet nooit zo.
 Een keuze bewaart `submitClubCountryFromList` (`actions.ts` ernaast).
 Voetbal › Gegevens telt de ontbrekende gegevens van personen; de startpagina noemt in Te doen de spelerscijfers en spelersgegevens die op een besluit wachten.
