@@ -17,13 +17,15 @@ import {
   validateStaff,
 } from '#src/beheer/season-staff'
 import { getDatabase } from '#src/database'
+import { forgettingPlayerPages } from '#src/player-cache'
 
 import { staffPagePath, staffPath } from '../paths'
 
 // The actions of the staff of a season (issue 3050). Only an editor keeps it. The season and
 // the number of the line are bound to the action and are input from outside all the same. A
 // form that is wrong comes back with the values kept, and one that works ends on the list of
-// the season with a notice: both work without JavaScript.
+// the season with a notice: both work without JavaScript. A write forgets the kept readings
+// of the pages of players, which the staff on the page Spelers is cleared with.
 
 export async function submitAddStaff(
   season: string,
@@ -47,7 +49,7 @@ export async function submitAddStaff(
   let outcome: Awaited<ReturnType<typeof addStaffMember>>
 
   try {
-    outcome = await addStaffMember(db, userId, season, checked.entry)
+    outcome = await forgettingPlayerPages(() => addStaffMember(db, userId, season, checked.entry))
   } catch (error) {
     console.error(adminFailure('add a member of the staff', error))
 
@@ -86,7 +88,7 @@ export async function submitChangeStaff(
 
   try {
     season = (await findStaffMember(db, id))?.season
-    outcome = await changeStaffMember(db, userId, id, checked.entry)
+    outcome = await forgettingPlayerPages(() => changeStaffMember(db, userId, id, checked.entry))
   } catch (error) {
     console.error(adminFailure(`change member ${id} of the staff`, error))
 
@@ -119,7 +121,7 @@ export async function submitRemoveStaff(memberId: number): Promise<void> {
 
   try {
     season = (await findStaffMember(db, id))?.season
-    outcome = await removeStaffMember(db, userId, id)
+    outcome = await forgettingPlayerPages(() => removeStaffMember(db, userId, id))
   } catch (error) {
     console.error(adminFailure(`remove member ${id} of the staff`, error))
     redirect(`${staffPath(season)}${season === undefined ? '?' : '&'}fout=niet-weggehaald`)
