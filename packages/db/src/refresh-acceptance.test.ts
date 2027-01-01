@@ -300,6 +300,20 @@ describe('the refusals', () => {
     await refuses(/^The export of production stopped with code 1 \(error: 1045\)\.$/)
   })
 
+  it('keeps the words of an export that fails halfway out of the log too', async () => {
+    const said = `mysqldump: Got error: 2013: "Lost connection to server of 'made-up'@'localhost'"`
+
+    writeProductionFiles({
+      MYSQLDUMP_COMMAND: program(
+        'halfway',
+        `console.log('SELECT 1;'); console.error(${JSON.stringify(said)}); process.exitCode = 2`,
+      ),
+    })
+
+    await expect(run(true)).rejects.toThrow(/^The export of production stopped with code 1 \(error: 2013\)\.$/)
+    expect(lines).toContain(emptiedLine)
+  })
+
   it('waits for a running import, and changes nothing when it keeps running', async () => {
     const { close, pool } = connect(acceptance.database.url)
 
