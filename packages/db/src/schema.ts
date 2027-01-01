@@ -2932,7 +2932,8 @@ export const players = mysqlTable(
     personId: int('person_id', { unsigned: true }).references(() => persons.id, { onDelete: 'set null' }),
     inSquad: boolean('in_squad').notNull().default(true),
     leftSquadAt: datetime('left_squad_at'),
-    // The editors took him out of the squad: no import puts him back (issue 3041).
+    // The editors, or their list (`import:squad-list`), took him out of the squad: no import
+    // puts him back (issue 3041).
     removedByEditors: boolean('removed_by_editors').notNull().default(false),
     editorsFields: playerFieldSet('editors_fields')
       .notNull()

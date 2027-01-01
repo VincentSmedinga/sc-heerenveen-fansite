@@ -1,6 +1,7 @@
 // The command `import:squad-list` (`squad-list.ts`), with made-up players only.
 import type { TestDatabase } from '@fansite/db/test-database'
 
+import { addPersonSpelling } from '@fansite/db/person-spellings'
 import {
   adminUsers,
   auditLog,
@@ -177,6 +178,42 @@ describe('import:squad-list', () => {
     expect(text).toContain('1 marked new but known already')
     expect((await readPlayers())[0]!.personId).toBe(known)
     expect(await database.db.select().from(persons)).toHaveLength(1)
+  })
+
+  it('finds a person by another spelling, also for a name marked new', async () => {
+    const id = await addPerson('Piet Proef')
+
+    await addPersonSpelling(database.db, { id, name: 'Piet Proef' }, 'Pieter de Proef')
+
+    const { text } = await run({ add: [{ name: 'Pieter de Proef', new: true }] }, { yes: true })
+
+    expect(text).toContain('1 marked new but known already')
+    expect((await readPlayers()).map((row) => [row.sourceName, row.personId])).toEqual([['Piet Proef', id]])
+    expect(await database.db.select().from(persons)).toHaveLength(1)
+  })
+
+  it('refuses a name that fits two players of the season', async () => {
+    await addPlayer('Jan Testman')
+    await addPlayer('J. Testman', { personId: await addPerson('Jan Testman') })
+
+    const { code, text } = await run({ remove: ['Jan Testman'] }, { names: true, yes: true })
+
+    expect(code).toBe(1)
+    expect(text).toContain('fits more than one player of the season')
+    expect((await readPlayers()).map((row) => row.inSquad)).toEqual([true, true])
+  })
+
+  it('refuses to add a player with the name of another player of the season', async () => {
+    const id = await addPerson('Piet Proef')
+
+    await addPersonSpelling(database.db, { id, name: 'Piet Proef' }, 'Pieter de Proef')
+    await addPlayer('Piet Proef')
+
+    const { code, text } = await run({ add: [{ name: 'Pieter de Proef' }] }, { names: true, yes: true })
+
+    expect(code).toBe(1)
+    expect(text).toContain('would get the name or the page of another player of the season')
+    expect(await readPlayers()).toHaveLength(1)
   })
 
   it('puts back who was out, as a player of the editors', async () => {
