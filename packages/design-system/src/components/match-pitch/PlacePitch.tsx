@@ -5,11 +5,28 @@ import { classNames } from '../classNames'
 import { List } from '../list/List'
 import { PitchLines } from './PitchLines'
 
+/** The eleven names of a place on the pitch, in the order of the pitch, from the attack. */
+export const pitchPlaceNames = [
+  'Linksbuiten',
+  'Spits',
+  'Rechtsbuiten',
+  'Aanvallende middenvelder',
+  'Linker middenvelder',
+  'Centrale middenvelder',
+  'Rechter middenvelder',
+  'Verdedigende middenvelder',
+  'Linksback',
+  'Centrale verdediger',
+  'Rechtsback',
+] as const
+
+export type PitchPlaceName = (typeof pitchPlaceNames)[number]
+
 /**
  * Where each place stands on our half, in percent: `x` across the pitch from the left and `y`
- * down from the halfway line. The order is that of the pitch, from the attack to the defence.
+ * down from the halfway line.
  */
-const spots = {
+const spots: Readonly<Record<PitchPlaceName, { x: number; y: number }>> = {
   'Aanvallende middenvelder': { x: 50, y: 31 },
   'Centrale middenvelder': { x: 50, y: 50 },
   'Centrale verdediger': { x: 50, y: 88 },
@@ -21,12 +38,7 @@ const spots = {
   Rechtsbuiten: { x: 82, y: 12 },
   Spits: { x: 50, y: 12 },
   'Verdedigende middenvelder': { x: 50, y: 69 },
-} as const
-
-export type PitchPlaceName = keyof typeof spots
-
-/** The eleven names of a place on the pitch, from the attack to the defence. */
-export const pitchPlaceNames = Object.keys(spots) as PitchPlaceName[]
+}
 
 /** A place where a player began, and how often. */
 export type PlacePitchPlace = {

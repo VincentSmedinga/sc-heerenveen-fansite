@@ -22,6 +22,9 @@
    * the text size of the reader as far as the pitch allows.
    */
   .hf-place-pitch-spot {
+    /* The figures are at most this part of the width of the pitch. */
+    --hf-place-pitch-figures: 15;
+
     align-items: center;
     background-color: var(--hf-colour-background-button);
     block-size: calc(18cqw * var(--hf-place-pitch-scale));
@@ -31,7 +34,7 @@
     color: var(--hf-colour-text-on-button);
     display: flex;
     font-family: var(--hf-font-family-text);
-    font-size: min(1rem, 6.5cqw);
+    font-size: min(var(--hf-body-font-size), 100cqi / var(--hf-place-pitch-figures));
     font-weight: var(--hf-strong-font-weight);
     inline-size: calc(18cqw * var(--hf-place-pitch-scale));
     justify-content: center;

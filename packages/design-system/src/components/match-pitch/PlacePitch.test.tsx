@@ -46,6 +46,14 @@ describe('PlacePitch', () => {
     expect(placePitchScale(0)).toBe(1)
   })
 
+  it('names the places in the order of the pitch, from the attack to the defence', () => {
+    expect([pitchPlaceNames[0], pitchPlaceNames[1], pitchPlaceNames.at(-1)]).toEqual([
+      'Linksbuiten',
+      'Spits',
+      'Rechtsback',
+    ])
+  })
+
   it('has a spot on the pitch for each of the eleven names', () => {
     const { container } = render(
       <PlacePitch places={pitchPlaceNames.map((name) => ({ name, percentage: 9, starts: 1 }))} />,
