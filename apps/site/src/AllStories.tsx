@@ -4,6 +4,7 @@ import { Card, CardColumns, CardLink, Heading, Link, Page, Text } from '@fansite
 
 import type { PublicStory } from './fans/stories'
 
+import { FailedPartNotice } from './FailedPartNotice'
 import { Story } from './fans/StoryBits'
 import { pageAreas } from './page-areas'
 import { RemoveStoryLine } from './TribuneCard'
@@ -46,6 +47,7 @@ export function AllStoriesPage({
         )}
         <Heading level={1}>Fan ’e tribune</Heading>
         {line === undefined ? null : <Text>{line}</Text>}
+        <FailedPartNotice />
       </Page.Cell>
       {stories === undefined ? (
         <Page.Cell area="stories">

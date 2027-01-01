@@ -16,6 +16,7 @@ import {
   missesMeetings,
   tallyOf,
 } from './opponents'
+import { logFailedPart } from './part-failure'
 
 // The card "Onderling" on the page of a played match (#2908): which of our matches against the
 // club it counts, and what it says about this result. `headToHeadOfMatch` takes plain data, so
@@ -155,7 +156,7 @@ export async function readMatchHeadToHead(
 
     return { content, counted, href, pages: pages.filter((source) => seasons.has(source.season)) }
   } catch (error) {
-    console.error(`Could not read the matches against ${slug}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the matches against ${slug}: ${reasonOf(error)}`)
 
     return undefined
   }

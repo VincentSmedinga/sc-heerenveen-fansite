@@ -11,6 +11,7 @@ import { reasonOf } from '#src/errors'
 import { findStoryMatch } from '#src/fans/stories'
 import { storyPath } from '#src/fans/stories-form'
 import { storyMatchDay, storyMatchName } from '#src/fans/story-match'
+import { logFailedPart } from '#src/part-failure'
 import { recordAddress } from '#src/record-data'
 import { seasonFromSlug } from '#src/seasons'
 import { readStories } from '#src/stories-read'
@@ -44,7 +45,7 @@ const loadMatch = cache(async (seizoen: string, wedstrijd: string) => {
 
     return match === undefined ? ({ kind: 'unknown' } as const) : ({ kind: 'found', match, season } as const)
   } catch (error) {
-    console.error(`Could not read the match of the stories at ${seizoen}/${wedstrijd}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the match of the stories at ${seizoen}/${wedstrijd}: ${reasonOf(error)}`)
 
     return { kind: 'error' } as const
   }

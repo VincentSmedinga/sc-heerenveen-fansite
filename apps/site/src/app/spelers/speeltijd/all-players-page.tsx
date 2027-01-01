@@ -42,10 +42,12 @@ import {
 import { CompetitionSwitch } from '#src/CompetitionSwitch'
 import { DataLine, missingData } from '#src/DataLine'
 import { reasonOf } from '#src/errors'
+import { FailedPartNotice } from '#src/FailedPartNotice'
 import { seasonSourceOf, sourceName, sourceOf } from '#src/match-sources'
 import { choiceFor, getRecordSeasons, homeAwayOf, scorersCoverage } from '#src/matches'
 import { SourceCredit } from '#src/MatchViews'
 import { pageMetadata, seasonPageMetadata } from '#src/metadata'
+import { logFailedPart } from '#src/part-failure'
 import { basedOnSentence } from '#src/player-goals'
 import { seasonFigureTable } from '#src/player-season-figures'
 import { playersWithoutMatches } from '#src/players-without-matches'
@@ -382,6 +384,7 @@ function AllPlayersLayout({
       </Page.Back>
       <Page.Cell area="head">
         <Heading level={1}>{title}</Heading>
+        <FailedPartNotice />
       </Page.Cell>
       <Page.Toolbar>
         <SeasonPicker
@@ -473,7 +476,7 @@ async function loadRecordSeasons() {
   try {
     return await getRecordSeasons()
   } catch (error) {
-    console.error(`Could not read the seasons with records for ${allPlayersPath}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the seasons with records for ${allPlayersPath}: ${reasonOf(error)}`)
 
     return undefined
   }

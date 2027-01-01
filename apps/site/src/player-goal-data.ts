@@ -1,6 +1,7 @@
 import { type AllTimeMatch, matchKey, type PlayerRecords } from './all-time-players'
 import { reasonOf } from './errors'
 import { getMatchSeasons, getPersonBirthDates } from './matches'
+import { logFailedPart } from './part-failure'
 import { getRecordAddresses } from './record-data'
 
 /**
@@ -32,7 +33,7 @@ export async function readBirthDates(path: string): Promise<ReadonlyMap<number, 
   try {
     return await getPersonBirthDates()
   } catch (error) {
-    console.error(`Could not read the birth dates of the players for ${path}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the birth dates of the players for ${path}: ${reasonOf(error)}`)
 
     return new Map()
   }
@@ -64,7 +65,7 @@ export async function readRecordHrefs(
   try {
     withMatches = await getMatchSeasons()
   } catch (error) {
-    console.error(`Could not read the seasons of the matches for ${path}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the seasons of the matches for ${path}: ${reasonOf(error)}`)
 
     return hrefs
   }
@@ -81,7 +82,7 @@ export async function readRecordHrefs(
         hrefs.set(matchKey(season, competition, round), href)
       }
     } catch (error) {
-      console.error(`Could not read the match records for ${path}: ${reasonOf(error)}`)
+      logFailedPart(`Could not read the match records for ${path}: ${reasonOf(error)}`)
     }
   }
 
@@ -98,7 +99,7 @@ export async function readSeasonRecordHrefs(path: string, season: string): Promi
   try {
     return (await getMatchSeasons()).includes(season) ? await getRecordAddresses(season) : new Map()
   } catch (error) {
-    console.error(`Could not read the match records of ${season} for ${path}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the match records of ${season} for ${path}: ${reasonOf(error)}`)
 
     return new Map()
   }

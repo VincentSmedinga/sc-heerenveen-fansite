@@ -11,6 +11,7 @@ import { CompetitionSwitch } from '#src/CompetitionSwitch'
 import { DataLine, missingData } from '#src/DataLine'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
+import { FailedPartNotice } from '#src/FailedPartNotice'
 import {
   choiceFor,
   getAllTimeMatches,
@@ -256,6 +257,7 @@ function Layout({
     <Page.Main areas={areas} columns="side">
       <Page.Cell area="head">
         <Heading level={1}>Records</Heading>
+        <FailedPartNotice />
       </Page.Cell>
       <Page.Toolbar>{choices}</Page.Toolbar>
       {shown.map((area) =>

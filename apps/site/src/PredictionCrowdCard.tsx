@@ -14,6 +14,8 @@ import { reasonOf } from '#src/errors'
 import { isFormOpen, isOpen, matchCardPath, predictionPath } from '#src/fans/prediction'
 import { type MatchCrowd, matchCrowd, oldMatchCrowd, shareText } from '#src/fans/prediction-crowd'
 
+import { logFailedPart } from './part-failure'
+
 // The card Foarsizzing on the page of a match (issue 1453): what supporters predicted, as
 // figures for a group and never a name. The page is the same for every visitor, so the card
 // reads nothing personal: only the cached figures of the match and the state of the form. While
@@ -160,7 +162,7 @@ export async function readOldPredictionCrowd(match: { id: number }) {
   try {
     return await loadOldPredictionCrowd(match)
   } catch (error) {
-    console.error(`Could not read what supporters predicted for old match ${match.id}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read what supporters predicted for old match ${match.id}: ${reasonOf(error)}`)
 
     return undefined
   }
@@ -174,7 +176,7 @@ export async function readPredictionCrowd(match: { id: number; kickoffAt: Date |
   try {
     return await loadPredictionCrowd(match, now)
   } catch (error) {
-    console.error(`Could not read what supporters predicted for match ${match.id}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read what supporters predicted for match ${match.id}: ${reasonOf(error)}`)
 
     return undefined
   }

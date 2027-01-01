@@ -15,6 +15,7 @@ import {
 } from '@fansite/design-system'
 import { homeFirst } from '@fansite/design-system/score'
 
+import { FailedPartNotice } from './FailedPartNotice'
 import { buildMatchPage, type BuiltMatchPage, type MatchPageData, ourClub } from './match-page'
 import { MatchQuotesCard } from './MatchQuotesCard'
 import { type PageCardLink } from './page-cards'
@@ -222,6 +223,7 @@ export function MatchPageHeader({ data, preview = false, titleId = 'titel' }: Pa
           />
         ) : null}
       </Card>
+      <FailedPartNotice />
     </>
   )
 }

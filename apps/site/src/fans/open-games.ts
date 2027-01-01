@@ -2,6 +2,7 @@ import { amsterdamToUtc } from '@fansite/db/season'
 
 import { getDatabase } from '#src/database'
 import { reasonOf } from '#src/errors'
+import { logFailedPart } from '#src/part-failure'
 
 import { currentMonth, loadMonthQuiz } from './fantest-entry'
 import { fjouwerMatch } from './fjouwer'
@@ -86,7 +87,7 @@ export async function loadOpenGames(
         try {
           return await readOpenGame(game, now)
         } catch (error) {
-          console.error(`Could not read whether the game ${game} is open: ${reasonOf(error)}`)
+          logFailedPart(`Could not read whether the game ${game} is open: ${reasonOf(error)}`)
 
           return undefined
         }

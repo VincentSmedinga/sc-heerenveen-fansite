@@ -5,6 +5,7 @@ import { sourceOf } from './match-sources'
 import { getMatchSources } from './matches'
 import { getSourcePages, getSquadSourcePages } from './opponents'
 import { OpponentsCredit } from './OpponentViews'
+import { logFailedPart } from './part-failure'
 
 // The credit of a page that shows data of several seasons and has no readings of its own for
 // it:
@@ -67,7 +68,7 @@ export async function seasonsCredit({
       />
     )
   } catch (error) {
-    console.error(`Could not read the pages of Wikipedia for a credit: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the pages of Wikipedia for a credit: ${reasonOf(error)}`)
 
     return null
   }

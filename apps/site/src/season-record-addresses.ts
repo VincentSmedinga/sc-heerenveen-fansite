@@ -1,4 +1,5 @@
 import { reasonOf } from './errors'
+import { logFailedPart } from './part-failure'
 import { getRecordAddresses } from './record-data'
 
 /**
@@ -11,7 +12,7 @@ export async function readRecordAddresses(path: string, season: string) {
   try {
     return await getRecordAddresses(season)
   } catch (error) {
-    console.error(`Could not read the match records for ${path}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the match records for ${path}: ${reasonOf(error)}`)
 
     return undefined
   }

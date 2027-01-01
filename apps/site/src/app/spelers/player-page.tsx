@@ -23,6 +23,7 @@ import { competitionMembers, competitionParam, leagueLabel, parseCompetition } f
 import { CompetitionLinks } from '#src/CompetitionSwitch'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
+import { FailedPartNotice } from '#src/FailedPartNotice'
 import { creditName, wikipediaUrl } from '#src/match-format'
 import { sourceOf } from '#src/match-sources'
 import { getMatchSeasons, getMatchSources } from '#src/matches'
@@ -30,6 +31,7 @@ import { seasonPageMetadata } from '#src/metadata'
 import { getSourcePages, getSquadSourcePages, type SquadSourcePage } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
 import { pageAreas } from '#src/page-areas'
+import { logFailedPart } from '#src/part-failure'
 import { playerRatingsListAddress } from '#src/player-address'
 import { type AgainstMatch, againstNewestFirst, loadAgainstMatches } from '#src/player-against'
 import { playerAsideOf } from '#src/player-aside'
@@ -226,6 +228,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
               {unbroken(page.introduction.text)} <AiLabel />
             </Text>
           )}
+          <FailedPartNotice />
         </Page.Cell>
         {switchAddress === undefined ? null : (
           <Page.Toolbar>
@@ -399,7 +402,7 @@ export async function readMatchAddresses(seasons: Iterable<string>) {
       try {
         addresses.set(season, await getRecordAddressesInTurn(season))
       } catch (error) {
-        console.error(`Could not read the matches of ${season} for the page of a player: ${reasonOf(error)}`)
+        logFailedPart(`Could not read the matches of ${season} for the page of a player: ${reasonOf(error)}`)
       }
     }),
   )
@@ -435,7 +438,7 @@ export async function readPlayerCredit(
   try {
     ;[pages, squadPages, sources] = await Promise.all([getSourcePages(), getSquadSourcePages(), getMatchSources()])
   } catch (error) {
-    console.error(`Could not read the pages of the seasons for ${playerAddress(page.slug)}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the pages of the seasons for ${playerAddress(page.slug)}: ${reasonOf(error)}`)
   }
 
   const articles =
@@ -489,7 +492,7 @@ export async function readSeasonsWithPage(address: string): Promise<readonly str
   try {
     return await getMatchSeasons()
   } catch (error) {
-    console.error(`Could not read the seasons for ${address}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the seasons for ${address}: ${reasonOf(error)}`)
 
     return []
   }
@@ -584,7 +587,7 @@ async function readAgainst(page: PlayerPage): Promise<AgainstMatch[] | undefined
   try {
     return againstNewestFirst(await loadAgainstMatches(page.personId))
   } catch (error) {
-    console.error(
+    logFailedPart(
       `Could not read the matches against us of a player for ${playerAddress(page.slug)}: ${reasonOf(error)}`,
     )
 
@@ -626,7 +629,7 @@ async function readFacts(page: PlayerPage) {
   try {
     return await loadPlayerSeasonFacts(page.personId)
   } catch (error) {
-    console.error(`Could not read the side column of a player for ${playerAddress(page.slug)}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the side column of a player for ${playerAddress(page.slug)}: ${reasonOf(error)}`)
 
     return undefined
   }
@@ -640,7 +643,7 @@ async function readRatings(page: PlayerPage): Promise<PlayerRatings | undefined>
   try {
     return await loadPlayerRatings(page.personId)
   } catch (error) {
-    console.error(`Could not read the ratings of a player for ${playerAddress(page.slug)}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the ratings of a player for ${playerAddress(page.slug)}: ${reasonOf(error)}`)
 
     return undefined
   }
@@ -651,7 +654,7 @@ async function readSeasons(page: PlayerPage): Promise<PlayerSeason[] | undefined
   try {
     return await loadPlayerSeasons(page.personId)
   } catch (error) {
-    console.error(`Could not read the seasons of a player for ${playerAddress(page.slug)}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the seasons of a player for ${playerAddress(page.slug)}: ${reasonOf(error)}`)
 
     return undefined
   }

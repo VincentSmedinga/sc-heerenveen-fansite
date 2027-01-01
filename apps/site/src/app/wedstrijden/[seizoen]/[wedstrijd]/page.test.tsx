@@ -15,10 +15,15 @@ import { getLeagueResults, getMatchData } from '#src/matches'
 import { getPublicRecord } from '#src/record-data'
 import { matchData } from '#src/test-matches'
 import { recordedMatch } from '#src/test-records'
+import { failedPartLine, oneRequest } from '#src/test-request'
 import { withoutIcons } from '#src/without-icons'
 
 import MatchRecordPage, { generateMetadata } from './page'
 
+vi.mock('react', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  cache: (await import('#src/test-request')).requestCache,
+}))
 vi.mock('#src/match-report-read', () => ({ readMatchReport: vi.fn() }))
 vi.mock('#src/match-neighbours', () => ({ getMatchNeighbours: vi.fn() }))
 vi.mock('#src/matches', async (importOriginal) => ({
@@ -1091,5 +1096,19 @@ describe('the written report of the archive on the page of a match (#2872)', () 
 
     expect(await render()).not.toContain('id="opstelling"')
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('verzonnen storing'))
+  })
+})
+
+describe('the line about a part of the page of a match that can not be read (#2449)', () => {
+  it('stands once after the header of the match, before the next card', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(getLeagueResults).mockRejectedValue(new Error('connect ECONNREFUSED'))
+
+    const html = await oneRequest(() => render())
+
+    expect(html.split(failedPartLine)).toHaveLength(2)
+    expect(html.indexOf('</h1>')).toBeLessThan(html.indexOf(failedPartLine))
+    expect(html.indexOf(failedPartLine)).toBeLessThan(html.indexOf('<h2', html.indexOf(failedPartLine)))
+    expect(html).toContain(`</section>${failedPartLine}`)
   })
 })

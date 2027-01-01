@@ -20,6 +20,7 @@ import { CompetitionLinks } from '#src/CompetitionSwitch'
 import { dutchDay } from '#src/dutch-day'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
+import { FailedPartNotice } from '#src/FailedPartNotice'
 import { filterHref, parseFilterQuery } from '#src/filter-query'
 import { matchLinksOf } from '#src/match-links'
 import { sourceName, sourceOf } from '#src/match-sources'
@@ -225,6 +226,7 @@ export async function ClubListPage({ searchParams }: { searchParams: Promise<Sea
           <Page.Title>
             <Heading level={1}>Tegenstanders</Heading>
           </Page.Title>
+          <FailedPartNotice />
         </Page.Cell>
         {hasCup && (
           <Page.Toolbar>
@@ -391,6 +393,7 @@ export async function ClubPage({ searchParams, slug }: { searchParams: Promise<S
           <Heading level={1}>{club.name}</Heading>
           {earlier !== undefined && <Text appearance="meta">{`Eerder: ${earlier}`}</Text>}
           <ClubNamesNotes names={clubNameViewsOf(loaded.page.names)} />
+          <FailedPartNotice />
         </Page.Cell>
         {hasCup && (
           <Page.Toolbar>

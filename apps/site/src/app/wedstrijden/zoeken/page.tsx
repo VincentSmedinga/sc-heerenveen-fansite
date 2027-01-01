@@ -10,6 +10,7 @@ import { matchKey } from '#src/all-time-players'
 import { DataLine, missingData } from '#src/DataLine'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
+import { FailedPartNotice } from '#src/FailedPartNotice'
 import { matchSearchPath, parseFilters, viewOf } from '#src/match-search'
 import { findScorerMatches, getSearchWorld } from '#src/match-search-data'
 import { onThisDayOf, questionsOf, withRecords } from '#src/match-search-start'
@@ -151,6 +152,7 @@ export default async function MatchSearchPage({ searchParams }: { searchParams: 
           <Text appearance="intro">
             Zoek in de wedstrijden van sc Heerenveen, van de Eredivisie tot de Intertoto Cup.
           </Text>
+          <FailedPartNotice />
         </Page.Cell>
         {/* The form is for the screen: on paper the chosen filters stand above the results. */}
         <Page.Section area="filter" aria-label="Filters" className="hf-screen-only">

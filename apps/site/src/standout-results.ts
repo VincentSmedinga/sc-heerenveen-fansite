@@ -9,6 +9,7 @@ import { reasonOf } from './errors'
 import { type MatchResult, resultOf } from './match-result'
 import { getAllMatches, type MatchData } from './matches'
 import { getClubLastWins } from './opponents'
+import { logFailedPart } from './part-failure'
 import { getNameBook } from './season-names'
 
 const oursKey = normaliseClubName('sc Heerenveen')
@@ -44,7 +45,7 @@ export async function getStandoutRows(data: MatchData): Promise<StandoutResultsT
 
     return standoutRowsOf(data.standings, standoutMatchesOf(data.season, competition, all, named))
   } catch (error) {
-    console.error(`Could not read the matches for the card Opvallende uitslagen: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the matches for the card Opvallende uitslagen: ${reasonOf(error)}`)
 
     return undefined
   }

@@ -39,6 +39,7 @@ import { ownListPeriods, stadiumPeriods } from './match-format'
 import { compareResults, letterOf, resultOf, type Scored } from './match-result'
 import { type Attendance, attendanceOf, type FinalPlace, getFinalPlaces, programmeOf } from './matches'
 import { scoreCountsCard } from './matchShortcuts'
+import { logFailedPart } from './part-failure'
 
 /**
  * The opponents of sc Heerenveen under Wedstrijden: the list of the clubs and the page of each
@@ -913,7 +914,7 @@ export async function clubPageAddress(slug: string): Promise<string | undefined>
   try {
     return (await isClubSlug(slug)) ? `${opponentsPath}/${slug}` : undefined
   } catch (error) {
-    console.error(`Could not read the clubs for ${opponentsPath}/${slug}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the clubs for ${opponentsPath}/${slug}: ${reasonOf(error)}`)
 
     return undefined
   }

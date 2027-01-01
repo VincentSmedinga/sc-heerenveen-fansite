@@ -1,5 +1,6 @@
 import { reasonOf } from './errors'
 import { getRecordSeasons } from './matches'
+import { logFailedPart } from './part-failure'
 import { getSeasonRecordFigures } from './season-record-figures'
 
 /**
@@ -24,7 +25,7 @@ export async function loadRecordFigures(
   try {
     return await getSeasonRecordFigures(season, competition)
   } catch (error) {
-    console.error(`Could not read the match records for ${path}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the match records for ${path}: ${reasonOf(error)}`)
 
     return undefined
   }
@@ -38,7 +39,7 @@ export async function loadRecordSeasons(path: string) {
   try {
     return await getRecordSeasons()
   } catch (error) {
-    console.error(`Could not read the seasons with records for ${path}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the seasons with records for ${path}: ${reasonOf(error)}`)
 
     return undefined
   }

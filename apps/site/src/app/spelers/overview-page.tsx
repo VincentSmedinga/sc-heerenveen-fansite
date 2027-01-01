@@ -20,6 +20,7 @@ import { seasonsCredit } from '#src/all-seasons-credit'
 import { DataLine } from '#src/DataLine'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
+import { FailedPartNotice } from '#src/FailedPartNotice'
 import { pageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
 import {
@@ -194,6 +195,7 @@ export async function OverviewPage({ view }: { view: OverviewView }) {
             ]}
             value={view}
           />
+          <FailedPartNotice />
         </Page.Cell>
         {view === 'land' && (
           <>

@@ -31,6 +31,7 @@ import {
   type PageContent,
   withoutCards,
 } from '#src/page-cards'
+import { logFailedPart } from '#src/part-failure'
 import { getMatchPages } from '#src/record-data'
 import { RecordStreaksCard } from '#src/RecordStreaksCard'
 import { playerRecordsPath, recordsPath, type SearchParams } from '#src/season-page'
@@ -153,7 +154,7 @@ async function readMilestones(matches: readonly AllMatch[]) {
       since,
     })
   } catch (error) {
-    console.error(`Could not read the milestones for ${recordsPath}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the milestones for ${recordsPath}: ${reasonOf(error)}`)
 
     return undefined
   }
@@ -173,7 +174,7 @@ async function readStreaks(matches: readonly AllMatch[], competition: Competitio
 
     return RecordStreaksCard({ choice: competition, matches, matchPages, now, since, streaks, unbeaten, winless })
   } catch (error) {
-    console.error(`Could not read the series for ${recordsPath}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the series for ${recordsPath}: ${reasonOf(error)}`)
 
     return undefined
   }

@@ -25,6 +25,7 @@ import {
   uitblinkerAppearance,
 } from '#src/MatchRatingsCard'
 import { cardNodes, type PageCard, pageCard, pageCards } from '#src/page-cards'
+import { logFailedPart } from '#src/part-failure'
 import {
   OldPredictionCrowdCard,
   PredictionCrowdCard,
@@ -243,7 +244,7 @@ export async function readRoundResults(match: Pick<Match, 'competition' | 'round
 
     return roundResultsOf(match, results, data.standings, data.season === seasonOf(new Date()))
   } catch (error) {
-    console.error(`Could not read the league results for ${matchesPath}/${data.season}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the league results for ${matchesPath}/${data.season}: ${reasonOf(error)}`)
 
     return undefined
   }

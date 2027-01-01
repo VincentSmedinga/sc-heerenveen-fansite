@@ -11,10 +11,15 @@ import { loadPlayerSeasonFacts, loadPlayerSeasons, type PlayerSeason, playerSeas
 import { getRecordAddresses } from '#src/record-data'
 import { readStories } from '#src/stories-read'
 import { dots, undots } from '#src/test-dots'
+import { failedPartLine, oneRequest } from '#src/test-request'
 import { withoutIcons } from '#src/without-icons'
 
 import { playerMetadata, PlayerPageView, playerShortcuts } from './player-page'
 
+vi.mock('react', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  cache: (await import('#src/test-request')).requestCache,
+}))
 vi.mock('#src/player-page', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   loadPlayerPage: vi.fn(),
@@ -1247,5 +1252,24 @@ describe('the order of the overviews over seasons (#2831)', () => {
     expect(table.indexOf('2003/04')).toBeLessThan(table.indexOf('2007/08'))
     expect(career.indexOf('2003–2004')).toBeLessThan(career.indexOf('niet in de selectie'))
     expect(career.indexOf('niet in de selectie')).toBeLessThan(career.indexOf('2007–2008'))
+  })
+})
+
+describe('the line about a part of the page of a player that can not be read (#2449)', () => {
+  it('is not there when everything is read', async () => {
+    expect(await oneRequest(() => render())).not.toContain('Een deel van deze pagina')
+  })
+
+  it('stands once under the name, before the first card, however many parts fail', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(loadAgainstMatches).mockRejectedValue(new Error('connect ECONNREFUSED'))
+    vi.mocked(loadPlayerRatings).mockRejectedValue(new Error('connect ECONNREFUSED'))
+
+    const html = await oneRequest(() => render())
+
+    expect(html.split(failedPartLine)).toHaveLength(2)
+    expect(html.indexOf('</h1>')).toBeLessThan(html.indexOf(failedPartLine))
+    expect(html.indexOf(failedPartLine)).toBeLessThan(html.indexOf('<h2'))
+    vi.restoreAllMocks()
   })
 })

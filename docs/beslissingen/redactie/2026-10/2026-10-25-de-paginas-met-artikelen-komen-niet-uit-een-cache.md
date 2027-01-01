@@ -8,3 +8,4 @@
 - **Alternatieven:** vijf minuten cachen zoals de koppen (minder vragen, maar het artikel is niet meteen weg); de kaart wel en de pagina niet cachen (een ingetrokken artikel blijft dan bereikbaar via zijn adres).
 - **Hoe:** een fout bij het lezen van het nieuwste artikel laat alleen de kaart weg en komt in het logboek; de homepage toont het nieuws gewoon.
   Een fout bij het lezen van de pagina van een artikel geeft de foutpagina, zoals bij `/podcasts`.
+- **Later:** zie _Een openbare pagina zegt met één regel dat een deel niet lukt_ (23 december 2026, #2449): de pagina zegt het nu ook.

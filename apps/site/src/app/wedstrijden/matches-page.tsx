@@ -21,6 +21,7 @@ import { cupOutcomeOf } from '#src/cup-outcome'
 import { DataLine } from '#src/DataLine'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
+import { FailedPartNotice } from '#src/FailedPartNotice'
 import { openGameLinks } from '#src/fans/open-game-views'
 import { loadOpenGames } from '#src/fans/open-games'
 import { GroupStageTable, withGroupPages } from '#src/GroupStageTable'
@@ -49,6 +50,7 @@ import {
 } from '#src/MatchViews'
 import { pageMetadata, seasonPageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
+import { logFailedPart } from '#src/part-failure'
 import { placeLines } from '#src/placeHistory'
 import { getLiveRecords, getPreviewAddresses, getRecordAddresses } from '#src/record-data'
 import { getNameBook } from '#src/season-names'
@@ -322,6 +324,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
       <Page.Main areas={areas} columns="equal">
         <Page.Cell area="head">
           <Heading level={1}>Wedstrijden</Heading>
+          <FailedPartNotice />
         </Page.Cell>
         <Page.Toolbar>
           <SeasonPicker action={pickerPath} options={seasonChoices(seasons)} size="small" value={seasonSlug(season)} />
@@ -384,7 +387,7 @@ async function hasPlacePerRoundCard(data: MatchData, results: readonly PublicLea
 
     return places !== undefined && placeLines(places).length > 0
   } catch (error) {
-    console.error(`Could not read the names of the clubs for ${matchesPath}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the names of the clubs for ${matchesPath}: ${reasonOf(error)}`)
 
     return false
   }
@@ -416,7 +419,7 @@ async function leagueResultsOfSeason(data: MatchData) {
   try {
     return await getLeagueResults(data.season)
   } catch (error) {
-    console.error(`Could not read the league results for ${matchesPath}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the league results for ${matchesPath}: ${reasonOf(error)}`)
 
     return undefined
   }
@@ -436,7 +439,7 @@ async function recordAddressesOf(season: string) {
   try {
     return await getRecordAddresses(season)
   } catch (error) {
-    console.error(`Could not read the match records for ${matchesPath}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the match records for ${matchesPath}: ${reasonOf(error)}`)
 
     return undefined
   }

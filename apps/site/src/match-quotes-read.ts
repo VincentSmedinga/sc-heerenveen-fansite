@@ -9,6 +9,8 @@ import { forumPrefix, mostQuotes } from '#src/beheer/quote-fields'
 import { getDatabase } from '#src/database'
 import { reasonOf } from '#src/errors'
 
+import { logFailedPart } from './part-failure'
+
 // The quotes of forum members of a match for its page (#2188), read from what an editor
 // entered (#2187). The card is in `MatchQuotesCard.tsx`.
 
@@ -42,7 +44,7 @@ export async function readMatchQuotes(matchId: number) {
   try {
     return await loadMatchQuotes(getDatabase().db, matchId)
   } catch (error) {
-    console.error(`Could not read the quotes of match ${matchId}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the quotes of match ${matchId}: ${reasonOf(error)}`)
 
     return undefined
   }

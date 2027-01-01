@@ -6,6 +6,7 @@ import { cacheForKey } from './cache'
 import { type CompetitionChoice, competitionMembers } from './competition'
 import { getDatabase } from './database'
 import { reasonOf } from './errors'
+import { logFailedPart } from './part-failure'
 import { forgetWithPlayerPages } from './player-cache'
 import { squadKeptFor } from './season-squad'
 
@@ -34,7 +35,7 @@ export async function loadSeasonRoster(path: string, season: string, competition
   try {
     return await rosters(`${season}|${competition}`)
   } catch (error) {
-    console.error(`Could not read the players of the season for ${path}: ${reasonOf(error)}`)
+    logFailedPart(`Could not read the players of the season for ${path}: ${reasonOf(error)}`)
 
     return undefined
   }

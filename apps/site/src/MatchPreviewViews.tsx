@@ -26,6 +26,7 @@ import type { ClubHeadline } from './opponents'
 import type { RecordAddresses } from './record-data'
 
 import { DataLine } from './DataLine'
+import { FailedPartNotice } from './FailedPartNotice'
 import { roundNumberOf } from './last-five'
 import { formatShortDay } from './match-format'
 import { markOf } from './MatchViews'
@@ -144,21 +145,24 @@ export function PreviewHeader({
   title: string
 }) {
   return (
-    <Card aria-labelledby="titel">
-      <Heading className="hf-visually-hidden" id="titel" level={1}>
-        {title}
-      </Heading>
-      <MatchHeader
-        {...(facts === undefined ? {} : { facts })}
-        {...(meta === undefined ? {} : { meta })}
-        goalsAgainst={0}
-        goalsFor={0}
-        home={home}
-        opponent={opponent}
-        phase="upcoming"
-        pill={pill}
-      />
-    </Card>
+    <>
+      <Card aria-labelledby="titel">
+        <Heading className="hf-visually-hidden" id="titel" level={1}>
+          {title}
+        </Heading>
+        <MatchHeader
+          {...(facts === undefined ? {} : { facts })}
+          {...(meta === undefined ? {} : { meta })}
+          goalsAgainst={0}
+          goalsFor={0}
+          home={home}
+          opponent={opponent}
+          phase="upcoming"
+          pill={pill}
+        />
+      </Card>
+      <FailedPartNotice />
+    </>
   )
 }
 

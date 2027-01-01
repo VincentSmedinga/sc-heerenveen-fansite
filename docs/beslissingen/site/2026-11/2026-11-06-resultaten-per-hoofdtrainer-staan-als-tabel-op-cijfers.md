@@ -26,3 +26,4 @@
   Een dag in een overlap voor beide trainers tellen (dubbel geteld), of voor geen van beide (een gat in de telling).
 - **Later:** vult _Geschiedenis wordt geen eigen onderdeel van het menu_ (6 november 2026) aan: tot #782 gebouwd is, staan de resultaten per hoofdtrainer op Cijfers, en kan die pagina de kaart overnemen.
 - **Later:** vervangen door _Wedstrijden · Cijfers telt ook alle seizoenen, op `/wedstrijden/cijfers/alle`_ (14 november 2026) waar het de plek betreft: de kaart staat alleen bij alle seizoenen, in de groep Seizoenen, en niet meer op de pagina van een seizoen.
+- **Later:** zie _Een openbare pagina zegt met één regel dat een deel niet lukt_ (23 december 2026, #2449): de pagina zegt het nu ook.
