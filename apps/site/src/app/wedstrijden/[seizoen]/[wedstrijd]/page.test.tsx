@@ -7,12 +7,27 @@ import {
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import type * as FjouwerCrowdCardModule from '#src/FjouwerCrowdCard'
+import type * as MatchFiguresReadModule from '#src/match-figures-read'
+import type * as MatchHeadToHeadModule from '#src/match-head-to-head'
+import type * as MatchQuotesReadModule from '#src/match-quotes-read'
+import type * as MatchRatingsCardModule from '#src/MatchRatingsCard'
+import type * as PredictionCrowdCardModule from '#src/PredictionCrowdCard'
+import type * as StoriesReadModule from '#src/stories-read'
+
 import Shortcuts from '#src/app/@shortcuts/wedstrijden/[seizoen]/[wedstrijd]/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
+import { readFjouwerCard } from '#src/FjouwerCrowdCard'
+import { readMatchFigures } from '#src/match-figures-read'
+import { readMatchHeadToHead } from '#src/match-head-to-head'
 import { getMatchNeighbours } from '#src/match-neighbours'
+import { readMatchQuotes } from '#src/match-quotes-read'
 import { readMatchReport } from '#src/match-report-read'
 import { getLeagueResults, getMatchData } from '#src/matches'
+import { readNewMatchRatings } from '#src/MatchRatingsCard'
+import { readPredictionCrowd } from '#src/PredictionCrowdCard'
 import { getPublicRecord } from '#src/record-data'
+import { readStories } from '#src/stories-read'
 import { matchData } from '#src/test-matches'
 import { recordedMatch } from '#src/test-records'
 import { failedPartLine, oneRequest } from '#src/test-request'
@@ -24,6 +39,42 @@ vi.mock('react', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   cache: (await import('#src/test-request')).requestCache,
 }))
+// The other readings of the page are the real ones, unless a test needs them to succeed.
+vi.mock('#src/FjouwerCrowdCard', async (importOriginal) => {
+  const original = await importOriginal<typeof FjouwerCrowdCardModule>()
+
+  return { ...original, readFjouwerCard: vi.fn(original.readFjouwerCard) }
+})
+vi.mock('#src/MatchRatingsCard', async (importOriginal) => {
+  const original = await importOriginal<typeof MatchRatingsCardModule>()
+
+  return { ...original, readNewMatchRatings: vi.fn(original.readNewMatchRatings) }
+})
+vi.mock('#src/PredictionCrowdCard', async (importOriginal) => {
+  const original = await importOriginal<typeof PredictionCrowdCardModule>()
+
+  return { ...original, readPredictionCrowd: vi.fn(original.readPredictionCrowd) }
+})
+vi.mock('#src/match-figures-read', async (importOriginal) => {
+  const original = await importOriginal<typeof MatchFiguresReadModule>()
+
+  return { ...original, readMatchFigures: vi.fn(original.readMatchFigures) }
+})
+vi.mock('#src/match-head-to-head', async (importOriginal) => {
+  const original = await importOriginal<typeof MatchHeadToHeadModule>()
+
+  return { ...original, readMatchHeadToHead: vi.fn(original.readMatchHeadToHead) }
+})
+vi.mock('#src/match-quotes-read', async (importOriginal) => {
+  const original = await importOriginal<typeof MatchQuotesReadModule>()
+
+  return { ...original, readMatchQuotes: vi.fn(original.readMatchQuotes) }
+})
+vi.mock('#src/stories-read', async (importOriginal) => {
+  const original = await importOriginal<typeof StoriesReadModule>()
+
+  return { ...original, readStories: vi.fn(original.readStories) }
+})
 vi.mock('#src/match-report-read', () => ({ readMatchReport: vi.fn() }))
 vi.mock('#src/match-neighbours', () => ({ getMatchNeighbours: vi.fn() }))
 vi.mock('#src/matches', async (importOriginal) => ({
@@ -1100,6 +1151,23 @@ describe('the written report of the archive on the page of a match (#2872)', () 
 })
 
 describe('the line about a part of the page of a match that can not be read (#2449)', () => {
+  it('is not there when everything is read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    vi.mocked(readFjouwerCard).mockResolvedValueOnce(undefined)
+    vi.mocked(readNewMatchRatings).mockResolvedValueOnce(undefined)
+    vi.mocked(readPredictionCrowd).mockResolvedValueOnce(undefined)
+    vi.mocked(readMatchFigures).mockResolvedValueOnce(undefined)
+    vi.mocked(readMatchHeadToHead).mockResolvedValueOnce(undefined)
+    vi.mocked(readMatchQuotes).mockResolvedValueOnce(undefined)
+    vi.mocked(readStories).mockResolvedValueOnce(undefined)
+
+    const html = await oneRequest(() => render())
+
+    expect(error).not.toHaveBeenCalled()
+    expect(html).not.toContain('Een deel van deze pagina')
+  })
+
   it('stands once after the header of the match, before the next card', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     vi.mocked(getLeagueResults).mockRejectedValue(new Error('connect ECONNREFUSED'))
