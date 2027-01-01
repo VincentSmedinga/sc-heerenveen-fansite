@@ -28,7 +28,8 @@ export const role = (name: string): { dark: string; light: string } => {
   const alias = colour.match(new RegExp(`^ {4}--hf-colour-${name}: var\\(--hf-colour-([a-z0-9-]+)\\);`, 'm'))?.[1]
 
   if (alias !== undefined) {
-    return role(alias)
+    // Or one step of a scale, such as red-900, which is the same in light and dark.
+    return /-\d+$/.test(alias) ? { dark: scale(alias), light: scale(alias) } : role(alias)
   }
 
   const body = colour.match(new RegExp(`--hf-colour-${name}: light-dark\\(([^;]*)\\);`))?.[1] ?? ''

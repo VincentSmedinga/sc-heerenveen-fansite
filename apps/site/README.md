@@ -2940,6 +2940,7 @@ Draai het script alleen opnieuw als de vector of dat token verandert, en zet de 
 `src/icons.test.ts` controleert de afmetingen en de transparantie, en dat het vlak de kleur van het token heeft.
 
 De `theme-color` in `src/app/layout.tsx` kleurt de balken van Chrome en andere browsers met de kop: `blue-900` in licht en `blue-800` in donker.
+Op acceptatie is de kop voor wie is ingelogd rood, en dan zijn de balken `red-900` (zie [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md), _De poort_).
 Safari op een iPhone of iPad gebruikt die niet voor zijn statusbalk.
 Daar krijgt de statusbalk de kleur van de strook `.hf-page-top-edge` bovenaan de pagina (zie `page.css` in het designsysteem).
 Die strook staat altijd op de pagina, ook als de kop is weggescrolt, zodat de statusbalk altijd het blauw van de modus heeft.

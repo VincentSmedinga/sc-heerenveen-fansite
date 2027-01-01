@@ -70,6 +70,21 @@
   }
 
   /*
+   * The red of the test environment (appearance="acceptance"). It sets the roles of the header
+   * again on the three parts that make up its band: the strip over the status bar, the header
+   * and the main menu, which holds the bar of sub-pages. Text, focus ring and the line under
+   * the current page keep their colours. Everything else on the page, such as the image of a
+   * card, keeps the blue.
+   */
+  .hf-page-acceptance > :is(.hf-page-top-edge, .hf-page-header, .hf-navigation-header) {
+    --hf-colour-background-header: var(--hf-colour-background-header-acceptance);
+    --hf-colour-background-on-header-hover: var(--hf-colour-background-on-header-acceptance-hover);
+    --hf-colour-background-submenu: var(--hf-colour-background-submenu-acceptance);
+    --hf-colour-border-on-header-strong: var(--hf-colour-border-on-header-acceptance-strong);
+    --hf-colour-icon-on-header-quiet: var(--hf-colour-icon-on-header-acceptance-quiet);
+  }
+
+  /*
    * The header is dark blue in both themes, so the roles that text, links and the focus ring use are set again for
    * everything inside it. A component in the header then needs no styles of its own for the header.
    * The band is as wide as the page, and the padding on the sides keeps what is in it in the column, in line with the body.
