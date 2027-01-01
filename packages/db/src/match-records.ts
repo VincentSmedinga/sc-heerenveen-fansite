@@ -318,6 +318,18 @@ export const selectRecordGoals = (db: RecordDatabase) =>
 /** A match as `matches` has it, with whether our editors entered something of it. */
 export type CreditedMatch = Match & { editorEntered?: boolean }
 
+/** A played match in which a person began for us, with what tells where. */
+export type PlayerStart = {
+  /** His index in our starters, in the order of the record, as in `LineUpMatch.players`. */
+  at: number
+  /** Our formation in the record, such as `4-2-3-1`; null without one. */
+  formation: null | string
+  /** Whether the order of the players says nothing about where they stood. */
+  placesUnknown: boolean
+  /** How many starters of ours the record has. */
+  starters: number
+}
+
 /** A goal of a match without a record, with the person of its scorer when we know him. */
 export type ResultGoal = {
   familyName: null | string
@@ -907,6 +919,57 @@ export async function readPlayerRecordStats(
   }
 
   return [...stats.values()].toSorted((a, b) => a.name.localeCompare(b.name, 'nl'))
+}
+
+/**
+ * Every played match in which a person was in our line-up, over all seasons and competitions,
+ * in one query. The starters of a match are in the order of `readSeasonLineUps`.
+ */
+export async function readPlayerStarts(db: RecordDatabase, personId: number): Promise<PlayerStart[]> {
+  const own = alias(matchAppearances, 'own_start')
+  const ownPlayer = alias(players, 'own_player')
+  const rows = await db
+    .select({
+      appearanceId: matchAppearances.id,
+      formation: matchRecords.formationOurs,
+      id: matches.id,
+      ownId: own.id,
+      savedBy: matchRecords.savedBy,
+      source: matchRecords.source,
+    })
+    .from(ownPlayer)
+    .innerJoin(own, and(eq(own.playerId, ownPlayer.id), eq(own.ours, true), eq(own.starter, true)))
+    .innerJoin(matches, and(eq(matches.id, own.matchId), eq(matches.status, 'played')))
+    .innerJoin(matchRecords, eq(matchRecords.matchId, matches.id))
+    .innerJoin(
+      matchAppearances,
+      and(
+        eq(matchAppearances.matchId, matches.id),
+        eq(matchAppearances.ours, true),
+        eq(matchAppearances.starter, true),
+      ),
+    )
+    .where(eq(ownPlayer.personId, personId))
+    .orderBy(asc(matches.id), asc(matchAppearances.place), asc(matchAppearances.id))
+  const found = new Map<number, PlayerStart>()
+
+  for (const row of rows) {
+    const start = found.get(row.id) ?? {
+      at: -1,
+      formation: row.formation,
+      placesUnknown: recordPlacesUnknown(row),
+      starters: 0,
+    }
+
+    if (row.appearanceId === row.ownId) {
+      start.at = start.starters
+    }
+
+    start.starters += 1
+    found.set(row.id, start)
+  }
+
+  return [...found.values()]
 }
 
 /**

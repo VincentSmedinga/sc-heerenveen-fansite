@@ -1,0 +1,57 @@
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import { pitchPlaceNames, PlacePitch, type PlacePitchPlace, placePitchScale } from './PlacePitch'
+
+const places: PlacePitchPlace[] = [
+  { name: 'Linksbuiten', percentage: 58, starts: 28 },
+  { name: 'Linker middenvelder', percentage: 29, starts: 14 },
+  { name: 'Centrale middenvelder', percentage: 13, starts: 6 },
+]
+
+const spots = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>('.hf-place-pitch-spot')]
+
+describe('PlacePitch', () => {
+  it('says every place of the pitch in the list, in the order given', () => {
+    render(<PlacePitch places={places} />)
+
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Linksbuiten: 58%, 28 keer',
+      'Linker middenvelder: 29%, 14 keer',
+      'Centrale middenvelder: 13%, 6 keer',
+    ])
+  })
+
+  it('hides the drawing from a screen reader', () => {
+    const { container } = render(<PlacePitch places={places} />)
+
+    for (const spot of spots(container)) {
+      expect(spot.closest('[aria-hidden="true"]')).not.toBeNull()
+    }
+  })
+
+  it('draws a circle with the percentage at each place, larger for a larger share', () => {
+    const { container } = render(<PlacePitch places={places} />)
+    const scales = spots(container).map((spot) => Number(spot.style.getPropertyValue('--hf-place-pitch-scale')))
+
+    expect(spots(container).map((spot) => spot.textContent)).toEqual(['58%', '29%', '13%'])
+    expect(scales).toEqual([...scales].sort((a, b) => b - a))
+    expect(new Set(scales).size).toBe(3)
+  })
+
+  it('grows the area of a circle with the percentage', () => {
+    const area = (percentage: number) => placePitchScale(percentage) ** 2
+
+    expect(area(60) - area(40)).toBeCloseTo(area(30) - area(10))
+    expect(placePitchScale(0)).toBe(1)
+  })
+
+  it('has a spot on the pitch for each of the eleven names', () => {
+    const { container } = render(
+      <PlacePitch places={pitchPlaceNames.map((name) => ({ name, percentage: 9, starts: 1 }))} />,
+    )
+    const where = spots(container).map((spot) => `${spot.style.insetInlineStart} ${spot.style.insetBlockStart}`)
+
+    expect(new Set(where).size).toBe(11)
+  })
+})

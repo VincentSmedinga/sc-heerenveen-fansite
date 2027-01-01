@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getMatchSources } from '#src/matches'
 import { type AgainstMatch, loadAgainstMatches } from '#src/player-against'
 import { loadPlayerPage, periodsOf, type PlayerPage, playerPageOf } from '#src/player-page'
+import { loadPlayerPlaces } from '#src/player-places'
 import { loadPlayerRatings, type PlayerRatings } from '#src/player-ratings'
 import { loadPlayerSeasonFacts, loadPlayerSeasons, type PlayerSeason, playerSeasonsOf } from '#src/player-seasons'
 import { getRecordAddresses } from '#src/record-data'
@@ -72,6 +73,7 @@ vi.mock('#src/player-ratings', async (importOriginal) => ({
   loadPlayerRatings: vi.fn(),
 }))
 
+vi.mock('#src/player-places', () => ({ loadPlayerPlaces: vi.fn() }))
 vi.mock('#src/record-data', () => ({ getRecordAddresses: vi.fn() }))
 vi.mock('#src/stories-read', () => ({ readStories: vi.fn() }))
 
@@ -1259,5 +1261,42 @@ describe('the line about a part of the page of a player that can not be read (#2
     expect(html.indexOf('</h1>')).toBeLessThan(html.indexOf(failedPartLine))
     expect(html.indexOf(failedPartLine)).toBeLessThan(html.indexOf('<h2'))
     vi.restoreAllMocks()
+  })
+})
+
+describe('the card Plek op het veld of a player (#3078)', () => {
+  const places = { places: [{ name: 'Spits' as const, percentage: 100, starts: 6 }], starts: 6 }
+  const shortcuts = async () =>
+    renderToStaticMarkup(await playerShortcuts({ searchParams: Promise.resolve({}), slug: 'jan-de-vries' }))
+
+  beforeEach(() => {
+    vi.mocked(loadPlayerPlaces).mockReset()
+    vi.mocked(loadPlayerPlaces).mockResolvedValue(places)
+  })
+
+  it('stands on top of the side column, with a link in the bar', async () => {
+    const html = await render()
+    const aside = html.slice(html.indexOf('aria-label="Meer cijfers'))
+
+    expect(aside.indexOf('>Plek op het veld<')).toBeGreaterThan(0)
+    expect(aside.indexOf('<h2')).toBe(aside.lastIndexOf('<h2', aside.indexOf('>Plek op het veld<')))
+    expect(await shortcuts()).toContain('href="#plek-op-het-veld"')
+    expect(vi.mocked(loadPlayerPlaces)).toHaveBeenCalledWith(7)
+  })
+
+  it('is not there for a goalkeeper, whose starts are not read', async () => {
+    expect(await render({ line: 'doelman' })).not.toContain('Plek op het veld')
+    expect(vi.mocked(loadPlayerPlaces)).not.toHaveBeenCalled()
+  })
+
+  it('is left out, with its link, when he has too few starts or the reading fails', async () => {
+    vi.mocked(loadPlayerPlaces).mockResolvedValue(undefined)
+
+    expect(await render()).not.toContain('Plek op het veld')
+
+    vi.mocked(loadPlayerPlaces).mockRejectedValue(new Error('connect ECONNREFUSED'))
+
+    expect(await render()).not.toContain('Plek op het veld')
+    expect(await shortcuts()).not.toContain('plek-op-het-veld')
   })
 })

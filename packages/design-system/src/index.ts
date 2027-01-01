@@ -202,6 +202,8 @@ export type {
 } from './components/match-pitch/PitchPlayer'
 export { PitchSketch } from './components/match-pitch/PitchSketch'
 export type { PitchSketchLine, PitchSketchPlayer, PitchSketchProps } from './components/match-pitch/PitchSketch'
+export { pitchPlaceNames, PlacePitch } from './components/match-pitch/PlacePitch'
+export type { PitchPlaceName, PlacePitchPlace, PlacePitchProps } from './components/match-pitch/PlacePitch'
 export { SeasonPitch } from './components/match-pitch/SeasonPitch'
 export type { SeasonPitchPlace, SeasonPitchProps, SeasonPitchStarter } from './components/match-pitch/SeasonPitch'
 export { MatchScoreBar } from './components/match-score-bar/MatchScoreBar'

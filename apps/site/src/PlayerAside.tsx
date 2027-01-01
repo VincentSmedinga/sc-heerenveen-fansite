@@ -5,6 +5,7 @@ import { type ReactNode } from 'react'
 import type { PlayerAside as PlayerAsideData } from './player-aside'
 
 import { DataLine, whateverChosen } from './DataLine'
+import { missingLineups } from './missing-lineups'
 import { opponentsPath } from './opponents'
 import { playerHref } from './player-address'
 import { amountOf, restSentence } from './top-places'
@@ -31,24 +32,20 @@ const countedCards = {
   },
 } as const
 
-/** The sentence about the line-ups we lack, under a card that counts from them. */
-const missingLineups = (seasons: string | undefined, what: string) =>
-  seasons !== undefined &&
-  `Van ${seasons} hebben we niet alle opstellingen. ${what} alleen de opstellingen die we hebben.`
-
 /**
- * The side column of the page of a player (#1086): the results with him on top (#2474), the
- * two charts (#1117), the clubs he scored against most (see `TopClubs`) and the goals by
- * competition, or for a goalkeeper and a defender the clean sheets in both (#2796), more
- * figures, the stories of fans (#2233) and the credit at the bottom. The goals against us are
- * in the card Tegen ons of the main column (#1545), his first goal in the card Mijlpalen
- * (#2475). A card with nothing to show is left out.
+ * The side column of the page of a player (#1086): where he began on the pitch on top (#3078),
+ * the results with him (#2474), the two charts (#1117), the clubs he scored against most (see
+ * `TopClubs`) and the goals by competition, or for a goalkeeper and a defender the clean sheets
+ * in both (#2796), more figures, the stories of fans (#2233) and the credit at the bottom. The
+ * goals against us are in the card Tegen ons of the main column (#1545), his first goal in the
+ * card Mijlpalen (#2475). A card with nothing to show is left out.
  */
 export function PlayerAside({
   aside,
   charts,
   credit,
   hasChoice = false,
+  places,
   record,
   stories,
 }: {
@@ -58,7 +55,9 @@ export function PlayerAside({
   credit: ReactNode
   /** Whether the page has a choice of competition, which these cards do not follow. */
   hasChoice?: boolean
-  /** The card with the results of his matches, on top. */
+  /** The card Plek op het veld (#3078), on top. */
+  places?: ReactNode
+  /** The card with the results of his matches, after it. */
   record?: ReactNode
   /** The card Fan ’e tribune (#2233), after the other cards and above the credit. */
   stories?: ReactNode
@@ -75,6 +74,7 @@ export function PlayerAside({
       area="side"
       aria-label={stories ? 'Meer cijfers en stukjes over deze speler' : 'Meer cijfers over deze speler'}
     >
+      {places}
       {record}
       {charts}
       {opponents.all.length === 0 ? null : (

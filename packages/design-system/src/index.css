@@ -109,6 +109,7 @@
 @import url('./components/match-figures/match-figures.css');
 @import url('./components/match-penalty-series/match-penalty-series.css');
 @import url('./components/match-pitch/match-pitch.css');
+@import url('./components/match-pitch/place-pitch.css');
 @import url('./components/match-pitch/pitch-player.css');
 @import url('./components/match-pitch/pitch-sketch.css');
 @import url('./components/match-pitch/season-pitch.css');
