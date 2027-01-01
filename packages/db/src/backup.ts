@@ -152,13 +152,7 @@ export function backupName(database: string, now: Date) {
 
 /** Chooses the names to remove: the pure part of `pruneBackups`, so tests can try the rules. */
 export function expiredBackups(names: readonly string[], database: string, keepDays: number, now: Date) {
-  const pattern = new RegExp(`^${escapeRegExp(database)}-(\\d{4}-\\d{2}-\\d{2}T\\d{6}Z)\\.sql\\.gz(\\.partial)?$`)
-  const found = names.flatMap((name) => {
-    const match = pattern.exec(name)
-    const taken = match?.[1] === undefined ? Number.NaN : Date.parse(stampToIso(match[1]))
-
-    return Number.isNaN(taken) ? [] : [{ name, partial: match?.[2] !== undefined, taken }]
-  })
+  const found = dumpsIn(names, database)
   const newest = Math.max(...found.filter(({ partial }) => !partial).map(({ taken }) => taken))
   // The name holds whole seconds, so a dump from exactly `keepDays` ago stays.
   const cutoff = Math.floor(now.getTime() / 1000) * 1000 - keepDays * day
@@ -219,6 +213,25 @@ export async function exportDump(env: ExportEnv, out: Writable, now = new Date()
   })
 
   return { copied: copy.length, database: connection.database, structureOnly: structure.length }
+}
+
+/**
+ * When the newest complete dump of a database in the folder was made, and its size, or
+ * undefined when there is none, also when the folder isn't there yet.
+ */
+export async function latestDump(folder: string, database: string) {
+  const names = await readdir(folder).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT') return []
+
+    throw error
+  })
+  const [newest] = dumpsIn(names, database)
+    .filter(({ partial }) => !partial)
+    .sort((a, b) => b.taken - a.taken)
+
+  if (newest === undefined) return undefined
+
+  return { bytes: (await stat(path.join(folder, newest.name))).size, takenAt: new Date(newest.taken) }
 }
 
 /**
@@ -502,6 +515,18 @@ async function* dumpOutput(command: string, passes: readonly (readonly string[])
       throw new Error(`${command} ended without the line that closes a dump, so the dump is not complete.`)
     }
   }
+}
+
+/** The dumps of one database among the names in a folder, also half ones. */
+function dumpsIn(names: readonly string[], database: string) {
+  const pattern = new RegExp(`^${escapeRegExp(database)}-(\\d{4}-\\d{2}-\\d{2}T\\d{6}Z)\\.sql\\.gz(\\.partial)?$`)
+
+  return names.flatMap((name) => {
+    const match = pattern.exec(name)
+    const taken = match?.[1] === undefined ? Number.NaN : Date.parse(stampToIso(match[1]))
+
+    return Number.isNaN(taken) ? [] : [{ name, partial: match?.[2] !== undefined, taken }]
+  })
 }
 
 /** Writes what the passes of `mysqldump` print, compressed, to a file. */

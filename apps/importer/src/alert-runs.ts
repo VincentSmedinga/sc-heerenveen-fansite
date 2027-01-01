@@ -48,3 +48,12 @@ export function matchesSubject(season: string) {
 export function squadSubject(season: string) {
   return { label: `De import van de selectie ${season}`, subject: `squad:${season}` }
 }
+
+/** What the mail calls the daily clean-ups of personal data. */
+export const cleanUpSubjects = {
+  readerMessages: {
+    label: 'Het opruimen van berichten van bezoekers',
+    subject: 'clean-up:reader-messages',
+  },
+  supporters: { label: 'Het opruimen van accounts van fans', subject: 'clean-up:supporters' },
+}

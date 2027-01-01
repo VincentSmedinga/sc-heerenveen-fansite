@@ -9,6 +9,7 @@
     "./article-body-migration": "./src/article-body-migration.ts",
     "./alerts": "./src/alerts.ts",
     "./audit-log": "./src/audit-log.ts",
+    "./backup": "./src/backup.ts",
     "./client": "./src/client.ts",
     "./counted-records": "./src/counted-records.ts",
     "./close-account": "./src/close-account.ts",
