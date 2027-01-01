@@ -30,7 +30,7 @@ import type { FeedItem, SkippedItem, ThreadRule } from './read-feed.ts'
 import type { ForumDiscussion } from './read-forum.ts'
 import type { MatchDay } from './relevance.ts'
 
-import { alertRunOf, feedSubject, matchesSubject, squadSubject } from './alert-runs.ts'
+import { alertRunOf, cleanUpSubjects, feedSubject, matchesSubject, squadSubject } from './alert-runs.ts'
 import { cleanUpItems, describeCleanUpItems } from './clean-up-items.ts'
 import { connect } from './connect.ts'
 import { sendDailyReport } from './daily-report.ts'
@@ -425,18 +425,16 @@ export async function runImport(
 
       // A clean-up of personal data that fails day after day mails the owner (#2863), so it
       // counts once a day. The mail gets an error code only, never a message of the database.
-      const keepTrackOfCleanUp = async (subject: string, label: string, failure?: unknown) => {
+      const keepTrackOfCleanUp = async (subject: { label: string; subject: string }, failure?: unknown) => {
         if (firstOfDay) {
           const outcome =
             failure === undefined ? { ok: true as const } : { error: problemCode(failure), ok: false as const }
 
-          await recordRun(db, { label, subject: `clean-up:${subject}`, ...outcome }, { ...alerts, clock, write })
+          await recordRun(db, { ...subject, ...outcome }, { ...alerts, clock, write })
         }
       }
-      const keepTrackOfSupporters = (failure?: unknown) =>
-        keepTrackOfCleanUp('supporters', 'Het opruimen van accounts van fans', failure)
-      const keepTrackOfMessages = (failure?: unknown) =>
-        keepTrackOfCleanUp('reader-messages', 'Het opruimen van berichten van bezoekers', failure)
+      const keepTrackOfSupporters = (failure?: unknown) => keepTrackOfCleanUp(cleanUpSubjects.supporters, failure)
+      const keepTrackOfMessages = (failure?: unknown) => keepTrackOfCleanUp(cleanUpSubjects.readerMessages, failure)
 
       // Accounts of supporters that were not used for two years, and sign-ups nobody confirmed
       // (#1460). Before the dump of the night, so the address of a sign-up is gone from it. A

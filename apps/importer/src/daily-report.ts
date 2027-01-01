@@ -1,9 +1,11 @@
 // The daily report to the owner (#3029): the fans, the messages and the visitors of the day
-// before, in one mail. A step of the run that cron starts every quarter of an hour: the first
-// run from 07:00 Dutch time sends it. `import.mjs --daily-report` sends the report of yesterday
-// at once. The mail holds counts and paths of public pages, and the lines for the log hold no
-// more than that either.
+// before, and the server, the back-up and the import (#3031), in one mail. A step of the run
+// that cron starts every quarter of an hour: the first run from 07:00 Dutch time sends it.
+// `import.mjs --daily-report` sends the report of yesterday at once. The mail holds counts,
+// paths of public pages, times and names of sources, and the lines for the log hold no more
+// than that either.
 import type { Database } from '@fansite/db/client'
+import type { Usage } from '@fansite/shared/host-usage'
 import type { Mail } from '@fansite/shared/mail'
 import type { MailBlock } from '@fansite/shared/mail-frame'
 
@@ -16,12 +18,15 @@ import { readMailEnv } from '@fansite/shared/mail-env'
 import { frameMail } from '@fansite/shared/mail-frame'
 import { readGoatCounterReadEnv, readReportRecipient } from '@fansite/shared/report-env'
 import { environmentNames } from '@fansite/shared/site-env'
+import { formatTime } from '@fansite/shared/time'
 import { eq } from 'drizzle-orm'
 
 import type { Period, ReportFigures } from './daily-report-figures.ts'
+import type { Host, ServerFigures } from './daily-report-server.ts'
 import type { Visits } from './goatcounter.ts'
 
 import { countFigures } from './daily-report-figures.ts'
+import { readServer } from './daily-report-server.ts'
 import { GoatCounterError, readVisits } from './goatcounter.ts'
 
 /** The Dutch hour from which the report of the day before goes out. */
@@ -31,6 +36,7 @@ export const dailyReportUsage = 'Use --daily-report alone to send the daily repo
 
 export type DailyReportOptions = {
   env?: Record<string, string | undefined>
+  host?: Host
   /** Sends a mail. A test gives a fake one, so nothing real is sent. */
   send?: (mail: Mail) => Promise<void>
 }
@@ -63,8 +69,13 @@ export function yesterdayOf(now: Date): Period & { date: string } {
 }
 
 const number = new Intl.NumberFormat('nl-NL')
+const fraction = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 })
 
 const dayName = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', timeZone: 'UTC', weekday: 'long' })
+const shortDayName = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+
+/** The Dutch date of a moment, as a day that the formats above read. */
+const dutchDay = (moment: Date) => new Date(`${amsterdamTime(moment).date}T12:00:00Z`)
 
 /** A part of the mail: a heading and its lines. */
 type Section = { bullets?: string[]; heading: string; lines: string[] }
@@ -74,9 +85,10 @@ export function composeReport(
   date: string,
   figures: ReportFigures,
   visits: undefined | Visits,
+  { now, server }: { now: Date; server: ServerFigures },
   siteEnv: keyof typeof environmentNames,
 ): Omit<Mail, 'to'> {
-  const sections = [fansSection(figures), messagesSection(figures), visitsSection(visits)]
+  const sections = [fansSection(figures), messagesSection(figures), visitsSection(visits), serverSection(server, now)]
   const environment = environmentNames[siteEnv]
 
   return frameMail({
@@ -114,7 +126,7 @@ async function mailReport(
   db: Database,
   now: Date,
   to: string,
-  { env = process.env, send = (mail) => sendMail(mail, env) }: DailyReportOptions,
+  { env = process.env, host, send = (mail) => sendMail(mail, env) }: DailyReportOptions,
 ) {
   const { SITE_ENV } = readMailEnv(env)
   const day = yesterdayOf(now)
@@ -132,7 +144,9 @@ async function mailReport(
         : 'GOATCOUNTER_URL or GOATCOUNTER_READ_TOKEN is missing or wrong'
   }
 
-  await send({ ...composeReport(day.date, figures, visits, SITE_ENV), to })
+  const server = await readServer(db, { day, env, now, ...(host === undefined ? {} : { host }) })
+
+  await send({ ...composeReport(day.date, figures, visits, { now, server }, SITE_ENV), to })
 
   return { date: day.date, without }
 }
@@ -148,6 +162,15 @@ function messagesSection({ messages }: ReportFigures): Section {
   }
 }
 
+/** "0,2 van 3 GB (7%)". */
+function usageText(usage: undefined | Usage) {
+  if (usage === undefined) return 'niet te meten'
+
+  const gigabytes = (bytes: number) => fraction.format(bytes / 1024 ** 3)
+
+  return `${gigabytes(usage.used)} van ${gigabytes(usage.limit)} GB (${Math.round((usage.used / usage.limit) * 100)}%)`
+}
+
 /** `visits` is nothing when GoatCounter could not be read. */
 function visitsSection(visits: undefined | Visits): Section {
   if (visits === undefined) {
@@ -160,6 +183,59 @@ function visitsSection(visits: undefined | Visits): Section {
   return pages.length === 0
     ? { heading: 'Bezoek', lines: [visitors, 'Meest bekeken: geen'] }
     : { bullets: pages, heading: 'Bezoek', lines: [visitors, 'Meest bekeken:'] }
+}
+
+const sizeText = (bytes: number) =>
+  bytes < 1024 ** 2
+    ? `${number.format(Math.max(1, Math.round(bytes / 1024)))} KB`
+    : `${fraction.format(bytes / 1024 ** 2)} MB`
+
+/**
+ * The newest dump is the one of last night when it was made today, Dutch time: cron makes one
+ * in the night, and a deploy or an import by hand can make a later one.
+ */
+function backupText(backup: ServerFigures['backup'] | undefined, now: Date) {
+  if (backup === undefined) return 'niet te bepalen'
+  if (backup === null) return 'er is geen dump'
+
+  const { bytes, takenAt } = backup
+
+  if (amsterdamTime(takenAt).date !== amsterdamTime(now).date) {
+    return `de nieuwste is van ${dayName.format(dutchDay(takenAt))}, ${sizeText(bytes)}`
+  }
+
+  const when = amsterdamTime(takenAt).hour < reportHour ? 'vannacht' : 'vandaag'
+
+  return `${when} om ${formatTime(takenAt)} gelukt, ${sizeText(bytes)}`
+}
+
+function serverSection({ backup, imports, memory, storage }: ServerFigures, now: Date): Section {
+  const lines = [
+    `Geheugen: ${usageText(memory)}`,
+    `Opslag: ${usageText(storage)}`,
+    `Back-up: ${backupText(backup, now)}`,
+  ]
+
+  if (imports === undefined) {
+    return { heading: 'Server', lines: [...lines, 'Import: niet te bepalen'] }
+  }
+
+  const { failing, runs } = imports
+  const outcome =
+    failing.length === 0
+      ? 'alles gelukt'
+      : `${number.format(failing.length)} ${failing.length === 1 ? 'onderdeel' : 'onderdelen'} mislukt`
+  const section = {
+    heading: 'Server',
+    lines: [...lines, `Import: ${number.format(runs)} ${runs === 1 ? 'run' : 'runs'}, ${outcome}`],
+  }
+
+  return failing.length === 0
+    ? section
+    : {
+        ...section,
+        bullets: failing.map(({ label, since }) => `${label}, sinds ${shortDayName.format(dutchDay(since))}`),
+      }
 }
 
 const sentLine = ({ date, without }: { date: string; without: string | undefined }) =>

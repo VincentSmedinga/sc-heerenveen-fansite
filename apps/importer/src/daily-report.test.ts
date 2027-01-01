@@ -7,6 +7,8 @@ import {
   coachRatings,
   dailyReports,
   fantasyPicks,
+  feeds,
+  importAlerts,
   importRuns,
   matchAppearances,
   matches,
@@ -17,17 +19,21 @@ import {
   quizEntries,
   quizzes,
   readerMessages,
+  sources,
   staff,
   supporters,
   supporterStories,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import type { DailyReportOptions } from './daily-report.ts'
 
-import { runDailyReportCommand, sendDailyReport, yesterdayOf } from './daily-report.ts'
+import { composeReport, runDailyReportCommand, sendDailyReport, yesterdayOf } from './daily-report.ts'
 import { runImport } from './import-feeds.ts'
 
 // Thursday 31 December 2026, 07:00 Dutch time: the report is about Wednesday 30 December.
@@ -41,6 +47,9 @@ let asked: { authorization: string | undefined; url: URL }[]
 let goatCounterStatus: number
 let goatCounter: ReturnType<typeof createServer>
 let env: Record<string, string>
+/** A home folder of a fake account, with the folder of the dumps and the processes in it. */
+let home: string
+let host: NonNullable<DailyReportOptions['host']>
 
 beforeAll(async () => {
   database = await createTestDatabase()
@@ -69,6 +78,7 @@ beforeAll(async () => {
   })
   await new Promise<void>((resolve) => goatCounter.listen(0, '127.0.0.1', resolve))
   env = {
+    DATABASE_URL: database.url,
     GOATCOUNTER_READ_TOKEN: 'leessleutel',
     GOATCOUNTER_URL: `http://127.0.0.1:${(goatCounter.address() as AddressInfo).port}`,
     REPORT_MAIL_TO: 'eigenaar@example.org',
@@ -81,12 +91,40 @@ afterAll(async () => {
   await database?.drop()
 })
 
+afterEach(() => {
+  rmSync(home, { force: true, recursive: true })
+})
+
 beforeEach(async () => {
   mails = []
   asked = []
   goatCounterStatus = 200
+  home = mkdtempSync(path.join(tmpdir(), 'fansite-report-'))
+  env = { ...env, BACKUP_FOLDER: path.join(home, 'backups') }
 
-  for (const table of [dailyReports, importRuns, quizEntries, quizzes, readerMessages, staff, matches, supporters]) {
+  // A process of 0,2 GB, and a quota of 1,9 GB of 10 GB.
+  mkdirSync(path.join(home, 'proc', '1'), { recursive: true })
+  writeFileSync(path.join(home, 'proc', '1', 'smaps_rollup'), `Pss: ${Math.round(0.2 * 1024 * 1024)} kB\n`)
+  host = {
+    home,
+    proc: path.join(home, 'proc'),
+    run: () => Promise.resolve(`  /dev/sda1 ${Math.round(1.9 * 1024 * 1024)} ${10 * 1024 * 1024} 0 0\n`),
+    uid: process.getuid!(),
+  }
+
+  for (const table of [
+    dailyReports,
+    importAlerts,
+    feeds,
+    sources,
+    importRuns,
+    quizEntries,
+    quizzes,
+    readerMessages,
+    staff,
+    matches,
+    supporters,
+  ]) {
     await database.db.delete(table)
   }
 
@@ -100,7 +138,7 @@ const send: NonNullable<DailyReportOptions['send']> = (mail) => {
 }
 
 const step = (now = morning, settings: Record<string, string> = env) =>
-  sendDailyReport(database.db, now, { env: settings, send })
+  sendDailyReport(database.db, now, { env: settings, host, send })
 
 async function addFan(name: string, createdAt: Date) {
   const [fan] = await database.db
@@ -283,6 +321,7 @@ describe('the daily report', () => {
   it('tries again after a mail that failed, and never catches up a day', async () => {
     const lines = await sendDailyReport(database.db, morning, {
       env,
+      host,
       send: () => Promise.reject(Object.assign(new Error('no, eigenaar@example.org'), { code: 'EAUTH' })),
     })
 
@@ -322,6 +361,177 @@ describe('the daily report', () => {
   })
 })
 
+const line = (text: string | undefined, name: string) => text?.split('\n').find((row) => row.startsWith(`${name}:`))
+
+/** A dump of the database of the test, as `pnpm db:backup` names it. */
+function addDump(stamp: string, bytes = 4 * 1024 * 1024) {
+  const folder = env['BACKUP_FOLDER']!
+  const name = new URL(database.url).pathname.slice(1)
+
+  mkdirSync(folder, { recursive: true })
+  writeFileSync(path.join(folder, `${name}-${stamp}.sql.gz`), Buffer.alloc(bytes))
+}
+
+async function addSource(name: string, enabled = true) {
+  const [source] = await database.db
+    .insert(sources)
+    .values({ domain: `${name.toLowerCase()}.example.org`, enabled, kind: 'news', name })
+    .$returningId()
+  const [feed] = await database.db
+    .insert(feeds)
+    .values({ sourceId: source!.id, url: `https://${name.toLowerCase()}.example.org/feed` })
+    .$returningId()
+
+  return feed!.id
+}
+
+const fail = (subject: string, since: string) =>
+  database.db
+    .insert(importAlerts)
+    .values({ failingSince: new Date(since), failuresInARow: 1, lastError: 'geheime foutmelding', subject })
+
+describe('the server in the report', () => {
+  it('names the memory, the storage, the dump of the night and the runs of the day', async () => {
+    addDump('2026-12-30T024700Z')
+    addDump('2026-12-31T024700Z')
+    // A dump that a stopped run left, and one of another database, do not count.
+    writeFileSync(`${env['BACKUP_FOLDER']}/anders-2026-12-31T050000Z.sql.gz`, '')
+    await database.db
+      .insert(importRuns)
+      .values([
+        { startedAt: new Date('2026-12-29T23:00:00Z') },
+        { startedAt: new Date('2026-12-30T22:45:00Z') },
+        { lockTaken: true, startedAt: inDay },
+        { startedAt: dayBefore },
+        { startedAt: new Date('2026-12-30T23:00:00Z') },
+      ])
+
+    await step()
+
+    expect(mails[0]?.text).toContain(
+      'SERVER\nGeheugen: 0,2 van 3 GB (7%)\nOpslag: 1,9 van 10 GB (19%)\nBack-up: vannacht om 03:47 gelukt, 4 MB\nImport: 2 runs, alles gelukt',
+    )
+  })
+
+  it.each([
+    ['2026-12-28T024700Z', 'Back-up: de nieuwste is van maandag 28 december, 4 MB'],
+    ['2026-12-30T220000Z', 'Back-up: de nieuwste is van woensdag 30 december, 4 MB'],
+    ['2026-12-30T230000Z', 'Back-up: vannacht om 00:00 gelukt, 4 MB'],
+  ])('says whether the dump of %s is the one of last night', async (stamp, expected) => {
+    addDump(stamp)
+
+    await step()
+
+    expect(line(mails[0]?.text, 'Back-up')).toBe(expected)
+  })
+
+  it('names a dump of later in the day, and a small one in KB', async () => {
+    addDump('2026-12-31T090000Z', 2048)
+
+    await step(new Date('2026-12-31T10:00:00Z'))
+
+    expect(line(mails[0]?.text, 'Back-up')).toBe('Back-up: vandaag om 10:00 gelukt, 2 KB')
+  })
+
+  it('says so when there is no dump', async () => {
+    await step()
+
+    expect(line(mails[0]?.text, 'Back-up')).toBe('Back-up: er is geen dump')
+  })
+
+  it('names each import that fails now, since when, without the error', async () => {
+    const feed = await addSource('Testkrant')
+    const off = await addSource('Uitgezet', false)
+
+    await fail(`feed:${feed}`, '2026-12-29T12:00:00Z')
+    await fail('matches:2026/27', '2026-12-30T23:30:00Z')
+    await fail('backup', '2026-12-31T02:47:00Z')
+    // Nobody reads these any more.
+    await fail(`feed:${off}`, '2026-12-01T12:00:00Z')
+    await fail('matches:2025/26', '2026-06-01T12:00:00Z')
+
+    await step()
+
+    expect(mails[0]?.text).toContain(
+      'Import: 0 runs, 3 onderdelen mislukt\n• De feed van Testkrant, sinds 29 december\n• De import van de wedstrijden 2026/27, sinds 31 december\n• De back-up van de database, sinds 31 december\n',
+    )
+    expect(mails[0]?.text).not.toMatch(/geheime|Uitgezet|2025\/26/u)
+  })
+
+  it('names a source with two failing feeds once, since the first of them failed', async () => {
+    const first = await addSource('Testkrant')
+    const [source] = await database.db.select().from(sources)
+    const [second] = await database.db
+      .insert(feeds)
+      .values({ sourceId: source!.id, url: 'https://testkrant.example.org/tweede' })
+      .$returningId()
+
+    await fail(`feed:${first}`, '2026-12-30T12:00:00Z')
+    await fail(`feed:${second!.id}`, '2026-12-28T12:00:00Z')
+
+    await step()
+
+    expect(line(mails[0]?.text, 'Import')).toBe('Import: 0 runs, 1 onderdeel mislukt')
+    expect(mails[0]?.text?.match(/• De feed van Testkrant, sinds .*/gu)).toEqual([
+      '• De feed van Testkrant, sinds 28 december',
+    ])
+  })
+
+  it('says so when the import can not be told', () => {
+    const figures = {
+      fans: {
+        accounts: 0,
+        newAccounts: 0,
+        picks: 0,
+        predictions: 0,
+        quizEntries: 0,
+        raters: 0,
+        ratings: 0,
+        stories: 0,
+        storiesWaiting: 0,
+      },
+      messages: { contact: 0, help: 0, open: 0 },
+    }
+    const server = { backup: null, imports: undefined, memory: undefined, storage: undefined }
+    const { text } = composeReport('2026-12-30', figures, undefined, { now: morning, server }, 'local')
+
+    expect(line(text, 'Import')).toBe('Import: niet te bepalen')
+  })
+
+  it('counts one part and one run in the singular', async () => {
+    await database.db.insert(importRuns).values({ startedAt: inDay })
+    await fail('clean-up:supporters', '2026-12-30T12:00:00Z')
+
+    await step()
+
+    expect(line(mails[0]?.text, 'Import')).toBe('Import: 1 run, 1 onderdeel mislukt')
+    expect(mails[0]?.text).toContain('• Het opruimen van accounts van fans, sinds 30 december')
+  })
+
+  it('sends the rest when a figure can not be told, and says which', async () => {
+    host = { home, proc: path.join(home, 'nergens'), run: () => Promise.resolve(''), uid: 0 }
+    const settings = { ...env, BACKUP_FOLDER: '' }
+
+    await step(morning, settings)
+
+    expect(mails[0]?.text).toContain('Aanmeldingen: +0 = 0')
+    expect(mails[0]?.text).toContain(
+      'Geheugen: niet te meten\nOpslag: niet te meten\nBack-up: niet te bepalen\nImport: 0 runs, alles gelukt',
+    )
+  })
+
+  it('keeps paths, the host and the database out of the mail and the log', async () => {
+    addDump('2026-12-31T024700Z')
+
+    const lines = await step()
+    const all = `${lines.join('\n')}\n${mails[0]?.text}`
+
+    for (const secret of [home, 'proc', 'mysql:', new URL(database.url).pathname.slice(1)]) {
+      expect(all).not.toContain(secret)
+    }
+  })
+})
+
 describe('the day of the report', () => {
   it.each([
     ['a winter day', '2026-12-31T06:00:00Z', '2026-12-29T23:00:00.000Z', '2026-12-30T23:00:00.000Z'],
@@ -356,9 +566,9 @@ describe('the step in the import and the command', () => {
         write: (line) => lines.push(line),
       })
 
-    expect(await run({ env, send: () => Promise.reject(new Error('down')) })).toBe(0)
+    expect(await run({ env, host, send: () => Promise.reject(new Error('down')) })).toBe(0)
     expect(lines).toContain('Daily report: warning, not sent (Error)')
-    expect(await run({ env, send })).toBe(0)
+    expect(await run({ env, host, send })).toBe(0)
     expect(lines).toContain('Daily report of 2026-12-30: sent')
     expect(mails).toHaveLength(1)
   })
@@ -368,6 +578,7 @@ describe('the step in the import and the command', () => {
     const command = (settings: Record<string, string>) =>
       runDailyReportCommand(database.url, {
         env: settings,
+        host,
         now: new Date('2026-12-31T01:00:00Z'),
         send,
         write: (line) => lines.push(line),

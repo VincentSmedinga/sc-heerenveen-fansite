@@ -1,12 +1,13 @@
 import type { Mail } from '@fansite/shared/mail'
 
+import { parseQuota, readMemory, readStorage } from '@fansite/shared/host-usage'
 import { MailError } from '@fansite/shared/mail'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { parseQuota, readMemory, readStorage, watchHost } from './host-watch'
+import { watchHost } from './host-watch'
 
 const gigabyteInKilobytes = 1024 * 1024
 const uid = process.getuid?.() ?? 0

@@ -19,6 +19,7 @@
     "./reminder-code": "./src/reminder-code.ts",
     "./report-env": "./src/report-env.ts",
     "./mail-env": "./src/mail-env.ts",
+    "./host-usage": "./src/host-usage.ts",
     "./half-time-from-goals": "./src/half-time-from-goals.ts",
     "./match-record": "./src/match-record.ts",
     "./player-name": "./src/player-name.ts",

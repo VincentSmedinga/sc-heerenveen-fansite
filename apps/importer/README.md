@@ -181,7 +181,7 @@ De stap gebruikt dezelfde `SMTP_*`, `MAIL_FROM` en `SITE_ENV` als de alerts.
 
 ### Het dagrapport
 
-Elke ochtend mailt de importer de projecteigenaar de aantallen van de vorige dag (#3029, [`src/daily-report.ts`](src/daily-report.ts)).
+Elke ochtend mailt de importer de projecteigenaar de aantallen van de vorige dag (#3029, [`src/daily-report.ts`](src/daily-report.ts)), en hoe de server, de back-up en de import ervoor staan (#3031).
 De stap draait aan het eind van elke run, onder dezelfde lock.
 
 - **Wanneer:** de eerste run vanaf 07:00 Nederlandse tijd (`reportHour`).
@@ -192,6 +192,11 @@ De stap draait aan het eind van elke run, onder dezelfde lock.
 - **Wie:** het ene adres in `REPORT_MAIL_TO`.
   Zonder die variabele gebeurt er niets.
 - **Wat erin staat:** de delen _Fans_, _Berichten_ en _Bezoek_, met alleen aantallen en paden van openbare pagina's ([`src/daily-report-figures.ts`](src/daily-report-figures.ts)).
+- **Server:** daaronder staan het geheugen en de opslag van het account, de nieuwste dump en de import ([`src/daily-report-server.ts`](src/daily-report-server.ts)).
+  De meting is die van de bewaking van de host (`@fansite/shared/host-usage`).
+  De dump leest de importer uit `BACKUP_FOLDER`.
+  De import is het aantal runs van de vorige dag (zonder runs die de lock niet kregen) en elke rij in `import_alerts` van wat nu nog wordt gelezen.
+  Wat niet te meten of te bepalen is, staat er zo.
 - **GoatCounter:** de importer vraagt de bezoekers op met `GOATCOUNTER_URL` en `GOATCOUNTER_READ_TOKEN` ([`src/goatcounter.ts`](src/goatcounter.ts)).
   Lukt dat niet, dan gaat de mail toch weg.
 - **Als het misgaat:** een fout in de stap is een waarschuwing in het logboek; de import gaat door en de exitcode verandert niet.

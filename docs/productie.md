@@ -191,18 +191,35 @@ Hun minuten zijn anders dan die van acceptatie (import op 7, 22, 37 en 52; back-
 Elke ochtend mailt de importer de projecteigenaar wat er de vorige dag gebeurde.
 De eerste run vanaf 07:00 Nederlandse tijd stuurt de mail, ook als er niets te melden is.
 Een mail die uitblijft, betekent dus dat er iets mis is.
-In de mail staan alleen aantallen en paden van openbare pagina's:
+In de mail staan alleen aantallen, paden van openbare pagina's, tijden en namen van bronnen:
 
 - **Fans:** nieuwe aanmeldingen en het totaal, en per spel wat er binnenkwam: Foarsizzing, Útblinker (de fans en hun cijfers), Fjouwer, Fankwis en Fan ’e tribune;
 - **Berichten:** nieuwe berichten van Help mee en Contact, en wat nog niet is afgehandeld;
-- **Bezoek:** de bezoekers en de drie meest bekeken pagina's volgens GoatCounter.
+- **Bezoek:** de bezoekers en de drie meest bekeken pagina's volgens GoatCounter;
+- **Server:** zie hieronder.
 
 Wat iemand vóór het versturen weer weghaalde, telt niet mee.
 Lukt het versturen niet, dan probeert een latere run het die dag opnieuw.
 Een gemiste dag wordt niet ingehaald.
 
+**Wat het over de server meldt.**
+De regels zijn van het moment van versturen, over het account op de host.
+
+- **Geheugen** en **Opslag:** gemeten zoals _De controle op de host_ hieronder dat doet, tegen 3 GB en 10 GB.
+  De importer die meet, telt bij het geheugen zelf mee.
+- **Back-up:** de tijd en de grootte van de nieuwste dump in `BACKUP_FOLDER`.
+  "vannacht om 03:47 gelukt" betekent dat hij van vandaag is; een dump van een deploy later op de dag heet "vandaag".
+  Is de nieuwste ouder, dan staat zijn dag er: "de nieuwste is van maandag 28 december".
+- **Import:** het aantal runs van de vorige dag, en elk onderdeel dat nu mislukt, met sinds wanneer.
+  Dat zijn de onderdelen uit _Een mail als een import faalt_ in de [README van de importer](../apps/importer/README.md), ook na één mislukte keer, met de twee dagelijkse opschoningen.
+  Een foutmelding staat er niet bij: die vind je in het logboek van de import.
+
+Is iets niet te meten of te bepalen, dan staat dat op die regel, en gaat de rest van de mail toch weg.
+De melding boven 80% en de mails over een mislukte import blijven zoals ze zijn.
+
 **Instellen.**
-Zet deze drie regels in `~/fansite-productie.env`.
+De back-up leest de importer uit `BACKUP_FOLDER`, dat al in `~/fansite-productie.env` staat voor de back-up zelf.
+Zet verder deze drie regels in `~/fansite-productie.env`.
 De importer leest het bestand bij elke run, dus opnieuw starten hoeft niet.
 
 | Variabele                | Waarde                                                                     |
