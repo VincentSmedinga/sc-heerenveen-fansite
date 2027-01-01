@@ -80,8 +80,8 @@ describe('the page Toegankelijkheid', () => {
       'Een programma controleert elke pagina, in licht en donker.',
       'We meten het contrast van tekst en achtergrond.',
       'We kijken of een pagina op een smal scherm van 320 pixels breed niet zijwaarts schuift, ook met tekst op 200%.',
-      'We lezen de pagina&#x27;s met grote tekst en letten op tekst die over elkaar loopt of wegvalt.',
-      'Alles moet ook met alleen het toetsenbord kunnen. Dat staat op onze checklist.',
+      'We letten op tekst die met grote letters wegvalt.',
+      'Een programma drukt op Tab en kijkt of je bij elke link en knop komt.',
     ])
   })
 
@@ -108,13 +108,18 @@ describe('the page Toegankelijkheid', () => {
     expect(html).toContain('De cijfers van grafieken staan ook als tekst.')
   })
 
+  it('says what we went through on the day of the round, and that a screen reader was not part of it', () => {
+    expect(html).toContain('Op 1 januari 2027 keken we de openbare pagina’s na op toetsenbord, koppen,')
+    expect(html).toContain('Nog niet met een schermlezer.')
+  })
+
   it('links only to the contact form', () => {
     expect(links).toEqual([['/contact', 'het contactformulier']])
     expect(html).toContain('We pakken een melding zo snel mogelijk op.')
   })
 
   it('shows the date of the statement in a time element with the full date', () => {
-    expect(html).toContain('<time dateTime="2026-12-27">27 december 2026</time>')
+    expect(html).toContain('<time dateTime="2027-01-01">1 januari 2027</time>')
   })
 
   it('writes the club as sc Heerenveen', () => {

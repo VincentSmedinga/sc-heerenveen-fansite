@@ -2,11 +2,13 @@ import { expect, test } from '@playwright/test'
 
 import { adminAccountId, adminCookie, doubtfulMailId, type E2eRole, madeUpSupporterId } from './admin'
 import { articleIdOf, testArticles } from './articles'
+import { checkFocus } from './check-focus'
 import { checkPage } from './check-page'
 import { clubPair } from './club-pair'
 import { earlierSeasonSlug } from './earlier-season'
 import { editorsQuizId } from './fantest'
 import { heldMatchId, statSeasonSlug } from './held-changes'
+import { hydrated } from './hydrated'
 import { incompleteRecordPath } from './incomplete-record'
 import { liveRecordMatchId, liveRecordPath } from './live-record'
 import {
@@ -945,6 +947,21 @@ for (const { admin, path, status } of pages) {
       expect(response?.status(), `${address} must answer ${status}`).toBe(status)
 
       expect(await checkPage(page)).toEqual([])
+    })
+  }
+}
+
+// With the keyboard: Tab gets to every link and button of a public page, and each one shows
+// where the focus is (see check-focus.ts). One theme is enough, and the admin checks its own
+// screens.
+for (const { admin, path, status } of pages) {
+  if (admin === undefined && status === 200 && !path.startsWith('/beheer')) {
+    test(`Tab reaches every link and button of ${path}, with a focus ring`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+      await page.goto(await withNumbers(path))
+      await hydrated(page)
+
+      expect(await checkFocus(page)).toEqual([])
     })
   }
 }

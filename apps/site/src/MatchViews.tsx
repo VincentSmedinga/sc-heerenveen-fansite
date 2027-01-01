@@ -1615,7 +1615,8 @@ export function SourceCredit({
   fromStatsApi?: boolean
   /** A sentence about a second source for the fold, such as the one of a single match. */
   otherSource?: OtherSource
-  pages: PublicWikipediaPage[]
+  /** A page of another season, such as that of an earlier meeting, says which one. */
+  pages: (PublicWikipediaPage & { season?: string })[]
   season: string
   /**
    * Where the matches on the page come from (see `sourceOf`). The pages of Wikipedia are also
@@ -1637,7 +1638,7 @@ export function SourceCredit({
   const credited = [
     ...pages.map((page) => ({
       href: wikipediaUrl(page.title, page.language),
-      name: creditName(page, season),
+      name: creditName(page, page.season ?? season),
       readAt: page.readAt,
     })),
     ...squadPages.map((page) => ({
