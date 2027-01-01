@@ -18,3 +18,5 @@
   Zie _Een publicatiedatum van meer dan een week oud is de korte dag en de datum, zonder tijd_.
 - **Later:** sinds 14 december 2026 is de afbeelding breder dan 32 rem als een uitgeklapte tabel dat nodig heeft (#1852).
   Zie _De afbeelding van een kaart met een uitgeklapte tabel wordt zo breed als de tabel nodig heeft_ in `designsysteem/`.
+- **Later:** zie _De afbeelding van een kaart heeft geen bronregel_ (`redactie/`, 1 januari 2027): de afbeelding noemt geen bron meer.
+  Het thema, de breedte en de rest van de strook blijven.

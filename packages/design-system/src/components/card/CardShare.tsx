@@ -1,6 +1,6 @@
 'use client'
 
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { classNames } from '../classNames'
@@ -39,11 +39,6 @@ export type CardShareProps = {
    * `season`, not both.
    */
   since?: string | undefined
-  /**
-   * The credit of the data in the card, which goes under the image. Leave it out for a card
-   * that counts only our own data: that needs no credit.
-   */
-  source?: ReactNode
 }
 
 /**
@@ -51,9 +46,9 @@ export type CardShareProps = {
  * is a client component and shows nothing until it is in the browser, so without JavaScript the
  * card has no button that does nothing. It names the button after the heading of the card, and
  * makes the image from a copy of the card on a stage out of sight, with the strip under it that
- * holds the logo, the address, the day and the source. card-share.css gives it its look.
+ * holds the logo, the address and the day. card-share.css gives it its look.
  */
-export const CardShare = ({ season, since, source }: CardShareProps) => {
+export const CardShare = ({ season, since }: CardShareProps) => {
   // What the image says it is about: a season, or all seasons since the first one we count.
   const scope = since === undefined ? season : `Sinds ${since}`
   const root = useRef<HTMLDivElement>(null)
@@ -146,13 +141,10 @@ export const CardShare = ({ season, since, source }: CardShareProps) => {
               <div ref={slot} />
               <footer className="hf-card-share-strip">
                 <Logo />
-                <div className="hf-card-share-lines">
-                  <Text appearance="meta" className="hf-card-share-address">
-                    {scope === undefined ? '' : `${since === undefined ? 'Seizoen ' : ''}${scope} · `}
-                    {window.location.host} · {imageDay(today)}
-                  </Text>
-                  {source === undefined ? null : <div className="hf-card-share-credit">{source}</div>}
-                </div>
+                <Text appearance="meta" className="hf-card-share-address">
+                  {scope === undefined ? '' : `${since === undefined ? 'Seizoen ' : ''}${scope} · `}
+                  {window.location.host} · {imageDay(today)}
+                </Text>
               </footer>
             </div>
           </div>,

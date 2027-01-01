@@ -24,7 +24,7 @@ import { DataLine } from './DataLine'
 import { formatStaffDate, matchMoment } from './match-format'
 import { matchPageKey } from './match-pages'
 import { extremesCard, recordStreaksCard } from './matchShortcuts'
-import { imageCredit } from './MatchViews'
+import { cardImage } from './MatchViews'
 import { seasonThemePath } from './season-page'
 import { seasonAddress } from './seasons'
 import { shortMatchProps } from './short-match-props'
@@ -63,7 +63,6 @@ const countWords: Record<CompetitionChoice, string> = {
  */
 export function RecordStreaksCard({
   choice,
-  matches,
   matchPages,
   now,
   since,
@@ -72,8 +71,6 @@ export function RecordStreaksCard({
   winless,
 }: {
   choice: CompetitionChoice
-  /** Our matches of every season, for the credit of the image. */
-  matches: readonly AllMatch[]
   /** The pages of the matches of the series, by `matchPageKey`. */
   matchPages: ReadonlyMap<string, MatchPage>
   now: Date
@@ -105,7 +102,7 @@ export function RecordStreaksCard({
   )
 
   return (
-    <Card aria-labelledby={recordStreaksCard.id} shareable={imageCredit(true, { since }, matches)}>
+    <Card aria-labelledby={recordStreaksCard.id} shareable={cardImage(true, { since })}>
       <Heading anchor id={recordStreaksCard.id} level={2}>
         {recordStreaksCard.name}
       </Heading>

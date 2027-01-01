@@ -416,7 +416,6 @@ export async function ClubPage({ searchParams, slug }: { searchParams: Promise<S
               pages={pages}
               points={pointsOverSeasons(meetings)}
               since={sinceOf(loaded.seasons)}
-              source={sourceOf(meetings)}
               summary={summary}
             />
           </Page.Section>
@@ -471,12 +470,7 @@ export async function ClubPage({ searchParams, slug }: { searchParams: Promise<S
               places={loaded.places}
               seasons={loaded.seasons}
             />
-            <ClubAttendanceCard
-              attendance={attendance}
-              choice={competition}
-              name={club.name}
-              source={sourceOf(matches)}
-            />
+            <ClubAttendanceCard attendance={attendance} choice={competition} name={club.name} />
             {hasClubScorers(matches) && (
               <ClubTopScorersCard choice={competition} matches={matches} name={club.name} slug={slug} />
             )}

@@ -59,7 +59,6 @@ const card = (own: Partial<Parameters<typeof RecordStreaksCard>[0]> = {}) =>
     renderToStaticMarkup(
       <RecordStreaksCard
         choice="all"
-        matches={streaks.flatMap(({ matches }) => matches)}
         matchPages={matchPages}
         now={new Date('2026-12-07T12:00:00Z')}
         since="1990/91"

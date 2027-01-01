@@ -534,12 +534,13 @@ De pagina's met de spellen van Fans noemen alle seizoenen vanaf 2026/27, het eer
 Kan het lezen van de artikelen niet, dan staat de pagina er zonder uitklap en komt de fout in het log.
 Wedstrijden uit de gegevens van de sc Heerenveen Fansite zelf (1990 tot 2007, `data_source = 'oude-fansite'`) zijn onze eigen gegevens.
 `sourceOf` (`src/match-sources.ts`) leest de bron van de wedstrijden op de pagina of de kaart: Wikipedia, het archief en het jubileumboek "100 jaar vv & sc Heerenveen (2020)".
-Het archief alleen geeft geen bronvermelding, ook niet in de afbeelding van een kaart.
+Het archief alleen geeft geen bronvermelding.
 Allebei geeft `SourcesDisclosure` met `archive`, dat in de uitklap zegt dat oudere wedstrijden van de sc Heerenveen Fansite komen.
 Een wedstrijd uit het boek (`data_source = 'jubileumboek'`) telt ook mee voor de bronnen die ze eerst had (`previous_sources`).
 Staat er een wedstrijd uit het boek op de pagina, dan noemt de uitklap het boek, met de zin dat die gegevens niet onder CC BY-SA 4.0 vallen.
 De zinnen staan in `src/centenary-book-credit.ts`.
-Een afbeelding van een kaart en de korte regel noemen het boek niet.
+De korte regel noemt het boek niet.
+De afbeelding die je met de cameraknop van een kaart maakt, noemt geen enkele bron.
 Of de redactie iets van een wedstrijd invulde, leest `editorEntered` van `@fansite/db`.
 De zinnen over onze eigen gegevens (`edited`, en `wikidata` voor de pagina Spelers) staan in de uitklap, niet eronder.
 Onze bronnen heeft er de kaart "Wedstrijden, standen en spelers" voor (anker `wedstrijden-en-spelers`), zonder lijst van artikelen: die staan in de uitklap van elke pagina.

@@ -5,7 +5,6 @@ import preview from '#.storybook/preview'
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { expectInside, largeTextRoom } from '../../docs/large-text'
 import { Card } from '../card/Card'
-import { SourcesDisclosure } from '../sources-disclosure/SourcesDisclosure'
 import { Text } from '../text/Text'
 import { Heading, headingLevels } from './Heading'
 
@@ -194,11 +193,7 @@ export const Narrow = meta.story({
     >
       <Heading level={1}>Tegenstanders</Heading>
       <Heading level={2}>Alle tegenstanders</Heading>
-      <Card
-        aria-labelledby="smal-doelpuntenmakers"
-        shareable={{ source: <SourcesDisclosure compact lead="Gegevens van" /> }}
-        surface="soft"
-      >
+      <Card aria-labelledby="smal-doelpuntenmakers" shareable={{}} surface="soft">
         <Heading id="smal-doelpuntenmakers" level={2}>
           Doelpuntenmakers tegen Testdorp FC
         </Heading>

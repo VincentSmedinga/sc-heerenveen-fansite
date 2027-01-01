@@ -1,5 +1,3 @@
-import type { PublicMatch } from '@fansite/db/queries'
-
 import {
   Card,
   FigureList,
@@ -23,7 +21,7 @@ import { ListLink } from './ListPage'
 import { formatShortDay } from './match-format'
 import { shootOutOf } from './match-result'
 import { MatchThenDay } from './MatchThenDay'
-import { imageCredit } from './MatchViews'
+import { cardImage } from './MatchViews'
 import { type PlayerGoals } from './player-goals'
 import { allMultipleGoalsPath, allPenaltyScorersPath } from './season-page'
 import { amountOf, cutTopPlaces, restSentence } from './top-places'
@@ -67,7 +65,6 @@ export function MultipleGoalsCard({
   competition,
   coverage,
   list,
-  matches,
   recordHrefs,
   season,
   seasonOnImage,
@@ -78,7 +75,6 @@ export function MultipleGoalsCard({
   coverage: Pick<PlayerGoals, 'known' | 'played'>
   /** Every time, in order (see `multipleGoalsOf`). */
   list: readonly MultipleGoals[]
-  matches: readonly Pick<PublicMatch, 'dataSource'>[]
   recordHrefs: ReadonlyMap<string, string>
   season?: string | undefined
   seasonOnImage?: string | undefined
@@ -98,7 +94,7 @@ export function MultipleGoalsCard({
   const missing = <DataLine missing={[missingData(coverage.known, coverage.played, 'de doelpuntenmakers')]} />
 
   return (
-    <Card aria-labelledby={multipleGoalsCard.id} shareable={imageCredit(true, seasonOnImage, matches)} surface="soft">
+    <Card aria-labelledby={multipleGoalsCard.id} shareable={cardImage(true, seasonOnImage)} surface="soft">
       <Heading anchor id={multipleGoalsCard.id} level={2}>
         {multipleGoalsCard.name}
       </Heading>
@@ -141,7 +137,6 @@ export function PenaltyTakersCard({
   competition,
   competitions,
   goals,
-  matches,
   places,
   rowMatches,
   season,
@@ -151,7 +146,6 @@ export function PenaltyTakersCard({
   competition: CompetitionChoice
   competitions: Iterable<string>
   goals: PlayerGoals
-  matches: readonly Pick<PublicMatch, 'dataSource'>[]
   /** Every player with a penalty, in places (see `penaltiesOf`). */
   places: readonly CountPlace[]
   /** The matches with a penalty of each player of a season, by the id of the place. */
@@ -167,7 +161,7 @@ export function PenaltyTakersCard({
   const { left, shown } = cutTopPlaces(places, (place) => place.position)
 
   return (
-    <Card aria-labelledby={penaltyTakersCard.id} shareable={imageCredit(true, seasonOnImage, matches)} surface="soft">
+    <Card aria-labelledby={penaltyTakersCard.id} shareable={cardImage(true, seasonOnImage)} surface="soft">
       <Heading anchor id={penaltyTakersCard.id} level={2}>
         {penaltyTakersCard.name}
       </Heading>

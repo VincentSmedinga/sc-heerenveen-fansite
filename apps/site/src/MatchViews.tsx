@@ -45,7 +45,7 @@ import { type Counted, counted, DataLine, missingData, unknownCrowdDash } from '
 import { type LeagueGaps, noLeagueGaps } from './league-gaps'
 import { ListLink } from './ListPage'
 import { creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
-import { type MatchSource, type SourcedMatch, sourceOf, wikipediaSource } from './match-sources'
+import { type MatchSource, wikipediaSource } from './match-sources'
 import {
   attendanceOf,
   cleanSheetsOf,
@@ -129,40 +129,14 @@ const noTimedGoals = ({
       : 'We hebben nog geen doelpunten met een minuut van dit seizoen. Kijk straks nog eens.')
 
 /**
- * The short credit of a small card for the source of its matches: Wikipedia, or Wikipedia and
- * the old fansite. `lead` is what stands before the name instead of `Bron:`. It is nothing for
- * matches that are all ours: our own data needs no credit.
+ * What the button for an image of a card with figures puts under the image, next to the logo,
+ * the address and the day. It is a function, so a card that has no facts yet has no button. A
+ * card of a season that is over also gets the season (`2025/26`), which goes under the image
+ * and into the name of the file. A card of all seasons gets `{ since }`, the first season it
+ * counts (`1990/91`), which says "Sinds 1990/91" there.
  */
-export function CompactCredit({ lead, source }: { lead?: string; source: MatchSource }) {
-  const leadProps = lead === undefined ? {} : { lead }
-
-  return source.wikipedia ? <SourcesDisclosure archive={source.archive} compact {...leadProps} /> : null
-}
-
-/**
- * What the button for an image of a card with figures puts under the image: the credit of
- * where the facts come from, as the cards of the homepage give it: Wikipedia, and the old
- * fansite next to it (`matches` are the matches the card counts; without them it is
- * Wikipedia). A card that counts only matches of the old fansite has no credit: that is our
- * own data. It is a function, so a card that has no facts yet has
- * no button. A card of a season that is over also gets the season (`2025/26`), which goes under
- * the image and into the name of the file. A card of all seasons gets `{ since }`, the first
- * season it counts (`1990/91`), which says "Sinds 1990/91" there.
- */
-export const imageCredit = (
-  hasFacts: boolean,
-  scope?: string | { since: string },
-  matches: MatchSource | readonly SourcedMatch[] = wikipediaSource,
-) => {
-  const source = 'wikipedia' in matches ? matches : sourceOf(matches)
-  const credit = source.wikipedia ? <CompactCredit lead="Gegevens van" source={source} /> : undefined
-
-  return hasFacts
-    ? typeof scope === 'object'
-      ? { since: scope.since, source: credit }
-      : { season: scope, source: credit }
-    : undefined
-}
+export const cardImage = (hasFacts: boolean, scope?: string | { since: string }) =>
+  hasFacts ? (typeof scope === 'object' ? { since: scope.since } : { season: scope }) : undefined
 
 /**
  * What a card says about the time it counts: the season it is about when it is over, "dit
@@ -250,11 +224,7 @@ export function CleanSheetsCard({
   const { matches: sheets, played } = cleanSheetsOf(matches, competition)
 
   return (
-    <Card
-      aria-labelledby="de-nul-gehouden"
-      shareable={imageCredit(played > 0, scopeOf(season, since), matches)}
-      surface="soft"
-    >
+    <Card aria-labelledby="de-nul-gehouden" shareable={cardImage(played > 0, scopeOf(season, since))} surface="soft">
       <Heading aliases={['nul-gehouden']} anchor id="de-nul-gehouden" level={2}>
         De nul gehouden
       </Heading>
@@ -365,7 +335,7 @@ export function ExtremesCard({
   const shown = lines.flatMap(({ goal, match, name }) => (match === undefined ? [] : [{ goal, match, name }]))
 
   return (
-    <Card aria-labelledby={extremesCard.id} shareable={imageCredit(played > 0, season, matches)} surface="soft">
+    <Card aria-labelledby={extremesCard.id} shareable={cardImage(played > 0, season)} surface="soft">
       <Heading anchor id={extremesCard.id} level={2}>
         {extremesCard.name}
       </Heading>
@@ -460,7 +430,7 @@ export function GoalsPerQuarterCard({
   return (
     <Card
       aria-labelledby="doelpunten-per-kwartier"
-      shareable={imageCredit(charted, scopeOf(season, since), matches)}
+      shareable={cardImage(charted, scopeOf(season, since))}
       surface="strong"
     >
       <Heading anchor id="doelpunten-per-kwartier" level={2}>
@@ -619,7 +589,7 @@ export function AttendanceCard({
     </Heading>
   )
   const card = (children: ReactNode, shareable = false) => (
-    <Card aria-labelledby="toeschouwers" shareable={imageCredit(shareable, season, matches)}>
+    <Card aria-labelledby="toeschouwers" shareable={cardImage(shareable, season)}>
       {heading}
       {children}
     </Card>
@@ -822,7 +792,7 @@ export function HomeAwayCard({
   return (
     <Card
       aria-labelledby="thuis-en-uit"
-      shareable={imageCredit(total.played > 0, scopeOf(season, since), matches)}
+      shareable={cardImage(total.played > 0, scopeOf(season, since))}
       surface={surface}
     >
       <Heading anchor id="thuis-en-uit" level={2}>
@@ -981,7 +951,7 @@ export function MatchFlowCard({
   return (
     <Card
       aria-labelledby="hoe-de-wedstrijden-verlopen"
-      shareable={imageCredit(!tooFew, scopeOf(season, since), matches)}
+      shareable={cardImage(!tooFew, scopeOf(season, since))}
       surface={surface}
     >
       <Heading anchor id="hoe-de-wedstrijden-verlopen" level={2}>
@@ -1232,7 +1202,7 @@ export function SeasonCard({
   const none = noMatch('geen wedstrijd')
 
   return (
-    <Card aria-labelledby="vorm" shareable={imageCredit(results.length > 0, season, matches)} surface={surface}>
+    <Card aria-labelledby="vorm" shareable={cardImage(results.length > 0, season)} surface={surface}>
       <Heading anchor id="vorm" level={2}>
         Vorm
       </Heading>
@@ -1377,7 +1347,6 @@ export function ScoreCountsCard({
       search={search}
       season={season}
       since={since}
-      source={sourceOf(matches)}
       surface={surface}
     />
   )
@@ -1554,7 +1523,6 @@ export function ScoreCountsView({
   search,
   season,
   since,
-  source,
   surface = 'default',
 }: {
   anchored?: boolean
@@ -1569,8 +1537,6 @@ export function ScoreCountsView({
   season?: string | undefined
   /** The first season of a card that counts all seasons, for the image. */
   since?: string | undefined
-  /** Where the matches the counts are made from come from, for the credit under the image. */
-  source?: MatchSource | undefined
   surface?: 'default' | 'soft' | undefined
 }) {
   const played = playedOfCounts(counts)
@@ -1581,7 +1547,7 @@ export function ScoreCountsView({
   return (
     <Card
       aria-labelledby={scoreCountsCard.id}
-      shareable={imageCredit(played > 0, scopeOf(season, since), source)}
+      shareable={cardImage(played > 0, scopeOf(season, since))}
       surface={surface}
     >
       {anchored ? (
@@ -1800,7 +1766,7 @@ export function StreaksCard({
   const when = over ? `in ${season}` : 'dit seizoen'
 
   return (
-    <Card aria-labelledby="reeksen" shareable={imageCredit(played > 0, season, matches)} surface="soft">
+    <Card aria-labelledby="reeksen" shareable={cardImage(played > 0, season)} surface="soft">
       <Heading anchor id="reeksen" level={2}>
         Reeksen
       </Heading>
@@ -2111,11 +2077,7 @@ export function TopScorersCard({
   const sentence = figures === undefined ? undefined : minutesPerGoalSentence(figures, allGoals)
 
   return (
-    <Card
-      aria-labelledby={scorersCard.id}
-      shareable={imageCredit(scorers.length > 0, seasonOnImage, matches)}
-      surface={surface}
-    >
+    <Card aria-labelledby={scorersCard.id} shareable={cardImage(scorers.length > 0, seasonOnImage)} surface={surface}>
       <Heading anchor id={scorersCard.id} level={2}>
         Doelpuntenmakers
       </Heading>

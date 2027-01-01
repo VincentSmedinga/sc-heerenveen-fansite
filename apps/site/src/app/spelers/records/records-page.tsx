@@ -173,24 +173,20 @@ const readPlayerRecordsPage = cache(async (chosen: CompetitionChoice | undefined
     pageCard(
       playerExtremesCard.id,
       playerExtremesCard.name,
-      PlayerExtremesCard({ competition, feats, matches, recordHrefs, records, seasonHref }),
+      PlayerExtremesCard({ competition, feats, recordHrefs, records, seasonHref }),
     ),
-    pageCard(playerSpeedCard.id, playerSpeedCard.name, PlayerSpeedCard({ feats, matches, recordHrefs, records })),
-    pageCard(playerStreaksCard.id, playerStreaksCard.name, PlayerStreaksCard({ matches, streaks })),
+    pageCard(playerSpeedCard.id, playerSpeedCard.name, PlayerSpeedCard({ feats, recordHrefs, records })),
+    pageCard(playerStreaksCard.id, playerStreaksCard.name, PlayerStreaksCard({ streaks })),
   )
   const side = pageCards(
-    pageCard(playerAgeCard.id, playerAgeCard.name, PlayerAgeCard({ matches, recordHrefs, records })),
+    pageCard(playerAgeCard.id, playerAgeCard.name, PlayerAgeCard({ recordHrefs, records })),
     pageCard(
       playerLoyaltyCard.id,
       playerLoyaltyCard.name,
-      PlayerLoyaltyCard({ competition, lineUps: streaks.lineUps, loyalty, matches, squads }),
+      PlayerLoyaltyCard({ competition, lineUps: streaks.lineUps, loyalty, squads }),
     ),
-    pageCard(
-      playerPositionsCard.id,
-      playerPositionsCard.name,
-      PlayerPositionsCard({ competition, matches, positions }),
-    ),
-    pageCard(playerOpponentsCard.id, playerOpponentsCard.name, PlayerOpponentsCard({ matches, opponents })),
+    pageCard(playerPositionsCard.id, playerPositionsCard.name, PlayerPositionsCard({ competition, positions })),
+    pageCard(playerOpponentsCard.id, playerOpponentsCard.name, PlayerOpponentsCard({ opponents })),
   )
   // On a phone the cards take turns between the columns: Uitschieters, then Leeftijd, then
   // the rest of the wide column and then the rest of the narrow one. The groups go by card,

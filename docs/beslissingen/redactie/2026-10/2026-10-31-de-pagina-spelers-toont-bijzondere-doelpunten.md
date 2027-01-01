@@ -31,3 +31,5 @@
 - **Later:** zie _Op Spelers is de ranglijst witte inhoud, en de bijzondere doelpunten staan in de zijkolom_ (1 november 2026): de kaart staat niet meer onder Doelpuntenmakers maar in de zijkolom, en de bronvermelding sluit de zijkolom af.
 - **Later:** zie _Een naam boven een waarde is een `DescriptionList` onder elkaar_ in `designsysteem/` (25 november 2026): de kaart is nu zo'n lijst, de waarde heeft de maat en het gewicht van gewone tekst, en `ShortFact` tekent er niets meer.
 - **Later:** sinds 1 december 2026 staat er in een afgelopen seizoen "Geen" in plaats van "Nog geen", en bij één doelpunt zegt Strafschoppen "Ons enige doelpunt" of "Geen" (#1835); zie _Elke tekst van een afgelopen seizoen noemt dat seizoen_ in `site/`.
+- **Later:** zie _De afbeelding van een kaart heeft geen bronregel_ (`redactie/`, 1 januari 2027): de afbeelding heeft geen bronvermelding meer.
+  De knop blijft.
