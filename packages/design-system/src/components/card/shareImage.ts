@@ -11,7 +11,7 @@ const isoDayFormat = new Intl.DateTimeFormat('en-CA', { day: '2-digit', month: '
 export type ImageDelivery = 'cancelled' | 'downloaded' | 'shared'
 
 /**
- * The day as the strip under the card says it, with the short month and the year in four
+ * The day as the bar under the card says it, with the short month and the year in four
  * digits: `28 okt 2026`. The image is shared later, so the year stays.
  */
 export const imageDay = (date: Date) => dayFormat.format(date)

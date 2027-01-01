@@ -5,8 +5,7 @@ import { createPortal } from 'react-dom'
 
 import { classNames } from '../classNames'
 import { Icon } from '../icon/Icon'
-import { Logo } from '../logo/Logo'
-import { Text } from '../text/Text'
+import { Shield } from '../logo/Shield'
 import { makeCardImage } from './makeCardImage'
 import { keepOpenTables } from './openTables'
 import { deliverImage, imageButtonName, imageDay, imageFileName } from './shareImage'
@@ -45,8 +44,8 @@ export type CardShareProps = {
  * The button of a card that makes an image of it, and the message that tells how that goes. It
  * is a client component and shows nothing until it is in the browser, so without JavaScript the
  * card has no button that does nothing. It names the button after the heading of the card, and
- * makes the image from a copy of the card on a stage out of sight, with the strip under it that
- * holds the logo, the address and the day. card-share.css gives it its look.
+ * makes the image from a copy of the card on a stage out of sight, with the bar under it that
+ * holds the shield, the name, the address and the day. card-share.css gives it its look.
  */
 export const CardShare = ({ season, since }: CardShareProps) => {
   // What the image says it is about: a season, or all seasons since the first one we count.
@@ -138,13 +137,21 @@ export const CardShare = ({ season, since }: CardShareProps) => {
         createPortal(
           <div aria-hidden="true" className="hf-card-share-offscreen" inert>
             <div className="hf-card-share-stage" ref={stage}>
-              <div ref={slot} />
-              <footer className="hf-card-share-strip">
-                <Logo />
-                <Text appearance="meta" className="hf-card-share-address">
-                  {scope === undefined ? '' : `${since === undefined ? 'Seizoen ' : ''}${scope} · `}
-                  {window.location.host} · {imageDay(today)}
-                </Text>
+              <div className="hf-card-share-frame" ref={slot} />
+              <footer className="hf-card-share-bar">
+                {/* Cropped close to the shield, so it is as large as its box. */}
+                <Shield className="hf-card-share-shield" viewBox="12 12 168 168" />
+                <p className="hf-card-share-name">
+                  sc Heerenveen <br />
+                  Fansite
+                </p>
+                <div className="hf-card-share-source">
+                  <p className="hf-card-share-address">{window.location.host}</p>
+                  <p className="hf-card-share-day">
+                    {scope === undefined ? '' : `${since === undefined ? 'Seizoen ' : ''}${scope} · `}
+                    {imageDay(today)}
+                  </p>
+                </div>
               </footer>
             </div>
           </div>,

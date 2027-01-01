@@ -45,8 +45,9 @@ export type CardProps = ComponentPropsWithoutRef<'section'> & {
    */
   game?: CardGame
   /**
-   * Gives the card a round button at the top right that makes an image of it, with the logo,
-   * the address of the site and the day under it, and shares or downloads it. The image names
+   * Gives the card a round button at the top right that makes an image of it, with a blue bar
+   * under it that holds the shield, the name, the address of the site and the day, and shares
+   * or downloads it. The image names
    * no source: the site names its sources on its pages. The button is named after the first
    * heading of the card and shows only with JavaScript. The card needs that heading as its
    * first child. A part of the card that is not for the image, such as a line that holds for a

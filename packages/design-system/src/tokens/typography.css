@@ -102,6 +102,14 @@
      * in the header have a size of their own, and so do the figures people look up.
      */
 
+    /*
+     * The bar under the image of a card: the name of the site, its address, and the season and
+     * the day. Fixed sizes, because an image looks the same from every screen.
+     */
+    --hf-share-name-font-size: 1.375rem;
+    --hf-share-address-font-size: 1.25rem;
+    --hf-share-day-font-size: 1rem;
+
     /* The menu in the header: 16px at 360px, 18px from 1280px */
     --hf-menu-font-size: clamp(1rem, 0.93rem + 0.34vw, 1.125rem);
 

@@ -1,7 +1,7 @@
 import { widenStage } from './openTables'
 
 /**
- * Draws the stage (the card and the strip under it) as a PNG at twice the size, in the browser.
+ * Draws the stage (the card and the bar under it) as a PNG at twice the size, in the browser.
  * The library loads here, at the first click, so no page carries it until a visitor asks for an
  * image. It copies the styles the browser works out for each element into an SVG image, and
  * puts the fonts of the site in as data. Both stay in the page: the image is a `data:` address,
