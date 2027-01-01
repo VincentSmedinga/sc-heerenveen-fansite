@@ -62,6 +62,16 @@ export const backupEnvSchema = databaseEnvSchema.extend({
 
 export type BackupEnv = z.output<typeof backupEnvSchema>
 
+/**
+ * `BACKUP_NIGHTLY=1` says that this run is the nightly cron job. Only its line on the host sets
+ * it, never the file with `DATABASE_URL`, which the dumps of a deploy and an import read too.
+ * It is read apart from the rest, so a nightly run with a wrong setting is still known as one.
+ */
+const nightlyEnvSchema = z.object({ BACKUP_NIGHTLY: z.string().optional() })
+
+/** What the name of a dump of the nightly run ends in, before the extension. */
+const nightlyMark = '-nightly'
+
 /** The variables `export` needs. It writes no file, so it asks for no folder. */
 export const exportEnvSchema = databaseEnvSchema.extend({
   MYSQLDUMP_COMMAND: z.string().default('mysqldump'),
@@ -82,12 +92,13 @@ const usage = [
 /**
  * Makes a compressed dump of the database in `DATABASE_URL`, in the backup folder, and removes
  * the dumps of the same database that are older than `BACKUP_KEEP_DAYS`. A dump that fails
- * leaves no file and removes nothing: the older dumps are all there is.
+ * leaves no file and removes nothing: the older dumps are all there is. The name of a dump of
+ * the nightly run says so.
  */
-export async function backUp(env: BackupEnv, now = new Date()) {
+export async function backUp(env: BackupEnv, now = new Date(), { nightly = false } = {}) {
   const connection = readConnection(env.DATABASE_URL)
   const folder = await prepareFolder(env.BACKUP_FOLDER)
-  const name = backupName(connection.database, now)
+  const name = backupName(connection.database, now, { nightly })
   const partial = path.join(folder, `${name}.partial`)
   const target = path.join(folder, name)
 
@@ -141,13 +152,16 @@ export async function backUp(env: BackupEnv, now = new Date()) {
 
 /**
  * The name of a dump: the database, then the moment in UTC, such as
- * `fansite-2026-10-26T031507Z.sql.gz`.
+ * `fansite-2026-10-26T031507Z.sql.gz`, or `fansite-2026-10-26T031507Z-nightly.sql.gz` for one
+ * of the nightly run.
  */
-export function backupName(database: string, now: Date) {
-  return `${database}-${now
+export function backupName(database: string, now: Date, { nightly = false } = {}) {
+  const moment = now
     .toISOString()
     .replace(/\.\d{3}Z$/, 'Z')
-    .replaceAll(':', '')}.sql.gz`
+    .replaceAll(':', '')
+
+  return `${database}-${moment}${nightly ? nightlyMark : ''}.sql.gz`
 }
 
 /** Chooses the names to remove: the pure part of `pruneBackups`, so tests can try the rules. */
@@ -216,17 +230,18 @@ export async function exportDump(env: ExportEnv, out: Writable, now = new Date()
 }
 
 /**
- * When the newest complete dump of a database in the folder was made, and its size, or
- * undefined when there is none, also when the folder isn't there yet.
+ * When the newest complete dump of the nightly run in the folder was made, and its size, or
+ * undefined when there is none, also when the folder isn't there yet. Other dumps, of a deploy,
+ * an import or by hand, don't count.
  */
-export async function latestDump(folder: string, database: string) {
+export async function latestNightlyDump(folder: string, database: string) {
   const names = await readdir(folder).catch((error: NodeJS.ErrnoException) => {
     if (error.code === 'ENOENT') return []
 
     throw error
   })
   const [newest] = dumpsIn(names, database)
-    .filter(({ partial }) => !partial)
+    .filter(({ nightly, partial }) => nightly && !partial)
     .sort((a, b) => b.taken - a.taken)
 
   if (newest === undefined) return undefined
@@ -353,9 +368,9 @@ export async function restore(env: BackupEnv, file: string) {
  * `backup-command.ts` runs it on the host (see docs/back-ups.md). `export` only runs on the
  * host, started over SSH by `pnpm db:pull-acceptance`.
  *
- * `report` hears how a backup went, so the host can mail the owner about a backup that keeps
- * failing (see `alerts.ts`). It is not called for a restore or a wrong command, and what it
- * does never changes the result.
+ * `report` hears how a nightly backup went, so the host can mail the owner about a backup that
+ * keeps failing (see `alerts.ts`). It is not called for a dump that is not nightly (see
+ * `BACKUP_NIGHTLY`), a restore or a wrong command, and what it does never changes the result.
  */
 export async function runBackupCommand(
   args: readonly string[],
@@ -387,13 +402,18 @@ export async function runBackupCommand(
     }
   }
 
+  const nightly = command === 'backup' && parseEnv(nightlyEnvSchema, source).BACKUP_NIGHTLY === '1'
+  const tell: typeof report = async (outcome) => {
+    if (nightly) await report(outcome).catch(() => {})
+  }
+
   try {
     const env = parseEnv(backupEnvSchema, source)
 
     if (command === 'backup') {
-      const result = await backUp(env, now)
+      const result = await backUp(env, now, { nightly })
 
-      await report({ ok: true }).catch(() => {})
+      await tell({ ok: true })
 
       console.log(
         `Dumped ${result.database} to ${result.file} (${formatBytes(result.bytes)}). ` +
@@ -409,9 +429,7 @@ export async function runBackupCommand(
   } catch (error) {
     console.error(`${command === 'backup' ? 'The backup' : 'The restore'} failed: ${messageOf(error)}`)
 
-    if (command === 'backup') {
-      await report({ error: messageOf(error), ok: false }).catch(() => {})
-    }
+    await tell({ error: messageOf(error), ok: false })
 
     return 1
   }
@@ -519,13 +537,17 @@ async function* dumpOutput(command: string, passes: readonly (readonly string[])
 
 /** The dumps of one database among the names in a folder, also half ones. */
 function dumpsIn(names: readonly string[], database: string) {
-  const pattern = new RegExp(`^${escapeRegExp(database)}-(\\d{4}-\\d{2}-\\d{2}T\\d{6}Z)\\.sql\\.gz(\\.partial)?$`)
+  const pattern = new RegExp(
+    `^${escapeRegExp(database)}-(\\d{4}-\\d{2}-\\d{2}T\\d{6}Z)(${nightlyMark})?\\.sql\\.gz(\\.partial)?$`,
+  )
 
   return names.flatMap((name) => {
     const match = pattern.exec(name)
     const taken = match?.[1] === undefined ? Number.NaN : Date.parse(stampToIso(match[1]))
 
-    return Number.isNaN(taken) ? [] : [{ name, partial: match?.[2] !== undefined, taken }]
+    return Number.isNaN(taken)
+      ? []
+      : [{ name, nightly: match?.[2] !== undefined, partial: match?.[3] !== undefined, taken }]
   })
 }
 

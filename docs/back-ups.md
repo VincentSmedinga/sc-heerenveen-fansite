@@ -52,6 +52,7 @@ De opdracht `backup`:
    De importer vult de discussies binnen een kwartier opnieuw, en een sessie maak je door opnieuw in te loggen.
 
 3. Comprimeert de uitvoer met gzip en schrijft hem naar `<database>-<datum>T<tijd>Z.sql.gz`, in UTC, zoals `fansite_acc-2026-10-26T031507Z.sql.gz`.
+   De naam van een nachtelijke dump, met `BACKUP_NIGHTLY=1`, eindigt op `-nightly.sql.gz`.
    Het bestand heeft rechten voor alleen het account (`-rw-------`).
    Hij schrijft eerst naar een bestand dat op `.partial` eindigt, en noemt het pas om als de dump klaar is.
 4. Controleert dat de dump klaar is: `mysqldump` sluit een volledige dump af met de regel `-- Dump completed`.
@@ -116,16 +117,20 @@ Productie heeft haar eigen bestand met instellingen en haar eigen map (zie stap 
    - Opdracht, op één regel:
 
      ```sh
-     (date; /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=/home/<gebruiker>/fansite-acceptatie.env /home/<gebruiker>/domains/acc.sc.heerenveen.org/app/packages/db/backup.mjs backup) >> /home/<gebruiker>/fansite-back-up.log 2>&1
+     (date; BACKUP_NIGHTLY=1 /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=/home/<gebruiker>/fansite-acceptatie.env /home/<gebruiker>/domains/acc.sc.heerenveen.org/app/packages/db/backup.mjs backup) >> /home/<gebruiker>/fansite-back-up.log 2>&1
      ```
 
+   `BACKUP_NIGHTLY=1` wijst de dump van deze run aan als de nachtelijke: zijn naam eindigt op `-nightly.sql.gz`.
+   Alleen zulke dumps tellen mee in het dagrapport, als "Back-up: vannacht om 03:17 gelukt", en voor de mail over een back-up die blijft falen.
+   Zet de instelling alleen in deze regel, niet in het bestand van stap 2: dat lezen ook de dumps van een deploy en een import.
+   Heeft het rapport geen nachtelijke dump van vannacht, dan noemt het de dag van de laatste, of zegt het "er is geen nachtelijke dump".
    Vervang `<gebruiker>` door je gebruikersnaam, en gebruik `DEPLOY_PATH` als de map van de app anders heet.
    Het pad van Node staat in stap 9 van _Eenmalig instellen_ in `acceptatieomgeving.md`.
    De opdracht draait om 03:17, niet op het hele uur: dan starten veel andere cronjobs.
    Laat het e-mailadres voor de uitvoer van cron leeg.
    De uitvoer komt achteraan in `~/fansite-back-up.log`, met de tijd van de run ervoor.
    Niets ruimt dat bestand op; het groeit met twee regels per nacht.
-   Faalt de back-up drie nachten achter elkaar, dan mailt hij de projecteigenaar.
+   Faalt de nachtelijke back-up drie nachten achter elkaar, dan mailt hij de projecteigenaar.
    Daarvoor moeten `ALERT_MAIL_TO` en de instellingen van de mailbox in het bestand van stap 2 staan (zie _Een mail als een import blijft falen_ in `acceptatieomgeving.md`).
    Slaagt hij weer, dan volgt één mail dat het weer werkt.
 
@@ -142,8 +147,9 @@ Kijk daarom af en toe in de map, bijvoorbeeld bij het begin van een nieuwe versi
 
 ## Een dump op aanvraag
 
-De opdracht is dezelfde als die van cron.
-Log in met SSH en draai hem, zonder het deel vanaf `>>`:
+De opdracht is die van cron, zonder `BACKUP_NIGHTLY=1`.
+Zo telt de dump niet als de nachtelijke.
+Log in met SSH en draai hem:
 
 ```sh
 /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-acceptatie.env $HOME/domains/acc.sc.heerenveen.org/app/packages/db/backup.mjs backup

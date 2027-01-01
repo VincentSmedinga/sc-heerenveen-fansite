@@ -363,13 +363,13 @@ describe('the daily report', () => {
 
 const line = (text: string | undefined, name: string) => text?.split('\n').find((row) => row.startsWith(`${name}:`))
 
-/** A dump of the database of the test, as `pnpm db:backup` names it. */
-function addDump(stamp: string, bytes = 4 * 1024 * 1024) {
+/** A dump of the database of the test, as the nightly run names it, unless `mark` is empty. */
+function addDump(stamp: string, { bytes = 4 * 1024 * 1024, mark = '-nightly' } = {}) {
   const folder = env['BACKUP_FOLDER']!
   const name = new URL(database.url).pathname.slice(1)
 
   mkdirSync(folder, { recursive: true })
-  writeFileSync(path.join(folder, `${name}-${stamp}.sql.gz`), Buffer.alloc(bytes))
+  writeFileSync(path.join(folder, `${name}-${stamp}${mark}.sql.gz`), Buffer.alloc(bytes))
 }
 
 async function addSource(name: string, enabled = true) {
@@ -395,7 +395,7 @@ describe('the server in the report', () => {
     addDump('2026-12-30T024700Z')
     addDump('2026-12-31T024700Z')
     // A dump that a stopped run left, and one of another database, do not count.
-    writeFileSync(`${env['BACKUP_FOLDER']}/anders-2026-12-31T050000Z.sql.gz`, '')
+    writeFileSync(`${env['BACKUP_FOLDER']}/anders-2026-12-31T050000Z-nightly.sql.gz`, '')
     await database.db
       .insert(importRuns)
       .values([
@@ -417,7 +417,7 @@ describe('the server in the report', () => {
     ['2026-12-28T024700Z', 'Back-up: de nieuwste is van maandag 28 december, 4 MB'],
     ['2026-12-30T220000Z', 'Back-up: de nieuwste is van woensdag 30 december, 4 MB'],
     ['2026-12-30T230000Z', 'Back-up: vannacht om 00:00 gelukt, 4 MB'],
-  ])('says whether the dump of %s is the one of last night', async (stamp, expected) => {
+  ])('says whether the nightly dump of %s is the one of last night', async (stamp, expected) => {
     addDump(stamp)
 
     await step()
@@ -426,17 +426,28 @@ describe('the server in the report', () => {
   })
 
   it('names a dump of later in the day, and a small one in KB', async () => {
-    addDump('2026-12-31T090000Z', 2048)
+    addDump('2026-12-31T090000Z', { bytes: 2048 })
 
     await step(new Date('2026-12-31T10:00:00Z'))
 
     expect(line(mails[0]?.text, 'Back-up')).toBe('Back-up: vandaag om 10:00 gelukt, 2 KB')
   })
 
-  it('says so when there is no dump', async () => {
+  it('leaves out a later dump of a deploy, an import or by hand', async () => {
+    addDump('2026-12-28T024700Z')
+    addDump('2026-12-31T031100Z', { mark: '' })
+
     await step()
 
-    expect(line(mails[0]?.text, 'Back-up')).toBe('Back-up: er is geen dump')
+    expect(line(mails[0]?.text, 'Back-up')).toBe('Back-up: de nieuwste is van maandag 28 december, 4 MB')
+  })
+
+  it('says so when there is no nightly dump', async () => {
+    addDump('2026-12-31T031100Z', { mark: '' })
+
+    await step()
+
+    expect(line(mails[0]?.text, 'Back-up')).toBe('Back-up: er is geen nachtelijke dump')
   })
 
   it('names each import that fails now, since when, without the error', async () => {

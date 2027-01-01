@@ -4,7 +4,7 @@
 import type { Database } from '@fansite/db/client'
 import type { Run, Usage } from '@fansite/shared/host-usage'
 
-import { latestDump, readConnection } from '@fansite/db/backup'
+import { latestNightlyDump, readConnection } from '@fansite/db/backup'
 import { feeds, importAlerts, importRuns, sources } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { readMemory, readStorage } from '@fansite/shared/host-usage'
@@ -20,8 +20,8 @@ import { cleanUpSubjects, feedSubject, matchesSubject, squadSubject } from './al
 export type Host = { home?: string; proc?: string; run?: Run; uid?: number }
 
 export type ServerFigures = {
-  /** The newest dump of the database, `null` when there is none. */
-  backup: Awaited<ReturnType<typeof latestDump>> | null
+  /** The newest dump of the nightly backup, `null` when there is none. */
+  backup: Awaited<ReturnType<typeof latestNightlyDump>> | null
   /** The runs of the day, and what is failing now. */
   imports: undefined | { failing: { label: string; since: Date }[]; runs: number }
   memory: undefined | Usage
@@ -35,22 +35,22 @@ export async function readServer(
   { day, env, host = {}, now }: { day: Period; env: Record<string, string | undefined>; host?: Host; now: Date },
 ): Promise<ServerFigures> {
   return {
-    // `undefined`: it can't be told. `null`: the folder holds no dump.
-    backup: await orNothing(async () => (await newestDump(env)) ?? null),
+    // `undefined`: it can't be told. `null`: the folder holds no nightly dump.
+    backup: await orNothing(async () => (await newestNightlyDump(env)) ?? null),
     imports: await orNothing(() => readImports(db, day, now)),
     memory: await orNothing(() => readMemory(host.uid ?? userInfo().uid, host.proc)),
     storage: await orNothing(() => readStorage(host.home ?? homedir(), host.run)),
   }
 }
 
-function newestDump(env: Record<string, string | undefined>) {
+function newestNightlyDump(env: Record<string, string | undefined>) {
   const folder = env['BACKUP_FOLDER']
 
   if (folder === undefined || !path.isAbsolute(folder)) {
     throw new Error('BACKUP_FOLDER is missing or wrong')
   }
 
-  return latestDump(folder, readConnection(env['DATABASE_URL'] ?? '').database)
+  return latestNightlyDump(folder, readConnection(env['DATABASE_URL'] ?? '').database)
 }
 
 /**

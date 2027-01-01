@@ -191,12 +191,12 @@ const sizeText = (bytes: number) =>
     : `${fraction.format(bytes / 1024 ** 2)} MB`
 
 /**
- * The newest dump is the one of last night when it was made today, Dutch time: cron makes one
- * in the night, and a deploy or an import by hand can make a later one.
+ * The newest nightly dump is the one of last night when it was made today, Dutch time. The
+ * dumps of a deploy or an import are not counted (see `latestNightlyDump`).
  */
 function backupText(backup: ServerFigures['backup'] | undefined, now: Date) {
   if (backup === undefined) return 'niet te bepalen'
-  if (backup === null) return 'er is geen dump'
+  if (backup === null) return 'er is geen nachtelijke dump'
 
   const { bytes, takenAt } = backup
 
