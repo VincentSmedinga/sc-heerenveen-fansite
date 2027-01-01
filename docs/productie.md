@@ -88,7 +88,7 @@ Na de deploy controleert hij de site (`apps/site/scripts/check-production.js`):
   Is ze niet `true`, dan eist de controle die header op `/`, en een `/robots.txt` zonder sitemap die niet alles weigert.
 
 Faalt een controle, dan is de run rood.
-Krijgt de runner de wachtpagina van de host tegen bots, dan controleert hij vanaf de host en waarschuwt hij, net als op acceptatie (zie _Een waarschuwing bij `/bronnen`_ in [`acceptatieomgeving.md`](acceptatieomgeving.md)).
+Krijgt de runner de wachtpagina van de host tegen bots, dan controleert hij vanaf de host en waarschuwt hij, net als op acceptatie (zie _Een waarschuwing bij de controle_ in [`acceptatieomgeving.md`](acceptatieomgeving.md)).
 
 Elke deploy maakt vlak voor het kopiëren een dump van de database van productie (zie [`back-ups.md`](back-ups.md)).
 Mislukt die, dan kopieert hij niets en is de run rood.
@@ -434,7 +434,7 @@ De eerste automatische deploy neemt alles mee wat sinds `v1.0.0` is samengevoegd
   Stopte hij daarna, open dan de site en kijk of hij werkt, en zie anders _Teruggaan_.
 - **Een waarschuwing of een rode controle van de site.**
   Kreeg de runner de wachtpagina van de host tegen bots, dan controleert hij vanaf de host.
-  Wat je dan zelf nakijkt, staat in _Een waarschuwing bij `/bronnen`_ in [`acceptatieomgeving.md`](acceptatieomgeving.md).
+  Wat je dan zelf nakijkt, staat in _Een waarschuwing bij de controle_ in [`acceptatieomgeving.md`](acceptatieomgeving.md).
 - **Een rode controle van de mail.**
   Zie _Een rode controle van de mail_ in [`acceptatieomgeving.md`](acceptatieomgeving.md), met `fansite-productie.env` in plaats van het bestand van acceptatie.
 - **De app start niet, of elke pagina geeft 503.**
