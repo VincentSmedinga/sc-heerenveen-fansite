@@ -10,12 +10,31 @@ import RootLayout, { metadata, viewport } from './layout'
 // A page under Wedstrijden, which has the line "Help mee".
 vi.mock('next/navigation', () => ({ usePathname: vi.fn(() => '/wedstrijden') }))
 vi.mock('next/server', () => ({ connection: vi.fn(async () => undefined) }))
+const requestHeaders = vi.hoisted(() => ({ value: new Headers() }))
+vi.mock('next/headers', () => ({ headers: vi.fn(async () => requestHeaders.value) }))
 
 /** Renders the layout, which is an async component, to markup. */
 const render = async (element: ReactElement<Parameters<typeof RootLayout>[0]>) =>
   renderToStaticMarkup(await RootLayout(element.props))
 
 describe('RootLayout', () => {
+  afterEach(() => {
+    requestHeaders.value = new Headers()
+  })
+
+  it('shows the page of the gate of acceptance with the logo alone, without menus or footer', async () => {
+    requestHeaders.value = new Headers({ 'x-fansite-gate': '1' })
+    const html = await render(
+      <RootLayout shortcuts={<nav aria-label="Balk">Links</nav>} subnav={null}>
+        Inhoud
+      </RootLayout>,
+    )
+
+    expect(html).toContain('class="hf-logo"')
+    expect(html).toContain('<div class="hf-page-body">Inhoud</div>')
+    expect(html).not.toMatch(/<nav|<footer|<a |aria-label="Help mee"/)
+  })
+
   it('puts the page in a Page.Body, which is a div, between the main menu and the footer, so the page brings the main', async () => {
     const html = await render(
       <RootLayout shortcuts={null} subnav={null}>

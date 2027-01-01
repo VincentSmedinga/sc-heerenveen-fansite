@@ -21,7 +21,8 @@ export default async function ConfirmPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const { token, twijfel } = await searchParams
+  const { terug, token, twijfel } = await searchParams
+  const back = twijfel ?? terug
   const works = typeof token === 'string' && (await loginLinkWorks(getDatabase().db, token))
 
   return (
@@ -31,7 +32,7 @@ export default async function ConfirmPage({
           <>
             <Heading level={1}>Inloggen</Heading>
             <Text appearance="intro">Deze link klopt. Kies hieronder Inloggen om binnen te komen.</Text>
-            <Form action={logIn.bind(null, token, parseReturn(twijfel) ?? null)}>
+            <Form action={logIn.bind(null, token, parseReturn(back) ?? null)}>
               <Button type="submit">Inloggen</Button>
             </Form>
           </>
@@ -40,7 +41,7 @@ export default async function ConfirmPage({
             <Heading level={1}>Deze link werkt niet</Heading>
             <Text appearance="intro">De link is verlopen of al gebruikt.</Text>
             <Text>
-              <Link href={withReturn('/beheer/inloggen', twijfel)}>Vraag een nieuwe link aan</Link>
+              <Link href={withReturn('/beheer/inloggen', back)}>Vraag een nieuwe link aan</Link>
             </Text>
           </>
         )}

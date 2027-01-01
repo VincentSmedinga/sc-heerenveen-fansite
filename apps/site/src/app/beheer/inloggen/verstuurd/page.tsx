@@ -23,7 +23,8 @@ export default async function SentPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const { fout, ref, twijfel } = await searchParams
+  const { fout, ref, terug, twijfel } = await searchParams
+  const back = twijfel ?? terug
   const reference = typeof ref === 'string' ? ref : undefined
   const error = fout === 'code' ? codeError : undefined
 
@@ -36,7 +37,7 @@ export default async function SentPage({
         {reference === undefined ? null : (
           <>
             <ErrorSummary errors={error === undefined ? [] : [{ id: 'code', message: error }]} level={2} />
-            <Form action={logInWithCode.bind(null, reference, parseReturn(twijfel) ?? null)}>
+            <Form action={logInWithCode.bind(null, reference, parseReturn(back) ?? null)}>
               <Field
                 error={error}
                 hint="Werkt de link niet, bijvoorbeeld in de app op je beginscherm? Vul dan de code in."
@@ -57,7 +58,7 @@ export default async function SentPage({
           </>
         )}
         <Text>
-          <Link href={withReturn('/beheer/inloggen', twijfel)}>Een ander adres proberen</Link>
+          <Link href={withReturn('/beheer/inloggen', back)}>Een ander adres proberen</Link>
         </Text>
       </Page.Cell>
     </Page.Main>

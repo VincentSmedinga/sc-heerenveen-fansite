@@ -1,6 +1,6 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { adminLoginAttempts, adminLoginLinks, adminSessions, adminUsers } from '@fansite/db/schema'
+import { adminAccessPasses, adminLoginAttempts, adminLoginLinks, adminSessions, adminUsers } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -61,6 +61,8 @@ let database: TestDatabase
 
 beforeAll(async () => {
   vi.stubEnv('SITE_ENV', 'acceptance')
+  // The gate has tests of its own below; without it a login sets one cookie.
+  vi.stubEnv('ACCESS_GATE', 'off')
   database = await createTestDatabase()
 })
 
@@ -293,22 +295,23 @@ describe('the way back to a mail after logging in', () => {
     expect(await redirectOf(() => logIn(linkToken(), '12'), {})).toBe('/beheer/berichten/mail/12')
   })
 
-  it.each([
-    'https://elders.test/',
-    '//elders.test',
-    '/beheer/accounts',
-    '12/../../accounts',
-    '12?x=1',
-    '0',
-    '-1',
-    '1.5',
-    '1e3',
-  ])('takes %s for no number and leads to the admin', async (returnTo) => {
-    const { link, page } = await askedFrom(returnTo)
+  it.each(['https://elders.test/', '//elders.test', '12/../../accounts', '12?x=1', '0', '-1', '1.5', '1e3'])(
+    'takes %s for no number and leads to the admin',
+    async (returnTo) => {
+      const { link, page } = await askedFrom(returnTo)
 
-    expect(page.searchParams.has('twijfel')).toBe(false)
-    expect(link.searchParams.has('twijfel')).toBe(false)
-    expect(await redirectOf(() => logIn(linkToken(), returnTo), {})).toBe('/beheer')
+      expect(page.searchParams.has('twijfel')).toBe(false)
+      expect(link.searchParams.has('twijfel')).toBe(false)
+      expect(await redirectOf(() => logIn(linkToken(), returnTo), {})).toBe('/beheer')
+    },
+  )
+
+  it('goes back to a path of our own site, as the gate of acceptance asks', async () => {
+    const { link, page } = await askedFrom('/spelers')
+
+    expect(page.searchParams.get('terug')).toBe('/spelers')
+    expect(link.searchParams.get('terug')).toBe('/spelers')
+    expect(await redirectOf(() => logIn(linkToken(), '/spelers'), {})).toBe('/spelers')
   })
 
   it('keeps the number on the way back to a form after a mistake', async () => {
@@ -335,5 +338,58 @@ describe('logOut', () => {
 
     jar.set(sessionCookieName, token)
     await expect(logOut()).rejects.toMatchObject({ url: '/beheer/inloggen' })
+  })
+})
+
+describe('with the gate of acceptance', () => {
+  beforeEach(() => {
+    vi.stubEnv('ACCESS_GATE', 'on')
+
+    return () => {
+      vi.stubEnv('ACCESS_GATE', 'off')
+    }
+  })
+
+  async function asked(returnTo: unknown) {
+    await redirectOf((formData) => requestLoginLink(returnTo, formData), { email: 'jelle@example.org' })
+    await deferred[0]?.()
+  }
+
+  const passes = () => database.db.select().from(adminAccessPasses)
+  const passCookie = { httpOnly: true, maxAge: 180 * 24 * 60 * 60, path: '/', sameSite: 'lax', secure: true }
+
+  it('gives a pass for the whole site with the link, beside the session, and goes back to the page', async () => {
+    await asked('/spelers')
+
+    expect(await redirectOf(() => logIn(linkToken(), '/spelers'), {})).toBe('/spelers')
+
+    const pass = jar.get('toegang') ?? ''
+
+    expect(set).toHaveBeenCalledWith('toegang', expect.stringMatching(/^[\w-]{43}$/), passCookie)
+    expect(pass).not.toBe(jar.get(sessionCookieName))
+    expect((await passes())[0]?.tokenHash).toBe(hashOf(pass))
+  })
+
+  it('gives a pass with the code too, in place of the one the browser had', async () => {
+    await asked(null)
+    const first = sent[0]?.code ?? ''
+    const url = await redirectOf(requestLink, { email: 'jelle@example.org' })
+    await deferred.at(-1)?.()
+    const ref = new URL(url ?? '', 'https://x.test').searchParams.get('ref') ?? ''
+
+    await redirectOf(() => logIn(linkToken(), null), {})
+    await redirectOf((formData) => logInWithCode(ref, null, formData), { code: sent.at(-1)?.code ?? first })
+
+    expect(await passes()).toHaveLength(1)
+  })
+
+  it('ends the pass and the session with logging out', async () => {
+    await asked(null)
+    await redirectOf(() => logIn(linkToken(), null), {})
+    await redirectOf(() => logOut(), {})
+
+    expect(await passes()).toEqual([])
+    expect(await database.db.select().from(adminSessions)).toEqual([])
+    expect(set).toHaveBeenLastCalledWith('toegang', '', { ...passCookie, maxAge: 0 })
   })
 })

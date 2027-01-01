@@ -1,10 +1,15 @@
 import { NextRequest } from 'next/server'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { config, contentSecurityPolicy, isAdminPath, isFansPath, proxy as proxyOf } from './proxy'
 
 /** The proxy's answer to a request for a path of the site. */
 const proxy = (path = '/') => proxyOf(new NextRequest(new URL(path, 'http://localhost:3000')))
+
+// The gate of acceptance is off here; proxy-gate.test.ts tests it.
+beforeEach(() => {
+  vi.stubEnv('ACCESS_GATE', 'off')
+})
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -12,34 +17,34 @@ afterEach(() => {
 })
 
 describe('proxy', () => {
-  it.each(['local', 'acceptance'])('keeps search engines out on %s', (siteEnv) => {
+  it.each(['local', 'acceptance'])('keeps search engines out on %s', async (siteEnv) => {
     vi.stubEnv('SITE_ENV', siteEnv)
 
-    expect(proxy().headers.get('X-Robots-Tag')).toBe('noindex, nofollow')
+    expect((await proxy()).headers.get('X-Robots-Tag')).toBe('noindex, nofollow')
   })
 
-  it('leaves the header off on production', () => {
+  it('leaves the header off on production', async () => {
     vi.stubEnv('SITE_ENV', 'production')
 
-    expect(proxy().headers.get('X-Robots-Tag')).toBeNull()
+    expect((await proxy()).headers.get('X-Robots-Tag')).toBeNull()
   })
 
-  it('keeps search engines out of every answer on production while NOINDEX is on', () => {
+  it('keeps search engines out of every answer on production while NOINDEX is on', async () => {
     vi.stubEnv('SITE_ENV', 'production')
     vi.stubEnv('NOINDEX', 'on')
 
     for (const path of ['/', '/sitemap.xml', '/feed.xml', '/_next/static/chunks/app.js', '/fans/fankwis', '/beheer']) {
-      expect(proxy(path).headers.get('X-Robots-Tag'), path).toBe('noindex, nofollow')
+      expect((await proxy(path)).headers.get('X-Robots-Tag'), path).toBe('noindex, nofollow')
     }
   })
 
-  it.each(['local', 'acceptance', 'production'])('sends the Content Security Policy on %s', (siteEnv) => {
+  it.each(['local', 'acceptance', 'production'])('sends the Content Security Policy on %s', async (siteEnv) => {
     vi.stubEnv('SITE_ENV', siteEnv)
 
-    expect(proxy().headers.get('Content-Security-Policy')).toBe(contentSecurityPolicy)
+    expect((await proxy()).headers.get('Content-Security-Policy')).toBe(contentSecurityPolicy)
   })
 
-  it('lets a page load from our own server only, with the inline scripts and styles of Next.js and images as data', () => {
+  it('lets a page load from our own server only, with the inline scripts and styles of Next.js and images as data', async () => {
     const directives = new Map(
       contentSecurityPolicy.split('; ').map((directive) => {
         const [name, ...sources] = directive.split(' ')
@@ -64,7 +69,7 @@ describe('proxy', () => {
 
   it.each(['local', 'acceptance', 'production'])(
     'keeps every page out of frames and out of the windows of other sites on %s',
-    (siteEnv) => {
+    async (siteEnv) => {
       vi.stubEnv('SITE_ENV', siteEnv)
 
       for (const path of [
@@ -76,7 +81,7 @@ describe('proxy', () => {
         '/beheer',
         '/beheer/inloggen',
       ]) {
-        const { headers } = proxy(path)
+        const { headers } = await proxy(path)
 
         expect(headers.get('X-Frame-Options'), path).toBe('DENY')
         expect(headers.get('Cross-Origin-Opener-Policy'), path).toBe('same-origin')
@@ -87,7 +92,7 @@ describe('proxy', () => {
 
   it.each(['local', 'acceptance', 'production'])(
     'keeps the admin out of search engines and caches on %s',
-    (siteEnv) => {
+    async (siteEnv) => {
       vi.stubEnv('SITE_ENV', siteEnv)
 
       for (const path of [
@@ -100,7 +105,7 @@ describe('proxy', () => {
         '/beheer/artikelen/12/versies/3',
         '/beheer/artikelen/12/voorbeeld',
       ]) {
-        const { headers } = proxy(path)
+        const { headers } = await proxy(path)
 
         expect(headers.get('X-Robots-Tag'), path).toBe('noindex, nofollow')
         expect(headers.get('Cache-Control'), path).toBe('no-store')
@@ -112,9 +117,9 @@ describe('proxy', () => {
 
   it.each(['/fans', '/fans/', '/fans/aanmelden', '/fans/fankwis', '/fans/fankwis/2003-05'])(
     'keeps %s out of every cache and sends a referrer only to our own pages, and leaves it open to search engines',
-    (path) => {
+    async (path) => {
       vi.stubEnv('SITE_ENV', 'production')
-      const { headers } = proxy(path)
+      const { headers } = await proxy(path)
 
       expect(headers.get('Cache-Control')).toBe('no-store')
       expect(headers.get('Referrer-Policy')).toBe('same-origin')
@@ -129,25 +134,25 @@ describe('proxy', () => {
     '/fans/mijn-account/e-mailadres/verstuurd',
     '/fans/foarsizzing',
     '/fans/utblinker',
-  ])('keeps %s out of search engines on production too', (path) => {
+  ])('keeps %s out of search engines on production too', async (path) => {
     vi.stubEnv('SITE_ENV', 'production')
-    const { headers } = proxy(path)
+    const { headers } = await proxy(path)
 
     expect(headers.get('X-Robots-Tag')).toBe('noindex, nofollow')
     expect(headers.get('Cache-Control')).toBe('no-store')
   })
 
-  it('does not treat /fansite as part of Fans', () => {
+  it('does not treat /fansite as part of Fans', async () => {
     vi.stubEnv('SITE_ENV', 'production')
     expect(isFansPath('/fansite')).toBe(false)
-    expect(proxy('/fansite').headers.get('Cache-Control')).toBeNull()
+    expect((await proxy('/fansite')).headers.get('Cache-Control')).toBeNull()
   })
 
-  it('leaves the rest of the site on production without those headers', () => {
+  it('leaves the rest of the site on production without those headers', async () => {
     vi.stubEnv('SITE_ENV', 'production')
 
     for (const path of ['/', '/beheerder', '/bronnen', '/over-ons/beheer']) {
-      const { headers } = proxy(path)
+      const { headers } = await proxy(path)
 
       expect(headers.get('X-Robots-Tag'), path).toBeNull()
       expect(headers.get('Cache-Control'), path).toBeNull()
@@ -155,7 +160,7 @@ describe('proxy', () => {
     }
   })
 
-  it('knows the admin by its path, and /beheerder is not under it', () => {
+  it('knows the admin by its path, and /beheerder is not under it', async () => {
     expect(['/beheer', '/beheer/', '/beheer/x', '/beheerder', '/', '/x/beheer'].map(isAdminPath)).toEqual([
       true,
       true,
@@ -166,11 +171,11 @@ describe('proxy', () => {
     ])
   })
 
-  it('gives the service worker and the page it keeps the same headers as every page (#1928)', () => {
+  it('gives the service worker and the page it keeps the same headers as every page (#1928)', async () => {
     vi.stubEnv('SITE_ENV', 'production')
 
     for (const path of ['/sw.js', '/offline.html']) {
-      const { headers } = proxy(path)
+      const { headers } = await proxy(path)
 
       // Without worker-src, script-src 'self' is the rule for the worker, and it allows /sw.js.
       expect(headers.get('Content-Security-Policy'), path).toBe(contentSecurityPolicy)
@@ -180,7 +185,7 @@ describe('proxy', () => {
     }
   })
 
-  it('runs for every path', () => {
+  it('runs for every path', async () => {
     expect(config.matcher).toBe('/:path*')
   })
 })

@@ -40,7 +40,7 @@ De opdracht `backup`:
    - `reader_messages`: wat bezoekers met een formulier sturen, soms met hun naam en e-mailadres.
      Na een jaar, of als een redacteur het verwijdert, is het ook echt weg.
      Na een terugzetting is Lezerspost leeg.
-   - `admin_sessions` en `admin_login_links`: een teruggezette sessie of inloglink zou een toegang herstellen die na de dump is ingetrokken.
+   - `admin_sessions`, `admin_access_passes` en `admin_login_links`: een teruggezette sessie, toegang tot acceptatie of inloglink zou een toegang herstellen die na de dump is ingetrokken.
    - `supporter_sessions`, `supporter_login_links` en `supporter_email_changes`: hetzelfde voor fans.
      Een inloglink kan ook een aanmelding zijn die niemand bevestigde, met het adres erin, en een adreswijziging bewaart het nieuwe adres tot de bevestiging.
    - `supporter_login_attempts`: de hash van een adres voor de limiet, die de site na 15 minuten weggooit.
@@ -257,7 +257,7 @@ Agents bevragen de kopie alleen (zie _The copies of the databases_ in `AGENTS.md
 
 | Tabellen                                                                                                                                                                   | Wat de kopie krijgt                                                                                                                                         |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `discussions`, `admin_sessions`, `admin_login_links` en `admin_login_attempts`                                                                                             | Alleen de structuur, zonder rijen                                                                                                                           |
+| `discussions`, `admin_sessions`, `admin_access_passes`, `admin_login_links` en `admin_login_attempts`                                                                      | Alleen de structuur, zonder rijen                                                                                                                           |
 | `supporters`, `supporter_sessions`, `supporter_login_links`, `supporter_login_attempts`, `supporter_email_changes`, `supporter_blocked_addresses` en `supporter_reminders` | Alleen de structuur, zonder rijen: geen account van een fan, ook niet met een verzonnen adres                                                               |
 | `match_quotes`, de citaten van forumleden bij een wedstrijd (schermnamen)                                                                                                  | Alleen de structuur, zonder rijen                                                                                                                           |
 | `supporter_stories`, de stukjes van fans bij een wedstrijd of een speler                                                                                                   | Alleen de structuur, zonder rijen                                                                                                                           |

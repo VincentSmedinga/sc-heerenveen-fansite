@@ -1,5 +1,7 @@
-// Checks acceptance after a refresh with the data of production (#2543): `/` and `/bronnen`
-// must answer 200. The workflow `refresh-acceptance.yml` runs it after the restart of the app.
+// Checks acceptance after a refresh with the data of production (#2543): `/gezondheid` must say
+// that the site and the database are in order. It is the one page outside the gate of
+// acceptance (#302) that reads the database. The workflow `refresh-acceptance.yml` runs it
+// after the restart of the app.
 //
 //   node apps/site/scripts/check-acceptance.js <address of the site> [seconds to try, 60]
 //
@@ -7,22 +9,11 @@
 // bots, and it needs SSH_USER, SSH_HOST and the key of the deploys for that.
 import { fileURLToPath } from 'node:url'
 
-import { checkPage, checkSources, timing } from './check-sources.js'
+import { checkHealth, timing } from './check-sources.js'
 
-const homepage = {
-  failure: 'does not answer 200',
-  guide: 'docs/acceptatieomgeving.md',
-  passed: 'answers 200.',
-  title: 'Acceptance check failed',
-  unmet: ({ status }) => (status === 200 ? [] : ['the status is not 200']),
-}
-
-/** Returns true when both pages pass. */
-export async function checkAcceptance(url, options) {
-  const home = await checkPage(url, homepage, options)
-  const sources = await checkSources(new URL('/bronnen', url).href, options)
-
-  return home && sources
+/** Returns true when acceptance is in order. */
+export function checkAcceptance(url, options) {
+  return checkHealth(new URL('/gezondheid', url).href, options)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

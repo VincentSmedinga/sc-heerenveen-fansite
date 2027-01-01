@@ -5,9 +5,11 @@ import type { ReactNode } from 'react'
 
 import { Body, Head, Link, Logo, Navigation, Page, PullToRefresh, Root, Text } from '@fansite/design-system'
 import { preloadedFonts } from '@fansite/design-system/fonts'
+import { headers } from 'next/headers'
 import { connection } from 'next/server'
 import { preload } from 'react-dom'
 
+import { gateHeader } from '../beheer/access'
 import { headerColour } from '../colours'
 import { reviewBranch, statsSettings } from '../env'
 import { HelpInvitation } from '../HelpInvitation'
@@ -112,6 +114,24 @@ export default async function RootLayout({
   // needs `crossOrigin`, also from our own domain, or the browser fetches it twice.
   for (const href of preloadedFonts) {
     preload(href, { as: 'font', crossOrigin: 'anonymous', type: 'font/woff2' })
+  }
+
+  // The page of the gate of acceptance (#302) has the logo alone: every link of the menus would
+  // lead back to it. It counts no view, and installs no service worker.
+  if ((await headers()).get(gateHeader) !== null) {
+    return (
+      <Root suppressHydrationWarning>
+        <Head script="/theme.js" />
+        <Body>
+          <Page>
+            <Page.Header>
+              <Logo />
+            </Page.Header>
+            <Page.Body>{children}</Page.Body>
+          </Page>
+        </Body>
+      </Root>
+    )
   }
 
   return (

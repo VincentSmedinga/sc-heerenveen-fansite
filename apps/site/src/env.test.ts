@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isIndexable, originOf, readEnv, readMailEnv, reviewBranch, statsSettings } from './env'
+import { isGated, isIndexable, originOf, readEnv, readMailEnv, reviewBranch, statsSettings } from './env'
 
 const DATABASE_URL = 'mysql://root@127.0.0.1:3306/fansite'
 // What the site reads for the connection pool when nothing is set (#2365).
@@ -126,6 +126,21 @@ describe('readMailEnv', () => {
   it('needs the settings on acceptance, but not on local', () => {
     expect(() => readMailEnv({ SITE_ENV: 'acceptance' })).toThrow('SMTP_HOST is missing')
     expect(readMailEnv({ SITE_ENV: 'local' })).toEqual({ SITE_ENV: 'local' })
+  })
+})
+
+describe('isGated', () => {
+  it('closes acceptance only, unless ACCESS_GATE is off', () => {
+    expect(isGated({ SITE_ENV: 'acceptance' })).toBe(true)
+    expect(isGated({ ACCESS_GATE: 'on', SITE_ENV: 'acceptance' })).toBe(true)
+    expect(isGated({ ACCESS_GATE: '', SITE_ENV: 'acceptance' })).toBe(true)
+    expect(isGated({ ACCESS_GATE: 'off', SITE_ENV: 'acceptance' })).toBe(false)
+    expect(isGated({ ACCESS_GATE: 'on', SITE_ENV: 'production' })).toBe(false)
+    expect(isGated({ ACCESS_GATE: 'on', SITE_ENV: 'local' })).toBe(false)
+  })
+
+  it('refuses another value', () => {
+    expect(() => isGated({ ACCESS_GATE: 'uit', SITE_ENV: 'acceptance' })).toThrow('ACCESS_GATE')
   })
 })
 

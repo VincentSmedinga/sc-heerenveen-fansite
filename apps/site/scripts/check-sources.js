@@ -1,7 +1,12 @@
-// Checks the sources page on acceptance after a deploy. The page must answer 200, link to the
-// site of the Leeuwarder Courant and name no test source. The workflow Acceptance runs it.
+// Checks acceptance after a deploy, at /gezondheid, the one page about the site that its gate
+// leaves open (#302). It must answer 200 and say that the site and the database are in order,
+// which means migrated, with the real sources and no test source (src/health.ts). The workflow
+// Acceptance runs it. The check of the sources page is here too: check-production.js uses what
+// it requires.
 //
-//   node scripts/check-sources.js <address of the page> [seconds to try, 60 without it]
+//   node scripts/check-sources.js <address of /gezondheid> [seconds to try, 60 without it]
+//
+// Given another address, it checks the sources page at it.
 //
 // Asks every 5 seconds with curl, which gets 10 seconds for an answer and follows no redirect.
 // Each failed attempt logs why, with the status and the headers of the answer. When no attempt
@@ -27,6 +32,8 @@ import { isWaitPageAnswer, waitPageReason } from '../../design-system-mcp/script
 // The check looks for the link, not for the name: the icon sits inside the last word of it.
 const realSource = 'href="https://www.lc.nl"'
 const testSource = 'Testkrant'
+// The same text as in src/health.ts, which a test holds to this one.
+const healthy = 'De site en de database zijn in orde.'
 
 export const timing = { pause: 5000, seconds: 60 }
 
@@ -39,13 +46,27 @@ const key = 'deploy_key'
 const messageLength = 500
 const titleLength = 200
 
-// What the check of acceptance requires of /bronnen, and what it says.
+// What the check of acceptance requires of /gezondheid, and what it says.
+const healthOnAcceptance = {
+  failure: 'does not answer 200 that the site and the database are in order',
+  guide: 'docs/acceptatieomgeving.md',
+  passed: 'says that the site and the database are in order.',
+  title: 'Acceptance check failed',
+  unmet: unmetHealth,
+}
+
+// What a check of /bronnen requires, and what it says.
 const sourcesOnAcceptance = {
   failure: 'does not answer 200 with the real sources',
   guide: 'docs/acceptatieomgeving.md',
   passed: 'shows the real sources.',
   title: 'Acceptance check failed',
   unmet: unmetSources,
+}
+
+/** The check of /gezondheid on acceptance, which the workflow runs. */
+export function checkHealth(url, options) {
+  return checkPage(url, healthOnAcceptance, options)
 }
 
 /**
@@ -114,6 +135,18 @@ export async function checkPage(
  */
 export function checkSources(url, options) {
   return checkPage(url, sourcesOnAcceptance, options)
+}
+
+/** Returns what the answer of /gezondheid lacks, or an empty list when it passes. */
+export function unmetHealth({ body, status }) {
+  if (status === undefined) {
+    return ['there is no answer']
+  }
+
+  return [
+    status === 200 ? undefined : 'the status is not 200',
+    body.includes(healthy) ? undefined : 'it does not say that the site and the database are in order',
+  ].filter((requirement) => requirement !== undefined)
 }
 
 /** Returns what the sources page lacks, or an empty list when it passes. */
@@ -224,7 +257,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(2)
   }
 
-  if (!(await checkSources(url, { seconds: Number(seconds) }))) {
+  const check = url.endsWith('/gezondheid') ? checkHealth : checkSources
+
+  if (!(await check(url, { seconds: Number(seconds) }))) {
     process.exit(1)
   }
 }
