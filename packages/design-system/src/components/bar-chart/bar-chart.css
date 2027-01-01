@@ -290,6 +290,35 @@
   }
 
   /*
+   * Two versions of a chart, of which the width of the place picks one. The place is the
+   * container.
+   */
+  .hf-bar-chart-by-width {
+    container-name: hf-bar-chart-by-width;
+    container-type: inline-size;
+  }
+
+  .hf-bar-chart-by-width-narrow,
+  .hf-bar-chart-by-width-wide {
+    display: grid;
+    gap: var(--hf-space-s);
+  }
+
+  .hf-bar-chart-by-width-wide {
+    display: none;
+  }
+
+  @container hf-bar-chart-by-width (inline-size >= 30rem) {
+    .hf-bar-chart-by-width-narrow {
+      display: none;
+    }
+
+    .hf-bar-chart-by-width-wide {
+      display: grid;
+    }
+  }
+
+  /*
    * A chart, its table, and the legend and the sentence that go with them, in the order of
    * reading: legend, chart, sentence, table. The place is the container, and the grid is in the
    * element inside it, because a container query styles what is inside the container and not

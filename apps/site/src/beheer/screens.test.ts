@@ -146,22 +146,22 @@ describe('the screens of the admin', () => {
     expect(isLoginPage('/beheer')).toBe(false)
   })
 
-  it('shows the group Site and Stand to the owner only (issue 3063)', () => {
+  it('shows the group Site, with Stand and Bezoek, to the owner only (issues 3063 and 3066)', () => {
     const owner = menuFor('owner', '/beheer/stand', 'Eva')
 
     expect(labels(owner.first)).toContain('Site')
-    // One page, so the group's link is the page itself and there is no second row.
     expect(owner.first.find(({ label }) => label === 'Site')).toEqual({
-      current: true,
+      current: 'section',
       href: '/beheer/stand',
       label: 'Site',
     })
-    expect(owner.second).toBeUndefined()
+    expect(labels(owner.second?.items)).toEqual(['Stand', 'Bezoek'])
 
     for (const role of ['editor', 'author'] as const) {
       const { first, second } = menuFor(role, '/beheer', '')
 
       expect([...first, ...(second?.items ?? [])].map(({ href }) => href)).not.toContain('/beheer/stand')
+      expect([...first, ...(second?.items ?? [])].map(({ href }) => href)).not.toContain('/beheer/bezoek')
       expect(labels(first)).not.toContain('Site')
     }
   })

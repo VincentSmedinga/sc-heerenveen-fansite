@@ -6,6 +6,9 @@ export type StatusContext = {
   env: Record<string, string | undefined>
   /** Where the memory and the storage are measured. A test gives its own. */
   host: Host
+  now: Date
+  /** What the table holds of this subject now, so a reader asks only for what is new. */
+  previous: unknown
 }
 
 export type StatusReader = {

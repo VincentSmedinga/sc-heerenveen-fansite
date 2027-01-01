@@ -18,6 +18,7 @@ export type {
   BarChartAxisLabel,
   BarChartAxisText,
   BarChartBar,
+  BarChartByWidthProps,
   BarChartPair,
   BarChartProps,
   BarChartSwatchProps,

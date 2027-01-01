@@ -697,6 +697,30 @@ const WithTable = ({ children, className, ...props }: BarChartWithTableProps) =>
 // The name in React's developer tools and in the code examples in Storybook.
 WithTable.displayName = 'BarChart.WithTable'
 
+export type BarChartByWidthProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
+  children?: never
+  /** What shows where the place is narrower than 30rem, such as a chart of the last week. */
+  narrow: ReactNode
+  /** What shows from 30rem, such as the same chart with more places. */
+  wide: ReactNode
+}
+
+/**
+ * Two versions of a chart, of which the width of the place picks one, for a chart that shows
+ * fewer places where it is narrow. Each can have a sentence of its own with it. The one that is
+ * not shown is not there for a screen reader either. bar-chart.css gives the width.
+ */
+const ByWidth = ({ className, narrow, wide, ...props }: BarChartByWidthProps) => (
+  <div {...props} className={classNames('hf-bar-chart-by-width', className)}>
+    <div className="hf-bar-chart-by-width-narrow">{narrow}</div>
+    <div className="hf-bar-chart-by-width-wide">{wide}</div>
+  </div>
+)
+
+// The name in React's developer tools and in the code examples in Storybook.
+ByWidth.displayName = 'BarChart.ByWidth'
+
+BarChart.ByWidth = ByWidth
 BarChart.Swatch = Swatch
 BarChart.Trend = Trend
 BarChart.WithTable = WithTable

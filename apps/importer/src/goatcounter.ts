@@ -1,4 +1,5 @@
-// Reads the visitors of one day from GoatCounter, for the daily report (#3029). Only our own
+// Reads the visitors of one day from GoatCounter, for the daily report (#3029) and the page
+// Site › Bezoek (#3066). Only our own
 // server asks, with a key that may only read statistics.
 import * as z from 'zod'
 
@@ -73,18 +74,34 @@ const range = (start: Date, end: Date) => ({
   start: start.toISOString().replace('.000', ''),
 })
 
-/** The visitors from `start` up to `end`, and the pages with the most of them. */
-export async function readVisits(settings: { token: string; url: string }, start: Date, end: Date): Promise<Visits> {
-  const period = range(start, end)
-  const total = await ask(settings, '/api/v0/stats/total', period, totalSchema)
-  const { hits } = await ask(settings, '/api/v0/stats/hits', { ...period, limit: String(mostPaths) }, hitsSchema)
+/** The visitors from `start` up to `end`. */
+export async function readVisitors(settings: { token: string; url: string }, start: Date, end: Date): Promise<number> {
+  const total = await ask(settings, '/api/v0/stats/total', range(start, end), totalSchema)
+
+  return total.total - total.total_events
+}
+
+/** The visitors from `start` up to `end`, and the `most` pages with the most of them. */
+export async function readVisits(
+  settings: { token: string; url: string },
+  start: Date,
+  end: Date,
+  most = topPages,
+): Promise<Visits> {
+  const visitors = await readVisitors(settings, start, end)
+  const { hits } = await ask(
+    settings,
+    '/api/v0/stats/hits',
+    { ...range(start, end), limit: String(mostPaths) },
+    hitsSchema,
+  )
 
   return {
     pages: hits
       .filter((hit) => hit.event !== true && publicPath.test(hit.path))
       .map(({ count, path }) => ({ count, path }))
       .sort((one, other) => other.count - one.count)
-      .slice(0, topPages),
-    visitors: total.total - total.total_events,
+      .slice(0, most),
+    visitors,
   }
 }

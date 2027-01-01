@@ -1,7 +1,9 @@
 import type { ReportFigures } from '@fansite/db/day-figures'
 
-import { Card, Heading, List, Text } from '@fansite/design-system'
+import { Card, CardLink, Heading, List, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
+
+import { visitsPath } from '#src/beheer/visits-page'
 
 // The figures side by side where there is room, two on a phone, one with large text.
 const figuresStyle = {
@@ -19,9 +21,18 @@ const numberStyle = {
   lineHeight: 1.15,
 } as const
 
-/** The card Gisteren on the start of the admin: what the fans did the day before. */
-export function YesterdayCard({ fans }: { fans: ReportFigures['fans'] }) {
+/** What the owner sees of the visits: the number, or why there is none. */
+export type YesterdayVisits = { problem?: string; visitors?: number | undefined }
+
+/**
+ * The card Gisteren on the start of the admin: what the fans did the day before, and for the
+ * owner also how many visitors there were, with a link to Site › Bezoek.
+ */
+export function YesterdayCard({ fans, visits }: { fans: ReportFigures['fans']; visits?: YesterdayVisits }) {
   const figures = [
+    ...(visits?.visitors === undefined
+      ? []
+      : [{ figure: visits.visitors, label: visits.visitors === 1 ? 'bezoeker' : 'bezoekers' }]),
     {
       figure: fans.newAccounts,
       label: `${fans.newAccounts === 1 ? 'nieuwe fan' : 'nieuwe fans'}, ${formatNumber(fans.accounts)} in totaal`,
@@ -37,6 +48,7 @@ export function YesterdayCard({ fans }: { fans: ReportFigures['fans'] }) {
       <Heading id="gisteren-kop" level={2}>
         Gisteren
       </Heading>
+      {visits?.problem && <Text>{visits.problem}</Text>}
       <List plain role="list" style={figuresStyle}>
         {figures.map(({ figure, label }) => (
           <List.Item key={label} style={figureStyle}>
@@ -49,6 +61,11 @@ export function YesterdayCard({ fans }: { fans: ReportFigures['fans'] }) {
           </List.Item>
         ))}
       </List>
+      {visits && (
+        <Card.Strip tone="blue">
+          <CardLink href={visitsPath}>Naar Bezoek</CardLink>
+        </Card.Strip>
+      )}
     </Card>
   )
 }

@@ -12,12 +12,13 @@ import { readDataSummary } from '#src/beheer/dashboard/data'
 import { readTasks } from '#src/beheer/dashboard/todo'
 import { compact } from '#src/beheer/density'
 import { requireRole } from '#src/beheer/require-role'
+import { readVisitsFigure, visitorsYesterday } from '#src/beheer/visits-page'
 import { getDatabase } from '#src/database'
 
 import { DataCard } from './DataCard'
 import { OwnArticlesCard } from './OwnArticlesCard'
 import { TodoCard } from './TodoCard'
-import { YesterdayCard } from './YesterdayCard'
+import { YesterdayCard, type YesterdayVisits } from './YesterdayCard'
 
 // Render on each request: who is logged in is not known when the site is built.
 export const dynamic = 'force-dynamic'
@@ -66,6 +67,8 @@ async function dashboard(db: Database, role: AdminRole, now: Date) {
   const tasks = await readTasks(db, role, now)
   const { fans } = await countFigures(db, yesterdayOf(now))
   const summary = await readDataSummary(db, now)
+  // The visits are the owner's only.
+  const visits = role === 'owner' ? await ownerVisits(db, now) : undefined
 
   return (
     <>
@@ -73,7 +76,7 @@ async function dashboard(db: Database, role: AdminRole, now: Date) {
         <TodoCard tasks={tasks} />
       </Page.Cell>
       <Page.Cell area="yesterday">
-        <YesterdayCard fans={fans} />
+        <YesterdayCard fans={fans} {...(visits && { visits })} />
       </Page.Cell>
       <Page.Cell area="data">
         <DataCard summary={summary} />
@@ -91,6 +94,18 @@ async function ownCard(db: Database, userId: number, now: Date) {
       <OwnArticlesCard articles={articles} now={now} />
     </Page.Cell>
   )
+}
+
+/** The visitors of yesterday, or the words for why they are not there. */
+async function ownerVisits(db: Database, now: Date): Promise<YesterdayVisits> {
+  const figure = await readVisitsFigure(db)
+  const visitors = visitorsYesterday(figure, now)
+
+  if (visitors !== undefined) return { visitors }
+  if (figure.failed) return { problem: 'De cijfers van GoatCounter waren niet op te halen.' }
+  if (figure.known?.value.configured === false) return { problem: 'GoatCounter is op deze omgeving niet ingesteld.' }
+
+  return {}
 }
 
 /** "Vrijdag 1 januari". */
