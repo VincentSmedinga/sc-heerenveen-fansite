@@ -758,7 +758,7 @@ Een naam komt in een seizoen één keer voor, en een pagina ook.
 | `wikipedia_page`                             | De pagina waar de tabel naar linkt, zoals `Luca Oyen` of `Pim Verbeek (voetballer, 1999)`; leeg zonder link                                                                        |
 | `person_id`                                  | De persoon in `persons` van die pagina; leeg zonder pagina of als de pagina nog niet is opgevraagd (zie _De tabellen `persons` en `person_pages`_)                                 |
 | `in_squad`                                   | Of de speler nu in de selectie staat; een speler die de tabel verliet, blijft staan met `false`                                                                                    |
-| `removed_by_editors`                         | De redactie haalde de speler uit de selectie; geen import zet hem terug (#3041), tot de redactie hem terugzet                                                                      |
+| `removed_by_editors`                         | De redactie, of de opdracht `import:squad-list` met haar lijst, haalde de speler uit de selectie; geen import zet hem terug (#3041)                                                |
 | `left_squad_at`                              | Het moment waarop hij de selectie verliet (UTC); leeg zolang hij erin staat                                                                                                        |
 
 De migratie `0070_add_previous_shirt_number` voegt de twee kolommen en hun controles toe aan de rijen die er al zijn, die ze leeg houden.

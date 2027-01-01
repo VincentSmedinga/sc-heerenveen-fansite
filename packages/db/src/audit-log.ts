@@ -37,8 +37,9 @@ export async function hasLoggedAction(
 
 /**
  * The rows of the log with one of these actions for these items, the oldest first, with the
- * first name of the account that did each, or `null` for a row of the importer, which has no
- * account. It is the one read of the log.
+ * action, the detail, the id and the first name of the account that did each; the id and the
+ * name are `null` for a row of the importer, which has no account. It is the one read of the
+ * log.
  */
 export async function listLoggedActions(
   db: Pick<Database, 'select'>,
@@ -46,7 +47,14 @@ export async function listLoggedActions(
   actions: readonly AuditAction[],
 ) {
   return db
-    .select({ at: auditLog.createdAt, firstName: adminUsers.firstName, itemId: auditLog.itemId })
+    .select({
+      action: auditLog.action,
+      at: auditLog.createdAt,
+      detail: auditLog.detail,
+      firstName: adminUsers.firstName,
+      itemId: auditLog.itemId,
+      userId: auditLog.userId,
+    })
     .from(auditLog)
     .leftJoin(adminUsers, eq(adminUsers.id, auditLog.userId))
     .where(and(inArray(auditLog.itemId, [...itemIds]), inArray(auditLog.action, [...actions])))
