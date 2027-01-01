@@ -10,3 +10,6 @@
 - **Nadeel:** de workflows vragen `actions: read`.
   Een deploy die tussen de controle en de import begint te wachten, is niet gezien.
 - **Alternatieven:** `queue: max`, dat tot 100 runs laat wachten: de waarde is geen expressie, dus ze zou ook het gedrag van acceptatie veranderen, en hoe ze met `production.yml` samengaat, is alleen op GitHub te zien; niets doen en de eigenaar de geannuleerde deploy laten zien.
+- **Later:** sinds 1 januari 2027 wachten alle runs in de groep (`queue: max`) en annuleert niets een deploy (zie _De deploys van productie wachten allemaal en nemen de nieuwste commit_).
+  Dat geldt ook voor een import op acceptatie, die daarmee geen wachtende run meer annuleert; een deploy van acceptatie kan dat nog wel.
+  De weigering bij een draaiende of wachtende deploy blijft.

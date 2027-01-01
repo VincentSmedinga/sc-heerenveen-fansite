@@ -18,3 +18,4 @@
 - **Alternatieven:** een versie per package.
   Of release-please met het token van een eigen GitHub App, zodat de controles vanzelf starten.
   Dat is een geheim meer om te beheren; als het sluiten en openen gaat tegenstaan, stappen we over.
+- **Later:** sinds 1 januari 2027 zet een release niets meer live (zie _Een versie zet niets meer live_).

@@ -44,6 +44,19 @@ inputs:
 runs:
   using: composite
   steps:
+    # "Re-run failed jobs" keeps the approval and the check of the first attempt, so an import
+    # on production starts with "Run workflow" only.
+    - name: Check that this is no re-run on production
+      shell: bash
+      env:
+        ATTEMPT: ${{ github.run_attempt }}
+        ENVIRONMENT: ${{ inputs.environment }}
+      run: |
+        if [[ "$ENVIRONMENT" = 'productie' && "$ATTEMPT" != '1' ]]; then
+          echo "::error title=Import refused::Start an import on production again with Run workflow, not with Re-run."
+          exit 1
+        fi
+
     # The season is typed by a person, so it is checked before anything connects, and it reaches the steps only through
     # an environment variable, never in the text of a command. The command itself refuses a season that it can't read.
     - name: Check the season

@@ -10,3 +10,4 @@
   De geheimen blijven zo bij de taak van elke workflow, zoals bij de deploys.
 - **Nadeel:** elke workflow geeft vijf geheimen door en heeft twee taken.
 - **Alternatieven:** alles in een herbruikbare workflow, die de geheimen van een omgeving anders doorgeeft; één workflow met een keuze voor de import, wat de vijf namen in _Actions_ kost; de controle in de actie zelf, die dan pas na de weigering van GitHub zou draaien.
+- **Later:** sinds 1 januari 2027 eist de eerste taak voor productie `main` in plaats van een release-tag (zie _Een import op productie wacht in een eigen omgeving op goedkeuring_).

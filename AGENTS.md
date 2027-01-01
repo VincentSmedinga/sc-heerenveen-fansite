@@ -48,7 +48,10 @@ The plugin is private; without it, _Without the plugin_ below holds.
   Approval line of an issue: "Goedgekeurd door de projecteigenaar op `<dag> <maand> <jaar>`.", such as "op 3 november 2026".
   A change to an approved issue gets a line under it: "Aangevuld op verzoek van de projecteigenaar: …; goedgekeurd door de projecteigenaar op `<datum>`."
   The last paragraph of an issue starts with "Klaar als".
-  The owner approves the specification, the pull request (by merging it, or by the standing approval below), and the result on acceptance before it goes live.
+  The owner approves the specification and the pull request (by merging it, or by the standing approval below).
+  **A merge to `main` is live on production**: once acceptance and CI have passed, the commit goes there by itself, and nobody approves a version on acceptance.
+  A pull request that needs a step on the host or in GitHub before it can work, such as a new required setting, says so in its description.
+  It is merged only after the owner has done that step, also by the Coordinator.
 - **Checks:** those in _De controles_ in `CONTRIBUTING.md`, and no others locally:
   no `pnpm lint` (only after a change to the rules or the configuration of ESLint, Stylelint or Prettier);
   `pnpm typecheck` once, just before the first push, and again only after a fix in TypeScript;
@@ -77,6 +80,7 @@ The plugin is private; without it, _Without the plugin_ below holds.
     On a yes, the Coordinator adds the "Aangevuld" line to the issue; a difference the owner turns down gets a new issue;
   - a pull request without a Reviewer under _Reviews_ in `CONTRIBUTING.md` may merge after the Coordinator has checked its changed files, when the checks are green;
   - it never covers a pull request whose base isn't `main`, nor one that hasn't had that rebase yet;
+  - it never covers a pull request with a step on the host or in GitHub that the owner hasn't done;
   - not covered: pull requests from outside the project, from Renovate or Dependabot, and the release pull request.
     The Coordinator delegates Dependabot's to the Operator (see _Dependabot updates_).
 - **Dependent issues:** once the parent's pull request is open, the Coordinator starts the Builder of the issue that builds on it and names that branch and pull request in the brief.
@@ -98,12 +102,12 @@ The plugin is private; without it, _Without the plugin_ below holds.
   A Builder or Analyst gets a stronger model only for an issue that asks for a lot of judgement about design or security, and the brief names it.
 - **Operator:**
   - environments: acceptance at `https://acc.sc.heerenveen.org` ([`docs/acceptatieomgeving.md`](docs/acceptatieomgeving.md)), and `https://ds.heerenveen.org`, the published Storybook with its MCP server ([`docs/designsysteem-publiceren.md`](docs/designsysteem-publiceren.md)), and production at `https://sc.heerenveen.org` ([`docs/productie.md`](docs/productie.md));
-  - deploy: a release tag `v*` runs the workflow `Production` (`production.yml`); every merge to `main` runs the workflow `Acceptance` (`acceptance.yml`) for acceptance and `Storybook` (`storybook.yml`) for `ds.heerenveen.org`; follow them with `gh run list --workflow <file>` and `gh run view`; a deploy of acceptance that failed on a time-out or a broken connection may be run again once;
+  - deploy: the workflow `Production` (`production.yml`) puts each commit of `main` on production by itself once `Acceptance` and `CI` have passed it; the repository variable `PRODUCTIE_DEPLOYS` (`aan` or `uit`) pauses that; every merge to `main` runs the workflow `Acceptance` (`acceptance.yml`) for acceptance and `Storybook` (`storybook.yml`) for `ds.heerenveen.org`; follow them with `gh run list --workflow <file>` and `gh run view`; a deploy of acceptance that failed on a time-out or a broken connection may be run again once;
   - data commands: the workflows `Import season`, `Import seasons`, `Import squads`, `Import tables` and `Import old site`, on acceptance, and on production only after asking first (_Een import op productie_ in `docs/productie.md`), after a deploy that changes what they read: the importer, the readers, the schema or the match data (_Alle afgelopen seizoenen importeren_ and the sections after it in `docs/acceptatieomgeving.md` say which one after which change);
-  - checks on the site: the pages on acceptance that the change touches;
+  - checks on the site: the pages that the change touches, on acceptance and, after its deploy there, on production;
   - releases and release notes: `pnpm release` opens or updates the release pull request of release-please; the lines for the page Updates come from the skill `release-notes`, in Dutch, in a fan's voice, and after the owner approves them, the Operator opens a small pull request that puts them in `apps/site/src/release-notes.ts` before the release merges;
-  - standing approvals: follow the deploys, check pages on acceptance, run a deploy of acceptance again once as above, start on acceptance the imports a merged change needs (`Import old site` too), run `pnpm release`, and, when the Coordinator asks, merge Dependabot's minor and patch updates as _Dependabot updates_ below says, which for those pull requests only replaces the plugin's rule that the Operator doesn't merge;
-  - ask first: the lines for the page Updates, deleting or restoring data, running a deploy of `ds.heerenveen.org` again, and anything on production; the owner merges the release pull request; never run `pnpm db:pull-acceptance`;
+  - standing approvals: follow the deploys, also those of production, check pages on acceptance and on production, run a deploy of acceptance again once as above, start on acceptance the imports a merged change needs (`Import old site` too), run `pnpm release`, and, when the Coordinator asks, merge Dependabot's minor and patch updates as _Dependabot updates_ below says, which for those pull requests only replaces the plugin's rule that the Operator doesn't merge;
+  - ask first: the lines for the page Updates, deleting or restoring data, running a deploy of `ds.heerenveen.org` again, starting a deploy of production by hand, changing `PRODUCTIE_DEPLOYS`, an import on production, and anything else on production; the owner merges the release pull request; never run `pnpm db:pull-acceptance`;
   - note for the next Operator: in this project's Claude Code memory folder.
 
 ## Without the plugin

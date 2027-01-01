@@ -61,6 +61,8 @@ Start de site met `pnpm --filter site dev`; die luistert op <http://localhost:30
 | `pnpm screenshots`             | Maakt plaatjes van een draaiende build voor een pull request                                    |
 | `pnpm rollover`                | Schuift het bord naar de nieuwe week (vraagt `gh`)                                              |
 
+Elke merge naar `main` die door de controles komt, staat vanzelf op productie (zie [`docs/productie.md`](docs/productie.md)).
+Een versie zet niets live: ze groepeert wat al live is, voor de pagina Updates.
 Na `pnpm release` en vóór je de release-pull request samenvoegt, schrijft de Operator de Nederlandse zinnen voor de pagina Updates, en de projecteigenaar keurt ze goed.
 Een kleine pull request zet ze in [`apps/site/src/release-notes.ts`](apps/site/src/release-notes.ts).
 Zonder zinnen toont de pagina de nieuwe versie niet.

@@ -1,6 +1,7 @@
 # The steps that the deploys to acceptance (acceptance.yml) and production (production.yml)
 # share. It builds the site and the importer, starts the build the way the host does to check
-# it, runs the importer once, checks the secrets and the paths, backs up the database, copies
+# it, runs the importer once, checks the secrets and the paths (and for an automatic deploy to
+# production that the host has no newer commit), backs up the database, copies
 # the build over SSH to a folder beside the app, puts the error page storing.html in the
 # document root, swaps the folders and restarts the app, checks the site and checks that the
 # importer can mail. The workflow checks out the code first, and gives the job a MariaDB and
@@ -23,6 +24,9 @@ inputs:
   launched:
     description: Only for production. 'true' once search engines may find the site.
     default: ''
+  newer-only:
+    description: "'true' stops the deploy before it changes anything when the host has a newer commit."
+    default: 'false'
   deploy-path:
     description: The secret DEPLOY_PATH.
     default: ''
@@ -114,6 +118,25 @@ runs:
         printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
         printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
+    # An automatic deploy to production never puts an older commit over a newer one. The file
+    # `.release` on the host says which commit is there (see the copy below), and
+    # scripts/deploy-guard.js compares it with this checkout, which needs the whole history. A
+    # host that can't be reached turns the run red.
+    - name: Check that the host has no newer version
+      if: steps.secrets.outputs.ready == 'true' && inputs.newer-only == 'true'
+      shell: bash
+      env:
+        DEPLOY_PATH: ${{ inputs.deploy-path }}
+        SSH_HOST: ${{ inputs.ssh-host }}
+        SSH_USER: ${{ inputs.ssh-user }}
+      run: |
+        RETRY_DEADLINE=300 bash scripts/retry.sh ssh -p 26 -i "$HOME/.ssh/deploy_key" -o IdentitiesOnly=yes \
+          -o StrictHostKeyChecking=yes -o ConnectTimeout=30 "$SSH_USER@$SSH_HOST" \
+          "cat $(printf '%q' "$DEPLOY_PATH")/.release 2>/dev/null || true" > "$RUNNER_TEMP/host-release"
+        # The warnings of retry.sh go to the log, the rest is the file.
+        grep '^::' "$RUNNER_TEMP/host-release" || true
+        HOST_RELEASE="$(grep -v '^::' "$RUNNER_TEMP/host-release" || true)" node scripts/deploy-guard.js newer
+
     # A dump of the database just before the new version lands, because the site runs its
     # migrations when it starts (#347). `backup.mjs` of the version that is on the host now makes
     # it. A dump that fails, or a host that can't be reached, turns the run red before anything
@@ -145,13 +168,16 @@ runs:
       shell: bash
       env:
         DEPLOY_PATH: ${{ inputs.deploy-path }}
-        RELEASE: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
         SSH_HOST: ${{ inputs.ssh-host }}
         SSH_USER: ${{ inputs.ssh-user }}
       run: |
         bash scripts/retry.sh rsync -az --delete \
           -e "ssh -p 26 -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30" \
           "$RUNNER_TEMP/site/" "$SSH_USER@$SSH_HOST:$DEPLOY_PATH.new/"
+        # The commit that was built, which is not github.sha when production takes an earlier
+        # one. The swap below gets the same value.
+        RELEASE="$(git rev-parse HEAD)-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+        echo "RELEASE=$RELEASE" >> "$GITHUB_ENV"
         printf '%s\n' "$RELEASE" > "$RUNNER_TEMP/release"
         export RETRY_DEADLINE=300
         bash scripts/retry.sh rsync -tz --chmod=F644 \
@@ -196,7 +222,6 @@ runs:
       shell: bash
       env:
         DEPLOY_PATH: ${{ inputs.deploy-path }}
-        RELEASE: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
         SSH_HOST: ${{ inputs.ssh-host }}
         SSH_USER: ${{ inputs.ssh-user }}
       run: bash scripts/swap-on-host.sh

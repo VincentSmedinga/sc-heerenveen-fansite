@@ -11,3 +11,4 @@
   Een tag verandert niet meer, een tak wel.
 - **Alternatieven:** `develop` voor acceptatie en `main` voor productie.
   Dat past bij samenvoegen zonder squash, en dat doen we niet.
+- **Later:** sinds 1 januari 2027 gaat elke commit van `main` die door de controles komt vanzelf naar productie, en zet een tag niets meer live (zie _Wat op `main` door de controles komt, gaat vanzelf naar productie_).

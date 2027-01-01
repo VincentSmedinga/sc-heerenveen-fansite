@@ -10,8 +10,8 @@ Een agent heeft geen toegang tot de host.
 De stappen hieronder zijn geschreven voor de eerste keer.
 Bouw je de host opnieuw op, doe dan dit anders:
 
-- **De versie:** zet de release die live stond op de host, met _Actions → Production → Run workflow_ op die tag.
-  Een oudere release kent niet elke migratie uit de dump.
+- **De versie:** zet de commit die live stond op de host, met _Actions → Production → Run workflow_ met die SHA bij _commit_ (leeg is de nieuwste).
+  Een oudere commit kent niet elke migratie uit de dump.
 - **De gegevens:** zet een dump van productie terug, in plaats van een kopie van acceptatie.
   Sla stap 7 en 8 over, en draai het blok SQL niet.
   Stop eerst de app van productie en maak de database leeg, want de app vult een lege database zelf.
@@ -43,11 +43,12 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
    De hostsleutel haal je op met `ssh-keyscan -p 26 <host>`, zoals bij acceptatie.
 
 3. **GitHub** (_Settings → Environments_).
-   Maak de omgeving `productie` en beperk _Deployment branches and tags_ tot de tags `v*`.
+   Maak de omgeving `productie` en beperk _Deployment branches and tags_ tot de branch `main`, zonder verplichte reviewer.
    Ze moet met die beperking bestaan vóór de eerste run van _Production_ die iets kopieert.
    Maakte een eerdere run de omgeving al, controleer dan of de beperking erop staat.
-   Zet ook _Required reviewers_ aan, met de projecteigenaar als reviewer, en laat _Prevent self-review_ uit.
-   Zo kun je een release maken zonder dat productie volgt, en een run die je zelf startte ook zelf goedkeuren.
+   Maak ook de omgeving `productie-import`, met de projecteigenaar als verplichte reviewer en alleen de branch `main` (zie _Eenmalige stappen in GitHub_ in [`productie.md`](productie.md)).
+   Daar wacht een import op productie op goedkeuring.
+   Bij de lancering stond op `productie` nog een verplichte reviewer en gold de beperking tot de tags `v*`.
    Voeg deze geheimen toe aan de omgeving.
    De variabele `LANCERING` liet je weg tot de lancering; nu is ze `true`:
 

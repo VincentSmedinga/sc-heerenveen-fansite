@@ -53,8 +53,9 @@ describe('the import workflows', () => {
       )
     })
 
-    it(`${name} asks the guard first, and only then uses the environment and the group`, () => {
-      const check = workflow.slice(workflow.indexOf('\n  check:\n'), workflow.indexOf('\n  import:\n'))
+    it(`${name} asks the guard first, then the owner, and only then uses the secrets and the group`, () => {
+      const check = workflow.slice(workflow.indexOf('\n  check:\n'), workflow.indexOf('\n  approve:\n'))
+      const approve = workflow.slice(workflow.indexOf('\n  approve:\n'), workflow.indexOf('\n  import:\n'))
       const job = workflow.slice(workflow.indexOf('\n  import:\n'))
 
       assert.match(workflow, /\npermissions:\n {2}contents: read\n\njobs:\n/u)
@@ -62,14 +63,21 @@ describe('the import workflows', () => {
       assert.match(check, /uses: \.\/\.github\/workflows\/import-guard\.yml\n/u)
       assert.match(check, /environment: \$\{\{ inputs\.environment \}\}\n/u)
       assert.doesNotMatch(check, /secrets/u)
-      assert.match(job, /\n {4}needs: check\n/u)
-      assert.doesNotMatch(job, /\n {4}if:|always\(\)|failure\(\)|continue-on-error/u)
+      // The approval: the environment with the reviewer, outside the group, without a secret.
+      assert.match(approve, /\n {4}needs: check\n/u)
+      assert.match(
+        approve,
+        /\n {4}environment:\n {6}name: \$\{\{ inputs\.environment == 'productie' && 'productie-import' \|\| 'acceptatie' \}\}\n/u,
+      )
+      assert.doesNotMatch(approve, /concurrency|secrets\./u)
+      assert.match(job, /\n {4}needs: approve\n/u)
+      assert.doesNotMatch(workflow, /\n {4}if:|always\(\)|failure\(\)|continue-on-error/u)
       assert.match(job, /\n {4}environment:\n {6}name: \$\{\{ inputs\.environment \}\}\n/u)
       assert.match(job, new RegExp(`\\n {4}timeout-minutes: ${timeout}\\n`, 'u'))
       // The group of production.yml for production, and of acceptance.yml for acceptance.
       assert.match(
         job,
-        /\n {4}concurrency:\n {6}cancel-in-progress: false\n {6}group: \$\{\{ inputs\.environment == 'productie' && 'production' \|\| 'acceptance' \}\}\n/u,
+        /\n {4}concurrency:\n {6}cancel-in-progress: false\n {6}group: \$\{\{ inputs\.environment == 'productie' && 'production' \|\| 'acceptance' \}\}\n {6}queue: max\n/u,
       )
       assert.doesNotMatch(workflow, /^concurrency:/mu)
     })
@@ -117,10 +125,9 @@ describe('the import workflows', () => {
 })
 
 describe('the guard of the imports', () => {
-  it('has no environment and no secret, and fetches the whole history', () => {
+  it('has no environment and no secret', () => {
     assert.match(guard, /\non:\n {2}workflow_call:\n/u)
     assert.match(guard, /\npermissions:\n {2}actions: read\n {2}contents: read\n/u)
-    assert.match(guard, /fetch-depth: 0\n/u)
     assert.match(guard, /ENVIRONMENT: \$\{\{ inputs\.environment \}\}\n/u)
     assert.match(guard, /run: node scripts\/deploy-guard\.js import\n$/u)
     assert.doesNotMatch(guard, /secrets\.|\n {4}environment:/u)
@@ -128,7 +135,13 @@ describe('the guard of the imports', () => {
 })
 
 describe('the steps the imports share', () => {
-  const names = ['Check the season', 'Check the secrets', 'Set up SSH', 'Back up the database on the host']
+  const names = [
+    'Check that this is no re-run on production',
+    'Check the season',
+    'Check the secrets',
+    'Set up SSH',
+    'Back up the database on the host',
+  ]
 
   it('check the season and the secrets, set up SSH and back up before they import', () => {
     const places = [...names, 'Import on the host'].map((name) =>
@@ -216,6 +229,15 @@ describe('the steps the imports share', () => {
 
       run({ OPTIONS: '--old-site --report', SEASON_CHECK: '' })
       assert.match(command(), /import\.mjs --old-site --report$/u)
+    })
+
+    it('refuses a re-run on production, and no first run or re-run on acceptance', () => {
+      const check = (ENVIRONMENT, ATTEMPT) =>
+        bash(script(action, 'Check that this is no re-run on production', 4), { ATTEMPT, ENVIRONMENT }).status
+
+      assert.equal(check('productie', '1'), 0)
+      assert.equal(check('productie', '2'), 1)
+      assert.equal(check('acceptatie', '2'), 0)
     })
 
     it('refuses options that are not of a workflow', () => {
