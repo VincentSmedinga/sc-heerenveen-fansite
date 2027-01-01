@@ -1896,6 +1896,78 @@ Een club is geen persoon, dus de regels hebben alleen de naam en het artikel.
 De eerste lezing van een seizoen schrijft een regel per club, zo'n zeventien; daarna komt er alleen een regel als er iets nieuws is.
 Een club die niet in de lijst met volledige namen staat en toch twee keer voorkomt, voegt de projecteigenaar samen met de hand (zie de README van `@fansite/db`).
 
+### Spelers in of uit de selectie zetten met een lijst
+
+De opdracht `import:squad-list` past de [regel voor de selectie](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/3039) toe op een lijst die niet in de repository staat.
+De lijst noemt per seizoen wie in de selectie komt en wie eruit gaat.
+
+Voer de opdracht pas uit als [issue 3040](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/3040) en [issue 3041](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/3041) live staan.
+Dan kloppen de aantallen meteen, en blijft het lopende seizoen zoals de redactie het achterlaat.
+
+#### De lijst
+
+De variabele `SQUAD_LIST_FOLDER` noemt de map met de lijst: een absoluut pad, buiten de repository en buiten `public_html`.
+In die map staat één bestand, `squad-list.json`.
+Het komt nooit in de repository, en de tests gebruiken verzonnen namen.
+De vorm staat in [`src/squad-list-file.ts`](src/squad-list-file.ts), als strikt schema van zod met een versienummer.
+
+```json
+{
+  "version": 1,
+  "seasons": [
+    {
+      "season": "1995/96",
+      "add": [
+        { "name": "Jan Voorbeeld" },
+        { "name": "Piet de Proef", "new": true, "position": "doelman", "country": "NL" }
+      ],
+      "remove": ["Klaas Verzonnen"]
+    }
+  ]
+}
+```
+
+- `add` en `remove` mogen ontbreken.
+  Een seizoen staat er één keer in.
+- `new` zegt dat we de speler misschien nog niet kennen.
+  Alleen dan mag de opdracht een persoon aanmaken, en alleen dan mogen `position` en `country` erbij.
+  `position` is `doelman`, `verdediger`, `middenvelder` of `aanvaller`, en `country` een landcode van twee letters.
+
+#### Draaien
+
+```sh
+pnpm --filter @fansite/importer import:squad-list [--yes] [--names]
+```
+
+Op de host is dat `import.mjs --squad-list`, zie [de stappen voor de host](../../docs/acceptatieomgeving.md#de-lijst-voor-de-selectie-op-de-host).
+Zonder `--yes` zegt de opdracht alleen wat ze zou doen.
+Ze geeft per seizoen alleen aantallen, want het logboek van de host kan openbaar zijn.
+`--names` noemt ook de spelers; gebruik die optie alleen op je eigen computer of over SSH.
+De opdracht neemt het slot van de import, dus ze draait nooit naast de cronjob.
+
+#### Wat ze doet
+
+Een naam past bij een speler van het seizoen, of bij een persoon die we kennen.
+Hoofdletters, accenten, streepjes en punten tellen niet mee, en een andere schrijfwijze van een persoon (`person_spellings`) telt mee.
+
+- **Erbij:** staat de speler al in het seizoen en eruit, dan komt hij terug.
+  Anders voegt de opdracht hem toe als we precies één persoon met die naam kennen.
+  Kennen we niemand, dan maakt ze een persoon aan als de lijst `new` zegt.
+  Twee seizoenen met dezelfde nieuwe naam krijgen dezelfde persoon.
+  Kennen we de persoon al terwijl de lijst `new` zegt, dan gebruikt ze die en telt ze hem onder _marked new but known already_.
+- Een toegevoegde of teruggezette speler is van de redactie (bron `redactie`), dus de import van het lopende seizoen haalt hem niet weg.
+- **Eruit:** zoals de knop _Uit de selectie halen_: de rij blijft, met `in_squad` uit.
+  Wie dat seizoen speelde of scoorde, blijft staan en wordt geteld.
+- **Keuze van de redactie:** wie de redactie zelf toevoegde, uit de selectie haalde of terugzette, laat de opdracht met rust.
+  Ze leest dat uit het logboek van Beheer.
+- Elke wijziging krijgt een regel in dat logboek, zonder account.
+- Na een run met `--yes` rekent ze de volledigheid van de seizoenen uit de lijst opnieuw uit.
+- Een tweede keer draaien verandert niets.
+
+Past een naam niet, dan verandert de opdracht niets.
+Dat is zo als we niemand met die naam kennen en de lijst geen `new` zegt, als er meer dan een persoon of speler zo heet, als een naam niet in het seizoen staat of als twee namen dezelfde speler zijn.
+Met `--names` noemt ze elke naam, met de namen die erop lijken.
+
 ### De controles
 
 De import schrijft alleen als alles slaagt.

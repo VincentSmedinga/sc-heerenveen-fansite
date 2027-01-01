@@ -581,6 +581,53 @@ Zonder de map of zonder de variabele doet de stap niets.
 
 5. Klopt het, start dan de workflow _Import old site_ met de keuze `import`.
 
+### De lijst voor de selectie op de host
+
+De opdracht `--squad-list` zet spelers in of uit de selectie van een seizoen, uit een lijst die niet in de repository staat.
+Wat ze doet en hoe de lijst eruitziet, staat onder _Spelers in of uit de selectie zetten met een lijst_ in de [README van de importer](../apps/importer/README.md).
+Voer haar pas uit als [issue 3040](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/3040) en [issue 3041](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/3041) live staan.
+
+Je draait haar zelf op de host, over SSH.
+De stappen hieronder zijn die voor productie.
+Op acceptatie gebruik je `fansite-acceptatie.env` in plaats van `fansite-productie.env`, en `domains/acc.sc.heerenveen.org` in plaats van `domains/sc.heerenveen.org`.
+
+1. Maak op de host een map buiten `public_html`:
+
+   ```sh
+   ssh -p 26 nx140873@h68.mijn.host 'mkdir -p -m 700 $HOME/squad-list'
+   ```
+
+2. Kopieer de lijst erheen, vanaf je computer, uit de map waarin `squad-list.json` staat:
+
+   ```sh
+   scp -P 26 squad-list.json nx140873@h68.mijn.host:squad-list/
+   ```
+
+3. Zet de map in `~/fansite-productie.env`, met een volledig pad:
+
+   ```sh
+   SQUAD_LIST_FOLDER=/home/nx140873/squad-list
+   ```
+
+4. Maak een back-up:
+
+   ```sh
+   /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-productie.env $HOME/domains/sc.heerenveen.org/app/packages/db/backup.mjs backup
+   ```
+
+5. Kijk wat de opdracht zou doen:
+
+   ```sh
+   /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-productie.env $HOME/domains/sc.heerenveen.org/app/apps/importer/import.mjs --squad-list --names
+   ```
+
+   Past een naam niet, verbeter die dan in de lijst en begin bij stap 2 opnieuw.
+
+6. Klopt het, draai dezelfde opdracht nog een keer met `--yes` erachter.
+   Zegt ze dat er een import draait, probeer het dan na een paar minuten opnieuw.
+7. Een pagina kan nog een uur de oude selectie tonen.
+   Start de site opnieuw als je niet wilt wachten.
+
 ### De gegevens van het jubileumboek weer verwijderen
 
 De opdracht `--remove-centenary-book` haalt de gegevens van het jubileumboek uit de database, van één seizoen of van alle seizoenen.
