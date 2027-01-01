@@ -30,6 +30,7 @@ const exempt: Record<string, string> = {
   'spelers/actions.ts#submitUnmarkSquad': 'the mark of a squad',
   'spelers/kwaliteit/actions.ts#submitKeepSpelling': 'spellings, which no page of a player shows',
   'spelers/kwaliteit/niet-beschikbaar/marks-actions.ts': 'the marks of unavailable fields',
+  'spelers/staf/actions.ts': 'the staff of a season, which no page of a player shows',
   'stadions/actions.ts': 'grounds',
   'stadions/stadion/actions.ts': 'grounds',
   'supporters/actions.ts': 'accounts of supporters',

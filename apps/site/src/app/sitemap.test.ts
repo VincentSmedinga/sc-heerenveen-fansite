@@ -110,6 +110,8 @@ const notInSitemap: string[] = [
   '/beheer/spelers/nieuw',
   '/beheer/spelers/[id]',
   '/beheer/spelers/samenvoegen',
+  '/beheer/spelers/staf',
+  '/beheer/spelers/staf/[id]',
   '/beheer/stadions',
   '/beheer/stadions/clubs',
   '/beheer/stadions/kwaliteit',
