@@ -35,8 +35,9 @@ import { connect } from './connect.ts'
 import { editDistance } from './old-site-name-clusters.ts'
 import { fitsColumns, manualNames, nameOfTitle, personNameOf } from './person-name.ts'
 import { personNames } from './person-names.ts'
+import { PrivateListError } from './private-list.ts'
 import { searchTerm } from './read-squad.ts'
-import { readSquadList, SquadListError, squadListFolderOf } from './squad-list-file.ts'
+import { readSquadList, squadListFolderOf } from './squad-list-file.ts'
 import { describeError, printable } from './text.ts'
 
 /** What the command says when it gets a wrong argument. */
@@ -116,7 +117,7 @@ export async function runSquadList(
   try {
     list = await readSquadList(squadListFolderOf(env))
   } catch (error) {
-    if (!(error instanceof SquadListError)) {
+    if (!(error instanceof PrivateListError)) {
       throw error
     }
 

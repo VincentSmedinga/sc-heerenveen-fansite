@@ -1970,6 +1970,75 @@ Past een naam niet, dan verandert de opdracht niets.
 Dat is zo als we niemand met die naam kennen en de lijst geen `new` zegt, als er meer dan een persoon of speler zo heet, als een naam niet in het seizoen staat of als twee namen dezelfde speler zijn.
 Met `--names` noemt ze elke naam, met de namen die erop lijken.
 
+### De staf van een seizoen uit een lijst
+
+`pnpm --filter @fansite/importer import:staff-list` (op de host `import.mjs --staff-list`) zet de staf van een seizoen in de database, uit een lijst die niet in de repository staat.
+De code staat in [`src/staff-list.ts`](src/staff-list.ts), het formaat in [`src/staff-list-file.ts`](src/staff-list-file.ts) en de tabellen `staff_functions` en `season_staff` in het [schema](../../packages/db/src/schema.ts).
+
+#### De lijst van de staf
+
+Het bestand heet `staff-list.json` en staat in de map van `STAFF_LIST_FOLDER`: een absoluut pad, buiten de repository en buiten `public_html`.
+
+```json
+{
+  "version": 1,
+  "functions": [
+    { "singular": "assistent-trainer", "plural": "assistent-trainers" },
+    { "singular": "verzorger", "plural": "verzorgers" }
+  ],
+  "seasons": [
+    {
+      "season": "1995/96",
+      "staff": [
+        { "function": "hoofdtrainer", "name": "Henk Voorbeeld" },
+        { "function": "assistent-trainer", "name": "Jan Testman" },
+        { "function": "verzorger", "name": "Piet Proef" }
+      ]
+    }
+  ]
+}
+```
+
+- `functions` noemt elke functie, in enkelvoud en meervoud.
+  De volgorde in dit blok is de volgorde op de site.
+- `function` in `staff` is het enkelvoud van een functie uit `functions`.
+  `hoofdtrainer` hoeft daar niet in te staan.
+- Iemand met twee functies in een seizoen staat er twee keer in.
+- Een seizoen, een functie of een naam in dezelfde functie en hetzelfde seizoen komt één keer voor.
+- Bij een fout in het formaat verandert de opdracht niets.
+  Wat er niet klopt, staat er met `--names` bij.
+
+#### De opdracht draaien
+
+```sh
+pnpm --filter @fansite/importer import:staff-list
+pnpm --filter @fansite/importer import:staff-list --yes
+```
+
+Zonder `--yes` zegt de opdracht alleen wat ze zou doen.
+De uitvoer geeft alleen aantallen, want het logboek van de host is openbaar.
+`--names` noemt ook de namen, op je eigen computer of over SSH.
+Ze neemt de lock van de import.
+
+#### Wat de opdracht doet
+
+- **De staf van een seizoen in de lijst wordt gelijk aan de lijst.**
+  Ze voegt regels toe, neemt een andere schrijfwijze over en haalt weg wat niet meer in de lijst staat, in één transactie.
+  Deze regels hebben de bron `jubileumboek`.
+- **Een seizoen dat niet in de lijst staat, blijft zoals het is.**
+- **Wat de redactie deed, blijft.**
+  Een regel met de bron `redactie` verandert de opdracht niet.
+  Haalde de redactie een regel weg, dan blijft die staan met `removed`, en zet de opdracht haar niet terug.
+- **Een hoofdtrainer slaat ze niet op**, want die komt uit de periodes in `staff`.
+  Ze telt hoeveel er in de lijst staan, en hoeveel daarvan we in dat seizoen niet als hoofdtrainer kennen.
+- **De volgorde en de woorden van de functies** volgen de lijst.
+  Functies die de lijst niet noemt, komen erachter.
+  De woorden van een functie die de redactie maakte, blijven.
+- Een tweede keer draaien verandert niets.
+
+De opdracht `remove:centenary-book` haalt ook de regels van deze lijst weg, en de functies die daarna niemand heeft.
+De stappen op de host staan in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md), onder _De lijst van de staf op de host_.
+
 ### De controles
 
 De import schrijft alleen als alles slaagt.
@@ -3757,6 +3826,8 @@ pnpm --filter @fansite/importer remove:centenary-book 1990/91 --yes
   De opdracht noemt de wedstrijd.
 - **Voorstellen die het boek opzij zette**, wachten weer op de redactie.
   Weet de opdracht niet zeker dat het boek dat deed, dan blijft het voorstel liggen en noemt ze het.
+- **De staf uit de lijst** (`import:staff-list`) gaat ook weg, per seizoen of allemaal.
+  Wat de redactie aan de staf deed, blijft.
 - **Wat verder weggaat:**
   de bewaarde rijen, de zoekopdrachten naar tegenstanders sinds de import, en een club of scheidsrechter van deze wedstrijden waar niets meer naar verwijst.
   De score van de selectie telt ze opnieuw.

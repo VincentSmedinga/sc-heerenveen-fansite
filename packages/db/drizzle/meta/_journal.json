@@ -1128,6 +1128,13 @@
       "when": 1798769693229,
       "tag": "0160_add_players_removed_by_editors",
       "breakpoints": true
+    },
+    {
+      "idx": 161,
+      "version": "5",
+      "when": 1798797122286,
+      "tag": "0161_add_season_staff",
+      "breakpoints": true
     }
   ]
 }

@@ -6,7 +6,8 @@
 // again. A match the book added goes, with everything that hangs on it. So do the players and
 // persons the book added (`centenary-book-players.ts`), unless something else uses them by
 // then. What was added since, such as a story or a grade of a fan, stays. The normal imports
-// fill in the rest afterwards.
+// fill in the rest afterwards. The staff of the list of `import:staff-list` goes too, but
+// not the lines of the editors.
 //
 // Without `--yes` it does the same inside a transaction that it rolls back, so the lines say
 // what a real run would do, and nothing is written. The lines name matches, players and values:
@@ -81,6 +82,7 @@ import { decodeOriginal, type MatchState, readMatchStates } from './centenary-bo
 import { removeAddedPlayers } from './centenary-book-players.ts'
 import { centenaryBookSource, parkedRound } from './centenary-book.ts'
 import { connect } from './connect.ts'
+import { removeListedStaff } from './staff-list.ts'
 import { describeError } from './text.ts'
 
 /** What the command says when it gets a wrong argument. */
@@ -301,7 +303,10 @@ export async function runRemoveCentenaryBook(
       await db.transaction(async (transaction) => {
         const fileLines = await checkFiles(env, season, yes)
         const seasons = season === undefined ? stored.map((row) => row.season).toSorted() : [season]
-        const done = await removeCentenaryBook(transaction, seasons)
+        const done = [
+          ...(await removeCentenaryBook(transaction, seasons)),
+          ...(await removeListedStaff(transaction, season)),
+        ]
 
         nothing = done.length === 0
         lines = [...fileLines, ...done]

@@ -789,6 +789,12 @@ De site toont alleen dat de markering er is (`markedComplete` van `findSquadComp
 Selecties van Spelers leest met `listSquadCompleteness` het niveau van elk seizoen en met `listPersonSeasons` wie er in de selectie stond; de bron van elke rij is voor de bronvermelding.
 De berekening van de kans telt alleen spelers die voor bezoekers bij het seizoen staan (`tookPart`, #3040).
 
+`staff_functions` en `season_staff` bewaren de staf per seizoen (#3048), naast de periodes van de hoofdtrainers in `staff`.
+`staff_functions` heeft per functie het enkelvoud, het meervoud, de plaats in de volgorde (`position`) en wie de functie maakte (`source`).
+`season_staff` heeft per seizoen een regel voor elke naam in een functie, met de bron `jubileumboek` of `redactie`.
+Een regel die de redactie weghaalt, blijft staan met `removed` en de bron `redactie`.
+De migratie `0161_add_season_staff` maakt alleen de twee tabellen en kan opnieuw draaien.
+
 `player_season_stats` heeft per speler, seizoen en competitie de optredens, doelpunten en assists uit de tabel van de selectie op de Nederlandse Wikipedia (bron en licentie als bij de selectie: CC BY-SA 4.0).
 De importer schrijft de rijen in dezelfde run als de selectie (zie de [README van de importer](../../apps/importer/README.md), _De cijfers van een speler_).
 
