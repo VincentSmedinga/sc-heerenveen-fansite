@@ -6,4 +6,5 @@
   De regels van de import, die geen account heeft, tellen niet mee.
   Elke actie van het logboek heeft een soort (`kindOfAction`), zodat een nieuwe actie niet stil wegvalt.
 - **Waarom:** de kaart zegt wat de redactie aanpaste, en een formulier schrijft soms meer regels voor één wedstrijd.
-- **Alternatieven:** de regels van het logboek tellen. Dan lijkt er meer gedaan dan er is.
+- **Alternatieven:** de regels van het logboek tellen.
+  Dan lijkt er meer gedaan dan er is.
