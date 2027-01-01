@@ -8,3 +8,4 @@
 - **Alternatieven:** alles op productie opnieuw importeren; bij de lancering nog een keer kopiëren; een eigen opdracht die een gefilterde kopie maakt.
 - **Later:** zie _De kopie van vóór de lancering is een proef, en bij de lancering kopiëren we opnieuw_.
   Productie begint nog steeds met een kopie van acceptatie; de redactie werkt pas vanaf de lancering op productie.
+- **Later:** zie _Acceptatie wordt alleen op verzoek ververst uit productie, nooit andersom_: na de kopie van vóór de lancering gaat er nooit meer iets van acceptatie naar productie.
