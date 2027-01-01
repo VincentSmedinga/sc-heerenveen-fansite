@@ -9,3 +9,4 @@
 - **Waarom:** een adres om naar terug te gaan is een bekende manier om iemand naar een andere site te sturen.
   Met een nummer kan dat niet.
 - **Alternatieven:** een adres om naar terug te gaan dat we controleren (elke fout in die controle is een lek); na het inloggen altijd naar `/beheer` (de redacteur moet dan de link opnieuw openen).
+- **Later:** sinds 1 januari 2027 mag de weg terug ook een pad op de eigen site zijn; zie _Na het inloggen mag de weg terug ook een eigen pad zijn_.

@@ -2,6 +2,7 @@
 
 De acceptatieomgeving staat op <https://acc.sc.heerenveen.org>.
 Het is een tweede website op de gedeelde hosting van mijn.host, naast het forum.
+Alleen de redactie komt erin (zie _De poort_).
 Elke merge naar `main` zet er een nieuwe versie van de site op.
 Acceptatie is de automatische poort voor productie: slaagt de deploy hier en slaagt CI, dan gaat dezelfde commit vanzelf naar productie (zie [`productie.md`](productie.md)).
 
@@ -42,13 +43,15 @@ De stappen die hij met productie deelt, staan in [`.github/actions/deploy`](../.
    Daarna kopieert hij de storingspagina `storing.html` naar de documentroot (zie _De storingspagina_).
 6. Hij wisselt op de host in één SSH-opdracht de mappen om en herstart de app (zie _De wissel_).
    De kopieën van stap 5 en deze wissel probeert hij zo nodig nog eens (zie _Opnieuw proberen bij een haperende verbinding_).
-7. Hij vraagt <https://acc.sc.heerenveen.org/bronnen> op, tot een minuut lang.
-   Hij faalt als de pagina niet met 200 antwoordt, geen echte bron toont (de link naar de site van de Leeuwarder Courant, `https://www.lc.nl`) of nog een testbron toont (Testkrant).
+7. Hij vraagt <https://acc.sc.heerenveen.org/gezondheid> op, tot een minuut lang.
+   Dat is de enige pagina over de site die de poort openlaat (zie _De poort_).
+   Ze antwoordt met 200 en "De site en de database zijn in orde." als de laatste migratie is gedraaid, de Leeuwarder Courant in het register staat en de testbron Testkrant er niet staat.
+   Anders antwoordt ze met 503 en "Niet in orde.".
    Zo geeft een migratie die op de host mislukt, een rode run.
    Hij vraagt de pagina met `curl` op, volgt geen doorverwijzing en wacht per aanvraag hoogstens 10 seconden.
    Na een mislukte aanvraag wacht hij 5 seconden (`apps/site/scripts/check-sources.js`).
-   Krijgt de runner de wachtpagina van de host tegen bots, dan controleert hij vanaf de host (zie _Een waarschuwing bij `/bronnen`_).
-   _Een rode controle van `/bronnen`_ zegt wat een rode run toont.
+   Krijgt de runner de wachtpagina van de host tegen bots, dan controleert hij vanaf de host (zie _Een waarschuwing bij de controle_).
+   _Een rode controle van `/gezondheid`_ zegt wat een rode run toont.
 8. Hij controleert op de host of de importer kan mailen, met `import.mjs --check-mail` en `~/fansite-acceptatie.env`, het bestand van de cronjob.
    Er gaat geen mail weg.
    Zie _Een rode controle van de mail_.
@@ -902,7 +905,7 @@ Met `ja` gebeurt dit, in deze volgorde:
    Hij wordt nergens een bestand.
 3. De migraties die acceptatie verder is dan productie draaien.
 4. De accounts van de redactie van acceptatie komen terug.
-5. De app van acceptatie herstart, en de workflow controleert dat `/` en `/bronnen` met 200 antwoorden.
+5. De app van acceptatie herstart, en de workflow controleert `/gezondheid` (zie _De poort_).
 
 ### Wat blijft en wat verloren gaat
 
@@ -958,7 +961,7 @@ De database van acceptatie is dan half: zet de back-up van die run terug.
    /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-acceptatie.env $HOME/domains/acc.sc.heerenveen.org/app/packages/db/backup.mjs restore $HOME/fansite-back-ups/<bestand>.sql.gz
    ```
 
-3. Herstart de app met `touch $HOME/domains/acc.sc.heerenveen.org/app/tmp/restart.txt` en controleer `/bronnen`.
+3. Herstart de app met `touch $HOME/domains/acc.sc.heerenveen.org/app/tmp/restart.txt` en controleer `/gezondheid`.
 
 Wordt de run rood vóór dat punt, dan is acceptatie zoals ze was.
 
@@ -1245,6 +1248,57 @@ Op productie doe je dit zodra de wijziging daar staat, met dezelfde stappen en `
 /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-productie.env $HOME/domains/sc.heerenveen.org/app/apps/importer/import.mjs --match-assists --dry-run
 ```
 
+## De poort
+
+Acceptatie is alleen voor de redactie (#302).
+Wie geen toegang heeft, ziet op elk adres een pagina die zegt dat dit de testomgeving is, met een link naar de Fansite en een naar het forum.
+Het adres blijft staan, en het antwoord is `403` met `X-Robots-Tag: noindex, nofollow` en `Cache-Control: no-store`.
+Een verzoek dat iets verstuurt, zoals een `POST`, krijgt zonder toegang alleen een korte tekst met `403`.
+Op productie en op je eigen computer is er geen poort.
+
+**Wie erdoor mag.**
+Iedereen met een account van het beheer dat aanstaat, met elke rol.
+Wie geen account heeft, zoals een tester, komt er niet in.
+
+**Zo kom je binnen.**
+Vul onderaan de pagina het e-mailadres van je account in.
+Je krijgt dezelfde mail als bij _Het beheer_, met een link en een code, en dezelfde grenzen.
+Na het inloggen kom je op de pagina waar je begon.
+In de app op het beginscherm van een iPhone opent de link in Safari: vul daar de code in.
+
+**Hoe lang.**
+Bij het inloggen krijgt de browser naast de cookie van het beheer een tweede cookie, `toegang`, voor de hele site (`HttpOnly`, `Secure`, `SameSite=Lax`).
+Er staat alleen een nummer in.
+De database bewaart er de hash van, in `admin_access_passes`.
+De toegang eindigt na 30 dagen zonder gebruik en na 180 dagen hoe dan ook.
+Wie minstens eens in de 30 dagen komt, blijft dus binnen.
+De sessie van het beheer blijft apart en eindigt eerder.
+Uitloggen in het beheer beëindigt beide.
+Dit cookie bestaat alleen op acceptatie en alleen voor de redactie.
+
+**Een nieuwe redacteur** krijgt toegang doordat de eigenaar een account maakt, op `/beheer/accounts` of met de opdracht van stap 12.
+Daarna meldt de persoon zich op de pagina van de poort.
+
+**Toegang afnemen** doe je door het account uit te zetten.
+Bij het eerstvolgende verzoek van die persoon is de toegang weg.
+
+**Buitengesloten?**
+Vraag op de pagina van de poort een nieuwe link.
+Komt er geen mail, kijk dan of het account aanstaat, en of de mail werkt (`import.mjs --check-mail`).
+Na 5 aanvragen per adres in een kwartier moet je even wachten.
+Kan niemand meer bij het beheer, dan maak of herstel je een account met de opdracht van stap 12.
+
+**Wat open blijft:** `/beheer/inloggen` met de pagina's erachter, `/gezondheid`, `/robots.txt`, de bestanden van de build en de pictogrammen, het thema-script en het manifest.
+Alles anders is dicht, ook feeds, de sitemap en afbeeldingen.
+De lijst staat in `apps/site/src/beheer/access.ts`.
+
+**`ACCESS_GATE`.**
+Met `ACCESS_GATE=off` staat de poort uit; dat gebruiken de rooktest en de browsertests, die de site als acceptatie starten.
+Zet hem niet op de host.
+De poort werkt niet op een server waarvan `HOSTNAME` `127.0.0.1` of `::1` is: Next.js toont dan een fout in plaats van de pagina.
+
+**Na een deploy controleren** dat de poort er staat: `curl -I https://acc.sc.heerenveen.org` toont `HTTP/2 403`.
+
 ## Het beheer
 
 De pagina's onder `/beheer` zijn voor de redactie.
@@ -1349,13 +1403,15 @@ Kijk daarom na zo'n wijziging of de drie regels er nog staan, en zet ze terug al
 
 ## Controleren
 
+Log eerst in (zie _De poort_): zonder toegang toont elk adres de pagina van de poort.
+
 - De pagina op <https://acc.sc.heerenveen.org> laat "sc Heerenveen Fansite" in het logo zien, het blok "Laatste nieuws" en in de zijbalk het blok "Nieuwste discussies".
   Zolang de import op de host niet draait (zie _Eenmalig instellen_, stap 8 tot en met 10), staat er "We hebben nog geen nieuws gevonden. Kijk straks nog eens." en "We hebben nog geen discussies van het forum."
   Daarna staan er de koppen van de laatste 3 dagen van de echte nieuwsbronnen uit de seed, minstens 5 en hoogstens 20, met onder de kop een regel als "15 artikelen over de laatste 3 dagen" en onder de lijst de link "Al het nieuws" naar `/nieuws`.
   In het blok "Nieuwste discussies" staan dan de vijf discussies waar het laatst op is gereageerd, elk met het aantal reacties, de laatste reageerder en de tijd, en onderaan de link "Naar het forum".
   Controleer dat er geen discussie van Offtopics of Sport overig bij staat.
   Toont hij "Er ging iets mis", dan kan de site de database niet lezen: kijk in het logboek.
-- `curl -I https://acc.sc.heerenveen.org` toont `x-robots-tag: noindex, nofollow`.
+- `curl -I https://acc.sc.heerenveen.org` toont status 403 en `x-robots-tag: noindex, nofollow`.
   Die header staat ook bij `/robots.txt` en bij een pagina die niet bestaat.
 - <https://acc.sc.heerenveen.org/robots.txt> toont `Disallow: /beheer`, zonder `Disallow: /` en zonder sitemap.
   Productie toont `Disallow: /beheer` en `Disallow: /fans/`, met de sitemap.
@@ -1402,7 +1458,7 @@ Kijk daarom na zo'n wijziging of de drie regels er nog staan, en zet ze terug al
   De site laat het seizoen nog niet zien, en `--status` toont de gezondheid van het lopende seizoen, en daaronder de dekking van elk seizoen.
 
 - `curl -I https://acc.sc.heerenveen.org/beheer/inloggen` toont `x-robots-tag: noindex, nofollow`, `cache-control` met `no-store` erin en `referrer-policy: same-origin`.
-  Een bezoeker zonder sessie die `/beheer` opvraagt, krijgt een doorverwijzing (307) naar `/beheer/inloggen`, met dezelfde headers.
+  Wie `/beheer` opvraagt met toegang en zonder sessie, krijgt een doorverwijzing (307) naar `/beheer/inloggen`, met dezelfde headers.
 - Het inloggen werkt als je na stap 12 (en na de proefmail) een account maakt voor je eigen adres, naar <https://acc.sc.heerenveen.org/beheer/inloggen> gaat, je adres invult, binnen een paar minuten de mail "Inloggen bij het beheer van de sc Heerenveen Fansite" krijgt en na de link en de knop Inloggen "Ingelogd als <voornaam of adres> (<je rol>)." ziet, met een kaart met links per groep van je rol.
   De link werkt maar één keer: opnieuw openen zegt "Deze link werkt niet".
   Uitloggen brengt je terug bij het formulier, en met de terugknop kom je niet meer in het beheer.
@@ -1458,8 +1514,8 @@ Kijk daarom na zo'n wijziging of de drie regels er nog staan, en zet ze terug al
   De melding noemt welk.
 - De site start niet: kijk in het logboek van de app (_Setup Node.js App_ of het bestand `stderr.log` in de map van de app).
   Een ontbrekende of verkeerde `SITE_ENV`, `DATABASE_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` of `MAIL_FROM` staat daar met naam bij.
-- De workflow is rood bij _Check the sources page on acceptance_: kijk eerst wat de run toont (zie _Een rode controle van `/bronnen`_ hieronder).
-- De run is groen met de waarschuwing "Checked from the host only": zie _Een waarschuwing bij `/bronnen`_ hieronder.
+- De workflow is rood bij _Check the health of acceptance_: kijk eerst wat de run toont (zie _Een rode controle van `/gezondheid`_ hieronder).
+- De run is groen met de waarschuwing "Checked from the host only": zie _Een waarschuwing bij de controle_ hieronder.
 - `/bronnen` toont "Er ging iets mis": de database is niet klaar.
   Het logboek van de app heeft dan een regel die begint met `Could not bring the database up to date`, met de reden erachter:
 
@@ -1512,7 +1568,7 @@ Kijk daarom na zo'n wijziging of de drie regels er nog staan, en zet ze terug al
   | Een regel met `runs in a row; next try from`                | De feed is ongezond, en de import probeert hem eens per uur. De reden van de fouten staat in het overzicht (`--status`) en in eerdere regels van het logbestand.     |
   | `Another import is still running` bij elke run              | Een run blijft hangen en houdt de lock vast. Zoek het proces met `ps -u "$USER" -f`, de regel met `import.mjs`, en stop het met `kill` en het nummer ervan.          |
 
-### Een rode controle van `/bronnen`
+### Een rode controle van `/gezondheid`
 
 Rood betekent niet altijd dat de database niet klaar is.
 Het komt ook voor dat de host met `200` antwoordt, maar niet met onze pagina.
@@ -1522,8 +1578,7 @@ Het log is openbaar: de naam van het account op de host en cookies staan er niet
 1. **Elke mislukte aanvraag** zegt welke eis niet is gehaald:
    - `there is no answer`: er kwam geen antwoord, met de melding van `curl`;
    - `the status is not 200`;
-   - `there is no link to https://www.lc.nl`;
-   - `the test source Testkrant is on the page`.
+   - `it does not say that the site and the database are in order`.
 
    Daarachter staan de status, `content-type`, `server` en bij een doorverwijzing het adres.
 
@@ -1531,20 +1586,20 @@ Het log is openbaar: de naam van het account op de host en cookies staan er niet
    Van het laatste antwoord staan er ook de titel van de pagina, de lengte en de eerste 500 tekens.
 3. **Het adres van de runner:** het IP-adres waarmee de runner over SSH op de host binnenkomt.
    De aanvraag aan de site kan van een ander adres komen.
-4. **Vanaf de host** (`From the host`): de run vraagt `/bronnen` ook over SSH vanaf de host op, met dezelfde eisen en gegevens.
+4. **Vanaf de host** (`From the host`): de run vraagt `/gezondheid` ook over SSH vanaf de host op, met dezelfde eisen en gegevens.
    Na een andere fout dan de wachtpagina is dat één aanvraag, en de run blijft rood, ook als ze slaagt.
-   Bij de wachtpagina beslist deze controle (zie _Een waarschuwing bij `/bronnen`_).
+   Bij de wachtpagina beslist deze controle (zie _Een waarschuwing bij de controle_).
    Lukt de aanvraag niet, dan staat de reden erbij, bijvoorbeeld `curl: command not found`.
 
 Wat je doet:
 
-| Wat de run toont                                           | Wat je doet                                                                                              |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Onze foutpagina "Er ging iets mis", of Testkrant           | Kijk in het logboek van de app naar de database (zie hierboven).                                         |
-| Vanaf de host onze pagina, maar de runner kreeg een andere | De host stuurt de runner iets anders. Stuur mijn.host de gegevens hieronder.                             |
-| Ook vanaf de host niet onze pagina                         | Kijk of de app draait: het logboek van de app, en <https://acc.sc.heerenveen.org/bronnen> in je browser. |
-| Geen antwoord                                              | Kijk in je browser of de site bereikbaar is. Is hij dat, stuur mijn.host dan de gegevens hieronder.      |
-| De wachtpagina, en vanaf de host mislukt SSH               | Start de run opnieuw met _Re-run failed jobs_.                                                           |
+| Wat de run toont                                           | Wat je doet                                                                                                 |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `503` met "Niet in orde."                                  | Kijk in het logboek van de app naar de database (zie hierboven).                                            |
+| Vanaf de host onze pagina, maar de runner kreeg een andere | De host stuurt de runner iets anders. Stuur mijn.host de gegevens hieronder.                                |
+| Ook vanaf de host niet onze pagina                         | Kijk of de app draait: het logboek van de app, en <https://acc.sc.heerenveen.org/gezondheid> in je browser. |
+| Geen antwoord                                              | Kijk in je browser of de site bereikbaar is. Is hij dat, stuur mijn.host dan de gegevens hieronder.         |
+| De wachtpagina, en vanaf de host mislukt SSH               | Start de run opnieuw met _Re-run failed jobs_.                                                              |
 
 Aan mijn.host stuur je deze gegevens uit het log van de run:
 
@@ -1555,7 +1610,7 @@ Aan mijn.host stuur je deze gegevens uit het log van de run:
 Vraag of de beveiliging van de server aanvragen van GitHub een andere pagina stuurt.
 Naar de wachtpagina hoef je niet meer te vragen: mijn.host kan die niet uitzetten.
 
-### Een waarschuwing bij `/bronnen`
+### Een waarschuwing bij de controle
 
 mijn.host stuurt een runner van GitHub soms de wachtpagina "One moment, please..." in plaats van onze site.
 Dat is een controle van Imunify360 WebShield tegen bots, en mijn.host kan haar niet uitzetten.
@@ -1564,7 +1619,7 @@ De controle probeert er niet voorbij te komen: ze stuurt geen User-Agent van een
 - **Wanneer vanaf de host:** pas als de minuut om is en het laatste antwoord de wachtpagina is.
   Krijgt een latere poging geen antwoord, dan blijft het antwoord daarvoor het laatste.
   Elk ander fout antwoord, en geen enkel antwoord, maakt de run rood.
-  Bij de wachtpagina vraagt ze `https://acc.sc.heerenveen.org/bronnen` met `curl` over SSH vanaf de host, met dezelfde eisen.
+  Bij de wachtpagina vraagt ze `https://acc.sc.heerenveen.org/gezondheid` met `curl` over SSH vanaf de host, met dezelfde eisen.
   Ze controleert het certificaat, volgt geen doorverwijzing en heeft opnieuw een minuut.
 - **Slaagt dat:** de stap slaagt, en de run toont de waarschuwing "Checked from the host only".
   Ze zegt dat de runner de wachtpagina kreeg en dat niemand de site van buiten heeft gecontroleerd.
@@ -1572,8 +1627,8 @@ De controle probeert er niet voorbij te komen: ze stuurt geen User-Agent van een
 - **Mislukt dat, of lukt SSH niet:** de stap is rood, en het log zegt waarom.
 
 Wat je na een waarschuwing zelf nakijkt:
-open <https://acc.sc.heerenveen.org/bronnen> in je browser.
-Je ziet "Onze bronnen" met de echte bronnen, zonder Testkrant.
+open <https://acc.sc.heerenveen.org/gezondheid> in je browser.
+Je ziet "De site en de database zijn in orde.".
 Zo weet je dat de site ook van buiten bereikbaar is, bijvoorbeeld via de DNS en de firewall.
 
 ## Bezoekers tellen

@@ -4,13 +4,14 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { after } from 'next/server'
 
+import { grantAccess } from '#src/beheer/access'
 import { handleLoginRequest } from '#src/beheer/login'
 import { sendLoginMail } from '#src/beheer/login-mail'
 import { parseReturn, returnPathOf, withReturn } from '#src/beheer/login-return'
 import { sessionCookieName, sessionCookieOptions } from '#src/beheer/require-role'
 import { redeemLoginCode, redeemLoginLink } from '#src/beheer/sessions'
 import { getDatabase } from '#src/database'
-import { originOf } from '#src/env'
+import { isGated, originOf } from '#src/env'
 
 // The only three actions of the admin that a visitor without a session may call.
 // require-role.test.ts names this file as the exception; every other action under /beheer
@@ -20,7 +21,8 @@ import { originOf } from '#src/env'
  * Logs in with the link: it uses the link up, starts a session and puts its token in the
  * cookie. The page of the link binds the token of the link to the action (`logIn.bind(null,
  * token, mail)`), which Next.js keeps encrypted in the form. `returnTo` is the number of a mail
- * about doubtful items to go back to; anything else ends on the start of the admin.
+ * about doubtful items or a path of our own site to go back to; anything else ends on the start
+ * of the admin.
  */
 export async function logIn(token: string, returnTo: unknown) {
   const sessionToken = typeof token === 'string' ? await redeemLoginLink(getDatabase().db, token) : undefined
@@ -29,7 +31,7 @@ export async function logIn(token: string, returnTo: unknown) {
     redirect(withReturn('/beheer/inloggen?fout=link', returnTo))
   }
 
-  ;(await cookies()).set(sessionCookieName, sessionToken, sessionCookieOptions)
+  await startedSession(sessionToken)
 
   redirect(returnPathOf(returnTo))
 }
@@ -51,7 +53,7 @@ export async function logInWithCode(ref: string, returnTo: unknown, formData: Fo
     redirect(withReturn(`/beheer/inloggen/verstuurd?${query}`, returnTo))
   }
 
-  ;(await cookies()).set(sessionCookieName, sessionToken, sessionCookieOptions)
+  await startedSession(sessionToken)
 
   redirect(returnPathOf(returnTo))
 }
@@ -79,4 +81,13 @@ export async function requestLoginLink(returnTo: unknown, formData: FormData) {
       mail,
     ),
   )
+}
+
+/** Puts the token of a new session in the cookie, and on acceptance also gives a pass. */
+async function startedSession(sessionToken: string) {
+  ;(await cookies()).set(sessionCookieName, sessionToken, sessionCookieOptions)
+
+  if (isGated()) {
+    await grantAccess(getDatabase().db, sessionToken)
+  }
 }

@@ -222,6 +222,7 @@ describe('backUp', () => {
     const structure = readFileSync(path.join(record, 'args-1'), 'utf8').trim().split('\n')
 
     const empty = [
+      'admin_access_passes',
       'admin_login_links',
       'admin_sessions',
       'discussions',

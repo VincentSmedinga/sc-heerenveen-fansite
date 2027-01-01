@@ -1,4 +1,4 @@
-import { adminLoginAttempts, adminLoginLinks, adminSessions, adminUsers } from '@fansite/db/schema'
+import { adminAccessPasses, adminLoginAttempts, adminLoginLinks, adminSessions, adminUsers } from '@fansite/db/schema'
 
 import type { AccountKind } from '../login/account-kind'
 
@@ -24,4 +24,22 @@ export const adminKind = {
   renewAfter: 0,
   tables: { attempts: adminLoginAttempts, links: adminLoginLinks, sessions: adminSessions, users: adminUsers },
   turnedOffLogsIn: false,
+} as const satisfies AccountKind
+
+const day = 24 * 60 * minute
+const accessLifetime = 180 * day
+
+/**
+ * The pass for the whole site on acceptance (#302). It is a session of an account of the admin
+ * that only lets its holder read, so it lasts much longer than a session of the admin: 30 days
+ * without a request, and 180 days at most. It counts a request at most once an hour. The limits
+ * and the links are those of the admin; only the sessions are kept apart.
+ */
+export const accessKind = {
+  ...adminKind,
+  absoluteLifetime: accessLifetime,
+  cookie: { maxAge: accessLifetime / 1000, name: 'toegang', path: '/' },
+  idleLifetime: 30 * day,
+  renewAfter: 60 * minute,
+  tables: { ...adminKind.tables, sessions: adminAccessPasses },
 } as const satisfies AccountKind

@@ -15,3 +15,4 @@
   De rooktest toetst acceptatie en productie met de echte bronnen.
 - **Alternatieven:** de testbronnen op acceptatie laten staan, maar verborgen via `enabled` (de rijen blijven, en de controle na de deploy leunt dan nog op iets wat niemand ziet); de testbronnen alleen van `/bronnen` filteren (de homepage en de importer zien ze dan nog).
   Voor de e2e-controles: de site met `SITE_ENV=local` starten en de seed er laten draaien; dat verandert ook het adres van de site en de eisen aan de mailinstellingen, en de controles toetsen de site zoals hij op acceptatie draait.
+- **Later:** sinds 1 januari 2027 vraagt de controle na de deploy van acceptatie `/gezondheid` in plaats van `/bronnen` (#302); zie _De controle van acceptatie vraagt de migraties en de bronnen op /gezondheid_.

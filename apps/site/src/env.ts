@@ -22,6 +22,13 @@ const indexEnvShape = {
   NOINDEX: z.enum(['on', 'off'], 'must be on or off').optional(),
 }
 
+// With `off` it opens acceptance to everyone, for the tests and the checks that start the site
+// with SITE_ENV=acceptance on their own computer or runner (#302). It changes nothing
+// elsewhere: local and production never have the gate. Leave it out on the host.
+const gateEnvShape = {
+  ACCESS_GATE: z.enum(['on', 'off'], 'must be on or off').optional(),
+}
+
 /** `https`, and `http` only on your own computer, for the tests. No path, query or login. */
 function checkStats(
   env: { GOATCOUNTER_TOKEN?: string | undefined; GOATCOUNTER_URL?: string | undefined; SITE_ENV: string },
@@ -58,10 +65,13 @@ const schema = databaseEnvSchema
   .extend(mailEnvSchema.shape)
   .extend(statsEnvShape)
   .extend(indexEnvShape)
+  .extend(gateEnvShape)
   .superRefine(requireSmtpOutsideLocal)
   .superRefine(checkStats)
 
 const indexSchema = siteEnvSchema.extend(indexEnvShape)
+
+const gateSchema = siteEnvSchema.extend(gateEnvShape)
 
 const statsSchema = siteEnvSchema.extend(statsEnvShape).superRefine(checkStats)
 
@@ -73,6 +83,16 @@ const reviewEnvSchema = z.object({
     .regex(/^[\w./-]+$/, 'must be the name of a branch')
     .optional(),
 })
+
+/**
+ * Whether only the editors may see the site: on acceptance, unless ACCESS_GATE is `off` (#302).
+ * Never on production, whatever ACCESS_GATE holds. It reads only SITE_ENV and ACCESS_GATE.
+ */
+export function isGated(source: Record<string, string | undefined> = process.env) {
+  const { ACCESS_GATE, SITE_ENV } = parseEnv(gateSchema, source)
+
+  return SITE_ENV === 'acceptance' && ACCESS_GATE !== 'off'
+}
 
 /**
  * Whether search engines may index this environment. Only production may be found, and not

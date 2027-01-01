@@ -930,7 +930,9 @@ async function withEmptyDatabase(checks) {
  * server and a function that returns what the server has written to its log so far.
  */
 async function withServer({ database, siteEnv, smtp = true }, checks) {
-  const env = { ...process.env, DATABASE_URL: database, HOSTNAME: '127.0.0.1', PORT: port }
+  // The gate of acceptance is off: the checks read the pages as a visitor of production does.
+  // e2e/gate.spec.ts checks the gate itself.
+  const env = { ...process.env, ACCESS_GATE: 'off', DATABASE_URL: database, HOSTNAME: '127.0.0.1', PORT: port }
   delete env['SITE_ENV']
 
   // Fans needs no setting, so the checks run without any FANS_ line, whatever this shell has.

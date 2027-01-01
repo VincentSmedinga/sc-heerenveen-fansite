@@ -84,6 +84,7 @@ export const supporterTables = [
  * sources, the work of the editors and the logs, which name an account by its number.
  */
 export const exportPlan: Readonly<Record<string, ExportRule>> = {
+  admin_access_passes: 'structure',
   admin_login_attempts: 'structure',
   admin_login_links: 'structure',
   admin_sessions: 'structure',

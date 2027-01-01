@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 import { AdminMarker } from '#src/AdminMarker'
 import { singleAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
+import { isLoginMessage, loginMessages } from '#src/beheer/login-messages'
 import { parseReturn, returnPathOf } from '#src/beheer/login-return'
 import { sessionToken } from '#src/beheer/require-role'
 import { findSession } from '#src/beheer/sessions'
@@ -18,15 +19,6 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Inloggen voor beheer' }
 
-const messages = {
-  link: 'Die link werkt niet meer. Vraag hieronder een nieuwe aan.',
-  ongeldig: 'Vul een e-mailadres in, zoals naam@voorbeeld.nl.',
-  'te-veel': 'Er zijn te veel links gevraagd. Probeer het over een kwartier opnieuw.',
-} as const
-
-const isMessage = (value: string | string[] | undefined): value is keyof typeof messages =>
-  typeof value === 'string' && Object.hasOwn(messages, value)
-
 // A public page of the admin: the one place to ask for a login link. It has no password and no
 // puzzle (WCAG 3.3.8).
 export default async function LoginPage({
@@ -34,14 +26,15 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const { fout, twijfel, uitgelogd } = await searchParams
+  const { fout, terug, twijfel, uitgelogd } = await searchParams
+  const back = twijfel ?? terug
   const token = await sessionToken()
 
   if (token !== undefined && (await findSession(getDatabase().db, token)) !== undefined) {
-    redirect(returnPathOf(twijfel))
+    redirect(returnPathOf(back))
   }
 
-  const message = isMessage(fout) ? messages[fout] : undefined
+  const message = isLoginMessage(fout) ? loginMessages[fout] : undefined
   // Only a wrong address is an error of the field. A link that no longer works, or the rate
   // limit, is not about what is typed.
   const error = fout === 'ongeldig' ? message : undefined
@@ -60,7 +53,7 @@ export default async function LoginPage({
           </Text>
           {notice === undefined ? null : <Text>{notice}</Text>}
           <ErrorSummary errors={error === undefined ? [] : [{ id: 'e-mail', message: error }]} level={2} />
-          <Form action={requestLoginLink.bind(null, parseReturn(twijfel) ?? null)}>
+          <Form action={requestLoginLink.bind(null, parseReturn(back) ?? null)}>
             <Field error={error} hint="De link werkt 15 minuten en één keer." id="e-mail" label="E-mailadres">
               <Input
                 autoCapitalize="off"

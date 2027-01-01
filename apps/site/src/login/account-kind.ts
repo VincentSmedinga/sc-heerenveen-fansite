@@ -1,4 +1,5 @@
 import type {
+  adminAccessPasses,
   adminLoginAttempts,
   adminLoginLinks,
   adminSessions,
@@ -65,6 +66,14 @@ export type AccountOf<Kind extends AccountKind> = Kind['tables']['users']['$infe
 
 /** What the module needs of the tables of a kind of account: of the admin or of supporters. */
 export type AccountTables =
+  | {
+      // The passes for the whole site on acceptance, which are sessions of the admin's
+      // accounts.
+      attempts: typeof adminLoginAttempts
+      links: typeof adminLoginLinks
+      sessions: typeof adminAccessPasses
+      users: typeof adminUsers
+    }
   | {
       attempts: typeof adminLoginAttempts
       links: typeof adminLoginLinks

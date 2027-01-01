@@ -519,6 +519,22 @@ export const adminSessions = mysqlTable('admin_sessions', {
 })
 
 /**
+ * The passes for the whole site on acceptance (#302), one per browser that logged in there.
+ * Like `adminSessions`, the cookie holds a random token and the table keeps its SHA-256. A pass
+ * is valid for 30 days after `last_seen_at` and for 180 days after `created_at`, whichever ends
+ * first. Other environments keep this table empty. Times are UTC.
+ */
+export const adminAccessPasses = mysqlTable('admin_access_passes', {
+  id: int('id', { unsigned: true }).autoincrement().primaryKey(),
+  tokenHash: varchar('token_hash', { length: 64 }).notNull().unique(),
+  userId: int('user_id', { unsigned: true })
+    .notNull()
+    .references(() => adminUsers.id, { onDelete: 'cascade' }),
+  createdAt: datetime('created_at').notNull(),
+  lastSeenAt: datetime('last_seen_at').notNull(),
+})
+
+/**
  * The requests for a login link of the last 15 minutes, for the rate limit: how many for one
  * address and how many for the whole site. It keeps the SHA-256 of the address and the time,
  * for known and unknown addresses alike, and no IP address. Rows older than 15 minutes are
