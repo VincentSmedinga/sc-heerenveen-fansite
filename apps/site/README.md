@@ -1877,17 +1877,17 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
   - **Gegevens** toont drie balken uit de functies van Voetbal › Gegevens (`src/beheer/dashboard/data.ts`): selecties, opstellingen en toeschouwers.
     De aantallen ontbrekende opstellingen en toeschouwers tellen tegen de gespeelde wedstrijden sinds 1990/91.
   - **Jouw artikelen** zijn hoogstens vijf eigen artikelen, het laatst aangepaste boven.
-    Het menu is de kaart van het beheer: `src/beheer/screens.ts` zegt welke rol welk scherm ziet; `src/beheer/routes.test.ts` controleert dat elke pagina en actie de rol vraagt die erbij hoort.
-    Onder het hoofdmenu staat op elke pagina onder `/beheer` (behalve de inlogpagina's) het menu van het beheer: `NavigationBar` van het designsysteem, met een `label`, getekend door `AdminBar` in het slot `@shortcuts` (`app/@shortcuts/beheer`).
-    De eerste regel heeft Overzicht, de groepen Voetbal, Redactie, Fans en Account, en rechts Uitloggen.
-    De tweede, lichtere regel (`tone="light"`) heeft de pagina's van de groep waarin je bent; op Overzicht en bij een groep met één pagina is hij er niet, en een auteur heeft één regel met zijn pagina's.
-    `menuFor` in `src/beheer/screens.ts` maakt beide regels uit `screenGroups`.
-    De link naar Mijn account heet "Mijn account (Eva)", met de voornaam van het account.
-    Uitzondering: bij een redacteur heeft de groep Account één pagina, en heet de link "Account".
-    De knop Uitloggen is het laatste item van de eerste regel (de prop `end`): een knop in een formulier met de serveractie `logOut`, dus een POST die ook zonder JavaScript werkt.
-    Past een regel niet, dan schuift hij opzij, met dezelfde vervaging als de balken van de openbare site.
-    Het huidige onderdeel staat dan in beeld, ook na een klik op een link binnen de site.
-    Op 320 pixels en smaller (20em) loopt de regel door op een nieuwe regel.
+- Het menu is de kaart van het beheer: `src/beheer/screens.ts` zegt welke rol welk scherm ziet; `src/beheer/routes.test.ts` controleert dat elke pagina en actie de rol vraagt die erbij hoort.
+  Onder het hoofdmenu staat op elke pagina onder `/beheer` (behalve de inlogpagina's) het menu van het beheer: `NavigationBar` van het designsysteem, met een `label`, getekend door `AdminBar` in het slot `@shortcuts` (`app/@shortcuts/beheer`).
+  De eerste regel heeft Overzicht, de groepen Voetbal, Redactie, Fans en Account, en rechts Uitloggen.
+  De tweede, lichtere regel (`tone="light"`) heeft de pagina's van de groep waarin je bent; op Overzicht en bij een groep met één pagina is hij er niet, en een auteur heeft één regel met zijn pagina's.
+  `menuFor` in `src/beheer/screens.ts` maakt beide regels uit `screenGroups`.
+  De link naar Mijn account heet "Mijn account (Eva)", met de voornaam van het account.
+  Uitzondering: bij een redacteur heeft de groep Account één pagina, en heet de link "Account".
+  De knop Uitloggen is het laatste item van de eerste regel (de prop `end`): een knop in een formulier met de serveractie `logOut`, dus een POST die ook zonder JavaScript werkt.
+  Past een regel niet, dan schuift hij opzij, met dezelfde vervaging als de balken van de openbare site.
+  Het huidige onderdeel staat dan in beeld, ook na een klik op een link binnen de site.
+  Op 320 pixels en smaller (20em) loopt de regel door op een nieuwe regel.
 - `/beheer/berichten` is alleen voor de eigenaar en de redacteuren: de 50 nieuwste verhalen van alle bronnen die op de site staan of die er niet op staan, met bronnen, kop als link, tijd en wie een verhaal verborg (zie _Berichten verbergen_).
 - `/beheer/berichten/mail/<nummer>` is alleen voor de eigenaar en de redacteuren: de regels van één mail over twijfelgevallen (zie _De pagina van een mail over twijfelgevallen_).
 - `/beheer/artikelen` is voor elke rol: de artikelen van de redactie schrijven, bekijken, publiceren en intrekken (zie _Artikelen schrijven_).
