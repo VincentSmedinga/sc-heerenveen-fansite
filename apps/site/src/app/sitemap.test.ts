@@ -56,6 +56,8 @@ vi.mock('../player-page', () => ({
 // that isn't in the list of pages in pages.ts must be named here, so a new page doesn't forget
 // the sitemap.
 const notInSitemap: string[] = [
+  // The page of the gate of acceptance (#302): it exists on acceptance alone, never indexed.
+  '/toegang',
   // The form of a fan's story at a match (#2230): personal and never indexed.
   '/fans/fan-e-tribune/wedstrijden/[seizoen]/[wedstrijd]',
   // The stories of fans at a match (#2232): never indexed.

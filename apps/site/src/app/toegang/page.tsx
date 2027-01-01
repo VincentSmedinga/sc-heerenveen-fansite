@@ -6,8 +6,6 @@ import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 
 import { gateFormPath, gateHeader } from '#src/beheer/access'
-import { singleAreas } from '#src/beheer/areas'
-import { compact } from '#src/beheer/density'
 import { isLoginMessage, loginMessages } from '#src/beheer/login-messages'
 import { parsePage } from '#src/beheer/login-return'
 import { forumUrl } from '#src/forum'
@@ -34,8 +32,8 @@ export default async function GatePage({
   const error = fout === 'ongeldig' ? message : undefined
 
   return (
-    <Page.Main areas={singleAreas} className={compact}>
-      <Page.Cell area="main">
+    <Page.Main>
+      <Page.Cell>
         <Heading level={1}>Dit is de testomgeving</Heading>
         <Text appearance="intro">
           Hier probeert de redactie van de sc Heerenveen Fansite nieuwe dingen uit. Daarom is ze niet voor iedereen
