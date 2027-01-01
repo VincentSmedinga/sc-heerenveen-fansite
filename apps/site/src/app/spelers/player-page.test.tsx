@@ -910,7 +910,7 @@ describe('playerPageOf', () => {
 
   it('works out the age from the whole date, on the day of the birthday and the day before', () => {
     // In May the current season is 2025/26.
-    const rows = [{ season: '2025/26', sourceName: 'Jan de Vries' }]
+    const rows = [{ inSquad: true, season: '2025/26', sourceName: 'Jan de Vries' }]
 
     expect(playerPageOf(person, rows, 'Emmen', new Date('2026-05-05T10:00:00Z')).age).toBe(51)
     expect(playerPageOf(person, rows, 'Emmen', new Date('2026-05-06T10:00:00Z')).age).toBe(52)
@@ -918,40 +918,28 @@ describe('playerPageOf', () => {
     expect(playerPageOf(person, rows, 'Emmen', new Date('2026-05-05T22:30:00Z')).age).toBe(52)
   })
 
-  it('gives an age to a player in the squad of the current season and to one read recently', () => {
+  it('gives an age only to a player in the squad of the current season who has not left', () => {
     const today = new Date('2026-11-11T10:00:00Z')
+    const row = (season: string, inSquad: boolean) => ({ inSquad, season, sourceName: 'Jan de Vries' })
 
-    expect(playerPageOf(person, [{ season: '2026/27', sourceName: 'Jan de Vries' }], 'Emmen', today).age).toBe(52)
-    expect(
-      playerPageOf(
-        person,
-        [
-          { season: '2026/27', sourceName: 'Jan de Vries' },
-          { season: '2003/04', sourceName: 'Jan de Vries' },
-        ],
-        'Emmen',
-        today,
-      ).age,
-    ).toBe(52)
-    // A former player keeps his place and year of birth, but has no age.
-    const former = playerPageOf(person, [{ season: '2025/26', sourceName: 'Jan de Vries' }], 'Emmen', today)
+    expect(playerPageOf(person, [row('2026/27', true), row('2003/04', false)], 'Emmen', today).age).toBe(52)
+    // A player who left during the season, and one of an earlier season, keep their place and
+    // year of birth, but have no age. A recent reading of Wikidata does not change that.
+    const read = { ...person, wikidataReadAt: today }
 
-    expect(former.age).toBeUndefined()
-    expect(former.birthYear).toBe('1974')
-    expect(former.birthPlace).toBe('Emmen')
+    for (const rows of [[row('2026/27', false)], [row('2025/26', true)]]) {
+      const former = playerPageOf(read, rows, 'Emmen', today)
+
+      expect(former.age).toBeUndefined()
+      expect(former.birthYear).toBe('1974')
+      expect(former.birthPlace).toBe('Emmen')
+    }
     // The season turns over on 1 July: before it the squad of 2025/26 is the current one.
-    expect(
-      playerPageOf(
-        person,
-        [{ season: '2025/26', sourceName: 'Jan de Vries' }],
-        'Emmen',
-        new Date('2026-06-20T10:00:00Z'),
-      ).age,
-    ).toBe(52)
+    expect(playerPageOf(person, [row('2025/26', true)], 'Emmen', new Date('2026-06-20T10:00:00Z')).age).toBe(52)
   })
 
   it('has no age without the whole date, only the year or the month', () => {
-    const rows = [{ season: '2026/27', sourceName: 'Jan de Vries' }]
+    const rows = [{ inSquad: true, season: '2026/27', sourceName: 'Jan de Vries' }]
 
     expect(playerPageOf({ ...person, birthDatePrecision: 'year' }, rows, 'Emmen').age).toBeUndefined()
     expect(playerPageOf({ ...person, birthDatePrecision: 'month' }, rows, 'Emmen').age).toBeUndefined()

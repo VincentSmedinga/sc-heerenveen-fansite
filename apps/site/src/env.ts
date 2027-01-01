@@ -15,8 +15,9 @@ const statsEnvShape = {
 }
 const statsVariables = Object.keys(statsEnvShape) as (keyof typeof statsEnvShape)[]
 
-// Production runs before the launch, hidden from search engines (#33). Without the variable,
-// or with `off`, only SITE_ENV decides.
+// With `on` it keeps production out of search engines: every answer gets the noindex header,
+// and robots.txt names no sitemap. It is not set now that the site is live. Without the
+// variable, or with `off`, only SITE_ENV decides.
 const indexEnvShape = {
   NOINDEX: z.enum(['on', 'off'], 'must be on or off').optional(),
 }

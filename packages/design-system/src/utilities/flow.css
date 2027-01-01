@@ -56,9 +56,9 @@
      * place of the table of the standings, of the top scorers or of a record (the table with
      * its legend, which bar.css keeps the medium step from), a bar chart, a bar chart with its
      * table, the chart of the form, the table of the form of a few clubs, the table of a form,
-     * the grid of tiles, a list with a ShowAll, our results against every club and a table of
-     * series. A new large block goes in this list, and the test in flow-css.test.ts checks
-     * the list.
+     * the grid of tiles, a list with a ShowAll, our results against every club, a table of
+     * series and a group of a form (Form.Group). A new large block goes in this list, and the
+     * test in flow-css.test.ts checks the list.
      */
     > :is(h1, h2, h3, h4, h5, h6),
     > :where(
@@ -79,7 +79,8 @@
       .hf-question-grid,
       .hf-show-all,
       .hf-standout-results,
-      .hf-streak-table
+      .hf-streak-table,
+      .hf-form-group
     ),
     > :has(+ :is(h1, h2, h3, h4, h5, h6, hr)),
     > :has(+ .hf-log-in-card),

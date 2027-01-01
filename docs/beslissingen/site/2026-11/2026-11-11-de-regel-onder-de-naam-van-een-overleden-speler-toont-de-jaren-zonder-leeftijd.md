@@ -19,3 +19,4 @@
   Wikidata ververst elke persoon zonder sterfdatum binnen een maand, dus 60 dagen is een lezing die nog als vers geldt.
 - **Alternatieven:** een leeftijd bij overlijden tonen; de volledige datum tonen; een markering in lijsten (meer werk en meer visuele verandering).
 - **Later:** vervangt de regel "alleen een speler in de selectie van dit seizoen krijgt een leeftijd" uit _De regel onder de naam is plaats, jaar en leeftijd, en de kerngetallen beginnen met seizoenen en wedstrijden_ (11 november 2026).
+- **Later:** sinds 1 januari 2027 beslist een lezing van Wikidata niet meer over de leeftijd; zie _Alleen een speler in de selectie van nu heeft een leeftijd onder zijn naam_ (#3037).

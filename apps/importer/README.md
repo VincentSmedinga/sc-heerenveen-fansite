@@ -1983,16 +1983,16 @@ Het bestand heet `staff-list.json` en staat in de map van `STAFF_LIST_FOLDER`: e
 {
   "version": 1,
   "functions": [
-    { "singular": "assistent-trainer", "plural": "assistent-trainers" },
-    { "singular": "verzorger", "plural": "verzorgers" }
+    { "singular": "Assistent-trainer", "plural": "Assistent-trainers" },
+    { "singular": "Verzorger", "plural": "Verzorgers" }
   ],
   "seasons": [
     {
       "season": "1995/96",
       "staff": [
-        { "function": "hoofdtrainer", "name": "Henk Voorbeeld" },
-        { "function": "assistent-trainer", "name": "Jan Testman" },
-        { "function": "verzorger", "name": "Piet Proef" }
+        { "function": "Hoofdtrainer", "name": "Henk Voorbeeld" },
+        { "function": "Assistent-trainer", "name": "Jan Testman" },
+        { "function": "Verzorger", "name": "Piet Proef" }
       ]
     }
   ]
@@ -2002,7 +2002,7 @@ Het bestand heet `staff-list.json` en staat in de map van `STAFF_LIST_FOLDER`: e
 - `functions` noemt elke functie, in enkelvoud en meervoud.
   De volgorde in dit blok is de volgorde op de site.
 - `function` in `staff` is het enkelvoud van een functie uit `functions`.
-  `hoofdtrainer` hoeft daar niet in te staan.
+  `Hoofdtrainer` hoeft daar niet in te staan.
 - Iemand met twee functies in een seizoen staat er twee keer in.
 - Een seizoen, een functie of een naam in dezelfde functie en hetzelfde seizoen komt één keer voor.
 - Bij een fout in het formaat verandert de opdracht niets.

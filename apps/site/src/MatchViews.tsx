@@ -95,6 +95,7 @@ import { statsApiCreditProps } from './stats-api-credit'
 import { figureCell } from './table-values'
 import { amountOf, restSentence, topFivePlaces } from './top-places'
 import { topWithTies } from './top-with-ties'
+import { WholeWords } from './WholeWords'
 
 /** The places of the chart of a season: the matches of the Eredivisie. */
 const leagueMatches = 34
@@ -675,12 +676,19 @@ export function AttendanceCard({
       ]}
       contextRowHeaders
       legend={legendOf([], [slots.some(unknownSlot) && unknownCrowdDash])}
-      rows={slots.map((slot) => ({
-        cells: [...(competition === 'all' ? [slot.match.competition] : []), cell(slot)],
-        header: `${formatTableDay(slot.match.matchDate)}, ${slot.match.opponent}`,
-        // The days sort by the date, not by the words of the day.
-        sortHeader: slot.match.matchDate,
-      }))}
+      rows={slots.map((slot) => {
+        const header = `${formatTableDay(slot.match.matchDate)}, ${slot.match.opponent}`
+
+        return {
+          cells: [...(competition === 'all' ? [slot.match.competition] : []), cell(slot)],
+          // A month and the name of a club stay whole: a table that is then too wide scrolls
+          // in its own block (#3037).
+          display: <WholeWords>{header}</WholeWords>,
+          header,
+          // The days sort by the date, not by the words of the day.
+          sortHeader: slot.match.matchDate,
+        }
+      })}
     />
   )
 

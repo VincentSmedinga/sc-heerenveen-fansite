@@ -14,3 +14,4 @@
 - **Waarom:** twee dezelfde kaarten met elk een eigen knop is dubbel werk voor wie beide wil voorspellen.
   Zonder de tegenstander in de naam klonken de velden van twee wedstrijden gelijk voor een schermlezer.
 - **Alternatieven:** twee kaarten houden met één gedeelde knop (de knop staat ver van het tweede veld); de wedstrijd in een legenda alleen (een schermlezer leest de legenda niet bij elk veld voor).
+- **Later:** sinds 1 januari 2027 is de kop per wedstrijd alleen voor een schermlezer en staat "Open tot …" op de regel van competitie en ronde, in beide kaarten; zie _"Open tot" staat rechts op de regel van competitie en ronde_ (#3037).
