@@ -9,6 +9,7 @@ import { cupRecordMatchId, matchId, playedMatchId, quotedMatchId } from './match
 import { mergePair } from './persons'
 import { squadPlayerId } from './players'
 import { refereePair } from './referee-pair'
+import { staffMemberId } from './staff'
 
 // Every screen of the admin on a phone (#618): 390 pixels wide, with touch. The pages are
 // those of pages.spec.ts, which checks them with axe and for sideways scrolling at 320
@@ -38,7 +39,8 @@ const screens = [
   `/beheer/spelers/nieuw?seizoen=${statSeasonSlug()}&q=e`,
   '/beheer/spelers/{player}',
   '/beheer/spelers/samenvoegen?persoon={person}&met={otherPerson}',
-  '/beheer/spelers/staf',
+  '/beheer/spelers/staf?lid={staffMember}',
+  '/beheer/spelers/staf/{staffMember}',
   '/beheer/personen/{person}',
   '/beheer/personen/{person}/leven',
   '/beheer/stadions',
@@ -86,6 +88,7 @@ async function withNumbers(path: string) {
     .replace('{played}', path.includes('{played}') ? String(await playedMatchId()) : '')
     .replace('{cupMatch}', path.includes('{cupMatch}') ? String(await cupRecordMatchId()) : '')
     .replace('{quotedMatch}', path.includes('{quotedMatch}') ? String(await quotedMatchId()) : '')
+    .replaceAll('{staffMember}', path.includes('{staffMember}') ? String(await staffMemberId()) : '{staffMember}')
     .replace('{player}', path.includes('{player}') ? String(await squadPlayerId()) : '')
     .replace('{person}', path.includes('{person}') ? String((await mergePair()).person) : '')
     .replace('{otherPerson}', path.includes('{otherPerson}') ? String((await mergePair()).other) : '')

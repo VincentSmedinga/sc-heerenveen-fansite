@@ -165,6 +165,23 @@ describe('changing and removing a member of the staff', () => {
     ])
   })
 
+  it('changes the function, and leaves the old one behind as removed', async () => {
+    const id = await listed('Piet Proef')
+    const [{ insertId: functionId }] = await database.db
+      .insert(staffFunctions)
+      .values({ plural: 'Verzorgers', position: 2, singular: 'Verzorger', source: 'redactie' })
+
+    await expect(change(id, { functie: String(functionId), naam: 'Piet Proef' })).rejects.toThrow('gedaan=opgeslagen')
+
+    expect(await rows()).toMatchObject([
+      { functionId: coachId, id, removed: true },
+      { functionId, name: 'Piet Proef', removed: false, source: 'redactie' },
+    ])
+    expect(await log()).toMatchObject([
+      { action: 'staff.edit', detail: `Gewijzigd: Piet Proef, Keeperstrainer → Piet Proef, Verzorger, ${current}` },
+    ])
+  })
+
   it('changes only the capitals in the line itself', async () => {
     const id = await listed('piet proef')
 

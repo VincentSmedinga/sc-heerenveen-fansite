@@ -23,6 +23,7 @@ import { mergePair, playerPages } from './persons'
 import { squadPlayerId } from './players'
 import { refereePair } from './referee-pair'
 import { lineUpSeasonSlug } from './season-line-ups'
+import { staffMemberId } from './staff'
 
 // Every page of the site, one line each, and the status code it must answer. A new page is one
 // line here. An address that doesn't exist is the page "niet gevonden"; the status code also
@@ -707,7 +708,11 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { admin: 'editor', path: '/beheer/spelers/samenvoegen?persoon={person}&met={otherPerson}', status: 200 },
   { admin: 'editor', path: '/beheer/spelers/samenvoegen?persoon={person}&met={person}', status: 200 },
   { admin: 'editor', path: '/beheer/spelers/samenvoegen', status: 200 },
-  { admin: 'editor', path: '/beheer/spelers/staf', status: 200 },
+  // The staff of a season (issue 3050) with a made-up member (`{staffMember}`, see staff.ts),
+  // and the form that changes that member.
+  { admin: 'editor', path: '/beheer/spelers/staf?lid={staffMember}', status: 200 },
+  { admin: 'editor', path: '/beheer/spelers/staf/{staffMember}', status: 200 },
+  { admin: 'editor', path: '/beheer/spelers/staf/999999', status: 404 },
   { admin: 'author', path: '/beheer/spelers/staf', status: 404 },
   { admin: 'author', path: '/beheer/spelers/samenvoegen', status: 404 },
   { admin: 'author', path: '/beheer/spelers', status: 404 },
@@ -897,6 +902,7 @@ async function withNumbers(path: string) {
         .replace('{liveMatch}', path.includes('{liveMatch}') ? String(await liveRecordMatchId()) : '{liveMatch}')
         .replace('{cupMatch}', path.includes('{cupMatch}') ? String(await cupRecordMatchId()) : '{cupMatch}')
         .replace('{quotedMatch}', path.includes('{quotedMatch}') ? String(await quotedMatchId()) : '{quotedMatch}')
+        .replaceAll('{staffMember}', path.includes('{staffMember}') ? String(await staffMemberId()) : '{staffMember}')
         .replace('{player}', path.includes('{player}') ? String(await squadPlayerId()) : '{player}')
         .replaceAll('{person}', path.includes('{person}') ? String((await mergePair()).person) : '{person}')
         .replace('{otherPerson}', path.includes('{otherPerson}') ? String((await mergePair()).other) : '{otherPerson}')

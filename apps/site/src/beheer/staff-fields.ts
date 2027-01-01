@@ -18,6 +18,3 @@ export type StaffErrors = Partial<Record<'algemeen' | StaffFieldName, string>>
 
 /** What a form that did not work comes back with. */
 export type StaffFormState = { errors: StaffErrors; values: StaffValues }
-
-/** The id of the form, for the buttons in the toolbar. */
-export const staffFormId = 'staflid'

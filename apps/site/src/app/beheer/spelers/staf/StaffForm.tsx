@@ -7,7 +7,6 @@ import {
   newFunctionChoice,
   type StaffFieldName,
   staffFieldNames,
-  staffFormId,
   type StaffFormState,
   type StaffValues,
 } from '#src/beheer/staff-fields'
@@ -49,7 +48,7 @@ export function StaffForm({
   const field = (name: StaffFieldName) => ({ defaultValue: values[name], name })
 
   return (
-    <Form action={formAction} id={staffFormId}>
+    <Form action={formAction}>
       <ErrorSummary errors={summary} id={summaryId} level={3} tabIndex={-1} />
       {errors.algemeen === undefined ? null : (
         <Text className="hf-field-error" id="algemeen" tabIndex={-1}>
