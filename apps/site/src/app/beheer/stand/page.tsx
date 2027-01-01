@@ -9,13 +9,16 @@ import { standAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { requireRole } from '#src/beheer/require-role'
 import {
+  clockText,
   earlierDumpName,
   earlierDumpTime,
   type Figure,
   momentText,
   readSiteStatusPage,
+  siteFaults,
+  type SiteFaults,
   type SiteStatus,
-  staleAfterMs,
+  staleText,
 } from '#src/beheer/site-status-page'
 import { getDatabase } from '#src/database'
 
@@ -46,33 +49,28 @@ export default async function SiteStatusPage() {
     <Page.Main areas={standAreas} className={compact} columns="equal">
       <Page.Cell area="head">
         <Heading level={1}>Stand van de site</Heading>
-        <Text appearance="intro">{freshness(status.figuresAt, now)}</Text>
+        <Text appearance="intro">{freshness(status, now)}</Text>
       </Page.Cell>
       <Page.Cell area="import">
         <ImportCard imports={status.imports} now={now} />
       </Page.Cell>
       <Page.Cell area="server">
-        <ServerCard now={now} status={status} />
+        <ServerCard faults={siteFaults(status, now)} now={now} status={status} />
       </Page.Cell>
     </Page.Main>
   )
 }
 
-function freshness(figuresAt: Date | undefined, now: Date) {
+function freshness(status: SiteStatus, now: Date) {
+  const { figuresAt } = status
+
   if (figuresAt === undefined) return 'De importer heeft nog niet gemeten.'
 
-  const text = momentText(figuresAt, now)
-  // "om 12:45" today, and "gisteren 23:00" or "28 december 10:00" for an older day.
-  const moment = text.startsWith('vandaag ') ? text.slice('vandaag '.length) : text
+  const { staleSince } = siteFaults(status, now)
 
-  if (now.getTime() - figuresAt.getTime() > staleAfterMs) {
-    return `De cijfers zijn van ${moment}. De importer draait mogelijk niet.`
-  }
+  if (staleSince !== undefined) return staleText(staleSince, now)
 
-  // In the first hour after midnight the last measurement is of yesterday.
-  const updated = moment.replace(/(\d\d:\d\d)$/u, 'om $1')
-
-  return `Bijgewerkt ${updated}. De cijfers worden elk kwartier opgehaald.`
+  return `Bijgewerkt ${clockText(figuresAt, now)}. De cijfers worden elk kwartier opgehaald.`
 }
 
 function ImportCard({ imports, now }: { imports: SiteStatus['imports']; now: Date }) {
@@ -135,6 +133,8 @@ const nothingFailing = (total: number) => (total > 1 ? `Niets. Alle ${formatNumb
 /** The error of the log as a sentence: with a stop at the end. */
 const sentence = (text: string) => (/[.!?…]$/u.test(text) ? text : `${text}.`)
 
+type UsageItemProps = { figure: Figure<UsageValue>; full: boolean; name: string; now: Date }
+
 /** The words of a figure: what was measured, or why there is nothing new. */
 function figureText<Value>(figure: Figure<Value>, now: Date, failure: string, text: (value: Value) => string) {
   if (!figure.tried) return 'nog niet gemeten'
@@ -150,10 +150,12 @@ function figureText<Value>(figure: Figure<Value>, now: Date, failure: string, te
   return text(known.value)
 }
 
-function Item({ children, name }: { children: ReactNode; name: string }) {
+function Item({ children, name, wrong = false }: { children: ReactNode; name: string; wrong?: boolean }) {
   return (
     <List.Item>
-      <Text>{name}</Text>
+      <Text style={rowStyle}>
+        <Text as="span">{name}</Text> {wrong && <Tag tone="attention">Storing</Tag>}
+      </Text>
       <Text appearance="meta">{children}</Text>
     </List.Item>
   )
@@ -170,19 +172,24 @@ function Row({ children, name }: { children: ReactNode; name: string }) {
   )
 }
 
-function ServerCard({ now, status }: { now: Date; status: SiteStatus }) {
+function ServerCard({ faults, now, status }: { faults: SiteFaults; now: Date; status: SiteStatus }) {
   const { backup, dailyReportSentAt, memory, storage } = status
   const [newest, earlier] = backup.known?.value ?? []
+  const backupWrong = faults.backup.state === 'failed' || faults.backup.state === 'missing'
+  const memoryFull = faults.memory.state === 'full'
+  const storageFull = faults.storage.state === 'full'
 
   return (
-    <Card aria-labelledby="server-kop">
+    <Card aria-labelledby="server-kop" surface={backupWrong || memoryFull || storageFull ? 'warm' : 'default'}>
       <Heading id="server-kop" level={2}>
         Server
       </Heading>
       <List lines role="list">
-        <UsageItem figure={memory} name="Geheugen" now={now} />
-        <UsageItem figure={storage} name="Opslag" now={now} />
-        <Item name="Back-up">{figureText(backup, now, 'niet te bepalen', () => backupText(newest ?? null, now))}</Item>
+        <UsageItem figure={memory} full={memoryFull} name="Geheugen" now={now} />
+        <UsageItem figure={storage} full={storageFull} name="Opslag" now={now} />
+        <Item name="Back-up" wrong={backupWrong}>
+          {figureText(backup, now, 'niet te bepalen', () => backupText(newest ?? null, now))}
+        </Item>
         {earlier && !backup.failed && (
           <Item name={earlierDumpName(earlier, now)}>
             {earlierDumpTime(earlier, now)}, {sizeText(earlier.bytes)}
@@ -198,13 +205,14 @@ function ServerCard({ now, status }: { now: Date; status: SiteStatus }) {
   )
 }
 
-function UsageItem({ figure, name, now }: { figure: Figure<UsageValue>; name: string; now: Date }) {
+function UsageItem({ figure, full, name, now }: UsageItemProps) {
   const current = figure.failed ? undefined : figure.known?.value
 
   return (
     <List.Item>
       <Text style={rowStyle}>
         <Text as="span">{name}</Text> <Text as="span">{figureText(figure, now, 'niet te meten', usageText)}</Text>
+        {full && <Tag tone="attention">Storing</Tag>}
       </Text>
       {current && (
         <SplitBar

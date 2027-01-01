@@ -1865,14 +1865,20 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
   Een nieuwe pagina of actie die `requireRole` niet aanroept, laat die test falen.
   Staat een nieuwe pagina bedoeld open, dan noem je haar in `open` in die test.
 - `/beheer` is de startpagina, een dashboard (#3062): wie is ingelogd (de dag, de voornaam of het adres zonder voornaam, en de rol) en daaronder de kaarten.
-  De eigenaar en de redacteuren zien Te doen, Gisteren en Gegevens; een auteur ziet alleen Jouw artikelen, en voor hem telt de pagina verder niets.
+  De eigenaar en de redacteuren zien Te doen, Gisteren en Gegevens, en de eigenaar ook de kaart Site; een auteur ziet alleen Jouw artikelen, en voor hem telt de pagina verder niets.
   Elke kaart heeft een eigen bestand in `src/app/beheer`.
   - **Te doen** is één lijst (`TaskList`, `readTasks` in `src/beheer/dashboard/todo.ts`), met per regel een label, een link en het moment.
-    Eerst **Storing**, alleen voor de eigenaar: elke import die nu mislukt (`readFailingImports`), met een link naar `/bronnen`.
+    Eerst **Storing**, alleen voor de eigenaar: elke import die nu mislukt (`readFailingImports`), en daarna wat er mis is met de server of zijn cijfers (`siteFaults`), met een link naar Site › Stand.
     Dan **Wacht op jou:** berichten van bezoekers, stukjes van Fan ’e tribune, afwijkingen van Wikipedia, verschillen uit het archief van de Fansite, vastgehouden wijzigingen, spelerscijfers en spelersgegevens die verschillen, en wedstrijden met gegevens die niet kloppen.
     Dan **Wedstrijd:** de stap van de kaart Aan de beurt van de lijst (`readStartStep` in `src/beheer/up-next.ts`), met de aftrap.
     Zonder werk zegt de kaart "Niets te doen. Alles is bij."
     Een volgend scherm voegt een regel toe in `readTasks`.
+  - **Site** (`SiteCard`, alleen voor de eigenaar, #3064) staat naast Te doen en op een telefoon eronder.
+    Ze heeft een regel met de tag "Storing" voor de import, de back-up en de server als er iets mis is, en één zin voor de rest.
+    `siteFaults` in `src/beheer/site-status-page.ts` bepaalt voor deze kaart, Te doen en Site › Stand wat mis is:
+    een mislukte import, geen dump van vandaag vanaf 7 uur, geheugen of opslag boven 80%, en cijfers ouder dan een uur.
+    Bij oude cijfers zijn geheugen, opslag en back-up onbekend.
+    Wat niet te meten is, heet niet "goed".
   - **Gisteren** telt de vorige dag in Nederlandse tijd zoals het dagrapport (`countFigures` en `yesterdayOf` in `packages/db`).
   - **Gegevens** toont drie balken uit de functies van Voetbal › Gegevens (`src/beheer/dashboard/data.ts`): selecties, opstellingen en toeschouwers.
     De aantallen ontbrekende opstellingen en toeschouwers tellen tegen de gespeelde wedstrijden sinds 1990/91.

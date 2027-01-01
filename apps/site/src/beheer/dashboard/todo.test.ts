@@ -6,13 +6,16 @@ import {
   importAlerts,
   persons,
   readerMessages,
+  siteStatus,
   sources,
   supporters,
   supporterStories,
 } from '@fansite/db/schema'
+import { saveMeasurement } from '@fansite/db/site-status'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
+import { readSiteStatusPage } from '../site-status-page'
 import { readTasks } from './todo'
 
 const now = new Date('2027-01-01T11:00:00Z')
@@ -37,6 +40,7 @@ beforeEach(async () => {
     feeds,
     sources,
     adminUsers,
+    siteStatus,
   ]) {
     await database.db.delete(table)
   }
@@ -60,9 +64,13 @@ const alert = (subject: string, since: string) => ({
   subject,
 })
 
+/** The tasks as the start page reads them: how the site runs is read for the owner only. */
+const tasksFor = async (role: 'editor' | 'owner') =>
+  readTasks(database.db, role === 'owner' ? await readSiteStatusPage(database.db, now) : undefined, now)
+
 describe('readTasks', () => {
   it('has nothing to do in an empty database', async () => {
-    expect(await readTasks(database.db, 'owner', now)).toEqual([])
+    expect(await tasksFor('owner')).toEqual([])
   })
 
   it('lists the failing imports for the owner only, without a source that is off or a past season', async () => {
@@ -78,23 +86,59 @@ describe('readTasks', () => {
         alert('backup', '2026-12-28T02:00:00Z'),
       ])
 
-    expect(await readTasks(database.db, 'owner', now)).toEqual([
+    expect(await tasksFor('owner')).toEqual([
       {
-        href: '/bronnen',
+        href: '/beheer/stand',
         label: 'De back-up van de database mislukt',
         moment: 'sinds 28 december 2026 03:00',
         tag: 'Storing',
         tone: 'attention',
       },
       {
-        href: '/bronnen',
+        href: '/beheer/stand',
         label: 'De feed van Testkrant mislukt',
         moment: 'sinds gisteren 14:10',
         tag: 'Storing',
         tone: 'attention',
       },
     ])
-    expect(await readTasks(database.db, 'editor', now)).toEqual([])
+    expect(await tasksFor('editor')).toEqual([])
+  })
+
+  it('lists what is wrong with the server for the owner, after the failing imports', async () => {
+    const on = await addFeed('Testkrant', true)
+    const at = new Date('2027-01-01T10:45:00Z')
+
+    await database.db.insert(importAlerts).values([alert(`feed:${on}`, '2026-12-31T13:10:00Z')])
+    await saveMeasurement(database.db, 'memory', { limit: 100, used: 83 }, at)
+    await saveMeasurement(database.db, 'storage', { limit: 100, used: 86 }, at)
+    await saveMeasurement(database.db, 'backup', { dumps: [{ bytes: 1, takenAt: '2026-12-30T02:47:00.000Z' }] }, at)
+
+    expect((await tasksFor('owner')).map(({ href, label, moment, tag }) => [href, tag, label, moment])).toEqual([
+      ['/beheer/stand', 'Storing', 'De feed van Testkrant mislukt', 'sinds gisteren 14:10'],
+      ['/beheer/stand', 'Storing', 'De back-up van de database is niet gemaakt', 'sinds 30 december 2026 03:47'],
+      ['/beheer/stand', 'Storing', 'Geheugen van de server voor 83% vol', 'gemeten om 11:45'],
+      ['/beheer/stand', 'Storing', 'Opslag op de server voor 86% vol', 'gemeten om 11:45'],
+    ])
+    expect(await tasksFor('editor')).toEqual([])
+  })
+
+  it('lists old figures instead of what they said', async () => {
+    const at = new Date('2027-01-01T08:15:00Z')
+
+    await saveMeasurement(database.db, 'storage', { limit: 100, used: 86 }, at)
+    await saveMeasurement(database.db, 'backup', { dumps: [] }, at)
+
+    expect((await tasksFor('owner')).map(({ label, moment }) => [label, moment])).toEqual([
+      ['De stand van de site is niet bijgewerkt', 'sinds vandaag 09:15'],
+    ])
+  })
+
+  it('lists a failed backup once, also without a dump of last night', async () => {
+    await database.db.insert(importAlerts).values([alert('backup', '2026-12-31T02:00:00Z')])
+    await saveMeasurement(database.db, 'backup', { dumps: [] }, now)
+
+    expect((await tasksFor('owner')).map(({ label }) => label)).toEqual(['De back-up van de database mislukt'])
   })
 
   it('tells how old the oldest open message is and when the oldest waiting story was sent', async () => {
@@ -121,11 +165,9 @@ describe('readTasks', () => {
       text: 'Een verzonnen stukje.',
     })
 
-    expect((await readTasks(database.db, 'editor', now)).map(({ label, moment, tag }) => [tag, label, moment])).toEqual(
-      [
-        ['Wacht op jou', '2 berichten van bezoekers', 'oudste 2 dagen'],
-        ['Wacht op jou', '1 stukje van Fan ’e tribune', 'van gisteren'],
-      ],
-    )
+    expect((await tasksFor('editor')).map(({ label, moment, tag }) => [tag, label, moment])).toEqual([
+      ['Wacht op jou', '2 berichten van bezoekers', 'oudste 2 dagen'],
+      ['Wacht op jou', '1 stukje van Fan ’e tribune', 'van gisteren'],
+    ])
   })
 })
