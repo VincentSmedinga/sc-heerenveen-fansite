@@ -308,7 +308,7 @@
     display: none;
   }
 
-  @container hf-bar-chart-by-width (inline-size >= 30rem) {
+  @container hf-bar-chart-by-width (inline-size >= 36rem) {
     .hf-bar-chart-by-width-narrow {
       display: none;
     }

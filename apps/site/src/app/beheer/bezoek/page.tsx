@@ -31,6 +31,9 @@ const weekday = dayFormat({ weekday: 'short' })
 const dayNumber = dayFormat({ day: 'numeric' })
 const dayAndMonth = dayFormat({ day: 'numeric', month: 'long' })
 
+/** "do 31", on one line: the text at the end of a chart has little room to its side. */
+const weekdayAndNumber = (date: string) => `${weekday(date)}\u00a0${dayNumber(date)}`
+
 /** "do 31 december". */
 const dayText = (date: string) => `${weekday(date)} ${dayAndMonth(date)}`
 
@@ -92,16 +95,27 @@ export default async function VisitsPage() {
   )
 }
 
-/** The picture of some days, hidden from a screen reader: the table has the numbers. */
-function Chart({ days, sentence }: { days: Days; sentence: string }) {
+/**
+ * The picture of some days, hidden from a screen reader: the table has the numbers. With
+ * `optional` the chart leaves out every second text under the bars where they have no room
+ * side by side.
+ */
+function Chart({
+  days,
+  optional = false,
+  sentence,
+  under,
+}: {
+  days: Days
+  optional?: boolean
+  sentence: string
+  under: (date: string) => string
+}) {
   return (
     <>
       <BarChart
         axis={{
-          labels: days.map(({ date }, index) => ({
-            at: index + 0.5,
-            text: { long: `${weekday(date)} ${dayNumber(date)}`, short: dayNumber(date) },
-          })),
+          labels: days.map(({ date }, index) => ({ at: index + 0.5, optional, text: under(date) })),
         }}
         bars={days.map(({ visitors }) => ({ label: formatNumber(visitors), tone: 'plain', value: visitors }))}
         max={Math.max(1, ...days.map(({ visitors }) => visitors))}
@@ -118,8 +132,8 @@ function DaysCard({ days }: { days: Days }) {
         Bezoekers per dag
       </Heading>
       <BarChart.ByWidth
-        narrow={<Chart days={days.slice(-narrowDays)} sentence="De laatste zeven dagen." />}
-        wide={<Chart days={days.slice(-wideDays)} sentence="De laatste dertien dagen." />}
+        narrow={<Chart days={days.slice(-narrowDays)} optional sentence="De laatste zeven dagen." under={dayNumber} />}
+        wide={<Chart days={days.slice(-wideDays)} sentence="De laatste dertien dagen." under={weekdayAndNumber} />}
       />
       <Disclosure summary="De cijfers in een tabel">
         <DataTable

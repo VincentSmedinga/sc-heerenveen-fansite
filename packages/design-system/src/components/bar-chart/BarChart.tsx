@@ -699,9 +699,9 @@ WithTable.displayName = 'BarChart.WithTable'
 
 export type BarChartByWidthProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   children?: never
-  /** What shows where the place is narrower than 30rem, such as a chart of the last week. */
+  /** What shows where the place is narrower than 36rem, such as a chart of the last week. */
   narrow: ReactNode
-  /** What shows from 30rem, such as the same chart with more places. */
+  /** What shows from 36rem, such as the same chart with more places. */
   wide: ReactNode
 }
 
