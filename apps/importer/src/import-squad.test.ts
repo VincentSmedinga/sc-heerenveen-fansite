@@ -524,6 +524,24 @@ describe('reading again', () => {
     ])
   })
 
+  it('keeps the row of a player the editors took out through the first read of a season (#3041)', async () => {
+    await database.db.insert(players).values({
+      inSquad: false,
+      leftSquadAt: first,
+      removedByEditors: true,
+      searchTerm: 'Proper',
+      season,
+      sourceName: 'Dirk Proper',
+    })
+
+    const [before] = await rowsOf('Dirk Proper')
+    const { server } = await serve()
+
+    await importAt(server, first)
+
+    expect(await rowsOf('Dirk Proper')).toMatchObject([{ id: before!.id, inSquad: false, removedByEditors: true }])
+  })
+
   it('treats a player the editors put back like any other again (#3041)', async () => {
     const { page, server } = await serve()
 

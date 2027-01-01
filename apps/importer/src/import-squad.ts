@@ -79,9 +79,10 @@ export type SquadReport =
     }
 
 /**
- * The players the editors added or changed (issue 1022), by their person: the import finds such
- * a player by his person too, so a list that names him under another title or name makes no
- * second row. A person with two such rows is left out: nothing says which row is meant.
+ * The players the editors added or changed (issue 1022) or took out of the squad (issue 3041),
+ * by their person: the import finds such a player by his person too, so a list that names him
+ * under another title or name makes no second row. A person with two such rows is left out:
+ * nothing says which row is meant.
  */
 export function editorsByPerson<Row extends Player>(rows: readonly Row[]): Map<number, Row> {
   const found = new Map<number, Row>()
@@ -364,7 +365,7 @@ async function readAndStore(
     // The first good read of a season replaces what the seed made up, and nothing else: a
     // player from an earlier read stays, and so does a player the import of the matches made
     // of a scorer (the source `doelpunten`). A goal of a made-up player loses its link. A
-    // player the editors added or changed stays too.
+    // player the editors added or changed stays too, and so does one they took out (#3041).
     if (firstRead) {
       await transaction
         .delete(players)
@@ -373,6 +374,7 @@ async function readAndStore(
             eq(players.season, season),
             notInArray(players.source, ['doelpunten', 'redactie']),
             sql`${players.editorsFields} = ''`,
+            eq(players.removedByEditors, false),
           ),
         )
     }

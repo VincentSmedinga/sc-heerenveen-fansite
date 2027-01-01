@@ -2895,9 +2895,9 @@ Dat geldt voor de import van de selectie (`import-squad.ts`), van een vorige sel
 - De redactie beslist op `/beheer/spelers/kwaliteit/spelersgegevens/<seizoen>`.
   Neemt ze de waarde van de import over, dan is het veld niet meer van de redactie en houdt de import het weer bij.
   Houdt ze haar eigen waarde, dan komt dezelfde afwijking niet terug zolang beide waarden gelijk blijven.
-- De import vindt een speler van de redactie op zijn pagina, de naam van de bron of van de persoon, of zijn persoon (`editorsByPerson`), en maakt dan geen tweede rij.
+- De import vindt een speler van de redactie, ook een die de redactie uit de selectie haalde, op zijn pagina, de naam van de bron of van de persoon, of zijn persoon (`editorsByPerson`), en maakt dan geen tweede rij.
   De rij van de redactie blijft, met haar `id` en haar bron.
-- Een speler met de bron `redactie` blijft in de selectie als geen lijst hem heeft, en de eerste goede lezing haalt hem niet weg.
+- Een speler met de bron `redactie` blijft in de selectie als geen lijst hem heeft, en de eerste goede lezing haalt hem niet weg, net als een speler die de redactie uit de selectie haalde.
 - Maakte de redactie een persoon zonder artikel, en linkt een lijst voor die speler een pagina, dan wordt hij de persoon van die pagina, met de naam van de redactie (`mergeEditorsPersonInto`).
 - Een naam van een persoon met de bron `redactie` vervangt de import nooit.
 - De import van de doelpuntenmakers en de stap `spelers` van de oude fansite gebruiken een speler van de redactie zoals hij is.
