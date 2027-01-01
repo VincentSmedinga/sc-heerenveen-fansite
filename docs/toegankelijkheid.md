@@ -38,10 +38,22 @@ Controleer daarom op de gerenderde pagina, in licht en donker:
   Lokaal draai je dit met `pnpm test:stories`; wat eerst moet draaien, staat in de [README van het designsysteem](../packages/design-system/README.md).
   CI slaat deze controle over bij een pull request die het designsysteem, het lockfile, `pnpm-workspace.yaml` en de workflow niet raakt.
   In Storybook toont het paneel Toegankelijkheid voor elk verhaal wat axe vindt.
+- **Tab op de pagina’s:** CI drukt op elke openbare pagina uit dezelfde lijst op Tab, in licht.
+  Elke link en knop moet zo te bereiken zijn en dan een focusrand op zichzelf hebben (`apps/site/e2e/check-focus.ts`).
+  Het beheer doet hier niet mee, en de link naar boven ook niet: die verschijnt pas na scrollen en heeft een eigen test.
 - **Wat axe niet ziet:** hover, focus en bezocht, de volgorde van het toetsenbord, schermlezers, alt-teksten, zoom tot 400% en regels voor een hele pagina.
   Daarom blijven de controle van de pagina's en de checklist van de reviewer.
-- **Een mens, straks:** de bediening met het toetsenbord, de volgorde van de focus, schermlezers en de laatste ronde WCAG-controle (#25).
-  De verklaring op `/toegankelijkheid` belooft alleen wat is nagekeken.
+- **Een mens, straks:** na de ronde hieronder loopt de projecteigenaar met VoiceOver in Safari vier taken door (#25).
+  Tot dat gebeurd is, zijn schermlezers en de volgorde van de focus niet door een mens nagekeken.
+- **De ronde van 1 januari 2027 (#25):** een agent liep de openbare pagina’s na, ook die van een ingelogde fan, op een eigen build met verzonnen gegevens.
+  Gemeten zijn: Tab en de focusrand, contrast bij hover en focus in licht en donker, 400% zoom, tekst op 200%, de tekstafstand van WCAG 1.4.12, minder beweging, koppen, namen van links, en formulieren leeg en fout verstuurd.
+  Of een kopstructuur of de naam van een link iets zegt, is zwak te beoordelen: dat is voor de ronde met VoiceOver.
+- **Bekende problemen die zijn blijven staan:**
+  - In de staven, vormgrafieken en uitslagbalken, zoals op een wedstrijdpagina, verschillen groen en rood alleen in kleur (1.4.1, niveau A; #1875 en #1876).
+    De cijfers staan als tekst erbij.
+  - Op `/fans/foarsizzing` en enkele andere pagina’s breken clubnamen en woorden bij 320 pixels met tekst op 200% middenin.
+    Er valt niets weg.
+- **De verklaring** op `/toegankelijkheid` belooft alleen wat is nagekeken.
   Bij elke ronde van een mens en bij elk gevonden of opgelost probleem werkt de maker van die wijziging de verklaring bij, in dezelfde pull request.
 
 axe vindt onder meer: afbeeldingen zonder alt-tekst, velden zonder label, links en knoppen zonder naam, een pagina zonder `lang`, te weinig contrast bij tekst op een effen achtergrond, en ongeldige ARIA.

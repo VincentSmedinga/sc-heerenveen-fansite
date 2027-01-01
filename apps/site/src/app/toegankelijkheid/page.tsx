@@ -14,7 +14,7 @@ export const generateMetadata = (): Metadata => pageMetadata('/toegankelijkheid'
 
 // The day the statement was drawn up or last updated, as YYYY-MM-DD. Change it here whenever
 // the text changes.
-const statementDate = '2026-12-27'
+const statementDate = '2027-01-01'
 
 // The statement stands in the wide column. The card with what we do in practice stands in the
 // narrow one, beside it on a wide screen and after it on a phone.
@@ -68,6 +68,10 @@ export default function AccessibilityPage() {
           We stelden deze verklaring op <Time dateTime={statementDate}>{dateOf({ date: statementDate })}</Time>. We
           werken haar bij als er iets verandert.
         </Text>
+        <Text>
+          Die dag keken we de openbare pagina’s na op toetsenbord, koppen, linknamen, formulieren, contrast, zoom,
+          tekstafstand, beweging en taal. Nog niet met een schermlezer.
+        </Text>
       </Page.Cell>
       <Page.Section area="side" aria-label="Wat we in de praktijk doen">
         <Card aria-labelledby="zo-testen-we" surface="soft">
@@ -81,10 +85,8 @@ export default function AccessibilityPage() {
               We kijken of een pagina op een smal scherm van 320 pixels breed niet zijwaarts schuift, ook met tekst op
               200%.
             </List.Item>
-            <List.Item>
-              We lezen de pagina's met grote tekst en letten op tekst die over elkaar loopt of wegvalt.
-            </List.Item>
-            <List.Item>Alles moet ook met alleen het toetsenbord kunnen. Dat staat op onze checklist.</List.Item>
+            <List.Item>We letten op tekst die met grote letters wegvalt.</List.Item>
+            <List.Item>Een programma drukt op Tab en kijkt of je bij elke link en knop komt.</List.Item>
           </List>
         </Card>
       </Page.Section>
