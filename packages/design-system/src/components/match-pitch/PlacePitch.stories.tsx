@@ -25,7 +25,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'Waar één speler in de basis stond: op onze helft van het veld een rondje met een percentage op elke plek, groter bij een groter deel, met eronder dezelfde plekken als lijst.',
+          'Waar één speler in de basis stond: op onze helft van het veld een rondje met een percentage op elke plek, groter en donkerder bij een groter deel, met eronder dezelfde plekken als lijst.',
           'Kies hem voor de plekken van één speler; wie er in een seizoen op elke plek begon, laat `SeasonPitch` zien. Een schermlezer hoort alleen de lijst.',
         ].join('\n'),
       },

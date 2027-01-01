@@ -283,6 +283,9 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
   {
     label: 'Hoe een speler speelde',
     tokens: [
+      { name: '--hf-colour-share-first', use: 'Rondje op het kleine veld: de plek met de meeste keren' },
+      { name: '--hf-colour-share-second', use: 'Rondje op het kleine veld: de tweede plek' },
+      { name: '--hf-colour-share-other', use: 'Rondje op het kleine veld: de andere plekken' },
       { name: '--hf-colour-appearance-whole', use: 'Deel van een balk: hij speelde de hele wedstrijd' },
       { name: '--hf-colour-appearance-substituted', use: 'Deel van een balk: hij werd gewisseld' },
       { name: '--hf-colour-appearance-came-on', use: 'Deel van een balk: hij viel in' },
@@ -290,6 +293,7 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
         name: '--hf-colour-appearance-sent-off',
         use: 'Deel van een balk: hij werd weggestuurd, in rood',
       },
+      { name: '--hf-colour-text-on-share', use: 'Percentage in een rondje op het kleine veld' },
       { name: '--hf-colour-text-on-part', use: 'Getal in een deel van een balk met getallen' },
       { name: '--hf-colour-chart-baseline', use: 'Grondlijn onder een wedstrijd die hij niet speelde' },
       { name: '--hf-colour-chart-unknown', use: 'Lijn en vraagteken van een wedstrijd zonder opstelling' },
@@ -610,6 +614,9 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
       onPart('outcome-win', 'gewonnen'),
       onPart('outcome-draw-fill', 'gelijk'),
       onPart('outcome-loss', 'verloren'),
+      pair('text-on-share', 'share-first', 'Percentage in het rondje van de eerste plek', 'AA'),
+      pair('text-on-share', 'share-second', 'Percentage in het rondje van de tweede plek', 'AA'),
+      pair('text-on-share', 'share-other', 'Percentage in het rondje van een andere plek', 'AA'),
       onPart('appearance-whole', 'De hele wedstrijd'),
       onPart('appearance-substituted', 'Gewisseld'),
       onPart('appearance-came-on', 'Ingevallen'),

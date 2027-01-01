@@ -39,6 +39,20 @@ describe('PlacePitch', () => {
     expect(new Set(scales).size).toBe(3)
   })
 
+  it('gives the most starts the darkest blue, and places with as many the same one', () => {
+    const shadesOf = (starts: number[]) => {
+      const names = pitchPlaceNames.slice(0, starts.length)
+      const { container } = render(
+        <PlacePitch places={starts.map((count, at) => ({ name: names[at]!, percentage: 20, starts: count }))} />,
+      )
+
+      return spots(container).map((spot) => spot.className.replace(/.*hf-place-pitch-spot-/u, ''))
+    }
+
+    expect(shadesOf([28, 14, 6, 5])).toEqual(['first', 'second', 'other', 'other'])
+    expect(shadesOf([10, 10, 4])).toEqual(['first', 'first', 'second'])
+  })
+
   it('grows the area of a circle with the percentage', () => {
     const area = (percentage: number) => placePitchScale(percentage) ** 2
 

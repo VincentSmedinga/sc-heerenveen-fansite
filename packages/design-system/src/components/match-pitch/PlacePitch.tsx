@@ -63,9 +63,19 @@ const widest = 1.5
  */
 export const placePitchScale = (percentage: number) => Math.sqrt(1 + ((widest ** 2 - 1) * percentage) / 100)
 
+/** The colour of a circle by the rank of its starts: places with as many share one. */
+const shades = ['first', 'second', 'other'] as const
+
+const shadeOf = (starts: number, places: readonly PlacePitchPlace[]) => {
+  const more = new Set(places.filter((place) => place.starts > starts).map((place) => place.starts))
+
+  return shades[Math.min(more.size, shades.length - 1)]!
+}
+
 /**
  * Where one player began, on our half of the pitch, upright, with our goal at the bottom: a
- * circle with the percentage at each place, and the larger the share, the larger the circle.
+ * circle with the percentage at each place. The larger the share, the larger the circle, and
+ * the most starts have the darkest blue.
  * Under it a list says the same places in words, so nothing is told by size or place alone. The
  * drawing is hidden from a screen reader. place-pitch.css gives it its look, on top of that of
  * the match pitch.
@@ -77,9 +87,9 @@ export const PlacePitch = ({ className, places, ...props }: PlacePitchProps) => 
       className="hf-match-pitch-field hf-match-pitch-field-half hf-match-pitch-field-ours hf-place-pitch-field"
     >
       <PitchLines ends={['second']} />
-      {places.map(({ name, percentage }) => (
+      {places.map(({ name, percentage, starts }) => (
         <span
-          className="hf-place-pitch-spot"
+          className={`hf-place-pitch-spot hf-place-pitch-spot-${shadeOf(starts, places)}`}
           key={name}
           style={
             {

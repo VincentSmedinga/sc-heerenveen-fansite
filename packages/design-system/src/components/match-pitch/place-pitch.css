@@ -26,12 +26,11 @@
     --hf-place-pitch-figures: 15;
 
     align-items: center;
-    background-color: var(--hf-colour-background-button);
     block-size: calc(18cqw * var(--hf-place-pitch-scale));
     border: 1px solid transparent;
     border-radius: 50%;
     box-sizing: border-box;
-    color: var(--hf-colour-text-on-button);
+    color: var(--hf-colour-text-on-share);
     display: flex;
     font-family: var(--hf-font-family-text);
     font-size: min(var(--hf-body-font-size), 100cqi / var(--hf-place-pitch-figures));
@@ -41,6 +40,18 @@
     line-height: 1;
     position: absolute;
     translate: -50% -50%;
+  }
+
+  .hf-place-pitch-spot-first {
+    background-color: var(--hf-colour-share-first);
+  }
+
+  .hf-place-pitch-spot-second {
+    background-color: var(--hf-colour-share-second);
+  }
+
+  .hf-place-pitch-spot-other {
+    background-color: var(--hf-colour-share-other);
   }
 }
 
@@ -53,7 +64,7 @@
 
     .hf-place-pitch-spot {
       background-color: transparent;
-      border: 2px solid var(--hf-colour-background-button);
+      border: 2px solid var(--hf-colour-share-first);
       color: var(--hf-colour-text-default);
     }
   }
