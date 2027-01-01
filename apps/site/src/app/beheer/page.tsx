@@ -72,8 +72,8 @@ async function dashboard(db: Database, site: SiteStatus | undefined, now: Date) 
   const tasks = await readTasks(db, site, now)
   const { fans } = await countFigures(db, yesterdayOf(now))
   const summary = await readDataSummary(db, now)
-  // The visits are the owner's only.
-  const visits = role === 'owner' ? await ownerVisits(db, now) : undefined
+  // The visits are the owner's only, as `site` is.
+  const visits = site && (await ownerVisits(db, now))
 
   return (
     <>
