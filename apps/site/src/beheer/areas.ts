@@ -76,10 +76,13 @@ export const dataAreas = {
   wide: ['head head', 'lists week', 'main main'],
 } as const satisfies PageAreas
 
-/** The areas of Site › Stand (issue 3063): the card Import beside the card Server. */
+/**
+ * The areas of Site › Stand (issue 3063): under the head two columns of cards, Import and
+ * Versie beside Server and Snelheid (issue 3065).
+ */
 export const standAreas = {
-  narrow: ['head', 'import', 'server'],
-  wide: ['head head', 'import server'],
+  narrow: ['head', 'cards'],
+  wide: ['head head', 'cards cards'],
 } as const satisfies PageAreas
 
 /**

@@ -1,25 +1,11 @@
 import type { ReportFigures } from '@fansite/db/day-figures'
 
-import { Card, CardLink, Heading, List, Text } from '@fansite/design-system'
+import { Card, CardLink, Heading, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
 import { visitsPath } from '#src/beheer/visits-page'
 
-// The figures side by side where there is room, two on a phone, one with large text.
-const figuresStyle = {
-  display: 'grid',
-  gap: 'var(--hf-space-s) var(--hf-space-l)',
-  gridTemplateColumns: 'repeat(auto-fill, minmax(min(7.5em, 100%), 1fr))',
-} as const
-
-const figureStyle = { display: 'flex', flexDirection: 'column' } as const
-
-const numberStyle = {
-  fontSize: 'var(--hf-figure-large-font-size)',
-  fontVariantNumeric: 'tabular-nums',
-  fontWeight: 'var(--hf-figure-font-weight)',
-  lineHeight: 1.15,
-} as const
+import { FigureList } from './FigureList'
 
 /** What the owner sees of the visits: the number, or why there is none. */
 export type YesterdayVisits = { problem?: string; visitors?: number | undefined }
@@ -49,18 +35,7 @@ export function YesterdayCard({ fans, visits }: { fans: ReportFigures['fans']; v
         Gisteren
       </Heading>
       {visits?.problem && <Text>{visits.problem}</Text>}
-      <List plain role="list" style={figuresStyle}>
-        {figures.map(({ figure, label }) => (
-          <List.Item key={label} style={figureStyle}>
-            <Text as="span" style={numberStyle}>
-              {formatNumber(figure)}
-            </Text>{' '}
-            <Text appearance="meta" as="span">
-              {label}
-            </Text>
-          </List.Item>
-        ))}
-      </List>
+      <FigureList figures={figures.map(({ figure, label }) => ({ figure: formatNumber(figure), label }))} />
       {visits && (
         <Card.Strip tone="blue">
           <CardLink href={visitsPath}>Naar Bezoek</CardLink>

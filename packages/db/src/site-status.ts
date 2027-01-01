@@ -42,6 +42,63 @@ export const visitsSchema = z.discriminatedUnion('configured', [
   }),
 ])
 
+/** The repository on GitHub that the site is built from. */
+export const repository = 'VincentSmedinga/sc-heerenveen-fansite'
+
+const versionSchema = z.string().regex(/^\d+\.\d+\.\d+$/)
+const shaSchema = z.string().regex(/^[\da-f]{40}$/)
+const resultSchema = z.enum(['passed', 'failed'])
+
+/** The newest deploy that ran, `seen` being the newest run that was looked at. */
+const deploySchema = z.object({ at: z.iso.datetime(), seen: z.string(), state: resultSchema }).nullable()
+
+/**
+ * What GitHub says about the site (issue 3065). `checkedAt` is when GitHub was last asked.
+ * `running` is the commit in the file `.release` of the app and how far it is behind `main`.
+ */
+export const githubSchema = z.object({
+  checkedAt: z.iso.datetime(),
+  checks: z.enum(['passed', 'failed', 'running']).nullable(),
+  deploys: z.object({ acceptance: deploySchema, production: deploySchema, storybook: deploySchema }),
+  environment: z.enum(['acceptance', 'production']),
+  main: z.object({ sha: shaSchema, version: versionSchema }),
+  pullRequests: z.object({ dependabot: z.number().int().nonnegative(), open: z.number().int().nonnegative() }),
+  release: z
+    .object({
+      changes: z.number().int().nonnegative(),
+      number: z.number().int().positive(),
+      version: versionSchema,
+    })
+    .nullable(),
+  running: z.object({ behind: z.number().int().nonnegative(), sha: shaSchema, version: versionSchema }).nullable(),
+})
+
+export type GitHubValue = z.infer<typeof githubSchema>
+
+/**
+ * The result of the newest Lighthouse run that measured the site (issue 3065), from the notice
+ * of that run. `lcp` is the median on a phone in milliseconds, and `score` the lowest score on
+ * a phone.
+ */
+export const lighthouseResultSchema = z.object({
+  fixedPassed: z.boolean(),
+  lcp: z.number().int().nonnegative(),
+  measuredAt: z.iso.datetime(),
+  pages: z.number().int().positive(),
+  score: z.number().int().min(0).max(100),
+})
+
+export type LighthouseResult = z.infer<typeof lighthouseResultSchema>
+
+export const lighthouseSchema = z.object({
+  checkedAt: z.iso.datetime(),
+  result: lighthouseResultSchema.nullable(),
+  /** The newest run that was looked at. */
+  runId: z.number().int().positive().nullable(),
+})
+
+export type LighthouseValue = z.infer<typeof lighthouseSchema>
+
 /** What is known of one subject. */
 export type SiteStatusRow = {
   failedAt: Date | null

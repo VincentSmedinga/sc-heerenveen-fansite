@@ -4,6 +4,8 @@ import type { Host } from '../daily-report-server.ts'
 
 export type StatusContext = {
   env: Record<string, string | undefined>
+  /** Whether the last try of this subject failed. */
+  failed: boolean
   /** Where the memory and the storage are measured. A test gives its own. */
   host: Host
   now: Date

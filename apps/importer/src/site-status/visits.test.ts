@@ -38,7 +38,7 @@ afterEach(() => vi.unstubAllGlobals())
 const totals = () => asked.mock.calls.filter(([address]) => address.pathname.endsWith('/total')).length
 
 const read = (previous?: unknown, settings: Record<string, string> = env) =>
-  readVisitsValue({ env: settings, host: {}, now, previous }, wait)
+  readVisitsValue({ env: settings, failed: false, host: {}, now, previous }, wait)
 
 describe('the visits of the site (issue 3066)', () => {
   it('reads thirteen days up to yesterday and the five most viewed pages of yesterday', async () => {

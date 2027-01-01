@@ -40,6 +40,18 @@ export function readGoatCounterReadEnv(source: Record<string, string | undefined
   return { token, url }
 }
 
+const gitHubSchema = z.object({
+  GITHUB_READ_TOKEN: z.string().regex(/^\S+$/, 'must not contain spaces').optional(),
+})
+
+/**
+ * The key that may only read public data on GitHub, for Site › Stand (#3065), or nothing: then
+ * GitHub is asked without a key. It throws when the value is wrong, without naming the value.
+ */
+export function readGitHubToken(source: Record<string, string | undefined> = process.env) {
+  return parseEnv(gitHubSchema, source).GITHUB_READ_TOKEN
+}
+
 /** Who gets the daily report, or nothing when nobody does: then there is no report. */
 export function readReportRecipient(source: Record<string, string | undefined> = process.env) {
   return parseEnv(recipientSchema, source).REPORT_MAIL_TO

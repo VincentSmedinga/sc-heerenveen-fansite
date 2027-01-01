@@ -12,7 +12,7 @@ import { homedir, userInfo } from 'node:os'
 import { nightlyDumpsOf } from './site-status/backup.ts'
 
 /** Where the memory and the storage are measured. A test gives its own. */
-export type Host = { home?: string; proc?: string; run?: Run; uid?: number }
+export type Host = { app?: string; home?: string; proc?: string; run?: Run; uid?: number }
 
 export type ServerFigures = {
   /** The newest dump of the nightly backup, `null` when there is none. */

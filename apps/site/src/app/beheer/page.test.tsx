@@ -70,10 +70,13 @@ const fans = {
 // Everything measured and well, a quarter of an hour before "now".
 const measured = new Date('2027-01-01T10:45:00Z')
 const usage = { failed: false, known: { at: measured, value: { limit: 100, used: 10 } }, tried: true }
+const never = { failed: false, known: undefined, tried: false }
 const siteStatus = {
   backup: { failed: false, known: { at: measured, value: [{ bytes: 1, takenAt: measured }] }, tried: true },
   figuresAt: measured,
+  github: never,
   imports: { failing: [], feeds: { succeeding: 44, total: 44 } },
+  lighthouse: never,
   memory: usage,
   storage: usage,
 }
@@ -145,7 +148,7 @@ describe('the admin', () => {
     expect(headings(html)).toEqual(['h1 Beheer', 'h2 Te doen', 'h2 Site', 'h2 Gisteren', 'h2 Gegevens'])
     expect(sections(html)).toEqual(['te-doen-kop', 'site-kop', 'gisteren-kop', 'gegevens-kop'])
     expect(html).toContain('todo site')
-    expect(textOf(html)).toContain('Import, back-up en server: alles goed.')
+    expect(textOf(html)).toContain('Import, back-up en server: goed. Versie, snelheid en controles: niet te bepalen.')
     expect(readTasks).toHaveBeenCalledWith({}, siteStatus, expect.any(Date))
     // The link cards are gone: the menu is the map of the admin.
     expect(html).not.toContain('/beheer/artikelen')

@@ -272,6 +272,25 @@ Deze opdracht stuurt het rapport van gisteren nu, ook als dat van vanochtend al 
 /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-productie.env $HOME/domains/sc.heerenveen.org/app/apps/importer/import.mjs --daily-report
 ```
 
+## De stand van de site
+
+De importer leest voor Site › Stand in het beheer ook GitHub: de versie, de controles, de deploys, de pull requests en de uitkomst van Lighthouse.
+Dat werkt zonder instelling, want de repository is openbaar.
+Zonder sleutel geeft GitHub 60 verzoeken per uur, gedeeld met de buren op de host, en vraagt de importer het daarom hoogstens eens per uur op.
+
+| Variabele           | Waarde                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------- |
+| `GITHUB_READ_TOKEN` | Mag leeg: een fine-grained token met alleen lezen van openbare repositories, voor 5000 per uur |
+
+Zo maak je de sleutel:
+
+1. Open in GitHub _Settings → Developer settings → Personal access tokens → Fine-grained tokens_ en klik op _Generate new token_.
+2. Kies bij _Repository access_ de keuze _Public repositories_ en geef geen andere rechten.
+3. Zet `GITHUB_READ_TOKEN=<token>` in `~/fansite-productie.env`, en in het bestand van acceptatie als de cijfers daar ook moeten kloppen.
+
+Een verlopen of verkeerde sleutel geeft op de kaart "GitHub antwoordt niet".
+Maak dan een nieuwe, of haal de regel weg.
+
 ## Back-ups en terugzetten
 
 De cronjob maakt elke nacht een dump van de database van productie in `~/fansite-back-ups-productie`, en bewaart hem 14 dagen (`BACKUP_KEEP_DAYS`).

@@ -1,3 +1,5 @@
+import type { GitHubValue } from '@fansite/db/site-status'
+
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -25,11 +27,35 @@ const failing = (name: string, label = `De feed van ${name}`) => ({
   times: 3,
 })
 
+const sha = 'a'.repeat(40)
+const deploy = (state: 'failed' | 'passed') => ({ at: measured.toISOString(), seen: '1-1', state })
+
+function github(changes: Partial<GitHubValue> = {}): GitHubValue {
+  return {
+    checkedAt: measured.toISOString(),
+    checks: 'passed',
+    deploys: { acceptance: deploy('passed'), production: deploy('passed'), storybook: null },
+    environment: 'production',
+    main: { sha, version: '1.0.0' },
+    pullRequests: { dependabot: 0, open: 0 },
+    release: null,
+    running: { behind: 0, sha, version: '1.0.0' },
+    ...changes,
+  }
+}
+
+const speed = (fixedPassed: boolean) => ({
+  checkedAt: measured.toISOString(),
+  result: { fixedPassed, lcp: 900, measuredAt: measured.toISOString(), pages: 6, score: 98 },
+  runId: 1,
+})
+
 function status(changes: Partial<SiteStatus> = {}, imports: Partial<SiteStatus['imports']> = {}): SiteStatus {
   return {
     backup: dumps('2027-01-01T02:47:00Z'),
     dailyReportSentAt: undefined,
     figuresAt: measured,
+    github: figure(github()),
     imports: {
       failing: [],
       feeds: { at: measured, succeeding: 44, total: 44 },
@@ -39,6 +65,7 @@ function status(changes: Partial<SiteStatus> = {}, imports: Partial<SiteStatus['
       standings: null,
       ...imports,
     },
+    lighthouse: figure(speed(true)),
     memory: usage(10),
     storage: usage(20),
     ...changes,
@@ -60,7 +87,7 @@ describe('the card Site', () => {
     const markup = html(status())
 
     expect(text(status())).toBe(
-      'Site Import, back-up en server: alles goed. Bijgewerkt om 12:45. Naar Stand van de site',
+      'Site Import, back-up, server, versie, snelheid en controles: alles goed. Bijgewerkt om 12:45. Naar Stand van de site',
     )
     expect(markup).toContain('aria-labelledby="site-kop"')
     expect(markup).not.toContain('hf-card-warm')
@@ -76,7 +103,7 @@ describe('the card Site', () => {
 
     expect(text(value)).toBe(
       'Site Import 43 van de 44 feeds goed Storing Server opslag voor 86% vol Storing' +
-        ' Back-up en geheugen: goed. Bijgewerkt om 12:45. Naar Stand van de site',
+        ' Back-up, geheugen, versie, snelheid en controles: goed. Bijgewerkt om 12:45. Naar Stand van de site',
     )
     expect(markup).toContain('hf-card-warm')
     // Each link says where it goes, also read on its own.
@@ -123,21 +150,24 @@ describe('the card Site', () => {
     ).toContain('alles goed')
     expect(text(status({ backup: figure([]) }))).toContain('Back-up geen nieuwe nachtelijke back-up')
     expect(text(status({}, { failing: [failing('x', 'De back-up van de database')] }))).toContain(
-      'Back-up de nachtelijke back-up is mislukt Storing Import en server: goed.',
+      'Back-up de nachtelijke back-up is mislukt Storing Import, server, versie, snelheid en controles: goed.',
     )
   })
 
   it('does not call good what could not be measured', () => {
     expect(text(status({ backup: notMeasured, memory: notMeasured, storage: notMeasured }))).toContain(
-      'Import: goed. Back-up: niet te bepalen. Server: niet te meten.',
+      'Import, versie, snelheid en controles: goed. Back-up: niet te bepalen. Server: niet te meten.',
     )
-    expect(text(status({ memory: notMeasured }))).toContain('Import, back-up en opslag: goed. Geheugen: niet te meten.')
+    expect(text(status({ memory: notMeasured }))).toContain(
+      'Import, back-up, opslag, versie, snelheid en controles: goed. Geheugen: niet te meten.',
+    )
 
     const never = { failed: false, known: undefined, tried: false }
     const empty = status({ backup: never, figuresAt: undefined, memory: never, storage: never })
 
     expect(text(empty)).toContain(
-      'Import: goed. Back-up: niet te bepalen. Server: niet te meten. De importer heeft nog niet gemeten.',
+      'Import, versie, snelheid en controles: goed. Back-up: niet te bepalen. Server: niet te meten.' +
+        ' De importer heeft nog niet gemeten.',
     )
     expect(html(empty)).not.toContain('hf-card-warm')
   })
@@ -150,5 +180,39 @@ describe('the card Site', () => {
     expect(html(old)).toContain('hf-card-warm')
     // An hour old is not old yet.
     expect(text(status({ figuresAt: new Date('2027-01-01T11:00:00Z') }))).toContain('alles goed')
+  })
+
+  it('has a row for a failed deploy, failed checks and failed fixed checks of Lighthouse', () => {
+    const value = status({
+      github: figure(
+        github({
+          checks: 'failed',
+          deploys: { acceptance: deploy('failed'), production: deploy('passed'), storybook: null },
+        }),
+      ),
+      lighthouse: figure(speed(false)),
+    })
+
+    expect(text(value)).toContain(
+      'Deploys acceptatie mislukt Storing Controles de controles op main zijn mislukt Storing' +
+        ' Snelheid de vaste controles van Lighthouse zijn mislukt Storing Import, back-up en server: goed.',
+    )
+    expect(html(value)).toContain('hf-card-warm')
+  })
+
+  it('does not call good what GitHub did not say, and keeps a failed deploy it did say', () => {
+    const never = { failed: false, known: undefined, tried: false }
+
+    expect(text(status({ github: never, lighthouse: never }))).toContain(
+      'Import, back-up en server: goed. Versie, snelheid en controles: niet te bepalen.',
+    )
+
+    const failedDeploy = github({
+      deploys: { acceptance: null, production: deploy('failed'), storybook: null },
+    })
+
+    expect(text(status({ github: { ...figure(failedDeploy), failed: true } }))).toContain(
+      'Deploys productie mislukt Storing',
+    )
   })
 })
