@@ -15,7 +15,15 @@ import { compact } from '#src/beheer/density'
 import { linkRow } from '#src/beheer/link-row'
 import { plural } from '#src/beheer/plural'
 import { fieldDifferencesPath, matchQualityPath, seasonHasPlayers, statDifferencesPath } from '#src/beheer/quality'
-import { gapColumns, isGapColumn, readMatchGaps, seasonTablePath } from '#src/beheer/quality-table'
+import {
+  gapColumns,
+  isGapColumn,
+  isMatchLack,
+  matchLacks,
+  misses,
+  readMatchGaps,
+  seasonTablePath,
+} from '#src/beheer/quality-table'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 import { seasonFromSlug } from '#src/seasons'
@@ -34,7 +42,8 @@ type Props = {
 /**
  * The matches of one season that miss something (issue 1163), the oldest first, in a table for
  * each competition with a column for each part of a match. A sign in a cell leads to where the
- * gap is filled in. `kolom` keeps the matches with a gap in one column. An address that names
+ * gap is filled in. `kolom` keeps the matches with a gap in one column, or the matches that
+ * lack the cards, the attendance or the referee (issue 3061). An address that names
  * no season since 1990/91 says "niet gevonden".
  */
 export default async function SeasonQualityPage({ params, searchParams }: Props) {
@@ -48,11 +57,11 @@ export default async function SeasonQualityPage({ params, searchParams }: Props)
   }
 
   const { gedaan, kolom } = await searchParams
-  const column = isGapColumn(kolom) ? kolom : undefined
+  const column = isGapColumn(kolom) || isMatchLack(kolom) ? kolom : undefined
   const { db } = getDatabase()
   const all = await readMatchGaps(db, season)
   const withGaps = all.filter((match) =>
-    column === undefined ? Object.keys(match.gaps).length > 0 : match.gaps[column] !== undefined,
+    column === undefined ? Object.keys(match.gaps).length > 0 : misses(match, column),
   )
   const competitions = [...new Set(withGaps.map((match) => match.competition))]
   const differing = (await countWaitingStatDifferences(db)).get(season) ?? 0
@@ -65,6 +74,10 @@ export default async function SeasonQualityPage({ params, searchParams }: Props)
   const later = seasons[index + 1]
   const back = seasonTablePath(season, column)
   const columnName = gapColumns.find(({ key }) => key === column)?.name
+  const lackName = matchLacks.find(({ key }) => key === column)?.name
+  // What follows "missen" in the intro and the captions, and what "Alles compleet" is about.
+  const missed = lackName ?? (columnName === undefined ? 'gegevens' : `gegevens in de kolom ${columnName}`)
+  const within = lackName === undefined ? (columnName === undefined ? '' : ` in de kolom ${columnName}`) : ''
 
   return (
     <Page.Main areas={adminAreas} className={compact}>
@@ -77,8 +90,10 @@ export default async function SeasonQualityPage({ params, searchParams }: Props)
         <Heading level={1}>{season}</Heading>
         <Text appearance="intro">
           {withGaps.length === 0
-            ? `Alles compleet${columnName === undefined ? '' : ` in de kolom ${columnName}`}.`
-            : `${formatNumber(withGaps.length)} van de ${plural(all.length, 'wedstrijd', 'wedstrijden')} ${withGaps.length === 1 ? 'mist' : 'missen'} gegevens${columnName === undefined ? '' : ` in de kolom ${columnName}`}.`}
+            ? lackName === undefined
+              ? `Alles compleet${within}.`
+              : `Geen enkele wedstrijd mist ${lackName}.`
+            : `${formatNumber(withGaps.length)} van de ${plural(all.length, 'wedstrijd', 'wedstrijden')} ${withGaps.length === 1 ? 'mist' : 'missen'} ${missed}.`}
         </Text>
         <Text>
           {earlier === undefined ? null : <Link href={seasonTablePath(earlier, column)}>Vorig seizoen</Link>}
@@ -128,10 +143,13 @@ export default async function SeasonQualityPage({ params, searchParams }: Props)
               <Heading id={id} level={2}>
                 {competition}
               </Heading>
-              <Text appearance="meta">{plural(rows.length, 'wedstrijd', 'wedstrijden')} met ontbrekende gegevens</Text>
+              <Text appearance="meta">
+                {plural(rows.length, 'wedstrijd', 'wedstrijden')}{' '}
+                {lackName === undefined ? 'met ontbrekende gegevens' : `zonder ${lackName.replace(/^de /u, '')}`}
+              </Text>
               <DataTable
                 appearance="text"
-                caption={`Wedstrijden van ${competition} in ${season} met ontbrekende gegevens${columnName === undefined ? '' : ` in de kolom ${columnName}`}, de oudste bovenaan`}
+                caption={`Wedstrijden van ${competition} in ${season} ${lackName === undefined ? `met ontbrekende gegevens${within}` : `zonder ${lackName.replace(/^de /u, '')}`}, de oudste bovenaan`}
                 columns={gapTableColumns({ date: true, name: 'Wedstrijd' })}
                 rows={rows.map((match) => matchGapRow(match, back))}
               />

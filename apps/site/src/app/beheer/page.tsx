@@ -16,7 +16,13 @@ import { countHeldChanges, countWaitingDifferences } from '#src/beheer/match-ent
 import { countRecordsToCheck } from '#src/beheer/match-records'
 import { personQualityPath, readPersonGaps } from '#src/beheer/person-table'
 import { plural } from '#src/beheer/plural'
-import { fieldDifferencesPath, matchQualityPath, stadiumQualityPath, statDifferencesPath } from '#src/beheer/quality'
+import {
+  dataPath,
+  fieldDifferencesPath,
+  matchQualityPath,
+  stadiumQualityPath,
+  statDifferencesPath,
+} from '#src/beheer/quality'
 import { readMatchGaps } from '#src/beheer/quality-table'
 import { countOpenReaderMessages } from '#src/beheer/reader-messages'
 import { requireRole } from '#src/beheer/require-role'
@@ -223,7 +229,8 @@ const readAdminPage = cache(async (): Promise<PageContent> => {
 
   const groups: GroupCard[] = screenGroups.map((group) => ({
     rows: group.screens
-      .filter((screen) => screen.roles.includes(role))
+      // Gegevens gets no line: its lists still stand in the card until issue 3062.
+      .filter((screen) => screen.roles.includes(role) && screen.href !== dataPath)
       .map(({ href, label }) => ({ href, name: label, note: (editor ? notes : authorNotes)[href]! })),
     title: group.label,
     ...(group.label === 'Voetbal' && editor ? { quality } : {}),

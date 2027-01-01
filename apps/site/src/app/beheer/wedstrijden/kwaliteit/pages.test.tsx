@@ -70,12 +70,12 @@ describe('the page Kwaliteit van wedstrijden', () => {
     await expect(QualityPage()).rejects.toThrow('redirect to /beheer/inloggen')
   })
 
-  it('has no switch to the persons, and a link back to the matches', async () => {
+  it('has no switch to the persons, and a link back to Gegevens', async () => {
     const html = renderToStaticMarkup(await QualityPage())
 
     expect(html).not.toContain('Welke gegevens')
     expect(html).not.toContain('href="/beheer/spelers/kwaliteit/personen"')
-    expect(html).toContain('href="/beheer/wedstrijden"')
+    expect(html).toContain('href="/beheer/gegevens"')
     expect(html).toContain('href="/beheer/wedstrijden/kwaliteit/formaties"')
   })
 
@@ -147,7 +147,7 @@ describe('the page Kwaliteit van wedstrijden', () => {
   it('has the way back above the heading, and the unusual formations above the table (#2425)', async () => {
     const html = renderToStaticMarkup(await QualityPage())
 
-    expect(html.indexOf('href="/beheer/wedstrijden"')).toBeLessThan(html.indexOf('<h1'))
+    expect(html.indexOf('href="/beheer/gegevens"')).toBeLessThan(html.indexOf('<h1'))
     expect(html).toMatch(/<a href="\/beheer\/wedstrijden\/kwaliteit\/formaties">Afwijkende formaties<\/a><\/p>/u)
     expect(html.indexOf('Afwijkende formaties')).toBeLessThan(html.indexOf('<table'))
     expect(html).not.toContain('4-2-3-1')
@@ -228,5 +228,20 @@ describe('the table of a season (#1163)', () => {
 
     expect(html).toContain('<a href="/beheer/wedstrijden/kwaliteit/2004-05">Vorig seizoen</a>')
     expect(html).toContain('<a href="/beheer/wedstrijden/kwaliteit/2006-07">Volgend seizoen</a>')
+  })
+})
+
+describe('the page of a season, filtered on what a number of Gegevens counts (#3061)', () => {
+  it.each([
+    ['kaarten', 'de kaarten', 4],
+    ['toeschouwers', 'de toeschouwers', 6],
+    ['scheidsrechter', 'de scheidsrechter', 6],
+  ])('shows the matches that lack %s', async (kolom, words, total) => {
+    const html = await seasonPage('2005-06', { kolom })
+
+    expect(html).toContain(`${total} van de 6 wedstrijden missen ${words}.`)
+    expect([...html.matchAll(/<tr><th scope="row">/g)]).toHaveLength(total)
+    expect(html).toContain(`href="/beheer/wedstrijden/kwaliteit/2006-07?kolom=${kolom}"`)
+    expect(html).toContain('href="/beheer/wedstrijden/kwaliteit/2005-06">Alle kolommen')
   })
 })

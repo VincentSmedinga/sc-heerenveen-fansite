@@ -14,6 +14,7 @@ import {
   formatNewsTime,
   formatVersionTime,
   weekdayStart,
+  weekStart,
 } from './news'
 
 describe('weekdayStart', () => {
@@ -398,5 +399,16 @@ describe('formatVersionTime', () => {
   it('gives the date and the time in Dutch time, in summer and in winter time', () => {
     expect(formatVersionTime(new Date('2026-10-24T08:05:00Z'))).toBe('24 oktober 2026 om 10:05')
     expect(formatVersionTime(new Date('2026-12-31T23:30:00Z'))).toBe('1 januari 2027 om 00:30')
+  })
+})
+
+describe('the first moment of the week (#3061)', () => {
+  it.each([
+    ['a Monday just after midnight', '2026-12-27T23:30:00Z', '2026-12-27T23:00:00Z'],
+    ['a Sunday evening', '2027-01-03T22:30:00Z', '2026-12-27T23:00:00Z'],
+    ['the Sunday the clock goes forward', '2027-03-28T12:00:00Z', '2027-03-21T23:00:00Z'],
+    ['the Monday after it', '2027-03-29T12:00:00Z', '2027-03-28T22:00:00Z'],
+  ])('is Monday at 00:00 in the Netherlands for %s', (_name, now, start) => {
+    expect(weekStart(new Date(now)).toISOString()).toBe(new Date(start).toISOString())
   })
 })

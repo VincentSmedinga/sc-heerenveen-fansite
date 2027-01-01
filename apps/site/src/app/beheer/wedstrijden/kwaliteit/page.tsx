@@ -9,11 +9,10 @@ import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { unusualFormationsPath } from '#src/beheer/formations'
 import { plural } from '#src/beheer/plural'
+import { dataPath } from '#src/beheer/quality'
 import { countGapsBySeason, gapColumns, readMatchGaps, seasonTablePath } from '#src/beheer/quality-table'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
-
-import { matchesPath } from '../paths'
 
 // Render on each request: who is logged in and what the database holds are not known when the
 // site is built.
@@ -42,8 +41,8 @@ export default async function MatchQualityPage() {
     <Page.Main areas={adminAreas} className={compact}>
       <Page.Cell area="head">
         <Text>
-          <Link href={matchesPath} icon="arrow-left">
-            Wedstrijden
+          <Link href={dataPath} icon="arrow-left">
+            Gegevens
           </Link>
         </Text>
         <Heading level={1}>Kwaliteit van wedstrijden</Heading>

@@ -168,7 +168,7 @@ describe('the overview of the persons (#1165)', () => {
     expect(html).not.toContain('Welke gegevens')
     expect(html).not.toContain('aria-current="page"')
     // The way back to the list of lists, which the switch of #1304 left without.
-    expect(html).toContain('href="/beheer/spelers"')
+    expect(html).toContain('href="/beheer/gegevens"')
     expect(legendsOf(html)).toEqual(['N Naam, P Wikipedia, B Geboren, L Land, I Linie, ?: ontbreekt, Leeg: compleet'])
     // The order of the source is that of the phone: the lists before the table.
     expect(html.indexOf('Andere lijsten')).toBeLessThan(html.indexOf('Per letter'))

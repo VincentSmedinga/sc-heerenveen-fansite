@@ -6,13 +6,13 @@ import { Card, DataTable, Heading, Link, Page, Text } from '@fansite/design-syst
 import { formatNumber } from '@fansite/design-system/number'
 
 import { personGapLegend, personGapTableColumns } from '#src/app/beheer/gap-table'
-import { playersPath } from '#src/app/beheer/spelers/paths'
 import { listsAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { countNameGroups } from '#src/beheer/namesakes'
 import { countPersonsWithout } from '#src/beheer/person-facts'
 import { countPersonGapsByLetter, letterTablePath, personGapColumns, readPersonGaps } from '#src/beheer/person-table'
 import { plural } from '#src/beheer/plural'
+import { dataPath } from '#src/beheer/quality'
 import { requireRole } from '#src/beheer/require-role'
 import { listMissingShirtNumbers } from '#src/beheer/shirt-numbers'
 import { readSpellingCandidates } from '#src/beheer/spelling-candidates'
@@ -52,8 +52,8 @@ export default async function PersonQualityPage() {
     <Page.Main areas={listsAreas} className={compact} columns="equal">
       <Page.Cell area="head">
         <Text>
-          <Link href={playersPath} icon="arrow-left">
-            Spelers
+          <Link href={dataPath} icon="arrow-left">
+            Gegevens
           </Link>
         </Text>
         <Heading level={1}>Kwaliteit van personen</Heading>

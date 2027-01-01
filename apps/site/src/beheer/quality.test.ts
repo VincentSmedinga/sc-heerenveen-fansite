@@ -4,6 +4,7 @@ import {
   adminUsers,
   matches,
   matchRecords,
+  matchUnrecordedCards,
   oldSiteRecordSource,
   stadiums,
   statsApiRecordSource,
@@ -22,7 +23,7 @@ import {
   statDifferencesPath,
 } from './quality'
 import { addQualitySeason, season } from './quality-fixtures'
-import { countGapsBySeason, nextWithGap, readMatchGaps, seasonTablePath } from './quality-table'
+import { countGapsBySeason, misses, nextWithGap, readMatchGaps, seasonTablePath } from './quality-table'
 
 let database: TestDatabase
 let ids: Awaited<ReturnType<typeof addQualitySeason>>
@@ -155,6 +156,30 @@ describe('the gaps of the matches of a season (#1163)', () => {
 
     expect(counts.get(season)).toMatchObject({ columns: { doelpunten: 2, gegevens: 5, wacht: 1 }, matches: 6 })
     expect(counts.get('2006/07')?.matches).toBe(1)
+  })
+
+  it('lacks the cards of a played match without a record and without a card of Wikipedia (#3061)', async () => {
+    const lacking = async () =>
+      (await readMatchGaps(database.db, season, now)).filter((match) => misses(match, 'kaarten')).map(({ id }) => id)
+
+    // A record, finished or not, says what the cards were, also when there were none.
+    expect(await lacking()).toEqual([ids.goalless, ids.withoutGoals, ids.unlinked, ids.waiting])
+
+    await database.db
+      .insert(matchUnrecordedCards)
+      .values({ createdAt: now, kind: 'geel', matchId: ids.goalless, name: 'Sanne Spits', ours: true })
+    expect(await lacking()).toEqual([ids.withoutGoals, ids.unlinked, ids.waiting])
+    await database.db.delete(matchUnrecordedCards)
+  })
+
+  it('lacks the attendance and the referee each on its own (#3061)', async () => {
+    await database.db.update(matches).set({ attendance: 12_000 }).where(eq(matches.id, ids.complete))
+
+    const match = (await readMatchGaps(database.db, season, now)).find(({ id }) => id === ids.complete)!
+
+    expect(misses(match, 'toeschouwers')).toBe(false)
+    expect(misses(match, 'scheidsrechter')).toBe(true)
+    await database.db.update(matches).set({ attendance: null }).where(eq(matches.id, ids.complete))
   })
 
   it('finds the next match with a gap in a column, going round the season', async () => {

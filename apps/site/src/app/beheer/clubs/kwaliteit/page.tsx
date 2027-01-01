@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 
 import { Heading, Link, Page, Pagination, Text } from '@fansite/design-system'
 
-import { clubsPath } from '#src/app/beheer/clubs/paths'
 import { adminAreas } from '#src/beheer/areas'
 import {
   clubCountryListPath,
@@ -12,6 +11,7 @@ import {
 } from '#src/beheer/club-country'
 import { countryChoices } from '#src/beheer/countries'
 import { compact } from '#src/beheer/density'
+import { dataPath } from '#src/beheer/quality'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 
@@ -49,8 +49,8 @@ export default async function ClubsWithoutCountryPage({ searchParams }: Props) {
     <Page.Main areas={adminAreas} className={compact}>
       <Page.Cell area="head">
         <Text>
-          <Link href={clubsPath} icon="arrow-left">
-            Clubs
+          <Link href={dataPath} icon="arrow-left">
+            Gegevens
           </Link>
         </Text>
         <Heading level={1}>{title}</Heading>

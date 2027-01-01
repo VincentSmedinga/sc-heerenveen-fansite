@@ -6,6 +6,7 @@ import {
   matches,
   matchGoals,
   matchRecords,
+  matchUnrecordedCards,
   recordFormationDerived,
   recordPlacesUnknown,
 } from '@fansite/db/schema'
@@ -35,6 +36,29 @@ export const gapColumns = [
 ] as const
 
 export type GapColumn = (typeof gapColumns)[number]['key']
+
+/**
+ * The one thing a played match can lack that has no column of its own in the table, which the
+ * page Gegevens counts (issue 3061): the cards, the attendance and the referee. The name is
+ * what follows "missen" on the page of a season.
+ */
+export const matchLacks = [
+  { key: 'kaarten', name: 'de kaarten' },
+  { key: 'toeschouwers', name: 'de toeschouwers' },
+  { key: 'scheidsrechter', name: 'de scheidsrechter' },
+] as const
+
+export type MatchLack = (typeof matchLacks)[number]['key']
+
+/** Whether a word from the address is one of those things. */
+export function isMatchLack(value: unknown): value is MatchLack {
+  return matchLacks.some((lack) => lack.key === value)
+}
+
+/** Whether a match misses what the page of a season is filtered on. */
+export function misses(match: MatchGaps, filter: GapColumn | MatchLack): boolean {
+  return isMatchLack(filter) ? match.lacks[filter] === true : match.gaps[filter] !== undefined
+}
 
 /** The columns that lead to a part of the form, where "Opslaan en volgende" can go on. */
 export const formColumns = [
@@ -66,6 +90,7 @@ export type MatchGaps = {
   home: boolean
   id: number
   kickoffAt: Date | null
+  lacks: Partial<Record<MatchLack, true>>
   matchDate: string
   /** Played on neutral ground, so shown with (n) instead of (t) or (u). */
   neutral: boolean
@@ -183,6 +208,13 @@ export async function readMatchGaps(db: Pick<Database, 'select'>, season?: strin
     .innerJoin(matches, eq(matches.id, matchAppearances.matchId))
     .where(inSeason)
     .groupBy(matchAppearances.matchId)
+  // The cards that the page of a season on Wikipedia names for a match (issue 3061).
+  const cards = await db
+    .select({ id: matchUnrecordedCards.matchId })
+    .from(matchUnrecordedCards)
+    .innerJoin(matches, eq(matches.id, matchUnrecordedCards.matchId))
+    .where(inSeason)
+    .groupBy(matchUnrecordedCards.matchId)
   const waiting = await db
     .select({ id: matchChanges.matchId, total: count() })
     .from(matchChanges)
@@ -193,6 +225,7 @@ export async function readMatchGaps(db: Pick<Database, 'select'>, season?: strin
   const goalsOf = new Map(goals.map((row) => [row.id, row]))
   const recordOf = new Map(records.map((row) => [row.id, row]))
   const withLineUp = new Set(lineUps.map((row) => row.id))
+  const withCards = new Set(cards.map((row) => row.id))
   const waitingOf = new Map(waiting.flatMap((row) => (row.id === null ? [] : [[row.id, row.total] as const])))
 
   return found.map((match): MatchGaps => {
@@ -203,6 +236,19 @@ export async function readMatchGaps(db: Pick<Database, 'select'>, season?: strin
     const scored = (match.goalsFor ?? 0) + (match.goalsAgainst ?? 0)
     const missingFacts = [match.attendance, match.referee].filter((value) => value === null).length
     const wait = waitingOf.get(match.id) ?? 0
+
+    const lacks: Partial<Record<MatchLack, true>> = {}
+
+    // A record without a card says there was none, so only a match without both lacks them.
+    if (played && record === undefined && !withCards.has(match.id)) {
+      lacks.kaarten = true
+    }
+    if (played && match.attendance === null) {
+      lacks.toeschouwers = true
+    }
+    if (played && match.referee === null) {
+      lacks.scheidsrechter = true
+    }
 
     if (lacksResult(match, now)) {
       gaps.uitslag = { sign: '?', total: 1 }
@@ -246,6 +292,7 @@ export async function readMatchGaps(db: Pick<Database, 'select'>, season?: strin
       home: match.home,
       id: match.id,
       kickoffAt: match.kickoffAt,
+      lacks,
       matchDate: match.matchDate,
       neutral: match.neutral,
       opponent: match.opponent,
@@ -258,7 +305,7 @@ export async function readMatchGaps(db: Pick<Database, 'select'>, season?: strin
  * The address of the table of a season, with one column chosen:
  * `/beheer/wedstrijden/kwaliteit/2005-06?kolom=doelpunten`.
  */
-export function seasonTablePath(season: string, column?: GapColumn, done?: string) {
+export function seasonTablePath(season: string, column?: GapColumn | MatchLack, done?: string) {
   const query = new URLSearchParams()
 
   if (column !== undefined) {
