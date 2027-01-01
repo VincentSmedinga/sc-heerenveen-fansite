@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers'
+import { connection } from 'next/server'
 import { cache } from 'react'
 
 import { accessCookieName, hasAccess } from './beheer/access'
@@ -11,6 +12,9 @@ import { siteEnvironment } from './env'
  * site at a glance. The layout and the viewport both ask, once per request.
  */
 export const showsAcceptanceHeader = cache(async () => {
+  // Not while Next.js builds: SITE_ENV is read where the server runs.
+  await connection()
+
   if (siteEnvironment() !== 'acceptance') {
     return false
   }

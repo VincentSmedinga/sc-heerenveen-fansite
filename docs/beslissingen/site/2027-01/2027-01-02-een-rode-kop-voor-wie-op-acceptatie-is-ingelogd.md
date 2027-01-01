@@ -9,6 +9,9 @@
 - **Gevolg:** `Page` heeft `appearance="acceptance"`.
   De site zet die aan als `SITE_ENV` `acceptance` is en de browser een geldig toegangsbewijs heeft.
 - **Alternatieven:**
-  - Ook de pagina van de poort en het inloggen rood maken. Die zeggen al dat het de testomgeving is, of zijn maar even in beeld.
-  - Alleen de bovenste rij rood maken. De kop en het menu lezen als één band.
-  - Alleen naar `SITE_ENV` kijken. Dan is de kop ook rood voor wie de pagina om in te loggen opent.
+  - Ook de pagina van de poort en het inloggen rood maken.
+    Die zeggen al dat het de testomgeving is, of zijn maar even in beeld.
+  - Alleen de bovenste rij rood maken.
+    De kop en het menu lezen als één band.
+  - Alleen naar `SITE_ENV` kijken.
+    Dan is de kop ook rood voor wie de pagina om in te loggen opent.
