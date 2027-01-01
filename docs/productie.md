@@ -383,6 +383,8 @@ Zet bij elke weg de automatische deploys uit (`PRODUCTIE_DEPLOYS` op `uit`), and
   Dit kan alleen als er sinds die commit geen migratie is bijgekomen.
   Kijk dat na met `git diff --name-only <goede commit> <stukke commit> -- packages/db/drizzle`: is de uitvoer leeg, dan mag het.
   Start daarna _Actions → Production → Run workflow_ en vul bij _commit_ de SHA van de goede commit in.
+  Ga je terug tot vóór de koppeling aan `main` (#3036), dan noemt `.release` op de host niet de gebouwde commit maar de nieuwste van `main`.
+  De volgende automatische deploy weigert daardoor niet.
 - **Een dump terugzetten.**
   Is er wel een migratie bijgekomen, dan kent de oude code de database niet.
   Zet dan een dump van vóór de nieuwe versie terug, zoals _Terugzetten_ in [`back-ups.md`](back-ups.md) zegt, met `~/fansite-productie.env` en de map van de app van productie, en zet daarna de oudere versie neer.

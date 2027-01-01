@@ -376,7 +376,9 @@ De dumps van deploys komen daar bovenop, onder dezelfde bewaartermijn van 14 dag
 Op 25 december 2026 woog zo'n dump 3,1 MB.
 In de veertien dagen daarvoor kwamen er 272 commits op `main`, en elke merge is een deploy van acceptatie.
 Dat is samen zo'n 850 MB van de 10 GB die de hosting met het forum deelt.
-Productie krijgt alleen een deploy bij een release, dus daar zijn het er veel minder.
+Elke merge die door de controles komt, is ook een deploy van productie, met haar eigen dump.
+In hetzelfde tempo komt daar dus nog eens zo'n 850 MB bij, samen ongeveer 1,7 GB.
+Wordt dat te veel, zet dan `BACKUP_KEEP_DAYS` lager, voor productie in `~/fansite-productie.env`.
 
 ## De proef van het terugzetten
 

@@ -405,9 +405,9 @@ De map houdt de back-ups 14 dagen, of zoveel dagen als `BACKUP_KEEP_DAYS` zegt; 
   De database blijft dan zoals ze was.
 - Een import en een deploy draaien nooit tegelijk: beide staan in de `concurrency`-groep `acceptance`.
   Een draaiende run wordt niet afgebroken.
-  GitHub houdt per groep één wachtende run, dus start je een import terwijl er al een run wacht, dan vervangt de nieuwe de wachtende.
-  Dat kan ook een deploy zijn: de samengevoegde wijziging staat dan niet op acceptatie.
-  Mist een run in _Actions_, start hem dan opnieuw (de deploy met _Actions → Acceptance → Run workflow_).
+  Een import wacht op zijn beurt (`queue: max`) en annuleert geen wachtende run.
+  Een deploy van acceptatie heeft die instelling niet: een nieuwe merge kan de plek van een wachtende import of deploy innemen.
+  Staat een import in _Actions_ als geannuleerd, start hem dan opnieuw.
 - De uitvoer komt in het logboek van de run en niet in `~/fansite-import.log`.
 - De site houdt de wedstrijdgegevens en de lijsten van een afgelopen seizoen een uur in het geheugen.
   Een pagina van dat seizoen kan na de import nog tot een uur de oude gegevens tonen.
@@ -1055,7 +1055,7 @@ Er is geen workflow.
    Verwacht op 29 december 2026 voor de seizoenen samen 204 assists: 33, 27, 34, 30, 32 en 48.
    De site houdt de cijfers van een afgelopen seizoen een uur in het geheugen.
 
-Op productie doe je dit na de release, met dezelfde stappen en `~/fansite-productie.env`:
+Op productie doe je dit zodra de wijziging daar staat, met dezelfde stappen en `~/fansite-productie.env`:
 
 ```sh
 /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-productie.env $HOME/domains/sc.heerenveen.org/app/apps/importer/import.mjs --match-assists --dry-run
