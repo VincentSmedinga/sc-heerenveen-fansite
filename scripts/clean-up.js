@@ -24,7 +24,7 @@ import { isExpired, lockFolderOf, ownerlessMilliseconds, timeoutOf } from './hea
 import { slugOf } from './worktree-env.js'
 
 /** Databases that are never touched, whatever else is true. */
-export const protectedDatabases = ['fansite', 'fansite_acc', 'oldsite_fansitedb']
+export const protectedDatabases = ['fansite', 'fansite_acc', 'fansite_prd', 'oldsite_fansitedb']
 
 /** Branches never touched, locally or on `origin`; the prototype is matched by name. */
 export const protectedBranches = ['main', 'pr-screenshots']

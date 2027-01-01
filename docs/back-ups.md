@@ -3,7 +3,7 @@
 De database heeft een back-up die we echt kunnen terugzetten.
 Elke nacht maakt cron op de host een dump van de database, een bestand met alle tabellen en de rijen van alle tabellen op negen na.
 Dit bestand zegt wat dat doet, hoe de eigenaar het instelt, hoe je een dump terugzet en wat de dumps aan opslag kosten.
-Het zegt ook hoe de projecteigenaar een kopie van de database van acceptatie op zijn eigen computer zet, zonder persoonsgegevens.
+Het zegt ook hoe de projecteigenaar een kopie van de database van acceptatie of productie op zijn eigen computer zet, zonder persoonsgegevens.
 
 Een dump beschermt tegen een fout in een migratie of een verkeerde actie.
 Hij beschermt niet tegen het verlies van de host zelf: de dumps staan op dezelfde host als de database.
@@ -17,7 +17,7 @@ Dat is klein genoeg voor een dump (zie _Wat de dumps kosten_).
 Eén bestand doet het werk: `packages/db/backup.mjs` in de map van de app.
 `assemble` maakt het, en elke deploy zet het op de host, naast de migraties.
 Het bestand heeft drie opdrachten en geen `node_modules` nodig: `backup`, `restore` en `export`.
-De derde schrijft een dump zonder persoonsgegevens naar de standaarduitvoer en maakt geen bestand (zie _Een kopie van acceptatie op je eigen computer_).
+De derde schrijft een dump zonder persoonsgegevens naar de standaarduitvoer en maakt geen bestand (zie _Een kopie van acceptatie op je eigen computer_ en _Een kopie van productie op je eigen computer_).
 Het leest zijn instellingen uit de omgeving, op de host uit hetzelfde bestand als de importer.
 
 | Instelling          | Wat erin staat                                                                            |
@@ -239,6 +239,7 @@ Met één opdracht zet de projecteigenaar een kopie van de database van acceptat
 Een query op die kopie beantwoordt dan een vraag over de gegevens, zonder dat iemand pagina's leest.
 De kopie heeft geen persoonsgegevens en zegt zelf hoe oud ze is.
 Sinds de lancering op 31 december 2026 heeft ze niet de gegevens van nu: de redactie en de fans werken op productie, en daarvan komt niets op acceptatie.
+Voor de gegevens van nu is er de kopie van productie (zie _Een kopie van productie op je eigen computer_).
 
 ```sh
 pnpm db:pull-acceptance
@@ -261,6 +262,7 @@ Agents bevragen de kopie alleen (zie _The copy of the acceptance database_ in `A
 | `supporter_stories`, de stukjes van fans bij een wedstrijd of een speler                                                                                                   | Alleen de structuur, zonder rijen                                                                                                                           |
 | `reader_messages`, de berichten van Help mee en Contact                                                                                                                    | Alleen de structuur, zonder rijen                                                                                                                           |
 | `quiz_entries`, de antwoorden van fans op de Fankwis                                                                                                                       | Alleen de structuur, zonder rijen                                                                                                                           |
+| `audit_log`, het logboek van het beheer                                                                                                                                    | Alle rijen; `detail` van een citaat (`quote.add` en `quote.remove`) en `reason` van een blokkade van een fan (`supporter.block`) zijn leeg                  |
 | `admin_users`                                                                                                                                                              | Elk account met het adres `beheerder-<id>@example.invalid` en de voornaam `Account <id>`, en het echte nummer, de rol, de keuzes voor de mails en de tijden |
 | Alle andere tabellen, en `__drizzle_migrations`                                                                                                                            | Alle rijen                                                                                                                                                  |
 | `acceptance_copy`, een tabel die alleen in de kopie bestaat                                                                                                                | Eén rij met `dumped_at`, de tijd van de dump op de host, en `loaded_at`, de tijd van het laden, in UTC                                                      |
@@ -274,6 +276,7 @@ De regel voor de andere tabellen van de spellen: zo'n tabel komt mee, maar de ko
 Zo zijn de cijfers en de voorspellingen te bekijken, maar horen ze bij niemand.
 Een test in `packages/db/src/export.test.ts` faalt voor een tabel die een verwijzing naar een fan meeneemt, en voor een nieuwe tabel van een account die niet leeg blijft.
 De export leest het echte adres en de echte voornaam van een account niet: de query vraagt de database om de verzonnen waarden.
+De kopie heeft geen citaat van een forumlid en geen toelichting bij een blokkade: die stonden ook in het logboek.
 Wie wat deed, staat in `audit_log`, `articles`, `article_versions`, `match_edits` en `match_records` als het nummer van een account, en dat nummer blijft kloppen.
 De export vraagt `mysqldump` om elke tabel bij naam.
 Heeft de database een tabel die niet in de lijst staat, of heeft `admin_users` een kolom die de lijst niet kent, dan stopt de export voordat hij iets schrijft.
@@ -315,7 +318,7 @@ Log in on the copy as beheer@example.test.
 ```
 
 Het aantal tabellen groeit mee met het schema.
-De opdracht maakt `fansite_acc` elke keer opnieuw, en raakt geen andere database aan: niet `fansite` en niet de database van een werkmap.
+De opdracht maakt `fansite_acc` elke keer opnieuw, en raakt geen andere database aan: niet `fansite`, niet `fansite_prd` en niet de database van een werkmap.
 De oude kopie blijft staan tot de host begint te sturen, dus een verkeerde sleutel kost je niets.
 Mislukt het halen of het laden daarna, dan haalt de opdracht de halve kopie weg, zegt hij op stderr waarom en stopt hij met code 1.
 
@@ -354,6 +357,61 @@ De kopie had 55 tabellen, de 14 wedstrijden van de seed, alle 68 rijen van `__dr
 
 **Wat de proef niet bewijst:** dat het over SSH naar de echte host werkt, met de `mysqldump` van de host.
 Dat laat de eerste keer zien dat de projecteigenaar de opdracht draait.
+
+## Een kopie van productie op je eigen computer
+
+Na de eerste kopie staan de gegevens van de redactie alleen op productie.
+Daarom zet de projecteigenaar ook een kopie van de database van productie in de lokale database `fansite_prd`.
+Agents beantwoorden vragen over de gegevens van nu met een query op die kopie.
+
+```sh
+pnpm db:pull-production
+```
+
+De opdracht doet wat `pnpm db:pull-acceptance` doet, met dezelfde code (`packages/db/src/database-copy.ts`).
+Ze start over SSH `backup.mjs export` van de app van productie, met `~/fansite-productie.env`, en laadt de uitvoer direct in `fansite_prd`.
+De dump wordt nergens een bestand, niet op de host en niet op je computer.
+Op de host leest ze alleen: ze vergrendelt geen tabellen en houdt hoogstens één verbinding met de database tegelijk open.
+
+De kopie bevat hetzelfde als die van acceptatie, volgens dezelfde lijst (zie _Wat er in de kopie staat_).
+Er is geen tweede lijst.
+Het enige verschil is de tabel met de tijden: die heet `production_copy`.
+
+### Eenmalig instellen
+
+De instellingen zijn die van acceptatie, plus één.
+`ACCEPTANCE_SSH_*` geldt voor beide: het is hetzelfde account.
+
+| Instelling            | Wat erin staat                                                            |
+| --------------------- | ------------------------------------------------------------------------- |
+| `PRODUCTION_APP_PATH` | Het volledige pad van de map van de app van productie, `DEPLOY_PATH` daar |
+
+Zet hem in de `.env` in de root.
+Productie moet een deploy hebben gehad met de opdracht `export` erin, en dat is zo.
+
+### Wat je ziet
+
+```text
+Copied the production database into fansite_prd (100 tables).
+The dump was made on the host at 2027-01-01 12:00:05 UTC and loaded here at 2027-01-01 12:00:12 UTC.
+Log in on the copy as beheer@example.test.
+```
+
+Het aantal tabellen groeit mee met het schema.
+De opdracht maakt `fansite_prd` elke keer opnieuw, en raakt geen andere database aan: niet `fansite_acc`, niet `fansite` en niet die van een werkmap.
+De oude kopie blijft staan tot de host begint te sturen, dus een verkeerde instelling kost je niets.
+Mislukt het halen of het laden daarna, dan haalt de opdracht de halve kopie weg.
+
+### De kopie bevragen
+
+```sh
+docker compose exec -T mariadb mariadb fansite_prd -e 'SELECT dumped_at, loaded_at FROM production_copy'
+```
+
+Geen werkmap krijgt de naam `fansite_prd`: `scripts/worktree-env.js` weigert een map die `prd` heet.
+`pnpm worktree:db:drop` en `pnpm clean-up` laten haar staan.
+Inloggen gaat zoals bij de kopie van acceptatie, met `DATABASE_URL=mysql://root@127.0.0.1:3306/fansite_prd pnpm dev`.
+Draai daar geen import of seed op.
 
 ## Wat de dumps kosten
 
@@ -435,9 +493,9 @@ Het blok SQL liep zonder fouten en alle controles van de lancering slaagden.
   Kijk met `df -h ~` hoeveel ruimte er is.
 - De map groeit niet: kijk in `~/fansite-back-up.log`, en daarna in DirectAdmin of de cronjob bestaat.
 
-Bij `pnpm db:pull-acceptance`:
+Bij `pnpm db:pull-acceptance` en `pnpm db:pull-production`:
 
-- `Environment variables are missing or invalid`: de melding noemt de instelling; zie _Eenmalig instellen_ bij de kopie.
+- `Environment variables are missing or invalid`: de melding noemt de instelling; zie _Eenmalig instellen_ bij de kopie van acceptatie of die van productie.
 - `ssh stopped with code 255. It said: … Permission denied (publickey)`: `ACCEPTANCE_SSH_KEY` wijst niet naar de sleutel van de host, of de gebruiker klopt niet.
 - `… Host key verification failed`: log één keer met de hand in, zodat je computer de host kent.
 - `ssh stopped with code 2`, met de regels `Usage:` van `backup.mjs`: de host heeft nog een versie zonder `export`.
@@ -445,4 +503,4 @@ Bij `pnpm db:pull-acceptance`:
 - `The export failed: The database has a table the export does not know`: de database heeft een tabel die niet in `packages/db/src/export-plan.ts` staat.
   Vraag een agent om de tabel in de lijst te zetten; tot dan komt er geen kopie.
 - `docker is not installed here` of `service "mariadb" is not running`: start Docker en draai `docker compose up -d --wait`.
-- `… has no table acceptance_copy`: je eigen client uit `MYSQL_COMMAND` laadde in een andere server dan die van `DATABASE_URL`.
+- `… has no table acceptance_copy` (ook bij productie, want zo heet de tabel in de dump): je eigen client uit `MYSQL_COMMAND` laadde in een andere server dan die van `DATABASE_URL`.

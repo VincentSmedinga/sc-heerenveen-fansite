@@ -46,7 +46,7 @@ Draait iemand na het overzetten `docker compose up` in een worktree met de oude 
 
    ```sh
    mkdir -m 700 ~/fansite-verhuizing
-   for db in fansite fansite_acc oldsite_fansitedb; do
+   for db in fansite fansite_acc fansite_prd oldsite_fansitedb; do
      docker exec mariadb-old mariadb-dump --single-transaction --default-character-set=utf8mb4 --hex-blob --routines --databases "$db" > ~/fansite-verhuizing/$db.sql || echo "MISLUKT: $db"
    done
    ```
@@ -55,7 +55,7 @@ Draait iemand na het overzetten `docker compose up` in een worktree met de oude 
 
    ```sh
    docker compose up -d --wait
-   for db in fansite fansite_acc oldsite_fansitedb; do
+   for db in fansite fansite_acc fansite_prd oldsite_fansitedb; do
      docker compose exec -T mariadb mariadb --default-character-set=utf8mb4 < ~/fansite-verhuizing/$db.sql || echo "MISLUKT: $db"
    done
    ```
@@ -71,7 +71,7 @@ Draait iemand na het overzetten `docker compose up` in een worktree met de oude 
        echo "$db $table $("$@" mariadb -N "$db" -e "SELECT COUNT(*) FROM \`$table\`" < /dev/null)"
      done
    }
-   for db in fansite fansite_acc oldsite_fansitedb; do
+   for db in fansite fansite_acc fansite_prd oldsite_fansitedb; do
      diff <(count "$db" docker exec mariadb-old) <(count "$db" docker compose exec -T mariadb) && echo "gelijk: $db"
    done
    ```
@@ -106,8 +106,8 @@ Dezelfde opdracht geeft elke worktree een eigen blok poorten (zie de [README van
 - **Bekijken:** `pnpm worktree:env` laat de databasenaam en de poorten van de map zien.
 - **Weghalen:** `pnpm worktree:db:drop` haalt de database van de map weg.
   Het raakt alleen een naam die met `fansite_` begint, nooit `fansite` zelf, en doet niets in een map die geen worktree is.
-- **Niet `acc`:** een map die op de database `fansite_acc` zou uitkomen, weigert het script.
-  Die database heeft de kopie van acceptatie (zie _Back-ups_), en de tests en `pnpm worktree:db:drop` van een werkmap zouden haar leegmaken.
+- **Niet `acc` en niet `prd`:** een map die op de database `fansite_acc` of `fansite_prd` zou uitkomen, weigert het script.
+  Die databases hebben de kopieën van acceptatie en productie (zie _Back-ups_), en de tests en `pnpm worktree:db:drop` van een werkmap zouden ze leegmaken.
 - **Niet afleiden:** een gewone checkout, een map zonder worktree en CI houden `fansite`.
   Dat geldt ook als je zelf `DATABASE_URL` in de omgeving zet, of in `.env` een andere database dan `fansite` zet, zoals `fansite_496`.
   Met `WORKTREE_NAME` in de omgeving kies je een andere naam, en leeg zet je het af.
@@ -124,6 +124,7 @@ Draai ze vanuit de root van de repository.
 | `pnpm db:backup`          | Maakt een gecomprimeerde dump van de database uit `DATABASE_URL` in `BACKUP_FOLDER` (zie _Back-ups_)                |
 | `pnpm db:restore`         | Zet een dump terug in een lege database (zie _Back-ups_)                                                            |
 | `pnpm db:pull-acceptance` | Zet een kopie van de database van acceptatie in `fansite_acc`, zonder persoonsgegevens (zie _Back-ups_)             |
+| `pnpm db:pull-production` | Hetzelfde voor productie, in `fansite_prd` (zie _Back-ups_)                                                         |
 | `pnpm test`               | Draait de tests, ook die op een echte MariaDB (zie _Tests_)                                                         |
 | `pnpm worktree:db:drop`   | Haalt de database van deze worktree weg (zie _Een database per worktree_)                                           |
 
@@ -531,13 +532,13 @@ Hoe het werkt, hoe je het op de host instelt, hoe je terugzet en wat het aan ops
 Met `BACKUP_NIGHTLY=1`, dat alleen in de cronregel staat, is de dump de nachtelijke: alleen die telt in het dagrapport en voor de mail over een mislukte back-up.
 De tests (`src/backup.test.ts`) geven de opdrachten kleine programma's in plaats van `mysqldump` en `mysql`, en hebben voor het terugzetten een MariaDB nodig.
 
-`pnpm db:pull-acceptance` zet een kopie van de database van acceptatie in de lokale database `fansite_acc` (`src/acceptance-copy.ts`).
-Alleen de projecteigenaar draait het: het haalt over SSH de uitvoer van `backup.mjs export` op en laadt die direct, zonder bestand.
+`pnpm db:pull-acceptance` zet een kopie van de database van acceptatie in de lokale database `fansite_acc`, en `pnpm db:pull-production` die van productie in `fansite_prd` (`src/database-copy.ts`).
+Alleen de projecteigenaar draait ze: het haalt over SSH de uitvoer van `backup.mjs export` op en laadt die direct, zonder bestand.
 `src/export-plan.ts` zegt van elke tabel wat de export ermee doet: kopiëren, alleen de structuur, of welke kolom een verzonnen waarde krijgt.
 Voeg je een tabel toe aan het schema, zet haar dan ook in die lijst; `src/export.test.ts` faalt anders.
-De kopie heeft een tabel buiten het schema, `acceptance_copy`, met de tijd van de dump en van het laden.
-De instellingen `ACCEPTANCE_SSH_HOST`, `ACCEPTANCE_SSH_USER`, `ACCEPTANCE_SSH_KEY`, `ACCEPTANCE_APP_PATH` en `ACCEPTANCE_SSH_PORT` staan in `.env.example`.
-Hoe je de kopie maakt, bevraagt en de site erop start, staat in [`docs/back-ups.md`](../../docs/back-ups.md), onder _Een kopie van acceptatie op je eigen computer_.
+Elke kopie heeft een tabel buiten het schema, `acceptance_copy` of `production_copy`, met de tijd van de dump en van het laden.
+De instellingen `ACCEPTANCE_SSH_HOST`, `ACCEPTANCE_SSH_USER`, `ACCEPTANCE_SSH_KEY`, `ACCEPTANCE_APP_PATH`, `PRODUCTION_APP_PATH` en `ACCEPTANCE_SSH_PORT` staan in `.env.example`.
+Hoe je de kopie maakt, bevraagt en de site erop start, staat in [`docs/back-ups.md`](../../docs/back-ups.md), onder _Een kopie van acceptatie op je eigen computer_ en _Een kopie van productie op je eigen computer_.
 
 `src/clear-fans-command.ts` verwijdert de invoer van fans van acceptatie (`src/clear-fans-input.ts`, #2349).
 Zonder vlag telt ze alleen, met `--remove` verwijdert ze in één transactie, en ze weigert tenzij `SITE_ENV` `acceptance` is.

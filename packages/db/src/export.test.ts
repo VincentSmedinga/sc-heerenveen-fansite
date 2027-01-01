@@ -18,7 +18,7 @@ import {
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { Writable } from 'node:stream'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import type { ExportRule } from './export-plan.ts'
 import type { TestDatabase } from './test-database.ts'
@@ -264,6 +264,25 @@ describe('exportDump', () => {
     expect(text()).not.toMatch(/sanne/i)
     expect(text()).not.toContain('brien')
     expect(text()).not.toContain('Jelle')
+  })
+
+  it('writes the log of the admin without a quote of a forum member or the reason of a block', async () => {
+    const { out, text } = collector()
+
+    await database.pool.query(
+      "INSERT INTO audit_log (id, created_at, user_id, action, item_id, reason, detail) VALUES (1, '2026-10-03 10:00:00', 3, 'quote.add', 5, NULL, 'VerzonnenNaam: een verzonnen citaat (https://example.test/1)'), (2, '2026-10-03 10:01:00', 3, 'quote.remove', 5, NULL, 'AndereNaam: weg (https://example.test/2)'), (3, '2026-10-03 10:02:00', 3, 'supporter.block', 7, 'anders: een verzonnen toelichting', NULL), (4, '2026-10-03 10:03:00', 3, 'item.hide', 9, 'dubbel', 'een verzonnen kop')",
+    )
+    onTestFinished(async () => {
+      await database.pool.query('DELETE FROM audit_log')
+    })
+
+    await exportDump(env(), out, now)
+
+    expect(text()).not.toMatch(/VerzonnenNaam|AndereNaam|citaat|toelichting|example\.test/)
+    expect(text()).toContain("VALUES (1, '2026-10-03 10:00:00', 3, 'quote.add', 5, NULL, NULL);")
+    expect(text()).toContain("VALUES (3, '2026-10-03 10:02:00', 3, 'supporter.block', 7, NULL, NULL);")
+    // Everything else stays as it is.
+    expect(text()).toContain("VALUES (4, '2026-10-03 10:03:00', 3, 'item.hide', 9, 'dubbel', 'een verzonnen kop');")
   })
 
   it('ends with the time of the dump in UTC and the line that says it is complete', async () => {

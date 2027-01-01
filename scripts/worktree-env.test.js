@@ -55,6 +55,19 @@ test('a worktree that would get the database of the copy of acceptance is refuse
   assert.equal(derive({ folder: '/work/acc', linked: false }).slug, undefined)
 })
 
+test('a worktree that would get the database of the copy of production is refused', () => {
+  for (const name of ['prd', 'PRD', '-prd-']) {
+    assert.throws(
+      () => derive({ folder: `/work/.claude/worktrees/${name}` }),
+      (error) =>
+        error instanceof WorktreeEnvError && /would get the database fansite_prd.*production/.test(error.message),
+      name,
+    )
+  }
+
+  assert.equal(derive({ folder: '/work/.claude/worktrees/prd-2' }).databaseName, 'fansite_prd_2')
+})
+
 test('CI gets the defaults too, also in a worktree', () => {
   assert.equal(derive({ env: { CI: 'true' } }).slug, undefined)
   assert.equal(derive({ env: { CI: 'true' } }).values['SITE_PORT'], '3000')

@@ -314,7 +314,7 @@ test('a name with a dash or capitals in the folder gives the database the slug o
   assert.equal(find(items, 'database', 'fansite_feat_1_a_b').action, 'keep')
 })
 
-test('fansite, fansite_acc and oldsite_fansitedb are never dropped, whatever else is true', () => {
+test('fansite, fansite_acc, fansite_prd and oldsite_fansitedb are never dropped, whatever else is true', () => {
   const items = decide(state({ databases: protectedDatabases.map((name) => ({ lastActivity: 0, name })) }))
 
   for (const name of protectedDatabases) {
@@ -322,6 +322,7 @@ test('fansite, fansite_acc and oldsite_fansitedb are never dropped, whatever els
   }
 
   assert.equal(find(items, 'database', 'fansite_acc').action, 'keep')
+  assert.equal(find(items, 'database', 'fansite_prd').action, 'keep')
 })
 
 test('a scratch database goes only when no table has changed for two hours', () => {
