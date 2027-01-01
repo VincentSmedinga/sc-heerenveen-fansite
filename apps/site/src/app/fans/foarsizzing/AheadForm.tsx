@@ -42,8 +42,8 @@ export type AheadItem = {
 // a plain POST that works without JavaScript. The notice is in the page from the start, empty,
 // so a screen reader announces it when it fills. After an error the focus goes to the summary,
 // whose links bring it to the fields; after a save it goes to the notice. Each match has a
-// heading, and the name of every field ends with the opponent, so a field says which match it
-// belongs to.
+// heading for a screen reader, and the name of every field ends with the opponent, so a field
+// says which match it belongs to.
 export function AheadForm({ items }: { items: readonly AheadItem[] }) {
   const [state, action] = useActionState<AheadState, FormData>(savePredictionsAction, emptyAheadState)
   const results = state.results
@@ -102,7 +102,8 @@ export function AheadForm({ items }: { items: readonly AheadItem[] }) {
                 id={matchAnchor(item.matchId)}
                 role="group"
               >
-                <Heading id={`${matchAnchor(item.matchId)}-kop`} level={3}>
+                {/* The line of the match names the opponent, so the heading is not seen. */}
+                <Heading className="hf-visually-hidden" id={`${matchAnchor(item.matchId)}-kop`} level={3}>
                   {item.opponent}
                 </Heading>
                 {item.info}
