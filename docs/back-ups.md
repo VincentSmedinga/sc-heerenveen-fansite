@@ -279,7 +279,7 @@ De export leest het echte adres en de echte voornaam van een account niet: de qu
 De kopie heeft geen citaat van een forumlid en geen toelichting bij een blokkade: die stonden ook in het logboek.
 Wie wat deed, staat in `audit_log`, `articles`, `article_versions`, `match_edits` en `match_records` als het nummer van een account, en dat nummer blijft kloppen.
 De export vraagt `mysqldump` om elke tabel bij naam.
-Heeft de database een tabel die niet in de lijst staat, of heeft `admin_users` een kolom die de lijst niet kent, dan stopt de export voordat hij iets schrijft.
+Heeft de database een tabel die niet in de lijst staat, of heeft `admin_users` of `audit_log` een kolom die de lijst niet kent, dan stopt de export voordat hij iets schrijft.
 Een test vergelijkt de lijst met `packages/db/src/schema.ts`, zodat een nieuwe tabel al in CI opvalt.
 Het wachtwoord van de database staat ook hier in een optiebestand dat de opdracht na afloop weghaalt, en niet in de opdrachtregel of de uitvoer.
 
