@@ -783,8 +783,9 @@ De importer schrijft ze, en de voorbeschouwing toont er de oude bekenden uit in 
 De importer schrijft haar, de site leest haar; een seizoen zonder rij is `onbekend`.
 `squad_complete_marks` heeft per seizoen dat de redactie als compleet markeerde wie dat deed (`marked_by`, leeg als het account weg is) en wanneer (`marked_at`, UTC) (#1675).
 Alleen het beheer schrijft haar, en `storeCompleteness` leest haar.
-De site toont alleen dat de markering er is (`markedComplete` van `findSquadCompleteness`, en van `listSquadCompleteness` voor alle seizoenen), niet wie haar zette.
-Selecties van Spelers leest met `listSquadCompleteness` en `listPersonSeasons`, dat ook de bron van elke rij geeft, welke spelers de kaart Selectie zou tonen (#1954).
+De site toont alleen dat de markering er is (`markedComplete` van `findSquadCompleteness`), niet wie haar zette.
+Selecties van Spelers leest met `listSquadCompleteness` het niveau van elk seizoen en met `listPersonSeasons` wie er in de selectie stond; de bron van elke rij is voor de bronvermelding.
+De berekening van de kans telt alleen spelers die voor bezoekers bij het seizoen staan (`tookPart`, #3040).
 
 `player_season_stats` heeft per speler, seizoen en competitie de optredens, doelpunten en assists uit de tabel van de selectie op de Nederlandse Wikipedia (bron en licentie als bij de selectie: CC BY-SA 4.0).
 De importer schrijft de rijen in dezelfde run als de selectie (zie de [README van de importer](../../apps/importer/README.md), _De cijfers van een speler_).

@@ -4,7 +4,7 @@ import { seasonOf } from '@fansite/db/season'
 import { cacheForKey } from './cache'
 import { getDatabase } from './database'
 import { ageOf } from './player-page'
-import { cardPlayers, type SeasonSquad, showsPlayers } from './season-squad'
+import { type SeasonSquad, showsPlayers } from './season-squad'
 
 /** A player of the card as the figures need him: the age of today and the country. */
 export type SquadFigure = { age: number | undefined; country: null | string | undefined }
@@ -92,7 +92,7 @@ export async function getSquadSummary(squad: SeasonSquad, season: string, today:
   const births = withAges ? await seasonBirths(season) : new Map()
 
   return squadSummary(
-    cardPlayers(squad).map((player) => {
+    squad.players.map((player) => {
       const birth = births.get(player.sourceName)
 
       return { age: birth === undefined ? undefined : ageOf(birth, today), country: player.country }

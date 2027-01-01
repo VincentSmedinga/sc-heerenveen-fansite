@@ -21,3 +21,5 @@
 - **Alternatieven:** alle kaarten alle spelers van de selectie laten tellen, ook die uit alleen een verslag; alleen Herkomst door de jaren aanpassen.
 - **Later:** zie _Historie onder Spelers heet Selecties_ (26 december 2026): de twee kaarten staan op Selecties.
 - **Later:** zie _Selecties zet Nederlandse en buitenlandse spelers niet tegenover elkaar_ in `redactie/`.
+- **Later:** de uitzondering voor de spelers uit de wedstrijdgegevens vervalt; zie _De kaart Selectie toont iedereen die dat seizoen speelde_ (1 januari 2027).
+  `shownPlayers` en `cardPlayers` bestaan niet meer.

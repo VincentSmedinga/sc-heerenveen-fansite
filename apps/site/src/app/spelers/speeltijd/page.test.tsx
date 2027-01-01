@@ -321,7 +321,7 @@ describe('the page /spelers/speeltijd', () => {
 
   it('names who did not play under Speeltijd per speler, with the squad, and not in the table', async () => {
     vi.mocked(loadSeasonRoster).mockResolvedValue({
-      completeness: { bestSource: 'selectie', level: 'compleet', markedComplete: false },
+      completeness: { level: 'compleet' },
       players: [
         {
           id: 9,

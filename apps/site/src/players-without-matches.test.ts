@@ -21,7 +21,7 @@ const roster = (
   players: RosterPlayer[],
   values: Partial<NonNullable<SeasonRoster['completeness']>> = {},
 ): SeasonRoster => ({
-  completeness: { bestSource: 'selectie', level: 'compleet', markedComplete: false, ...values },
+  completeness: { level: 'compleet', ...values },
   players,
 })
 
@@ -95,10 +95,10 @@ describe('playersWithoutMatches', () => {
     expect(names(result)).toEqual(['Afwezig', 'Bank'])
   })
 
-  it('leaves out the players of the records with another source when a better one has the season', () => {
+  it('names a player of the records too when a better source has the season (#3040)', () => {
     const record = row(4, 'Dirk', 'Gegevens', { source: 'wedstrijdgegevens' })
 
-    expect(names(sentence({ roster: roster([...squad, record]) }))).toEqual(['Afwezig', 'Bank'])
+    expect(names(sentence({ roster: roster([...squad, record]) }))).toEqual(['Afwezig', 'Bank', 'Gegevens'])
   })
 
   it('names only the players of the records when we do not know the squad', () => {

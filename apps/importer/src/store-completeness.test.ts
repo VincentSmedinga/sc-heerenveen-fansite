@@ -79,6 +79,21 @@ async function twoSources() {
 const rowOf = async () => (await database.db.select().from(squadCompleteness))[0]
 
 describe('storeCompleteness', () => {
+  it('counts only the players who are with the season for visitors (#3040)', async () => {
+    await twoSources()
+    await database.db.insert(players).values({
+      inSquad: false,
+      searchTerm: 'Vertrokken',
+      season,
+      source: 'transfers',
+      sourceName: 'Vertrokken Speler',
+    })
+
+    await storeCompleteness(database.db, season, undefined, first)
+
+    expect(await rowOf()).toMatchObject({ playerCount: 26 })
+  })
+
   it('stores the chance of a season with two sources, with the best source and the sums it was given', async () => {
     await twoSources()
 

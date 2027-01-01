@@ -249,9 +249,7 @@ describe('/spelers/records', () => {
 
     expect(textOf(await render())).toContain(sentence)
 
-    vi.mocked(getSquadCompleteness).mockResolvedValue(
-      new Map([['2003/04', { bestSource: 'selectie', level: 'compleet', markedComplete: false }]]) as never,
-    )
+    vi.mocked(getSquadCompleteness).mockResolvedValue(new Map([['2003/04', { level: 'compleet' }]]) as never)
 
     expect(textOf(await render())).not.toContain('de selectie waarschijnlijk niet compleet')
   })

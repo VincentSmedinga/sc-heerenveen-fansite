@@ -120,23 +120,23 @@ describe('squadChanges', () => {
     expect(changes.departed).toEqual([])
   })
 
-  it('leaves a player who is only in our records in one season out of both lists', () => {
+  it('counts a player who is only in our records in one season as one of that season (#3040)', () => {
     const record = { source: 'wedstrijdgegevens' } as const
     const changes = squadChanges(
       compared('2026/27', [
         ['Basis', 1],
-        ['Alleen Verslag', 2, record],
+        ['Nieuw Verslag', 2, record],
         ['Terug In Verslag', 3],
       ]),
       compared('2025/26', [
         ['Basis', 1],
-        ['Alleen Verslag', 2],
+        ['Weg Verslag', 4, record],
         ['Terug In Verslag', 3, record],
       ]),
     )
 
-    expect(changes.arrived).toEqual([])
-    expect(changes.departed).toEqual([])
+    expect(changes.arrived.map((player) => player.key)).toEqual(['Nieuw Verslag'])
+    expect(changes.departed.map((player) => player.key)).toEqual(['Weg Verslag'])
   })
 
   it('puts both lists in order of the family name without prefix, then of the given name', () => {

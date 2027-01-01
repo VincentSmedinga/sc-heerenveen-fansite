@@ -4,7 +4,7 @@ import { capitaliseName } from '@fansite/shared/player-name'
 import { cacheForKey } from './cache'
 import { getDatabase } from './database'
 import { compareByName, nameOrderOf } from './player-name'
-import { cardPlayers, getSeasonSquad, linesOf, type SeasonSquad, type SquadPlayer } from './season-squad'
+import { getSeasonSquad, linesOf, type SeasonSquad, type SquadPlayer } from './season-squad'
 
 /** One season as the comparison needs it. */
 export type ComparedSeason = { persons: readonly RowPerson[]; season: string; squad: SeasonSquad }
@@ -81,8 +81,8 @@ export function seasonBefore(season: string) {
 
 /**
  * Compares two seasons. A player of the card Selectie of one season is a change when no row of
- * the other season is that player, whatever its source: a player who is only in our records in
- * one of them is not new and not gone. `in_squad` and `left_squad_at` play no part.
+ * the other season is that player, whatever its source. `in_squad` and `left_squad_at` play no
+ * part.
  */
 export function squadChanges(current: ComparedSeason, before: ComparedSeason): SquadChanges {
   return {
@@ -108,7 +108,7 @@ export function squadChanges(current: ComparedSeason, before: ComparedSeason): S
 function onlyIn(season: ComparedSeason, other: ComparedSeason) {
   const personOf = new Map(season.persons.map((row) => [row.sourceName, row.personId]))
   const people = new Set(other.persons.map((row) => row.personId))
-  const players = cardPlayers(season.squad).filter(({ name, sourceName }) => {
+  const players = season.squad.players.filter(({ name, sourceName }) => {
     const person = personOf.get(sourceName) ?? null
 
     if (person !== null && people.has(person)) return false
