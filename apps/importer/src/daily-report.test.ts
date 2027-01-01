@@ -33,7 +33,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 
 import type { DailyReportOptions } from './daily-report.ts'
 
-import { runDailyReportCommand, sendDailyReport, yesterdayOf } from './daily-report.ts'
+import { composeReport, runDailyReportCommand, sendDailyReport, yesterdayOf } from './daily-report.ts'
 import { runImport } from './import-feeds.ts'
 
 // Thursday 31 December 2026, 07:00 Dutch time: the report is about Wednesday 30 December.
@@ -456,6 +456,46 @@ describe('the server in the report', () => {
       'Import: 0 runs, 3 onderdelen mislukt\n• De feed van Testkrant, sinds 29 december\n• De import van de wedstrijden 2026/27, sinds 31 december\n• De back-up van de database, sinds 31 december\n',
     )
     expect(mails[0]?.text).not.toMatch(/geheime|Uitgezet|2025\/26/u)
+  })
+
+  it('names a source with two failing feeds once, since the first of them failed', async () => {
+    const first = await addSource('Testkrant')
+    const [source] = await database.db.select().from(sources)
+    const [second] = await database.db
+      .insert(feeds)
+      .values({ sourceId: source!.id, url: 'https://testkrant.example.org/tweede' })
+      .$returningId()
+
+    await fail(`feed:${first}`, '2026-12-30T12:00:00Z')
+    await fail(`feed:${second!.id}`, '2026-12-28T12:00:00Z')
+
+    await step()
+
+    expect(line(mails[0]?.text, 'Import')).toBe('Import: 0 runs, 1 onderdeel mislukt')
+    expect(mails[0]?.text?.match(/• De feed van Testkrant, sinds .*/gu)).toEqual([
+      '• De feed van Testkrant, sinds 28 december',
+    ])
+  })
+
+  it('says so when the import can not be told', () => {
+    const figures = {
+      fans: {
+        accounts: 0,
+        newAccounts: 0,
+        picks: 0,
+        predictions: 0,
+        quizEntries: 0,
+        raters: 0,
+        ratings: 0,
+        stories: 0,
+        storiesWaiting: 0,
+      },
+      messages: { contact: 0, help: 0, open: 0 },
+    }
+    const server = { backup: null, imports: undefined, memory: undefined, storage: undefined }
+    const { text } = composeReport('2026-12-30', figures, undefined, { now: morning, server }, 'local')
+
+    expect(line(text, 'Import')).toBe('Import: niet te bepalen')
   })
 
   it('counts one part and one run in the singular', async () => {
