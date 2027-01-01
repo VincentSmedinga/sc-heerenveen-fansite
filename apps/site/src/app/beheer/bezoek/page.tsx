@@ -100,22 +100,18 @@ export default async function VisitsPage() {
   )
 }
 
+/** "De laatste zeven dagen.", for the days the chart has: fewer until all of them are read. */
+const lastDays = (count: number) =>
+  count === 1 ? 'De laatste dag.' : `De laatste ${dayWords[count] ?? formatNumber(count)} dagen.`
+
+const dayWords: Record<number, string> = { [narrowDays]: 'zeven', [wideDays]: 'dertien' }
+
 /**
  * The picture of some days, hidden from a screen reader: the table has the numbers. With
  * `optional` the chart leaves out every second text under the bars where they have no room
  * side by side.
  */
-function Chart({
-  days,
-  optional = false,
-  sentence,
-  under,
-}: {
-  days: Days
-  optional?: boolean
-  sentence: string
-  under: (date: string) => string
-}) {
+function Chart({ days, optional = false, under }: { days: Days; optional?: boolean; under: (date: string) => string }) {
   return (
     <>
       <BarChart
@@ -125,7 +121,7 @@ function Chart({
         bars={days.map(({ visitors }) => ({ label: formatNumber(visitors), tone: 'plain', value: visitors }))}
         max={Math.max(1, ...days.map(({ visitors }) => visitors))}
       />
-      <Text appearance="meta">{sentence}</Text>
+      <Text appearance="meta">{lastDays(days.length)}</Text>
     </>
   )
 }
@@ -137,8 +133,8 @@ function DaysCard({ days }: { days: Days }) {
         Bezoekers per dag
       </Heading>
       <BarChart.ByWidth
-        narrow={<Chart days={days.slice(-narrowDays)} optional sentence="De laatste zeven dagen." under={dayNumber} />}
-        wide={<Chart days={days.slice(-wideDays)} sentence="De laatste dertien dagen." under={weekdayAndNumber} />}
+        narrow={<Chart days={days.slice(-narrowDays)} optional under={dayNumber} />}
+        wide={<Chart days={days.slice(-wideDays)} under={weekdayAndNumber} />}
       />
       <Disclosure summary="De cijfers in een tabel">
         <DataTable
@@ -151,14 +147,15 @@ function DaysCard({ days }: { days: Days }) {
   )
 }
 
-function PagesCard({ pages }: { pages: { count: number; path: string }[] }) {
+/** `day` is the day of the pages when that is not yesterday, as after a failure. */
+function PagesCard({ day, pages }: { day: string | undefined; pages: { count: number; path: string }[] }) {
   return (
     <Card aria-labelledby="paginas-kop">
       <Heading id="paginas-kop" level={2}>
-        Gisteren meest bekeken
+        {day === undefined ? 'Gisteren meest bekeken' : `Meest bekeken op ${dayAndMonth(day)}`}
       </Heading>
       {pages.length === 0 ? (
-        <Text>Gisteren is er geen pagina bekeken.</Text>
+        <Text>Er is die dag geen pagina bekeken.</Text>
       ) : (
         <List lines role="list">
           {pages.map(({ count, path }) => (

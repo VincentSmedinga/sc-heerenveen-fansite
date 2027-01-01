@@ -70,6 +70,7 @@ describe('Site › Bezoek (issue 3066)', () => {
     expect(text).toContain('Volgens GoatCounter, zonder cookies. Bijgewerkt om 12:45.')
     expect(text).toContain('De laatste zeven dagen.')
     expect(text).toContain('De laatste dertien dagen.')
+    expect(text).toContain('Gisteren meest bekeken')
     expect(text).toContain('do 31 december')
     expect(text).toContain('za 19 december')
     // The chart is a picture for a screen reader, so the numbers are in the table too.
@@ -130,6 +131,17 @@ describe('Site › Bezoek (issue 3066)', () => {
     await measure(visits, new Date('2027-01-01T08:00:00Z'))
 
     expect(await page()).toContain('De cijfers zijn van 09:00. De importer draait mogelijk niet.')
+  })
+
+  it('names the days the chart has, and the day of the pages when that is not yesterday', async () => {
+    await measure({ ...visits, days: days.slice(0, 3) })
+
+    const text = await page()
+
+    expect(text).toContain('De laatste 3 dagen.')
+    expect(text).not.toContain('De laatste zeven dagen.')
+    expect(text).toContain('Meest bekeken op 21 december')
+    expect(text).not.toContain('Gisteren meest bekeken')
   })
 
   it('never links to another domain', async () => {
