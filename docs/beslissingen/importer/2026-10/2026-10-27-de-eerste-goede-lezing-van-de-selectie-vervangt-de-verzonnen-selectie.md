@@ -10,3 +10,4 @@
 - **Later:** de eerste goede lezing laat sinds 10 november 2026 de spelers met de bron `doelpunten` staan: de import van de wedstrijden maakte ze, niet de seed.
   Zie _Een doelpuntenmaker met een eigen pagina wordt een speler van het seizoen_.
 - **Later:** de eerste goede lezing laat sinds 10 november 2026 ook de spelers staan die de redactie toevoegde of aanpaste; zie _Wat de redactie van een speler zette, schrijft de import niet over_.
+- **Later:** de eerste goede lezing laat sinds 1 januari 2027 ook de spelers staan die de redactie uit de selectie haalde; zie _Wat de redactie uit de selectie haalt, zet geen import terug_.
