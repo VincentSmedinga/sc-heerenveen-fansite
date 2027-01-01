@@ -8,3 +8,5 @@
   De tabel van een groepsfase heeft haar artikel in de uitklap van de pagina.
 - **Waarom:** de licentie vraagt een link naar wat we gebruikten, en de bezoeker vindt de bronnen overal op dezelfde plek.
 - **Alternatieven:** alleen de drie pagina's waar het het eerst opviel; de pagina's van Fans later; een link naar een aparte pagina met alle artikelen.
+- **Later:** zie _De afbeelding van een kaart heeft geen bronregel_ (`redactie/`, 1 januari 2027): de afbeelding heeft geen bronregel meer.
+  Wat hier over de pagina's staat, blijft gelden.

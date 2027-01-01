@@ -12,3 +12,5 @@
 - **Alternatieven:** een boolean `shareable` met de bron als aparte eigenschap (een kaart kan dan zonder bron delen); een aparte component `ShareButton` die de pagina zelf in de kaart zet (de pagina moet dan zelf de kaart vinden en kiezen waar de knop komt).
 - **Later:** zie _Een pagina met gegevens van Wikipedia heeft één bronvermelding_ (`redactie/`, 11 november 2026): `source` is niet meer verplicht.
   Een kaart die alleen onze eigen gegevens telt, laat hem weg, en de afbeelding heeft dan geen strook met een bron.
+- **Later:** zie _De afbeelding van een kaart heeft geen bronregel_ (`redactie/`, 1 januari 2027): `shareable` heeft geen `source` meer.
+  De knop, zijn naam en zijn plek blijven.
