@@ -162,3 +162,4 @@ packages/design-system/.storybook/storybook.lock
 # The reports of the daily Lighthouse check (scripts/lighthouse.js)
 /lighthouse-reports/
 /lighthouse-history/
+/lighthouse-wait-page.json

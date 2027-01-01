@@ -197,7 +197,7 @@ Op productie telt de SEO-score wel mee.
 ## De dagelijkse controle
 
 De workflow [`lighthouse.yml`](../.github/workflows/lighthouse.yml) herhaalt deze meting elke dag en op verzoek, met de pagina's, het adres en de budgetten uit [`.github/lighthouse.json`](../.github/lighthouse.json).
-Het adres is sinds de lancering op 31 december 2026 dat van productie; de basiswaarden komen nog van acceptatie.
+Het adres is sinds de lancering op 31 december 2026 dat van productie, en de basiswaarden komen ook van daar.
 De samenvatting van elke run staat bij de run in GitHub, met de laatste zeven runs ernaast.
 De JSON-rapporten blijven 30 dagen als artifact, behalve na de wachtpagina van de host (zie hieronder).
 Vaste controles laten de run falen, en GitHub mailt de eigenaar: geen verzoek naar derden, toegankelijkheid en best practices 100, en gewicht, JavaScript en lettertypes niet meer dan de basiswaarden in het bestand plus 5% (zie _De basiswaarden_ hieronder).
@@ -215,39 +215,39 @@ Zet daarbij ook de nieuwe waarden en de datum van de run onder _De basiswaarden_
 
 ### De basiswaarden
 
-De waarden in `fixed.baselineKiB` komen uit de dagelijkse run van 16 december 2026 (start 05:22 UTC, commit `743d0105`).
+De waarden in `fixed.baselineKiB` komen uit de eerste run op productie, van 31 december 2026: [run 53044413333](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/53044413333).
 Van mobiel en bureaublad telt per pagina de hoogste waarde.
 In de tabel staat alles in KiB.
 
 | Pagina                                 | Gewicht | JavaScript | Lettertypes |
 | -------------------------------------- | ------- | ---------- | ----------- |
-| Homepage (`/`)                         | 348,7   | 159,3      | 118,7       |
-| Archief, pagina 1 (`/nieuws`)          | 345,7   | 152,1      | 118,7       |
-| Artikel (`/redactie/we-zijn-terug`)    | 330,4   | 149,2      | 118,7       |
-| Spelers (`/spelers`)                   | 352,2   | 160,6      | 118,7       |
-| Archief, pagina 2 (`/nieuws?pagina=2`) | 345,9   | 152,1      | 118,7       |
-| Bronnen (`/bronnen`)                   | 335,9   | 152,0      | 118,7       |
+| Homepage (`/`)                         | 365,8   | 170,0      | 118,7       |
+| Archief, pagina 1 (`/nieuws`)          | 363,1   | 159,9      | 118,7       |
+| Artikel (`/redactie/we-zijn-terug`)    | 349,4   | 155,9      | 118,7       |
+| Spelers (`/spelers`)                   | 374,6   | 171,9      | 118,7       |
+| Archief, pagina 2 (`/nieuws?pagina=2`) | 363,1   | 159,9      | 118,7       |
+| Bronnen (`/bronnen`)                   | 353,3   | 158,6      | 118,7       |
 
 De grens is elke waarde plus 5%.
 De lettertypes blijven op 118,7 KiB: alle pagina's rekenen met het lettertype `latin-ext` erbij (zie _De basiswaarden zijn ververst_).
 Alleen Spelers haalde het in deze run; bij de andere vijf pagina's is er 18,7 KiB bij het gewicht opgeteld.
 
-Na de run zijn er nog vier pull requests samengevoegd.
-Op 16 december stuurde acceptatie (commit `dad04e5c`) per pagina dezelfde JavaScript en CSS als in de run, op minder dan 0,2 KiB na.
-Dat is met `curl` nagekeken, omdat twee runs met de hand de wachtpagina van de host kregen.
+De vorige waarden kwamen uit de run van 16 december op acceptatie.
+Sindsdien werd elke pagina 6,6 tot 11,3 KiB JavaScript en 17,1 tot 22,4 KiB gewicht zwaarder.
+De homepage ging van 159,3 naar 170,0 KiB JavaScript en Spelers van 160,6 naar 171,9 KiB.
+De runs tussendoor, met hun datum hieronder, laten zien wanneer de JavaScript groeide.
+We hebben niet per bestand gemeten waar dat vandaan komt.
 
-De oude waarden kwamen uit de runs van 15 tot en met 22 november 2026.
-Sinds 6 december was de controle rood.
-Uit de bestanden `lighthouse-metrics` komen twee sprongen.
-We hebben niet per bestand gemeten waar ze vandaan komen.
-Ze verklaren maar een deel van de groei.
-Tussen 22 november en 6 december waren de pagina's al geleidelijk zwaarder geworden.
+- **22 december:** ongeveer 2 KiB erbij op de homepage en Spelers.
+- **23 december:** ongeveer 1,2 KiB erbij op elke pagina.
+- **Tussen 24 en 26 december:** 2,5 tot 3,8 KiB erbij op elke pagina.
+- **Tussen 26 en 31 december:** nog 1 tot 2 KiB erbij.
+- **Productie:** op 31 december stuurde ze op elke pagina ongeveer 1,5 KiB meer JavaScript dan acceptatie, kort daarvoor gemeten.
 
-- **Tussen 6 en 7 december:** ongeveer 2 KiB JavaScript erbij op elke pagina.
-  Toen ging onder meer Next.js naar 16.5.0.
-- **Tussen 12 en 15 december:** ongeveer 1,6 KiB JavaScript en 7 KiB gewicht erbij op de homepage en Spelers.
-  Op de andere pagina's was het minder: onder 1 KiB JavaScript en ongeveer 5 tot 7 KiB gewicht.
-  Toen kwamen de stijlen voor afdrukken, nieuwe grafieken en updates van pakketten.
+De homepage en Spelers sturen 14 tot 16 KiB meer JavaScript dan het artikel van de redactie.
+Ze laden onder meer de code van de deelknop, de inklapbare tabellen, de grafieken en de keuzeknoppen.
+Elke pagina laadt ook een bestand van 16 KiB met onder meer de accountknop, de themaknop en trek-om-te-verversen.
+Of die code pas bij gebruik kan laden, is niet uitgezocht.
 
 ### Als de host zijn wachtpagina stuurt
 
@@ -257,27 +257,36 @@ Daarom herkent de run haar (#1737) aan de HTML die Lighthouse zelf kreeg, met de
 
 Zo ziet zo'n run eruit:
 
-- Hij is rood, met die ene reden, zonder meldingen over budgetten of vaste controles.
+- Hij slaagt, met een waarschuwing dat de site niet gemeten is.
+- Kregen drie runs na elkaar de wachtpagina, dan is de derde rood en zegt hij dat de site 3 runs na elkaar niet gemeten is.
+  Elke volgende run met de wachtpagina is ook rood, tot er weer een geslaagde meting is.
 - De samenvatting en het log noemen de pagina's en apparaten die de wachtpagina kregen, met de tijd in UTC.
-- Hij bewaart niets: geen rapporten en geen `lighthouse-metrics`.
+- Hij toetst geen budgetten en geen vaste controles.
+- Hij bewaart geen rapporten en geen `lighthouse-metrics`.
   De volgende runs tonen hem dus niet in de geschiedenis.
+  Wel bewaart hij het bestandje `lighthouse-wait-page`, met de datum en de hoeveelste run op rij het is.
+  Daarmee tellen de volgende runs.
+- Een run die om een andere reden mislukt voor de wachtpagina, bewaart dat bestandje niet.
+  Hij telt niet mee en begint de telling niet opnieuw.
 - Een pagina die de wachtpagina kreeg, meet de run op dat apparaat niet nog een keer.
   De andere metingen gaan door.
+  Mislukt er daarvan een om een andere reden, dan is de run rood.
 - De stap _Measure the response time of the host_ noemt de paden die de wachtpagina kregen, en toont daarvoor geen tijden.
   Die stap maakt de run niet rood.
 
 Wat je dan doet:
 
-- Niets herstellen: de run heeft de site niet gemeten, dus hij zegt ook niets over een storing.
-- Wacht op de run van de volgende dag.
+- Bij een geslaagde run met de waarschuwing: niets.
+  Hij heeft de site niet gemeten, dus hij zegt ook niets over een storing.
+- Bij een rode run: meet vanaf je eigen computer (zie _Zo meet je opnieuw_).
 - Wil je eerder cijfers, start de workflow dan later met de hand: `gh workflow run lighthouse.yml`.
-- Gebeurt het dagen achter elkaar, meet dan vanaf je eigen computer (zie _Zo meet je opnieuw_).
+  Ook zo'n run telt mee in de rij.
 
 De run doet niets om langs de beveiliging te komen.
 Hij verbergt niet dat hij een bestuurde browser is, verandert de User-Agent niet, wacht de controle niet uit en meet niet opnieuw om er voorbij te komen.
 
 Stuurt de host de wachtpagina met een foutstatus (400 of hoger), zoals `503`, dan bewaart Lighthouse de HTML niet.
-De run meldt dan alleen dat de meting faalde, na twee nieuwe pogingen, en bewaart ook geen `lighthouse-metrics`.
+De run is dan rood en meldt alleen dat de meting faalde, na twee nieuwe pogingen, en bewaart ook geen `lighthouse-metrics`.
 
 ## Waar de antwoordtijd zit (#799)
 

@@ -335,9 +335,9 @@ test('nothing from outside reaches a command of the workflow, except through an 
   assert.doesNotMatch(workflow, /github\.head_ref/)
 })
 
-test('the reports and the metrics are kept for 30 days, also when a check failed', () => {
-  assert.equal(workflow.match(/retention-days: 30/g)?.length, 2)
-  assert.equal(workflow.match(/if: \$\{\{ !cancelled\(\) \}\}/g)?.length, 3)
+test('the reports, the metrics and the wait page count are kept for 30 days, also when a check failed', () => {
+  assert.equal(workflow.match(/retention-days: 30/g)?.length, 3)
+  assert.equal(workflow.match(/if: \$\{\{ !cancelled\(\) \}\}/g)?.length, 4)
 })
 
 test('the response time is measured from the same runner, from the address in the file, and cannot fail the run', () => {

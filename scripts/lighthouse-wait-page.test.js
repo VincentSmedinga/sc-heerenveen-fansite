@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import {
   chmodSync,
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -18,6 +19,8 @@ import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { test } from 'node:test'
+
+import { waitPageCountOf } from './lighthouse.js'
 
 const script = new URL('lighthouse.js', import.meta.url).pathname
 const workflow = readFileSync(new URL('../.github/workflows/lighthouse.yml', import.meta.url), 'utf8')
@@ -100,6 +103,7 @@ function run(root, mode) {
 const calls = (root) => readFileSync(join(root, 'calls.log'), 'utf8').trim().split('\n')
 const times = (root, call) => calls(root).filter((line) => line === call).length
 const commands = (output) => output.split('\n').filter((line) => line.startsWith('::'))
+const waitPageCount = (root) => JSON.parse(readFileSync(join(root, 'lighthouse-wait-page.json'), 'utf8')).count
 const moment = String.raw`\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}`
 
 test('a run of our own pages passes the measurement and keeps its reports', async (context) => {
@@ -112,12 +116,15 @@ test('a run of our own pages passes the measurement and keeps its reports', asyn
   assert.doesNotMatch(`${output}${summary}`, /wachtpagina/)
 })
 
-test('one measurement with the wait page makes the run red, with where and when, and nothing kept', async (context) => {
+test('one run with the wait page passes with a warning, with where and when, and no reports or metrics', async (context) => {
   const root = folder(context, { behaviour: { '/nieuws desktop': { content: waitPage } } })
   const { code, output, summary } = await run(root, 'run')
 
-  assert.equal(code, 1, output)
+  assert.equal(code, 0, output)
   assert.equal(existsSync(join(root, 'lighthouse-reports')), false)
+  assert.equal(waitPageCount(root), 1)
+  assert.match(summary, /\*\*Waarschuwing: de site is niet gemeten\.\*\*/)
+  assert.doesNotMatch(`${output}${summary}`, /runs na elkaar/)
   assert.match(summary, /De host stuurde zijn wachtpagina tegen bots \("One moment, please\.\.\."\)/)
   assert.match(summary, /bewaart geen cijfers/)
   assert.match(summary, new RegExp(String.raw`\| Archief, pagina 1 \| bureaublad \| ${moment} \|`))
@@ -126,7 +133,7 @@ test('one measurement with the wait page makes the run red, with where and when,
   assert.match(
     commands(output)[0],
     new RegExp(
-      String.raw`^::error title=Wachtpagina van de host::De host stuurde zijn wachtpagina tegen bots .* Bij: Archief, pagina 1 \(bureaublad, ${moment} UTC\)\.$`,
+      String.raw`^::warning title=Wachtpagina van de host::De host stuurde .*: de site is niet gemeten .* Bij: Archief, pagina 1 \(bureaublad, ${moment} UTC\)\.$`,
     ),
   )
 })
@@ -162,24 +169,107 @@ test('a measurement that fails on the wait page is not tried again', async (cont
   const root = folder(context, { behaviour: { '/ mobile': { content: waitPage, exit: 1 } } })
   const { code, output } = await run(root, 'run')
 
-  assert.equal(code, 1)
+  assert.equal(code, 0, output)
   assert.equal(times(root, '/ mobile'), 1)
   assert.equal(commands(output).length, 1, output)
   assert.match(commands(output)[0], /wachtpagina/)
 })
 
-test('after the wait page, another failure adds no second reason', async (context) => {
+test('a measurement that fails for another reason makes the run red, also after the wait page', async (context) => {
   const root = folder(context, {
     behaviour: { '/ mobile': { content: waitPage }, '/nieuws desktop': { content: null, exit: 1 } },
   })
   const { code, output } = await run(root, 'run')
   const errors = commands(output).filter((line) => line.startsWith('::error'))
 
-  assert.equal(code, 1)
-  assert.equal(errors.length, 1, output)
-  assert.match(errors[0], /wachtpagina/)
-  assert.doesNotMatch(output, /faalde/)
+  assert.equal(code, 1, output)
+  assert.equal(times(root, '/nieuws desktop'), 9)
+  assert.match(errors[0], /Lighthouse faalde op .*\/nieuws \(desktop, run 1\)/)
+  assert.match(output, /::warning title=Wachtpagina van de host::/)
   assert.equal(existsSync(join(root, 'lighthouse-reports')), false)
+})
+
+/** Keeps what a run left as the workflow does: as an earlier run in lighthouse-history/. */
+function keep(root, id, file) {
+  mkdirSync(join(root, 'lighthouse-history', id), { recursive: true })
+  copyFileSync(join(root, file), join(root, 'lighthouse-history', id, file.split('/').at(-1)))
+}
+
+test('the third run in a row with the wait page is red, and so is each one after it', async (context) => {
+  const root = folder(context, { behaviour: { '/': { content: waitPage } } })
+
+  for (const [id, code] of [
+    ['1', 0],
+    ['2', 0],
+    ['3', 1],
+    ['4', 1],
+  ]) {
+    rmSync(join(root, 'summary.md'), { force: true })
+
+    const result = await run(root, 'run')
+
+    assert.equal(result.code, code, `run ${id}: ${result.output}`)
+    assert.equal(waitPageCount(root), Number(id))
+
+    if (code === 1) {
+      const sentence = new RegExp(`De site is ${id} runs na elkaar niet gemeten`)
+
+      assert.match(result.summary, sentence)
+      assert.match(commands(result.output)[0], /^::error /)
+      assert.match(commands(result.output)[0], sentence)
+    }
+
+    keep(root, id, 'lighthouse-wait-page.json')
+  }
+})
+
+test('a measurement that passes after two runs with the wait page starts the count again', async (context) => {
+  const root = folder(context, { behaviour: { '/': { content: waitPage } } })
+
+  for (const id of ['1', '2']) {
+    await run(root, 'run')
+    keep(root, id, 'lighthouse-wait-page.json')
+  }
+
+  writeFileSync(join(root, 'behaviour.json'), '{}')
+
+  const measured = await run(root, 'run')
+
+  assert.equal(measured.code, 0, measured.output)
+  assert.equal(existsSync(join(root, 'lighthouse-wait-page.json')), false)
+
+  // The metrics that the summary step of that run writes.
+  mkdirSync(join(root, 'lighthouse-history/3'), { recursive: true })
+  writeFileSync(
+    join(root, 'lighthouse-history/3/metrics.json'),
+    JSON.stringify({ date: new Date().toISOString(), rows: [] }),
+  )
+  writeFileSync(join(root, 'behaviour.json'), JSON.stringify({ '/': { content: waitPage } }))
+
+  const blocked = await run(root, 'run')
+
+  assert.equal(blocked.code, 0, blocked.output)
+  assert.equal(waitPageCount(root), 1)
+})
+
+test('after the wait page the summary step checks nothing and writes no metrics', async (context) => {
+  const root = folder(context, { behaviour: { '/': { content: waitPage } } })
+
+  await run(root, 'run')
+
+  const { code, output } = await run(root, 'summary')
+
+  assert.equal(code, 0, output)
+  assert.equal(existsSync(join(root, 'lighthouse-reports')), false)
+})
+
+test('the count looks only at the newest of what earlier runs left', () => {
+  const measured = { date: '2027-01-02T05:17:00.000Z' }
+  const waited = { count: 2, date: '2027-01-03T05:17:00.000Z' }
+
+  assert.equal(waitPageCountOf([]), 1)
+  assert.equal(waitPageCountOf([measured, waited]), 3)
+  assert.equal(waitPageCountOf([{ ...waited, date: '2027-01-01T05:17:00.000Z' }, measured]), 1)
 })
 
 test('another wrong page, and a measurement that fails, get no word on the wait page', async (context) => {
@@ -215,12 +305,16 @@ test('what the CLI says cannot become a command to GitHub Actions', async (conte
   assert.doesNotMatch(output, /##\[/)
 })
 
-test('the steps after the measurement run only when it passed, so the wait page leaves no metrics', () => {
-  for (const name of ['Measure', 'Fetch the metrics of earlier runs', 'Summarise and check']) {
+test('the workflow reads the earlier runs before it measures, and keeps the wait page count', () => {
+  for (const name of ['Fetch the metrics of earlier runs', 'Measure', 'Summarise and check']) {
     const step = workflow.split(`- name: ${name}\n`)[1].split('- name:')[0]
 
     assert.doesNotMatch(step, /\bif:|continue-on-error/, name)
   }
+
+  assert.ok(workflow.indexOf('- name: Fetch the metrics of earlier runs') < workflow.indexOf('- name: Measure\n'))
+  assert.match(workflow, /gh run download "\$id" .*--name lighthouse-wait-page /)
+  assert.match(workflow, /name: lighthouse-wait-page\n\s+path: lighthouse-wait-page\.json/)
 })
 
 test('the response time says which paths got the wait page, and does not fail the run', async (context) => {

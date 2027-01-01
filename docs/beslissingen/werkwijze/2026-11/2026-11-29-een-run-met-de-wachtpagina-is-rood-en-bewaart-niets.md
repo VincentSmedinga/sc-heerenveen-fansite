@@ -12,3 +12,5 @@
 - **Nadeel:** de projecteigenaar krijgt een mail op elke dag dat de runner de wachtpagina krijgt.
   Wat de host stuurde, staat niet in een rapport om later te bekijken.
 - **Alternatieven:** groen met een waarschuwing; alleen de geraakte metingen weglaten (dan vergelijkt de run halve cijfers); de rapporten wel bewaren en alleen `lighthouse-metrics` niet; niets veranderen.
+- **Later:** zie _Een run met de wachtpagina slaagt met een waarschuwing, en de derde op rij is rood_ (31 december 2026).
+  Dat de run geen cijfers bewaart en niets doet om langs de beveiliging te komen, blijft gelden.

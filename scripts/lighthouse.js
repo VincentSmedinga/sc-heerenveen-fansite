@@ -2,14 +2,18 @@
 // the pages in .github/lighthouse.json with the Lighthouse CLI, three runs per page and device,
 // keeps the middle run, writes a summary for the run with the last seven runs beside it, and
 // fails the run when a fixed check fails. The method is the one of docs/prestaties.md (#798).
-// A run in which a measurement got the wait page of the host against bots keeps nothing and
-// says only that (#1737). It does nothing to get past that page.
+// A run in which a measurement got the wait page of the host against bots keeps no reports and
+// no metrics, and says only that (#1737). It passes with a warning, unless it is the third run
+// in a row with the wait page or later: then it fails (#3032). It counts them with the small
+// file lighthouse-wait-page.json that such a run leaves. It does nothing to get past that page.
 //
-//   node scripts/lighthouse.js run       measures, writes the reports to lighthouse-reports/,
-//                                        and exits 1 without them on the wait page
-//   node scripts/lighthouse.js summary   reads them and the metrics of earlier runs from
+//   node scripts/lighthouse.js run       measures, writes the reports to lighthouse-reports/;
+//                                        on the wait page it leaves only the small file, and
+//                                        exits 1 from the third run in a row
+//   node scripts/lighthouse.js summary   reads the reports and the metrics of earlier runs from
 //                                        lighthouse-history/, writes the summary and the
-//                                        metrics of this run, and exits 1 on a fixed failure
+//                                        metrics of this run, and exits 1 on a fixed failure;
+//                                        after the wait page it does nothing
 //   node scripts/lighthouse.js response-time
 //                                        splits the response time of the host from this
 //                                        runner (#1596), adds the table to the summary, and
@@ -21,6 +25,7 @@
 import { spawnSync } from 'node:child_process'
 import {
   appendFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -40,6 +45,12 @@ export const configFile = '.github/lighthouse.json'
 export const reportsDir = 'lighthouse-reports'
 export const historyDir = 'lighthouse-history'
 export const devices = ['mobile', 'desktop']
+
+/** What a run that got the wait page leaves, here and as an artifact for the runs after it. */
+export const waitPageFile = 'lighthouse-wait-page.json'
+
+/** From this many runs in a row with the wait page, such a run fails. */
+export const waitPageLimit = 3
 
 /** How many earlier runs the summary shows. */
 export const historyLength = 7
@@ -309,22 +320,38 @@ export function summaryOf({ address, fixedFailures, history, metrics, timing, ti
   return lines.join('\n')
 }
 
-/** What the summary and the error of a run say when the host sent its wait page. */
+/** What the summary and the annotation of a run say when the host sent its wait page. */
 export const waitPageSentence = 'De host stuurde zijn wachtpagina tegen bots ("One moment, please...")'
 
-/** The one error of such a run: where and when, per page and device that got the page. */
-export function waitPageMessageOf(blocked) {
-  const where = blocked.map(({ at, device, name }) => `${name} (${deviceName(device)}, ${utc(at)} UTC)`)
+/**
+ * Which run in a row with the wait page this one is. `earlier` holds what earlier runs left:
+ * their metrics, and the small file of a run with the wait page, which has a `count`. Only the
+ * newest counts, so a run that measured the site starts again, and a run that left neither,
+ * such as after another failure, changes nothing.
+ */
+export function waitPageCountOf(earlier) {
+  const newest = [...earlier].sort((a, b) => b.date.localeCompare(a.date))[0]
 
-  return `${waitPageSentence}, dus de run bewaart geen cijfers. Bij: ${where.join('; ')}.`
+  return (newest?.count ?? 0) + 1
+}
+
+const notMeasured = (count) => `De site is ${count} runs na elkaar niet gemeten`
+
+/** The one annotation of such a run: where and when, per page and device that got the page. */
+export function waitPageMessageOf(blocked, count) {
+  const where = blocked.map(({ at, device, name }) => `${name} (${deviceName(device)}, ${utc(at)} UTC)`)
+  const failed = count >= waitPageLimit ? ` ${notMeasured(count)}.` : ''
+
+  return `${waitPageSentence}: de site is niet gemeten en de run bewaart geen cijfers. Bij: ${where.join('; ')}.${failed}`
 }
 
 /** The summary of such a run: where and when, and no numbers. */
-export function waitPageSummaryOf({ address, blocked }) {
+export function waitPageSummaryOf({ address, blocked, count }) {
   return [
     '## Lighthouse',
     '',
-    `**${waitPageSentence}.**`,
+    `**Waarschuwing: de site is niet gemeten.** ${waitPageSentence}.`,
+    ...(count >= waitPageLimit ? [`**${notMeasured(count)}.**`] : []),
     `Deze run bewaart geen cijfers van ${address}.`,
     'Wat je dan doet, staat in `docs/prestaties.md`, onder _Als de host zijn wachtpagina stuurt_.',
     '',
@@ -335,13 +362,46 @@ export function waitPageSummaryOf({ address, blocked }) {
   ].join('\n')
 }
 
+/** What earlier runs left in historyDir: their metrics and their wait page files. */
+function earlierRuns() {
+  const found = { metrics: [], waitPages: [] }
+
+  if (!existsSync(historyDir)) {
+    return found
+  }
+
+  for (const entry of readdirSync(historyDir, { recursive: true })) {
+    const name = String(entry)
+    const list = name.endsWith('metrics.json') ? found.metrics : name.endsWith(waitPageFile) ? found.waitPages : null
+
+    if (list === null) {
+      continue
+    }
+
+    try {
+      const content = JSON.parse(readFileSync(join(historyDir, name), 'utf8'))
+
+      if (typeof content.date === 'string') {
+        list.push(content)
+      }
+    } catch {
+      // A damaged file of an earlier run only costs that run its place.
+    }
+  }
+
+  return found
+}
+
 function measure() {
   const config = readConfig()
   // Outside the folder of the reports, because a run doesn't keep this.
   const artifactsPath = mkdtempSync(join(tmpdir(), 'lighthouse-artifacts-'))
   // The first measurement of each page and device that got the wait page of the host.
   const blocked = new Map()
+  // A measurement that failed for another reason after the wait page had already shown up.
+  let failed = false
 
+  rmSync(waitPageFile, { force: true })
   mkdirSync(reportsDir, { recursive: true })
 
   // Runs one after the other: runs next to each other make each other slower.
@@ -405,15 +465,20 @@ function measure() {
           )
         }
 
-        // A run that got the wait page has that one reason to fail.
-        if (status !== 0 && blocked.size === 0) {
+        if (status !== 0) {
           console.error(
             unchecked
               ? `::error::Lighthouse bewaarde de HTML van ${where} niet, dus de run kan niet controleren welke pagina hij mat`
               : `::error::Lighthouse faalde op ${where}`,
           )
-          rmSync(artifactsPath, { force: true, recursive: true })
-          process.exit(1)
+
+          // After the wait page the run goes on, so it can name every page that got it.
+          if (blocked.size === 0) {
+            rmSync(artifactsPath, { force: true, recursive: true })
+            process.exit(1)
+          }
+
+          failed = true
         }
       }
     }
@@ -423,12 +488,17 @@ function measure() {
 
   if (blocked.size > 0) {
     const found = [...blocked.values()]
+    const { metrics, waitPages } = earlierRuns()
+    const count = waitPageCountOf([...metrics, ...waitPages])
+    const red = count >= waitPageLimit
+    const annotation = red ? errorAnnotation : warningAnnotation
 
     // Without the reports the workflow has nothing to keep, and no metrics.
     rmSync(reportsDir, { force: true, recursive: true })
-    writeSummary(waitPageSummaryOf({ address: config.address, blocked: found }))
-    console.log(errorAnnotation('Wachtpagina van de host', waitPageMessageOf(found)))
-    process.exitCode = 1
+    writeFileSync(waitPageFile, `${JSON.stringify({ count, date: new Date().toISOString() })}\n`)
+    writeSummary(waitPageSummaryOf({ address: config.address, blocked: found, count }))
+    console.log(annotation('Wachtpagina van de host', waitPageMessageOf(found, count)))
+    process.exitCode = red || failed ? 1 : 0
 
     return
   }
@@ -548,6 +618,13 @@ async function responseTime() {
 }
 
 function summarise() {
+  // The run got the wait page: there are no reports, and nothing to check.
+  if (existsSync(waitPageFile)) {
+    console.log('De site is niet gemeten, dus er is niets te controleren')
+
+    return
+  }
+
   const config = readConfig()
   const rows = rowsOf(config, (name) => JSON.parse(readFileSync(join(reportsDir, name), 'utf8')))
   const metrics = {
@@ -557,17 +634,7 @@ function summarise() {
     rows,
     runId: process.env.GITHUB_RUN_ID ?? '',
   }
-  const history = []
-
-  for (const entry of readdirSync(historyDir, { recursive: true })) {
-    if (String(entry).endsWith('metrics.json')) {
-      try {
-        history.push(JSON.parse(readFileSync(join(historyDir, String(entry)), 'utf8')))
-      } catch {
-        // A damaged file of an earlier run only costs that run its place in the table.
-      }
-    }
-  }
+  const history = earlierRuns().metrics
 
   const fixedFailures = rows.flatMap((row) => fixedProblems(row, config.fixed))
   const timingFailures = rows.flatMap((row) => timingProblems(row, config.timing))
