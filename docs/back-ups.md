@@ -175,7 +175,7 @@ De workflows hieronder gebruiken hem ook.
 
 ### Voor een import
 
-De vijf workflows die met de hand een import starten (_Import season_, _Import seasons_, _Import squads_, _Import tables_ en _Import old site_ met de actie `import`), op acceptatie en op productie, en _Clear the input of Fans_ voor een echte run maken zo eerst een dump, met dezelfde Node en hetzelfde bestand met variabelen als de import.
+De vijf workflows die met de hand een import starten (_Import season_, _Import seasons_, _Import squads_, _Import tables_ en _Import old site_ met de actie `import`), op acceptatie en op productie, en _Clear the input of Fans_ en _Refresh acceptance from production_ voor een echte run maken zo eerst een dump, met dezelfde Node en hetzelfde bestand met variabelen als de import.
 Faalt de dump, dan doet de workflow niets.
 Ze slaan de dump nooit over en proberen een mislukte verbinding niet opnieuw.
 De samenvatting van de run noemt het bestand.
@@ -238,7 +238,8 @@ Op je eigen computer zet je een dump terug met `pnpm db:restore <bestand>`, in e
 Met één opdracht zet de projecteigenaar een kopie van de database van acceptatie in de lokale database `fansite_acc`.
 Een query op die kopie beantwoordt dan een vraag over de gegevens, zonder dat iemand pagina's leest.
 De kopie heeft geen persoonsgegevens en zegt zelf hoe oud ze is.
-Sinds de lancering op 31 december 2026 heeft ze niet de gegevens van nu: de redactie en de fans werken op productie, en daarvan komt niets op acceptatie.
+Sinds de lancering op 31 december 2026 heeft ze niet de gegevens van nu: de redactie en de fans werken op productie, en dat komt alleen op acceptatie als de eigenaar haar ververst.
+De kopie van de database ging vóór de lancering één keer van acceptatie naar productie, en gaat daarna alleen de andere kant op (zie _Acceptatie verversen met de gegevens van productie_ in [`acceptatieomgeving.md`](acceptatieomgeving.md)).
 Voor de gegevens van nu is er de kopie van productie (zie _Een kopie van productie op je eigen computer_).
 
 ```sh
@@ -414,6 +415,8 @@ Geen werkmap krijgt de naam `fansite_prd`: `scripts/worktree-env.js` weigert een
 `pnpm worktree:db:drop` en `pnpm clean-up` laten haar staan.
 Inloggen gaat zoals bij de kopie van acceptatie, met `DATABASE_URL=mysql://root@127.0.0.1:3306/fansite_prd pnpm dev`.
 Draai daar geen import of seed op.
+
+De workflow _Refresh acceptance from production_ zet dezelfde export op de host rechtstreeks in de database van acceptatie (zie _Acceptatie verversen met de gegevens van productie_ in [`acceptatieomgeving.md`](acceptatieomgeving.md)).
 
 ## Wat de dumps kosten
 

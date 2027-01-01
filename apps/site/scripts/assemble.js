@@ -174,6 +174,13 @@ await bundleCommand(
   path.resolve(import.meta.dirname, '../../../packages/db/src/backup-command.ts'),
   path.join(target, 'packages/db/backup.mjs'),
 )
+// The command that copies the data of production to acceptance (issue 2543), which the workflow
+// `refresh-acceptance.yml` runs over SSH on acceptance. Without a flag it only checks. It
+// refuses unless it starts with SITE_ENV=acceptance, and reads the migrations next to it.
+await bundleCommand(
+  path.resolve(import.meta.dirname, '../../../packages/db/src/refresh-acceptance-command.ts'),
+  path.join(target, 'packages/db/refresh-acceptance.mjs'),
+)
 // The command that removes what fans filled in on acceptance (issue 2349), which the workflow
 // `clear-fans.yml` runs over SSH. Without a flag it only counts. It refuses unless SITE_ENV is
 // `acceptance`, and needs DATABASE_URL and SITE_ENV from the same file as the importer.
