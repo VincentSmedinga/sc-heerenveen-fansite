@@ -1,7 +1,8 @@
+import type { Database } from '@fansite/db/client'
 import type { Metadata } from 'next'
 
 import { countFigures, yesterdayOf } from '@fansite/db/day-figures'
-import { adminRoles } from '@fansite/db/schema'
+import { type AdminRole, adminRoles } from '@fansite/db/schema'
 import { Heading, Page, Text } from '@fansite/design-system'
 
 import { roleLabels } from '#src/beheer/account-fields'
@@ -42,35 +43,32 @@ export default async function AdminPage() {
   const author = role === 'author'
   const now = new Date()
   const { db } = getDatabase()
-  const head = (
-    <Page.Cell area="head">
-      <Heading level={1}>Beheer</Heading>
-      <Text appearance="meta">
-        {todayText(now)} · ingelogd als {firstName === '' ? email : firstName} ({roleLabels[role]})
-      </Text>
-    </Page.Cell>
+
+  // Both are functions and not components: they wait for the database here, before the page is
+  // put together.
+  const cards = author ? await ownCard(db, userId, now) : await dashboard(db, role, now)
+
+  return (
+    <Page.Main areas={author ? adminAreas : homeAreas} className={compact}>
+      <Page.Cell area="head">
+        <Heading level={1}>Beheer</Heading>
+        <Text appearance="meta">
+          {todayText(now)} · ingelogd als {firstName === '' ? email : firstName} ({roleLabels[role]})
+        </Text>
+      </Page.Cell>
+      {cards}
+    </Page.Main>
   )
+}
 
-  if (author) {
-    const articles = await listRecentArticles(db, userId, ownArticles)
-
-    return (
-      <Page.Main areas={adminAreas} className={compact}>
-        {head}
-        <Page.Cell area="main">
-          <OwnArticlesCard articles={articles} now={now} />
-        </Page.Cell>
-      </Page.Main>
-    )
-  }
-
+/** The three cards of the owner and an editor, each in an area of its own. */
+async function dashboard(db: Database, role: AdminRole, now: Date) {
   const tasks = await readTasks(db, role, now)
   const { fans } = await countFigures(db, yesterdayOf(now))
   const summary = await readDataSummary(db, now)
 
   return (
-    <Page.Main areas={homeAreas} className={compact}>
-      {head}
+    <>
       <Page.Cell area="todo">
         <TodoCard tasks={tasks} />
       </Page.Cell>
@@ -80,7 +78,18 @@ export default async function AdminPage() {
       <Page.Cell area="data">
         <DataCard summary={summary} />
       </Page.Cell>
-    </Page.Main>
+    </>
+  )
+}
+
+/** The card of an author: their own articles. */
+async function ownCard(db: Database, userId: number, now: Date) {
+  const articles = await listRecentArticles(db, userId, ownArticles)
+
+  return (
+    <Page.Cell area="main">
+      <OwnArticlesCard articles={articles} now={now} />
+    </Page.Cell>
   )
 }
 
