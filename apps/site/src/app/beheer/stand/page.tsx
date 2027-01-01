@@ -69,7 +69,10 @@ function freshness(figuresAt: Date | undefined, now: Date) {
     return `De cijfers zijn van ${moment}. De importer draait mogelijk niet.`
   }
 
-  return `Bijgewerkt om ${moment}. De cijfers worden elk kwartier opgehaald.`
+  // In the first hour after midnight the last measurement is of yesterday.
+  const updated = moment.replace(/(\d\d:\d\d)$/u, 'om $1')
+
+  return `Bijgewerkt ${updated}. De cijfers worden elk kwartier opgehaald.`
 }
 
 function ImportCard({ imports, now }: { imports: SiteStatus['imports']; now: Date }) {

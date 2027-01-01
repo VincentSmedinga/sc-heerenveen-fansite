@@ -142,6 +142,17 @@ describe('Site › Stand (issue 3063)', () => {
     expect(await page()).toContain('De cijfers zijn van gisteren 09:15.')
   })
 
+  it('says "gisteren om" for a measurement from just before midnight', async () => {
+    vi.setSystemTime(new Date('2026-12-31T23:10:00Z'))
+
+    try {
+      await measure(new Date('2026-12-31T22:50:00Z'))
+      expect(await page()).toContain('Bijgewerkt gisteren om 23:50.')
+    } finally {
+      vi.setSystemTime(now)
+    }
+  })
+
   it('names what could not be measured, with the last known value and its time', async () => {
     await measure(new Date('2027-01-01T11:30:00Z'))
 
