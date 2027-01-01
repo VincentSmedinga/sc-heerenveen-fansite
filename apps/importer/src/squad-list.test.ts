@@ -203,6 +203,17 @@ describe('import:squad-list', () => {
     expect((await readPlayers()).map((row) => row.inSquad)).toEqual([true, true])
   })
 
+  it('refuses to put back a name that fits two players of the season', async () => {
+    await addPlayer('Jan Testman', { inSquad: false })
+    await addPlayer('J. Testman', { inSquad: false, personId: await addPerson('Jan Testman') })
+
+    const { code, text } = await run({ add: [{ name: 'Jan Testman' }] }, { names: true, yes: true })
+
+    expect(code).toBe(1)
+    expect(text).toContain('fits more than one player of the season')
+    expect((await readPlayers()).map((row) => row.inSquad)).toEqual([false, false])
+  })
+
   it('refuses to add a player with the name of another player of the season', async () => {
     const id = await addPerson('Piet Proef')
 
