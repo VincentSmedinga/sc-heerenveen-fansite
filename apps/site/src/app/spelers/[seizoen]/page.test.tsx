@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getAllTimeMatches, getMatchData, getMatchSeasons } from '#src/matches'
 import { getSeasonRecordFigures } from '#src/season-record-figures'
 import { getSeasonSquad } from '#src/season-squad'
+import { getSeasonStaff } from '#src/season-staff'
 import { getSquadSummary } from '#src/squad-summary'
 import { matchData } from '#src/test-matches'
 import { noRecords } from '#src/test-record-figures'
@@ -33,6 +34,9 @@ vi.mock('#src/season-squad', async (importOriginal) => ({
 }))
 
 // A name of nobody: the page of a player (#1079) has tests of its own, in player-page.test.tsx.
+// The staff of the season is made up too: by default there is none.
+vi.mock('#src/season-staff', () => ({ getSeasonStaff: vi.fn() }))
+
 // The figures of the squad are made up too: they come from the dates of birth in the database.
 vi.mock('#src/squad-summary', () => ({ getSquadSummary: vi.fn() }))
 
@@ -69,6 +73,8 @@ beforeEach(() => {
   vi.mocked(getAllTimeMatches).mockResolvedValue([])
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchSeasons).mockReset()
+  vi.mocked(getSeasonStaff).mockReset()
+  vi.mocked(getSeasonStaff).mockResolvedValue([])
   vi.mocked(getSeasonRecordFigures).mockReset()
   vi.mocked(getSeasonRecordFigures).mockResolvedValue(noRecords)
   vi.mocked(getSeasonSquad).mockReset()

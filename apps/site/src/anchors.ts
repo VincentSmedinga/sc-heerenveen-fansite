@@ -76,13 +76,14 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // anchor `hoe-we-werken` is gone on purpose, without an alias.
   '/over-ons': ['wie-we-zijn', 'waar-we-voor-staan', 'goed-om-te-weten', 'gegevens', 'als-app'],
   '/privacy': ['tellen', 'hosting', 'cookies', 'account', 'berichten', 'sportcast', 'andere-sites', 'vragen'],
-  // The card Selectie is the only card of the page Spelers (#1218). The cards that were on the
-  // page Cijfers of Spelers are on its theme pages below. The anchors of that page are gone on
-  // purpose (#1890): /spelers/cijfers and the pages below it ended without a redirect. The
-  // anchors `bijzondere-doelpunten`, `topscorers` and `topscorers-sinds-1990-91` are on no page
+  // The page Spelers has the card Selectie (#1218) and the card Staf (#3049). The cards that
+  // were on the page Cijfers of Spelers are on its theme pages below. The anchors of that page
+  // are gone on purpose (#1890): /spelers/cijfers and the pages below it ended without a
+  // redirect. The anchors `bijzondere-doelpunten`, `topscorers` and `topscorers-sinds-1990-91`
+  // are on no page
   // now: the card Bijzondere doelpunten was split into two cards, and
   // Topscorers sinds 1990/91 is part of Doelpuntenmakers.
-  '/spelers': ['selectie'],
+  '/spelers': ['selectie', 'staf'],
   // The theme page Doelpunten of Spelers (#1886), of a season and of all seasons. The card
   // Doelpuntenmakers is one card with one anchor, for a season and for all seasons. The card
   // Doelpunten per linie moved to Doelpunten of Wedstrijden as Per linie (#2688): its anchor

@@ -13,3 +13,4 @@
   De koppen "Nieuw" en "Niet meer in de selectie" houden.
   Een zachte kaart.
 - **Later:** zie _De delen van Mutaties heten Plus en Min_ (7 december 2026): de koppen zijn "Plus 3" en "Min 5", met de ankers `#plus` en `#min`; de plek en de kolommen blijven.
+- **Later:** sinds 1 januari 2027 staat de kaart Staf tussen de selectie en Mutaties (zie _De kaart Staf staat op de pagina Spelers_, #3049).

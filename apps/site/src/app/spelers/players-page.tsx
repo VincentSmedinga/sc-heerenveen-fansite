@@ -28,6 +28,7 @@ import { loadSeasonPage, pickerPathOf, playerGoalsPath, playersPath } from '#src
 import { readRecordAddresses } from '#src/season-record-addresses'
 import { getSeasonRecordFigures } from '#src/season-record-figures'
 import { getSeasonSquad, type SeasonSquad } from '#src/season-squad'
+import { getSeasonStaff } from '#src/season-staff'
 import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
 import { SeasonSquadCard } from '#src/SeasonSquadCard'
 import { SeasonUitblinkerCard } from '#src/SeasonUitblinkerCard'
@@ -36,6 +37,8 @@ import { getSquadChanges } from '#src/squad-changes'
 import { getSquadSummary } from '#src/squad-summary'
 import { SquadChangesCard } from '#src/SquadChangesCard'
 import { SquadSummaryCard } from '#src/SquadSummaryCard'
+import { staffGroups } from '#src/staff-groups'
+import { StaffCard } from '#src/StaffCard'
 import { withBranch } from '#src/title'
 
 /** The route that sends the season picker on to its season (app/spelers/kies). */
@@ -70,8 +73,9 @@ export async function playersMetadata(season: string): Promise<Metadata> {
  * `/spelers/2025-26` for another, which is what the two routes render. It has the title row and
  * the season picker, and the card Selectie with every player of the season in parts by position
  * and, under the heading, how complete that list is. That card is white: the squad is what the
- * page is for. Under it stands the white card "Mutaties" (`SquadChangesCard`, when this season
- * and the one before say enough). The figures of the players are on the theme pages Doelpunten
+ * page is for. Under it stand the white card "Staf" (`StaffCard`, when the season has a head
+ * coach or staff) and the white card "Mutaties" (`SquadChangesCard`, when this season and the
+ * one before say enough). The figures of the players are on the theme pages Doelpunten
  * and Speeltijd, so the toolbar has no choice of competition. The sidebar has the soft card "In
  * het kort" (`SquadSummaryCard`, when the squad is known), the card "Uitblinker"
  * (`SeasonUitblinkerCard`, when the season has one or the window is open), the four small soft
@@ -114,6 +118,7 @@ const readPlayersPage = cache(async (season: string): Promise<PageContent> => {
   const { data, seasons } = loaded
   const summary = await loadSummary(squad, season)
   const changes = await loadChanges(squad, season, seasons)
+  const staffRows = await loadStaff(season)
   const figures = await loadFigures(season)
   const uitblinker = await readSeasonUitblinker(season)
   const recordAddresses = await readRecordAddresses(playersPath, season)
@@ -121,6 +126,10 @@ const readPlayersPage = cache(async (season: string): Promise<PageContent> => {
   const over = season === current ? undefined : season
   const playerGoals = seasonAddress(playerGoalsPath, season, current)
   const showsRecords = figures !== undefined && recordsCoverSeason(figures)
+  // Without the rows of the season there is no card: head coaches alone would look like all.
+  const groups = staffRows === undefined ? [] : staffGroups(data.coaches, staffRows, season)
+  const staffFromBook = staffRows?.some((row) => row.source === 'jubileumboek') === true
+  const matchSource = sourceOf(data.matches)
   const squadSource = {
     pages: [...squad.pages, ...(changes?.source.pages.map((page) => ({ ...page, season: changes.previous })) ?? [])],
     wikidata: squad.players.some((player) => player.source === 'wikidata') || changes?.source.wikidata === true,
@@ -128,6 +137,7 @@ const readPlayersPage = cache(async (season: string): Promise<PageContent> => {
 
   const main = pageCards(
     pageCard('selectie', 'Selectie', <SeasonSquadCard over={over} squad={squad} />),
+    groups.length > 0 && pageCard('staf', 'Staf', <StaffCard groups={groups} />),
     changes !== undefined && pageCard('mutaties', 'Mutaties', <SquadChangesCard changes={changes} />),
   )
   const side = pageCards(
@@ -171,11 +181,11 @@ const readPlayersPage = cache(async (season: string): Promise<PageContent> => {
         {cardNodes(side)}
         {(data.matches.length > 0 || data.standings.length > 0 || squad.pages.length > 0) && (
           <SourceCredit
-            edited={data.edited}
+            edited={data.edited || staffRows?.some((row) => row.source === 'redactie') === true}
             fromStatsApi={showsRecords && figures.fromStatsApi === true}
             pages={data.pages}
             season={data.season}
-            source={sourceOf(data.matches)}
+            source={{ ...matchSource, book: matchSource.book || staffFromBook }}
             squad={squadSource}
           />
         )}
@@ -220,6 +230,17 @@ async function loadSquad(season: string) {
     return await getSeasonSquad(season)
   } catch (error) {
     console.error(`Could not read the squad for ${playersPath}: ${reasonOf(error)}`)
+
+    return undefined
+  }
+}
+
+/** The staff of the season, or undefined when it could not be read (the error is logged). */
+async function loadStaff(season: string) {
+  try {
+    return await getSeasonStaff(season)
+  } catch (error) {
+    console.error(`Could not read the staff for ${playersPath}: ${reasonOf(error)}`)
 
     return undefined
   }

@@ -35,11 +35,13 @@ import {
   persons,
   players,
   referees,
+  seasonStaff,
   sources,
   squadCompleteMarks,
   squadCompleteness,
   stadiums,
   staff,
+  staffFunctions,
   standings,
   wikipediaPages,
 } from './schema.ts'
@@ -92,6 +94,8 @@ export type PublicPodcast = Awaited<ReturnType<typeof listPodcasts>>[number]
 export type PublicSearchHit = Awaited<ReturnType<typeof searchPublic>>['hits'][number]
 
 export type PublicSeasonPlayer = Awaited<ReturnType<typeof listSeasonPlayers>>[number]
+
+export type PublicSeasonStaff = Awaited<ReturnType<typeof listSeasonStaff>>[number]
 
 export type PublicSeasonWikipediaPage = Awaited<ReturnType<typeof listAllWikipediaPages>>[number]
 
@@ -1319,6 +1323,26 @@ export async function listSeasonRoster(db: Database, season: string, competition
     .from(players)
     .leftJoin(persons, eq(players.personId, persons.id))
     .where(eq(players.season, season))
+}
+
+/**
+ * The staff of a season for the card Staf, without the head coaches (those are
+ * `listStaffInSeason`) and without the lines the editors took away (#3049): the functions in
+ * the order of `position`, and within one function the people in the order they were stored.
+ */
+export function listSeasonStaff(db: Database, season: string) {
+  return db
+    .select({
+      functionId: staffFunctions.id,
+      name: seasonStaff.name,
+      plural: staffFunctions.plural,
+      singular: staffFunctions.singular,
+      source: seasonStaff.source,
+    })
+    .from(seasonStaff)
+    .innerJoin(staffFunctions, eq(seasonStaff.functionId, staffFunctions.id))
+    .where(and(eq(seasonStaff.season, season), eq(seasonStaff.removed, false)))
+    .orderBy(asc(staffFunctions.position), asc(staffFunctions.id), asc(seasonStaff.id))
 }
 
 /**
