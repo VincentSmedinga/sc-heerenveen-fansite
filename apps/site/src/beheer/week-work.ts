@@ -103,6 +103,18 @@ export const kindOfAction: Record<AuditAction, Kind> = {
 }
 
 /**
+ * The families of actions whose `itemId` is the number of the same thing: a save of a match,
+ * its quotes and its reports are of one match. Every other family has numbers of its own, also
+ * `home-ground`, which holds a club and not a ground.
+ */
+const sameThing: Record<string, string> = {
+  'club-name': 'club',
+  'ground-name': 'ground',
+  quote: 'match',
+  report: 'match',
+}
+
+/**
  * How many things of each kind the editors changed this week, and only the kinds with any. It
  * counts the items and not the lines of the log: two saves of one match are one match.
  */
@@ -112,8 +124,8 @@ export async function readWeekWork(db: Parameters<typeof listAccountActionsSince
 
   for (const { action, itemId } of rows) {
     const kind = kindOfAction[action]
-    // The number in `itemId` is of another table for each family of actions.
-    const key = `${action.slice(0, action.indexOf('.'))}:${itemId}`
+    const family = action.slice(0, action.indexOf('.'))
+    const key = `${sameThing[family] ?? family}:${itemId}`
 
     items.set(kind, (items.get(kind) ?? new Set()).add(key))
   }

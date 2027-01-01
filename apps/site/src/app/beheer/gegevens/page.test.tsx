@@ -77,7 +77,10 @@ describe('Voetbal › Gegevens (issue 3061)', () => {
       '/beheer/clubs/kwaliteit',
     ])
     expect(rows[0]![2]).toMatch(/^\d+ ontbrekende gegevens$/)
+    expect(rows[1]![2]).toBe('niets ontbreekt')
     expect(rows[2]![2]).toBe('niets na te kijken')
+    expect(rows[3]![2]).toBe('2 zonder Wikidata-nummer, 2 zonder coördinaten, 2 zonder adres, 1 zonder thuisveld')
+    expect(rows[4]![2]).toBe('6 clubs')
   })
 
   it('counts what an account changed since Monday, each thing once, without the importer', async () => {
@@ -96,6 +99,27 @@ describe('Voetbal › Gegevens (issue 3061)', () => {
     expect([...week.matchAll(/<li[^>]*>(.*?)<\/li>/g)].map(([, row]) => row!.replaceAll(/<[^>]+>/g, ''))).toEqual([
       'Koppen verborgen 2',
       'Wedstrijden aangepast 1',
+    ])
+  })
+
+  it('counts one thing once when its actions have different names', async () => {
+    const monday = new Date('2026-12-28T08:00:00Z')
+
+    for (const action of ['match.edit', 'quote.add', 'report.hide', 'club.edit', 'club-name.save'] as const) {
+      await recordAction(database.db, { action, itemId: 7, userId }, monday)
+    }
+    for (const action of ['ground.edit', 'ground-name.save'] as const) {
+      await recordAction(database.db, { action, itemId: 7, userId }, monday)
+    }
+    // Its number is of a club, so it is not the ground with number 7.
+    await recordAction(database.db, { action: 'home-ground.save', itemId: 7, userId }, monday)
+
+    const week = section(await page(), 'deze-week-kop')
+
+    expect([...week.matchAll(/<li[^>]*>(.*?)<\/li>/g)].map(([, row]) => row!.replaceAll(/<[^>]+>/g, ''))).toEqual([
+      'Wedstrijden aangepast 1',
+      'Clubs aangepast 1',
+      'Stadions aangepast 2',
     ])
   })
 
