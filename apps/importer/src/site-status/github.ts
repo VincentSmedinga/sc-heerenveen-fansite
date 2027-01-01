@@ -98,7 +98,8 @@ async function productionOf(token: string | undefined, runs: readonly Run[], pre
     newest ??= key
 
     if (result === 'passed') {
-      if (calls++ === mostJobCalls) break
+      // The runs behind these are not looked at, so nothing new counts as seen.
+      if (calls++ === mostJobCalls) return previous
 
       const { jobs } = await askGitHub(token, `actions/runs/${run.id}/jobs`, jobsSchema)
 

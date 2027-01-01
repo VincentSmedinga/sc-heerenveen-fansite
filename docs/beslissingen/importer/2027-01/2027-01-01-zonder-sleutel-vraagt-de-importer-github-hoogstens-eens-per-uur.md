@@ -5,6 +5,6 @@
   - **Met sleutel** vraagt elke run van de importer.
   - **Zonder sleutel** vraagt hij hoogstens eens per 55 minuten, en meteen na een mislukking of een nieuwe versie op de host.
 - **Waarom:** zonder sleutel zijn er 60 verzoeken per uur voor het hele adres van de host, dus ook voor de buren en voor acceptatie.
-  Een keer vragen kost ongeveer zes verzoeken.
+  Een keer vragen kost ongeveer vier tot veertien verzoeken.
 - **Nadeel:** zonder sleutel zijn de cijfers van GitHub tot een uur oud.
 - **Alternatieven:** een verplichte sleutel, dan wacht de pull request op een stap op de host.

@@ -25,7 +25,9 @@ const checkWords = { failed: 'mislukt', passed: 'geslaagd', running: 'lopen nog'
 export function VersionCard({ now, status }: { now: Date; status: SiteStatus }) {
   const { failed, known, tried } = status.github
   const value = failed ? undefined : known?.value
-  const wrong = value !== undefined && (value.checks === 'failed' || failedKeys(value).length > 0)
+  // A failed deploy stays failed while GitHub does not answer, as in Te doen.
+  const lastFailed = known ? failedKeys(known.value) : []
+  const wrong = lastFailed.length > 0 || value?.checks === 'failed'
 
   return (
     <Card aria-labelledby="versie-kop" surface={wrong ? 'warm' : 'default'}>
@@ -35,7 +37,16 @@ export function VersionCard({ now, status }: { now: Date; status: SiteStatus }) 
       {value ? (
         <Lines status={status} value={value} />
       ) : (
-        <Text>{noAnswer(tried, known && { at: known.at, version: versionOf(known.value) }, now)}</Text>
+        <>
+          <Text>{noAnswer(tried, known && { at: known.at, version: versionOf(known.value) }, now)}</Text>
+          {lastFailed.length > 0 && (
+            <List lines role="list">
+              <Line name="Deploys" wrong>
+                {list.format(lastFailed.map((key) => deployNames[key]))} mislukt
+              </Line>
+            </List>
+          )}
+        </>
       )}
       <Card.Strip tone="blue">
         <CardLink href={repositoryUrl}>Naar GitHub</CardLink>
@@ -111,7 +122,7 @@ function Lines({ status, value }: { status: SiteStatus; value: GitHubValue }) {
             {pullText(pullRequests)}
             <Text as="span" className="hf-visually-hidden">
               {' '}
-              op GitHub
+              pull requests op GitHub
             </Text>
           </Link>
         )}

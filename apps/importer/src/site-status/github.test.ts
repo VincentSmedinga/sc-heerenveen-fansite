@@ -91,6 +91,18 @@ describe('what GitHub says about the site (issue 3065)', () => {
     expect(second.deploys.production).toMatchObject({ seen: '33-1', state: 'failed' })
   })
 
+  it('counts no run as seen when it stops asking for jobs', async () => {
+    const previous = await read()
+    const idle = [69, 68, 67, 66, 65, 64].map((id) =>
+      fakeRun(id, 'production.yml', 'success', { event: 'workflow_run' }),
+    )
+    github.runs = [...idle, fakeRun(63, 'production.yml', 'failure', { event: 'workflow_run' })]
+
+    const value = await read(previous, { at: new Date('2027-01-01T13:00:00Z') })
+
+    expect(value.deploys.production).toEqual(previous.deploys.production)
+  })
+
   it('takes no release from a fork', async () => {
     github.pulls = [
       {

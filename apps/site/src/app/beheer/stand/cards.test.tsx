@@ -104,6 +104,14 @@ describe('the card Versie (issue 3065)', () => {
     expect(textOf(version(never))).toContain('Versie Nog niet opgehaald.')
   })
 
+  it('keeps a failed deploy it knew of while GitHub does not answer', () => {
+    const deploys = { acceptance: null, production: deploy('failed'), storybook: null }
+    const markup = version(figure(github({ deploys }), true))
+
+    expect(textOf(markup)).toContain('Deploys Storing productie mislukt')
+    expect(markup).toContain('hf-card-warm')
+  })
+
   it('waits for lines only while the version has none', () => {
     const value = status({ github: figure(github()) })
 
