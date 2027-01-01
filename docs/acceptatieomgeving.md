@@ -7,6 +7,8 @@ Elke merge naar `main` zet er een nieuwe versie van de site op.
 Acceptatie is de automatische poort voor productie: slaagt de deploy hier en slaagt CI, dan gaat dezelfde commit vanzelf naar productie (zie [`productie.md`](productie.md)).
 
 Op de host haalt de importer elke 15 minuten de koppen op van de bronnen.
+De redactie werkt op productie, dus de gegevens van acceptatie lopen achter.
+De eigenaar kan ze verversen met die van productie (zie _Acceptatie verversen met de gegevens van productie_).
 Dit bestand zegt hoe dat werkt, wat de eigenaar eenmalig zelf instelt, en hoe je controleert dat het klopt.
 Elke nacht maakt cron ook een dump van de database, en [`back-ups.md`](back-ups.md) zegt hoe je die instelt en terugzet.
 
@@ -871,6 +873,97 @@ De workflow werkt alleen met de omgeving `acceptatie`, en op productie weigert d
 De opdracht schrijft alleen aantallen, nooit een schermnaam of een adres.
 Een fan die de herinnering aan heeft, kan na het verwijderen één keer een mail krijgen voor een wedstrijd waarvoor er al een kwam.
 De workflow staat in dezelfde `concurrency`-groep als de deploy, dus ze lopen nooit tegelijk.
+
+## Acceptatie verversen met de gegevens van productie
+
+De redactie werkt sinds de lancering alleen op productie, en acceptatie krijgt niet vanzelf wat daar gebeurt.
+De workflow [`refresh-acceptance.yml`](../.github/workflows/refresh-acceptance.yml) zet op verzoek een kopie van de database van productie op acceptatie, zonder persoonsgegevens (#2543).
+Alleen de projecteigenaar vraagt om deze workflow.
+De andere richting bestaat niet: na de kopie van vóór de lancering gaat er nooit meer iets van acceptatie naar productie.
+
+### Wanneer en hoe
+
+Ververs als je op acceptatie iets wilt nakijken met de gegevens van nu, bijvoorbeeld voor een nieuwe pagina.
+Er is geen vaste tijd en het gebeurt niet na een release.
+
+1. Open in GitHub _Actions → Refresh acceptance from production_ en kies _Run workflow_, met de branch `main`.
+   Laat `refresh` op `nee` staan: dat is de proefrun.
+   Hij controleert de voorwaarden en verandert niets.
+   De samenvatting van de run zegt van welk moment de kopie zou zijn, welke versie van productie haar maakt en welke accounts blijven, als nummer en rol.
+2. Start de workflow opnieuw met `refresh` op `ja`.
+   Het duurt een paar minuten.
+3. Log in op <https://acc.sc.heerenveen.org/beheer>.
+   Iedereen logt opnieuw in, want de sessies zijn weg.
+
+Met `ja` gebeurt dit, in deze volgorde:
+
+1. Een back-up van de database van acceptatie (zie [Back-ups](back-ups.md)).
+   Mislukt die, dan verandert er niets.
+   De samenvatting noemt het bestand.
+2. De opdracht `packages/db/refresh-acceptance.mjs` op de host maakt de database van acceptatie leeg en laadt er de export van productie in.
+   De export komt van de versie die op productie draait (`backup.mjs export`, zie _Een kopie van productie op je eigen computer_ in [`back-ups.md`](back-ups.md)).
+   Hij wordt nergens een bestand.
+3. De migraties die acceptatie verder is dan productie draaien.
+4. De accounts van de redactie van acceptatie komen terug.
+5. De app van acceptatie herstart, en de workflow controleert dat `/` en `/bronnen` met 200 antwoorden.
+
+### Wat blijft en wat verloren gaat
+
+Acceptatie krijgt wat [`export-plan.ts`](../packages/db/src/export-plan.ts) doorlaat: geen account van een fan, geen verhaal, inzending, citaat of bericht van een bezoeker.
+Er staan dus geen fans die acceptatie kan mailen, en testers melden zich opnieuw aan.
+
+Van de accounts blijft dit:
+
+- De accounts van de redactie die op acceptatie bestonden, houden adres, naam, rol en de keuzes voor de mails.
+  Dat geldt ook voor een account dat alleen op acceptatie bestond, en voor een uitgezet account.
+- Heeft een account van productie hetzelfde nummer, dan wint dat van acceptatie.
+- De andere accounts van productie houden hun verzonnen adres, `beheerder-<nummer>@example.invalid`, en de keuzes voor de mails staan uit.
+  Met zo'n account kan niemand inloggen.
+- Een account van acceptatie met zo'n verzonnen adres, van een eerdere verversing, komt niet terug.
+
+Al het andere dat alleen op acceptatie stond, is weg: proefartikelen, testaccounts van fans en wat zij invulden, verborgen berichten en wijzigingen van wedstrijden.
+De site zet bij de herstart de echte bronnen weer in het register, en acceptatie heeft geen testbronnen.
+
+### Wat de opdracht weigert
+
+De richting ligt vast in de code: geen invoer en geen argument kiest de bron of het doel.
+Productie staat op een vaste plek in de thuismap: `~/fansite-productie.env` en `~/domains/sc.heerenveen.org/app`.
+De opdracht weigert, vóór ze iets verandert, als:
+
+- `SITE_ENV` van acceptatie niet `acceptance` is, of die van productie niet `production`;
+- beide dezelfde database noemen;
+- de gebruiker van de database van acceptatie de database van productie kan zien;
+- de export van productie er niet staat, of productie een migratie heeft die acceptatie niet kent;
+- acceptatie geen account van de redactie heeft om te bewaren.
+
+Alles wat schrijft of verwijdert, gebruikt alleen de gebruiker van de database van acceptatie.
+De gegevens van de gebruiker van productie worden twee keer gebruikt, en allebei de keren alleen om te lezen.
+De opdracht kijkt eerst zelf welke migraties productie heeft, en daarna leest de export de database.
+Mislukt de export, dan staan in het logboek alleen de afsluitcode en de foutcode.
+
+Een import die tijdens het verversen wil draaien, doet niets: de opdracht houdt het slot van de import.
+Loopt er al een import, dan wacht ze hoogstens 10 minuten.
+Een deploy of een import van acceptatie draait niet tegelijk met de workflow, want ze delen de `concurrency`-groep `acceptance`.
+
+Loopt de opdracht vast met `The database answered with …` of `ERROR …`, dan staat er alleen de code in het logboek, want dat is openbaar.
+
+### Een mislukte verversing terugzetten
+
+Wordt de run rood nadat de database is geleegd, dan zegt de samenvatting dat.
+De database van acceptatie is dan half: zet de back-up van die run terug.
+
+1. Maak de database van acceptatie leeg.
+   Kies in phpMyAdmin de database van **acceptatie**, selecteer alle tabellen en kies _Drop_, met de controle op verwijzingen uit (_Enable foreign key checks_).
+2. Zet de back-up terug, met SSH.
+   De samenvatting van de run noemt het bestand, onder _Back-up before the refresh_.
+
+   ```sh
+   /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-acceptatie.env $HOME/domains/acc.sc.heerenveen.org/app/packages/db/backup.mjs restore $HOME/fansite-back-ups/<bestand>.sql.gz
+   ```
+
+3. Herstart de app met `touch $HOME/domains/acc.sc.heerenveen.org/app/tmp/restart.txt` en controleer `/bronnen`.
+
+Wordt de run rood vóór dat punt, dan is acceptatie zoals ze was.
 
 ## Eenmalig instellen
 

@@ -540,6 +540,10 @@ Elke kopie heeft een tabel buiten het schema, `acceptance_copy` of `production_c
 De instellingen `ACCEPTANCE_SSH_HOST`, `ACCEPTANCE_SSH_USER`, `ACCEPTANCE_SSH_KEY`, `ACCEPTANCE_APP_PATH`, `PRODUCTION_APP_PATH` en `ACCEPTANCE_SSH_PORT` staan in `.env.example`.
 Hoe je de kopie maakt, bevraagt en de site erop start, staat in [`docs/back-ups.md`](../../docs/back-ups.md), onder _Een kopie van acceptatie op je eigen computer_ en _Een kopie van productie op je eigen computer_.
 
+`src/refresh-acceptance-command.ts` zet op de host de gegevens van productie op acceptatie, zonder persoonsgegevens (`src/refresh-acceptance.ts`, #2543).
+Op de host is het `packages/db/refresh-acceptance.mjs`, en de workflow `refresh-acceptance.yml` start het (zie _Acceptatie verversen met de gegevens van productie_ in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md)).
+`src/load-export.ts` is het deel dat `database-copy.ts` en de verversing delen.
+
 `src/clear-fans-command.ts` verwijdert de invoer van fans van acceptatie (`src/clear-fans-input.ts`, #2349).
 Zonder vlag telt ze alleen, met `--remove` verwijdert ze in één transactie, en ze weigert tenzij `SITE_ENV` `acceptance` is.
 Op de host is het `packages/db/clear-fans.mjs` dat `assemble` maakt, en de workflow `clear-fans.yml` start het (zie _De invoer van Fans verwijderen_ in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md)).

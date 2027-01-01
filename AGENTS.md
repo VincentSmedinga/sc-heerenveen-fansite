@@ -108,7 +108,7 @@ The plugin is private; without it, _Without the plugin_ below holds.
     Acceptance is closed to all but the editors (`docs/acceptatieomgeving.md`, _De poort_), so there an agent checks only `/gezondheid` and that another address answers 403;
   - releases and release notes: `pnpm release` opens or updates the release pull request of release-please; the lines for the page Updates come from the skill `release-notes`, in Dutch, in a fan's voice, and after the owner approves them, the Operator opens a small pull request that puts them in `apps/site/src/release-notes.ts` before the release merges;
   - standing approvals: follow the deploys, also those of production, check pages on production and `/gezondheid` on acceptance, run a deploy of acceptance again once as above, start on acceptance the imports a merged change needs (`Import old site` too), run `pnpm release`, and, when the Coordinator asks, merge Dependabot's minor and patch updates as _Dependabot updates_ below says, which for those pull requests only replaces the plugin's rule that the Operator doesn't merge;
-  - ask first: the lines for the page Updates, deleting or restoring data, running a deploy of `ds.heerenveen.org` again, starting a deploy of production by hand, changing `PRODUCTIE_DEPLOYS`, an import on production, and anything else on production; the owner merges the release pull request; never run `pnpm db:pull-acceptance` or `pnpm db:pull-production`;
+  - ask first: the lines for the page Updates, deleting or restoring data, running a deploy of `ds.heerenveen.org` again, starting a deploy of production by hand, changing `PRODUCTIE_DEPLOYS`, an import on production, and anything else on production; only the owner asks for the workflow `Refresh acceptance from production`, which replaces the data of acceptance, and no agent starts it; the owner merges the release pull request; never run `pnpm db:pull-acceptance` or `pnpm db:pull-production`;
   - note for the next Operator: in this project's Claude Code memory folder.
 
 ## Without the plugin
@@ -394,7 +394,7 @@ The repository is public, so an agent doesn't put the text of a message or a not
 
 The owner's computer has copies of two databases, without personal data: the accounts have made-up addresses, and the tables with sessions, login links, login attempts, discussions, quotes, the accounts of fans, their stories and quiz entries, and visitors' messages are empty.
 Predictions, fantasy picks and ratings of fans are in the copies, without the fan.
-`fansite_prd` is the copy of production, where the editors and the fans work, and `fansite_acc` the copy of acceptance, which only gets older.
+`fansite_prd` is the copy of production, where the editors and the fans work, and `fansite_acc` the copy of acceptance, which gets older unless the owner refreshes acceptance from production.
 `docs/back-ups.md` says what is in them, under _Een kopie van acceptatie op je eigen computer_ and _Een kopie van productie op je eigen computer_.
 
 - Answer a question about the data of now with a query on `fansite_prd`, and a question about acceptance on `fansite_acc`, instead of reading pages: `docker compose exec -T mariadb mariadb fansite_prd -e '<query>'`.

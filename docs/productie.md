@@ -13,11 +13,13 @@ Een agent heeft geen toegang tot de host.
 ## Productie en acceptatie
 
 Acceptatie is de automatische poort voor productie: elke merge naar `main` gaat er eerst heen, en niemand hoeft daar iets goed te keuren.
-De gegevens daar lopen achter: ze krijgen niet wat de redactie en de fans op productie doen.
+De gegevens daar lopen achter: ze krijgen niet vanzelf wat de redactie en de fans op productie doen.
+De projecteigenaar kan ze verversen met een kopie van productie, zonder persoonsgegevens (zie _Acceptatie verversen met de gegevens van productie_ in [`acceptatieomgeving.md`](acceptatieomgeving.md)).
 De twee cronjobs van acceptatie, de import en de back-up, draaien nog.
 
 **Zet nooit meer iets van de database van acceptatie in de database van productie.**
 Dat overschrijft het werk van de redactie, de accounts en de inzendingen van fans.
+De kopie ging één keer van acceptatie naar productie, en gaat daarna alleen de andere kant op.
 
 ## Deploys
 

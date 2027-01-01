@@ -1,0 +1,161 @@
+# Copies the data of production to acceptance, without personal data, by running
+# `packages/db/refresh-acceptance.mjs` on the host over SSH (#2543). Only the owner asks for
+# it. Started by hand, with one choice as the only input: `nee` (the default) checks and says
+# what would happen and changes nothing, `ja` first backs up acceptance, empties its database,
+# loads the export of production and restarts the app. The direction is fixed in the command:
+# nothing here picks a source or a target, and this workflow only has the secrets of
+# acceptance. docs/acceptatieomgeving.md says when and how, and how to go back.
+
+name: Refresh acceptance from production
+
+on:
+  workflow_dispatch:
+    inputs:
+      refresh:
+        default: 'nee'
+        description: 'nee: only check what would happen. ja: back up acceptance, then replace its data.'
+        options:
+          - 'nee'
+          - 'ja'
+        required: true
+        type: choice
+
+permissions:
+  contents: read
+
+# The same group as acceptance.yml and the imports on acceptance, so this never runs next to a
+# deploy or an import, and a running one finishes. `queue: max` keeps a waiting run from being
+# replaced.
+concurrency:
+  cancel-in-progress: false
+  group: acceptance
+  queue: max
+
+jobs:
+  refresh:
+    name: Refresh acceptance from production
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: acceptatie
+      url: https://acc.sc.heerenveen.org
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - id: secrets
+        name: Check the secrets
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          for name in DEPLOY_PATH SSH_HOST SSH_KNOWN_HOSTS SSH_PRIVATE_KEY SSH_USER; do
+            if [ -z "${!name}" ]; then
+              echo "::notice title=Run skipped::$name is not set in the environment acceptatie. See docs/acceptatieomgeving.md."
+              echo "ready=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Set up SSH
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      # Only for a real run. A back-up that fails turns the run red and nothing after it runs,
+      # so nothing changes without one. The line with the name of the file goes to the summary.
+      - name: Back up the database on the host
+        if: steps.secrets.outputs.ready == 'true' && inputs.refresh == 'ja'
+        shell: bash
+        env:
+          BEFORE: refresh
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          ENV_FILE: fansite-acceptatie.env
+          # A connection that fails is not tried again: start the run again.
+          RETRY_DEADLINE: '0'
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_KEY: deploy_key
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: bash scripts/back-up-host.sh
+
+      # Runs the command on acceptance with the Node 24 of the hosting and the file of
+      # acceptance. Without `--apply` it only checks. ssh exits with the exit code of the
+      # command, so a refusal turns this step red. The path goes through printf %q, so the
+      # remote shell reads it as one word. The output has no name, address or path.
+      - id: refresh
+        name: Refresh on the host
+        if: steps.secrets.outputs.ready == 'true'
+        shell: bash
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          REFRESH: ${{ inputs.refresh }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          flag=''
+          heading='Dry run: what would happen'
+          if [ "$REFRESH" = 'ja' ]; then
+            flag=' --apply'
+            heading='What happened'
+          fi
+          set +e
+          ssh -p 26 -i "$HOME/.ssh/deploy_key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            "$SSH_USER@$SSH_HOST" "/opt/alt/alt-nodejs24/root/usr/bin/node --env-file=\"\$HOME/fansite-acceptatie.env\" $(printf '%q' "$DEPLOY_PATH")/packages/db/refresh-acceptance.mjs$flag 2>&1" \
+            | tee "$RUNNER_TEMP/refresh-output.txt"
+          code=${PIPESTATUS[0]}
+          set -e
+          {
+            echo "### $heading"
+            echo '```text'
+            cat "$RUNNER_TEMP/refresh-output.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+
+      # The app runs the migrations and seeds the real sources when it starts again.
+      - name: Restart the app
+        if: steps.secrets.outputs.ready == 'true' && inputs.refresh == 'ja'
+        shell: bash
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          app=$(printf '%q' "$DEPLOY_PATH")
+          ssh -p 26 -i "$HOME/.ssh/deploy_key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            "$SSH_USER@$SSH_HOST" "mkdir -p $app/tmp && touch $app/tmp/restart.txt"
+
+      - name: Check the site
+        if: steps.secrets.outputs.ready == 'true' && inputs.refresh == 'ja'
+        shell: bash
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: node apps/site/scripts/check-acceptance.js https://acc.sc.heerenveen.org 60
+
+      # Only when something failed after the database was emptied.
+      - name: Say how to restore the back-up
+        if: failure() && inputs.refresh == 'ja' && steps.refresh.outcome != 'skipped'
+        shell: bash
+        run: |
+          if grep -q 'Removing the data of acceptance now' "$RUNNER_TEMP/refresh-output.txt" 2>/dev/null; then
+            {
+              echo '### Acceptance may be broken: restore the back-up'
+              echo 'The file is named above, under "Back-up before the refresh". Empty the database of acceptance in phpMyAdmin, restore that file with `backup.mjs restore`, and restart the app.'
+              echo 'The steps: [Een mislukte verversing terugzetten](https://github.com/'"$GITHUB_REPOSITORY"'/blob/main/docs/acceptatieomgeving.md#een-mislukte-verversing-terugzetten).'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error title=Acceptance not refreshed::The database of acceptance was emptied and the run failed. Restore the back-up, see docs/acceptatieomgeving.md."
+          else
+            echo 'The run failed before anything was removed. Acceptance is as it was.' >> "$GITHUB_STEP_SUMMARY"
+          fi

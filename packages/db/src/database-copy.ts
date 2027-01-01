@@ -13,10 +13,9 @@ import type { RowDataPacket } from 'mysql2/promise'
 import { parseEnv } from '@fansite/shared/env'
 import { spawn } from 'node:child_process'
 import path from 'node:path'
-import { pipeline } from 'node:stream/promises'
 import * as z from 'zod'
 
-import { exportCompletionMarker, readConnection, watch, withOptionFile } from './backup.ts'
+import { readConnection, withOptionFile } from './backup.ts'
 import { databaseEnvSchema } from './env.ts'
 import {
   acceptanceCopyDatabase,
@@ -25,6 +24,7 @@ import {
   productionCopyDatabase,
   productionCopyInfoTable,
 } from './export-plan.ts'
+import { loadExport, openExport } from './load-export.ts'
 import { connectToServer } from './test-database.ts'
 
 /** Node on the host, as docs/back-ups.md has it for the nightly dump. */
@@ -150,23 +150,14 @@ export async function pullCopy(
     ],
     { stdio: ['ignore', 'pipe', 'pipe'] },
   )
-  const remoteDone = watch(remote, ssh, 'Install an SSH client.')
+  const dump = await openExport(remote, ssh, 'Install an SSH client.')
 
-  // What the host sends is read first. A failure is handled when it gets its turn.
-  remoteDone.catch(() => {})
-
-  const dump = remote.stdout[Symbol.asyncIterator]() as AsyncIterator<Buffer>
-  const first = await dump.next()
-
-  if (first.done === true) {
-    await remoteDone
-
+  if (dump === undefined) {
     throw new Error('The host sent nothing.')
   }
 
   const server = await connectToServer(env.DATABASE_URL).catch((error: unknown) => {
-    remote.kill()
-    remote.stdout.destroy()
+    dump.stop()
 
     // `connectToServer` wraps the error of the driver, which has the code.
     const cause = error instanceof Error ? error.cause : undefined
@@ -183,48 +174,8 @@ export async function pullCopy(
     await server.query('DROP DATABASE IF EXISTS ??', [database])
     await server.query('CREATE DATABASE ??', [database])
 
-    let tail = ''
-
-    async function* received() {
-      for (let next = first; next.done !== true; next = await dump.next()) {
-        tail = (tail + next.value.toString('latin1')).slice(-200)
-
-        yield next.value
-      }
-    }
-
-    const load = async (command: string, args: string[], howToFix: string, cwd?: string) => {
-      const client = spawn(command, args, { cwd, stdio: ['pipe', 'ignore', 'pipe'] })
-      const loaded = watch(client, command, howToFix)
-      const piped = pipeline(received, client.stdin)
-      let hostStopped = false
-      let stoppedByUs = false
-      // A client that stops early reads no more, and then the host would wait for ever with a
-      // dump nobody takes. So the host is stopped as soon as the client or the pipe fails.
-      const stopHost = () => {
-        if (!hostStopped) {
-          stoppedByUs = true
-          remote.kill()
-          // What it sent and nobody read would keep it from closing.
-          remote.stdout.destroy()
-        }
-      }
-
-      remoteDone.then(
-        () => (hostStopped = true),
-        () => (hostStopped = true),
-      )
-      loaded.catch(stopHost)
-      piped.catch(stopHost)
-
-      const [sent, ended, pipe] = await Promise.allSettled([remoteDone, loaded, piped])
-
-      // A host that failed by itself comes first: the client and the pipe fail because of it.
-      // A host that we stopped says nothing useful: then the client says what went wrong.
-      for (const result of stoppedByUs ? [ended, pipe, sent] : [sent, ended, pipe]) {
-        if (result.status === 'rejected') throw result.reason
-      }
-    }
+    const load = (command: string, args: string[], howToFix: string, cwd?: string) =>
+      loadExport(dump, command, args, howToFix, cwd)
 
     await (env.MYSQL_COMMAND === undefined
       ? load(
@@ -240,10 +191,6 @@ export async function pullCopy(
             'Set MYSQL_COMMAND to its full path.',
           ),
         ))
-
-    if (!tail.includes(exportCompletionMarker)) {
-      throw new Error('The dump stopped before its last line, so the copy is not complete.')
-    }
 
     await server.query('USE ??', [database])
 
@@ -276,8 +223,7 @@ export async function pullCopy(
 
     return { database, dumpedAt, loadedAt, tables: Number(counted[0]?.['total'] ?? 0) }
   } catch (error) {
-    remote.kill()
-    remote.stdout.destroy()
+    dump.stop()
     await server.query('DROP DATABASE IF EXISTS ??', [database]).catch(() => {})
 
     throw error
