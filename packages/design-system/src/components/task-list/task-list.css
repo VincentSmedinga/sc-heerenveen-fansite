@@ -1,0 +1,49 @@
+/*
+ * A list of tasks: in each row a tag, the link and the moment in three columns. The column of
+ * the tag is as wide in every row, so the links start under each other. Where the list is
+ * narrow the link has a line of its own, with the tag and the moment under it.
+ */
+
+@layer hf.components {
+  .hf-task-list {
+    container: hf-task-list / inline-size;
+  }
+
+  .hf-task {
+    align-items: baseline;
+    display: grid;
+    gap: var(--hf-space-xs) var(--hf-space-s);
+    grid-template-columns: 8.5em minmax(0, 1fr) auto;
+    overflow-wrap: anywhere;
+  }
+
+  .hf-task-tag-after {
+    display: none;
+  }
+
+  .hf-task-moment {
+    text-align: end;
+  }
+
+  @container hf-task-list (inline-size < 30rem) {
+    .hf-task {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .hf-task-tag-before {
+      display: none;
+    }
+
+    .hf-task-tag-after {
+      display: inline;
+    }
+
+    .hf-task-link {
+      grid-column: 1 / -1;
+    }
+
+    .hf-task-moment {
+      text-align: start;
+    }
+  }
+}

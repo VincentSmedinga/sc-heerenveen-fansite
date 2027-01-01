@@ -42,7 +42,7 @@ import {
   undoEntry,
 } from './match-entries'
 import { validate, valuesOf } from './match-form'
-import { readStartWork, readUpNext } from './up-next'
+import { readStartStep, readUpNext } from './up-next'
 
 let database: TestDatabase
 let userId: number
@@ -1077,8 +1077,8 @@ describe('undoEntry', () => {
   })
 })
 
-describe('readStartWork', () => {
-  it('names the step of the card and counts the other matches of the current season that lack work', async () => {
+describe('readStartStep', () => {
+  it('names the step of the card, with the day and the kick-off of its match', async () => {
     // Played and complete: a half-time score, the attendance and a record that is done.
     const complete = await addMatch({
       attendance: 26_100,
@@ -1124,20 +1124,22 @@ describe('readStartWork', () => {
     await addMatch({ kickoffAt: new Date('2026-12-05T17:45:00Z'), matchDate: '2026-12-05', round: 'Speelronde 15' })
     await addMatch({ season: '2025/26' })
 
-    // The match being played is up; it lacks nothing yet, so the three others are counted.
-    expect(await readStartWork(database.db, t0)).toEqual({
-      others: 3,
-      step: { href: `/beheer/wedstrijden/${live}/gegevens/live`, label: 'Bijhouden: PEC Zwolle - sc Heerenveen' },
+    // The match being played is up.
+    expect(await readStartStep(database.db, t0)).toEqual({
+      href: `/beheer/wedstrijden/${live}/gegevens/live`,
+      kickoffAt: new Date('2026-11-01T11:00:00Z'),
+      label: 'Bijhouden: PEC Zwolle - sc Heerenveen',
+      matchDate: '2026-11-01',
     })
     // The card shows the score of the screen Bijhouden, in the order of the match.
     const { rows } = await listAdminMatches(database.db, '2026/27', t0)
 
     expect((await readUpNext(database.db, rows, t0))?.state).toBe('Live · stand 2 - 1 uit de gegevens')
 
-    // Two hours on it lacks its result: it is the step, and not one of the others.
-    expect(await readStartWork(database.db, new Date('2026-11-01T15:00:00Z'))).toEqual({
-      others: 3,
-      step: { href: `/beheer/wedstrijden/${live}/uitslag`, label: 'Uitslag invullen: PEC Zwolle - sc Heerenveen' },
+    // Two hours on it lacks its result, and that is the step.
+    expect(await readStartStep(database.db, new Date('2026-11-01T15:00:00Z'))).toMatchObject({
+      href: `/beheer/wedstrijden/${live}/uitslag`,
+      label: 'Uitslag invullen: PEC Zwolle - sc Heerenveen',
     })
   })
 })

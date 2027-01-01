@@ -12,6 +12,7 @@ import {
   problemCode,
   sendDoubtfulMail,
 } from '@fansite/db/doubtful-mail'
+import { cleanUpSubjects, feedSubject, matchesSubject, squadSubject } from '@fansite/db/failing-imports'
 import { hideNewVersion, lockHiddenStories } from '@fansite/db/hidden-stories'
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import { mailConflicts } from '@fansite/db/match-conflict-mail'
@@ -30,7 +31,7 @@ import type { FeedItem, SkippedItem, ThreadRule } from './read-feed.ts'
 import type { ForumDiscussion } from './read-forum.ts'
 import type { MatchDay } from './relevance.ts'
 
-import { alertRunOf, cleanUpSubjects, feedSubject, matchesSubject, squadSubject } from './alert-runs.ts'
+import { alertRunOf } from './alert-runs.ts'
 import { cleanUpItems, describeCleanUpItems } from './clean-up-items.ts'
 import { connect } from './connect.ts'
 import { sendDailyReport } from './daily-report.ts'

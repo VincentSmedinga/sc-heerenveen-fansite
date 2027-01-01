@@ -44,7 +44,7 @@ import { shownPlayerName } from '@fansite/db/shown-name'
 import { listAdminStadiums } from '@fansite/db/stadium-admin'
 import { hasStadiumBesideText, linkMatchToStadium } from '@fansite/db/stadiums'
 import { storeCompleteness } from '@fansite/db/store-completeness'
-import { and, asc, count, desc, eq, inArray, isNotNull, isNull, or } from 'drizzle-orm'
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, min, or } from 'drizzle-orm'
 
 import type { EntryGoal, MatchEntry, SquadPlayer } from './match-form'
 
@@ -238,6 +238,16 @@ export async function findMatch(db: Pick<Database, 'select'>, id: number) {
     stadiumBesideText: await hasStadiumBesideText(db, id),
     stadiums: stadiumChoices(await listAdminStadiums(db)),
   }
+}
+
+/** When the held-back change of Wikipedia that has waited longest was first seen. */
+export async function oldestHeldChange(db: Pick<Database, 'select'>): Promise<Date | undefined> {
+  const [row] = await db
+    .select({ at: min(matchChanges.firstSeenAt) })
+    .from(matchChanges)
+    .where(and(eq(matchChanges.status, 'pending'), isNull(matchChanges.part), isNotNull(matchChanges.matchId)))
+
+  return row?.at ?? undefined
 }
 
 /** Whether a difference comes from the archive of the Fansite, and so not from Wikipedia. */

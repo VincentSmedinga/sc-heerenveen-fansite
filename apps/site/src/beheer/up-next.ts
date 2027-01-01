@@ -12,10 +12,9 @@ import type { MatchLack } from './match-lacks'
 
 import { hasBegun } from '../matches'
 import { type AdminMatchRow, listAdminMatches } from './match-entries'
-import { workLacks } from './match-lacks'
 import { clubsOf } from './match-line'
 
-// The card Aan de beurt above the list of the matches, and the first line of Te doen on the
+// The card Aan de beurt above the list of the matches, and the line Wedstrijd of Te doen on the
 // start page of the admin (issue 1992): the one match that is up now, and the one step for it.
 // Both ask `upNextOf`, which reads what a match lacks from `lacksOf` (in `lacks`), so the card,
 // the group Te doen and the start page never say something else about the same match.
@@ -89,22 +88,28 @@ const scoreOf = (match: Pick<UpNextRow, 'home'>, ours: number, opponent: number)
   scoreSides(match, ours, opponent).join(' - ')
 
 /**
- * What the start page of the admin tells about the matches of the current season: the step of
- * the card, and how many other matches lack a result, a record, a half-time score or the
- * attendance (`workLacks`). The match of a card with a step is not one of the others.
+ * The step of the card for the start page of the admin, with the day and the kick-off of its
+ * match, or undefined when the card has no step.
  */
-export async function readStartWork(db: Database, now: Date): Promise<{ others: number; step?: UpNextAction }> {
+export async function readStartStep(
+  db: Database,
+  now: Date,
+): Promise<undefined | (UpNextAction & { kickoffAt: Date | null; matchDate: null | string })> {
   const { rows } = await listAdminMatches(db, seasonOf(now), now)
   const upNext = await readUpNext(db, rows, now)
-  const step =
-    upNext?.action === undefined
-      ? undefined
-      : { href: upNext.action.href, label: `${upNext.action.label}: ${clubsOf(upNext.match)}` }
-  const others = rows.filter(
-    (row) => (step === undefined || row.id !== upNext?.match.id) && row.lacks.some((lack) => workLacks.has(lack)),
-  ).length
 
-  return step === undefined ? { others } : { others, step }
+  if (upNext?.action === undefined) {
+    return undefined
+  }
+
+  const { action, match } = upNext
+
+  return {
+    href: action.href,
+    kickoffAt: match.kickoffAt,
+    label: `${action.label}: ${clubsOf(match)}`,
+    matchDate: match.matchDate,
+  }
 }
 
 /**

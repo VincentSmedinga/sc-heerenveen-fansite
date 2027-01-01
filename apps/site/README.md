@@ -1863,27 +1863,30 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
   `src/beheer/routes.test.ts` zoekt ze zelf op in de mappen (en elk bestand met `'use server'`, waar ook), en laat zien dat een aanroep zonder sessie naar de inlogpagina gaat.
   Een nieuwe pagina of actie die `requireRole` niet aanroept, laat die test falen.
   Staat een nieuwe pagina bedoeld open, dan noem je haar in `open` in die test.
-- `/beheer` is de startpagina: wie is ingelogd (de voornaam, of het adres zonder voornaam, en de rol), de kaart "Te doen" en per groep van het menu een kaart met links (`src/app/beheer/GroupCards.tsx`), elk met een regel eronder.
-  De kaart Voetbal heeft onder "Kwaliteit" de vier lijsten met wat ontbreekt, met het aantal of "Niets ontbreekt".
-  Een auteur heeft één kaart zonder groepen en geen "Te doen".
-  `src/beheer/screens.ts` zegt welke rol welk scherm ziet; `src/beheer/routes.test.ts` controleert dat elke pagina en actie de rol vraagt die erbij hoort.
-  Onder het hoofdmenu staat op elke pagina onder `/beheer` (behalve de inlogpagina's) het menu van het beheer: `NavigationBar` van het designsysteem, met een `label`, getekend door `AdminBar` in het slot `@shortcuts` (`app/@shortcuts/beheer`).
-  De eerste regel heeft Overzicht, de groepen Voetbal, Redactie, Fans en Account, en rechts Uitloggen.
-  De tweede, lichtere regel (`tone="light"`) heeft de pagina's van de groep waarin je bent; op Overzicht en bij een groep met één pagina is hij er niet, en een auteur heeft één regel met zijn pagina's.
-  `menuFor` in `src/beheer/screens.ts` maakt beide regels uit `screenGroups`.
-  De link naar Mijn account heet "Mijn account (Eva)", met de voornaam van het account.
-  Uitzondering: bij een redacteur heeft de groep Account één pagina, en heet de link "Account".
-  De knop Uitloggen is het laatste item van de eerste regel (de prop `end`): een knop in een formulier met de serveractie `logOut`, dus een POST die ook zonder JavaScript werkt.
-  Past een regel niet, dan schuift hij opzij, met dezelfde vervaging als de balken van de openbare site.
-  Het huidige onderdeel staat dan in beeld, ook na een klik op een link binnen de site.
-  Op 320 pixels en smaller (20em) loopt de regel door op een nieuwe regel.
-  De kaart "Te doen" staat over de hele breedte in een sectie met een naam (`Page.Section`), vóór de kaarten van de groepen, en heeft drie delen, elk een lijst met zijn kopje als naam.
-  Een leeg deel staat er niet, en zonder werk zegt de kaart "Niets te doen. Alles is bij."
-  - **Nu:** de stap van de kaart Aan de beurt van de lijst, vet en met de wedstrijd erbij ("Gegevens invullen: sc Heerenveen - SC Cambuur").
-  - **Wacht op jouw besluit:** stukjes van Fan ’e tribune, afwijkingen van Wikipedia, verschillen uit het archief van de Fansite, vastgehouden wijzigingen (`countHeldChanges`), spelerscijfers en spelersgegevens die verschillen, en de open berichten van Lezerspost.
-  - **Aanvullen en verbeteren:** wedstrijden van het lopende seizoen waar een uitslag, wedstrijdgegevens, een ruststand of de toeschouwers ontbreken (`readStartWork` in `src/beheer/up-next.ts`, met `lacksOf`), en gegevens die klaar waren en niet meer kloppen (`countRecordsToCheck`, alleen gegevens die een redacteur opsloeg).
-    Is er een stap bij Nu, dan heet de eerste regel "n andere wedstrijden waar nog iets ontbreekt": hij telt de wedstrijd van de stap niet mee.
-    Een volgend scherm voegt een regel toe door een item aan een deel in `src/app/beheer/page.tsx` toe te voegen.
+- `/beheer` is de startpagina, een dashboard (#3062): wie is ingelogd (de dag, de voornaam of het adres zonder voornaam, en de rol) en daaronder de kaarten.
+  De eigenaar en de redacteuren zien Te doen, Gisteren en Gegevens; een auteur ziet alleen Jouw artikelen, en voor hem telt de pagina verder niets.
+  Elke kaart heeft een eigen bestand in `src/app/beheer`.
+  - **Te doen** is één lijst (`TaskList`, `readTasks` in `src/beheer/dashboard/todo.ts`), met per regel een label, een link en het moment.
+    Eerst **Storing**, alleen voor de eigenaar: elke import die nu mislukt (`readFailingImports`), met een link naar `/bronnen`.
+    Dan **Wacht op jou:** berichten van bezoekers, stukjes van Fan ’e tribune, afwijkingen van Wikipedia, verschillen uit het archief van de Fansite, vastgehouden wijzigingen, spelerscijfers en spelersgegevens die verschillen, en wedstrijden met gegevens die niet kloppen.
+    Dan **Wedstrijd:** de stap van de kaart Aan de beurt van de lijst (`readStartStep` in `src/beheer/up-next.ts`), met de aftrap.
+    Zonder werk zegt de kaart "Niets te doen. Alles is bij."
+    Een volgend scherm voegt een regel toe in `readTasks`.
+  - **Gisteren** telt de vorige dag in Nederlandse tijd zoals het dagrapport (`countFigures` en `yesterdayOf` in `packages/db`).
+  - **Gegevens** toont drie balken uit de functies van Voetbal › Gegevens (`src/beheer/dashboard/data.ts`): selecties, opstellingen en toeschouwers.
+    De aantallen ontbrekende opstellingen en toeschouwers tellen tegen de gespeelde wedstrijden sinds 1990/91.
+  - **Jouw artikelen** zijn hoogstens vijf eigen artikelen, het laatst aangepaste boven.
+    Het menu is de kaart van het beheer: `src/beheer/screens.ts` zegt welke rol welk scherm ziet; `src/beheer/routes.test.ts` controleert dat elke pagina en actie de rol vraagt die erbij hoort.
+    Onder het hoofdmenu staat op elke pagina onder `/beheer` (behalve de inlogpagina's) het menu van het beheer: `NavigationBar` van het designsysteem, met een `label`, getekend door `AdminBar` in het slot `@shortcuts` (`app/@shortcuts/beheer`).
+    De eerste regel heeft Overzicht, de groepen Voetbal, Redactie, Fans en Account, en rechts Uitloggen.
+    De tweede, lichtere regel (`tone="light"`) heeft de pagina's van de groep waarin je bent; op Overzicht en bij een groep met één pagina is hij er niet, en een auteur heeft één regel met zijn pagina's.
+    `menuFor` in `src/beheer/screens.ts` maakt beide regels uit `screenGroups`.
+    De link naar Mijn account heet "Mijn account (Eva)", met de voornaam van het account.
+    Uitzondering: bij een redacteur heeft de groep Account één pagina, en heet de link "Account".
+    De knop Uitloggen is het laatste item van de eerste regel (de prop `end`): een knop in een formulier met de serveractie `logOut`, dus een POST die ook zonder JavaScript werkt.
+    Past een regel niet, dan schuift hij opzij, met dezelfde vervaging als de balken van de openbare site.
+    Het huidige onderdeel staat dan in beeld, ook na een klik op een link binnen de site.
+    Op 320 pixels en smaller (20em) loopt de regel door op een nieuwe regel.
 - `/beheer/berichten` is alleen voor de eigenaar en de redacteuren: de 50 nieuwste verhalen van alle bronnen die op de site staan of die er niet op staan, met bronnen, kop als link, tijd en wie een verhaal verborg (zie _Berichten verbergen_).
 - `/beheer/berichten/mail/<nummer>` is alleen voor de eigenaar en de redacteuren: de regels van één mail over twijfelgevallen (zie _De pagina van een mail over twijfelgevallen_).
 - `/beheer/artikelen` is voor elke rol: de artikelen van de redactie schrijven, bekijken, publiceren en intrekken (zie _Artikelen schrijven_).
@@ -2542,7 +2545,7 @@ Een regel die je niet bewaart, blijft staan en doet niets.
 `/beheer/clubs/kwaliteit` (`src/app/beheer/clubs/kwaliteit`, `clubCountryListPath`) toont de clubs zonder land (#1265), die van de wedstrijden in Europa eerst, met een link in de kaart "Andere lijsten" op de lijst van clubs en onder Voetbal, Kwaliteit, op de startpagina.
 `kwaliteit` is een vaste naam naast het deel van een club, en een club heet nooit zo.
 Een keuze bewaart `submitClubCountryFromList` (`actions.ts` ernaast).
-De startpagina telt de ontbrekende gegevens van personen onder Voetbal, Kwaliteit, en de spelerscijfers en spelersgegevens die op een besluit wachten in de kaart Te doen.
+Voetbal › Gegevens telt de ontbrekende gegevens van personen; de startpagina noemt in Te doen de spelerscijfers en spelersgegevens die op een besluit wachten.
 Naast de tabel staat de kaart "Andere lijsten" (`OtherListsCard.tsx`, #2415), op een telefoon erboven: de andere lijsten van de personen, elk met een regel die zegt wat er wacht.
 De aantallen komen uit dezelfde functies als de lijsten, na elkaar en in een vast aantal queries.
 Bij de namen tellen de groepen van beide lijsten samen, en groepen met een persoon gemeen tellen één keer (`countNameGroups` in `src/beheer/namesakes.ts`).
