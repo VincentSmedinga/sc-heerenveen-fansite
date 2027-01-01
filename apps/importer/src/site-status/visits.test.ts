@@ -16,7 +16,8 @@ const wait = () => Promise.resolve()
 /** The visitors of a day are the day of the month of its end, so each day differs. */
 function answer(address: URL) {
   if (address.pathname.endsWith('/hits')) {
-    const paths = ['/', '/nieuws', '/wedstrijden', '/spelers', '/nieuws/podcasts', '/privacy', '//ergens.example']
+    // The path with the most views leads to another domain, so it is left out.
+    const paths = ['//ergens.example', '/', '/nieuws', '/wedstrijden', '/spelers', '/nieuws/podcasts', '/privacy']
 
     return Response.json({ hits: paths.map((path, index) => ({ count: 90 - index, path })) })
   }

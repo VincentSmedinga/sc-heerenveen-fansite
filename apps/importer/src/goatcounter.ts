@@ -14,9 +14,10 @@ export const topPages = 3
 
 /**
  * A path of the site as `/stats` passes it on. Anything else never gets into a mail, and
- * neither does an encoded `@`, which could be part of an address.
+ * neither does an encoded `@`, which could be part of an address, or a path with `//` at the
+ * start, which a browser reads as another domain.
  */
-const publicPath = /^\/(?!.*%40)[\w./~%-]{0,199}$/i
+const publicPath = /^\/(?!\/)(?!.*%40)[\w./~%-]{0,199}$/i
 
 const totalSchema = z.object({ total: z.int().nonnegative(), total_events: z.int().nonnegative() })
 

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import { yesterdayOf } from '@fansite/db/day-figures'
 import { type VisitsValue } from '@fansite/db/site-status'
 import { BarChart, Card, DataTable, Disclosure, Heading, Link, List, Page, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
@@ -71,7 +72,11 @@ export default async function VisitsPage() {
             <DaysCard days={known.days} />
           </Page.Cell>
           <Page.Cell area="pages">
-            <PagesCard pages={known.pages} />
+            <PagesCard
+              // The pages are those of the newest day that was read.
+              day={known.days.at(-1)?.date === yesterdayOf(now).date ? undefined : known.days.at(-1)?.date}
+              pages={known.pages}
+            />
           </Page.Cell>
         </>
       )}
