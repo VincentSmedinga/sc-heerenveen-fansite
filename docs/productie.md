@@ -181,8 +181,11 @@ Hun minuten zijn anders dan die van acceptatie (import op 7, 22, 37 en 52; back-
 - **De back-up**, minuut `47`, uur `3`:
 
   ```sh
-  (date; /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=/home/<gebruiker>/fansite-productie.env /home/<gebruiker>/domains/sc.heerenveen.org/app/packages/db/backup.mjs backup) >> /home/<gebruiker>/fansite-back-up-productie.log 2>&1
+  (date; BACKUP_NIGHTLY=1 /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=/home/<gebruiker>/fansite-productie.env /home/<gebruiker>/domains/sc.heerenveen.org/app/packages/db/backup.mjs backup) >> /home/<gebruiker>/fansite-back-up-productie.log 2>&1
   ```
+
+  `BACKUP_NIGHTLY=1` wijst de dump van deze run aan als de nachtelijke.
+  Zonder die instelling telt hij niet mee in het dagrapport en niet voor de mail over een back-up die blijft falen.
 
 - **De app wakker houden**, minuut `*/4`:
 
@@ -222,9 +225,11 @@ De regels zijn van het moment van versturen, over het account op de host.
 
 - **Geheugen** en **Opslag:** gemeten zoals _De controle op de host_ hieronder dat doet, tegen 3 GB en 10 GB.
   De importer die meet, telt bij het geheugen zelf mee.
-- **Back-up:** de tijd en de grootte van de nieuwste dump in `BACKUP_FOLDER`.
-  "vannacht om 03:47 gelukt" betekent dat hij van vandaag is; een dump van een deploy later op de dag heet "vandaag".
-  Is de nieuwste ouder, dan staat zijn dag er: "de nieuwste is van maandag 28 december".
+- **Back-up:** de tijd en de grootte van de nieuwste nachtelijke dump in `BACKUP_FOLDER`.
+  Dat is een dump van de cronjob, met `BACKUP_NIGHTLY=1`; een dump van een deploy, een import, een andere workflow of met de hand telt niet mee.
+  "vannacht om 03:47 gelukt" betekent dat de nachtelijke dump van vandaag is.
+  Is die er niet, dan staat de dag van de laatste er: "de nieuwste is van maandag 28 december".
+  Is er geen enkele nachtelijke dump, dan staat er "er is geen nachtelijke dump".
 - **Import:** het aantal runs van de vorige dag, en elk onderdeel dat nu mislukt, met sinds wanneer.
   Dat zijn de onderdelen uit _Een mail als een import faalt_ in de [README van de importer](../apps/importer/README.md), ook na één mislukte keer, met de twee dagelijkse opschoningen.
   Een foutmelding staat er niet bij: die vind je in het logboek van de import.
@@ -264,6 +269,7 @@ Deze opdracht stuurt het rapport van gisteren nu, ook als dat van vanochtend al 
 ## Back-ups en terugzetten
 
 De cronjob maakt elke nacht een dump van de database van productie in `~/fansite-back-ups-productie`, en bewaart hem 14 dagen (`BACKUP_KEEP_DAYS`).
+De naam van een nachtelijke dump eindigt op `-nightly.sql.gz`.
 Elke deploy en elke import via een workflow maakt er ook een.
 `tail -n 4 ~/fansite-back-up-productie.log` toont na de nacht een regel `Dumped …`.
 Terugzetten doe je zoals _Terugzetten_ in [`back-ups.md`](back-ups.md) zegt, met `~/fansite-productie.env` en de map van de app van productie.

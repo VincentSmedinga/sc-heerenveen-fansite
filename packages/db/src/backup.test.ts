@@ -103,6 +103,10 @@ describe('backupName', () => {
   it('names a dump after the database and the moment in UTC, to the second', () => {
     expect(backupName('fansite_acc', now)).toBe('fansite_acc-2026-10-26T031507Z.sql.gz')
   })
+
+  it('says in the name that the nightly run made the dump', () => {
+    expect(backupName('fansite_acc', now, { nightly: true })).toBe('fansite_acc-2026-10-26T031507Z-nightly.sql.gz')
+  })
 })
 
 describe('expiredBackups', () => {
@@ -358,6 +362,22 @@ describe('backUp', () => {
     )
   })
 
+  it('removes the old dumps of the nightly run and the others alike', async () => {
+    mkdirSync(folder, { mode: 0o700 })
+
+    const old = [
+      backupName('fansite_acc', new Date(now.getTime() - 15 * day), { nightly: true }),
+      backupName('fansite_acc', new Date(now.getTime() - 16 * day)),
+    ]
+
+    for (const file of old) writeFileSync(path.join(folder, file), 'x')
+
+    const result = await backUp(env(), now, { nightly: true })
+
+    expect(result.removed.sort()).toEqual(old.sort())
+    expect(readdirSync(folder)).toEqual([backupName('fansite_acc', now, { nightly: true })])
+  })
+
   it('fails when the dump fails, leaves no file, and removes nothing', async () => {
     mkdirSync(folder, { mode: 0o700 })
 
@@ -455,12 +475,14 @@ describe('runBackupCommand', () => {
     const report = vi.fn(() => Promise.resolve())
     const failing = program('mysqldump', 'echo "Access denied for user" >&2\nexit 2')
 
-    expect(await runBackupCommand(['backup'], source(), now, report)).toBe(0)
+    const nightly = { BACKUP_NIGHTLY: '1' }
+
+    expect(await runBackupCommand(['backup'], source(nightly), now, report)).toBe(0)
     expect(report).toHaveBeenLastCalledWith({ ok: true })
     expect(
       await runBackupCommand(
         ['backup'],
-        source({ MYSQLDUMP_COMMAND: failing }),
+        source({ ...nightly, MYSQLDUMP_COMMAND: failing }),
         new Date(now.getTime() + 1000),
         report,
       ),
@@ -477,6 +499,38 @@ describe('runBackupCommand', () => {
     expect(await runBackupCommand(['restore', '/nowhere.sql'], source(), now, report)).toBe(1)
     expect(await runBackupCommand(['dump'], source(), now, report)).toBe(2)
     expect(report).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not tell the report about a dump that is not nightly', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    const report = vi.fn(() => Promise.resolve())
+    const failing = program('mysqldump', 'exit 2')
+
+    // A dump of a deploy that works must not end a failure of the nightly run.
+    expect(await runBackupCommand(['backup'], source(), now, report)).toBe(0)
+    expect(
+      await runBackupCommand(
+        ['backup'],
+        source({ MYSQLDUMP_COMMAND: failing }),
+        new Date(now.getTime() + 1000),
+        report,
+      ),
+    ).toBe(1)
+    expect(report).not.toHaveBeenCalled()
+    expect(readdirSync(folder)).toEqual([backupName('fansite_acc', now)])
+  })
+
+  it('tells the report about a nightly run that can not start', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    const report = vi.fn(() => Promise.resolve())
+
+    expect(
+      await runBackupCommand(['backup'], source({ BACKUP_FOLDER: undefined, BACKUP_NIGHTLY: '1' }), now, report),
+    ).toBe(1)
+    expect(report).toHaveBeenCalledWith({ error: expect.stringContaining('BACKUP_FOLDER') as string, ok: false })
   })
 
   it('exits with 1 when a variable is missing, and names it', async () => {

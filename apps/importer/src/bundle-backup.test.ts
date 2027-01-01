@@ -46,12 +46,13 @@ afterAll(() => {
 })
 
 // A folder in the system's temporary folder has no node_modules above it, so the file must hold
-// everything. The process has no variables of its own: it reads the file, as `node
-// --env-file=<file> backup.mjs backup` does in the cron job.
+// everything. The process reads the file and has no variables of its own, except
+// `BACKUP_NIGHTLY`, as `BACKUP_NIGHTLY=1 node --env-file=<file> backup.mjs backup` in the cron
+// job.
 const run = (args: string[], useEnvFile = true) =>
   promisify(execFile)(process.execPath, [...(useEnvFile ? [`--env-file=${envFile}`] : []), file, ...args], {
     cwd: folder,
-    env: { PATH: process.env['PATH'] },
+    env: { BACKUP_NIGHTLY: '1', PATH: process.env['PATH'] },
   }).then(
     ({ stderr, stdout }) => ({ code: 0, output: stdout + stderr }),
     (error: { code: number; stderr: string; stdout: string }) => ({
@@ -67,7 +68,7 @@ it('makes a dump on its own, with its settings from a file, and exits with 0', a
   // Nothing listens on the port of the database in the file, so the mail about failing backups
   // can't keep track of this one. That is a line and no failure: the dump is made all the same.
   expect(output).toContain('Alert: could not keep track of backup: error ECONNREFUSED\n')
-  expect(output).toMatch(/Dumped fansite_acc to .*fansite-backups\/fansite_acc-.*\.sql\.gz \(1 KB\)/)
+  expect(output).toMatch(/Dumped fansite_acc to .*fansite-backups\/fansite_acc-.*-nightly\.sql\.gz \(1 KB\)/)
   expect(output).not.toContain('secret')
 
   const [name, ...others] = readdirSync(backups)

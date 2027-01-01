@@ -9,3 +9,5 @@
 - **Nadeel:** een dump van een deploy na middernacht telt ook, al mislukte de cronjob.
   Dat de back-up faalt, meldt de mail over een import die blijft falen.
 - **Alternatieven:** de uitkomst van de cronjob in de database bewaren: dat vraagt een migratie, en een cronjob die niet draait, bewaart niets.
+- **Later:** zie _De nachtelijke run wijst zijn eigen dump aan, en alleen die telt_.
+  Wat blijft: de nachtelijke dump van vandaag heet die van vannacht, en vanaf 07:00 "vandaag".

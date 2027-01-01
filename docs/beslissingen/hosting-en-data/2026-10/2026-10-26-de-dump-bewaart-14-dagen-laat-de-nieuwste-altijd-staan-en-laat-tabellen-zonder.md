@@ -17,3 +17,4 @@
 - **Alternatieven:** `--ignore-table-data`, dat alleen de `mysqldump` van MariaDB kent; alles dumpen en deze tabellen leeg laten bij het terugzetten (de gegevens zouden dan wel in het bestand staan); de rechten van een bestaande map zelf zetten.
 - **Later:** sinds _De dump laat sessies en links van supporters leeg, en houdt hun accounts_ (21 november 2026) laat de dump ook `supporter_sessions`, `supporter_login_links`, `supporter_email_changes` en `supporter_login_attempts` leeg.
 - **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie/`): `visitor_salts` en `visitor_hashes` bestaan niet meer en staan niet meer in de lijst van tabellen zonder rijen.
+- **Later:** sinds _De nachtelijke run wijst zijn eigen dump aan, en alleen die telt_ (1 januari 2027) heet een dump van de nachtelijke cronjob `<database>-<datum>T<tijd>Z-nightly.sql.gz`; het opruimen gaat voor beide namen hetzelfde.

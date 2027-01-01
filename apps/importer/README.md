@@ -117,7 +117,7 @@ Wie het logboek niet leest, ziet niet dat een import stilstaat.
 Daarom mailt de importer de projecteigenaar als dezelfde import drie runs achter elkaar faalt (`alertAfterFailures` in `packages/db/src/alerts.ts`, de enige plek voor dat getal).
 Hij mailt naar `ALERT_MAIL_TO`, via de brievenbus van de site (`sendMail` in `@fansite/shared`, met dezelfde `SMTP_*` en `MAIL_FROM`).
 
-- **Wat meetelt** als een import: een feed, de wedstrijden van het lopende seizoen, de selectie van het lopende seizoen en de back-up van de database (`pnpm db:backup`, elke nacht).
+- **Wat meetelt** als een import: een feed, de wedstrijden van het lopende seizoen, de selectie van het lopende seizoen en de nachtelijke back-up van de database (`backup.mjs backup` met `BACKUP_NIGHTLY=1`).
   Elke import telt apart.
 - **Wat een mislukte run is:** dezelfde als bij de gezondheid hierboven.
   Een feed die een fout geeft telt, en bij de wedstrijden en de selectie telt een lezing die niets verandert en de laatste goede kopie laat staan (`Matches 2026/27: warning, nothing changed ...`).
@@ -192,7 +192,7 @@ De stap draait aan het eind van elke run, onder dezelfde lock.
 - **Wie:** het ene adres in `REPORT_MAIL_TO`.
   Zonder die variabele gebeurt er niets.
 - **Wat erin staat:** de delen _Fans_, _Berichten_ en _Bezoek_, met alleen aantallen en paden van openbare pagina's ([`src/daily-report-figures.ts`](src/daily-report-figures.ts)).
-- **Server:** daaronder staan het geheugen en de opslag van het account, de nieuwste dump en de import ([`src/daily-report-server.ts`](src/daily-report-server.ts)).
+- **Server:** daaronder staan het geheugen en de opslag van het account, de nieuwste nachtelijke dump en de import ([`src/daily-report-server.ts`](src/daily-report-server.ts)).
   De meting is die van de bewaking van de host (`@fansite/shared/host-usage`).
   De dump leest de importer uit `BACKUP_FOLDER`.
   De import is het aantal runs van de vorige dag (zonder runs die de lock niet kregen) en elke rij in `import_alerts` van wat nu nog wordt gelezen.
