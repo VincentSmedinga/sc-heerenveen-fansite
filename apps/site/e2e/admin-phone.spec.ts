@@ -38,6 +38,7 @@ const screens = [
   `/beheer/spelers/nieuw?seizoen=${statSeasonSlug()}&q=e`,
   '/beheer/spelers/{player}',
   '/beheer/spelers/samenvoegen?persoon={person}&met={otherPerson}',
+  '/beheer/spelers/staf',
   '/beheer/personen/{person}',
   '/beheer/personen/{person}/leven',
   '/beheer/stadions',

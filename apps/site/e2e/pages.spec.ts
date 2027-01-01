@@ -707,6 +707,8 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { admin: 'editor', path: '/beheer/spelers/samenvoegen?persoon={person}&met={otherPerson}', status: 200 },
   { admin: 'editor', path: '/beheer/spelers/samenvoegen?persoon={person}&met={person}', status: 200 },
   { admin: 'editor', path: '/beheer/spelers/samenvoegen', status: 200 },
+  { admin: 'editor', path: '/beheer/spelers/staf', status: 200 },
+  { admin: 'author', path: '/beheer/spelers/staf', status: 404 },
   { admin: 'author', path: '/beheer/spelers/samenvoegen', status: 404 },
   { admin: 'author', path: '/beheer/spelers', status: 404 },
   { admin: 'author', path: `/beheer/spelers/nieuw?seizoen=${statSeasonSlug()}`, status: 404 },
