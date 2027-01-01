@@ -12,7 +12,7 @@ import { matchMoment } from './match-format'
 import { matchPageKey } from './match-pages'
 import { listOf } from './match-search'
 import { milestonesCard, resultsCardOf } from './matchShortcuts'
-import { imageCredit } from './MatchViews'
+import { cardImage } from './MatchViews'
 import { type Milestone, milestoneName, milestoneShortName, type NextMilestone, nextMilestoneName } from './milestones'
 import { matchesPath } from './season-page'
 import { seasonAddress } from './seasons'
@@ -65,7 +65,7 @@ export function MilestonesCard({
   const seasons = new Set(matches.map((match) => match.season))
 
   return (
-    <Card aria-labelledby={milestonesCard.id} shareable={imageCredit(true, { since }, matches)} surface="soft">
+    <Card aria-labelledby={milestonesCard.id} shareable={cardImage(true, { since })} surface="soft">
       <Heading anchor id={milestonesCard.id} level={2}>
         {milestonesCard.name}
       </Heading>

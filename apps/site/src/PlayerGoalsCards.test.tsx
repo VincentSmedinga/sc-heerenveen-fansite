@@ -39,7 +39,6 @@ describe('PlayerRecordsCard', () => {
   const card = (seasonOnImage?: string) =>
     PlayerRecordsCard({
       competition: 'all',
-      matches: [],
       recordHrefs: new Map(),
       records: {},
       seasonOnImage,
@@ -83,7 +82,6 @@ describe('PlayerRecordsCard', () => {
   const html = renderToStaticMarkup(
     <PlayerRecordsCard
       competition="league"
-      matches={[]}
       recordHrefs={new Map([['1993/94|Eredivisie|1', '/wedstrijden/x']])}
       records={records}
     />,

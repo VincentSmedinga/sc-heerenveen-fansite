@@ -36,7 +36,6 @@ const card = (list: MultipleGoals[], props: Partial<Parameters<typeof MultipleGo
       competition="all"
       coverage={{ known: 10, played: 10 }}
       list={list}
-      matches={[]}
       recordHrefs={new Map()}
       {...props}
     />,
@@ -115,7 +114,6 @@ describe('PenaltyTakersCard', () => {
         competition="all"
         competitions={[]}
         goals={goals}
-        matches={[]}
         places={places(count)}
         season="2000/01"
         {...props}

@@ -40,7 +40,7 @@ import {
 } from '#src/matches'
 import { placePerRoundCard, resultsCardOf, standingsCardOf, standoutResultsCard } from '#src/matchShortcuts'
 import {
-  imageCredit,
+  cardImage,
   lastFiveCaption,
   MatchLines,
   noResultsSentence,
@@ -187,7 +187,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
   const standingsCardNode = (
     <Card
       aria-labelledby={standingsCard.id}
-      shareable={imageCredit(data.standings.length > 0, imageSeason)}
+      shareable={cardImage(data.standings.length > 0, imageSeason)}
       surface="soft"
     >
       <Heading anchor id={standingsCard.id} level={2}>

@@ -406,7 +406,7 @@ describe('the page of a club', () => {
     expect(html).not.toContain('Grootste nederlaag')
   })
 
-  it('has the button for an image on the summary, with the credit of Wikipedia under the image', async () => {
+  it('has the button for an image on the summary', async () => {
     expect(await render()).toContain('hf-card-shareable')
   })
 
