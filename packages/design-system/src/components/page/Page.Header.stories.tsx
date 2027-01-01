@@ -2,6 +2,7 @@ import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { ExampleBanner, ExampleHeader } from '../../docs/ExamplePage'
+import { NavigationBar } from '../navigation/NavigationBar'
 import { Text } from '../text/Text'
 import { Page } from './Page'
 
@@ -47,13 +48,20 @@ export const Acceptance = meta.story({
     docs: {
       description: {
         story:
-          'Met `appearance="acceptance"` op de `Page` zijn de kop en het hoofdmenu rood. Zo zie je in één oogopslag dat je op de testomgeving bent.',
+          'Met `appearance="acceptance"` op de `Page` zijn de kop, het hoofdmenu en de balk met subpagina’s rood. Zo zie je in één oogopslag dat je op de testomgeving bent.',
       },
     },
   },
   render: (_args, { globals }) => (
     <Page appearance="acceptance">
       <ExampleHeader dark={globals['theme'] === 'dark'} />
+      <NavigationBar
+        label="Beheer"
+        subitems={[
+          { href: '#start', label: 'Start' },
+          { href: '#accounts', label: 'Accounts' },
+        ]}
+      />
     </Page>
   ),
 })
