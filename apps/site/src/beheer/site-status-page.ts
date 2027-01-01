@@ -17,6 +17,10 @@ import { seasonOf } from '@fansite/db/season'
 import { amsterdamTime } from '@fansite/db/send-reminders'
 import {
   backupSchema,
+  githubSchema,
+  type GitHubValue,
+  lighthouseSchema,
+  type LighthouseValue,
   percentOf,
   readSiteStatus,
   reportHour,
@@ -26,6 +30,8 @@ import {
 } from '@fansite/db/site-status'
 import { formatTime } from '@fansite/shared/time'
 import { desc, eq } from 'drizzle-orm'
+
+import { releaseNotes } from '#src/release-notes'
 
 /** From this age the figures count as old: four runs of the importer were missed. */
 export const staleAfterMs = 60 * 60 * 1000
@@ -47,8 +53,9 @@ export type Figure<Value> = {
 export type SiteStatus = {
   backup: Figure<Dump[]>
   dailyReportSentAt: Date | undefined
-  /** The moment of the newest try to measure, or undefined when there never was one. */
+  /** The moment of the newest try to measure the server, undefined when there never was one. */
   figuresAt: Date | undefined
+  github: Figure<GitHubValue>
   imports: {
     failing: FailingImport[]
     feeds: { at: Date | null; succeeding: number; total: number }
@@ -58,6 +65,7 @@ export type SiteStatus = {
     /** The league table is read with the matches, so this is their time when there is one. */
     standings: Date | null
   }
+  lighthouse: Figure<LighthouseValue>
   memory: Figure<UsageValue>
   storage: Figure<UsageValue>
 }
@@ -122,11 +130,30 @@ const dumpsSchema = backupSchema.transform(({ dumps }) =>
 /** `failed` is the alert of the nightly run, `missing` that the folder holds no fresh dump. */
 export type BackupState = { since: Date | undefined; state: 'missing' } | { state: 'failed' | 'good' | 'unknown' }
 
+/** What each deploy is called. `deployKeys` has the order in which they are named. */
+export const deployNames = { acceptance: 'acceptatie', production: 'productie', storybook: 'Storybook' } as const
+
+export type DeployKey = keyof typeof deployNames
+
+export const deployKeys: readonly DeployKey[] = ['production', 'acceptance', 'storybook']
+
+export type FailedDeploy = { at: Date; key: DeployKey }
+
 export type SiteFaults = {
   backup: BackupState
+  /**
+   * Of GitHub, also what was known when it does not answer: a failed deploy stays failed until
+   * GitHub says otherwise.
+   */
+  checksFailed: boolean
+  deploys: FailedDeploy[]
+  /** Whether GitHub says nothing new. */
+  githubUnknown: boolean
   /** The imports that fail now, without the backup: `backup` says how that one stands. */
   imports: FailingImport[]
   memory: UsageState
+  /** The fixed checks of the newest Lighthouse run, or unknown when there is none. */
+  speed: 'failed' | 'good' | 'unknown'
   /** The time of the newest figures when they count as old. */
   staleSince: Date | undefined
   storage: UsageState
@@ -169,6 +196,7 @@ export async function readSiteStatusPage(db: Database, now: Date): Promise<SiteS
     backup: figureOf(rows.get('backup'), dumpsSchema),
     dailyReportSentAt: report?.sentAt,
     figuresAt: latest(measured.flatMap((row) => [row?.measuredAt, row?.failedAt])),
+    github: figureOf(rows.get('github'), githubSchema),
     imports: {
       failing,
       feeds: {
@@ -181,6 +209,7 @@ export async function readSiteStatusPage(db: Database, now: Date): Promise<SiteS
       squad: squad?.lastSuccessAt ?? null,
       standings: table === undefined ? null : (matches?.lastSuccessAt ?? null),
     },
+    lighthouse: figureOf(rows.get('lighthouse'), lighthouseSchema),
     memory: figureOf(rows.get('memory'), usageSchema),
     storage: figureOf(rows.get('storage'), usageSchema),
   }
@@ -197,10 +226,17 @@ export function siteFaults(status: SiteStatus, now: Date): SiteFaults {
   const imports = status.imports.failing.filter(({ label }) => label !== backupSubject.label)
   const backupAlert = imports.length < status.imports.failing.length
 
+  const github = status.github.known?.value
+  const speed = status.lighthouse.known?.value.result
+
   return {
     backup: backupAlert ? { state: 'failed' } : stale ? { state: 'unknown' } : backupState(status.backup, now),
+    checksFailed: github?.checks === 'failed',
+    deploys: failedDeploys(github),
+    githubUnknown: status.github.failed || github === undefined,
     imports,
     memory: stale ? { state: 'unknown' } : usageState(status.memory),
+    speed: status.lighthouse.failed || !speed ? 'unknown' : speed.fixedPassed ? 'good' : 'failed',
     staleSince: stale ? figuresAt : undefined,
     storage: stale ? { state: 'unknown' } : usageState(status.storage),
   }
@@ -212,6 +248,13 @@ export function staleText(since: Date, now: Date) {
   const moment = day === 'vandaag' ? formatTime(since) : `${day} ${formatTime(since)}`
 
   return `De cijfers zijn van ${moment}. De importer draait mogelijk niet.`
+}
+
+/** The release that waits for lines for the page Updates: its version has none yet. */
+export function waitingRelease(status: SiteStatus, notes: Readonly<Record<string, unknown>> = releaseNotes) {
+  const release = status.github.known?.value.release
+
+  return release && !Object.hasOwn(notes, release.version) ? release : undefined
 }
 
 // The dump of last night is there by the hour of the daily report. Before that hour, the one
@@ -226,6 +269,14 @@ function backupState({ failed, known }: Figure<Dump[]>, now: Date): BackupState 
   return newest !== undefined && amsterdamTime(newest).date >= due
     ? { state: 'good' }
     : { since: newest, state: 'missing' }
+}
+
+function failedDeploys(github: GitHubValue | undefined): FailedDeploy[] {
+  return deployKeys.flatMap((key) => {
+    const deploy = github?.deploys[key]
+
+    return deploy?.state === 'failed' ? [{ at: new Date(deploy.at), key }] : []
+  })
 }
 
 function usageState({ failed, known }: Figure<UsageValue>): UsageState {

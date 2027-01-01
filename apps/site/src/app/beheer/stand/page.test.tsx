@@ -251,4 +251,14 @@ describe('Site › Stand (issue 3063)', () => {
     expect(markup.indexOf('aria-labelledby="import-kop"')).toBeLessThan(markup.indexOf('aria-labelledby="server-kop"'))
     expect(markup).toContain('<h2')
   })
+
+  it('has the cards Versie and Snelheid, each in the column of its card above it', async () => {
+    const markup = await html()
+    const order = ['import-kop', 'versie-kop', 'server-kop', 'snelheid-kop'].map((id) =>
+      markup.indexOf(`aria-labelledby="${id}"`),
+    )
+
+    expect(order).not.toContain(-1)
+    expect(order).toEqual(order.toSorted((a, b) => a - b))
+  })
 })

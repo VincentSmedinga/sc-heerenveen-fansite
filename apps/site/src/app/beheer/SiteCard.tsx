@@ -3,7 +3,7 @@ import { formatNumber } from '@fansite/design-system/number'
 
 import type { SiteFaults, SiteStatus } from '#src/beheer/site-status-page'
 
-import { clockText, siteFaults, staleText } from '#src/beheer/site-status-page'
+import { clockText, deployNames, siteFaults, staleText } from '#src/beheer/site-status-page'
 
 import { standPath } from './stand/paths'
 
@@ -73,8 +73,8 @@ export function SiteCard({ now, status }: { now: Date; status: SiteStatus }) {
   )
 }
 
-/** A row for the imports, one for the backup and one for the server, each when it is wrong. */
-function faultRows({ backup, imports, memory, storage }: SiteFaults, status: SiteStatus) {
+/** A row for each part that is wrong: imports, backup, server and what GitHub says. */
+function faultRows({ backup, checksFailed, deploys, imports, memory, speed, storage }: SiteFaults, status: SiteStatus) {
   const rows: { detail: string; name: string }[] = []
 
   if (imports.length > 0) {
@@ -94,6 +94,13 @@ function faultRows({ backup, imports, memory, storage }: SiteFaults, status: Sit
   ].filter((part) => part !== undefined)
 
   if (full.length > 0) rows.push({ detail: full.join(', '), name: 'Server' })
+
+  if (deploys.length > 0) {
+    rows.push({ detail: `${list.format(deploys.map(({ key }) => deployNames[key]))} mislukt`, name: 'Deploys' })
+  }
+
+  if (checksFailed) rows.push({ detail: 'de controles op main zijn mislukt', name: 'Controles' })
+  if (speed === 'failed') rows.push({ detail: 'de vaste controles van Lighthouse zijn mislukt', name: 'Snelheid' })
 
   return rows
 }
@@ -130,7 +137,10 @@ const sentenceStart = (text: string) => text.charAt(0).toUpperCase() + text.slic
  * The sentence for what is not wrong: what is good, and what could not be measured, which is
  * never called good.
  */
-function restText({ backup, imports, memory, storage }: SiteFaults, allFine: boolean) {
+function restText(
+  { backup, checksFailed, deploys, githubUnknown, imports, memory, speed, storage }: SiteFaults,
+  allFine: boolean,
+) {
   const server = (state: 'good' | 'unknown') => {
     if (memory.state === state && storage.state === state) return ['server']
 
@@ -142,19 +152,28 @@ function restText({ backup, imports, memory, storage }: SiteFaults, allFine: boo
     imports.length === 0 ? 'import' : undefined,
     backup.state === 'good' ? 'back-up' : undefined,
     ...server('good'),
+    !githubUnknown && deploys.length === 0 ? 'versie' : undefined,
+    speed === 'good' ? 'snelheid' : undefined,
+    !githubUnknown && !checksFailed ? 'controles' : undefined,
   ].filter((name) => name !== undefined)
   const unknownBackup = backup.state === 'unknown'
   const unmeasured = server('unknown')
+  const unread = [
+    githubUnknown ? 'versie' : undefined,
+    speed === 'unknown' ? 'snelheid' : undefined,
+    githubUnknown ? 'controles' : undefined,
+  ].filter((name) => name !== undefined)
   const sentences: string[] = []
 
   if (good.length > 0) {
-    const everything = allFine && !unknownBackup && unmeasured.length === 0
+    const everything = allFine && !unknownBackup && unmeasured.length === 0 && unread.length === 0
 
     sentences.push(`${sentenceStart(list.format(good))}: ${everything ? 'alles goed' : 'goed'}.`)
   }
 
   if (unknownBackup) sentences.push('Back-up: niet te bepalen.')
   if (unmeasured.length > 0) sentences.push(`${sentenceStart(list.format(unmeasured))}: niet te meten.`)
+  if (unread.length > 0) sentences.push(`${sentenceStart(list.format(unread))}: niet te bepalen.`)
 
   return sentences.join(' ')
 }

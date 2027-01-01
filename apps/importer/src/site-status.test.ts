@@ -6,11 +6,12 @@ import { createTestDatabase } from '@fansite/db/test-database'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Host } from './daily-report-server.ts'
 
 import { runImport } from './import-feeds.ts'
+import { answerGitHub, fakeGitHub } from './site-status/fake-github.ts'
 import { recordSiteStatus, statusReaders } from './site-status/index.ts'
 
 let database: TestDatabase
@@ -44,7 +45,15 @@ beforeEach(async () => {
     uid: process.getuid!(),
   }
 
-  return () => rmSync(home, { force: true, recursive: true })
+  // The readers of GitHub get a GitHub of their own: a test asks no other server.
+  const github = fakeGitHub()
+
+  vi.stubGlobal('fetch', (address: string) => Promise.resolve(answerGitHub(github, address)))
+
+  return () => {
+    vi.unstubAllGlobals()
+    rmSync(home, { force: true, recursive: true })
+  }
 })
 
 function dump(stamp: string, mark: string, bytes: number) {
@@ -57,6 +66,17 @@ const values = async () =>
   Object.fromEntries([...(await readSiteStatus(database.db))].map(([subject, row]) => [subject, row]))
 
 describe('the figures of the site in the database (issue 3063)', () => {
+  it('goes on when GitHub does not answer, and keeps what was read', async () => {
+    await recordSiteStatus(database.db, now, { env, host })
+    vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')))
+
+    expect(await recordSiteStatus(database.db, new Date('2027-01-01T13:00:00Z'), { env, host })).toEqual([
+      'Site status: warning, github not measured',
+      'Site status: warning, lighthouse not measured',
+    ])
+    expect((await values())['github']).toMatchObject({ measuredAt: now, value: { checks: 'passed' } })
+  })
+
   it('stores the memory, the storage and the two newest nightly back-ups with the moment', async () => {
     dump('2026-12-30T024700Z', '-nightly', 10)
     dump('2026-12-31T024700Z', '-nightly', 20)
@@ -76,6 +96,8 @@ describe('the figures of the site in the database (issue 3063)', () => {
           ],
         },
       },
+      github: { failedAt: null, measuredAt: now, value: expect.objectContaining({ checks: 'passed' }) },
+      lighthouse: { failedAt: null, measuredAt: now, value: expect.objectContaining({ runId: 50 }) },
       memory: { failedAt: null, measuredAt: now, value: { limit: 3 * 1024 ** 3, used: 1024 ** 3 } },
       storage: { failedAt: null, measuredAt: now, value: { limit: 10 * 1024 ** 3, used: 2 * 1024 ** 3 } },
       visits: { failedAt: null, measuredAt: now, value: { configured: false } },
@@ -107,7 +129,14 @@ describe('the figures of the site in the database (issue 3063)', () => {
     })
 
     expect(lines).toEqual([expect.stringMatching(/^Site status: warning, x+ not stored \(.+\)$/)])
-    expect(Object.keys(await values()).toSorted()).toEqual(['backup', 'memory', 'storage', 'visits'])
+    expect(Object.keys(await values()).toSorted()).toEqual([
+      'backup',
+      'github',
+      'lighthouse',
+      'memory',
+      'storage',
+      'visits',
+    ])
   })
 
   it('measures nothing on the computer of a developer', async () => {
@@ -127,6 +156,13 @@ describe('the figures of the site in the database (issue 3063)', () => {
 
     expect(code).toBe(0)
     expect(lines).toContain('Site status: warning, backup not measured')
-    expect(Object.keys(await values()).toSorted()).toEqual(['backup', 'memory', 'storage', 'visits'])
+    expect(Object.keys(await values()).toSorted()).toEqual([
+      'backup',
+      'github',
+      'lighthouse',
+      'memory',
+      'storage',
+      'visits',
+    ])
   })
 })

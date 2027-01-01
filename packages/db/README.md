@@ -387,12 +387,12 @@ De importer bewaart hier over welke dagen de projecteigenaar het dagrapport kree
 
 Hoe de site draait (#3063): de importer schrijft elke run op acceptatie en productie één rij per onderwerp, en Site › Stand leest ze.
 
-| Kolom         | Wat erin staat                                                               |
-| ------------- | ---------------------------------------------------------------------------- |
-| `subject`     | Het onderwerp: `memory`, `storage` of `backup`                               |
-| `measured_at` | De laatste geslaagde meting (UTC)                                            |
-| `failed_at`   | De laatste mislukte meting (UTC); de waarde van daarvoor blijft staan        |
-| `value`       | De meting als JSON: cijfers, tijden en namen van bronnen, geen pad of geheim |
+| Kolom         | Wat erin staat                                                                   |
+| ------------- | -------------------------------------------------------------------------------- |
+| `subject`     | Het onderwerp: `memory`, `storage`, `backup`, `visits`, `github` of `lighthouse` |
+| `measured_at` | De laatste geslaagde meting (UTC)                                                |
+| `failed_at`   | De laatste mislukte meting (UTC); de waarde van daarvoor blijft staan            |
+| `value`       | De meting als JSON: cijfers, tijden en namen van bronnen, geen pad of geheim     |
 
 ## De tabel `match_edits`
 

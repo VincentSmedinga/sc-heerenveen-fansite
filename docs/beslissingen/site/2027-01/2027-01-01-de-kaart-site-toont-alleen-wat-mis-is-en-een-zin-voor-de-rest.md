@@ -9,3 +9,5 @@
   - **Wat niet te meten is,** heet niet "goed".
 - **Waarom:** de eigenaar hoeft Stand niet te openen om te weten of er iets mis is.
 - **Alternatieven:** elk onderdeel altijd met zijn waarde tonen, zodat een storing tussen de goede regels staat.
+- **Later:** zie _Een mislukte deploy, controle of meting telt als storing_.
+  De regels voor de kaart Site blijven gelden, met meer onderdelen.

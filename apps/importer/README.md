@@ -215,6 +215,13 @@ De pagina Site › Stand in het beheer leest die tabel, `site_status`, en verder
 - **Bezoek (#3066):** de bezoekers per dag en de vijf meest bekeken pagina's van gisteren komen uit GoatCounter ([`src/site-status/visits.ts`](src/site-status/visits.ts)), met `GOATCOUNTER_URL` en `GOATCOUNTER_READ_TOKEN`.
   Een run vraagt gisteren op, en een oudere dag alleen zolang die ontbreekt, met een halve seconde ertussen.
   Zonder die instellingen staat in de tabel dat GoatCounter niet is ingesteld.
+- **Versie (#3065):** de commit en versie van `main`, de laatste run van de controles en de drie deploys, de open pull requests en de release, uit de openbare API van GitHub ([`src/site-status/github.ts`](src/site-status/github.ts)).
+  De commit die draait, staat in het bestand `.release` in de map van de app.
+  Een run van _Production_ telt alleen als zijn deploy draaide of de run mislukte.
+- **Snelheid (#3065):** de laatste run van Lighthouse zet zijn uitkomst in een notice, en de importer leest die ([`src/site-status/lighthouse.ts`](src/site-status/lighthouse.ts)).
+  Een run zonder notice, zoals na de wachtpagina van de host, laat de vorige uitkomst staan.
+- **GitHub spaarzaam:** met `GITHUB_READ_TOKEN` vraagt elke run, zonder sleutel hoogstens eens per uur, en meteen na een mislukking of een nieuwe versie op de host.
+  De sleutel staat nergens in de database of het logboek.
 - **Een bron erbij:** een eigen bestand in `src/site-status/` en een regel in `statusReaders`.
   Wat de bron teruggeeft, komt zo in de tabel: alleen cijfers, tijden en namen van bronnen.
 - **Als het misgaat:** de vorige waarde blijft staan, met de tijd van de mislukking erbij.

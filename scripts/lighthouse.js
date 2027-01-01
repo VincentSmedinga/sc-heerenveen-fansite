@@ -172,6 +172,25 @@ export function metricsOf(report, address) {
 }
 
 /**
+ * The result of a run in a few figures, for the notice that the importer reads for Site › Stand
+ * in the admin (#3065): the pages, whether the fixed checks passed, and on a phone the median
+ * LCP and the lowest performance score.
+ */
+export function outcomeOf({ date, rows }, fixedFailures) {
+  const phone = rows.filter((row) => row.device === 'mobile')
+  const times = phone.map((row) => row.lcp).sort((a, b) => a - b)
+  const middle = times.length / 2
+
+  return {
+    fixedPassed: fixedFailures.length === 0,
+    lcp: Math.round((times[Math.floor(middle)] + times[Math.ceil(middle) - 1]) / 2),
+    measuredAt: date,
+    pages: phone.length,
+    score: Math.min(...phone.map((row) => row.scores.performance)),
+  }
+}
+
+/**
  * The HTML that a measurement got for the page, from what the CLI kept in `artifactsPath`.
  * Undefined when there is none, such as after a status that the CLI refuses.
  */
@@ -649,6 +668,8 @@ function summarise() {
 
   writeFileSync(join(reportsDir, 'metrics.json'), `${JSON.stringify(metrics, null, 2)}\n`)
   writeSummary(summary)
+  // First, because GitHub keeps only ten notices of a step.
+  console.log(`::notice title=Lighthouse-uitkomst::${JSON.stringify(outcomeOf(metrics, fixedFailures))}`)
 
   for (const problem of timingFailures) {
     console.log(`::${config.timing.enforce ? 'error' : 'warning'}::${problem}`)

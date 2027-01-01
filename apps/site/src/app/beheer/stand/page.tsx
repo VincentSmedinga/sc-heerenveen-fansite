@@ -22,6 +22,9 @@ import {
 } from '#src/beheer/site-status-page'
 import { getDatabase } from '#src/database'
 
+import { SpeedCard } from './SpeedCard'
+import { VersionCard } from './VersionCard'
+
 // Render on each request: who is logged in and what the database holds are not known when the
 // site is built.
 export const dynamic = 'force-dynamic'
@@ -37,8 +40,8 @@ const rowStyle = {
   justifyContent: 'space-between',
 } as const
 
-// Site › Stand (issue 3063): whether the imports work and how full the server is, as the
-// importer last measured it. For the owner only.
+// Site › Stand (issues 3063 and 3065): whether the imports work, which version runs, how full
+// the server is and how fast the site was, as the importer last read it. For the owner only.
 export default async function SiteStatusPage() {
   await requireRole('owner')
 
@@ -51,12 +54,16 @@ export default async function SiteStatusPage() {
         <Heading level={1}>Stand van de site</Heading>
         <Text appearance="intro">{freshness(status, now)}</Text>
       </Page.Cell>
-      <Page.Cell area="import">
-        <ImportCard imports={status.imports} now={now} />
-      </Page.Cell>
-      <Page.Cell area="server">
-        <ServerCard faults={siteFaults(status, now)} now={now} status={status} />
-      </Page.Cell>
+      <Page.Columns area="cards">
+        <Page.Column side="start">
+          <ImportCard imports={status.imports} now={now} />
+          <VersionCard now={now} status={status} />
+        </Page.Column>
+        <Page.Column side="end">
+          <ServerCard faults={siteFaults(status, now)} now={now} status={status} />
+          <SpeedCard now={now} status={status} />
+        </Page.Column>
+      </Page.Columns>
     </Page.Main>
   )
 }

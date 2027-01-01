@@ -9,12 +9,21 @@ import type { Host } from '../daily-report-server.ts'
 import type { StatusReader } from './reader.ts'
 
 import { backupReader } from './backup.ts'
+import { githubReader } from './github.ts'
+import { lighthouseReader } from './lighthouse.ts'
 import { memoryReader } from './memory.ts'
 import { storageReader } from './storage.ts'
 import { visitsReader } from './visits.ts'
 
 /** Every source of figures, one line each. */
-export const statusReaders: readonly StatusReader[] = [memoryReader, storageReader, backupReader, visitsReader]
+export const statusReaders: readonly StatusReader[] = [
+  memoryReader,
+  storageReader,
+  backupReader,
+  visitsReader,
+  githubReader,
+  lighthouseReader,
+]
 
 export type SiteStatusOptions = {
   env?: Record<string, string | undefined>
@@ -46,7 +55,10 @@ export async function recordSiteStatus(
       let measured = true
 
       try {
-        value = await read({ env, host, now, previous: stored?.get(subject)?.value })
+        const row = stored?.get(subject)
+        const failed = !!row?.failedAt && (!row.measuredAt || row.failedAt > row.measuredAt)
+
+        value = await read({ env, failed, host, now, previous: row?.value })
       } catch {
         // The error can name a path of the host, so nothing of it goes in the log.
         measured = false

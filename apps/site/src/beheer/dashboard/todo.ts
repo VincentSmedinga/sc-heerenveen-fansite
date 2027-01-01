@@ -19,7 +19,7 @@ import { countRecordsToCheck } from '../match-records'
 import { plural } from '../plural'
 import { fieldDifferencesPath, statDifferencesPath } from '../quality'
 import { countOpenReaderMessages, oldestOpenReaderMessage } from '../reader-messages'
-import { clockText, siteFaults, type SiteStatus } from '../site-status-page'
+import { clockText, type deployNames, siteFaults, type SiteStatus, waitingRelease } from '../site-status-page'
 import { readStartStep } from '../up-next'
 import { fromMoment, kickoffMoment, oldestMoment, sinceMoment } from './moments'
 
@@ -30,14 +30,38 @@ import { fromMoment, kickoffMoment, oldestMoment, sinceMoment } from './moments'
 export async function readTasks(db: Database, site: SiteStatus | undefined, now = new Date()): Promise<Task[]> {
   const storing = site === undefined ? [] : faultTasks(site, now)
   const waiting = await waitingTasks(db, now)
+  const release = site === undefined ? [] : releaseTasks(site)
   const match = await matchTasks(db, now)
 
-  return [...storing, ...waiting, ...match]
+  return [...storing, ...waiting, ...release, ...match]
 }
+
+/** The release that waits for its lines for the page Updates (issue 3065). */
+function releaseTasks(site: SiteStatus): Task[] {
+  const release = waitingRelease(site)
+
+  return release === undefined
+    ? []
+    : [
+        {
+          href: standPath,
+          label: `Versie ${release.version} wacht op regels voor Updates`,
+          moment: plural(release.changes, 'wijziging', 'wijzigingen'),
+          tag: 'Wacht op jou',
+          tone: 'todo',
+        },
+      ]
+}
+
+const deployFaults = {
+  acceptance: 'De deploy naar acceptatie is mislukt',
+  production: 'De deploy naar productie is mislukt',
+  storybook: 'De publicatie van Storybook is mislukt',
+} as const satisfies Record<keyof typeof deployNames, string>
 
 /** The failing imports, and then what is wrong with the server or its figures. */
 function faultTasks(site: SiteStatus, now: Date): Task[] {
-  const { backup, memory, staleSince, storage } = siteFaults(site, now)
+  const { backup, deploys, memory, staleSince, storage } = siteFaults(site, now)
   const task = (label: string, moment: string | undefined): Task => ({
     href: standPath,
     label,
@@ -46,6 +70,8 @@ function faultTasks(site: SiteStatus, now: Date): Task[] {
     tone: 'attention',
   })
   const tasks = site.imports.failing.map(({ label, since }) => task(`${label} mislukt`, sinceMoment(since, now)))
+
+  tasks.push(...deploys.map(({ at, key }) => task(deployFaults[key], sinceMoment(at, now))))
 
   if (staleSince !== undefined) {
     tasks.push(task('De stand van de site is niet bijgewerkt', sinceMoment(staleSince, now)))

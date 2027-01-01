@@ -123,6 +123,33 @@ describe('readTasks', () => {
     expect(await tasksFor('editor')).toEqual([])
   })
 
+  it('lists a failed deploy and a release without lines for the owner only', async () => {
+    const at = '2027-01-01T10:10:00.000Z'
+    const sha = 'a'.repeat(40)
+
+    await saveMeasurement(
+      database.db,
+      'github',
+      {
+        checkedAt: at,
+        checks: 'passed',
+        deploys: { acceptance: null, production: { at, seen: '1-1', state: 'failed' }, storybook: null },
+        environment: 'production',
+        main: { sha, version: '1.0.0' },
+        pullRequests: { dependabot: 0, open: 0 },
+        release: { changes: 6, number: 5, version: '99.0.0' },
+        running: null,
+      },
+      now,
+    )
+
+    expect((await tasksFor('owner')).map(({ href, label, moment, tag }) => [href, tag, label, moment])).toEqual([
+      ['/beheer/stand', 'Storing', 'De deploy naar productie is mislukt', 'sinds vandaag 11:10'],
+      ['/beheer/stand', 'Wacht op jou', 'Versie 99.0.0 wacht op regels voor Updates', '6 wijzigingen'],
+    ])
+    expect(await tasksFor('editor')).toEqual([])
+  })
+
   it('lists old figures instead of what they said', async () => {
     const at = new Date('2027-01-01T08:15:00Z')
 

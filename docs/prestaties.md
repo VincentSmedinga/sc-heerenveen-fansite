@@ -199,6 +199,8 @@ Op productie telt de SEO-score wel mee.
 De workflow [`lighthouse.yml`](../.github/workflows/lighthouse.yml) herhaalt deze meting elke dag en op verzoek, met de pagina's, het adres en de budgetten uit [`.github/lighthouse.json`](../.github/lighthouse.json).
 Het adres is sinds de lancering op 31 december 2026 dat van productie, en de basiswaarden komen ook van daar.
 De samenvatting van elke run staat bij de run in GitHub, met de laatste zeven runs ernaast.
+De run zet zijn uitkomst ook in een notice met de titel `Lighthouse-uitkomst`: het aantal pagina's, of de vaste controles slaagden, de mediaan van de LCP en de laagste prestatiescore op de telefoon.
+De importer leest die voor de kaart Snelheid op Site › Stand in het beheer.
 De JSON-rapporten blijven 30 dagen als artifact, behalve na de wachtpagina van de host (zie hieronder).
 Vaste controles laten de run falen, en GitHub mailt de eigenaar: geen verzoek naar derden, toegankelijkheid en best practices 100, en gewicht, JavaScript en lettertypes niet meer dan de basiswaarden in het bestand plus 5% (zie _De basiswaarden_ hieronder).
 De tijdcontroles melden alleen, tot de eigenaar de budgetten vaststelt (`decideOn` in het bestand).

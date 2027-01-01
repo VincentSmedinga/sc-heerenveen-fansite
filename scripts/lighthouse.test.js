@@ -14,6 +14,7 @@ import {
   measureWithRetries,
   medianRun,
   metricsOf,
+  outcomeOf,
   recentRuns,
   responseTimeDeadlineMs,
   responseTimePaths,
@@ -432,4 +433,19 @@ test('a measurement that passes at once is not retried', () => {
     measureWithRetries(() => 0),
     { retried: 0, status: 0 },
   )
+})
+
+test('the notice for the admin has the median LCP and the lowest score on a phone', () => {
+  const row = (device, lcp, performance) => ({ device, lcp, scores: { performance } })
+  const rows = [row('mobile', 800, 99), row('mobile', 1200, 91), row('mobile', 900, 100), row('desktop', 100, 50)]
+
+  assert.deepEqual(outcomeOf({ date: '2027-01-01T05:17:00.000Z', rows }, []), {
+    fixedPassed: true,
+    lcp: 900,
+    measuredAt: '2027-01-01T05:17:00.000Z',
+    pages: 3,
+    score: 91,
+  })
+  assert.equal(outcomeOf({ date: '', rows: rows.slice(0, 2) }, ['fout']).lcp, 1000)
+  assert.equal(outcomeOf({ date: '', rows }, ['fout']).fixedPassed, false)
 })
