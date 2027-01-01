@@ -745,7 +745,10 @@ describe('the card Staf on /spelers', () => {
 
     vi.mocked(getSeasonStaff).mockResolvedValue([member('Nico Nieuw')])
 
-    expect(await render()).not.toContain('jubileumboek')
+    const edited = await render()
+
+    expect(edited).not.toContain('jubileumboek')
+    expect(edited).toContain('Enkele gegevens heeft onze redactie zelf ingevuld of aangepast.')
   })
 })
 
