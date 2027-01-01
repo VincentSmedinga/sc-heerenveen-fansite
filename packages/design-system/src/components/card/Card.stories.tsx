@@ -40,7 +40,7 @@ const meta = preview.meta({
     },
     shareable: {
       description:
-        'Zet rechtsboven een knop die een afbeelding van de kaart maakt. Onder de afbeelding staan het logo, het adres en de datum, met `season` of `since` ook het seizoen.',
+        'Zet rechtsboven een knop die een afbeelding van de kaart maakt. Op de afbeelding staat onder de kaart een blauwe balk met het schild, de naam, het adres en de datum, met `season` of `since` ook het seizoen.',
       table: { type: { summary: '{ season?: string; since?: string }' } },
     },
     surface: {
