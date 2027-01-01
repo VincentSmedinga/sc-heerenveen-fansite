@@ -744,6 +744,7 @@ async function adoptScorers(
       name,
       position: null,
       previousShirtNumber: null,
+      removedByEditors: false,
       shirtNumber: null,
       shirtNumberFrom: null,
     })

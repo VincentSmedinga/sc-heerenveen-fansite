@@ -137,7 +137,8 @@ async function expectRenamed(before: Awaited<ReturnType<typeof read>>) {
     differences: after(before.differences, 'compared_with'),
     edits: after(before.edits, 'reason'),
     log: after(before.log, 'reason', 'detail'),
-    players: after(before.players, 'source'),
+    // A later migration adds `removed_by_editors`, off for every row here (#3041).
+    players: after(before.players, 'source').map((row) => ({ ...row, removed_by_editors: 0 })),
     squads: after(before.squads, 'best_source'),
   })
 

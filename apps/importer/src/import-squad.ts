@@ -79,16 +79,17 @@ export type SquadReport =
     }
 
 /**
- * The players the editors added or changed (issue 1022), by their person: the import finds such
- * a player by his person too, so a list that names him under another title or name makes no
- * second row. A person with two such rows is left out: nothing says which row is meant.
+ * The players the editors added or changed (issue 1022) or took out of the squad (issue 3041),
+ * by their person: the import finds such a player by his person too, so a list that names him
+ * under another title or name makes no second row. A person with two such rows is left out:
+ * nothing says which row is meant.
  */
 export function editorsByPerson<Row extends Player>(rows: readonly Row[]): Map<number, Row> {
   const found = new Map<number, Row>()
   const twice = new Set<number>()
 
   for (const row of rows) {
-    if (isOfEditors(row) && row.personId !== null) {
+    if ((isOfEditors(row) || row.removedByEditors) && row.personId !== null) {
       if (found.has(row.personId)) {
         twice.add(row.personId)
       }
@@ -364,7 +365,7 @@ async function readAndStore(
     // The first good read of a season replaces what the seed made up, and nothing else: a
     // player from an earlier read stays, and so does a player the import of the matches made
     // of a scorer (the source `doelpunten`). A goal of a made-up player loses its link. A
-    // player the editors added or changed stays too.
+    // player the editors added or changed stays too, and so does one they took out (#3041).
     if (firstRead) {
       await transaction
         .delete(players)
@@ -373,6 +374,7 @@ async function readAndStore(
             eq(players.season, season),
             notInArray(players.source, ['doelpunten', 'redactie']),
             sql`${players.editorsFields} = ''`,
+            eq(players.removedByEditors, false),
           ),
         )
     }
@@ -470,8 +472,8 @@ async function storePlayers(
   now: Date,
   personBook: { resolve: (title: string) => Promise<null | number> },
 ) {
-  // Who is out of the squad of a season that is over stays out: the editors may have taken him
-  // out, such as a player who was on loan the whole season (issue 2412).
+  // Who is out of the squad of a season that is over stays out (issue 2412), and so does who
+  // the editors took out of the running season (issue 3041), such as a player on loan.
   const over = season < seasonOf(now)
   const rows = await readNamedPlayers(db, eq(players.season, season))
   const byPage = new Map<string, NamedPlayer>()
@@ -545,7 +547,7 @@ async function storePlayers(
       await mergeEditorsPersonInto(db, before.personId, wantedPerson)
     }
 
-    const stays = over && !before.inSquad
+    const stays = before.removedByEditors || (over && !before.inSquad)
 
     if (
       (before.inSquad || stays) &&

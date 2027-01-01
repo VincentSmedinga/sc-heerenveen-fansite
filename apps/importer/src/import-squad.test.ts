@@ -472,6 +472,97 @@ describe('reading again', () => {
     ])
   })
 
+  /** What the button "Uit de selectie halen" does to the row of a player. */
+  const takeOut = (name: string, at: Date) =>
+    database.db
+      .update(players)
+      .set({ inSquad: false, leftSquadAt: at, removedByEditors: true })
+      .where(eq(players.sourceName, name))
+  const rowsOf = (name: string) => database.db.select().from(players).where(eq(players.sourceName, name))
+
+  it('leaves a player the editors took out of the running season out, and updates the rest of his row (#3041)', async () => {
+    const { page, server } = await serve()
+
+    await importAt(server, first)
+
+    const out = new Date(first.getTime() + 30 * 60 * 1000)
+
+    await takeOut('Dirk Proper', out)
+    page.squad = changed()
+
+    await importAt(server, new Date(first.getTime() + hours(1)))
+
+    expect(await rowsOf('Dirk Proper')).toMatchObject([
+      { inSquad: false, leftSquadAt: out, removedByEditors: true, shirtNumber: 8 },
+    ])
+
+    // He leaves the table and comes back: he still stays out, and no second row appears.
+    page.squad = without(original, 'Dirk Proper')
+    await importAt(server, new Date(first.getTime() + hours(2)))
+    page.squad = original
+    await importAt(server, new Date(first.getTime() + hours(3)))
+
+    expect(await rowsOf('Dirk Proper')).toMatchObject([{ inSquad: false, leftSquadAt: out }])
+  })
+
+  it('finds a player the editors took out by his person, and makes no second row in the squad (#3041)', async () => {
+    const { page, server } = await serve()
+
+    await importAt(server, first)
+    await takeOut('Dirk Proper', first)
+
+    const [proper] = await rowsOf('Dirk Proper')
+
+    await database.db.insert(personPages).values({ page: 'D. Proper', personId: proper!.personId! })
+    page.squad = original.replace('[[Dirk Proper]]', '[[D. Proper]]')
+
+    const report = await importAt(server, new Date(first.getTime() + hours(1)))
+
+    expect(report).toMatchObject({ players: { added: 0, left: 0 } })
+    expect(await database.db.select().from(players).where(eq(players.personId, proper!.personId!))).toMatchObject([
+      { id: proper!.id, inSquad: false, removedByEditors: true },
+    ])
+  })
+
+  it('keeps the row of a player the editors took out through the first read of a season (#3041)', async () => {
+    await database.db.insert(players).values({
+      inSquad: false,
+      leftSquadAt: first,
+      removedByEditors: true,
+      searchTerm: 'Proper',
+      season,
+      sourceName: 'Dirk Proper',
+    })
+
+    const [before] = await rowsOf('Dirk Proper')
+    const { server } = await serve()
+
+    await importAt(server, first)
+
+    expect(await rowsOf('Dirk Proper')).toMatchObject([{ id: before!.id, inSquad: false, removedByEditors: true }])
+  })
+
+  it('treats a player the editors put back like any other again (#3041)', async () => {
+    const { page, server } = await serve()
+
+    await importAt(server, first)
+    await takeOut('Marko Farji', first)
+    await database.db
+      .update(players)
+      .set({ inSquad: true, leftSquadAt: null, removedByEditors: false })
+      .where(eq(players.sourceName, 'Marko Farji'))
+
+    page.squad = without(original, 'Marko Farji')
+    await importAt(server, new Date(first.getTime() + hours(1)))
+
+    expect(await rowsOf('Marko Farji')).toMatchObject([{ inSquad: false }])
+
+    page.squad = original
+    await importAt(server, new Date(first.getTime() + hours(2)))
+
+    expect(await rowsOf('Marko Farji')).toMatchObject([{ inSquad: true, leftSquadAt: null }])
+  })
+
   it('fills the page of a player from before the pages were kept, and keeps his id', async () => {
     const { server } = await serve()
 

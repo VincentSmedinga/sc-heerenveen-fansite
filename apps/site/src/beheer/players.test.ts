@@ -1040,7 +1040,7 @@ describe('restorePlayer', () => {
     await removePlayer(database.db, userId, id, t0)
 
     expect(await restorePlayer(database.db, userId, id, later)).toBe('done')
-    expect(await allPlayers()).toMatchObject([{ id, inSquad: true, leftSquadAt: null }])
+    expect(await allPlayers()).toMatchObject([{ id, inSquad: true, leftSquadAt: null, removedByEditors: false }])
     expect((await log()).at(-1)).toMatchObject({
       action: 'player.edit',
       detail: 'Weer in de selectie gezet: Pelle van Amersfoort, 2019/20',
@@ -1060,7 +1060,7 @@ describe('removePlayer', () => {
     const later = new Date('2026-11-10T13:00:00Z')
 
     expect(await removePlayer(database.db, userId, id, later)).toBe('done')
-    expect(await allPlayers()).toMatchObject([{ id, inSquad: false, leftSquadAt: later }])
+    expect(await allPlayers()).toMatchObject([{ id, inSquad: false, leftSquadAt: later, removedByEditors: true }])
     expect((await log()).at(-1)).toMatchObject({
       action: 'player.remove',
       detail: 'Uit de selectie gehaald: Pelle van Amersfoort, 2019/20',

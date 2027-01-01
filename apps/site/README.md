@@ -2410,9 +2410,10 @@ Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hi
   De wijziging staat in het logboek, in de regel van de speler.
 - Naast het formulier, op een telefoon eronder, staat de kaart "Selectie" (#2413), boven "Dezelfde persoon als".
   De kaart zegt of de speler in de selectie zit.
-  De knop "Uit de selectie halen" zet `in_squad` uit, met het moment; de rij blijft staan.
+  De knop "Uit de selectie halen" zet `in_squad` uit, met het moment, en `removed_by_editors` aan; de rij blijft staan.
+  Geen import zet zo'n speler terug in de selectie (#3041), en de kaart zegt dat.
   Kan hij er niet uit, dan staat de reden in de kaart.
-  Is hij eruit, dan staat daar de knop "Weer in de selectie zetten" (#2412): `restorePlayer` zet `in_squad` weer aan en schrijft `player.edit` in het logboek.
+  Is hij eruit, dan staat daar de knop "Weer in de selectie zetten" (#2412): `restorePlayer` zet `in_squad` weer aan en `removed_by_editors` uit, en schrijft `player.edit` in het logboek.
   Een speler met een doelpunt, een optreden in de wedstrijdgegevens of cijfers in de tabel hoort bij het seizoen: de kaart heeft voor hem geen knop.
 - Wat de redactie zet, is daarna van de redactie (`players.editors_fields`, #1022): bij toevoegen elk ingevuld veld, bij aanpassen de velden die veranderden.
   De naam hoort daar niet bij: die staat bij de persoon (#1697).

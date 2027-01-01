@@ -2837,7 +2837,9 @@ Een goede lezing werkt de selectie van het lopende seizoen bij en vervangt haar 
 - een nieuwe speler krijgt een rij, en een nieuw rugnummer, een andere positie, naam of pagina wordt overgenomen;
 - een speler die niet meer in de tabel staat, blijft staan met `in_squad` onwaar en het moment in `left_squad_at`, met zijn doelpunten, en staat niet meer in de lijst op de zoekpagina;
 - komt hij terug, dan staat hij weer in de selectie met dezelfde `id`;
-- in een seizoen dat voorbij is, blijft een speler die uit de selectie is eruit, ook als de tabel hem noemt: de redactie kan hem eruit gehaald hebben (#2412).
+- wie de redactie uit de selectie haalde (`removed_by_editors`), blijft eruit, ook als de tabel hem noemt (#3041);
+  een samenvoeging van personen houdt die keuze (`mergePlayerInto`);
+- in een seizoen dat voorbij is, blijft iedereen die uit de selectie is eruit, ook als de tabel hem noemt (#2412).
 
 De import houdt namen uit elkaar zoals de database dat doet: zonder accenten en hoofdletters.
 Rijen van een eerder seizoen blijven bewaard en worden niet getoond.
@@ -2894,9 +2896,9 @@ Dat geldt voor de import van de selectie (`import-squad.ts`), van een vorige sel
 - De redactie beslist op `/beheer/spelers/kwaliteit/spelersgegevens/<seizoen>`.
   Neemt ze de waarde van de import over, dan is het veld niet meer van de redactie en houdt de import het weer bij.
   Houdt ze haar eigen waarde, dan komt dezelfde afwijking niet terug zolang beide waarden gelijk blijven.
-- De import vindt een speler van de redactie op zijn pagina, de naam van de bron of van de persoon, of zijn persoon (`editorsByPerson`), en maakt dan geen tweede rij.
+- De import vindt een speler van de redactie, ook een die de redactie uit de selectie haalde, op zijn pagina, de naam van de bron of van de persoon, of zijn persoon (`editorsByPerson`), en maakt dan geen tweede rij.
   De rij van de redactie blijft, met haar `id` en haar bron.
-- Een speler met de bron `redactie` blijft in de selectie als geen lijst hem heeft, en de eerste goede lezing haalt hem niet weg.
+- Een speler met de bron `redactie` blijft in de selectie als geen lijst hem heeft, en de eerste goede lezing haalt hem niet weg, net als een speler die de redactie uit de selectie haalde.
 - Maakte de redactie een persoon zonder artikel, en linkt een lijst voor die speler een pagina, dan wordt hij de persoon van die pagina, met de naam van de redactie (`mergeEditorsPersonInto`).
 - Een naam van een persoon met de bron `redactie` vervangt de import nooit.
 - De import van de doelpuntenmakers en de stap `spelers` van de oude fansite gebruiken een speler van de redactie zoals hij is.
