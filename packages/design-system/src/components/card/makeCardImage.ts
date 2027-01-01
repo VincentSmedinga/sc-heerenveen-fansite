@@ -16,6 +16,9 @@ export async function makeCardImage(stage: HTMLElement) {
   // The width of a table depends on the letters, so this comes after them.
   widenStage(stage)
 
+  // A height with a part of a pixel would end the image in a pale line under the bar.
+  stage.style.blockSize = `${Math.ceil(stage.getBoundingClientRect().height)}px`
+
   // No web worker: it would start from a `blob:` address, which the policy does not allow.
   const blob = await domToBlob(stage, { scale: 2, workerNumber: 0 })
 

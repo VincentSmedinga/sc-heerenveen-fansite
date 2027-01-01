@@ -120,7 +120,7 @@ const measureStage = (page: Page) =>
 // The unit tests can't see this: it needs a browser that draws the card, with the fonts and the
 // styles of the real page, under the content security policy of the site.
 test.describe('the image of a card on /wedstrijden', () => {
-  test('is downloaded as a PNG of the card with its strip, without a request to another domain', async ({ page }) => {
+  test('is downloaded as a PNG of the card with its bar, without a request to another domain', async ({ page }) => {
     // A browser without file sharing, so the download is the way out.
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'canShare', { value: undefined })
