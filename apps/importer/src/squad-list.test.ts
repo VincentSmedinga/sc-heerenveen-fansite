@@ -220,6 +220,7 @@ describe('import:squad-list', () => {
       ['Gerrit Goal', true, null],
       ['Jan Testman', false, now],
     ])
+    expect((await readPlayers()).map((row) => row.removedByEditors)).toEqual([false, true])
     expect((await readLog()).map((line) => line.action)).toEqual(['player.remove'])
     await database.pool.query('DELETE FROM match_goals')
     await database.pool.query('DELETE FROM matches')
@@ -250,6 +251,23 @@ describe('import:squad-list', () => {
       ['Jan Testman', false],
       ['Klaas Keus', true],
       ['Piet Proef', true],
+    ])
+  })
+
+  it('leaves out who a merge left out for the editors, and puts back who the list took out', async () => {
+    const merged = await addPlayer('Jan Testman', { inSquad: false })
+
+    await database.db.update(players).set({ removedByEditors: true }).where(eq(players.id, merged))
+    await addPlayer('Piet Proef')
+    await run({ remove: ['Piet Proef'] }, { yes: true })
+
+    const { text } = await run({ add: [{ name: 'Jan Testman' }, { name: 'Piet Proef' }] }, { yes: true })
+
+    expect(text).toContain('1 back in the squad, 0 taken out')
+    expect(text).toContain('1 left as the editors chose')
+    expect((await readPlayers()).map((row) => [row.sourceName, row.inSquad, row.removedByEditors])).toEqual([
+      ['Jan Testman', false, true],
+      ['Piet Proef', true, false],
     ])
   })
 

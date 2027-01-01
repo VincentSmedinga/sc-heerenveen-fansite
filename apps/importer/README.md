@@ -1956,10 +1956,12 @@ Hoofdletters, accenten, streepjes en punten tellen niet mee, en een andere schri
   Twee seizoenen met dezelfde nieuwe naam krijgen dezelfde persoon.
   Kennen we de persoon al terwijl de lijst `new` zegt, dan gebruikt ze die en telt ze hem onder _marked new but known already_.
 - Een toegevoegde of teruggezette speler is van de redactie (bron `redactie`), dus de import van het lopende seizoen haalt hem niet weg.
-- **Eruit:** zoals de knop _Uit de selectie halen_: de rij blijft, met `in_squad` uit.
+- **Eruit:** zoals de knop _Uit de selectie halen_: de rij blijft, met `in_squad` uit en `removed_by_editors` aan.
+  Geen import zet de speler daarna terug, ook niet in het lopende seizoen.
   Wie dat seizoen speelde of scoorde, blijft staan en wordt geteld.
 - **Keuze van de redactie:** wie de redactie zelf toevoegde, uit de selectie haalde of terugzette, laat de opdracht met rust.
   Ze leest dat uit het logboek van Beheer.
+  Staat `removed_by_editors` aan zonder dat de opdracht dat zelf deed, zoals na een samenvoeging van personen, dan is dat ook een keuze van de redactie.
 - Elke wijziging krijgt een regel in dat logboek, zonder account.
 - Na een run met `--yes` rekent ze de volledigheid van de seizoenen uit de lijst opnieuw uit.
 - Een tweede keer draaien verandert niets.

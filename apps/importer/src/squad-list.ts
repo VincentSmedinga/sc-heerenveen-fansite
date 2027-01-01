@@ -11,8 +11,9 @@
 //
 // A player it puts in is a player of the editors (source `redactie`), so the import of the
 // current season leaves them in the squad. It takes a player out as the button "Uit de
-// selectie halen" does: the row stays with `in_squad` off, and who played or scored that season
-// stays in. Each change has a line in the log of the admin, without an account.
+// selectie halen" does: the row stays with `in_squad` off and `removed_by_editors` on, so no
+// import puts them back (issue 3041), and who played or scored that season stays in. Each
+// change has a line in the log of the admin, without an account.
 import type { Database } from '@fansite/db/client'
 import type { Person, Player, PlayerPosition } from '@fansite/db/schema'
 
@@ -197,8 +198,8 @@ async function applyPlan(db: Pick<Database, 'insert' | 'select' | 'update'>, cha
       id = change.row.id
       const values: Partial<Player> =
         change.kind === 'remove'
-          ? { inSquad: false, leftSquadAt: now }
-          : { inSquad: true, leftSquadAt: null, source: 'redactie' }
+          ? { inSquad: false, leftSquadAt: now, removedByEditors: true }
+          : { inSquad: true, leftSquadAt: null, removedByEditors: false, source: 'redactie' }
 
       await db.update(players).set(values).where(eq(players.id, id))
     }
@@ -219,15 +220,25 @@ async function applyPlan(db: Pick<Database, 'insert' | 'select' | 'update'>, cha
   }
 }
 
-/** Whether the editors took this player out of the squad or put them in it themselves. */
-async function chosenByEditors(db: Pick<Database, 'select'>, id: number): Promise<boolean> {
+/**
+ * Whether the editors took this player out of the squad or put them in it themselves: by the
+ * log of the admin, or by the mark that keeps the import from putting a player back, when the
+ * command did not set it itself. A merge of persons keeps that mark and not the lines.
+ */
+async function chosenByEditors(
+  db: Pick<Database, 'select'>,
+  { id, removedByEditors }: Pick<Player, 'id' | 'removedByEditors'>,
+): Promise<boolean> {
   const logged = await listLoggedActions(db, [id], ['player.add', 'player.edit', 'player.remove'])
-
-  return logged.some(
+  const byEditors = logged.some(
     (line) =>
       line.userId !== null &&
       // `restorePlayer` of the admin has no action of its own.
       (line.action !== 'player.edit' || line.detail?.startsWith('Weer in de selectie gezet:') === true),
+  )
+
+  return (
+    byEditors || (removedByEditors && !logged.some((line) => line.action === 'player.remove' && line.userId === null))
   )
 }
 
@@ -387,7 +398,7 @@ async function planSeason(
     } else if (once(name, `row ${row.id}`)) {
       if (!row.inSquad) {
         plan.left.push({ kind: 'unchanged', name: row.name, season })
-      } else if (await chosenByEditors(db, row.id)) {
+      } else if (await chosenByEditors(db, row)) {
         plan.left.push({ kind: 'editors', name: row.name, season })
       } else {
         const { appearances, goals } = await readPlayerUsage(db, row.id)
@@ -421,7 +432,7 @@ async function planSeason(
       }
       if (row.inSquad) {
         plan.left.push({ kind: 'unchanged', name: row.name, season })
-      } else if (await chosenByEditors(db, row.id)) {
+      } else if (await chosenByEditors(db, row)) {
         plan.left.push({ kind: 'editors', name: row.name, season })
       } else {
         plan.changes.push({ kind: 'return', name: row.name, row, season })
