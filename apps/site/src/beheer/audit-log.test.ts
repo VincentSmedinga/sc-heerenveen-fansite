@@ -177,6 +177,9 @@ describe('recordAction', () => {
       'referee.merge',
       'report.hide',
       'report.show',
+      'staff.add',
+      'staff.edit',
+      'staff.remove',
     ])
   })
 

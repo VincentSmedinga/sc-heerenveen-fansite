@@ -754,6 +754,9 @@ export const auditActions = [
   'referee.merge',
   'report.hide',
   'report.show',
+  'staff.add',
+  'staff.edit',
+  'staff.remove',
 ] as const
 
 export type AuditAction = (typeof auditActions)[number]
@@ -819,7 +822,9 @@ export const auditDetailMaxLength = 1000
  * thread the address before and after, so a quote that is gone can be found. `report.hide` and
  * `report.show` are an editor taking the written report of a match off the site or putting it
  * there again (issue 2881), with the match in `item_id`, no reason and no `detail`: nothing of
- * the text goes in the log.
+ * the text goes in the log. `staff.add`, `staff.edit` and `staff.remove` are an editor
+ * adding, changing or removing a member of the staff of a season (issue 3050), with the row of
+ * `season_staff` in `item_id` and the name, the function and the season in `detail`.
  */
 export const auditLog = mysqlTable(
   'audit_log',

@@ -76,3 +76,32 @@ export function mergePath({
 export function playerPath(id: number, done?: string) {
   return done === undefined ? `${playersPath}/${id}` : `${playersPath}/${id}?gedaan=${done}`
 }
+
+/** The page with the staff of the seasons (issue 3050). */
+export const staffPagePath = `${playersPath}/staf`
+
+/** The address of the form that changes a member of the staff. */
+export function staffMemberPath(id: number) {
+  return `${staffPagePath}/${id}`
+}
+
+/**
+ * The address of the staff of a season (none is the current one), with what the last action
+ * left to say (`gedaan`) and the line it was about (`lid`), so the same action twice gets the
+ * focus twice.
+ */
+export function staffPath(season?: string, done?: string, id?: number) {
+  const query = new URLSearchParams()
+
+  if (season !== undefined) {
+    query.set('seizoen', seasonSlug(season))
+  }
+  if (done !== undefined) {
+    query.set('gedaan', done)
+  }
+  if (id !== undefined) {
+    query.set('lid', String(id))
+  }
+
+  return query.size === 0 ? staffPagePath : `${staffPagePath}?${query}`
+}

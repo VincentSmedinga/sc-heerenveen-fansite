@@ -17,7 +17,7 @@ import { squadKeptFor } from '#src/season-squad'
 import { seasonChoices, seasonFromSlug, seasonSlug } from '#src/seasons'
 
 import { ListsCard } from '../ListsCard'
-import { addPlayerPath, playerPath, playersPath } from './paths'
+import { addPlayerPath, playerPath, playersPath, staffPath } from './paths'
 import { SquadMarkCard } from './SquadMarkCard'
 
 // Render on each request: who is logged in and the players of a season are not known when the
@@ -152,6 +152,9 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
         </Text>
         <Text>
           <Link href={addPlayerPath(season)}>Speler toevoegen aan {season}</Link>
+        </Text>
+        <Text>
+          <Link href={staffPath(season)}>Staf van {season}</Link>
         </Text>
       </Page.Cell>
       <Page.Cell area="main">

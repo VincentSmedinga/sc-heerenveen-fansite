@@ -1878,6 +1878,7 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
 - `/beheer/fantest` is voor elke rol: de maandelijkse quiz van de redactie (zie _De Fankwis van de redactie_).
 - `/beheer/wedstrijden` is alleen voor de eigenaar en de redacteuren: een wedstrijd van het lopende seizoen invullen of verbeteren (zie _Wedstrijden invullen_).
 - `/beheer/spelers` is alleen voor de eigenaar en de redacteuren: een speler toevoegen aan de selectie van een seizoen, of er een aanpassen (zie _De spelers van een seizoen_).
+- `/beheer/spelers/staf` is alleen voor de eigenaar en de redacteuren: de staf van een seizoen aanvullen en verbeteren (zie _De staf van een seizoen_).
 - `/beheer/personen/<nummer>` is alleen voor de eigenaar en de redacteuren: wat voor een persoon in elk seizoen geldt, zoals de naam en de geboortedatum (zie _De spelers van een seizoen_).
 - `/beheer/stadions` is alleen voor de eigenaar en de redacteuren: de stadions beheren, hun namen, plaats en adres, en de thuisvelden van een club (zie _De stadions_ en _De stadions van een club_).
 - `/beheer/clubs` is alleen voor de eigenaar en de redacteuren: bijhouden welke namen een club droeg en sinds wanneer, met een toelichting, en het land en de kleur van een club (zie _De namen van een club_).
@@ -2427,6 +2428,21 @@ Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hi
 - De speler staat daarna in de kiezer van een doelpunt van dat seizoen en op de pagina Spelers, met dezelfde bronvermelding als de andere spelers.
   Een doelpunt krijgt in het formulier van een wedstrijd de persoon van de gekozen speler (`personId` in `SquadPlayer`), zodat het ook zonder Wikipedia-pagina voor de persoon telt.
   Wat de import doet met een speler die de redactie toevoegde of aanpaste, regelt #1022.
+
+### De staf van een seizoen
+
+`/beheer/spelers/staf` (`src/app/beheer/spelers/staf`) is alleen voor de eigenaar en de redacteuren (#3050).
+De pagina Spelers verwijst ernaar met hetzelfde seizoen.
+
+- Bovenaan staan de hoofdtrainers van het seizoen, alleen om te lezen: ze komen uit hun periodes in `staff`.
+- Daaronder staan de stafleden per functie, op naam, met per persoon de link "Wijzigen" en de uitklap "Weghalen" met de knop "Ja, haal weg".
+- Onderaan voegt de redactie iemand toe, ook in een seizoen zonder staf en in het lopende seizoen.
+  Een nieuwe functie krijgt een enkelvoud en een meervoud en komt achteraan in de volgorde; "Hoofdtrainer" kan niet.
+- Wijzigen gebeurt op `/beheer/spelers/staf/<nummer>`.
+- Elke wijziging zet de bron op `redactie`, zodat `import:staff-list` haar met rust laat (`src/beheer/season-staff.ts`).
+  Weghalen bewaart de regel met `removed` aan, en dezelfde persoon opnieuw toevoegen zet hem terug.
+  Wie meer verandert dan hoofdletters of accenten, laat ook zo'n weggehaalde regel met de oude waarden achter.
+- Elke wijziging komt in het logboek (`staff.add`, `staff.edit` en `staff.remove`, met het nummer van de regel in `item_id`).
 
 ### De kwaliteit van de gegevens
 
