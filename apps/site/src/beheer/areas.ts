@@ -62,6 +62,15 @@ export const listsAreas = {
 } as const satisfies PageAreas
 
 /**
+ * The areas of Voetbal › Gegevens (issue 3061): two cards side by side where there is room, and
+ * the table of the seasons under them over the whole width.
+ */
+export const dataAreas = {
+  narrow: ['head', 'lists', 'week', 'main'],
+  wide: ['head head', 'lists week', 'main main'],
+} as const satisfies PageAreas
+
+/**
  * The areas of a page that is one block in the first column, without a heading of its own over
  * the page: the login pages and the previews of an article. The block is as wide as the main
  * column of the other pages.

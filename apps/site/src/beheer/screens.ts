@@ -46,6 +46,18 @@ export const screenGroups: readonly ScreenGroup[] = [
       { href: '/beheer/clubs', label: 'Clubs', roles: workRoles },
       { href: '/beheer/stadions', label: 'Stadions', roles: workRoles },
       { href: '/beheer/scheidsrechters', label: 'Scheidsrechters', roles: workRoles },
+      // The lists of what is missing are under their subject, but the menu marks Gegevens.
+      {
+        also: [
+          '/beheer/wedstrijden/kwaliteit',
+          '/beheer/spelers/kwaliteit',
+          '/beheer/stadions/kwaliteit',
+          '/beheer/clubs/kwaliteit',
+        ],
+        href: '/beheer/gegevens',
+        label: 'Gegevens',
+        roles: workRoles,
+      },
     ],
   },
   {

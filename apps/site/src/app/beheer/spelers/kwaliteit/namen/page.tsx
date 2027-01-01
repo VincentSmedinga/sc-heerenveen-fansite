@@ -11,7 +11,7 @@ import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { findSameNames, type Namesake } from '#src/beheer/namesakes'
 import { describeDetails } from '#src/beheer/person-details'
-import { personQualityPath } from '#src/beheer/person-table'
+import { dataPath } from '#src/beheer/quality'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 
@@ -40,8 +40,8 @@ export default async function NamesQualityPage() {
     <Page.Main areas={adminAreas} className={compact}>
       <Page.Cell area="head">
         <Text>
-          <Link href={personQualityPath} icon="arrow-left">
-            Personen
+          <Link href={dataPath} icon="arrow-left">
+            Gegevens
           </Link>
         </Text>
         <Heading level={1}>{title}</Heading>

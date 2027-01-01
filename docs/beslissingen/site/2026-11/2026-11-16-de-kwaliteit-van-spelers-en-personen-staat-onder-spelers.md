@@ -15,3 +15,5 @@
 - **Alternatieven:** `/beheer/spelers/personen` en `/beheer/spelers/namen` zonder `kwaliteit` (dichter bij Spelers, maar naast `[id]` en `nieuw`, en minder duidelijk dat het een lijst met gaten is); het seizoen voor de naam van de lijst, zoals het was.
 - **Later:** sinds 23 december 2026 staat de link naar de tabel van de personen niet meer boven de lijst van spelers, maar in de kaart "Andere lijsten" eronder; zie _De lijsten van Wedstrijden en Spelers houden de volle breedte, met hun links in kaarten_.
 - **Later:** zie _De kant van een speler verdwijnt uit de database en het beheer_ in `hosting-en-data/` (30 december 2026): `.../plaatsen/vragen` bestaat niet meer.
+- **Later:** zie _Gegevens is de plek van de kwaliteitslijsten in het menu_ (1 januari 2027): het menu markeert Voetbal › Gegevens op deze lijsten, en hun teruglink gaat daarheen.
+  De adressen blijven.

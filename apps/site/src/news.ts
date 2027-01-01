@@ -201,6 +201,14 @@ export function weekdayStart(now: Date) {
   return startOfDay(now, daysWithTime - 1)
 }
 
+/** The first moment of this week in the Netherlands: Monday at 00:00, Dutch time. */
+export function weekStart(now: Date) {
+  const { day, month, year } = clockAt(now)
+  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay()
+
+  return startOfDay(now, (weekday + 6) % 7)
+}
+
 /** What the clock and the calendar in the Netherlands show at this moment. */
 function clockAt(moment: Date) {
   const parts = Object.fromEntries(clockFormat.formatToParts(moment).map(({ type, value }) => [type, Number(value)]))

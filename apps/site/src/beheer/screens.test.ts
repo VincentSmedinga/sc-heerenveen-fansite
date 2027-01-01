@@ -16,9 +16,16 @@ describe('the screens of the admin', () => {
 
     expect(labels(owner.first)).toEqual(['Overzicht', 'Voetbal', 'Redactie', 'Fans', 'Account'])
     expect(owner.second?.label).toBe('Voetbal')
-    expect(labels(owner.second?.items)).toEqual(['Wedstrijden', 'Spelers', 'Clubs', 'Stadions', 'Scheidsrechters'])
+    expect(labels(owner.second?.items)).toEqual([
+      'Wedstrijden',
+      'Spelers',
+      'Clubs',
+      'Stadions',
+      'Scheidsrechters',
+      'Gegevens',
+    ])
     expect(owner.first.map(({ current }) => current)).toEqual([false, 'section', false, false, false])
-    expect(owner.second?.items.map(({ current }) => current)).toEqual([false, false, false, true, false])
+    expect(owner.second?.items.map(({ current }) => current)).toEqual([false, false, false, true, false, false])
   })
 
   it('opens the first page of a group, and names Mijn account by the first name', () => {
@@ -66,6 +73,16 @@ describe('the screens of the admin', () => {
     expect(author.first.map(({ current }) => current)).toEqual([false, false, true, false])
   })
 
+  it('shows Gegevens to the owner and an editor, and not to an author (issue 3061)', () => {
+    for (const role of ['owner', 'editor'] as const) {
+      expect(labels(menuFor(role, '/beheer/gegevens', '').second?.items)).toContain('Gegevens')
+    }
+
+    const author = menuFor('author', '/beheer/gegevens', '')
+
+    expect(labels([...author.first, ...(author.second?.items ?? [])])).not.toContain('Gegevens')
+  })
+
   it('shows an editor no accounts anywhere', () => {
     for (const { href } of screens) {
       const menu = menuFor('editor', href, '')
@@ -95,13 +112,15 @@ describe('the screens of the admin', () => {
     ['/beheer/artikelen/nieuw', '/beheer/artikelen'],
     ['/beheer/artikelen/12/versies/3', '/beheer/artikelen'],
     ['/beheer/wedstrijden/2025-26', '/beheer/wedstrijden'],
-    ['/beheer/wedstrijden/kwaliteit/2005-06', '/beheer/wedstrijden'],
-    ['/beheer/spelers/kwaliteit/personen', '/beheer/spelers'],
-    ['/beheer/spelers/kwaliteit/niet-beschikbaar', '/beheer/spelers'],
-    ['/beheer/clubs/kwaliteit', '/beheer/clubs'],
+    ['/beheer/gegevens', '/beheer/gegevens'],
+    ['/beheer/wedstrijden/kwaliteit/2005-06', '/beheer/gegevens'],
+    ['/beheer/wedstrijden/kwaliteit/formaties', '/beheer/gegevens'],
+    ['/beheer/spelers/kwaliteit/personen', '/beheer/gegevens'],
+    ['/beheer/spelers/kwaliteit/niet-beschikbaar', '/beheer/gegevens'],
+    ['/beheer/clubs/kwaliteit', '/beheer/gegevens'],
     ['/beheer/clubs/samenvoegen', '/beheer/clubs'],
     ['/beheer/supporters/adressen', '/beheer/supporters'],
-    ['/beheer/stadions/kwaliteit', '/beheer/stadions'],
+    ['/beheer/stadions/kwaliteit', '/beheer/gegevens'],
     ['/beheer/personen/12', '/beheer/spelers'],
     ['/beheer/clubs/sv-proefdorp', '/beheer/clubs'],
     ['/beheer/fantest/4/voorbeeld', '/beheer/fantest'],

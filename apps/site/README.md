@@ -2459,10 +2459,24 @@ De pagina Spelers verwijst ernaar met hetzelfde seizoen.
 
 ### De kwaliteit van de gegevens
 
+Voetbal › **Gegevens**, `/beheer/gegevens` (`src/app/beheer/gegevens`, #3061), is de plek in het menu van de lijsten met wat er ontbreekt.
+Alleen de eigenaar en de redacteuren zien de regel en de pagina.
+Het menu markeert Gegevens ook op elke kwaliteitspagina onder Wedstrijden, Spelers, Stadions en Clubs (`src/beheer/screens.ts`); de adressen zelf blijven.
+De pagina heeft drie kaarten (`src/beheer/data-overview.ts` en `week-work.ts`):
+
+- **Werklijsten**: de vijf lijsten met per regel wat er ontbreekt, of "niets ontbreekt".
+- **Deze week**: wat een account sinds maandag 00:00 Nederlandse tijd aanpaste, uit het beheerlog, per soort en zonder namen.
+  De regels van de import tellen niet mee, en twee keer opslaan van één wedstrijd telt één keer.
+  Een nieuwe actie in het logboek krijgt een soort in `kindOfAction`, anders faalt de typecheck.
+- **Per seizoen**: elk seizoen sinds 1990/91, het nieuwste boven, met de volledigheid van de selectie (`weinig` en `onbekend` zijn "Deels") en het aantal wedstrijden zonder uitslag, opstelling, doelpunten, kaarten, toeschouwers en scheidsrechter.
+  Kaarten zijn de gespeelde wedstrijden zonder wedstrijdgegevens en zonder kaarten van Wikipedia (`match_unrecorded_cards`).
+  Een getal leidt naar de pagina van het seizoen met die ene kolom, die precies zoveel wedstrijden toont.
+  Op een telefoon is het seizoen kort ("26/27") en is elke kolomkop kort, met de legenda boven de tabel.
+
 `/beheer/wedstrijden/kwaliteit` (`src/app/beheer/wedstrijden/kwaliteit`, onder Wedstrijden sinds #1304) is alleen voor de eigenaar en de redacteuren: een auteur krijgt "niet gevonden".
 De adressen staan als constanten in `src/beheer/quality.ts` (`matchQualityPath`), `quality-table.ts` (`seasonTablePath`) en `formations.ts` (`unusualFormationsPath`); `playerQualityPath` (`quality.ts`) is het begin van de kwaliteit van spelers en personen (#1305), en `clubCountryListPath` (`club-country.ts`) is die van de clubs zonder land (#1306).
 De zijbalk van de lijst van wedstrijden heeft een link naar deze pagina, en de startpagina heeft onder Voetbal, Kwaliteit een link erheen met het aantal ontbrekende gegevens.
-De link terug naar Wedstrijden staat boven de titel, en onder de inleiding staat de link "Afwijkende formaties".
+De link terug naar Gegevens staat boven de titel, en onder de inleiding staat de link "Afwijkende formaties".
 De pagina toont een tabel met een rij per seizoen sinds 1990/91, het nieuwste bovenaan, en een kolom voor elk deel van een wedstrijd (#1163): Uitslag, Aftrap, Doelpunten, Opstelling, Plaatsen, Gegevens, Details, Stadion en Wacht.
 Plaatsen (P) is een `!` bij een gespeelde wedstrijd met gegevens die de redactie niet opsloeg en waarvan de plaatsen een schatting zijn: gegevens van TheStatsAPI (`recordPlacesUnknown`) of een formatie die uit het archief van de Fansite is afgeleid (`recordFormationDerived`) (#2201).
 De link leidt naar de wedstrijdgegevens, die dan de melding "Plaatsen nakijken" tonen; opslaan haalt het teken en de melding weg, ook als de redactie niets verandert.
@@ -2477,6 +2491,7 @@ Op een telefoon is de kop van een kolom een letter (`abbreviation` van `DataTabl
 Wachten er verschillen in spelerscijfers of spelersgegevens, dan staan de links daarheen op één rij onder "Vorig seizoen · Volgend seizoen".
 Een vak toont een getal (zoveel ontbreekt), `?` (het hele deel ontbreekt), `…` (de wedstrijdgegevens zijn niet af) of `!` (de plaatsen zijn na te kijken), als `DataTable.Mark`, een link naar het deel van de wedstrijd of naar de wedstrijdgegevens.
 `?kolom=<kolom>` houdt alleen de wedstrijden over die in die kolom gegevens missen.
+`?kolom=kaarten`, `toeschouwers` en `scheidsrechter` houden de wedstrijden over die dat ene ding missen (`matchLacks`, #3061).
 De link naar een deel heeft `terug` en `kolom`, zodat het deel de knop "Opslaan en volgende" heeft: die slaat op en opent de volgende wedstrijd die daar iets mist (`nextWithGap`), of keert terug naar de tabel als de kolom compleet is.
 Heeft het seizoen geen enkele speler (`seasonHasPlayers`), dan staat dat in een zin boven de tabel, met een link naar `/beheer/spelers?seizoen=<seizoen>`.
 De oude werklijsten, zoals `/beheer/kwaliteit/<seizoen>/zonder-doelpunten`, en de oude adressen onder `/beheer/kwaliteit` sturen niet meer door (#1304, #1306).
@@ -2484,6 +2499,7 @@ De tellingen van de doelpunten en de wedstrijdgegevens zijn die van `readSeasonC
 Een adres zonder seizoen sinds 1990/91 geeft "niet gevonden".
 
 `/beheer/stadions/kwaliteit` (`src/app/beheer/stadions/kwaliteit`, `stadiumQualityPath` in `quality.ts`) is alleen voor de eigenaar en de redacteuren: wat de stadions en de clubs nog missen (#1307).
+De link terug gaat naar Gegevens, net als die van de clubs zonder land (#3061).
 Een link "Wat ontbreekt" staat in de kaart "Andere lijsten" op Stadions, en de startpagina telt de ontbrekende gegevens onder Voetbal, Kwaliteit.
 Elk van de vier soorten heeft een warme kaart met een lijst van links naar het scherm van het stadion of de club: stadions zonder Wikidata-nummer, zonder coördinaten, zonder adres (straat en postcode), en clubs zonder thuisveld.
 Een club mist een thuisveld als hij thuis speelde tegen ons en geen thuisveld heeft, of zijn eerste thuisveld begon na zijn eerste thuiswedstrijd; de thuisvelden van sc Heerenveen tellen niet.
@@ -2500,7 +2516,7 @@ Elke afwijking heeft een formulier met een reden (die mag leeg) en twee knoppen:
 Het besluit staat in het logboek als `player.field-take-over` of `player.field-keep`.
 Heeft een andere speler van het seizoen de naam of de pagina van de import al, dan verandert er niets en zegt de pagina dat.
 
-De tabel van de personen, `/beheer/spelers/kwaliteit/personen` (#1165), staat onder Spelers sinds #1305 (`src/app/beheer/spelers/kwaliteit`) en is te bereiken vanuit de kaart "Andere lijsten" onder de lijst van spelers (#2424); elke pagina eronder heeft een link terug naar Spelers.
+De tabel van de personen, `/beheer/spelers/kwaliteit/personen` (#1165), staat onder Spelers sinds #1305 (`src/app/beheer/spelers/kwaliteit`) en is te bereiken vanuit de kaart "Andere lijsten" onder de lijst van spelers (#2424); de tabel en "Namen die op elkaar lijken" hebben een link terug naar Gegevens (#3061).
 De schakelaar tussen de wedstrijden en de personen is weg (#1304), en de oude adressen onder `/beheer/kwaliteit` sturen niet meer door.
 Het scherm Kwaliteit is weg uit de balk en de startpagina (#1306).
 `/beheer/spelers/kwaliteit` zelf is geen pagina.

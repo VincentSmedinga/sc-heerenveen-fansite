@@ -5,11 +5,10 @@ import { Card, Heading, Link, List, Page, Text } from '@fansite/design-system'
 import { toolbarAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { plural } from '#src/beheer/plural'
+import { dataPath } from '#src/beheer/quality'
 import { requireRole } from '#src/beheer/require-role'
 import { readStadiumGaps, type StadiumGap } from '#src/beheer/stadium-quality'
 import { getDatabase } from '#src/database'
-
-import { stadiumsPath } from '../paths'
 
 // Render on each request: who is logged in and what the database holds are not known when the
 // site is built.
@@ -61,8 +60,8 @@ export default async function StadiumQualityPage() {
     <Page.Main areas={toolbarAreas} className={compact}>
       <Page.Cell area="head">
         <Text>
-          <Link href={stadiumsPath} icon="arrow-left">
-            Stadions
+          <Link href={dataPath} icon="arrow-left">
+            Gegevens
           </Link>
         </Text>
         <Heading level={1}>Kwaliteit van stadions</Heading>

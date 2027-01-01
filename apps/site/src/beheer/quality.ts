@@ -9,24 +9,30 @@ import { seasonSlug } from '../seasons'
 // for a goal. The table of the matches is in quality-table.ts.
 
 /**
+ * The page Gegevens of Voetbal (issue 3061): what we have of each season, and the lists of
+ * what is missing, which the menu marks with it. screens.ts writes the addresses out.
+ */
+export const dataPath = '/beheer/gegevens'
+
+/**
  * The start of the quality of the matches (#1304): the table of the gaps for each season, with
- * the table of one season and the unusual formations under it. It is under Wedstrijden, so the
- * bar marks that screen. The name Kwaliteit stays out of the address of every other screen.
+ * the table of one season and the unusual formations under it. The menu marks Gegevens on it
+ * (issue 3061). The name Kwaliteit stays out of the address of every other screen.
  */
 export const matchQualityPath = '/beheer/wedstrijden/kwaliteit'
 
 /**
  * The start of the quality of the players and persons (#1305): the table of the persons with
  * its letters and the quick list, the names, the usual places, and the
- * differences in the numbers and data of a season. It is under Spelers, so the bar marks that
- * screen. The season comes after the name of the list, so a season never meets a fixed name
- * on one level, as a letter of a person and `snel` do.
+ * differences in the numbers and data of a season. The menu marks Gegevens on it (issue
+ * 3061). The season comes after the name of the list, so a season never meets a fixed name on
+ * one level, as a letter of a person and `snel` do.
  */
 export const playerQualityPath = '/beheer/spelers/kwaliteit'
 
 /**
- * The list of what the stadiums and the clubs still miss (#1307): a card for each kind. It is
- * under Stadions, so the bar marks that screen. `kwaliteit` stands beside `clubs` and
+ * The list of what the stadiums and the clubs still miss (#1307): a card for each kind. The
+ * menu marks Gegevens on it (issue 3061). `kwaliteit` stands beside `clubs` and
  * `stadion`, the other fixed names of that level, and no club has that address part.
  */
 export const stadiumQualityPath = '/beheer/stadions/kwaliteit'

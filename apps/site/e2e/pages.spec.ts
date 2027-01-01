@@ -788,6 +788,10 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // The quality of the data (#1163): the table of the seasons, the table of a season with a gap
   // (the made-up change that waits, see held-changes.ts), one column of it, an old work list
   // that forwards to its column, a season without matches, and seasons it does not know.
+  // Voetbal › Gegevens (issue 3061), and the columns of a season it links to.
+  { admin: 'editor', path: '/beheer/gegevens', status: 200 },
+  { admin: 'author', path: '/beheer/gegevens', status: 404 },
+  { admin: 'editor', path: `/beheer/wedstrijden/kwaliteit/${earlierSeasonSlug()}?kolom=kaarten`, status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/kwaliteit', status: 200 },
   { admin: 'editor', path: `/beheer/wedstrijden/kwaliteit/${earlierSeasonSlug()}`, status: 200 },
   { admin: 'editor', path: `/beheer/wedstrijden/kwaliteit/${earlierSeasonSlug()}?kolom=wacht`, status: 200 },
