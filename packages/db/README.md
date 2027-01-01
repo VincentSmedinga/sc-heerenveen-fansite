@@ -526,7 +526,7 @@ Elke opdracht ervan kan opnieuw draaien, want MariaDB kan een `ALTER TABLE` niet
 
 `pnpm db:backup` en `pnpm db:restore <bestand>` maken een dump en zetten hem terug (`src/backup.ts`).
 Op de host draait cron elke nacht hetzelfde, als `packages/db/backup.mjs` dat `assemble` maakt.
-De dump bevat van `reader_messages`, `discussions`, `admin_sessions` en `admin_login_links` alleen de structuur, want die gegevens bewaren we niet 14 dagen (zie `docs/back-ups.md`).
+De dump bevat van `reader_messages`, `discussions`, `admin_sessions`, `admin_access_passes` en `admin_login_links` alleen de structuur, want die gegevens bewaren we niet 14 dagen (zie `docs/back-ups.md`).
 Hoe het werkt, hoe je het op de host instelt, hoe je terugzet en wat het aan opslag kost, staat in [`docs/back-ups.md`](../../docs/back-ups.md).
 `BACKUP_FOLDER`, `BACKUP_KEEP_DAYS`, `BACKUP_NIGHTLY`, `MYSQLDUMP_COMMAND` en `MYSQL_COMMAND` staan in `.env.example`.
 Met `BACKUP_NIGHTLY=1`, dat alleen in de cronregel staat, is de dump de nachtelijke: alleen die telt in het dagrapport en voor de mail over een mislukte back-up.

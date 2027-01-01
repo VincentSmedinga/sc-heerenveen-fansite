@@ -1,6 +1,6 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { adminUsers } from '@fansite/db/schema'
+import { adminAccessPasses, adminUsers } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -139,9 +139,21 @@ describe('revokeAccount', () => {
     const jellesSession = await startSession(database.db, jelle?.id ?? 0, start)
     const marijkesSession = await startSession(database.db, marijke?.id ?? 0, start)
 
+    await database.db.insert(adminAccessPasses).values(
+      [jelle, marijke].map((account, index) => ({
+        createdAt: start,
+        lastSeenAt: start,
+        tokenHash: String(index).repeat(64),
+        userId: account?.id ?? 0,
+      })),
+    )
+
     expect(await revokeAccount(database.db, 'jelle@example.org', start)).toEqual({ result: 'revoked', sessions: 1 })
     expect(await findSession(database.db, jellesSession, start)).toBeUndefined()
     expect(await findSession(database.db, marijkesSession, start)).toBeDefined()
+    expect(await database.db.select({ userId: adminAccessPasses.userId }).from(adminAccessPasses)).toEqual([
+      { userId: marijke?.id },
+    ])
     expect(
       await database.db.select({ disabledAt: adminUsers.disabledAt }).from(adminUsers).orderBy(adminUsers.id),
     ).toEqual([{ disabledAt: start }, { disabledAt: null }])

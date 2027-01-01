@@ -1,7 +1,14 @@
 import type { Database } from '@fansite/db/client'
 
 import { recordAction } from '@fansite/db/audit-log'
-import { adminLoginLinks, type AdminRole, adminSessions, adminUsers, firstNameMaxLength } from '@fansite/db/schema'
+import {
+  adminAccessPasses,
+  adminLoginLinks,
+  type AdminRole,
+  adminSessions,
+  adminUsers,
+  firstNameMaxLength,
+} from '@fansite/db/schema'
 import { asc, eq } from 'drizzle-orm'
 
 import {
@@ -217,6 +224,9 @@ export async function editAccount(
 
       if (newAddress || turnOff) {
         await transaction.delete(adminSessions).where(eq(adminSessions.userId, id))
+        // The pass of acceptance too (#302), or it would work again when the account is turned
+        // on.
+        await transaction.delete(adminAccessPasses).where(eq(adminAccessPasses.userId, id))
         await transaction.delete(adminLoginLinks).where(eq(adminLoginLinks.userId, id))
       }
 

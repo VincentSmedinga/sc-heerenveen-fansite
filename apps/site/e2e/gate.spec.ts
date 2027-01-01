@@ -4,6 +4,7 @@ import { adminUsers } from '@fansite/db/schema'
 import { expect, type Page, test } from '@playwright/test'
 import { eq } from 'drizzle-orm'
 import { type ChildProcess, spawn } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import { once } from 'node:events'
 import net from 'node:net'
 import path from 'node:path'
@@ -16,7 +17,8 @@ import { fakeMailFolder, fakeMailPort, sentMails } from './fake-mail'
 // the mail the site sends, as an editor does.
 const app = path.resolve(import.meta.dirname, '..')
 const folder = path.resolve(app, process.env['SITE_FOLDER'] ?? '.next/a11y')
-const email = 'e2e-poort@example.test'
+// A new address every run: the login allows a few links per address in a quarter of an hour.
+const email = `e2e-poort-${randomUUID().slice(0, 8)}@example.test`
 const heading = 'Dit is de testomgeving'
 
 let site: ChildProcess

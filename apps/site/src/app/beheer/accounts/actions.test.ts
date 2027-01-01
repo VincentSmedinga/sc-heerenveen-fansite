@@ -1,6 +1,6 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { adminLoginLinks, adminSessions, adminUsers, auditLog } from '@fansite/db/schema'
+import { adminAccessPasses, adminLoginLinks, adminSessions, adminUsers, auditLog } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -215,10 +215,17 @@ describe('submitAccount', () => {
   it('turns an account off, ends its sessions at once and writes account.disable, and on again with account.enable', async () => {
     const session = await startSession(database.db, ids.editor)
 
+    await database.db
+      .insert(adminAccessPasses)
+      .values({ createdAt: new Date(), lastSeenAt: new Date(), tokenHash: 'a'.repeat(64), userId: ids.editor })
+
     await save(ids.editor, { adres: 'redacteur@example.test', rol: 'editor', status: 'uit', voornaam: 'Ruben' })
 
     expect((await account(ids.editor))?.disabledAt).not.toBeNull()
     expect(await database.db.select().from(adminSessions).where(eq(adminSessions.userId, ids.editor))).toEqual([])
+    // Also the pass of acceptance (#302), so it doesn't work again when the account is on
+    // again.
+    expect(await database.db.select().from(adminAccessPasses)).toEqual([])
 
     jar.set(sessionCookieName, session)
     await expect(requireRole('owner', 'editor')).rejects.toMatchObject({ url: '/beheer/inloggen' })

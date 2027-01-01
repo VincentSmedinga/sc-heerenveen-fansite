@@ -1,6 +1,7 @@
 import type { Database } from '@fansite/db/client'
 
 import {
+  adminAccessPasses,
   adminLoginLinks,
   type AdminRole,
   adminRoles,
@@ -88,9 +89,9 @@ export function normaliseFirstName(value: string) {
 }
 
 /**
- * Turns an account off and removes its sessions and unused login links, so a session that is
- * open stops working at once. The row stays, so the address can't log in and nobody confuses it
- * with an address that never had an account.
+ * Turns an account off and removes its sessions, passes of acceptance and unused login links,
+ * so a session that is open stops working at once. The row stays, so the address can't log in
+ * and nobody confuses it with an address that never had an account.
  */
 export async function revokeAccount(db: Database, email: string, now = new Date()) {
   const [account] = await db.select().from(adminUsers).where(eq(adminUsers.email, email))
@@ -107,6 +108,7 @@ export async function revokeAccount(db: Database, email: string, now = new Date(
     .where(eq(adminUsers.id, account.id))
 
   await db.delete(adminLoginLinks).where(eq(adminLoginLinks.userId, account.id))
+  await db.delete(adminAccessPasses).where(eq(adminAccessPasses.userId, account.id))
 
   return {
     result: account.disabledAt === null ? ('revoked' as const) : ('already-off' as const),
