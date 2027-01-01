@@ -32,7 +32,7 @@ vi.mock('../up-next', () => ({ readStartStep: async () => counts.start }))
 
 // In the season 2026/27.
 const now = new Date('2027-01-01T11:00:00Z')
-const read = () => readTasks({} as Database, 'editor', now)
+const read = () => readTasks({} as Database, undefined, now)
 
 beforeEach(() => {
   counts.fields = new Map()

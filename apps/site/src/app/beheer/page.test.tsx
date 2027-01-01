@@ -12,6 +12,7 @@ const {
   listRecentArticles,
   loginLinkWorks,
   readDataSummary,
+  readSiteStatusPage,
   readTasks,
   requireRole,
   sessionToken,
@@ -21,6 +22,7 @@ const {
   listRecentArticles: vi.fn(),
   loginLinkWorks: vi.fn(),
   readDataSummary: vi.fn(),
+  readSiteStatusPage: vi.fn(),
   readTasks: vi.fn(),
   requireRole: vi.fn(),
   sessionToken: vi.fn(),
@@ -35,6 +37,10 @@ vi.mock('#src/beheer/articles', () => ({ listRecentArticles }))
 vi.mock('#src/beheer/dashboard/data', () => ({ readDataSummary }))
 vi.mock('#src/beheer/dashboard/todo', () => ({ readTasks }))
 vi.mock('#src/beheer/require-role', () => ({ requireRole, sessionToken }))
+vi.mock('#src/beheer/site-status-page', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  readSiteStatusPage,
+}))
 vi.mock('#src/beheer/sessions', () => ({ findSession, loginLinkWorks }))
 vi.mock('next/navigation', () => ({
   redirect: (url: string) => {
@@ -54,6 +60,17 @@ const fans = {
   storiesWaiting: 1,
 }
 
+// Everything measured and well, a quarter of an hour before "now".
+const measured = new Date('2027-01-01T10:45:00Z')
+const usage = { failed: false, known: { at: measured, value: { limit: 100, used: 10 } }, tried: true }
+const siteStatus = {
+  backup: { failed: false, known: { at: measured, value: [{ bytes: 1, takenAt: measured }] }, tried: true },
+  figuresAt: measured,
+  imports: { failing: [], feeds: { succeeding: 44, total: 44 } },
+  memory: usage,
+  storage: usage,
+}
+
 const summary = {
   attendance: { missing: 248, present: 1198 },
   lineUps: { missing: 0, present: 1446 },
@@ -69,6 +86,8 @@ beforeEach(() => {
   loginLinkWorks.mockReset()
   readDataSummary.mockReset()
   readDataSummary.mockResolvedValue(summary)
+  readSiteStatusPage.mockReset()
+  readSiteStatusPage.mockResolvedValue(siteStatus)
   readTasks.mockReset()
   readTasks.mockResolvedValue([])
   requireRole.mockReset()
@@ -107,22 +126,34 @@ describe('the admin', () => {
     vi.useRealTimers()
   })
 
-  it.each([
-    ['owner', 'eigenaar'],
-    ['editor', 'redacteur'],
-  ])('shows the role %s the day, the name and the cards Te doen, Gisteren and Gegevens', async (role, word) => {
-    requireRole.mockResolvedValue(account(role))
+  it('shows the owner the card Site after Te doen, beside it on a wide screen', async () => {
+    requireRole.mockResolvedValue(account('owner'))
 
     const html = await render()
 
+    expect(textOf(html)).toContain('Vrijdag 1 januari · ingelogd als Eva (eigenaar)')
     expect(requireRole).toHaveBeenCalledWith('owner', 'editor', 'author')
-    expect(textOf(html)).toContain(`Vrijdag 1 januari · ingelogd als Eva (${word})`)
-    expect(headings(html)).toEqual(['h1 Beheer', 'h2 Te doen', 'h2 Gisteren', 'h2 Gegevens'])
-    expect(sections(html)).toEqual(['te-doen-kop', 'gisteren-kop', 'gegevens-kop'])
-    expect(readTasks).toHaveBeenCalledWith({}, role, expect.any(Date))
+    expect(headings(html)).toEqual(['h1 Beheer', 'h2 Te doen', 'h2 Site', 'h2 Gisteren', 'h2 Gegevens'])
+    expect(sections(html)).toEqual(['te-doen-kop', 'site-kop', 'gisteren-kop', 'gegevens-kop'])
+    expect(html).toContain('todo site')
+    expect(textOf(html)).toContain('Import, back-up en server: alles goed.')
+    expect(readTasks).toHaveBeenCalledWith({}, siteStatus, expect.any(Date))
     // The link cards are gone: the menu is the map of the admin.
     expect(html).not.toContain('/beheer/artikelen')
     expect(listRecentArticles).not.toHaveBeenCalled()
+  })
+
+  it('shows an editor no card Site, with Te doen over the full width', async () => {
+    requireRole.mockResolvedValue(account('editor'))
+
+    const html = await render()
+
+    expect(headings(html)).toEqual(['h1 Beheer', 'h2 Te doen', 'h2 Gisteren', 'h2 Gegevens'])
+    expect(sections(html)).toEqual(['te-doen-kop', 'gisteren-kop', 'gegevens-kop'])
+    expect(html).toContain('todo todo')
+    expect(html).not.toContain('/beheer/stand')
+    expect(readSiteStatusPage).not.toHaveBeenCalled()
+    expect(readTasks).toHaveBeenCalledWith({}, undefined, expect.any(Date))
   })
 
   it('names the account by its address without a first name', async () => {
@@ -220,7 +251,7 @@ describe('the admin', () => {
       '/beheer/artikelen/nieuw',
       '/beheer/artikelen',
     ])
-    for (const count of [readTasks, countFigures, readDataSummary]) {
+    for (const count of [readTasks, readSiteStatusPage, countFigures, readDataSummary]) {
       expect(count).not.toHaveBeenCalled()
     }
   })

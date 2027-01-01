@@ -1,16 +1,15 @@
-// What Te doen on the start of the admin lists (issue 3062): the failing imports for the owner,
-// then what waits for a decision, then the step of the match that is up now. The counts are
-// read one after the other, never many at once (issue 2406).
+// What Te doen on the start of the admin lists (issue 3062): what is wrong with the site for
+// the owner (issue 3064), then what waits for a decision, then the step of the match that is up
+// now. The counts are read one after the other, never many at once (issue 2406).
 import type { Database } from '@fansite/db/client'
-import type { AdminRole } from '@fansite/db/schema'
 import type { Task } from '@fansite/design-system'
 
-import { readFailingImports } from '@fansite/db/failing-imports'
 import { countWaitingFieldDifferences } from '@fansite/db/player-field-differences'
 import { countWaitingStatDifferences } from '@fansite/db/player-stat-differences'
 import { seasonOf } from '@fansite/db/season'
 
 import { readerMessagesPath } from '#src/app/beheer/lezerspost/paths'
+import { standPath } from '#src/app/beheer/stand/paths'
 import { tribunePath } from '#src/app/beheer/tribune/paths'
 import { listPath, matchesPath } from '#src/app/beheer/wedstrijden/paths'
 
@@ -20,31 +19,53 @@ import { countRecordsToCheck } from '../match-records'
 import { plural } from '../plural'
 import { fieldDifferencesPath, statDifferencesPath } from '../quality'
 import { countOpenReaderMessages, oldestOpenReaderMessage } from '../reader-messages'
+import { clockText, siteFaults, type SiteStatus } from '../site-status-page'
 import { readStartStep } from '../up-next'
 import { fromMoment, kickoffMoment, oldestMoment, sinceMoment } from './moments'
 
-/** The page with the sources and their feeds, where a failing import is seen. */
-const sourcesPath = '/bronnen'
-
-/** The tasks of `role`, the most urgent first. Only the owner sees the failing imports. */
-export async function readTasks(db: Database, role: AdminRole, now = new Date()): Promise<Task[]> {
-  const storing = role === 'owner' ? await failingTasks(db, now) : []
+/**
+ * The tasks, the most urgent first. `site` is how the site runs, which only the owner may see:
+ * leave it out for anyone else, and no fault of the site is listed.
+ */
+export async function readTasks(db: Database, site: SiteStatus | undefined, now = new Date()): Promise<Task[]> {
+  const storing = site === undefined ? [] : faultTasks(site, now)
   const waiting = await waitingTasks(db, now)
   const match = await matchTasks(db, now)
 
   return [...storing, ...waiting, ...match]
 }
 
-async function failingTasks(db: Database, now: Date): Promise<Task[]> {
-  const failing = await readFailingImports(db, now)
-
-  return failing.map(({ label, since }) => ({
-    href: sourcesPath,
-    label: `${label} mislukt`,
-    moment: sinceMoment(since, now),
+/** The failing imports, and then what is wrong with the server or its figures. */
+function faultTasks(site: SiteStatus, now: Date): Task[] {
+  const { backup, memory, staleSince, storage } = siteFaults(site, now)
+  const task = (label: string, moment: string | undefined): Task => ({
+    href: standPath,
+    label,
+    moment,
     tag: 'Storing',
     tone: 'attention',
-  }))
+  })
+  const tasks = site.imports.failing.map(({ label, since }) => task(`${label} mislukt`, sinceMoment(since, now)))
+
+  if (staleSince !== undefined) {
+    tasks.push(task('De stand van de site is niet bijgewerkt', sinceMoment(staleSince, now)))
+  }
+
+  if (backup.state === 'missing') {
+    tasks.push(task('De back-up van de database is niet gemaakt', backup.since && sinceMoment(backup.since, now)))
+  }
+
+  // The table keeps the last measurement only, so the moment is when it was measured.
+  for (const [name, usage] of [
+    ['Geheugen van de server', memory],
+    ['Opslag op de server', storage],
+  ] as const) {
+    if (usage.state === 'full') {
+      tasks.push(task(`${name} voor ${usage.percent}% vol`, `gemeten ${clockText(usage.at, now)}`))
+    }
+  }
+
+  return tasks
 }
 
 /** The step of the card Aan de beurt, with the kick-off of its match. */

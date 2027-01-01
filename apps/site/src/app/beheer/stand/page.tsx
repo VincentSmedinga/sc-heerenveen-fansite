@@ -9,13 +9,15 @@ import { standAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { requireRole } from '#src/beheer/require-role'
 import {
+  clockText,
   earlierDumpName,
   earlierDumpTime,
   type Figure,
   momentText,
   readSiteStatusPage,
+  siteFaults,
   type SiteStatus,
-  staleAfterMs,
+  staleText,
 } from '#src/beheer/site-status-page'
 import { getDatabase } from '#src/database'
 
@@ -46,7 +48,7 @@ export default async function SiteStatusPage() {
     <Page.Main areas={standAreas} className={compact} columns="equal">
       <Page.Cell area="head">
         <Heading level={1}>Stand van de site</Heading>
-        <Text appearance="intro">{freshness(status.figuresAt, now)}</Text>
+        <Text appearance="intro">{freshness(status, now)}</Text>
       </Page.Cell>
       <Page.Cell area="import">
         <ImportCard imports={status.imports} now={now} />
@@ -58,21 +60,16 @@ export default async function SiteStatusPage() {
   )
 }
 
-function freshness(figuresAt: Date | undefined, now: Date) {
+function freshness(status: SiteStatus, now: Date) {
+  const { figuresAt } = status
+
   if (figuresAt === undefined) return 'De importer heeft nog niet gemeten.'
 
-  const text = momentText(figuresAt, now)
-  // "om 12:45" today, and "gisteren 23:00" or "28 december 10:00" for an older day.
-  const moment = text.startsWith('vandaag ') ? text.slice('vandaag '.length) : text
+  const { staleSince } = siteFaults(status, now)
 
-  if (now.getTime() - figuresAt.getTime() > staleAfterMs) {
-    return `De cijfers zijn van ${moment}. De importer draait mogelijk niet.`
-  }
+  if (staleSince !== undefined) return staleText(staleSince, now)
 
-  // In the first hour after midnight the last measurement is of yesterday.
-  const updated = moment.replace(/(\d\d:\d\d)$/u, 'om $1')
-
-  return `Bijgewerkt ${updated}. De cijfers worden elk kwartier opgehaald.`
+  return `Bijgewerkt ${clockText(figuresAt, now)}. De cijfers worden elk kwartier opgehaald.`
 }
 
 function ImportCard({ imports, now }: { imports: SiteStatus['imports']; now: Date }) {

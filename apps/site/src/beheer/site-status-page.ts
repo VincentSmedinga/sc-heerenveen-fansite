@@ -1,19 +1,37 @@
-// What Site › Stand shows (issue 3063), read from the database and nowhere else: the page
-// makes no request to another service and reads no file of the host.
+// What Site › Stand shows (issue 3063) and what is wrong in it (issue 3064), read from the
+// database and nowhere else: the pages make no request to another service and read no file of
+// the host.
 import type { Database } from '@fansite/db/client'
 import type * as z from 'zod'
 
 import { yesterdayOf } from '@fansite/db/day-figures'
-import { countImportRuns, type FailingImport, feedSubject, readFailingImports } from '@fansite/db/failing-imports'
+import {
+  backupSubject,
+  countImportRuns,
+  type FailingImport,
+  feedSubject,
+  readFailingImports,
+} from '@fansite/db/failing-imports'
 import { dailyReports, feeds, importAlerts, matchImports, sources, squadImports, standings } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { amsterdamTime } from '@fansite/db/send-reminders'
-import { backupSchema, readSiteStatus, type SiteStatusRow, usageSchema, type UsageValue } from '@fansite/db/site-status'
+import {
+  backupSchema,
+  percentOf,
+  readSiteStatus,
+  reportHour,
+  type SiteStatusRow,
+  usageSchema,
+  type UsageValue,
+} from '@fansite/db/site-status'
 import { formatTime } from '@fansite/shared/time'
 import { desc, eq } from 'drizzle-orm'
 
 /** From this age the figures count as old: four runs of the importer were missed. */
 export const staleAfterMs = 60 * 60 * 1000
+
+/** Memory or storage above this percentage is a fault. */
+export const fullAbove = 80
 
 export type Dump = { bytes: number; takenAt: Date }
 
@@ -101,6 +119,30 @@ const dumpsSchema = backupSchema.transform(({ dumps }) =>
   dumps.map(({ bytes, takenAt }) => ({ bytes, takenAt: new Date(takenAt) })),
 )
 
+/** `failed` is the alert of the nightly run, `missing` that the folder holds no fresh dump. */
+export type BackupState = { since: Date | undefined; state: 'missing' } | { state: 'failed' | 'good' | 'unknown' }
+
+export type SiteFaults = {
+  backup: BackupState
+  /** The imports that fail now, without the backup: `backup` says how that one stands. */
+  imports: FailingImport[]
+  memory: UsageState
+  /** The time of the newest figures when they count as old. */
+  staleSince: Date | undefined
+  storage: UsageState
+}
+
+/** What is known of one figure of the server. */
+export type UsageState = { at: Date; percent: number; state: 'full' } | { state: 'good' } | { state: 'unknown' }
+
+/** "om 12:45" today, and "gisteren om 23:00" or "28 december om 10:00" for an older day. */
+export function clockText(moment: Date, now: Date) {
+  const day = dayText(moment, now)
+  const time = `om ${formatTime(moment)}`
+
+  return day === 'vandaag' ? time : `${day} ${time}`
+}
+
 export async function readSiteStatusPage(db: Database, now: Date): Promise<SiteStatus> {
   const rows = await readSiteStatus(db)
   const season = seasonOf(now)
@@ -142,4 +184,54 @@ export async function readSiteStatusPage(db: Database, now: Date): Promise<SiteS
     memory: figureOf(rows.get('memory'), usageSchema),
     storage: figureOf(rows.get('storage'), usageSchema),
   }
+}
+
+/**
+ * What is wrong with the site, for Site › Stand and the start of the admin. Old figures say
+ * nothing about the server any more, so then those are unknown and `staleSince` is the fault.
+ * A failing import is read from the database and stays known.
+ */
+export function siteFaults(status: SiteStatus, now: Date): SiteFaults {
+  const { figuresAt } = status
+  const stale = figuresAt !== undefined && now.getTime() - figuresAt.getTime() > staleAfterMs
+  const imports = status.imports.failing.filter(({ label }) => label !== backupSubject.label)
+  const backupAlert = imports.length < status.imports.failing.length
+
+  return {
+    backup: backupAlert ? { state: 'failed' } : stale ? { state: 'unknown' } : backupState(status.backup, now),
+    imports,
+    memory: stale ? { state: 'unknown' } : usageState(status.memory),
+    staleSince: stale ? figuresAt : undefined,
+    storage: stale ? { state: 'unknown' } : usageState(status.storage),
+  }
+}
+
+/** "De cijfers zijn van 09:15. De importer draait mogelijk niet." */
+export function staleText(since: Date, now: Date) {
+  const day = dayText(since, now)
+  const moment = day === 'vandaag' ? formatTime(since) : `${day} ${formatTime(since)}`
+
+  return `De cijfers zijn van ${moment}. De importer draait mogelijk niet.`
+}
+
+// The dump of last night is there by the hour of the daily report. Before that hour, the one
+// of the night before is the newest there can be.
+function backupState({ failed, known }: Figure<Dump[]>, now: Date): BackupState {
+  if (failed || known === undefined) return { state: 'unknown' }
+
+  const newest = known.value[0]?.takenAt
+  const { date, hour } = amsterdamTime(now)
+  const due = hour < reportHour ? dayBefore(date) : date
+
+  return newest !== undefined && amsterdamTime(newest).date >= due
+    ? { state: 'good' }
+    : { since: newest, state: 'missing' }
+}
+
+function usageState({ failed, known }: Figure<UsageValue>): UsageState {
+  if (failed || known === undefined) return { state: 'unknown' }
+
+  const percent = percentOf(known.value)
+
+  return percent > fullAbove ? { at: known.at, percent, state: 'full' } : { state: 'good' }
 }
