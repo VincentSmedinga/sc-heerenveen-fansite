@@ -2,7 +2,7 @@
 
 - **Datum:** 1 januari 2027
 - **Besluit:** de kaart Selectie toont elke speler die voor bezoekers bij het seizoen staat, ook als we hem alleen uit de wedstrijdgegevens kennen en een andere bron het seizoen heeft (#3040, onderdeel van #3039).
-  - **Overal hetzelfde:** In het kort, de mutaties, Selecties, het feit in Meer van en de zin over wie niet speelde tellen dezelfde spelers.
+  - **Overal hetzelfde:** In het kort, de mutaties, Selecties en de zin over wie niet speelde tellen dezelfde spelers.
   - **Volledigheid:** de berekening telt alleen spelers die voor bezoekers bij het seizoen staan (`tookPart`), dus niet wie uit de selectie is en niet speelde.
     De opgeslagen kans verandert pas na een nieuwe berekening (`import:completeness`).
   - **De zin:** is de beste bron `doelpunten` of `redactie` en staan er spelers uit de wedstrijdgegevens in de lijst, dan noemt de zin die ook.
