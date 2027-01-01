@@ -45,7 +45,7 @@ beforeEach(async () => {
 async function addFeed(name: string, enabled: boolean) {
   const [source] = await database.db
     .insert(sources)
-    .values({ domain: `${name.toLowerCase()}.example.org`, enabled, name })
+    .values({ domain: `${name.toLowerCase()}.example.org`, enabled, kind: 'news', name })
   const [feed] = await database.db
     .insert(feeds)
     .values({ sourceId: source.insertId, url: `https://${name.toLowerCase()}.example.org/rss` })

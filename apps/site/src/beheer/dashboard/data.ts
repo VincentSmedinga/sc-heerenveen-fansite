@@ -2,14 +2,28 @@
 // functions as Voetbal › Gegevens.
 import type { Database } from '@fansite/db/client'
 
+import { matches } from '@fansite/db/schema'
+import { and, count, eq, inArray } from 'drizzle-orm'
+
 import { readSeasonRows, type SquadWord } from '../data-overview'
 import { readMatchGaps } from '../quality-table'
 
 export async function readDataSummary(db: Database, now = new Date()) {
   const matchGaps = await readMatchGaps(db)
   const rows = await readSeasonRows(db, matchGaps, now)
-  const seasons = new Set(rows.map((row) => row.season))
-  const played = matchGaps.filter((match) => seasons.has(match.season) && match.status === 'played').length
+  const [found] = await db
+    .select({ total: count() })
+    .from(matches)
+    .where(
+      and(
+        eq(matches.status, 'played'),
+        inArray(
+          matches.season,
+          rows.map((row) => row.season),
+        ),
+      ),
+    )
+  const played = found?.total ?? 0
   const squads = (word: SquadWord) => rows.filter((row) => row.squad === word).length
   const missing = (key: 'opstelling' | 'toeschouwers') => {
     const total = rows.reduce((sum, row) => sum + row.counts[key], 0)
