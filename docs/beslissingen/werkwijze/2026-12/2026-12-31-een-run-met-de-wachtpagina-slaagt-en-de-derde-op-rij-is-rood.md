@@ -4,7 +4,8 @@
 - **Besluit:** een run met de wachtpagina slaagt met een waarschuwing, en de derde op rij is rood (#3032).
   - Elke volgende run met de wachtpagina is ook rood, tot er weer een geslaagde meting is.
   - De run telt met het bestandje `lighthouse-wait-page`, dat alleen de datum en het aantal bevat.
-    Een run die om een andere reden mislukt, laat dat niet achter en verandert de telling niet.
+    Een run die stopt voordat hij de wachtpagina kreeg of cijfers bewaarde, laat niets achter en verandert de telling niet.
+    Een run met cijfers begint de telling opnieuw, ook als een vaste controle faalt.
 - **Waarom:** de wachtpagina is geen fout van de site en we kunnen er niets aan doen.
   Een mail ongeveer elke zesde dag leert je de mails te negeren.
   Meet de controle drie runs niet, dan is dat wel iets om te weten.
