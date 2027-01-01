@@ -24,3 +24,5 @@
 - **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 - **Later:** ook de pagina's over alle seizoenen, de zoekpagina's en de pagina's van Fans hebben de uitklap met alle artikelen; de korte regel staat alleen nog op de homepage (24 december 2026, _Elke pagina met gegevens van Wikipedia noemt al haar artikelen_).
 - **Later:** de uitklap noemt ook het jubileumboek, met de zin dat die gegevens niet onder CC BY-SA 4.0 vallen, en de bron van elke wedstrijd beslist wat erin staat (30 december 2026, _De bronvermelding noemt de bronnen die elke wedstrijd had, en geen jaar beslist_ in `redactie/`).
+- **Later:** zie _De afbeelding van een kaart heeft geen bronregel_ (`redactie/`, 1 januari 2027): de afbeelding heeft geen strook met een bron meer.
+  Wat hier over de pagina's staat, blijft gelden.

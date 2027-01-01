@@ -41,12 +41,12 @@ import { counted, DataLine, missingData, unknownCrowdDash, whateverChosen } from
 import { ListLink } from './ListPage'
 import { creditName, formatReadAt, formatTableDay, wikipediaUrl } from './match-format'
 import { type MatchPage, matchPageKey, pageProps } from './match-pages'
-import { type MatchSource, sourceOf, wikipediaSource } from './match-sources'
+import { type MatchSource, wikipediaSource } from './match-sources'
 import { competitionNames, countScores, topFiveOf, topScorersOf } from './matches'
 import { standingsCardOf } from './matchShortcuts'
 import {
+  cardImage,
   EredivisieOnly,
-  imageCredit,
   markOf,
   MatchLegend,
   MatchLine,
@@ -400,13 +400,10 @@ export function ClubAttendanceCard({
   attendance,
   choice,
   name,
-  source,
 }: {
   attendance: ClubAttendance
   choice: CompetitionChoice
   name: string
-  /** Where the matches of the figures come from, for the credit under the image. */
-  source?: MatchSource | undefined
 }) {
   const { average, highest, known, labels, max, slots, ticks } = attendance
 
@@ -491,7 +488,7 @@ export function ClubAttendanceCard({
   )
 
   return (
-    <Card aria-labelledby={clubAttendanceId} shareable={imageCredit(true, undefined, source)} surface="soft">
+    <Card aria-labelledby={clubAttendanceId} shareable={cardImage(true)} surface="soft">
       {heading}
       <BarChart
         axis={{ labels, title: 'Seizoen' }}
@@ -651,7 +648,6 @@ export function ClubScoreCountsCard({
       }}
       list={{ club: name, competition, path: clubScoresAddress(slug) }}
       search={search}
-      source={sourceOf(meetings)}
       surface="soft"
     >
       {perCompetition.length > 1 ? (
@@ -689,7 +685,6 @@ export function ClubSummaryCard({
   pages,
   points = threePoints,
   since,
-  source,
   summary,
 }: {
   choice: CompetitionChoice
@@ -700,8 +695,6 @@ export function ClubSummaryCard({
   pages?: ReadonlyMap<string, MatchPage> | undefined
   points?: PointsCount
   since: string
-  /** Where the matches of the summary come from, for the credit under the image. */
-  source?: MatchSource | undefined
   summary: ClubSummary
 }) {
   // Only the Eredivisie gives points, so the choice with the cup has no column for them.
@@ -733,7 +726,7 @@ export function ClubSummaryCard({
   }
 
   return (
-    <Card aria-labelledby="onze-uitslagen" shareable={imageCredit(true, undefined, source)} surface="soft">
+    <Card aria-labelledby="onze-uitslagen" shareable={cardImage(true)} surface="soft">
       <Heading id="onze-uitslagen" level={2}>
         {`Onze uitslagen tegen ${name}`}
       </Heading>
@@ -852,7 +845,7 @@ export function ClubTopScorersCard({
   return (
     <Card
       aria-labelledby="doelpuntenmakers"
-      shareable={imageCredit(topScorersOf(counted, 'all').length > 0, undefined, counted)}
+      shareable={cardImage(topScorersOf(counted, 'all').length > 0)}
       surface="soft"
     >
       <Heading id="doelpuntenmakers" level={2}>

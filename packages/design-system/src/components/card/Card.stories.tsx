@@ -15,7 +15,6 @@ import { NewsItem } from '../news-item/NewsItem'
 import { Notice } from '../notice/Notice'
 import { Page } from '../page/Page'
 import { ShortMatch } from '../short-match/ShortMatch'
-import { SourcesDisclosure } from '../sources-disclosure/SourcesDisclosure'
 import { StandingsTable } from '../standings-table/StandingsTable'
 import { Text } from '../text/Text'
 import { Card, cardElements, type CardGame, cardGames, type CardSurface, cardSurfaces } from './Card'
@@ -41,8 +40,8 @@ const meta = preview.meta({
     },
     shareable: {
       description:
-        'Zet rechtsboven een knop die een afbeelding van de kaart maakt. `source` is de bronvermelding die onder de afbeelding komt.',
-      table: { type: { summary: '{ source: ReactNode }' } },
+        'Zet rechtsboven een knop die een afbeelding van de kaart maakt. Onder de afbeelding staan het logo, het adres en de datum, met `season` of `since` ook het seizoen.',
+      table: { type: { summary: '{ season?: string; since?: string }' } },
     },
     surface: {
       control: 'radio',
@@ -62,7 +61,7 @@ const meta = preview.meta({
           'Buurkaarten mogen dezelfde kleur hebben, en kleur is nooit het enige teken: in donker zijn de vier vlakken vier stappen van hetzelfde blauw, en hoe belangrijker het vlak, hoe lichter.',
           'Een kaart van een spel (Foarsizzing, Útblinker, Fjouwer of Fankwis) krijgt met `game` een groot, zacht watermerk van dat spel in de rechterbovenhoek, als de kaart wit is; kies het alleen voor kaarten die bij een spel horen, en niet voor kaarten voor een account, een uitnodiging of een vraag van de Fankwis. Op papier staat het watermerk er niet.',
           'Elk spel heeft een eigen kleur voor het watermerk en de koppen: Foarsizzing rood, Útblinker paars, Fjouwer groen en Fankwis goudgeel. Een kaart van een spel is wit; geef haar alleen het zachte vlak als ze tussen de andere kaarten van haar spel moet opvallen. De naam, de tekening en de linktekst zeggen ook zonder kleur welk spel het is.',
-          'Met `shareable` krijgt de kaart een knop die er een afbeelding van maakt, met het logo, het adres van de site, de datum en de bron; gebruik hem alleen voor cijfers en feiten, nooit voor het werk van journalisten.',
+          'Met `shareable` krijgt de kaart een knop die er een afbeelding van maakt, met het logo, het adres van de site en de datum; gebruik hem alleen voor cijfers en feiten, nooit voor het werk van journalisten.',
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -284,11 +283,7 @@ export const WithButton = meta.story({
 const renderShareable = () => (
   <Page.Body>
     <Page.Main>
-      <Card
-        aria-labelledby="share-soft"
-        shareable={{ source: <SourcesDisclosure compact lead="Gegevens van" /> }}
-        surface="soft"
-      >
+      <Card aria-labelledby="share-soft" shareable={{}} surface="soft">
         <Heading anchor id="share-soft" level={2}>
           Stand
         </Heading>
@@ -301,11 +296,7 @@ const renderShareable = () => (
           ]}
         />
       </Card>
-      <Card
-        aria-labelledby="share-strong"
-        shareable={{ source: <SourcesDisclosure compact lead="Gegevens van" /> }}
-        surface="strong"
-      >
+      <Card aria-labelledby="share-strong" shareable={{}} surface="strong">
         <Heading anchor id="share-strong" level={2}>
           Doelpunten per kwartier
         </Heading>

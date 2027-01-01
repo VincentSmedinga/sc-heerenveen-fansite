@@ -32,7 +32,7 @@ import { DataLine, missingData } from './DataLine'
 import { ListLink } from './ListPage'
 import { scorersCoverage } from './matches'
 import { extremesCard, scorersCard } from './matchShortcuts'
-import { imageCredit } from './MatchViews'
+import { cardImage } from './MatchViews'
 import { textSortName } from './player-name'
 import { HolderName, recordMatch } from './record-holder'
 import { allScorersPath, allSquadSeasonsPath, clubTopScorersPath, recordsPath } from './season-page'
@@ -95,7 +95,7 @@ export function AllTimeScorersCard({
   const sinceText = ` sinds ${since ?? ''}`
 
   return (
-    <Card aria-labelledby={scorersCard.id} shareable={imageCredit(true, undefined, [...matches])}>
+    <Card aria-labelledby={scorersCard.id} shareable={cardImage(true)}>
       <Heading anchor id={scorersCard.id} level={2}>
         Doelpuntenmakers
       </Heading>
@@ -142,7 +142,7 @@ export function ClubTopScorersCard({
   seasons: readonly ClubTopScorerSeason[]
 }) {
   return (
-    <Card aria-labelledby="clubtopscorer-per-seizoen" shareable={imageCredit(true, undefined, [...matches])}>
+    <Card aria-labelledby="clubtopscorer-per-seizoen" shareable={cardImage(true)}>
       <Heading anchor id="clubtopscorer-per-seizoen" level={2}>
         Clubtopscorer per seizoen
       </Heading>
@@ -353,7 +353,6 @@ const recordNames = [
 export function PlayerRecordsCard({
   competition,
   coverage,
-  matches,
   recordHrefs,
   records,
   seasonOnImage,
@@ -362,7 +361,6 @@ export function PlayerRecordsCard({
   competition: CompetitionChoice
   /** The played matches of the card, and of them the ones whose goals we know. */
   coverage?: { known: number; played: number }
-  matches: readonly AllTimeMatch[]
   recordHrefs: ReadonlyMap<string, string>
   records: PlayerRecords
   /** The season that the image of a season that is over says it is about. */
@@ -375,11 +373,7 @@ export function PlayerRecordsCard({
   })
 
   return (
-    <Card
-      aria-labelledby={playerRecordsCard.id}
-      shareable={imageCredit(true, seasonOnImage, [...matches])}
-      surface="soft"
-    >
+    <Card aria-labelledby={playerRecordsCard.id} shareable={cardImage(true, seasonOnImage)} surface="soft">
       <Heading anchor id={playerRecordsCard.id} level={2}>
         {playerRecordsCard.name}
       </Heading>

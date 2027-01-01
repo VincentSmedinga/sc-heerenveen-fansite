@@ -16,7 +16,7 @@ import { type CompetitionChoice, competitionWords } from './competition'
 import { DataLine } from './DataLine'
 import { ListLink } from './ListPage'
 import { matchWinnerRowsOf, type matchWinnersOf } from './match-winners'
-import { imageCredit } from './MatchViews'
+import { cardImage } from './MatchViews'
 import { allMatchWinnersPath } from './season-page'
 import { amountOf, restSentence } from './top-places'
 
@@ -89,7 +89,7 @@ export function MatchWinnersCard({
   )}`
 
   return (
-    <Card aria-labelledby="matchwinnaars" shareable={imageCredit(true, seasonOnImage, matches)} surface={surface}>
+    <Card aria-labelledby="matchwinnaars" shareable={cardImage(true, seasonOnImage)} surface={surface}>
       <Heading anchor id="matchwinnaars" level={2}>
         Matchwinnaars
       </Heading>

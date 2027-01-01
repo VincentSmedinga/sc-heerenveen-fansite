@@ -233,7 +233,6 @@ const readPlayerGoalsPage = cache(
           ? PlayerRecordsCard({
               competition,
               coverage,
-              matches: seasonMatches,
               recordHrefs,
               records,
               seasonOnImage: imageSeason,
@@ -247,7 +246,6 @@ const readPlayerGoalsPage = cache(
           competition,
           coverage: goals,
           list: multipleGoals,
-          matches: data.matches,
           recordHrefs,
           season,
           seasonOnImage: imageSeason,
@@ -260,7 +258,6 @@ const readPlayerGoalsPage = cache(
           competition,
           competitions,
           goals,
-          matches: data.matches,
           places: penaltiesOf(seasonMatches, competition).all,
           rowMatches: scorerMatchesOf(data.matches, competition, matchHrefs, { penaltiesOnly: true }),
           season,

@@ -12,7 +12,7 @@ import { matchMoment } from './match-format'
 import { matchPageKey } from './match-pages'
 import { listOf } from './match-search'
 import { milestonesCard, resultsCardOf } from './matchShortcuts'
-import { imageCredit } from './MatchViews'
+import { cardImage } from './MatchViews'
 import { type Milestone, milestoneName, milestoneShortName, type NextMilestone, nextMilestoneName } from './milestones'
 import { matchesPath } from './season-page'
 import { seasonAddress } from './seasons'
@@ -48,7 +48,7 @@ export function MilestonesCard({
 }: {
   /** The seasons in the Eerste divisie, which don't count. */
   firstDivision: readonly string[]
-  /** Our matches of every season, for the credit of the image. */
+  /** Our matches of every season, which the milestones count. */
   matches: readonly AllMatch[]
   /** The pages of the matches of the rows, by `matchPageKey`. */
   matchPages: ReadonlyMap<string, MatchPage>
@@ -65,7 +65,7 @@ export function MilestonesCard({
   const seasons = new Set(matches.map((match) => match.season))
 
   return (
-    <Card aria-labelledby={milestonesCard.id} shareable={imageCredit(true, { since }, matches)} surface="soft">
+    <Card aria-labelledby={milestonesCard.id} shareable={cardImage(true, { since })} surface="soft">
       <Heading anchor id={milestonesCard.id} level={2}>
         {milestonesCard.name}
       </Heading>

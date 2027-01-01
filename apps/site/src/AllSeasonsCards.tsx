@@ -18,7 +18,7 @@ import {
   recordsOf,
 } from './matches'
 import { extremesCard } from './matchShortcuts'
-import { BasedOn, goalsFigure, imageCredit, missingResults, noRecordsSentence } from './MatchViews'
+import { BasedOn, cardImage, goalsFigure, missingResults, noRecordsSentence } from './MatchViews'
 import { MatchWithDay } from './MatchWithDay'
 import { aroundPath } from './season-page'
 import { seasonAddress } from './seasons'
@@ -59,7 +59,7 @@ export function AllSeasonsExtremesCard({
   const shown = lines.flatMap(({ match, name }) => (match === undefined ? [] : [{ match, name }]))
 
   return (
-    <Card aria-labelledby={extremesCard.id} shareable={imageCredit(played > 0, { since }, matches)}>
+    <Card aria-labelledby={extremesCard.id} shareable={cardImage(played > 0, { since })}>
       <Heading anchor id={extremesCard.id} level={2}>
         {extremesCard.name}
       </Heading>
@@ -147,7 +147,7 @@ export function AttendanceRecordsCard({
   const stretches = stretchesOf(rows)
 
   return (
-    <Card aria-labelledby="toeschouwers" shareable={imageCredit(known > 0, { since }, matches)}>
+    <Card aria-labelledby="toeschouwers" shareable={cardImage(known > 0, { since })}>
       <Heading anchor id="toeschouwers" level={2}>
         Toeschouwers
       </Heading>
