@@ -20,3 +20,4 @@
 - **Later:** vervangt "geboren in 1974 in Emmen" uit "De pagina toont het geboortejaar en de geboorteplaats, niet de geboortedatum" en de volgorde per linie en de regel met het geboortejaar uit "De pagina van een speler begint met een link terug naar Spelers en met zijn kerngetallen".
 - **Later:** zie _De regel onder de naam van een overleden speler toont de jaren, zonder leeftijd_ (11 november 2026, #1147): we hebben nu wel een datum van overlijden, en een leeftijd staat er alleen in het lopende seizoen of na een lezing van Wikidata van de laatste 60 dagen.
 - **Later:** zie _De kerngetallen van een speler zijn klein, met één regel eronder_ (23 december 2026): de volgorde per linie blijft, de regel onder elk getal is vervallen.
+- **Later:** sinds 1 januari 2027 heeft alleen een speler in de selectie van nu een leeftijd, ook niet meer na een lezing van Wikidata; zie _Alleen een speler in de selectie van nu heeft een leeftijd onder zijn naam_ (#3037).
