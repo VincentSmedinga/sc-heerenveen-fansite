@@ -140,7 +140,7 @@ describe('the page Podcasts', () => {
     expect(html.match(/<section class="hf-page-section hf-screen-only"/g)).toHaveLength(1)
     expect(html.indexOf('grid-area:filter"')).toBeLessThan(html.indexOf('grid-area:main"'))
     expect(html.slice(html.indexOf('<section class="hf-page-section hf-screen-only"'))).toMatch(
-      /^<section class="hf-page-section hf-screen-only" style="grid-area:filter" aria-label="Podcasts"><div class="hf-card hf-card-warm hf-screen-only"><form class="hf-form" noValidate="" autoComplete="off" action="\/nieuws\/podcasts" method="get"><fieldset class="hf-checkbox-group hf-space-end-s"><legend class="hf-heading-2">Podcasts<\/legend>/,
+      /^<section class="hf-page-section hf-screen-only" style="grid-area:filter" aria-label="Podcasts"><div class="hf-card hf-card-warm hf-screen-only"><form class="hf-form" noValidate="" autoComplete="off" action="\/nieuws\/podcasts" method="get"><fieldset class="hf-checkbox-group"><legend class="hf-heading-2">Podcasts<\/legend>/,
     )
   })
 

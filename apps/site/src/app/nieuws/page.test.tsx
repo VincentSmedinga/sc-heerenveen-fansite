@@ -170,7 +170,7 @@ describe('the page Nieuws', () => {
     expect(
       html.slice(html.indexOf('<section class="hf-page-section hf-screen-only" style="grid-area:filter"')),
     ).toMatch(
-      /^<section class="hf-page-section hf-screen-only" style="grid-area:filter" aria-label="Filter"><div class="hf-card hf-card-warm"><form class="hf-form" noValidate="" autoComplete="off" action="\/nieuws" method="get"><fieldset class="hf-checkbox-group hf-space-end-s"><legend class="hf-heading-2">Bronnen<\/legend>/,
+      /^<section class="hf-page-section hf-screen-only" style="grid-area:filter" aria-label="Filter"><div class="hf-card hf-card-warm"><form class="hf-form" noValidate="" autoComplete="off" action="\/nieuws" method="get"><fieldset class="hf-checkbox-group"><legend class="hf-heading-2">Bronnen<\/legend>/,
     )
   })
 
