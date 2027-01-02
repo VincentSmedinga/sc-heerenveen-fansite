@@ -522,7 +522,7 @@ describe('the card Aan de beurt', () => {
   const cardOf = (html: string) =>
     (html.match(/<section[^>]*aria-labelledby="aan-de-beurt-kop"[\s\S]*?<\/section>/) ?? [])[0] ?? ''
 
-  /** The texts of the paragraphs of the card, without their tags (the step is in the strip). */
+  /** The texts of the paragraphs of the card, without their tags, the step too. */
   const linesOf = (html: string) =>
     [...cardOf(html).matchAll(/<(?:h2|p)[^>]*>(.*?)<\/(?:h2|p)>/g)].map(([, line]) => line?.replace(/<[^>]*>/g, ''))
 
