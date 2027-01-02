@@ -128,9 +128,7 @@ function ImportCard({ imports, now }: { imports: SiteStatus['imports']; now: Dat
             : `${formatNumber(failing.length)} ${failing.length === 1 ? 'onderdeel' : 'onderdelen'} mislukt`}
         </Row>
       </List>
-      <Card.Strip tone="blue">
-        <CardLink href="/bronnen">Naar Bronnen</CardLink>
-      </Card.Strip>
+      <CardLink href="/bronnen">Naar Bronnen</CardLink>
     </Card>
   )
 }

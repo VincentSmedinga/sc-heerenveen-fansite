@@ -50,8 +50,6 @@ Controleer daarom op de gerenderde pagina, in licht en donker:
   Gemeten zijn: Tab en de focusrand, contrast bij hover en focus in licht en donker, inzoomen tot 200%, tekst op 200%, de tekstafstand van WCAG 1.4.12, minder beweging, koppen, namen van links, en formulieren leeg en fout verstuurd.
   Of een kopstructuur of de naam van een link iets zegt, is zwak te beoordelen: dat is voor de ronde met VoiceOver.
 - **Bekende problemen die zijn blijven staan:**
-  - In de staven, vormgrafieken en uitslagbalken, zoals op een wedstrijdpagina, verschillen groen en rood alleen in kleur (1.4.1, niveau A; #1875 en #1876).
-    De cijfers staan als tekst erbij.
   - Op `/fans/foarsizzing` en enkele andere pagina’s breken clubnamen en woorden bij 320 pixels met tekst op 200% middenin.
     Er valt niets weg.
 - **De verklaring** op `/toegankelijkheid` belooft alleen wat is nagekeken.
@@ -183,6 +181,11 @@ Waarom deze regels er zijn, staat in [de beslissingen over het designsysteem](be
 - [ ] Kleur is nooit het enige verschil (1.4.1).
       Twee delen die alleen in kleur verschillen, hebben een tweede teken, zoals een vorm, een patroon, een letter of een tekst bij het deel.
       Een legenda van alleen gekleurde vakjes is niet genoeg.
+      Een groen, grijs of rood deel heeft zijn letter op of onder het deel zelf, zoals W, G en V; een woord ernaast is niet genoeg.
+      Een sleutel, legenda of kop van een tabel heeft dezelfde letter, in een vierkant in de volle kleur.
+      De tekst bij zo'n balk heeft de kleur van zijn uitslag, met altijd een letter of een woord erbij.
+      Eén uitzondering: een stuk van het wedstrijdverloop dat te smal is voor zijn letter, heeft er geen.
+      De breedte is de tijd, en de tekst voor de schermlezer noemt elke stand.
 - [ ] Elk gevuld deel haalt 3:1 tegen het vlak waarop het ligt, in licht en donker en op elke soort kaart (1.4.11).
       Voor de tonen `positive`, `neutral`, `negative` en `plain` meet `components/chart/chart-css.test.ts` dat.
       Een deel met een andere kleur krijgt een meting in de test van zijn onderdeel.

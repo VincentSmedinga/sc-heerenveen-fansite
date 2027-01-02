@@ -28,3 +28,4 @@
   Een kop van `DataTable` kan nog geen sleutel hebben; de kaart die dit gebruikt (#1823) lost dat op.
 - **Buiten dit besluit:** een patroon naast de kleur (#1875) en de meting van de kleuren in licht en donker (#1874).
 - **Later:** zie _In donker zijn de vier vlakken van een kaart vier stappen van hetzelfde blauw_: een verlies neemt in donker 75% van zijn kleur, zodat het ook op de warme kaart 3:1 haalt (3,17:1).
+- **Later:** zie _Groene, grijze en rode delen van een balk hebben een letter_ (2 januari 2027): de paren hebben letters onder een onderbroken grondlijn en geen streepjes, en `BarChart.Swatch` kan de letter en het woord tonen.

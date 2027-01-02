@@ -166,12 +166,12 @@ describe('the figures of the matches', () => {
       />,
     )
 
-    expect(html).toContain('>1.200</span>')
+    expect(html).toContain('>W 1.200</span>')
     expect(html).toContain('Winst, 1.200 keer')
     expect(html).toContain('>1.200×<')
     expect(html).toContain('1.200 gewonnen, 0 gelijk en 0 verloren.')
     expect(html).toContain('Doelpunten: 1.892 voor, 1.817 tegen.')
-    expect(html).toContain('>1.892</span>')
+    expect(html).toContain('>V 1.892</span>')
   })
 
   it('writes the goals under the card with the goals per line', () => {

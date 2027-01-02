@@ -11,10 +11,10 @@ describe('the screens of the admin', () => {
 
   const labels = (items: { label: string }[] = []) => items.map(({ label }) => label)
 
-  it('has the start and four groups, with the pages of the current group below', () => {
+  it('has five groups and no start, with the pages of the current group below', () => {
     const owner = menuFor('owner', '/beheer/stadions', 'Eva')
 
-    expect(labels(owner.first)).toEqual(['Overzicht', 'Voetbal', 'Redactie', 'Fans', 'Site', 'Account'])
+    expect(labels(owner.first)).toEqual(['Voetbal', 'Redactie', 'Fans', 'Site', 'Account'])
     expect(owner.second?.label).toBe('Voetbal')
     expect(labels(owner.second?.items)).toEqual([
       'Wedstrijden',
@@ -24,7 +24,7 @@ describe('the screens of the admin', () => {
       'Scheidsrechters',
       'Gegevens',
     ])
-    expect(owner.first.map(({ current }) => current)).toEqual([false, 'section', false, false, false, false])
+    expect(owner.first.map(({ current }) => current)).toEqual(['section', false, false, false, false])
     expect(owner.second?.items.map(({ current }) => current)).toEqual([false, false, false, true, false, false])
   })
 
@@ -32,7 +32,6 @@ describe('the screens of the admin', () => {
     const owner = menuFor('owner', '/beheer/mijn-account', 'Eva')
 
     expect(owner.first.map(({ href }) => href)).toEqual([
-      '/beheer',
       '/beheer/wedstrijden',
       '/beheer/artikelen',
       '/beheer/tribune',
@@ -47,17 +46,34 @@ describe('the screens of the admin', () => {
     expect(labels(menuFor('editor', '/beheer/berichten', '').second?.items)).toEqual([
       'Artikelen',
       'Berichten',
-      'Fankwis',
       'Lezerspost',
     ])
-    expect(labels(menuFor('editor', '/beheer/supporters', '').second?.items)).toEqual(['Fan ’e tribune', 'Fanaccounts'])
+
+    for (const role of ['owner', 'editor'] as const) {
+      expect(labels(menuFor(role, '/beheer/supporters', '').second?.items)).toEqual([
+        'Fan ’e tribune',
+        'Fankwis',
+        'Fanaccounts',
+      ])
+    }
   })
 
-  it('has no second row on the overview, and none for a group with one page', () => {
+  it('marks Fans on the pages of the Fankwis, and Fans still opens Fan ’e tribune', () => {
+    const editor = menuFor('editor', '/beheer/fantest/4', '')
+
+    expect(editor.second?.label).toBe('Fans')
+    expect(editor.first.find(({ label }) => label === 'Fans')).toEqual({
+      current: 'section',
+      href: '/beheer/tribune',
+      label: 'Fans',
+    })
+  })
+
+  it('has no current item and no second row on the start, and no second row for a group with one page', () => {
     const start = menuFor('owner', '/beheer', 'Eva')
 
     expect(start.second).toBeUndefined()
-    expect(start.first.map(({ current }) => current)).toEqual([true, false, false, false, false, false])
+    expect(start.first.map(({ current }) => current)).toEqual([false, false, false, false, false])
 
     const editor = menuFor('editor', '/beheer/mijn-account', 'Eva')
 
@@ -70,8 +86,8 @@ describe('the screens of the admin', () => {
     const author = menuFor('author', '/beheer/fantest/4', 'Jan')
 
     expect(author.second).toBeUndefined()
-    expect(labels(author.first)).toEqual(['Overzicht', 'Artikelen', 'Fankwis', 'Mijn account (Jan)'])
-    expect(author.first.map(({ current }) => current)).toEqual([false, false, true, false])
+    expect(labels(author.first)).toEqual(['Artikelen', 'Fankwis', 'Mijn account (Jan)'])
+    expect(author.first.map(({ current }) => current)).toEqual([false, true, false])
   })
 
   it('shows Gegevens to the owner and an editor, and not to an author (issue 3061)', () => {
@@ -95,7 +111,6 @@ describe('the screens of the admin', () => {
   it('has a screen for every role that may open it', () => {
     expect(screens.filter((screen) => !screen.roles.includes('owner'))).toEqual([])
     expect(screens.filter((screen) => screen.roles.includes('author')).map(({ label }) => label)).toEqual([
-      'Overzicht',
       'Artikelen',
       'Fankwis',
       'Mijn account',
@@ -104,11 +119,10 @@ describe('the screens of the admin', () => {
 
   it('has every address once, below /beheer', () => {
     expect(new Set(screens.map(({ href }) => href)).size).toBe(screens.length)
-    expect(screens.every(({ href }) => href === '/beheer' || href.startsWith('/beheer/'))).toBe(true)
+    expect(screens.every(({ href }) => href.startsWith('/beheer/'))).toBe(true)
   })
 
   it.each([
-    ['/beheer', '/beheer'],
     ['/beheer/berichten', '/beheer/berichten'],
     ['/beheer/artikelen/nieuw', '/beheer/artikelen'],
     ['/beheer/artikelen/12/versies/3', '/beheer/artikelen'],
@@ -133,6 +147,8 @@ describe('the screens of the admin', () => {
   })
 
   it('has no current screen for a path that is none, and does not take a name that only starts alike', () => {
+    // The start is the item Beheer of the main menu (issue 3083), not a screen of this menu.
+    expect(currentScreen('/beheer')).toBeUndefined()
     expect(currentScreen('/beheer/onbekend')).toBeUndefined()
     expect(currentScreen('/beheer/berichtenlijst')).toBeUndefined()
     expect(currentScreen('/over-ons')).toBeUndefined()

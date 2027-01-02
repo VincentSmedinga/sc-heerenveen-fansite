@@ -66,9 +66,7 @@ export function SiteCard({ now, status }: { now: Date; status: SiteStatus }) {
           </Text>
         </>
       )}
-      <Card.Strip tone="blue">
-        <CardLink href={standPath}>Naar Stand van de site</CardLink>
-      </Card.Strip>
+      <CardLink href={standPath}>Naar Stand van de site</CardLink>
     </Card>
   )
 }

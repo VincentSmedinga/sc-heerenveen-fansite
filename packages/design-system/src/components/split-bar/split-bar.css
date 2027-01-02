@@ -10,6 +10,10 @@
  * its number, and the other parts share the rest by their counts. Where the numbers don't fit
  * beside each other, such as five parts on a phone with large text, the parts that are left go
  * on to a next line, so the page doesn't scroll sideways.
+ *
+ * A part with a letter, so wins, draws and losses can be told apart without colour, is drawn
+ * the same way, also without a number: as high as a numbered part, in the full colour, and at
+ * least as wide as its letter.
  */
 
 @layer hf.components {
@@ -68,12 +72,13 @@
    * bar. A flex item is never narrower than its content, so the padding gives the room on the
    * sides.
    */
-  .hf-split-bar-numbers {
+  .hf-split-bar-numbers,
+  .hf-split-bar-letters {
     block-size: auto;
     flex-wrap: wrap;
   }
 
-  .hf-split-bar-numbers .hf-split-bar-part {
+  :is(.hf-split-bar-numbers, .hf-split-bar-letters) .hf-split-bar-part {
     align-items: center;
     background-color: var(--hf-chart-colour);
     color: var(--hf-colour-text-on-part);
@@ -85,6 +90,13 @@
     line-height: var(--hf-meta-line-height);
     padding-block: calc(var(--hf-space-xs) / 2);
     padding-inline: var(--hf-space-xs);
+  }
+
+  /*
+   * A letter and its number stay on one line: where they do not fit, the part goes to the next.
+   */
+  .hf-split-bar-lettered .hf-split-bar-part {
+    white-space: nowrap;
   }
 
   /*
@@ -135,20 +147,35 @@
     inline-size: 0.75rem;
   }
 
+  /* A square with a letter stands on the same line of writing as its word. */
+  .hf-split-bar-legend-lettered .hf-split-bar-legend-item {
+    align-items: baseline;
+  }
+
+  .hf-split-bar-swatch-lettered {
+    block-size: auto;
+    color: var(--hf-colour-text-on-part);
+    font-weight: var(--hf-figure-font-weight);
+    inline-size: auto;
+    line-height: 1.25rem;
+    min-inline-size: 1.25rem;
+    text-align: center;
+  }
+
   /*
    * In forced colours a background colour is replaced, unless it is a system colour. A part
    * without a number is filled with the colour of the text. The browser draws a box behind
    * text, so a part with a number is open with a rim, or the box would hide the number. Every
    * part looks the same: the system has no colours that are sure to differ from each other, so
-   * the parts keep their order and the gap between them, and the numbers or the sentence beside
-   * the bar say which is which. A second sign would tell them apart (issues 1875 and 1876).
+   * the parts keep their order and the gap between them, and the letters in them, the numbers
+   * or the sentence beside the bar say which is which.
    */
   @media (forced-colors: active) {
     .hf-split-bar-part {
       background-color: CanvasText;
     }
 
-    .hf-split-bar-numbers .hf-split-bar-part {
+    :is(.hf-split-bar-numbers, .hf-split-bar-letters) .hf-split-bar-part {
       background-color: Canvas;
       border: 2px solid CanvasText;
       color: CanvasText;
@@ -156,6 +183,12 @@
 
     .hf-split-bar-swatch {
       background-color: CanvasText;
+    }
+
+    .hf-split-bar-swatch-lettered {
+      background-color: Canvas;
+      border: 1px solid CanvasText;
+      color: CanvasText;
     }
   }
 }

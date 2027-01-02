@@ -33,6 +33,7 @@ const meta = preview.meta({
         component: [
           'De balk onderaan een kaart met de link van de kaart erin. Een stap die alleen naar een andere pagina gaat, is een link en geen knop, en de balk geeft die link toch een vaste plek en een duidelijke omgeving.',
           'Alleen de tekst is de link, niet de balk. In een kaart van een spel heeft de balk de kleur van het spel. Een balk buiten een spel is blauw, en rood voor een link die iets weghaalt. Op een zachte kaart heeft de blauwe balk de kleuren van het sterke vlak, zodat hij tegen de kaart afsteekt. Er mogen twee links in één balk; past de tweede niet naast de eerste, dan staat hij eronder.',
+          'Beheer gebruikt de balk niet: daar is de link onder aan een kaart een kaartlink (`CardLink`).',
         ].join('\n'),
       },
       page: ControlsDocsPage,

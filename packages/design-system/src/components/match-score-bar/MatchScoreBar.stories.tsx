@@ -27,13 +27,13 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'Hoe de stand in een wedstrijd liep, als dunne balk met een stuk voor elke stand: groen als sc Heerenveen voor stond, grijs bij gelijkstand en rood bij achterstand.',
-          'De balk is dun, met dezelfde afgeronde hoeken als elke balk. Groen is hier een voorsprong; een balk die een aantal telt is ook groen, maar grijs en rood zijn alleen een uitslag.',
+          'Hoe de stand in een wedstrijd liep, als balk met een stuk voor elke stand: groen met een V als sc Heerenveen voor stond, grijs met een G bij gelijkstand en rood met een A bij achterstand.',
+          'Groen is hier een voorsprong; een balk die een aantal telt is ook groen, maar grijs en rood zijn alleen een uitslag.',
           'Elke stand noemt de thuisclub eerst, ook uit; de kleuren blijven van de kant van sc Heerenveen.',
           'Een stand staat boven zijn stuk als dat er breed genoeg voor is, ook bij grote letters, en anders niet. Zo wordt hij nooit afgeknipt. Kunnen twee standen elkaar raken, dan heeft een van de twee meer ruimte nodig.',
-          'Onder de balk staat een legenda met een vierkantje en een woord voor elke kleur in deze balk: bij 0–0 alleen "Gelijk".',
+          'Onder de balk staat een legenda met een vierkantje met de letter en een woord voor elke kleur in deze balk: bij 0–0 alleen "Gelijk".',
           'De balk en de legenda zijn versiering; een schermlezer hoort de twee clubs en per stuk de stand en de minuten, dus kleur is niet het enige teken.',
-          'In de modus met gedwongen kleuren is de legenda niet te zien, omdat voorsprong en achterstand daar dezelfde kleur hebben.',
+          'Een stuk dat te smal is voor zijn letter heeft er geen, net als geen stand erboven. In de modus met gedwongen kleuren zijn de stukken open, en de letters houden ze uit elkaar.',
           'Hij is gebouwd uit `Heading` en de kleuren van een uitslag.',
         ].join('\n'),
       },
@@ -78,7 +78,8 @@ export const WithoutGoals = meta.story({
   play: async ({ canvasElement }) => {
     const words = [...canvasElement.querySelectorAll('.hf-table-legend-item')].map((item) => item.textContent)
 
-    await expect(words).toEqual(['Gelijk'])
+    // The square holds the letter of its pieces, before the word.
+    await expect(words).toEqual(['GGelijk'])
   },
 })
 

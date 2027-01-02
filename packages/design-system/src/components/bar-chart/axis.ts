@@ -182,9 +182,9 @@ const barLabelSizes = { pair: 0.7, single: 1 } as const
 /**
  * The narrowest width of the chart at which the texts above the bars have room side by side, or
  * `null` when they have not at any width. A text sits in the middle of its bar, so it needs the
- * distance from one bar to the next. A bar of a pair is at most 1.875rem wide, with 3 pixels
+ * distance from one bar to the next. A bar of a pair is at most 1.875rem wide, with 2 pixels
  * between the two and 5 pixels at each side of the place, so two texts of a pair are never
- * further apart than 1.875rem and 3 pixels.
+ * further apart than 1.875rem and 2 pixels.
  */
 export function barLabelsFitFrom(
   labels: readonly string[],
@@ -194,10 +194,10 @@ export function barLabelsFitFrom(
   const widest = Math.max(0, ...labels.map((label) => textWidth(label) * barLabelSizes[kind])) + barLabelGap
   const pixel = 1 / 16
 
-  if (kind === 'pair' && widest > 1.875 + 3 * pixel) return null
+  if (kind === 'pair' && widest > 1.875 + 2 * pixel) return null
 
   // The width of a place at which the texts are that far apart.
-  const place = kind === 'pair' ? 2 * (widest - 3 * pixel) + 13 * pixel : widest
+  const place = kind === 'pair' ? 2 * (widest - 2 * pixel) + 12 * pixel : widest
 
   return widths.find(({ plot }) => plot / Math.max(1, slots) >= place)?.from ?? null
 }

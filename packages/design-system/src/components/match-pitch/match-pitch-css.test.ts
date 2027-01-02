@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { contrast, mixOn, role, scale } from '../../tokens/colourRoles'
+
 const read = (file: string) => readFileSync(join(import.meta.dirname, file), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
 const pitch = read('match-pitch.css')
 const player = read('pitch-player.css')
@@ -10,14 +12,29 @@ const player = read('pitch-player.css')
 const screen = pitch.slice(0, pitch.indexOf('@layer hf.print'))
 
 describe('match-pitch.css', () => {
-  it('has a grass mat with ten stripes, upright and lying down', () => {
-    // Two colours of 10% each repeat five times: ten stripes.
-    expect(pitch).toMatch(
-      /repeating-linear-gradient\(\s*to bottom,\s*var\(--hf-colour-background-pitch\) 0 10%,\s*var\(--hf-colour-background-pitch-stripe\) 10% 20%\s*\)/u,
+  it('has a grass mat with seven stripes on each half, upright and lying down', () => {
+    expect(screen).toMatch(
+      /repeating-linear-gradient\(\s*var\(--hf-pitch-stripe-turn\),[\s\S]*?0 calc\(100% \/ 7\),[\s\S]*?calc\(100% \/ 7\) calc\(200% \/ 7\)\s*\)/u,
     )
-    expect(pitch).toMatch(
-      /repeating-linear-gradient\(\s*to right,\s*var\(--hf-colour-background-pitch\) 0 10%,\s*var\(--hf-colour-background-pitch-stripe\) 10% 20%\s*\)/u,
+    // Upright the halves are the rows of the field, lying down the columns: the colours swap.
+    expect(screen).toMatch(
+      /\.hf-match-pitch-field::before,\s*\.hf-match-pitch-field::after \{[^}]*grid-area: 1 \/ 1 \/ 2 \/ -1;/u,
     )
+    expect(screen).toMatch(
+      /\.hf-match-pitch-field::after \{\s*--hf-pitch-stripe-first: var\(--hf-colour-background-pitch-stripe\);[^}]*grid-area: 2 \/ 1 \/ 3 \/ -1;/u,
+    )
+    expect(screen).toMatch(/&::after \{\s*grid-area: 1 \/ 2 \/ 2 \/ 3;/u)
+    // A half pitch has one run of seven.
+    expect(screen).toMatch(/\.hf-match-pitch-field-half::after \{\s*content: none;/u)
+  })
+
+  it('draws a closed outline with an edge of grass, in lines as thick as the others', () => {
+    expect(screen).toMatch(/--hf-pitch-margin: 8px;/u)
+    expect(screen).toMatch(/\.hf-match-pitch-line \{\s*border: 2px solid var\(--hf-colour-line-pitch\);/u)
+    expect(screen).toMatch(/\.hf-match-pitch-line-outline \{\s*inset: var\(--hf-pitch-margin\);\s*\}/u)
+    expect(screen).toMatch(/\.hf-match-pitch-line-half \{[^}]*inset-inline: var\(--hf-pitch-margin\);/u)
+    // No line lies on the edge of the field any more.
+    expect(pitch).not.toMatch(/inset[-a-z]*: [^;]*-2px/u)
   })
 
   it('has the halfway line, the centre circle, the penalty areas and the goal areas', () => {
@@ -68,9 +85,13 @@ describe('match-pitch.css', () => {
   it('leaves the height of the field to the grids of the teams', () => {
     // A fixed ratio would cut off a name that needs more height.
     expect(pitch).not.toContain('aspect-ratio: 5 / 11')
-    expect(pitch).not.toMatch(
-      /\.hf-match-pitch-(?:field|field-half|crowded) \{[^}]*(?:aspect-ratio|(?<![\w-])block-size)/u,
+    expect(pitch).not.toMatch(/\.hf-match-pitch-(?:field|crowded) \{[^}]*(?:aspect-ratio|(?<![\w-])block-size)/u)
+    // A half is square, and higher when what is in it needs that: a box as high as the pitch
+    // is wide shares the cell of the team (#3082).
+    expect(screen).toMatch(
+      /\.hf-match-pitch \.hf-match-pitch-field-half \{\s*&::after \{[^}]*block-size: 100cqw;[^}]*grid-area: 1 \/ 1;/u,
     )
+    expect(screen).toMatch(/> \.hf-match-pitch-team \{\s*align-content: space-between;\s*grid-area: 1 \/ 1;/u)
   })
 
   it('gives each lying pitch the height of its ratio: 16 to 9, crowded 3 to 2, and the halves', () => {
@@ -93,10 +114,8 @@ describe('match-pitch.css', () => {
     )
   })
 
-  it('cuts a pitch with one team on it in half, at the scale of the whole pitch', () => {
-    // Twice the size of the pitch, with the right half in view: the stripes of the whole pitch.
-    expect(pitch).toMatch(/\.hf-match-pitch-field-half \{\s*background-size: 100% 200%/u)
-    expect(pitch).toMatch(/background-size: 200% 100%;\s*inline-size: 50%/u)
+  it('lays a pitch with one team on it down as a half as wide as that of a whole one', () => {
+    expect(pitch).toMatch(/--hf-pitch-landscape-height: 112\.5cqw;\s*inline-size: 50%/u)
   })
 
   it('squares the two corners of a half on the halfway line, upright and lying down', () => {
@@ -111,7 +130,9 @@ describe('match-pitch.css', () => {
   })
 
   it('draws the centre circle on the edge of a half, and only the goal at the end of it', () => {
-    expect(pitch).toMatch(/\.hf-match-pitch-field-ours \.hf-match-pitch-line-circle \{\s*inset-block-start: -15cqw/u)
+    expect(pitch).toMatch(
+      /\.hf-match-pitch-field-ours \.hf-match-pitch-line-circle \{\s*clip-path: inset\(calc\(50% - 1px\) 0 0\);\s*inset-block-start: calc\(var\(--hf-pitch-margin\) \+ 1px - 15cqw\)/u,
+    )
     expect(pitch).toMatch(
       /\.hf-match-pitch-field-ours \.hf-match-pitch-line-first,\s*\.hf-match-pitch-field-theirs \.hf-match-pitch-line-second \{\s*display: none/u,
     )
@@ -384,6 +405,33 @@ describe('match-pitch.css on paper', () => {
   it('right-aligns the shirt numbers of a listed team in a column of 2 rem, as wide as on the bench', () => {
     expect(pitch).toMatch(
       /\.hf-match-pitch-roster-line > \.hf-player-name-number \{\s*inline-size: 2rem;\s*text-align: end;/u,
+    )
+  })
+})
+
+describe('the marks on the grass', () => {
+  // In light the stripe lies half way between green-200 and green-300, and is the darkest.
+  const grounds = {
+    dark: [role('background-pitch').dark, mixOn(scale('green-950'), scale('green-900'), 0.5)],
+    light: [role('background-pitch').light, mixOn(scale('green-200'), scale('green-300'), 0.5)],
+  }
+
+  it.each(['focus-on-pitch', 'badge-beam-gold-on-pitch', 'share-second'])(
+    'has %s at 3:1 on the grass and its stripe, in light and in dark',
+    (name) => {
+      for (const theme of ['light', 'dark'] as const) {
+        for (const ground of grounds[theme]) {
+          expect(contrast(role(name)[theme], ground), theme).toBeGreaterThanOrEqual(3)
+        }
+      }
+    },
+  )
+
+  it('gives the field its darker focus ring and gold rays, and the lightest circle a rim', () => {
+    expect(screen).toMatch(/--hf-colour-focus: var\(--hf-colour-focus-on-pitch\);/u)
+    expect(screen).toMatch(/--hf-colour-badge-beam-gold: var\(--hf-colour-badge-beam-gold-on-pitch\);/u)
+    expect(read('place-pitch.css')).toMatch(
+      /\.hf-place-pitch-spot-other \{[^}]*border-color: var\(--hf-colour-share-second\);/u,
     )
   })
 })

@@ -53,6 +53,9 @@ const foldedScores = 3
 
 const outcomeWords = { draw: 'Gelijk', loss: 'Verlies', win: 'Winst' } as const
 
+/** The tone of each outcome, for the colour of its words. */
+const outcomeTones = { draw: 'neutral', loss: 'negative', win: 'positive' } as const
+
 /**
  * What a group of supporters predicted for one match, without a name: a line with how many
  * predicted, and from the kick-off the outcome bar with its words and the list of the most
@@ -77,7 +80,11 @@ export const PredictionCrowd = ({
       : (['win', 'draw', 'loss'] as const).map((key) => {
           const count = { draw: outcomes.draws, loss: outcomes.losses, win: outcomes.wins }[key]
 
-          return `${outcomeWords[key]} ${formatNumber(count)}${outcomes.actual === key ? ' (uitslag)' : ''}`
+          return (
+            <span className={`hf-chart-tone-${outcomeTones[key]} hf-chart-tone-text`} key={key}>
+              {`${outcomeWords[key]} ${formatNumber(count)}${outcomes.actual === key ? ' (uitslag)' : ''}`}
+            </span>
+          )
         })
 
   const shown = folded
@@ -121,9 +128,9 @@ export const PredictionCrowd = ({
         <>
           <SplitBar
             parts={[
-              { count: outcomes.wins, tone: 'positive' },
-              { count: outcomes.draws, tone: 'neutral' },
-              { count: outcomes.losses, tone: 'negative' },
+              { count: outcomes.wins, letter: 'W', tone: 'positive' },
+              { count: outcomes.draws, letter: 'G', tone: 'neutral' },
+              { count: outcomes.losses, letter: 'V', tone: 'negative' },
             ]}
           />
           <Text>

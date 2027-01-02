@@ -284,9 +284,9 @@ describe('PlayerChartsCards', () => {
       <PlayerRecordCard record={{ draws: 23, losses: 25, title: 'Uitslagen met hem in het veld', wins: 52 }} />,
     )
 
-    expect(html).toContain('<div aria-hidden="true" class="hf-split-bar hf-split-bar-numbers">')
+    expect(html).toContain('<div aria-hidden="true" class="hf-split-bar hf-split-bar-numbers hf-split-bar-lettered">')
     expect(html).toContain(
-      '<span class="hf-split-bar-part hf-chart-tone-positive" style="--hf-split-bar-count:52">52</span>',
+      '<span class="hf-split-bar-part hf-chart-tone-positive" style="--hf-split-bar-count:52">W 52</span>',
     )
     expect(html).not.toContain('hf-split-bar-legend')
   })

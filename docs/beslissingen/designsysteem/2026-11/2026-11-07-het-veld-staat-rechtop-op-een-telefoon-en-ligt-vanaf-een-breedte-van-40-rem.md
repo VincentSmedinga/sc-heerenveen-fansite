@@ -26,3 +26,4 @@
   Rechtop en liggend, de grens van 40 rem en "eruit 62'" onder de naam blijven.
 - **Later:** sinds 13 december 2026 zijn de rondjes op een breed scherm groter, behalve op een veld van hoogstens 18 rem (#2073); zie _Op een breed scherm zijn de rondjes op het veld van een wedstrijd 48 pixels_.
 - **Later:** zie _Het liggende veld loopt in een kaart tot de randen en toont namen in vakken van 76 pixels_ (23 december 2026): in een kaart heeft het liggende veld geen zijranden, een naam heeft een vak van hoogstens 76 pixels en de rijen staan verder uit elkaar.
+- **Later:** zie _Het kleine veld en de staande opstelling van één team zijn vierkant_ (2 januari 2027, #3082) voor de hoogte van een rechtop half veld.

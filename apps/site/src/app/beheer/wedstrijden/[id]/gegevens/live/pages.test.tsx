@@ -93,7 +93,7 @@ describe('the screen "Gegevens bijhouden"', () => {
     await expect(page('x')).rejects.toThrow('not found')
   })
 
-  it('has one h1, the stand in the order of the match, and the link "Wedstrijd afgelopen" in a strip', async () => {
+  it('has one h1, the stand in the order of the match, and the card link "Wedstrijd afgelopen"', async () => {
     await addRecord()
 
     const html = await page(matchId)
@@ -103,10 +103,7 @@ describe('the screen "Gegevens bijhouden"', () => {
     // sc Heerenveen plays away: one goal for N.E.C. first, then one for us.
     expect(html).toContain('Stand 1–1')
     expect(html).toMatch(
-      new RegExp(
-        `<div class="hf-card-strip[^"]*"><a href="/beheer/wedstrijden/${matchId}/gegevens/afgelopen">Wedstrijd afgelopen</a></div>`,
-        'u',
-      ),
+      new RegExp(`<p[^>]*><a href="/beheer/wedstrijden/${matchId}/gegevens/afgelopen">Wedstrijd `, 'u'),
     )
     expect(html).not.toContain('>Wedstrijd afgelopen</button>')
   })

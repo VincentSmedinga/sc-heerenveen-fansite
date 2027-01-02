@@ -24,14 +24,14 @@ const plain = (markup: string) => markup.replaceAll(/<[^>]*>/g, ' ').replaceAll(
 const matches = [played(0, 0), played(0, 2), played(1, 0), played(2, 1), played(5, 0)]
 
 describe('the card Doelpunten in een wedstrijd', () => {
-  it('has the heading and the anchor, and the order legend, chart, sentence, table', () => {
+  it('has the heading and the anchor, and the order chart, legend, sentence, table', () => {
     const card = html(<GoalsInAMatchCard competition="all" matches={matches} />)
 
     expect(card).toContain('id="doelpunten-in-een-wedstrijd"')
     expect(card).toContain('>Doelpunten in een wedstrijd</a>')
     expect(card).toContain('<div class="hf-bar-chart-with-table">')
 
-    const order = ['Voor', 'hf-bar-chart ', 'scoorden we niet', '<table'].map((part) => card.indexOf(part))
+    const order = ['hf-bar-chart ', 'hf-bar-chart-keys', 'scoorden we niet', '<table'].map((part) => card.indexOf(part))
 
     expect(order.every((at) => at > 0)).toBe(true)
     expect(order).toEqual([...order].sort((a, b) => a - b))
@@ -57,7 +57,9 @@ describe('the card Doelpunten in een wedstrijd', () => {
   it('puts Voor left of Tegen on every place, with the value above each bar', () => {
     const card = html(<GoalsInAMatchCard competition="all" matches={matches} />)
     const pairs = [...card.matchAll(/<div class="hf-bar-chart-slot hf-bar-chart-slot-pair">(.*?)<\/div>/g)].map(
-      ([, pair]) => [...(pair ?? '').matchAll(/hf-chart-tone-(\w+)[^>]*><span class="hf-bar-chart-bar-label">(\d+)</g)],
+      ([, pair]) => [
+        ...(pair ?? '').matchAll(/hf-chart-tone-(\w+)[^>]*><span class="hf-bar-chart-bar-label[^"]*">(\d+)</g),
+      ],
     )
 
     // The matches scored 0, 0, 1, 2 and 5 goals, and conceded 0, 2, 0, 1 and 0.
@@ -79,7 +81,7 @@ describe('the card Doelpunten in een wedstrijd', () => {
     )
     expect(
       [...table.matchAll(/<th[^>]*scope="col"[^>]*>(.*?)<\/th>/g)].map(([, header]) => plain(header ?? '').trim()),
-    ).toEqual(['Doel\u00adpunten', 'Voor', 'Tegen'])
+    ).toEqual(['Doel\u00adpunten', 'V Voor', 'T Tegen'])
     expect([...table.matchAll(/<th scope="row">([^<]+)<\/th>/g)].map(([, header]) => header)).toEqual([
       '0',
       '1',
@@ -87,10 +89,12 @@ describe('the card Doelpunten in een wedstrijd', () => {
       '3',
       '4 of meer',
     ])
-    // The legend above the chart and the headers have the same two squares.
-    expect(card.match(/class="hf-bar-chart-swatch hf-chart-tone-plain"/g)).toHaveLength(2)
-    expect(card.match(/class="hf-bar-chart-swatch hf-chart-tone-negative"/g)).toHaveLength(2)
-    expect(table.match(/hf-bar-chart-swatch/g)).toHaveLength(2)
+    // The legend under the chart and the headers have the same two squares.
+    expect(card.match(/class="hf-bar-chart-swatch hf-bar-chart-swatch-lettered hf-chart-tone-plain"/g)).toHaveLength(2)
+    expect(card.match(/class="hf-bar-chart-swatch hf-bar-chart-swatch-lettered hf-chart-tone-negative"/g)).toHaveLength(
+      2,
+    )
+    expect(table.match(/class="hf-bar-chart-swatch /g)).toHaveLength(2)
     // The table is always open and does not sort.
     expect(table).not.toContain('<button')
     expect(card).not.toContain('Toon tabel')

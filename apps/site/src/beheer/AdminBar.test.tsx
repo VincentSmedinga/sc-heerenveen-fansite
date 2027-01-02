@@ -36,7 +36,6 @@ describe('the bar of the admin', () => {
     expect(html).toContain('aria-label="Beheer"')
     expect(html).toContain('aria-label="Redactie"')
     expect(links(html)).toEqual([
-      ['/beheer', 'Overzicht'],
       ['/beheer/wedstrijden', 'Voetbal'],
       ['/beheer/artikelen', 'Redactie'],
       ['/beheer/tribune', 'Fans'],
@@ -44,7 +43,6 @@ describe('the bar of the admin', () => {
       ['/beheer/mijn-account', 'Account'],
       ['/beheer/artikelen', 'Artikelen'],
       ['/beheer/berichten', 'Berichten'],
-      ['/beheer/fantest', 'Fankwis'],
       ['/beheer/lezerspost', 'Lezerspost'],
     ])
     expect(html.match(/aria-current="page"/g)).toHaveLength(1)
@@ -54,10 +52,11 @@ describe('the bar of the admin', () => {
     expect(html.indexOf('Uitloggen')).toBeLessThan(html.indexOf('aria-label="Redactie"'))
   })
 
-  it('has one row on the overview', async () => {
+  it('has one row on the start, with nothing current', async () => {
     const html = await render('/beheer')
 
     expect(html.match(/<nav/g)).toHaveLength(1)
+    expect(html).not.toContain('aria-current')
   })
 
   it('ends with a button Uitloggen in a form, in the same navigation, for every role', async () => {
@@ -74,11 +73,10 @@ describe('the bar of the admin', () => {
     }
   })
 
-  it('shows an author the start, the articles and his account, which says Mijn account without a first name', async () => {
+  it('shows an author his articles, the Fankwis and his account, which says Mijn account without a first name', async () => {
     vi.mocked(findSession).mockResolvedValue({ email: 'jan@example.org', firstName: '', role: 'author', userId: 2 })
 
     expect(links(await render('/beheer/artikelen'))).toEqual([
-      ['/beheer', 'Overzicht'],
       ['/beheer/artikelen', 'Artikelen'],
       ['/beheer/fantest', 'Fankwis'],
       ['/beheer/mijn-account', 'Mijn account'],
