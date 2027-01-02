@@ -3,7 +3,7 @@
 # the repository pauses that (`uit`) and starts it again (`aan`). By hand it takes an earlier
 # commit of main that passed, also while paused. The job `gate` decides whether this run has
 # something to do, so a run with nothing to do never waits in the group of the deploys. The job
-# `deploy` takes the newest commit that passed at the moment it may start
+# `deploy` takes the commit of `gate`, or a newer one that passed by the moment it may start
 # (scripts/deploy-guard.js), so the order in which runs and checks finish doesn't matter. The
 # steps it shares with acceptance are in .github/actions/deploy. The secrets are those of the
 # GitHub environment productie, which only main may use. A tag or a release starts nothing here.
@@ -56,6 +56,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PAUSE: ${{ vars.PRODUCTIE_DEPLOYS }}
           TRIGGER_COMMIT: ${{ github.event.workflow_run.head_sha }}
+          TRIGGER_WORKFLOW: ${{ github.event.workflow_run.path }}
         run: node scripts/deploy-guard.js target
 
   deploy:
@@ -102,12 +103,14 @@ jobs:
           persist-credentials: false
           ref: main
 
-      # Again, now that it is this run's turn: merges may have passed while it waited.
+      # Again, now that it is this run's turn: merges may have passed while it waited. It takes
+      # the commit of the gate or a newer one, also when GitHub no longer names the first.
       - id: target
         name: Find the commit to deploy
         env:
           COMMIT: ${{ inputs.commit }}
           EVENT: ${{ github.event_name }}
+          FOUND_COMMIT: ${{ needs.gate.outputs.commit }}
           GH_TOKEN: ${{ github.token }}
           PAUSE: ${{ vars.PRODUCTIE_DEPLOYS }}
         run: node scripts/deploy-guard.js target

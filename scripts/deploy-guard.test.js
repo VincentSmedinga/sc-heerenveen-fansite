@@ -205,6 +205,7 @@ describe('with a repository of commits on main', () => {
   let three
 
   // A `gh` of the test. It writes what it is asked, and answers each question with a file.
+  // The first pattern that fits answers.
   const gh = (answers = {}) => {
     const file = path.join(folder, 'gh')
     const cases = Object.entries(answers)
@@ -215,7 +216,9 @@ describe('with a repository of commits on main', () => {
     chmodSync(file, 0o755)
   }
   const asked = () => readFileSync(path.join(folder, 'asked'), 'utf8')
-  const lines = (shas) => (shas.length === 0 ? 'true' : `printf '%s\\n' ${shas.join(' ')}`)
+  const echo = (rows) => `printf '%s\\n' ${rows.map((row) => `'${row}'`).join(' ')}`
+  // What the filter of the script leaves of an answer: the total, and a row for each run.
+  const lines = (shas) => echo([`total ${shas.length}`, ...shas.map((sha) => `${sha} completed success`)])
   const env = (extra) => ({ GITHUB_REPOSITORY: 'owner/repository', PATH: `${folder}:${process.env.PATH}`, ...extra })
 
   beforeEach(() => {
@@ -231,14 +234,33 @@ describe('with a repository of commits on main', () => {
   afterEach(() => rmSync(folder, { force: true, recursive: true }))
 
   describe('the commit that goes to production', () => {
-    const target = ({ acceptance, ci, ...extra }) => {
-      gh({ 'acceptance.yml': lines(acceptance ?? []), 'ci.yml': lines(ci ?? []) })
+    // `acceptance` and `ci` are the successful runs of main. `running`, `failed` and `missing`
+    // say what GitHub answers about a commit of which it names no success.
+    const target = ({ acceptance = [], byCommit = {}, ci = [], ...extra }) => {
+      const answers = {}
+
+      for (const [workflow, shas] of [
+        ['acceptance.yml', acceptance],
+        ['ci.yml', ci],
+      ]) {
+        for (const sha of [one, two, three]) {
+          const rows = byCommit[workflow]?.[sha] ?? (shas.includes(sha) ? ['completed success'] : ['in_progress null'])
+
+          answers[`${workflow}*head_sha=${sha}`] = echo([`total ${rows.length}`, ...rows.map((row) => `${sha} ${row}`)])
+        }
+
+        answers[workflow] = lines(shas)
+      }
+
+      gh(answers)
 
       return checkTarget(env({ EVENT: 'workflow_run', ...extra }), { cwd: folder })
     }
+    // The run that a finished workflow of `sha` starts.
+    const after = (workflow, sha) => ({ TRIGGER_COMMIT: sha, TRIGGER_WORKFLOW: `.github/workflows/${workflow}` })
 
     it('is the commit that started the run, once both workflows have passed it', () => {
-      const result = target({ acceptance: [two, one], ci: [two, one], TRIGGER_COMMIT: two })
+      const result = target({ acceptance: [two, one], ci: [two, one], ...after('ci.yml', two) })
 
       assert.deepEqual([result.code, result.commit], [0, two])
     })
@@ -249,40 +271,115 @@ describe('with a repository of commits on main', () => {
       for (const workflow of ['acceptance.yml', 'ci.yml']) {
         assert.ok(
           asked().includes(
-            `api repos/owner/repository/actions/workflows/${workflow}/runs?branch=main&status=success&per_page=100 --jq `,
+            `api repos/owner/repository/actions/workflows/${workflow}/runs?branch=main&per_page=100&status=success --jq `,
           ),
         )
       }
 
-      assert.match(asked(), /\.conclusion == "success" and \(\.event == "push" or \.event == "workflow_dispatch"\)/u)
+      assert.match(asked(), /\(\.event == "push" or \.event == "workflow_dispatch"\)/u)
       assert.match(asked(), /\.head_repository\.full_name == "owner\/repository"/u)
     })
 
-    for (const [what, checks] of [
-      ['only acceptance passed', () => ({ acceptance: [two, one], ci: [one] })],
-      ['only CI passed', () => ({ acceptance: [one], ci: [two, one] })],
-    ]) {
-      it(`is nothing while ${what} for the commit that started the run`, () => {
-        const result = target({ ...checks(), TRIGGER_COMMIT: two })
+    it('logs what GitHub answered about each workflow', () => {
+      const result = target({ acceptance: [two, one], ci: [] })
 
-        assert.deepEqual([result.code, result.commit], [0, ''])
-        assert.match(result.lines.join(), /^::notice title=Nothing deployed::.*not both/u)
-      })
+      assert.match(
+        result.lines.join('\n'),
+        new RegExp(`acceptance\\.yml: total 2, 2 .*${two.slice(0, 9)} completed success`, 'u'),
+      )
+      assert.match(result.lines.join('\n'), /ci\.yml: total 0, 0 /u)
+    })
+
+    for (const [what, workflow, other] of [
+      ['only acceptance passed', 'acceptance.yml', 'ci.yml'],
+      ['only CI passed', 'ci.yml', 'acceptance.yml'],
+    ]) {
+      for (const [state, rows] of [
+        ['runs', ['in_progress null']],
+        ['waits', ['pending null']],
+        ['failed', ['completed failure']],
+      ]) {
+        it(`is nothing, green, while ${what} for the commit that started the run and the other ${state}`, () => {
+          const passed =
+            workflow === 'ci.yml' ? { acceptance: [one], ci: [two, one] } : { acceptance: [two, one], ci: [one] }
+          const result = target({ ...passed, byCommit: { [other]: { [two]: rows } }, ...after(workflow, two) })
+
+          assert.deepEqual([result.code, result.commit], [0, ''])
+          assert.match(result.lines.join(), /::notice title=Nothing deployed::.*not both/u)
+        })
+      }
     }
 
+    it('stops red when GitHub lists no run of the other workflow for the commit', () => {
+      const result = target({ byCommit: { 'acceptance.yml': { [two]: [] } }, ci: [two], ...after('ci.yml', two) })
+
+      assert.deepEqual([result.code, result.commit], [1, ''])
+      assert.match(result.lines.join(), /::error title=Deploy refused::GitHub lists no run of acceptance\.yml/u)
+    })
+
+    it('takes the commit when only the list of all runs lacks the newest ones', () => {
+      const result = target({
+        acceptance: [one],
+        byCommit: { 'acceptance.yml': { [two]: ['completed success'] } },
+        ci: [one],
+        ...after('ci.yml', two),
+      })
+
+      assert.equal(result.commit, two)
+    })
+
+    it('trusts the event for the workflow that started the run, whatever GitHub answers', () => {
+      const result = target({ acceptance: [two], byCommit: { 'ci.yml': { [two]: [] } }, ...after('ci.yml', two) })
+
+      assert.equal(result.commit, two)
+    })
+
     it('is nothing for a run of an older commit, whether its checks finish late or it runs again', () => {
-      const result = target({ acceptance: [three, one], ci: [one, three], TRIGGER_COMMIT: one })
+      const result = target({ acceptance: [three, one], ci: [one, three], ...after('ci.yml', one) })
 
       assert.deepEqual([result.code, result.commit], [0, ''])
       assert.match(result.lines.join(), /newer commit/u)
     })
 
-    it('is, in the deploy job, the newest commit on main that passed, in the order of main and not of the runs', () => {
+    const deployJob = (found, checks) => target({ FOUND_COMMIT: found, ...checks })
+
+    it('is, in the deploy job, the commit of the first job when GitHub names none', () => {
+      // What happened on 2 January 2027: the second question got an empty answer.
+      const first = target({ acceptance: [two, one], ci: [two, one], ...after('ci.yml', two) })
+      const second = deployJob(first.commit, {})
+
+      assert.deepEqual([second.code, second.commit], [0, two])
+    })
+
+    it('is, in the deploy job, the commit of the first job when GitHub does not answer', () => {
+      gh({ 'acceptance.yml': 'exit 1', 'ci.yml': 'exit 1' })
+
+      const result = checkTarget(env({ EVENT: 'workflow_run', FOUND_COMMIT: two }), { cwd: folder })
+
+      assert.deepEqual([result.code, result.commit], [0, two])
+      assert.match(result.lines.join(), /gave no answer/u)
+    })
+
+    it('is, in the deploy job, a newer commit that passed, in the order of main and not of the runs', () => {
       // Merged quickly after each other: three has not passed CI yet, and the checks of one
       // finished last.
-      const result = target({ acceptance: [one, three, two], ci: [one, two] })
+      assert.equal(deployJob(one, { acceptance: [one, three, two], ci: [one, two] }).commit, two)
+    })
 
-      assert.equal(result.commit, two)
+    it('never takes, in the deploy job, a commit older than that of the first job', () => {
+      assert.equal(deployJob(two, { acceptance: [one], ci: [one] }).commit, two)
+    })
+
+    it('stops red in the deploy job when the commit of the first job is not on main', () => {
+      const result = deployJob('f'.repeat(40), {})
+
+      assert.deepEqual([result.code, result.commit], [1, ''])
+    })
+
+    it('is nothing, green, in the deploy job when the deploys were turned off meanwhile', () => {
+      const result = deployJob(two, { PAUSE: 'uit' })
+
+      assert.deepEqual([result.code, result.commit], [0, ''])
     })
 
     it('ignores a commit that passed and is not on main', () => {
@@ -290,7 +387,7 @@ describe('with a repository of commits on main', () => {
 
       const beside = commit('beside')
 
-      assert.equal(target({ acceptance: [beside, one], ci: [beside, one] }).commit, one)
+      assert.equal(target({ acceptance: [beside, one], ci: [beside, one], EVENT: 'workflow_dispatch' }).commit, one)
     })
 
     it('is nothing, green, while the deploys are off', () => {
@@ -302,8 +399,10 @@ describe('with a repository of commits on main', () => {
     })
 
     it('goes on with aan, and stops red on any other value', () => {
-      assert.equal(target({ acceptance: [three], ci: [three], PAUSE: 'aan' }).commit, three)
-      assert.equal(target({ acceptance: [three], ci: [three], PAUSE: 'Uit' }).code, 1)
+      const run = { acceptance: [three], ci: [three], ...after('ci.yml', three) }
+
+      assert.equal(target({ ...run, PAUSE: 'aan' }).commit, three)
+      assert.equal(target({ ...run, PAUSE: 'Uit' }).code, 1)
     })
 
     const byHand = (COMMIT, checks = { acceptance: [two, one], ci: [two, one] }) =>
@@ -315,15 +414,29 @@ describe('with a repository of commits on main', () => {
       assert.match(asked(), new RegExp(`per_page=100&head_sha=${one} `, 'u'))
     })
 
+    it('is the typed commit in the deploy job too, without asking GitHub again', () => {
+      const result = deployJob(one, { COMMIT: one.slice(0, 7), EVENT: 'workflow_dispatch' })
+
+      assert.equal(result.commit, one)
+      assert.throws(asked)
+    })
+
     it('is the newest commit that passed by hand without one', () => {
       assert.equal(byHand('').commit, two)
+    })
+
+    it('stops red by hand without one when GitHub names no commit', () => {
+      const result = byHand('', {})
+
+      assert.equal(result.code, 1)
+      assert.match(result.lines.join(), /names no commit/u)
     })
 
     it('refuses by hand a commit that did not pass', () => {
       const result = byHand(three)
 
       assert.equal(result.code, 1)
-      assert.match(result.lines.join(), /^::error title=Deploy refused::.*not both succeeded/u)
+      assert.match(result.lines.join(), /::error title=Deploy refused::.*not both succeeded/u)
     })
 
     it('refuses by hand what is not one commit on main', () => {
@@ -339,7 +452,7 @@ describe('with a repository of commits on main', () => {
       }
     })
 
-    it('deploys nothing when GitHub does not say, by hand or not', () => {
+    it('deploys nothing and stops red when GitHub does not say, in the first job', () => {
       gh({ 'acceptance.yml': 'exit 1' })
 
       for (const extra of [{ EVENT: 'workflow_run' }, { COMMIT: one, EVENT: 'workflow_dispatch' }]) {
@@ -357,7 +470,7 @@ describe('with a repository of commits on main', () => {
 
       const result = spawnSync(process.execPath, [script, 'target'], {
         cwd: folder,
-        env: env({ EVENT: 'workflow_run', GITHUB_OUTPUT: output }),
+        env: env({ EVENT: 'workflow_run', FOUND_COMMIT: three, GITHUB_OUTPUT: output }),
       })
 
       assert.equal(result.status, 0)
@@ -545,6 +658,8 @@ describe('the workflows of the deploys', () => {
     assert.ok(checkout > target)
     assert.ok(deploy.indexOf('uses: ./.github/actions/deploy') > checkout)
     assert.doesNotMatch(deploy.slice(0, checkout), /TRIGGER_COMMIT/u)
+    assert.match(deploy, /FOUND_COMMIT: \$\{\{ needs\.gate\.outputs\.commit \}\}\n/u)
+    assert.match(gate, /TRIGGER_WORKFLOW: \$\{\{ github\.event\.workflow_run\.path \}\}\n/u)
   })
 
   it('start nothing on production after a release', () => {
