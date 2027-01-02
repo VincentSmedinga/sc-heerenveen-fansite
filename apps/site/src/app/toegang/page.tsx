@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { Button, ErrorSummary, Field, Form, Heading, Input, Link, Page, Text } from '@fansite/design-system'
+import { Button, Card, ErrorSummary, Field, Form, Heading, Input, Link, Page, Text } from '@fansite/design-system'
 import { siteOrigins } from '@fansite/shared/site-env'
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
@@ -17,7 +17,8 @@ export const metadata: Metadata = { robots: { follow: false, index: false }, tit
 // The page of the gate of acceptance (#302), which the proxy shows in the place of a closed
 // page (src/proxy.ts). Nobody asks for it by its own name elsewhere: without the proxy's header
 // it is not found. Most who see it came here by accident, so the ways out come first and the
-// form for the editors after them. The layout shows it with the logo alone.
+// form for the editors after them, in a card of its own. The layout shows it with the logo
+// alone.
 export default async function GatePage({
   searchParams,
 }: {
@@ -41,33 +42,41 @@ export default async function GatePage({
         </Text>
         <Text>Zocht je de Fansite zelf, of wil je meepraten? Dan kun je hier verder.</Text>
         <Text>
-          <Link href={siteOrigins.production}>Naar de Fansite</Link>
+          <Link href={siteOrigins.production} icon="external-link">
+            Naar de Fansite
+          </Link>
         </Text>
         <Text>
-          <Link href={forumUrl}>Naar het forum</Link>
+          <Link href={forumUrl} icon="external-link">
+            Naar het forum
+          </Link>
         </Text>
-        <Heading level={2}>Voor de redactie</Heading>
-        {message === undefined || error !== undefined ? null : <Text>{message}</Text>}
-        <ErrorSummary errors={error === undefined ? [] : [{ id: 'e-mail', message: error }]} level={3} />
-        <Form action={gateFormPath} method="post">
-          <Input name="terug" type="hidden" value={parsePage(terug) ?? '/'} />
-          <Field
-            error={error}
-            hint="We mailen je een link en een code om in te loggen. Ze werken 15 minuten en één keer."
-            id="e-mail"
-            label="E-mailadres van je account"
-          >
-            <Input
-              autoCapitalize="off"
-              autoComplete="email"
-              autoCorrect="off"
-              name="email"
-              spellCheck={false}
-              type="email"
-            />
-          </Field>
-          <Button type="submit">Stuur me een link</Button>
-        </Form>
+        <Card aria-labelledby="redactie">
+          <Heading appearance={3} id="redactie" level={2}>
+            Voor de redactie
+          </Heading>
+          {message === undefined || error !== undefined ? null : <Text>{message}</Text>}
+          <ErrorSummary errors={error === undefined ? [] : [{ id: 'e-mail', message: error }]} level={3} />
+          <Form action={gateFormPath} method="post">
+            <Input name="terug" type="hidden" value={parsePage(terug) ?? '/'} />
+            <Field
+              error={error}
+              hint="We mailen je een link en een code om in te loggen. Ze werken 15 minuten en één keer."
+              id="e-mail"
+              label="E-mailadres van je account"
+            >
+              <Input
+                autoCapitalize="off"
+                autoComplete="email"
+                autoCorrect="off"
+                name="email"
+                spellCheck={false}
+                type="email"
+              />
+            </Field>
+            <Button type="submit">Stuur me een link</Button>
+          </Form>
+        </Card>
       </Page.Cell>
     </Page.Main>
   )

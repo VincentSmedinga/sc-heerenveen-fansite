@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -23,12 +24,29 @@ describe('the page of the gate', () => {
     const html = await render()
 
     expect(html.match(/<h1/g)).toHaveLength(1)
-    expect(html).toMatch(/<a [^>]*href="https:\/\/sc\.heerenveen\.org"[^>]*>Naar de Fansite<\/a>/)
-    expect(html).toMatch(/<a [^>]*href="https:\/\/forum\.heerenveen\.org"[^>]*>Naar het forum<\/a>/)
+    const links = [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('a')]
+    // Both leave acceptance, so both carry the arrow for another site.
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Naar de Fansite', 'https://sc.heerenveen.org'],
+      ['Naar het forum', 'https://forum.heerenveen.org'],
+    ])
+    for (const link of links) {
+      expect(link.querySelector('svg'), link.textContent).not.toBeNull()
+    }
     expect(html).toMatch(/<form[^>]*action="\/toegang\/aanvragen"[^>]*method="post"/)
     expect(html).toContain('E-mailadres van je account')
     expect(html.indexOf('Naar het forum')).toBeLessThan(html.indexOf('<form'))
     expect(metadata.robots).toEqual({ follow: false, index: false })
+  })
+
+  it('puts the form for the editors in a card that is named after its heading', async () => {
+    const page = new DOMParser().parseFromString(await render({ fout: 'ongeldig' }), 'text/html')
+    const card = page.querySelector('section[aria-labelledby="redactie"]')
+
+    expect(card?.querySelector('h2#redactie')?.textContent).toBe('Voor de redactie')
+    expect(card?.querySelector('form')).not.toBeNull()
+    expect(card?.querySelector('a[href="#e-mail"]')).not.toBeNull()
+    expect(card?.querySelector('a[href^="https:"]')).toBeNull()
   })
 
   it('sends the page to come back to with the form, and the homepage for anything else', async () => {
