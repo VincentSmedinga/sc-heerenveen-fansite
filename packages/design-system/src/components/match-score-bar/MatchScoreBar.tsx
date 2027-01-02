@@ -1,4 +1,4 @@
-import { type ComponentPropsWithoutRef, type CSSProperties, Fragment } from 'react'
+import type { ComponentPropsWithoutRef, CSSProperties } from 'react'
 
 import { homeFirst } from '../../score'
 import { classNames } from '../classNames'
@@ -31,16 +31,6 @@ export type MatchScoreBarProps = Omit<ComponentPropsWithoutRef<'div'>, 'children
 
 const ourClub = 'sc Heerenveen'
 
-/** The words of the legend, in its order: from ahead to behind. */
-const legend = [
-  ['win', 'Voorsprong'],
-  ['draw', 'Gelijk'],
-  ['loss', 'Achterstand'],
-] as const
-
-/** The letter of a piece and of its square in the legend: voor, gelijk and achter. */
-const letters = { draw: 'G', loss: 'A', win: 'V' } as const
-
 /**
  * A score with more digits needs a wider piece before it shows: "10–0" and "10–10" have a class
  * of their own, and "1–0" has none.
@@ -56,21 +46,18 @@ const scoreOf = (home: boolean, piece: { goalsAgainst: number; goalsFor: number 
   homeFirst(home, piece.goalsFor, piece.goalsAgainst).join(dash)
 
 /**
- * How the score stood during the match, as a bar with a piece for each score: green while
+ * How the score stood during the match, as a thin bar with a piece for each score: green while
  * sc Heerenveen was ahead, grey when it was level and red when it was behind, at home and away.
  * Every score names the home club first. It is written as small text above its piece, and shows
  * only where the piece is wide enough for it at the size of the text, so a score is never cut
  * off. Where two scores could come too close, one of the two needs a wider piece, so two never
  * touch. Under the bar is a mark every 15 minutes. Where the bar is too narrow for every
  * number under the marks, as with large text, only some marks have one, such
- * as 0, 45 and 90, and no two numbers touch. Under the marks is a legend with a square and a
- * word for each colour in this bar, so a bar without a goal has one word. Each piece and its
- * square have a letter, V, G or A, so colour is not the only sign on screen either. A piece too
- * narrow for its letter has none, as it has no score. The bar, its marks
- * and the legend are hidden from a screen reader; a text that only they hear names the two
- * clubs, the home club first, and gives the score of every piece with its minutes, so colour is
- * never the only sign. In forced colours the pieces and squares are open, and the letters tell
- * them apart. match-score-bar.css gives it its look.
+ * as 0, 45 and 90, and no two numbers touch. The pieces have no letter and there is no legend,
+ * unlike the other green, grey and red bars: the scorers with their minutes are on the same
+ * page as this bar (#3097). The bar and its marks are hidden from a screen reader; a text that
+ * only they hear names the two clubs, the home club first, and gives the score of every piece
+ * with its minutes. match-score-bar.css gives it its look.
  */
 export const MatchScoreBar = ({
   className,
@@ -93,7 +80,6 @@ export const MatchScoreBar = ({
     })
     .join('; ')
   const clubs = homeFirst(home, ourClub, opponent).join(' tegen ')
-  const outcomes = new Set(segments.map((piece) => outcomeOf(piece.goalsFor, piece.goalsAgainst)))
 
   return (
     <div {...props} className={classNames('hf-match-score-bar', className)}>
@@ -118,19 +104,16 @@ export const MatchScoreBar = ({
           ))}
         </div>
         <div className="hf-match-score-bar-pieces">
-          {segments.map((piece) => {
-            const outcome = outcomeOf(piece.goalsFor, piece.goalsAgainst)
-
-            return (
-              <span
-                className={classNames('hf-match-score-bar-piece', `hf-match-score-bar-${outcome}`)}
-                key={piece.start}
-                style={{ '--hf-score-end': `${piece.end}%`, '--hf-score-start': `${piece.start}%` } as CSSProperties}
-              >
-                <span className="hf-match-score-bar-letter">{letters[outcome]}</span>
-              </span>
-            )
-          })}
+          {segments.map((piece) => (
+            <span
+              className={classNames(
+                'hf-match-score-bar-piece',
+                `hf-match-score-bar-${outcomeOf(piece.goalsFor, piece.goalsAgainst)}`,
+              )}
+              key={piece.start}
+              style={{ '--hf-score-end': `${piece.end}%`, '--hf-score-start': `${piece.start}%` } as CSSProperties}
+            />
+          ))}
         </div>
         <div className={classNames('hf-match-score-bar-ticks', extraTime && 'hf-match-score-bar-ticks-extra-time')}>
           {ticks.map((tick) => (
@@ -153,18 +136,6 @@ export const MatchScoreBar = ({
           />
         )}
       </div>
-      <p aria-hidden="true" className="hf-meta hf-table-legend hf-match-score-bar-legend">
-        {legend
-          .filter(([outcome]) => outcomes.has(outcome))
-          .map(([outcome, word]) => (
-            <Fragment key={outcome}>
-              <span className={classNames('hf-table-legend-item', `hf-match-score-bar-${outcome}`)}>
-                <span className="hf-match-score-bar-swatch">{letters[outcome]}</span>
-                {word}
-              </span>{' '}
-            </Fragment>
-          ))}
-      </p>
       <p className="hf-visually-hidden">
         Stand per moment, {clubs}: {description}.
       </p>

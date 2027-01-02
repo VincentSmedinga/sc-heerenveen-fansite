@@ -9,3 +9,5 @@
 - **Later:** zie _`OutcomeBar` wordt `SplitBar`, een balk in delen die zijn getallen kan tonen_ (4 december 2026): `OutcomeBar` heet nu `SplitBar`, en met getallen is hij dikker dan de dikke balk.
 - **Alternatieven:** één hoogte voor alles; de hoek per component laten.
 - **Later:** zie _Groene, grijze en rode delen van een balk hebben een letter_ (2 januari 2027): `OutcomeLine` en de stukken van `MatchScoreBar` zijn niet meer dun, maar even hoog als de balk met getallen.
+- **Later:** zie _De balk Wedstrijdverloop is weer dun, zonder letters en legenda_ (2 januari 2027): de stukken van `MatchScoreBar` zijn weer dun.
+  `OutcomeLine` blijft even hoog als de balk met getallen.
