@@ -112,6 +112,17 @@ describe('Site › Thema', () => {
     expect(html).toContain('Uitzetten')
   })
 
+  it('goes to another address for every save, so the notice gets the focus again', async () => {
+    const now = vi.spyOn(Date, 'now')
+
+    now.mockReturnValue(1)
+    await expect(submitLastDay({}, form('2999-01-01'))).rejects.toThrow('redirect to /beheer/thema?melding=aan&keer=1')
+    now.mockReturnValue(2)
+    await expect(submitLastDay({}, form('2999-01-01'))).rejects.toThrow('redirect to /beheer/thema?melding=aan&keer=2')
+
+    now.mockRestore()
+  })
+
   it('gives the theme another last day', async () => {
     await switchBlackThemeOn(database.db, owner, '2999-01-01')
     await expect(submitLastDay({}, form('2999-02-01'))).rejects.toThrow('redirect')
