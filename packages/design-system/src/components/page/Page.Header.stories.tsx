@@ -1,7 +1,8 @@
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
-import { ExampleBanner } from '../../docs/ExamplePage'
+import { ExampleBanner, ExampleHeader } from '../../docs/ExamplePage'
+import { NavigationBar } from '../navigation/NavigationBar'
 import { Text } from '../text/Text'
 import { Page } from './Page'
 
@@ -40,6 +41,30 @@ const render = (_args: unknown, { globals }: { globals: Record<string, unknown> 
 )
 
 export const Default = meta.story({ name: 'Header', render })
+
+export const Acceptance = meta.story({
+  name: 'Testomgeving',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Met `appearance="acceptance"` op de `Page` zijn de kop, het hoofdmenu en de balk met subpagina’s rood. Zo zie je in één oogopslag dat je op de testomgeving bent.',
+      },
+    },
+  },
+  render: (_args, { globals }) => (
+    <Page appearance="acceptance">
+      <ExampleHeader dark={globals['theme'] === 'dark'} />
+      <NavigationBar
+        label="Beheer"
+        subitems={[
+          { href: '#start', label: 'Start' },
+          { href: '#accounts', label: 'Accounts' },
+        ]}
+      />
+    </Page>
+  ),
+})
 
 /** A page that is longer than the window, so the row stays at the top while it scrolls. */
 export const Stays = meta.story({
