@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { PlayerPageView } from '#src/app/spelers/player-page'
 import { loadPlayerPage, type PlayerPage } from '#src/player-page'
+import { loadPlayerPlaces } from '#src/player-places'
 import { loadPlayerSeasonFacts, loadPlayerSeasons, type PlayerSeason } from '#src/player-seasons'
 import { getRecordAddresses } from '#src/record-data'
 
@@ -17,6 +18,7 @@ vi.mock('#src/player-seasons', async (importOriginal) => ({
   loadPlayerSeasonFacts: vi.fn(),
   loadPlayerSeasons: vi.fn(),
 }))
+vi.mock('#src/player-places', () => ({ loadPlayerPlaces: vi.fn() }))
 vi.mock('#src/record-data', () => ({ getRecordAddresses: vi.fn() }))
 
 const match = {
@@ -119,6 +121,15 @@ const idsOnPage = async (searchParams: Record<string, string> = {}) =>
   )
 
 describe('the bar of the page of a player', () => {
+  it('links to Plek op het veld first of the side column, when he has the card (#3078)', async () => {
+    vi.mocked(loadPlayerPlaces).mockResolvedValueOnce({
+      places: [{ name: 'Spits', percentage: 100, starts: 5 }],
+      starts: 5,
+    })
+
+    expect(hrefs(await html()).slice(2, 4)).toEqual(['#plek-op-het-veld', '#uitslagen'])
+  })
+
   it('has a link to each card with short labels, in the order of the page, and only to ids on the page', async () => {
     const markup = await html()
 

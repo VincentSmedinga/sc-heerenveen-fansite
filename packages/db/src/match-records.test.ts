@@ -22,6 +22,7 @@ import {
   phaseOf,
   readMatchRecord,
   readPlayerRecordStats,
+  readPlayerStarts,
   readSeasonLineUps,
   recordForRules,
 } from './match-records.ts'
@@ -685,6 +686,50 @@ describe('the line-ups of a season', () => {
       namesakes: [{ givenName: 'Bas', seasons: ['2025/26', season] }],
       seasons: ['2025/26', season],
     })
+  })
+})
+
+describe('readPlayerStarts', () => {
+  /** A person of ours with a row in `players` of the season. */
+  async function person(name: string, season_ = season) {
+    const [inserted] = await database.db
+      .insert(persons)
+      .values({ familyName: name, givenName: 'Test', name })
+      .$returningId()
+    const [row] = await database.db
+      .insert(players)
+      .values({ personId: inserted!.id, searchTerm: name, season: season_, sourceName: name })
+      .$returningId()
+
+    return { personId: inserted!.id, playerId: row!.id }
+  }
+
+  it('says where in the line-up a person began, over all seasons, in one query (#3078)', async () => {
+    const { personId, playerId } = await person('Proef')
+    const first = await playedMatch({ season: '2025/26' })
+    const second = await playedMatch({ round: 'Speelronde 2' })
+    const bench = await playedMatch({ round: 'Speelronde 3' })
+
+    await database.db.insert(matchRecords).values({ formationOurs: '4-3-3', matchId: first, status: 'klaar' })
+    await database.db.insert(matchRecords).values({ matchId: second, source: statsApiRecordSource, status: 'klaar' })
+    await record(bench)
+    // The order is that of `place`, not of the ids.
+    await appearance(first, { place: 3, playerId, shirtNumber: 3, sourceName: 'Proef' })
+    await appearance(first, { place: 1, sourceName: 'Kees Keeper' })
+    await appearance(first, { place: 2, shirtNumber: 2, sourceName: 'Maat' })
+    await appearance(first, { ours: false, sourceName: 'Gijs Test' })
+    await appearance(second, { place: 1, playerId, sourceName: 'Proef' })
+    await appearance(bench, { playerId, sourceName: 'Proef', starter: false })
+
+    const select = vi.spyOn(database.db, 'select')
+    const starts = await readPlayerStarts(database.db, personId)
+
+    expect(select).toHaveBeenCalledTimes(1)
+    select.mockRestore()
+    expect(starts).toEqual([
+      { at: 2, formation: '4-3-3', placesUnknown: false, starters: 3 },
+      { at: 0, formation: null, placesUnknown: true, starters: 1 },
+    ])
   })
 })
 

@@ -8,6 +8,7 @@ import { playerAgainstCardId } from './PlayerAgainstCard'
 import { playerCareerCardId } from './PlayerCareerCard'
 import { goalQuartersTitle, playerChartIds } from './PlayerChartsCards'
 import { playerMilestonesCardId } from './PlayerMilestonesCard'
+import { playerPlacesCardId } from './PlayerPlacesCard'
 import { playerRatingsCardId } from './PlayerRatingsCard'
 import { playerSeasonsCardId, playerSeasonsTable } from './PlayerSeasonsCard'
 
@@ -20,7 +21,8 @@ import { playerSeasonsCardId, playerSeasonsTable } from './PlayerSeasonsCard'
  * seizoen and Loopbaan, as on the page. The card Tegen ons (#1545) stands after Loopbaan
  * (`against`). The card Basis of bank (#1880) stands after it, last in the main
  * column, when the page has it (`how`): it follows the choice of competition, which this
- * function doesn't know. The cards of the side column come last, the results first. The card
+ * function doesn't know. The cards of the side column come last, first Plek op het veld
+ * (#3078, `places`) and then the results. The card
  * Mijlpalen (#2475) stands after Per seizoen, when the page has it (`milestones`). The label of
  * the goals per quarter follows the squad, as the card does (`inSquadNow`, #2807).
  */
@@ -32,6 +34,7 @@ export function playerShortcutsOf(
   how = false,
   milestones = false,
   inSquadNow = false,
+  places = false,
 ): PageShortcutsItem[] {
   const goalkeeper = line === 'doelman'
   const bars = seasonBarsOf(seasons, line)
@@ -44,6 +47,7 @@ export function playerShortcutsOf(
     ...(seasons.length > 0 ? [{ href: `#${playerCareerCardId}`, label: 'Loopbaan' }] : []),
     ...(against ? [{ href: `#${playerAgainstCardId}`, label: 'Tegen ons' }] : []),
     ...(how ? [{ href: `#${playerChartIds.how}`, label: 'Basis of bank' }] : []),
+    ...(places ? [{ href: `#${playerPlacesCardId}`, label: 'Plek op het veld' }] : []),
     ...(playerRecordOf(seasons, goalkeeper) === undefined
       ? []
       : [{ href: `#${playerChartIds.record}`, label: 'Uitslagen' }]),
