@@ -10,3 +10,5 @@
   Of de CSS als tekst in de code zetten, zoals `CHANGELOG.md`: Turbopack geeft dat voor CSS-bestanden een foutmelding.
 - **Hoe:** `next.config.ts` leest `colour.css` bij de bouw (`src/header-colour.ts` zoekt de rol en de twee schalen) en zet de twee kleuren in de code met `env`, want de server heeft dat bestand niet.
   Het script voor de iconen en `vitest.config.ts` lezen hetzelfde bestand op dezelfde manier.
+- **Later:** op acceptatie is de kop voor wie is ingelogd rood, en de `theme-color` dan ook.
+  Het icoon en het manifest blijven donkerblauw; zie _Een rode kop voor wie op acceptatie is ingelogd_.

@@ -42,10 +42,10 @@
    * never less than 8px (--hf-top-edge, set in root.css): the status bar is then the colour of
    * the header, with no fade. The strip lies over the top of the header, which has the same
    * colour. It stays on the page whatever the scroll position, so the status bar is always
-   * the blue of the theme, and it only changes with the theme (refreshTopEdge() in the site's
-   * theme.ts). Nothing else that is fixed or sticks to the top may lie over it, or Safari
-   * takes its colour instead: the row of the header that stays lies under it, and the bar of
-   * shortcuts sticks under that row (see shortcuts.css).
+   * the blue of the theme (or red on the test environment), and it only changes with the
+   * theme (refreshTopEdge() in the site's theme.ts). Nothing else that is fixed or sticks to
+   * the top may lie over it, or Safari takes its colour instead: the row of the header that
+   * stays lies under it, and the bar of shortcuts sticks under that row (see shortcuts.css).
    * Without an inset, and outside Safari on an iPhone or iPad, the strip has no height, so
    * there is none.
    */
@@ -67,6 +67,23 @@
 
     /* Above the header that stays at the top (z-index 2), so Safari keeps taking its colour. */
     z-index: 3;
+  }
+
+  /*
+   * The red of the test environment (appearance="acceptance"). It sets the roles of the header
+   * again on the parts that make up its band: the strip over the status bar, the header, the
+   * main menu, which holds its bar of sub-pages, and a bar of sub-pages that stands alone under
+   * the menu, such as the first one of the admin. The light bar keeps its colours. Text, focus
+   * ring and the line under the current page keep their colours. Everything else on the page,
+   * such as the image of a card, keeps the blue.
+   */
+  .hf-page-acceptance > .hf-navigation-bar-alone:not(.hf-navigation-bar-light),
+  .hf-page-acceptance > :is(.hf-page-top-edge, .hf-page-header, .hf-navigation-header) {
+    --hf-colour-background-header: var(--hf-colour-background-header-acceptance);
+    --hf-colour-background-on-header-hover: var(--hf-colour-background-on-header-acceptance-hover);
+    --hf-colour-background-submenu: var(--hf-colour-background-submenu-acceptance);
+    --hf-colour-border-on-header-strong: var(--hf-colour-border-on-header-acceptance-strong);
+    --hf-colour-icon-on-header-quiet: var(--hf-colour-icon-on-header-acceptance-quiet);
   }
 
   /*

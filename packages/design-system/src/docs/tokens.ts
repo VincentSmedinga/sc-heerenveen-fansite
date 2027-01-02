@@ -176,6 +176,14 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
         use: 'De balk met subpagina’s onder het menu; een tint van de header: in licht blauw-800, in donker blauw-700',
       },
       {
+        name: '--hf-colour-background-header-acceptance',
+        use: 'Header en hoofdmenu van de testomgeving',
+      },
+      {
+        name: '--hf-colour-background-submenu-acceptance',
+        use: 'De balk met subpagina’s op de testomgeving',
+      },
+      {
         name: '--hf-colour-background-submenu-pressed',
         use: 'Vulling van een link in de balk met subpagina’s, als je hem indrukt en met de focus',
       },
@@ -428,6 +436,18 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
         use: 'Vulling van de themaknop in de header, onder de muis en bij focus',
       },
       { name: '--hf-colour-icon-on-header-quiet', use: 'Pictogram van de themaknop in de header, in rust' },
+      {
+        name: '--hf-colour-icon-on-header-acceptance-quiet',
+        use: 'Pictogram van de ronde knoppen in de header van de testomgeving, in rust',
+      },
+      {
+        name: '--hf-colour-background-on-header-acceptance-hover',
+        use: 'Vulling van de ronde knoppen in de header van de testomgeving, onder de muis en bij focus',
+      },
+      {
+        name: '--hf-colour-border-on-header-acceptance-strong',
+        use: 'Rand van de ronde knoppen in de header van de testomgeving, onder de muis en bij focus',
+      },
     ],
   },
 ]
@@ -587,6 +607,9 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
       pair('marker-text', 'stripe', 'Nummer of positie op de strepen boven de footer', 'AA', 'page'),
       pair('text-on-header', 'header', 'Tekst in de header', 'AA'),
       pair('text-on-header-secondary', 'header', 'Menu in de header', 'AA'),
+      pair('text-on-header', 'header-acceptance', 'Tekst in de header van de testomgeving', 'AA'),
+      pair('text-on-header-secondary', 'header-acceptance', 'Menu in de header van de testomgeving', 'AA'),
+      pair('text-on-header', 'submenu-acceptance', 'Link in de balk met subpagina’s van de testomgeving', 'AA'),
       pair('text-shortcuts-label', 'shortcuts', 'Label van de balk Op deze pagina', 'AA'),
       pair('text-shortcuts-link', 'shortcuts', 'Link in de balk Op deze pagina', 'AA'),
       pair('text-shortcuts-link-hover', 'shortcuts', 'Link in de balk onder de muis', 'AA'),
@@ -677,6 +700,13 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
       pair('focus', 'surface-warm', 'Focusrand op een warm vlak', 'grafisch'),
       pair('focus', 'stripe', 'Focusrand op de strepen boven de footer', 'grafisch', 'page'),
       pair('focus-on-header', 'header', 'Focusrand in de header', 'grafisch'),
+      pair('focus-on-header', 'header-acceptance', 'Focusrand in de header van de testomgeving', 'grafisch'),
+      pair(
+        'focus-on-header',
+        'submenu-acceptance',
+        'Focusrand in de balk met subpagina’s van de testomgeving',
+        'grafisch',
+      ),
       pair('focus', 'shortcuts', 'Focusrand in de balk Op deze pagina', 'grafisch'),
       pair('focus', 'shortcuts-pressed', 'Focusrand tegen de vulling in de balk Op deze pagina', 'grafisch'),
       pair('focus-on-header', 'submenu', 'Focusrand in de balk met subpagina’s', 'grafisch'),
@@ -742,6 +772,19 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
       pair('accent-shortcuts', 'shortcuts', 'Streep onder de huidige plek in de balk Op deze pagina', 'grafisch'),
       pair('accent-shortcuts', 'shortcuts-pressed', 'Streep onder de huidige plek op de vulling', 'grafisch'),
       pair('icon-on-header-quiet', 'header', 'Pictogram van de themaknop in de header, in rust', 'grafisch'),
+      pair('accent-on-header', 'header-acceptance', 'Streep onder de huidige pagina op de testomgeving', 'grafisch'),
+      pair(
+        'accent-on-header',
+        'submenu-acceptance',
+        'Streep in de balk met subpagina’s van de testomgeving',
+        'grafisch',
+      ),
+      pair(
+        'icon-on-header-acceptance-quiet',
+        'header-acceptance',
+        'Pictogram van de ronde knoppen op de testomgeving, in rust',
+        'grafisch',
+      ),
       pair('border-input', 'surface', 'Rand van een invoerveld op een vlak', 'grafisch'),
       pair(
         'border-segmented',
