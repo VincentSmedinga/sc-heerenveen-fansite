@@ -520,7 +520,7 @@
 
   /*
    * The bar of an announcement under the menu: as wide as the page, a step lighter than the
-   * black of the bar of sub-pages, with its text in the column like that of the body. In forced
+   * black of the bar of sub-pages, with its text centred in the column of the body. In forced
    * colours it has no colour of its own, so a line shows where it ends.
    */
   .hf-page-announcement {
@@ -534,6 +534,7 @@
     padding-block: var(--hf-space-m);
     padding-inline: max(var(--hf-page-inset), env(safe-area-inset-left, 0px))
       max(var(--hf-page-inset), env(safe-area-inset-right, 0px));
+    text-align: center;
 
     > p {
       margin: 0;
