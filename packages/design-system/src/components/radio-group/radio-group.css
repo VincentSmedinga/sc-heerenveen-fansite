@@ -2,7 +2,7 @@
  * A group of radio buttons: a fieldset without the border and the padding the base styles
  * give it, because the group sits in a card that has its own. The legend is the label of the
  * group and looks like the label of a field, so the group stands level with the fields around
- * it. The radio buttons are next to each other where they fit, and each is a row as high as a
+ * it. The buttons are the small step under the legend, the hint or the error. The radio buttons are next to each other where they fit, and each is a row as high as a
  * field (--hf-size-control), so the group lines up with a field next to it and a finger can
  * hit it. The whole label can be clicked. An option with a hint of its own has the hint under
  * its label, in line with the text of the label, and then the options are under each other,
@@ -14,7 +14,7 @@
   .hf-radio-group {
     border: 0;
     display: grid;
-    gap: var(--hf-space-xs);
+    gap: var(--hf-space-s);
     grid-template-columns: minmax(0, 1fr);
     min-inline-size: 0;
     padding: 0;
@@ -23,7 +23,7 @@
     > legend {
       color: var(--hf-colour-text-default);
       /* stylelint-disable-next-line declaration-property-value-allowed-list -- A gap does not reach the legend of a fieldset, so the space under the legend is a margin. */
-      margin-block-end: var(--hf-space-xs);
+      margin-block-end: var(--hf-space-s);
       padding: 0;
 
       /* Close to the hint and the error, as the label of a field is. */
