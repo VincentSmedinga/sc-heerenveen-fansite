@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 
-import { userEvent } from 'storybook/test'
+import { expect, userEvent } from 'storybook/test'
 
 import preview from '#.storybook/preview'
 
@@ -508,6 +508,20 @@ export const Pairs = meta.story({
     ticks: [0, 4, 8, 12],
   },
   name: 'Twee staafjes naast elkaar op één schaal, met legenda en tabel, met besturing',
+  play: async ({ canvasElement }) => {
+    // The number above a bar has the colour of its outcome, as the letter under it has.
+    for (const bar of canvasElement.querySelectorAll('.hf-bar-chart-bar-lettered')) {
+      const number = bar.querySelector('.hf-bar-chart-bar-label')!
+      const letter = bar.querySelector('.hf-bar-chart-bar-letter')!
+
+      await expect(getComputedStyle(number).color).toBe(getComputedStyle(letter).color)
+    }
+
+    // The key stands directly under the chart, before the sentence and the table.
+    const chart = canvasElement.querySelector('.hf-bar-chart')!
+
+    await expect(chart.nextElementSibling?.querySelector('.hf-bar-chart-key')).not.toBeNull()
+  },
   render: (args) => (
     <div style={{ maxInlineSize: '46rem' }}>
       <Card aria-labelledby="paren-kop">
@@ -516,6 +530,14 @@ export const Pairs = meta.story({
         </Heading>
         <BarChart.WithTable>
           <BarChart {...args} style={{ '--hf-bar-chart-height': '9rem' } as CSSProperties} />
+          <Text className="hf-bar-chart-keys">
+            <BarChart.Swatch letter="V" tone="plain">
+              Gemaakt
+            </BarChart.Swatch>
+            <BarChart.Swatch letter="T" tone="negative">
+              Gekregen
+            </BarChart.Swatch>
+          </Text>
           <Text>
             In <Strong>7</Strong> wedstrijden scoorden we niet. In <Strong>9</Strong> wedstrijden hielden we de nul.
           </Text>
@@ -532,14 +554,6 @@ export const Pairs = meta.story({
             }))}
             sortable={false}
           />
-          <Text>
-            <BarChart.Swatch letter="V" tone="plain">
-              Gemaakt
-            </BarChart.Swatch>
-            <BarChart.Swatch letter="T" tone="negative">
-              Gekregen
-            </BarChart.Swatch>
-          </Text>
         </BarChart.WithTable>
       </Card>
     </div>

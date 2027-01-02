@@ -227,7 +227,6 @@
   }
 
   .hf-bar-chart-bar-label {
-    color: var(--hf-colour-text-default);
     font-variant-numeric: tabular-nums;
     font-weight: var(--hf-label-font-weight);
     inset-block-end: 100%;
@@ -237,6 +236,15 @@
     text-align: center;
   }
 
+  /*
+   * A number has the colour of the text, unless it has the colour of its outcome, as above a
+   * lettered bar (`hf-chart-tone-text` of chart.css). The :not() is needed, because this file
+   * comes after chart.css and a plain rule here would win from it.
+   */
+  .hf-bar-chart-bar-label:not(.hf-chart-tone-text) {
+    color: var(--hf-colour-text-default);
+  }
+
   /* A value of 0 is a small bar on the ground, so it is not taken for a place with no bar. */
   .hf-bar-chart-stub {
     block-size: 0.25rem;
@@ -244,7 +252,7 @@
 
   /*
    * Two bars on one place, side by side on the same ground and the same scale. Each is at most
-   * 1.875rem wide and they stand 3px apart, in the middle of the place: on a narrow chart they
+   * 1.875rem wide and they stand 2px apart, in the middle of the place: on a narrow chart they
    * take what the place leaves, with some 10px between one pair and the next, and on a wide
    * one they stop growing. The second bar keeps its column when the first has no bar (zero is
    * none). A value above a bar is a little smaller, and it may be wider than its bar, such as a
