@@ -119,25 +119,24 @@
    * does not read as one more field. At the bottom means that after it come only buttons, text,
    * notices and what shows nothing: a button with a field after it does not change. The trap
    * for robots (Honeypot), a hidden input and a notice without text may stand between the
-   * field and the button. A form on one line and a form of cards are no flow containers, so
-   * they are left out.
+   * field and the button. A button that is not on the screen, such as the one that decides what
+   * Enter does, is not the button at the bottom. A form on one line and a form of cards are no
+   * flow containers, so they are left out.
    */
   :where(.hf-form:not(:has(> .hf-card), .hf-form-inline)) {
-    > :not(.hf-button, .hf-form-actions, .hf-form-buttons, .hf-visually-hidden, .hf-notice:empty, [type='hidden']):is(
-        :has(+ :is(.hf-button, .hf-form-actions, .hf-form-buttons)),
+    > :not(button, .hf-form-actions, .hf-form-buttons, .hf-visually-hidden, .hf-notice:empty, [type='hidden']):is(
+        :has(+ :is(button:not(.hf-visually-hidden), .hf-form-actions, .hf-form-buttons)),
         :has(
           + :is([type='hidden'], .hf-visually-hidden, .hf-notice:empty)
-            + :is(.hf-button, .hf-form-actions, .hf-form-buttons)
+            + :is(button:not(.hf-visually-hidden), .hf-form-actions, .hf-form-buttons)
         ),
         :has(
           + :is([type='hidden'], .hf-visually-hidden, .hf-notice:empty)
             + :is([type='hidden'], .hf-visually-hidden, .hf-notice:empty)
-            + :is(.hf-button, .hf-form-actions, .hf-form-buttons)
+            + :is(button:not(.hf-visually-hidden), .hf-form-actions, .hf-form-buttons)
         )
       ):not(
-        :has(
-          ~ :not(.hf-button, .hf-form-actions, .hf-form-buttons, p, .hf-notice, .hf-visually-hidden, [type='hidden'])
-        )
+        :has(~ :not(button, .hf-form-actions, .hf-form-buttons, p, .hf-notice, .hf-visually-hidden, [type='hidden']))
       ) {
       margin-block-end: var(--hf-space-l);
     }
