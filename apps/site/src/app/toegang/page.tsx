@@ -8,6 +8,7 @@ import { notFound } from 'next/navigation'
 import { gateFormPath, gateHeader } from '#src/beheer/access'
 import { isLoginMessage, loginMessages } from '#src/beheer/login-messages'
 import { parsePage } from '#src/beheer/login-return'
+import { FocusOnLoad } from '#src/FocusOnLoad'
 import { forumUrl } from '#src/forum'
 
 export const dynamic = 'force-dynamic'
@@ -56,7 +57,13 @@ export default async function GatePage({
             Voor de redactie
           </Heading>
           {message === undefined || error !== undefined ? null : <Text>{message}</Text>}
-          <ErrorSummary errors={error === undefined ? [] : [{ id: 'e-mail', message: error }]} level={3} />
+          <ErrorSummary
+            errors={error === undefined ? [] : [{ id: 'e-mail', message: error }]}
+            id="fouten"
+            level={3}
+            tabIndex={-1}
+          />
+          {error === undefined ? null : <FocusOnLoad id="fouten" />}
           <Form action={gateFormPath} method="post">
             <Input name="terug" type="hidden" value={parsePage(terug) ?? '/'} />
             <Field

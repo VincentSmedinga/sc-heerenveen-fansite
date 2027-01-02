@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { cleanup, render as mount } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -47,6 +48,14 @@ describe('the page of the gate', () => {
     expect(card?.querySelector('form')).not.toBeNull()
     expect(card?.querySelector('a[href="#e-mail"]')).not.toBeNull()
     expect(card?.querySelector('a[href^="https:"]')).toBeNull()
+  })
+
+  it('gives the summary of a wrong address the focus when the page has loaded', async () => {
+    mount(await GatePage({ searchParams: Promise.resolve({ fout: 'ongeldig' }) }))
+
+    expect(document.activeElement?.id).toBe('fouten')
+    expect(document.activeElement?.textContent).toContain('Er is iets mis')
+    cleanup()
   })
 
   it('sends the page to come back to with the form, and the homepage for anything else', async () => {
