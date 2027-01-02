@@ -197,10 +197,10 @@ describe('bar-chart.css', () => {
     expect(css).toMatch(/\.hf-bar-chart-trend-edge \{\s*stroke: Canvas/u)
   })
 
-  it('puts a pair of bars side by side in the middle of its place, 3px apart, each at most 1.875rem wide', () => {
+  it('puts a pair of bars side by side in the middle of its place, 2px apart, each at most 1.875rem wide', () => {
     const pair = declarationsOf('.hf-bar-chart-slot-pair')
 
-    expect(pair).toMatch(/column-gap: 3px/u)
+    expect(pair).toMatch(/column-gap: 2px/u)
     expect(pair).toMatch(/grid-template-columns: repeat\(2, minmax\(0, 1\.875rem\)\)/u)
     expect(pair).toMatch(/justify-content: center/u)
     expect(pair).toMatch(/padding-inline: 5px/u)
@@ -436,17 +436,8 @@ describe('bar-chart.css on paper in Firefox', () => {
     ])
   })
 
-  it('gives two bars of one place the room of a wide chart, and one bar that of a narrow one', () => {
-    const wide = queries(screen)
-      .filter(({ rem, sign }) => sign === '>=' && rem === 24)
-      .flatMap(({ body }) => rules(body))
-      .filter((rule) => rule.selector === '.hf-bar-chart-slot-pair')
-      .flatMap((rule) => rule.declarations)
-
-    expect(wide).toEqual(['padding-inline: 2px'])
-    expect(onPaper('.hf-bar-chart-slot-pair').flatMap((rule) => rule.declarations)).toEqual(wide)
-    // More room would make slivers of the bars of a narrow chart with many places.
-    expect(onPaper('.hf-bar-chart-slot')).toEqual([])
+  it('gives two bars of one place the same room on paper as on screen', () => {
+    expect(onPaper('.hf-bar-chart-slot-pair')).toEqual([])
   })
 
   it('gives the names of the slices the rows of the step of 32rem', () => {
@@ -480,12 +471,39 @@ describe('the bars for and against on the strong surface', () => {
   })
 })
 
+describe('a chart of pairs', () => {
+  it('has a ground line per place of 2px in the colour of the text, with no gap at the outer ends', () => {
+    const line = declarationsOf('.hf-bar-chart-paired .hf-bar-chart-slot-pair::after')
+
+    expect(line).toMatch(/border-block-start: 2px solid var\(--hf-colour-text-default\)/u)
+    expect(line).toMatch(/inset-inline: 3px/u)
+    expect(declarationsOf('.hf-bar-chart-paired .hf-bar-chart-slot-pair:first-child::after')).toMatch(
+      /inset-inline-start: 0/u,
+    )
+    expect(declarationsOf('.hf-bar-chart-paired .hf-bar-chart-slot-pair:last-child::after')).toMatch(
+      /inset-inline-end: 0/u,
+    )
+    expect(declarationsOf('.hf-bar-chart-paired .hf-bar-chart-plot')).toMatch(/border-block-end: 0/u)
+  })
+
+  it('has no stroke above the numbers of its places', () => {
+    expect(declarationsOf('.hf-bar-chart-paired .hf-bar-chart-number::before')).toMatch(/content: none/u)
+  })
+
+  it('shows the letter under a bar at every width, in the weight of figures', () => {
+    const letter = declarationsOf('.hf-bar-chart-bar-letter')
+
+    expect(letter).toMatch(/font-weight: var\(--hf-figure-font-weight\)/u)
+    expect(css).not.toMatch(/\.hf-bar-chart-bar-letter[^{}]*\{[^}]*(?:display: none|visibility)/u)
+  })
+})
+
 describe('the numbers above tight pairs', () => {
   // Three digits next to each other on a phone of 320 pixels, with wider letter spacing
   // (WCAG 1.4.12), only fit in this size.
   it('are smaller on a narrow chart', () => {
     expect(css).toMatch(
-      /@container hf-bar-chart \(inline-size < 17rem\)\s*\{\s*\.hf-bar-chart-tight \.hf-bar-chart-slot-pair \.hf-bar-chart-bar-label\s*\{\s*font-size: 0\.575em;/u,
+      /@container hf-bar-chart \(inline-size < 17rem\)\s*\{\s*\.hf-bar-chart-tight \.hf-bar-chart-slot-pair \.hf-bar-chart-bar-label,\s*\.hf-bar-chart-tight \.hf-bar-chart-slot-pair \.hf-bar-chart-bar-letter\s*\{\s*font-size: 0\.575em;/u,
     )
   })
 })

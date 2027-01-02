@@ -2,20 +2,34 @@ import type { ReactElement } from 'react'
 
 import { usePathname } from 'next/navigation'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { headerColour } from '../colours'
-import RootLayout, { metadata, viewport } from './layout'
+import RootLayout, { generateViewport, metadata } from './layout'
 
 // A page under Wedstrijden, which has the line "Help mee".
 vi.mock('next/navigation', () => ({ usePathname: vi.fn(() => '/wedstrijden') }))
 vi.mock('next/server', () => ({ connection: vi.fn(async () => undefined) }))
 const requestHeaders = vi.hoisted(() => ({ value: new Headers() }))
-vi.mock('next/headers', () => ({ headers: vi.fn(async () => requestHeaders.value) }))
+const pass = vi.hoisted(() => ({ token: undefined as string | undefined, valid: true }))
+vi.mock('next/headers', () => ({
+  cookies: vi.fn(async () => ({ get: () => (pass.token === undefined ? undefined : { value: pass.token }) })),
+  headers: vi.fn(async () => requestHeaders.value),
+}))
+vi.mock('../beheer/access', () => ({
+  accessCookieName: 'toegang',
+  gateHeader: 'x-fansite-gate',
+  hasAccess: vi.fn(async () => pass.valid),
+}))
+vi.mock('../database', () => ({ getDatabase: () => ({ db: {} }) }))
 
 /** Renders the layout, which is an async component, to markup. */
 const render = async (element: ReactElement<Parameters<typeof RootLayout>[0]>) =>
   renderToStaticMarkup(await RootLayout(element.props))
+
+beforeEach(() => {
+  vi.stubEnv('SITE_ENV', 'local')
+})
 
 describe('RootLayout', () => {
   afterEach(() => {
@@ -287,15 +301,61 @@ describe('the icons of the layout', () => {
     expect(metadata.appleWebApp).toMatchObject({ statusBarStyle: 'black-translucent' })
   })
 
-  it('lets the page use the whole screen, also behind a notch', () => {
-    expect(viewport.viewportFit).toBe('cover')
+  it('lets the page use the whole screen, also behind a notch', async () => {
+    expect((await generateViewport()).viewportFit).toBe('cover')
   })
 
-  it('colours the bars of the browser with the header of the site, in light and in dark', () => {
-    expect(viewport.themeColor).toEqual([
+  it('colours the bars of the browser with the header of the site, in light and in dark', async () => {
+    expect((await generateViewport()).themeColor).toEqual([
       { color: headerColour.light, media: '(prefers-color-scheme: light)' },
       { color: headerColour.dark, media: '(prefers-color-scheme: dark)' },
     ])
     expect(headerColour.dark).not.toBe(headerColour.light)
+  })
+})
+
+describe('the red header of the test environment', () => {
+  afterEach(() => {
+    pass.token = undefined
+    pass.valid = true
+    vi.unstubAllEnvs()
+  })
+
+  const page = () =>
+    render(
+      <RootLayout shortcuts={null} subnav={null}>
+        Inhoud
+      </RootLayout>,
+    )
+
+  it('is red on acceptance for somebody with a valid pass, and so are the bars of the browser', async () => {
+    vi.stubEnv('SITE_ENV', 'acceptance')
+    pass.token = 'token'
+
+    expect(await page()).toContain('class="hf-page hf-page-acceptance"')
+    expect((await generateViewport()).themeColor).toEqual([
+      { color: headerColour.acceptance, media: '(prefers-color-scheme: light)' },
+      { color: headerColour.acceptance, media: '(prefers-color-scheme: dark)' },
+    ])
+  })
+
+  it.each([
+    ['without a pass', undefined, true],
+    ['with a pass that is no longer valid', 'token', false],
+  ])('is blue on acceptance %s', async (_name, token, valid) => {
+    vi.stubEnv('SITE_ENV', 'acceptance')
+    pass.token = token
+    pass.valid = valid
+
+    expect(await page()).not.toContain('hf-page-acceptance')
+    expect(JSON.stringify(await generateViewport())).not.toContain(headerColour.acceptance)
+  })
+
+  it.each(['production', 'local'])('is blue on %s, also with a pass', async (environment) => {
+    vi.stubEnv('SITE_ENV', environment)
+    pass.token = 'token'
+
+    expect(await page()).not.toContain('hf-page-acceptance')
+    expect(JSON.stringify(await generateViewport())).not.toContain(headerColour.acceptance)
   })
 })

@@ -1266,6 +1266,12 @@ Je krijgt dezelfde mail als bij _Het beheer_, met een link en een code, en dezel
 Na het inloggen kom je op de pagina waar je begon.
 In de app op het beginscherm van een iPhone opent de link in Safari: vul daar de code in.
 
+**De rode kop.**
+Wie is ingelogd, ziet op acceptatie een rode kop en een rood hoofdmenu, ook in het beheer.
+Zo zie je in één oogopslag dat dit de testomgeving is.
+De pagina van de poort en wie niet is ingelogd houden de blauwe kop.
+De voorwaarde staat in `apps/site/src/acceptance-header.ts`, de kleuren in de tokens met `acceptance` in de naam.
+
 **Hoe lang.**
 Bij het inloggen krijgt de browser naast de cookie van het beheer een tweede cookie, `toegang`, voor de hele site (`HttpOnly`, `Secure`, `SameSite=Lax`).
 Er staat alleen een nummer in.

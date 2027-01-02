@@ -96,7 +96,8 @@ Voor `/wedstrijden/historie/eredivisie` zet hij ook een eindstand van 1994/95 me
 Voor `/spelers/selecties/clubtopscorers` zet hij verzonnen doelpuntenmakers in oudere seizoenen (`e2e/club-scorers.ts`), zodat de kaart meer dan 5 seizoenen heeft en naar de pagina linkt.
 `pnpm --filter site test-data --remove` haalt dat seizoen weg als al zijn wedstrijden verzonnen zijn, ook als een eerdere run ze erin zette, en laat het staan zodra er een echte wedstrijd van een import in staat.
 `e2e/season-picker.spec.ts` toetst de kiezer met en zonder JavaScript, het toetsenbord en de plek naast of onder de kop bij 320, 390 en 900 pixels.
-Een test die de opmaak meet of naar een kaart scrolt, wacht eerst op `hydrated(page)` uit `e2e/hydrated.ts`: tot React de pagina heeft opgebouwd, toont de kiezer nog zijn label en zijn knop, en is de pagina langer.
+Een test die de opmaak meet, naar een kaart scrolt of met Tab door de pagina gaat, wacht eerst op `hydrated(page)` uit `e2e/hydrated.ts`.
+Tot React de pagina heeft overgenomen, staan er knoppen en links die daarna weggaan, zoals "Toon" en "Ververs nu".
 `e2e/card-image.spec.ts` klikt op die knop en toetst in de browser dat er een PNG komt, dat er niets naar een ander domein gaat en dat de CSP de afbeelding toestaat.
 Op de pagina van een tegenstander toetst hij ook dat de afbeelding met een uitgeklapte brede tabel breder wordt, met hele woorden en alle kolommen.
 Of de homepage een bericht van een uitgezette bron weglaat en het getal in de vraag aan de database klopt, toetst `queries.test.ts` van `@fansite/db` op een echte MariaDB.
@@ -2948,9 +2949,11 @@ Draai het script alleen opnieuw als de vector of dat token verandert, en zet de 
 `src/icons.test.ts` controleert de afmetingen en de transparantie, en dat het vlak de kleur van het token heeft.
 
 De `theme-color` in `src/app/layout.tsx` kleurt de balken van Chrome en andere browsers met de kop: `blue-900` in licht en `blue-800` in donker.
+Op acceptatie is de kop voor wie is ingelogd rood, en dan zijn de balken `red-900` (zie [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md), _De poort_).
 Safari op een iPhone of iPad gebruikt die niet voor zijn statusbalk.
 Daar krijgt de statusbalk de kleur van de strook `.hf-page-top-edge` bovenaan de pagina (zie `page.css` in het designsysteem).
 Die strook staat altijd op de pagina, ook als de kop is weggescrolt, zodat de statusbalk altijd het blauw van de modus heeft.
+Op acceptatie is hij na het inloggen rood.
 De kleur verandert alleen als de modus wisselt: met de knop Licht of Donker of als het systeem van thema wisselt (`refreshTopEdge` in `src/theme.ts`, dat de strook twee beeldjes van de pagina haalt, omdat Safari de nieuwe kleur anders niet leest).
 Een vast element of een balk die vastplakt bovenaan mag niet over de strook liggen, want dan neemt Safari de kleur daarvan: de balk "Op deze pagina:" plakt daaronder vast, of onder de bovenste rij van de header waar die blijft staan.
 `e2e/safe-area.spec.ts` toetst de kleur van de strook in licht en donker, ook na het scrollen; de kleur van de statusbalk zelf is alleen op een telefoon of in de iOS-simulator te zien.

@@ -267,9 +267,10 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
  * with `children` beside it.
  *
  * The pitch is as big as the number of teams on it. With two teams it is the whole pitch. With
- * one it is the half of that team, at the same scale, so the players are as big and as far
- * apart as on the whole pitch. With none there is no pitch, no teams above it and no
- * explanation of the marks.
+ * one it is the half of that team, as wide as the whole pitch, so the players are as big as on
+ * it. Upright that half is square, and higher only when the players don't fit; lying down it is
+ * as high as the whole pitch and half as wide. With none there is no pitch, no teams above it
+ * and no explanation of the marks.
  *
  * For a screen reader the pitch is a list for each team, "Opstelling <team>, <formation>", with
  * one sentence for each player in the order of the formation; everything drawn is hidden from
@@ -347,7 +348,7 @@ export const MatchPitch = ({
           five && 'hf-match-pitch-five',
         )}
       >
-        <PitchLines ends={['first', 'second']} />
+        <PitchLines ends={['first', 'second']} halfway={!half} />
         {drawn.map(({ ours: isOurs, placed }) => (
           <Team extraTime={extraTime} key={placed.team.name} ours={isOurs} placed={placed} />
         ))}

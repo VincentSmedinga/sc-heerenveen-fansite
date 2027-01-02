@@ -83,6 +83,12 @@ export type BarChartBar = {
    */
   label?: string
   /**
+   * The letter under the ground below a bar of a pair, such as `V` for the goals for and `T`
+   * for those against, so the two bars can be told apart without colour. The letter and the
+   * text above the bar then take the colour of the tone. It is part of the picture.
+   */
+  letter?: string
+  /**
    * The tone that gives the colour of the bar. `plain` is the green of a bar that only counts
    * something, the same as the bars of a table and a list.
    */
@@ -414,11 +420,19 @@ const drawBar = (bar: BarChartBar, max: number, zero: 'none' | 'stub', className
         `hf-chart-tone-${bar.tone}`,
         bar.value <= 0 && 'hf-bar-chart-stub',
         bar.hatched === true && 'hf-bar-chart-bar-hatched',
+        bar.letter !== undefined && 'hf-bar-chart-bar-lettered',
         className,
       )}
       style={{ '--hf-bar-chart-share': percentOf(bar.value, max) } as CSSProperties}
     >
-      {bar.label === undefined ? null : <span className="hf-bar-chart-bar-label">{bar.label}</span>}
+      {bar.label === undefined ? null : (
+        <span className={classNames('hf-bar-chart-bar-label', bar.letter !== undefined && 'hf-chart-tone-text')}>
+          {bar.label}
+        </span>
+      )}
+      {bar.letter === undefined ? null : (
+        <span className="hf-bar-chart-bar-letter hf-chart-tone-text">{bar.letter}</span>
+      )}
     </span>
   )
 
@@ -523,6 +537,9 @@ export const BarChart = ({
         drawn.length > 0 && 'hf-bar-chart-sliced',
         floor > 0 && 'hf-bar-chart-raised',
         tight && 'hf-bar-chart-tight',
+        places.some(isPair) && 'hf-bar-chart-paired',
+        places.some((slot) => (isPair(slot) ? slot : [slot]).some((bar) => bar?.letter !== undefined)) &&
+          'hf-bar-chart-lettered',
         className,
       )}
       style={{ ...style, '--hf-bar-chart-slots': slots } as CSSProperties}
@@ -658,7 +675,13 @@ export const BarChart = ({
 }
 
 export type BarChartSwatchProps = Omit<ComponentPropsWithoutRef<'span'>, 'children'> & {
-  children?: never
+  /**
+   * The word of the key, which takes the colour of the tone, as in a legend. It only has a use
+   * with a `letter`; a table header gives its own word.
+   */
+  children?: ReactNode
+  /** The letter in the square, the same as under the bar. */
+  letter?: string
   /** The tone of the bar the swatch is the key of. */
   tone: BarChartBar['tone']
 }
@@ -666,15 +689,35 @@ export type BarChartSwatchProps = Omit<ComponentPropsWithoutRef<'span'>, 'childr
 /**
  * A small square in the colour of a bar, for a legend and for the header of the column of a
  * table that is the key of the chart. It is given the `tone` of its bar, so it has exactly the
- * colour of the bar. It is a decoration: the words next to it say the same.
+ * colour of the bar. With a `letter` the square has the full colour and the letter in it, and
+ * the word (`children`) takes the colour of the tone. The square is a decoration: the word
+ * says the same.
  */
-const Swatch = ({ className, tone, ...props }: BarChartSwatchProps) => (
-  <span
-    {...props}
-    aria-hidden="true"
-    className={classNames('hf-bar-chart-swatch', `hf-chart-tone-${tone}`, className)}
-  />
-)
+const Swatch = ({ children, className, letter, tone, ...props }: BarChartSwatchProps) => {
+  const square = (
+    <span
+      {...props}
+      aria-hidden="true"
+      className={classNames(
+        'hf-bar-chart-swatch',
+        letter !== undefined && 'hf-bar-chart-swatch-lettered',
+        `hf-chart-tone-${tone}`,
+        className,
+      )}
+    >
+      {letter}
+    </span>
+  )
+
+  return children === undefined ? (
+    square
+  ) : (
+    <span className={classNames('hf-bar-chart-key', `hf-chart-tone-${tone}`, 'hf-chart-tone-text')}>
+      {square}
+      {children}
+    </span>
+  )
+}
 
 // The name in React's developer tools and in the code examples in Storybook.
 Swatch.displayName = 'BarChart.Swatch'
@@ -683,9 +726,9 @@ export type BarChartWithTableProps = ComponentPropsWithoutRef<'div'>
 
 /**
  * A chart with the table that gives its numbers, and the legend and the sentence that go with
- * it. It takes four children, in the order of reading: the legend, the `BarChart`, the sentence
+ * it. It takes four children, in the order of reading: the `BarChart`, the legend, the sentence
  * and the table. They stand as that where the place is narrow. Where the place has room, the
- * legend and the chart stand at the start, the table at the end, and the sentence under both.
+ * chart and the legend stand at the start, the table at the end, and the sentence under both.
  * bar-chart.css gives the look.
  */
 const WithTable = ({ children, className, ...props }: BarChartWithTableProps) => (

@@ -119,13 +119,17 @@ describe('MatchScoreBar', () => {
   })
 
   const words = (container: HTMLElement) =>
-    [...container.querySelectorAll('.hf-match-score-bar-legend .hf-table-legend-item')].map((item) => item.textContent)
+    [...container.querySelectorAll('.hf-match-score-bar-legend .hf-table-legend-item')].map(
+      (item) => item.lastChild?.textContent,
+    )
 
   it('has a legend with a word and a square for each colour in the bar, from ahead to behind', () => {
     const { container } = render(<Bar goals={[goal(10, false), goal(30, true), goal(50, true)]} headingLevel={2} />)
 
     expect(words(container)).toEqual(['Voorsprong', 'Gelijk', 'Achterstand'])
-    expect([...container.querySelectorAll('.hf-match-score-bar-swatch')].map((swatch) => swatch.classList[1])).toEqual([
+    const items = [...container.querySelectorAll('.hf-match-score-bar-legend .hf-table-legend-item')]
+
+    expect(items.map((item) => item.classList[1])).toEqual([
       'hf-match-score-bar-win',
       'hf-match-score-bar-draw',
       'hf-match-score-bar-loss',
@@ -142,6 +146,25 @@ describe('MatchScoreBar', () => {
     const { container } = render(<Bar goals={[goal(0, true)]} headingLevel={2} />)
 
     expect(words(container)).toEqual(['Voorsprong'])
+  })
+
+  it('puts V, G or A in each piece and in its square of the legend', () => {
+    const { container } = render(
+      <MatchScoreBar
+        goals={[
+          { minute: 10, ours: true },
+          { minute: 50, ours: false },
+          { minute: 70, ours: false },
+        ]}
+        headingLevel={2}
+        home
+        opponent="FC Voorbeeld"
+      />,
+    )
+    const texts = (selector: string) => [...container.querySelectorAll(selector)].map((item) => item.textContent)
+
+    expect(texts('.hf-match-score-bar-piece')).toEqual(['G', 'V', 'G', 'A'])
+    expect(texts('.hf-match-score-bar-swatch')).toEqual(['V', 'G', 'A'])
   })
 
   it('hides the legend from a screen reader, which gets the score in words', () => {
@@ -189,9 +212,9 @@ describe('MatchScoreBar', () => {
       '10–1',
     ])
     expect(scores.map((score) => score.className)).toEqual([
-      'hf-match-score-bar-score',
-      'hf-match-score-bar-score hf-match-score-bar-score-wide hf-match-score-bar-score-roomy',
-      'hf-match-score-bar-score hf-match-score-bar-score-wide',
+      'hf-match-score-bar-score hf-match-score-bar-draw',
+      'hf-match-score-bar-score hf-match-score-bar-win hf-match-score-bar-score-wide hf-match-score-bar-score-roomy',
+      'hf-match-score-bar-score hf-match-score-bar-win hf-match-score-bar-score-wide',
     ])
   })
 

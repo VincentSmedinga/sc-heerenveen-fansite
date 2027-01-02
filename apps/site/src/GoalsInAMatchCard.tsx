@@ -49,8 +49,8 @@ export function GoalsInAMatchCard({
   const { clean, conceded, played, scored } = goalsInAMatchOf(matches, competition)
   const { max, ticks } = goalsScaleOf(Math.max(...scored, ...conceded))
   const pairs = scored.map((value, index): BarChartPair => [
-    { label: formatNumber(value), tone: 'plain', value },
-    { label: formatNumber(conceded[index] ?? 0), tone: 'negative', value: conceded[index] ?? 0 },
+    { label: formatNumber(value), letter: 'V', tone: 'plain', value },
+    { label: formatNumber(conceded[index] ?? 0), letter: 'T', tone: 'negative', value: conceded[index] ?? 0 },
   ])
 
   if (played === 0) {
@@ -67,12 +67,6 @@ export function GoalsInAMatchCard({
         Doelpunten in een wedstrijd
       </Heading>
       <BarChart.WithTable>
-        <Text>
-          <BarChart.Swatch tone="plain" />
-          Voor
-          <BarChart.Swatch style={{ marginInlineStart: '1rem' }} tone="negative" />
-          Tegen
-        </Text>
         <BarChart
           axis={{ labels: axisLabels, title: 'Aantal doelpunten' }}
           bars={pairs}
@@ -80,14 +74,22 @@ export function GoalsInAMatchCard({
           style={height}
           ticks={ticks}
         />
+        <Text className="hf-bar-chart-keys">
+          <BarChart.Swatch letter="V" tone="plain">
+            Voor
+          </BarChart.Swatch>
+          <BarChart.Swatch letter="T" tone="negative">
+            Tegen
+          </BarChart.Swatch>
+        </Text>
         <GoalsInAMatchSentence clean={clean} none={scored[0] ?? 0} />
         <DataTable
           caption="Aantal wedstrijden met 0, 1, 2, 3 of 4 en meer doelpunten voor en tegen"
           columns={[
             // A soft hyphen: with large text the header breaks as "Doel-punten" (#2981).
             'Doel\u00adpunten',
-            { marker: <BarChart.Swatch tone="plain" />, name: 'Voor' },
-            { marker: <BarChart.Swatch tone="negative" />, name: 'Tegen' },
+            { marker: <BarChart.Swatch letter="V" tone="plain" />, name: 'Voor' },
+            { marker: <BarChart.Swatch letter="T" tone="negative" />, name: 'Tegen' },
           ]}
           contextRowHeaders
           rows={rowHeaders.map((header, index) => ({

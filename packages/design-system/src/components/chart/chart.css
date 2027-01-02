@@ -40,6 +40,20 @@
   }
 
   /*
+   * Text that belongs to a bar, such as its letter, its number or the word of its key: the
+   * colour of the text of its tone, which reaches 4.5:1 on every card.
+   */
+  .hf-chart-tone-text {
+    color: var(--hf-chart-text-colour, var(--hf-chart-colour));
+  }
+
+  @media (forced-colors: active) {
+    .hf-chart-tone-text {
+      color: CanvasText;
+    }
+  }
+
+  /*
    * In dark a loss takes 75%: on the warm surface, now the lightest,
    * 70% of the red reaches only 2,93:1, and 75% reaches 3,17:1. A percentage can't go through
    * light-dark(), so the two ways to be in dark are spelled out: the browser's own choice, and

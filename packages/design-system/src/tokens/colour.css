@@ -440,19 +440,39 @@
     --hf-colour-icon-boot: light-dark(var(--hf-colour-grey-400), var(--hf-colour-grey-300));
 
     /*
-     * The grass of the pitch in the line-up of a match (MatchPitch): pale green in light, and
+     * The grass of the pitch in the line-up of a match (MatchPitch): light green in light, and
      * the deepest green in dark, so the pitch stands out from a card in both themes. The
      * stripe is the second colour of the mowing pattern, half a step towards the neighbouring
      * green. In dark that is close to the colour of the soft surface, so on a soft card one
      * of the two stripes runs into the card: the outline of the pitch (the darker line of the
-     * soft surface), its lines and its numbers carry the pitch there. The lines and the shirt
+     * soft surface), its lines and its numbers carry the pitch there. The names and the shirt
      * numbers on the grass reach their contrast on both colours.
      */
-    --hf-colour-background-pitch: light-dark(var(--hf-colour-green-100), var(--hf-colour-green-950));
+    --hf-colour-background-pitch: light-dark(var(--hf-colour-green-200), var(--hf-colour-green-950));
     --hf-colour-background-pitch-stripe: light-dark(
-      color-mix(in srgb, var(--hf-colour-green-100) 50%, var(--hf-colour-green-200)),
+      color-mix(in srgb, var(--hf-colour-green-200) 50%, var(--hf-colour-green-300)),
       color-mix(in srgb, var(--hf-colour-green-950) 50%, var(--hf-colour-green-900))
     );
+
+    /*
+     * The lines on the grass: white in light and light green in dark, as on a real pitch. They
+     * are decoration, so they need no 3:1: who stands where is seen and read without them.
+     */
+    --hf-colour-line-pitch: light-dark(var(--hf-colour-white), var(--hf-colour-green-200));
+
+    /*
+     * Secondary text on the grass, such as a second name on the pitch of a season, and the short
+     * line between two lines of a team: a step darker than secondary text in light, where that
+     * would not reach 4.5:1 on the stripe.
+     */
+    --hf-colour-text-secondary-pitch: light-dark(var(--hf-colour-grey-700), var(--hf-colour-blue-200));
+
+    /*
+     * The focus ring and the gold rays of the Útblinker van de útblinkers on the grass: a step
+     * or two darker in light than elsewhere, where they would not reach 3:1 on the stripe.
+     */
+    --hf-colour-focus-on-pitch: light-dark(var(--hf-colour-blue-700), var(--hf-colour-blue-300));
+    --hf-colour-badge-beam-gold-on-pitch: light-dark(var(--hf-colour-yellow-800), var(--hf-colour-yellow-400));
 
     /*
      * The focus ring on the dark blue of the header and the match band. The ring of the page (blue-500 in light) is
@@ -478,6 +498,19 @@
     --hf-colour-border-on-header-strong: color-mix(in srgb, var(--hf-colour-blue-200) 55%, transparent);
     --hf-colour-background-on-header-hover: color-mix(in srgb, var(--hf-colour-blue-200) 14%, transparent);
     --hf-colour-icon-on-header-quiet: var(--hf-colour-blue-400);
+
+    /*
+     * The header of the test environment (Page appearance="acceptance"), red in both themes.
+     * The main menu is red-900 and its bar of sub-pages a step lighter, as with the blue. The
+     * quiet icon of the round buttons is red-300, 6,4:1 on red-900, and their fill and rim are
+     * the tints of red-200. The text, the focus ring and the line under the current page are
+     * those of the blue header and keep their contrast on both reds.
+     */
+    --hf-colour-background-header-acceptance: var(--hf-colour-red-900);
+    --hf-colour-background-submenu-acceptance: var(--hf-colour-red-800);
+    --hf-colour-icon-on-header-acceptance-quiet: var(--hf-colour-red-300);
+    --hf-colour-background-on-header-acceptance-hover: color-mix(in srgb, var(--hf-colour-red-200) 14%, transparent);
+    --hf-colour-border-on-header-acceptance-strong: color-mix(in srgb, var(--hf-colour-red-200) 55%, transparent);
 
     /*
      * The bar "Op deze pagina" under the header (Page.Shortcuts) has roles of its own: in light
@@ -804,12 +837,16 @@
       --hf-colour-icon-shirt: var(--hf-colour-blue-100);
       --hf-colour-icon-shirt-number: var(--hf-colour-blue-950);
       --hf-colour-icon-boot: var(--hf-colour-grey-400);
-      --hf-colour-background-pitch: var(--hf-colour-green-100);
+      --hf-colour-background-pitch: var(--hf-colour-green-200);
       --hf-colour-background-pitch-stripe: color-mix(
         in srgb,
-        var(--hf-colour-green-100) 50%,
-        var(--hf-colour-green-200)
+        var(--hf-colour-green-200) 50%,
+        var(--hf-colour-green-300)
       );
+      --hf-colour-line-pitch: var(--hf-colour-white);
+      --hf-colour-text-secondary-pitch: var(--hf-colour-grey-700);
+      --hf-colour-focus-on-pitch: var(--hf-colour-blue-700);
+      --hf-colour-badge-beam-gold-on-pitch: var(--hf-colour-yellow-800);
       --hf-colour-background-shortcuts: var(--hf-colour-sand-100);
       --hf-colour-border-shortcuts: var(--hf-colour-sand-300);
       --hf-colour-border-group: var(--hf-colour-sand-700);

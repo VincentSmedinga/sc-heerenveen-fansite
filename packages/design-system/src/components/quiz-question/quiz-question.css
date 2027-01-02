@@ -48,6 +48,15 @@
     text-transform: none;
   }
 
+  /*
+   * The small step from the question to its answers. With an error in between, the gap of the
+   * group puts the same step under the error.
+   */
+  legend.hf-quiz-question-text:has(+ .hf-quiz-question-answers) {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- A gap does not reach the legend of a fieldset, so the space under the legend is a margin. */
+    margin-block-end: var(--hf-space-s);
+  }
+
   .hf-quiz-question-answers {
     display: grid;
     gap: var(--hf-space-xs);

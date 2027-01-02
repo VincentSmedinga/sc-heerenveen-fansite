@@ -113,6 +113,14 @@ describe('the wide forms of a match on paper in Firefox', () => {
     expect(pitch.length).toBeGreaterThan(50)
     expect(rosters).toHaveLength(7)
     expect(lowered.length).toBeGreaterThan(0)
-    expect(written(copiesOf(file))).toEqual(written(expected))
+    // Only a copy has this one: a Firefox that laid the screen out narrow would print the
+    // square of an upright half (#3082).
+    const isSquareOff = ({ declaration }: Rule) => declaration === 'content: none'
+    const copies = copiesOf(file)
+
+    expect(written(copies.filter(isSquareOff))).toEqual([
+      '.hf-match-pitch .hf-match-pitch-field-half::after | content: none',
+    ])
+    expect(written(copies.filter((rule) => !isSquareOff(rule)))).toEqual(written(expected))
   })
 })

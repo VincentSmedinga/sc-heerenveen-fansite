@@ -275,7 +275,10 @@ describe('the page Zoeken in wedstrijden', () => {
       /<a href="\/wedstrijden\/zoeken" aria-label="Testdorp FC weghalen" class="hf-chip">Testdorp FC/u,
     )
     expect(html).not.toContain('required')
-    expect(html).toContain(dots('1 gewonnen · 0 gelijk · 0 verloren · doelpunten 2–1'))
+    // Each count has the colour of its outcome; without those spans the line is one text.
+    const uncoloured = html.replaceAll(/<span class="hf-chart-tone-\w+ hf-chart-tone-text">([^<]*)<\/span>/g, '$1')
+
+    expect(uncoloured).toContain(dots('1 gewonnen · 0 gelijk · 0 verloren · doelpunten 2–1'))
     // The range and the order are left out for now.
     expect(html).not.toContain('1–1 van 1')
     expect(html).not.toContain('Volgorde')

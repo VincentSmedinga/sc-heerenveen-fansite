@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 
-import { userEvent } from 'storybook/test'
+import { expect, userEvent } from 'storybook/test'
 
 import preview from '#.storybook/preview'
 
@@ -61,7 +61,7 @@ const meta = preview.meta({
           'Een staafje dat alleen telt is groen, zoals de balken van een tabel en een lijst; groen is dan een aantal, en rood en grijs zijn alleen een uitslag.',
           'Een plek zonder staafje toont alleen de grond, zodat de grafiek laat zien hoe lang de reeks wordt.',
           'Een plek kan ook twee staafjes naast elkaar hebben, zoals de doelpunten voor en tegen: ze delen de schaal, dus je ziet per plek welke hoger is.',
-          'Een `BarChart.Swatch` is de sleutel in de kleur van een staafje, voor de legenda en de kopjes van de tabel, en `BarChart.WithTable` zet de grafiek en zijn tabel naast elkaar waar de kaart ruimte heeft.',
+          'Twee staafjes op één plek hebben onder de grond elk een letter, zoals V en T, en een `BarChart.Swatch` met dezelfde letter is de sleutel onder de grafiek en in de kopjes van de tabel. `BarChart.WithTable` zet de grafiek en zijn tabel naast elkaar waar de kaart ruimte heeft.',
           'Een staafje kan gearceerd zijn, voor een getal dat minder zeker is; zeg in woorden naast de grafiek wat het patroon betekent.',
           'Het onderdeel weet niets over wat de staafjes meten: de tonen, de schaal en de nummers zijn van de pagina.',
           'Een `BarChart.Trend` tekent er een vloeiende lijn overheen, op dezelfde schaal.',
@@ -431,8 +431,13 @@ const placeLabels = [0, 1, 2, 3].map((goals) => ({ at: goals + 0.5, text: String
 
 const pairsOf = (totals: Totals, labelled = true): BarChartPair[] =>
   totals.scored.map((scored, index) => [
-    { ...(labelled && { label: String(scored) }), tone: 'plain', value: scored },
-    { ...(labelled && { label: String(totals.conceded[index]) }), tone: 'negative', value: totals.conceded[index]! },
+    { ...(labelled && { label: String(scored) }), letter: 'V', tone: 'plain', value: scored },
+    {
+      ...(labelled && { label: String(totals.conceded[index]) }),
+      letter: 'T',
+      tone: 'negative',
+      value: totals.conceded[index]!,
+    },
   ])
 
 const GoalsInAMatch = ({
@@ -452,12 +457,6 @@ const GoalsInAMatch = ({
         Doelpunten in een wedstrijd
       </Heading>
       <BarChart.WithTable>
-        <Text>
-          <BarChart.Swatch tone="plain" />
-          Gemaakt
-          <BarChart.Swatch style={{ marginInlineStart: '1rem' }} tone="negative" />
-          Gekregen
-        </Text>
         <BarChart
           axis={{
             labels: [...placeLabels, { at: 4.5, text: { long: '4 of meer', short: '4+' } }],
@@ -469,12 +468,24 @@ const GoalsInAMatch = ({
           ticks={ticks}
         />
         <Text>
+          <BarChart.Swatch letter="V" tone="plain">
+            Gemaakt
+          </BarChart.Swatch>
+          <BarChart.Swatch letter="T" tone="negative">
+            Gekregen
+          </BarChart.Swatch>
+        </Text>
+        <Text>
           In <Strong>{totals.scored[0]}</Strong> wedstrijden scoorden we niet. In <Strong>{totals.clean}</Strong>{' '}
           wedstrijden hielden we de nul.
         </Text>
         <DataTable
           caption="Aantal wedstrijden met 0, 1, 2, 3 of 4 en meer doelpunten gemaakt en gekregen"
-          columns={['Doelpunten', 'Gemaakt', 'Gekregen']}
+          columns={[
+            'Doelpunten',
+            { marker: <BarChart.Swatch letter="V" tone="plain" />, name: 'Gemaakt' },
+            { marker: <BarChart.Swatch letter="T" tone="negative" />, name: 'Gekregen' },
+          ]}
           rows={totals.scored.map((scored, index) => ({
             cells: [scored, totals.conceded[index]!],
             header: index === 4 ? '4 of meer' : String(index),
@@ -497,6 +508,20 @@ export const Pairs = meta.story({
     ticks: [0, 4, 8, 12],
   },
   name: 'Twee staafjes naast elkaar op één schaal, met legenda en tabel, met besturing',
+  play: async ({ canvasElement }) => {
+    // The number above a bar has the colour of its outcome, as the letter under it has.
+    for (const bar of canvasElement.querySelectorAll('.hf-bar-chart-bar-lettered')) {
+      const number = bar.querySelector('.hf-bar-chart-bar-label')!
+      const letter = bar.querySelector('.hf-bar-chart-bar-letter')!
+
+      await expect(getComputedStyle(number).color).toBe(getComputedStyle(letter).color)
+    }
+
+    // The key stands directly under the chart, before the sentence and the table.
+    const chart = canvasElement.querySelector('.hf-bar-chart')!
+
+    await expect(chart.nextElementSibling?.querySelector('.hf-bar-chart-key')).not.toBeNull()
+  },
   render: (args) => (
     <div style={{ maxInlineSize: '46rem' }}>
       <Card aria-labelledby="paren-kop">
@@ -504,19 +529,25 @@ export const Pairs = meta.story({
           Doelpunten in een wedstrijd
         </Heading>
         <BarChart.WithTable>
-          <Text>
-            <BarChart.Swatch tone="plain" />
-            Gemaakt
-            <BarChart.Swatch style={{ marginInlineStart: '1rem' }} tone="negative" />
-            Gekregen
-          </Text>
           <BarChart {...args} style={{ '--hf-bar-chart-height': '9rem' } as CSSProperties} />
+          <Text className="hf-bar-chart-keys">
+            <BarChart.Swatch letter="V" tone="plain">
+              Gemaakt
+            </BarChart.Swatch>
+            <BarChart.Swatch letter="T" tone="negative">
+              Gekregen
+            </BarChart.Swatch>
+          </Text>
           <Text>
             In <Strong>7</Strong> wedstrijden scoorden we niet. In <Strong>9</Strong> wedstrijden hielden we de nul.
           </Text>
           <DataTable
             caption="Aantal wedstrijden met 0, 1, 2, 3 of 4 en meer doelpunten gemaakt en gekregen"
-            columns={['Doelpunten', 'Gemaakt', 'Gekregen']}
+            columns={[
+              'Doelpunten',
+              { marker: <BarChart.Swatch letter="V" tone="plain" />, name: 'Gemaakt' },
+              { marker: <BarChart.Swatch letter="T" tone="negative" />, name: 'Gekregen' },
+            ]}
             rows={oneSeason.scored.map((scored, index) => ({
               cells: [scored, oneSeason.conceded[index]!],
               header: index === 4 ? '4 of meer' : String(index),
@@ -542,22 +573,24 @@ export const PairsTight = meta.story({
         <Heading id="dicht-kop" level={2}>
           Doelpunten per kwartier
         </Heading>
-        <Text>
-          <BarChart.Swatch tone="positive" />
-          voor
-          <BarChart.Swatch style={{ marginInlineStart: '1rem' }} tone="negative" />
-          tegen
-        </Text>
         <BarChart
           axis={{ labels: quarters.map((text, index) => ({ at: index + 0.5, text })) }}
           bars={quarterGoals.map(([scored, conceded]): BarChartPair => [
-            { label: String(scored), tone: 'positive', value: scored },
-            { label: String(conceded), tone: 'negative', value: conceded },
+            { label: String(scored), letter: 'V', tone: 'positive', value: scored },
+            { label: String(conceded), letter: 'T', tone: 'negative', value: conceded },
           ])}
           max={545}
           style={{ '--hf-bar-chart-height': '9rem' } as CSSProperties}
           tight
         />
+        <Text>
+          <BarChart.Swatch letter="V" tone="positive">
+            voor
+          </BarChart.Swatch>
+          <BarChart.Swatch letter="T" tone="negative">
+            tegen
+          </BarChart.Swatch>
+        </Text>
       </Card>
     </div>
   ),

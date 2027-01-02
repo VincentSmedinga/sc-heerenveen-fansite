@@ -22,3 +22,4 @@
 - **Later:** zie _Op het veld bepalen de namen hoeveel spelers naast elkaar staan_ (27 december 2026, #2765): rechtop is een team geen raster meer.
   Een linie die niet past, loopt door op een volgende regel.
   Liggend is het nog een raster.
+- **Later:** zie _Het kleine veld en de staande opstelling van één team zijn vierkant_ (2 januari 2027, #3082): op een rechtop half veld van een wedstrijd verdelen de linies de hoogte van een vierkant.

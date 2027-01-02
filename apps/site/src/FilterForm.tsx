@@ -106,7 +106,6 @@ export function FilterForm({ action, chosen, first, heading, legend, name, optio
     <>
       <Form action={action} aria-busy={busy || undefined} autoComplete="off" method="get" onChange={apply} ref={form}>
         <CheckboxGroup
-          {...(live ? {} : { className: 'hf-space-end-s' })}
           legend={legend}
           {...(rest.length > 0 ? { more: { open, options: rest, summary: 'Meer bronnen' } } : {})}
           name={name}

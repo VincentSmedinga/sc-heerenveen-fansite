@@ -1411,7 +1411,7 @@ await withEmptyDatabase((database) =>
     // it goes and the outcome said after it.
     assert.match(
       resultsHtml,
-      /<h2[^>]*id="uitslagen-geteld">.*?Uitslagen getel.*?<\/h2>(?:(?!<\/section>).)*?<div aria-hidden="true" class="hf-split-bar hf-split-bar-numbers">.*?<div class="hf-data-table-group hf-data-table-group-fit"[^>]*>.*?<caption class="hf-visually-hidden">Winst, \d+ keer<\/caption>.*?<th scope="row">(?:<a href="\/wedstrijden\/zoeken\?[^"]*">\d+–\d+<span class="hf-visually-hidden">, toon de [^<]*, winst<\/span><\/a>|\d+–\d+<span class="hf-visually-hidden">, winst<\/span>)<\/th>/s,
+      /<h2[^>]*id="uitslagen-geteld">.*?Uitslagen getel.*?<\/h2>(?:(?!<\/section>).)*?<div aria-hidden="true" class="hf-split-bar hf-split-bar-numbers hf-split-bar-lettered">.*?<div class="hf-data-table-group hf-data-table-group-fit"[^>]*>.*?<caption class="hf-visually-hidden">Winst, \d+ keer<\/caption>.*?<th scope="row">(?:<a href="\/wedstrijden\/zoeken\?[^"]*">\d+–\d+<span class="hf-visually-hidden">, toon de [^<]*, winst<\/span><\/a>|\d+–\d+<span class="hf-visually-hidden">, winst<\/span>)<\/th>/s,
     )
     // The card Speelmoment (#1822, #2155, #2700): the server sends the table of the days, with
     // a row for each day we played and the day as the header of its row. Its controls only keep

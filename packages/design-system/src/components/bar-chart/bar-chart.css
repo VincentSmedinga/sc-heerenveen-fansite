@@ -8,6 +8,7 @@
 @layer hf.components {
   .hf-bar-chart {
     --hf-bar-chart-height: 4rem;
+    --hf-bar-chart-letter-height: 1.25rem;
     --hf-bar-chart-line: 2px;
     --hf-bar-chart-edge: 5px;
 
@@ -16,16 +17,16 @@
   }
 
   /*
-   * One column on a narrow chart. A chart with room has a column for the numbers at the
-   * side as well. The row under the plot holds the numbers of the places and the caption,
-   * and it sits in the column of the plot, so the numbers line up with the places.
+   * One column on a narrow chart. A chart with room has a column for the numbers at the side as
+   * well. The row under the plot holds the numbers of the places and the caption, and it sits
+   * in the column of the plot, so the numbers line up with the places.
    *
    * The slices have a name zone above the plot, which is part of the chart: as many rows as the
-   * step of the width has, and 0.875rem between the last row and the top of the plot. It is room
-   * of the frame above the plot, and the slices and the names reach up into it. The rows and
-   * the size of the names follow the step of the width of the chart (below, and in
-   * `barChartSliceSteps`): the default is the narrow step. The size is in em, so it is 12px
-   * and 10.5px in the text of the card, and follows it in a denser page.
+   * step of the width has, and 0.875rem between the last row and the top of the plot. It is
+   * room of the frame above the plot, and the slices and the names reach up into it. The rows
+   * and the size of the names follow the step of the width of the chart (below, and in
+   * `barChartSliceSteps`): the default is the narrow step. The size is in em, so it is 12px and
+   * 10.5px in the text of the card, and follows it in a denser page.
    */
   .hf-bar-chart-frame {
     --hf-bar-chart-name-pitch: calc(14.5 / 16 * 1rem);
@@ -226,7 +227,6 @@
   }
 
   .hf-bar-chart-bar-label {
-    color: var(--hf-colour-text-default);
     font-variant-numeric: tabular-nums;
     font-weight: var(--hf-label-font-weight);
     inset-block-end: 100%;
@@ -236,6 +236,15 @@
     text-align: center;
   }
 
+  /*
+   * A number has the colour of the text, unless it has the colour of its outcome, as above a
+   * lettered bar (`hf-chart-tone-text` of chart.css). The :not() is needed, because this file
+   * comes after chart.css and a plain rule here would win from it.
+   */
+  .hf-bar-chart-bar-label:not(.hf-chart-tone-text) {
+    color: var(--hf-colour-text-default);
+  }
+
   /* A value of 0 is a small bar on the ground, so it is not taken for a place with no bar. */
   .hf-bar-chart-stub {
     block-size: 0.25rem;
@@ -243,17 +252,18 @@
 
   /*
    * Two bars on one place, side by side on the same ground and the same scale. Each is at most
-   * 1.875rem wide and they stand 3px apart, in the middle of the place: on a narrow chart they
+   * 1.875rem wide and they stand 2px apart, in the middle of the place: on a narrow chart they
    * take what the place leaves, with some 10px between one pair and the next, and on a wide
    * one they stop growing. The second bar keeps its column when the first has no bar (zero is
    * none). A value above a bar is a little smaller, and it may be wider than its bar, such as a
    * number of three digits on a narrow chart: it stays in the middle of the bar.
    */
   .hf-bar-chart-slot-pair {
-    column-gap: 3px;
+    column-gap: 2px;
     grid-template-columns: repeat(2, minmax(0, 1.875rem));
     justify-content: center;
     padding-inline: 5px;
+    position: relative;
   }
 
   .hf-bar-chart-bar-second {
@@ -267,12 +277,46 @@
   }
 
   /*
-   * Tight pairs: the bars stand almost against each other, so each is as wide as it can be and
-   * the numbers above two bars have room next to each other on a phone.
+   * The letter of a bar: under the ground, centred under its bar, as large as the number above
+   * it and in the weight of figures. It is there at every width, also where the numbers above
+   * the bars drop out, and it grows with the text.
    */
-  .hf-bar-chart-tight .hf-bar-chart-slot-pair {
-    column-gap: 2px;
-    padding-inline: 1px;
+  .hf-bar-chart-bar-letter {
+    font-size: 0.65em;
+    font-weight: var(--hf-figure-font-weight);
+    inset-block-start: calc(100% + 2px);
+    inset-inline: -0.5rem;
+    line-height: var(--hf-bar-chart-letter-height);
+    position: absolute;
+    text-align: center;
+  }
+
+  /*
+   * The letters and numbers of a lettered bar have the weight of figures and no height of their
+   * own.
+   */
+  .hf-bar-chart-bar-lettered .hf-bar-chart-bar-label {
+    font-weight: var(--hf-figure-font-weight);
+  }
+
+  /* Room under the ground for the letters, above the numbers of the places. */
+  .hf-bar-chart-lettered {
+    --hf-bar-chart-letter-room: calc(var(--hf-bar-chart-letter-height) + 2px);
+  }
+
+  .hf-bar-chart-lettered .hf-bar-chart-plot {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- room within the chart */
+    margin-block-end: var(--hf-bar-chart-letter-room);
+  }
+
+  /*
+   * With large text the place of a pair is narrow: less room round it, still more than between
+   * its two bars.
+   */
+  @container hf-bar-chart (inline-size < 12rem) {
+    .hf-bar-chart-slot-pair {
+      padding-inline: 2px;
+    }
   }
 
   /*
@@ -287,6 +331,46 @@
     inline-size: 1rem;
     margin-inline-end: var(--hf-space-xs);
     vertical-align: -0.1875rem;
+  }
+
+  /*
+   * A key with a letter: the full colour of the tone and the letter in it, on the same line of
+   * writing as the word beside it.
+   */
+  .hf-bar-chart-swatch-lettered {
+    background-color: var(--hf-chart-colour);
+    block-size: auto;
+    color: var(--hf-colour-text-on-part);
+    font-size: var(--hf-meta-font-size);
+    font-weight: var(--hf-figure-font-weight);
+    inline-size: auto;
+    line-height: 1.25rem;
+    min-inline-size: 1.25rem;
+    text-align: center;
+    vertical-align: baseline;
+  }
+
+  .hf-bar-chart-key {
+    margin-inline-end: var(--hf-space-m);
+    white-space: nowrap;
+  }
+
+  .hf-bar-chart-key:last-child {
+    margin-inline-end: 0;
+  }
+
+  /* The words of a table header that keys a chart take the colour of its tone. */
+  th:has(> .hf-bar-chart-swatch-lettered.hf-chart-tone-positive),
+  th:has(> .hf-bar-chart-swatch-lettered.hf-chart-tone-plain) {
+    color: var(--hf-colour-outcome-win);
+  }
+
+  th:has(> .hf-bar-chart-swatch-lettered.hf-chart-tone-neutral) {
+    color: var(--hf-colour-outcome-draw);
+  }
+
+  th:has(> .hf-bar-chart-swatch-lettered.hf-chart-tone-negative) {
+    color: var(--hf-colour-outcome-loss);
   }
 
   /*
@@ -320,10 +404,10 @@
 
   /*
    * A chart, its table, and the legend and the sentence that go with them, in the order of
-   * reading: legend, chart, sentence, table. The place is the container, and the grid is in the
+   * reading: chart, legend, sentence, table. The place is the container, and the grid is in the
    * element inside it, because a container query styles what is inside the container and not
    * the container itself. Where the place has room for a chart that shows the numbers at the
-   * side (26rem) and a table beside it, the legend and the chart stand at the start, the table
+   * side (26rem) and a table beside it, the chart and the legend stand at the start, the table
    * at the end beside both and the sentence under them; where it has not, they stand under
    * each other.
    */
@@ -334,7 +418,7 @@
 
   .hf-bar-chart-with-table-body {
     display: grid;
-    gap: var(--hf-space-m);
+    gap: var(--hf-space-l);
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -481,6 +565,43 @@
   }
 
   /*
+   * Pairs stand on a ground line of their own: 2px in the colour of the text, with a gap
+   * between two pairs and none at the outer ends. The line is drawn per place, so the plot has
+   * none, and the numbers under it have no stroke.
+   */
+  .hf-bar-chart-paired .hf-bar-chart-plot {
+    border-block-end: 0;
+  }
+
+  .hf-bar-chart-paired .hf-bar-chart-slot-pair::after {
+    border-block-start: 2px solid var(--hf-colour-text-default);
+    content: '';
+    inset-block-start: 100%;
+    inset-inline: 3px;
+    position: absolute;
+  }
+
+  .hf-bar-chart-paired .hf-bar-chart-slot-pair:first-child::after {
+    inset-inline-start: 0;
+  }
+
+  .hf-bar-chart-paired .hf-bar-chart-slot-pair:last-child::after {
+    inset-inline-end: 0;
+  }
+
+  .hf-bar-chart-paired .hf-bar-chart-number::before {
+    content: none;
+  }
+
+  /*
+   * The scale of a paired chart ends at the ground line, which is outside the plot, and above
+   * the room of the letters.
+   */
+  .hf-bar-chart-paired .hf-bar-chart-scale {
+    block-size: calc(100% - var(--hf-bar-chart-letter-room, 0px));
+  }
+
+  /*
    * The first number after a stretch of the line under the ground starts at its stroke, so it
    * stays clear of that stretch.
    */
@@ -541,7 +662,8 @@
    * digits stay apart, also with wider letter spacing (WCAG 1.4.12).
    */
   @container hf-bar-chart (inline-size < 17rem) {
-    .hf-bar-chart-tight .hf-bar-chart-slot-pair .hf-bar-chart-bar-label {
+    .hf-bar-chart-tight .hf-bar-chart-slot-pair .hf-bar-chart-bar-label,
+    .hf-bar-chart-tight .hf-bar-chart-slot-pair .hf-bar-chart-bar-letter {
       font-size: 0.575em;
     }
   }
@@ -695,12 +817,21 @@
       white-space: nowrap;
     }
 
-    .hf-bar-chart-slot-pair {
-      padding-inline: 2px;
+    .hf-bar-chart-slot-pair .hf-bar-chart-bar-label,
+    .hf-bar-chart-slot-pair .hf-bar-chart-bar-letter {
+      font-size: 0.7em;
     }
 
-    .hf-bar-chart-slot-pair .hf-bar-chart-bar-label {
-      font-size: 0.7em;
+    .hf-bar-chart-paired .hf-bar-chart-slot-pair::after {
+      inset-inline: 4px;
+    }
+
+    .hf-bar-chart-paired .hf-bar-chart-slot-pair:first-child::after {
+      inset-inline-start: 0;
+    }
+
+    .hf-bar-chart-paired .hf-bar-chart-slot-pair:last-child::after {
+      inset-inline-end: 0;
     }
 
     .hf-bar-chart-number-from-24,
@@ -888,6 +1019,20 @@
       border-block-end-color: CanvasText;
     }
 
+    .hf-bar-chart-paired .hf-bar-chart-slot-pair::after {
+      border-block-start-color: CanvasText;
+    }
+
+    .hf-bar-chart-swatch-lettered {
+      background-color: Canvas;
+      border: 1px solid CanvasText;
+      color: CanvasText;
+    }
+
+    th:has(> .hf-bar-chart-swatch-lettered) {
+      color: CanvasText;
+    }
+
     .hf-bar-chart-guide {
       border-block-start-color: GrayText;
     }
@@ -1046,14 +1191,6 @@
 
         grid-template-columns: minmax(1.25rem, max-content) minmax(0, 1fr);
         padding-block-start: var(--hf-space-s);
-      }
-
-      /*
-       * Two bars of one place get the room of a wide chart. It is less than a narrow chart
-       * takes, so no bar gets thinner by it, on a chart of any width.
-       */
-      .hf-bar-chart-slot-pair {
-        padding-inline: 2px;
       }
 
       /* A chart with slices keeps the room of their names above the plot. */

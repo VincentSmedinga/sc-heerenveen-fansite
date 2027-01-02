@@ -11,7 +11,7 @@ const meta = preview.meta({
     numbers: { description: 'Of elk deel zijn getal toont. De balk is dan dikker, in de volle kleur van elke toon.' },
     parts: {
       description:
-        'De delen in de volgorde van de balk, elk met een aantal en een toon, en eventueel een tekst die het deel toont in plaats van zijn aantal. Een deel van 0 valt weg.',
+        'De delen in de volgorde van de balk, elk met een aantal en een toon, en eventueel een letter en een tekst die het deel toont in plaats van zijn aantal. Een deel van 0 valt weg.',
     },
     showEmpty: {
       description:
@@ -27,7 +27,8 @@ const meta = preview.meta({
           'Kies de balk met getallen als de lezer de aantallen in één blik moet zien; elk deel is dan minstens zo breed als zijn getal, dus de verhouding klopt niet altijd precies.',
           'Voor de twee clubs van een wedstrijd zijn er de tonen `ours` (sc Heerenveen, blauw) en `theirs` (de tegenstander, grijs), met `showEmpty` zodat een 0 zichtbaar blijft.',
           'Onze wedstrijden thuis, op neutraal terrein en uit zijn `ours` (blauw), `neutral` (grijs) en `away` (zand).',
-          'Zonder getallen is de balk een rustige versiering naast tekst die de aantallen al noemt.',
+          'Geef de delen van een balk met winst, gelijk en verlies een letter (`W`, `G`, `V`; bij doelpunten `V` en `T`), zodat ze ook zonder kleur uit elkaar te houden zijn. De legenda heeft dan dezelfde letters.',
+          'Zonder getallen en letters is de balk een rustige versiering naast tekst die de aantallen al noemt.',
           'De balk en de legenda (`SplitBar.Legend`) zijn versiering en een kleur is nooit het enige teken: zet de aantallen ook in een zin bij de balk.',
         ].join('\n'),
       },
@@ -42,9 +43,9 @@ export const Default = meta.story({
   args: {
     numbers: true,
     parts: [
-      { count: 52, tone: 'positive' },
-      { count: 23, tone: 'neutral' },
-      { count: 25, tone: 'negative' },
+      { count: 52, label: 'gewonnen', letter: 'W', tone: 'positive' },
+      { count: 23, label: 'gelijk', letter: 'G', tone: 'neutral' },
+      { count: 25, label: 'verloren', letter: 'V', tone: 'negative' },
     ],
   },
   name: 'Uitslagen, met getallen',
@@ -55,6 +56,7 @@ export const Default = meta.story({
           Uitslagen met hem in het veld
         </Heading>
         <SplitBar {...args} />
+        <SplitBar.Legend parts={args.parts as Parameters<typeof SplitBar.Legend>[0]['parts']} />
         <Text>52 gewonnen, 23 gelijk en 25 verloren.</Text>
       </Card>
     </div>
@@ -88,16 +90,16 @@ export const HowHePlayed = meta.story({
   ),
 })
 
-export const WithoutNumbers = meta.story({
+export const LettersOnly = meta.story({
   args: {
     numbers: false,
     parts: [
-      { count: 114, tone: 'positive' },
-      { count: 61, tone: 'neutral' },
-      { count: 82, tone: 'negative' },
+      { count: 114, letter: 'W', tone: 'positive' },
+      { count: 61, letter: 'G', tone: 'neutral' },
+      { count: 82, letter: 'V', tone: 'negative' },
     ],
   },
-  name: 'Zonder getallen',
+  name: 'Met alleen letters',
   render: (args) => (
     <div style={{ maxInlineSize: '24rem' }}>
       <Card aria-labelledby="voorspeld-een">
@@ -106,6 +108,28 @@ export const WithoutNumbers = meta.story({
         </Heading>
         <SplitBar {...args} />
         <Text>Winst 114 · Gelijk 61 · Verlies 82</Text>
+      </Card>
+    </div>
+  ),
+})
+
+export const WithoutNumbers = meta.story({
+  args: {
+    numbers: false,
+    parts: [
+      { count: 31, tone: 'ours' },
+      { count: 19, tone: 'theirs' },
+    ],
+  },
+  name: 'Zonder getallen',
+  render: (args) => (
+    <div style={{ maxInlineSize: '24rem' }}>
+      <Card aria-labelledby="ruimte-een">
+        <Heading id="ruimte-een" level={2}>
+          Ruimte
+        </Heading>
+        <SplitBar {...args} />
+        <Text>31 van 50 gigabyte in gebruik.</Text>
       </Card>
     </div>
   ),
