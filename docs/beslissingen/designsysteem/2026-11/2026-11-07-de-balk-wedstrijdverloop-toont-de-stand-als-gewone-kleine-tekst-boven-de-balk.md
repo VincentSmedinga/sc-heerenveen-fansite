@@ -20,3 +20,4 @@
   De rest van dit besluit blijft.
 - **Later:** zie _De ruimere grens geldt alleen voor het kortste van twee buren die elkaar kunnen raken_ (27 december 2026): de ruimere grens voor de stand geldt nu alleen voor een gemerkt stuk.
 - **Later:** zie _Groene, grijze en rode delen van een balk hebben een letter_ (2 januari 2027): de stand boven de balk heeft de kleur van de uitslag, en elk stuk heeft een letter.
+- **Later:** zie _De balk Wedstrijdverloop is weer dun, zonder letters en legenda_ (2 januari 2027): de stukken hebben geen letter meer; de stand boven de balk houdt de kleur van de uitslag.

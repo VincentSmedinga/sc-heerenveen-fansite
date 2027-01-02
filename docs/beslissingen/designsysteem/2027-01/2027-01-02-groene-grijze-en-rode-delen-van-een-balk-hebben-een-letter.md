@@ -13,3 +13,5 @@
 - **Nadeel:** V betekent "verloren" bij uitslagen en "voor" bij doelpunten.
   Een heel smal stuk van het wedstrijdverloop heeft geen letter.
 - **Alternatieven:** effen, gestreept en open delen; alleen plek en woorden; plus en min of pictogrammen; een instelling per bezoeker.
+- **Later:** zie _De balk Wedstrijdverloop is weer dun, zonder letters en legenda_ (2 januari 2027): de balk Wedstrijdverloop heeft geen letters en is weer dun.
+  Alle andere balken houden hun letters.

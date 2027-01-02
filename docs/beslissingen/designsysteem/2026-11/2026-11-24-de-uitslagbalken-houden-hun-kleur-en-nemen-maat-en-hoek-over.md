@@ -10,3 +10,4 @@
 - **Later:** zie _In donker zijn de vier vlakken van een kaart vier stappen van hetzelfde blauw_: een verlies neemt in donker 75% van zijn kleur; winst en gelijkspel houden hun sterkte.
 - **Later:** zie _De grijze staaf staat in licht op volle sterkte_ (26 december 2026): 80% geldt voor een gelijkspel nog alleen in donker.
 - **Later:** zie _Groene, grijze en rode delen van een balk hebben een letter_ (2 januari 2027): `OutcomeLine` en `MatchScoreBar` tekenen hun delen in de volle kleur, met een letter.
+- **Later:** zie _De balk Wedstrijdverloop is weer dun, zonder letters en legenda_ (2 januari 2027): `MatchScoreBar` houdt de volle kleur, maar heeft geen letters.
