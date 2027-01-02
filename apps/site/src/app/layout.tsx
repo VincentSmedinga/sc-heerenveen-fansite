@@ -9,6 +9,7 @@ import { headers } from 'next/headers'
 import { connection } from 'next/server'
 import { preload } from 'react-dom'
 
+import { showsAcceptanceHeader } from '../acceptance-header'
 import { gateHeader } from '../beheer/access'
 import { headerColour } from '../colours'
 import { reviewBranch, statsSettings } from '../env'
@@ -64,13 +65,21 @@ export const metadata: Metadata = {
 // dark. Safari on an iPhone doesn't use this for its status bar: it takes the colour of the
 // strip at the top of the page (see .hf-page-top-edge in page.css). The page uses the whole
 // screen, also behind a notch, and keeps its content clear of it with the insets in page.css
-// (viewport-fit=cover).
-export const viewport: Viewport = {
-  themeColor: [
-    { color: headerColour.light, media: '(prefers-color-scheme: light)' },
-    { color: headerColour.dark, media: '(prefers-color-scheme: dark)' },
-  ],
-  viewportFit: 'cover',
+// (viewport-fit=cover). On acceptance the header of somebody who is signed in is red, and so
+// are the bars.
+export async function generateViewport(): Promise<Viewport> {
+  const acceptance = await showsAcceptanceHeader()
+
+  return {
+    themeColor: [
+      {
+        color: acceptance ? headerColour.acceptance : headerColour.light,
+        media: '(prefers-color-scheme: light)',
+      },
+      { color: acceptance ? headerColour.acceptance : headerColour.dark, media: '(prefers-color-scheme: dark)' },
+    ],
+    viewportFit: 'cover',
+  }
 }
 
 // Every page has the same header and footer, and puts its content in a Page.Main in the
@@ -141,7 +150,7 @@ export default async function RootLayout({
       <Body>
         <PullToRefresh />
         <ServiceWorker />
-        <Page>
+        <Page appearance={(await showsAcceptanceHeader()) ? 'acceptance' : 'default'}>
           <Page.Header>
             <Link href="/">
               <Logo />
