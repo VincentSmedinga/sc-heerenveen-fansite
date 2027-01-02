@@ -7,28 +7,21 @@ import { scoreSizes } from './score-bar'
 const css = readFileSync(join(import.meta.dirname, 'match-score-bar.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
 
 describe('match-score-bar.css', () => {
-  it('colours the pieces in the full colour of an outcome, with their letter in the colour for a part', () => {
+  it('draws thin pieces in the full colour of an outcome, without a letter', () => {
     const piece = /\.hf-match-score-bar-piece \{[^}]*?\}/u.exec(css)?.[0]
 
+    expect(css).toMatch(/\.hf-match-score-bar-pieces \{\s*block-size: var\(--hf-size-bar-thin\);/u)
     expect(piece).toMatch(/background-color: var\(--hf-match-score-bar-colour\);/u)
-    expect(piece).toMatch(/color: var\(--hf-colour-text-on-part\);/u)
-    expect(piece).toMatch(/font-weight: var\(--hf-figure-font-weight\);/u)
     expect(css).toMatch(/\.hf-match-score-bar-win \{\s*--hf-match-score-bar-colour: var\(--hf-colour-outcome-win\)/u)
     expect(css).toMatch(
       /\.hf-match-score-bar-draw \{\s*--hf-match-score-bar-colour: var\(--hf-colour-outcome-draw-fill\);\s*--hf-match-score-bar-text: var\(--hf-colour-outcome-draw\)/u,
     )
     expect(css).toMatch(/\.hf-match-score-bar-loss \{\s*--hf-match-score-bar-colour: var\(--hf-colour-outcome-loss\)/u)
+    expect(css).not.toMatch(/letter|legend|swatch/u)
   })
 
-  it('writes the scores and the words of the legend in the colour of their outcome', () => {
+  it('writes the scores in the colour of their outcome', () => {
     expect(css).toMatch(/\.hf-match-score-bar-score \{\s*color: var\(--hf-match-score-bar-text\)/u)
-    expect(css).toMatch(/\.hf-table-legend-item \{\s*color: var\(--hf-match-score-bar-text\)/u)
-  })
-
-  it('leaves out the letter of a piece that is too narrow for it', () => {
-    expect(css).toMatch(
-      /@container hf-match-score-bar-piece \(inline-size < 1rem\) \{\s*\.hf-match-score-bar-letter \{\s*visibility: hidden/u,
-    )
   })
 
   it('parts the pieces with room and no border, so every corner keeps the radius of a bar', () => {
@@ -40,11 +33,10 @@ describe('match-score-bar.css', () => {
     expect(css).not.toMatch(/border-inline-start: 2px|background-clip/u)
   })
 
-  it('draws the pieces and squares open in forced colours, with their letters and a legend', () => {
+  it('fills the pieces in forced colours, a draw in grey, and writes the scores in the colour of text', () => {
     expect(css).toMatch(
-      /@media \(forced-colors: active\) \{\s*\.hf-match-score-bar-piece,\s*\.hf-match-score-bar-swatch \{\s*background-color: Canvas;\s*border: 2px solid CanvasText;\s*color: CanvasText/u,
+      /@media \(forced-colors: active\) \{\s*\.hf-match-score-bar-piece \{\s*background-color: CanvasText;\s*\}\s*\.hf-match-score-bar-piece\.hf-match-score-bar-draw \{\s*background-color: GrayText;\s*\}\s*\.hf-match-score-bar-score \{\s*color: CanvasText;/u,
     )
-    expect(css).not.toMatch(/\.hf-match-score-bar-legend \{\s*display: none/u)
   })
 
   it('has nothing that scrolls sideways, and no minimum width', () => {
@@ -95,7 +87,7 @@ describe('match-score-bar.css on paper in Firefox', () => {
 
   it('is for Firefox alone, with every minute in the layout from the start', () => {
     expect(paper).toMatch(
-      /^@layer hf\.print \{\s*@media print \{\s*@supports \(-moz-appearance: none\) \{\s*\.hf-match-score-bar-score \.hf-match-score-bar-score-text,\s*\.hf-match-score-bar-piece \.hf-match-score-bar-letter,\s*\.hf-match-score-bar-tick \.hf-match-score-bar-minute \{\s*display: inline;/u,
+      /^@layer hf\.print \{\s*@media print \{\s*@supports \(-moz-appearance: none\) \{\s*\.hf-match-score-bar-score \.hf-match-score-bar-score-text,\s*\.hf-match-score-bar-tick \.hf-match-score-bar-minute \{\s*display: inline;/u,
     )
   })
 
@@ -104,17 +96,6 @@ describe('match-score-bar.css on paper in Firefox', () => {
 
     expect(onScreen.map(({ rem }) => rem)).toEqual(['1.6', '1.8', '2.15', '2.35', '2.7', '2.9'])
     expect(scoreQueries(paper)).toEqual(onScreen.map((query) => ({ ...query, declaration: 'visibility: hidden' })))
-  })
-
-  it('leaves out a letter on a piece too narrow for it, on the screen and on paper', () => {
-    const narrow = (declaration: string) =>
-      new RegExp(
-        `@container hf-match-score-bar-piece \\(inline-size < 1rem\\) \\{\\s*\\.hf-match-score-bar-letter \\{\\s*${declaration};`,
-        'u',
-      )
-
-    expect(screen).toMatch(narrow('display: none'))
-    expect(paper).toMatch(narrow('visibility: hidden'))
   })
 
   it('hides a minute on the same widths as the screen, by not painting it', () => {

@@ -184,8 +184,9 @@ Waarom deze regels er zijn, staat in [de beslissingen over het designsysteem](be
       Een groen, grijs of rood deel heeft zijn letter op of onder het deel zelf, zoals W, G en V; een woord ernaast is niet genoeg.
       Een sleutel, legenda of kop van een tabel heeft dezelfde letter, in een vierkant in de volle kleur.
       De tekst bij zo'n balk heeft de kleur van zijn uitslag, met altijd een letter of een woord erbij.
-      Eén uitzondering: een stuk van het wedstrijdverloop dat te smal is voor zijn letter, heeft er geen.
-      De breedte is de tijd, en de tekst voor de schermlezer noemt elke stand.
+      Eén uitzondering: de balk Wedstrijdverloop.
+      Zijn stukken hebben geen letter, en zijn gekleurde standen geen letter of woord erbij.
+      De doelpuntenmakers met hun minuut staan op dezelfde pagina.
 - [ ] Elk gevuld deel haalt 3:1 tegen het vlak waarop het ligt, in licht en donker en op elke soort kaart (1.4.11).
       Voor de tonen `positive`, `neutral`, `negative` en `plain` meet `components/chart/chart-css.test.ts` dat.
       Een deel met een andere kleur krijgt een meting in de test van zijn onderdeel.

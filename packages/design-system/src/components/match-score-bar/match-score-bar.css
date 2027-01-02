@@ -1,18 +1,16 @@
 /*
- * How the score stood during a match: a bar with a piece for each score, as high as a bar with
- * numbers and with a letter in each piece (V, G or A), the score as small text above its piece
- * where that piece is wide enough, and a mark every 15 minutes under it, with the minute where
- * there is room. The component gives each element its place as a share of the bar, in custom
- * properties, and the rows stack on top of each other, with a legend of the colours under them.
- * The bar and the legend are decoration for a screen reader (aria-hidden), and the text for a
- * screen reader has the same scores, so colour is never the only sign.
+ * How the score stood during a match: a thin bar with a piece for each score, the score as
+ * small text above its piece where that piece is wide enough, and a mark every 15 minutes under
+ * it, with the minute where there is room. The component gives each element its place as a
+ * share of the bar, in custom properties, and the rows stack on top of each other. The pieces
+ * have no letter: the scorers with their minutes are on the same page. The bar is decoration
+ * for a screen reader (aria-hidden), and the text for a screen reader has the same scores.
  */
 
 @layer hf.components {
   /* As wide as its place and never wider, also with large text. */
   .hf-match-score-bar {
     display: grid;
-    gap: var(--hf-space-l);
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -30,9 +28,8 @@
     position: relative;
   }
 
-  /* As high as a split bar with numbers: the line of the small text and a little room. */
   .hf-match-score-bar-pieces {
-    block-size: calc(var(--hf-meta-font-size) * var(--hf-meta-line-height) + var(--hf-space-xs));
+    block-size: var(--hf-size-bar-thin);
   }
 
   /* The row of the marks asks how wide it is, to choose the numbers that fit under them. */
@@ -107,62 +104,21 @@
   }
 
   /*
-   * A piece is the full colour of the outcome, with its letter in the colour for text on a
-   * part, which reaches 4.5:1 on it. Each reaches 3:1 on every surface of a card in light and
-   * in dark (1.4.11). The line between two pieces is room: a piece after the first starts 2px
-   * late, so the line is the colour of whatever surface the bar sits on and every corner of a
-   * piece has the same radius as those of the other bars. The piece is the container of its
-   * letter, which is left out where the piece is too narrow, as its score is.
+   * A piece is the full colour of the outcome, which reaches 3:1 on every surface of a card in
+   * light and in dark (1.4.11). The line between two pieces is room: a piece after the first
+   * starts 2px late, so the line is the colour of whatever surface the bar sits on and every
+   * corner of a piece has the same radius as those of the other bars.
    */
   .hf-match-score-bar-piece {
-    align-items: center;
     background-color: var(--hf-match-score-bar-colour);
     border-radius: var(--hf-radius-bar);
-    box-sizing: border-box;
-    color: var(--hf-colour-text-on-part);
-    container: hf-match-score-bar-piece / inline-size;
-    display: flex;
-    font-size: var(--hf-meta-font-size);
-    font-weight: var(--hf-figure-font-weight);
     inset-block: 0;
     inset-inline: calc(var(--hf-score-start) + 2px) calc(100% - var(--hf-score-end));
-    justify-content: center;
-    overflow: hidden;
     position: absolute;
 
     &:first-child {
       inset-inline-start: var(--hf-score-start);
     }
-  }
-
-  @container hf-match-score-bar-piece (inline-size < 1rem) {
-    .hf-match-score-bar-letter {
-      display: none;
-    }
-  }
-
-  /*
-   * The legend is in the Meta style, under the bar. A square has the colour of its pieces and
-   * their letter, on the same line of writing as its word, which has the colour of the outcome.
-   */
-  .hf-match-score-bar-legend {
-    margin-block: 0;
-  }
-
-  .hf-match-score-bar-legend .hf-table-legend-item {
-    color: var(--hf-match-score-bar-text);
-  }
-
-  .hf-match-score-bar-swatch {
-    background-color: var(--hf-match-score-bar-colour);
-    border-radius: 0.25rem;
-    color: var(--hf-colour-text-on-part);
-    display: inline-block;
-    font-weight: var(--hf-figure-font-weight);
-    line-height: 1.25rem;
-    margin-inline-end: var(--hf-space-xs);
-    inline-size: 1.25rem;
-    text-align: center;
   }
 
   .hf-match-score-bar-win {
@@ -181,24 +137,20 @@
   }
 
   /*
-   * In forced colours a background colour is replaced, unless it is a system colour. Pieces and
-   * squares are open with a rim, and their letters, which tell them apart, have the colour of
-   * the text, as the scores and the words do.
+   * In forced colours a background colour is replaced, unless it is a system colour. A draw
+   * is grey; a lead and a deficit look the same there. The scores above the pieces and the
+   * scorers with their minutes, above the bar on the page, tell them apart.
    */
   @media (forced-colors: active) {
-    .hf-match-score-bar-piece,
-    .hf-match-score-bar-swatch {
-      background-color: Canvas;
-      border: 2px solid CanvasText;
-      color: CanvasText;
+    .hf-match-score-bar-piece {
+      background-color: CanvasText;
     }
 
-    .hf-match-score-bar-swatch {
-      border-width: 1px;
+    .hf-match-score-bar-piece.hf-match-score-bar-draw {
+      background-color: GrayText;
     }
 
-    .hf-match-score-bar-score,
-    .hf-match-score-bar-legend .hf-table-legend-item {
+    .hf-match-score-bar-score {
       color: CanvasText;
     }
   }
@@ -309,15 +261,8 @@
   @media print {
     @supports (-moz-appearance: none) {
       .hf-match-score-bar-score .hf-match-score-bar-score-text,
-      .hf-match-score-bar-piece .hf-match-score-bar-letter,
       .hf-match-score-bar-tick .hf-match-score-bar-minute {
         display: inline;
-      }
-
-      @container hf-match-score-bar-piece (inline-size < 1rem) {
-        .hf-match-score-bar-letter {
-          visibility: hidden;
-        }
       }
 
       @container hf-match-score-bar-score (inline-size < 1.6rem) {
