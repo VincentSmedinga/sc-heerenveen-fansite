@@ -1,10 +1,10 @@
 /*
- * How the score stood during a match: a thin bar with a piece for each score, the score as small
- * text above its piece where that piece is wide enough, and a mark every 15 minutes under it,
- * with the minute where there is room. The component gives each element its place as a share of
- * the bar, in custom properties, and the rows stack on top of each other. The pieces have no
- * letter: the scorers with their minutes are on the same page. The bar is decoration for a
- * screen reader (aria-hidden), and the text for a screen reader has the same scores.
+ * How the score stood during a match: a thin bar with a piece for each score, the score as
+ * small text above its piece where that piece is wide enough, and a mark every 15 minutes under
+ * it, with the minute where there is room. The component gives each element its place as a
+ * share of the bar, in custom properties, and the rows stack on top of each other. The pieces
+ * have no letter: the scorers with their minutes are on the same page. The bar is decoration
+ * for a screen reader (aria-hidden), and the text for a screen reader has the same scores.
  */
 
 @layer hf.components {
