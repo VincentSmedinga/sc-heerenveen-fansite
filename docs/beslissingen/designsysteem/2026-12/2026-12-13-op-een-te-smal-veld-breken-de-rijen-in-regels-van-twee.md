@@ -33,3 +33,4 @@
 - **Later:** zie _Op het veld bepalen de namen hoeveel spelers naast elkaar staan_ (27 december 2026, #2765): de vaste regels van twee zijn vervallen.
   Een linie loopt door als de namen niet passen.
   De korte streep staat er nog, op een veld onder dezelfde grens.
+- **Later:** zie _Secundaire tekst op het gras is een stap donkerder_ (2 januari 2027, #3082): de streep heeft de kleur van secundaire tekst op het gras, niet die van de veldlijnen, en haalt 4,5:1.

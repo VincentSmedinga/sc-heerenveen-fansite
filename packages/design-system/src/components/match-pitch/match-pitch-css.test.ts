@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { contrast, mixOn, role, scale } from '../../tokens/colourRoles'
+
 const read = (file: string) => readFileSync(join(import.meta.dirname, file), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
 const pitch = read('match-pitch.css')
 const player = read('pitch-player.css')
@@ -403,6 +405,33 @@ describe('match-pitch.css on paper', () => {
   it('right-aligns the shirt numbers of a listed team in a column of 2 rem, as wide as on the bench', () => {
     expect(pitch).toMatch(
       /\.hf-match-pitch-roster-line > \.hf-player-name-number \{\s*inline-size: 2rem;\s*text-align: end;/u,
+    )
+  })
+})
+
+describe('the marks on the grass', () => {
+  // In light the stripe lies half way between green-200 and green-300, and is the darkest.
+  const grounds = {
+    dark: [role('background-pitch').dark, mixOn(scale('green-950'), scale('green-900'), 0.5)],
+    light: [role('background-pitch').light, mixOn(scale('green-200'), scale('green-300'), 0.5)],
+  }
+
+  it.each(['focus-on-pitch', 'badge-beam-gold-on-pitch', 'share-second'])(
+    'has %s at 3:1 on the grass and its stripe, in light and in dark',
+    (name) => {
+      for (const theme of ['light', 'dark'] as const) {
+        for (const ground of grounds[theme]) {
+          expect(contrast(role(name)[theme], ground), theme).toBeGreaterThanOrEqual(3)
+        }
+      }
+    },
+  )
+
+  it('gives the field its darker focus ring and gold rays, and the lightest circle a rim', () => {
+    expect(screen).toMatch(/--hf-colour-focus: var\(--hf-colour-focus-on-pitch\);/u)
+    expect(screen).toMatch(/--hf-colour-badge-beam-gold: var\(--hf-colour-badge-beam-gold-on-pitch\);/u)
+    expect(read('place-pitch.css')).toMatch(
+      /\.hf-place-pitch-spot-other \{[^}]*border-color: var\(--hf-colour-share-second\);/u,
     )
   })
 })

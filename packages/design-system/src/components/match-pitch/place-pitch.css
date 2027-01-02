@@ -68,8 +68,13 @@
     background-color: var(--hf-colour-share-second);
   }
 
+  /*
+   * The lightest circle is 2.9:1 on the stripe of the grass in light, so it has a rim in the
+   * colour of the second.
+   */
   .hf-place-pitch-spot-other {
     background-color: var(--hf-colour-share-other);
+    border-color: var(--hf-colour-share-second);
   }
 }
 

@@ -186,6 +186,10 @@
     --hf-pitch-margin: 8px;
     --hf-pitch-stripe-turn: to bottom;
 
+    /* What would not reach 3:1 on the stripe of the grass is darker here. */
+    --hf-colour-focus: var(--hf-colour-focus-on-pitch);
+    --hf-colour-badge-beam-gold: var(--hf-colour-badge-beam-gold-on-pitch);
+
     background: var(--hf-colour-background-pitch);
     border: 1px solid var(--hf-card-line-strong, var(--hf-colour-border-surface-strong));
     border-radius: 0.5rem;
@@ -473,8 +477,8 @@
   }
 
   /*
-   * A narrow pitch, as on a phone with large text: a short line in the colour of the lines of
-   * the pitch stands between two lines of a team, also between the goalkeeper and the line in
+   * A narrow pitch, as on a phone with large text: a short line in the colour of secondary
+   * text on the grass stands between two lines of a team, also between the goalkeeper and the line in
    * front of him, so a line that runs on to more rows reads as one. The limits are in rem, so
    * they follow the text size of the browser: 12 rem where a line has at most four players,
    * 15 rem with five or more. With normal text the pitch is wider than that in a window of

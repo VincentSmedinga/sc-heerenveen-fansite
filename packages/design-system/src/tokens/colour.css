@@ -468,6 +468,13 @@
     --hf-colour-text-secondary-pitch: light-dark(var(--hf-colour-grey-700), var(--hf-colour-blue-200));
 
     /*
+     * The focus ring and the gold rays of the Útblinker van de útblinkers on the grass: a step
+     * or two darker in light than elsewhere, where they would not reach 3:1 on the stripe.
+     */
+    --hf-colour-focus-on-pitch: light-dark(var(--hf-colour-blue-700), var(--hf-colour-blue-300));
+    --hf-colour-badge-beam-gold-on-pitch: light-dark(var(--hf-colour-yellow-800), var(--hf-colour-yellow-400));
+
+    /*
      * The focus ring on the dark blue of the header and the match band. The ring of the page (blue-500 in light) is
      * too dark there: it reaches 2,65:1 on the band. Blue-300 reaches 3:1 and more on both, in both themes.
      */
@@ -838,6 +845,8 @@
       );
       --hf-colour-line-pitch: var(--hf-colour-white);
       --hf-colour-text-secondary-pitch: var(--hf-colour-grey-700);
+      --hf-colour-focus-on-pitch: var(--hf-colour-blue-700);
+      --hf-colour-badge-beam-gold-on-pitch: var(--hf-colour-yellow-800);
       --hf-colour-background-shortcuts: var(--hf-colour-sand-100);
       --hf-colour-border-shortcuts: var(--hf-colour-sand-300);
       --hf-colour-border-group: var(--hf-colour-sand-700);
