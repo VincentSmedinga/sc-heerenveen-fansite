@@ -3,7 +3,7 @@
  * no padding, so the fields stand where they would stand without the group, and the legend is
  * the label of the group. The space under the group is not the group's: the form it is in sets
  * it (see utilities/flow.css). The hint and the fields are the grid of the group, with the
- * small step between them; the legend is close to the hint, and a little further from the
+ * small step between them; the legend is close to the hint, and the small step from the
  * fields.
  */
 
@@ -11,14 +11,14 @@
   .hf-field-group {
     border: 0;
     display: grid;
-    gap: var(--hf-space-xs);
+    gap: var(--hf-space-s);
     grid-template-columns: minmax(0, 1fr);
     min-inline-size: 0;
     padding: 0;
 
     > legend {
       /* stylelint-disable-next-line declaration-property-value-allowed-list -- A gap does not reach the legend of a fieldset, so the space under the legend is a margin. */
-      margin-block-end: var(--hf-space-xs);
+      margin-block-end: var(--hf-space-s);
       padding: 0;
 
       &:has(+ .hf-field-group-hint) {

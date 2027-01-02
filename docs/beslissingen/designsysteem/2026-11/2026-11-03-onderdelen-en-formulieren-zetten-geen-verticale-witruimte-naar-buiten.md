@@ -26,3 +26,4 @@
   Een hulpklasse op elk veld in plaats van een stroom in het formulier (veel klassen, en een Builder vergeet ze).
   Een `Form` die altijd een stroom is (een formulier van kaarten is een raster, en de marges komen dan bij de `gap`).
 - **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
+- **Later:** zie _Een formulier heeft een stap meer boven een veld en boven de knop onderaan_ (2 januari 2027): het veld staat de kleine stap onder zijn tekst, en een `CheckboxGroup` voor een knop heeft geen `hf-space-end-s` meer.

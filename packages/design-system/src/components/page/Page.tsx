@@ -94,7 +94,14 @@ export type PageMainProps = ComponentPropsWithoutRef<'main'> & {
   columns?: PageColumns
 }
 
-export type PageProps = ComponentPropsWithoutRef<'div'>
+export type PageProps = ComponentPropsWithoutRef<'div'> & {
+  /**
+   * `acceptance` is for the test environment of the site, so it is told apart from the real one
+   * at a glance: the Page.Header, the main menu with its bar of sub-pages and the strip behind
+   * the status bar of a phone are red.
+   */
+  appearance?: 'acceptance' | 'default'
+}
 
 export type PageSectionProps = Omit<ComponentPropsWithoutRef<'section'>, 'aria-label' | 'aria-labelledby'> &
   ({ 'aria-label': string; 'aria-labelledby'?: never } | { 'aria-label'?: never; 'aria-labelledby': string }) & {
@@ -428,8 +435,8 @@ Invitation.displayName = 'Page.Invitation'
  * has an empty `div` that is fixed to the top of the screen in the colour of the header, for
  * the status bar of a phone (see page.css).
  */
-export const Page = ({ children, className, ...props }: PageProps) => (
-  <div className={classNames('hf-page', className)} {...props}>
+export const Page = ({ appearance = 'default', children, className, ...props }: PageProps) => (
+  <div className={classNames('hf-page', appearance === 'acceptance' && 'hf-page-acceptance', className)} {...props}>
     <div aria-hidden="true" className="hf-page-top-edge" />
     {children}
   </div>

@@ -1,3 +1,17 @@
+/**
+ * The colour of the header of the test environment, the same in light and in dark: the role
+ * `--hf-colour-background-header-acceptance` is one scale colour.
+ */
+export function acceptanceHeaderColourOf(css: string) {
+  const role = css.match(/--hf-colour-background-header-acceptance:\s*var\((--[\w-]+)\)\s*;/)
+
+  if (role === null) {
+    throw new Error('The CSS has no --hf-colour-background-header-acceptance made of one scale colour.')
+  }
+
+  return colourOf(css, role[1]!)
+}
+
 /** The hex value of a scale colour such as `--hf-colour-sand-300`, in lower case. */
 export function colourOf(css: string, name: string) {
   const value = css.match(new RegExp(`${name}:\\s*(#[0-9a-f]{6})\\s*;`, 'i'))?.[1]
