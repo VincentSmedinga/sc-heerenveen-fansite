@@ -237,9 +237,7 @@ export default async function RecordPage({ params, searchParams }: Props) {
                 Zodra de wedstrijd is afgelopen, krijgt hij zijn uitslag uit de doelpunten in deze gegevens. Bewaar
                 eerst je wijzigingen.
               </Text>
-              <Card.Strip tone="blue">
-                <Link href={finishPath(match.id)}>Wedstrijd afgelopen</Link>
-              </Card.Strip>
+              <CardLink href={finishPath(match.id)}>Wedstrijd afgelopen</CardLink>
             </Card>
           )}
           {record === undefined ? null : (

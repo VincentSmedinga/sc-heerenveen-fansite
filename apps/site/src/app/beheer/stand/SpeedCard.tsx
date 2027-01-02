@@ -30,9 +30,7 @@ export function SpeedCard({ now, status }: { now: Date; status: SiteStatus }) {
       )}
       {tried && !failed && !result && <Text>Nog geen meting.</Text>}
       {result && <Result now={now} result={result} wrong={wrong} />}
-      <Card.Strip tone="blue">
-        <CardLink href={metricsUrl}>Naar de metingen</CardLink>
-      </Card.Strip>
+      <CardLink href={metricsUrl}>Naar de metingen</CardLink>
     </Card>
   )
 }

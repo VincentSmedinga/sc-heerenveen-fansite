@@ -9,7 +9,7 @@ import { checkPage } from './check-page'
 
 const host = (baseURL: string | undefined) => new URL(baseURL ?? '').hostname
 
-test('gives an author the start, the articles and his account, by his first name', async ({
+test('gives an author his articles, the Fankwis and his account, by his first name', async ({
   baseURL,
   context,
   page,
@@ -19,7 +19,7 @@ test('gives an author the start, the articles and his account, by his first name
 
   const bar = page.getByRole('navigation', { name: 'Beheer' })
 
-  await expect(bar.getByRole('link')).toHaveText(['Overzicht', 'Artikelen', 'Fankwis', 'Mijn account (Auteur)'])
+  await expect(bar.getByRole('link')).toHaveText(['Artikelen', 'Fankwis', 'Mijn account (Auteur)'])
   await expect(bar.getByRole('button')).toHaveText(['Uitloggen'])
   await expect(bar.getByRole('link', { name: 'Artikelen' })).toHaveAttribute('aria-current', 'page')
   expect(await checkPage(page)).toEqual([])
@@ -31,17 +31,22 @@ test('gives the owner the groups, and marks the page and its group', async ({ ba
 
   const bar = page.getByRole('navigation', { name: 'Beheer' })
 
-  await expect(bar.getByRole('link')).toHaveText(['Overzicht', 'Voetbal', 'Redactie', 'Fans', 'Site', 'Account'])
+  await expect(bar.getByRole('link')).toHaveText(['Voetbal', 'Redactie', 'Fans', 'Site', 'Account'])
   await expect(bar.getByRole('button')).toHaveText(['Uitloggen'])
 
   const editorial = page.getByRole('navigation', { name: 'Redactie' })
 
-  await expect(editorial.getByRole('link')).toHaveText(['Artikelen', 'Berichten', 'Fankwis', 'Lezerspost'])
+  await expect(editorial.getByRole('link')).toHaveText(['Artikelen', 'Berichten', 'Lezerspost'])
   await expect(editorial.locator('[aria-current="page"]')).toHaveText('Artikelen')
   await expect(bar.locator('[aria-current="true"]')).toHaveText('Redactie')
 
   await bar.getByRole('link', { name: 'Fans' }).click()
   await expect(page).toHaveURL(/\/beheer\/tribune$/)
+  await expect(page.getByRole('navigation', { name: 'Fans' }).getByRole('link')).toHaveText([
+    'Fan ’e tribune',
+    'Fankwis',
+    'Fanaccounts',
+  ])
   await page.getByRole('navigation', { name: 'Fans' }).getByRole('link', { name: 'Fanaccounts' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Fanaccounts' })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Fans' }).locator('[aria-current="page"]')).toHaveText(
@@ -180,7 +185,6 @@ test.describe('without JavaScript', () => {
     await expect(page.getByRole('navigation', { name: 'Redactie' }).getByRole('link')).toHaveText([
       'Artikelen',
       'Berichten',
-      'Fankwis',
       'Lezerspost',
     ])
     await page.getByRole('navigation', { name: 'Beheer' }).getByRole('link', { name: 'Voetbal' }).click()

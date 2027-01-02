@@ -63,9 +63,7 @@ export function DataCard({ summary }: { summary: Awaited<ReturnType<typeof readD
           </List.Item>
         ))}
       </List>
-      <Card.Strip tone="blue">
-        <CardLink href={dataPath}>Alle gegevens per seizoen</CardLink>
-      </Card.Strip>
+      <CardLink href={dataPath}>Alle gegevens per seizoen</CardLink>
     </Card>
   )
 }

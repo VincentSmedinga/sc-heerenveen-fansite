@@ -17,3 +17,5 @@
 - **Later:** sinds 23 december 2026 staat onder Redactie ook Inleidingen; zie _Het beheer heeft een pagina met alle inleidingen, per ronde_.
 - **Later:** sinds 24 december 2026 staat Inleidingen niet meer onder Redactie; zie _De pagina met alle inleidingen verdwijnt uit het beheer_.
 - **Later:** 1 januari 2027: de eigenaar heeft er een vijfde groep bij, Site, met de pagina Stand (issue #3063).
+- **Later:** 2 januari 2027: "Overzicht" is uit de eerste regel; zie _Het menu van Beheer heeft geen Overzicht meer_ (#3083).
+- **Later:** 2 januari 2027: de Fankwis staat onder Fans en niet meer onder Redactie; zie _De Fankwis staat in het menu van Beheer onder Fans_.

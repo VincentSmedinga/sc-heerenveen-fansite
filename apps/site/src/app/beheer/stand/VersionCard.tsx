@@ -48,10 +48,8 @@ export function VersionCard({ now, status }: { now: Date; status: SiteStatus }) 
           )}
         </>
       )}
-      <Card.Strip tone="blue">
-        <CardLink href={repositoryUrl}>Naar GitHub</CardLink>
-        <CardLink href={updatesPath}>Naar Updates</CardLink>
-      </Card.Strip>
+      <CardLink href={repositoryUrl}>Naar GitHub</CardLink>
+      <CardLink href={updatesPath}>Naar Updates</CardLink>
     </Card>
   )
 }

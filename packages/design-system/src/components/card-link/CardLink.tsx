@@ -36,7 +36,8 @@ const iconOf = (href: string) => (leavesTheSite(href) ? 'external-link' : opensA
  * link back (`icon="arrow-left"`). The icon is decoration, hidden
  * from assistive technology; a link that leaves the site says so in hidden text behind its
  * name. A link in a sentence and a link in the navigation are not card links: they stay a
- * `Link`. The link of a call to action goes in a `Card.Strip` at the foot of the card.
+ * `Link`. The link of a call to action goes in a `Card.Strip` at the foot of the card,
+ * except in the admin (Beheer), where it stays a card link on its own.
  */
 export const CardLink = ({ 'aria-label': label, children, href, icon, ...props }: CardLinkProps) => {
   const external = leavesTheSite(href)

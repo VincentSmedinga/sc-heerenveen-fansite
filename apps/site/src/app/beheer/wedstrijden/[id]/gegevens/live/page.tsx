@@ -78,11 +78,7 @@ export default async function LiveRecordPage({ params }: Props) {
               <Heading id="stand-kop" level={2}>
                 Stand {score}
               </Heading>
-              {phase === undefined ? null : (
-                <Card.Strip tone="blue">
-                  <Link href={finishPath(id)}>Wedstrijd afgelopen</Link>
-                </Card.Strip>
-              )}
+              {phase === undefined ? null : <CardLink href={finishPath(id)}>Wedstrijd afgelopen</CardLink>}
             </Card>
             {toCheck.length === 0 ? null : (
               <Notice>

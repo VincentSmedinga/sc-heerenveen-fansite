@@ -38,10 +38,8 @@ export function OwnArticlesCard({ articles, now }: { articles: readonly Article[
           ))}
         </List>
       )}
-      <Card.Strip tone="blue">
-        <CardLink href="/beheer/artikelen/nieuw">Artikel schrijven</CardLink>
-        <CardLink href="/beheer/artikelen">Alle artikelen</CardLink>
-      </Card.Strip>
+      <CardLink href="/beheer/artikelen/nieuw">Artikel schrijven</CardLink>
+      <CardLink href="/beheer/artikelen">Alle artikelen</CardLink>
     </Card>
   )
 }
