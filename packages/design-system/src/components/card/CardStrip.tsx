@@ -25,7 +25,8 @@ export type CardStripTone = (typeof cardStripTones)[number]
  * from edge to edge of the card, in the colour of its game, or in blue or red. It is the
  * last child of the card, and it stays at the bottom when the cards of a row differ in height.
  * Only the text of a link is the link, never the bar around it. It is written as a property
- * of the card, `Card.Strip`.
+ * of the card, `Card.Strip`. The admin (Beheer) doesn't use it: its links are plain
+ * `CardLink`s.
  */
 export const CardStrip = ({ children, className, tone = 'game', ...props }: CardStripProps) => (
   <div className={classNames('hf-card-strip', tone !== 'game' && `hf-card-strip-${tone}`, className)} {...props}>

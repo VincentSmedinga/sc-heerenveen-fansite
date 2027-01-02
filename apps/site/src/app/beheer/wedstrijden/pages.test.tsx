@@ -522,15 +522,16 @@ describe('the card Aan de beurt', () => {
   const cardOf = (html: string) =>
     (html.match(/<section[^>]*aria-labelledby="aan-de-beurt-kop"[\s\S]*?<\/section>/) ?? [])[0] ?? ''
 
-  /** The texts of the paragraphs of the card, without their tags (the step is in the strip). */
+  /** The texts of the paragraphs of the card, without their tags, the step too. */
   const linesOf = (html: string) =>
     [...cardOf(html).matchAll(/<(?:h2|p)[^>]*>(.*?)<\/(?:h2|p)>/g)].map(([, line]) => line?.replace(/<[^>]*>/g, ''))
 
   /** The address and the accessible name of the link of the step, the arrow left out. */
   const stepOf = (html: string) => {
-    const [, href, content] = /<a href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/u.exec(cardOf(html)) ?? []
+    const [, name, href, content] =
+      /<a aria-label="([^"]*)" href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/u.exec(cardOf(html)) ?? []
 
-    return { href, name: content?.replace(/<svg[\s\S]*?<\/svg>/gu, '').replace(/<[^>]*>/gu, '') }
+    return { href, name, text: content?.replace(/<svg[\s\S]*?<\/svg>/gu, '').replace(/<[^>]*>/gu, '') }
   }
 
   it('shows the match that is up above the list, what it lacks and one link that names the match', async () => {
@@ -556,16 +557,19 @@ describe('the card Aan de beurt', () => {
       'Uitslag 2 - 1',
       'Nog te doen: gegevens (nog niet begonnen), ruststand, toeschouwers.',
       `Daarna: sc Heerenveen - Go Ahead Eagles, ${whenOf(next)}.`,
+      'Gegevens invullen',
     ])
     expect(card).toContain('<p class="hf-intro"><b><strong>sc Heerenveen - N.E.C.</strong></b></p>')
-    // The step is a link with an arrow in the blue strip at the foot of the card, after
-    // "Daarna", named with the match for a screen reader; "Daarna" is plain text.
+    // The step is a card link at the bottom of the card, after "Daarna", named with the match
+    // for a screen reader; "Daarna" is plain text.
     expect(stepOf(html)).toEqual({
       href: `/beheer/wedstrijden/${id}/gegevens`,
       name: 'Gegevens invullen: sc Heerenveen - N.E.C.',
+      // The name starts with what is on the screen (WCAG 2.5.3).
+      text: 'Gegevens invullen',
     })
     expect(card).toMatch(
-      /toeschouwers\.<\/p><p class="hf-meta">Daarna[^<]*<\/p><div class="hf-card-strip[^"]*"><a [^>]*>[\s\S]*?<\/a><\/div><\/section>$/u,
+      /toeschouwers\.<\/p><p class="hf-meta">Daarna[^<]*<\/p><p[^>]*><a [^>]*>[\s\S]*?<\/a><\/p><\/section>$/u,
     )
     expect(card).not.toContain('<button')
     expect(card).toContain('hf-icon-tail')
@@ -580,10 +584,11 @@ describe('the card Aan de beurt', () => {
 
     const html = await list()
 
-    expect(linesOf(html).slice(3)).toEqual(['Live'])
+    expect(linesOf(html).slice(3)).toEqual(['Live', 'Bijhouden'])
     expect(stepOf(html)).toEqual({
       href: `/beheer/wedstrijden/${id}/gegevens/live`,
       name: 'Bijhouden: sc Heerenveen - N.E.C.',
+      text: 'Bijhouden',
     })
   })
 
@@ -685,12 +690,12 @@ describe('the card Aan de beurt', () => {
     expect(html).toContain('kwaliteit-kop')
   })
 
-  it('has the links to add a match and to the quality in the strips of their cards, and no loose ones', async () => {
+  it('has the links to add a match and to the quality as card links at the bottom of their cards, and no loose ones', async () => {
     const html = await list()
     // Nothing stands loose under the introduction.
     expect(html.slice(html.indexOf('</h1>'), html.indexOf('<section'))).not.toContain('<a ')
-    expect(html).toMatch(/<div class="hf-card-strip[^"]*"><a href="\/beheer\/wedstrijden\/nieuw">Wedstrijd /u)
-    expect(html).toMatch(/<div class="hf-card-strip[^"]*"><a href="\/beheer\/wedstrijden\/kwaliteit">Kwaliteit van /u)
+    expect(html).toMatch(/<p[^>]*><a href="\/beheer\/wedstrijden\/nieuw">Wedstrijd /u)
+    expect(html).toMatch(/<p[^>]*><a href="\/beheer\/wedstrijden\/kwaliteit">Kwaliteit van /u)
     expect(html).toContain('Een wedstrijd die Wikipedia niet heeft, zoals een oefenduel.')
     expect(html).toContain('Wat er per seizoen ontbreekt.')
   })

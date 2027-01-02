@@ -579,7 +579,7 @@ describe('the record screen of a match that is being played', () => {
     }
   }
 
-  it('says Live and that there is no result yet, and has the link Wedstrijd afgelopen in a strip', async () => {
+  it('says Live and that there is no result yet, and has the card link Wedstrijd afgelopen', async () => {
     await beginMatch()
 
     const html = await page(matchId)
@@ -590,10 +590,7 @@ describe('the record screen of a match that is being played', () => {
     expect(headings(html, 2)).toContain('Wedstrijd afgelopen')
     // A link to the confirmation, so it works without JavaScript, and no button for it.
     expect(html).toMatch(
-      new RegExp(
-        `<div class="hf-card-strip[^"]*"><a href="/beheer/wedstrijden/${matchId}/gegevens/afgelopen">Wedstrijd afgelopen</a></div>`,
-        'u',
-      ),
+      new RegExp(`<p[^>]*><a href="/beheer/wedstrijden/${matchId}/gegevens/afgelopen">Wedstrijd `, 'u'),
     )
     expect(html).not.toContain('>Wedstrijd afgelopen</button>')
   })

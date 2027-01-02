@@ -11,3 +11,4 @@
 - **Waarom:** zie _Een knop die alleen naar een pagina gaat, is een link in een balk onderaan de kaart_ in `designsysteem/`: een actie die navigeert is een link, en `Button` krijgt geen `href` (#1992).
   Zo geldt in Beheer dezelfde regel als op de rest van de site.
 - **Alternatieven:** de knoppen in Beheer laten staan, omdat Beheer maar voor een paar redacteuren is (dan zijn er twee regels in één site); de plus laten vallen.
+- **Later:** 2 januari 2027: een link in een kaart staat niet meer in een blauwe balk maar is een kaartlink (#3083); zie _Beheer heeft geen balk onder aan een kaart, maar kaartlinks_.

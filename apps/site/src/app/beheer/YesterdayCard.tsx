@@ -36,11 +36,7 @@ export function YesterdayCard({ fans, visits }: { fans: ReportFigures['fans']; v
       </Heading>
       {visits?.problem && <Text>{visits.problem}</Text>}
       <FigureList figures={figures.map(({ figure, label }) => ({ figure: formatNumber(figure), label }))} />
-      {visits && (
-        <Card.Strip tone="blue">
-          <CardLink href={visitsPath}>Naar Bezoek</CardLink>
-        </Card.Strip>
-      )}
+      {visits && <CardLink href={visitsPath}>Naar Bezoek</CardLink>}
     </Card>
   )
 }

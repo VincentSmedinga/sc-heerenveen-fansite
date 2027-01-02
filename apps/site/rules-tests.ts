@@ -15,6 +15,7 @@ export const rulesTests = [
   'src/beheer/article-form.test.ts',
   'src/beheer/article-versions.test.ts',
   'src/beheer/audit-log.test.ts',
+  'src/beheer/card-strips.test.ts',
   'src/beheer/density.test.ts',
   'src/beheer/player-cache-actions.test.ts',
   'src/beheer/routes.test.ts',

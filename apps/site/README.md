@@ -1891,10 +1891,12 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
   - **Gegevens** toont drie balken uit de functies van Voetbal › Gegevens (`src/beheer/dashboard/data.ts`): selecties, opstellingen en toeschouwers.
     De aantallen ontbrekende opstellingen en toeschouwers tellen tegen de gespeelde wedstrijden sinds 1990/91.
   - **Jouw artikelen** zijn hoogstens vijf eigen artikelen, het laatst aangepaste boven.
+  - De links onder aan de kaarten van Beheer zijn kaartlinks (`CardLink`), geen balk (`Card.Strip`); `src/beheer/card-strips.test.ts` bewaakt dat (#3083).
 - Het menu is de kaart van het beheer: `src/beheer/screens.ts` zegt welke rol welk scherm ziet; `src/beheer/routes.test.ts` controleert dat elke pagina en actie de rol vraagt die erbij hoort.
   Onder het hoofdmenu staat op elke pagina onder `/beheer` (behalve de inlogpagina's) het menu van het beheer: `NavigationBar` van het designsysteem, met een `label`, getekend door `AdminBar` in het slot `@shortcuts` (`app/@shortcuts/beheer`).
-  De eerste regel heeft Overzicht, de groepen Voetbal, Redactie, Fans, Site (alleen voor de eigenaar) en Account, en rechts Uitloggen.
-  De tweede, lichtere regel (`tone="light"`) heeft de pagina's van de groep waarin je bent; op Overzicht en bij een groep met één pagina is hij er niet, en een auteur heeft één regel met zijn pagina's.
+  De eerste regel heeft de groepen Voetbal, Redactie, Fans, Site (alleen voor de eigenaar) en Account, en rechts Uitloggen.
+  De startpagina open je met "Beheer" in het hoofdmenu; daar is niets in de balk de huidige plek.
+  De tweede, lichtere regel (`tone="light"`) heeft de pagina's van de groep waarin je bent; op de startpagina en bij een groep met één pagina is hij er niet, en een auteur heeft één regel met zijn pagina's.
   `menuFor` in `src/beheer/screens.ts` maakt beide regels uit `screenGroups`.
   De link naar Mijn account heet "Mijn account (Eva)", met de voornaam van het account.
   Uitzondering: bij een redacteur heeft de groep Account één pagina, en heet de link "Account".
@@ -2103,7 +2105,7 @@ Een oud adres met `?tonen=` toont de lijst: de parameter doet niets meer.
 Vanaf 66rem staan de lijsten in de brede kolom (ongeveer 70%) en de kaarten met links in de zijbalk (#2843, `areasOf` in `page.tsx`): in het lopende seizoen **Aan de beurt** (`UpNextCard.tsx`), een sterke kaart, en altijd "Nieuwe wedstrijd" (de link "Wedstrijd toevoegen") en "Kwaliteit" (de link "Kwaliteit van wedstrijden").
 Van 52 tot 66rem zijn de twee kolommen even breed.
 Op een smaller scherm en in de leesvolgorde komt de zijbalk vóór de lijsten, na de melding van een actie.
-Aan de beurt toont één wedstrijd met één stap: een `Link` met een pijl, op een eigen regel, met de wedstrijd in zijn naam voor een schermlezer.
+Aan de beurt toont één wedstrijd met één stap: een kaartlink (`CardLink`) onder in de kaart, met de wedstrijd in zijn naam voor een schermlezer.
 `upNextOf` in `src/beheer/up-next.ts` kiest ze, en de startpagina gebruikt dezelfde functie.
 De volgorde: een wedstrijd die bezig is ("Bijhouden", met de stand uit de doelpunten in de wedstrijdgegevens), de wedstrijd van vandaag voor de aftrap ("Opstelling klaarzetten"), en dan de laatste wedstrijd die voorbij is, als hij iets mist.
 De link hoort dan bij het eerste wat hij mist: "Uitslag invullen" (deel `uitslag`), "Gegevens invullen", "Gegevens afmaken", "Gegevens nakijken" of "Ruststand invullen" (de wedstrijdgegevens), of "Toeschouwers invullen" (deel `details`).
@@ -2182,7 +2184,7 @@ Ze zegt wat de volgende import van het boek terugzet en wat blijft staan.
 De melding staat op de pagina van de wedstrijd en al haar delen, op dit scherm en op Gegevens plakken.
 Er is niets op slot, en opslaan werkt als bij elke andere wedstrijd.
 Een wedstrijd die niet bestaat, van een latere dag is, uitgesteld of afgelast is, geeft "niet gevonden".
-Bij een wedstrijd die nog wordt gespeeld staat in de rij onder het formulier de link "Wedstrijd afgelopen", in de blauwe balk van de kaart, die naar `/beheer/wedstrijden/<nummer>/gegevens/afgelopen` gaat: daar bevestigt de redactie de stand uit de doelpunten in de wedstrijdgegevens (`finishMatch`), de wedstrijd krijgt zijn uitslag en wordt `played`, en de gegevens blijven `bezig`.
+Bij een wedstrijd die nog wordt gespeeld staat in de rij onder het formulier de kaartlink "Wedstrijd afgelopen", die naar `/beheer/wedstrijden/<nummer>/gegevens/afgelopen` gaat: daar bevestigt de redactie de stand uit de doelpunten in de wedstrijdgegevens (`finishMatch`), de wedstrijd krijgt zijn uitslag en wordt `played`, en de gegevens blijven `bezig`.
 De lijst met wedstrijden heeft een kolom Gegevens (Leeg, Bezig, Klaar of Controleer), en de pagina van een wedstrijd linkt naar het scherm.
 `/beheer/wedstrijden/<nummer>/gegevens/live` (`src/app/beheer/wedstrijden/[id]/gegevens/live`) is het snelle scherm om de wedstrijdgegevens bij te houden vanaf een telefoon: een formulier voor een doelpunt, een kaart en een wissel.
 Blessuretijd staat naast Minuut en is er met JavaScript alleen bij 45, 90, 105 en 120 (`MomentFields` in `LiveForms.tsx`); zonder JavaScript is het altijd zichtbaar.

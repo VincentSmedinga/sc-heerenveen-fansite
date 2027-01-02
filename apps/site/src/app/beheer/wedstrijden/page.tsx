@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 
 import { listMatchSeasons } from '@fansite/db/queries'
 import { seasonOf } from '@fansite/db/season'
-import { Card, DataTable, Heading, Link, Notice, Page, SeasonPicker, Tag, Text } from '@fansite/design-system'
+import { Card, CardLink, DataTable, Heading, Notice, Page, SeasonPicker, Tag, Text } from '@fansite/design-system'
 import { homeFirst } from '@fansite/design-system/score'
 import { Fragment } from 'react'
 
@@ -103,22 +103,14 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
             Nieuwe wedstrijd
           </Heading>
           <Text>Een wedstrijd die Wikipedia niet heeft, zoals een oefenduel.</Text>
-          <Card.Strip tone="blue">
-            <Link href={addPath} icon="arrow-right">
-              Wedstrijd toevoegen
-            </Link>
-          </Card.Strip>
+          <CardLink href={addPath}>Wedstrijd toevoegen</CardLink>
         </Card>
         <Card aria-labelledby="kwaliteit-kop" surface="soft">
           <Heading id="kwaliteit-kop" level={2}>
             Kwaliteit
           </Heading>
           <Text>Wat er per seizoen ontbreekt.</Text>
-          <Card.Strip tone="blue">
-            <Link href={matchQualityPath} icon="arrow-right">
-              Kwaliteit van wedstrijden
-            </Link>
-          </Card.Strip>
+          <CardLink href={matchQualityPath}>Kwaliteit van wedstrijden</CardLink>
         </Card>
       </Page.Section>
       {rows.length === 0 ? (

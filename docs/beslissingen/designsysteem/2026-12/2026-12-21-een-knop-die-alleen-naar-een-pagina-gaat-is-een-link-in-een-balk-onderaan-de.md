@@ -27,3 +27,4 @@
 - **Alternatieven:** een `ButtonLink` of een `Button` met `href` (een link die eruitziet als een knop); een link over de hele kaart (twee links in één kaart sluiten dat uit); de GET-knop houden.
 - **Later:** sinds 28 december 2026 heeft de blauwe balk de vulling van de zachte kaart en geen tint 50 meer (#2801); zie _De blauwe balk onderaan een kaart heeft het blauw van de zachte kaart_.
   De rest blijft gelden.
+- **Later:** 2 januari 2027: in Beheer geldt de balk niet, daar is de link een kaartlink (#3083); zie _Beheer heeft geen balk onder aan een kaart, maar kaartlinks_ in `site/`.

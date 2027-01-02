@@ -28,11 +28,8 @@ export type ScreenGroup = {
   screens: readonly Screen[]
 }
 
-/** The start of the admin, the first item of the menu and in no group. */
-export const overview: Screen = { href: '/beheer', label: 'Overzicht', roles: allRoles }
-
 /**
- * Every other screen of the admin by its group, in the order the menu shows them, with the
+ * Every screen of the admin by its group, in the order the menu shows them, with the
  * roles that may see it. A new screen is one line here. The menu is a map and no guard: the
  * page of the screen still calls requireRole() itself.
  */
@@ -65,7 +62,6 @@ export const screenGroups: readonly ScreenGroup[] = [
     screens: [
       { href: '/beheer/artikelen', label: 'Artikelen', roles: allRoles },
       { href: '/beheer/berichten', label: 'Berichten', roles: workRoles },
-      { href: '/beheer/fantest', label: 'Fankwis', roles: allRoles },
       { href: '/beheer/lezerspost', label: 'Lezerspost', roles: workRoles },
     ],
   },
@@ -73,6 +69,7 @@ export const screenGroups: readonly ScreenGroup[] = [
     label: 'Fans',
     screens: [
       { href: '/beheer/tribune', label: 'Fan ’e tribune', roles: workRoles },
+      { href: '/beheer/fantest', label: 'Fankwis', roles: allRoles },
       { href: '/beheer/supporters', label: 'Fanaccounts', roles: workRoles },
     ],
   },
@@ -92,8 +89,8 @@ export const screenGroups: readonly ScreenGroup[] = [
   },
 ]
 
-/** Every screen of the admin, the start first. */
-export const screens: readonly Screen[] = [overview, ...screenGroups.flatMap((group) => group.screens)]
+/** Every screen of the admin, without the start: that is the item Beheer of the main menu. */
+export const screens: readonly Screen[] = screenGroups.flatMap((group) => group.screens)
 
 /** A link of the menu. */
 export type MenuItem = {
@@ -105,20 +102,13 @@ export type MenuItem = {
 
 /**
  * The screen a path belongs to, as its href: the screen itself and every page below it, such
- * as `/beheer/artikelen/12`, and the addresses in its `also`. The overview is the start page
- * alone, because every address of the admin starts with it. A path that is no screen's has
- * none.
+ * as `/beheer/artikelen/12`, and the addresses in its `also`. A path that is no screen's,
+ * such as the start of the admin, has none.
  */
 export function currentScreen(pathname: string): string | undefined {
   const matches = screens.flatMap(({ also = [], href }) =>
-    (href === overview.href ? [] : [href, ...also])
-      .filter((address) => isAtOrBelow(pathname, address))
-      .map((address) => ({ address, href })),
+    [href, ...also].filter((address) => isAtOrBelow(pathname, address)).map((address) => ({ address, href })),
   )
-
-  if (pathname === overview.href) {
-    return overview.href
-  }
 
   return matches.toSorted((a, b) => b.address.length - a.address.length)[0]?.href
 }
@@ -133,8 +123,8 @@ export function isLoginPage(pathname: string): boolean {
 }
 
 /**
- * The menu of a role on a path. The first row has Overzicht and a link for each group, which
- * opens the group's first page. The second row has the pages of the group the path is in. It
+ * The menu of a role on a path. The first row has a link for each group, which opens the
+ * group's first page. The second row has the pages of the group the path is in. It
  * is there when that group has more than one page for the role; with one page, the group's
  * link is the page itself. An author has no groups but one row with his screens. The link to
  * Mijn account has the first name of the account after it.
@@ -155,7 +145,7 @@ export function menuFor(
     .filter((group) => group.screens.length > 0)
 
   if (role === 'author') {
-    return { first: [overview, ...groups.flatMap((group) => group.screens)].map(item) }
+    return { first: groups.flatMap((group) => group.screens).map(item) }
   }
 
   const here = groups.find((group) => group.screens.some((screen) => screen.href === current))
@@ -166,7 +156,7 @@ export function menuFor(
   })
 
   return {
-    first: [item(overview), ...groups.map(groupItem)],
+    first: groups.map(groupItem),
     ...(here && here.screens.length > 1 ? { second: { items: here.screens.map(item), label: here.label } } : {}),
   }
 }
