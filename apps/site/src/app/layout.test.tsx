@@ -366,6 +366,7 @@ describe('the red header of the test environment', () => {
 
 describe('the black theme', () => {
   afterEach(() => {
+    vi.mocked(usePathname).mockReturnValue('/wedstrijden')
     theme.black = false
     theme.message = ''
     pass.token = undefined
@@ -401,6 +402,17 @@ describe('the black theme', () => {
     expect(html).toContain('<p>Een &lt;korte&gt; tekst.</p>')
     expect(html.indexOf('</nav>')).toBeLessThan(html.indexOf('hf-page-announcement'))
     expect(html.indexOf('hf-page-announcement')).toBeLessThan(html.indexOf('hf-page-body'))
+  })
+
+  it.each(['/beheer', '/beheer/thema', '/beheer/inloggen'])('has no bar on %s, and is black there', async (path) => {
+    vi.mocked(usePathname).mockReturnValue(path)
+    theme.black = true
+    theme.message = 'Een korte tekst.'
+
+    const html = await page()
+
+    expect(html).toContain('hf-page-black')
+    expect(html).not.toContain('hf-page-announcement')
   })
 
   it('has no bar without a text, or with the theme off', async () => {

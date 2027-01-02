@@ -2182,7 +2182,8 @@ Spellen is de som van de inzendingen zoals Gisteren ze telt: bij Útblinker het 
 Daar zet de eigenaar het zwarte thema aan tot en met een laatste dag, die al een week verder is ingevuld, en weer uit.
 Na die dag, op Nederlandse tijd, is het thema vanzelf uit.
 De eigenaar kan er een korte tekst bij schrijven, van hoogstens 300 tekens.
-Die staat op elke pagina in een balk onder het menu (`Page.Announcement`), zolang het thema aan is.
+Die staat op elke publieke pagina met een menu in een balk daaronder (`Page.Announcement`), zolang het thema aan is.
+In het beheer staat de balk niet (`src/PublicOnly.tsx`).
 Uitzetten wist de tekst.
 De tabel `black_theme` heeft hoogstens één rij; `src/black-theme.ts` leest die bij elk verzoek, en zonder database blijft de site zoals altijd.
 Aan betekent: `Page` krijgt `appearance="black"` en de balken van de browser zijn `grey-950`, ook in het beheer en op de pagina van de poort.

@@ -16,6 +16,7 @@ import { headerColour } from '../colours'
 import { reviewBranch, statsSettings } from '../env'
 import { HelpInvitation } from '../HelpInvitation'
 import { PrintSource } from '../PrintSource'
+import { PublicOnly } from '../PublicOnly'
 import { ServiceWorker } from '../ServiceWorker'
 import { SiteNavigation } from '../SiteNavigation'
 import { SupporterButton } from '../SupporterButton'
@@ -161,8 +162,13 @@ export default async function RootLayout({
           </Page.Header>
           <SiteNavigation subnav={subnav} />
           {shortcuts}
-          {/* The owner's short text under all bars of the menu, in the black theme. */}
-          {message === '' ? null : <Page.Announcement label="Mededeling">{message}</Page.Announcement>}
+          {/* The owner's short text under all bars of the menu, in the black theme. It is for
+              visitors, so the admin has no bar. */}
+          {message === '' ? null : (
+            <PublicOnly>
+              <Page.Announcement label="Mededeling">{message}</Page.Announcement>
+            </PublicOnly>
+          )}
           <Page.Body>{children}</Page.Body>
           <HelpInvitation />
           <Page.Footer>

@@ -56,7 +56,7 @@ export function ThemeForm({
         </Field>
         <Field
           error={state.errors?.message}
-          hint="Niet verplicht, hoogstens 300 tekens. De tekst staat op elke pagina in een balk onder het menu."
+          hint="Niet verplicht, hoogstens 300 tekens. De tekst staat in een balk onder het menu, op de site en niet in het beheer."
           id={messageId}
           label="Korte tekst"
         >
