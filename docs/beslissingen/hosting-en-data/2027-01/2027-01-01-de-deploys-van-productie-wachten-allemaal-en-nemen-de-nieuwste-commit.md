@@ -11,3 +11,4 @@
   De volgorde in de rij doet er niet toe, omdat elke deploy de nieuwste neemt.
 - **Nadeel:** slagen beide controles tegelijk, dan kan dezelfde commit twee keer worden gedeployd.
 - **Alternatieven:** de commit van de run zelf deployen, waarbij een oudere run een nieuwere versie kan overschrijven; de laatste deploy uit de lijst Deployments van GitHub lezen, die de commit van `main` noemt en niet de gebouwde.
+- **Later:** zie _De deploytaak neemt de commit van de eerste taak over, en de eerste taak gelooft de gebeurtenis_: de deploytaak zoekt niet meer alleen zelf, ze neemt de commit van de eerste taak of een nieuwere.
