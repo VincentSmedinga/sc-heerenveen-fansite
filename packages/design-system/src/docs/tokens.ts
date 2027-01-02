@@ -810,6 +810,14 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
         'Pictogram van de ronde knoppen op de testomgeving, in rust',
         'grafisch',
       ),
+      pair('accent-on-header', 'header-black', 'Streep onder de huidige pagina in het zwarte thema', 'grafisch'),
+      pair('accent-on-header', 'submenu-black', 'Streep in de balk met subpagina’s van het zwarte thema', 'grafisch'),
+      pair(
+        'icon-on-header-black-quiet',
+        'header-black',
+        'Pictogram van de ronde knoppen in het zwarte thema, in rust',
+        'grafisch',
+      ),
       pair('border-input', 'surface', 'Rand van een invoerveld op een vlak', 'grafisch'),
       pair(
         'border-segmented',

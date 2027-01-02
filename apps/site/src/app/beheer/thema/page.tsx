@@ -36,11 +36,11 @@ export default async function ThemePage({
 }) {
   await requireRole('owner')
 
-  const { melding } = await searchParams
+  const { keer, melding } = await searchParams
   const lastDay = await readBlackThemeLastDay(getDatabase().db)
   const on = lastDay !== undefined
-  // The last day makes the notice a new one, so it gets the focus again after the next save.
-  const noticeId = `melding-${lastDay ?? 'uit'}`
+  // A new id for every save, so the notice gets the focus again.
+  const noticeId = `melding-${typeof keer === 'string' ? keer : ''}`
   const notice =
     typeof melding === 'string' && Object.hasOwn(themeNotices, melding)
       ? themeNotices[melding as keyof typeof themeNotices]

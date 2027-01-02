@@ -8,7 +8,12 @@ import { adminFailure } from '#src/beheer/failure'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 
+import type { themeNotices } from './paths'
+
 import { themePath } from './paths'
+
+/** The page with its notice. The moment makes each notice a new one, so it gets the focus. */
+const noticePath = (notice: keyof typeof themeNotices) => `${themePath}?melding=${notice}&keer=${Date.now()}`
 
 /** What the form of the last day shows after a save that did not work. */
 export type ThemeFormState = { error?: string; failure?: string; lastDay?: string }
@@ -36,7 +41,7 @@ export async function submitLastDay(_previous: ThemeFormState, formData: FormDat
 
   // The header of every page follows the theme.
   revalidatePath('/', 'layout')
-  redirect(`${themePath}?melding=aan`)
+  redirect(noticePath('aan'))
 }
 
 /** Switches the black theme off. For the owner only. */
@@ -45,5 +50,5 @@ export async function submitOff() {
 
   await switchBlackThemeOff(getDatabase().db, userId)
   revalidatePath('/', 'layout')
-  redirect(`${themePath}?melding=uit`)
+  redirect(noticePath('uit'))
 }

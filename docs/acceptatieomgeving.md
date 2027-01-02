@@ -1270,6 +1270,7 @@ In de app op het beginscherm van een iPhone opent de link in Safari: vul daar de
 Wie is ingelogd, ziet op acceptatie een rode kop en een rood hoofdmenu, ook in het beheer.
 Zo zie je in één oogopslag dat dit de testomgeving is.
 De pagina van de poort en wie niet is ingelogd houden de blauwe kop.
+Staat het zwarte thema aan (Site › Thema), dan is de kop voor iedereen zwart, ook op de pagina van de poort.
 De voorwaarde staat in `apps/site/src/acceptance-header.ts`, de kleuren in de tokens met `acceptance` in de naam.
 
 **Hoe lang.**

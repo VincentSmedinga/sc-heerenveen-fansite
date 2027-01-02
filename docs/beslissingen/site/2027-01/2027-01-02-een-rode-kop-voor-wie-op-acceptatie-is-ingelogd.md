@@ -15,3 +15,4 @@
     De kop en het menu lezen als één band.
   - Alleen naar `SITE_ENV` kijken.
     Dan is de kop ook rood voor wie de pagina om in te loggen opent.
+- **Later:** het zwarte thema gaat voor de rode kop en maakt ook de pagina van de poort en de andere omgevingen zwart; zie _Het zwarte thema gaat vanzelf uit en gaat voor de rode kop_ (2 januari 2027).
