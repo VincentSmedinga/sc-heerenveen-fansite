@@ -243,6 +243,7 @@ export { OwnPointsCard } from './components/own-points-card/OwnPointsCard'
 export type { OwnPointsCardProps, OwnPointsFigure } from './components/own-points-card/OwnPointsCard'
 export { Page } from './components/page/Page'
 export type {
+  PageAnnouncementProps,
   PageBodyProps,
   PageCellProps,
   PageFooterProps,

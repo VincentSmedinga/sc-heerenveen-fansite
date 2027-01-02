@@ -11,6 +11,7 @@ import { preload } from 'react-dom'
 
 import { pageAppearance } from '../appearance'
 import { gateHeader } from '../beheer/access'
+import { currentBlackTheme } from '../black-theme'
 import { headerColour } from '../colours'
 import { reviewBranch, statsSettings } from '../env'
 import { HelpInvitation } from '../HelpInvitation'
@@ -141,6 +142,8 @@ export default async function RootLayout({
     )
   }
 
+  const message = (await currentBlackTheme())?.message ?? ''
+
   return (
     <Root suppressHydrationWarning>
       {/* stats.js counts the page view, only where GoatCounter is set up (#2371). */}
@@ -158,6 +161,8 @@ export default async function RootLayout({
           </Page.Header>
           <SiteNavigation subnav={subnav} />
           {shortcuts}
+          {/* The owner's short text under all bars of the menu, in the black theme. */}
+          {message === '' ? null : <Page.Announcement label="Mededeling">{message}</Page.Announcement>}
           <Page.Body>{children}</Page.Body>
           <HelpInvitation />
           <Page.Footer>

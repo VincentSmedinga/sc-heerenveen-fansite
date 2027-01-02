@@ -2181,11 +2181,14 @@ Spellen is de som van de inzendingen zoals Gisteren ze telt: bij Útblinker het 
 `/beheer/thema` is de pagina Site › Thema, alleen voor de eigenaar (#3081).
 Daar zet de eigenaar het zwarte thema aan tot en met een laatste dag, die al een week verder is ingevuld, en weer uit.
 Na die dag, op Nederlandse tijd, is het thema vanzelf uit.
+De eigenaar kan er een korte tekst bij schrijven, van hoogstens 300 tekens.
+Die staat op elke pagina in een balk onder het menu (`Page.Announcement`), zolang het thema aan is.
+Uitzetten wist de tekst.
 De tabel `black_theme` heeft hoogstens één rij; `src/black-theme.ts` leest die bij elk verzoek, en zonder database blijft de site zoals altijd.
 Aan betekent: `Page` krijgt `appearance="black"` en de balken van de browser zijn `grey-950`, ook in het beheer en op de pagina van de poort.
 Op acceptatie gaat zwart voor de rode kop.
 Het manifest van de app op het beginscherm verandert niet.
-Aanzetten, de dag wijzigen en uitzetten komen in het logboek.
+Aanzetten, opslaan en uitzetten komen in het logboek; de tekst zelf staat daar niet in.
 
 ### De wedstrijdgegevens invullen
 

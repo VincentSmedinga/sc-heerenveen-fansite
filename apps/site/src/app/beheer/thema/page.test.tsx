@@ -6,10 +6,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createAccount } from '#src/beheer/accounts'
-import { parseLastDay, proposedLastDay, switchBlackThemeOn } from '#src/beheer/black-theme'
-import { readBlackThemeLastDay } from '#src/black-theme'
+import { parseLastDay, parseMessage, proposedLastDay, switchBlackThemeOn } from '#src/beheer/black-theme'
+import { readBlackTheme } from '#src/black-theme'
 
-import { submitLastDay, submitOff } from './actions'
+import { submitOff, submitTheme } from './actions'
 import ThemePage from './page'
 
 const { requireRole, revalidatePath } = vi.hoisted(() => ({ requireRole: vi.fn(), revalidatePath: vi.fn() }))
@@ -45,9 +45,10 @@ beforeEach(async () => {
   revalidatePath.mockReset()
 })
 
-const form = (day: string) => {
+const form = (day: string, text = '') => {
   const data = new FormData()
   data.set('dag', day)
+  data.set('tekst', text)
 
   return data
 }
@@ -82,7 +83,7 @@ describe('the last day of the form', () => {
 describe('Site › Thema', () => {
   it('asks for the owner on the page and on both actions', async () => {
     await page()
-    await expect(submitLastDay({}, form('2999-01-01'))).rejects.toThrow('redirect')
+    await expect(submitTheme({}, form('2999-01-01'))).rejects.toThrow('redirect')
     await expect(submitOff()).rejects.toThrow('redirect')
 
     expect(requireRole.mock.calls).toEqual([['owner'], ['owner'], ['owner']])
@@ -97,9 +98,9 @@ describe('Site › Thema', () => {
   })
 
   it('switches the theme on, logs who did and until when, and draws every page anew', async () => {
-    await expect(submitLastDay({}, form('2999-01-01'))).rejects.toThrow('redirect to /beheer/thema?melding=aan')
+    await expect(submitTheme({}, form('2999-01-01'))).rejects.toThrow('redirect to /beheer/thema?melding=aan')
 
-    expect(await readBlackThemeLastDay(database.db)).toBe('2999-01-01')
+    expect((await readBlackTheme(database.db))?.lastDay).toBe('2999-01-01')
     expect(await log()).toEqual([
       { action: 'theme.black-on', detail: 'tot en met 2999-01-01', itemId: 1, userId: owner },
     ])
@@ -108,7 +109,7 @@ describe('Site › Thema', () => {
     const html = await page()
 
     expect(html).toContain('Het zwarte thema staat aan, tot en met dinsdag 1 januari 2999.')
-    expect(html).toContain('Dag opslaan')
+    expect(html).toContain('Opslaan')
     expect(html).toContain('Uitzetten')
   })
 
@@ -116,35 +117,69 @@ describe('Site › Thema', () => {
     const now = vi.spyOn(Date, 'now')
 
     now.mockReturnValue(1)
-    await expect(submitLastDay({}, form('2999-01-01'))).rejects.toThrow('redirect to /beheer/thema?melding=aan&keer=1')
+    await expect(submitTheme({}, form('2999-01-01'))).rejects.toThrow('redirect to /beheer/thema?melding=aan&keer=1')
     now.mockReturnValue(2)
-    await expect(submitLastDay({}, form('2999-01-01'))).rejects.toThrow('redirect to /beheer/thema?melding=aan&keer=2')
+    await expect(submitTheme({}, form('2999-01-01'))).rejects.toThrow('redirect to /beheer/thema?melding=aan&keer=2')
 
     now.mockRestore()
   })
 
   it('gives the theme another last day', async () => {
-    await switchBlackThemeOn(database.db, owner, '2999-01-01')
-    await expect(submitLastDay({}, form('2999-02-01'))).rejects.toThrow('redirect')
+    await switchBlackThemeOn(database.db, owner, '2999-01-01', '')
+    await expect(submitTheme({}, form('2999-02-01'))).rejects.toThrow('redirect')
 
-    expect(await readBlackThemeLastDay(database.db)).toBe('2999-02-01')
+    expect((await readBlackTheme(database.db))?.lastDay).toBe('2999-02-01')
   })
 
   it('returns an error at the field and changes nothing for a day that has passed', async () => {
-    expect(await submitLastDay({}, form('2000-01-01'))).toEqual({
-      error: 'Kies vandaag of een latere dag.',
+    expect(await submitTheme({}, form('2000-01-01', 'Blijft staan.'))).toEqual({
+      errors: { lastDay: 'Kies vandaag of een latere dag.' },
       lastDay: '2000-01-01',
+      message: 'Blijft staan.',
     })
-    expect(await readBlackThemeLastDay(database.db)).toBeUndefined()
+    expect(await readBlackTheme(database.db)).toBeUndefined()
     expect(await log()).toEqual([])
   })
 
+  it('saves the text under the menu and fills it in again', async () => {
+    await expect(submitTheme({}, form('2999-01-01', '  Eerste regel.\r\nTweede <regel>. '))).rejects.toThrow('redirect')
+
+    expect((await readBlackTheme(database.db))?.message).toBe('Eerste regel. Tweede <regel>.')
+    expect(await page()).toContain('Eerste regel. Tweede &lt;regel&gt;.</textarea>')
+
+    await expect(submitTheme({}, form('2999-01-01'))).rejects.toThrow('redirect')
+
+    expect((await readBlackTheme(database.db))?.message).toBe('')
+  })
+
+  it('returns an error at the text when it is too long and changes nothing', async () => {
+    const long = 'a'.repeat(301)
+
+    expect(await submitTheme({}, form('2999-01-01', long))).toEqual({
+      errors: { message: 'Maak de tekst korter: hoogstens 300 tekens.' },
+      lastDay: '2999-01-01',
+      message: long,
+    })
+    expect(await readBlackTheme(database.db)).toBeUndefined()
+    expect(await log()).toEqual([])
+  })
+
+  it('counts the characters of the text as the database does', async () => {
+    const full = '⚽'.repeat(299) + '💙'
+
+    expect(parseMessage(full)).toEqual({ message: full })
+
+    await expect(submitTheme({}, form('2999-01-01', full))).rejects.toThrow('redirect')
+
+    expect((await readBlackTheme(database.db))?.message).toBe(full)
+  })
+
   it('switches the theme off and logs it once', async () => {
-    await switchBlackThemeOn(database.db, owner, '2999-01-01')
+    await switchBlackThemeOn(database.db, owner, '2999-01-01', '')
     await expect(submitOff()).rejects.toThrow('redirect to /beheer/thema?melding=uit')
     await expect(submitOff()).rejects.toThrow('redirect')
 
-    expect(await readBlackThemeLastDay(database.db)).toBeUndefined()
+    expect(await readBlackTheme(database.db)).toBeUndefined()
     expect((await log()).map(({ action }) => action)).toEqual(['theme.black-on', 'theme.black-off'])
   })
 })

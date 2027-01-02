@@ -521,6 +521,7 @@
      */
     --hf-colour-background-header-black: var(--hf-colour-grey-950);
     --hf-colour-background-submenu-black: var(--hf-colour-grey-900);
+    --hf-colour-background-announcement-black: var(--hf-colour-grey-800);
     --hf-colour-icon-on-header-black-quiet: var(--hf-colour-grey-400);
     --hf-colour-background-on-header-black-hover: color-mix(in srgb, var(--hf-colour-grey-200) 14%, transparent);
     --hf-colour-border-on-header-black-strong: color-mix(in srgb, var(--hf-colour-grey-200) 55%, transparent);

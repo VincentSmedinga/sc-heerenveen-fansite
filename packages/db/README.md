@@ -387,8 +387,10 @@ De importer bewaart hier over welke dagen de projecteigenaar het dagrapport kree
 
 Of het zwarte thema van de site aanstaat (#3081).
 De tabel heeft hoogstens één rij, met `id` 1 en `last_day`: de laatste dag, op Nederlandse tijd, waarop het thema aan is.
+In `message` staat de korte tekst in de balk onder het menu, hoogstens 300 tekens; leeg is geen balk.
 Zonder rij, of met een dag die voorbij is, staat het uit.
 Migratie `0165_add_black_theme` maakt de tabel en voegt `theme.black-on` en `theme.black-off` toe aan `audit_log`; ze schrijft geen rij en kan opnieuw draaien.
+Migratie `0166_add_black_theme_message` voegt `message` toe.
 Een kopie van de database neemt de tabel mee.
 
 ## De tabel `site_status`

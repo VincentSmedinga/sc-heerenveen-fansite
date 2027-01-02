@@ -480,6 +480,17 @@ describe('Page.Invitation', () => {
   })
 })
 
+describe('Page.Announcement', () => {
+  it('is a named region with the paragraph, left out on paper', () => {
+    render(<Page.Announcement label="Mededeling">Een korte alinea.</Page.Announcement>)
+
+    const region = screen.getByRole('region', { name: 'Mededeling' })
+
+    expect(region.querySelector('p')?.textContent).toBe('Een korte alinea.')
+    expect(region.className).toBe('hf-page-announcement hf-screen-only')
+  })
+})
+
 describe('Page.Columns', () => {
   it('keeps the order of the code, gives each column its side and makes a named one a region', () => {
     const { container } = render(

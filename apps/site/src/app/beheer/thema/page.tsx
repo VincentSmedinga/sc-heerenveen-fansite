@@ -6,11 +6,11 @@ import { adminAreas } from '#src/beheer/areas'
 import { proposedLastDay } from '#src/beheer/black-theme'
 import { compact } from '#src/beheer/density'
 import { requireRole } from '#src/beheer/require-role'
-import { readBlackThemeLastDay } from '#src/black-theme'
+import { readBlackTheme } from '#src/black-theme'
 import { getDatabase } from '#src/database'
 import { FocusOnLoad } from '#src/FocusOnLoad'
 
-import { submitLastDay, submitOff } from './actions'
+import { submitOff, submitTheme } from './actions'
 import { themeNotices } from './paths'
 import { ThemeForm } from './ThemeForm'
 
@@ -37,8 +37,9 @@ export default async function ThemePage({
   await requireRole('owner')
 
   const { keer, melding } = await searchParams
-  const lastDay = await readBlackThemeLastDay(getDatabase().db)
-  const on = lastDay !== undefined
+  const theme = await readBlackTheme(getDatabase().db)
+  const lastDay = theme?.lastDay
+  const on = theme !== undefined
   // A new id for every save, so the notice gets the focus again.
   const noticeId = `melding-${typeof keer === 'string' ? keer : ''}`
   const notice =
@@ -72,7 +73,12 @@ export default async function ThemePage({
           <Text appearance="meta">
             De kop, het menu en de balken van de browser zijn dan zwart, voor elke bezoeker en ook in het beheer.
           </Text>
-          <ThemeForm action={submitLastDay} lastDay={lastDay ?? proposedLastDay()} on={on} />
+          <ThemeForm
+            action={submitTheme}
+            lastDay={lastDay ?? proposedLastDay()}
+            message={theme?.message ?? ''}
+            on={on}
+          />
           {on ? (
             <Form action={submitOff}>
               <Form.Buttons>

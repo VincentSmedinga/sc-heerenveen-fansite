@@ -22,8 +22,10 @@ vi.mock('../beheer/access', () => ({
   hasAccess: vi.fn(async () => pass.valid),
 }))
 vi.mock('../database', () => ({ getDatabase: () => ({ db: {} }) }))
-const theme = vi.hoisted(() => ({ black: false }))
-vi.mock('../black-theme', () => ({ showsBlackTheme: vi.fn(async () => theme.black) }))
+const theme = vi.hoisted(() => ({ black: false, message: '' }))
+vi.mock('../black-theme', () => ({
+  currentBlackTheme: vi.fn(async () => (theme.black ? { lastDay: '2999-01-01', message: theme.message } : undefined)),
+}))
 
 /** Renders the layout, which is an async component, to markup. */
 const render = async (element: ReactElement<Parameters<typeof RootLayout>[0]>) =>
@@ -365,6 +367,7 @@ describe('the red header of the test environment', () => {
 describe('the black theme', () => {
   afterEach(() => {
     theme.black = false
+    theme.message = ''
     pass.token = undefined
     requestHeaders.value = new Headers()
   })
@@ -386,6 +389,29 @@ describe('the black theme', () => {
 
     expect(await page()).toContain('class="hf-page hf-page-black"')
     expect((await generateViewport()).themeColor).toEqual(black)
+  })
+
+  it('shows the text of the owner under the menu, before the page', async () => {
+    theme.black = true
+    theme.message = 'Een <korte> tekst.'
+
+    const html = await page()
+
+    expect(html).toContain('aria-label="Mededeling"')
+    expect(html).toContain('<p>Een &lt;korte&gt; tekst.</p>')
+    expect(html.indexOf('</nav>')).toBeLessThan(html.indexOf('hf-page-announcement'))
+    expect(html.indexOf('hf-page-announcement')).toBeLessThan(html.indexOf('hf-page-body'))
+  })
+
+  it('has no bar without a text, or with the theme off', async () => {
+    theme.black = true
+
+    expect(await page()).not.toContain('hf-page-announcement')
+
+    theme.black = false
+    theme.message = 'Een korte tekst.'
+
+    expect(await page()).not.toContain('hf-page-announcement')
   })
 
   it('goes before the red header of acceptance', async () => {

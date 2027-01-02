@@ -519,6 +519,33 @@
   }
 
   /*
+   * The bar of an announcement under the menu: as wide as the page, a step lighter than the
+   * black of the bar of sub-pages, with its text in the column like that of the body. In forced
+   * colours it has no colour of its own, so a line shows where it ends.
+   */
+  .hf-page-announcement {
+    --hf-colour-text-default: var(--hf-colour-text-on-header);
+
+    background-color: var(--hf-colour-background-announcement-black);
+    color: var(--hf-colour-text-default);
+    display: grid;
+    grid-template-columns: minmax(0, var(--hf-content-max-width));
+    justify-content: center;
+    padding-block: var(--hf-space-m);
+    padding-inline: max(var(--hf-page-inset), env(safe-area-inset-left, 0px))
+      max(var(--hf-page-inset), env(safe-area-inset-right, 0px));
+
+    > p {
+      margin: 0;
+      overflow-wrap: break-word;
+    }
+
+    @media (forced-colors: active) {
+      border-block-end: 1px solid CanvasText;
+    }
+  }
+
+  /*
    * The footer closes the page as the header opens it: a band as wide as the page, a step off
    * the page. Only its colour sets it apart from the body: it has no border, so its box has no
    * edge to draw a line on.

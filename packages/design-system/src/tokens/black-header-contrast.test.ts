@@ -16,6 +16,13 @@ describe.each(['light', 'dark'] as const)('the header of the black theme in %s',
     expect(contrast(role('text-on-header')[theme], submenu)).toBeGreaterThanOrEqual(4.5)
   })
 
+  it('gives the announcement a lighter black with text at 4,5:1', () => {
+    const announcement = role('background-announcement-black')[theme]
+
+    expect(announcement).toBe('#35312a')
+    expect(contrast(role('text-on-header')[theme], announcement)).toBeGreaterThanOrEqual(4.5)
+  })
+
   it('keeps the focus ring, the line of the current page and the quiet icon at 3:1', () => {
     for (const bar of [header, submenu]) {
       expect(contrast(role('focus-on-header')[theme], bar)).toBeGreaterThanOrEqual(3)

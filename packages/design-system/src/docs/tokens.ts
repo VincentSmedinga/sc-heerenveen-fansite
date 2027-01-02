@@ -192,6 +192,10 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
         use: 'De balk met subpagina’s in het zwarte thema',
       },
       {
+        name: '--hf-colour-background-announcement-black',
+        use: 'De balk met een mededeling onder het menu (Page.Announcement)',
+      },
+      {
         name: '--hf-colour-background-submenu-pressed',
         use: 'Vulling van een link in de balk met subpagina’s, als je hem indrukt en met de focus',
       },
@@ -641,6 +645,7 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
       pair('text-on-header', 'header-black', 'Tekst in de header van het zwarte thema', 'AA'),
       pair('text-on-header-secondary', 'header-black', 'Menu in de header van het zwarte thema', 'AA'),
       pair('text-on-header', 'submenu-black', 'Link in de balk met subpagina’s van het zwarte thema', 'AA'),
+      pair('text-on-header', 'announcement-black', 'Mededeling onder het menu', 'AA'),
       pair('text-shortcuts-label', 'shortcuts', 'Label van de balk Op deze pagina', 'AA'),
       pair('text-shortcuts-link', 'shortcuts', 'Link in de balk Op deze pagina', 'AA'),
       pair('text-shortcuts-link-hover', 'shortcuts', 'Link in de balk onder de muis', 'AA'),

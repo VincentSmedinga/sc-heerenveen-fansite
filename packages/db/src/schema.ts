@@ -889,6 +889,8 @@ export type AuditLogRow = typeof auditLog.$inferSelect
 export const blackTheme = mysqlTable('black_theme', {
   id: int('id', { unsigned: true }).primaryKey(),
   lastDay: date('last_day', { mode: 'string' }).notNull(),
+  /** The short text in the bar under the menu, empty for no bar. */
+  message: varchar('message', { length: 300 }).notNull().default(''),
 })
 
 /** The most characters a column of `articles` holds. The admin checks them before it stores. */
