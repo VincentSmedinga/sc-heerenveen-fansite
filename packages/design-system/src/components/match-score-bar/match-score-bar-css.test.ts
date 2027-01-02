@@ -95,7 +95,7 @@ describe('match-score-bar.css on paper in Firefox', () => {
 
   it('is for Firefox alone, with every minute in the layout from the start', () => {
     expect(paper).toMatch(
-      /^@layer hf\.print \{\s*@media print \{\s*@supports \(-moz-appearance: none\) \{\s*\.hf-match-score-bar-score \.hf-match-score-bar-score-text,\s*\.hf-match-score-bar-tick \.hf-match-score-bar-minute \{\s*display: inline;/u,
+      /^@layer hf\.print \{\s*@media print \{\s*@supports \(-moz-appearance: none\) \{\s*\.hf-match-score-bar-score \.hf-match-score-bar-score-text,\s*\.hf-match-score-bar-piece \.hf-match-score-bar-letter,\s*\.hf-match-score-bar-tick \.hf-match-score-bar-minute \{\s*display: inline;/u,
     )
   })
 
@@ -104,6 +104,17 @@ describe('match-score-bar.css on paper in Firefox', () => {
 
     expect(onScreen.map(({ rem }) => rem)).toEqual(['1.6', '1.8', '2.15', '2.35', '2.7', '2.9'])
     expect(scoreQueries(paper)).toEqual(onScreen.map((query) => ({ ...query, declaration: 'visibility: hidden' })))
+  })
+
+  it('leaves out a letter on a piece too narrow for it, on the screen and on paper', () => {
+    const narrow = (declaration: string) =>
+      new RegExp(
+        `@container hf-match-score-bar-piece \\(inline-size < 1rem\\) \\{\\s*\\.hf-match-score-bar-letter \\{\\s*${declaration};`,
+        'u',
+      )
+
+    expect(screen).toMatch(narrow('display: none'))
+    expect(paper).toMatch(narrow('visibility: hidden'))
   })
 
   it('hides a minute on the same widths as the screen, by not painting it', () => {

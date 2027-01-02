@@ -213,8 +213,9 @@ export function PlayerQuartersCard({
 
 /**
  * The card with the results of the matches he was in: a bar in three parts with their numbers,
- * and a sentence with the same numbers. The sentence says everything and names the parts in the
- * order of the bar, so the card needs no legend; a colour is never the only sign. With fewer
+ * and a sentence with the same numbers. Each part has its letter, W, G or V. The sentence says
+ * everything and names the parts in the order of the bar, so the card needs no legend; a colour
+ * is never the only sign. With fewer
  * than 4 matches there is no bar, only the sentence (#2608).
  */
 export function PlayerRecordCard({

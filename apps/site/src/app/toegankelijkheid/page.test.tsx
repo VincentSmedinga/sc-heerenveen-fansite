@@ -103,8 +103,8 @@ describe('the page Toegankelijkheid', () => {
     expect(html).not.toMatch(/een mens/)
   })
 
-  it('says where colour is still the only difference, and that the figures of a chart are text too', () => {
-    expect(html).toContain('in sommige grafieken is kleur nog het enige verschil.')
+  it('no longer names colour as a difference in charts, and says their figures are text too', () => {
+    expect(html).not.toContain('enige verschil')
     expect(html).toContain('De cijfers van grafieken staan ook als tekst.')
   })
 

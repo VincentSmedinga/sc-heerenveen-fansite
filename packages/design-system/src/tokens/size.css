@@ -17,9 +17,9 @@
 
     /*
      * The horizontal bars: two heights and one corner. The thin bar sits next to a number in a
-     * table cell, and is the height of the line of the results and of the parts of the score
-     * bar. The thick bar is a bar in a list, and the bar of the results. All of them have the
-     * same corner on every side.
+     * table cell. The thick bar is a bar in a list, and the bar of the results. A bar with
+     * numbers or letters in its parts takes its height from them. All of them have the same
+     * corner on every side.
      */
     --hf-size-bar-thin: 0.75rem;
     --hf-size-bar-thick: 1.25rem;

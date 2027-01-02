@@ -61,7 +61,7 @@ const meta = preview.meta({
           'Een staafje dat alleen telt is groen, zoals de balken van een tabel en een lijst; groen is dan een aantal, en rood en grijs zijn alleen een uitslag.',
           'Een plek zonder staafje toont alleen de grond, zodat de grafiek laat zien hoe lang de reeks wordt.',
           'Een plek kan ook twee staafjes naast elkaar hebben, zoals de doelpunten voor en tegen: ze delen de schaal, dus je ziet per plek welke hoger is.',
-          'Twee staafjes op één plek hebben onder de grond elk een letter, zoals V en T, en een `BarChart.Swatch` met dezelfde letter is de sleutel onder de grafiek en in de kopjes van de tabel. en `BarChart.WithTable` zet de grafiek en zijn tabel naast elkaar waar de kaart ruimte heeft.',
+          'Twee staafjes op één plek hebben onder de grond elk een letter, zoals V en T, en een `BarChart.Swatch` met dezelfde letter is de sleutel onder de grafiek en in de kopjes van de tabel. `BarChart.WithTable` zet de grafiek en zijn tabel naast elkaar waar de kaart ruimte heeft.',
           'Een staafje kan gearceerd zijn, voor een getal dat minder zeker is; zeg in woorden naast de grafiek wat het patroon betekent.',
           'Het onderdeel weet niets over wat de staafjes meten: de tonen, de schaal en de nummers zijn van de pagina.',
           'Een `BarChart.Trend` tekent er een vloeiende lijn overheen, op dezelfde schaal.',

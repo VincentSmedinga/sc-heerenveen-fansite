@@ -391,7 +391,8 @@ const quarterChartHeight = { '--hf-bar-chart-height': '9rem' } as CSSProperties
 /**
  * The card of a theme page with the goals of sc Heerenveen and of its opponents per quarter of
  * an hour: a bar chart with two bars on each quarter, for and against, on one scale, with the
- * number above each bar, a key above it and a sentence on the last quarter (see
+ * number above each bar and its letter under it, a key under the chart and a sentence on the
+ * last quarter (see
  * `lastQuarterSentence`). Under them are the same numbers in two tables, a half each, side by
  * side where they fit, which is what a screen reader gets, because the chart and its key are
  * hidden from it. Under the tables two lines say the goals after the 80th minute and in

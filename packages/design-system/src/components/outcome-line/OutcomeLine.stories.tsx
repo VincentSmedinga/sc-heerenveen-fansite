@@ -37,12 +37,10 @@ const meta = preview.meta({
 export const Default = meta.story({
   name: 'De uitslagen in één regel',
   play: async ({ canvasElement }) => {
-    // The bar is the thin one, not the thick bar of SplitBar.
-    const bar = canvasElement.querySelector<HTMLElement>('.hf-outcome-line-bar')!
-    const thin = getComputedStyle(document.documentElement).getPropertyValue('--hf-size-bar-thin').trim()
-    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+    // Every part of the bar has its letter, so the parts differ in more than colour.
+    const parts = canvasElement.querySelectorAll('.hf-outcome-line-bar > .hf-split-bar-part')
 
-    await expect(bar.getBoundingClientRect().height).toBeCloseTo(Number.parseFloat(thin) * rem, 0)
+    await expect([...parts].map((part) => part.textContent)).toEqual(['W', 'G', 'V'])
   },
 })
 

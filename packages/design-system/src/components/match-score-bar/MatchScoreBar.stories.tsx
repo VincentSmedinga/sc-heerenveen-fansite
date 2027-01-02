@@ -78,7 +78,8 @@ export const WithoutGoals = meta.story({
   play: async ({ canvasElement }) => {
     const words = [...canvasElement.querySelectorAll('.hf-table-legend-item')].map((item) => item.textContent)
 
-    await expect(words).toEqual(['Gelijk'])
+    // The square holds the letter of its pieces, before the word.
+    await expect(words).toEqual(['GGelijk'])
   },
 })
 

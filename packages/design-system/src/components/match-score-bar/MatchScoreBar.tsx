@@ -56,7 +56,7 @@ const scoreOf = (home: boolean, piece: { goalsAgainst: number; goalsFor: number 
   homeFirst(home, piece.goalsFor, piece.goalsAgainst).join(dash)
 
 /**
- * How the score stood during the match, as a thin bar with a piece for each score: green while
+ * How the score stood during the match, as a bar with a piece for each score: green while
  * sc Heerenveen was ahead, grey when it was level and red when it was behind, at home and away.
  * Every score names the home club first. It is written as small text above its piece, and shows
  * only where the piece is wide enough for it at the size of the text, so a score is never cut
@@ -69,8 +69,8 @@ const scoreOf = (home: boolean, piece: { goalsAgainst: number; goalsFor: number 
  * narrow for its letter has none, as it has no score. The bar, its marks
  * and the legend are hidden from a screen reader; a text that only they hear names the two
  * clubs, the home club first, and gives the score of every piece with its minutes, so colour is
- * never the only sign. In forced colours there is no legend, because a lead and a deficit have
- * the same colour there. match-score-bar.css gives it its look.
+ * never the only sign. In forced colours the pieces and squares are open, and the letters tell
+ * them apart. match-score-bar.css gives it its look.
  */
 export const MatchScoreBar = ({
   className,

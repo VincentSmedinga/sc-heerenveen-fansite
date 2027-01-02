@@ -137,7 +137,7 @@
 
   @container hf-match-score-bar-piece (inline-size < 1rem) {
     .hf-match-score-bar-letter {
-      visibility: hidden;
+      display: none;
     }
   }
 
@@ -309,8 +309,15 @@
   @media print {
     @supports (-moz-appearance: none) {
       .hf-match-score-bar-score .hf-match-score-bar-score-text,
+      .hf-match-score-bar-piece .hf-match-score-bar-letter,
       .hf-match-score-bar-tick .hf-match-score-bar-minute {
         display: inline;
+      }
+
+      @container hf-match-score-bar-piece (inline-size < 1rem) {
+        .hf-match-score-bar-letter {
+          visibility: hidden;
+        }
       }
 
       @container hf-match-score-bar-score (inline-size < 1.6rem) {

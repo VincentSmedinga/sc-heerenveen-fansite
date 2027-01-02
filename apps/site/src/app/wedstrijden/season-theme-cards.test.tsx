@@ -852,17 +852,21 @@ describe('the cards of the theme pages of a season', () => {
       const card = await quarterCard()
 
       expect(card.match(/hf-bar-chart-slot-pair/g)).toHaveLength(6)
-      expect(card.match(/class="hf-bar-chart-bar-label">/g)).toHaveLength(12)
+      expect(card.match(/class="hf-bar-chart-bar-label[ "]/g)).toHaveLength(12)
       expect(card).toContain('hf-bar-chart-tight')
       expect(card.match(/<table/g)).toHaveLength(2)
-      expect(card.indexOf('>tegen</p>')).toBeLessThan(card.indexOf('class="hf-bar-chart '))
-      expect(card.indexOf('class="hf-bar-chart ')).toBeLessThan(card.indexOf('<table'))
+      // The order of reading: the chart, the key under it, the table.
+      expect(card.indexOf('class="hf-bar-chart ')).toBeLessThan(card.indexOf('hf-bar-chart-keys'))
+      expect(card.indexOf('hf-bar-chart-keys')).toBeLessThan(card.indexOf('<table'))
+      expect(card).toMatch(/hf-bar-chart-bar-letter[^>]*>V</)
+      expect(card).toMatch(/hf-bar-chart-bar-letter[^>]*>T</)
     })
 
     it('hides the chart and its key from a screen reader and leaves the numbers to the tables', async () => {
       const card = await quarterCard()
 
-      expect(card).toMatch(/<p aria-hidden="true"><span[^>]*hf-bar-chart-swatch[^>]*><\/span>voor/)
+      expect(card).toMatch(/<p(?=[^>]*aria-hidden="true")[^>]*hf-bar-chart-keys/)
+      expect(card).toMatch(/hf-bar-chart-swatch-lettered[^"]*">V<\/span>voor/)
       expect(card).toMatch(/<div[^>]* aria-hidden="true" class="hf-bar-chart /)
       expect(card.match(/<table[^>]*>.*<\/table>/s)?.[0]).toContain('voor')
     })
@@ -870,14 +874,14 @@ describe('the cards of the theme pages of a season', () => {
     it('heads the columns with the words voor and tegen and a square that is decoration', async () => {
       const card = await quarterCard()
 
-      for (const [tone, word] of [
-        ['positive', 'voor'],
-        ['negative', 'tegen'],
+      for (const [tone, letter, word] of [
+        ['positive', 'V', 'voor'],
+        ['negative', 'T', 'tegen'],
       ]) {
         expect(
           card.match(
             new RegExp(
-              `<th[^>]*scope="col"[^>]*><span aria-hidden="true" class="hf-bar-chart-swatch hf-chart-tone-${tone}"></span>${word}</th>`,
+              `<th[^>]*scope="col"[^>]*><span aria-hidden="true" class="hf-bar-chart-swatch hf-bar-chart-swatch-lettered hf-chart-tone-${tone}">${letter}</span>${word}</th>`,
               'g',
             ),
           ),
@@ -1480,8 +1484,11 @@ describe('the cards of the theme pages of a season', () => {
 
     it('has a bar of the matches won, drawn and lost, hidden from a screen reader, which gets the sentence', async () => {
       const html = await card()
-      expect(html).toMatch(/<div aria-hidden="true" class="hf-split-bar hf-split-bar-numbers">/)
-      expect(html).toMatch(/<div aria-hidden="true" class="hf-split-bar-legend">/)
+      expect(html).toMatch(/<div aria-hidden="true" class="hf-split-bar hf-split-bar-numbers hf-split-bar-lettered">/)
+      expect(html).toMatch(/<div aria-hidden="true" class="hf-split-bar-legend hf-split-bar-legend-lettered">/)
+      // The letter stands before the number of its part.
+      expect(html).toContain('>W 3</span>')
+      expect(html).toContain('>G 1</span>')
       expect(html).toContain('<p class="hf-visually-hidden">3 gewonnen, 1 gelijk en 0 verloren.</p>')
       expect(html).not.toContain('Doelpunten')
       expect(html).not.toContain('Competitie')
