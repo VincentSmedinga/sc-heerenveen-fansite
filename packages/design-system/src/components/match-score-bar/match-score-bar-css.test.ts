@@ -35,7 +35,7 @@ describe('match-score-bar.css', () => {
 
   it('fills the pieces in forced colours, a draw in grey, and writes the scores in the colour of text', () => {
     expect(css).toMatch(
-      /@media \(forced-colors: active\) \{\s*\.hf-match-score-bar-piece \{\s*background-color: CanvasText;\s*\}\s*\.hf-match-score-bar-draw \{\s*background-color: GrayText;\s*\}\s*\.hf-match-score-bar-score \{\s*color: CanvasText;/u,
+      /@media \(forced-colors: active\) \{\s*\.hf-match-score-bar-piece \{\s*background-color: CanvasText;\s*\}\s*\.hf-match-score-bar-piece\.hf-match-score-bar-draw \{\s*background-color: GrayText;\s*\}\s*\.hf-match-score-bar-score \{\s*color: CanvasText;/u,
     )
   })
 

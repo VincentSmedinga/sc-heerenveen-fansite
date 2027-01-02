@@ -145,7 +145,7 @@
       background-color: CanvasText;
     }
 
-    .hf-match-score-bar-draw {
+    .hf-match-score-bar-piece.hf-match-score-bar-draw {
       background-color: GrayText;
     }
 
