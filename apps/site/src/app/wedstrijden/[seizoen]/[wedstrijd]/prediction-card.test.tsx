@@ -465,7 +465,8 @@ describe('PredictionCrowdCard', () => {
     )
     const text = plain(html)
 
-    expect(text).toContain('22 fans voorspelden deze wedstrijd. Winst')
+    // The letters of the bar, which is hidden from a screen reader, then the words under it.
+    expect(text).toContain('22 fans voorspelden deze wedstrijd. W G V Winst')
     expect(text).not.toContain('De eindstand was')
     expect(text).toContain('2–1 14 1–0 6 1–3 (uitslag) 0 anders 4')
     // Bold and marked; "(uitslag)" is there for a screen reader only.

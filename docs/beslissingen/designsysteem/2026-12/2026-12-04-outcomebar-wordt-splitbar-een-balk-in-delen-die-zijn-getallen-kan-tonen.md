@@ -24,3 +24,4 @@
 - **Later:** in licht zijn de drie blauwen lichter en heeft Ingevallen een donker getal (_De delen van een speler zijn in licht een tint lichter, en Ingevallen heeft een donker getal_, 23 december 2026).
 - **Later:** zie _De blauwen voor speeltijd zijn in licht een stap donkerder_ (26 december 2026): de drie blauwen zijn in licht weer 900, 700 en 500, met een wit getal.
 - **Later:** zie _De grijze staaf staat in licht op volle sterkte_ (26 december 2026): een deel zonder getallen van een gelijkspel neemt in licht zijn hele kleur.
+- **Later:** zie _Groene, grijze en rode delen van een balk hebben een letter_ (2 januari 2027): het vlakje van `SplitBar.Legend` heeft de letter van het deel, en het woord de kleur van de uitslag.

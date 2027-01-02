@@ -7,3 +7,4 @@
 - **Waarom:** bij 0–0 staat er dan één woord, en de grijze balk is meteen te onderscheiden van de grijze staven van de andere club eronder.
   In gedwongen kleuren hebben voorsprong en achterstand dezelfde kleur, dus daar zegt een legenda niets.
 - **Alternatieven:** altijd drie woorden.
+- **Later:** zie _Groene, grijze en rode delen van een balk hebben een letter_ (2 januari 2027): elk vierkantje heeft zijn letter, en de legenda is ook met geforceerde kleuren te zien.

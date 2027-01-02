@@ -215,7 +215,7 @@ describe('the card of a match that has begun', () => {
   })
 
   it('shows the figures of everybody under the prediction, the same as on the page of the match', () => {
-    const html = closed({
+    const markup = closed({
       crowd: {
         crowd: {
           count: 54,
@@ -225,6 +225,8 @@ describe('the card of a match that has begun', () => {
         reveal: true,
       },
     })
+    // Each word has the colour of its outcome; without those spans the line is one text.
+    const html = markup.replaceAll(/<span class="hf-chart-tone-\w+ hf-chart-tone-text">([^<]*)<\/span>/g, '$1')
 
     expect(html).toContain('54 fans voorspelden deze wedstrijd.')
     expect(html).toContain(dots('Winst 33 · Gelijk 13 · Verlies 8'))

@@ -144,13 +144,36 @@ describe('the contrast of the tones', () => {
   })
 
   // A known outcome and no requirement: positive and negative are as light as each other, so
-  // they differ in colour only. The second sign comes with issue #1875, not with a change here.
+  // they differ in colour only. Each part of a bar with them has a letter, on or under the
+  // part.
   it.each(themes)('leaves positive and negative under 3:1 against each other in %s', (theme) => {
     for (const surface of cardSurfaces) {
       const positive = partOn('positive', surface, theme).fill
       const negative = partOn('negative', surface, theme).fill
 
       expect(contrast(positive, negative), `on a ${surface} card`).toBeLessThan(3)
+    }
+  })
+})
+
+describe('the letters and words of a bar (WCAG 1.4.3)', () => {
+  const fills = ['outcome-win', 'outcome-draw-fill', 'outcome-loss']
+  const words = ['outcome-win', 'outcome-draw', 'outcome-loss']
+  const surfaces = [...new Set(['background-page', ...cardSurfaces.map(backgroundOf)])]
+
+  it.each(['light', 'dark'] as const)('has every letter on a part at 4.5:1 in %s', (theme) => {
+    const text = role('text-on-part')[theme]
+
+    for (const fill of fills) {
+      expect(contrast(text, role(fill)[theme]), fill).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it.each(['light', 'dark'] as const)('has every coloured word at 4.5:1 on each card and the page in %s', (theme) => {
+    for (const surface of surfaces) {
+      for (const word of words) {
+        expect(contrast(role(word)[theme], role(surface)[theme]), `${word} on ${surface}`).toBeGreaterThanOrEqual(4.5)
+      }
     }
   })
 })

@@ -14,7 +14,7 @@ export const generateMetadata = (): Metadata => pageMetadata('/toegankelijkheid'
 
 // The day the statement was drawn up or last updated, as YYYY-MM-DD. Change it here whenever
 // the text changes.
-const statementDate = '2027-01-01'
+const statementDate = '2027-01-02'
 
 // The statement stands in the wide column. The card with what we do in practice stands in the
 // narrow one, beside it on a wide screen and after it on a phone.
@@ -46,8 +46,7 @@ export default function AccessibilityPage() {
         <Text>
           We vinden toegankelijkheid belangrijk. Alles wat we toevoegen, maken we vanaf het begin toegankelijk. Lopende
           tekst haalt een contrast van 7:1, je ziet altijd waar de focus staat en knoppen zijn minstens 44 pixels hoog.
-          Wat nog niet goed is: in sommige grafieken is kleur nog het enige verschil. De cijfers van grafieken staan ook
-          als tekst.
+          De cijfers van grafieken staan ook als tekst.
         </Text>
       </Page.Cell>
       <Page.Cell area="contact">

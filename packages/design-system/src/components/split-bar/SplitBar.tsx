@@ -31,6 +31,12 @@ export type SplitBarPart = {
   /** The word for the part in the legend (`SplitBar.Legend`). The bar doesn't show it. */
   label?: string
   /**
+   * The letter of the part, such as `W`, so the parts can be told apart without colour. The bar
+   * shows it, before the number with `numbers`, and the legend shows it in its square, with the
+   * word in the colour of the tone. Give every part of a bar of wins, draws and losses one.
+   */
+  letter?: string
+  /**
    * What the part shows instead of its count, such as `62%` or `1,8`. The count still sets the
    * length. It only has a use with `numbers`.
    */
@@ -68,6 +74,7 @@ const toneClass = (tone: SplitBarTone) =>
  *
  * With `numbers`, each part shows its number in the full colour of its tone, and is at least as
  * wide as its number: the bar then doesn't always show the shares exactly, which is accepted.
+ * Parts with a `letter` show it in the same way, with or without a number, and are as high.
  * split-bar.css gives the look.
  */
 export const SplitBar = ({ className, numbers = false, parts, showEmpty = false, ...props }: SplitBarProps) => {
@@ -78,14 +85,21 @@ export const SplitBar = ({ className, numbers = false, parts, showEmpty = false,
   // The counts are the flex-grow of the parts: together below 1, such as two small averages,
   // they would fill only that share of the bar. Then each counts its share of the whole.
   const whole = total > 0 && total < 1 ? total : 1
+  const lettered = shown.some(({ letter }) => letter !== undefined)
 
   return (
     <div
       {...props}
       aria-hidden="true"
-      className={classNames('hf-split-bar', numbers && 'hf-split-bar-numbers', className)}
+      className={classNames(
+        'hf-split-bar',
+        numbers && 'hf-split-bar-numbers',
+        !numbers && lettered && 'hf-split-bar-letters',
+        lettered && 'hf-split-bar-lettered',
+        className,
+      )}
     >
-      {shown.map(({ count, text, tone }, index) => (
+      {shown.map(({ count, letter, text, tone }, index) => (
         <span
           className={classNames('hf-split-bar-part', toneClass(tone), count === 0 && 'hf-split-bar-part-empty')}
           // A tone can come back, such as the greys of a place with many players.
@@ -100,7 +114,7 @@ export const SplitBar = ({ className, numbers = false, parts, showEmpty = false,
             } as CSSProperties
           }
         >
-          {numbers ? (text ?? formatNumber(count)) : null}
+          {[letter, numbers ? (text ?? formatNumber(count)) : undefined].filter(Boolean).join(' ') || null}
         </span>
       ))}
     </div>
@@ -114,16 +128,40 @@ export type SplitBarLegendProps = Omit<ComponentPropsWithoutRef<'div'>, 'childre
 
 /**
  * The key of a bar with numbers: a small square in the full colour of each part and its word,
- * in the order of the bar, under the bar. It is decoration (`aria-hidden`), like the bar: the
- * page says the same in a sentence.
+ * in the order of the bar, under the bar. A part with a `letter` has it in its square, and its
+ * word takes the colour of its tone. It is decoration (`aria-hidden`), like the bar: the page
+ * says the same in a sentence.
  */
 const Legend = ({ className, parts, ...props }: SplitBarLegendProps) => (
-  <div {...props} aria-hidden="true" className={classNames('hf-split-bar-legend', className)}>
+  <div
+    {...props}
+    aria-hidden="true"
+    className={classNames(
+      'hf-split-bar-legend',
+      parts.some(({ letter }) => letter !== undefined) && 'hf-split-bar-legend-lettered',
+      className,
+    )}
+  >
     {parts
       .filter(({ count }) => count > 0)
-      .map(({ label, tone }) => (
-        <span className="hf-split-bar-legend-item" key={tone}>
-          <span className={classNames('hf-split-bar-swatch', toneClass(tone))} />
+      .map(({ label, letter, tone }) => (
+        <span
+          className={classNames(
+            'hf-split-bar-legend-item',
+            letter !== undefined && toneClass(tone),
+            letter !== undefined && 'hf-chart-tone-text',
+          )}
+          key={tone}
+        >
+          <span
+            className={classNames(
+              'hf-split-bar-swatch',
+              letter !== undefined && 'hf-split-bar-swatch-lettered',
+              toneClass(tone),
+            )}
+          >
+            {letter}
+          </span>
           {label}
         </span>
       ))}
