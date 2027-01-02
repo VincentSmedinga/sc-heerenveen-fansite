@@ -9,7 +9,8 @@
 //
 // All read only environment variables: a typed commit or a secret never reaches the text of a
 // command. `target` reads EVENT (the event of the run), TRIGGER_COMMIT (the commit of the run
-// that started it), COMMIT (typed by hand), PAUSE (the variable PRODUCTIE_DEPLOYS),
+// that started it), TRIGGER_WORKFLOW (its workflow), FOUND_COMMIT (in the deploy job, the
+// commit of the first job), COMMIT (typed by hand), PAUSE (the variable PRODUCTIE_DEPLOYS),
 // GITHUB_REPOSITORY and GH_TOKEN, and writes `commit=<sha>`, empty when nothing goes, to
 // GITHUB_OUTPUT. It and `newer` need the whole history of the repository. `newer` reads
 // HOST_RELEASE, the file `.release` of the app on the host. `secrets` reads ENVIRONMENT (the
@@ -146,17 +147,28 @@ export function checkSecrets(env) {
 }
 
 /**
- * Which commit of main a run of Production puts there. An automatic run takes the newest commit
- * that passed both workflows, and only when the commit that started it passed them too, so the
- * first of the two to finish does nothing. A run by hand takes the typed commit, or the newest
- * one without it, also while the automatic deploys are off. Returns the lines, the exit code
- * and `commit`, which is empty when nothing goes.
+ * Which commit of main a run of Production puts there. It returns the lines, the exit code and
+ * `commit`, which is empty when nothing goes. The lines hold what GitHub answered.
+ *
+ * The first job of an automatic run takes the commit that started it, once the other workflow
+ * has passed it too, so the first of the two to finish does nothing. The event says that the
+ * workflow in `TRIGGER_WORKFLOW` passed. When GitHub lists no run of the other one, the answer
+ * is wrong, and the run stops red: every push to main starts both.
+ *
+ * The deploy job gets the commit of the first job in `FOUND_COMMIT`. It takes that one, or a
+ * newer one that passed, also when GitHub no longer names it. So it names a commit there,
+ * unless the deploys are off or it stops red.
+ *
+ * A run by hand takes the typed commit, or the newest one that passed without it, also while
+ * the automatic deploys are off.
  */
 export function checkTarget(env, { cwd = process.cwd() } = {}) {
-  const stop = (line, code = 0) => ({ code, commit: '', lines: [line] })
+  const log = []
+  const stop = (line, code = 0) => ({ code, commit: '', lines: [...log, line] })
   const refuse = (problem) =>
     stop(`::error title=Deploy refused::${problem} Nothing was built or copied. See docs/productie.md.`, 1)
   const skip = (reason) => stop(`::notice title=Nothing deployed::${reason}`)
+  const take = (commit, why) => ({ code: 0, commit, lines: [...log, `Commit ${commit} ${why}`] })
   const automatic = env['EVENT'] !== 'workflow_dispatch'
   const pause = env['PAUSE'] ?? ''
 
@@ -180,6 +192,24 @@ export function checkTarget(env, { cwd = process.cwd() } = {}) {
 
   const main = history.stdout.split('\n').filter(Boolean)
   const typed = env['COMMIT'] ?? ''
+  const found = env['FOUND_COMMIT'] ?? ''
+
+  if (found !== '') {
+    if (!main.includes(found)) {
+      return refuse(`the commit ${found} of the first job is not on main.`)
+    }
+
+    if (!automatic && typed !== '') {
+      return take(found, 'is the typed commit, which the first job checked.')
+    }
+
+    const passed = passedByAll(env, log)
+    const commit = main.find((sha) => sha === found || passed?.has(sha))
+
+    return commit === found
+      ? take(found, 'is the one the first job found.')
+      : take(commit, `passed the checks and is newer than ${found}, which the first job found.`)
+  }
 
   if (!automatic && typed !== '') {
     const commit = /^[0-9a-f]{7,40}$/.test(typed) ? main.filter((sha) => sha.startsWith(typed)) : []
@@ -188,42 +218,73 @@ export function checkTarget(env, { cwd = process.cwd() } = {}) {
       return refuse('this is not one commit on main. Give its SHA, at least 7 characters.')
     }
 
-    const passed = passedCommits(env, commit[0])
+    for (const workflow of gates) {
+      const runs = askRuns(env, log, workflow, commit[0])
 
-    if (passed === undefined) {
-      return refuse('GitHub did not say whether the checks of this commit passed.')
+      if (runs === undefined) {
+        return refuse('GitHub did not say whether the checks of this commit passed.')
+      }
+
+      if (!runs.some(succeeded)) {
+        return refuse('acceptance and CI have not both succeeded for this commit on main.')
+      }
     }
 
-    return passed.has(commit[0])
-      ? { code: 0, commit: commit[0], lines: [`Commit ${commit[0]} is on main and passed the checks.`] }
-      : refuse('acceptance and CI have not both succeeded for this commit on main.')
+    return take(commit[0], 'is on main and passed the checks.')
   }
 
-  const passed = passedCommits(env)
+  const passed = passedByAll(env, log)
 
   if (passed === undefined) {
     return refuse('GitHub did not say which commits passed the checks.')
   }
 
-  const newest = main.find((sha) => passed.has(sha))
-
-  if (newest === undefined) {
-    return skip('No commit on main has passed both acceptance and CI.')
-  }
-
-  // The trigger may be older than the newest: its turn is over. Without it, this is the deploy
-  // job, which takes the newest commit at the moment it may start.
+  // Without a trigger this is a run by hand.
   const trigger = env['TRIGGER_COMMIT'] ?? ''
 
-  if (automatic && trigger !== '' && !passed.has(trigger)) {
-    return skip('Acceptance and CI have not both succeeded for this commit (yet).')
+  if (trigger === '') {
+    const newest = main.find((sha) => passed.has(sha))
+
+    return newest === undefined
+      ? refuse('GitHub names no commit of main that passed both acceptance and CI. Run the workflow again.')
+      : take(newest, 'is the newest that passed the checks.')
   }
 
-  if (automatic && trigger !== '' && trigger !== newest) {
+  if (!main.includes(trigger)) {
+    return refuse('the commit that started this run is not on main.')
+  }
+
+  // A workflow_run names its workflow as a path, such as .github/workflows/ci.yml.
+  const triggered = (env['TRIGGER_WORKFLOW'] ?? '').split('@')[0].split('/').at(-1)
+
+  for (const workflow of gates) {
+    if (workflow === triggered || passed.has(trigger)) {
+      continue
+    }
+
+    const runs = askRuns(env, log, workflow, trigger)
+
+    if (runs === undefined) {
+      return refuse(`GitHub did not say whether ${workflow} passed. Run the workflow again when it has.`)
+    }
+
+    if (runs.length === 0) {
+      return refuse(
+        `GitHub lists no run of ${workflow} for ${trigger}, though every push to main starts one. Run the workflow again when acceptance and CI have passed.`,
+      )
+    }
+
+    if (!runs.some(succeeded)) {
+      return skip('Acceptance and CI have not both succeeded for this commit (yet).')
+    }
+  }
+
+  // An older run has had its turn when a newer commit passed.
+  if (main.slice(0, main.indexOf(trigger)).some((sha) => passed.has(sha))) {
     return skip('A newer commit on main has passed the checks, and its own run deploys it.')
   }
 
-  return { code: 0, commit: newest, lines: [`Commit ${newest} is the newest that passed the checks.`] }
+  return take(trigger, 'is the newest that passed the checks.')
 }
 
 /** Why the paths of a deploy to `environment` are refused, or undefined when they are fine. */
@@ -268,30 +329,56 @@ function isInDomain(path, domain) {
   return inside.test(path) && path.split('/').filter((part) => part === 'domains').length === 1
 }
 
+const succeeded = (run) => run.conclusion === 'success'
+
 /**
- * The commits of main for which every workflow in `gates` succeeded, or undefined when GitHub
- * does not say. Runs of pull requests and of forks don't count. With `commit` it asks for that
- * commit only, however old; without, for the last 100 runs of each.
+ * The runs of `workflow` on main, or undefined when GitHub does not say. Runs of pull requests
+ * and of forks don't count. With `commit` it asks for every run of that commit, however old;
+ * without, for the last 100 successful ones. It adds to `log` what GitHub answered, so a wrong
+ * answer can be recognised afterwards: the log holds no secret.
  */
-function passedCommits(env, commit) {
+function askRuns(env, log, workflow, commit) {
   const repository = env['GITHUB_REPOSITORY']
-  const filter = `.workflow_runs[] | select(.conclusion == "success" and (.event == "push" or .event == "workflow_dispatch") and .head_repository.full_name == "${repository}") | .head_sha`
-  const query = `branch=main&status=success&per_page=100${commit === undefined ? '' : `&head_sha=${commit}`}`
-  let passed
+  const filter = `"total \\(.total_count)", (.workflow_runs[] | select((.event == "push" or .event == "workflow_dispatch") and .head_repository.full_name == "${repository}") | "\\(.head_sha) \\(.status) \\(.conclusion)")`
+  const query = `branch=main&per_page=100&${commit === undefined ? 'status=success' : `head_sha=${commit}`}`
+  const what = commit === undefined ? 'successful runs on main' : `runs of ${commit}`
+  const answer = gh(env, `repos/${repository}/actions/workflows/${workflow}/runs?${query}`, filter)
 
-  for (const workflow of gates) {
-    const answer = gh(env, `repos/${repository}/actions/workflows/${workflow}/runs?${query}`, filter)
+  if (answer === undefined) {
+    log.push(`GitHub gave no answer about the ${what} of ${workflow}.`)
 
-    if (answer === undefined) {
-      return undefined
-    }
-
-    const commits = new Set(answer.split('\n').filter(Boolean))
-
-    passed = passed === undefined ? commits : new Set([...passed].filter((sha) => commits.has(sha)))
+    return undefined
   }
 
-  return passed
+  const [total = '', ...rows] = answer.split('\n').filter(Boolean)
+  const runs = rows.map((row) => {
+    const [sha, status, conclusion] = row.split(' ')
+
+    return { conclusion, sha, status }
+  })
+  const newest = runs.slice(0, 5).map(({ conclusion, sha, status }) => `${sha.slice(0, 9)} ${status} ${conclusion}`)
+
+  log.push(
+    `GitHub answered about the ${what} of ${workflow}: ${total || 'nothing'}, ${runs.length} of push or by hand${runs.length > 0 ? `, first ${newest.join(', ')}` : ''}.`,
+  )
+
+  return runs
+}
+
+/**
+ * The commits for which every workflow in `gates` has a success among its last 100, or
+ * undefined when GitHub does not say. It asks every workflow, so the log holds every answer.
+ */
+function passedByAll(env, log) {
+  const answers = gates.map((workflow) => askRuns(env, log, workflow))
+
+  if (answers.includes(undefined)) {
+    return undefined
+  }
+
+  const [first, ...others] = answers.map((runs) => new Set(runs.filter(succeeded).map(({ sha }) => sha)))
+
+  return new Set([...first].filter((sha) => others.every((commits) => commits.has(sha))))
 }
 
 if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

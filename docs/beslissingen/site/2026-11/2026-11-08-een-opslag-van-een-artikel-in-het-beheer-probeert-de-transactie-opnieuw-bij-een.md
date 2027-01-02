@@ -11,3 +11,4 @@
   De nieuwe poging ziet de rij van de winnaar en geeft de gewone uitkomst: het adres bestaat al.
   Zonder dit kreeg een redacteur een foutpagina.
 - **Alternatieven:** de test minder gelijktijdig maken (verbergt de fout); een slot op de tabel (trager, en een deadlock blijft mogelijk).
+- **Later:** 2 januari 2027 (#3096): ook de limiet op inloglinks gebruikt `retryOnDeadlock`; zie _De limiet op inloglinks zoekt oude rijen eerst op en probeert na een deadlock opnieuw_.

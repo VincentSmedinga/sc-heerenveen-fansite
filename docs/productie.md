@@ -39,8 +39,17 @@ Reken op ongeveer een kwartier tussen de merge en de nieuwe versie.
   Wie moet wachten, wacht in een rij (`queue: max`): niets annuleert een wachtende run.
   Een draaiende deploy wordt niet afgebroken.
 - **Wanneer een run niets doet.**
-  De meeste runs van _Production_ zijn groen en zonder deploy: de andere workflow is nog bezig, of een nieuwere commit ging voor.
+  De meeste runs van _Production_ zijn groen en zonder deploy: de andere workflow is nog bezig of is niet geslaagd, of een nieuwere commit ging voor.
+  Een run blijft ook groen als `PRODUCTIE_DEPLOYS` op `uit` staat of een geheim ontbreekt.
   Een melding in de run zegt waarom.
+- **Wanneer een run rood wordt.**
+  De deploytaak neemt de commit die de eerste taak vond, of een nieuwere, ook als GitHub hem niet meer noemt.
+  De eerste taak stopt rood als GitHub geen antwoord geeft.
+  Dat doet ze ook als GitHub voor de andere workflow geen enkele run van de commit noemt, terwijl elke push naar `main` er een start.
+  Een start met de hand zonder commit is ook rood als GitHub geen enkele geslaagde commit noemt.
+  Het logboek van de stap _Find the commit to deploy_ laat zien wat GitHub per workflow antwoordde.
+  Zie je zo'n rode run, controleer dan of _Acceptance_ en _CI_ voor de commit zijn geslaagd.
+  Start daarna de workflow met de hand, zoals hieronder.
 
 Een deploy die je zelf wilt starten, bijvoorbeeld na een rode run door een haperende verbinding, start je met _Actions → Production → Run workflow_, met _Use workflow from_ op `main`.
 Laat _commit_ leeg voor de nieuwste die door de controles kwam.
