@@ -1,10 +1,11 @@
 import type { Database } from '@fansite/db/client'
 
-import { and, count, eq, gt, isNotNull, lt } from 'drizzle-orm'
+import { and, count, eq, gt, inArray, isNotNull, lt } from 'drizzle-orm'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 import type { AccountKind } from './account-kind'
 
+import { retryOnDeadlock } from '../beheer/retry-deadlock'
 import { removeEnded } from './sessions'
 import { codeHashOf, hashOf, newCode, newToken } from './tokens'
 
@@ -40,6 +41,11 @@ export type LoginRequestResult = { answer: 'invalid' | 'limited' } | { answer: '
  * not. A request over the limit is not kept, so a flood doesn't keep the window shut. It writes
  * the row first and counts after, so two requests at the same time can't both slip under the
  * limit.
+ *
+ * Requests at the same time must not end in a deadlock. A `delete` over a range of times locks
+ * the index that other requests are writing to, so the old rows are looked up first, without a
+ * lock, and removed by their number. Each write is a transaction of its own and is tried again
+ * alone after a deadlock: trying the whole function again could leave a row twice.
  */
 export async function checkAttempt(
   db: Database,
@@ -54,9 +60,18 @@ export async function checkAttempt(
 
   // A row without an address is not of this limit (the ceiling of sign-ups of supporters), so
   // it is left alone and not counted.
-  await db.delete(attempts).where(and(isNotNull(attempts.addressHash), lt(attempts.attemptedAt, since)))
+  const ended = await db
+    .select({ id: attempts.id })
+    .from(attempts)
+    .where(and(isNotNull(attempts.addressHash), lt(attempts.attemptedAt, since)))
 
-  const [inserted] = await db.insert(attempts).values({ addressHash, attemptedAt: now })
+  if (ended.length > 0) {
+    const ids = ended.map(({ id }) => id)
+
+    await retryOnDeadlock(() => db.delete(attempts).where(inArray(attempts.id, ids)))
+  }
+
+  const [inserted] = await retryOnDeadlock(() => db.insert(attempts).values({ addressHash, attemptedAt: now }))
   const [forAddress] = await db
     .select({ total: count() })
     .from(attempts)
@@ -69,7 +84,7 @@ export async function checkAttempt(
         : undefined
 
   if (over !== undefined) {
-    await db.delete(attempts).where(eq(attempts.id, inserted.insertId))
+    await retryOnDeadlock(() => db.delete(attempts).where(eq(attempts.id, inserted.insertId)))
 
     return { answer: over }
   }

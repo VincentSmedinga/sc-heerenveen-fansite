@@ -5,6 +5,7 @@ import { and, count, eq, gt, gte, inArray, isNotNull, isNull, lte } from 'drizzl
 import { setTimeout as sleep } from 'node:timers/promises'
 
 import { normaliseEmail } from '../beheer/accounts'
+import { retryOnDeadlock } from '../beheer/retry-deadlock'
 import { checkAttempt, issueLoginLink } from '../login/request'
 import { removeEnded } from '../login/sessions'
 import { codeHashOf, hashOf, newToken } from '../login/tokens'
@@ -184,7 +185,8 @@ export async function noteMail(
     return { answer: 'ceiling', first: true }
   }
 
-  await db.delete(attempts).where(eq(attempts.id, noted.id))
+  // A request at the same time can end this in a deadlock, as in `checkAttempt`.
+  await retryOnDeadlock(() => db.delete(attempts).where(eq(attempts.id, noted.id)))
 
   return { answer: 'ceiling', first: false }
 }

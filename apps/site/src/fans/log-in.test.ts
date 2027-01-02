@@ -292,6 +292,22 @@ describe('the limits of the mails', () => {
 
     expect(answers.filter((answer) => answer.answer === 'ceiling' && answer.first)).toHaveLength(1)
   })
+
+  it('remove a refused request over the ceiling also after a deadlock', async () => {
+    for (let index = 0; index <= mailsPerQuarter; index++) {
+      await noteMail(database.db, `fan-${index}@example.org`, later(1))
+    }
+
+    const deadlock = Object.assign(new Error('Deadlock found'), { errno: 1213 })
+    // No row is old yet, so the first delete is the one of the ceiling.
+    const deletes = vi
+      .spyOn(database.db, 'delete')
+      .mockReturnValueOnce({ where: () => Promise.reject(deadlock) } as never)
+
+    expect(await noteMail(database.db, 'over@example.org', later(2))).toEqual({ answer: 'ceiling', first: false })
+    expect(deletes).toHaveBeenCalledTimes(2)
+    expect(await database.db.select().from(supporterLoginAttempts)).toHaveLength(mailsPerQuarter + 1)
+  })
 })
 
 describe('the page to go back to', () => {

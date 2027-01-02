@@ -279,6 +279,53 @@ describe('the rate limit', () => {
     expect((await database.db.select().from(adminLoginAttempts)).length).toBeLessThanOrEqual(5)
   })
 
+  it('tries a write again that ended in a deadlock, and lets another error through', async () => {
+    const failing = (error: Error) => ({ where: () => Promise.reject(error) }) as never
+    const deadlock = Object.assign(new Error('Deadlock found'), { errno: 1213 })
+    const old = { addressHash: hashOf('oud@example.org'), attemptedAt: new Date(start.getTime() - 60 * minute) }
+
+    await database.db.insert(adminLoginAttempts).values(old)
+
+    // With an old row in the table, the first delete is the clean-up.
+    const deletes = vi.spyOn(database.db, 'delete').mockReturnValueOnce(failing(deadlock))
+
+    expect(await noteAttempt(database.db, 'jelle@example.org', start)).toBe(true)
+    expect(deletes).toHaveBeenCalledTimes(2)
+
+    const failure = new Error('boom')
+
+    await database.db.insert(adminLoginAttempts).values(old)
+    deletes.mockReturnValueOnce(failing(failure))
+
+    await expect(noteAttempt(database.db, 'jelle@example.org', start)).rejects.toBe(failure)
+    expect(deletes).toHaveBeenCalledTimes(3)
+  })
+
+  // A deadlock hits one round in five to ten, so this many rounds don't leave it to chance.
+  it.each([
+    ['an empty table', 0],
+    ['old requests in the table', 20],
+  ])('takes many rounds of requests at the same time, with %s', async (_name, old) => {
+    const longAgo = new Date(start.getTime() - 60 * minute)
+
+    for (let round = 0; round < 100; round++) {
+      await database.db.delete(adminLoginAttempts)
+
+      if (old > 0) {
+        await database.db
+          .insert(adminLoginAttempts)
+          .values(Array.from({ length: old }, (_, row) => ({ addressHash: hashOf(`oud${row}`), attemptedAt: longAgo })))
+      }
+
+      const results = await Promise.all(
+        Array.from({ length: 12 }, () => noteAttempt(database.db, 'jelle@example.org', start)),
+      )
+
+      expect(results.filter(Boolean).length, `round ${round}`).toBeLessThanOrEqual(5)
+      expect((await database.db.select().from(adminLoginAttempts)).length, `round ${round}`).toBeLessThanOrEqual(5)
+    }
+  })
+
   it('keeps the hash of the address and the time, and no address and no IP address', async () => {
     await request('jelle@example.org')
 
