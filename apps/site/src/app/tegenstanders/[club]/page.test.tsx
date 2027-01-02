@@ -816,7 +816,7 @@ describe('the page of a club', () => {
       expect(goalsOf(all)).toEqual({ against: 7, for: 20 })
       expect(goalsOf(league)).toEqual({ against: 6, for: 20 })
       expect(scoreCardOf(all).match(/<div aria-hidden="true" class="hf-split-bar /g)).toHaveLength(2)
-      expect(plain(scoreCardOf(all))).toMatch(/Doelpunten\s.*voor\s*tegen/)
+      expect(plain(scoreCardOf(all))).toMatch(/Doelpunten\s.*V\s*voor\s*T\s*tegen/)
     })
 
     it('says the goals as text for a screen reader, right after their bar and before the tables', async () => {
