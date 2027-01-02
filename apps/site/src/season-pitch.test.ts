@@ -4,7 +4,7 @@ import type { Competition } from '@fansite/db/schema'
 import { centenaryBookRecordSource, oldSiteRecordSource, wikipediaRecordSource } from '@fansite/db/schema'
 import { describe, expect, it } from 'vitest'
 
-import { placeLabels, seasonPitchFigures } from './season-pitch'
+import { pitchPlaceNamesOf, placeLabels, seasonPitchFigures } from './season-pitch'
 
 // Made-up players: place 0 is the goalkeeper. A player is a number, his row in `players`.
 const eleven = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
@@ -309,5 +309,98 @@ describe('the line-ups of Wikipedia (#2203)', () => {
     const found = figuresOf(times(5, { formation: '4-3-3', source: wikipediaRecordSource }))
 
     expect(found?.pitch).toBeDefined()
+  })
+})
+
+describe('pitchPlaceNamesOf', () => {
+  const back = ['Linksback', 'Centrale verdediger', 'Centrale verdediger', 'Rechtsback']
+  const three = ['Centrale verdediger', 'Centrale verdediger', 'Centrale verdediger']
+  const wide = ['Linker middenvelder', 'Centrale middenvelder', 'Rechter middenvelder']
+  const front = ['Linksbuiten', 'Spits', 'Rechtsbuiten']
+
+  it.each([
+    ['4-3-3', [...back, ...wide, ...front]],
+    [
+      '4-2-3-1',
+      [
+        ...back,
+        'Verdedigende middenvelder',
+        'Verdedigende middenvelder',
+        'Linksbuiten',
+        'Aanvallende middenvelder',
+        'Rechtsbuiten',
+        'Spits',
+      ],
+    ],
+    [
+      '3-5-2',
+      [
+        ...three,
+        'Linker middenvelder',
+        ...Array(3).fill('Centrale middenvelder'),
+        'Rechter middenvelder',
+        'Spits',
+        'Spits',
+      ],
+    ],
+    ['5-3-2', ['Linksback', ...three, 'Rechtsback', ...wide, 'Spits', 'Spits']],
+    [
+      '4-4-2',
+      [
+        ...back,
+        'Linker middenvelder',
+        'Centrale middenvelder',
+        'Centrale middenvelder',
+        'Rechter middenvelder',
+        'Spits',
+        'Spits',
+      ],
+    ],
+    [
+      '4-2-2-2',
+      [
+        ...back,
+        'Verdedigende middenvelder',
+        'Verdedigende middenvelder',
+        'Aanvallende middenvelder',
+        'Aanvallende middenvelder',
+        'Spits',
+        'Spits',
+      ],
+    ],
+    ['4-3-2-1', [...back, ...wide, 'Aanvallende middenvelder', 'Aanvallende middenvelder', 'Spits']],
+    [
+      '4-1-2-1-2',
+      [
+        ...back,
+        'Verdedigende middenvelder',
+        'Centrale middenvelder',
+        'Centrale middenvelder',
+        'Aanvallende middenvelder',
+        'Spits',
+        'Spits',
+      ],
+    ],
+    [
+      '3-2-2-2-1',
+      [
+        ...three,
+        'Verdedigende middenvelder',
+        'Verdedigende middenvelder',
+        'Centrale middenvelder',
+        'Centrale middenvelder',
+        'Aanvallende middenvelder',
+        'Aanvallende middenvelder',
+        'Spits',
+      ],
+    ],
+  ])('names the places of %s with the same eleven names (#3078)', (formation, names) => {
+    expect(pitchPlaceNamesOf(formation)).toEqual(names)
+    expect(names).toHaveLength(10)
+  })
+
+  it('has no places for a formation with fewer than three lines, or one it cannot read', () => {
+    expect(pitchPlaceNamesOf('4-6')).toBeUndefined()
+    expect(pitchPlaceNamesOf('onbekend')).toBeUndefined()
   })
 })

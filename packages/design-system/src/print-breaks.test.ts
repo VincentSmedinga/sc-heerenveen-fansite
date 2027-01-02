@@ -65,6 +65,7 @@ describe('where a sheet breaks', () => {
     ['components/match-bars/match-bars.css', '.hf-match-bars'],
     ['components/match-pitch/match-pitch.css', '.hf-match-pitch-field'],
     ['components/match-pitch/pitch-sketch.css', '.hf-pitch-sketch'],
+    ['components/match-pitch/place-pitch.css', '.hf-place-pitch'],
     ['components/match-pitch/season-pitch.css', '.hf-season-pitch'],
     ['components/match-score-bar/match-score-bar.css', '.hf-match-score-bar'],
     ['components/notice/notice.css', '.hf-notice'],

@@ -34,7 +34,7 @@ import { pageAreas } from '#src/page-areas'
 import { logFailedPart } from '#src/part-failure'
 import { playerRatingsListAddress } from '#src/player-address'
 import { type AgainstMatch, againstNewestFirst, loadAgainstMatches } from '#src/player-against'
-import { playerAsideOf } from '#src/player-aside'
+import { missingSeasonsOf, playerAsideOf } from '#src/player-aside'
 import { type CareerMomentChoice, careerMoments } from '#src/player-career'
 import { goalQuartersOf, howHePlayedOf, howPerMatchOf, playerRecordOf, seasonBarsOf } from '#src/player-charts'
 import { playerDescription } from '#src/player-description'
@@ -43,6 +43,7 @@ import { playerKeyFigures } from '#src/player-key-figures'
 import { playerListLinks } from '#src/player-lists'
 import { type PlayerMilestones, playerMilestonesOf } from '#src/player-milestones'
 import { loadPlayerPage, playerAddress, type PlayerPage } from '#src/player-page'
+import { loadPlayerPlaces, type PlayerPlaces } from '#src/player-places'
 import { loadPlayerRatings, type PlayerRatings, shownMatches } from '#src/player-ratings'
 import {
   completeGoalsOf,
@@ -59,6 +60,7 @@ import { PlayerAside as PlayerAsideColumn } from '#src/PlayerAside'
 import { PlayerCareerCard } from '#src/PlayerCareerCard'
 import { PlayerHowCard, PlayerQuartersCard, PlayerRecordCard, PlayerSeasonBarsCard } from '#src/PlayerChartsCards'
 import { PlayerMilestonesCard } from '#src/PlayerMilestonesCard'
+import { PlayerPlacesCard } from '#src/PlayerPlacesCard'
 import { PlayerRatingsCard } from '#src/PlayerRatingsCard'
 import { PlayerSeasonsCard } from '#src/PlayerSeasonsCard'
 import { getRecordAddressesInTurn } from '#src/record-addresses-in-turn'
@@ -160,6 +162,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
   const againstAddresses = await readMatchAddresses(against?.map(({ season }) => season) ?? [])
   const stories = await readFanStories({ personId: page.personId })
   const aside = playerAsideOf(seasons ?? [], facts ?? {}, page.line)
+  const places = seasons === undefined ? undefined : await readPlaces(page)
   // His cards of matches without a record come from the pages of those seasons (#2730).
   const cardArticles = cardPagesOf(facts?.unrecordedCards?.map(({ match }) => match.season) ?? [])
   const credit = await readPlayerCredit(page, against, facts?.fromStatsApi === true, factsArticleOf(page), cardArticles)
@@ -334,6 +337,11 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
           }
           credit={credit}
           hasChoice={hasChoice}
+          places={
+            places === undefined ? null : (
+              <PlayerPlacesCard hasChoice={hasChoice} missing={missingSeasonsOf(seasons ?? [])} places={places} />
+            )
+          }
           record={record === undefined ? null : <PlayerRecordCard hasChoice={hasChoice} record={record} />}
           stories={stories === undefined ? null : <TribuneCard place={{ player: page.slug }} stories={stories} />}
         />
@@ -374,6 +382,7 @@ export async function playerShortcuts({ searchParams, slug }: { searchParams: Pr
   const milestones =
     facts !== undefined &&
     playerMilestonesOf(facts, loaded.page.line, seasonOf(new Date()), loaded.page.inSquadNow === true) !== undefined
+  const places = seasons !== undefined && (await readPlaces(loaded.page)) !== undefined
   const items =
     seasons === undefined
       ? []
@@ -385,6 +394,7 @@ export async function playerShortcuts({ searchParams, slug }: { searchParams: Pr
           how,
           milestones,
           loaded.page.inSquadNow === true,
+          places,
         )
 
   return items.length === 0 ? null : <Page.Shortcuts items={items} label="Op deze pagina:" />
@@ -630,6 +640,24 @@ async function readFacts(page: PlayerPage) {
     return await loadPlayerSeasonFacts(page.personId)
   } catch (error) {
     logFailedPart(`Could not read the side column of a player for ${playerAddress(page.slug)}: ${reasonOf(error)}`)
+
+    return undefined
+  }
+}
+
+/**
+ * Where he began on the pitch (#3078), or undefined when he has no such card: a goalkeeper, too
+ * few starts, or a reading that failed (the error is logged, and the page goes on without it).
+ */
+async function readPlaces(page: PlayerPage): Promise<PlayerPlaces | undefined> {
+  if (page.line === 'doelman') {
+    return undefined
+  }
+
+  try {
+    return await loadPlayerPlaces(page.personId)
+  } catch (error) {
+    logFailedPart(`Could not read the places of a player for ${playerAddress(page.slug)}: ${reasonOf(error)}`)
 
     return undefined
   }

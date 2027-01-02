@@ -1,0 +1,71 @@
+/*
+ * The small half pitch with where one player began (PlacePitch). The field is that of the
+ * match pitch, with our half and our goal at the bottom. It stays narrow on a wide card.
+ */
+@layer hf.components {
+  .hf-place-pitch {
+    display: grid;
+    gap: var(--hf-space-s);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The places stand in percentages of a field that is 1.3 times as high as it is wide. */
+  .hf-place-pitch .hf-place-pitch-field {
+    aspect-ratio: 10 / 13;
+    box-sizing: border-box;
+    inline-size: min(100%, 16rem);
+    justify-self: center;
+  }
+
+  /*
+   * A circle of 0% is 18% of the pitch wide, and room for "100%" in the font, which grows with
+   * the text size of the reader as far as the pitch allows.
+   */
+  .hf-place-pitch-spot {
+    /* The figures are at most this part of the width of the pitch. */
+    --hf-place-pitch-figures: 15;
+
+    align-items: center;
+    block-size: calc(18cqw * var(--hf-place-pitch-scale));
+    border: 1px solid transparent;
+    border-radius: 50%;
+    box-sizing: border-box;
+    color: var(--hf-colour-text-on-share);
+    display: flex;
+    font-family: var(--hf-font-family-text);
+    font-size: min(var(--hf-body-font-size), 100cqi / var(--hf-place-pitch-figures));
+    font-weight: var(--hf-strong-font-weight);
+    inline-size: calc(18cqw * var(--hf-place-pitch-scale));
+    justify-content: center;
+    line-height: 1;
+    position: absolute;
+    translate: -50% -50%;
+  }
+
+  .hf-place-pitch-spot-first {
+    background-color: var(--hf-colour-share-first);
+  }
+
+  .hf-place-pitch-spot-second {
+    background-color: var(--hf-colour-share-second);
+  }
+
+  .hf-place-pitch-spot-other {
+    background-color: var(--hf-colour-share-other);
+  }
+}
+
+/* On paper a browser leaves backgrounds out, so a circle is a rim with dark figures. */
+@layer hf.print {
+  @media print {
+    .hf-place-pitch {
+      break-inside: avoid;
+    }
+
+    .hf-place-pitch-spot {
+      background-color: transparent;
+      border: 2px solid var(--hf-colour-share-first);
+      color: var(--hf-colour-text-default);
+    }
+  }
+}

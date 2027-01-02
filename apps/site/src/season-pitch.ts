@@ -1,6 +1,6 @@
 import type { LineUpMatch, LineUpPlayer, SeasonLineUps } from '@fansite/db/match-records'
 import type { Competition } from '@fansite/db/schema'
-import type { PlaceContenders, SeasonPitchPlace, SeasonPitchStarter } from '@fansite/design-system'
+import type { PitchPlaceName, PlaceContenders, SeasonPitchPlace, SeasonPitchStarter } from '@fansite/design-system'
 import type { ComponentProps } from 'react'
 
 import { parseFormation } from '@fansite/design-system'
@@ -97,6 +97,39 @@ const competitionGroups: readonly (readonly [string, readonly Competition[]])[] 
 type Starts = { last: { match: number; player: LineUpPlayer }; starts: number }
 
 /**
+ * The names of the places of the ten outfield players of a formation, in the order of its
+ * line-up, for the card "Plek op het veld" (#3078). Unlike `placeLabels`, every formation uses
+ * the same eleven names, so the places of all formations add up. Undefined for a formation with
+ * fewer than three lines, which says too little about where a player stood.
+ */
+export function pitchPlaceNamesOf(formation: string): PitchPlaceName[] | undefined {
+  const rows = parseFormation(formation)
+
+  if (rows === null || rows.length < 3) {
+    return undefined
+  }
+
+  const midfield = rows.slice(1, -1)
+  const several = midfield.length > 1
+
+  return [
+    ...withWings(rows[0]!, 4, 'Linksback', 'Centrale verdediger', 'Rechtsback'),
+    ...midfield.flatMap((size, line) => {
+      if (several && line === 0 && size <= 2) {
+        return sameName(size, 'Verdedigende middenvelder')
+      }
+
+      if (several && line === midfield.length - 1) {
+        return withWings(size, 3, 'Linksbuiten', 'Aanvallende middenvelder', 'Rechtsbuiten')
+      }
+
+      return withWings(size, 3, 'Linker middenvelder', 'Centrale middenvelder', 'Rechter middenvelder')
+    }),
+    ...withWings(rows.at(-1)!, 3, 'Linksbuiten', 'Spits', 'Rechtsbuiten'),
+  ]
+}
+
+/**
  * The names of the places of a formation in the order of its line-up: the goalkeeper, and each
  * row from the defence to the attack, from left to right.
  */
@@ -154,6 +187,8 @@ export function placeLabels(formation: string): string[] {
     ),
   ]
 }
+
+const sameName = (size: number, name: PitchPlaceName) => Array.from({ length: size }, () => name)
 
 /**
  * What the card shows for a season and a choice of competition, or undefined when the season
@@ -306,4 +341,19 @@ function startersAt(
   }
 
   return [...found.values()].toSorted((a, b) => b.starts - a.starts || b.last.match - a.last.match)
+}
+
+/**
+ * The names of a line from left to right: `middle` for every player, and from `wingsFrom`
+ * players `left` and `right` for the outer two. A line of one or two in front of midfield is
+ * all `middle` too.
+ */
+function withWings(
+  size: number,
+  wingsFrom: number,
+  left: PitchPlaceName,
+  middle: PitchPlaceName,
+  right: PitchPlaceName,
+) {
+  return size < wingsFrom ? sameName(size, middle) : [left, ...sameName(size - 2, middle), right]
 }
