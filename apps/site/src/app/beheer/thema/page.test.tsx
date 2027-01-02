@@ -14,6 +14,8 @@ import ThemePage from './page'
 
 const { requireRole, revalidatePath } = vi.hoisted(() => ({ requireRole: vi.fn(), revalidatePath: vi.fn() }))
 
+// FocusOnLoad shows nothing, so this stand-in says which element it gives the focus.
+vi.mock('#src/FocusOnLoad', () => ({ FocusOnLoad: ({ id }: { id: string }) => <span data-focus={id} /> }))
 vi.mock('#src/database', () => ({ getDatabase: () => database }))
 vi.mock('#src/beheer/require-role', () => ({ requireRole }))
 vi.mock('next/cache', () => ({ revalidatePath }))
@@ -87,6 +89,13 @@ describe('Site › Thema', () => {
     await expect(submitOff()).rejects.toThrow('redirect')
 
     expect(requireRole.mock.calls).toEqual([['owner'], ['owner'], ['owner']])
+  })
+
+  it('gives the notice after a save the focus', async () => {
+    const html = renderToStaticMarkup(await ThemePage({ searchParams: Promise.resolve({ keer: '1', melding: 'aan' }) }))
+
+    expect(html).toContain('id="melding-1"')
+    expect(html).toContain('<span data-focus="melding-1"></span>')
   })
 
   it('says the theme is off and offers to switch it on', async () => {
