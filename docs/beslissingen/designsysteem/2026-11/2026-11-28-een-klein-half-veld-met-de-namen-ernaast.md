@@ -14,3 +14,4 @@
 - **Waarom:** je ziet je vier in één keer als ploeg, en omdat er geen tekst op het gras staat, past het ook bij 400% zoom en bij lange namen.
 - **Alternatieven:** de vier tegels houden; een groot half veld met de namen op het gras (twee lange namen op een linie passen niet); het veld in de kaart "Je punten", met ringen, tekens en punten.
 - **Later:** zie _Op het kleine half veld staan de namen op het gras_ (21 december 2026, #2274): de lijst met namen naast het veld is weg, en de namen staan onder de rugnummers op het veld.
+- **Later:** zie _Een heel veld heeft veertien strepen, zeven op elke helft_ (2 januari 2027, #3082): het kleine veld heeft zeven strepen.

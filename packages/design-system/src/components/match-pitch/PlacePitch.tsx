@@ -23,8 +23,8 @@ export const pitchPlaceNames = [
 export type PitchPlaceName = (typeof pitchPlaceNames)[number]
 
 /**
- * Where each place stands on our half, in percent: `x` across the pitch from the left and `y`
- * down from the halfway line.
+ * Where each place stands on our half, in percent of the room inside the outline: `x` across
+ * the pitch from the left and `y` down from the halfway line.
  */
 const spots: Readonly<Record<PitchPlaceName, { x: number; y: number }>> = {
   'Aanvallende middenvelder': { x: 50, y: 31 },
@@ -94,8 +94,8 @@ export const PlacePitch = ({ className, places, ...props }: PlacePitchProps) => 
           style={
             {
               '--hf-place-pitch-scale': placePitchScale(percentage).toFixed(3),
-              insetBlockStart: `${spots[name].y}%`,
-              insetInlineStart: `${spots[name].x}%`,
+              '--hf-place-pitch-x': spots[name].x / 100,
+              '--hf-place-pitch-y': spots[name].y / 100,
             } as CSSProperties
           }
         >

@@ -1,4 +1,6 @@
 import { render, screen } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { pitchPlaceNames, PlacePitch, type PlacePitchPlace, placePitchScale } from './PlacePitch'
@@ -72,8 +74,23 @@ describe('PlacePitch', () => {
     const { container } = render(
       <PlacePitch places={pitchPlaceNames.map((name) => ({ name, percentage: 9, starts: 1 }))} />,
     )
-    const where = spots(container).map((spot) => `${spot.style.insetInlineStart} ${spot.style.insetBlockStart}`)
+    const where = spots(container).map((spot) =>
+      ['x', 'y'].map((axis) => spot.style.getPropertyValue(`--hf-place-pitch-${axis}`)).join(' '),
+    )
 
     expect(new Set(where).size).toBe(11)
+  })
+})
+
+describe('place-pitch.css', () => {
+  const css = readFileSync(join(import.meta.dirname, 'place-pitch.css'), 'utf8')
+
+  it('has a square pitch, and circles and places that stay inside its lines', () => {
+    expect(css).toMatch(/\.hf-place-pitch \.hf-place-pitch-field \{\s*aspect-ratio: 1;/u)
+    // The lines stand 10 pixels in: both the size and the place of a circle count from there.
+    expect(css).toContain('--hf-place-pitch-inside: calc(var(--hf-pitch-margin) + 2px);')
+    expect(css).toContain('(100cqw - 2 * var(--hf-place-pitch-inside)) * 0.147 * var(--hf-place-pitch-scale)')
+    expect(css).toContain('(100% - 2 * var(--hf-place-pitch-inside)) * var(--hf-place-pitch-x)')
+    expect(css).toContain('(100% - 2 * var(--hf-place-pitch-inside)) * var(--hf-place-pitch-y)')
   })
 })

@@ -84,6 +84,16 @@ describe('MatchPitch', () => {
   })
 
   it.each([
+    ['both teams', team('Testdorp FC', '4-4-2'), 1],
+    ['one team', team('Testdorp FC', null), 0],
+  ])('draws a closed outline, and a halfway line only across a whole pitch: %s', (_case, opponent, halfway) => {
+    const { container } = renderPitch(team('sc Heerenveen', '4-3-3'), opponent)
+
+    expect(container.querySelectorAll('.hf-match-pitch-line-outline')).toHaveLength(1)
+    expect(container.querySelectorAll('.hf-match-pitch-line-half')).toHaveLength(halfway)
+  })
+
+  it.each([
     ['the opponent has no formation', team('sc Heerenveen', '4-3-3'), team('Testdorp FC', null)],
     ['the opponent has a formation that does not fit', team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '4-4-3')],
     ['the opponent has too few players', team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '4-4-2', 10)],

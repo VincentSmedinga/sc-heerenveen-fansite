@@ -2,10 +2,9 @@
  * A few players on a small half pitch. The pitch is the half of sc Heerenveen of the pitch of a
  * match, lying down at every width: the grass, the border and the lines are those of
  * match-pitch.css, and this file only turns them a quarter. The lines are cut from the whole
- * pitch at the same scale, 11 to 10: the goal on the left is the only one, and the halfway
- * line lies on the right edge with half the centre circle. The grass has ten stripes across
- * the half, so a small pitch keeps its stripes. The pitch is at most 18 rem wide and stands at
- * the start of its card.
+ * pitch at the same scale, 11 to 10: the goal on the left is the only one, and the outline on
+ * the right is the halfway line, with half the centre circle. The grass has seven stripes
+ * across the half. The pitch is at most 18 rem wide and stands at the start of its card.
  *
  * Each player is a disc in our blue with his shirt number, and his name stands under it on the
  * grass, on a pale label like the names on the pitch of a match. A player who does not count
@@ -22,29 +21,30 @@
 
   .hf-pitch-sketch-field {
     aspect-ratio: 11 / 10;
-    background: repeating-linear-gradient(
-      to right,
-      var(--hf-colour-background-pitch) 0 10%,
-      var(--hf-colour-background-pitch-stripe) 10% 20%
-    );
+
+    --hf-pitch-stripe-turn: to right;
+
     border-radius: 0.5rem 0 0 0.5rem;
     box-sizing: border-box;
     inline-size: 100%;
   }
 
-  .hf-pitch-sketch-field .hf-match-pitch-line-half {
-    block-size: 100%;
-    border-width: 0 0 0 2px;
-    inline-size: auto;
-    inset-block: 0;
-    inset-inline-start: calc(100% - 2px);
+  /* Half a pitch: one run of seven stripes. */
+  .hf-pitch-sketch-field::before {
+    grid-area: auto;
   }
 
+  .hf-pitch-sketch-field::after {
+    content: none;
+  }
+
+  /* The halfway line is the outline on the right; half the centre circle lies on it. */
   .hf-pitch-sketch-field .hf-match-pitch-line-circle {
     block-size: 30%;
+    clip-path: inset(0 calc(50% - 1px) 0 0);
     inline-size: auto;
     inset-block-start: 35%;
-    inset-inline-start: 100%;
+    inset-inline-start: calc(100% - var(--hf-pitch-margin) - 1px);
     transform: translateX(-50%);
   }
 
@@ -54,7 +54,7 @@
     border-width: 2px 2px 2px 0;
     inline-size: 26%;
     inset-block-start: 21%;
-    inset-inline-start: -2px;
+    inset-inline-start: var(--hf-pitch-margin);
   }
 
   .hf-pitch-sketch-field .hf-match-pitch-line-goal-area.hf-match-pitch-line-first {
@@ -62,7 +62,7 @@
     border-width: 2px 2px 2px 0;
     inline-size: 10%;
     inset-block-start: 36%;
-    inset-inline-start: -2px;
+    inset-inline-start: var(--hf-pitch-margin);
   }
 
   /* The disc and the name stand on the spot of the player, the middle of the disc on it. */
@@ -185,6 +185,10 @@
   @media (forced-colors: active) {
     .hf-pitch-sketch-field {
       background: none;
+
+      &::before {
+        content: none;
+      }
     }
 
     .hf-pitch-sketch-disc {
