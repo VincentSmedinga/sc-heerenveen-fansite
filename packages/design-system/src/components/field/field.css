@@ -1,7 +1,7 @@
 /*
  * A field with its label, hint and error. The label, the hint and the error sit above the
- * field, close to each other, in a block of their own (hf-field-text); the field is a little
- * further away. The space under the field is not the field's: the form or the group it is in
+ * field, close to each other, in a block of their own (hf-field-text); the field is the small
+ * step away. The space under the field is not the field's: the form or the group it is in
  * sets it (see utilities/flow.css). The status "(niet verplicht)", only on a field that is not
  * required, is in the weight and colour of secondary text, so the name of the field stands out.
  */
@@ -13,7 +13,7 @@
    */
   .hf-field {
     display: grid;
-    gap: var(--hf-space-xs);
+    gap: var(--hf-space-s);
     grid-template-columns: minmax(0, 1fr);
 
     /* A field with a width of its own keeps it, instead of being stretched over the column. */

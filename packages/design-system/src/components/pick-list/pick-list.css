@@ -3,7 +3,8 @@
  * base styles give it, because the list sits in a card that has its own. A line separates the
  * groups. The legend is the name of the group with the counter at the end of the line, in
  * small secondary text; a group with an error has the counter in the colour of errors, and the
- * text of the error stands under the legend, so the colour is never alone. Each player is a row
+ * text of the error stands under the legend, so the colour is never alone. The players are the
+ * small step under the legend or the error. Each player is a row
  * with a border, as high as a control (--hf-size-control) and tappable in its whole width: the
  * label is the row. With large text in a narrow card the name goes under the box and breaks, so
  * nothing falls outside the card (WCAG 1.4.4). A checked row has a border and a tint; a player
@@ -20,7 +21,7 @@
     border: 0;
     border-block-start: 1px solid var(--hf-card-line, var(--hf-colour-border-default));
     display: grid;
-    gap: var(--hf-space-xs);
+    gap: var(--hf-space-s);
     grid-template-columns: minmax(0, 1fr);
     margin-inline: 0;
     min-inline-size: 0;
@@ -33,8 +34,14 @@
       inline-size: 100%;
       justify-content: space-between;
       /* stylelint-disable-next-line declaration-property-value-allowed-list -- A gap does not reach the legend of a fieldset, so the space under the legend is a margin. */
-      margin-block-end: var(--hf-space-xs);
+      margin-block-end: var(--hf-space-s);
       padding: 0;
+
+      /* Close to the error, as the label of a field is. */
+      &:has(+ .hf-field-error) {
+        /* stylelint-disable-next-line declaration-property-value-allowed-list -- A gap does not reach the legend of a fieldset, so the space under the legend is a margin. */
+        margin-block-end: var(--hf-space-xs);
+      }
     }
   }
 

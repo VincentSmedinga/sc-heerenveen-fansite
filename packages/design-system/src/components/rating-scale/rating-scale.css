@@ -74,6 +74,12 @@
   .hf-rating-scale-box {
     container-name: hf-rating-scale;
     container-type: inline-size;
+
+    /*
+     * The buttons are the small step under the legend or the text, which the gap of the group
+     * alone does not give: the legend stays close to its text.
+     */
+    padding-block-start: calc(var(--hf-space-s) - var(--hf-space-xs));
   }
 
   .hf-rating-scale-grades {

@@ -42,6 +42,7 @@ Elk kind krijgt ruimte onder zich, naar wat het is, en geen ruimte boven zich:
 - onder een groot blok, zoals een tabel of een grafiek, staat de grote ruimte;
 - wat voor een kop of een lijn staat, krijgt de grote ruimte onder zich, en in de tekst van een artikel de extra grote;
 - onder een lijn staat dezelfde ruimte als erboven;
+- boven de knop of de rij knoppen onder aan een formulier staat de grote ruimte, zodat de knop niet als nog een veld leest;
 - onder een kaart met een kaart eronder staat de extra grote ruimte;
 - onder al het andere staat de gemiddelde ruimte;
 - onder het laatste kind staat geen ruimte.
@@ -56,6 +57,8 @@ De grote blokken staan in één lijst in `utilities/flow.css`; een nieuw groot b
 De basiselementen zetten zelf geen ruimte naar buiten: een alinea, een lijst, een kop, een tabel, een citaat, een figuur en een lijn.
 Staat zo'n element niet in een kaart, een cel of een ander blok met een stroom, zet dan `hf-flow` op het element eromheen, ook in een story.
 De ruimte tussen de delen van een element of een onderdeel zelf, zoals de items van een ruime lijst, een figuur en zijn onderschrift of het label en het veld van een `Field`, komt van `gap`.
+Tussen de tekst boven een veld (het label, de uitleg of de fout) en het veld of de keuzes zelf is dat de kleine ruimte.
+Alleen een `CheckboxGroup` houdt de gemiddelde ruimte onder haar legenda, die eruitziet als een kop.
 Een marge blijft alleen met een reden, zoals de ruimte onder de legenda van een fieldset, die een `gap` niet bereikt.
 
 <Story of={SpaceStories.Flow} />
