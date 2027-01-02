@@ -146,7 +146,7 @@ describe('the screens of the admin', () => {
     expect(isLoginPage('/beheer')).toBe(false)
   })
 
-  it('shows the group Site, with Stand and Bezoek, to the owner only (issues 3063 and 3066)', () => {
+  it('shows the group Site, with Stand, Bezoek and Thema, to the owner only (issues 3063, 3066 and 3081)', () => {
     const owner = menuFor('owner', '/beheer/stand', 'Eva')
 
     expect(labels(owner.first)).toContain('Site')
@@ -155,13 +155,14 @@ describe('the screens of the admin', () => {
       href: '/beheer/stand',
       label: 'Site',
     })
-    expect(labels(owner.second?.items)).toEqual(['Stand', 'Bezoek'])
+    expect(labels(owner.second?.items)).toEqual(['Stand', 'Bezoek', 'Thema'])
 
     for (const role of ['editor', 'author'] as const) {
       const { first, second } = menuFor(role, '/beheer', '')
 
       expect([...first, ...(second?.items ?? [])].map(({ href }) => href)).not.toContain('/beheer/stand')
       expect([...first, ...(second?.items ?? [])].map(({ href }) => href)).not.toContain('/beheer/bezoek')
+      expect([...first, ...(second?.items ?? [])].map(({ href }) => href)).not.toContain('/beheer/thema')
       expect(labels(first)).not.toContain('Site')
     }
   })

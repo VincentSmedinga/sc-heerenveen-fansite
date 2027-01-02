@@ -180,6 +180,8 @@ describe('recordAction', () => {
       'staff.add',
       'staff.edit',
       'staff.remove',
+      'theme.black-on',
+      'theme.black-off',
     ])
   })
 

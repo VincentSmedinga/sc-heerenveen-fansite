@@ -97,6 +97,7 @@ const notInSitemap: string[] = [
   '/beheer/gegevens',
   '/beheer/stand',
   '/beheer/bezoek',
+  '/beheer/thema',
   '/beheer/wedstrijden',
   '/beheer/wedstrijden/nieuw',
   '/beheer/wedstrijden/kwaliteit',

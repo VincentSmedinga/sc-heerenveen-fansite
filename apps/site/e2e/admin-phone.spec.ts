@@ -59,6 +59,7 @@ const screens = [
   '/beheer/gegevens',
   '/beheer/stand',
   '/beheer/bezoek',
+  '/beheer/thema',
   '/beheer/wedstrijden/kwaliteit',
   `/beheer/wedstrijden/kwaliteit/${earlierSeasonSlug()}`,
   '/beheer/wedstrijden/kwaliteit/formaties',

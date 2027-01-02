@@ -790,6 +790,8 @@ export const auditActions = [
   'staff.add',
   'staff.edit',
   'staff.remove',
+  'theme.black-on',
+  'theme.black-off',
 ] as const
 
 export type AuditAction = (typeof auditActions)[number]
@@ -858,6 +860,10 @@ export const auditDetailMaxLength = 1000
  * the text goes in the log. `staff.add`, `staff.edit` and `staff.remove` are an editor
  * adding, changing or removing a member of the staff of a season (issue 3050), with the row of
  * `season_staff` in `item_id` and the name, the function and the season in `detail`.
+ * `theme.black-on` and `theme.black-off` are the owner switching the black theme of the site
+ * on, or giving it another last day, and off again (issue 3081), with the number of the one
+ * row of `black_theme` in `item_id` and, for on, the last day in `detail`. A theme that ends
+ * by itself writes nothing.
  */
 export const auditLog = mysqlTable(
   'audit_log',
@@ -874,6 +880,16 @@ export const auditLog = mysqlTable(
 )
 
 export type AuditLogRow = typeof auditLog.$inferSelect
+
+/**
+ * Whether the site has its black theme (issue 3081): at most one row, with `id` 1. Without a
+ * row it is off. `last_day` is the last day, by the Dutch calendar, on which it is still on; a
+ * row whose day has passed means off too, so the theme never stays on by accident.
+ */
+export const blackTheme = mysqlTable('black_theme', {
+  id: int('id', { unsigned: true }).primaryKey(),
+  lastDay: date('last_day', { mode: 'string' }).notNull(),
+})
 
 /** The most characters a column of `articles` holds. The admin checks them before it stores. */
 export const articleLimits = { author: 100, intro: 300, slug: 80, title: 120 }

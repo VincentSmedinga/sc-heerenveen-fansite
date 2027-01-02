@@ -22,6 +22,8 @@ vi.mock('../beheer/access', () => ({
   hasAccess: vi.fn(async () => pass.valid),
 }))
 vi.mock('../database', () => ({ getDatabase: () => ({ db: {} }) }))
+const theme = vi.hoisted(() => ({ black: false }))
+vi.mock('../black-theme', () => ({ showsBlackTheme: vi.fn(async () => theme.black) }))
 
 /** Renders the layout, which is an async component, to markup. */
 const render = async (element: ReactElement<Parameters<typeof RootLayout>[0]>) =>
@@ -357,5 +359,56 @@ describe('the red header of the test environment', () => {
 
     expect(await page()).not.toContain('hf-page-acceptance')
     expect(JSON.stringify(await generateViewport())).not.toContain(headerColour.acceptance)
+  })
+})
+
+describe('the black theme', () => {
+  afterEach(() => {
+    theme.black = false
+    pass.token = undefined
+    requestHeaders.value = new Headers()
+  })
+
+  const page = () =>
+    render(
+      <RootLayout shortcuts={null} subnav={null}>
+        Inhoud
+      </RootLayout>,
+    )
+
+  const black = [
+    { color: headerColour.black, media: '(prefers-color-scheme: light)' },
+    { color: headerColour.black, media: '(prefers-color-scheme: dark)' },
+  ]
+
+  it('makes the page and the bars of the browser black for everybody', async () => {
+    theme.black = true
+
+    expect(await page()).toContain('class="hf-page hf-page-black"')
+    expect((await generateViewport()).themeColor).toEqual(black)
+  })
+
+  it('goes before the red header of acceptance', async () => {
+    theme.black = true
+    pass.token = 'geldig'
+    vi.stubEnv('SITE_ENV', 'acceptance')
+
+    const html = await page()
+
+    expect(html).toContain('hf-page-black')
+    expect(html).not.toContain('hf-page-acceptance')
+    expect((await generateViewport()).themeColor).toEqual(black)
+  })
+
+  it('is on the page of the gate of acceptance too, with its bars', async () => {
+    theme.black = true
+    requestHeaders.value = new Headers({ 'x-fansite-gate': '1' })
+
+    expect(await page()).toContain('class="hf-page hf-page-black"')
+  })
+
+  it('leaves the site as usual when it is off', async () => {
+    expect(await page()).not.toContain('hf-page-black')
+    expect(JSON.stringify(await generateViewport())).not.toContain(headerColour.black)
   })
 })

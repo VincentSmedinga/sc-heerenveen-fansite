@@ -195,6 +195,8 @@ describe('the admin', () => {
       'app/beheer/stand/page.tsx',
       'app/beheer/supporters/adressen/actions.ts',
       'app/beheer/supporters/adressen/page.tsx',
+      'app/beheer/thema/actions.ts',
+      'app/beheer/thema/page.tsx',
     ]
     const roles = (file: string) =>
       [...text(file).matchAll(/\brequireRole\(([^)]*)\)/g)].map(([, args]) => args?.trim())

@@ -2173,6 +2173,17 @@ De cijfers van GoatCounter haalt de importer op: de pagina leest alleen de datab
 Op de startpagina staan voor de eigenaar de bezoekers van gisteren bij Gisteren, met de link Naar Bezoek.
 Spellen is de som van de inzendingen zoals Gisteren ze telt: bij Útblinker het aantal fans dat cijfers gaf.
 
+### Het zwarte thema
+
+`/beheer/thema` is de pagina Site › Thema, alleen voor de eigenaar (#3081).
+Daar zet de eigenaar het zwarte thema aan tot en met een laatste dag, die al een week verder is ingevuld, en weer uit.
+Na die dag, op Nederlandse tijd, is het thema vanzelf uit.
+De tabel `black_theme` heeft hoogstens één rij; `src/black-theme.ts` leest die bij elk verzoek, en zonder database blijft de site zoals altijd.
+Aan betekent: `Page` krijgt `appearance="black"` en de balken van de browser zijn `grey-950`, ook in het beheer en op de pagina van de poort.
+Op acceptatie gaat zwart voor de rode kop.
+Het manifest van de app op het beginscherm verandert niet.
+Aanzetten, de dag wijzigen en uitzetten komen in het logboek.
+
 ### De wedstrijdgegevens invullen
 
 `/beheer/wedstrijden/<nummer>/gegevens` (`src/app/beheer/wedstrijden/[id]/gegevens`) is het scherm voor de wedstrijdgegevens van een gespeelde wedstrijd, of van een wedstrijd die nog wordt gespeeld (`scheduled`, vanaf zijn dag): de bron en de status, en voor sc Heerenveen en de tegenstander de opstelling en de bank, de wissels, de doelpunten, de kaarten en de gemiste strafschoppen, en bij een wedstrijd met een uitslag van de strafschoppenserie ook de schoten van de serie.
@@ -2951,6 +2962,7 @@ Safari op een iPhone of iPad gebruikt die niet voor zijn statusbalk.
 Daar krijgt de statusbalk de kleur van de strook `.hf-page-top-edge` bovenaan de pagina (zie `page.css` in het designsysteem).
 Die strook staat altijd op de pagina, ook als de kop is weggescrolt, zodat de statusbalk altijd het blauw van de modus heeft.
 Op acceptatie is hij na het inloggen rood.
+In het zwarte thema zijn de strook en de balken van de browser zwart (zie _Het zwarte thema_).
 De kleur verandert alleen als de modus wisselt: met de knop Licht of Donker of als het systeem van thema wisselt (`refreshTopEdge` in `src/theme.ts`, dat de strook twee beeldjes van de pagina haalt, omdat Safari de nieuwe kleur anders niet leest).
 Een vast element of een balk die vastplakt bovenaan mag niet over de strook liggen, want dan neemt Safari de kleur daarvan: de balk "Op deze pagina:" plakt daaronder vast, of onder de bovenste rij van de header waar die blijft staan.
 `e2e/safe-area.spec.ts` toetst de kleur van de strook in licht en donker, ook na het scrollen; de kleur van de statusbalk zelf is alleen op een telefoon of in de iOS-simulator te zien.

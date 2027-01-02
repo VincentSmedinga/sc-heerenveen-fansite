@@ -101,6 +101,8 @@ export const exportPlan: Readonly<Record<string, ExportRule>> = {
       reason: "IF(`action` = 'supporter.block', NULL, `reason`)",
     },
   },
+  // A setting of the site with a date, nothing about a person (issue 3081).
+  black_theme: 'copy',
   club_home_grounds: 'copy',
   club_name_periods: 'copy',
   club_names: 'copy',

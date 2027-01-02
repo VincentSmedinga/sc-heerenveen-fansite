@@ -9,7 +9,7 @@ import { headers } from 'next/headers'
 import { connection } from 'next/server'
 import { preload } from 'react-dom'
 
-import { showsAcceptanceHeader } from '../acceptance-header'
+import { pageAppearance } from '../appearance'
 import { gateHeader } from '../beheer/access'
 import { headerColour } from '../colours'
 import { reviewBranch, statsSettings } from '../env'
@@ -65,18 +65,16 @@ export const metadata: Metadata = {
 // dark. Safari on an iPhone doesn't use this for its status bar: it takes the colour of the
 // strip at the top of the page (see .hf-page-top-edge in page.css). The page uses the whole
 // screen, also behind a notch, and keeps its content clear of it with the insets in page.css
-// (viewport-fit=cover). On acceptance the header of somebody who is signed in is red, and so
-// are the bars.
+// (viewport-fit=cover). In the black theme the bars are black, and on acceptance the header of
+// somebody who is signed in is red, and so are the bars.
 export async function generateViewport(): Promise<Viewport> {
-  const acceptance = await showsAcceptanceHeader()
+  const appearance = await pageAppearance()
+  const other = appearance === 'default' ? undefined : headerColour[appearance]
 
   return {
     themeColor: [
-      {
-        color: acceptance ? headerColour.acceptance : headerColour.light,
-        media: '(prefers-color-scheme: light)',
-      },
-      { color: acceptance ? headerColour.acceptance : headerColour.dark, media: '(prefers-color-scheme: dark)' },
+      { color: other ?? headerColour.light, media: '(prefers-color-scheme: light)' },
+      { color: other ?? headerColour.dark, media: '(prefers-color-scheme: dark)' },
     ],
     viewportFit: 'cover',
   }
@@ -132,7 +130,7 @@ export default async function RootLayout({
       <Root suppressHydrationWarning>
         <Head script="/theme.js" />
         <Body>
-          <Page>
+          <Page appearance={await pageAppearance()}>
             <Page.Header>
               <Logo />
             </Page.Header>
@@ -150,7 +148,7 @@ export default async function RootLayout({
       <Body>
         <PullToRefresh />
         <ServiceWorker />
-        <Page appearance={(await showsAcceptanceHeader()) ? 'acceptance' : 'default'}>
+        <Page appearance={await pageAppearance()}>
           <Page.Header>
             <Link href="/">
               <Logo />

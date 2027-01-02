@@ -34,6 +34,7 @@ const exempt: Record<string, string> = {
   'stadions/stadion/actions.ts': 'grounds',
   'supporters/actions.ts': 'accounts of supporters',
   'supporters/adressen/actions.ts': 'blocked addresses',
+  'thema/actions.ts': 'the theme of the site, which no page of a player holds',
   'tribune/actions.ts': 'stories of supporters, which are not kept',
   'wedstrijden/[id]/citaten/actions.ts': 'quotes on the page of a match',
   'wedstrijden/actions.ts#submitHideReport': 'the written report of a match',

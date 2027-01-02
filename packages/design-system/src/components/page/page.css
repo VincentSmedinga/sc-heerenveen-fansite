@@ -42,7 +42,7 @@
    * never less than 8px (--hf-top-edge, set in root.css): the status bar is then the colour of
    * the header, with no fade. The strip lies over the top of the header, which has the same
    * colour. It stays on the page whatever the scroll position, so the status bar is always
-   * the blue of the theme (or red on the test environment), and it only changes with the
+   * the blue of the theme (or red on the test environment, or black), and it only changes with the
    * theme (refreshTopEdge() in the site's theme.ts). Nothing else that is fixed or sticks to
    * the top may lie over it, or Safari takes its colour instead: the row of the header that
    * stays lies under it, and the bar of shortcuts sticks under that row (see shortcuts.css).
@@ -84,6 +84,18 @@
     --hf-colour-background-submenu: var(--hf-colour-background-submenu-acceptance);
     --hf-colour-border-on-header-strong: var(--hf-colour-border-on-header-acceptance-strong);
     --hf-colour-icon-on-header-quiet: var(--hf-colour-icon-on-header-acceptance-quiet);
+  }
+
+  /*
+   * The black theme (appearance="black"): the same parts of the page as above, in black.
+   */
+  .hf-page-black > .hf-navigation-bar-alone:not(.hf-navigation-bar-light),
+  .hf-page-black > :is(.hf-page-top-edge, .hf-page-header, .hf-navigation-header) {
+    --hf-colour-background-header: var(--hf-colour-background-header-black);
+    --hf-colour-background-on-header-hover: var(--hf-colour-background-on-header-black-hover);
+    --hf-colour-background-submenu: var(--hf-colour-background-submenu-black);
+    --hf-colour-border-on-header-strong: var(--hf-colour-border-on-header-black-strong);
+    --hf-colour-icon-on-header-quiet: var(--hf-colour-icon-on-header-black-quiet);
   }
 
   /*

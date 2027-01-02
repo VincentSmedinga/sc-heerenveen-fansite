@@ -493,6 +493,19 @@
     --hf-colour-border-on-header-acceptance-strong: color-mix(in srgb, var(--hf-colour-red-200) 55%, transparent);
 
     /*
+     * The black theme (Page appearance="black"), which the owner of the site switches on for a
+     * while: the same parts as the header of the test environment, black in both themes. The
+     * main menu is grey-950 and its bar of sub-pages a step lighter. The quiet icon of the
+     * round buttons is grey-400, and their fill and rim are tints of grey-200. The text, the
+     * focus ring and the line under the current page are those of the blue header.
+     */
+    --hf-colour-background-header-black: var(--hf-colour-grey-950);
+    --hf-colour-background-submenu-black: var(--hf-colour-grey-900);
+    --hf-colour-icon-on-header-black-quiet: var(--hf-colour-grey-400);
+    --hf-colour-background-on-header-black-hover: color-mix(in srgb, var(--hf-colour-grey-200) 14%, transparent);
+    --hf-colour-border-on-header-black-strong: color-mix(in srgb, var(--hf-colour-grey-200) 55%, transparent);
+
+    /*
      * The bar "Op deze pagina" under the header (Page.Shortcuts) has roles of its own: in light
      * it is the warm surface, in dark blue-900, a step darker than the header, where the warm
      * surface is blue-700, lighter than the header, and would stand out from the bar. The label
