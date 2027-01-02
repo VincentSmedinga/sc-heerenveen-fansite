@@ -50,7 +50,7 @@ const meta = preview.meta({
       description: {
         component: [
           'De opstelling van beide teams op een veld, getekend uit de formatie en de volgorde van de spelers; een ring om elke speler toont de minuten die hij speelde, en merken tonen doelpunten, kaarten, wissels en de aanvoerder.',
-          'Het veld is zo groot als er teams op staan: beide teams, de helft van één team, of geen veld als er van geen van beide een bruikbare formatie is.',
+          'Het veld is zo groot als er teams op staan: beide teams, de helft van één team, of geen veld als er van geen van beide een bruikbare formatie is. Rechtop is de helft van één team vierkant, en hoger als de spelers niet passen.',
           'Zet `placesUnknown` als de volgorde van de spelers niet zegt waar ze stonden: het team krijgt dan een lijst in plaats van een plaats op het veld.',
           'In een `Card` loopt een liggend veld tot de randen van de kaart, en een half veld staat links met wat onder het veld hoort ernaast. Geef de kop van de kaart mee als `heading`, dan staat hij op de regel van de clubs.',
           'Een speler met een pagina (een `href` bij zijn naam) is één link: de schijf en de naam samen, met alleen de naam onderstreept, in de kleur van de tekst.',

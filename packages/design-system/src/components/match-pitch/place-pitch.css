@@ -9,24 +9,29 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* The places stand in percentages of a field that is 1.3 times as high as it is wide. */
+  /* A square field, with its edge of grass (#3082). */
   .hf-place-pitch .hf-place-pitch-field {
-    aspect-ratio: 10 / 13;
+    aspect-ratio: 1;
     box-sizing: border-box;
     inline-size: min(100%, 16rem);
     justify-self: center;
   }
 
   /*
-   * A circle of 0% is 18% of the pitch wide, and room for "100%" in the font, which grows with
-   * the text size of the reader as far as the pitch allows.
+   * A place is a share of the room inside the outline, whose lines stand 10 pixels in from the
+   * edge. A circle of 0% is a little over a seventh of that room, about 35 pixels, so no circle
+   * crosses a line and two circles never touch. The figures grow with the text size of the
+   * reader as far as the pitch allows.
    */
   .hf-place-pitch-spot {
+    --hf-place-pitch-inside: calc(var(--hf-pitch-margin) + 2px);
+    --hf-place-pitch-size: calc((100cqw - 2 * var(--hf-place-pitch-inside)) * 0.147 * var(--hf-place-pitch-scale));
+
     /* The figures are at most this part of the width of the pitch. */
-    --hf-place-pitch-figures: 15;
+    --hf-place-pitch-figures: 15.8;
 
     align-items: center;
-    block-size: calc(18cqw * var(--hf-place-pitch-scale));
+    block-size: var(--hf-place-pitch-size);
     border: 1px solid transparent;
     border-radius: 50%;
     box-sizing: border-box;
@@ -35,11 +40,24 @@
     font-family: var(--hf-font-family-text);
     font-size: min(var(--hf-body-font-size), 100cqi / var(--hf-place-pitch-figures));
     font-weight: var(--hf-strong-font-weight);
-    inline-size: calc(18cqw * var(--hf-place-pitch-scale));
+    inline-size: var(--hf-place-pitch-size);
+    inset-block-start: calc(
+      var(--hf-place-pitch-inside) + (100% - 2 * var(--hf-place-pitch-inside)) * var(--hf-place-pitch-y)
+    );
+    inset-inline-start: calc(
+      var(--hf-place-pitch-inside) + (100% - 2 * var(--hf-place-pitch-inside)) * var(--hf-place-pitch-x)
+    );
     justify-content: center;
     line-height: 1;
     position: absolute;
     translate: -50% -50%;
+  }
+
+  /* On a tiny pitch the edge of grass takes more of it, so the figures shrink a step. */
+  @container hf-match-pitch-field (max-width: 150px) {
+    .hf-place-pitch-spot {
+      --hf-place-pitch-figures: 19;
+    }
   }
 
   .hf-place-pitch-spot-first {

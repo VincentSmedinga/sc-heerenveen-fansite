@@ -328,6 +328,8 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
     tokens: [
       { name: '--hf-colour-background-pitch', use: 'Grasmat van het veld met de opstelling van een wedstrijd' },
       { name: '--hf-colour-background-pitch-stripe', use: 'Tweede kleur van de strepen in de grasmat' },
+      { name: '--hf-colour-line-pitch', use: 'Lijnen op het veld, als versiering' },
+      { name: '--hf-colour-text-secondary-pitch', use: 'Tweede naam en korte streepje op het gras van het veld' },
     ],
   },
   {
@@ -498,6 +500,10 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
       pair('text-default', 'surface-soft', 'Tekst op een zacht vlak', 'AAA'),
       pair('text-default', 'surface-warm', 'Tekst op een warm vlak', 'AAA'),
       pair('text-default', 'zebra', 'Tekst in een zebrarij', 'AAA'),
+      pair('text-default', 'pitch', 'Naam en cijfer op het gras van het veld', 'AA'),
+      pair('text-default', 'pitch-stripe', 'Naam en cijfer op een streep van het veld', 'AA'),
+      pair('text-secondary-pitch', 'pitch', 'Tweede naam op het gras van het veld', 'AA'),
+      pair('text-secondary-pitch', 'pitch-stripe', 'Tweede naam op een streep van het veld', 'AA'),
       pair('text-default', 'hover', 'Tekst in een rij onder de muis', 'AAA'),
       pair('text-highlight', 'highlight', 'Tekst in een gemarkeerde rij', 'AAA'),
       pair('text-default', 'stripe', 'Tekst op de strepen boven de footer', 'AAA', 'page'),

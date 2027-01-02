@@ -1,8 +1,10 @@
 /*
  * The pitch with the line-up of both teams. It stands upright below 40 rem (a phone), with
  * sc Heerenveen at the bottom, and lies down from 40 rem, with sc Heerenveen on the left. The
- * pitch is a grass mat with ten stripes, the halfway line, the centre circle, the penalty areas
- * and the goal areas.
+ * pitch is a grass mat with the outline, the halfway line, the centre circle, the penalty areas
+ * and the goal areas. Round the outline lies a narrow edge of grass, and the lines are
+ * decoration: white in light and light green in dark. Each half has seven stripes, so the
+ * colour changes at the halfway line, also when one half is higher than the other (#3082).
  *
  * Each team has its half, and the pitch is as high as the two halves. Upright a team is a list
  * that wraps: the players of a line of the formation stand side by side, and each is at least
@@ -12,10 +14,11 @@
  * only reads them. No name is cut off. When all fit, the pitch is 5 wide by 11 high when
  * upright, and 16 by 9 lying down.
  *
- * With one team on it the pitch is cut in half, at the same scale as the whole pitch: the half
- * of that team, with the halfway line and half the centre circle on its edge. Upright it is as
- * wide as the whole pitch and half as high; lying down it is as high as the whole pitch and
- * half as wide, at the start of the line, with what stands under everything else beside it.
+ * With one team on it the pitch is cut in half: the half of that team, where the outline on the
+ * side of the other half is the halfway line, with half the centre circle. Upright it is square,
+ * and higher only when the players don't fit (#3082); lying down it is as high as the whole
+ * pitch and half as wide, at the start of the line, with what stands under everything else
+ * beside it.
  *
  * An upright pitch wider than a phone has larger discs and names: they grow with the pitch,
  * from 25 rem of width, to 3 rem at 32.5 rem and wider, without a step (2.5 rem in a crowded
@@ -165,8 +168,10 @@
   }
 
   /*
-   * The field. Its own container, so the players can ask how wide it is. The lines are the
-   * graphic line colour of the surface, which reaches 3:1 on the grass in light and in dark.
+   * The field. Its own container, so the players can ask how wide it is. Its `color` is that of
+   * secondary text on the grass, which the short line between two lines of a team takes: it
+   * stands out clearly on the grass and on its stripes. The stripes are drawn behind everything in
+   * it.
    */
   .hf-match-pitch-field {
     --hf-pitch-dot-grown: clamp(2.25rem, 2.25rem + (100cqw - 25rem) * 0.1, 3rem);
@@ -177,19 +182,54 @@
     /* From the halfway line to the discs of our attack: 6% of the upright pitch's length. */
     --hf-pitch-halfway-room: 13.2cqw;
 
-    background: repeating-linear-gradient(
-      to bottom,
-      var(--hf-colour-background-pitch) 0 10%,
-      var(--hf-colour-background-pitch-stripe) 10% 20%
-    );
+    /* The edge of grass round the outline. */
+    --hf-pitch-margin: 8px;
+    --hf-pitch-stripe-turn: to bottom;
+
+    background: var(--hf-colour-background-pitch);
     border: 1px solid var(--hf-card-line-strong, var(--hf-colour-border-surface-strong));
     border-radius: 0.5rem;
-    color: var(--hf-card-line-graphic, var(--hf-colour-line-graphic-surface));
+    color: var(--hf-colour-text-secondary-pitch);
     container: hf-match-pitch-field / inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    isolation: isolate;
     overflow: hidden;
     position: relative;
+  }
+
+  /*
+   * The stripes: seven on each half. The two halves of an upright pitch are the two rows of the
+   * grid, and of a lying one the two columns, so a stripe ends at the halfway line. A half pitch
+   * has one run of seven.
+   */
+  .hf-match-pitch-field::before,
+  .hf-match-pitch-field::after {
+    background: repeating-linear-gradient(
+      var(--hf-pitch-stripe-turn),
+      var(--hf-pitch-stripe-first, var(--hf-colour-background-pitch)) 0 calc(100% / 7),
+      var(--hf-pitch-stripe-second, var(--hf-colour-background-pitch-stripe)) calc(100% / 7) calc(200% / 7)
+    );
+    content: '';
+    grid-area: 1 / 1 / 2 / -1;
+    inset: 0;
+    position: absolute;
+    z-index: -1;
+  }
+
+  .hf-match-pitch-field::after {
+    --hf-pitch-stripe-first: var(--hf-colour-background-pitch-stripe);
+    --hf-pitch-stripe-second: var(--hf-colour-background-pitch);
+
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  .hf-match-pitch-field-half::before {
+    grid-area: auto;
+  }
+
+  .hf-match-pitch-field-half::after {
+    content: none;
   }
 
   .hf-match-pitch-crowded {
@@ -236,16 +276,19 @@
   }
 
   .hf-match-pitch-line {
-    border: 2px solid currentcolor;
+    border: 2px solid var(--hf-colour-line-pitch);
     box-sizing: border-box;
     position: absolute;
   }
 
+  .hf-match-pitch-line-outline {
+    inset: var(--hf-pitch-margin);
+  }
+
   .hf-match-pitch-line-half {
     border-width: 2px 0 0;
-    inline-size: 100%;
     inset-block-start: 50%;
-    inset-inline-start: 0;
+    inset-inline: var(--hf-pitch-margin);
   }
 
   .hf-match-pitch-line-circle {
@@ -268,17 +311,17 @@
     inset-inline-start: 36%;
   }
 
-  /* The first area is at the top and the second at the bottom: neither has a goal line. */
+  /* The first area is at the top and the second at the bottom: the outline is the goal line. */
   .hf-match-pitch-line-penalty-area.hf-match-pitch-line-first,
   .hf-match-pitch-line-goal-area.hf-match-pitch-line-first {
     border-block-start-width: 0;
-    inset-block-start: -2px;
+    inset-block-start: var(--hf-pitch-margin);
   }
 
   .hf-match-pitch-line-penalty-area.hf-match-pitch-line-second,
   .hf-match-pitch-line-goal-area.hf-match-pitch-line-second {
     border-block-end-width: 0;
-    inset-block-end: -2px;
+    inset-block-end: var(--hf-pitch-margin);
   }
 
   /*
@@ -651,12 +694,7 @@
     .hf-match-pitch-field {
       --hf-pitch-dot: 2.5rem;
       --hf-pitch-landscape-height: 56.25cqw;
-
-      background: repeating-linear-gradient(
-        to right,
-        var(--hf-colour-background-pitch) 0 10%,
-        var(--hf-colour-background-pitch-stripe) 10% 20%
-      );
+      --hf-pitch-stripe-turn: to right;
     }
 
     .hf-match-pitch-crowded {
@@ -665,6 +703,14 @@
 
     .hf-match-pitch .hf-match-pitch-field:not(.hf-match-pitch-field-half) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      &::before {
+        grid-area: 1 / 1 / 2 / 2;
+      }
+
+      &::after {
+        grid-area: 1 / 2 / 2 / 3;
+      }
 
       > .hf-match-pitch-team-ours {
         grid-area: 1 / 1;
@@ -682,11 +728,9 @@
     }
 
     .hf-match-pitch-line-half {
-      block-size: 100%;
       border-width: 0 0 0 2px;
-      inline-size: auto;
-      inset-block: 0;
-      inset-inline-start: 50%;
+      inset-block: var(--hf-pitch-margin);
+      inset-inline: 50% auto;
     }
 
     .hf-match-pitch-line-circle {
@@ -715,7 +759,7 @@
       border-block-start-width: 2px;
       border-inline-start-width: 0;
       inset-block-end: auto;
-      inset-inline: -2px auto;
+      inset-inline: var(--hf-pitch-margin) auto;
     }
 
     .hf-match-pitch-line-penalty-area.hf-match-pitch-line-first {
@@ -731,7 +775,7 @@
       border-block-end-width: 2px;
       border-inline-end-width: 0;
       inset-block-end: auto;
-      inset-inline: auto -2px;
+      inset-inline: auto var(--hf-pitch-margin);
     }
 
     .hf-match-pitch-team {
@@ -809,23 +853,16 @@
   }
 
   /*
-   * A pitch with one team on it: the half of that team, cut from the whole pitch. The stripes
-   * are those of the whole pitch (twice the size, with the right half in view), the goal at
-   * the end of the half is the only one, and the halfway line lies on the edge with half the
-   * centre circle.
+   * A pitch with one team on it: the half of that team, with the goal at the end of the half and
+   * half the centre circle on the halfway line, which is the outline on that side.
    */
-  .hf-match-pitch-field-half {
-    background-size: 100% 200%;
-  }
 
   /* The corners on the halfway line are square, where the other half would begin. */
   .hf-match-pitch-field-ours {
-    background-position: 0 100%;
     border-radius: 0 0 0.5rem 0.5rem;
   }
 
   .hf-match-pitch-field-theirs {
-    background-position: 0 0;
     border-radius: 0.5rem 0.5rem 0 0;
   }
 
@@ -842,21 +879,49 @@
     block-size: 10%;
   }
 
-  .hf-match-pitch-field-ours .hf-match-pitch-line-half {
-    inset-block-start: 0;
-  }
-
-  .hf-match-pitch-field-theirs .hf-match-pitch-line-half {
-    border-width: 0 0 2px;
-    inset-block: auto 0;
-  }
-
+  /* The middle of the circle lies on the halfway line, and what is beyond that line is cut off. */
   .hf-match-pitch-field-ours .hf-match-pitch-line-circle {
-    inset-block-start: -15cqw;
+    clip-path: inset(calc(50% - 1px) 0 0);
+    inset-block-start: calc(var(--hf-pitch-margin) + 1px - 15cqw);
   }
 
   .hf-match-pitch-field-theirs .hf-match-pitch-line-circle {
-    inset-block-start: calc(100% - 15cqw);
+    clip-path: inset(0 0 calc(50% - 1px));
+    inset-block-start: calc(100% - var(--hf-pitch-margin) - 1px - 15cqw);
+  }
+
+  /*
+   * An upright half of a match is square, with the edge of grass in it, and higher when the
+   * players don't fit (#3082): an empty box as high as the pitch is wide shares the cell of the
+   * team, so the cell is as high as the higher of the two. `aspect-ratio` would not grow with
+   * the players in every browser. The lines of players share the height: a break is no higher
+   * than what keeps two lines apart, and the room that is left is shared out between the rows.
+   */
+  @container hf-match-pitch not (min-width: 40rem) {
+    /* Weaker than the rules of the short line on a narrow pitch, which needs its height. */
+    :where(.hf-match-pitch .hf-match-pitch-field-half) .hf-match-pitch-break:not(.hf-match-pitch-tail) {
+      block-size: 0.25rem;
+    }
+
+    .hf-match-pitch .hf-match-pitch-field-half {
+      &::after {
+        background: none;
+        block-size: 100cqw;
+        content: '';
+        grid-area: 1 / 1;
+        position: static;
+      }
+
+      > .hf-match-pitch-team {
+        align-content: space-between;
+        grid-area: 1 / 1;
+      }
+
+      /* Room between the names of the last line and the line behind them. */
+      > .hf-match-pitch-team > .hf-match-pitch-tail {
+        block-size: var(--hf-pitch-margin);
+      }
+    }
   }
 
   @container hf-match-pitch (min-width: 40rem) {
@@ -864,7 +929,6 @@
     .hf-match-pitch-field-half {
       --hf-pitch-landscape-height: 112.5cqw;
 
-      background-size: 200% 100%;
       inline-size: 50%;
       justify-self: center;
     }
@@ -874,12 +938,10 @@
     }
 
     .hf-match-pitch-field-ours {
-      background-position: 0 0;
       border-radius: 0.5rem 0 0 0.5rem;
     }
 
     .hf-match-pitch-field-theirs {
-      background-position: 100% 0;
       border-radius: 0 0.5rem 0.5rem 0;
     }
 
@@ -915,29 +977,18 @@
       inline-size: 10%;
     }
 
-    .hf-match-pitch-field-half .hf-match-pitch-line-half {
-      border-width: 0 0 0 2px;
-      inset-block: 0;
-    }
-
-    .hf-match-pitch-field-ours .hf-match-pitch-line-half {
-      inset-inline-start: calc(100% - 2px);
-    }
-
-    .hf-match-pitch-field-theirs .hf-match-pitch-line-half {
-      inset-inline-start: 0;
-    }
-
     .hf-match-pitch-field-half .hf-match-pitch-line-circle {
       inset-block-start: 35%;
     }
 
     .hf-match-pitch-field-ours .hf-match-pitch-line-circle {
-      inset-inline-start: 100%;
+      clip-path: inset(0 calc(50% - 1px) 0 0);
+      inset-inline-start: calc(100% - var(--hf-pitch-margin) - 1px);
     }
 
     .hf-match-pitch-field-theirs .hf-match-pitch-line-circle {
-      inset-inline-start: 0;
+      clip-path: inset(0 0 0 calc(50% - 1px));
+      inset-inline-start: calc(var(--hf-pitch-margin) + 1px);
     }
   }
 
@@ -1031,12 +1082,7 @@
       .hf-match-pitch .hf-match-pitch-field {
         --hf-pitch-dot: 2.5rem;
         --hf-pitch-landscape-height: calc(40rem * 0.5625);
-
-        background: repeating-linear-gradient(
-          to right,
-          var(--hf-colour-background-pitch) 0 10%,
-          var(--hf-colour-background-pitch-stripe) 10% 20%
-        );
+        --hf-pitch-stripe-turn: to right;
       }
 
       .hf-match-pitch .hf-match-pitch-crowded {
@@ -1045,6 +1091,14 @@
 
       .hf-match-pitch .hf-match-pitch-field:not(.hf-match-pitch-field-half) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        &::before {
+          grid-area: 1 / 1 / 2 / 2;
+        }
+
+        &::after {
+          grid-area: 1 / 2 / 2 / 3;
+        }
 
         > .hf-match-pitch-team-ours {
           grid-area: 1 / 1;
@@ -1062,11 +1116,9 @@
       }
 
       .hf-match-pitch .hf-match-pitch-line-half {
-        block-size: 100%;
         border-width: 0 0 0 2px;
-        inline-size: auto;
-        inset-block: 0;
-        inset-inline-start: 50%;
+        inset-block: var(--hf-pitch-margin);
+        inset-inline: 50% auto;
       }
 
       .hf-match-pitch .hf-match-pitch-line-circle {
@@ -1095,7 +1147,7 @@
         border-block-start-width: 2px;
         border-inline-start-width: 0;
         inset-block-end: auto;
-        inset-inline: -2px auto;
+        inset-inline: var(--hf-pitch-margin) auto;
       }
 
       .hf-match-pitch .hf-match-pitch-line-penalty-area.hf-match-pitch-line-first {
@@ -1111,7 +1163,7 @@
         border-block-end-width: 2px;
         border-inline-end-width: 0;
         inset-block-end: auto;
-        inset-inline: auto -2px;
+        inset-inline: auto var(--hf-pitch-margin);
       }
 
       .hf-match-pitch .hf-match-pitch-team {
@@ -1180,7 +1232,6 @@
       .hf-match-pitch .hf-match-pitch-field-half {
         --hf-pitch-landscape-height: calc(20rem * 1.125);
 
-        background-size: 200% 100%;
         inline-size: 50%;
         justify-self: center;
       }
@@ -1189,13 +1240,16 @@
         --hf-pitch-landscape-height: calc(20rem * 1.3333);
       }
 
+      /* No square of an upright half on this paper (above). */
+      .hf-match-pitch .hf-match-pitch-field-half::after {
+        content: none;
+      }
+
       .hf-match-pitch .hf-match-pitch-field-ours {
-        background-position: 0 0;
         border-radius: 0.5rem 0 0 0.5rem;
       }
 
       .hf-match-pitch .hf-match-pitch-field-theirs {
-        background-position: 100% 0;
         border-radius: 0 0.5rem 0.5rem 0;
       }
 
@@ -1227,29 +1281,18 @@
         inline-size: 10%;
       }
 
-      .hf-match-pitch .hf-match-pitch-field-half .hf-match-pitch-line-half {
-        border-width: 0 0 0 2px;
-        inset-block: 0;
-      }
-
-      .hf-match-pitch .hf-match-pitch-field-ours .hf-match-pitch-line-half {
-        inset-inline-start: calc(100% - 2px);
-      }
-
-      .hf-match-pitch .hf-match-pitch-field-theirs .hf-match-pitch-line-half {
-        inset-inline-start: 0;
-      }
-
       .hf-match-pitch .hf-match-pitch-field-half .hf-match-pitch-line-circle {
         inset-block-start: 35%;
       }
 
       .hf-match-pitch .hf-match-pitch-field-ours .hf-match-pitch-line-circle {
-        inset-inline-start: 100%;
+        clip-path: inset(0 calc(50% - 1px) 0 0);
+        inset-inline-start: calc(100% - var(--hf-pitch-margin) - 1px);
       }
 
       .hf-match-pitch .hf-match-pitch-field-theirs .hf-match-pitch-line-circle {
-        inset-inline-start: 0;
+        clip-path: inset(0 0 0 calc(50% - 1px));
+        inset-inline-start: calc(var(--hf-pitch-margin) + 1px);
       }
 
       .hf-match-pitch .hf-match-pitch-rosters {

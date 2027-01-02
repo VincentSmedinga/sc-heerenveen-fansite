@@ -30,3 +30,5 @@
 - **Later:** zie _Het liggende veld loopt in een kaart tot de randen en toont namen in vakken van 76 pixels_ (23 december 2026): liggend staat het halve veld links tegen de rand, met de wissels ernaast.
 - **Later:** zie _De uitleg van de merken noemt de uitblinker, ook zonder team op het veld_ (29 december 2026, #2914): met een uitblinker staat er ook zonder veld een uitleg, met alleen die regel.
 - **Later:** zie _Op het veld staat alleen het teken achter de naam, en de uitleg noemt het_ (29 december 2026, #2928): zonder veld is er ook voor de uitblinker geen uitleg.
+- **Later:** zie _Het kleine veld en de staande opstelling van één team zijn vierkant_ (2 januari 2027, #3082): rechtop is een half veld niet meer half zo hoog als het hele.
+  Welk veld bij welke teams hoort, blijft gelden.
