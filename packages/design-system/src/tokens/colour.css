@@ -379,6 +379,17 @@
     --hf-colour-card-red: light-dark(var(--hf-colour-red-600), var(--hf-colour-red-700));
 
     /*
+     * The circles of the small pitch with where a player began (PlacePitch): the place with the
+     * most starts has the darkest blue, the second a step lighter and every other place the
+     * lightest, in light and in dark. --hf-colour-text-on-share reaches 4.5:1 on each, and each
+     * reaches 3:1 on the grass.
+     */
+    --hf-colour-share-first: light-dark(var(--hf-colour-blue-900), var(--hf-colour-blue-400));
+    --hf-colour-share-second: light-dark(var(--hf-colour-blue-700), var(--hf-colour-blue-300));
+    --hf-colour-share-other: light-dark(var(--hf-colour-blue-500), var(--hf-colour-blue-100));
+    --hf-colour-text-on-share: light-dark(var(--hf-colour-white), var(--hf-colour-blue-950));
+
+    /*
      * The parts of a bar that shows how a player played his matches (SplitBar): one blue, the
      * strongest for the most playing time (the whole match, substituted, came on), and red
      * for a player who was sent off: the red of a red card in light, a lighter red in dark.
@@ -776,6 +787,10 @@
       --hf-colour-background-outcome-draw: var(--hf-colour-grey-100);
       --hf-colour-card-yellow: var(--hf-colour-yellow-400);
       --hf-colour-card-red: var(--hf-colour-red-600);
+      --hf-colour-share-first: var(--hf-colour-blue-900);
+      --hf-colour-share-second: var(--hf-colour-blue-700);
+      --hf-colour-share-other: var(--hf-colour-blue-500);
+      --hf-colour-text-on-share: var(--hf-colour-white);
       --hf-colour-appearance-whole: var(--hf-colour-blue-900);
       --hf-colour-appearance-substituted: var(--hf-colour-blue-700);
       --hf-colour-appearance-came-on: var(--hf-colour-blue-500);

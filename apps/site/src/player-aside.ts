@@ -64,6 +64,16 @@ const byDay = (first: AsideGoal, second: AsideGoal) =>
   (first.minute ?? 0) - (second.minute ?? 0)
 
 /**
+ * The seasons of which we lack line-ups, as ranges, or undefined when we have all of them: only
+ * a season with a line-up of every match counts all his matches.
+ */
+export function missingSeasonsOf(seasons: readonly PlayerSeason[]) {
+  const incomplete = seasons.filter((season) => season.source !== 'lineups').map((season) => season.season)
+
+  return incomplete.length === 0 ? undefined : seasonRanges(incomplete)
+}
+
+/**
  * The side column of the page of a player, from his seasons and what was read with them. A part
  * we know nothing of is `undefined` (or empty) so the page leaves its card out.
  */
@@ -78,9 +88,7 @@ export function playerAsideOf(
   const european = matches.filter((match) => europeanCompetitions.includes(match.competition))
   const sheets = seasons.flatMap((season) => season.cleanSheetMatches).sort(byMatchDay)
   const counted = counts === 'cleanSheets' ? sheets : goals.map(({ match }) => match)
-  // Only a season with a line-up of every match counts all his matches.
-  const incomplete = seasons.filter((season) => season.source !== 'lineups').map((season) => season.season)
-  const missing = incomplete.length === 0 ? undefined : seasonRanges(incomplete)
+  const missing = missingSeasonsOf(seasons)
 
   return {
     assistGiver: assistGiverOf(facts.assistGivers ?? []),

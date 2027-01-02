@@ -283,6 +283,9 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
   {
     label: 'Hoe een speler speelde',
     tokens: [
+      { name: '--hf-colour-share-first', use: 'Rondje op het kleine veld: de plek met de meeste keren' },
+      { name: '--hf-colour-share-second', use: 'Rondje op het kleine veld: de tweede plek' },
+      { name: '--hf-colour-share-other', use: 'Rondje op het kleine veld: de andere plekken' },
       { name: '--hf-colour-appearance-whole', use: 'Deel van een balk: hij speelde de hele wedstrijd' },
       { name: '--hf-colour-appearance-substituted', use: 'Deel van een balk: hij werd gewisseld' },
       { name: '--hf-colour-appearance-came-on', use: 'Deel van een balk: hij viel in' },
@@ -290,6 +293,7 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
         name: '--hf-colour-appearance-sent-off',
         use: 'Deel van een balk: hij werd weggestuurd, in rood',
       },
+      { name: '--hf-colour-text-on-share', use: 'Percentage in een rondje op het kleine veld' },
       { name: '--hf-colour-text-on-part', use: 'Getal in een deel van een balk met getallen' },
       { name: '--hf-colour-chart-baseline', use: 'Grondlijn onder een wedstrijd die hij niet speelde' },
       { name: '--hf-colour-chart-unknown', use: 'Lijn en vraagteken van een wedstrijd zonder opstelling' },
@@ -467,6 +471,22 @@ const onPart = (part: string, label: string): Pair => ({
   requirement: 'AA',
 })
 
+/** The percentage in a circle of `PlacePitch`: the circle is its background. */
+const onShare = (rank: string, label: string): Pair => ({
+  background: `--hf-colour-share-${rank}`,
+  foreground: '--hf-colour-text-on-share',
+  label: `Percentage in een rondje (${label})`,
+  requirement: 'AA',
+})
+
+/** A circle of the small pitch on a stripe of the grass. */
+const onGrass = (rank: string, grass: string, label: string): Pair => ({
+  background: `--hf-colour-background-${grass}`,
+  foreground: `--hf-colour-share-${rank}`,
+  label,
+  requirement: 'grafisch',
+})
+
 export const pairGroups: { description: string; label: string; pairs: Pair[]; text: boolean }[] = [
   {
     description: 'Lopende tekst moet AAA halen.',
@@ -610,6 +630,9 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
       onPart('outcome-win', 'gewonnen'),
       onPart('outcome-draw-fill', 'gelijk'),
       onPart('outcome-loss', 'verloren'),
+      onShare('first', 'de plek met de meeste keren'),
+      onShare('second', 'de tweede plek'),
+      onShare('other', 'een andere plek'),
       onPart('appearance-whole', 'De hele wedstrijd'),
       onPart('appearance-substituted', 'Gewisseld'),
       onPart('appearance-came-on', 'Ingevallen'),
@@ -793,6 +816,12 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
       pair('outcome-draw-fill', 'surface-soft', 'Staaf of deel van een gelijkspel op een zacht vlak', 'grafisch'),
       pair('outcome-draw-fill', 'surface-strong', 'Staaf of deel van een gelijkspel op een sterk vlak', 'grafisch'),
       pair('outcome-draw-fill', 'surface-warm', 'Staaf of deel van een gelijkspel op een warm vlak', 'grafisch'),
+      onGrass('first', 'pitch', 'Rondje van de eerste plek op het gras'),
+      onGrass('first', 'pitch-stripe', 'Rondje van de eerste plek op een streep in het gras'),
+      onGrass('second', 'pitch', 'Rondje van de tweede plek op het gras'),
+      onGrass('second', 'pitch-stripe', 'Rondje van de tweede plek op een streep in het gras'),
+      onGrass('other', 'pitch', 'Rondje van een andere plek op het gras'),
+      onGrass('other', 'pitch-stripe', 'Rondje van een andere plek op een streep in het gras'),
       pair('appearance-whole', 'surface', 'Deel van een balk (De hele wedstrijd) op een vlak', 'grafisch'),
       pair('appearance-whole', 'surface-strong', 'Deel van een balk (De hele wedstrijd) op een sterk vlak', 'grafisch'),
       pair('appearance-whole', 'surface-soft', 'Deel van een balk (De hele wedstrijd) op een zacht vlak', 'grafisch'),

@@ -979,7 +979,7 @@ Kennen we de assists van het seizoen niet genoeg (zie _Doelpunten van de spelers
 Assists en Minuten staan er alleen als minstens de helft van de gespeelde wedstrijden van het seizoen wedstrijdgegevens heeft die tellen (`recordsCoverSeason` in `src/record-figures.ts`).
 Gegevens die niet te lezen zijn, laten alleen die twee kaarten weg.
 `/spelers` en zijn seizoenen hebben de balk "Op deze pagina:" met een link naar elke kaart, vanaf vijf kaarten (`app/@shortcuts/spelers`, #2489).
-De pagina van een speler heeft die balk ook (`playerShortcutsOf` in `src/player-shortcuts.ts`, `app/@shortcuts/spelers/[seizoen]`): korte links naar Per seizoen, Mijlpalen, Loopbaan, Basis of bank, Uitslagen, de grafiek per seizoen en Wanneer hij scoort, voor de kaarten die er voor deze speler zijn; met minder dan twee links is er geen balk.
+De pagina van een speler heeft die balk ook (`playerShortcutsOf` in `src/player-shortcuts.ts`, `app/@shortcuts/spelers/[seizoen]`): korte links naar Per seizoen, Mijlpalen, Loopbaan, Basis of bank, Plek op het veld, Uitslagen, de grafiek per seizoen en Wanneer hij scoort, voor de kaarten die er voor deze speler zijn; met minder dan twee links is er geen balk.
 Wanneer hij scoort heet Wanneer hij scoorde, op de kaart en in de balk, voor een speler die niet in de selectie van het lopende seizoen staat (#2807); het anker is bij beide `wanneer-hij-scoort`.
 De kaart Mijlpalen (`PlayerMilestonesCard`, #2475) staat na Per seizoen.
 Een rij zegt eerst de wedstrijd en dan de datum (`MatchThenDay` in `src/MatchThenDay.tsx`, #2722).
@@ -990,6 +990,12 @@ De grafiek per seizoen toont achter elk getal de gespeelde wedstrijden, behalve 
 De eerste kolom van die tabellen heet "Eerste helft" of "Tweede helft", ook bij Doelpunten per kwartier (#2498).
 De grafiek per seizoen heeft een rij voor elk seizoen, ook met één seizoen; een seizoen zonder cijfer toont een streepje, en een doelman die niet speelde 0 (#2608).
 De rij Totaal van Per seizoen staat er alleen bij twee of meer seizoenen, en de kaart per competitie alleen bij twee of meer competities.
+Bovenaan de zijkolom staat de kaart Plek op het veld (`PlayerPlacesCard`, #3078): waar de speler in de basis begon, op een klein half veld (`PlacePitch`) en als lijst.
+`src/player-places.ts` telt de plekken uit de opstellingen (`readPlayerStarts`, vijf minuten bewaard per persoon) en slaat niets op.
+De plek volgt uit de formatie en de volgorde van de opstelling (`pitchPlaceNamesOf` in `src/season-pitch.ts`), met elf namen die voor elke formatie gelijk zijn.
+Een basisplaats telt met elf basisspelers van ons, een formatie met minstens drie linies en een volgorde die iets zegt: een ongezien verslag van TheStatsAPI telt niet, en een basisplaats als doelman ook niet.
+Onder de 5 getelde basisplaatsen en voor een doelman is er geen kaart.
+De kaart toont de plekken met minstens 10%, en altijd de plek met de meeste keren.
 In de zijkolom staan na de grafieken de kaart met de tegenstanders en daaronder de kaart per competitie.
 Bij een doelman en een verdediger (`keepsCleanSheets`) tellen die twee de nul ("Vaakst de nul tegen" en "De nul per competitie", #2796), en bij de andere spelers de doelpunten; ze komen uit `src/player-aside.ts`.
 Wanneer hij scoort vraagt acht doelpunten met een minuut, en de balk van de uitslagen vier wedstrijden.
