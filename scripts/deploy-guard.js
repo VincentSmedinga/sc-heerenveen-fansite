@@ -156,8 +156,8 @@ export function checkSecrets(env) {
  * is wrong, and the run stops red: every push to main starts both.
  *
  * The deploy job gets the commit of the first job in `FOUND_COMMIT`. It takes that one, or a
- * newer one that passed, also when GitHub no longer names it. So it never ends green without a
- * deploy, unless the deploys are off.
+ * newer one that passed, also when GitHub no longer names it. So it names a commit there,
+ * unless the deploys are off or it stops red.
  *
  * A run by hand takes the typed commit, or the newest one that passed without it, also while
  * the automatic deploys are off.
