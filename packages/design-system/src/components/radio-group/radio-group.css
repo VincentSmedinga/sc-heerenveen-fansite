@@ -1,13 +1,14 @@
 /*
  * A group of radio buttons: a fieldset without the border and the padding the base styles
  * give it, because the group sits in a card that has its own. The legend is the label of the
- * group and looks like the label of a field, so the group stands level with the fields around
- * it. The buttons are the small step under the legend, the hint or the error. The radio buttons are next to each other where they fit, and each is a row as high as a
- * field (--hf-size-control), so the group lines up with a field next to it and a finger can
- * hit it. The whole label can be clicked. An option with a hint of its own has the hint under
+ * group and looks like the label of a field, so the group stands level with the fields
+ * around it. The buttons are the small step under the legend, the hint or the error. The
+ * radio buttons are next to each other where they fit, and each is a row as high as a field
+ * (--hf-size-control), so the group lines up with a field next to it and a finger can hit
+ * it. The whole label can be clicked. An option with a hint of its own has the hint under
  * its label, in line with the text of the label, and then the options are under each other,
- * so each hint stays with its option. The space under the group is not the group's: the
- * form it is in sets it (see utilities/flow.css).
+ * so each hint stays with its option. The space under the group is not the group's: the form
+ * it is in sets it (see utilities/flow.css).
  */
 
 @layer hf.components {
