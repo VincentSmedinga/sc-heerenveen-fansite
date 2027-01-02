@@ -8,6 +8,7 @@ import { clubPair } from './club-pair'
 import { earlierSeasonSlug } from './earlier-season'
 import { editorsQuizId } from './fantest'
 import { heldMatchId, statSeasonSlug } from './held-changes'
+import { holdScripts } from './held-scripts'
 import { hydrated } from './hydrated'
 import { incompleteRecordPath } from './incomplete-record'
 import { liveRecordMatchId, liveRecordPath } from './live-record'
@@ -964,6 +965,31 @@ for (const { admin, path, status } of pages) {
       expect(await checkFocus(page)).toEqual([])
     })
   }
+}
+
+// The check with Tab starts only once the scripts have run (#3089). These pages have a control
+// that is there without script and goes away with it: Tab lost its place when that happened
+// halfway.
+for (const path of ['/nieuws', '/nieuws/podcasts', '{liveRecord}']) {
+  test(`the check with Tab of ${path} waits for the scripts`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+    const release = await holdScripts(page)
+    // Not the load event: that waits for the scripts.
+    await page.goto(await withNumbers(path), { waitUntil: 'domcontentloaded' })
+
+    const ready = hydrated(page)
+    // While the scripts are held back, the page can't get ready, so a longer wait than this one
+    // can't fail. It is long enough to see a wait that doesn't wait.
+    const first = await Promise.race([
+      ready.then(() => 'ready'),
+      new Promise((resolve) => setTimeout(resolve, 1000, 'waiting')),
+    ])
+    expect(first).toBe('waiting')
+
+    release()
+    await ready
+    expect(await checkFocus(page)).toEqual([])
+  })
 }
 
 // The introductions of players are built into the site, and the file holds none yet, so this
