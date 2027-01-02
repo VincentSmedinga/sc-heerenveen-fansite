@@ -29,6 +29,7 @@ const kinds = [
   'Fanaccounts aangepast',
   'Accounts aangepast',
   'Forumdraadjes gekoppeld',
+  'Thema aangepast',
 ] as const
 
 type Kind = (typeof kinds)[number]
@@ -100,6 +101,8 @@ export const kindOfAction: Record<AuditAction, Kind> = {
   'supporter.forget-address': 'Fanaccounts aangepast',
   'supporter.rename': 'Fanaccounts aangepast',
   'supporter.unblock': 'Fanaccounts aangepast',
+  'theme.black-off': 'Thema aangepast',
+  'theme.black-on': 'Thema aangepast',
 }
 
 /**

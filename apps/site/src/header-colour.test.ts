@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import { acceptanceHeaderColourOf, headerColourOf } from './header-colour'
+import { appearanceHeaderColourOf, headerColourOf } from './header-colour'
 
 describe('headerColourOf', () => {
   it('resolves the light and the dark colour of the header role from the scale colours', () => {
@@ -34,14 +34,19 @@ describe('headerColourOf', () => {
   })
 })
 
-describe('acceptanceHeaderColourOf', () => {
-  it('reads red-900 from the real colour tokens of the design system', () => {
-    const css = readFileSync(new URL('../../../packages/design-system/src/tokens/colour.css', import.meta.url), 'utf8')
+describe('appearanceHeaderColourOf', () => {
+  const css = () =>
+    readFileSync(new URL('../../../packages/design-system/src/tokens/colour.css', import.meta.url), 'utf8')
 
-    expect(acceptanceHeaderColourOf(css)).toBe('#641114')
+  it.each([
+    ['acceptance', '#641114'],
+    ['black', '#12100c'],
+  ] as const)('reads the colour of the %s header from the real colour tokens', (appearance, colour) => {
+    expect(appearanceHeaderColourOf(css(), appearance)).toBe(colour)
   })
 
   it('fails when the role is gone', () => {
-    expect(() => acceptanceHeaderColourOf('--hf-colour-red-900: #641114;')).toThrow(/header-acceptance/)
+    expect(() => appearanceHeaderColourOf('--hf-colour-red-900: #641114;', 'acceptance')).toThrow(/header-acceptance/)
+    expect(() => appearanceHeaderColourOf('--hf-colour-grey-950: #12100c;', 'black')).toThrow(/header-black/)
   })
 })

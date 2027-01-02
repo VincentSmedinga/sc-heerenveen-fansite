@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 
-import { acceptanceHeaderColourOf, headerColourOf } from './header-colour.ts'
+import { appearanceHeaderColourOf, headerColourOf } from './header-colour.ts'
 
 /**
  * The colours of the header as the variables that src/colours.ts reads, made from the colour
@@ -12,7 +12,8 @@ export function headerColourEnv() {
   const { dark, light } = headerColourOf(css)
 
   return {
-    HEADER_COLOUR_ACCEPTANCE: acceptanceHeaderColourOf(css),
+    HEADER_COLOUR_ACCEPTANCE: appearanceHeaderColourOf(css, 'acceptance'),
+    HEADER_COLOUR_BLACK: appearanceHeaderColourOf(css, 'black'),
     HEADER_COLOUR_DARK: dark,
     HEADER_COLOUR_LIGHT: light,
   }

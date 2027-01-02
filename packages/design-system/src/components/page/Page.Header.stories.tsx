@@ -66,6 +66,31 @@ export const Acceptance = meta.story({
   ),
 })
 
+/** The black theme: the header and the menu with its bar of sub-pages are black. */
+export const Black = meta.story({
+  name: 'Zwart thema',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Met `appearance="black"` op de `Page` zijn de kop, het hoofdmenu en de balk met subpagina’s zwart. Kies het alleen voor een periode waarin de site een sober uiterlijk krijgt.',
+      },
+    },
+  },
+  render: (_args, { globals }) => (
+    <Page appearance="black">
+      <ExampleHeader dark={globals['theme'] === 'dark'} />
+      <NavigationBar
+        label="Beheer"
+        subitems={[
+          { href: '#start', label: 'Start' },
+          { href: '#accounts', label: 'Accounts' },
+        ]}
+      />
+    </Page>
+  ),
+})
+
 /** A page that is longer than the window, so the row stays at the top while it scrolls. */
 export const Stays = meta.story({
   name: 'Blijft staan',

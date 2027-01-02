@@ -9,12 +9,14 @@ import { headers } from 'next/headers'
 import { connection } from 'next/server'
 import { preload } from 'react-dom'
 
-import { showsAcceptanceHeader } from '../acceptance-header'
+import { pageAppearance } from '../appearance'
 import { gateHeader } from '../beheer/access'
+import { currentBlackTheme } from '../black-theme'
 import { headerColour } from '../colours'
 import { reviewBranch, statsSettings } from '../env'
 import { HelpInvitation } from '../HelpInvitation'
 import { PrintSource } from '../PrintSource'
+import { PublicOnly } from '../PublicOnly'
 import { ServiceWorker } from '../ServiceWorker'
 import { SiteNavigation } from '../SiteNavigation'
 import { SupporterButton } from '../SupporterButton'
@@ -65,18 +67,16 @@ export const metadata: Metadata = {
 // dark. Safari on an iPhone doesn't use this for its status bar: it takes the colour of the
 // strip at the top of the page (see .hf-page-top-edge in page.css). The page uses the whole
 // screen, also behind a notch, and keeps its content clear of it with the insets in page.css
-// (viewport-fit=cover). On acceptance the header of somebody who is signed in is red, and so
-// are the bars.
+// (viewport-fit=cover). In the black theme the bars are black, and on acceptance the header of
+// somebody who is signed in is red, and so are the bars.
 export async function generateViewport(): Promise<Viewport> {
-  const acceptance = await showsAcceptanceHeader()
+  const appearance = await pageAppearance()
+  const other = appearance === 'default' ? undefined : headerColour[appearance]
 
   return {
     themeColor: [
-      {
-        color: acceptance ? headerColour.acceptance : headerColour.light,
-        media: '(prefers-color-scheme: light)',
-      },
-      { color: acceptance ? headerColour.acceptance : headerColour.dark, media: '(prefers-color-scheme: dark)' },
+      { color: other ?? headerColour.light, media: '(prefers-color-scheme: light)' },
+      { color: other ?? headerColour.dark, media: '(prefers-color-scheme: dark)' },
     ],
     viewportFit: 'cover',
   }
@@ -132,7 +132,7 @@ export default async function RootLayout({
       <Root suppressHydrationWarning>
         <Head script="/theme.js" />
         <Body>
-          <Page>
+          <Page appearance={await pageAppearance()}>
             <Page.Header>
               <Logo />
             </Page.Header>
@@ -143,6 +143,8 @@ export default async function RootLayout({
     )
   }
 
+  const message = (await currentBlackTheme())?.message ?? ''
+
   return (
     <Root suppressHydrationWarning>
       {/* stats.js counts the page view, only where GoatCounter is set up (#2371). */}
@@ -150,7 +152,7 @@ export default async function RootLayout({
       <Body>
         <PullToRefresh />
         <ServiceWorker />
-        <Page appearance={(await showsAcceptanceHeader()) ? 'acceptance' : 'default'}>
+        <Page appearance={await pageAppearance()}>
           <Page.Header>
             <Link href="/">
               <Logo />
@@ -160,6 +162,13 @@ export default async function RootLayout({
           </Page.Header>
           <SiteNavigation subnav={subnav} />
           {shortcuts}
+          {/* The owner's short text under all bars of the menu, in the black theme. It is for
+              visitors, so the admin has no bar. */}
+          {message === '' ? null : (
+            <PublicOnly>
+              <Page.Announcement label="Mededeling">{message}</Page.Announcement>
+            </PublicOnly>
+          )}
           <Page.Body>{children}</Page.Body>
           <HelpInvitation />
           <Page.Footer>

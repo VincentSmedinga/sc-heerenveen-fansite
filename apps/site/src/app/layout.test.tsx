@@ -22,6 +22,10 @@ vi.mock('../beheer/access', () => ({
   hasAccess: vi.fn(async () => pass.valid),
 }))
 vi.mock('../database', () => ({ getDatabase: () => ({ db: {} }) }))
+const theme = vi.hoisted(() => ({ black: false, message: '' }))
+vi.mock('../black-theme', () => ({
+  currentBlackTheme: vi.fn(async () => (theme.black ? { lastDay: '2999-01-01', message: theme.message } : undefined)),
+}))
 
 /** Renders the layout, which is an async component, to markup. */
 const render = async (element: ReactElement<Parameters<typeof RootLayout>[0]>) =>
@@ -357,5 +361,92 @@ describe('the red header of the test environment', () => {
 
     expect(await page()).not.toContain('hf-page-acceptance')
     expect(JSON.stringify(await generateViewport())).not.toContain(headerColour.acceptance)
+  })
+})
+
+describe('the black theme', () => {
+  afterEach(() => {
+    vi.mocked(usePathname).mockReturnValue('/wedstrijden')
+    theme.black = false
+    theme.message = ''
+    pass.token = undefined
+    requestHeaders.value = new Headers()
+  })
+
+  const page = () =>
+    render(
+      <RootLayout shortcuts={null} subnav={null}>
+        Inhoud
+      </RootLayout>,
+    )
+
+  const black = [
+    { color: headerColour.black, media: '(prefers-color-scheme: light)' },
+    { color: headerColour.black, media: '(prefers-color-scheme: dark)' },
+  ]
+
+  it('makes the page and the bars of the browser black for everybody', async () => {
+    theme.black = true
+
+    expect(await page()).toContain('class="hf-page hf-page-black"')
+    expect((await generateViewport()).themeColor).toEqual(black)
+  })
+
+  it('shows the text of the owner under the menu, before the page', async () => {
+    theme.black = true
+    theme.message = 'Een <korte> tekst.'
+
+    const html = await page()
+
+    expect(html).toContain('aria-label="Mededeling"')
+    expect(html).toContain('<p>Een &lt;korte&gt; tekst.</p>')
+    expect(html.indexOf('</nav>')).toBeLessThan(html.indexOf('hf-page-announcement'))
+    expect(html.indexOf('hf-page-announcement')).toBeLessThan(html.indexOf('hf-page-body'))
+  })
+
+  it.each(['/beheer', '/beheer/thema', '/beheer/inloggen'])('has no bar on %s, and is black there', async (path) => {
+    vi.mocked(usePathname).mockReturnValue(path)
+    theme.black = true
+    theme.message = 'Een korte tekst.'
+
+    const html = await page()
+
+    expect(html).toContain('hf-page-black')
+    expect(html).not.toContain('hf-page-announcement')
+  })
+
+  it('has no bar without a text, or with the theme off', async () => {
+    theme.black = true
+
+    expect(await page()).not.toContain('hf-page-announcement')
+
+    theme.black = false
+    theme.message = 'Een korte tekst.'
+
+    expect(await page()).not.toContain('hf-page-announcement')
+  })
+
+  it('goes before the red header of acceptance', async () => {
+    theme.black = true
+    pass.token = 'geldig'
+    vi.stubEnv('SITE_ENV', 'acceptance')
+
+    const html = await page()
+
+    expect(html).toContain('hf-page-black')
+    expect(html).not.toContain('hf-page-acceptance')
+    expect((await generateViewport()).themeColor).toEqual(black)
+  })
+
+  it('is on the page of the gate of acceptance too, with its bars', async () => {
+    theme.black = true
+    requestHeaders.value = new Headers({ 'x-fansite-gate': '1' })
+
+    expect(await page()).toContain('class="hf-page hf-page-black"')
+  })
+
+  it('leaves the site as usual when it is off', async () => {
+    expect(await page()).not.toContain('hf-page-black')
+    expect(JSON.stringify(await generateViewport())).not.toContain(headerColour.black)
   })
 })

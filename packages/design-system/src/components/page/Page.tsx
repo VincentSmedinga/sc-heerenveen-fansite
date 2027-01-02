@@ -8,6 +8,11 @@ import { RoundButton } from '../round-button/RoundButton'
 import { HeaderRow } from './HeaderRow'
 import { ShortcutsRow } from './ShortcutsRow'
 
+export type PageAnnouncementProps = Omit<ComponentPropsWithoutRef<'section'>, 'aria-label'> & {
+  /** The name of the landmark for a screen reader, such as "Mededeling". */
+  label: string
+}
+
 /**
  * The areas of a page, as the rows of the grid, one string per row with a name for each column,
  * such as `'main side'`: the same name in two columns, or in two rows, is one area. `narrow` is
@@ -98,9 +103,10 @@ export type PageProps = ComponentPropsWithoutRef<'div'> & {
   /**
    * `acceptance` is for the test environment of the site, so it is told apart from the real one
    * at a glance: the Page.Header, the main menu with its bar of sub-pages and the strip behind
-   * the status bar of a phone are red.
+   * the status bar of a phone are red. `black` is the sober theme the site can have for a
+   * while: the same parts are black.
    */
-  appearance?: 'acceptance' | 'default'
+  appearance?: 'acceptance' | 'black' | 'default'
 }
 
 export type PageSectionProps = Omit<ComponentPropsWithoutRef<'section'>, 'aria-label' | 'aria-labelledby'> &
@@ -355,6 +361,20 @@ const Title = ({ className, wrapped = 'end', ...props }: PageTitleProps) => (
 )
 
 /**
+ * A bar as wide as the page under the menu, for a short paragraph to every visitor, in a
+ * lighter tint of black than the black header. It comes after the menu and its bars of
+ * sub-pages and before the Page.Body. It is a `section` with a name, a region, so it stands in
+ * none of the other landmarks and still is in one. The text is in the column of the page. It
+ * scrolls away with the page and is not on paper. It is no live region: it is part of the page
+ * when the page loads.
+ */
+const Announcement = ({ children, className, label, ...props }: PageAnnouncementProps) => (
+  <section {...props} aria-label={label} className={classNames('hf-page-announcement', 'hf-screen-only', className)}>
+    <p>{children}</p>
+  </section>
+)
+
+/**
  * One quiet line that invites the visitor to add something, between the Page.Body and the
  * Page.Footer: a link in sand, with an envelope behind its last word, at the start of the same
  * column as the cards. The whole line is the link. It is a `section` with a name, a region,
@@ -423,6 +443,7 @@ Toolbar.displayName = 'Page.Toolbar'
 Footer.displayName = 'Page.Footer'
 TopLink.displayName = 'Page.TopLink'
 Invitation.displayName = 'Page.Invitation'
+Announcement.displayName = 'Page.Announcement'
 
 /**
  * The page: as wide as the window. The backgrounds of the Page.Header and the Page.Footer run
@@ -436,12 +457,21 @@ Invitation.displayName = 'Page.Invitation'
  * the status bar of a phone (see page.css).
  */
 export const Page = ({ appearance = 'default', children, className, ...props }: PageProps) => (
-  <div className={classNames('hf-page', appearance === 'acceptance' && 'hf-page-acceptance', className)} {...props}>
+  <div
+    className={classNames(
+      'hf-page',
+      appearance === 'acceptance' && 'hf-page-acceptance',
+      appearance === 'black' && 'hf-page-black',
+      className,
+    )}
+    {...props}
+  >
     <div aria-hidden="true" className="hf-page-top-edge" />
     {children}
   </div>
 )
 
+Page.Announcement = Announcement
 Page.Back = Back
 Page.Header = Header
 Page.Shortcuts = Shortcuts

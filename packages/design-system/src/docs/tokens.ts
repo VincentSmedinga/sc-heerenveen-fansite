@@ -184,6 +184,18 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
         use: 'De balk met subpagina’s op de testomgeving',
       },
       {
+        name: '--hf-colour-background-header-black',
+        use: 'Header en hoofdmenu van het zwarte thema',
+      },
+      {
+        name: '--hf-colour-background-submenu-black',
+        use: 'De balk met subpagina’s in het zwarte thema',
+      },
+      {
+        name: '--hf-colour-background-announcement-black',
+        use: 'De balk met een mededeling onder het menu (Page.Announcement)',
+      },
+      {
         name: '--hf-colour-background-submenu-pressed',
         use: 'Vulling van een link in de balk met subpagina’s, als je hem indrukt en met de focus',
       },
@@ -452,6 +464,18 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
         name: '--hf-colour-border-on-header-acceptance-strong',
         use: 'Rand van de ronde knoppen in de header van de testomgeving, onder de muis en bij focus',
       },
+      {
+        name: '--hf-colour-icon-on-header-black-quiet',
+        use: 'Pictogram van de ronde knoppen in de header van het zwarte thema, in rust',
+      },
+      {
+        name: '--hf-colour-background-on-header-black-hover',
+        use: 'Vulling van de ronde knoppen in de header van het zwarte thema, onder de muis en bij focus',
+      },
+      {
+        name: '--hf-colour-border-on-header-black-strong',
+        use: 'Rand van de ronde knoppen in de header van het zwarte thema, onder de muis en bij focus',
+      },
     ],
   },
 ]
@@ -618,6 +642,10 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
       pair('text-on-header', 'header-acceptance', 'Tekst in de header van de testomgeving', 'AA'),
       pair('text-on-header-secondary', 'header-acceptance', 'Menu in de header van de testomgeving', 'AA'),
       pair('text-on-header', 'submenu-acceptance', 'Link in de balk met subpagina’s van de testomgeving', 'AA'),
+      pair('text-on-header', 'header-black', 'Tekst in de header van het zwarte thema', 'AA'),
+      pair('text-on-header-secondary', 'header-black', 'Menu in de header van het zwarte thema', 'AA'),
+      pair('text-on-header', 'submenu-black', 'Link in de balk met subpagina’s van het zwarte thema', 'AA'),
+      pair('text-on-header', 'announcement-black', 'Mededeling onder het menu', 'AA'),
       pair('text-shortcuts-label', 'shortcuts', 'Label van de balk Op deze pagina', 'AA'),
       pair('text-shortcuts-link', 'shortcuts', 'Link in de balk Op deze pagina', 'AA'),
       pair('text-shortcuts-link-hover', 'shortcuts', 'Link in de balk onder de muis', 'AA'),
@@ -715,6 +743,8 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
         'Focusrand in de balk met subpagina’s van de testomgeving',
         'grafisch',
       ),
+      pair('focus-on-header', 'header-black', 'Focusrand in de header van het zwarte thema', 'grafisch'),
+      pair('focus-on-header', 'submenu-black', 'Focusrand in de balk met subpagina’s van het zwarte thema', 'grafisch'),
       pair('focus', 'shortcuts', 'Focusrand in de balk Op deze pagina', 'grafisch'),
       pair('focus', 'shortcuts-pressed', 'Focusrand tegen de vulling in de balk Op deze pagina', 'grafisch'),
       pair('focus-on-header', 'submenu', 'Focusrand in de balk met subpagina’s', 'grafisch'),
@@ -799,6 +829,14 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
         'icon-on-header-acceptance-quiet',
         'header-acceptance',
         'Pictogram van de ronde knoppen op de testomgeving, in rust',
+        'grafisch',
+      ),
+      pair('accent-on-header', 'header-black', 'Streep onder de huidige pagina in het zwarte thema', 'grafisch'),
+      pair('accent-on-header', 'submenu-black', 'Streep in de balk met subpagina’s van het zwarte thema', 'grafisch'),
+      pair(
+        'icon-on-header-black-quiet',
+        'header-black',
+        'Pictogram van de ronde knoppen in het zwarte thema, in rust',
         'grafisch',
       ),
       pair('border-input', 'surface', 'Rand van een invoerveld op een vlak', 'grafisch'),

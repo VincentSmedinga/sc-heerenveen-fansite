@@ -26,3 +26,4 @@
   Een test in Chromium (`e2e/safe-area.spec.ts`) controleert dat de strook na het scrollen blijft, zonder `hidden`, en in licht en donker de kleur van de kop heeft.
   Niet op een echte telefoon, niet in iOS 26, niet op een iPad en niet in een app op het beginscherm; de projecteigenaar kijkt dat na.
 - **Later:** in een groot genoeg venster staat de bovenste rij van de header onder de strook, en de balk "Op deze pagina:" onder die rij; zie _De bovenste rij van de header blijft staan_ in `designsysteem/` (29 december 2026).
+- **Later:** op acceptatie en in het zwarte thema heeft de strook een andere kleur dan blauw; zie _Het zwarte thema gaat vanzelf uit en gaat voor de rode kop_ in `site/` (2 januari 2027).
