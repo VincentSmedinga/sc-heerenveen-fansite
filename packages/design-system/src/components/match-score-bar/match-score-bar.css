@@ -138,7 +138,8 @@
 
   /*
    * In forced colours a background colour is replaced, unless it is a system colour. A draw
-   * is grey; a lead and a deficit look the same there, and the scores tell them apart.
+   * is grey; a lead and a deficit look the same there. The scores above the pieces and the
+   * scorers with their minutes, above the bar on the page, tell them apart.
    */
   @media (forced-colors: active) {
     .hf-match-score-bar-piece {
