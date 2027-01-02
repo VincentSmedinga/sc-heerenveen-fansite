@@ -43,9 +43,9 @@
    * the header, with no fade. The strip lies over the top of the header, which has the same
    * colour. It stays on the page whatever the scroll position, so the status bar is always
    * the blue of the theme (or red on the test environment), and it only changes with the
-   * theme (refreshTopEdge() in the site's theme.ts). Nothing else that is fixed or sticks to the top may lie over it, or Safari
-   * takes its colour instead: the row of the header that stays lies under it, and the bar of
-   * shortcuts sticks under that row (see shortcuts.css).
+   * theme (refreshTopEdge() in the site's theme.ts). Nothing else that is fixed or sticks to
+   * the top may lie over it, or Safari takes its colour instead: the row of the header that
+   * stays lies under it, and the bar of shortcuts sticks under that row (see shortcuts.css).
    * Without an inset, and outside Safari on an iPhone or iPad, the strip has no height, so
    * there is none.
    */
