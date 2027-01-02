@@ -463,7 +463,12 @@ describe('with a repository of commits on main', () => {
     })
 
     it('stops red when GitHub gives the lists but no answer about the commit', () => {
-      gh({ 'acceptance.yml': lines([one]), 'ci.yml': lines([two, one]), head_sha: 'exit 1' })
+      // Patterns that fit one question each, because lint sorts the keys.
+      gh({
+        'acceptance.yml*status=success': lines([one]),
+        'ci.yml*status=success': lines([two, one]),
+        head_sha: 'exit 1',
+      })
 
       const result = checkTarget(
         env({ EVENT: 'workflow_run', TRIGGER_COMMIT: two, TRIGGER_WORKFLOW: '.github/workflows/ci.yml' }),
