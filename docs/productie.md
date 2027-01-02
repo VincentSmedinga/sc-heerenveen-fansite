@@ -46,6 +46,7 @@ Reken op ongeveer een kwartier tussen de merge en de nieuwe versie.
   De deploytaak neemt de commit die de eerste taak vond, of een nieuwere, ook als GitHub hem niet meer noemt.
   De eerste taak stopt rood als GitHub geen antwoord geeft.
   Dat doet ze ook als GitHub voor de andere workflow geen enkele run van de commit noemt, terwijl elke push naar `main` er een start.
+  Een start met de hand zonder commit is ook rood als GitHub geen enkele geslaagde commit noemt.
   Het logboek van de stap _Find the commit to deploy_ laat zien wat GitHub per workflow antwoordde.
   Zie je zo'n rode run, controleer dan of _Acceptance_ en _CI_ voor de commit zijn geslaagd.
   Start daarna de workflow met de hand, zoals hieronder.

@@ -462,6 +462,25 @@ describe('with a repository of commits on main', () => {
       }
     })
 
+    it('stops red when GitHub gives the lists but no answer about the commit', () => {
+      gh({ 'acceptance.yml': lines([one]), 'ci.yml': lines([two, one]), head_sha: 'exit 1' })
+
+      const result = checkTarget(
+        env({ EVENT: 'workflow_run', TRIGGER_COMMIT: two, TRIGGER_WORKFLOW: '.github/workflows/ci.yml' }),
+        { cwd: folder },
+      )
+
+      assert.deepEqual([result.code, result.commit], [1, ''])
+      assert.match(result.lines.join(), /GitHub did not say whether acceptance\.yml passed/u)
+    })
+
+    it('stops red when the commit that started the run is not on main', () => {
+      const result = target({ acceptance: [one], ci: [one], ...after('ci.yml', 'f'.repeat(40)) })
+
+      assert.deepEqual([result.code, result.commit], [1, ''])
+      assert.match(result.lines.join(), /started this run is not on main/u)
+    })
+
     it('writes the commit for the steps after it, as the workflow runs it', () => {
       const output = path.join(folder, 'output')
 
